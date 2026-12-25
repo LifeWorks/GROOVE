@@ -840,19 +840,19 @@ impl Simulation<'_> {
         };
         for p in &a.products {
             if let Some(name) = p.observable.as_deref() {
-                out.insert(
-                    name,
-                    if p.converts && self.model.tracks_plane_conversions() {
+                // A later bond may reuse a conversion label. Only the
+                // dynamic bond list below contributes to the total.
+                let value = out.entry(name).or_default();
+                if p.converts {
+                    *value = if self.model.tracks_plane_conversions() {
                         i128::from(self.sites.switches.get(name).copied().unwrap_or(0))
-                    } else if p.converts {
+                    } else {
                         self.particles
                             .iter()
                             .filter(|p| p.kind == 0 && p.states[0] == 1)
                             .count() as i128
-                    } else {
-                        0
-                    },
-                );
+                    };
+                }
             }
         }
         // Imported sites are initially empty. In that case only the
