@@ -1,0 +1,16 @@
+target	test	348096	348678	348661
+src/lib.rs	assembly::tests::compartment_release_moves_an_entire_component_only_if_it_fits	1	1	1
+src/lib.rs	distributed::space::assemblies::tests::rigid_compartment_piece_rejects_a_label_on_the_other_side	1	1	1
+src/lib.rs	rigid::tests::exterior_compartment_reflects_all_members_or_rejects_the_pose	1	1	1
+tests/coupled.rs	transit::a_pending_compartment_contact_keeps_the_pre_edit_rates	1	1	1
+tests/coupled.rs	transit::add_two_residents_and_a_third_passage_at_the_same_compartment_cut	0	1	1
+tests/coupled.rs	transit::compartment_additions_retain_side_and_transfer_constraints	0	1	1
+tests/coupled.rs	transit::consecutive_compartment_releases_keep_the_serial_separation	1	1	1
+tests/coupled.rs	transit::different_passages_and_residents_keep_their_identity_across_rate_edits	1	1	1
+tests/coupled.rs	transit::resident_partners_bind_and_release_on_each_side_of_the_wall	1	1	1
+tests/coupled.rs	transit::serial_order_retains_two_directed_records_per_passage_and_excludes_residents	1	1	1
+tests/coupled.rs	transit::transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall	1	1	1
+tests/coupled.rs	transit::transit_of_points_arms_and_rods_through_both_sides	1	1	1
+tests/coupled.rs	transit::transit_point_uses_template_radius_and_reads_earlier_geometric_values	1	1	1
+tests/coupled.rs	transit::transit_requires_matching_positions_and_retains_the_selected_site	1	1	1
+tests/coupled.rs	transit::transmission_rates_change_without_moving_the_existing_population	1	1	1

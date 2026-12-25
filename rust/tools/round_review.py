@@ -165,6 +165,16 @@ def main():
         print(campaign.render(), end="")
     elif args.check:
         print(campaign.revision, len(campaign.specs()), "planned jobs")
+        # Older rounds remain reproducible without a candidate CI archive.
+        inventory = json.loads((folder/"config.json").read_text()).get("test_inventory")
+        if inventory is not None:
+            import round_selections
+            assert set(inventory) in ({"serial"}, {"serial", "rayon"})
+            assert all(re.fullmatch(r"[0-9]+", str(i)) for i in inventory.values())
+            inputs = {key: folder/"inventory"/f"{job}.log.txt" for key, job in inventory.items()}
+            rows = list(round_selections.review(folder, inputs["serial"], inputs.get("rayon")))
+            round_selections.check(rows)
+            print(len(rows), "test counts verified from candidate test names")
     elif args.ledger:
         print(len(review.inputs(args.partial, campaign)[0]), "submissions verified")
     elif args.capture:

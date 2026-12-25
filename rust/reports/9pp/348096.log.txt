@@ -1,0 +1,35 @@
+Testing 8478e0bc92ed63c8eeab7893687a41dbd0fb3c45
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348096.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.86s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348096.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.42s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348096.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 10 tests
+test transit::a_pending_compartment_contact_keeps_the_pre_edit_rates ... ok
+test transit::consecutive_compartment_releases_keep_the_serial_separation ... ok
+test transit::different_passages_and_residents_keep_their_identity_across_rate_edits ... ok
+test transit::resident_partners_bind_and_release_on_each_side_of_the_wall ... ok
+test transit::serial_order_retains_two_directed_records_per_passage_and_excludes_residents ... ok
+test transit::transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall ... ok
+test transit::transit_of_points_arms_and_rods_through_both_sides ... ok
+test transit::transit_point_uses_template_radius_and_reads_earlier_geometric_values ... ok
+test transit::transit_requires_matching_positions_and_retains_the_selected_site ... ok
+test transit::transmission_rates_change_without_moving_the_existing_population ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 353 filtered out; finished in 1.33s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348096.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.11s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348096.bcm11/cargo/debug/build/nerdss-rs/6ba57240c723222e/out/nerdss_rs-6ba57240c723222e)
+
+running 3 tests
+test assembly::tests::compartment_release_moves_an_entire_component_only_if_it_fits ... ok
+test distributed::space::assemblies::tests::rigid_compartment_piece_rejects_a_label_on_the_other_side ... ok
+test rigid::tests::exterior_compartment_reflects_all_members_or_rejects_the_pose ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 173 filtered out; finished in 0.00s
+
+exit=0

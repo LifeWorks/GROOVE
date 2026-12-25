@@ -26,6 +26,9 @@ git archive "$rev" rust/pbs rust/tools/{round_review,round_profiles,test_round_r
     rust/reports/9is/optimized/{allocation,hardware}.txt \
     ':(glob)rust/reports/9is/optimized/placement-*.txt' ':(glob)rust/reports/9is/optimized/binding-*.txt' \
     "$folder" |tar -xf - -C "$run/source"
+if git cat-file -e "$rev:rust/tools/round_selections.py" 2>/dev/null; then
+    git archive "$rev" rust/tools/{round_selections,test_round_selections}.py |tar -xf - -C "$run/source"
+fi
 python3 -B - "$run/source/$folder" >"$run/references" <<'PY'
 import csv, json, re, sys
 from pathlib import Path
@@ -49,6 +52,9 @@ git archive "$rev" "${refs[@]}" |tar -xf - -C "$run/source"
 cd "$run/source"
 python3 -B rust/pbs/test_completion.py
 python3 -B rust/tools/test_round_priorities.py
+if [[ -e rust/tools/test_round_selections.py ]]; then
+    python3 -B rust/tools/test_round_selections.py
+fi
 python3 -B rust/tools/round_review.py "$stage" --check
 case $MODE in
     prepare)
