@@ -71,25 +71,26 @@ def setup(mode, sphere):
     return folder, labels
 
 
-def births(t):
+def births(t, mean=2.5):
     u = next(stream(123, t, 0, 0x6269727468))
     k = 0
-    p = cdf = math.exp(-2.5)
+    p = cdf = math.exp(-mean)
     while u > cdf:
         k += 1
-        p *= 2.5/k
+        p *= mean/k
         cdf += p
         assert k < 100
     return k
 
 
-def inspect(dest, t, n, width, labels, allocated, live, links):
+def inspect(dest, t, n, width, labels, allocated, live, links, prior=None):
     directory = dest/f"restart-{t}"
     rows = (directory/"manifest").read_text().splitlines()
     tag, *meta = rows[0].split()
     writer, step, seed, issued, ranks, history, count = map(int, meta)
     assert tag == "NRAM4" and len(rows) == n+1
-    assert (step, seed, issued, ranks, history, count) == (t, 123, allocated, n, writer, len(live))
+    assert (step, seed, issued, ranks, count) == (t, 123, allocated, n, len(live))
+    assert history == writer or (prior is not None and history in prior)
     seen, bound, pieces = {}, set(), {}
     totals = Counter()
     histories = edges = 0
@@ -105,7 +106,7 @@ def inspect(dest, t, n, width, labels, allocated, live, links):
             at += size*8
             return fields
 
-        assert read(7) == (writer, t, seed, issued, rank, ranks, writer)
+        assert read(7) == (writer, t, seed, issued, rank, ranks, history)
         keys = sorted(set(labels.values())-{"bound"})
         totals.update(dict(zip(keys, read(len(keys), "q"))))
         while at < len(data):
@@ -143,18 +144,17 @@ def edits(rows, key):
     return set(items)
 
 
-def derive(mode, before, t, rows):
+def derive(mode, before, t, rows, rates=None):
     states, bound, allocated, edges, switches = before
-    born = births(t-1) if mode != "empty" else 0
+    mean, loss = rates if rates is not None else (2.5, 1.5e6 if mode in stateful else 1e12)
+    born = births(t-1, mean) if mode != "empty" else 0
     issued = set(range(allocated, allocated+born))
     if mode == "birth":
         retired = set()
-    elif mode in stateful:
-        p = 1-math.exp(-1.5e6*3e-7)
-        retired = {i for i, state in states.items() if state and i not in bound
-                   and next(stream(123, t-1, i, 0x73696e6b)) < p}
     else:
-        retired = set(states)-bound
+        p = 1-math.exp(-loss*3e-7)
+        retired = {i for i, state in states.items() if (state or mode not in stateful)
+                   and i not in bound and next(stream(123, t-1, i, 0x73696e6b)) < p}
     created, removed = edits(rows, "created_ids"), edits(rows, "removed_ids")
     assert (created, removed) == (issued, retired), (mode, t, created, removed, issued, retired)
     formed = sum(int(row["associations"]) for row in rows)
@@ -180,7 +180,8 @@ def observe(mode, labels, states, issued, retired, previous):
     return expected
 
 
-def physical(mode, labels, dest, n, start, end, checkpoints, detail):
+def physical(mode, labels, dest, n, start, end, checkpoints, detail,
+             rates=None, prior=None, period=2):
     width = modes[mode]
     events = [table(dest/f"events-{r}.tsv") for r in range(n)]
     for rows in events:
@@ -195,23 +196,28 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail):
             live, created, removed = set(states), set(), set()
         else:
             previous = checkpoints[t-1][0]
-            live, issued, bonds, created, removed = derive(mode, previous, t, rows)
+            live, issued, bonds, created, removed = derive(mode, previous, t, rows, rates)
         assert {int(r["sites"]) for r in rows} == {width}
         assert {int(r["allocated"]) for r in rows} == {issued}
         assert sum(int(r["particles"]) for r in rows) == len(live)
         assert sum(int(r["bonds"]) for r in rows) == bonds
         if offset or start == end:
             writer, states, bound, counters, kept, checksum = inspect(
-                dest, t, n, width, labels, issued, live, bonds)
+                dest, t, n, width, labels, issued, live, bonds, prior if not offset else None)
             if offset:
                 totals = observe(mode, labels, states, created, removed, previous)
             assert counters == totals, (dest, t, counters, totals)
             state = (states, bound, issued, bonds, totals)
             record = state, kept, checksum
-            assert checkpoints.setdefault(t, record) == record, (dest, t, record, checkpoints[t])
+            if not offset and prior is not None:
+                # An immediate rate edit may retire old contact probabilities.
+                assert state == previous
+                checkpoints[t] = record
+            else:
+                assert checkpoints.setdefault(t, record) == record, (dest, t, record, checkpoints[t])
             detail.writerow([dest.parent.name, dest.name, t, writer, issued, len(live), len(created),
                              len(removed), bonds, len(bound), sum(states.values()), kept, checksum])
-        if dest.name == "one" or t in (start, end) or t % 2 == 0:
+        if dest.name == "one" or t in (start, end) or t % period == 0:
             frames[t] = sorted(live)
         values = Counter(totals)
         values[labels["bound"]] += bonds

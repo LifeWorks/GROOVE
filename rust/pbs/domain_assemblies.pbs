@@ -35,6 +35,11 @@ if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
     [[ ${REGION_REPLAY:-0} == 0 && ${REGION_ADDITIONS:-0} == 0 && ${REGION_RATES:-0} == 0 ]]
     suite=domain_assembly_turnover
     git archive "$driver" "rust/pbs/$suite.py" rust/pbs/domain_states.py rust/reports/9iw/protocol.md |tar -xf - -C "$run/source"
+    if [[ ${TURNOVER_RATES:-0} == 1 ]]; then
+        [[ ${TURNOVER_REPLAY:-0} == 0 ]]
+        suite=domain_assembly_turnover_rates
+        git archive "$driver" "rust/pbs/$suite.py" rust/reports/9ix/protocol.md |tar -xf - -C "$run/source"
+    fi
     if [[ ${TURNOVER_REPLAY:-0} == 1 ]]; then
         git archive "$driver" rust/reports/9iw |tar -xf - -C "$run/source"
     fi
