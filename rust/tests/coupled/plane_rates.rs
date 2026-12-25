@@ -839,3 +839,40 @@ fn terminal_observables_need_a_joint_assignment_to_converted_points() {
     let restored = Simulation::import_cpp_with_rng(&model, &path, cut.join("rng_state"));
     assert!(matches!(restored, Err(e) if e.contains("plane conversion counts")));
 }
+
+#[test]
+fn plane_first_conversions_keep_the_declared_partner_and_state_order() {
+    for (first, target) in [("alt", 2), ("syn", 1)] {
+        for reverse_both in [false, true] {
+            let tmp = terminal_case(first, Some("otherQ"));
+            let rule = "pip2(head~U) + alt(pi) -> pip2(head~Q) + alt(pi)";
+            tmp.replace(
+                "short.inp",
+                "alt(pi) + pip2(head~U) -> alt(pi) + pip2(head~Q)",
+                rule,
+            );
+            if reverse_both {
+                tmp.replace(
+                    "short.inp",
+                    CHANGE,
+                    "pip2(head~U) + syn(pi) -> pip2(head~P) + syn(pi)",
+                );
+            }
+            let active = write(&tmp, "new", &format!("{rule}\nonRate3Dka = 1e7"));
+            let model = load(&tmp, &[&active]);
+            let cut = start(&tmp, 1);
+            let out = tmp.0.join("resumed");
+            let sim = resume(&model, &cut, &out, 10);
+            assert_eq!(sim.particle_states().next().unwrap().1, [target]);
+            assert_eq!(last_label(&out, "otherQ"), i64::from(first == "alt"));
+            assert_eq!(last_label(&out, "pip2P"), i64::from(first == "syn"));
+            assert_eq!(sim.association_count(), 0);
+            tmp.replace(
+                "short.inp",
+                rule,
+                "pip2(head~U) + alt(pi) -> pip2(head~Q) + syn(pi)",
+            );
+            assert!(Model::load(tmp.input()).is_err());
+        }
+    }
+}

@@ -1206,7 +1206,12 @@ fn prior_plane_conversions(
         else {
             continue;
         };
-        let [catalyst, point] = product.order(prior, key);
+        let [a, b] = product.order(prior, key);
+        let (catalyst, point) = if product.kinds[0] == 0 {
+            (b, a)
+        } else {
+            (a, b)
+        };
         let i = prior.slot(point.particle);
         if changed.get(&i).copied() == product.plane_target
             && (distance(prior.position(point), prior.position(catalyst)) / product.radius - 1.)

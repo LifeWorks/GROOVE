@@ -9,11 +9,16 @@ fn conversion(row: &mut Reaction, t: &[Template]) -> Result<usize> {
     let (left, right) = row.expression.split_once("->").ok_or(bad)?;
     let (a, b) = left.split_once('+').ok_or(bad)?;
     let (c, d) = right.split_once('+').ok_or(bad)?;
-    let catalyst = Pattern::parse(a, t)?;
-    let before = Pattern::parse(b, t)?;
-    let after = Pattern::parse(d, t)?;
+    // Preserve the declared order for angles, normals and serial records.
+    let x = Pattern::parse(a, t)?;
+    let y = Pattern::parse(b, t)?;
+    let (catalyst, before, after, unchanged) = if x.kind == 0 {
+        (y, x, Pattern::parse(c, t)?, b == d)
+    } else {
+        (x, y, Pattern::parse(d, t)?, a == c)
+    };
     let target = after.state.filter(|&s| s != 0).ok_or(bad)?;
-    if a != c
+    if !unchanged
         || catalyst.kind < 3
         || before.kind != 0
         || after.kind != 0
@@ -92,6 +97,9 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
             }
             [k, 0] if k >= 3 && switch && catalysts[k - 3].0.is_none() => {
                 catalysts[k - 3].0 = Some(a);
+            }
+            [0, k] if k >= 3 && switch && catalysts[k - 3].0.is_none() => {
+                catalysts[k - 3].0 = Some(b);
             }
             [k, 1] if k >= 3 && catalysts[k - 3].1.is_none() => {
                 catalysts[k - 3].1 = Some([a, b]);

@@ -1157,7 +1157,12 @@ impl Simulation<'_> {
             // Only the encounter pose survives. The two bodies remain in
             // their original components and no association is counted.
             trial.complexes = self.complexes.clone();
-            trial.particles[j].states[b.site] = target;
+            let (point, site) = if product.kinds[0] == 0 {
+                (i, a.site)
+            } else {
+                (j, b.site)
+            };
+            trial.particles[point].states[site] = target;
             if self.model.tracks_plane_conversions() {
                 if let Some(label) = &product.observable {
                     crate::simulation::population::apply_delta(

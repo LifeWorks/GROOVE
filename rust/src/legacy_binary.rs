@@ -258,13 +258,14 @@ impl Rule<'_> {
         }
         for bound in [back, !back] {
             if let Some(target) = self.plane_target.filter(|_| bound) {
-                writeln!(
-                    out,
-                    "2 {} {}",
-                    self.endpoints[0].2,
-                    self.endpoints[1].2 + target
-                )
-                .unwrap();
+                let [a, b] = self.endpoints.map(|(kind, _, absolute)| {
+                    if kind == 0 {
+                        absolute + target
+                    } else {
+                        absolute
+                    }
+                });
+                writeln!(out, "2 {a} {b}").unwrap();
             } else if bound {
                 writeln!(out, "1 {product}").unwrap();
             } else {
