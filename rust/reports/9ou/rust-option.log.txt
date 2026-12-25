@@ -1,0 +1,1 @@
+nerdss-rs: --serial-neighbors requires point pairs or a rigid assembly

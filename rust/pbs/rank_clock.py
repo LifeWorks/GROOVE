@@ -103,7 +103,7 @@ def compare(mode, model, fresh, direct, step, engine):
     for source, name in ((saved, "restart.dat0"), (rng, "rng_state_0")):
         shutil.copyfile(fresh/source.format(step), folder/name)
     if engine == "rust":
-        args = [root/"cargo/debug/nerdss-rs", "-f", "model.inp", "--serial-neighbors",
+        args = [root/"cargo/debug/nerdss-rs", "-f", "model.inp",
                 "--import-cpp", "restart.dat0", "--cpp-rng", "rng_state_0", "--export-cpp", "--out", "rust"]
     else:
         exe = original if engine == "stock" else root/engine
