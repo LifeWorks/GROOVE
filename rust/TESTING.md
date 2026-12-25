@@ -6746,3 +6746,28 @@ qsub -q "$QUEUE" -v REVISION="$REVISION",REFERENCE_JOB=316507.bcm11,SUITE=statel
 (cd rust/reports/9jx && sha256sum --check matches.sha256)
 (cd rust/reports/9jw && sha256sum --check ../9jx/matches.sha256)
 ```
+
+### Distinct removal rates and observation labels
+
+Use the [serial and MPI controls](reports/9jy/README.md) and the
+[box and sphere comparisons](reports/9jz/queue.tsv) to reproduce
+two sinks, with or without a source. For a new tracked comparison
+use the new directed bridge job for both tracked variants. Check
+the declared order of all sinks and the membership of each surviving
+and retired ID. For the distributed test, choose an available queue
+for one node with four ranks. Use [the recorded driver](reports/9ka/queue.tsv)
+to generate the 24 cases. The following command replays existing
+[archived inputs](reports/9ka/cuts.zip) on a selected solver. Set
+`DRIVER` to a commit containing the cuts and summary.
+
+```bash
+python3 -B rust/reports/9jz/check.py | diff -u rust/reports/9jz/summary.tsv -
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SINKS=1,MANY_REPLAY=1 rust/pbs/domain_assemblies.pbs
+```
+
+The PBS job first rebuilds the summary from the Git archive. Then
+it replays step 7 before and after immediate edits and step 9 after
+new activity. Require 216 continuations, 504 component comparisons and
+1,512 output comparisons. Trajectories include both ends of each
+interval and the even steps between them. The two step-7 views need
+identical physical states even when their rate fingerprints differ.

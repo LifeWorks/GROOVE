@@ -250,6 +250,19 @@ R01 的 [9jf](reports/9jf/protocol.md) 用驱动
 和 [9jw](reports/9jw/protocol.md)。先检验原有全部续跑对照，再决定 #164
 的顺序修正范围。继续不同模板的可溶刚体增减、状态、续跑和分区验证。
 
+22:18 CST，`024694ad` 是 [9js 第二次中期复核](reports/9js/reviews/queue.tsv)
+使用的快照。339620 核对 148 个终态和 276 张表。继续按上面的同版清单
+核对 9js，保留七个中断作业，禁止以开发版覆盖已登记的比较。
+使用 `git log -1 --oneline` 和 `git ls-remote origin refs/heads/rust-rewrite`
+核对最新备份。339356 已完成，多种独立移除规则的主程序是 `2bdeb9e`，
+339643 从该作业打包的 72 份分区存档已提交于 `ced6f473`。检查
+`tail target/pbs/339674.bcm11/job.log` 和 `qstat -xf 339674.bcm11`，
+按 [TESTING](TESTING.md#distinct-removal-rates-and-observation-labels)
+复核。#306、#307 对应的失败和修复记录见 [9jy](reports/9jy/README.md)。
+运行 `python3 -B rust/reports/9jz/check.py | diff -u rust/reports/9jz/summary.tsv -`
+核对串行结果。接下来扩展多个可溶生成模板，保留旧隐式平面、单生成
+规则、#164 及无标签开局对照。#222 仍按 336508 已发布的请求增量归档。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

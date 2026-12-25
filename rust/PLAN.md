@@ -190,7 +190,15 @@ and 506 tables at `57a03f8`. Use 337873 for preparation and 337879
 for the 9jc replay. Track #246 interruptions separately. Keep all
 original physical columns and both performance summaries. Retain
 [9jv](reports/9jv/README.md) and the [isolated ordering trial](reports/9jw/protocol.md)
-for #164.
+for #164. The [tracked order](reports/9jx/README.md) at `c242304`
+matches the trial in all 16 comparisons. Keep the original untagged
+differences. [9jy](reports/9jy/README.md) and [9jz](reports/9jz/README.md)
+add independent rigid sinks, signed observations and ordered schema
+validation. Retain both original failures for #306 and #307. Use the
+[9ka cuts](reports/9ka/protocol.md) on different rank grids. Add
+several soluble sources, including concurrent state-conditioned losses,
+ordered assignments of IDs and recovery by template. Carry the old
+single-source and implicit controls into the next common revision.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
