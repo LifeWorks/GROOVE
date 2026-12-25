@@ -11,7 +11,8 @@ from domain_origins import check_tail, FORMATS, origin_check, prepare
 def read_origin(path, cut, width, labels):
     lines = (path/"restart.rsdat").read_text().splitlines()
     assert lines[0].startswith("NERDSS-RS 44 ")
-    _, version, step, n, _, issued, edges = map(int, lines[1].split())
+    _, version, step, n, _, issued, edges, since, total = map(int, lines[1].split())
+    assert 0 <= since <= total
     assert version in (18, 24) and step == cut and n <= issued
     states = {}
     for row in lines[3:3+n]:
