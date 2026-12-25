@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+355880	before	zeke	rust/pbs/point_subtotals.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,DRIVER=f65cb0849cde2a9b7b71dbfd3de484876508752b
+355949	after	zeke	rust/pbs/point_subtotals.pbs	REVISION=4b589bc8bcdd8c13dbb72addb0f229f70c9f98ce,DRIVER=f65cb0849cde2a9b7b71dbfd3de484876508752b
+355954	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=4b589bc8bcdd8c13dbb72addb0f229f70c9f98ce
+355961	functional	zeke	rust/pbs/functional.pbs	REVISION=4b589bc8bcdd8c13dbb72addb0f229f70c9f98ce

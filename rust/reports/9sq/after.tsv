@@ -1,0 +1,25 @@
+case	total	free	accepted	reason
+box-double-1	1	1	0	nerdss-rs: impossible state observable
+box-double-2	1	0	0	nerdss-rs: impossible state observable
+box-double-3	1	0	0	nerdss-rs: impossible state observable
+box-double-4	1	1	0	nerdss-rs: impossible state observable
+box-last-1	1	1	0	nerdss-rs: impossible state observable
+box-last-2	1	0	0	nerdss-rs: impossible state observable
+box-last-3	1	0	0	nerdss-rs: impossible state observable
+box-last-4	1	1	0	nerdss-rs: impossible state observable
+box-middle-1	1	1	0	nerdss-rs: impossible state observable
+box-middle-2	1	0	0	nerdss-rs: impossible state observable
+box-middle-3	1	0	0	nerdss-rs: impossible state observable
+box-middle-4	1	1	0	nerdss-rs: impossible state observable
+sphere-double-1	2	1	0	nerdss-rs: impossible state observable
+sphere-double-2	0	0	0	nerdss-rs: impossible state observable
+sphere-double-3	2	0	0	nerdss-rs: impossible state observable
+sphere-double-4	2	0	0	nerdss-rs: impossible state observable
+sphere-last-1	2	1	0	nerdss-rs: impossible state observable
+sphere-last-2	0	0	0	nerdss-rs: impossible state observable
+sphere-last-3	2	0	0	nerdss-rs: impossible state observable
+sphere-last-4	2	0	0	nerdss-rs: impossible state observable
+sphere-middle-1	2	1	0	nerdss-rs: impossible state observable
+sphere-middle-2	0	0	0	nerdss-rs: impossible state observable
+sphere-middle-3	2	0	0	nerdss-rs: impossible state observable
+sphere-middle-4	2	0	0	nerdss-rs: impossible state observable

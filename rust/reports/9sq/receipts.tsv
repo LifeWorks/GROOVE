@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+355880	before	F	zeke	1	00:15:00	00:00:53	2	Fri Dec 25 13:04:31 2026	Fri Dec 25 13:05:29 2026
+355949	after	F	zeke	0	00:15:00	00:00:40	2	Fri Dec 25 13:06:13 2026	Fri Dec 25 13:06:55 2026
+355954	serial	F	zeke	0	00:25:00	00:02:59	4	Fri Dec 25 13:06:19 2026	Fri Dec 25 13:09:20 2026
+355961	functional	F	zeke	0	00:25:00	00:04:31	4	Fri Dec 25 13:06:26 2026	Fri Dec 25 13:11:02 2026

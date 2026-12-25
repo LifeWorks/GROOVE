@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+356049	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=39a71a6460f9342e3e03c3cb5aa1941bd0661915
+356059	functional	capybara	rust/pbs/functional.pbs	REVISION=39a71a6460f9342e3e03c3cb5aa1941bd0661915
+356122	witness	zeke	rust/pbs/point_free_counts.pbs	REVISION=39a71a6460f9342e3e03c3cb5aa1941bd0661915,DRIVER=6b00efd76299153c5dcef5f5c47a5e9d8f8019cc

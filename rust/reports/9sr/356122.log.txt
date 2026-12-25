@@ -1,0 +1,10 @@
+Testing 39a71a6460f9342e3e03c3cb5aa1941bd0661915
+Driver 6b00efd76299153c5dcef5f5c47a5e9d8f8019cc
+gpu015
+Python 3.9.25
+Protocol 9sr
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356122.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.03s
+{'old': 392, 'overlap': 17, 'ambiguous': 240, 'new': 231} {}
+exit=0
