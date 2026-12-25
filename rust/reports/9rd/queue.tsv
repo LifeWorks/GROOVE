@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+349470	startup_check	zeke	rust/pbs/regression_round.pbs	REVISION=fb20b0ca16ec2294b9e81fd207adb3ab8fbc7667,STAGE=9qa,MODE=prepare
+349502	totals	zeke	rust/pbs/traffic_change.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,DRIVER=79a15d9e7b8d5e98b30893c5cf53d6ee220f1df7
