@@ -1536,3 +1536,77 @@ fn interleaved_dimer_pools_retain_the_original_point_bond_sequence() {
         assert_eq!(sim.snapshot(), loaded.snapshot());
     }
 }
+
+#[test]
+fn stock_binding_history_requires_a_proven_conversion_on_the_other_pair() {
+    let dir = points("state/reverse");
+    let a = fs::read_to_string(dir.0.join("A.mol")).unwrap();
+    fs::write(dir.0.join("C.mol"), a.replace("Name = A", "Name = C")).unwrap();
+    dir.replace("short.inp", "end molecules", "C : 1\nend molecules");
+    dir.replace("short.inp","end reactions",
+        "observeLabel=net\nB(s~U)+C(s)<->B(s~U!1).C(s!1)\nobserveLabel=bonds\nonRate3Dka=988.19\noffRatekb=1000000\nsigma=2\nend reactions");
+    let coords = dir.0.join("coords");
+    fs::write(
+        &coords,
+        "ATOM      1 COM    A     1      -1.000   0.000   0.000\n\
+        ATOM      2 COM    B     2       1.000   0.000   0.000\n\
+        ATOM      3 COM    C     3       3.000   0.000   0.000\n",
+    )
+    .unwrap();
+    let model = Model::load(dir.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    for seed in 1..=16 {
+        let mut sim = Simulation::with_coordinates(&model, seed, &coords).unwrap();
+        let folder = dir.0.join(format!("step-{seed}"));
+        sim.run_to_with_cpp(1, &folder).unwrap();
+        let path = folder.join("restart.dat");
+        let stream = folder.join("rng_state");
+        let saved = fs::read_to_string(&path).unwrap();
+        if !saved.contains("\n2 0 1 1 P 0\n") {
+            continue;
+        }
+        let (head, tail) = saved
+            .split_once("#All Molecules and coordinates\n")
+            .unwrap();
+        let plain = head
+            .lines()
+            .map(|line| line.split_once(" PC1 ").map_or(line, |(s, _)| s))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let mut rows = tail.lines().map(str::to_string).collect::<Vec<_>>();
+        assert_eq!(rows[10], "1 1");
+        assert!(rows[25..31].iter().all(|row| row == "0"));
+        // The two channels have the same on rate and separation.
+        // Recreate the six pre-resolution rows of B's contact with C.
+        let earlier = rows[10..16].to_vec();
+        rows[25..31].clone_from_slice(&earlier);
+        rows[25] = "1 2".into();
+        let import = |rows: &[String]| {
+            fs::write(
+                &path,
+                format!(
+                    "{plain}\n#All Molecules and coordinates\n{}\n",
+                    rows.join("\n")
+                ),
+            )
+            .unwrap();
+            Simulation::import_cpp_with_rng(&model, &path, &stream)
+        };
+        let mut imported = import(&rows).unwrap();
+        assert_eq!(sim.snapshot(), imported.snapshot());
+        let mut wrong = rows.clone();
+        wrong[29] = "1 0.25".into();
+        assert!(import(&wrong).is_err());
+        rows[10..16].fill("0".into());
+        assert!(import(&rows).is_err());
+        for _ in 1..10 {
+            sim.step().unwrap();
+            imported.step().unwrap();
+            assert_eq!(sim.snapshot(), imported.snapshot());
+        }
+        return;
+    }
+    panic!("missing conversion")
+}

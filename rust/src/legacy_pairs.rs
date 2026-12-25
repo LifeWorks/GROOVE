@@ -386,6 +386,17 @@ struct Points {
     previous: BTreeMap<(usize, usize), [f64; 3]>,
 }
 
+fn fits_bulk_contact(
+    rule: &crate::reaction::PairRule,
+    [distance, weight, survival]: [f64; 3],
+) -> bool {
+    matches!(rule.kernel, crate::pair::Kernel::Bulk(_))
+        && rule
+            .kernel
+            .weighted(distance, weight)
+            .is_ok_and(|event| compatible_survival(false, event.probability(), survival))
+}
+
 impl Points {
     fn encounters(&mut self, rows: &mut Rows<'_>, i: usize, count: usize) -> Result<()> {
         let partners = rows.indices()?;
@@ -755,14 +766,111 @@ impl Points {
         Complexes::build(model, &self.particles, edges)
     }
 
+    // The original writer records encounters before resolving conversions.
+    // Only infer the input state if the saved survival identifies a change
+    // into the current state, distinct from any current-state encounter.
+    fn converted_sites(&self, rules: &PairRules) -> BTreeMap<usize, Option<(usize, usize)>> {
+        let mut changed = BTreeMap::new();
+        for (&(i, j), &values) in &self.previous {
+            if self.slots[i].bond.is_some() || self.slots[j].bond.is_some() {
+                continue;
+            }
+            let (a, b) = (&self.particles[i], &self.particles[j]);
+            if rules
+                .lookup(a, b)
+                .is_some_and(|r| fits_bulk_contact(r, values))
+            {
+                continue;
+            }
+            for r in &rules.entries {
+                let Some(to) = r.state_product else { continue };
+                let (site, catalyst) = if a.matches(to) {
+                    (i, j)
+                } else if b.matches(to) {
+                    (j, i)
+                } else {
+                    continue;
+                };
+                let [first, second] = r.reactants;
+                let (from, other) = if first.kind == to.kind {
+                    (first, second)
+                } else {
+                    (second, first)
+                };
+                if !self.particles[catalyst].matches(other) || !fits_bulk_contact(r, values) {
+                    continue;
+                }
+                if let Some(state) = from.state {
+                    changed
+                        .entry(site)
+                        .and_modify(|e| *e = None)
+                        .or_insert(Some((catalyst, state)));
+                }
+            }
+        }
+        changed
+    }
+
+    // An encounter with a third point can be retired only if both
+    // the conversion and the old binding rule are independently supported.
+    fn inactive_binding(
+        &self,
+        rules: &PairRules,
+        converted: &BTreeMap<usize, Option<(usize, usize)>>,
+        pair: (usize, usize),
+        values: [f64; 3],
+    ) -> bool {
+        let (i, j) = pair;
+        if rules
+            .index(&self.particles[i], &self.particles[j])
+            .is_some()
+        {
+            return false;
+        }
+        let (site, partner) = match (converted.contains_key(&i), converted.contains_key(&j)) {
+            (true, false) => (i, j),
+            (false, true) => (j, i),
+            _ => return false,
+        };
+        let Some((witness, state)) = converted[&site] else {
+            return false;
+        };
+        if witness == partner {
+            return false;
+        }
+        let p = &self.particles[partner];
+        rules
+            .state_index((self.particles[site].kind, state), (p.kind, p.states[0]))
+            .is_some_and(|k| {
+                let old = &rules.entries[k];
+                old.state_product.is_none() && fits_bulk_contact(old, values)
+            })
+    }
+
     fn history(&self, rules: &PairRules, sources: Option<&[usize]>) -> Result<History> {
         if sources.is_some_and(|s| s.len() != self.previous.len()) {
             return Err("PC1 contact list mismatch".into());
         }
+        let converted =
+            if sources.is_none() && rules.contact_switches() && rules.serial_products() > 0 {
+                self.converted_sites(rules)
+            } else {
+                BTreeMap::new()
+            };
         let mut history = History::new();
         for (k, (&(i, j), &[distance, weight, survival])) in self.previous.iter().enumerate() {
             let (a, b) = (&self.particles[i], &self.particles[j]);
             if rules.contact_switches() {
+                if !converted.is_empty()
+                    && self.inactive_binding(
+                        rules,
+                        &converted,
+                        (i, j),
+                        [distance, weight, survival],
+                    )
+                {
+                    continue;
+                }
                 if let Some(event) = rules.contact_history(
                     a,
                     b,
