@@ -1,0 +1,6 @@
+Testing 2bdeb9e075bb7329e7d548606f7b1461ef1635c8
+Driver 1afb144f77e70ccf85724b97a080829944635c2f
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+exit=0
