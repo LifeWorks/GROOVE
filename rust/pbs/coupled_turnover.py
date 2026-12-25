@@ -58,7 +58,8 @@ def counts(folder):
 
 def live(folder):
     lines = (folder/"restart.rsdat").read_text().splitlines()
-    step, version, n, _, issued, *_ = map(int, lines[1].split())
+    _, version, step, n, _, issued, *_ = map(int, lines[1].split())
+    assert step == 10 and 0 <= n <= issued
     assert lines[0].startswith("NERDSS-RS 44 ") and version in (18, 24)
     ids = [int(row.split()[0]) for row in lines[3:3+n]]
     assert len(set(ids)) == n and all(0 <= i < issued for i in ids)

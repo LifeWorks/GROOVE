@@ -1,0 +1,16 @@
+Testing f8db3154bff60ad82bb129324d05fd673a794000
+Driver 35f301c16a92727d55e2ad63e75c799368c35743
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335844.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335844.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.27s
+2 c birth split 123
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335844.bcm11/source/rust/pbs/coupled_turnover.py", line 158, in <module>
+    records.writerow([*case, *run(*case)])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335844.bcm11/source/rust/pbs/coupled_turnover.py", line 107, in run
+    totals = validate(d/"rs", width, site, mode, shared, observations)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335844.bcm11/source/rust/pbs/coupled_turnover.py", line 78, in validate
+    assert n == len(ids)
+AssertionError
+exit=1

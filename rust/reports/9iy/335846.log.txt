@@ -1,0 +1,20 @@
+Testing f8db3154bff60ad82bb129324d05fd673a794000
+Driver 35f301c16a92727d55e2ad63e75c799368c35743
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335846.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335846.bcm11/sphere
+Spherical coupled_turnover from /data/fengs/workspace/BioJazz/GROOVE/target/pbs/311745.bcm11
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335846.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.47s
+2 c birth split 123
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335846.bcm11/source/rust/pbs/coupled_turnover.py", line 158, in <module>
+    records.writerow([*case, *run(*case)])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335846.bcm11/source/rust/pbs/coupled_turnover.py", line 107, in run
+    totals = validate(d/"rs", width, site, mode, shared, observations)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335846.bcm11/source/rust/pbs/coupled_turnover.py", line 77, in validate
+    issued, ids = live(folder)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335846.bcm11/source/rust/pbs/coupled_turnover.py", line 64, in live
+    assert len(set(ids)) == n and all(0 <= i < issued for i in ids)
+AssertionError
+exit=1

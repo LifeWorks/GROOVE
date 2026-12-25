@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+335841	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=f8db3154bff60ad82bb129324d05fd673a794000
+335842	functional	maggard	rust/pbs/functional.pbs	REVISION=f8db3154bff60ad82bb129324d05fd673a794000
+335844	standard	zeke	rust/pbs/site_switch.pbs	REVISION=f8db3154bff60ad82bb129324d05fd673a794000,DRIVER=35f301c16a92727d55e2ad63e75c799368c35743,REFERENCE_JOB=316507.bcm11,SUITE=coupled_turnover
+335845	diagnostic	zeke	rust/pbs/site_switch.pbs	REVISION=f8db3154bff60ad82bb129324d05fd673a794000,DRIVER=35f301c16a92727d55e2ad63e75c799368c35743,REFERENCE_JOB=317429.bcm11,SUITE=coupled_turnover
+335846	sphere	maggard	rust/pbs/site_switch.pbs	REVISION=f8db3154bff60ad82bb129324d05fd673a794000,DRIVER=35f301c16a92727d55e2ad63e75c799368c35743,REFERENCE_JOB=316507.bcm11,SUITE=coupled_turnover,BODY_VOLUME=sphere,SPHERE_JOB=311745.bcm11
