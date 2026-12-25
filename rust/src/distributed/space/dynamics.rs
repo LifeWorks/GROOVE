@@ -10,6 +10,7 @@ use super::*;
 use crate::events::{Action, BondChange};
 use crate::{math::Rng, pair::Kernel, Model, Simulation};
 use continuation::Rates;
+pub(super) use population::list as id_list;
 use population::Population;
 use std::path::Path;
 use switches::Switches;

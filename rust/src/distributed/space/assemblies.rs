@@ -58,6 +58,8 @@ pub struct Assemblies<'a> {
     switches: BTreeMap<String, i64>,
     transitions: Transitions,
     changes: Vec<crate::events::BondChange>,
+    created_ids: Vec<u64>,
+    removed_ids: Vec<u64>,
 }
 
 type Regions = BTreeMap<u64, Vec<Piece>>;
@@ -171,6 +173,8 @@ impl<'a> Assemblies<'a> {
             switches: first
                 .map_or_else(|| Self::empty_switches(model), |s| s.sites.switches.clone()),
             changes: vec![],
+            created_ids: vec![],
+            removed_ids: vec![],
         };
         state.local = state.redistribute(team, parts, step)?;
         Ok(state)

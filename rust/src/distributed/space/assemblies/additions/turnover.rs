@@ -1,6 +1,6 @@
 //! A free rigid body is retired by its owner before the region search.
 //! Every rank obtains the same Poisson count. Exactly one rank places
-//! each new ID. The count and the drawings survive any regional replay.
+//! each new ID. The count and the poses survive any regional replay.
 use super::*;
 use crate::distributed::space::dynamics::{body_births, remove_body};
 use crate::simulation::population::apply_delta;
@@ -23,7 +23,12 @@ impl Assemblies<'_> {
                     .zip(&body.states)
                     .all(|(expected, actual)| expected.is_none_or(|value| value == *actual))
             });
-            !matches || !remove_body(self.seed, self.step, part.id(), probability)
+            if matches && remove_body(self.seed, self.step, part.id(), probability) {
+                self.removed_ids.push(part.id());
+                false
+            } else {
+                true
+            }
         });
         (before - self.local.len()) as u64
     }
@@ -50,6 +55,8 @@ impl Assemblies<'_> {
         &mut self,
         team: &mut E,
     ) -> Result<(u64, u64)> {
+        self.created_ids.clear();
+        self.removed_ids.clear();
         let removed = self.retire_free();
         let n = self
             .model
@@ -65,6 +72,7 @@ impl Assemblies<'_> {
             let added = agreed(team, trials)?;
             self.next_id = end;
             created = added.len() as u64;
+            self.created_ids.extend(added.iter().map(Piece::id));
             self.place_batch(team, added, first)?;
         }
         for (_, label, _, birth) in self.model.rules.population_observations() {

@@ -1,5 +1,6 @@
 //! Merge rigid records one sample at a time. Endpoint identity includes
 //! a site number. Several simultaneous links can share one molecule.
+use super::population::{Edits, Live, SUFFIX};
 use super::{inputs, Result, Write};
 use crate::Input;
 use std::collections::{BTreeMap, BTreeSet};
@@ -66,11 +67,28 @@ struct Sample {
     broken: u64,
 }
 
-fn read_step(files: &mut [Input]) -> Result<Option<(u64, Vec<Sample>)>> {
+fn read_step(
+    files: &mut [Input],
+    mut edits: Option<&mut Edits>,
+    width: &mut Option<usize>,
+) -> Result<Option<(u64, Vec<Sample>)>> {
     let mut samples = vec![];
     let mut step = None;
     for file in files.iter_mut() {
         if let Some(row) = file.next()? {
+            let row = if let Some(delta) = edits.as_deref_mut() {
+                let (counters, sites) = delta
+                    .read(&row)?
+                    .rsplit_once('\t')
+                    .ok_or("missing rigid site count")?;
+                let n = sites.parse::<usize>()?;
+                if n == 0 || width.replace(n).is_some_and(|old| old != n) {
+                    return Err("inconsistent rigid site count".into());
+                }
+                counters
+            } else {
+                &row
+            };
             let v = row
                 .split('\t')
                 .map(str::parse::<u64>)
@@ -106,9 +124,6 @@ fn check_frame(frame: &BTreeMap<u64, Pose>, counts: &[Sample]) -> Result<Links> 
     let mut totals = vec![[0u64; 3]; counts.len()];
     let mut visited = BTreeSet::new();
     let mut links = Links::new();
-    if !frame.keys().copied().eq(0..frame.len() as u64) {
-        return Err("nonconsecutive rigid IDs".into());
-    }
     for (&id, p) in frame {
         totals[p.rank][0] += 1;
         if visited.contains(&id) {
@@ -163,7 +178,7 @@ impl Changes {
         &mut self,
         t: u64,
         counts: &[Sample],
-        identity: &[(usize, usize)],
+        identity: &BTreeMap<u64, (usize, usize)>,
         out: &mut dyn Write,
     ) -> Result<()> {
         let mut ordered = BTreeMap::new();
@@ -182,7 +197,7 @@ impl Changes {
                 }
                 for ((id, site), name) in [(a, na), (b, nb)] {
                     if name.is_empty()
-                        || identity.get(id as usize).is_none_or(|&(_, n)| site >= n)
+                        || identity.get(&id).is_none_or(|&(_, n)| site >= n)
                         || self.labels.entry(id).or_insert_with(|| name.to_owned()) != name
                     {
                         return Err("invalid rigid endpoint identity".into());
@@ -223,11 +238,17 @@ pub(super) fn run(
     mut events: Vec<Input>,
     out: &mut dyn Write,
 ) -> Result<()> {
+    let mut changing = None;
+    let variable = format!("{EVENTS}\tsites{SUFFIX}");
     for file in &mut events {
-        if file.next()?.as_deref() != Some(EVENTS) {
+        let line = file.next()?.ok_or("missing rigid events header")?;
+        let dynamic = line == variable;
+        if (!dynamic && line != EVENTS) || changing.replace(dynamic).is_some_and(|d| d != dynamic) {
             return Err("wrong rigid events header".into());
         }
     }
+    let mut live = changing.unwrap_or(false).then(Live::default);
+    let mut width = None;
     let mut pending = poses
         .iter_mut()
         .map(Input::next)
@@ -246,9 +267,13 @@ pub(super) fn run(
     };
     let mut previous = None;
     let mut latest = None;
-    let mut identity = vec![];
+    let mut identity = BTreeMap::new();
     let mut bonds = 0u64;
-    while let Some((t, counts)) = read_step(&mut events)? {
+    loop {
+        let mut edits = live.as_ref().map(|_| Edits::default());
+        let Some((t, counts)) = read_step(&mut events, edits.as_mut(), &mut width)? else {
+            break;
+        };
         if previous.is_some_and(|last| Some(last) != t.checked_sub(1)) {
             return Err("incomplete rigid event sequence".into());
         }
@@ -275,9 +300,32 @@ pub(super) fn run(
             if !sampled || formed != 0 || broken != 0 {
                 return Err("missing rigid starting frame".into());
             }
-            identity = frame.values().map(|r| (r.kind, r.sites.len())).collect();
+            if live.is_none() {
+                if !frame.keys().copied().eq(0..population) {
+                    return Err("nonconsecutive rigid IDs".into());
+                }
+                identity = frame
+                    .iter()
+                    .map(|(&id, r)| (id, (r.kind, r.sites.len())))
+                    .collect();
+            }
         } else if bonds + formed != current + broken {
             return Err("inconsistent rigid bond accounting".into());
+        }
+        if let (Some(current), Some(delta)) = (&mut live, edits) {
+            let expected = counts
+                .iter()
+                .map(|r| r.particles as usize)
+                .collect::<Vec<_>>();
+            current.apply(&frame, &expected, delta)?;
+            let sites = width.ok_or("missing rigid template width")?;
+            identity = current.ids.iter().map(|&id| (id, (0, sites))).collect();
+            if let Some(log) = &mut changes {
+                if log.links.keys().any(|(id, _)| !current.ids.contains(id)) {
+                    return Err("removed a bound rigid member".into());
+                }
+                log.labels.retain(|id, _| current.ids.contains(id));
+            }
         }
         if population != identity.len() as u64 {
             return Err("unexpected rigid population change".into());
@@ -287,9 +335,9 @@ pub(super) fn run(
         }
         if sampled {
             if !frame
-                .values()
-                .map(|r| (r.kind, r.sites.len()))
-                .eq(identity.iter().copied())
+                .iter()
+                .map(|(&id, r)| (id, (r.kind, r.sites.len())))
+                .eq(identity.iter().map(|(&id, &value)| (id, value)))
             {
                 return Err("rigid particle identity changed".into());
             }

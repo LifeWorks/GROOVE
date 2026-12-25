@@ -228,6 +228,8 @@ impl<'a> Assemblies<'a> {
             switches: Self::empty_switches(writer),
             transitions: Transitions::new(writer, 0),
             changes: vec![],
+            created_ids: vec![],
+            removed_ids: vec![],
         };
         for table in state.transitions.0.iter_mut().flatten() {
             table.last = next()?;

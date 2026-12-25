@@ -65,7 +65,7 @@ impl Assemblies<'_> {
         let error = |e: io::Error| e.to_string();
         let mut positions = open("particles", POSES).map_err(error)?;
         let changing = self.model.bulk_population();
-        let variable = format!("{EVENTS}\tcreated\tremoved");
+        let variable = format!("{EVENTS}\tsites\tallocated\tcreated_ids\tremoved_ids");
         let mut events =
             open("events", if changing { &variable } else { EVENTS }).map_err(error)?;
         let mut traffic=open("traffic","step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns").map_err(error)?;
@@ -109,7 +109,17 @@ impl Assemblies<'_> {
             )
             .map_err(error)?;
             if changing {
-                write!(events, "\t{}\t{}", e.created, e.removed).map_err(error)?;
+                use super::super::dynamics::id_list;
+                let width = self.model.templates[0].sites.len();
+                let edits = |ids: &[u64]| id_list(if t == first { &[] } else { ids });
+                write!(
+                    events,
+                    "\t{width}\t{}\t{}\t{}",
+                    self.next_id,
+                    edits(&self.created_ids),
+                    edits(&self.removed_ids)
+                )
+                .map_err(error)?;
             }
             writeln!(events).map_err(error)?;
             let mut sim = self.simulation(self.seed, &self.local)?;

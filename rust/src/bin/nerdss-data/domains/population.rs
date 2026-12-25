@@ -1,7 +1,7 @@
 //! Track sparse IDs between sampled snapshots from the edit lists,
 //! including intervals during which no point survives.
-use super::{Frame, Result};
-use std::collections::BTreeSet;
+use super::Result;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) const SUFFIX: &str = "\tallocated\tcreated_ids\tremoved_ids";
 
@@ -45,7 +45,12 @@ pub(super) struct Live {
 }
 
 impl Live {
-    pub(super) fn apply(&mut self, frame: &Frame, expected: &[usize], edits: Edits) -> Result<()> {
+    pub(super) fn apply<T>(
+        &mut self,
+        frame: &BTreeMap<u64, T>,
+        expected: &[usize],
+        edits: Edits,
+    ) -> Result<()> {
         let next = edits.next.ok_or("incomplete distributed edit row")?;
         if let Some(prev) = self.next {
             if next < prev || !edits.created.iter().copied().eq(prev..next) {

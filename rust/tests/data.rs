@@ -1330,3 +1330,47 @@ fn distributed_edit_lists_reconstruct_ids_through_unsampled_steps() {
         bad(&dir, &input);
     }
 }
+
+#[test]
+fn merge_rigid_turnover_from_sparse_cuts_through_empty_and_replacement_steps() {
+    let dir = Temp::new();
+    fs::create_dir(dir.0.join("DATA")).unwrap();
+    let poses = "step\tid\tkind\tx\ty\tz\tcomplex\tsites\n";
+    let header = "step\tparticles\tcomplexes\tbonds\tregions\tassociations\tcross\treleases\tmigrated\tmigrated_linked\treplays\tsites\tallocated\tcreated_ids\tremoved_ids\n";
+    let initial = "7\t2\t0\t1\t0\t0\t2\t1,0,0,0,-,-|0,1,0,0,-,-\n";
+    let left = "11\t5\t0\t0\t0\t0\t5\t1,0,0,0,6,1|0,1,0,0,-,-\n";
+    let right = "11\t6\t0\t2\t0\t0\t5\t1,0,0,0,-,-|0,1,0,0,5,0\n";
+    let events = format!(
+        "{header}7\t1\t1\t0\t0\t0\t0\t0\t0\t0\t0\t2\t5\t-\t-\n\
+        8\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t2\t5\t-\t2\n\
+        9\t2\t2\t0\t2\t0\t0\t0\t0\t0\t0\t2\t7\t5,6\t-\n\
+        10\t2\t1\t1\t1\t1\t0\t0\t0\t0\t0\t2\t7\t-\t-\n\
+        11\t2\t1\t1\t1\t0\t0\t0\t0\t0\t0\t2\t7\t-\t-\n"
+    );
+    let bond = "ITR:10,BOND,A,5,0,A,6,1\n";
+    let edits = dir.0.join("events-0.tsv");
+    let actions = dir.0.join("DATA/assoc_dissoc_time_0.dat");
+    fs::write(
+        dir.0.join("particles-0.tsv"),
+        format!("{poses}{initial}{right}{left}"),
+    )
+    .unwrap();
+    fs::write(&edits, &events).unwrap();
+    fs::write(&actions, bond).unwrap();
+    let domains = ["domains", "--ranks", "1", "."];
+    let changes = ["changes", "--ranks", "1", "."];
+    assert_eq!(ok(&dir, &domains), format!("{poses}{initial}{left}{right}"));
+    assert_eq!(ok(&dir, &changes), bond);
+    for invalid in [
+        events.replace("5,6", "2,6"),
+        events.replace("5\t-\t2\n", "5\t-\t4\n"),
+        events.replace("2\t7\t5,6", "3\t7\t5,6"),
+    ] {
+        fs::write(&edits, invalid).unwrap();
+        bad(&dir, &domains);
+        bad(&dir, &changes);
+    }
+    fs::write(&edits, events).unwrap();
+    fs::write(&actions, bond.replace("A,5,0", "A,2,0")).unwrap();
+    bad(&dir, &changes);
+}

@@ -31,7 +31,7 @@ fn sample_position(model: &Model, kind: usize, rng: &mut Stream) -> Vec3 {
     }
 }
 
-fn list(ids: &[u64]) -> String {
+pub(in crate::distributed::space) fn list(ids: &[u64]) -> String {
     if ids.is_empty() {
         return "-".into();
     }
