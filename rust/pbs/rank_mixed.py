@@ -66,7 +66,9 @@ def observe(path, n, start, end, prefix):
     events = [table(path/f"events-{r}.tsv") for r in range(n)]
     data = list(csv.reader(counts))[1:]
     obs = list(csv.DictReader(labels))
-    assert all(len(v)==len(frames) for v in [data,obs,*events])
+    assert all(len(v)==len(frames) for v in [data,*events])
+    # Both writers begin observables at the first nonzero step (#384).
+    assert len(obs)==len(frames)-int(start==0)
     types = "ABCD"[:len(frames[start])]
     assert types in ("AB","ABCD")
     series = list(prefix)
@@ -80,9 +82,12 @@ def observe(path, n, start, end, prefix):
         series.append(int(bool(bonds)))
         assert sum(map(int,data[i][1:]))==len(state)-series[t]
         assert abs(float(data[i][0])-t*1e-7)<1e-15
-        row = obs[i]
-        assert abs(float(row.pop(next(iter(row))))-t*1e-7)<1e-15
-        values = {k.strip():int(v) for k,v in row.items()}
+        values = {}
+        if t:
+            row = obs[i-int(start==0)]
+            assert abs(float(row.pop(next(iter(row))))-t*1e-7)<1e-15
+            values = {k.strip():int(v) for k,v in row.items()}
+            assert "net" in values
         if "bonds" in values:
             assert values["bonds"]==series[t]
         record = [part[i] for part in events]
@@ -159,6 +164,9 @@ def main(shape):
                 shared,values = both[1][name]
                 assert series==values
                 for t,(state,counts,labels) in records.items():
+                    if not t:
+                        assert shared[t]==(state,counts,{}) and not labels
+                        continue
                     initial = int(mode in ("before","lead"))-int("down" in labels)
                     assert shared[t]==(state,counts,{"net":sum(labels.values())+initial}), (case,name,t,labels,shared[t][2])
             f.flush()
