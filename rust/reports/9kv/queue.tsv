@@ -1,0 +1,7 @@
+job	test	queue	script	variables
+345624	edit	zeke	rust/pbs/rigid_regions.pbs	REVISION=ed6d6cf56f61ac7b28b12020c05f5f6c8582f9ad,ADD_POPULATION=1
+345628	short	zeke	rust/pbs/site_switch.pbs	REVISION=ed6d6cf56f61ac7b28b12020c05f5f6c8582f9ad,SUITE=conditional_release,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,COMPACT_CONDITIONS=1
+345636	regions	maggard	rust/pbs/domain_assemblies.pbs	REVISION=ed6d6cf56f61ac7b28b12020c05f5f6c8582f9ad,REGION_CONDITIONS=1,COMPACT_CONDITIONS=1
+345641	full	zeke	rust/pbs/site_switch.pbs	REVISION=ed6d6cf56f61ac7b28b12020c05f5f6c8582f9ad,SUITE=conditional_release,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11
+345643	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=ed6d6cf56f61ac7b28b12020c05f5f6c8582f9ad
+345644	functional	craven	rust/pbs/functional.pbs	REVISION=ed6d6cf56f61ac7b28b12020c05f5f6c8582f9ad

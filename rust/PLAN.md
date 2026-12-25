@@ -225,14 +225,20 @@ and 551 tables at `0e94f674`. Retain the failure of 344144 for #319.
 1,188 continuations with 9ka, 9kd and 9kg. Include the fix in the
 next common version. [9kr](reports/9kr/README.md) adds two soluble
 partners and two sites on each track. Keep the 163/192 comparison
-and two rejected imports. Replay immediately before all 29 initial
-differences to separate incoming state differences from a new branch.
+and two rejected imports. [9kt](reports/9kt/README.md) reproduced
+the Rust path over 616 frames from the preceding cuts. Keep all 29
+conflicting starts and all 29 already divergent following cuts for #80.
 [9ku](reports/9ku/README.md) resolves the additional two-site histories
 at #320 against adjacent revisions, independent calculations and both
 serial references. Keep 344262 and its original 47 differences. For the
 next round use 9ku/after for the 9jn_two component table and preserve
 the original interval summaries. Retain #214 and #321. The tests at
 `31fb2db3` include 807 serial, 697 functional and 27 turnover checks.
+[9kv](reports/9kv/README.md) adds rate-only conditions for two-site
+bulk partners. Retain both spellings, 120 distributed intervals and
+the #323 correction at `af17b00b` (809 serial, 699 functional).
+For #322 keep 345376's incomplete worker table and isolate changes to
+release and encounter history before updating the exact serial digest.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

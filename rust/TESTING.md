@@ -6949,3 +6949,34 @@ step and serial tables. The other two jobs check the public simulation
 and addition paths. For fresh simulations see the [before and after
 commands](reports/9ku/queue.tsv) and [serial controls](reports/9ku/control/queue.tsv).
 The latter require the 344512 and 344524 inputs and C++ 316507 and 311745.
+
+## Crowded fiber release cuts
+
+Use [the saved 9kt inputs](reports/9kt/README.md) to reproduce the three
+cuts for every first difference in 9kr. Pick an available queue for
+each command using the current allocations and eligible backlog.
+
+```bash
+REV=0e94f674bb970bbbe1104bd624882addc7907991
+DRIVER=fc68d7eadb574bc51334fd741c7c7e42c783b2f1
+qsub -q "$QUEUE" -v REVISION="$REV",DRIVER="$DRIVER",BRANCH_REPLAY=1 rust/pbs/fiber_branch.pbs
+```
+
+After PBS completes, compare `cuts.tsv`, `branches.tsv` and `frames.tsv`
+in its result directory with the three tracked tables in `rust/reports/9kt`.
+
+## Two-site conditional geometry
+
+Use the corrected test at `af17b00b`. The full and compact 144-row
+tables must both equal 9ja. Compare the distributed table to 9jb,
+including the migration, generator and observation checks in the driver.
+
+```bash
+REV=af17b00b23d6f5b082aec854390bf509edf9bc38
+ARGS=REVISION="$REV",SUITE=conditional_release,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11
+qsub -q "$QUEUE" -v "$ARGS" rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v "$ARGS",COMPACT_CONDITIONS=1 rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v REVISION="$REV",REGION_CONDITIONS=1,COMPACT_CONDITIONS=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$REV",ADD_POPULATION=1 rust/pbs/rigid_regions.pbs
+python3 -B rust/reports/9kv/check.py | diff -u rust/reports/9kv/summary.tsv -
+```

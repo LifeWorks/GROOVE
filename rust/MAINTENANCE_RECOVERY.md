@@ -353,6 +353,17 @@ tail target/pbs/336508.bcm11/job.log
 已通过 345130、345138、345149、345159、345169。新一轮 9jn_two 用
 `9ku/after/turnover_components.tsv`，保留 9jn 原表、第五轮差异与修正来源。
 
+12 月 25 日 00:27 CST。当前已验证的测试提交是
+`af17b00b23d6f5b082aec854390bf509edf9bc38`，求解器是 `ed6d6cf5`。
+[9kt](reports/9kt/README.md) 和 [9kv](reports/9kv/README.md) 已核对。
+运行 `python3 -B rust/reports/9kv/check.py | diff -u rust/reports/9kv/summary.tsv -`。
+9kq 仍在执行，245 项以后的结果以实时队列和
+[清单](reports/9kq/queue.tsv) 为准。保留 344144、344262、345376。
+继续 9kw 对照 #308 前后的逐行变化，单独查 #309 的短时历史。
+按 9kq 协议做完整回放并保留差异。新一轮应含 #319、#320、#322、
+#323 的修正、9jq 的最终重放和 9kt 的三个切点。保留 #101、P0–P11
+和未完成模块，继续推迟 #98、#102。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

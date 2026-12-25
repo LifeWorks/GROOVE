@@ -481,13 +481,13 @@ cp "$d/cycle.inp" "$work/"
 cmp "$work/full/restart.rsdat" "$work/second/restart.rsdat"
 ```
 
-For a bulk assembly, a listed auxiliary site must be free unless it carries `!*`, in which case it must be occupied. An omitted site can be in either state. Write the same site list in the product and add `!1` to just the active site. The first declaration defines the product geometry. For a single type with three or more sites, a later conditional variant of the same active pair may supply only rates and inherit the geometry, label and loop settings. All variants of one product need the same off rate. Duplicate conditions and overlaps with incompatible association rates or loop probabilities are rejected. Interchangeable endpoints are tested in both orders.
+For a bulk assembly, a listed auxiliary site must be free unless it carries `!*`, in which case it must be occupied. An omitted site can be in either state. Write the same site list in the product and add `!1` to just the active site. The first declaration defines the product geometry. A later conditional variant of the same active pair may supply only rates and inherit the geometry, observation label and loop settings. This includes [two-site bulk partners](reports/9kv/README.md) in either order. Repeat any catalytic rate and coupled action on each branch. Population sampling uses the first off rate. Later rates must match it within 1% and an initial zero requires an exact match. Duplicate conditions and overlaps with incompatible association rates or loop probabilities are rejected. Interchangeable endpoints are tested in both orders.
 
 ```bash
 target/debug/nerdss-rs -f sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms.inp --check
 ```
 
-This sample combines 45 declarations into six bound products and one shared observable. Two-site bulk templates still require full declarations. Auxiliary conditions are unavailable for membrane networks.
+This sample combines 45 declarations into six bound products and one shared observable. The first condition must supply full geometry. Auxiliary conditions are unavailable for membrane networks.
 
 Use `observeLabel` for reversible point pairs and site networks to count current bonds across rules sharing a label. The output file `observables_time.dat` contains time and one column per label in lexical order. With no labels the writer creates an empty file. The serial writer includes the zero-time row for one label and omits it for multiple labels. A segment starting later includes the current counts at its first sample. Release decrements this count. The cumulative association event count remains unchanged. Native v7 stores the rank of each site per particle in place of the two-site order flag. Released sites move to the end of the free list. Restore checks the permutation and the full right-handed template frame, including unused sites.
 
@@ -2213,7 +2213,10 @@ of transfer occur, with at least one free step between partners.
 With [two axial sites per track](reports/9kr/README.md), the native
 splits agree in all 192 cases. In 29 of the C++ starts a release
 exposes a conflicting pair. Two incoming checkpoints still have such
-a pair and are rejected. Use the native checkpoint for exact recovery.
+a pair and are rejected. [Cuts around the first difference](reports/9kt/README.md)
+reproduce the Rust path from the previous step for all 29 cases.
+At the next step the incoming C++ state has already diverged.
+Use the native checkpoint for exact recovery.
 Axial particles stay on their own tracks. Rotation and zero-radius
 reactions remain unsupported.
 
