@@ -1,0 +1,47 @@
+Testing d961a139e4138f7671f91d57e33e93c5c825f90e
+Driver d583b4efe30d2baec5f1acea06db5ab1d2e2177f
+n051
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.19s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.99s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.35s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.55s
+box-catalystforward-1 original complete
+box-catalystforward-2 original complete
+box-catalystforward-3 original complete
+box-catalystforward-4 original complete
+box-catalystreverse-1 original complete
+box-catalystreverse-1 both complete
+box-catalystreverse-1 back complete
+box-catalystreverse-2 original complete
+box-catalystreverse-2 both complete
+box-catalystreverse-2 back complete
+box-catalystreverse-3 original complete
+box-catalystreverse-3 both complete
+box-catalystreverse-3 back complete
+box-catalystreverse-4 original complete
+box-catalystreverse-4 both complete
+box-catalystreverse-4 back complete
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust/pbs/rank_surface_rates.py", line 91, in <module>
+    main(Path(tmp), face, out_file)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust/pbs/rank_surface_rates.py", line 80, in main
+    records = check(src, case, face, kind, mode, out, stream)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust/pbs/rank_surface_rates.py", line 64, in check
+    return merged_labels(common)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357760.bcm11/source/rust/pbs/rank_surface_rates.py", line 21, in merged_labels
+    assert values["net"] - values.get("down", 0) == int(counts[-1]), (step, counts, labels)
+AssertionError: (1, ['1e-07', '1', '0', '1'], {'down': 1, 'net': 1})
+exit=1

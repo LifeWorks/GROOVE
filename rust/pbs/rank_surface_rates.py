@@ -12,13 +12,17 @@ from point_surface_stages import KINDS, prepare
 MODES = ("original", "both", "back")
 
 
-def merged_labels(records):
+def merged_labels(records, kind):
     result = {}
     for step, (state, counts, labels) in records.items():
         values = dict(labels)
         if "up" in labels:
             values["net"] = values.pop("up") - values.pop("back")
-        assert values["net"] - values.get("down", 0) == int(counts[-1]), (step, counts, labels)
+        # The free P -> U label starts at the initial number of B copies.
+        assert ("down" in values) == (kind in ("before", "after"))
+        returns = values["down"] - 1 if "down" in values else 0
+        assert returns >= 0
+        assert values["net"] - returns == int(counts[-1]), (step, counts, labels)
         result[step] = (state, counts, values)
     return result
 
@@ -61,7 +65,7 @@ def check(src, case, face, kind, mode, out, stream):
         out.writerow([face, case, mode, name, start, end, n, workers, int(balance), *details])
         stream.flush()
     assert len(common) == 10
-    return merged_labels(common)
+    return merged_labels(common, kind)
 
 
 def main(root, face, stream):
