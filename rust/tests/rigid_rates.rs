@@ -280,20 +280,26 @@ fn rate_only_conditions_share_the_product_across_partner_order_and_edits() {
                 let b = rate(tmp, "reopen-ac", AC, "100", "0");
                 let model = load(tmp, &[&a, &b]);
                 let mut restored = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
-                let exported = Simulation::import_cpp_with_rng(
+                let mut exported = Simulation::import_cpp_with_rng(
                     &model,
                     cut.join("restart.dat"),
                     cut.join("rng_state"),
                 )
                 .unwrap();
                 assert!(restored.links().eq(exported.links()));
-                restored
-                    .run_to(10, tmp.0.join(format!("{seed}-resumed")))
-                    .unwrap();
-                sim.run_to(10, tmp.0.join(format!("{seed}-direct")))
-                    .unwrap();
+                // The original input does not set RNGwrite. Request the
+                // paired generator explicitly for every comparison (#323).
+                for (tag, state) in [
+                    ("resumed", &mut restored),
+                    ("imported", &mut exported),
+                    ("direct", &mut sim),
+                ] {
+                    state
+                        .run_to_with_cpp(10, tmp.0.join(format!("{seed}-{tag}")))
+                        .unwrap();
+                }
             }
-            for suffix in ["cut", "resumed", "direct"] {
+            for suffix in ["cut", "resumed", "imported", "direct"] {
                 for name in [
                     "copy_numbers_time.dat",
                     "trajectory.xyz",
