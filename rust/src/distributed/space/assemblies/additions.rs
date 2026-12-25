@@ -126,3 +126,34 @@ impl<'a> Assemblies<'a> {
         Err("failed to place non-overlapping distributed rigid sites".into())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::super::super::tests::One;
+    use super::*;
+
+    #[test]
+    fn conflicting_added_sites_redraw_the_later_member_once_and_preserve_both_old_poses() {
+        let model = Model::load("tests/fixtures/sites/replay/model.inp").unwrap();
+        let mut source = Simulation::new(&model, 123).unwrap();
+        // Align the old c sites and the new q site exactly. The old
+        // members are fixed and both ask the same new member to move.
+        for (i, p) in source.particles.iter_mut().enumerate() {
+            p.center = p.offsets[usize::from(i == 2)].map(|v| -v);
+        }
+        let state =
+            Assemblies::from_simulation(&model, [1; 3], &mut One, 123, Some(&source)).unwrap();
+        let mut regions = state.group_pieces(&mut One, false).unwrap();
+        assert_eq!(regions.len(), 1);
+        let expected = state.draw(2, 0, &source.particles[2].states, 1).unwrap();
+        assert!(state.retry_batch(&mut regions, 2, 1).unwrap());
+        let pieces = &regions[&0];
+        for (old, part) in source.particles.iter().zip(pieces).take(2) {
+            assert_eq!(old.center, part.anchor());
+            assert_eq!(old.offsets, part.particles[0].offsets);
+        }
+        assert_eq!(pieces[2].anchor(), expected.center);
+        assert_eq!(pieces[2].particles[0].offsets, expected.offsets);
+        assert!(!state.retry_batch(&mut regions, 2, 2).unwrap());
+    }
+}
