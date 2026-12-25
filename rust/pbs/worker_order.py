@@ -36,13 +36,18 @@ def edges(path):
     assert lines[0].startswith(b"NERDSS-RS 13 ")
     _, step, _, _, n, size, _, _ = map(int, lines[1].split())
     assert step == 10 and n == 26
+    body = b"".join(lines[1:])
+    value = 0xcbf29ce484222325
+    for byte in body:
+        value = ((value ^ byte) * 0x100000001b3) % (1 << 64)
+    assert lines[0] == f"NERDSS-RS 13 {value:016x}\n".encode()
     cut = 3+n
     block = lines[cut:cut+size]
     lines[cut:cut+size] = sorted(block)
-    return block, b"".join(lines)
+    return block, b"".join(lines[1:])
 
 
-def compare(archive, task, reports, src, out):
+def compare(archive, task, reports, src, out, tails):
     group, scenario, part = task
     paths = []
     for job, row in zip(GROUPS[group], reports):
@@ -65,10 +70,13 @@ def compare(archive, task, reports, src, out):
         assert b" PB1 " not in raw
         assert raw.replace(line, line[:-1]+marker+b"\n") == (new/"restart.dat").read_bytes()
         marker = marker.decode().strip()
-        ok = diff == ["restart.dat"]
+        for folder in (old, new):
+            assert (folder/"restart.dat").read_bytes() == (folder/"RESTARTS/restart3.dat").read_bytes()
+        ok = diff == ["RESTARTS/restart3.dat", "restart.dat"]
     else:
         assert part in ("imported", "return")
         tail = new.parent/"tail"/"restart.rsdat"
+        assert sha256(tail.read_bytes()).hexdigest() == tails[scenario]
         archive(tail)
         prior, x = edges(old/"restart.rsdat")
         current, y = edges(new/"restart.rsdat")
@@ -97,6 +105,8 @@ def verify(src, dest, archive):
                 archive(path)
                 tables.append(read(path))
             assert len(tables[0]) == len(tables[1])
+            tails = {"-".join(a[k] for k in ("mode", "case", "seed", "order")): a["restart_sha256"]
+                     for a in tables[1] if a["part"] == "tail"}
             for a, b in zip(*tables):
                 totals["rows"] += 1
                 if a == b:
@@ -105,7 +115,7 @@ def verify(src, dest, archive):
                 name = "-".join(a[k] for k in ("mode", "case", "seed", "order"))
                 key = (group, name, a["part"])
                 totals[a["part"]] += 1
-                if not compare(archive, key, [a,b], src, out):
+                if not compare(archive, key, [a,b], src, out, tails):
                     totals["unexpected"] += 1
     print(totals)
     assert totals == {"rows":3168, "split":62, "cut":62, "return":6, "imported":6}
@@ -124,4 +134,20 @@ def capture(src, dest):
 
 if __name__ == "__main__":
     assert __debug__
-    capture(Path(sys.argv[2]), Path(sys.argv[1]))
+    if sys.argv[2] == "--replay":
+        from tempfile import TemporaryDirectory
+        dest = Path(sys.argv[1])
+        repo = Path("rust/reports/9th")
+        with TemporaryDirectory(dir="/tmp") as tmp, ZipFile(repo/"proof.zip") as z:
+            src = Path(tmp)
+            z.extractall(src)
+            used = set()
+            verify(src, dest, lambda p: used.add(p.relative_to(src).as_posix()))
+            assert len(used) == len(z.namelist()) and used == set(z.namelist())
+            print("verified", len(used), "archived worker files")
+            for group, jobs in GROUPS.items():
+                (dest/(group+".tsv")).write_bytes((src/f"{jobs[1]}.bcm11"/"workers.tsv").read_bytes())
+        for initial, final in zip(read(repo/"edits.tsv"), read(dest/"edits.tsv")):
+            assert {k for k in initial if initial[k] != final[k]} <= {"normalized", "ok"}
+    else:
+        capture(Path(sys.argv[2]), Path(sys.argv[1]))
