@@ -249,7 +249,7 @@ impl Simulation<'_> {
                     // A competing conversion can retire the active plane
                     // state after this list was built. The remaining
                     // partner still sweeps against its original radius.
-                    let source = if self.model.state_plane() {
+                    let source: &Self = if self.model.state_plane() {
                         before
                     } else {
                         self
