@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+347154	label	zeke	1	zeke	1	178	192	0	5	resource-match
+347154	label	zeke	1	craven	3	328	384	0	14	resource-match
+347154	label	zeke	1	maggard	4	622	768	0	7	resource-match
+347154	label	zeke	1	capybara	3	384	512	0	1	resource-match
+347154	label	zeke	1	kevlishvili	1	32	96	2	8	resource-match

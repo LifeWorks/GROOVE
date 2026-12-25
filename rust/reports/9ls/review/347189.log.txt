@@ -1,0 +1,47 @@
+Testing 48ac2da162531006130cc889102bac54294eae2a
+Driver 5675d7a8a931a074243741be4a6f65eb4f9ef363
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347189.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347189.bcm11/source/rust)
+error[E0382]: borrow of moved value: `self`
+   --> rust/src/assembly/cluster.rs:252:37
+    |
+225 |         &mut self,
+    |         --------- move occurs because `self` has type `&mut simulation::Simulation<'_>`, which does not implement the `Copy` trait
+...
+232 |         for i in 0..lists.len() {
+    |         ----------------------- inside of this loop
+...
+238 |             for &j in &members {
+    |             ------------------ inside of this loop
+239 |                 done[j] = true;
+240 |                 for &visit in &lists[j].pairs {
+    |                 ----------------------------- inside of this loop
+...
+252 |                     let source = if self.model.state_plane() {
+    |                                     ^^^^^^^^^^ value borrowed here after move
+...
+255 |                         self
+    |                         ---- value moved here, in previous iteration of loop
+    |
+note: verify that your loop breaking logic is correct
+   --> rust/src/assembly/cluster.rs:234:17
+    |
+232 |         for i in 0..lists.len() {
+233 |             if done[i] {
+234 |                 continue;
+    |                 ^^^^^^^^ this `continue` advances the loop at line 232
+...
+238 |             for &j in &members {
+239 |                 done[j] = true;
+240 |                 for &visit in &lists[j].pairs {
+241 |                     let Visit::Reaction(key, _, _) = visit else {
+242 |                         continue;
+    |                         ^^^^^^^^ this `continue` advances the loop at line 240
+...
+247 |                         continue;
+    |                         ^^^^^^^^ this `continue` advances the loop at line 240
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `nerdss-rs` (lib) due to 1 previous error
+exit=101

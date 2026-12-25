@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+347135	ordered	zeke	rust/pbs/rigid_regions.pbs	REVISION=5604e8a1dd27ff1f9a46f3d6e7bea93691abb0ce,PLANE_RATES=1
+347142	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=5604e8a1dd27ff1f9a46f3d6e7bea93691abb0ce
+347144	functional	zeke	rust/pbs/functional.pbs	REVISION=5604e8a1dd27ff1f9a46f3d6e7bea93691abb0ce

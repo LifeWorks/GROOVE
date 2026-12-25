@@ -1,0 +1,3 @@
+edit	cases	v49	native	serial	initial	terminal	old_import_fail	import_ok	return_ok
+slow	60	24	240	240	12	12	60	60	120
+stop	60	0	240	240	12	12	60	60	120

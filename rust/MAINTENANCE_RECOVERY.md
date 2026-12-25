@@ -456,6 +456,13 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 当前显式膜多催化实现为 `4b79270d295052112ab2bdf9c96cca4dbc7ad5e4`，
 347092 的 7 项定向测试通过，查看 9ln 回执并继续原版导入和返回。
 
+[9ln 至 9lr](STATUS.md#9ln-至-9lr-显式膜多个催化模板) 的完整列表
+修正为 `5604e8a1dd27ff1f9a46f3d6e7bea93691abb0ce`，共享标签修正为
+`7a43552ed1b1d8bc1acc9a6de1e3a1c79bd1bd67`。见[复跑步骤](TESTING.md#several-catalysts-on-the-plane)。
+保留 #340–#344 的原始失败。347175 和 347176 每个有效 9 行，
+继续 9ls/ci，核对 `SUITE=plane_multi` 的 slow 和 stop 各 54 例。
+9lf 第四批 347177 已复核 234 项，后续先查看增量台账。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

@@ -2134,6 +2134,21 @@ the conditions. See the [exchange results](reports/9bl/README.md).
 
 `sample_inputs/enzyme/parms_clat_enzyme.inp` uses a plane point with two ordered states. The initial state can bind the three-site adapter or change state in a collision with the fourth type. Only a free plane site can change state. The collision aligns the two components and restores their joint center of mass in the plane. Both components skip further movement during that step. The contact leaves no bond, contributes no association event and has no bound-product column in the copy table. The state observable counts converted plane points.
 
+Several soluble catalyst types can act on the same planar state.
+Declare them after the plane, adapter and six-site partner. Each
+catalyst has two opposed sites. Declare one reversible bond with the
+adapter's side site and one irreversible encounter with the free plane
+point. Each conversion has its own on-rate. Reuse an observable name
+to combine counts, choose different names for separate counters or omit
+a label to count only the final particle states. If a bond uses the
+same name, its current occupancy contributes to that observable as well.
+
+With multiple catalysts, native checkpoints use the existing v44
+counter table around v19 or v49 whenever conversions have labels.
+The serial template stores all applicable conversion indices in
+declaration order. See [the ordered-index checks](reports/9lp/README.md)
+and [the combined-label case](reports/9lq/README.md).
+
 To change a rate at a restart on [an explicit plane](reports/9lc/README.md),
 repeat the original expression. For a reversible reaction supply
 the complete on and off rates. For the one-way state conversion use

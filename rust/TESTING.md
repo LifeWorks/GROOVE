@@ -7162,3 +7162,21 @@ solver=a6d5e6036a7b36a1aec61d95c9597e22e1d8ee6f
 qsub -q "$Q" -v REVISION=$solver rust/pbs/legacy_domains.pbs
 python3 -B rust/reports/9lm/check.py | diff -u rust/reports/9lm/summary.tsv -
 ```
+
+## Several catalysts on the plane
+
+Use [queue selection](#queue-selection) for each job. Preserve the
+316507 reference digest in the log. Compare every field of the resulting
+`plane_catalysts.tsv` with the corresponding [corrected table](reports/9lp/review).
+Keep [#341](reports/9lo/README.md) and [#342](reports/9lq/README.md)
+with their original versions.
+
+```bash
+solver=5604e8a1dd27ff1f9a46f3d6e7bea93691abb0ce
+driver=cf8306c7fc624aef1bcc3bd2622b7ac3726a7e91
+qsub -q "$Q" -v REVISION=$solver,PLANE_RATES=1 rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_catalysts,PLANE_EDIT=slow,REFERENCE_JOB=316507.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_catalysts,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9lp/check.py | diff -u rust/reports/9lp/summary.tsv -
+qsub -q "$Q" -v REVISION=7a43552ed1b1d8bc1acc9a6de1e3a1c79bd1bd67,PLANE_RATES=1 rust/pbs/rigid_regions.pbs
+```
