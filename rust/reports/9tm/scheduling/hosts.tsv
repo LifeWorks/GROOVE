@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+358403	catalyst	capybara	n049	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
+358410	substrate	capybara	n050	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
+358419	sheet	capybara	n051	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
