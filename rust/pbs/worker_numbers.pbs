@@ -1,0 +1,34 @@
+#!/bin/bash
+#PBS -N groove-id-chk
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+python3 -V
+git archive "$driver" rust/pbs/{worker_numbers.py,worker_numbers.pbs,point_workers.py,point_inputs.py,site_switch.py} \
+    rust/reports/{9ra,9ta}/tables.tsv rust/reports/9us/protocol.md |tar -xf - -C "$run/source"
+origin="$PBS_O_WORKDIR/target/pbs"
+if [[ ${REPLAY:-0} == 1 ]]; then
+    git archive "$driver" rust/reports/9us/{changes.tsv,proof.zip} |tar -xf - -C "$run/source"
+    origin=--replay
+fi
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -Bu rust/pbs/worker_numbers.py "$run" "$origin"
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo exit=0
