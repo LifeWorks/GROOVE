@@ -1,0 +1,41 @@
+Testing d7c8d7245e41b94c25623f5d24ec7522222f85ba
+Driver a9e4dafdda56e2dfc86828dc5d99603449e1ccb2
+n050
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356889.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.99s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356889.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.92s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356889.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356889.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.53s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356889.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356889.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.59s
+box-catalystforward-1 complete
+box-catalystforward-2 complete
+box-catalystforward-3 complete
+box-catalystforward-4 complete
+box-catalystreverse-1 complete
+box-catalystreverse-2 complete
+box-catalystreverse-3 complete
+box-catalystreverse-4 complete
+box-catalystmirror-1 complete
+box-catalystmirror-2 complete
+box-catalystmirror-3 complete
+box-catalystmirror-4 complete
+box-catalystbefore-1 complete
+box-catalystbefore-2 complete
+box-catalystbefore-3 complete
+box-catalystbefore-4 complete
+box-catalystafter-1 complete
+box-catalystafter-2 complete
+box-catalystafter-3 complete
+box-catalystafter-4 complete
+exit=0

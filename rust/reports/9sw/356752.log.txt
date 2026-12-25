@@ -1,0 +1,54 @@
+Testing d7c8d7245e41b94c25623f5d24ec7522222f85ba
+Driver 6f7aeb0979b176f33592458a923fe45300e1b812
+gpu015
+Python 3.9.25
+Protocol 9sv
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356752.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.24s
+box-catalystforward-1 {}
+box-catalystforward-2 {}
+box-catalystforward-3 {}
+box-catalystforward-4 {}
+box-catalystreverse-1 {}
+box-catalystreverse-2 {}
+box-catalystreverse-3 {'nerdss-rs: overlapping free pair': 1}
+box-catalystreverse-4 {'nerdss-rs: overlapping free pair': 1}
+box-catalystmirror-1 {'nerdss-rs: C++ site partner or rule index mismatch': 10}
+box-catalystmirror-2 {'nerdss-rs: C++ site partner or rule index mismatch': 10}
+box-catalystmirror-3 {'nerdss-rs: C++ site partner or rule index mismatch': 10}
+box-catalystmirror-4 {'nerdss-rs: C++ site partner or rule index mismatch': 10}
+box-catalystbefore-1 {}
+box-catalystbefore-2 {}
+box-catalystbefore-3 {'nerdss-rs: overlapping free pair': 1}
+box-catalystbefore-4 {}
+box-catalystafter-1 {}
+box-catalystafter-2 {}
+box-catalystafter-3 {'nerdss-rs: overlapping free pair': 1}
+box-catalystafter-4 {}
+box-substrateforward-1 {}
+box-substrateforward-2 {}
+box-substrateforward-3 {}
+box-substrateforward-4 {}
+box-substratereverse-1 {'nerdss-rs: overlapping free pair': 1}
+box-substratereverse-2 {}
+box-substratereverse-3 {'nerdss-rs: overlapping free pair': 1}
+box-substratereverse-4 {'nerdss-rs: overlapping free pair': 1}
+box-substratemirror-1 {'nerdss-rs: C++ site partner or rule index mismatch': 10}
+box-substratemirror-2 {'nerdss-rs: C++ site partner or rule index mismatch': 10}
+box-substratemirror-3 {'nerdss-rs: C++ site partner or rule index mismatch': 10}
+box-substratemirror-4 {'nerdss-rs: C++ site partner or rule index mismatch': 10}
+box-substratebefore-1 {}
+box-substratebefore-2 {}
+box-substratebefore-3 {'nerdss-rs: overlapping free pair': 1}
+box-substratebefore-4 {}
+box-substrateafter-1 {}
+box-substrateafter-2 {}
+box-substrateafter-3 {'nerdss-rs: overlapping free pair': 1}
+box-substrateafter-4 {}
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356752.bcm11/source/rust/pbs/point_surface_exchange.py", line 66, in <module>
+    main(Path(tmp), f, g)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356752.bcm11/source/rust/pbs/point_surface_exchange.py", line 61, in main
+    assert not failures, failures
+AssertionError: Counter({'nerdss-rs: C++ site partner or rule index mismatch': 80, 'nerdss-rs: overlapping free pair': 9})
+exit=1

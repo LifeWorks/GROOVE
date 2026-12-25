@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+357040	exchange	capybara	rust/pbs/point_sheet_exchange.pbs	REVISION=d7c8d7245e41b94c25623f5d24ec7522222f85ba,DRIVER=19dd3d5ca1573efcfe9ce13051d30d6f7dc26f8c

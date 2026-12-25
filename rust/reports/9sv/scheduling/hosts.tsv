@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+356630	space	capybara	n049	126	select=1:ncpus=16:mpiprocs=16:mem=8gb
+356641	functional	capybara	n050	124	select=1:ncpus=4:mem=10gb
+356690	exchange	capybara	n049	126	select=1:ncpus=2:mem=5gb

@@ -1,0 +1,4 @@
+group	rows	exact	site	overlap	ambiguous	fresh_state	fresh_pose	fresh_labels	fresh_associations	fresh_rng	tail	state	pose	labels	associations	rng
+mirror	80	0	80	0	0	0	8	24	80	10	0	0	0	0	0	0
+mixed	320	311	0	9	0	216	114	166	320	116	1390	1174	645	1116	1390	656
+sheet	160	139	0	19	2	146	79	142	160	79	612	583	375	577	612	375

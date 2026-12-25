@@ -1,0 +1,54 @@
+Testing 2b4dc25e46f609fc18525697edc5560f950c2191
+Driver 6f7aeb0979b176f33592458a923fe45300e1b812
+n049
+Python 3.9.25
+Protocol 9sv
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356690.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.25s
+box-catalystforward-1 {'nerdss-rs: expected a reversible site rule and positive displacement scale': 10}
+box-catalystforward-2 {'nerdss-rs: expected a reversible site rule and positive displacement scale': 10}
+box-catalystforward-3 {'nerdss-rs: expected a reversible site rule and positive displacement scale': 10}
+box-catalystforward-4 {'nerdss-rs: expected a reversible site rule and positive displacement scale': 10}
+box-catalystreverse-1 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystreverse-2 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystreverse-3 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystreverse-4 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystmirror-1 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystmirror-2 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystmirror-3 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystmirror-4 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystbefore-1 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystbefore-2 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystbefore-3 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystbefore-4 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystafter-1 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystafter-2 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystafter-3 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-catalystafter-4 {'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 10}
+box-substrateforward-1 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substrateforward-2 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substrateforward-3 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substrateforward-4 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratereverse-1 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratereverse-2 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratereverse-3 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratereverse-4 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratemirror-1 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratemirror-2 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratemirror-3 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratemirror-4 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratebefore-1 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratebefore-2 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratebefore-3 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substratebefore-4 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substrateafter-1 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substrateafter-2 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substrateafter-3 {'nerdss-rs: unsupported stateful planar particle': 10}
+box-substrateafter-4 {'nerdss-rs: unsupported stateful planar particle': 10}
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356690.bcm11/source/rust/pbs/point_surface_exchange.py", line 66, in <module>
+    main(Path(tmp), f, g)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/356690.bcm11/source/rust/pbs/point_surface_exchange.py", line 61, in main
+    assert not failures, failures
+AssertionError: Counter({'nerdss-rs: unsupported stateful planar particle': 200, 'nerdss-rs: expected isotropic 3D bodies with 2 to 64 sites': 160, 'nerdss-rs: expected a reversible site rule and positive displacement scale': 40})
+exit=1

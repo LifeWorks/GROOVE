@@ -1,0 +1,401 @@
+case	step	bound	own	read	cut	native	recut	live	peak_error	state	pose	labels	associations	rng	final_sha256	reason
+box-catalystforward-1	1	0	1	1	1	1	1	0	1.1102230246251565e-15	9	9	9	9	9	7ad30e63f127efa4bb113033223c3012384d9c28121569b0915c20196107f098	-
+box-catalystforward-1	2	0	1	1	1	1	1	0	1.1102230246251565e-15	8	8	8	8	8	7ad30e63f127efa4bb113033223c3012384d9c28121569b0915c20196107f098	-
+box-catalystforward-1	3	0	1	1	1	1	1	0	1.1102230246251565e-15	7	7	7	7	7	7ad30e63f127efa4bb113033223c3012384d9c28121569b0915c20196107f098	-
+box-catalystforward-1	4	0	1	1	1	1	1	0	0.0	6	6	6	6	6	9ca2a5d81f3b8dcea931f1cb84fde596d649ddf802ea71b636c85c69f03e1d13	-
+box-catalystforward-1	5	0	1	1	1	1	1	0	0.0	5	5	5	5	5	9ca2a5d81f3b8dcea931f1cb84fde596d649ddf802ea71b636c85c69f03e1d13	-
+box-catalystforward-1	6	0	1	1	1	1	1	0	0.0	4	4	4	4	4	9ca2a5d81f3b8dcea931f1cb84fde596d649ddf802ea71b636c85c69f03e1d13	-
+box-catalystforward-1	7	0	1	1	1	1	1	0	0.0	3	3	3	3	3	9ca2a5d81f3b8dcea931f1cb84fde596d649ddf802ea71b636c85c69f03e1d13	-
+box-catalystforward-1	8	0	1	1	1	1	1	0	0.0	2	2	2	2	2	9ca2a5d81f3b8dcea931f1cb84fde596d649ddf802ea71b636c85c69f03e1d13	-
+box-catalystforward-1	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	9ca2a5d81f3b8dcea931f1cb84fde596d649ddf802ea71b636c85c69f03e1d13	-
+box-catalystforward-1	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	9ca2a5d81f3b8dcea931f1cb84fde596d649ddf802ea71b636c85c69f03e1d13	-
+box-catalystforward-2	1	0	1	1	1	1	1	0	2.220446049250313e-15	9	9	9	9	9	cb9d1e532acebb5bb3e1f4c38d6147c55024adb52ca795c84d853e4246a6795f	-
+box-catalystforward-2	2	0	1	1	1	1	1	0	2.220446049250313e-15	8	8	8	8	8	cb9d1e532acebb5bb3e1f4c38d6147c55024adb52ca795c84d853e4246a6795f	-
+box-catalystforward-2	3	0	1	1	1	1	1	0	2.220446049250313e-15	7	7	7	7	7	cb9d1e532acebb5bb3e1f4c38d6147c55024adb52ca795c84d853e4246a6795f	-
+box-catalystforward-2	4	0	1	1	1	1	1	0	2.220446049250313e-15	6	6	6	6	6	cb9d1e532acebb5bb3e1f4c38d6147c55024adb52ca795c84d853e4246a6795f	-
+box-catalystforward-2	5	0	1	1	1	1	1	0	2.220446049250313e-15	5	5	5	5	5	cb9d1e532acebb5bb3e1f4c38d6147c55024adb52ca795c84d853e4246a6795f	-
+box-catalystforward-2	6	0	1	1	1	1	1	0	2.220446049250313e-15	4	4	4	4	4	cb9d1e532acebb5bb3e1f4c38d6147c55024adb52ca795c84d853e4246a6795f	-
+box-catalystforward-2	7	0	1	1	1	1	1	0	2.220446049250313e-15	3	3	3	3	3	cb9d1e532acebb5bb3e1f4c38d6147c55024adb52ca795c84d853e4246a6795f	-
+box-catalystforward-2	8	0	1	1	1	1	1	0	2.220446049250313e-15	2	2	2	2	2	cb9d1e532acebb5bb3e1f4c38d6147c55024adb52ca795c84d853e4246a6795f	-
+box-catalystforward-2	9	0	1	1	1	1	1	0	4.440892098500626e-16	1	1	1	1	1	ec588378843f926baece77126474e42e281969859aa5bf5f8ddec3f5da25bd21	-
+box-catalystforward-2	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	b434a74909b4334d143abe2d7ebb6d3ec06cc8ef8f91a1744d2927e839cd0381	-
+box-catalystforward-3	1	0	1	1	1	1	1	0	1.7763568394002505e-15	9	9	9	9	9	9723e9784e5dcb0c95a9fa635f4244e037d173386431c59ffee062fbed470ae3	-
+box-catalystforward-3	2	0	1	1	1	1	1	0	1.7763568394002505e-15	8	8	8	8	8	9723e9784e5dcb0c95a9fa635f4244e037d173386431c59ffee062fbed470ae3	-
+box-catalystforward-3	3	0	1	1	1	1	1	0	1.7763568394002505e-15	7	7	7	7	7	9723e9784e5dcb0c95a9fa635f4244e037d173386431c59ffee062fbed470ae3	-
+box-catalystforward-3	4	0	1	1	1	1	1	0	1.7763568394002505e-15	6	6	6	6	6	9723e9784e5dcb0c95a9fa635f4244e037d173386431c59ffee062fbed470ae3	-
+box-catalystforward-3	5	0	1	1	1	1	1	0	1.7763568394002505e-15	5	5	5	5	5	9723e9784e5dcb0c95a9fa635f4244e037d173386431c59ffee062fbed470ae3	-
+box-catalystforward-3	6	0	1	1	1	1	1	0	1.7763568394002505e-15	4	4	4	4	4	9723e9784e5dcb0c95a9fa635f4244e037d173386431c59ffee062fbed470ae3	-
+box-catalystforward-3	7	0	1	1	1	1	1	0	8.881784197001252e-16	3	3	3	3	3	ddba241a6b2f1679fb316da4e0b7e01c34f781e9c465776888e37b87692447d4	-
+box-catalystforward-3	8	0	1	1	1	1	1	0	8.881784197001252e-16	2	2	2	2	2	ddba241a6b2f1679fb316da4e0b7e01c34f781e9c465776888e37b87692447d4	-
+box-catalystforward-3	9	0	1	1	1	1	1	0	8.881784197001252e-16	1	1	1	1	1	ddba241a6b2f1679fb316da4e0b7e01c34f781e9c465776888e37b87692447d4	-
+box-catalystforward-3	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	b4ea5cee454568ca9c0dfeda2b9ab062a8754348070caaf35f6069f151dd3ee0	-
+box-catalystforward-4	1	0	1	1	1	1	1	0	2.6645352591003757e-15	9	9	9	9	9	a62821e02f52cf1406eddb4a784acd4bfbf84a6615aa269c554cf80f64868529	-
+box-catalystforward-4	2	0	1	1	1	1	1	0	2.6645352591003757e-15	8	8	8	8	8	a62821e02f52cf1406eddb4a784acd4bfbf84a6615aa269c554cf80f64868529	-
+box-catalystforward-4	3	0	1	1	1	1	1	0	3.552713678800501e-15	7	7	7	7	7	7aa311614a8f46d27850acdb649935b89995348f7f492c1bbdec1375af72f28e	-
+box-catalystforward-4	4	0	1	1	1	1	1	0	2.6645352591003757e-15	6	6	6	6	6	2954954c916042b40695d8107b698256c1f1949ece75f1ac5f4148ea8423c420	-
+box-catalystforward-4	5	0	1	1	1	1	1	0	1.7763568394002505e-15	5	5	5	5	5	ae8a79ee4901ad0199bcd67b78ae736eda8a7f59406b27aa4d66ac6ec20e45f4	-
+box-catalystforward-4	6	0	1	1	1	1	1	0	1.7763568394002505e-15	4	4	4	4	4	ae8a79ee4901ad0199bcd67b78ae736eda8a7f59406b27aa4d66ac6ec20e45f4	-
+box-catalystforward-4	7	0	1	1	1	1	1	0	2.220446049250313e-15	3	3	3	3	3	f27a5ee01255b3450b40bf388306661234a394258911fbcf6989538fcd2570d2	-
+box-catalystforward-4	8	0	1	1	1	1	1	0	8.881784197001252e-16	2	2	2	2	2	14f72f4962005f52949aad5bb414db153450fed4eb5f5c9a455f09400a89a74b	-
+box-catalystforward-4	9	0	1	1	1	1	1	0	1.3322676295501878e-15	1	1	1	1	1	e10dbc88dfbb951f4997d0f2819df1da0d323c66a4ee5090b50677f260d1aaff	-
+box-catalystforward-4	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	9d6123a02ed7b684f4e6425c37dd88dfe200ad4b6b9891326a3af56e647105bd	-
+box-catalystreverse-1	1	0	1	1	1	1	1	1	6.901261401865973	0	0	0	9	0	9914893336604b0d0e947497ba3f8cdb45aa6fd7bd1213f14bdc10317fd9df0f	-
+box-catalystreverse-1	2	0	1	1	1	1	1	0	5.400217230613655	2	0	2	8	0	d383dc48d869cd2c4fb215f9e7ee66e48f822a387c9f7f6b11d224c509005c25	-
+box-catalystreverse-1	3	0	1	1	1	1	1	0	4.837813918882837	7	0	7	7	0	afc1fc9f40e5f7490c5db5146daad5682eca763d8619b12e820d7a3e16c916aa	-
+box-catalystreverse-1	4	0	1	1	1	1	1	0	6.898020729806511	6	0	6	6	0	c311c668f02fd25887f9d236afa4f28899a6af09a8e2eb1b7baf9e94288a76bb	-
+box-catalystreverse-1	5	0	1	1	1	1	1	0	6.183050767708963	5	0	5	5	0	8772f59720374154e7fccbda6012241d59d7f361c33b92427c1749765d6a6e18	-
+box-catalystreverse-1	6	0	1	1	1	1	1	0	7.643691342785193	4	0	4	4	0	6831ee05f3f09666bfe6609aafd8e82abd5b4931410fa35a578ada987b9a4aca	-
+box-catalystreverse-1	7	0	1	1	1	1	1	0	4.9307749416894335	3	0	3	3	0	d6495ba2b53ae7a6f70811955df67a436f031b0c5f07a06ce58087a2598d8ca1	-
+box-catalystreverse-1	8	0	1	1	1	1	1	0	2.9686739981122017	2	0	2	2	0	a3113d802036181f7b3d2c2ec3bdfc454d44fa6fd8824e6110b07b4f32e951c0	-
+box-catalystreverse-1	9	0	1	1	1	1	1	0	2.2339821103526916	1	0	1	1	0	663f614be9a5523f8a8c5d490c6231e5475d481b54f9d65075974b2dae471c9c	-
+box-catalystreverse-1	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	fd6b4dcb7818fec3a56c8fcb6f1ffd20112db63635b1ad1d3741c44741cf8019	-
+box-catalystreverse-2	1	0	1	1	1	1	1	1	8.980380100799254	0	0	0	9	0	e9ff456f92ac50cc37b35520270e95fac66f774b88dff5358676bb7b58c8d42e	-
+box-catalystreverse-2	2	0	1	1	1	1	1	0	7.323457297669519	8	0	8	8	0	1fc0b3e78c34de0781b2e3c8cb8dacd35961956f60e08acb900035c8ff3a5108	-
+box-catalystreverse-2	3	0	1	1	1	1	1	0	10.279393466491598	7	0	7	7	0	4fa0defed0ba2686618265fdb8363bc49c6b6a9651c696c3fb0bd989c9d5c1be	-
+box-catalystreverse-2	4	0	1	1	1	1	1	0	12.967094934431556	6	0	6	6	0	317ecc625bef3061e06ba0a5e9871d5ef0146a00e5a8fb33c379892044f842f5	-
+box-catalystreverse-2	5	0	1	1	1	1	1	0	5.637710298113778	5	0	5	5	0	28f6b505baecfea39f6f4cc1013dac1ef706afa3d092274c0fda99388c35e305	-
+box-catalystreverse-2	6	0	1	1	1	1	1	0	5.3772166388524685	4	0	4	4	0	c379e39cce161cf6a2a2acd4b3245dbe22dd8724abb932e61da7ec9dd81fd752	-
+box-catalystreverse-2	7	0	1	1	1	1	1	0	2.220446049250313e-15	3	3	3	3	3	e6e1e8716bfc57f3c0653a684a90ecd3aea3dc4c4367a80744c00615b74ee44d	-
+box-catalystreverse-2	8	0	1	1	1	1	1	0	2.220446049250313e-15	2	2	2	2	2	e6e1e8716bfc57f3c0653a684a90ecd3aea3dc4c4367a80744c00615b74ee44d	-
+box-catalystreverse-2	9	0	1	1	1	1	1	0	4.440892098500626e-16	1	1	1	1	1	4933d9c62acaf444ba19f95a6c7c99b9acf6af92d7930920f23e3838405f2caf	-
+box-catalystreverse-2	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	908afb5d15e98d79ee2b936f3bcab3a34a1f6d3f5841f7b96b777c4cf3261eda	-
+box-catalystreverse-3	1	0	1	1	1	1	1	1	6.050262097882823	8	0	8	9	0	d0a5503705a349c3d8a251b0ff333279fe41fc16b6424de3868ca7122f6e9c43	-
+box-catalystreverse-3	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-catalystreverse-3	3	0	1	1	1	1	1	0	9.41942330995318	7	0	7	7	0	02fe95989474dd9c9f3575275a77e044afd3aea80606a38abd9b1e298f519f47	-
+box-catalystreverse-3	4	0	1	1	1	1	1	0	8.870742920923435	6	0	6	6	0	ca0ba384e6c7c2e6337edcdc3e1188661a82a3bdd63b97348c657c4c0399ab0e	-
+box-catalystreverse-3	5	0	1	1	1	1	1	0	6.226163694598895	5	0	5	5	0	d1b6624bcb1e7a620caf61d210a550dbed94b209e037b1f9c10560a206f038b1	-
+box-catalystreverse-3	6	0	1	1	1	1	1	0	4.286043620925396	4	0	4	4	0	48031e82ee2e65c0fd013f042a68e038879a4565436ebf3584c1990db4e6924e	-
+box-catalystreverse-3	7	0	1	1	1	1	1	0	4.039433512839466	3	0	3	3	0	18c2cd700eb00fd1b71cd0c203ca5e9025e50dfd8afba4e56e21c7ac89f780c3	-
+box-catalystreverse-3	8	0	1	1	1	1	1	0	4.3973144390510726	2	0	2	2	0	6ba0e3deaa6116a5f7a98f6d11fad5cd9f079db7bc6bdebaf0caaba587959e8e	-
+box-catalystreverse-3	9	0	1	1	1	1	1	0	2.5694357592347226	1	0	1	1	0	bcef751341ba4b25b4e98c232cee60dc65084e8e11b1b8a6cedef3e539d84ce8	-
+box-catalystreverse-3	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	95b3377e679caddb8dc2bf75cf560e1650a78f8b31c27641975241ac05bd4904	-
+box-catalystreverse-4	1	0	1	1	1	1	1	1	11.584105063875684	0	0	0	9	0	bc24d92a6460cefedea403caba859d7d89dc0e538c5cb4310062e5385f34e48f	-
+box-catalystreverse-4	2	0	1	1	1	1	1	0	10.459437430165558	8	0	8	8	0	152ec5ca4d39d0425cb98179b0f1a8724e6cd4032415e32c4ce0129536a75e30	-
+box-catalystreverse-4	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-catalystreverse-4	4	0	1	1	1	1	1	0	4.827287440770808	5	0	5	6	0	048a5b5f2c2293ac8acbfabb525c3184a263fbecdcedadd6c6da530afccc36b0	-
+box-catalystreverse-4	5	0	1	1	1	1	1	0	6.135734778480489	5	0	5	5	0	492d3441e8604f3ddc9840c97e3eaea92e3d1e6d44af78e0b9808bdd55116f66	-
+box-catalystreverse-4	6	0	1	1	1	1	1	0	4.327494958124839	4	0	4	4	0	fd0ba90c014cd5daa500b4e07fe10f8a3fc87893c09457e352afc4bfdb043b57	-
+box-catalystreverse-4	7	0	1	1	1	1	1	0	3.6186967216153016	3	0	3	3	0	08f7951dfa909656931e3e1c2b908bde10b20279da917be16ccbc87c821590ae	-
+box-catalystreverse-4	8	0	1	1	1	1	1	0	2.7129144213252223	2	0	2	2	0	549318ecd3bbe997a3b882291efb14ad23ee244842150ccc4927100c3c39ac08	-
+box-catalystreverse-4	9	0	1	1	1	1	1	0	1.3322676295501878e-15	1	1	1	1	1	da55a9f7a09a973922c26a1ee01d20c1b353a35f7e4cf33f68b85e5d41de1aeb	-
+box-catalystreverse-4	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	283ea31377bb2f1665b54b965553d15d74526cc946867b390dbaa626d255036d	-
+box-catalystmirror-1	1	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	4	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	6	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	7	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	8	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-1	10	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	1	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	4	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	6	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	7	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	8	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-2	10	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	1	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	4	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	6	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	7	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	8	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-3	10	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	1	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	4	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	6	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	7	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	8	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystmirror-4	10	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-catalystbefore-1	1	0	1	1	1	1	1	1	5.942150044367395	8	0	0	9	0	b8896e20c7d08a2227362c2d9c57603aae737220ec67a2ba6246bb4279a1352c	-
+box-catalystbefore-1	2	0	1	1	1	1	1	0	2.6645352591003757e-15	8	8	8	8	8	d26c8c5796f729bc22d48f0929043361fc4e63e51c871968ce296fa52c749c98	-
+box-catalystbefore-1	3	0	1	1	1	1	1	1	2.6645352591003757e-15	7	7	7	7	7	d26c8c5796f729bc22d48f0929043361fc4e63e51c871968ce296fa52c749c98	-
+box-catalystbefore-1	4	0	1	1	1	1	1	1	2.6645352591003757e-15	6	6	6	6	6	225ddd4d5c8bf754c3e75f44f14ce780498fb3c6dd720ccb8a43578d4018c188	-
+box-catalystbefore-1	5	0	1	1	1	1	1	1	2.6645352591003757e-15	5	5	5	5	5	105059854fb855050170494d9724dd7b5cad48556094fab76512bede6d534230	-
+box-catalystbefore-1	6	0	1	1	1	1	1	1	2.6645352591003757e-15	4	4	4	4	4	f806c7f54bacc63204d1b7a4962fbdb0cb76ed7ba89928fa0ea8fcd1eaf12b59	-
+box-catalystbefore-1	7	0	1	1	1	1	1	1	1.9984014443252818e-15	3	3	3	3	3	b102ba092e4d1ed0adbd1d01fef4b103ac0b62207f21e02bbe3f99c5b725339a	-
+box-catalystbefore-1	8	0	1	1	1	1	1	1	1.9984014443252818e-15	2	2	2	2	2	557d118491ed868bd8438b3a680a4a20fa6b74bc915473f3fe409990a6ad8f59	-
+box-catalystbefore-1	9	0	1	1	1	1	1	1	1.9984014443252818e-15	1	1	1	1	1	d0f00408b7ff50c79ea41770b5266bb2d53230a90173b100a92a2b88915ed1d1	-
+box-catalystbefore-1	10	0	1	1	1	1	1	1	0.0	0	0	0	0	0	9d16ea725ae26c40034e14f0120b555e6247b26cf7a328a1bbcc85ee1f2e9b1e	-
+box-catalystbefore-2	1	0	1	1	1	1	1	1	8.97557384575669	4	0	0	9	0	b7eac0d0db22106970a6e1d2b10e48043d727aea08809cababb4943e50ca2bb9	-
+box-catalystbefore-2	2	0	1	1	1	1	1	0	10.467798103215955	6	0	2	8	3	9ebd7d63ca329bf5170b2dfa08e4a6176fbf588849d1cd36c2e53385a5b78855	-
+box-catalystbefore-2	3	0	1	1	1	1	1	0	4.807253141601498	3	0	3	7	0	52233df1c4037cd69d3acfff4b200e7ab57859734ebecc612fbb306b4e8b9834	-
+box-catalystbefore-2	4	0	1	1	1	1	1	0	11.74575970325369	2	0	2	6	0	983bc3ac05eb8af69e362f53df6b9c1e0a7cd5fbb60e8121e151497de1336091	-
+box-catalystbefore-2	5	0	1	1	1	1	1	0	9.788054271921451	1	0	1	5	0	6ff387574f8df96df72cb60f6616c90683ef0cf13b5df55aa57b4d29d3dae3f0	-
+box-catalystbefore-2	6	0	1	1	1	1	1	0	0.0	4	4	4	4	4	169b14826da586bcd64d000e42ff3be84a4718a550909881c5572575ba388878	-
+box-catalystbefore-2	7	0	1	1	1	1	1	1	0.0	3	3	3	3	3	169b14826da586bcd64d000e42ff3be84a4718a550909881c5572575ba388878	-
+box-catalystbefore-2	8	0	1	1	1	1	1	1	0.0	2	2	2	2	2	169b14826da586bcd64d000e42ff3be84a4718a550909881c5572575ba388878	-
+box-catalystbefore-2	9	0	1	1	1	1	1	1	0.0	1	1	1	1	1	afd102729851e10c162266285bb72a6a5a75c4346263e5ca685ad1975c630f91	-
+box-catalystbefore-2	10	0	1	1	1	1	1	1	0.0	0	0	0	0	0	4eb91fa71a72ab76da5c40bfb3977775a3633d2a24da8fd91cea70dc9c744310	-
+box-catalystbefore-3	1	0	1	1	1	1	1	1	12.449275728415456	4	1	4	9	1	b297005fecb562362e0e1b116e9d227b67d389a8c5a37171f7524cda08944a2d	-
+box-catalystbefore-3	2	0	1	1	1	1	1	1	12.449275728415456	3	0	3	8	0	b297005fecb562362e0e1b116e9d227b67d389a8c5a37171f7524cda08944a2d	-
+box-catalystbefore-3	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-catalystbefore-3	4	0	1	1	1	1	1	0	6.402007241394642	4	0	4	6	0	9093841aae68bde17d2a8451e968da2ec3ac711096da4c1d9951db1851e4a994	-
+box-catalystbefore-3	5	0	1	1	1	1	1	0	6.575675557774105	5	0	5	5	0	6187cd766b7ccf343aada2520c89bbf8c85755b1f4787df616a10bd1dba53702	-
+box-catalystbefore-3	6	0	1	1	1	1	1	0	5.502871051867835	4	0	4	4	0	553664b0ae708cb328a80f5bf1e45b358237c3b1585cb4277666c1ce6abba9da	-
+box-catalystbefore-3	7	0	1	1	1	1	1	0	5.4848778180675115	3	0	3	3	0	ac137684339308d929af886d8714adb0b8ccdd2df103c837ce581c707333333c	-
+box-catalystbefore-3	8	0	1	1	1	1	1	0	3.1539868389727217	2	1	2	2	1	3e85247eb2b06e7ea5228817fff4b779f4e2badee249897a841339e777f0fb7f	-
+box-catalystbefore-3	9	0	1	1	1	1	1	0	3.1539868389727217	1	0	1	1	0	f63abef1264c252c3ee6f89133cd2e9ba39e2be9796eaa5ecdd134d7d10e4b5e	-
+box-catalystbefore-3	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	87d9eaf4f75925d9bf4a0473b4029e96ec632ecff40cf6b6d554cd2d5895cdf1	-
+box-catalystbefore-4	1	0	1	1	1	1	1	1	8.374267333567326	3	2	2	9	2	ec1d1ae9909dd1562ccc81ed04a9e305ff5daa20074d6126f33b08e7e5148be0	-
+box-catalystbefore-4	2	0	1	1	1	1	1	0	3.349769489384946	7	2	7	8	2	1dc06db1669e6e69478ee5135908971c3beb3d350159a8a4ae8e3a7febbb9cb8	-
+box-catalystbefore-4	3	0	1	1	1	1	1	1	3.349769489384946	6	1	6	7	1	1dc06db1669e6e69478ee5135908971c3beb3d350159a8a4ae8e3a7febbb9cb8	-
+box-catalystbefore-4	4	0	1	1	1	1	1	1	3.349769489384946	5	0	5	6	0	e4de8c0f6be27326755b37244328aabc2660a94a1151d522d0e924c298b16fef	-
+box-catalystbefore-4	5	0	1	1	1	1	1	0	6.4943202747882145	2	0	2	5	0	f9271ffeae94724992d8f99aebf81b1e8a2b8cc6de9bfea08d7f8c317a1ccc67	-
+box-catalystbefore-4	6	0	1	1	1	1	1	0	6.785727357154185	3	0	3	4	1	37886a5dd61a7fcae44d153240d51e5560ac508dd3141f624f07c9e915dc1bf6	-
+box-catalystbefore-4	7	0	1	1	1	1	1	0	3.8429138982292783	2	0	2	3	0	c574c7be637b3ec1e70dd1e866762b429e944eed85294b1185bff16c08019f4f	-
+box-catalystbefore-4	8	0	1	1	1	1	1	0	3.1204801376280855	1	0	1	2	0	ff5243a9f874fc5f1cb56e564d5bbbe1460be53be9a60709ba24a61a185c1f00	-
+box-catalystbefore-4	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	975ee568796f7c7b2a6982c4e74085f97c1e5d8648cbfcf8c77f3cfe71d6348d	-
+box-catalystbefore-4	10	0	1	1	1	1	1	1	0.0	0	0	0	0	0	709a11c80a0e24906aac3eb6dac07262be436035d61a563aa3d82121227c806d	-
+box-catalystafter-1	1	0	1	1	1	1	1	1	5.942150044367395	8	0	0	9	0	d1db2dd1409c60e962e9ff7627c189f93733c43ca4265e722d0f16258a62c3ee	-
+box-catalystafter-1	2	0	1	1	1	1	1	0	2.6645352591003757e-15	8	8	8	8	8	0c95099b96186aec85e5074d2d4466bbef3818f7ba29baee31e6db22d91eb8a8	-
+box-catalystafter-1	3	0	1	1	1	1	1	1	2.6645352591003757e-15	7	7	7	7	7	0c95099b96186aec85e5074d2d4466bbef3818f7ba29baee31e6db22d91eb8a8	-
+box-catalystafter-1	4	0	1	1	1	1	1	1	2.6645352591003757e-15	6	6	6	6	6	ad08c76451bc2332691c2193987aaa625df409bc97c83f41d4c692618c37b088	-
+box-catalystafter-1	5	0	1	1	1	1	1	1	2.6645352591003757e-15	5	5	5	5	5	d58ee4855cc62707c9f4162dde215cd078637d8c060bc9fea36007f3510aae9f	-
+box-catalystafter-1	6	0	1	1	1	1	1	1	2.6645352591003757e-15	4	4	4	4	4	e79c9670ae90e537e203e4a12bcf80f86157b9bf402cef139906252660419735	-
+box-catalystafter-1	7	0	1	1	1	1	1	1	1.9984014443252818e-15	3	3	3	3	3	35072a11d6833f65f694e576702426f4a8c3118929587c690bcca16e79bc5722	-
+box-catalystafter-1	8	0	1	1	1	1	1	1	1.9984014443252818e-15	2	2	2	2	2	adda17eb644aae35ccecb2cad6c9f8ffa01a814faa6f2ebe3f9817aff0736a4e	-
+box-catalystafter-1	9	0	1	1	1	1	1	1	1.9984014443252818e-15	1	1	1	1	1	52d0143830848a3ae3e99371a56c1efa1577b442493b54e3b87c4c30912f7f6f	-
+box-catalystafter-1	10	0	1	1	1	1	1	1	0.0	0	0	0	0	0	7b107f920779e3824772b80796d55d3da3bd70424f02a7ec4e0428d1eb5effb5	-
+box-catalystafter-2	1	0	1	1	1	1	1	1	8.97557384575669	4	0	0	9	0	a20283909506427a2d35515e39fffb0b1a40fbf76b62951c786d2fb5865884ef	-
+box-catalystafter-2	2	0	1	1	1	1	1	0	10.467798103215955	6	0	2	8	3	530f66c3846083d1ca6492f1b00dc562a6d8474f991a7acd4fcdd3e57e58b88d	-
+box-catalystafter-2	3	0	1	1	1	1	1	0	4.807253141601498	3	0	3	7	0	3aa46d1136391ab0981e3a9146726ced138bf240c41b0c93deaf081087e4198f	-
+box-catalystafter-2	4	0	1	1	1	1	1	0	11.74575970325369	2	0	2	6	0	4a94313aec7ef61a640cd3991788ba64d69ce4d465f8b83209bea4eeb21cbf0a	-
+box-catalystafter-2	5	0	1	1	1	1	1	0	9.788054271921451	1	0	1	5	0	7de91da3e37e0e34e07cda4b15ecb18f1f573dc75cd4bbe05d5bdca8572443a1	-
+box-catalystafter-2	6	0	1	1	1	1	1	0	0.0	4	4	4	4	4	f67aab8b7c101eee1f35d4e98d205c646979e309d3304ae4e9cc5af68384c509	-
+box-catalystafter-2	7	0	1	1	1	1	1	1	0.0	3	3	3	3	3	f67aab8b7c101eee1f35d4e98d205c646979e309d3304ae4e9cc5af68384c509	-
+box-catalystafter-2	8	0	1	1	1	1	1	1	0.0	2	2	2	2	2	f67aab8b7c101eee1f35d4e98d205c646979e309d3304ae4e9cc5af68384c509	-
+box-catalystafter-2	9	0	1	1	1	1	1	1	0.0	1	1	1	1	1	17f982a7a72c17d5c92fa4dd4abdd3b10f1b73d9605e202705db7954d51a153a	-
+box-catalystafter-2	10	0	1	1	1	1	1	1	0.0	0	0	0	0	0	e381358ef95a1ba21244c2664cb4f89d19a604fa4c62ce5f925fb9a785cbff11	-
+box-catalystafter-3	1	0	1	1	1	1	1	1	12.449275728415456	4	1	4	9	1	dcba97971f00f67ccf5280ee686f181ed2e5b5c1be03bd3d5d0efe6c170c6d2d	-
+box-catalystafter-3	2	0	1	1	1	1	1	1	12.449275728415456	3	0	3	8	0	dcba97971f00f67ccf5280ee686f181ed2e5b5c1be03bd3d5d0efe6c170c6d2d	-
+box-catalystafter-3	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-catalystafter-3	4	0	1	1	1	1	1	0	6.402007241394642	4	0	4	6	0	37564075460e0628bc2419da49929facf2a569d455ed70514c7c368971d0d04d	-
+box-catalystafter-3	5	0	1	1	1	1	1	0	6.575675557774105	5	0	5	5	0	b79c5a6ca05cf4a56d264c8b83d3f7377466660ae7a4bafcf7f5d5343fd39c67	-
+box-catalystafter-3	6	0	1	1	1	1	1	0	5.502871051867835	4	0	4	4	0	1a517aa08730045ed239709f10634c308fe558f168d0418a1e9ebf6d0637a348	-
+box-catalystafter-3	7	0	1	1	1	1	1	0	5.4848778180675115	3	0	3	3	0	757be095137680b78ad82974da36905a794d0a61fad049124a8b9b869972561d	-
+box-catalystafter-3	8	0	1	1	1	1	1	0	3.1539868389727217	2	1	2	2	1	55aa42db163a669a28da297cae33519e02071bd247c71149b225c061ca2db341	-
+box-catalystafter-3	9	0	1	1	1	1	1	0	3.1539868389727217	1	0	1	1	0	cfb76c5710463a49d6cba5856a589a7144fab13b3395e1c06b374fce1aaab1a2	-
+box-catalystafter-3	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	29e9a7d820e74f3cc7f9315679454b8f99297dca56986fbc0f6f2bb99bbb3ca7	-
+box-catalystafter-4	1	0	1	1	1	1	1	1	8.374267333567326	3	2	2	9	2	858404b887f1f27b2e5d7c4798ef4c870573d1aed7c5c011a0b2e4352f06797d	-
+box-catalystafter-4	2	0	1	1	1	1	1	0	3.349769489384946	7	2	7	8	2	a9d0bd84a8858aae606c7954c0743d85936f9a8bc7289ebbe2373605e6a2bde6	-
+box-catalystafter-4	3	0	1	1	1	1	1	1	3.349769489384946	6	1	6	7	1	a9d0bd84a8858aae606c7954c0743d85936f9a8bc7289ebbe2373605e6a2bde6	-
+box-catalystafter-4	4	0	1	1	1	1	1	1	3.349769489384946	5	0	5	6	0	67e110448709f6ef7a143cef2f4ae1e94f074c4edb21e3a8eb90c3a69dd5e144	-
+box-catalystafter-4	5	0	1	1	1	1	1	0	6.4943202747882145	2	0	2	5	0	652373d8a163476f3f515b6339f0a135172fb7f02a695753c8f10c503b857a80	-
+box-catalystafter-4	6	0	1	1	1	1	1	0	6.785727357154185	3	0	3	4	1	32ae098658758b358eeba55fbcc965838956bf185c0e1d2d6180017b2baad684	-
+box-catalystafter-4	7	0	1	1	1	1	1	0	3.8429138982292783	2	0	2	3	0	2840a82ad11be542d4fc253e8b7b7f460c6c63a0630c5736b31b40d2b0478bd2	-
+box-catalystafter-4	8	0	1	1	1	1	1	0	3.1204801376280855	1	0	1	2	0	92af1801379d481ef93f7cc60fe020d6d3ea87cbe1352ff8ff4309ce12cccf97	-
+box-catalystafter-4	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	e44d7ef457472af14a4617c8018fc002ab0698f09b21842ec5be9df12f0028eb	-
+box-catalystafter-4	10	0	1	1	1	1	1	1	0.0	0	0	0	0	0	facbb33b268ce79e72251d858ce2e693fd97a623b9a9cd2b8dfc6600c1bdcec7	-
+box-substrateforward-1	1	0	1	1	1	1	1	0	4.440892098500626e-16	9	9	9	9	9	629aa8450b0549d077648784de76c1e6cb6ed152c13fd3aa6c98273fbf33081d	-
+box-substrateforward-1	2	0	1	1	1	1	1	0	4.440892098500626e-16	8	8	8	8	8	629aa8450b0549d077648784de76c1e6cb6ed152c13fd3aa6c98273fbf33081d	-
+box-substrateforward-1	3	0	1	1	1	1	1	0	4.440892098500626e-16	7	7	7	7	7	629aa8450b0549d077648784de76c1e6cb6ed152c13fd3aa6c98273fbf33081d	-
+box-substrateforward-1	4	0	1	1	1	1	1	0	4.440892098500626e-16	6	6	6	6	6	629aa8450b0549d077648784de76c1e6cb6ed152c13fd3aa6c98273fbf33081d	-
+box-substrateforward-1	5	0	1	1	1	1	1	0	4.440892098500626e-16	5	5	5	5	5	629aa8450b0549d077648784de76c1e6cb6ed152c13fd3aa6c98273fbf33081d	-
+box-substrateforward-1	6	0	1	1	1	1	1	0	4.440892098500626e-16	4	4	4	4	4	629aa8450b0549d077648784de76c1e6cb6ed152c13fd3aa6c98273fbf33081d	-
+box-substrateforward-1	7	0	1	1	1	1	1	0	4.440892098500626e-16	3	3	3	3	3	629aa8450b0549d077648784de76c1e6cb6ed152c13fd3aa6c98273fbf33081d	-
+box-substrateforward-1	8	0	1	1	1	1	1	0	0.0	2	2	2	2	2	9956e1f1565f221c08d2c8e78a657fed37e566246c37c04bb91a0f5544dd51f8	-
+box-substrateforward-1	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	9956e1f1565f221c08d2c8e78a657fed37e566246c37c04bb91a0f5544dd51f8	-
+box-substrateforward-1	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	9956e1f1565f221c08d2c8e78a657fed37e566246c37c04bb91a0f5544dd51f8	-
+box-substrateforward-2	1	0	1	1	1	1	1	0	1.1102230246251565e-15	9	9	9	9	9	15acc9e85b2afedd3765a730bae854310cd26b2dadcf5ec017944243d21b2af0	-
+box-substrateforward-2	2	0	1	1	1	1	1	0	1.1102230246251565e-15	8	8	8	8	8	15acc9e85b2afedd3765a730bae854310cd26b2dadcf5ec017944243d21b2af0	-
+box-substrateforward-2	3	0	1	1	1	1	1	0	1.1102230246251565e-15	7	7	7	7	7	15acc9e85b2afedd3765a730bae854310cd26b2dadcf5ec017944243d21b2af0	-
+box-substrateforward-2	4	0	1	1	1	1	1	0	8.881784197001252e-16	6	6	6	6	6	0354578300547f11c91fe498c9522bd3b6521017805ae8bd8ca9efcf23918464	-
+box-substrateforward-2	5	0	1	1	1	1	1	0	8.881784197001252e-16	5	5	5	5	5	0354578300547f11c91fe498c9522bd3b6521017805ae8bd8ca9efcf23918464	-
+box-substrateforward-2	6	0	1	1	1	1	1	0	8.881784197001252e-16	4	4	4	4	4	0354578300547f11c91fe498c9522bd3b6521017805ae8bd8ca9efcf23918464	-
+box-substrateforward-2	7	0	1	1	1	1	1	0	8.881784197001252e-16	3	3	3	3	3	0354578300547f11c91fe498c9522bd3b6521017805ae8bd8ca9efcf23918464	-
+box-substrateforward-2	8	0	1	1	1	1	1	0	8.881784197001252e-16	2	2	2	2	2	0354578300547f11c91fe498c9522bd3b6521017805ae8bd8ca9efcf23918464	-
+box-substrateforward-2	9	0	1	1	1	1	1	0	8.881784197001252e-16	1	1	1	1	1	0354578300547f11c91fe498c9522bd3b6521017805ae8bd8ca9efcf23918464	-
+box-substrateforward-2	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	49b667f485bdafdbf9227324ad8050d9c0ce11850ea25340c398849684e049f2	-
+box-substrateforward-3	1	0	1	1	1	1	1	0	2.220446049250313e-15	9	9	9	9	9	06351a79bf90262ec97fb3d8b703a8a54cc7f48c961847783b6629d70d4a4bf0	-
+box-substrateforward-3	2	0	1	1	1	1	1	0	2.220446049250313e-15	8	8	8	8	8	06351a79bf90262ec97fb3d8b703a8a54cc7f48c961847783b6629d70d4a4bf0	-
+box-substrateforward-3	3	0	1	1	1	1	1	0	2.220446049250313e-15	7	7	7	7	7	06351a79bf90262ec97fb3d8b703a8a54cc7f48c961847783b6629d70d4a4bf0	-
+box-substrateforward-3	4	0	1	1	1	1	1	0	2.220446049250313e-15	6	6	6	6	6	06351a79bf90262ec97fb3d8b703a8a54cc7f48c961847783b6629d70d4a4bf0	-
+box-substrateforward-3	5	0	1	1	1	1	1	0	1.1518563880486e-15	5	5	5	5	5	a6ad7d9b267f25b465eda5fdc8984417236df82a0f194dc3eee35958dbb57e5e	-
+box-substrateforward-3	6	0	1	1	1	1	1	0	1.1518563880486e-15	4	4	4	4	4	a6ad7d9b267f25b465eda5fdc8984417236df82a0f194dc3eee35958dbb57e5e	-
+box-substrateforward-3	7	0	1	1	1	1	1	0	0.0	3	3	3	3	3	193ae72d369e899196a4601386c3232d0ba7d806d313845086d7f7423caa9a5f	-
+box-substrateforward-3	8	0	1	1	1	1	1	0	0.0	2	2	2	2	2	193ae72d369e899196a4601386c3232d0ba7d806d313845086d7f7423caa9a5f	-
+box-substrateforward-3	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	193ae72d369e899196a4601386c3232d0ba7d806d313845086d7f7423caa9a5f	-
+box-substrateforward-3	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	193ae72d369e899196a4601386c3232d0ba7d806d313845086d7f7423caa9a5f	-
+box-substrateforward-4	1	0	1	1	1	1	1	0	8.881784197001252e-16	9	9	9	9	9	127beb0e34f3fc75dbefc52ff0d9193c87f49a4b9ebd3d055771c7431ef7e400	-
+box-substrateforward-4	2	0	1	1	1	1	1	0	8.881784197001252e-16	8	8	8	8	8	127beb0e34f3fc75dbefc52ff0d9193c87f49a4b9ebd3d055771c7431ef7e400	-
+box-substrateforward-4	3	0	1	1	1	1	1	0	0.0	7	7	7	7	7	201f53424090aa57ae0b900f19aa7545d001c80f3c473e854ef499e01fbc9627	-
+box-substrateforward-4	4	0	1	1	1	1	1	0	0.0	6	6	6	6	6	201f53424090aa57ae0b900f19aa7545d001c80f3c473e854ef499e01fbc9627	-
+box-substrateforward-4	5	0	1	1	1	1	1	0	0.0	5	5	5	5	5	201f53424090aa57ae0b900f19aa7545d001c80f3c473e854ef499e01fbc9627	-
+box-substrateforward-4	6	0	1	1	1	1	1	0	0.0	4	4	4	4	4	201f53424090aa57ae0b900f19aa7545d001c80f3c473e854ef499e01fbc9627	-
+box-substrateforward-4	7	0	1	1	1	1	1	0	0.0	3	3	3	3	3	201f53424090aa57ae0b900f19aa7545d001c80f3c473e854ef499e01fbc9627	-
+box-substrateforward-4	8	0	1	1	1	1	1	0	0.0	2	2	2	2	2	201f53424090aa57ae0b900f19aa7545d001c80f3c473e854ef499e01fbc9627	-
+box-substrateforward-4	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	201f53424090aa57ae0b900f19aa7545d001c80f3c473e854ef499e01fbc9627	-
+box-substrateforward-4	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	201f53424090aa57ae0b900f19aa7545d001c80f3c473e854ef499e01fbc9627	-
+box-substratereverse-1	1	0	1	1	1	1	1	1	4.755679560132911	0	0	0	9	1	17a6b5b3c438dcf2dae842cae0961daac12b34fea9cb78a3afeee27403afaa3a	-
+box-substratereverse-1	2	0	1	1	1	1	1	0	7.257525369941376	1	0	1	8	0	25548aff62f8e4762b5864967df2626c252f16b65a9d671caf93bba1bdc8f486	-
+box-substratereverse-1	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-substratereverse-1	4	0	1	1	1	1	1	0	6.450627576904019	6	0	6	6	0	869fdbfa63d22eb35fedb9874671efcdf43e3034c99a0cbe0f037eda88fd3c4a	-
+box-substratereverse-1	5	0	1	1	1	1	1	0	2.7647595210664946	5	0	5	5	0	d1c5e44ae45b18e4a844512dd8ddce467856c7d2ab7a18aa64dd526ad02f82b7	-
+box-substratereverse-1	6	0	1	1	1	1	1	0	2.5639042022320453	4	0	4	4	0	65f7edb4f1eed31ada5d2cfdd0a8d1eecd355865e8e330a076e1016a9d671d0a	-
+box-substratereverse-1	7	0	1	1	1	1	1	0	4.930774941689428	3	0	3	3	0	a9b15e7f9e1556896e5714523f0623612e2d9eeef7640c1f32cd27239787dd2f	-
+box-substratereverse-1	8	0	1	1	1	1	1	0	2.4160298770202218	2	0	2	2	0	f3df298b68f4df2a410407883e7eb6b721756d0692e9d0c616e4dfb3f0680750	-
+box-substratereverse-1	9	0	1	1	1	1	1	0	2.5811639858399253	1	0	1	1	0	5879f0eadaf370d2adc84e7d92731d2f4ee29e92626f40a60fd2cc0e0c542957	-
+box-substratereverse-1	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	d2b35df95bbc56602eadf0acd91e3efb09a0974adb1c4891d7c1df82863d2193	-
+box-substratereverse-2	1	0	1	1	1	1	1	1	8.522163014294865	0	0	0	9	0	1801f8bb4c7e773a3bd7408cc4ad11032c7e9eb284b416de9a92968afd7de1a4	-
+box-substratereverse-2	2	0	1	1	1	1	1	0	11.220459334877994	8	0	8	8	0	84762a0ac7c830ea94cd427711ace6bd4bf38fcf947d07b1aacf74a2ef7caf08	-
+box-substratereverse-2	3	0	1	1	1	1	1	0	10.816546303137482	7	0	7	7	0	7a5d30c0195ac197e0772ff018c665cce507fcc68f74b0c0cfd0c14a0719db63	-
+box-substratereverse-2	4	0	1	1	1	1	1	0	8.374653655100852	6	0	6	6	0	884685d47bad6c112315b601805bd831379a191e2955d6a9425ccb37a0bdfa72	-
+box-substratereverse-2	5	0	1	1	1	1	1	0	9.889282951295579	5	0	5	5	0	a45978804fc3a7bc0ca0c07660fba9e8c4a0972d690af53b0a657c9730ca4035	-
+box-substratereverse-2	6	0	1	1	1	1	1	0	10.888309308801798	4	0	4	4	0	ffd3eaa0f4b96bf07642f714de770789c200a8849ce5746104998a9e3c6a09c7	-
+box-substratereverse-2	7	0	1	1	1	1	1	0	3.1155778963352514	3	0	3	3	0	d987a538a47ecf221eafae6f2a30acf8da3b442d540d2e798fa8320d5a32074e	-
+box-substratereverse-2	8	0	1	1	1	1	1	0	3.1155778963352514	2	0	2	2	0	5efca32203f49b222e62be148039875c951986f029e9cef9b9f18ef59a620b40	-
+box-substratereverse-2	9	0	1	1	1	1	1	0	4.570539364480177	1	0	1	1	0	36d37cfa1b962c8154f04b23cca57b7e648f408c0937cd7f805e71e3b40daa5c	-
+box-substratereverse-2	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	877d82c5ad10dbb88fe800122d3bdda1a5a6b3757a9f8e4c5e6b39190b4d59cf	-
+box-substratereverse-3	1	0	1	1	1	1	1	1	9.129757455833408	8	0	8	9	0	b2ee717f65999ddb794525058a3255097ea384478b5acf9764664085d5324b98	-
+box-substratereverse-3	2	0	1	1	1	1	1	0	5.340337325680025	8	0	8	8	0	fce3a8209e4ce0aebe213b278bacfce87cfb5f0213055c0a0c5c9c3bd99ce3c1	-
+box-substratereverse-3	3	0	1	1	1	1	1	0	7.6323326442233395	7	0	7	7	0	69cd1ef82c3f69121986f0c3db1cf6f1cca339edf931142d46ebb98a07f921b6	-
+box-substratereverse-3	4	0	1	1	1	1	1	0	6.130223231936098	6	0	6	6	0	dedad930d50395a9fa1acc8aa0901042d9281b538ba23c78aab53a784126f41c	-
+box-substratereverse-3	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-substratereverse-3	6	0	1	1	1	1	1	0	6.670772880434676	4	0	4	4	0	c97f089d24255300b70a6f5a86cf2ca4531ea818343d3c99dbaa014830db470e	-
+box-substratereverse-3	7	0	1	1	1	1	1	0	2.783267647773902	3	0	3	3	0	d1d89eedf456efae25c8b733a393fd2795591be3c3f58caccf628aeb4dbe813a	-
+box-substratereverse-3	8	0	1	1	1	1	1	0	2.638452536387357	2	0	2	2	0	961a7df675c54aa9ba9a9f1a979d45ab24c0b9926a4d3e69247b8121becbb3b5	-
+box-substratereverse-3	9	0	1	1	1	1	1	0	1.660881151328024	1	0	1	1	0	3faf764bbcc32f63ad35528442acc6b8732743c51b5e8d424dad15550be04f1c	-
+box-substratereverse-3	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	8439c8668c942f0d7c583cad175dd34357743790823a2b21f55901dab14f88f7	-
+box-substratereverse-4	1	0	1	1	1	1	1	1	13.43116470110048	0	0	0	9	1	58a7df94e37e6c012e04637630f8b94030ff210eb04b8606b4abfcf61849ad05	-
+box-substratereverse-4	2	0	1	1	1	1	1	0	13.601929449416033	1	0	1	8	1	a86f7819bafca897986f269e60748f8e15ff661a49834d8a0f6733d756fc78ff	-
+box-substratereverse-4	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-substratereverse-4	4	0	1	1	1	1	1	0	5.725406169742612	6	0	6	6	0	22e5e04aff8a7f627154196bc62dc22c8bfbbac3388349f0866ebf72c4c0c772	-
+box-substratereverse-4	5	0	1	1	1	1	1	0	7.271793807621869	5	0	5	5	0	b0e6db9e6187d473a90c435f3a3f191da548b753a7ca7be6d646adde93030fd7	-
+box-substratereverse-4	6	0	1	1	1	1	1	0	6.2728605165674125	4	0	4	4	0	ccfb593ea06a97394f8ede6010122f5b6b9cb9b11beec2235539777d35dea452	-
+box-substratereverse-4	7	0	1	1	1	1	1	0	6.299962239889316	2	0	2	3	0	5d032d52fe726aae2cd7bf4e1db41c5092baab454db33bdade8013a9ca68f922	-
+box-substratereverse-4	8	0	1	1	1	1	1	0	5.834307329287666	2	0	2	2	0	4048ddf28f634cbb1a0a8c5906b068f74071dfedd5b789ec117a45f3ec273566	-
+box-substratereverse-4	9	0	1	1	1	1	1	0	2.481512277254633	1	0	1	1	0	7c475439ab3c0d484d66baa115c3f7ab6484bba894cabf94c7eca491ec7c149a	-
+box-substratereverse-4	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	9c8d4ebd9a57854168b387a929e44f1a566b9f523aebc67265d847d1dd26adc2	-
+box-substratemirror-1	1	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	4	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	6	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	7	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	8	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-1	10	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	1	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	4	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	6	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	7	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	8	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-2	10	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	1	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	4	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	6	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	7	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	8	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-3	10	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	1	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	2	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	3	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	4	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	5	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	6	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	7	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	8	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratemirror-4	10	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: C++ site partner or rule index mismatch
+box-substratebefore-1	1	0	1	1	1	1	1	1	13.357287772934878	8	0	0	9	0	734b1cc46826961697974d58cd605f886bb8c886d0de281711e3c0076aecc37c	-
+box-substratebefore-1	2	0	1	1	1	1	1	0	1.1102230246251565e-15	8	8	8	8	8	bf3e6aa2431790a7cd45f707039d3b1aac25fe8da7d656317a71fca4050e757a	-
+box-substratebefore-1	3	0	1	1	1	1	1	1	1.1102230246251565e-15	7	7	7	7	7	bf3e6aa2431790a7cd45f707039d3b1aac25fe8da7d656317a71fca4050e757a	-
+box-substratebefore-1	4	0	1	1	1	1	1	1	1.1102230246251565e-15	6	6	6	6	6	bf3e6aa2431790a7cd45f707039d3b1aac25fe8da7d656317a71fca4050e757a	-
+box-substratebefore-1	5	0	1	1	1	1	1	1	1.1102230246251565e-15	5	5	5	5	5	bf3e6aa2431790a7cd45f707039d3b1aac25fe8da7d656317a71fca4050e757a	-
+box-substratebefore-1	6	0	1	1	1	1	1	1	1.1102230246251565e-15	4	4	4	4	4	bf3e6aa2431790a7cd45f707039d3b1aac25fe8da7d656317a71fca4050e757a	-
+box-substratebefore-1	7	0	1	1	1	1	1	1	1.5543122344752192e-15	3	3	3	3	3	80bcb7610385d2b8de77ab2a169bf6e568551dd0d8c91519440adfeb66e3ad79	-
+box-substratebefore-1	8	0	1	1	1	1	1	0	1.5543122344752192e-15	2	2	2	2	2	80bcb7610385d2b8de77ab2a169bf6e568551dd0d8c91519440adfeb66e3ad79	-
+box-substratebefore-1	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	dd259b334b18a069bd73faa9094d41d736e7592450b90d0ee52fae4ca2998ad8	-
+box-substratebefore-1	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	dd259b334b18a069bd73faa9094d41d736e7592450b90d0ee52fae4ca2998ad8	-
+box-substratebefore-2	1	0	1	1	1	1	1	1	11.00714343590029	4	0	0	9	0	0b647b59ce6b21127e13d9be337ed507506b2b36a388a1fe9b854f3ca37b87b5	-
+box-substratebefore-2	2	0	1	1	1	1	1	0	13.923610520669818	7	0	7	8	0	1b3cab614bb0536209c996917d78e8cc6b431c714a9988f77937cbe4a950e55f	-
+box-substratebefore-2	3	0	1	1	1	1	1	0	12.024686653478748	3	0	3	7	0	93e65bd5fff67e465a4a601520a54c87508313720a3e810c91b0506c7be7d720	-
+box-substratebefore-2	4	0	1	1	1	1	1	0	8.250012353492103	2	0	2	6	0	d3998189a58994373d2740381136b15018cbcd085a9a8a86a778e23bf9023a4d	-
+box-substratebefore-2	5	0	1	1	1	1	1	0	10.641571471338281	1	0	1	5	0	cca239a87fa0b4a37ed8622e0d781f78e3b123d2661a264089aa0246fc3fa441	-
+box-substratebefore-2	6	0	1	1	1	1	1	0	0.0	4	4	4	4	4	928a082032908541416b57d1d6ebcca6d89ee1030d78300fc34018f65b0feaa6	-
+box-substratebefore-2	7	0	1	1	1	1	1	1	0.0	3	3	3	3	3	928a082032908541416b57d1d6ebcca6d89ee1030d78300fc34018f65b0feaa6	-
+box-substratebefore-2	8	0	1	1	1	1	1	0	0.0	2	2	2	2	2	928a082032908541416b57d1d6ebcca6d89ee1030d78300fc34018f65b0feaa6	-
+box-substratebefore-2	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	928a082032908541416b57d1d6ebcca6d89ee1030d78300fc34018f65b0feaa6	-
+box-substratebefore-2	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	928a082032908541416b57d1d6ebcca6d89ee1030d78300fc34018f65b0feaa6	-
+box-substratebefore-3	1	0	1	1	1	1	1	1	3.94640702032833	9	2	9	9	2	f150f0029151be73d165c83a1dee4c7a96ca04c755fc5e322efe10450c42ee46	-
+box-substratebefore-3	2	0	1	1	1	1	1	1	3.94640702032833	8	1	8	8	1	3ac89c5d711e6efd2faf9d71b5650223a9a57e3fb07b151f1bd8c58f0646fa48	-
+box-substratebefore-3	3	0	1	1	1	1	1	0	3.94640702032833	7	0	7	7	0	250fcce111860239b24cd5d61b8d6d33f454017b5eab90a73cc3ca70b0156d26	-
+box-substratebefore-3	4	0	1	1	1	1	1	0	8.123767608060717	4	0	4	6	0	bf8e63182b1be4f07f0ba4e451ec61401e831b6827655165ad9e34bab221b689	-
+box-substratebefore-3	5	0	1	1	1	1	1	0	6.947816513338998	5	0	5	5	0	574b02e5062aed8950c0fee21abd70203d654b2082c46f03b830e3a7e89651bd	-
+box-substratebefore-3	6	0	1	1	1	1	1	0	4.247863058385173	4	0	4	4	0	7aa9db7e0aeed9c1df01f2789d587aa31da8f2521f5ded747a0be25c27fe491e	-
+box-substratebefore-3	7	0	1	1	1	1	1	0	3.350967970713742	3	0	3	3	0	5f026bab93574c5b20a73d164fe05433ef683c2a309f88e23d99d81bea332921	-
+box-substratebefore-3	8	0	1	1	1	1	1	0	1.205914938430456	2	0	2	2	0	ff1796c1e628ac4d77658b7d9b6313981aaa862add7fd956a2079eb460c386b8	-
+box-substratebefore-3	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-substratebefore-3	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	2a84953f007a846f47c5567ac24d05c627495804a003c42ab56ee866254f9db6	-
+box-substratebefore-4	1	0	1	1	1	1	1	1	5.195483448271054	8	0	8	9	0	e86772e2c6b206495aae73b89e599869f1448b18ac67aeb6c656639f7e603a76	-
+box-substratebefore-4	2	0	1	1	1	1	1	0	0.0	8	8	8	8	8	07510c07e19a6c07226a48662bf40daf886eee17f405eeac8b905379ec40a21d	-
+box-substratebefore-4	3	0	1	1	1	1	1	1	0.0	7	7	7	7	7	07510c07e19a6c07226a48662bf40daf886eee17f405eeac8b905379ec40a21d	-
+box-substratebefore-4	4	0	1	1	1	1	1	1	0.0	6	6	6	6	6	7d9a5baaa93357231f321bdc726f5dbfdac4bbcc7b5759b67114185103322f16	-
+box-substratebefore-4	5	0	1	1	1	1	1	1	0.0	5	5	5	5	5	d4570ce92533465c43e5cc357b8f7d230bf2e0e50c84d94a9ed81469141efa90	-
+box-substratebefore-4	6	0	1	1	1	1	1	1	0.0	4	4	4	4	4	d4570ce92533465c43e5cc357b8f7d230bf2e0e50c84d94a9ed81469141efa90	-
+box-substratebefore-4	7	0	1	1	1	1	1	1	0.0	3	3	3	3	3	d4570ce92533465c43e5cc357b8f7d230bf2e0e50c84d94a9ed81469141efa90	-
+box-substratebefore-4	8	0	1	1	1	1	1	1	0.0	2	2	2	2	2	a48bd3df8ecfef4bb7df6315fadeb21c95322d37ff28f7187689b89925e2ee23	-
+box-substratebefore-4	9	0	1	1	1	1	1	1	0.0	1	1	1	1	1	a48bd3df8ecfef4bb7df6315fadeb21c95322d37ff28f7187689b89925e2ee23	-
+box-substratebefore-4	10	0	1	1	1	1	1	1	0.0	0	0	0	0	0	813b8a799c21035a1266569ecee31bc263385097bcdb7697b3be87ae3c5a2600	-
+box-substrateafter-1	1	0	1	1	1	1	1	1	13.357287772934878	8	0	0	9	0	eb228697d6347c999d0cf78d9a132604ad34474ab68a41128184bf10a7bcdd89	-
+box-substrateafter-1	2	0	1	1	1	1	1	0	1.1102230246251565e-15	8	8	8	8	8	f2e0744e6e247b8ed440e6eaea6ae7b022358a753460dbefb5ff6b32c38af69d	-
+box-substrateafter-1	3	0	1	1	1	1	1	1	1.1102230246251565e-15	7	7	7	7	7	f2e0744e6e247b8ed440e6eaea6ae7b022358a753460dbefb5ff6b32c38af69d	-
+box-substrateafter-1	4	0	1	1	1	1	1	1	1.1102230246251565e-15	6	6	6	6	6	f2e0744e6e247b8ed440e6eaea6ae7b022358a753460dbefb5ff6b32c38af69d	-
+box-substrateafter-1	5	0	1	1	1	1	1	1	1.1102230246251565e-15	5	5	5	5	5	f2e0744e6e247b8ed440e6eaea6ae7b022358a753460dbefb5ff6b32c38af69d	-
+box-substrateafter-1	6	0	1	1	1	1	1	1	1.1102230246251565e-15	4	4	4	4	4	f2e0744e6e247b8ed440e6eaea6ae7b022358a753460dbefb5ff6b32c38af69d	-
+box-substrateafter-1	7	0	1	1	1	1	1	1	1.5543122344752192e-15	3	3	3	3	3	4119b89df65806356c69fd95990e4c3be83af548cd01a7783675cb8a911446e9	-
+box-substrateafter-1	8	0	1	1	1	1	1	0	1.5543122344752192e-15	2	2	2	2	2	4119b89df65806356c69fd95990e4c3be83af548cd01a7783675cb8a911446e9	-
+box-substrateafter-1	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	3dad65501b910aefc1b25111e0e59583b5396f77b51848c51890c51b480d584d	-
+box-substrateafter-1	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	3dad65501b910aefc1b25111e0e59583b5396f77b51848c51890c51b480d584d	-
+box-substrateafter-2	1	0	1	1	1	1	1	1	11.00714343590029	4	0	0	9	0	f18a3abd7dff0f1e7e143eb5238734fd5fcfb3b747866ea5148d2c1a6f98b1bf	-
+box-substrateafter-2	2	0	1	1	1	1	1	0	13.923610520669818	7	0	7	8	0	b1dea61a7e4245a92da74a0827a7a7b43db96f7dcf5f6333f14be3bf305376ca	-
+box-substrateafter-2	3	0	1	1	1	1	1	0	12.024686653478748	3	0	3	7	0	40b032edb7b8a68e43a9fcffb5f0bd0a5143a24fc59739795b74510d3f234fab	-
+box-substrateafter-2	4	0	1	1	1	1	1	0	8.250012353492103	2	0	2	6	0	d62aaccff36722e0748079ea2f86f6be18dbd79cacff2359212210696bd8cb23	-
+box-substrateafter-2	5	0	1	1	1	1	1	0	10.641571471338281	1	0	1	5	0	5a49122797d3497be522826bbdcf0865ff8a0b85f2e7a24f4fb7e5a6b80b413a	-
+box-substrateafter-2	6	0	1	1	1	1	1	0	0.0	4	4	4	4	4	2933d4f608839a114118cdccc3f967f42d4ab6c85c93549b90b31d563e3073c4	-
+box-substrateafter-2	7	0	1	1	1	1	1	1	0.0	3	3	3	3	3	2933d4f608839a114118cdccc3f967f42d4ab6c85c93549b90b31d563e3073c4	-
+box-substrateafter-2	8	0	1	1	1	1	1	0	0.0	2	2	2	2	2	2933d4f608839a114118cdccc3f967f42d4ab6c85c93549b90b31d563e3073c4	-
+box-substrateafter-2	9	0	1	1	1	1	1	0	0.0	1	1	1	1	1	2933d4f608839a114118cdccc3f967f42d4ab6c85c93549b90b31d563e3073c4	-
+box-substrateafter-2	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	2933d4f608839a114118cdccc3f967f42d4ab6c85c93549b90b31d563e3073c4	-
+box-substrateafter-3	1	0	1	1	1	1	1	1	3.94640702032833	9	2	9	9	2	dc9a874c5248ffcecae82c874dafe9ef46b696a1d247dd081eed7d9bb3b1feaf	-
+box-substrateafter-3	2	0	1	1	1	1	1	1	3.94640702032833	8	1	8	8	1	85cdf70697a7c5a14d16b79c5691e483339c51b7a880e67f6346bf441e009304	-
+box-substrateafter-3	3	0	1	1	1	1	1	0	3.94640702032833	7	0	7	7	0	8fb5cc1431bf217360408371c6c554d6229be8ea104e6334dc0dd4f36d20140c	-
+box-substrateafter-3	4	0	1	1	1	1	1	0	8.123767608060717	4	0	4	6	0	57c441c9f8b328c6b957aa4de0f99cb595ddd61f0ed698c69f221a71ec586118	-
+box-substrateafter-3	5	0	1	1	1	1	1	0	6.947816513338998	5	0	5	5	0	95ae03c7a673700bd126b57f17a5811643a47e38b6e6ac99f4a3f20d63c3f965	-
+box-substrateafter-3	6	0	1	1	1	1	1	0	4.247863058385173	4	0	4	4	0	88c373d42ea786f398953b6e10fc7704577ef94f297f4c0e320d16bcc1d4eae8	-
+box-substrateafter-3	7	0	1	1	1	1	1	0	3.350967970713742	3	0	3	3	0	8936eb1e850fe3427ab8ba5f4f92645ffa70af484098d929fedfabc295ffa7c3	-
+box-substrateafter-3	8	0	1	1	1	1	1	0	1.205914938430456	2	0	2	2	0	6a5ced5af518ce18487511affa383a76dfc614e744ab732058025b3027206787	-
+box-substrateafter-3	9	0	1	0	0	0	0	-	-	-	-	-	-	-	-	nerdss-rs: overlapping free pair
+box-substrateafter-3	10	0	1	1	1	1	1	0	0.0	0	0	0	0	0	fa29496ce262e6ec7f86aa9b0c6541e2a52e8e3f685e8e4b283463e20a0ab523	-
+box-substrateafter-4	1	0	1	1	1	1	1	1	5.195483448271054	8	0	8	9	0	db99b786a08ddbcf5c9e8a0ef8455e967b2c71baaae8e832daa2efe3ea14ab6e	-
+box-substrateafter-4	2	0	1	1	1	1	1	0	0.0	8	8	8	8	8	a8d5cf37519a4956db3c7f7defd9f016304b37a3efe04ea6ee8c801038697e90	-
+box-substrateafter-4	3	0	1	1	1	1	1	1	0.0	7	7	7	7	7	a8d5cf37519a4956db3c7f7defd9f016304b37a3efe04ea6ee8c801038697e90	-
+box-substrateafter-4	4	0	1	1	1	1	1	1	0.0	6	6	6	6	6	1745087235f6c3729bb892975573e9e6a351a68c51ec27536adb3bb7b09ec2bc	-
+box-substrateafter-4	5	0	1	1	1	1	1	1	0.0	5	5	5	5	5	72d169b7cf3b6b65e123d1d48a4fda33e540a4e81e0d02783ac921c217cabb09	-
+box-substrateafter-4	6	0	1	1	1	1	1	1	0.0	4	4	4	4	4	72d169b7cf3b6b65e123d1d48a4fda33e540a4e81e0d02783ac921c217cabb09	-
+box-substrateafter-4	7	0	1	1	1	1	1	1	0.0	3	3	3	3	3	72d169b7cf3b6b65e123d1d48a4fda33e540a4e81e0d02783ac921c217cabb09	-
+box-substrateafter-4	8	0	1	1	1	1	1	1	0.0	2	2	2	2	2	8d300a56ca1b6a77dc34e32b91df32d737f2dadfbbc510de0a398ccd9a118dcd	-
+box-substrateafter-4	9	0	1	1	1	1	1	1	0.0	1	1	1	1	1	8d300a56ca1b6a77dc34e32b91df32d737f2dadfbbc510de0a398ccd9a118dcd	-
+box-substrateafter-4	10	0	1	1	1	1	1	1	0.0	0	0	0	0	0	0eb7e21b91019c2b65386be07e8cd6eda57f1203cc7272650f7ec7da8d990ae2	-
