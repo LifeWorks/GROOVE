@@ -386,6 +386,10 @@ case "${SUITE:-sites}" in
         if [[ $SUITE == wall_crossing ]]; then inputs+=(rust/pbs/compartment_wall.py rust/reports/9kj/protocol.md); fi;;
     *) exit 2;;
 esac
+if [[ ${RESIDENT_PRODUCTS:-0} == 1 ]]; then
+    [[ $driver == point_add && -z ${CONSTRAINT:-} ]]
+    inputs+=(rust/reports/9vh/protocol.md)
+fi
 if [[ $driver == mixed_join || $driver == source_release || ($driver == rigid_existing && $BODY_VOLUME == sphere) || (${SPHERE:-0} == 1 && $driver == point_add) ||
       (${BODY_VOLUME:-box} == sphere && ( $driver == wide_population || $driver == coupled_turnover || $driver == stateless_turnover || $driver == mixed_bodies )) ]]; then
     [[ ${STATE_REFERENCE:-0} == 0 ]]

@@ -12,7 +12,10 @@ reference = root/"sphere" if sphere else cpp
 constraint = os.getenv("CONSTRAINT")
 if constraint:
     assert constraint in ("flat","combined","axial","axial_bulk","bulk_axial") and not sphere and not dynamic
-two_batches = sphere or bool(constraint)
+resident = os.getenv("RESIDENT_PRODUCTS") == "1"
+if resident:
+    assert not constraint
+two_batches = sphere or bool(constraint) or resident
 seeds = (1,2,7,123)
 cases = ("parent","bound_parent") if dynamic else ("history","release")
 orders = ("rate-first","add-first")
@@ -36,6 +39,16 @@ def run(case, seed, order):
     folder = root/f"{case}-{seed}-{order}"
     changes = prepare(folder,case,order,constraint=constraint,sphere=sphere,
                       dynamic=dynamic,two_batches=two_batches)
+    distance = None
+    if resident:
+        # Declare D first. A separate edit activates CD at the same step.
+        # This preserves the exact unfiltered draws for both partners.
+        original = folder/"d.inp"
+        header,rules = original.read_text().split("start reactions")
+        original.write_text(header)
+        assert "sigma = 2.0" in rules
+        (folder/"resident.inp").write_text("start reactions"+rules)
+        changes.insert(changes.index("d.inp")+1,"resident.inp")
     if moderate:
         # Keep the unmodified reference executable. This separate control
         # uses the history input's association rate for the expensive tables.
@@ -64,6 +77,22 @@ def run(case, seed, order):
         args+=["-a",edit]
         if two_batches:
             name=f"edit{i}"
+            if edit == "resident.inp":
+                coords = (folder/f"edit{i-1}"/"final_coords.xyz").read_text().splitlines()[2:]
+                points = {k:[tuple(map(float,r.split()[1:])) for r in coords if r.split()[0] == k] for k in "CD"}
+                assert all(len(values) == 24 for values in points.values())
+                distance = min(sum((x-y)**2 for x,y in zip(a,b))**0.5 for a in points["C"] for b in points["D"])
+                assert abs(distance-2) > 2e-6
+                if distance < 2:
+                    # Independent particle positions predate the reaction.
+                    # No new positions can be drawn by this edit.
+                    for tag,source in (("staged",prior),("native",native),
+                                       ("import",["--import-cpp",f"RESTARTS/restart{parent}.dat","--cpp-rng",f"RESTARTS/rng_state{parent}"])):
+                        cmd = [*args,*source,"--until",str(parent),"--out",tag]
+                        result = subprocess.run(cmd,cwd=folder,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=45)
+                        (folder/(tag+".log")).write_bytes(result.stdout)
+                        assert result.returncode != 0 and b"overlapping free pair" in result.stdout, (folder,tag,result.stdout)
+                    return ["-"]*8 + ["overlap",format(distance,".9f")]
             invoke(name,[*args,*prior,"--until",str(parent),"--out",name])
             prior=["-r",f"{name}/restart.rsdat"]
     invoke("rs",[*args,*native,"--out","rs"])
@@ -106,13 +135,15 @@ def run(case, seed, order):
                         (rng/f"rng_state{i}").read_bytes()[:4996] for i in range(begin,11)))]
     return [max(r[2 if dynamic else -1] for r in full),int((folder/"rs/restart.rsdat").read_bytes()==
                                         (folder/"resume/restart.rsdat").read_bytes()),
-            *compare("from_cpp",parent+1),*compare("back/DATA",split+1)]
+            *compare("from_cpp",parent+1),*compare("back/DATA",split+1)] + (
+                ["continued",format(distance,".9f")] if resident else [])
 
 
 with (root/("dynamic_add.tsv" if dynamic else "point_add.tsv")).open("w") as out:
     writer=csv.writer(out,delimiter="\t",lineterminator="\n")
-    writer.writerow("case seed order bonds native in_counts in_xyz in_rng out_counts out_xyz out_rng".replace("bonds", "children" if dynamic else "bonds").split())
-    passed=bonded=0
+    writer.writerow("case seed order bonds native in_counts in_xyz in_rng out_counts out_xyz out_rng".replace("bonds", "children" if dynamic else "bonds").split()+
+                    (["result","distance"] if resident else []))
+    passed=bonded=refused=0
     for case in cases:
         for seed in seeds:
             for order in orders:
@@ -120,9 +151,12 @@ with (root/("dynamic_add.tsv" if dynamic else "point_add.tsv")).open("w") as out
                 writer.writerow([case,seed,order,*values])
                 print(case,seed,order,*values)
                 out.flush()
-                passed+=all(values[1:])
+                if resident and values[8] == "overlap":
+                    refused+=1
+                    continue
+                passed+=all(values[1:8])
                 bonded+=values[0]>0
-    assert passed==len(cases)*len(seeds)*len(orders), (passed,bonded)
+    assert passed and passed+refused==len(cases)*len(seeds)*len(orders), (passed,bonded,refused)
     # For isolated runs the combined archive checks binding coverage.
     if not isolated:
         assert bonded>0
