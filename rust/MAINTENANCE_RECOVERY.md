@@ -460,7 +460,10 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 修正为 `5604e8a1dd27ff1f9a46f3d6e7bea93691abb0ce`，共享标签修正为
 `7a43552ed1b1d8bc1acc9a6de1e3a1c79bd1bd67`。见[复跑步骤](TESTING.md#several-catalysts-on-the-plane)。
 保留 #340–#344 的原始失败。347175 和 347176 每个有效 9 行，
-继续 9ls/ci，核对 `SUITE=plane_multi` 的 slow 和 stop 各 54 例。
+[9ls](reports/9ls/README.md) 的 slow 和 stop 各 54 例已核对。
+修正版为 `709e45512482fc5441c92395218b4925d75657be`。
+[复跑](TESTING.md#concurrent-plane-and-adapter-starts)后逐列比较两个输出，
+继续 [9lt](reports/9lt/protocol.md) 的四种执行模式核对。
 9lf 第四批 347177 已复核 234 项，后续先查看增量台账。
 
 ## 维护前记录

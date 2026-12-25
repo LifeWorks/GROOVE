@@ -318,9 +318,9 @@ retains 120 original import failures. At `5604e8a1`, [9lp](reports/9lp/README.md
 passes all 120 and both returns. [9lq](reports/9lq/README.md) preserves
 state-change contributions when a bond shares the label. Retain these
 and the first [9lr](reports/9lr/README.md) concurrent histories,
-including the #343 failure. Keep #340–#344 separate. Check the full
-competition and simultaneous adapter histories with the corrected
-sweep and include them in the next common solver run.
+including the #343 failure. Keep #340–#344 separate. [9ls](reports/9ls/README.md)
+completes both schedules and retains the original successful rows.
+Include the full histories in the next common solver run.
 
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.

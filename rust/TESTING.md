@@ -7180,3 +7180,21 @@ qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_catalysts,PLANE_EDIT
 python3 -B rust/reports/9lp/check.py | diff -u rust/reports/9lp/summary.tsv -
 qsub -q "$Q" -v REVISION=7a43552ed1b1d8bc1acc9a6de1e3a1c79bd1bd67,PLANE_RATES=1 rust/pbs/rigid_regions.pbs
 ```
+
+## Concurrent plane and adapter starts
+
+Select a queue per job. Keep both output tables of each
+[9ls run](reports/9ls/ci/queue.tsv). Compare `plane_multi.tsv` and
+`plane_steps.tsv` to `slow.tsv` and `slow_steps.tsv` or their stop
+counterparts. The checker uses the successful prefix of 9lr.
+
+```bash
+solver=709e45512482fc5441c92395218b4925d75657be
+driver=5675d7a8a931a074243741be4a6f65eb4f9ef363
+qsub -q "$Q" -v REVISION=$solver,PLANE_RATES=1 rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_multi,PLANE_EDIT=slow,REFERENCE_JOB=316507.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_multi,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
+python3 -B rust/reports/9ls/check.py | diff -u rust/reports/9ls/summary.tsv -
+```

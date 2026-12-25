@@ -1,0 +1,7 @@
+edit	case	starts	steps	changes1	bonds1	changes10	bonds10
+slow	dual	18	180	36	0	36	0
+slow	contest	18	180	18	0	18	0
+slow	adapter	18	180	18	18	18	0
+stop	dual	18	180	36	0	36	0
+stop	contest	18	180	18	0	18	0
+stop	adapter	18	180	18	18	18	0
