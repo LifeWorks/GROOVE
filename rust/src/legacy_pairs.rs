@@ -1209,6 +1209,9 @@ pub(super) fn import<'a>(
         .filter(|name| contacts.contains_key(*name))
         .count();
     let mut split = origin.shared.as_deref().unwrap_or_default().iter();
+    if origin.subtotals.as_ref().is_some_and(|v| v.len() != shared) {
+        return Err("--cpp-free-counts requires one row per shared label".into());
+    }
     if split.len() != shared && origin.channels.is_some() {
         return Err("shared free and contact labels require PS1 counters".into());
     }
@@ -1227,11 +1230,22 @@ pub(super) fn import<'a>(
             if let Some(free) = switches.get_mut(name) {
                 let total = net.ok_or("invalid contact observable")?;
                 let inferred = sim.shared_free_count(written, name, *free, total)?;
-                if let Some(saved) = split.next() {
-                    if inferred.is_some_and(|n| n != *saved) {
-                        return Err("PS1 disagrees with the shared point count".into());
+                let supplied = if let Some(values) = &origin.subtotals {
+                    let &(expected, count) = values
+                        .get(name)
+                        .ok_or("missing shared label in --cpp-free-counts")?;
+                    if expected != combined {
+                        return Err("--cpp-free-counts total disagrees with the checkpoint".into());
                     }
-                    *free = *saved;
+                    Some(count)
+                } else {
+                    split.next().copied()
+                };
+                if let Some(saved) = supplied {
+                    if inferred.is_some_and(|n| n != saved) {
+                        return Err("free subtotal disagrees with the shared point count".into());
+                    }
+                    *free = saved;
                 } else if iteration != 0 {
                     *free =
                         inferred.ok_or("shared free and contact labels require PS1 counters")?;

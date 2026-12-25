@@ -1792,6 +1792,83 @@ fn shared_free_subtotal_cannot_use_another_kinds_visits() {
 }
 
 #[test]
+fn independent_free_subtotals_resolve_only_matching_unmarked_cuts() {
+    let dir = points("state/reverse");
+    dir.replace(
+        "short.inp",
+        "end reactions",
+        "observeLabel=net\nB(s~U) -> B(s~P)\nrate=1e7\nobserveLabel=net\nend reactions",
+    );
+    let model = Model::load(dir.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 1, Path::new(GUI).join("state/contact.txt")).unwrap();
+    let path = dir.0.join("one");
+    sim.run_to_with_cpp(1, &path).unwrap();
+    let file = path.join("restart.dat");
+    let original = fs::read_to_string(&file).unwrap();
+    let (head, meta) = original.split_once(" PC1 ").unwrap();
+    let (tail, rest) = meta.split_once('\n').unwrap();
+    let free = tail.split_once(" PS1 1 ").unwrap().1;
+    let total = rest
+        .lines()
+        .find_map(|row| row.strip_prefix("net "))
+        .unwrap();
+    fs::write(dir.0.join("unmarked.dat"), format!("{head}\n{rest}")).unwrap();
+    let counts = dir.0.join("counts.tsv");
+    let import = |source: &str| {
+        dir.cmd()
+            .args([
+                "-f",
+                "short.inp",
+                "--until",
+                "1",
+                "--import-cpp",
+                source,
+                "--cpp-rng",
+                "one/rng_state",
+                "--cpp-free-counts",
+                "counts.tsv",
+                "--export-cpp",
+                "--out",
+                "result",
+            ])
+            .output()
+            .unwrap()
+    };
+    let valid = format!("1 net {total} {free}");
+    for row in [
+        String::new(),
+        format!("2 net {total} {free}"),
+        format!("1 other {total} {free}"),
+        format!("1 net 99 {free}"),
+        format!("1 net {total} 2"),
+        format!("{valid}\n{valid}"),
+        format!("{valid}\n1 other 0 0"),
+        format!("{valid} extra"),
+    ] {
+        fs::write(&counts, format!("step label total free\n{row}\n")).unwrap();
+        let result = import("unmarked.dat");
+        assert!(!result.status.success(), "accepted {row}");
+    }
+    fs::write(&counts, format!("step\tlabel\ttotal\tfree\n{valid}\n")).unwrap();
+    let conflict = import("one/restart.dat");
+    assert!(!conflict.status.success());
+    assert!(String::from_utf8_lossy(&conflict.stderr).contains("cannot override"));
+    let result = import("unmarked.dat");
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    for name in ["restart.rsdat", "restart.dat", "rng_state"] {
+        assert_eq!(
+            fs::read(path.join(name)).unwrap(),
+            fs::read(dir.0.join("result").join(name)).unwrap()
+        );
+    }
+}
+
+#[test]
 fn only_opposite_free_changes_have_a_unique_split_in_unmarked_contact_text() {
     for (source, target) in [("P", "U"), ("U", "P")] {
         let dir = points("state/reverse");

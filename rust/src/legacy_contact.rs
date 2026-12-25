@@ -354,6 +354,7 @@ pub(super) struct Origin {
     pub channels: Option<Vec<usize>>,
     pub products: Option<Vec<usize>>,
     pub shared: Option<Vec<i64>>,
+    pub subtotals: Option<std::collections::BTreeMap<String, (i128, i64)>>,
 }
 
 impl Origin {
@@ -415,7 +416,42 @@ impl Origin {
             channels: Some(channels),
             products,
             shared,
+            subtotals: None,
         })
+    }
+
+    // The stock writer has one sum per label. An independent observation
+    // from the same cut can provide the missing free contribution. Require
+    // both the iteration and the displayed total to prevent pairing it
+    // with a different cut. Never override a marked Rust writer.
+    pub(super) fn read_subtotals(&mut self, text: &str, iteration: u64) -> Result<()> {
+        if self.channels.is_some() {
+            return Err("--cpp-free-counts cannot override a PC1 contact writer".into());
+        }
+        let mut rows = super::Rows(text.lines());
+        let bad = "expected step label total free in --cpp-free-counts";
+        if rows.fields::<4>()? != ["step", "label", "total", "free"] {
+            return Err(bad.into());
+        }
+        let mut values = std::collections::BTreeMap::new();
+        while rows.0.clone().next().is_some() {
+            let [step, label, total, free] = rows.fields()?;
+            if step.parse::<u64>().map_err(|_| bad)? != iteration {
+                return Err("--cpp-free-counts step disagrees with the checkpoint".into());
+            }
+            let value = (
+                total.parse().map_err(|_| bad)?,
+                free.parse().map_err(|_| bad)?,
+            );
+            if values.insert(label.to_owned(), value).is_some() {
+                return Err("duplicate label in --cpp-free-counts".into());
+            }
+        }
+        if values.is_empty() {
+            return Err("missing rows in --cpp-free-counts".into());
+        }
+        self.subtotals = Some(values);
+        Ok(())
     }
 
     pub(super) fn tables<'a>(

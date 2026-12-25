@@ -26,9 +26,9 @@ pub(crate) use pairs::PointForward;
 mod surface;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum ImportMode {
-    Serial,
-    PointOrigin,
+enum ImportMode<'f> {
+    Serial(Option<&'f Path>),
+    PointOrigin(Option<&'f Path>),
     RigidOrigin,
 }
 
@@ -359,7 +359,7 @@ impl<'a> Simulation<'a> {
     /// site, contact radius, density and diffusion missing from the text.
     /// Kinetics come from the provided model. This starts a fresh RNG stream.
     pub fn import_cpp(model: &'a Model, path: impl AsRef<Path>, seed: u32) -> Result<Self> {
-        Self::import_with_rng(model, path.as_ref(), Rng::new(seed), None)
+        Self::import_with_rng(model, path.as_ref(), Rng::new(seed), None, None)
     }
 
     /// Restore a supported serial restart and its matching GSL MT19937 state.
@@ -370,15 +370,22 @@ impl<'a> Simulation<'a> {
         path: impl AsRef<Path>,
         rng: impl AsRef<Path>,
     ) -> Result<Self> {
-        Self::import_with_rng(model, path.as_ref(), Rng::read_gsl(rng.as_ref())?, None)
+        Self::import_with_rng(
+            model,
+            path.as_ref(),
+            Rng::read_gsl(rng.as_ref())?,
+            None,
+            None,
+        )
     }
     pub(crate) fn import_with_rng(
         model: &'a Model,
         path: &Path,
         rng: Rng,
         stage: Option<usize>,
+        counts: Option<&Path>,
     ) -> Result<Self> {
-        Self::read_staged(model, path, rng, stage, ImportMode::Serial)
+        Self::read_staged(model, path, rng, stage, ImportMode::Serial(counts))
     }
 
     pub(crate) fn import_rigid_origin(
@@ -395,7 +402,7 @@ impl<'a> Simulation<'a> {
         path: &Path,
         rng: Rng,
         stage: Option<usize>,
-        mode: ImportMode,
+        mode: ImportMode<'_>,
     ) -> Result<Self> {
         let mut writer = None;
         if let Some(n) = stage {
@@ -427,8 +434,19 @@ impl<'a> Simulation<'a> {
         Self::read_serial(model, &read(path)?, rng, writer, mode)
     }
 
-    pub(crate) fn import_point_origin(model: &'a Model, text: &str, seed: u32) -> Result<Self> {
-        Self::read_serial(model, text, Rng::new(seed), None, ImportMode::PointOrigin)
+    pub(crate) fn import_point_origin(
+        model: &'a Model,
+        text: &str,
+        seed: u32,
+        counts: Option<&Path>,
+    ) -> Result<Self> {
+        Self::read_serial(
+            model,
+            text,
+            Rng::new(seed),
+            None,
+            ImportMode::PointOrigin(counts),
+        )
     }
 
     fn read_bulk_parent(
@@ -437,7 +455,7 @@ impl<'a> Simulation<'a> {
         text: &str,
         rng: Rng,
         requested: Option<u64>,
-        mode: ImportMode,
+        mode: ImportMode<'_>,
     ) -> Result<Self> {
         let saved = Self::read_serial(parent, text, rng, requested, mode)?;
         if mode == ImportMode::RigidOrigin {
@@ -453,8 +471,21 @@ impl<'a> Simulation<'a> {
         text: &str,
         rng: Rng,
         requested: Option<u64>,
-        mode: ImportMode,
+        mode: ImportMode<'_>,
     ) -> Result<Self> {
+        let counts_file = match mode {
+            ImportMode::Serial(file) | ImportMode::PointOrigin(file) => file,
+            ImportMode::RigidOrigin => None,
+        };
+        if counts_file.is_some()
+            && !model
+                .rules
+                .pair
+                .as_ref()
+                .is_some_and(|r| r.contact_switches())
+        {
+            return Err("--cpp-free-counts requires point contacts".into());
+        }
         let mut sections = text.split('#');
         if sections.next() != Some("") {
             return Err("invalid C++ restart".into());
@@ -500,7 +531,7 @@ impl<'a> Simulation<'a> {
             return Err("--cpp-stage disagrees with BR1 writer".into());
         }
         let writer = requested.or(marked);
-        if mode == ImportMode::PointOrigin && types != model.templates.len() {
+        if matches!(mode, ImportMode::PointOrigin(_)) && types != model.templates.len() {
             return Err("serial point types disagree with --cpp-stage".into());
         }
         let earlier = if model.rules.pair.is_some() {
@@ -638,7 +669,11 @@ impl<'a> Simulation<'a> {
                 .pair
                 .as_ref()
                 .is_some_and(|p| !p.population.deaths.is_empty());
-        if mode == ImportMode::PointOrigin && iteration > 0 && removals && metadata.is_none() {
+        if matches!(mode, ImportMode::PointOrigin(_))
+            && iteration > 0
+            && removals
+            && metadata.is_none()
+        {
             return Err("distributed point import after possible removals requires RX1 IDs or a native snapshot".into());
         }
         let geometry = geometry.split_whitespace().collect::<Vec<_>>();
@@ -845,16 +880,19 @@ impl<'a> Simulation<'a> {
             if sections.next().is_some() {
                 return Err("extra C++ restart sections".into());
             }
-            let selection = if mode == ImportMode::PointOrigin {
+            let selection = if matches!(mode, ImportMode::PointOrigin(_)) {
                 Some(model.fingerprint)
             } else {
                 requested
             };
-            let origin = contact::Origin::read(
+            let mut origin = contact::Origin::read(
                 parameter("rMaxLimit").unwrap_or_default(),
                 selection,
                 rules.contact_switches(),
             )?;
+            if let Some(path) = counts_file {
+                origin.read_subtotals(&read(path)?, iteration)?;
+            }
             return pairs::import(
                 model,
                 rules,

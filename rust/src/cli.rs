@@ -3,7 +3,7 @@ use crate::{distributed::Exchange, input::SerialAdd, Document, Model, Simulation
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
@@ -21,6 +21,7 @@ const HELP: &str =
   --finish-serial-add  Read with the specified placement mode, then resume ordinary motion
   --import-cpp    Import supported C++ points, bodies, assemblies, surfaces or compartments
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
+  --cpp-free-counts FILE  Independently recorded free subtotals for unmarked point contacts
   --cpp-stage N   Rigid or contact writer, 0 for the base model, count species and rate files only
   --export-cpp    Write scheduled and final restarts for those serial C++ models
   --debug-force-assoc   Debug only. Select the first contact if it has positive probability
@@ -80,6 +81,7 @@ pub fn run_with_workers(
     let mut export = false;
     let mut cpp_rng = None;
     let mut cpp_stage = None;
+    let mut cpp_free_counts = None;
     let mut out = None;
     let mut until = None;
     let mut contacts = None;
@@ -136,6 +138,9 @@ pub fn run_with_workers(
                 native_origin = Some(value()?)
             }
             "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
+            "--cpp-free-counts" if cpp_free_counts.is_none() => {
+                cpp_free_counts = Some(PathBuf::from(value()?));
+            }
             "--cpp-stage" if cpp_stage.is_none() => {
                 cpp_stage = Some(
                     value()?
@@ -240,6 +245,9 @@ pub fn run_with_workers(
     }
     if local_workers && (check || inspect || contacts.is_some()) {
         return Err("local workers require simulation output".into());
+    }
+    if cpp_free_counts.is_some() && cpp.is_none() {
+        return Err("--cpp-free-counts requires --import-cpp".into());
     }
     if cpp_stage.is_some() && cpp.is_none() {
         return Err("--cpp-stage requires --import-cpp".into());
@@ -413,6 +421,9 @@ pub fn run_with_workers(
             use crate::distributed::space::{Assemblies, Dynamics};
             let seed = seed.ok_or("distributed import requires a new seed")?;
             if model.distributed_assembly() {
+                if cpp_free_counts.is_some() {
+                    return Err("--cpp-free-counts requires point contacts".into());
+                }
                 let mut state = Assemblies::from_root(&model, shape, team, seed, || {
                     if let Some(file) = native_origin {
                         Simulation::restore_rigid_origin(&model, file.as_ref())
@@ -450,7 +461,12 @@ pub fn run_with_workers(
                     if native_origin.is_some() {
                         Simulation::decode(source, text)
                     } else {
-                        Simulation::import_point_origin(source, text, seed)
+                        Simulation::import_point_origin(
+                            source,
+                            text,
+                            seed,
+                            cpp_free_counts.as_deref(),
+                        )
                     }
                 })
                 .transpose();
@@ -527,6 +543,7 @@ pub fn run_with_workers(
                 file.as_ref(),
                 crate::math::Rng::read_gsl(rng.as_ref())?,
                 cpp_stage,
+                cpp_free_counts.as_deref(),
             )?;
             if writer {
                 eprintln!("Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.");
@@ -539,6 +556,7 @@ pub fn run_with_workers(
                 file.as_ref(),
                 crate::math::Rng::new(seed),
                 cpp_stage,
+                cpp_free_counts.as_deref(),
             )?;
             if writer {
                 eprintln!("Imported C++ particle state. Using input rules and a new random stream (seed {seed}).");
