@@ -1,0 +1,15 @@
+Job Id: 349452.bcm11
+Job_Name = groove-p11sphere
+Job_Owner = fengs@kodiak
+job_state = F
+queue = maggard
+Hold_Types = s
+Resource_List.ncpus = 4
+Resource_List.select = 1:ncpus=4:mpiprocs=4:mem=8gb:host=n097
+Resource_List.walltime = 01:00:00
+stime = Fri Dec 25 10:14:16 2026
+obittime = Fri Dec 25 10:14:20 2026
+substate = 91
+comment = job held, too many failed attempts to run and terminated
+run_count = 21
+Exit_status = -3

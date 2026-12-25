@@ -1,0 +1,15 @@
+Job Id: 349530.bcm11
+Job_Name = groove-switch
+Job_Owner = fengs@kodiak
+job_state = F
+queue = maggard
+Hold_Types = s
+Resource_List.ncpus = 2
+Resource_List.select = 1:ncpus=2:mem=5gb:host=n097
+Resource_List.walltime = 00:10:00
+stime = Fri Dec 25 10:30:24 2026
+obittime = Fri Dec 25 10:30:28 2026
+substate = 91
+comment = job held, too many failed attempts to run and terminated
+run_count = 21
+Exit_status = -3
