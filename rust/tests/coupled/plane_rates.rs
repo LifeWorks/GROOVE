@@ -413,3 +413,36 @@ fn original_multi_catalyst_records_keep_all_change_indices_in_order() {
         assert!(Simulation::import_cpp_with_rng(&model, &bad, &rng).is_err());
     }
 }
+
+#[test]
+fn a_later_bond_label_keeps_converted_plane_counts() {
+    for (case, catalyst) in [
+        ("switch", None),
+        ("switch", Some("alt")),
+        ("side", Some("alt")),
+    ] {
+        let tmp = match catalyst {
+            Some(first) => catalysts(case, first, Some("pip2P")),
+            None => state_plane::prepare(case),
+        };
+        let source = fs::read_to_string(tmp.input()).unwrap();
+        fs::write(
+            tmp.input(),
+            source.replace("end reactions", "    observeLabel = pip2P\nend reactions"),
+        )
+        .unwrap();
+        let model = load(&tmp, &[]);
+        let initial = start(&tmp, 1);
+        assert_eq!(last_label(&initial, "pip2P"), 1);
+        let encoded = fs::read_to_string(initial.join("restart.dat")).unwrap();
+        assert!(encoded.contains("\npip2P 1\n"), "{case} {catalyst:?}");
+        let tail = tmp.0.join("tail");
+        let run = resume(&model, &initial, &tail, 2);
+        if case == "switch" {
+            assert_eq!(last_label(&tail, "pip2P"), 1);
+            assert_eq!(run.association_count(), 0);
+        } else {
+            assert_eq!(run.association_count(), 1);
+        }
+    }
+}
