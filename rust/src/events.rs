@@ -81,7 +81,10 @@ impl Simulation<'_> {
         if let Some(rules) = &self.model.rules.pair {
             for rule in &rules.entries {
                 if let Some(label) = rule.observable.as_deref() {
-                    labels.insert(label, 0);
+                    labels.insert(
+                        label,
+                        i128::from(self.sites.contact_counts.get(label).copied().unwrap_or(0)),
+                    );
                 }
             }
             let declarations = self

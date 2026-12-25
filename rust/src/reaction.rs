@@ -842,6 +842,9 @@ pub(crate) struct PairRule {
     // Only the generated reverse channel decrements an observable.
     // Two separately declared arrows each increment their own label.
     pub reverse_switch: bool,
+    // Preserve a declared reverse record even if its rate is zero
+    // and the point solver therefore creates no second channel.
+    pub reversible_switch: bool,
     pub label: Option<String>,
     pub observable: Option<String>,
     pub reactants: [Pattern; 2],
@@ -880,7 +883,6 @@ impl PairRule {
         let mut reverse = row.clone();
         reverse.expression = format!("{right}->{left}");
         reverse.fields.insert(on.into(), rate.clone());
-        row.expression = format!("{left}->{right}");
         out.push((row, false));
         if nonnegative(&rate)? > 0. {
             out.push((reverse, true));
@@ -1064,6 +1066,7 @@ impl PairRule {
         Ok(Self {
             line: row.line,
             state_product,
+            reversible_switch: state_product.is_some() && row.expression.contains("<->"),
             reverse_switch,
             label,
             observable,

@@ -50,7 +50,7 @@ impl Simulation<'_> {
             }
             if !m.supports_serial_pairs() {
                 return Err(
-                    "C++ export requires supported reversible point rules and single-character states".into(),
+                    "C++ export requires supported point rules and single-character states".into(),
                 );
             }
             if self.associations.since != 0
@@ -202,7 +202,7 @@ impl Simulation<'_> {
             self.population()
         };
         let n = self.model.serial_species_count()
-            + m.rules.pair.as_ref().map_or(0, |r| r.entries.len())
+            + m.rules.pair.as_ref().map_or(0, |r| r.serial_products())
             + usize::from(m.implicit.is_some())
             + m.serial_product_count();
         let types = m.templates.len();

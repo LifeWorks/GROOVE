@@ -16,6 +16,9 @@ mod binary;
 #[path = "legacy_body.rs"]
 mod body;
 
+#[path = "legacy_contact.rs"]
+mod contact;
+
 #[path = "legacy_pairs.rs"]
 mod pairs;
 pub(crate) use pairs::PointForward;
@@ -230,6 +233,11 @@ impl Model {
         let matches = |p: crate::reaction::Pattern| {
             p.kind == kind && p.site == site && p.state == Some(state)
         };
+        if let Some(rules) = self.rules.pair.as_ref().filter(|p| p.contact_switches()) {
+            return rules
+                .contact_site(kind, state, &self.serial_state_offsets())
+                .2;
+        }
         let indices: Vec<_> = if self.state_plane() {
             self.assembly
                 .as_ref()
@@ -279,6 +287,10 @@ impl Model {
         let mut partners = Vec::new();
         let mut indices = Vec::new();
         if let Some(rules) = &self.rules.pair {
+            if rules.contact_switches() {
+                let (partners, indices, _) = rules.contact_site(kind, state, offsets);
+                return (partners, indices);
+            }
             for (i, record) in rules.serial_forwards().into_iter().enumerate() {
                 let pairs::PointForward::Binding(product) = record else {
                     continue;
@@ -500,7 +512,7 @@ impl<'a> Simulation<'a> {
         let flag = if model.serial_two_d() { "1" } else { "0" };
         if model.rules.pair.is_some() && !model.supports_serial_pairs() {
             return Err(
-                "C++ pair import requires supported reversible point rules and single-character states".into(),
+                "C++ pair import requires supported point rules and single-character states".into(),
             );
         }
         let bodies = !model.uses_dynamic_pairs() && model.serial_bodies();
@@ -793,7 +805,7 @@ impl<'a> Simulation<'a> {
         }
         if let Some(rules) = &model.rules.pair {
             if index(parameter("numTotalSpecies")?)?
-                != model.serial_species_count() + rules.entries.len()
+                != model.serial_species_count() + rules.serial_products()
             {
                 return Err("invalid C++ species count".into());
             }

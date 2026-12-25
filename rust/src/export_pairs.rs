@@ -29,6 +29,10 @@ pub(super) fn partners(rules: Option<&PairRules>, kind: usize) -> Vec<usize> {
 
 impl Simulation<'_> {
     pub(super) fn cpp_pair_rules(&self, out: &mut impl Write, rules: &PairRules) -> io::Result<()> {
+        if rules.contact_switches() {
+            writeln!(out, "#Reactions")?;
+            return out.write_all(rules.contact_records(self.model).as_bytes());
+        }
         let n = rules.entries.len();
         let species = self.model.serial_species_count();
         let offsets = self.model.serial_state_offsets();
@@ -176,7 +180,7 @@ impl Simulation<'_> {
         let species = self.model.serial_species_count();
         let offsets = self.model.serial_state_offsets();
         let n = self.population();
-        let mut pools = vec![Vec::new(); species + rules.entries.len()];
+        let mut pools = vec![Vec::new(); species + rules.serial_products()];
         let mut bonds = vec![None; n];
         // The C++ sampler stores the first reactant of each bond in a
         // product-specific list. Never rebuild this from sorted links().

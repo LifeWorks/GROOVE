@@ -1223,3 +1223,71 @@ fn disabling_then_reenabling_does_not_revive_a_retired_contact() {
         }
     }
 }
+
+#[test]
+fn serial_conversion_recovers_the_source_channel_counter_and_stream() {
+    for (case, off, initial_p, seed) in [
+        ("convert", None, false, 1),
+        ("reverse", Some("99.15"), false, 3),
+        ("reverse", Some("99.15"), true, 4),
+        ("reverse", Some("988.19"), false, 1),
+        ("reverse", Some("0"), false, 1),
+    ] {
+        let dir = points(&format!("state/{case}"));
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "    observeLabel = net\nend reactions",
+        );
+        if initial_p {
+            dir.replace("short.inp", "B : 1 (s~U)", "B : 1 (s~P)");
+        }
+        if let Some(rate) = off.filter(|&r| r != "99.15") {
+            dir.replace(
+                "short.inp",
+                "offRatekb = 99.15",
+                &format!("offRatekb = {rate}"),
+            );
+        }
+        let model = Model::load(dir.input()).unwrap();
+        let start =
+            Simulation::with_coordinates(&model, seed, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let mut full = start.clone();
+        full.run_to(10, dir.0.join("full")).unwrap();
+        for step in [1, 2, 5, 9] {
+            let out = dir.0.join(format!("first-{step}"));
+            let mut first = start.clone();
+            first.run_to_with_cpp(step, &out).unwrap();
+            let record = out.join("restart.dat");
+            let rng = out.join("rng_state");
+            let mut loaded = Simulation::import_cpp_with_rng(&model, &record, &rng).unwrap();
+            assert_eq!(first.snapshot(), loaded.snapshot());
+            loaded
+                .run_to(10, dir.0.join(format!("last-{step}")))
+                .unwrap();
+            assert_eq!(full.snapshot(), loaded.snapshot());
+            assert_eq!(loaded.association_count(), 0);
+            let text = fs::read_to_string(&record).unwrap();
+            let header = if off.is_some() {
+                "2 1 1 0 0 3"
+            } else {
+                "1 1 0 0 0 3"
+            };
+            assert!(text.contains(&format!("#Reactions\n{header}\n")));
+            if step == 1 && off == Some("99.15") {
+                for (from, to) in [
+                    ("2 0 0 1\n1 net twoStates", "2 0 0 1\n1 wrong twoStates"),
+                    ("2 0 1\n2 0 2", "2 0 1\n2 0 1"),
+                    ("1 0\n2 0 0 1\n1 net", "1 1\n2 0 0 1\n1 net"),
+                    ("#Observables\n1\nnet ", "#Observables\n1\nnet 90"),
+                ] {
+                    let edit = text.replacen(from, to, 1);
+                    assert_ne!(edit, text);
+                    fs::write(&record, edit).unwrap();
+                    assert!(Simulation::import_cpp_with_rng(&model, &record, &rng).is_err());
+                }
+            }
+        }
+    }
+}

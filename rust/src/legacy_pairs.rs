@@ -30,7 +30,11 @@ impl Model {
     }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
-            rules.entries.iter().all(|r| r.state_product.is_none())
+            (!rules.contact_switches()
+                || (rules.entries.iter().all(|r| r.state_product.is_some())
+                    && rules.population.serial.is_empty()
+                    && rules.free_changes.is_empty()
+                    && self.before_rates.is_none()))
                 && (rules.population.births.is_empty()
                     || (rules.serial_changes().is_empty()
                         && self
@@ -125,6 +129,9 @@ impl PairRules {
 }
 
 fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()> {
+    if rules.contact_switches() {
+        return super::binary::check(rows, &rules.contact_records(model));
+    }
     let n = rules.entries.len();
     let forwards = rules.serial_forwards();
     let types = model.serial_species_count();
@@ -664,7 +671,7 @@ impl Points {
 
     fn bonds(&self, mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<Complexes> {
         let types = model.serial_species_count();
-        let n = types + rules.entries.len();
+        let n = types + rules.serial_products();
         if index(rows.row()?)? != n {
             return Err("C++ bond list count mismatch".into());
         }
@@ -717,6 +724,12 @@ impl Points {
         let mut history = History::new();
         for (&(i, j), &[distance, weight, survival]) in &self.previous {
             let (a, b) = (&self.particles[i], &self.particles[j]);
+            if rules.contact_switches() {
+                if let Some(event) = rules.contact_history(a, b, distance, weight, survival)? {
+                    history.insert((a.id, b.id), event);
+                }
+                continue;
+            }
             let entry = rules.lookup(a, b).ok_or("unknown C++ encounter pair")?;
             // A serial capture retains the old encounter arrays for one
             // step. Validate 1 - threshold even when it is negative, but
@@ -1016,9 +1029,20 @@ pub(super) fn import<'a>(
     }
     let observed = sim.point_observables();
     let mut switches = model.initial_switches();
+    let mut contacts = model.initial_contacts();
+    let mut budget = u128::from(iteration) * u128::from(next_id / 2);
     observables.expect(&observed.len().to_string())?;
     for (name, bonds) in observed {
-        if let Some(value) = switches.get_mut(name) {
+        if let Some(value) = contacts.get_mut(name) {
+            let [label, saved] = observables.fields()?;
+            if name != label {
+                return Err("C++ contact label mismatch".into());
+            }
+            *value = saved.parse().map_err(|_| "invalid contact observable")?;
+            budget = budget
+                .checked_sub(u128::from(value.unsigned_abs()))
+                .ok_or("invalid contact observable count")?;
+        } else if let Some(value) = switches.get_mut(name) {
             let [label, saved] = observables.fields()?;
             if name != label {
                 return Err("C++ point edit label mismatch".into());
@@ -1035,6 +1059,7 @@ pub(super) fn import<'a>(
     observables.finish()?;
     model.validate_observations(&switches, iteration, sim.population(), sim.next_id)?;
     sim.sites.switches = switches;
+    sim.sites.contact_counts = contacts;
     if metadata.is_none() {
         // Editing the removal probability at this step does not tell us
         // which earlier births survived. A new unit sink cannot make an
