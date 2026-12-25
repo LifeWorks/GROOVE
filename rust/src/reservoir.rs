@@ -431,8 +431,10 @@ impl<'a> Simulation<'a> {
             for _ in 0..template.copies {
                 let id = crate::ParticleId(self.next_id);
                 let mut p = Particle::place(id, kind, model, &mut self.rng)?;
-                // read_restart restores x but leaves xLeft and xRight at zero.
-                if model.serial_add && model.sphere_radius().is_none() {
+                // Before #4 the serial restart left xLeft and xRight at zero.
+                if model.serial_add == Some(crate::input::SerialAdd::Legacy)
+                    && model.sphere_radius().is_none()
+                {
                     p.center[0] = 0.;
                 }
                 self.next_id += 1;
@@ -452,7 +454,7 @@ impl<'a> Simulation<'a> {
             self.separate_sites(rules, &fixed, old)?;
         }
         self.validate_sites(rules)?;
-        if model.serial_add {
+        if model.serial_add.is_some() {
             self.rng = saved_rng;
         }
         Ok(self)

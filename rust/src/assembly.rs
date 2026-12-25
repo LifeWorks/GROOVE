@@ -1261,7 +1261,7 @@ impl Simulation<'_> {
         frozen[existing..].fill(true);
         // The serial add traces consume an additional uniform variate
         // before the first propagation of each step, even with no links.
-        if self.model.serial_add {
+        if self.model.serial_add.is_some() {
             trial.rng.uniform();
         }
         trial.sites.released.clear();
@@ -1577,7 +1577,7 @@ impl Simulation<'_> {
         }
         if rule.reservoir.is_some()
             && (self.iteration == 0
-                || (self.model.serial_add && self.iteration == self.sites.added_at))
+                || (self.model.serial_add.is_some() && self.iteration == self.sites.added_at))
         {
             let lipid = &self.model.templates[0];
             let step = trial

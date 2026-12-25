@@ -31,6 +31,21 @@ pub(crate) struct Template {
     pub sites: Vec<Site>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum SerialAdd {
+    Legacy,
+    Current,
+}
+
+impl SerialAdd {
+    pub(crate) fn mask(self) -> u64 {
+        match self {
+            Self::Legacy => checksum(b"serial-add"),
+            Self::Current => checksum(b"serial-add-current"),
+        }
+    }
+}
+
 /// Validated input and indexed reactions. Coordinates are in nm, time steps in µs.
 #[derive(Debug)]
 pub struct Model {
@@ -60,7 +75,7 @@ pub struct Model {
     pub(crate) force_dissoc: bool,
     pub(crate) cluster_overlap: bool,
     pub(crate) fingerprint: u64,
-    pub(crate) serial_add: bool,
+    pub(crate) serial_add: Option<SerialAdd>,
     pub(crate) independent_fibers: bool,
     pub(crate) before_add: Option<Box<Model>>,
     pub(crate) before_rates: Option<Box<PreviousRates>>,
@@ -1658,7 +1673,7 @@ impl Model {
             serial_neighbors: false,
             cluster_overlap: base.cluster_overlap,
             fingerprint,
-            serial_add: false,
+            serial_add: None,
             independent_fibers: false,
             before_add: Some(Box::new(base)),
             before_rates: None,
@@ -2099,7 +2114,7 @@ impl Model {
             serial_neighbors: false,
             cluster_overlap,
             fingerprint: checksum(&bytes),
-            serial_add: false,
+            serial_add: None,
             independent_fibers: false,
             before_add: None,
             before_rates: None,
@@ -2327,23 +2342,35 @@ impl Model {
         }
         Ok(self)
     }
-    /// Reproduce serial restart placement (x=0 in boxes) and random draw reuse for
-    /// comparison. Keep this disabled for ordinary simulations.
-    pub fn with_serial_add(mut self) -> Result<Self> {
+    /// Reproduce historical serial restart placement (x=0 in boxes) and draw reuse.
+    pub fn with_serial_add(self) -> Result<Self> {
+        self.with_rod_placement(SerialAdd::Legacy)
+    }
+    /// Compare a serial addition using the full box interval restored by the
+    /// current C++ reader. Placement draws are still reused by that program.
+    pub fn with_current_serial_add(self) -> Result<Self> {
+        self.with_rod_placement(SerialAdd::Current)
+    }
+    pub(crate) fn with_rod_placement(mut self, mode: SerialAdd) -> Result<Self> {
         if self.last_rod_parent().is_none() {
-            return Err("--serial-add requires a surface species addition".into());
+            return Err("serial placement requires a surface species addition".into());
         }
-        if !self.serial_add {
+        if let Some(existing) = self.serial_add {
+            if existing != mode {
+                return Err("conflicting serial placement modes".into());
+            }
+        } else {
             if self
                 .before_add
                 .as_deref()
                 .is_some_and(|p| p.last_rod_parent().is_some())
             {
-                self.before_add =
-                    Some(Box::new(self.before_add.take().unwrap().with_serial_add()?));
+                self.before_add = Some(Box::new(
+                    self.before_add.take().unwrap().with_rod_placement(mode)?,
+                ));
             }
-            self.serial_add = true;
-            self.fingerprint ^= checksum(b"serial-add");
+            self.serial_add = Some(mode);
+            self.fingerprint ^= mode.mask();
         }
         Ok(self)
     }
