@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N groove-clock
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+mpicxx --showme:version
+git rev-parse 8159fc9
+git archive 8159fc9 Makefile src include EXEs sample_inputs/VALIDATE_SUITE/unimolecular_reverse |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{rank_clock.pbs,rank_clock.py} rust/reports/9ou/protocol.md |
+    tar -xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+make -j4 mpi CFLAGS=-O0 >"$run/build.log" 2>&1
+sha256sum bin/nerdss_mpi
+cargo build -j4 --offline --locked --bin nerdss-rs
+python3 -Bu rust/pbs/rank_clock.py "$run"
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo exit=0
