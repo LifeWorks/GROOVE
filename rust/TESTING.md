@@ -6552,3 +6552,19 @@ Compare the three `catalytic_*.tsv` files against 9jd, both `turnover*.tsv`
 files against 9iw and both `combined*.tsv` files against 9ix.
 The last job must reproduce 36 saved cuts, 72 continuations, 324 component
 records and 504 physical output digests.
+
+### Concurrent compartment transfers
+
+[9je](reports/9je/README.md) compares all starts to the original 316507
+executable. Use a free two-core allocation for each of the following.
+
+```bash
+REVISION=42c7d464e3bd40890cd892277f0cedc67c61342f
+DRIVER=4979e73bf7f1f1c468a13e5e17e5040e99d1548f
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REFERENCE_JOB=316507.bcm11,SUITE=multi_crossing rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REFERENCE_JOB=316507.bcm11,SUITE=concurrent rust/pbs/site_switch.pbs
+python3 -B rust/reports/9je/check.py | diff -u rust/reports/9je/summary.tsv -
+```
+
+Compare `groups.tsv`, `group_steps.tsv` and `concurrent.tsv` to 9je.
+Preserve all exact flags and the earlier rounded results of 9cc.

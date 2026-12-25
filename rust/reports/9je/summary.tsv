@@ -1,0 +1,7 @@
+case	direction	runs	entries	exits	multi	simultaneous	with_bond	new_bond
+held	enter	16	23	0	6	0	15	12
+held	exit	16	0	25	7	0	13	12
+held	swap	16	12	18	0	3	23	12
+cycle	enter	16	26	0	6	0	16	16
+cycle	exit	16	0	25	7	0	12	12
+cycle	swap	16	11	15	0	3	13	13

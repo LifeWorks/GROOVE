@@ -126,8 +126,11 @@ shared catalytic release on conditional rates with two partners.
 [9jb](reports/9jb/README.md) switches the auxiliary site during a
 bond, then changes the release rate and the spatial grid.
 [9jd](reports/9jd/README.md) verifies the single-template turnover
-check with both catalytic endpoints on spatial owners. Extend M09 to
-simultaneous inward and outward transfers during competing reactions.
+check with both catalytic endpoints on spatial owners.
+[9je](reports/9je/README.md) verifies multiple concurrent transfers
+and same-side competition in M09. Retain #87 and #167. Revisit the
+15 mixed-fiber divergences in [9jf](reports/9jf/protocol.md) using
+the last matching saved states. Keep all 120 unmodified comparisons.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.
