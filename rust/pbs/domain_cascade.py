@@ -7,7 +7,7 @@ import os
 
 from domain_assemblies import root, run, table
 from domain_plane import compare, configure, FIELDS
-from plane_cascade import setup_cascade
+from plane_cascade import cycle, setup_cascade
 
 
 measured = os.environ.get("CASCADE_MEASURED", "0") == "1"
@@ -58,6 +58,42 @@ def setup(version, gap, first, label):
     return params
 
 
+def inspect_cycle(first, prefix, result, version, gap, label, floor, start, end):
+    plane = [line.split("\t") for line in result["domains"] if line.split("\t")[2] == "0"]
+    assert [int(r[0]) for r in plane] == list(range(start, end+1))
+    counts = list(csv.DictReader(result["counts"]))
+    observed = list(csv.DictReader(result["observables"]))
+    assert len(observed) == end-max(0, start-1) and len(counts) >= len(observed)
+    states = []
+    # At a step-five resume, count through step four using the direct
+    # trajectory. Other continuations start before the second contact.
+    prev, opened, closed = prefix[start-1] if start > 1 else (0, 0, 0)
+    for line in plane:
+        t = int(line[0])
+        assert abs(float(line[5])-floor) <= 1e-8
+        site = line[-1].split(",")
+        u, p, q = [int(site[3] == str(i)) for i in range(3)]
+        assert site[4] == "-" and u+p+q == 1 and (q if first == "syn" else p) == 0
+        state = p+q
+        assert t > 1 or state == t
+        opened += state > prev
+        closed += state < prev
+        prev = state
+        assert opened-closed == state
+        if start == 1 and end == 10:
+            assert prefix.setdefault(t, (state, opened, closed)) == (state, opened, closed)
+        syn, alt = (opened, closed) if first == "syn" else (closed, opened)
+        a = b = 0
+        if t:
+            copies, values = counts[t-end-1], observed[t-end-1]
+            assert [int(copies[f"pip2(head~{k})"]) for k in "UPQ"] == [u, p, q]
+            assert ("otherP" in values) == (label == "distinct")
+            a, b = int(values["pip2P"]), int(values.get("otherP", 0))
+            assert a == syn+alt*(label == "shared") and b == alt*(label == "distinct")
+        states.append([t, u, p, q, opened, closed, a, b])
+    return states
+
+
 def inspect(first, result, version, gap, label, floor, start, end):
     plane = [line.split("\t") for line in result["domains"] if line.split("\t")[2] == "0"]
     assert [int(r[0]) for r in plane] == list(range(start, end+1))
@@ -94,13 +130,15 @@ if __name__ == "__main__":
         keys = "rate version gap first label part".split()
         out.writerow(keys + ("grid threads start end edits regions associations cross releases migrated "
                              "migrated_linked replays rounds bytes max_bonds").split() + FIELDS)
-        steps.writerow(keys + "step P Q second pip2P otherP".split())
+        fields = "step U P Q opened closed pip2P otherP" if cycle else "step P Q second pip2P otherP"
+        steps.writerow(keys + fields.split())
         gaps = ("1.005", "9") if measured else ("1.005", "1.5")
         with (root/"placements.tsv").open("w") as h:
             writer = csv.writer(h, delimiter="\t", lineterminator="\n")
             writer.writerow(["first", "label", "gap", "actual"])
             for first, label, gap in product(("syn", "alt"), ("distinct", "shared", "silent"), gaps):
-                compare((44, gap, first, label), out, steps, setup, partial(inspect, first))
+                inspect_case = partial(inspect_cycle, first, {}) if cycle else partial(inspect, first)
+                compare((44, gap, first, label), out, steps, setup, inspect_case)
                 rows = table(root/f"{first}-{label}-{gap}"/"one/particles-0.tsv")
                 actual = dist(position(rows[5], 0), position(rows[-1], 1))
                 writer.writerow([first, label, gap, format(actual, ".12f")])

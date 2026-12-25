@@ -9,6 +9,9 @@ import sys
 from point_workers import launcher, restart
 
 
+CYCLE_OUTPUTS = ["copy_numbers_time.dat", "observables_time.dat", "trajectory.xyz", "final_coords.xyz", "rng_state"]
+
+
 def cases(group):
     if group == "plane_multi":
         for first, case, label, seed in itertools.product(
@@ -22,6 +25,10 @@ def cases(group):
         for order, label, seed, alignment in itertools.product(
                 joined if converge else orders, ("distinct", "shared", "silent"), ("123", "17"), alignments):
             yield alignment, order, label, seed, "slow" if seed == "123" else "stop"
+    elif group == "plane_cycle":
+        for name, gap, label, seed in itertools.product(
+                ("syn", "alt"), ("1.005", "1.5"), ("distinct", "shared", "silent"), ("123", "17", "832")):
+            yield name, gap, label, seed, "slow" if seed == "123" else "stop"
     elif group == "passages":
         for case, seed, mode in itertools.product(("close", "cross"), ("123", "17", "832"), ("stop", "slow")):
             yield "partners", case, "BI-AO", seed, mode
@@ -43,7 +50,11 @@ def prepare(folder, params):
     import explicit_rates
     import plane_multi
     explicit_rates.stop = mode
-    if name in ("initial", "first", "both"):
+    if os.environ["POINT_SET"] == "plane_cycle":
+        from plane_cascade import cycle, prepare_cascade
+        assert cycle
+        prepare_cascade(folder, name, label, seed, case)
+    elif name in ("initial", "first", "both"):
         from plane_initial import setup
         setup(folder, case, label, seed, join=None if name == "initial" else name)
     else:
@@ -80,6 +91,9 @@ def compare(work, params):
     for key in ("rng_state", "final_coords.xyz", "trajectory.xyz",
                 "copy_numbers_time.dat", "observables_time.dat"):
         assert files["direct"][key] == files["imported"][key], (folder, key)
+    if os.environ["POINT_SET"] == "plane_cycle":
+        for row in records:
+            row.extend(files[row[5]].get(name, "-") for name in CYCLE_OUTPUTS)
     return records
 
 
@@ -90,7 +104,8 @@ if __name__ == "__main__":
     with (root / "multi_workers.tsv").open("w") as f:
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
         out.writerow(("first case label seed mode part engine ranks threads local step changes "
-                      "reference files full_sha256 restart_sha256 contests population_edits").split())
+                      "reference files full_sha256 restart_sha256 contests population_edits").split() +
+                     (CYCLE_OUTPUTS if os.environ["POINT_SET"] == "plane_cycle" else []))
         for case in cases(os.environ["POINT_SET"]):
             print(*case, flush=True)
             out.writerows(compare(root, case))
