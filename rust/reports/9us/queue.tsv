@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+361694	order	capybara	rust/pbs/worker_numbers.pbs	REVISION=5b3ae439adbfdd27fe813c7d667261778baceb97

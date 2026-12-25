@@ -42,8 +42,15 @@ def renumber(raw, count):
     assert len(ids) == 4
     assert lines[ids[0]+2].split() == [b"0",b"A(a!1).R(r!1)"]
     assert lines[ids[1]+2].split() == [b"0",b"C(r!1).D(r!1)"]
-    others = [i-1 for i in range(ids[-1]+2,end) if lines[i].strip() in (b"5 0",b"4 0")]
-    assert [lines[i+1].strip() for i in others] == [b"5 0",b"4 0"][:count]
+    # The first population ID can itself be "4 0". A type row
+    # only identifies a record together with its preceding ID pair.
+    headers = [(b"4 0",b"5 0"), (b"5 1",b"4 0")][:count]
+    others = []
+    for pair in headers:
+        i, = [j for j in range(ids[-1]+2,end-1)
+              if (lines[j].strip(), lines[j+1].strip()) == pair]
+        others.append(i)
+    assert others == sorted(others)
     old = [0,2,1,3,*range(4,4+count)]
     new = [0,2+count,1,3+count,*range(2,2+count)]
     for j,(i,a,b) in enumerate(zip(ids+others,old,new)):

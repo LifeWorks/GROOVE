@@ -1,0 +1,15 @@
+Testing 5b3ae439adbfdd27fe813c7d667261778baceb97
+Driver 5b3ae439adbfdd27fe813c7d667261778baceb97
+n049
+Python 3.9.25
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361694.bcm11/source/rust/pbs/worker_numbers.py", line 139, in <module>
+    main(sys.argv[2],Path(sys.argv[1]))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361694.bcm11/source/rust/pbs/worker_numbers.py", line 132, in main
+    verify(root,dest,archive)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361694.bcm11/source/rust/pbs/worker_numbers.py", line 101, in verify
+    assert renumber((dirs[0]/k).read_bytes(),count) == (dirs[1]/k).read_bytes()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361694.bcm11/source/rust/pbs/worker_numbers.py", line 46, in renumber
+    assert [lines[i+1].strip() for i in others] == [b"5 0",b"4 0"][:count]
+AssertionError
+exit=1
