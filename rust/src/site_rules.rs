@@ -346,8 +346,15 @@ impl Product {
         } else {
             parse_geometry(&mut fields)?
         };
-        let surface = templates[kinds[1]].planar || templates[kinds[1]].implicit;
         let planar_first = local && templates[0].planar && kinds == [0, 1];
+        let conversion_first = local
+            && kinds[0] == 0
+            && kinds[1] >= 3
+            && templates[0].planar
+            && !templates[0].implicit
+            && x.state.is_some();
+        let surface =
+            conversion_first || templates[kinds[1]].planar || templates[kinds[1]].implicit;
         if planar_first {
             if conditional
                 || angles
@@ -407,8 +414,8 @@ impl Product {
             angles.validate_template(kinds.map(|kind| &templates[kind]), sites, local)?;
         }
         let mixed = local && (surface || planar_first);
-        let diffusion = if planar_first {
-            templates[1].d[0] + 2. * templates[0].d[0] / 3.
+        let diffusion = if planar_first || conversion_first {
+            templates[kinds[1]].d[0] + 2. * templates[0].d[0] / 3.
         } else if mixed {
             templates[kinds[0]].d[0] + 2. * templates[kinds[1]].d[0] / 3.
         } else {
