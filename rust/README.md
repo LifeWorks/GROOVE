@@ -536,10 +536,15 @@ six original product overlaps and differences in independent runs.
 [Free changes on the same site](reports/9rq/README.md) may precede
 or follow the contact. A free declaration uses a forward number. The
 product site of a reversible conversion lists the reverse number first.
-Use distinct observation labels for the free and contact counters when
-saving both to text. [9rs](reports/9rs/README.md) and
-[9rt](reports/9rt/README.md) cover import and return to the original
-reader, including reactions with no bond products.
+[9rs](reports/9rs/README.md) and [9rt](reports/9rt/README.md)
+cover separate observation labels, including reactions with no bonds.
+For a shared label, retain the [PS1 record](reports/9rx/README.md)
+in Rust text saves. It stores the free subtotal so that contact changes
+and live bonds count exactly once. In [older C++ saves](reports/9ry/README.md),
+a single free reaction opposite the contact change can sometimes be
+recovered from the population difference. If several splits remain
+possible, use the Rust save or record distinct labels from the start.
+[Original reader returns](reports/9sa/README.md) include both formats.
 
 ### Historical inputs with no copy count
 

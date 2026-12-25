@@ -755,6 +755,15 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 [9ru](reports/9ru/protocol.md) 的 351461，再按 9rp 追踪其他变化。下一轮同版须包含 9qu 至 9rt
 的新对照，重新固定选择数和 #401 的两份通信基线。
 
+12 月 25 日 11:50 CST，最新验证的求解器为 `c51f70f95b48162418ddf5a3e7ea8b58c4ea4611`，
+[9sa](reports/9sa/README.md) 的驱动为 `c5680fd8`，证据 `4df9ba26`。
+第十轮仍固定 `7819e46c`。核对 `qstat -u fengs` 和
+`tail rust/reports/9qa/queue.tsv`，不要重复提交在途作业。
+阶段复核 352492 下的 `tables.tsv` 和 `comparison.tsv` 已用于
+[9rz](reports/9rz/README.md) 及 [9sb](reports/9sb/protocol.md)。
+最新进度见 [STATUS](STATUS.md)。完成全量复核和 Git 重放后，核对 9sb
+的 34 个新摘要，下一轮另固定新版本。I05 接着检查混合反应变速和分区续跑。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

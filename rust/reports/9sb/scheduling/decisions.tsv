@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+352640	capture	maggard	1	maggard	4	740	768	0	7	resource-match
+352640	capture	maggard	1	capybara	4	492	512	0	9	resource-match
+352640	capture	maggard	1	zeke	1	184	192	0	4	resource-match
+352640	capture	maggard	1	craven	3	320	384	0	1	resource-match
+352640	capture	maggard	1	kevlishvili	0	0	96	6	12	insufficient

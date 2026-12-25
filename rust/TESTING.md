@@ -7934,3 +7934,26 @@ python3 -B rust/reports/9rr/check.py 9rs | diff -u rust/reports/9rs/summary.tsv 
 python3 -B rust/reports/9rs/distances.py | diff -u rust/reports/9rs/refused.tsv -
 python3 -B rust/reports/9rt/check.py | diff -u rust/reports/9rt/summary.tsv -
 ```
+
+### Shared labels on mixed contact and free changes
+
+The shared and separate stock manifests, Rust counts, 640 imports and
+original reader returns have independent checks. Keep the strict
+nonzero result on the older unmarked files. Run the two archive checks
+with `--archive` in PBS for the full stock payload. Use the saved
+[submission commands](reports/9ry/queue.tsv) for the solver, and
+[352472](reports/9sa/queue.tsv) for the original readers.
+
+```bash
+for s in 9rw 9sa; do
+    python3 -B rust/reports/$s/check.py | diff -u rust/reports/$s/summary.tsv -
+done
+for s in 9rx 9ry; do
+    python3 -B rust/reports/9rx/check.py "$s" | diff -u rust/reports/$s/summary.tsv -
+done
+```
+
+For the paired MPI sessions see [9rz](reports/9rz/README.md).
+Reconstruct changes to saved encounters with [9ru](reports/9ru/README.md)
+and [9rv](reports/9rv/README.md). The [9sb protocol](reports/9sb/protocol.md)
+also checks raw and normalized hashes against the original review.

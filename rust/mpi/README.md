@@ -1116,3 +1116,13 @@ control separate from the 704-row production comparison. In
 have differences in five overlapping encounter counts and two kinds
 of digest. Compare rank files before assigning those digest changes
 to the contact-history update.
+
+### Contact history comparisons
+
+The 9pa and 9qa common revisions agree on the saved physical trajectories
+in [11 fixed](../reports/9ru/README.md) and [18 dynamic tables](../reports/9rv/README.md).
+Of the 15,206 entries retired after partners acquired a bond, 6,056
+crossed owners. Keep the [communication totals](../reports/9rd/README.md)
+separate from saved encounters. Five [paired session runs](../reports/9rz/README.md)
+gave identical tables. This does not establish why earlier MPI jobs
+stopped (#246).

@@ -713,6 +713,20 @@ numbers on the product side. Reproduce the [first failure](reports/9rr/README.md
 [623 accepted cuts](reports/9rs/README.md) and [559 immediate returns](reports/9rt/README.md).
 Extend shared observable labels and rate edits across these declarations.
 
+**9ru–9sa.** Keep the tenth round strict against its original tables.
+[11 fixed](reports/9ru/README.md) and [18 dynamic](reports/9rv/README.md)
+tables reproduce each change in saved histories after #396. Together with
+[9rd](reports/9rd/README.md), cross-check all 34 changes against both
+review manifests before carrying them forward. [Five session probes](reports/9rz/README.md)
+agree with ordinary retries. Retain the launch settings.
+
+Repeated label declarations share one displayed sum. [9rw](reports/9rw/README.md)
+fixes the stock reference, [9rx](reports/9rx/README.md) the PS1 free
+subtotal and [9ry](reports/9ry/README.md) the opposing directions with
+recoverable unmarked counts. Retain the [1,504 stock returns](reports/9sa/README.md),
+including the 352 rewrites. Next test rate changes on the mixed
+declarations and verify that distributed origins preserve the subtotals.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
