@@ -142,6 +142,9 @@ if [[ ${REGION_CONDITIONS:-0} == 1 ]]; then
         suite=domain_existing
         git archive "$driver" rust/pbs/{domain_existing,rigid_existing,conditional_join}.py \
             sample_inputs/VALIDATE_SUITE/trimer/{A,B,C}.mol rust/reports/9uw/protocol.md |tar -xf - -C "$run/source"
+        if [[ ${RESIDENT_TURNOVER:-0} == 1 ]]; then
+            git archive "$driver" rust/reports/{9vb,9vc}/protocol.md |tar -xf - -C "$run/source"
+        fi
     else
         suite=domain_assembly_conditions
         git archive "$driver" "rust/pbs/$suite.py" rust/pbs/conditional_release.py rust/reports/9jb/protocol.md |tar -xf - -C "$run/source"

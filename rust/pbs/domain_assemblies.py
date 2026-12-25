@@ -229,7 +229,10 @@ def metrics(dest, n, start, stop, population=None):
             loops += int(flow["rounds"])
             bytes_sent += int(flow["bytes"])
         assert (dest / f"restart-{stop}/rank-{r}.bin").is_file()
-    assert len(set(counts)) == 1 and set(counts) <= ({2, 3} if population is None else {population})
+    if isinstance(population,dict):
+        assert counts == [len(population[t]) for t in range(start,stop+1)]
+    else:
+        assert len(set(counts)) == 1 and set(counts) <= ({2, 3} if population is None else {population})
     for i in range(1, len(counts)):
         assert bonded[i-1] + formed[i] == bonded[i] + broken[i]
     if dest.parent.name == "replay" and start == 0:
