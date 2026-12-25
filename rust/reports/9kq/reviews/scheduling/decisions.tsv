@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+343714	prepare	craven	1	craven	3	384	384	0	0	resource-match
+343714	prepare	craven	1	zeke	1	188	192	0	1	resource-match
+343714	prepare	craven	1	maggard	4	618	768	0	5	resource-match
+343714	prepare	craven	1	capybara	0	0	512	0	4	insufficient
+343714	prepare	craven	1	kevlishvili	1	40	96	11	7	resource-match
+343715	previous	craven	1	craven	3	383	384	0	1	resource-match
+343715	previous	craven	1	zeke	1	188	192	0	1	resource-match
+343715	previous	craven	1	maggard	4	618	768	0	5	resource-match
+343715	previous	craven	1	capybara	0	0	512	0	4	insufficient
+343715	previous	craven	1	kevlishvili	1	40	96	11	7	resource-match

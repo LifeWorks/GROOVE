@@ -1,0 +1,30 @@
+Review bfaadfbeaf48afccefe988df092b7543a3a23843 9kq prepare
+n045
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.251s
+
+OK
+0e94f674bb970bbbe1104bd624882addc7907991 385 planned jobs
+Updated 9hv_domain_partners_box partners.tsv
+Updated 9hv_domain_partners_sphere partners.tsv
+Updated 9ic_planar_a catalytic.tsv
+Updated 9ic_planar_a plane.tsv
+Updated 9ic_planar_ab catalytic.tsv
+Updated 9ic_planar_ab plane.tsv
+Updated 9ic_planar_b catalytic.tsv
+Updated 9ic_planar_b plane.tsv
+Updated domain_catalytic_box catalytic.tsv
+Updated domain_catalytic_sphere catalytic.tsv
+Updated domain_coupled coupled.tsv
+551 tables, 137 added
+Delta archive 873 bytes
+Delta archive 873 bytes
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+Restored original and new payloads
+exit=0
