@@ -1938,11 +1938,12 @@ impl Model {
         {
             return Err("overlap and transition settings require rigid assembly".into());
         }
-        let centered_points = geometry.is_none()
-            && !has_compartment
-            && templates
-                .iter()
-                .all(|t| !t.implicit && t.sites.len() == 1 && t.sites[0].offset == [0.; 3]);
+        // GUI overlap parameters also appear on centered membrane
+        // points. A positive site offset still selects localization.
+        let centered_points = !has_compartment
+            && templates.iter().all(|t| {
+                !t.implicit && !t.fiber && t.sites.len() == 1 && t.sites[0].offset == [0.; 3]
+            });
         if !flat_free
             && !centered_points
             && !(explicit && templates.len() >= 4)
@@ -1985,15 +1986,7 @@ impl Model {
         // The GUI writes contact parameters for every form. A centered
         // single site uses either independent rules or point contacts.
         // Keep all rule and template validation on the selected path.
-        let bulk_points = geometry.is_some_and(|(_, scale)| scale > 0.)
-            && compartment.is_none()
-            && templates.iter().all(|t| {
-                !t.implicit
-                    && !t.planar
-                    && !t.fiber
-                    && t.sites.len() == 1
-                    && t.sites[0].offset == [0.; 3]
-            });
+        let gui_points = centered_points && geometry.is_some_and(|(_, scale)| scale > 0.);
         let (rules, assembly) = if implicit_rods {
             if planar {
                 return Err("expected one implicit surface and soluble rods".into());
@@ -2107,7 +2100,7 @@ impl Model {
             // The GUI always emits contact parameters. Without any reaction
             // there is no join to test or reversible rule to compile.
             (Rules::default(), None)
-        } else if bulk_points {
+        } else if gui_points {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         } else if let Some((limit, scale)) = geometry {
             let mut labels = BTreeMap::new();
