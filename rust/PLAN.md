@@ -577,6 +577,13 @@ review covers 152 finished jobs and 273 tables. Keep the original
 Before freezing the tenth common revision, verify the selection against
 the pinned serial log and include the two new transit names.
 
+[9ps](reports/9ps/README.md) and [9pt](reports/9pt/README.md) resolve
+#396 on `ed665a8f`. Include the new state, release and turnover tables
+in the next common round with [9pu](reports/9pu/README.md).
+[9pv](reports/9pv/README.md) measures the per-rank communication change.
+Next extend I04 and R07 to explicit plane states that can return to
+their initial substrate, including a rate change at a conversion step.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

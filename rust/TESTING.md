@@ -7767,3 +7767,11 @@ pass the report directory to `python3 -B rust/reports/9pr/check.py`.
 The historical 218 entries in #396 require the explicit `--allow-bound`
 option only for the 9pr audit. Use [9pp](reports/9pp/README.md) for
 the separate release and focused test inventory check.
+
+### Confirmed point votes and competing histories
+
+Run [9ps](reports/9ps/protocol.md) on `ed665a8f44da4313f104408db85a6cefdc03a792`.
+Compare the [nine tables](reports/9pt/README.md) and [stock origins](reports/9pu/README.md)
+with the old results. [9pv](reports/9pv/README.md) archives counts
+and timings separately. The full reader requires the original rank
+directories. The paired recount in Git needs only the archived tables.

@@ -1004,3 +1004,10 @@ layout. Repartitioning must preserve the signed labels, encounter
 sources, bonds and population cursor. [9ps](../reports/9ps/protocol.md)
 includes an additional check for obsolete free encounters when
 another pair wins the vote.
+
+The [9pt comparisons](../reports/9pt/README.md) retire 218 obsolete
+encounters. [9pv](../reports/9pv/README.md) compares 10,098 rank
+steps. A selected endpoint is reported to its former neighbors in the
+first trial halo. The final conflict decision precedes pruning, so a
+retry cannot reintroduce the old records. A contact change may retain
+the history with its own selected peer.
