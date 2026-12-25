@@ -7435,3 +7435,21 @@ for stage in 9mo 9mp 9mr 9ms 9mt; do
     python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
 done
 ```
+
+### Distributed conversions and branch additions
+
+Use [9mw/queue.tsv](reports/9mw/queue.tsv) and the archived driver to
+run the two MPI jobs with the live queue choice. Collect domain_cascade.tsv,
+cascade_events.tsv and placements.tsv. [9mu](reports/9mu/README.md)
+and [9mv](reports/9mv/README.md) retain the two earlier placement
+failures. For 9mu only, use `python3 -B rust/reports/9mu/placement.py target/pbs/347730.bcm11`
+for the slow placement table and 347732 for stop. In [9mx](reports/9mx/queue.tsv)
+collect added.tsv and events.tsv for both schedules and compare the
+[control pair](reports/9mx/control/queue.tsv) with 9ly. Replay the
+recorded tables and their original placement outcomes using
+
+```bash
+for stage in 9mu 9mv 9mw 9mx; do
+    python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
+done
+```

@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+347797	serial	zeke	1	zeke	1	190	192	0	1	resource-match
+347797	serial	zeke	1	craven	3	370	384	0	4	resource-match
+347797	serial	zeke	1	capybara	4	490	512	0	5	resource-match
+347797	serial	zeke	1	maggard	4	730	768	0	6	resource-match
+347797	serial	zeke	1	kevlishvili	1	64	96	0	4	resource-match
+347798	functional	maggard	1	maggard	4	746	768	0	5	resource-match
+347798	functional	maggard	1	zeke	1	186	192	0	2	resource-match
+347798	functional	maggard	1	craven	3	370	384	0	4	resource-match
+347798	functional	maggard	1	capybara	4	490	512	0	6	resource-match
+347798	functional	maggard	1	kevlishvili	1	64	96	0	4	resource-match

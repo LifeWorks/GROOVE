@@ -2185,6 +2185,11 @@ table counts only the current state. Each product must have a unique
 predecessor state reachable from the initial state. Different catalysts
 can perform the same transition or take separate branches. Cycles and
 merging paths from different predecessor states are unsupported.
+A [distributed restart](reports/9mw/README.md) can change the processor
+grid while a point is in an intermediate state. You can also
+[add branches](reports/9mx/README.md) at that cut. Define every possible
+state in the original template and include the new types and reactions
+in the additions.
 
 With multiple catalysts, native checkpoints use the existing v44
 counter table around v19 or v49 whenever conversions have labels.

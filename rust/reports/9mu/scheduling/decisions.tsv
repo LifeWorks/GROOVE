@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+347730	slow	craven	1	zeke	1	190	192	0	2	prior-start-failures
+347730	slow	craven	1	craven	3	364	384	0	5	resource-match
+347730	slow	craven	1	capybara	4	484	512	0	7	resource-match
+347730	slow	craven	1	maggard	4	698	768	0	3	resource-match
+347730	slow	craven	1	kevlishvili	1	64	96	0	4	resource-match
+347732	stop	capybara	1	zeke	1	188	192	0	2	prior-start-failures
+347732	stop	capybara	1	capybara	4	484	512	0	7	resource-match
+347732	stop	capybara	1	craven	3	356	384	0	6	resource-match
+347732	stop	capybara	1	maggard	4	698	768	0	3	resource-match
+347732	stop	capybara	1	kevlishvili	1	64	96	0	4	resource-match

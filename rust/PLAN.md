@@ -397,6 +397,14 @@ and both incoming cuts. Use the corrected six 9mt/audit tables for
 distributed restarts and add the second conversion during a restart.
 Keep 9mg pinned to its existing 433 jobs.
 
+[9mu](reports/9mu/README.md) and [9mv](reports/9mv/README.md)
+retain the original #361 placement failures. Include the six
+[9mw](reports/9mw/README.md) measured MPI tables in the next
+common round and the four [9mx](reports/9mx/README.md) branch
+addition tables. Keep the original 9ly controls. Test a single
+catalyst acting on successive substrates. Distinguish adding a branch
+from observing its first conversion.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

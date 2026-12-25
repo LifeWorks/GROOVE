@@ -1,0 +1,3 @@
+rate	starts	steps	native	serial	imports	returns	controls
+slow	24	240	132	132	24	48	60
+stop	24	240	132	132	24	48	60
