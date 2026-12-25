@@ -17,3 +17,10 @@ reverse pair on the first join. A no-join seed is a separate control.
 For a newly formed dimer the reverse channel is internal at the next
 draw. Also identify contacts between distinct components. Require
 free sites and no member born on the step that produced a record.
+
+344709 stopped in the original 24 nm box before the first step
+(#214, Rmaxlimit 29.7082 nm). Retain that case. For the independent
+serial control multiply each linear dimension by four and divide
+the volume source rate by 64. Keep its expected count of 2.5 per
+step, starting poses, association, release, diffusion and step length.
+The distributed experiment keeps the original dimensions throughout.

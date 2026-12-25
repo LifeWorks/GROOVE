@@ -2,6 +2,7 @@
 import csv
 import math
 from pathlib import Path
+import re
 import subprocess
 import sys
 from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
@@ -35,6 +36,18 @@ def take(run, root):
             for file in ("A.mol", "coords", "model.inp"):
                 data = (root/"344524.bcm11"/case/file).read_bytes()
                 assert data == (root/"344512.bcm11"/case/file).read_bytes()
+                if file == "model.inp":
+                    # 344709 stops before step 1 in the narrow box (#214).
+                    # Scale both volumes and preserve the mean number of births.
+                    old, new = (("[24, 24, 24]", "[96, 96, 96]") if case == "birth_box"
+                                else ("sphereR = 15", "sphereR = 60"))
+                    text = data.decode()
+                    assert text.count(old) == 1
+                    text, count = re.subn(r"(?m)^    rate = (\S+)$",
+                                          lambda m: f"    rate = {float(m[1])/64}",
+                                          text.replace(old, new))
+                    assert count == 1
+                    data = text.encode()
                 z.writestr(ZipInfo(case+"/"+file), data, compress_type=ZIP_DEFLATED)
             for seed in seeds:
                 name = f"{case}-{seed}"
@@ -93,5 +106,5 @@ if __name__ == "__main__":
         take(run, Path(sys.argv[2]))
         bundle = run/"serial.zip"
     else:
-        bundle = here/"serial/serial.zip"
+        bundle = here/"enlarged/serial.zip"
     compare(bundle, run/"serial.tsv")
