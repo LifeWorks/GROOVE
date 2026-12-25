@@ -4,3 +4,6 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 354180	site_switch_rigid_sequence_distinct	F	maggard	1	00:30:00	00:11:03	2	Fri Dec 25 12:26:25 2026	Fri Dec 25 12:37:33 2026
 354205	site_switch_rigid_sequence_shared	F	maggard	1	00:30:00	00:11:06	2	Fri Dec 25 12:26:52 2026	Fri Dec 25 12:38:03 2026
 354227	turnover_rates_sphere_all	F	maggard	1	00:20:00	00:17:20	2	Fri Dec 25 12:27:12 2026	Fri Dec 25 12:44:36 2026
+355159	domain_coupled_resume_flat	F	capybara	1	00:25:00	00:01:53	4	Fri Dec 25 12:47:29 2026	Fri Dec 25 12:49:27 2026
+355200	domain_output_rotation	F	capybara	1	00:25:00	00:02:59	4	Fri Dec 25 12:48:54 2026	Fri Dec 25 12:51:58 2026
+355271	domain_output_flat	F	capybara	1	00:25:00	00:01:56	4	Fri Dec 25 12:49:58 2026	Fri Dec 25 12:51:58 2026

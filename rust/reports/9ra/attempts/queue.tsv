@@ -4,3 +4,6 @@ job	test	queue	script	variables
 354180	site_switch_rigid_sequence_distinct	maggard	rust/pbs/site_switch.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=rigid_sequence,RIGID_LABELS=distinct
 354205	site_switch_rigid_sequence_shared	maggard	rust/pbs/site_switch.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=rigid_sequence,RIGID_LABELS=shared
 354227	turnover_rates_sphere_all	maggard	rust/pbs/site_switch.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,REFERENCE_JOB=316507.bcm11,SUITE=population_rates,BODY_VOLUME=sphere,BODY_LABELS=all
+355159	domain_coupled_resume_flat	capybara	rust/pbs/domain_coupled.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,CONTINUATION=2,CONSTRAINT=flat
+355200	domain_output_rotation	capybara	rust/pbs/domain_output.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1,POINTS=rotation
+355271	domain_output_flat	capybara	rust/pbs/domain_output.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1,POINTS=flat
