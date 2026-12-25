@@ -485,7 +485,12 @@ impl Simulation<'_> {
         }
         // The serial generator tests every destination site of a
         // reactive type, even when the two site names cannot bind.
-        let serial_rods = self.model.rod_assembly() && self.sites.carrier.is_some();
+        // A restart already owns its carrier. The fresh coordinate
+        // generator can resample it when a supplied rod is attached.
+        // At a rod addition only the new particles may be relocated.
+        let serial_rods = self.model.rod_assembly()
+            && self.sites.carrier.is_some()
+            && self.model.last_rod_parent().is_none();
         let random_sites = supplied.is_empty()
             && (self.model.fixed_two_site_box()
                 || (self.model.reservoir().is_some() && self.model.surface_network()));
