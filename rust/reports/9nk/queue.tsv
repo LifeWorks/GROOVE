@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348016	original	craven	rust/pbs/site_switch.pbs	REVISION=04674a527133244cf4089058dba4ec461ad68323,DRIVER=2b036df316441b84564275ecae8ba1cffd9274ce,SUITE=series_control,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11

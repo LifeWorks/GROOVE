@@ -1,0 +1,24 @@
+Testing 04674a527133244cf4089058dba4ec461ad68323
+Driver 2b036df316441b84564275ecae8ba1cffd9274ce
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348016.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348016.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.18s
+58001
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348016.bcm11/source/rust/pbs/series_control.py", line 85, in <module>
+    result = measure(seed)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348016.bcm11/source/rust/pbs/series_control.py", line 53, in measure
+    back = returned(folder, "cut", 5, seed, begin=5)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348016.bcm11/source/rust/pbs/explicit_rates.py", line 163, in returned
+    status = invoke(back, "cpp", [cpp, "-r", "restart.dat", "-s", seed])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348016.bcm11/source/rust/pbs/explicit_rates.py", line 78, in invoke
+    return subprocess.run(args, cwd=where, stdout=log, stderr=log, timeout=45).returncode
+  File "/usr/lib64/python3.9/subprocess.py", line 505, in run
+    with Popen(*popenargs, **kwargs) as process:
+  File "/usr/lib64/python3.9/subprocess.py", line 951, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "/usr/lib64/python3.9/subprocess.py", line 1770, in _execute_child
+    self.pid = _posixsubprocess.fork_exec(
+TypeError: expected str, bytes or os.PathLike object, not int
+exit=1

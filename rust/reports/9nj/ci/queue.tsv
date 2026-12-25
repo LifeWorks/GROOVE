@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+348014	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=04674a527133244cf4089058dba4ec461ad68323
+348015	functional	capybara	rust/pbs/functional.pbs	REVISION=04674a527133244cf4089058dba4ec461ad68323

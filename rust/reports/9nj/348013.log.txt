@@ -1,0 +1,40 @@
+Testing 04674a527133244cf4089058dba4ec461ad68323
+Driver 04674a527133244cf4089058dba4ec461ad68323
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/source/rust/hybrid)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/source/rust)
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.46s
+   Compiling crossbeam-utils v0.8.23
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/source/rust/hybrid)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 25.75s
+434497d2b7e33a9918adeefb2300dcc816bac8cfdcb08e80263ea0211e975fcf  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/metrics-1.tsv
+434497d2b7e33a9918adeefb2300dcc816bac8cfdcb08e80263ea0211e975fcf  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/metrics-2.tsv
+434497d2b7e33a9918adeefb2300dcc816bac8cfdcb08e80263ea0211e975fcf  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348013.bcm11/metrics-4.tsv
+endpoint	seeds	serial	distributed	delta	lower	upper	margin	decision
+bound_1	16384	0.5491333008	0.5569458008	0.0078125000	-0.0074830510	0.0231080510	0.0500000000	pass
+bound_5	16384	0.4212036133	0.4317016602	0.0104980469	-0.0047601421	0.0257562359	0.0500000000	pass
+bound_10	16384	0.3339843750	0.3435668945	0.0095825195	-0.0050289206	0.0241939597	0.0500000000	pass
+ever	16384	0.5950927734	0.6042480469	0.0091552734	-0.0059444170	0.0242549639	0.0500000000	pass
+bound_fraction	16384	0.4187683105	0.4255920410	0.0068237305	-0.0056053183	0.0192527792	0.0500000000	pass
+joins	16384	1.0311279297	1.0499267578	0.0187988281	-0.0136532432	0.0512508994	0.0800000000	pass
+releases	16384	0.6971435547	0.7063598633	0.0092163086	-0.0165927671	0.0350253843	0.0800000000	pass
+A_msd	16384	0.4881754722	0.4707169239	-0.0174585483	-0.0387566962	0.0038395996	0.0800000000	pass
+B_msd	16384	0.9939116501	1.0066236274	0.0127119774	-0.0127385144	0.0381624692	0.0800000000	pass
+M_msd	16384	0.8239472456	0.8271754803	0.0032282348	-0.0235509852	0.0300074547	0.0800000000	pass
+exit=0
