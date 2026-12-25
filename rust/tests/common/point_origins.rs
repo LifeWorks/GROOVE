@@ -201,7 +201,18 @@ fn original_pair_cuts_match_native_origins_and_repartitioned_suffixes() {
         );
         assert_eq!(start.len(), sim.complex_count());
         if name == "partial" && step == 5 {
-            assert_eq!(bound.len(), 2);
+            // The original count row has two A-R and two A-B products.
+            let mut kinds = start
+                .iter()
+                .map(|g| {
+                    let [a, b] = g.members() else {
+                        panic!("missing dimer")
+                    };
+                    [a.kind, b.kind]
+                })
+                .collect::<Vec<_>>();
+            kinds.sort_unstable();
+            assert_eq!(kinds, [[0, 1], [0, 1], [0, 2], [0, 2]]);
         }
     }
 }
