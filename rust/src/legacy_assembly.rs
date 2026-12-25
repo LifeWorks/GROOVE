@@ -1209,7 +1209,7 @@ fn prior_plane_conversions(
         return Ok(());
     }
     let rules = source.assembly.as_ref().unwrap();
-    let parents = rules.plane_predecessors(&source.templates[0])?;
+    let paths = rules.plane_paths(&source.templates[0])?;
     let mut changed = std::collections::BTreeMap::new();
     for &key in old.keys() {
         // A surviving contact with the next catalyst already has the
@@ -1220,12 +1220,16 @@ fn prior_plane_conversions(
         for end in key {
             let i = prior.slot(end.particle);
             let p = &mut prior.particles[i];
-            if p.kind == 0
-                && p.states[0] != source.templates[0].initial_plane_state(p.id.0)?
-                && !changed.contains_key(&i)
-            {
+            if p.kind != 0 || changed.contains_key(&i) {
+                continue;
+            }
+            let initial = source.templates[0].initial_plane_state(p.id.0)?;
+            if p.states[0] != initial {
                 changed.insert(i, p.states[0]);
-                p.states[0] = parents[p.states[0]].ok_or("unreachable plane state")?;
+                p.states[0] = paths
+                    .previous(initial, p.states[0])
+                    .ok_or("unreachable plane state")?
+                    .0;
             }
         }
     }

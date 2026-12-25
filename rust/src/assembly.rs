@@ -301,7 +301,16 @@ impl Simulation<'_> {
         d: f64,
         [r, w, probability]: [f64; 3],
     ) -> Option<Encounter> {
-        let prior = rule.preceding_plane_step(current)?;
+        current.plane_target?;
+        let plane = &self.model.templates[0];
+        let side = usize::from(current.kinds[0] != 0);
+        let point = current.order(self, key)[side];
+        let origin = plane.initial_plane_state(point.particle.0).ok()?;
+        let (from, _) = rule
+            .plane_paths(plane)
+            .ok()?
+            .previous(origin, current.states[side]?)?;
+        let prior = rule.plane_step_from(current, Some(from))?;
         let kernel = self.history_kernel(prior, key, d, prior.base_rate()).ok()?;
         let event = kernel.weighted(r, w).ok()?;
         ((event.probability() - probability).abs() <= 1e-10).then_some(event)
@@ -2006,15 +2015,15 @@ impl Simulation<'_> {
         {
             return Err("invalid assembly counters".into());
         }
-        let parents = if self.model.state_plane() {
-            rule.plane_predecessors(&self.model.templates[0])?
-        } else {
-            Vec::new()
-        };
+        let paths = self
+            .model
+            .state_plane()
+            .then(|| rule.plane_paths(&self.model.templates[0]))
+            .transpose()?;
         for p in &self.particles {
             let template = &self.model.templates[p.kind];
             if template.planar {
-                if !parents.is_empty() {
+                if let Some(paths) = &paths {
                     let mut state = p.states[0];
                     let mut elapsed = self.iteration;
                     let initial = template.initial_plane_state(p.id.0)?;
@@ -2022,7 +2031,10 @@ impl Simulation<'_> {
                         elapsed = elapsed
                             .checked_sub(1)
                             .ok_or("plane conversion history exceeds elapsed steps")?;
-                        state = parents[state].ok_or("unreachable terminal plane state")?;
+                        state = paths
+                            .previous(initial, state)
+                            .ok_or("unreachable terminal plane state")?
+                            .0;
                     }
                 }
                 p.validate_plane_anchor(self.model)?;

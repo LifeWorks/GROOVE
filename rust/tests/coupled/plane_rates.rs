@@ -1541,3 +1541,109 @@ fn the_first_state_cannot_hide_a_conversion_cycle() {
         matches!(Model::load(tmp.input()), Err(e) if e.contains("cyclic plane conversion history"))
     );
 }
+
+fn converging(first: &str, label: Option<&str>) -> Temp {
+    let kind = if first == "U" { "syn" } else { "alt" };
+    let tmp = catalysts("switch", kind, label);
+    let order = if first == "U" { "Q~P~U" } else { "U~P~Q" };
+    tmp.replace("pip2.mol", "head~U~P", &format!("head~{order}"));
+    tmp.replace("short.inp", "pip2 : 1", &format!("pip2 : 1(head~{first})"));
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~U)",
+        "alt(pi) + pip2(head~Q)",
+    );
+    tmp
+}
+
+#[test]
+fn independent_substrates_can_converge_with_distinct_shared_or_silent_channels() {
+    for first in ["U", "Q"] {
+        for label in [Some("otherP"), Some("pip2P"), None] {
+            let tmp = converging(first, label);
+            let model = load(&tmp, &[]);
+            let parent = start(&tmp, 1);
+            let dir = tmp.0.join("tail");
+            let run = resume(&model, &parent, &dir, 10);
+            assert_eq!(run.particle_states().next().unwrap().1, [1]);
+            assert_eq!(
+                last_label(&dir, "pip2P"),
+                i64::from(first == "U" || label == Some("pip2P"))
+            );
+            if label == Some("otherP") {
+                assert_eq!(last_label(&dir, "otherP"), i64::from(first == "Q"));
+            }
+            let mut direct =
+                Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+            direct.run_to_with_cpp(10, tmp.0.join("direct")).unwrap();
+            assert!(run.snapshot() == direct.snapshot());
+        }
+    }
+}
+
+#[test]
+fn converging_labels_reject_credit_for_another_start_with_the_same_product() {
+    let tmp = converging("Q", Some("otherP"));
+    let model = load(&tmp, &[]);
+    let parent = start(&tmp, 1);
+    let restart = parent.join("restart.dat");
+    let data = fs::read_to_string(&restart).unwrap();
+    let wrong = data
+        .replace("otherP 1\n", "otherP 0\n")
+        .replace("pip2P 0\n", "pip2P 1\n");
+    assert_ne!(wrong, data);
+    fs::write(&restart, wrong).unwrap();
+    let rejected = Simulation::import_cpp_with_rng(&model, &restart, parent.join("rng_state"));
+    assert!(matches!(rejected, Err(e) if e.contains("plane conversion counts")));
+}
+
+#[test]
+fn two_populated_roots_and_an_initial_sink_do_not_credit_unvisited_edges() {
+    let tmp = converging("Q", Some("otherP"));
+    tmp.replace("short.inp", "1(head~Q)", "2(head~Q),2(head~U),1(head~P)");
+    let model = load(&tmp, &[]);
+    let mut sim = Simulation::new(&model, 123).unwrap();
+    let first = tmp.0.join("initial");
+    sim.run_to_with_cpp(0, &first).unwrap();
+    let end = tmp.0.join("end");
+    let run = resume(&model, &first, &end, 10);
+    let points: Vec<_> = run.particle_states().take(5).map(|(_, s)| s[0]).collect();
+    assert_eq!(points[4], 1);
+    for (group, label) in [(&points[..2], "otherP"), (&points[2..4], "pip2P")] {
+        assert_eq!(
+            last_label(&end, label),
+            group.iter().filter(|&&v| v == 1).count() as i64
+        );
+    }
+}
+
+#[test]
+fn one_catalyst_recovers_the_incoming_edge_before_a_common_next_conversion() {
+    let tmp = one_catalyst_path(Some("afterP"), false);
+    tmp.replace("pip2.mol", "head~U~P~Q", "head~U~P~Q~R");
+    tmp.replace("short.inp", "pip2 : 1", "pip2 : 1(head~R)");
+    let original = fs::read_to_string(tmp.input()).unwrap();
+    let before = original.split_once("### SYN - PIP2 ###").unwrap().1;
+    let (first, _) = before.split_once("syn(pi) + pip2(head~P) ->").unwrap();
+    let conversion = first.replace("head~U", "head~R").replace("pip2P", "fromR");
+    tmp.replace(
+        "short.inp",
+        "### SYN - AP2 ###",
+        &format!("{conversion}### SYN - AP2 ###"),
+    );
+    let step = "syn(pi) + pip2(head~P) -> syn(pi) + pip2(head~Q)";
+    let off = write(&tmp, "off", &format!("{step}\nonRate3Dka = 0"));
+    let on = write(&tmp, "on", &format!("{step}\nonRate3Dka = 1e7"));
+    let parent = start(&tmp, 1);
+    let held = load(&tmp, &[&off]);
+    let cut = tmp.0.join("held");
+    let initial = resume(&held, &parent, &cut, 1);
+    assert_eq!(initial.particle_states().next().unwrap().1, [1]);
+    let model = load(&tmp, &[&off, &on]);
+    let end = tmp.0.join("end");
+    let run = resume(&model, &cut, &end, 2);
+    assert_eq!(run.particle_states().next().unwrap().1, [2]);
+    for (label, n) in [("fromR", 1), ("pip2P", 0), ("afterP", 1)] {
+        assert_eq!(last_label(&end, label), n);
+    }
+}

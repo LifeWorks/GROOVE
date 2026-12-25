@@ -34,28 +34,27 @@ impl crate::Simulation<'_> {
             );
         }
         let assembly = self.model.assembly.as_ref().unwrap();
-        let parents = assembly.plane_predecessors(&self.model.templates[0])?;
-        let mut visits = vec![0usize; parents.len()];
+        let paths = assembly.plane_paths(&self.model.templates[0])?;
+        let mut visits = vec![0usize; paths.edges];
         for p in self.particles.iter().filter(|p| p.kind == 0) {
             let mut state = p.states[0];
             let initial = self.model.templates[0].initial_plane_state(p.id.0)?;
             while state != initial {
-                visits[state] += 1;
-                state = parents[state].ok_or("unreachable plane state")?;
+                let (before, edge) = paths
+                    .previous(initial, state)
+                    .ok_or("unreachable plane state")?;
+                visits[edge] += 1;
+                state = before;
             }
         }
-        let channels = assembly
-            .products
-            .iter()
-            .filter_map(|p| Some((p.plane_target?, p.observable.as_deref())));
-        if !plane_counts_possible(&visits, &self.sites.switches, channels) {
+        if !plane_counts_possible(&visits, &self.sites.switches, paths.channels.into_iter()) {
             return Err("inconsistent plane conversion counts".into());
         }
         Ok(())
     }
 }
 
-/// Match each state visit to exactly one possible label. A missing label
+/// Match each traversed edge to exactly one possible label. A missing label
 /// is its own channel with demand equal to the number of unobserved points.
 /// Work with whole populations so a large copy count costs no extra nodes.
 fn plane_counts_possible<'a>(

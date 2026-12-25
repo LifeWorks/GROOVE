@@ -3,6 +3,7 @@
 //! and the other to bind the same adapter.
 use super::{Assembly, Product, Reaction, Result, Template};
 use crate::reaction::Pattern;
+use std::collections::BTreeMap;
 
 fn conversion(row: &mut Reaction, t: &[Template]) -> Result<usize> {
     let bad = "expected a single irreversible state change at the free plane site";
@@ -158,7 +159,7 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         max_move: 100.,
     };
     if stateful {
-        assembly.plane_predecessors(plane)?;
+        assembly.plane_paths(plane)?;
     }
     Ok(assembly)
 }
@@ -177,66 +178,121 @@ impl Template {
     }
 }
 
+impl Product {
+    fn plane_edge(&self) -> Option<(usize, usize)> {
+        let target = self.plane_target?;
+        let side = usize::from(self.kinds[0] != 0);
+        Some((self.states[side]?, target))
+    }
+}
+
+/// The declared initial state of a point is stable across all writers.
+/// Look up the last edge by that origin as well as the current state.
+pub(crate) struct PlanePaths<'a> {
+    previous: BTreeMap<(usize, usize), (usize, usize)>,
+    pub(crate) edges: usize,
+    pub(crate) channels: Vec<(usize, Option<&'a str>)>,
+}
+
+impl PlanePaths<'_> {
+    pub(crate) fn previous(&self, initial: usize, state: usize) -> Option<(usize, usize)> {
+        self.previous.get(&(initial, state)).copied()
+    }
+}
+
 impl Assembly {
     /// The same catalyst can still be opposite the site after a change.
-    /// Its last encounter was evaluated on the edge into the current state.
+    /// A checkpoint must retain the probability if any such edge exists.
     pub(crate) fn preceding_plane_step(&self, current: &Product) -> Option<&Product> {
-        current.plane_target?;
-        let side = usize::from(current.kinds[0] != 0);
-        let source = current.states[side]?;
+        self.plane_step_from(current, None)
+    }
+
+    pub(crate) fn plane_step_from(
+        &self,
+        current: &Product,
+        from: Option<usize>,
+    ) -> Option<&Product> {
+        let (source, _) = current.plane_edge()?;
         self.products.iter().find(|p| {
-            p.plane_target == Some(source)
+            p.plane_edge()
+                .is_some_and(|(start, end)| end == source && from.is_none_or(|f| f == start))
                 && p.matches(current.kinds, current.sites)
                 && p.can_bind()
         })
     }
 
-    /// A point can leave an intermediate state by any of several paths.
-    /// Its current state must determine which earlier states it visited,
-    /// including where the earlier conversion had no observed label.
-    pub(crate) fn plane_predecessors(&self, plane: &Template) -> Result<Vec<Option<usize>>> {
+    /// A particle can have multiple possible routes to different products.
+    /// Convergence is unambiguous when its initial state selects a single
+    /// route. Multiple catalysts acting on one edge share a visit count.
+    pub(crate) fn plane_paths(&self, plane: &Template) -> Result<PlanePaths<'_>> {
         let states = plane.sites[0].states.len();
-        let mut parents = vec![None; states];
+        let mut outgoing = vec![BTreeMap::new(); states];
+        let mut incoming = vec![0; states];
+        let mut channels = Vec::new();
+        let mut edges = 0;
         for product in &self.products {
-            if let Some(target) = product.plane_target {
-                let side = usize::from(product.kinds[0] != 0);
-                let start = product.states[side].ok_or("missing plane conversion state")?;
-                if parents[target]
-                    .replace(start)
-                    .is_some_and(|old| old != start)
-                {
-                    return Err("ambiguous plane conversion history".into());
+            if product.plane_target.is_some() {
+                let (start, target) = product
+                    .plane_edge()
+                    .ok_or("missing plane conversion state")?;
+                let edge = outgoing[start].entry(target).or_insert_with(|| {
+                    incoming[target] += 1;
+                    edges += 1;
+                    edges - 1
+                });
+                channels.push((*edge, product.observable.as_deref()));
+            }
+        }
+        let mut origins = vec![false; states];
+        // Keep the implicit substrate when the first state is a root.
+        origins[0] = incoming[0] == 0;
+        for (copies, state) in &plane.groups {
+            if *copies != 0 {
+                origins[state[0]] = true;
+            }
+        }
+        let mut order = Vec::new();
+        for (state, &count) in incoming.iter().enumerate() {
+            if count == 0 {
+                if !outgoing[state].is_empty() && !origins[state] {
+                    return Err("unreachable plane conversion substrate".into());
+                }
+                order.push(state);
+            }
+        }
+        let mut cursor = 0;
+        while cursor < order.len() {
+            for &target in outgoing[order[cursor]].keys() {
+                incoming[target] -= 1;
+                if incoming[target] == 0 {
+                    order.push(target);
                 }
             }
+            cursor += 1;
         }
-        let mut reachable = vec![false; states];
-        // The first state is the implicit origin only if it has no
-        // incoming conversion. It may itself be an intermediate or sink.
-        reachable[0] = parents[0].is_none();
-        // A separately populated substrate can start a disjoint chain.
-        // A populated intermediate still needs its parent for other IDs.
-        for (copies, state) in &plane.groups {
-            if *copies > 0 && parents[state[0]].is_none() {
-                reachable[state[0]] = true;
-            }
+        if order.len() != states {
+            return Err("cyclic plane conversion history".into());
         }
-        for start in 0..states {
-            if parents[start].is_none() || reachable[start] {
+        let mut previous = BTreeMap::new();
+        for (origin, enabled) in origins.into_iter().enumerate() {
+            if !enabled {
                 continue;
             }
-            let mut path = Vec::new();
-            let mut current = start;
-            while !reachable[current] {
-                if path.len() == states {
-                    return Err("cyclic plane conversion history".into());
+            for &start in &order {
+                if start != origin && !previous.contains_key(&(origin, start)) {
+                    continue;
                 }
-                path.push(current);
-                current = parents[current].ok_or("unreachable plane conversion substrate")?;
-            }
-            for state in path {
-                reachable[state] = true;
+                for (&target, &edge) in &outgoing[start] {
+                    if previous.insert((origin, target), (start, edge)).is_some() {
+                        return Err("ambiguous plane conversion history".into());
+                    }
+                }
             }
         }
-        Ok(parents)
+        Ok(PlanePaths {
+            previous,
+            edges,
+            channels,
+        })
     }
 }
