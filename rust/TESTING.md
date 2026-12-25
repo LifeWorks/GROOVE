@@ -6531,3 +6531,24 @@ Use a committed ledger for each review. For the final capture replace
 profile directories. Use `MODE=replay` on the subsequent archive commit.
 The previous strict result can be checked with the same review program
 at `71bc6ac` using `STAGE=9ir,MODE=replay`. Keep its exit 1.
+
+### Catalytic turnover on spatial owners
+
+The [original test](reports/9jd/README.md) and its replay need four
+free CPU slots each. Repeat both controls from the same solver commit.
+
+```bash
+REVISION=42c7d464e3bd40890cd892277f0cedc67c61342f
+DRIVER=dab2aa13c8874973eb6bab3f237a96ff71c7d041
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_CATALYTIC=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_RATES=1 rust/pbs/domain_assemblies.pbs
+DRIVER=106dc6d7e620ef3363ab876c63d6ccba6aaeb4e1
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_CATALYTIC=1,CATALYTIC_REPLAY=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9jd/check.py | diff -u rust/reports/9jd/summary.tsv -
+```
+
+Compare the three `catalytic_*.tsv` files against 9jd, both `turnover*.tsv`
+files against 9iw and both `combined*.tsv` files against 9ix.
+The last job must reproduce 36 saved cuts, 72 continuations, 324 component
+records and 504 physical output digests.

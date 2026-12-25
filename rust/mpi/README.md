@@ -435,6 +435,13 @@ seed, step, ID and trial number determine the pose. A newborn can
 participate in reactions and diffusion starting with the next update.
 Repartitioning a committed component preserves all of its IDs.
 
+A [catalytic release](../reports/9jd/README.md) may switch either
+endpoint to P. Specify a matching free change with `rxnLabel`, and
+refer to it with `coupledRxnLabel` and `kcat` on the binding rule.
+A free change rate of zero restricts activation to the catalytic
+path. A P-specific sink can act on the newly released body starting
+with the following step if all sites are free.
+
 NRAM4 saves the live count alongside the next ID and the rate history.
 Keep the manifest and every shard together, including empty owners.
 Supply the original model and resume with `-r DIR/restart-7/manifest`.

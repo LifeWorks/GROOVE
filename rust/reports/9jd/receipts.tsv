@@ -2,3 +2,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 335876	catalysis	F	craven	0	00:25:00	00:02:38	4	Thu Dec 24 19:36:38 2026	Thu Dec 24 19:39:22 2026
 335877	ordinary	F	craven	0	00:25:00	00:01:04	4	Thu Dec 24 19:36:47 2026	Thu Dec 24 19:37:56 2026
 335878	rates	F	craven	0	00:25:00	00:01:28	4	Thu Dec 24 19:36:54 2026	Thu Dec 24 19:38:26 2026
+335880	from_git	F	craven	0	00:25:00	00:01:10	4	Thu Dec 24 19:39:48 2026	Thu Dec 24 19:41:03 2026

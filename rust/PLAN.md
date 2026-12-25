@@ -124,8 +124,10 @@ fixes two-site RX1 recovery (#287). Preserve the standard and diagnostic
 comparisons separately. [9ja](reports/9ja/README.md) verifies
 shared catalytic release on conditional rates with two partners.
 [9jb](reports/9jb/README.md) switches the auxiliary site during a
-bond, then changes the release rate and the spatial grid. Extend the
-single-template turnover check to catalytic release on spatial owners.
+bond, then changes the release rate and the spatial grid.
+[9jd](reports/9jd/README.md) verifies the single-template turnover
+check with both catalytic endpoints on spatial owners. Extend M09 to
+simultaneous inward and outward transfers during competing reactions.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.

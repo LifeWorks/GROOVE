@@ -161,6 +161,13 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 的 335876–335878，驱动 `dab2aa13c8874973eb6bab3f237a96ff71c7d041`。
 335805 在 19:37 CST 已完成 322/352。以作业记录为准。
 
+19:42 CST，[9jd](reports/9jd/README.md) 四项通过。
+[重放驱动](TESTING.md#catalytic-turnover-on-spatial-owners) 为
+`106dc6d7e620ef3363ab876c63d6ccba6aaeb4e1`。接续
+[9je](reports/9je/queue.tsv) 的 335882 和 335883，驱动
+`4979e73bf7f1f1c468a13e5e17e5040e99d1548f`。保持同版 9jc 和
+#222 已有作业与此处的单项对照分开记录。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
