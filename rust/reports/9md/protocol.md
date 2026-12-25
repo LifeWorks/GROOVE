@@ -19,3 +19,10 @@ seven subsequent frames for type populations, coordinates, and
 active generator words. Record the first change in each channel,
 including missing output. Preserve unsuccessful exits. A new policy
 can be tested using this same matrix and original binaries.
+
+The first strict runs 347396 and 347397 exposed #350 in both geometries.
+Keep the declared and actual XYZ row counts in their own column.
+For the paired diagnostic use the iteration boundaries and compare
+every printed record. The reference draw and count comparisons
+remain independent of coordinate formatting. Continue to require all
+24 current-reader reuse controls per geometry in the original gate.

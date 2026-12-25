@@ -11,16 +11,21 @@ from surface_sequence import run
 
 
 def coords(folder):
-    lines = iter((folder/"trajectory.xyz").read_text().splitlines())
-    out = {}
-    for line in lines:
-        n = int(line)
-        step = int(next(lines).split()[1])
-        block = tuple(next(lines) for _ in range(n))
+    lines = (folder/"trajectory.xyz").read_text().splitlines()
+    headers = [i-1 for i, line in enumerate(lines) if line.startswith("iteration: ")]
+    assert headers and headers[0] == 0
+    out, mismatches = {}, []
+    for start, end in zip(headers, headers[1:]+[len(lines)]):
+        n = int(lines[start])
+        step = int(lines[start+1].split()[1])
+        block = tuple(lines[start+2:end])
+        assert all(len(line.split()) == 4 for line in block)
+        if len(block) != n:
+            mismatches.append(f"{step}:{n}/{len(block)}")
         if step in out:
             assert out[step] == block
         out[step] = block
-    return out
+    return out, ",".join(mismatches) or "-"
 
 
 def read(folder, foreign):
@@ -28,13 +33,13 @@ def read(folder, foreign):
     with (data/"copy_numbers_time.dat").open() as f:
         header, *records = csv.reader(f)
     counts = {round(float(row[0])*1e7): tuple(map(int, row[1:])) for row in records}
-    xyz = coords(data)
+    xyz, headers = coords(data)
     streams = {}
     for t in range(4, 11):
         path = folder/f"RESTARTS/rng_state{t}"
         if path.exists():
             streams[t] = path.read_bytes()[:4996]
-    return header, (counts, xyz, streams)
+    return header, (counts, xyz, streams), headers
 
 
 def first(left, right):
@@ -65,14 +70,15 @@ def run_case(work, group, seed):
         run(work, name, [rust, "-f", "model.inp", "-a", add, "--serial-neighbors", *extra,
                          "--import-cpp", source/"restart3.dat", "--cpp-rng", source/"rng_state3",
                          "--out", name])
-        header, values = read(work/name, False)
+        header, values, headers = read(work/name, False)
+        assert headers == "-"
         assert all(set(range(4, 11)) <= set(v) for v in values)
         for label, (status, data) in reference.items():
             if data is None:
-                result = ["missing"]*4
+                result = ["missing"]*5
             else:
-                columns, actual = data
-                result = [int(header == columns), *(first(a, b) for a, b in zip(actual, values))]
+                columns, actual, reported = data
+                result = [int(header == columns), *(first(a, b) for a, b in zip(actual, values)), reported]
             yield [group, mode, label, status, *result,
                    sha256((source/"restart3.dat").read_bytes()).hexdigest(),
                    sha256((source/"rng_state3").read_bytes()).hexdigest()]
@@ -84,7 +90,7 @@ def main():
     matched = 0
     with (root/"surface_insertion.tsv").open("w") as f:
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
-        out.writerow("shape case copies seed batch mode reader exit header counts xyz rng parent stream".split())
+        out.writerow("shape case copies seed batch mode reader exit header counts xyz rng xyz_header parent stream".split())
         for (case, copies), seed in product((("held", 1), ("single", 1), ("free", 8)),
                                              (123, 17, 1, 832)):
             work, _ = base(case, copies, seed)
@@ -92,7 +98,7 @@ def main():
                 for row in run_case(work, group, seed):
                     key = [SHAPE, case, copies, seed]
                     out.writerow(key+row)
-                    print(*key, *row[:8])
+                    print(*key, *row[:9])
                     f.flush()
                     if row[1] == "reuse" and row[2] == "current":
                         matched += row[3:8] == [0, 1, "-", "-", "-"]
