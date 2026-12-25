@@ -130,11 +130,22 @@ class Round:
         issues = {r["job"]: r["issue"] for r in table(self.folder / "attempts/issues.tsv")}
         result = {}
         for item in table(path):
-            job, name = item["original"], item["test"]
-            assert failed[job]["test"] == name and issues[job] == item["issue"]
+            name = item["test"]
+            jobs = item["original"].split(",")
+            assert len(jobs) == len(set(jobs))
+            for job in jobs:
+                assert failed[job]["test"] == name and issues[job] == item["issue"]
+            # runs_in also checks every resolved argument, including the
+            # parent job, against the same plan for all attempts.
+            args = {failed[job]["variables"] for job in jobs}
+            if item["issue"] == "383":
+                assert name == "9ko_review_trace" and len(args) == 1
+                assert re.fullmatch("REVISION=" + self.revision + r",PARENT=[0-9]+\.bcm11", args.pop())
+                assert re.fullmatch("[a-f0-9]{64}", item["python_sha256"])
+            else:
+                assert args == {"REVISION=" + self.revision}
             assert name not in result and re.fullmatch("[0-9a-f]{40}", item["driver"])
             assert re.fullmatch("[0-9a-f]{64}", item["sha256"])
-            assert failed[job]["variables"] == "REVISION=" + self.revision
             result[name] = item
         return result
 
@@ -216,8 +227,8 @@ def runs_in(folder, ids, specs, partial=False, corrections=None):
         spec = specs[name]
         variables = re.sub(r"@(\w+)", lambda m: ids[m[1]], spec["variables"])
         fix = (corrections or {}).get(name)
-        if fix and fix["original"] != run["job"]:
-            assert variables == "REVISION=" + ids["candidate"]
+        if fix and run["job"] not in fix["original"].split(","):
+            assert "DRIVER=" not in variables
             variables += ",DRIVER=" + fix["driver"]
         assert run["script"] == spec["script"] and run["variables"] == variables, name
         assert receipt["limit"] == spec["limit"], name
@@ -262,6 +273,11 @@ def inputs(partial, campaign=original):
             assert "exiting improperly" in text or "MPI_ABORT" in text
         elif causes[job] == "263":
             assert r["test"] == "domain_scale" and "n100" in text
+        elif causes[job] == "383":
+            assert r["test"] == "9ko_review_trace" and status["exit"] == "1"
+            assert job in fixes[r["test"]]["original"].split(",")
+            assert "wall_trace.py" in text and "AssertionError:" in text
+            assert "self.sites.rejected[3] += 1;" in text and "exit=1" == text.splitlines()[-1]
         elif causes[job] == "277":
             assert r["test"] == "space" and status["exit"] == "101"
             assert "couldn't find file `rust/tests/common/assembly_domains.rs`" in text
@@ -336,6 +352,9 @@ def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=origina
             assert ("Driver " + fix["driver"]).encode() in log.splitlines()[:5]
             line = fix["sha256"] + "  ./" + run["script"]
             assert line.encode() in manifest.splitlines(), (job, name, "driver digest")
+            if fix["issue"] == "383":
+                line = fix["python_sha256"] + "  ./rust/pbs/wall_trace.py"
+                assert line.encode() in manifest.splitlines(), (job, name, "observer digest")
         row = outcome(run, receipt, log, manifest, files, campaign.revision)
         results.append(row)
         wanted = {f for test, f in expected if test == name}

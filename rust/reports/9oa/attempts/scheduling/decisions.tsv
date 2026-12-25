@@ -1,1 +1,11 @@
 job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+348110	9ko_review_trace	craven	1	craven	3	376	384	0	2	resource-match
+348110	9ko_review_trace	craven	1	capybara	4	498	512	0	4	resource-match
+348110	9ko_review_trace	craven	1	zeke	1	186	192	0	3	resource-match
+348110	9ko_review_trace	craven	1	maggard	4	654	768	0	7	resource-match
+348110	9ko_review_trace	craven	1	kevlishvili	1	64	96	0	4	resource-match
+348134	9ko_review_trace	zeke	1	zeke	1	188	192	0	1	resource-match
+348134	9ko_review_trace	zeke	1	capybara	4	496	512	0	6	resource-match
+348134	9ko_review_trace	zeke	1	craven	3	372	384	0	5	resource-match
+348134	9ko_review_trace	zeke	1	maggard	4	670	768	0	5	resource-match
+348134	9ko_review_trace	zeke	1	kevlishvili	1	64	96	0	4	resource-match

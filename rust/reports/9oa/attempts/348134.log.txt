@@ -1,0 +1,12 @@
+Testing 8478e0bc92ed63c8eeab7893687a41dbd0fb3c45
+Driver 8478e0bc92ed63c8eeab7893687a41dbd0fb3c45
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348134.bcm11/source/rust/pbs/wall_trace.py", line 86, in <module>
+    instrument()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348134.bcm11/source/rust/pbs/wall_trace.py", line 42, in instrument
+    insert(assembly, "                    self.sites.rejected[3] += 1;",
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348134.bcm11/source/rust/pbs/wall_trace.py", line 14, in insert
+    assert src.count(marker) == 1, marker
+AssertionError:                     self.sites.rejected[3] += 1;
+exit=1

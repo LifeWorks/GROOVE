@@ -77,6 +77,36 @@ def prior_launches(tmp):
     print("Checked prior launch receipts and rejected unrelated interruptions")
 
 
+def trace_correction(tmp):
+    folder = tmp / "trace"
+    source = folder / "attempts"
+    source.mkdir(parents=True)
+    name = "9ko_review_trace"
+    rev = "a"*40
+    campaign = review.Round(folder, rev, None, None)
+    (source / "issues.tsv").write_bytes(review.tsv("job issue", [[1, 383], [2, 383]]))
+    fields = "test original issue driver sha256 python_sha256"
+    correction = [name, "1,2", 383, "b"*40, "c"*64, "d"*64]
+    path = folder / "driver_corrections.tsv"
+    args = "REVISION=" + rev + ",PARENT=90.bcm11"
+    for row, other, valid in (
+            (correction, args, True),
+            (correction, args.replace("90.", "91."), False),
+            (correction, args+",DRIVER="+"e"*40, False),
+            (correction[:-1]+["-"], args, False),
+            ([name, "1,1"]+correction[2:], args, False)):
+        (source / "queue.tsv").write_bytes(review.tsv("job test variables",
+            [[1, name, args], [2, name, other]]))
+        path.write_bytes(review.tsv(fields, [row]))
+        try:
+            result = campaign.corrections()
+        except AssertionError:
+            assert not valid
+        else:
+            assert valid and result[name]["driver"] == "b"*40
+    print("Checked repeated observer failures with the same fixed parent")
+
+
 def exercise(tmp):
     # Reuse one real content hash, keep one new payload and all four
     # ledger files. Rebuild into a second directory with no raw capture.
@@ -132,6 +162,7 @@ if __name__ == "__main__":
     print(len(after), "tables,", len(set(after)-set(before)), "added")
     with tempfile.TemporaryDirectory() as tmp:
         prior_launches(Path(tmp))
+        trace_correction(Path(tmp))
         exercise(Path(tmp))
         profiles(campaign, Path(tmp))
     print("Restored original and new payloads")
