@@ -1034,6 +1034,21 @@ impl Model {
         Ok(())
     }
 
+    // Select the writer before distributing a serial cut or a shard set.
+    // Pending stages are returned newest first, even for rate-only edits.
+    pub(crate) fn rigid_prefix(&self, fingerprint: u64) -> Result<(&Self, Vec<&Self>)> {
+        let mut pending = Vec::new();
+        let mut writer = self;
+        while writer.fingerprint != fingerprint {
+            pending.push(writer);
+            writer = writer
+                .before_add
+                .as_deref()
+                .ok_or("incompatible rigid checkpoint prefix")?;
+        }
+        Ok((writer, pending))
+    }
+
     // The parent chain is shared with additions. A rate-only stage keeps the
     // same number of templates. A contact can survive several edits and adds.
     pub(crate) fn body_rate_sources(&self) -> impl Iterator<Item = &Self> {

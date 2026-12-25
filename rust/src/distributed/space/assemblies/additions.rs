@@ -86,9 +86,9 @@ impl<'a> Assemblies<'a> {
         Ok(changed)
     }
 
-    pub(super) fn append_templates(
+    pub(super) fn append_templates<E: Exchange + ?Sized>(
         &mut self,
-        team: &mut dyn Exchange,
+        team: &mut E,
         child: &'a Model,
     ) -> Result<()> {
         let first_kind = self.model.templates.len();

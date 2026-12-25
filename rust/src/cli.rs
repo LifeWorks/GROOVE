@@ -109,7 +109,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  Rigid origins accept repeated -a FILE after the saved stage, with optional --cpp-stage for text\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -211,10 +211,8 @@ pub fn run_with_workers(
         && (seed.is_none()
             || (native_origin.is_some() && cpp.is_some())
             || cpp_rng.is_some()
-            || cpp_stage.is_some()
             || restart.is_some()
-            || coords.is_some()
-            || !additions.is_empty())
+            || coords.is_some())
     {
         return Err("distributed import requires one serial source and a new -s SEED, without other restart options".into());
     }
@@ -249,8 +247,10 @@ pub fn run_with_workers(
     if cpp_rng.is_some() && (cpp.is_none() || seed.is_some()) {
         return Err("--cpp-rng requires --import-cpp and excludes --seed".into());
     }
-    if !additions.is_empty() && (inspect || (!check && restart.is_none() && cpp.is_none())) {
-        return Err("-a requires -r, --import-cpp or --check".into());
+    if !additions.is_empty()
+        && (inspect || (!check && restart.is_none() && cpp.is_none() && native_origin.is_none()))
+    {
+        return Err("-a requires -r, --import-cpp, --import-native or --check".into());
     }
     if finish_serial_add && serial_add.is_none() {
         return Err("--finish-serial-add requires --serial-add or --serial-add-current".into());
@@ -412,21 +412,15 @@ pub fn run_with_workers(
         if serial_origin {
             use crate::distributed::space::{Assemblies, Dynamics};
             let seed = seed.ok_or("distributed import requires a new seed")?;
-            let rigid = model.distributed_assembly();
-            let load = || {
-                if let Some(file) = native_origin {
-                    Simulation::restore(&model, file)
-                } else {
-                    let path = cpp.as_deref().ok_or("missing serial origin")?;
-                    if rigid {
-                        Simulation::import_cpp(&model, path, seed)
+            if model.distributed_assembly() {
+                let mut state = Assemblies::from_root(&model, shape, team, seed, || {
+                    if let Some(file) = native_origin {
+                        Simulation::restore_rigid_origin(&model, file.as_ref())
                     } else {
-                        Simulation::import_point_origin(&model, path.as_ref(), seed)
+                        let path = cpp.as_deref().ok_or("missing rigid origin")?;
+                        Simulation::import_rigid_origin(&model, path.as_ref(), seed, cpp_stage)
                     }
-                }
-            };
-            if rigid {
-                let mut state = Assemblies::from_root(&model, shape, team, seed, load)?;
+                })?;
                 if writer {
                     eprintln!(
                         "Imported rigid origin at step {} with new distributed streams (seed {seed}).",
@@ -435,7 +429,19 @@ pub fn run_with_workers(
                 }
                 return state.run(team, end, &dir, rebalance, profile_exchange, rank_output);
             }
-            let first = writer.then(load).transpose();
+            if !additions.is_empty() || cpp_stage.is_some() {
+                return Err("distributed point origins do not accept -a or --cpp-stage".into());
+            }
+            let first = writer
+                .then(|| {
+                    if let Some(file) = native_origin {
+                        Simulation::restore(&model, file)
+                    } else {
+                        let path = cpp.as_deref().ok_or("missing point origin")?;
+                        Simulation::import_point_origin(&model, path.as_ref(), seed)
+                    }
+                })
+                .transpose();
             // If the file did not load, the root still reports a missing
             // source to every worker before returning its local diagnostic.
             let source = first.as_ref().ok().and_then(Option::as_ref);

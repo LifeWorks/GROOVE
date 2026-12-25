@@ -22,6 +22,13 @@ pub(crate) use pairs::PointForward;
 #[path = "legacy_surface.rs"]
 mod surface;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ImportMode {
+    Serial,
+    PointOrigin,
+    RigidOrigin,
+}
+
 impl Model {
     pub(crate) fn independent_serial_ids(&self) -> bool {
         self.rules.pair.is_none()
@@ -359,6 +366,25 @@ impl<'a> Simulation<'a> {
         rng: Rng,
         stage: Option<usize>,
     ) -> Result<Self> {
+        Self::read_staged(model, path, rng, stage, ImportMode::Serial)
+    }
+
+    pub(crate) fn import_rigid_origin(
+        model: &'a Model,
+        path: &Path,
+        seed: u32,
+        stage: Option<usize>,
+    ) -> Result<Self> {
+        Self::read_staged(model, path, Rng::new(seed), stage, ImportMode::RigidOrigin)
+    }
+
+    fn read_staged(
+        model: &'a Model,
+        path: &Path,
+        rng: Rng,
+        stage: Option<usize>,
+        mode: ImportMode,
+    ) -> Result<Self> {
         let mut writer = None;
         if let Some(n) = stage {
             if !model.editable_assembly() && model.implicit.is_none() {
@@ -374,14 +400,34 @@ impl<'a> Simulation<'a> {
             }
             writer = chain.nth(last - n).map(|m| m.fingerprint);
         }
-        Self::import_text(model, &read(path)?, rng, writer)
-    }
-    fn import_text(model: &'a Model, text: &str, rng: Rng, requested: Option<u64>) -> Result<Self> {
-        Self::read_serial(model, text, rng, requested, false)
+        Self::read_serial(model, &read(path)?, rng, writer, mode)
     }
 
     pub(crate) fn import_point_origin(model: &'a Model, path: &Path, seed: u32) -> Result<Self> {
-        Self::read_serial(model, &read(path)?, Rng::new(seed), None, true)
+        Self::read_serial(
+            model,
+            &read(path)?,
+            Rng::new(seed),
+            None,
+            ImportMode::PointOrigin,
+        )
+    }
+
+    fn read_bulk_parent(
+        model: &'a Model,
+        parent: &'a Model,
+        text: &str,
+        rng: Rng,
+        requested: Option<u64>,
+        mode: ImportMode,
+    ) -> Result<Self> {
+        let saved = Self::read_serial(parent, text, rng, requested, mode)?;
+        if mode == ImportMode::RigidOrigin {
+            // The owners will replay every later stage after the scatter.
+            Ok(saved)
+        } else {
+            saved.extend_bulk(model)
+        }
     }
 
     fn read_serial(
@@ -389,7 +435,7 @@ impl<'a> Simulation<'a> {
         text: &str,
         rng: Rng,
         requested: Option<u64>,
-        point_origin: bool,
+        mode: ImportMode,
     ) -> Result<Self> {
         let mut sections = text.split('#');
         if sections.next() != Some("") {
@@ -442,14 +488,14 @@ impl<'a> Simulation<'a> {
                 .before_add
                 .as_ref()
                 .ok_or("missing surface addition prefix")?;
-            return Self::import_text(parent, text, rng, requested)?.extend_surface(model);
+            return Self::read_serial(parent, text, rng, requested, mode)?.extend_surface(model);
         }
         if (model.rules.pair.is_some() || model.editable_assembly()) && earlier {
             let parent = model
                 .before_add
                 .as_ref()
                 .ok_or("unknown serial writer or missing model prefix")?;
-            return Self::import_text(parent, text, rng, requested)?.extend_bulk(model);
+            return Self::read_bulk_parent(model, parent, text, rng, requested, mode);
         }
         // Only the writer has to be serial-compatible. After restoring
         // it, native additions can introduce new contact channels.
@@ -492,7 +538,8 @@ impl<'a> Simulation<'a> {
                 // carry no soluble contact history across steps.
                 if let Some(parent) = model.before_add.as_deref().filter(|_| writer.is_none()) {
                     if binary::check(Rows(data[1].0.clone()), &plane.serial_rules(model)).is_err() {
-                        return Self::import_text(parent, text, rng, None)?.extend_surface(model);
+                        return Self::read_serial(parent, text, rng, None, mode)?
+                            .extend_surface(model);
                     }
                 }
                 return surface::import(model, plane, iteration, rng, parameter, data);
@@ -507,7 +554,7 @@ impl<'a> Simulation<'a> {
                     m.check_assembly_records(Rows(data[1].0.clone()), &m.serial_assembly_rule()?)
                 };
                 if matches(model).is_err() {
-                    return Self::import_text(parent, text, rng, None)?.extend_bulk(model);
+                    return Self::read_bulk_parent(model, parent, text, rng, None, mode);
                 }
                 for prior in model
                     .body_rate_sources()
@@ -564,7 +611,7 @@ impl<'a> Simulation<'a> {
                 .pair
                 .as_ref()
                 .is_some_and(|p| !p.population.deaths.is_empty());
-        if point_origin && iteration > 0 && removals && metadata.is_none() {
+        if mode == ImportMode::PointOrigin && iteration > 0 && removals && metadata.is_none() {
             return Err("distributed point import after possible removals requires RX1 IDs or a native snapshot".into());
         }
         let geometry = geometry.split_whitespace().collect::<Vec<_>>();

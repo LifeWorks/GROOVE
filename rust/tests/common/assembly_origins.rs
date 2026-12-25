@@ -79,3 +79,86 @@ fn bound_rigid_origin_preserves_both_endpoint_orders_through_a_manifest_restart(
         assert!(releases > 0);
     }
 }
+
+#[test]
+fn added_rigid_templates_enter_once_on_the_new_owners() {
+    use super::point_origins::run_import_with;
+    let dir = Temp::case("hetTrimer");
+    let input = include_str!("../fixtures/trimers/shared-cycle.inp");
+    fs::write(dir.input(), input).unwrap();
+    let template = fs::read_to_string(dir.0.join("B.mol")).unwrap();
+    let (_, reaction) = input.split_once("A(a1) + B(b2) <-> ").unwrap();
+    for name in ["D", "E"] {
+        fs::write(
+            dir.0.join(format!("{name}.mol")),
+            template.replace("Name = B", &format!("Name = {name}")),
+        )
+        .unwrap();
+        let file = format!("start molecules\n{name}:4\nend molecules\nstart reactions\nA(a1) + B(b2) <-> {reaction}");
+        fs::write(dir.0.join(name), file.replace("B(", &format!("{name}("))).unwrap();
+    }
+    for (name, on) in [("hold", "0"), ("active", "1e7")] {
+        fs::write(dir.0.join(name), format!("start reactions\nA(a1) + B(b2) <-> A(a1!1).B(b2!1)\nonRate3Dka={on}\noffRatekb=1e9\nend reactions\n")).unwrap();
+    }
+    let files = ["hold", "D", "active", "E"].map(|name| dir.0.join(name));
+    let args = |n: usize| {
+        files[..n]
+            .iter()
+            .flat_map(|path| ["-a".into(), path.display().to_string()])
+            .collect::<Vec<_>>()
+    };
+    let base = Model::load(dir.input()).unwrap();
+    let mut serial =
+        Simulation::with_coordinates(&base, 123, "tests/fixtures/trimers/shared-both.txt").unwrap();
+    serial.run_to_with_cpp(1, dir.0.join("base")).unwrap();
+    let input = dir.0.join("base/restart.rsdat");
+    let middle = Model::load_with_additions(dir.input(), &files[..2]).unwrap();
+    let mut next = Simulation::restore(&middle, &input).unwrap();
+    next.run_to_with_cpp(2, dir.0.join("middle")).unwrap();
+    let full = Model::load_with_additions(dir.input(), &files).unwrap();
+    for (start, cut, prefix) in [("base", 1, 0), ("middle", 2, 2)] {
+        for (option, file) in [
+            ("--import-native", "restart.rsdat"),
+            ("--import-cpp", "restart.dat"),
+        ] {
+            let name = format!("{start}-{file}");
+            let origin = format!("{start}/{file}");
+            let run = |label: &str, ranks, how: &str, source: &str, options: &[String]| {
+                let out = format!("{name}-{label}");
+                for result in run_import_with(&dir, &out, ranks, how, source, options) {
+                    result.unwrap();
+                }
+                out
+            };
+            let mut previous = args(prefix);
+            previous.extend(["--until".into(), cut.to_string()]);
+            let home = run("home", 1, option, &origin, &previous);
+            let staged = run(
+                "staged",
+                4,
+                "-r",
+                &format!("{home}/restart-{cut}/manifest"),
+                &args(4),
+            );
+            let mut edits = args(4);
+            if option == "--import-cpp" && prefix == 0 {
+                edits.extend(["--cpp-stage".into(), "0".into()]);
+            }
+            let direct = run("direct", 4, option, &origin, &edits);
+            let path = |folder: &str| dir.0.join(folder).join("restart-10");
+            for entry in fs::read_dir(path(&staged)).unwrap() {
+                let file = entry.unwrap().file_name();
+                assert_eq!(
+                    fs::read(path(&staged).join(&file)).unwrap(),
+                    fs::read(path(&direct).join(&file)).unwrap(),
+                    "{name} {file:?}"
+                );
+            }
+            let mut team = make_teams(1).remove(0);
+            let check =
+                Assemblies::resume(&full, &path(&direct).join("manifest"), [1; 3], &mut team)
+                    .unwrap();
+            assert_eq!(check.centers().count(), 11);
+        }
+    }
+}

@@ -276,6 +276,11 @@ fn rigid_rate_prefixes_match_a_serial_parent_through_immediate_resharding() {
         let reference = Simulation::restore(&final_model, &native).unwrap();
         assert_eq!(reference.snapshot().starts_with("NERDSS-RS 39 "), !pause);
         let direct = frames(&final_model, &reference, [1; 3], 17).0;
+        let imported = frames(&final_model, &initial, [2, 2, 1], 17).0;
+        assert_eq!(
+            direct, imported,
+            "rate edit before first distributed step, pause={pause}"
+        );
         let mut checkpoint = source.clone();
         for (label, model, n, end) in [
             ("start", &first, 4, 1),

@@ -678,6 +678,16 @@ impl<'a> Simulation<'a> {
     pub fn restore(model: &'a Model, path: impl AsRef<Path>) -> Result<Self> {
         Self::decode(model, &read(path.as_ref())?)
     }
+    // Use only the saved stage. New bodies belong to the distributed
+    // placement stream, so the serial decoder must not append them here.
+    pub(crate) fn restore_rigid_origin(model: &'a Model, path: &Path) -> Result<Self> {
+        let text = read(path)?;
+        let (_, body) = text.split_once('\n').ok_or("missing checkpoint header")?;
+        let saved = Tokens(body.split_whitespace()).get::<u64>()?;
+        let (writer, _) = model.rigid_prefix(saved)?;
+        Self::decode(writer, &text)
+    }
+
     pub(crate) fn decode(model: &'a Model, text: &str) -> Result<Self> {
         let (header, body) = text.split_once('\n').ok_or("missing checkpoint header")?;
         let (version, digest) = header

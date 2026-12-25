@@ -183,16 +183,7 @@ impl<'a> Assemblies<'a> {
                 .and_then(|s| s.parse::<u64>().ok())
                 .ok_or("invalid rigid manifest")
         };
-        let fingerprint = next()?;
-        let mut pending = Vec::new();
-        let mut writer = model;
-        while writer.fingerprint != fingerprint {
-            pending.push(writer);
-            writer = writer
-                .before_add
-                .as_deref()
-                .ok_or("incompatible rigid checkpoint prefix")?;
-        }
+        let (writer, pending) = model.rigid_prefix(next()?)?;
         if tag != Some(format!("NRAM{}", version(writer)).as_str()) || grid.ranks != team.size() {
             return Err("incompatible rigid checkpoint".into());
         }
@@ -291,25 +282,34 @@ impl<'a> Assemblies<'a> {
         }
         state.verify_ids(team, &parts, live)?;
         state.local = state.redistribute(team, parts, step)?;
+        state.apply_edits(team, pending)?;
+        Ok(state)
+    }
+
+    pub(super) fn apply_edits<E: Exchange + ?Sized>(
+        &mut self,
+        team: &mut E,
+        pending: Vec<&'a Model>,
+    ) -> Result<()> {
         let mut changed_rates = false;
         for child in pending.into_iter().rev() {
-            if child.templates.len() > state.model.templates.len() {
-                state.append_templates(team, child)?;
+            if child.templates.len() > self.model.templates.len() {
+                self.append_templates(team, child)?;
             } else {
-                state.model = child;
+                self.model = child;
                 changed_rates = true;
             }
         }
         if changed_rates {
-            state.apply_rates(team)?;
+            self.apply_rates(team)?;
         }
-        Ok(state)
+        Ok(())
     }
 
     // Rate changes leave positions, clocks and random streams untouched.
     // Bring both ends of each live encounter together so that conditional
     // channels can be retired even when the file is saved immediately.
-    fn apply_rates(&mut self, team: &mut dyn Exchange) -> Result<()> {
+    fn apply_rates<E: Exchange + ?Sized>(&mut self, team: &mut E) -> Result<()> {
         if any(team, self.local.iter().any(Piece::has_history))? {
             let mut retained = Vec::new();
             for parts in self.collect_regions(team)?.into_values() {

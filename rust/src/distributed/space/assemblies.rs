@@ -124,6 +124,8 @@ impl<'a> Assemblies<'a> {
 
     /// Import current poses, partners and encounter histories from one
     /// source. The distributed substreams start at its absolute iteration.
+    /// If the origin matches an earlier declared model, the new owners
+    /// apply the remaining edits exactly as for a manifest restart.
     pub fn from_simulation<E: Exchange + ?Sized>(
         model: &'a Model,
         shape: [usize; 3],
@@ -136,14 +138,11 @@ impl<'a> Assemblies<'a> {
             if grid.ranks != team.size() || (team.rank() == 0) != first.is_some() {
                 return Err("expected a matching grid and one rigid origin on rank zero".into());
             }
-            if first.is_some_and(|s| s.model.fingerprint != model.fingerprint) {
-                return Err("rigid origin has different rules".into());
-            }
             Ok(grid)
         });
         // One startup collective. Each worker contributes its settings or
-        // an empty rejection. Only the root appends the clock metadata.
-        let mut settings = b"NRGI\x02".to_vec();
+        // an empty rejection. Only the root appends the writer and clocks.
+        let mut settings = b"NRGI\x03".to_vec();
         put(&mut settings, model.fingerprint);
         put(&mut settings, seed.into());
         for n in shape {
@@ -154,23 +153,21 @@ impl<'a> Assemblies<'a> {
         } else {
             vec![]
         };
-        let mut transitions = Transitions::new(model, 0);
         if let (Ok(_), Some(s)) = (&grid, first) {
+            put(&mut initial, s.model.fingerprint);
             put(&mut initial, s.iteration);
             put(&mut initial, s.next_id);
-            if model.before_add.is_some() {
+            if s.model.before_add.is_some() {
                 put(
                     &mut initial,
-                    s.sites.prior_rates.unwrap_or(model.fingerprint),
+                    s.sites.prior_rates.unwrap_or(s.model.fingerprint),
                 );
             }
             for &first in &s.sites.batch_starts {
                 put(&mut initial, first);
             }
-            transitions.clone_from(&s.sites.transitions);
-            for table in transitions.0.iter_mut().flatten() {
+            for table in s.sites.transitions.0.iter().flatten() {
                 put(&mut initial, table.last);
-                table.clocks = vec![];
             }
         }
         let all = team.gather(&initial)?;
@@ -182,6 +179,9 @@ impl<'a> Assemblies<'a> {
         let mut bytes = root
             .strip_prefix(settings.as_slice())
             .ok_or("missing or inconsistent distributed rigid origin")?;
+        let (model, pending) = model
+            .rigid_prefix(take(&mut bytes)?)
+            .map_err(|_| "rigid origin has different rules")?;
         let (step, next_id) = (take(&mut bytes)?, take(&mut bytes)?);
         let history_model = if model.before_add.is_some() {
             Self::rate_source(model, take(&mut bytes)?)?
@@ -191,8 +191,13 @@ impl<'a> Assemblies<'a> {
         let batch_starts = (0..model.rigid_batch_count())
             .map(|_| take(&mut bytes))
             .collect::<Result<Vec<_>>>()?;
+        let mut transitions = first.map_or_else(
+            || Transitions::new(model, 0),
+            |s| s.sites.transitions.clone(),
+        );
         for table in transitions.0.iter_mut().flatten() {
             table.last = take(&mut bytes)?;
+            table.clocks = vec![];
         }
         if !bytes.is_empty() {
             return Err("unexpected distributed rigid settings".into());
@@ -218,6 +223,7 @@ impl<'a> Assemblies<'a> {
         };
         let parts = first.map_or_else(Vec::new, Piece::split);
         state.local = state.redistribute(team, parts, step)?;
+        state.apply_edits(team, pending)?;
         Ok(state)
     }
 

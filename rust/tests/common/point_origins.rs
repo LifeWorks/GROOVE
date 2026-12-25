@@ -243,7 +243,6 @@ fn point_origin_requires_an_explicit_new_seed_and_one_source() {
         "--import-cpp frame --cpp-rng stream",
         "--import-native old --import-cpp frame -s 19",
         "--import-native old -r manifest -s 19",
-        "--import-cpp frame -s 19 -a extra",
         "--import-native old -c coords -s 19",
     ] {
         let mut one = make_teams(1).remove(0);
@@ -257,12 +256,38 @@ fn point_origin_requires_an_explicit_new_seed_and_one_source() {
     }
 }
 
+#[test]
+fn point_import_keeps_its_own_option_rules() {
+    let dir = Temp::case("pair");
+    let schedule = dir.0.join("schedule");
+    fs::write(&schedule, "start parameters\nnItr = 21\nend parameters\n").unwrap();
+    for extra in [
+        ["-a".into(), schedule.display().to_string()],
+        ["--cpp-stage".into(), "0".into()],
+    ] {
+        for result in run_import_with(&dir, "unused", 2, "--import-cpp", "absent", &extra) {
+            assert!(result.unwrap_err().contains("point origins"));
+        }
+    }
+}
+
 pub(super) fn run_import(
     dir: &Temp,
     name: &str,
     ranks: usize,
     option: &str,
     source: &str,
+) -> Vec<Result<(), String>> {
+    run_import_with(dir, name, ranks, option, source, &[])
+}
+
+pub(super) fn run_import_with(
+    dir: &Temp,
+    name: &str,
+    ranks: usize,
+    option: &str,
+    source: &str,
+    extra: &[String],
 ) -> Vec<Result<(), String>> {
     let mut args = vec![
         "-f".to_owned(),
@@ -278,6 +303,7 @@ pub(super) fn run_import(
     if option != "-r" {
         args.extend(["-s".to_owned(), "123".to_owned()]);
     }
+    args.extend_from_slice(extra);
     std::thread::scope(|scope| {
         let jobs: Vec<_> = make_teams(ranks)
             .into_iter()
