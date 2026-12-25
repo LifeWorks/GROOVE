@@ -1,0 +1,50 @@
+Review 08c30fae92f7ce481b44a6d8b2ac3b96a5c8add9 9pa prepare
+n048
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.263s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+c8784b2ac791112439c9d98d45d93a3d12d8a158 495 planned jobs
+Updated 9hv_domain_partners_box partners.tsv
+Updated 9hv_domain_partners_sphere partners.tsv
+Updated 9ic_planar_a catalytic.tsv
+Updated 9ic_planar_a plane.tsv
+Updated 9ic_planar_ab catalytic.tsv
+Updated 9ic_planar_ab plane.tsv
+Updated 9ic_planar_b catalytic.tsv
+Updated 9ic_planar_b plane.tsv
+Updated domain_catalytic_box catalytic.tsv
+Updated domain_catalytic_sphere catalytic.tsv
+Updated domain_coupled coupled.tsv
+Updated point_workers_rigid_edits rigid_workers.tsv
+Updated point_workers_rigid_rates_turnover rate_workers.tsv
+Updated site_switch_rigid_rates rigid_rates.tsv
+Updated site_switch_rigid_sequence rigid_sequence.tsv
+Updated site_switch_rigid_sequence_distinct rigid_sequence.tsv
+Updated site_switch_rigid_sequence_overlap rigid_sequence.tsv
+Updated site_switch_rigid_sequence_shared rigid_sequence.tsv
+Updated site_switch_surface_exchange surface_exchange.tsv
+Updated site_switch_surface_prefix surface_prefix.tsv
+Updated site_switch_surface_prefix_reference surface_prefix.tsv
+Updated site_switch_surface_sequence surface_sequence.tsv
+Updated turnover_rates_sphere_all population_rates.tsv
+Updated turnover_rates_sphere_none population_rates.tsv
+784 tables, 370 added
+Checked prior launch receipts and rejected unrelated interruptions
+Checked repeated observer failures with the same fixed parent
+Delta archive 873 bytes
+Delta archive 873 bytes
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+Restored original and new payloads
+exit=0

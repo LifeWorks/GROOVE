@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+348642	prepare	F	capybara	0	00:20:00	00:00:04	1	Fri Dec 25 07:34:13 2026	Fri Dec 25 07:34:22 2026
+348643	previous	F	craven	1	00:20:00	00:00:12	1	Fri Dec 25 07:34:20 2026	Fri Dec 25 07:34:37 2026

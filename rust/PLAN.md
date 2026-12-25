@@ -547,6 +547,12 @@ with their evidence. Include the 36 origins in the next regression.
 Next handle point bonds and the previous encounter records used in
 the following diffusion step.
 
+Run [9pa](reports/9pa/protocol.md) at `c8784b2a` with 495 jobs, 784
+table checks and all P0–P11 assignments. The [prepare and prior replay](reports/9pa/reviews/receipts.tsv)
+verified the new reference set and the original #359 difference.
+Freeze solver, drivers and decisions while independent development
+continues.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -669,6 +669,8 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 
 12 月 25 日 07:32 CST，[9ph 至 9pk](reports/9pk/README.md) 通过 348631–348633、348637。求解器 `6b417b2c8bb021a86810215e0fe6122115548529`，驱动 `a53cf32b1b958ac896d55651b367152841f05f16`。运行 `python3 -B rust/reports/9pk/check.py | diff -u rust/reports/9pk/summary.tsv -` 复核。保留 #391、#392 的驱动失败。第九轮加入 9pk 两张表，随后接续点二聚体与接触历史。
 
+12 月 25 日 07:34 CST，9pa 的求解器和生产驱动固定为 `c8784b2ac791112439c9d98d45d93a3d12d8a158`，预检版本 `08c30fae92f7ce481b44a6d8b2ac3b96a5c8add9`。348642 通过，348643 重放 9oa 保留 #359。按 [9pa](reports/9pa/protocol.md) 及 [plan.tsv](reports/9pa/plan.tsv) 续交，先用 `python3 -B rust/tools/round_review.py 9pa --ledger --partial` 与 `qstat -u fengs` 核对已交作业。共 495 项，16 个预期非零，784 张表。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
