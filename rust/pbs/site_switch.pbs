@@ -151,6 +151,10 @@ case "${SUITE:-sites}" in
     mixed_join) driver=mixed_join; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt}
         sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies,mixed_join}.py
         rust/tests/fixtures/sphere_assembly/seven.inp sample_inputs/VALIDATE_SUITE/clathrin/clat.mol rust/reports/9jm/protocol.md);;
+    source_release) driver=source_release
+        [[ ${BODY_VOLUME:-box} == sphere ]]
+        inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol
+            rust/pbs/{mixed_body_inputs,mixed_bodies,many_sources,source_release}.py rust/reports/9ke/protocol.md);;
     mixed_bodies) driver=mixed_bodies
         inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies}.py rust/reports/9jj/protocol.md)
         if [[ ${MANY_SOURCES:-0} == 1 ]]; then
@@ -201,7 +205,7 @@ case "${SUITE:-sites}" in
         if [[ $SUITE == multi_crossing ]]; then inputs+=(rust/pbs/compartment_groups.py rust/reports/9je/protocol.md); fi;;
     *) exit 2;;
 esac
-if [[ $driver == mixed_join || (${SPHERE:-0} == 1 && $driver == point_add) ||
+if [[ $driver == mixed_join || $driver == source_release || (${SPHERE:-0} == 1 && $driver == point_add) ||
       (${BODY_VOLUME:-box} == sphere && ( $driver == wide_population || $driver == coupled_turnover || $driver == stateless_turnover || $driver == mixed_bodies )) ]]; then
     [[ ${STATE_REFERENCE:-0} == 0 ]]
     sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
