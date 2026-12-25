@@ -7917,3 +7917,20 @@ python3 -B rust/reports/9rn/check.py | diff -u rust/reports/9rn/summary.tsv -
 [9rn](reports/9rn/README.md) also checks every original 9ri row against
 9rm. A successful return job alone does not imply exact trajectories
 between independent runs.
+
+### Free and contact point ordering
+
+Use MIXED_CHANGES=1 with [the original writer](reports/9rq/queue.tsv),
+[the point comparison](reports/9rs/queue.tsv) and [the original reader](reports/9rt/queue.tsv).
+The earlier [strict controls](reports/9rr/README.md) preserve both failures.
+Keep the actual solver and driver IDs in the respective ledgers. The
+short commands below only compare the archived rows.
+
+```bash
+python3 -B rust/reports/9rp/check.py | diff -u rust/reports/9rp/summary.tsv -
+python3 -B rust/reports/9rq/check.py | diff -u rust/reports/9rq/summary.tsv -
+python3 -B rust/reports/9rr/check.py | diff -u rust/reports/9rr/summary.tsv -
+python3 -B rust/reports/9rr/check.py 9rs | diff -u rust/reports/9rs/summary.tsv -
+python3 -B rust/reports/9rs/distances.py | diff -u rust/reports/9rs/refused.tsv -
+python3 -B rust/reports/9rt/check.py | diff -u rust/reports/9rt/summary.tsv -
+```

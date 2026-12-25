@@ -533,6 +533,14 @@ with the text and use the matching RNG file. See the [mixed imports](reports/9rm
 and [C++ restarts](reports/9rn/README.md) for the supported combinations,
 six original product overlaps and differences in independent runs.
 
+[Free changes on the same site](reports/9rq/README.md) may precede
+or follow the contact. A free declaration uses a forward number. The
+product site of a reversible conversion lists the reverse number first.
+Use distinct observation labels for the free and contact counters when
+saving both to text. [9rs](reports/9rs/README.md) and
+[9rt](reports/9rt/README.md) cover import and return to the original
+reader, including reactions with no bond products.
+
 ### Historical inputs with no copy count
 
 The two `parms_kd100_*.inp` examples in the cooperative flat model directory omit the initial population. Use `--inspect` to identify the missing name. Supply its exact case and a positive count with `--legacy-copies`. The following uses 100 for a short test. Select the intended population for a new simulation.

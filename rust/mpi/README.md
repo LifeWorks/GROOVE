@@ -1107,3 +1107,12 @@ frame digests are unchanged in these two cases.
 84 rank totals, all 21 shard rows and 620 raw monitor rows on both
 revisions. Consult [9rj](../reports/9rj/README.md) for the corresponding
 system holds and replacements in the live regression.
+
+### Plane launch and history comparisons
+
+[9ro](../reports/9ro/README.md) keeps the Open MPI local directory
+control separate from the 704-row production comparison. In
+[9rp](../reports/9rp/README.md), the 27 changed trajectory tables
+have differences in five overlapping encounter counts and two kinds
+of digest. Compare rank files before assigning those digest changes
+to the contact-history update.

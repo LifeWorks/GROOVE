@@ -705,6 +705,14 @@ reader runs](reports/9rn/README.md) and the two separate comparisons.
 For rate edits and additional reaction classes, record cut agreement,
 tail agreement and stock behavior separately.
 
+**9ro–9rt.** Retain the [launch directory comparison](reports/9ro/README.md)
+and [27 changed checkpoint tables](reports/9rp/README.md). Verify each
+changed history and snapshot digest, and keep the strict table verdicts.
+[Eight mixed free orders](reports/9rq/README.md) use relative reverse
+numbers on the product side. Reproduce the [first failure](reports/9rr/README.md),
+[623 accepted cuts](reports/9rs/README.md) and [559 immediate returns](reports/9rt/README.md).
+Extend shared observable labels and rate edits across these declarations.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

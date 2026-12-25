@@ -747,6 +747,14 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 从最新 `queue.tsv` 和 `receipts.tsv` 核对余项，续用原命令与资源。#246 启动器中断另存
 `attempts/`。350406 是独立的本地目录对照，不能替换 9qa。
 
+12 月 25 日 11:25 CST，[9ro 至 9rt](STATUS.md#9ro-至-9rt-进程启动检查点差异和混合自由转换)
+已存档至 `917e2bd1`。最新求解器 `c0ff7d2fb3a403e6d57d36052f2bcc64b341ac71`，
+回传驱动 `f426939b7f202404be1b8614727ccb987f5b3f08`。按 [重放命令](TESTING.md#free-and-contact-point-ordering)
+复核 #409、#410、#402。当前 9qa 固定版本未变，第 15 次部分复核 351524 的清单为 `63ae49a0`。
+用 `python3 -B rust/tools/round_review.py 9qa --ledger --partial` 检查现存清单。先核对
+[9ru](reports/9ru/protocol.md) 的 351461，再按 9rp 追踪其他变化。下一轮同版须包含 9qu 至 9rt
+的新对照，重新固定选择数和 #401 的两份通信基线。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
