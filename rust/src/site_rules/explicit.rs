@@ -77,11 +77,10 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         let mut p = Product::compile(row, t, dt, true, &products)
             .map_err(|e| format!("reaction line {line}: {e}"))?;
         p.converts = switch;
-        if !p.can_bind()
-            || !p.rates[0].unconditional()
-            || products.iter().any(|q| q.matches(p.kinds, p.sites))
-        {
-            return Err("expected distinct active explicit surface reactions".into());
+        // A zero on-rate suspends this reaction. Keep the product
+        // position so existing bonds can still dissociate after an edit.
+        if !p.rates[0].unconditional() || products.iter().any(|q| q.matches(p.kinds, p.sites)) {
+            return Err("expected distinct explicit surface reactions".into());
         }
         let [a, b] = p.sites;
         match p.kinds {

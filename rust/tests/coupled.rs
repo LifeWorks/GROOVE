@@ -1,6 +1,8 @@
 #[path = "coupled/assembly_counts.rs"]
 mod assembly_counts;
 mod common;
+#[path = "coupled/plane_rates.rs"]
+mod plane_rates;
 #[path = "coupled/transit.rs"]
 mod transit;
 #[path = "coupled/wide_states.rs"]
@@ -7586,7 +7588,7 @@ mod multi_anchor {
 mod explicit_plane {
     use super::*;
     const DIR: &str = "tests/fixtures/explicit_plane";
-    fn prepare(name: &str) -> Temp {
+    pub(super) fn prepare(name: &str) -> Temp {
         let input = if name.starts_with("large_") {
             "parms.inp"
         } else {
@@ -10093,7 +10095,7 @@ mod fallback {
 mod state_plane {
     use super::*;
     const DIR: &str = "tests/fixtures/state_plane";
-    fn prepare(case: &str) -> Temp {
+    pub(super) fn prepare(case: &str) -> Temp {
         line_edit_case(
             DIR,
             case,

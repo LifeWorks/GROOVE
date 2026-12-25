@@ -340,11 +340,9 @@ impl<'a> Simulation<'a> {
     ) -> Result<Self> {
         let mut writer = None;
         if let Some(n) = stage {
-            if !model.editable_bulk_assembly() && !model.rod_assembly() && model.implicit.is_none()
-            {
+            if !model.editable_assembly() && model.implicit.is_none() {
                 return Err(
-                    "--cpp-stage requires a soluble assembly with editable rates or implicit rods"
-                        .into(),
+                    "--cpp-stage requires an assembly with editable rates or implicit rods".into(),
                 );
             }
             // A schedule alone does not change model identity.
@@ -381,25 +379,24 @@ impl<'a> Simulation<'a> {
             .parse::<u64>()
             .map_err(|_| "invalid currItr")?;
         let types = index(parameter("numMolTypes")?)?;
-        let marked =
-            if model.editable_bulk_assembly() || model.rod_assembly() || model.implicit.is_some() {
-                let raw = if model.compartment.is_some() {
-                    parameter("rMaxLimit").unwrap_or_default()
-                } else {
-                    parameter("implicitLipidsParams")?
-                };
-                raw.split_once(" BR1 ")
-                    .or_else(|| raw.split_once(" SA1 "))
-                    .map(|(_, tail)| {
-                        let [saved, _] = Rows(tail.lines()).fields()?;
-                        saved
-                            .parse::<u64>()
-                            .map_err(|_| "invalid BR1 writer".to_string())
-                    })
-                    .transpose()?
+        let marked = if model.editable_assembly() || model.implicit.is_some() {
+            let raw = if model.compartment.is_some() {
+                parameter("rMaxLimit").unwrap_or_default()
             } else {
-                None
+                parameter("implicitLipidsParams")?
             };
+            raw.split_once(" BR1 ")
+                .or_else(|| raw.split_once(" SA1 "))
+                .map(|(_, tail)| {
+                    let [saved, _] = Rows(tail.lines()).fields()?;
+                    saved
+                        .parse::<u64>()
+                        .map_err(|_| "invalid BR1 writer".to_string())
+                })
+                .transpose()?
+        } else {
+            None
+        };
         if requested.is_some() && marked.is_some() && requested != marked {
             return Err("--cpp-stage disagrees with BR1 writer".into());
         }
@@ -412,7 +409,7 @@ impl<'a> Simulation<'a> {
                 .ok_or("missing surface addition prefix")?;
             return Self::import_text(parent, text, rng, requested)?.extend_surface(model);
         }
-        if (model.rules.pair.is_some() || model.editable_bulk_assembly()) && earlier {
+        if (model.rules.pair.is_some() || model.editable_assembly()) && earlier {
             let parent = model
                 .before_add
                 .as_ref()
@@ -469,9 +466,7 @@ impl<'a> Simulation<'a> {
             // Equivalent lists can occur on either side of a disabled stage.
             let mut alternatives = Vec::new();
             if let Some(parent) = model.before_add.as_deref().filter(|p| {
-                writer.is_none()
-                    && (model.editable_bulk_assembly() || model.rod_assembly())
-                    && p.templates.len() == types
+                writer.is_none() && model.editable_assembly() && p.templates.len() == types
             }) {
                 let matches = |m: &Model| -> Result<()> {
                     binary::check(Rows(data[1].0.clone()), &m.serial_assembly_rule()?)

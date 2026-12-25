@@ -301,7 +301,7 @@ impl Simulation<'_> {
                 out,
                 "{} 0 {radius:.20} {mass:.20}\n{} 0 {}\n0",
                 i + offset,
-                if self.model.serial_explicit_plane() {
+                if self.model.explicit_plane() {
                     0
                 } else {
                     anchors

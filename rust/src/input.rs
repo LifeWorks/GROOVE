@@ -935,6 +935,7 @@ impl Model {
     }
 
     fn replace_rates(
+        &self,
         rows: &mut [Reaction],
         changes: Vec<Reaction>,
         independent: bool,
@@ -957,6 +958,18 @@ impl Model {
                 return Err(format!("line {}: duplicate rate update", change.line));
             }
             if !row.expression.contains("<->") {
+                // The explicit plane conversion is a one-way encounter.
+                // Keep its geometry, terminal state and observation label.
+                if self.state_plane() && row.is_pair() {
+                    if change.fields.len() != 1 || !change.fields.contains_key("onrate3dka") {
+                        return Err(format!(
+                            "line {}: supply only onRate3Dka for a plane state change",
+                            change.line
+                        ));
+                    }
+                    row.fields.extend(change.fields);
+                    continue;
+                }
                 // Parent-dependent creation has a '+' only on the right.
                 // A one-way contact has two participants on both sides.
                 // Preserve the creation radius, labels and any rigid kcat.
@@ -1017,15 +1030,14 @@ impl Model {
     // same number of templates. A contact can survive several edits and adds.
     pub(crate) fn body_rate_sources(&self) -> impl Iterator<Item = &Self> {
         std::iter::successors(Some(self), |m| m.before_add.as_deref()).filter_map(|m| {
-            m.before_add.as_deref().filter(|p| {
-                p.templates.len() == m.templates.len()
-                    && (m.editable_bulk_assembly() || m.rod_assembly())
-            })
+            m.before_add
+                .as_deref()
+                .filter(|p| p.templates.len() == m.templates.len() && m.editable_assembly())
         })
     }
 
     fn change_body_rates(self, rows: &mut [Reaction], extra: Document, raw: &str) -> Result<Self> {
-        Self::replace_rates(rows, extra.reactions, self.editable_bulk_assembly())?;
+        self.replace_rates(rows, extra.reactions, self.editable_bulk_assembly())?;
         let mut compartment = None;
         let (rules, assembly, implicit) = if self.implicit.is_some() {
             let surface = crate::implicit::Surface::compile(
@@ -1036,9 +1048,9 @@ impl Model {
                 self.radius.is_some(),
             )?;
             (Rules::default(), None, Some(surface))
-        } else if self.rod_assembly() {
+        } else if self.rod_assembly() || self.explicit_plane() {
             let compiled = crate::site_rules::Assembly::localization(
-                rows.to_vec(),
+                Self::ordered_rows(rows),
                 &self.templates,
                 self.dt,
                 self.size,
@@ -1126,7 +1138,7 @@ impl Model {
         let previous_rows = rows.to_vec();
         let pair = self.rules.pair.as_ref().unwrap();
         let independent = pair.population.active() || !pair.free_changes.is_empty();
-        Self::replace_rates(rows, extra.reactions, independent)?;
+        self.replace_rates(rows, extra.reactions, independent)?;
         let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
@@ -1158,6 +1170,7 @@ impl Model {
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
     /// declared parent states. These begin on the next simulation step.
+    /// On an explicit plane, a conversion takes only onRate3Dka.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
     pub fn load_with_additions(
@@ -1185,10 +1198,7 @@ impl Model {
                 }
             } else if extra.reactions.is_empty() {
                 model.apply_schedule(extra.parameters)?
-            } else if model.editable_bulk_assembly()
-                || model.rod_assembly()
-                || model.implicit.is_some()
-            {
+            } else if model.editable_assembly() || model.implicit.is_some() {
                 model.change_body_rates(&mut rows, extra, &raw)?
             } else {
                 model.change_pair_rates(&mut rows, extra, &raw)?
@@ -2118,6 +2128,12 @@ impl Model {
         self.reservoir().is_some()
             && !self.two_sources()
             && self.templates.iter().skip(1).all(|t| t.sites.len() == 2)
+    }
+    pub(crate) fn explicit_plane(&self) -> bool {
+        self.uses_localization() && self.reservoir().is_none()
+    }
+    pub(crate) fn editable_assembly(&self) -> bool {
+        self.editable_bulk_assembly() || self.rod_assembly() || self.explicit_plane()
     }
     pub(crate) fn editable_bulk_assembly(&self) -> bool {
         self.templates.iter().all(|t| !t.planar && !t.implicit)

@@ -379,6 +379,9 @@ impl<'a> Simulation<'a> {
             } else if self.sites.prior_rates.is_some() && !self.model.bulk_population() {
                 if self.model.rod_assembly() {
                     40
+                } else if self.model.explicit_plane() {
+                    // v49 carries the encounter source in a v9, v16 or v19 plane.
+                    49
                 } else if self.model.compartment.is_some() {
                     // v46 carries the encounter source in a v17 assembly.
                     46
@@ -525,9 +528,7 @@ impl<'a> Simulation<'a> {
         let parent = self.model;
         let writer = parent.fingerprint;
         self.model = model;
-        if first == model.templates.len()
-            && (model.editable_bulk_assembly() || model.rod_assembly())
-        {
+        if first == model.templates.len() && model.editable_assembly() {
             // A rate update neither places particles nor advances clocks.
             // Retire a disabled channel now, even if another file enables it.
             let rule = model.assembly.as_ref().unwrap();
@@ -668,6 +669,11 @@ impl<'a> Simulation<'a> {
         // observable columns or transition tables. Decode the writer's
         // layout before introducing new templates and their clocks.
         if model.rules.pair.is_some()
+            || (model.explicit_plane()
+                && matches!(
+                    version,
+                    "NERDSS-RS 9" | "NERDSS-RS 16" | "NERDSS-RS 19" | "NERDSS-RS 49"
+                ))
             || (model.editable_bulk_assembly()
                 && matches!(
                     version,
@@ -769,13 +775,14 @@ impl<'a> Simulation<'a> {
         };
         let pending_body_rates = matches!(
             version,
-            "NERDSS-RS 39" | "NERDSS-RS 40" | "NERDSS-RS 45" | "NERDSS-RS 46"
+            "NERDSS-RS 39" | "NERDSS-RS 40" | "NERDSS-RS 45" | "NERDSS-RS 46" | "NERDSS-RS 49"
         );
         let version = if pending_body_rates {
             if model.body_rate_sources().next().is_none()
                 || (version == "NERDSS-RS 40") != model.rod_assembly()
                 || (version == "NERDSS-RS 45") != model.bulk_population()
                 || (version == "NERDSS-RS 46") != model.compartment.is_some()
+                || (version == "NERDSS-RS 49") != model.explicit_plane()
             {
                 return Err("missing or incompatible rigid rate updates".into());
             }
@@ -785,6 +792,12 @@ impl<'a> Simulation<'a> {
                 } else {
                     "NERDSS-RS 10"
                 }
+            } else if model.state_plane() {
+                "NERDSS-RS 19"
+            } else if model.explicit_network() {
+                "NERDSS-RS 16"
+            } else if model.explicit_plane() {
+                "NERDSS-RS 9"
             } else if model.compartment.is_some() {
                 "NERDSS-RS 17"
             } else if model.bulk_population() {

@@ -158,10 +158,6 @@ impl Model {
         partners
     }
 
-    pub(crate) fn serial_explicit_plane(&self) -> bool {
-        self.uses_localization() && self.reservoir().is_none()
-    }
-
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
         let unsupported = "serial assembly exchange requires fixed site types or a supported surface or compartment assembly in a box, with one loop multiplier per product";
@@ -200,7 +196,7 @@ impl Model {
                         && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
         // The v16 point is a real molecule, with its own slot and mass.
         // The four-type switching variant has a different state format.
-        let rods = self.serial_explicit_plane() && !self.wide_sites() && layout == (3, 3);
+        let rods = self.explicit_plane() && !self.wide_sites() && layout == (3, 3);
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
         let bulk =
             !a.local && (self.bulk_population() || self.wide_sites() && !self.changing_assembly());
@@ -212,7 +208,7 @@ impl Model {
                 && !implicit_rods
                 && !self.editable_bulk_assembly())
             || (self.compartment.is_some() && !transmission)
-            || (self.before_add.is_some() && !implicit_rods && !self.editable_bulk_assembly())
+            || (self.before_add.is_some() && !self.editable_assembly())
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap
                 && !(multi
@@ -821,7 +817,7 @@ impl Simulation<'_> {
         let n = self.anchors(members);
         if n == 0 {
             bulk
-        } else if self.model.serial_explicit_plane() {
+        } else if self.model.explicit_plane() {
             let d = crate::plane::quantize(bulk[0]);
             [d, d, 0.]
         } else {
@@ -1029,7 +1025,7 @@ fn groups(
                 && sim.model.compartment.is_some()
                 && (radius - sim.component_radius(&members, body.center)).abs() <= 1e-7);
         if index(bound)?
-            != if sim.model.serial_explicit_plane() {
+            != if sim.model.explicit_plane() {
                 0
             } else {
                 anchors
@@ -1497,7 +1493,7 @@ pub(super) fn import<'a, 'b>(
     {
         return Err("inconsistent C++ assembly parameters".into());
     }
-    if model.serial_explicit_plane() || model.compartment.is_some() {
+    if model.explicit_plane() || model.compartment.is_some() {
         let [id, capacity, states, free, proteins, area] =
             Rows(parameter("membrane")?.lines()).fields()?;
         if [id, capacity, states, free, proteins] != ["-1", "0", "0", "0", "0"]
