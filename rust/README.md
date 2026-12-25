@@ -112,7 +112,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, v18 turnover with RX1, tested clock, stateful plane, two-source and spherical models, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
-| `--cpp-stage N` | Select the writer for an ambiguous serial rigid assembly. Count species and rate files applied before the save, starting at 0. |
+| `--cpp-stage N` | Select the writer for an ambiguous serial rigid assembly or point conversion. Count species and rate files applied before the save, starting at 0. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
@@ -515,6 +515,13 @@ Two explicit `->` declarations each add one, even when the names match.
 These events create no bonds. The [signed contact checks](reports/9db/README.md)
 include both initial directions, shared names and native continuation.
 Use the original model and `restart.rsdat` to preserve these counters.
+For soluble points with only contact changes, `--export-cpp` also writes
+the [PC1 record](reports/9rb/README.md) and matching `rng_state`. Keep
+the rate files in order on import. For unmarked text with matching
+reaction records at several stages, supply `--cpp-stage N`. Use zero
+for the original model, one after the first edit, and skip files that
+only change the schedule. [Reader comparisons](reports/9re/README.md)
+include the three original box files rejected under #402.
 
 ### Historical inputs with no copy count
 

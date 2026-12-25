@@ -7878,3 +7878,14 @@ python3 -B rust/reports/9qw/check.py | diff -u rust/reports/9qw/summary.tsv -
 python3 -B rust/reports/9qy/check.py | diff -u rust/reports/9qy/summary.tsv -
 python3 -B rust/reports/9qz/check.py | diff -u rust/reports/9qz/summary.tsv -
 ```
+
+### Point contact source and immediate rate edits
+
+[9rb](reports/9rb/README.md) checks the conversion writer at
+`f001776cb83d168f297e482c5a096628725c0db6`. Submit `serial_ci.pbs`,
+`functional.pbs`, `space.pbs`, `point_contact_exchange.pbs` and
+`point_contact_return.pbs` with the same `REVISION` using the recorded
+resource limits and current queue availability. [9re](reports/9re/README.md)
+has the two byte comparisons. Keep the first exchange exit 1 under #402.
+For the changed addition histories run
+`python3 -B rust/reports/9rc/check.py | diff -u rust/reports/9rc/summary.tsv -`.

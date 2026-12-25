@@ -726,6 +726,12 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 用 `python3 -B rust/tools/round_review.py 9qa --ledger --partial` 对照清单。
 #246、#247 重跑清单见 `attempts/`，选定 capybara 单节点后，记录择空节点到 `scheduling/hosts.tsv`。
 
+12 月 25 日 10:20 CST，最新求解器 `f001776cb83d168f297e482c5a096628725c0db6`。
+[9rb 至 9re](STATUS.md#9rb-至-9re-接触变速与-9qa-第五次复核) 验证通过并保留 #402。
+9qa 仍固定 `7819e46c3574645f3af935060864472a6c8aa0a5`，第五次复核 349471 到 122 项。
+用 `python3 -B rust/tools/round_review.py 9qa --ledger --partial` 核对最近配套的回执和清单，运行中先刷新两者。
+#403 的 349454、349463 无作业目录，原始字段见 `rust/reports/9qa/attempts/*.pbs.txt`。继续核对通信差异、变速跨步和混用声明。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

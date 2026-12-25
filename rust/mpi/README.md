@@ -1097,3 +1097,8 @@ to the reader. Rank zero restores the applied rates and first IDs.
 Owners place the remaining members using the distributed seed.
 [9qv](../reports/9qv/README.md) compares this with adding at an
 unedited manifest and restarting on a new decomposition.
+
+The [9rc comparison](../reports/9rc/README.md) reconstructs the
+stale entries removed from the dynamic addition histories under #396.
+Each of the 5,571 old entries points at a bound partner. Event and
+frame digests are unchanged in these two cases.

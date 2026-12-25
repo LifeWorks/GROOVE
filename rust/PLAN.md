@@ -678,6 +678,14 @@ and strict raw PMPI differences after #398. [#401](https://github.com/LifeWorks/
 requires two startup allgathers in place of the two previous broadcasts
 for fresh rigid runs, with the old manifest counts unchanged.
 
+**9rb–9re.** Keep the [contact source and stage checks](reports/9rb/README.md),
+[4,480 bidirectional records](reports/9re/README.md) and all three #402
+rejections. Next compare multiple edits and mixed declarations. In 9qa
+[5,571 retired entries](reports/9rc/README.md) explain both changed
+addition tables. Reconcile communication and remaining histories
+independently. Retain zero-duration PBS failures with their original
+scheduler reports under [#403](https://github.com/LifeWorks/GROOVE/issues/403).
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+349460	cuts	zeke	1	zeke	1	182	192	0	4	resource-match
+349460	cuts	zeke	1	maggard	4	726	768	0	8	resource-match
+349460	cuts	zeke	1	capybara	4	484	512	0	8	resource-match
+349460	cuts	zeke	1	craven	3	316	384	0	2	resource-match
+349460	cuts	zeke	1	kevlishvili	0	0	96	5	12	insufficient
+349461	return	zeke	1	zeke	1	182	192	0	4	resource-match
+349461	return	zeke	1	capybara	4	484	512	0	8	resource-match
+349461	return	zeke	1	maggard	4	722	768	0	9	resource-match
+349461	return	zeke	1	craven	3	316	384	0	2	resource-match
+349461	return	zeke	1	kevlishvili	0	0	96	5	12	insufficient

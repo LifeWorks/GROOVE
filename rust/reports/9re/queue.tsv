@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+349460	cuts	zeke	rust/pbs/point_contact_exchange.pbs	REVISION=f001776cb83d168f297e482c5a096628725c0db6
+349461	return	zeke	rust/pbs/point_contact_return.pbs	REVISION=f001776cb83d168f297e482c5a096628725c0db6
