@@ -97,15 +97,10 @@ impl Assemblies<'_> {
             }
         }
         sim.sites.switches = Self::empty_switches(self.model);
-        if in_worker {
-            // The pool is already processing separate regions. A second
-            // dispatch for the sites of each tiny group dominates its work.
-            sim.step_sites(self.model.assembly.as_ref().unwrap(), |s, radius| {
-                s.assembly_search(radius, None, None)
-            })?;
-        } else {
-            sim.step()?;
-        }
+        // This applies to the initial candidate search and every
+        // subsequent geometric retry under the same range task (#279).
+        sim.sites.region_worker = in_worker;
+        sim.step()?;
         apply_observations(&mut batch.switches, &sim.sites.switches)?;
         batch.changes.append(&mut sim.bond_changes);
         let events = &mut batch.events;

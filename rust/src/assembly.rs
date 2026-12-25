@@ -22,6 +22,9 @@ pub(crate) enum Association<'a> {
 }
 #[derive(Clone, Default)]
 pub(crate) struct SiteState {
+    // Execution policy for a temporary spatial trial and all its retries.
+    // The enclosing worker already owns the entire contact region.
+    pub region_worker: bool,
     pub point_slots: crate::turnover::PointSlots,
     pub switches: BTreeMap<String, i64>,
     pub contact_counts: BTreeMap<String, i64>,

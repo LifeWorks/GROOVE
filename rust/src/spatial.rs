@@ -283,15 +283,6 @@ impl Simulation<'_> {
         radius: f64,
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
-        self.assembly_search(radius, region, self.model.workers.as_deref())
-    }
-
-    pub(crate) fn assembly_search(
-        &self,
-        radius: f64,
-        region: Option<crate::distributed::Slab>,
-        workers: Option<&dyn crate::workers::Workers>,
-    ) -> Result<Vec<Contact>> {
         if self
             .model
             .assembly
@@ -306,7 +297,10 @@ impl Simulation<'_> {
             radius,
             prefix,
             region,
-            workers,
+            self.model
+                .workers
+                .as_deref()
+                .filter(|_| !self.sites.region_worker),
             |pair| self.accept_assembly_pair(pair, include_bound),
         )
     }
