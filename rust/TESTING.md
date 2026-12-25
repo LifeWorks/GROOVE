@@ -7198,3 +7198,17 @@ qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
 qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
 python3 -B rust/reports/9ls/check.py | diff -u rust/reports/9ls/summary.tsv -
 ```
+
+## Concurrent worker comparisons
+
+Choose an MPI-capable queue before each submission. Keep the full
+`multi_workers.tsv` from each job and compare with the corresponding
+[9lt reference](reports/9lt/README.md).
+
+```bash
+solver=709e45512482fc5441c92395218b4925d75657be
+driver=1afaad16b605f8f2f30c8f94724a93057b411c96
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,POINT_SET=plane_multi rust/pbs/point_workers.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,POINT_SET=passages rust/pbs/point_workers.pbs
+python3 -B rust/reports/9lt/check.py | diff -u rust/reports/9lt/summary.tsv -
+```

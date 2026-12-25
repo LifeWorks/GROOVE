@@ -1,0 +1,35 @@
+Testing 709e45512482fc5441c92395218b4925d75657be
+Driver 1afaad16b605f8f2f30c8f94724a93057b411c96
+Set passages
+n045
+mpicc: Open MPI 4.1.8 (Language: C)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347219.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.20s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347219.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347219.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.43s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347219.bcm11/source/rust/mpi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.03s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347219.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347219.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+partners close BI-AO 123 stop
+partners close BI-AO 123 slow
+partners close BI-AO 17 stop
+partners close BI-AO 17 slow
+partners close BI-AO 832 stop
+partners close BI-AO 832 slow
+partners cross BI-AO 123 stop
+partners cross BI-AO 123 slow
+partners cross BI-AO 17 stop
+partners cross BI-AO 17 slow
+partners cross BI-AO 832 stop
+partners cross BI-AO 832 slow
+exit=0

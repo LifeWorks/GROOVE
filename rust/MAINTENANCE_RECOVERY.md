@@ -463,7 +463,9 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 [9ls](reports/9ls/README.md) 的 slow 和 stop 各 54 例已核对。
 修正版为 `709e45512482fc5441c92395218b4925d75657be`。
 [复跑](TESTING.md#concurrent-plane-and-adapter-starts)后逐列比较两个输出，
-继续 [9lt](reports/9lt/protocol.md) 的四种执行模式核对。
+[9lt](reports/9lt/README.md) 已完成 408 次完整输出比较。
+[复跑命令](TESTING.md#concurrent-worker-comparisons)固定驱动
+`1afaad16b605f8f2f30c8f94724a93057b411c96`。下一项为空间分区的显式膜测试。
 9lf 第四批 347177 已复核 234 项，后续先查看增量台账。
 
 ## 维护前记录

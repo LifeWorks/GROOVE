@@ -322,6 +322,11 @@ including the #343 failure. Keep #340–#344 separate. [9ls](reports/9ls/README.
 completes both schedules and retains the original successful rows.
 Include the full histories in the next common solver run.
 
+[9lt](reports/9lt/README.md) covers deterministic workers for concurrent
+plane events and edited multi-channel compartments. Retain both tables.
+Check spatial owners and their independent random streams separately
+for the explicit membrane, including a change of ranks between edits.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
