@@ -875,6 +875,66 @@ fn contact_addition_decodes_the_parent_before_adding_labels_and_clocks() {
 }
 
 #[test]
+fn a_planar_contact_can_share_a_catalyst_with_a_mixed_rule_but_bonds_keep_one_histogram() {
+    for planar in [false, true] {
+        let dir = points("state/reverse");
+        extra_point(&dir, true);
+        let lipids: &[&str] = if planar {
+            &["A.mol", "C.mol"]
+        } else {
+            &["B.mol"]
+        };
+        for name in lipids {
+            dir.replace(name, "D = [10,10,10]", "isLipid = true\nD = [2,2,0]");
+            dir.replace(name, "Dr = [0.1,0.1,0.1]", "Dr = [0,0,0]");
+        }
+        dir.replace("short.inp", "end molecules", "C : 1 (s~U)\nend molecules");
+        dir.replace("short.inp", "end reactions",
+            "A(s)+C(s~U)<->A(s)+C(s~P)\nonRate3Dka=988.19\noffRatekb=99.15\nsigma=2\nobserveLabel=second\nend reactions");
+        let model = Model::load(dir.input()).unwrap();
+        let coords = dir.0.join("centers.txt");
+        fs::write(
+            &coords,
+            concat!(
+                "ATOM      1 COM    A     1      -1.000   0.000 -50.000\n",
+                "ATOM      2 COM    B     2      30.000   0.000 -50.000\n",
+                "ATOM      3 COM    C     3       1.000   0.000 -50.000\n"
+            ),
+        )
+        .unwrap();
+        let mut sim = (1..=64)
+            .find_map(|seed| {
+                let mut sim = Simulation::with_coordinates(&model, seed, &coords).unwrap();
+                sim.step().unwrap();
+                let changed = sim.particle_states().nth(2).unwrap().1[0] == 1;
+                changed.then_some(sim)
+            })
+            .expect("second partner converts");
+        let root = dir.0.join("cut");
+        sim.run_to_with_cpp(1, &root).unwrap();
+        assert_eq!(sim.association_count(), 0);
+        let mut restored = Simulation::import_cpp_with_rng(
+            &model,
+            root.join("restart.dat"),
+            root.join("rng_state"),
+        )
+        .unwrap();
+        for _ in 1..=6 {
+            assert_eq!(sim.snapshot(), restored.snapshot());
+            sim.step().unwrap();
+            restored.step().unwrap();
+        }
+        dir.replace(
+            "short.inp",
+            "A(s)+C(s~U)<->A(s)+C(s~P)",
+            "A(s)+C(s~U)<->A(s!1).C(s~U!1)",
+        );
+        let error = Model::load(dir.input()).err().unwrap();
+        assert!(error.contains("one membrane partner"), "{error}");
+    }
+}
+
+#[test]
 fn point_additions_keep_free_change_baselines_and_clocks_through_a_rate_edit() {
     for planar in [false, true] {
         for free_first in [false, true] {

@@ -754,7 +754,9 @@ impl PairRules {
                 .transpose()?;
             let mut rule = PairRule::compile(row, change, templates, dt, reverse_switch)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
-            if mixed {
+            // Only bonds contribute to the single dimer histogram.
+            // A free conversion uses the dimension of its own pair.
+            if mixed && rule.state_product.is_none() {
                 let [a, b] = rule.reactants.map(|p| templates[p.kind].planar);
                 if a == b {
                     return Err("mixed dimensions require one membrane partner per rule".into());

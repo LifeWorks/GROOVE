@@ -50,12 +50,12 @@ impl Model {
                             && !c.label.is_empty()
                             && !c.label.contains('#')
                             && !c.label.contains(char::is_whitespace)
-                    }) && r
-                        .reactants
-                        .iter()
-                        .filter(|p| self.templates[p.kind].planar)
-                        .count()
-                        == self.serial_pair_dimension()
+                    }) && (r.state_product.is_some()
+                        || r.reactants
+                            .iter()
+                            .filter(|p| self.templates[p.kind].planar)
+                            .count()
+                            == self.serial_pair_dimension())
                 })
                 && self.templates.iter().all(|t| {
                     !t.implicit
