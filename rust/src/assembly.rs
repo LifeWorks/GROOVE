@@ -276,7 +276,7 @@ impl Simulation<'_> {
         // A competing join can have changed both mobility and auxiliary
         // occupancy. Use the product from the step that computed the contact.
         if product.conditional()
-            && self.model.fixed_bulk_assembly()
+            && self.model.spatial_bulk_assembly()
             && (self.encounter_mobility(key)? / d - 1.).abs() >= 1e-10
         {
             if let Some((_, on)) = self
@@ -318,7 +318,9 @@ impl Simulation<'_> {
     pub(crate) fn join_candidates(&self, product: &Product, key: Key) -> Option<Vec<(f64, f64)>> {
         // Even an unconditional contact can survive a change of mobility
         // after another product formed at a different site (#172).
-        if !self.model.fixed_bulk_assembly() || key.iter().any(|&e| self.partner(e).is_some()) {
+        // Adding turnover does not change the mobility of a pre-existing
+        // encounter. Reconstruct it from the surviving linked members.
+        if !self.model.spatial_bulk_assembly() || key.iter().any(|&e| self.partner(e).is_some()) {
             return None;
         }
         let graph = &self.complexes;
