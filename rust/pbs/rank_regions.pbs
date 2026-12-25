@@ -25,7 +25,7 @@ mpicxx --showme:version
 git archive "$driver" rust/pbs/{rank_regions.pbs,rank_regions.py} \
     rust/reports/9ou/{rank_inputs.zip,direct.tsv} rust/reports/9pb/protocol.md |
     tar -xf - -C "$run/source"
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi,hybrid} |tar -xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build -j2 --locked --offline --bin nerdss-rs

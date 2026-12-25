@@ -1,0 +1,19 @@
+Testing de7a4dcc2667924d825f2eafcafc827ab5bed972
+Driver a8d973641d75b7d74ec2522e4716330387f285df
+n048
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348619.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.77s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348619.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.88s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348619.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348619.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.76s
+error: failed to load manifest for dependency `nerdss-rs-rayon`
+
+Caused by:
+  failed to read `/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348619.bcm11/source/rust/rayon/Cargo.toml`
+
+Caused by:
+  No such file or directory (os error 2)
+exit=101
