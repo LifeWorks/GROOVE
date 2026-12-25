@@ -46,15 +46,22 @@ def plan(config):
 
     for row in prior:
         add(row["group"], row, row["limit"], row["comparison_exit"], totals.get(row["test"], row["tests"]))
+    parents = dict(config.get("parents", {}))
     for stage, job, tests in config["add"]:
-        assert re.fullmatch(r"9[a-z]{2}(/review)?", stage)
+        assert re.fullmatch(r"9[a-z]{2}(/(review|order|bridge))?", stage)
         folder = reports/stage
         r, = (r for r in table(folder/"receipts.tsv") if int(r["job"]) == job)
         row, = (r for r in table(folder/"queue.tsv") if int(r["job"]) == job)
         assert r["state"] == "F" and r["test"] == row["test"]
         row["test"] = stage.replace("/", "_")+"_"+row["test"]
         row["variables"] = re.sub(r"(?<==)[a-f0-9]{40}(?=,|$)", "@candidate", row["variables"])
+        for old, parent in parents.pop(row["test"], {}).items():
+            assert parent in seen and re.fullmatch(r"[0-9]+\.bcm11", old)
+            variables, count = re.subn(r"(?<==)"+re.escape(old)+r"(?=,|$)", "@"+parent, row["variables"])
+            assert count == 1
+            row["variables"] = variables
         add(stage, row, r["limit"], r["exit"], totals.get(row["test"], tests))
+    assert not parents
     assert set(totals) <= seen
     assert len(seen) == config["jobs"] and sum(int(row[5]) != 0 for row in result) == config["nonzero"]
     return tsv(fields, result).decode()

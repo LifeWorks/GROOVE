@@ -1824,7 +1824,9 @@ The native format remains the preferred way to retain all model history.
 For nonempty single-template bulk turnover (v18), use the serial C++
 driver at `e70069b` or later for both directions. For [multiple rigid
 types](reports/9jk/README.md) use `fe897a4` or later. C++ needs a
-tagged file to preserve the IDs. Compare trajectories independently
+tagged file to preserve the IDs. For [different templates](reports/9jt/README.md),
+use `b0c5033` or later so the numbered output and restart use the same
+order when a body retires. Compare trajectories independently
 when removal can reuse a vacant slot. An `RX1` suffix on
 `implicitLipidsParams` records a checksum, iteration, next unused ID,
 live IDs in slot order and pairs released during this update with their
@@ -1839,8 +1841,7 @@ slot. When needed, an optional `RO1` count and permutation at the end
 of the RX1 record preserves the global sampling order. The serial driver
 from e72f9ea propagates this information when it is supplied on input.
 Use the same model without add-on input. Existing files lacking IDs
-begin a new dense ID sequence on independent import. The earlier
-single-template multisite support and v15 restriction still apply.
+begin a new dense ID sequence on independent import. The v15 restriction still applies.
 
 Use `--export-cpp` for any of these models.
 
@@ -2045,7 +2046,7 @@ This selects the complete test variant intentionally. Its input is byte-identica
 
 ### Variable populations in rigid bulk assemblies
 
-In a reflecting box or sphere, one selected stateless rigid type can have a whole-body source, a free-body sink, or both. Give each soluble template at least two sites. [Other partners](reports/9jj/README.md) keep their original IDs and can bind or dissociate. Use the same template for creation and removal and disable transition tables. List each free site once in any order. Both `0` and case-insensitive `NULL` denote the empty side of a creation or removal rule. The [site-order tests](reports/9he/README.md) also cover dual sources and multi-anchor surfaces. The engine samples free monomers for removal. [Two-site bodies](reports/9jh/README.md) then release bonds before creation and keep the free monomer order. Wider stateless bodies create particles before release to preserve their original continuation. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
+In a reflecting box or sphere, use up to one whole-body source and one free-body sink. These can act on the [same](reports/9jj/README.md) or [different](reports/9jr/README.md) stateless rigid types. Give each soluble template at least two sites and disable transition tables. Other partners keep their original IDs and can bind or dissociate. List each free site once in any order. Both `0` and case-insensitive `NULL` denote the empty side of a creation or removal rule. The [site-order tests](reports/9he/README.md) also cover dual sources and multi-anchor surfaces. The engine samples free monomers for removal. [Two-site bodies](reports/9jh/README.md) then release bonds before creation and keep the free monomer order. Wider stateless bodies create particles before release to preserve their original continuation. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
 
 Use `--check` with `sample_inputs/gag_coat/solution/parms.inp` for a source and a sink. The source-only example under `sample_inputs/RefinedGagSphere/R65` requires `--template A=sample_inputs/RefinedGagSphere/R65/A_R65.mol`. The examples request millions of iterations and require PBS for full runs.
 
@@ -2210,9 +2211,12 @@ exercise all six declaration orders.
 ### Two-site sources and selective removal
 
 For soluble partners with two or more sites each in a box or sphere, combine reversible assembly
-and free state changes with one source, one sink, or both on a single selected template. For example,
+and free state changes with one source, one sink, or both. For example,
 `0 -> A(c~P,q~U)` creates P,U bodies and `A(q~U,c~U) -> 0` removes
-free U,U bodies. Give each rule its own rate. List each free site once.
+free U,U bodies. To remove a different template use a rule such as
+`B(c~P,q~U) -> 0` instead. In this case A can only grow in number and B
+can only shrink. Each template can have its own site count and states.
+Give each rule its own rate. List each free site once.
 An omitted state selects the first template state on creation and accepts
 any state on removal. `NULL` and `0` are interchangeable here. Leave out
 transition tables for these rules.

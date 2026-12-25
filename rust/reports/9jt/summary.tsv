@@ -1,0 +1,6 @@
+control	cases	cuts	fresh	received	missing_rx1	refused	returned	frames	changed_ids	changed_rng	gained	lost
+box	48	96	5	21	54	21	33	na	na	na	na	na
+diagnostic	48	96	11	55	41	0	59	na	na	na	na	na
+sphere	48	96	na	na	na	na	na	na	na	na	na	na
+bridge/standard	48	96	5	21	54	21	40	576	34	34	7	0
+bridge/diagnostic	48	96	11	55	41	0	76	576	20	20	17	0

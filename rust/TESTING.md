@@ -6701,3 +6701,34 @@ three-rank cuts. The revised checks use only two new three-rank cuts.
 The 36 two-rank inputs come from [9jd](reports/9jd/cuts.zip).
 For an RX1 rebuild at these controls use
 `MIXED_BRIDGE=1,MIXED_CONTROL=9jl` with `turnover_bridge.pbs`.
+
+### Different source and sink templates
+
+Use the six ordered directions in [9jr](reports/9jr/protocol.md)
+for both direct and selective loss. The serial groups use the original
+input, repeated permutations and the same model at restart. For a fresh
+run set `REVISION` to a commit containing the drivers and inputs and
+select a queue using the live five-queue comparison before each job.
+
+```sh
+qsub -q "$QUEUE" -v REVISION="$REVISION",BODY_TESTS=1 rust/pbs/rigid_regions.pbs
+edits=REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,SEPARATE_RATES=1
+qsub -q "$QUEUE" -v REVISION="$REVISION","$edits" rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION","$edits",SEPARATE_REPLAY=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9jp/check.py --separate | diff -u rust/reports/9jr/summary.tsv -
+python3 -B rust/reports/9jt/check.py | diff -u rust/reports/9jt/summary.tsv -
+```
+
+The [9jt producer records](reports/9jt/queue.tsv) give the original
+reference IDs for box, sphere and diagnostic. Keep their branches
+separate. For [#303](reports/9jv/protocol.md), capture a new directed
+run, wait for a successful exit and use its full job ID as `REFERENCE_JOB`.
+
+```sh
+qsub -q "$QUEUE" -v REVISION="$REVISION",MIXED_BRIDGE=1,MIXED_CONTROL=9jt rust/pbs/turnover_bridge.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",REFERENCE_JOB="$REFERENCE_JOB",FRAME_CHECK=1 rust/pbs/mixed_order.pbs
+```
+
+Check each tagged restart against the numbered PDB and XYZ frame. PDB
+centers are shifted by half the box width. Keep the rounding allowance
+of each writer separate from strict trajectory and generator comparisons.

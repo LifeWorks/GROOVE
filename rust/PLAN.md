@@ -153,9 +153,13 @@ the three further box joins (#299). All 120 histories match.
 120 corrected continuations and 48 historical ones. Use the new
 tables for the amended decision, keeping all original controls.
 [9jp](reports/9jp/README.md) covers four rate changes across 216 mixed
-segments and 108 continuations after #301. Extend generation and
-retirement to distinct types while retaining IDs, labels, per-type
-site definitions, original serial ordering and changing rank counts.
+segments and 108 continuations after #301. [9jr](reports/9jr/README.md)
+adds distinct soluble source and sink templates with 432 segments,
+960 saves and 216 continuations across rank counts. [9jt](reports/9jt/README.md)
+keeps separate results for 192 native cuts and both box references.
+Retain #105, #106, #164 and #232. Compare ordering, printed frames
+and trajectories independently under [9ju](reports/9ju/protocol.md)
+and [9jv](reports/9jv/protocol.md) for #303.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.
