@@ -1,0 +1,32 @@
+Testing 2fa07d7e02a035a16ae15f0c30de110620e79fda
+Driver 45d5e6accf90338638bd549448e5ef0cdffd63fa
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348027.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348027.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.25s
+P 123 up
+stock nerdss-rs: invalid anchored site
+0.000 1.00488803 10 9 ok ok exit-1 ok 0 1 0 1
+P 123 east
+stock nerdss-rs: invalid anchored site
+0.000 1.00467152 10 9 ok ok exit-1 ok 0 1 0 6
+P 123 west
+stock nerdss-rs: invalid anchored site
+0.000 1.00477244 10 9 ok ok exit-1 ok 1 1 0 9
+P 123 north
+stock nerdss-rs: invalid anchored site
+0.000 1.00478200 10 9 ok ok exit-1 ok 0 1 0 6
+P 123 south
+stock nerdss-rs: invalid anchored site
+0.000 1.00466197 10 9 ok ok exit-1 ok 1 1 0 9
+P 123 far
+0.000 19.99988800 10 0 ok ok ok ok 1 1 1 10
+P 17 up
+full nerdss-rs: overlapping free sites in supplied coordinates
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348027.bcm11/source/rust/pbs/state_anchors.py", line 127, in <module>
+    values = measure(key, log)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348027.bcm11/source/rust/pbs/state_anchors.py", line 84, in measure
+    assert not solve("full", start)
+AssertionError
+exit=1

@@ -1,0 +1,13 @@
+Testing 25aa592986966a44b7c75bf22fed353524fdba69
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348020.bcm11/source/rust)
+error[E0425]: cannot find value `plane_conversion` in this scope
+   --> rust/src/site_rules.rs:359:32
+    |
+359 |         let conversion_first = plane_conversion && kinds[0] == 0;
+    |                                ^^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `nerdss-rs` (lib) due to 1 previous error
+exit=101

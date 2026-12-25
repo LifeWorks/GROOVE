@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+348035	slow	craven	rust/pbs/site_switch.pbs	REVISION=ae2e2cc3868f26cd7d445c9d4accfda6e2cdfe54,DRIVER=6ee44b3084d4c3f6ca108033686af3a1832b6390,SUITE=state_anchors,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11,ANCHOR_DIFFUSION=0.001
+348036	medium	zeke	rust/pbs/site_switch.pbs	REVISION=ae2e2cc3868f26cd7d445c9d4accfda6e2cdfe54,DRIVER=6ee44b3084d4c3f6ca108033686af3a1832b6390,SUITE=state_anchors,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11,ANCHOR_DIFFUSION=1
+348037	fast	capybara	rust/pbs/site_switch.pbs	REVISION=ae2e2cc3868f26cd7d445c9d4accfda6e2cdfe54,DRIVER=6ee44b3084d4c3f6ca108033686af3a1832b6390,SUITE=state_anchors,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11,ANCHOR_DIFFUSION=25

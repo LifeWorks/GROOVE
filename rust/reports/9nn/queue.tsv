@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348020	plane	craven	rust/pbs/rigid_regions.pbs	REVISION=25aa592986966a44b7c75bf22fed353524fdba69,PLANE_RATES=1

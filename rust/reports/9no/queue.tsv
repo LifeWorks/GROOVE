@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348026	motion	zeke	rust/pbs/site_switch.pbs	REVISION=9540c5d1007d94d35ca4bbd1c8dcbbb474867faa,DRIVER=42226c9760aa0e560a73b4883232c3e6b5d4e0ff,SUITE=series_motion,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11

@@ -1,0 +1,72 @@
+Testing 9540c5d1007d94d35ca4bbd1c8dcbbb474867faa
+Driver 42226c9760aa0e560a73b4883232c3e6b5d4e0ff
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348026.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348026.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.73s
+58082 True True
+58398 True True
+58441 True True
+58695 True True
+58759 True True
+58973 True True
+59022 True True
+59287 True True
+59703 True True
+59713 True True
+59985 True True
+60649 True True
+60652 True True
+61011 True True
+61064 True True
+61353 True True
+61373 True True
+61502 True True
+62040 True True
+62117 True True
+62185 True True
+62498 True True
+62557 True True
+62819 True True
+62856 True True
+63293 True True
+63405 True True
+63473 True True
+63898 True True
+64033 True True
+64349 True True
+64549 True True
+64602 True True
+65379 True True
+65430 True True
+65462 True True
+65601 True True
+66051 True True
+66464 True True
+66616 True True
+66755 True True
+66899 True True
+67109 True True
+67296 True True
+67761 True True
+67765 True True
+67772 True True
+67878 True True
+68414 True True
+68429 True True
+68628 True True
+69213 True True
+69680 True True
+70672 True True
+70765 True True
+70934 True True
+71874 True True
+72354 True True
+72416 True True
+73035 True True
+73193 True True
+73667 True True
+73690 True True
+74006 True True
+74258 True True
+exit=0

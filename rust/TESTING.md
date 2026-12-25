@@ -7507,3 +7507,42 @@ python3 -B rust/reports/9ni/check.py | diff -u rust/reports/9ni/summary.tsv -
 [9nh](reports/9nh/README.md) compares regional decompositions within
 the same seed. [9ni](reports/9ni/README.md) compares serial histories
 after stopping and reopening the third reaction at step two.
+
+## Conversion and attachment
+
+Run these PBS cases individually. Recheck current free nodes and
+backlog in the five work queues before setting Q for each case.
+The reference is 316507. The following function reuses the exact
+solver, test driver and options recorded in a stage. Only the queue
+is chosen again. For example, use the final three commands for the
+serial sensitivity run, stock audit and orientation control.
+
+```bash
+submit_recorded_groove_test() {
+    local stage="$1" id="$2" script variables
+    script=$(awk -F '\t' -v id="$id" '$1==id {print $4}' "rust/reports/$stage/queue.tsv")
+    variables=$(awk -F '\t' -v id="$id" '$1==id {print $5}' "rust/reports/$stage/queue.tsv")
+    test -f "$script" && test -n "$variables" &&
+        qsub -q "${Q:?choose a queue}" -v "$variables" "$script"
+}
+submit_recorded_groove_test 9nl 348018
+submit_recorded_groove_test 9ns 348040
+submit_recorded_groove_test 9ns 348041
+```
+
+Other stage and ID pairs for the same function are 9nj 348012,
+9nj 348013, 9nk/review 348017, 9nm 348019, 9no 348026, 9nq 348028
+through 348030, 9nr 348034, 9nr/review 348035 through 348037 and
+9nr/ci 348038 and 348039. Run the full 16,384-seed comparisons
+inside [domain_transfer.pbs](pbs/domain_transfer.pbs). The two
+serial modes share the same regional sample. Verify the smaller
+joined tables from the repository root with
+
+```bash
+for stage in 9nm 9no 9nq 9nr 9ns; do
+    python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
+done
+```
+
+The [orientation diagnostic](reports/9ns/README.md) changes only a
+temporary copy of associate_box.cpp. Keep its results separate.

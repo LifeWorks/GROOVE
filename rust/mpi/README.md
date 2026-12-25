@@ -406,6 +406,14 @@ rank. A restart can change both the grid and the number of threads.
 New labels start at zero. A previously declared transition period
 survives each batch unless the parameters specify a new one.
 
+[Three successive conversions](../reports/9nj/README.md) use separate
+regional streams, including after a grid change at step five. Save
+every owner's history and reuse the seed. The [same samples](../reports/9nl/README.md)
+can also be compared to a serial reference using `--serial-neighbors`.
+This flag applies to the serial comparison only. Matching regional
+layouts do not imply a pathwise match to serial. Of 16,384 starts,
+only 13 regional histories reached the final state in ten steps.
+
 Implicit surface resources require a separate population protocol.
 
 #### Spherical compartments in a reflecting box

@@ -2208,6 +2208,21 @@ at that point.
 The [stock comparison](reports/9ng/README.md) explains a difference
 when an earlier threshold exceeds one.
 
+A [state-specific adapter](reports/9nn/README.md) can attach to the
+free point before or after conversion. For example, use separate
+reversible rules for `pip2(head~U)` and `pip2(head~P)` with the same
+`ap2(m2muh)` site. Declare at most one attachment per source state.
+The state selects the product, label and reverse rate. A bound P
+still contributes to the cumulative conversion count. Keep the
+[slow partner caveat](reports/9ns/README.md) in mind for serial files
+from C++.
+
+If any planar or mixed displacement rejection has occurred, native
+[v51](reports/9nr/README.md) stores both counts and the previous
+layout. Label totals can wrap it in v44. The serial file lists
+planar, bulk and mixed rejections before box span. The pair time
+series places span first.
+
 When an encounter can come from two successive reactions on the
 same pair, [v50](reports/9ne/README.md) wraps v19 or v49 and records
 each pending probability before its endpoint data. The reader checks

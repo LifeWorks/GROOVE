@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348019	comparison	capybara	rust/pbs/site_switch.pbs	REVISION=9540c5d1007d94d35ca4bbd1c8dcbbb474867faa,DRIVER=f14d18a207b632780e9f344b9027823baffdd04a,SUITE=series_modes,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11

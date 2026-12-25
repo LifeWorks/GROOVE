@@ -425,6 +425,18 @@ tests](tools/test_round_priorities.py) for #371. Include the four
 tables in the next round. Pre-register a P11 comparison of successive
 site conversions and diffusion across three rank and worker layouts.
 
+[9nj](reports/9nj/README.md) and [9nl](reports/9nl/README.md)
+pass the 14 P11 gates on the same regional sample. Record 14 new
+endpoints with a second serial comparison, and keep the 4 and 13
+rare arrivals visible. Retain the original 127/128 cross-check,
+[209 exact controls](reports/9nm/README.md) and [ordered retries](reports/9no/README.md)
+for #373. [9nn](reports/9nn/README.md) extends I04 and R07 to separate
+adapter products on one explicit membrane site. Keep the corrected
+[9nr](reports/9nr/README.md) three-speed set, both [9ns](reports/9ns/README.md)
+counter and geometry controls, and the original #376 and #379 deltas.
+Continue with release after conversion, changes to each reverse rate
+and distributed ownership across those cuts. Keep #101 open.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

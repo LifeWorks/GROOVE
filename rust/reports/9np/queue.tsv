@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348027	anchors	capybara	rust/pbs/site_switch.pbs	REVISION=2fa07d7e02a035a16ae15f0c30de110620e79fda,DRIVER=45d5e6accf90338638bd549448e5ef0cdffd63fa,SUITE=state_anchors,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11
