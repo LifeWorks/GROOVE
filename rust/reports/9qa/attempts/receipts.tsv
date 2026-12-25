@@ -6,3 +6,7 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 349328	9kp_review_cuts1	F	capybara	-29	00:10:00	00:10:18	2	Fri Dec 25 09:46:47 2026	Fri Dec 25 09:57:08 2026
 349329	9kp_review_cuts2	F	capybara	-29	00:10:00	00:10:13	2	Fri Dec 25 09:46:52 2026	Fri Dec 25 09:57:08 2026
 349331	9kp_review_cuts0	F	capybara	-29	00:10:00	00:10:16	2	Fri Dec 25 09:47:09 2026	Fri Dec 25 09:57:29 2026
+349362	9kg_review_replay	F	craven	1	00:25:00	00:12:54	4	Fri Dec 25 09:55:45 2026	Fri Dec 25 10:08:43 2026
+349413	domain_rules	F	capybara	1	00:25:00	00:03:04	4	Fri Dec 25 10:05:49 2026	Fri Dec 25 10:08:56 2026
+349454	domain_output_snapshots	F	maggard	-2	00:25:00	00:00:00	4	Fri Dec 25 10:12:39 2026	Fri Dec 25 10:13:13 2026
+349463	domain_output_sparse	F	maggard	-2	00:25:00	00:00:00	4	Fri Dec 25 10:13:26 2026	Fri Dec 25 10:14:01 2026

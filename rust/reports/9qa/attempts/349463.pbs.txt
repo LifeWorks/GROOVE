@@ -1,0 +1,14 @@
+Job Id: 349463.bcm11
+Job_Name = groove-rankout
+resources_used.cput = 00:00:00
+resources_used.ncpus = 4
+resources_used.walltime = 00:00:00
+job_state = F
+queue = maggard
+exec_host = n099/0*4
+stime = Fri Dec 25 10:13:26 2026
+obittime = Fri Dec 25 10:14:01 2026
+substate = 93
+comment = Job run at Fri Dec 25 at 10:13 on (n099:ncpus=4:mem=8388608kb) and failed
+run_count = 1
+Exit_status = -2

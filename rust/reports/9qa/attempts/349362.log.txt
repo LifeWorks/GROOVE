@@ -1,0 +1,415 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.75s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.49s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 33.75s
+case	width	held	active	stopped	reopened	before_edits	after_edits
+B_birth_free_box parallel_1x1x1_one 1x1x1 1 1 1
+B_birth_free_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_birth_free_box parallel_1x2x1_one 1x2x1 2 1 1
+B_birth_free_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_birth_free_box parallel_2x1x2_one 2x1x2 1 1 1
+B_birth_free_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_birth_free_box prior_1x1x1_one 1x1x1 1 1 1
+B_birth_free_box prior_1x1x1_direct 1x1x1 1 1 5
+B_birth_free_box prior_1x2x1_one 1x2x1 2 1 1
+B_birth_free_box prior_1x2x1_direct 1x2x1 2 1 5
+B_birth_free_box prior_2x1x2_one 2x1x2 1 1 1
+B_birth_free_box prior_2x1x2_direct 2x1x2 1 1 5
+B_birth_free_box four_1x1x1_one 1x1x1 1 1 1
+B_birth_free_box four_1x1x1_direct 1x1x1 1 1 5
+B_birth_free_box four_1x2x1_one 1x2x1 2 1 1
+B_birth_free_box four_1x2x1_direct 1x2x1 2 1 5
+B_birth_free_box four_2x1x2_one 2x1x2 1 1 1
+B_birth_free_box four_2x1x2_direct 2x1x2 1 1 5
+B_birth_free_box advanced_single 1x1x1 1 7 10
+B_birth_free_box advanced_hybrid 1x2x1 2 7 10
+B_birth_free_box advanced_many 2x1x2 1 7 10
+B_birth_free_box again_single 1x1x1 1 7 10
+B_birth_free_box again_hybrid 1x2x1 2 7 10
+B_birth_free_box again_many 2x1x2 1 7 10
+B_birth_free_box final_many_single 1x1x1 1 9 10
+B_birth_free_box final_many_hybrid 1x2x1 2 9 10
+B_birth_free_box final_many_many 2x1x2 1 9 10
+B_birth_free_box	4	3	18	18	26	8	0
+B_reverse_free_box parallel_1x1x1_one 1x1x1 1 1 1
+B_reverse_free_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_reverse_free_box parallel_1x2x1_one 1x2x1 2 1 1
+B_reverse_free_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_reverse_free_box parallel_2x1x2_one 2x1x2 1 1 1
+B_reverse_free_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_reverse_free_box prior_1x1x1_one 1x1x1 1 1 1
+B_reverse_free_box prior_1x1x1_direct 1x1x1 1 1 5
+B_reverse_free_box prior_1x2x1_one 1x2x1 2 1 1
+B_reverse_free_box prior_1x2x1_direct 1x2x1 2 1 5
+B_reverse_free_box prior_2x1x2_one 2x1x2 1 1 1
+B_reverse_free_box prior_2x1x2_direct 2x1x2 1 1 5
+B_reverse_free_box four_1x1x1_one 1x1x1 1 1 1
+B_reverse_free_box four_1x1x1_direct 1x1x1 1 1 5
+B_reverse_free_box four_1x2x1_one 1x2x1 2 1 1
+B_reverse_free_box four_1x2x1_direct 1x2x1 2 1 5
+B_reverse_free_box four_2x1x2_one 2x1x2 1 1 1
+B_reverse_free_box four_2x1x2_direct 2x1x2 1 1 5
+B_reverse_free_box advanced_single 1x1x1 1 7 10
+B_reverse_free_box advanced_hybrid 1x2x1 2 7 10
+B_reverse_free_box advanced_many 2x1x2 1 7 10
+B_reverse_free_box again_single 1x1x1 1 7 10
+B_reverse_free_box again_hybrid 1x2x1 2 7 10
+B_reverse_free_box again_many 2x1x2 1 7 10
+B_reverse_free_box final_many_single 1x1x1 1 9 10
+B_reverse_free_box final_many_hybrid 1x2x1 2 9 10
+B_reverse_free_box final_many_many 2x1x2 1 9 10
+B_reverse_free_box	4	3	20	20	28	0	0
+B_separate_free_box parallel_1x1x1_one 1x1x1 1 1 1
+B_separate_free_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_separate_free_box parallel_1x2x1_one 1x2x1 2 1 1
+B_separate_free_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_separate_free_box parallel_2x1x2_one 2x1x2 1 1 1
+B_separate_free_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_separate_free_box prior_1x1x1_one 1x1x1 1 1 1
+B_separate_free_box prior_1x1x1_direct 1x1x1 1 1 5
+B_separate_free_box prior_1x2x1_one 1x2x1 2 1 1
+B_separate_free_box prior_1x2x1_direct 1x2x1 2 1 5
+B_separate_free_box prior_2x1x2_one 2x1x2 1 1 1
+B_separate_free_box prior_2x1x2_direct 2x1x2 1 1 5
+B_separate_free_box four_1x1x1_one 1x1x1 1 1 1
+B_separate_free_box four_1x1x1_direct 1x1x1 1 1 5
+B_separate_free_box four_1x2x1_one 1x2x1 2 1 1
+B_separate_free_box four_1x2x1_direct 1x2x1 2 1 5
+B_separate_free_box four_2x1x2_one 2x1x2 1 1 1
+B_separate_free_box four_2x1x2_direct 2x1x2 1 1 5
+B_separate_free_box advanced_single 1x1x1 1 7 10
+B_separate_free_box advanced_hybrid 1x2x1 2 7 10
+B_separate_free_box advanced_many 2x1x2 1 7 10
+B_separate_free_box again_single 1x1x1 1 7 10
+B_separate_free_box again_hybrid 1x2x1 2 7 10
+B_separate_free_box again_many 2x1x2 1 7 10
+B_separate_free_box final_many_single 1x1x1 1 9 10
+B_separate_free_box final_many_hybrid 1x2x1 2 9 10
+B_separate_free_box final_many_many 2x1x2 1 9 10
+B_separate_free_box	4	3	17	17	25	0	0
+B_state_free_box parallel_1x1x1_one 1x1x1 1 1 1
+B_state_free_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_state_free_box parallel_1x2x1_one 1x2x1 2 1 1
+B_state_free_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_state_free_box parallel_2x1x2_one 2x1x2 1 1 1
+B_state_free_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_state_free_box prior_1x1x1_one 1x1x1 1 1 1
+B_state_free_box prior_1x1x1_direct 1x1x1 1 1 5
+B_state_free_box prior_1x2x1_one 1x2x1 2 1 1
+B_state_free_box prior_1x2x1_direct 1x2x1 2 1 5
+B_state_free_box prior_2x1x2_one 2x1x2 1 1 1
+B_state_free_box prior_2x1x2_direct 2x1x2 1 1 5
+B_state_free_box four_1x1x1_one 1x1x1 1 1 1
+B_state_free_box four_1x1x1_direct 1x1x1 1 1 5
+B_state_free_box four_1x2x1_one 1x2x1 2 1 1
+B_state_free_box four_1x2x1_direct 1x2x1 2 1 5
+B_state_free_box four_2x1x2_one 2x1x2 1 1 1
+B_state_free_box four_2x1x2_direct 2x1x2 1 1 5
+B_state_free_box advanced_single 1x1x1 1 7 10
+B_state_free_box advanced_hybrid 1x2x1 2 7 10
+B_state_free_box advanced_many 2x1x2 1 7 10
+B_state_free_box again_single 1x1x1 1 7 10
+B_state_free_box again_hybrid 1x2x1 2 7 10
+B_state_free_box again_many 2x1x2 1 7 10
+B_state_free_box final_many_single 1x1x1 1 9 10
+B_state_free_box final_many_hybrid 1x2x1 2 9 10
+B_state_free_box final_many_many 2x1x2 1 9 10
+B_state_free_box	4	3	14	11	22	3	0
+B_overlap_free_box parallel_1x1x1_one 1x1x1 1 1 1
+B_overlap_free_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_overlap_free_box parallel_1x2x1_one 1x2x1 2 1 1
+B_overlap_free_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_overlap_free_box parallel_2x1x2_one 2x1x2 1 1 1
+B_overlap_free_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_overlap_free_box prior_1x1x1_one 1x1x1 1 1 1
+B_overlap_free_box prior_1x1x1_direct 1x1x1 1 1 5
+B_overlap_free_box prior_1x2x1_one 1x2x1 2 1 1
+B_overlap_free_box prior_1x2x1_direct 1x2x1 2 1 5
+B_overlap_free_box prior_2x1x2_one 2x1x2 1 1 1
+B_overlap_free_box prior_2x1x2_direct 2x1x2 1 1 5
+B_overlap_free_box four_1x1x1_one 1x1x1 1 1 1
+B_overlap_free_box four_1x1x1_direct 1x1x1 1 1 5
+B_overlap_free_box four_1x2x1_one 1x2x1 2 1 1
+B_overlap_free_box four_1x2x1_direct 1x2x1 2 1 5
+B_overlap_free_box four_2x1x2_one 2x1x2 1 1 1
+B_overlap_free_box four_2x1x2_direct 2x1x2 1 1 5
+B_overlap_free_box advanced_single 1x1x1 1 7 10
+B_overlap_free_box advanced_hybrid 1x2x1 2 7 10
+B_overlap_free_box advanced_many 2x1x2 1 7 10
+B_overlap_free_box again_single 1x1x1 1 7 10
+B_overlap_free_box again_hybrid 1x2x1 2 7 10
+B_overlap_free_box again_many 2x1x2 1 7 10
+B_overlap_free_box final_many_single 1x1x1 1 9 10
+B_overlap_free_box final_many_hybrid 1x2x1 2 9 10
+B_overlap_free_box final_many_many 2x1x2 1 9 10
+B_overlap_free_box	4	3	12	2	20	1	0
+B_triple_free_box parallel_1x1x1_one 1x1x1 1 1 1
+B_triple_free_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_triple_free_box parallel_1x2x1_one 1x2x1 2 1 1
+B_triple_free_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_triple_free_box parallel_2x1x2_one 2x1x2 1 1 1
+B_triple_free_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_triple_free_box prior_1x1x1_one 1x1x1 1 1 1
+B_triple_free_box prior_1x1x1_direct 1x1x1 1 1 5
+B_triple_free_box prior_1x2x1_one 1x2x1 2 1 1
+B_triple_free_box prior_1x2x1_direct 1x2x1 2 1 5
+B_triple_free_box prior_2x1x2_one 2x1x2 1 1 1
+B_triple_free_box prior_2x1x2_direct 2x1x2 1 1 5
+B_triple_free_box four_1x1x1_one 1x1x1 1 1 1
+B_triple_free_box four_1x1x1_direct 1x1x1 1 1 5
+B_triple_free_box four_1x2x1_one 1x2x1 2 1 1
+B_triple_free_box four_1x2x1_direct 1x2x1 2 1 5
+B_triple_free_box four_2x1x2_one 2x1x2 1 1 1
+B_triple_free_box four_2x1x2_direct 2x1x2 1 1 5
+B_triple_free_box advanced_single 1x1x1 1 7 10
+B_triple_free_box advanced_hybrid 1x2x1 2 7 10
+B_triple_free_box advanced_many 2x1x2 1 7 10
+B_triple_free_box again_single 1x1x1 1 7 10
+B_triple_free_box again_hybrid 1x2x1 2 7 10
+B_triple_free_box again_many 2x1x2 1 7 10
+B_triple_free_box final_many_single 1x1x1 1 9 10
+B_triple_free_box final_many_hybrid 1x2x1 2 9 10
+B_triple_free_box final_many_many 2x1x2 1 9 10
+B_triple_free_box	4	3	13	0	21	1	0
+B_birth_bound_box parallel_1x1x1_one 1x1x1 1 1 1
+B_birth_bound_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_birth_bound_box parallel_1x2x1_one 1x2x1 2 1 1
+B_birth_bound_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_birth_bound_box parallel_2x1x2_one 2x1x2 1 1 1
+B_birth_bound_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_birth_bound_box prior_1x1x1_one 1x1x1 1 1 1
+B_birth_bound_box prior_1x1x1_direct 1x1x1 1 1 5
+B_birth_bound_box prior_1x2x1_one 1x2x1 2 1 1
+B_birth_bound_box prior_1x2x1_direct 1x2x1 2 1 5
+B_birth_bound_box prior_2x1x2_one 2x1x2 1 1 1
+B_birth_bound_box prior_2x1x2_direct 2x1x2 1 1 5
+B_birth_bound_box four_1x1x1_one 1x1x1 1 1 1
+B_birth_bound_box four_1x1x1_direct 1x1x1 1 1 5
+B_birth_bound_box four_1x2x1_one 1x2x1 2 1 1
+B_birth_bound_box four_1x2x1_direct 1x2x1 2 1 5
+B_birth_bound_box four_2x1x2_one 2x1x2 1 1 1
+B_birth_bound_box four_2x1x2_direct 2x1x2 1 1 5
+B_birth_bound_box advanced_single 1x1x1 1 7 10
+B_birth_bound_box advanced_hybrid 1x2x1 2 7 10
+B_birth_bound_box advanced_many 2x1x2 1 7 10
+B_birth_bound_box again_single 1x1x1 1 7 10
+B_birth_bound_box again_hybrid 1x2x1 2 7 10
+B_birth_bound_box again_many 2x1x2 1 7 10
+B_birth_bound_box final_many_single 1x1x1 1 9 10
+B_birth_bound_box final_many_hybrid 1x2x1 2 9 10
+B_birth_bound_box final_many_many 2x1x2 1 9 10
+B_birth_bound_box	4	3	18	18	26	11	0
+B_reverse_bound_box parallel_1x1x1_one 1x1x1 1 1 1
+B_reverse_bound_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_reverse_bound_box parallel_1x2x1_one 1x2x1 2 1 1
+B_reverse_bound_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_reverse_bound_box parallel_2x1x2_one 2x1x2 1 1 1
+B_reverse_bound_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_reverse_bound_box prior_1x1x1_one 1x1x1 1 1 1
+B_reverse_bound_box prior_1x1x1_direct 1x1x1 1 1 5
+B_reverse_bound_box prior_1x2x1_one 1x2x1 2 1 1
+B_reverse_bound_box prior_1x2x1_direct 1x2x1 2 1 5
+B_reverse_bound_box prior_2x1x2_one 2x1x2 1 1 1
+B_reverse_bound_box prior_2x1x2_direct 2x1x2 1 1 5
+B_reverse_bound_box four_1x1x1_one 1x1x1 1 1 1
+B_reverse_bound_box four_1x1x1_direct 1x1x1 1 1 5
+B_reverse_bound_box four_1x2x1_one 1x2x1 2 1 1
+B_reverse_bound_box four_1x2x1_direct 1x2x1 2 1 5
+B_reverse_bound_box four_2x1x2_one 2x1x2 1 1 1
+B_reverse_bound_box four_2x1x2_direct 2x1x2 1 1 5
+B_reverse_bound_box advanced_single 1x1x1 1 7 10
+B_reverse_bound_box advanced_hybrid 1x2x1 2 7 10
+B_reverse_bound_box advanced_many 2x1x2 1 7 10
+B_reverse_bound_box again_single 1x1x1 1 7 10
+B_reverse_bound_box again_hybrid 1x2x1 2 7 10
+B_reverse_bound_box again_many 2x1x2 1 7 10
+B_reverse_bound_box final_many_single 1x1x1 1 9 10
+B_reverse_bound_box final_many_hybrid 1x2x1 2 9 10
+B_reverse_bound_box final_many_many 2x1x2 1 9 10
+B_reverse_bound_box	4	3	20	20	28	0	0
+B_separate_bound_box parallel_1x1x1_one 1x1x1 1 1 1
+B_separate_bound_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_separate_bound_box parallel_1x2x1_one 1x2x1 2 1 1
+B_separate_bound_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_separate_bound_box parallel_2x1x2_one 2x1x2 1 1 1
+B_separate_bound_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_separate_bound_box prior_1x1x1_one 1x1x1 1 1 1
+B_separate_bound_box prior_1x1x1_direct 1x1x1 1 1 5
+B_separate_bound_box prior_1x2x1_one 1x2x1 2 1 1
+B_separate_bound_box prior_1x2x1_direct 1x2x1 2 1 5
+B_separate_bound_box prior_2x1x2_one 2x1x2 1 1 1
+B_separate_bound_box prior_2x1x2_direct 2x1x2 1 1 5
+B_separate_bound_box four_1x1x1_one 1x1x1 1 1 1
+B_separate_bound_box four_1x1x1_direct 1x1x1 1 1 5
+B_separate_bound_box four_1x2x1_one 1x2x1 2 1 1
+B_separate_bound_box four_1x2x1_direct 1x2x1 2 1 5
+B_separate_bound_box four_2x1x2_one 2x1x2 1 1 1
+B_separate_bound_box four_2x1x2_direct 2x1x2 1 1 5
+B_separate_bound_box advanced_single 1x1x1 1 7 10
+B_separate_bound_box advanced_hybrid 1x2x1 2 7 10
+B_separate_bound_box advanced_many 2x1x2 1 7 10
+B_separate_bound_box again_single 1x1x1 1 7 10
+B_separate_bound_box again_hybrid 1x2x1 2 7 10
+B_separate_bound_box again_many 2x1x2 1 7 10
+B_separate_bound_box final_many_single 1x1x1 1 9 10
+B_separate_bound_box final_many_hybrid 1x2x1 2 9 10
+B_separate_bound_box final_many_many 2x1x2 1 9 10
+B_separate_bound_box	4	3	17	17	25	0	0
+B_state_bound_box parallel_1x1x1_one 1x1x1 1 1 1
+B_state_bound_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_state_bound_box parallel_1x2x1_one 1x2x1 2 1 1
+B_state_bound_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_state_bound_box parallel_2x1x2_one 2x1x2 1 1 1
+B_state_bound_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_state_bound_box prior_1x1x1_one 1x1x1 1 1 1
+B_state_bound_box prior_1x1x1_direct 1x1x1 1 1 5
+B_state_bound_box prior_1x2x1_one 1x2x1 2 1 1
+B_state_bound_box prior_1x2x1_direct 1x2x1 2 1 5
+B_state_bound_box prior_2x1x2_one 2x1x2 1 1 1
+B_state_bound_box prior_2x1x2_direct 2x1x2 1 1 5
+B_state_bound_box four_1x1x1_one 1x1x1 1 1 1
+B_state_bound_box four_1x1x1_direct 1x1x1 1 1 5
+B_state_bound_box four_1x2x1_one 1x2x1 2 1 1
+B_state_bound_box four_1x2x1_direct 1x2x1 2 1 5
+B_state_bound_box four_2x1x2_one 2x1x2 1 1 1
+B_state_bound_box four_2x1x2_direct 2x1x2 1 1 5
+B_state_bound_box advanced_single 1x1x1 1 7 10
+B_state_bound_box advanced_hybrid 1x2x1 2 7 10
+B_state_bound_box advanced_many 2x1x2 1 7 10
+B_state_bound_box again_single 1x1x1 1 7 10
+B_state_bound_box again_hybrid 1x2x1 2 7 10
+B_state_bound_box again_many 2x1x2 1 7 10
+B_state_bound_box final_many_single 1x1x1 1 9 10
+B_state_bound_box final_many_hybrid 1x2x1 2 9 10
+B_state_bound_box final_many_many 2x1x2 1 9 10
+B_state_bound_box	4	3	14	11	22	0	0
+B_overlap_bound_box parallel_1x1x1_one 1x1x1 1 1 1
+B_overlap_bound_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_overlap_bound_box parallel_1x2x1_one 1x2x1 2 1 1
+B_overlap_bound_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_overlap_bound_box parallel_2x1x2_one 2x1x2 1 1 1
+B_overlap_bound_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_overlap_bound_box prior_1x1x1_one 1x1x1 1 1 1
+B_overlap_bound_box prior_1x1x1_direct 1x1x1 1 1 5
+B_overlap_bound_box prior_1x2x1_one 1x2x1 2 1 1
+B_overlap_bound_box prior_1x2x1_direct 1x2x1 2 1 5
+B_overlap_bound_box prior_2x1x2_one 2x1x2 1 1 1
+B_overlap_bound_box prior_2x1x2_direct 2x1x2 1 1 5
+B_overlap_bound_box four_1x1x1_one 1x1x1 1 1 1
+B_overlap_bound_box four_1x1x1_direct 1x1x1 1 1 5
+B_overlap_bound_box four_1x2x1_one 1x2x1 2 1 1
+B_overlap_bound_box four_1x2x1_direct 1x2x1 2 1 5
+B_overlap_bound_box four_2x1x2_one 2x1x2 1 1 1
+B_overlap_bound_box four_2x1x2_direct 2x1x2 1 1 5
+B_overlap_bound_box advanced_single 1x1x1 1 7 10
+B_overlap_bound_box advanced_hybrid 1x2x1 2 7 10
+B_overlap_bound_box advanced_many 2x1x2 1 7 10
+B_overlap_bound_box again_single 1x1x1 1 7 10
+B_overlap_bound_box again_hybrid 1x2x1 2 7 10
+B_overlap_bound_box again_many 2x1x2 1 7 10
+B_overlap_bound_box final_many_single 1x1x1 1 9 10
+B_overlap_bound_box final_many_hybrid 1x2x1 2 9 10
+B_overlap_bound_box final_many_many 2x1x2 1 9 10
+B_overlap_bound_box	4	3	12	2	20	0	0
+B_triple_bound_box parallel_1x1x1_one 1x1x1 1 1 1
+B_triple_bound_box parallel_1x1x1_direct 1x1x1 1 1 5
+B_triple_bound_box parallel_1x2x1_one 1x2x1 2 1 1
+B_triple_bound_box parallel_1x2x1_direct 1x2x1 2 1 5
+B_triple_bound_box parallel_2x1x2_one 2x1x2 1 1 1
+B_triple_bound_box parallel_2x1x2_direct 2x1x2 1 1 5
+B_triple_bound_box prior_1x1x1_one 1x1x1 1 1 1
+B_triple_bound_box prior_1x1x1_direct 1x1x1 1 1 5
+B_triple_bound_box prior_1x2x1_one 1x2x1 2 1 1
+B_triple_bound_box prior_1x2x1_direct 1x2x1 2 1 5
+B_triple_bound_box prior_2x1x2_one 2x1x2 1 1 1
+B_triple_bound_box prior_2x1x2_direct 2x1x2 1 1 5
+B_triple_bound_box four_1x1x1_one 1x1x1 1 1 1
+B_triple_bound_box four_1x1x1_direct 1x1x1 1 1 5
+B_triple_bound_box four_1x2x1_one 1x2x1 2 1 1
+B_triple_bound_box four_1x2x1_direct 1x2x1 2 1 5
+B_triple_bound_box four_2x1x2_one 2x1x2 1 1 1
+B_triple_bound_box four_2x1x2_direct 2x1x2 1 1 5
+B_triple_bound_box advanced_single 1x1x1 1 7 10
+B_triple_bound_box advanced_hybrid 1x2x1 2 7 10
+B_triple_bound_box advanced_many 2x1x2 1 7 10
+B_triple_bound_box again_single 1x1x1 1 7 10
+B_triple_bound_box again_hybrid 1x2x1 2 7 10
+B_triple_bound_box again_many 2x1x2 1 7 10
+B_triple_bound_box final_many_single 1x1x1 1 9 10
+B_triple_bound_box final_many_hybrid 1x2x1 2 9 10
+B_triple_bound_box final_many_many 2x1x2 1 9 10
+B_triple_bound_box	4	3	13	0	21	2	0
+B_birth_free_sphere parallel_1x1x1_one 1x1x1 1 1 1
+B_birth_free_sphere parallel_1x1x1_direct 1x1x1 1 1 5
+B_birth_free_sphere parallel_1x2x1_one 1x2x1 2 1 1
+B_birth_free_sphere parallel_1x2x1_direct 1x2x1 2 1 5
+B_birth_free_sphere parallel_2x1x2_one 2x1x2 1 1 1
+B_birth_free_sphere parallel_2x1x2_direct 2x1x2 1 1 5
+B_birth_free_sphere prior_1x1x1_one 1x1x1 1 1 1
+B_birth_free_sphere prior_1x1x1_direct 1x1x1 1 1 5
+B_birth_free_sphere prior_1x2x1_one 1x2x1 2 1 1
+B_birth_free_sphere prior_1x2x1_direct 1x2x1 2 1 5
+B_birth_free_sphere prior_2x1x2_one 2x1x2 1 1 1
+B_birth_free_sphere prior_2x1x2_direct 2x1x2 1 1 5
+B_birth_free_sphere four_1x1x1_one 1x1x1 1 1 1
+B_birth_free_sphere four_1x1x1_direct 1x1x1 1 1 5
+B_birth_free_sphere four_1x2x1_one 1x2x1 2 1 1
+B_birth_free_sphere four_1x2x1_direct 1x2x1 2 1 5
+B_birth_free_sphere four_2x1x2_one 2x1x2 1 1 1
+B_birth_free_sphere four_2x1x2_direct 2x1x2 1 1 5
+B_birth_free_sphere advanced_single 1x1x1 1 7 10
+B_birth_free_sphere advanced_hybrid 1x2x1 2 7 10
+B_birth_free_sphere advanced_many 2x1x2 1 7 10
+B_birth_free_sphere again_single 1x1x1 1 7 10
+B_birth_free_sphere again_hybrid 1x2x1 2 7 10
+B_birth_free_sphere again_many 2x1x2 1 7 10
+B_birth_free_sphere final_many_single 1x1x1 1 9 10
+B_birth_free_sphere final_many_hybrid 1x2x1 2 9 10
+B_birth_free_sphere final_many_many 2x1x2 1 9 10
+B_birth_free_sphere	4	3	18	18	26	11	0
+B_reverse_free_sphere parallel_1x1x1_one 1x1x1 1 1 1
+B_reverse_free_sphere parallel_1x1x1_direct 1x1x1 1 1 5
+B_reverse_free_sphere parallel_1x2x1_one 1x2x1 2 1 1
+B_reverse_free_sphere parallel_1x2x1_direct 1x2x1 2 1 5
+B_reverse_free_sphere parallel_2x1x2_one 2x1x2 1 1 1
+B_reverse_free_sphere parallel_2x1x2_direct 2x1x2 1 1 5
+B_reverse_free_sphere prior_1x1x1_one 1x1x1 1 1 1
+B_reverse_free_sphere prior_1x1x1_direct 1x1x1 1 1 5
+B_reverse_free_sphere prior_1x2x1_one 1x2x1 2 1 1
+B_reverse_free_sphere prior_1x2x1_direct 1x2x1 2 1 5
+B_reverse_free_sphere prior_2x1x2_one 2x1x2 1 1 1
+B_reverse_free_sphere prior_2x1x2_direct 2x1x2 1 1 5
+B_reverse_free_sphere four_1x1x1_one 1x1x1 1 1 1
+B_reverse_free_sphere four_1x1x1_direct 1x1x1 1 1 5
+B_reverse_free_sphere four_1x2x1_one 1x2x1 2 1 1
+B_reverse_free_sphere four_1x2x1_direct 1x2x1 2 1 5
+B_reverse_free_sphere four_2x1x2_one 2x1x2 1 1 1
+B_reverse_free_sphere four_2x1x2_direct 2x1x2 1 1 5
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust/reports/9jp/check.py", line 289, in <module>
+    verify(saved,name,target,mode,sphere,runs,pieces,Path(tmp))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust/reports/9jp/check.py", line 201, in verify
+    added.verify(saved,folder,name,mix,labels,runs,pieces,replay,members)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust/reports/9kg/introduced_population.py", line 58, in verify
+    out,n = base.run(folder,1,stop,job,layout,workers,tag,prefix+edits[:length],hierarchical=True)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/source/rust/pbs/domain_assemblies.py", line 87, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n045:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '4', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/B_reverse_free_sphere/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '2x1x2', '--until', '5', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/B_reverse_free_sphere/four_2x1x2_direct'), '-r', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/B_reverse_free_sphere/four/restart-1/manifest'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/B_reverse_free_sphere/prior.inp'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/B_reverse_free_sphere/introduce.inp'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/B_reverse_free_sphere/hold.inp'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349362.bcm11/B_reverse_free_sphere/fast.inp'), '--rebalance-hierarchical', '2']' returned non-zero exit status 1.
+exit=1

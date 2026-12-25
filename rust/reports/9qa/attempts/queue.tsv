@@ -6,3 +6,7 @@ job	test	queue	script	variables
 349328	9kp_review_cuts1	capybara	rust/pbs/site_switch.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,REFERENCE_JOB=316507.bcm11,SUITE=wall_cuts,PARENT=349294.bcm11,WALL_PART=1
 349329	9kp_review_cuts2	capybara	rust/pbs/site_switch.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,REFERENCE_JOB=316507.bcm11,SUITE=wall_cuts,PARENT=349294.bcm11,WALL_PART=2
 349331	9kp_review_cuts0	capybara	rust/pbs/site_switch.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,REFERENCE_JOB=316507.bcm11,SUITE=wall_cuts,PARENT=349294.bcm11,WALL_PART=0
+349362	9kg_review_replay	craven	rust/pbs/domain_assemblies.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,DRIVER=7819e46c3574645f3af935060864472a6c8aa0a5,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,ADDED_SOURCES=1,MANY_REPLAY=1
+349413	domain_rules	capybara	rust/pbs/domain_rules.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5
+349454	domain_output_snapshots	maggard	rust/pbs/domain_output.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,EVENT_LOG=1,SNAPSHOTS=1
+349463	domain_output_sparse	maggard	rust/pbs/domain_output.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1
