@@ -1,0 +1,21 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 61e101a6acd9b8c67a723957b9044a296719d187
+gpu015
+Python 3.9.25
+domain_coupled_resume2 32 rows checked
+domain_coupled_resume2 36 changed rows 1956 removed
+domain_coupled_resume_sphere 32 rows checked
+domain_coupled_resume_sphere 35 changed rows 3615 removed
+domain_coupled_resume_axial 32 rows checked
+domain_coupled_resume_axial 46 changed rows 116 removed
+domain_coupled_resume_axial_bulk 32 rows checked
+domain_coupled_resume_axial_bulk 64 rows checked
+domain_coupled_resume_axial_bulk 96 rows checked
+domain_coupled_resume_axial_bulk 103 changed rows 428 removed
+domain_coupled_resume_combined 32 rows checked
+domain_coupled_resume_combined 64 rows checked
+domain_coupled_resume_combined 96 rows checked
+domain_coupled_resume_combined 115 changed rows 1244 removed
+domain_coupled_resume_flat 32 rows checked
+domain_coupled_resume_flat 62 changed rows 531 removed
+exit=0

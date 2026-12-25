@@ -1,0 +1,17 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 61e101a6acd9b8c67a723957b9044a296719d187
+n100
+Python 3.9.25
+9ic_planar_a 32 rows checked
+9ic_planar_a 64 rows checked
+9ic_planar_a 96 rows checked
+9ic_planar_a 110 changed rows 718 removed
+9ic_planar_b 32 rows checked
+9ic_planar_b 64 rows checked
+9ic_planar_b 96 rows checked
+9ic_planar_b 102 changed rows 592 removed
+9ic_planar_ab 32 rows checked
+9ic_planar_ab 64 rows checked
+9ic_planar_ab 96 rows checked
+9ic_planar_ab 110 changed rows 682 removed
+exit=0

@@ -1,0 +1,14 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 61e101a6acd9b8c67a723957b9044a296719d187
+n098
+Python 3.9.25
+domain_coupled 30 changed rows 76 removed
+domain_coupled_pop3 32 rows checked
+domain_coupled_pop3 64 rows checked
+domain_coupled_pop3 95 changed rows 622 removed
+domain_coupled_sphere3 32 rows checked
+domain_coupled_sphere3 64 rows checked
+domain_coupled_sphere3 86 changed rows 706 removed
+domain_removal_rates_box 10 changed rows 40 removed
+domain_removal_rates_sphere 10 changed rows 40 removed
+exit=0

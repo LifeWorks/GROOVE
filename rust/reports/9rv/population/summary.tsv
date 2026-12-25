@@ -1,0 +1,7 @@
+test	segments	steps	shards	affected	changed	previous	current	removed	remote
+all	231	848	2186	417	592	14663	13179	1484	601
+domain_coupled	30	74	200	52	60	208	132	76	38
+domain_coupled_pop3	95	245	686	147	236	7367	6745	622	237
+domain_coupled_sphere3	86	221	620	138	216	7008	6302	706	294
+domain_removal_rates_box	10	154	340	40	40	40	0	40	16
+domain_removal_rates_sphere	10	154	340	40	40	40	0	40	16

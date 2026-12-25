@@ -1,0 +1,8 @@
+test	segments	steps	shards	affected	changed	previous	current	removed	remote
+all	397	2277	6147	977	1643	86381	78491	7890	3345
+domain_coupled_resume2	36	196	536	106	249	24995	23039	1956	884
+domain_coupled_resume_axial	46	218	580	80	83	1059	943	116	10
+domain_coupled_resume_axial_bulk	103	619	1649	213	257	6554	6126	428	202
+domain_coupled_resume_combined	115	683	1849	270	486	24781	23537	1244	439
+domain_coupled_resume_flat	62	366	999	175	228	5991	5460	531	95
+domain_coupled_resume_sphere	35	195	534	133	340	23001	19386	3615	1715

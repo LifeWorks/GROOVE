@@ -1,0 +1,21 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 61e101a6acd9b8c67a723957b9044a296719d187
+gpu015
+Python 3.9.25
+domain_catalytic_box 32 rows checked
+domain_catalytic_box 64 rows checked
+domain_catalytic_box 96 rows checked
+domain_catalytic_box 110 changed rows 824 removed
+domain_catalytic_sphere 32 rows checked
+domain_catalytic_sphere 64 rows checked
+domain_catalytic_sphere 96 rows checked
+domain_catalytic_sphere 110 changed rows 824 removed
+9hv_domain_partners_box 32 rows checked
+9hv_domain_partners_box 64 rows checked
+9hv_domain_partners_box 96 rows checked
+9hv_domain_partners_box 110 changed rows 844 removed
+9hv_domain_partners_sphere 32 rows checked
+9hv_domain_partners_sphere 64 rows checked
+9hv_domain_partners_sphere 96 rows checked
+9hv_domain_partners_sphere 110 changed rows 844 removed
+exit=0

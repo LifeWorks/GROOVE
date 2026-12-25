@@ -1,0 +1,6 @@
+test	segments	steps	shards	affected	changed	previous	current	removed	remote
+9hv_domain_partners_box	110	1206	2804	518	574	2978	2134	844	274
+9hv_domain_partners_sphere	110	1206	2804	518	574	2978	2134	844	274
+all	440	4824	11216	2024	2288	12284	8948	3336	1160
+domain_catalytic_box	110	1206	2804	494	570	3164	2340	824	306
+domain_catalytic_sphere	110	1206	2804	494	570	3164	2340	824	306

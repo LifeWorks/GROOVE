@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+351705	population	maggard	n098	178	select=1:ncpus=1:mem=3gb
+351707	planar	maggard	n100	178	select=1:ncpus=1:mem=3gb

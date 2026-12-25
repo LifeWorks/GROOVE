@@ -1,0 +1,5 @@
+test	segments	steps	shards	affected	changed	previous	current	removed	remote
+9ic_planar_a	110	1206	2804	476	510	3014	2296	718	236
+9ic_planar_ab	110	1206	2924	516	546	2086	1404	682	206
+9ic_planar_b	102	1118	2614	444	476	2630	2038	592	184
+all	322	3530	8342	1436	1532	7730	5738	1992	626
