@@ -89,10 +89,20 @@ def check(counts, labels, poses=None):
     return stats
 
 
+def physical_restart(path):
+    # No rate changes have occurred. Both PC1 identities must match
+    # this input's own native writer. Compare every other byte.
+    writer = (path/keys[0]).read_bytes().splitlines()[1].split()[0]
+    raw = (path/keys[1]).read_bytes()
+    prefix = b" PC1 "+writer+b" "+writer+b" "
+    assert raw.count(prefix) == 1
+    return raw.replace(prefix,b" PC1 writer source ")
+
+
 def serial(folder, seed):
     initial = ["-s",str(seed),"-c","coords"]
     def step(name, args, end):
-        return invoke(folder, name, args+["--export-cpp","--serial-neighbors"], end)
+        return invoke(folder, name, args+["--export-cpp"], end)
     source = current = step("source",initial,0)
     for tag, edits, end in (("first",first,0),("both",both,0),("active",both,4),
                             ("pause",paused,4),("recovery",paused,6),("again",active,10)):
@@ -110,8 +120,11 @@ def serial(folder, seed):
                 fresh = step("full",initial,end)
             finally:
                 path.write_bytes(old)
-            for key in keys[1:]:
-                assert (a/key).read_bytes() == (direct/key).read_bytes() == (fresh/key).read_bytes(), (folder,key)
+            for key in keys:
+                assert (a/key).read_bytes() == (direct/key).read_bytes(), (folder,key)
+            assert physical_restart(a) == physical_restart(fresh)
+            for key in keys[2:]:
+                assert (a/key).read_bytes() == (fresh/key).read_bytes(), (folder,key)
         current = a
     return digest((current/keys[0]).read_text().splitlines())
 

@@ -1,0 +1,29 @@
+Testing 2cd6812b8fd1dea53a44422ab52699c94189c8b6
+Driver f72db9b6413a7bd47c7202d1b552e25fe0b87065
+n098
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+PLANE=1
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.97s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.76s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.73s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/source/rust/pbs/resident_contacts.py", line 174, in <module>
+    trial(*key,w)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/source/rust/pbs/resident_contacts.py", line 122, in trial
+    trace = serial(folder,seed)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/source/rust/pbs/resident_contacts.py", line 114, in serial
+    assert (a/key).read_bytes() == (direct/key).read_bytes() == (fresh/key).read_bytes(), (folder,key)
+AssertionError: (PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363791.bcm11/1-0-0'), 'restart.dat')
+exit=1
