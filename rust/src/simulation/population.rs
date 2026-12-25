@@ -105,6 +105,30 @@ impl crate::Simulation<'_> {
 }
 
 impl Model {
+    // A release transition uses the same visit as a free change. At most
+    // one can be charged to a given point in a step, even when a label
+    // names both directions. Only the template(s) declaring that label
+    // can contribute. Use the population-wide bound for variable counts.
+    fn state_visits(&self, name: &str, allocated: u64) -> u64 {
+        let Some(pair) = &self.rules.pair else {
+            return allocated;
+        };
+        if pair.population.active() || self.before_add.is_some() {
+            return allocated;
+        }
+        let kinds = pair
+            .free_changes
+            .values()
+            .filter(|change| change.observable.as_deref() == Some(name))
+            .map(|change| change.source.kind)
+            .collect::<std::collections::BTreeSet<_>>();
+        let copies = kinds
+            .into_iter()
+            .map(|k| self.templates[k].copies as u64)
+            .sum();
+        allocated.min(copies)
+    }
+
     pub(crate) fn validate_observations(
         &self,
         saved: &Observations,
@@ -153,7 +177,7 @@ impl Model {
                 total += delta;
             } else if !changes
                 || delta < 0
-                || delta > i128::from(iteration.saturating_mul(capacity))
+                || delta > i128::from(iteration.saturating_mul(self.state_visits(name, capacity)))
             {
                 return Err("impossible state observable".into());
             }

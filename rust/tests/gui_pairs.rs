@@ -1764,6 +1764,34 @@ fn shared_free_and_contact_labels_keep_the_total_and_both_counters() {
 }
 
 #[test]
+fn shared_free_subtotal_cannot_use_another_kinds_visits() {
+    for reverse in ["", "B(s~P) -> B(s~U)\nrate=1e6\nobserveLabel=net\n"] {
+        let dir = points("state/reverse");
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            &format!("observeLabel=net\nB(s~U) -> B(s~P)\nrate=1e7\nobserveLabel=net\n{reverse}end reactions"),
+        );
+        let model = Model::load(dir.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 1, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let path = dir.0.join("out");
+        sim.run_to_with_cpp(1, &path).unwrap();
+        let file = path.join("restart.dat");
+        let rng = path.join("rng_state");
+        let saved = fs::read_to_string(&file).unwrap();
+        let good = Simulation::import_cpp_with_rng(&model, &file, &rng).unwrap();
+        assert_eq!(good.snapshot(), sim.snapshot());
+        let (head, rest) = saved.split_once(" PS1 1 ").unwrap();
+        let (free, body) = rest.split_once('\n').unwrap();
+        assert!(matches!(free, "0" | "1"));
+        fs::write(&file, format!("{head} PS1 1 2\n{body}")).unwrap();
+        assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
+    }
+}
+
+#[test]
 fn only_opposite_free_changes_have_a_unique_split_in_unmarked_contact_text() {
     for (source, target) in [("P", "U"), ("U", "P")] {
         let dir = points("state/reverse");
