@@ -1412,3 +1412,170 @@ end reactions\n"
         }
     }
 }
+
+fn shared_catalyst(sphere: bool) -> Temp {
+    let tmp = Temp::case("hetTrimer");
+    let mol = tmp.0.join("A.mol");
+    fs::write(
+        &mol,
+        fs::read_to_string(&mol).unwrap() + "\nstate = a1~U~P\nstate = a2~U~P\n",
+    )
+    .unwrap();
+    let mut input = include_str!("fixtures/trimers/shared-cycle.inp")
+        .replace("A : 1", "A : 1(a1~U,a2~U)")
+        .replace("A(a1)", "A(a1~U)")
+        .replace("A(a1!1)", "A(a1~U!1)")
+        .replace("offRatekb = 1e9", "offRatekb = 0\n    kcat = 1e-8\n    coupledRxnLabel = activate\n    observeLabel = bound")
+        .replace("end reactions", "A(a1~U) -> A(a1~P)\n    rate = 0\n    rxnLabel = activate\n    observeLabel = changed\nend reactions");
+    if sphere {
+        input = input.replace(
+            "WaterBox = [321.47, 321.47, 321.47]",
+            "isSphere = true\n    sphereR = 100",
+        );
+    }
+    fs::write(tmp.input(), input).unwrap();
+    tmp
+}
+
+fn add_catalyst(tmp: &Temp, kind: &str) -> PathBuf {
+    let mol = fs::read_to_string(tmp.0.join("B.mol")).unwrap();
+    fs::write(
+        tmp.0.join(format!("{kind}.mol")),
+        mol.replace("Name = B", &format!("Name = {kind}")),
+    )
+    .unwrap();
+    let path = tmp.0.join(format!("{kind}.inp"));
+    fs::write(
+        &path,
+        format!(
+            "start molecules
+    {kind} : 2
+end molecules
+start reactions
+    A(a1~U,a2~U) + {kind}(b2) <-> A(a1~U!1,a2~U).{kind}(b2!1)
+    onRate3Dka = 1e7
+    offRatekb = 0
+    kcat = 1e8
+    coupledRxnLabel = activate
+    observeLabel = bound
+    norm1 = [0, 4.17774579, -6.75973469]
+    norm2 = [0, 4.17774579, -6.75973469]
+    sigma = 1
+    assocAngles = [2.58801829,2.58801829,0,0,0]
+    bindRadSameCom = 1.5
+    loopCoopFactor = 0
+    {kind}(b2) + A(a1~U,a2~P) <-> {kind}(b2!1).A(a1~U!1,a2~P)
+    onRate3Dka = 100
+    offRatekb = 0
+    kcat = 1e8
+    coupledRxnLabel = activate
+end reactions\n"
+        ),
+    )
+    .unwrap();
+    path
+}
+
+#[test]
+fn added_rigid_partners_share_one_existing_catalytic_action_across_all_prefixes() {
+    for sphere in [false, true] {
+        let tmp = shared_catalyst(sphere);
+        let parent = load(&tmp, &[]);
+        let mut sim =
+            Simulation::with_coordinates(&parent, 123, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        let start = tmp.0.join("parent");
+        sim.run_to_with_cpp(1, &start).unwrap();
+        assert_eq!(sim.links().count(), 1);
+        let slow = tmp.0.join("slow");
+        fs::write(
+            &slow,
+            "start reactions\nA(a1~U) -> A(a1~P)\nrate = 1e-8\nend reactions\n",
+        )
+        .unwrap();
+        let d = add_catalyst(&tmp, "D");
+        let e = add_catalyst(&tmp, "E");
+        let release = tmp.0.join("release");
+        fs::write(
+            &release,
+            "start reactions
+C(c1) + A(a1~U) <-> C(c1!1).A(a1~U!1)
+kcat = 1e10
+A(a1~U) + B(b2) <-> A(a1~U!1).B(b2!1)
+kcat = 1e10
+end reactions\n",
+        )
+        .unwrap();
+        let edits: [&Path; 4] = [&slow, &d, &e, &release];
+        let complete = load(&tmp, &edits);
+        let dest = tmp.0.join("direct");
+        let direct = continue_batches(&complete, &start, &dest, 10);
+        assert_eq!(direct.population(), 7);
+        assert_eq!(direct.links().count(), 0);
+        let observed = fs::read_to_string(dest.join("observables_time.dat")).unwrap();
+        assert!(observed.starts_with("Time (s),bound,changed\n"));
+        assert!(observed.lines().nth(1).unwrap().ends_with(",1,0"));
+        assert!(observed.lines().skip(2).all(|line| line.ends_with(",0,1")));
+        let mut previous = start;
+        for n in 1..=edits.len() {
+            let prefix = load(&tmp, &edits[..n]);
+            let cut = tmp.0.join(format!("cut{n}"));
+            let current = continue_batches(&prefix, &previous, &cut, 1);
+            assert_eq!(current.links().count(), 1);
+            let out = tmp.0.join(format!("resume{n}"));
+            let staged = continue_batches(&complete, &cut, &out, 10);
+            assert!(staged.snapshot() == direct.snapshot());
+            compare_added_outputs(&dest, &out);
+            previous = cut;
+        }
+    }
+}
+
+#[test]
+fn added_rigid_references_must_resolve_the_declared_source_exactly_once() {
+    let tmp = shared_catalyst(false);
+    let d = add_catalyst(&tmp, "D");
+    let source = fs::read_to_string(&d).unwrap();
+    Model::load_with_add(tmp.input(), &d).unwrap();
+    // Give the new partner its own valid switch. Its label must neither
+    // shadow the parent's declaration nor remain unreferenced.
+    let mol = tmp.0.join("D.mol");
+    fs::write(
+        &mol,
+        fs::read_to_string(&mol).unwrap() + "\nstate = b1~U~P\n",
+    )
+    .unwrap();
+    let source = source.replace("D : 2", "D : 2(b1~U)");
+    for (model, reason) in [
+        (
+            source.replace("activate", "other"),
+            "unknown state change label",
+        ),
+        (
+            source.replace("a1~U", "a1~P"),
+            "coupled transition must select a distinct reactant",
+        ),
+        (
+            source.replace(
+                "end reactions",
+                "D(b1~U) -> D(b1~P)\nrate = 0\nrxnLabel = activate\nend reactions",
+            ),
+            "ambiguous state change label",
+        ),
+        (
+            source.replace(
+                "end reactions",
+                "D(b1~U) -> D(b1~P)\nrate = 0\nrxnLabel = other\nend reactions",
+            ),
+            "unreferenced assembly state change label",
+        ),
+        (
+            source.replace("D(b2", "B(b2"),
+            "added reactions must involve a new type",
+        ),
+    ] {
+        fs::write(&d, model).unwrap();
+        let err = Model::load_with_add(tmp.input(), &d).err().unwrap();
+        assert!(err.contains(reason), "{reason}: {err}");
+    }
+}

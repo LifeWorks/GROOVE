@@ -1154,6 +1154,7 @@ impl Model {
     /// A release-coupled point or rigid pair accepts `kcat` on the pair
     /// and a separate `rate` on the existing free transition.
     /// Added point partners may refer to a parent's action by label.
+    /// Added soluble rigid partners can reuse a labeled parent state change.
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
@@ -1471,6 +1472,22 @@ impl Model {
             .any(|c| c.from.kind < base.templates.len())
         {
             return Err("added state changes require a new type".into());
+        }
+        // Validate new products in isolation, but let a new partner use
+        // the current declaration of a parent's catalytic state change.
+        // Only referenced labels belong in this pass. The combined pass
+        // below retains each free transition at its original position.
+        let requested: std::collections::BTreeSet<_> = additions
+            .iter()
+            .filter_map(|row| row.fields.get("coupledrxnlabel"))
+            .collect();
+        for row in rows.iter().filter(|row| !row.expression.contains("<->")) {
+            if let Some(label) = row.fields.get("rxnlabel") {
+                if requested.contains(label) && labels.insert(label.clone(), row.clone()).is_some()
+                {
+                    return Err("ambiguous state change label".into());
+                }
+            }
         }
         let new = compile(additions, labels)?;
         if new
