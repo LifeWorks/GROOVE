@@ -4,10 +4,8 @@
 
 2026-12-24 14:29 CST 已恢复。最新开发和作业见 [STATUS.md](STATUS.md)。
 中断后先执行 `git status --short --branch`、`git log -3 --oneline`、
-`qstat -u fengs`，核对 [9hs](reports/9hs/queue.tsv) 与
-`wc -l target/pbs/335805.bcm11/progress.tsv`。335805 已读取 330296 的 320 行，
-不要重复提交在运行的续算。结束后按[高倍率原始对照](TESTING.md#resuming-the-high-rate-reference)
-核对作业回执、清单与新增行。保留独立提交 `cea171a` 及现有的本地独立文件。
+`qstat -u fengs`，核对本节最新时间的记录。[9hs](reports/9hs/README.md)
+已完成，335805 不再续算。保留独立提交 `cea171a` 及现有的本地独立文件。
 
 15:08 CST 的最新验证版本为 `e9ecf9eb6658d4648b36115aed9b66e9de94560c`。
 在仓库根目录执行 `git log -1 --format=%H` 取得包括后续文档的提交。
@@ -201,6 +199,16 @@ R01 的 [9jf](reports/9jf/protocol.md) 用驱动
 `target/pbs/336297.bcm11/{0,1}-birth-17` 中的 `rs` 和 `DATA`，
 保留 9jj 原表。335805 仍在续算，20:40 CST 已有 336 行数据，
 重启时先查回执与当前进度。#98 和 #102 等整个重写结束再处理。
+
+21:05 CST，[9hs](reports/9hs/README.md) 高倍率原始积分 352 行已全部保存。
+336382 通过 Git 重放，存档 `c24f88e1c905fd5f8f3fcb9249f0aaa1c0cb0db3`。
+[9jl 至 9jn](STATUS.md#9jl-至-9jn-可溶刚体成键与边界) 已完成，
+求解器 `1d80ef3bfc53f5b46a33356279743282bfedd160`。复查[逐帧与分区判定](TESTING.md#soluble-joins-and-third-particles)，
+保留 9iw、9jd、9jh 原表和新表。#222 [9jo](reports/9jo/protocol.md)
+正在运行 336383，使用 `tail -10 target/pbs/336383.bcm11/job.log` 和
+`wc -l target/pbs/336383.bcm11/{parents,requests}.tsv` 检查。
+续接前查阅 [9jo 提交](reports/9jo/queue.tsv)，仅补齐原版实际请求的积分。
+按 9jc 启动时间安排下一轮回归，接续混合刚体连续变速。
 
 ## 维护前记录
 

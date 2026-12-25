@@ -64,8 +64,10 @@ Even a successful diagnostic can retain differences from the stock program.
 
 **Work after maintenance.** PBS 330296 resumed the P0 reference for #222 using the
 [220 saved rows](TESTING.md#resuming-the-high-rate-reference).
-[9hs](reports/9hs/README.md) verifies 320/320 available results after
-the four-hour timeout. 335805 continues the 32 remaining radii.
+[9hs](reports/9hs/README.md) now verifies all 352 high-rate rows.
+335805 added the last 32, and 336381 and 336382 verified the full
+chain after #300. Use the completed C++ rows in the separate
+[9jo comparison](reports/9jo/protocol.md).
 Keep the original C++ trajectories and the per-radius calculation as
 separate acceptance items. [9ht](reports/9ht/README.md) covers two competing
 rigid partners coupled to one state change (#249).
@@ -140,9 +142,15 @@ verifies turnover on one selected template among three soluble rigid
 partners through 144 segments and 48 replays. [9jj](reports/9jj/README.md)
 keeps 192 distinct native cuts and [9jk](reports/9jk/README.md)
 tracks RX1 across all templates (#295). Keep the original 20/48 box
-and 10/12 sphere results. Trace the two divergent sphere histories
-(#296), then extend mixed populations to repeated rate changes and
-independent edits while preserving both fixed and newly issued IDs.
+and 10/12 sphere results. [9jl](reports/9jl/README.md) corrects
+the external-site decision during turnover and serial sphere wall
+translation (#296–#298). [9jm](reports/9jm/README.md) restores
+the three further box joins (#299). All 120 histories match.
+[9jn](reports/9jn/README.md) verifies six changed owner histories,
+120 corrected continuations and 48 historical ones. Use the new
+tables for the amended decision, keeping all original controls.
+Extend mixed populations to repeated rate changes and independent
+edits while preserving both fixed and newly issued IDs.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.
@@ -204,7 +212,8 @@ Keep the three planar grids separate from the sampled integral tests
 and from #208.
 The [direct grid](reports/9hq/README.md) retains #229, #243 and
 incomplete original data for #222. Job 318478 returned 220 of 352
-values before its four-hour limit. Keep all 132 missing values explicit. The [independent integral](reports/9hr/README.md)
+values before its four-hour limit. Keep the 132 original omissions
+and the [two later continuations](reports/9hs/chain.tsv) separate. The [independent integral](reports/9hr/README.md)
 passed at all 1,056 radii. PBS 318937 repeated this check from the original jobs.
 After 318478 timed out, [318966](reports/9hq/review/job.log.txt) verified
 the 220 available rows, 132 omissions and all independent integrals.

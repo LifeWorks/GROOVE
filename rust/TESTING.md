@@ -6041,8 +6041,17 @@ run. Preserve [9hq](reports/9hq/README.md) as the original 220-row record.
 
 ### Continuing the 320-row prefix
 
-335805 started with the 320 rows confirmed by 335804. Check its
-receipt first. Keep each completed or partial job under a unique
+335805 completed the final 32 rows. [336381 and 336382](reports/9hs/README.md)
+checked the full chain against direct and archived data. Reproduce the
+completed result using the second command below with an available queue.
+
+```sh
+python3 -B rust/reports/9hs/check.py
+qsub -q "$QUEUE" -v REVISION=c24f88e1c905fd5f8f3fcb9249f0aaa1c0cb0db3,GIT_ONLY=1 rust/pbs/plane_resume_review.pbs
+```
+
+The following steps describe the original capture. 335805 started
+with the 320 rows confirmed by 335804. Keep each partial job under a unique
 name. After PBS state F, record the receipt and compare the prefix
 before saving results. Use the actual job ID if repeating this step.
 
@@ -6663,3 +6672,32 @@ Require 48 resumed spatial segments from the archive. Keep each
 [original comparison](reports/9jj/README.md) and compare only the
 return legs for [#295](reports/9jk/README.md). For the last control
 compare all four output tables to `rust/reports/9iz`.
+
+## Soluble joins and third particles
+
+Select a currently available queue for each command. Use a queue
+with working MPI placement for the domain tests. The serial comparison
+uses the original 316507 and 311745 binaries. The Git archive checks
+only require the repository and the corresponding toolchain.
+
+```sh
+REVISION=1d80ef3bfc53f5b46a33356279743282bfedd160
+qsub -q "$QUEUE" -v REVISION="$REVISION",BODY_TESTS=1 rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",SUITE=mixed_join,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v REVISION=3047cd65cc3458cfa2e81838b7500b22d24a1c3d rust/pbs/join_review.pbs
+DRIVER=f8ef47a5601b1a2777fcb8c6cb7af39d910847dd
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,JOIN_TRACE=1 rust/pbs/domain_assemblies.pbs
+DRIVER=996ee88ab6c8a78b55baab16717d87d782bc7a3a
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,JOIN_REPLAY=1,TURNOVER_REPLAY=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,JOIN_REPLAY=1,STATELESS_TWO=1,STATELESS_REPLAY=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,JOIN_REPLAY=1,TURNOVER_CATALYTIC=1,CATALYTIC_REPLAY=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9jn/check.py | diff -u rust/reports/9jn/first.tsv -
+```
+
+For the other diagnostic cases append `STATELESS_TWO=1` or
+`TURNOVER_CATALYTIC=1` to the first domain command as in
+[9jn](reports/9jn/queue.tsv). Omit `JOIN_REPLAY` to use the original
+three-rank cuts. The revised checks use only two new three-rank cuts.
+The 36 two-rank inputs come from [9jd](reports/9jd/cuts.zip).
+For an RX1 rebuild at these controls use
+`MIXED_BRIDGE=1,MIXED_CONTROL=9jl` with `turnover_bridge.pbs`.

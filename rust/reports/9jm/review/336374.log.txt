@@ -1,0 +1,14 @@
+Testing 3047cd65cc3458cfa2e81838b7500b22d24a1c3d
+gpu015
+Python 3.9.25
+geometry	changed	controls	fresh	native	cuts	imported	returned
+box	1	48	20	96	96	24	49
+diagnostic	1	48	20	96	96	24	49
+sphere	2	12	12	96	24	24	24
+volume	cohort	starts	before	after	joined	released	bonded	system	span
+sphere	original	12	12	12	28	28	28	1	0
+sphere	new	48	48	48	95	86	95	5	0
+box	original	12	12	12	23	21	23	2	0
+box	new	48	45	48	60	50	60	8	0
+Verified four archived frame, event, count, pair and generator histories
+exit=0

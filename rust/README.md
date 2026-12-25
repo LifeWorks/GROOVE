@@ -739,7 +739,7 @@ Independent models use v2 or v12 native checkpoints. Serial import checks the sp
 
 ### Soluble rigid assemblies in a sphere
 
-The bulk assembly rules also accept a spherical container. All template sites count for confinement, including nonreactive sites. A group rotates about its mass center and reflects as one body. A trial join that would put any member outside the sphere is rejected with the span counter. The original bond graph stays intact. A contact distance or template span at least as large as the diameter fails validation. Smaller spans still require successful placement.
+The bulk assembly rules also accept a spherical container. All template sites count for confinement, including nonreactive sites. A group rotates about its mass center and reflects as one body. By default, a trial join that puts a member outside the sphere is rejected with the span counter. The original bond graph stays intact. With `--serial-neighbors` a soluble pair first tries a [shared translation](reports/9jl/README.md) before the span decision. This mode also reflects changing soluble populations at a [box wall](reports/9jm/README.md). In both modes the proposed sites are checked against other particles even if their centers are outside the separation limit. A contact distance or template span at least as large as the diameter fails validation. Smaller spans still require successful placement.
 
 ```bash
 exe=target/debug/nerdss-rs
