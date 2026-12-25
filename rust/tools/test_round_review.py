@@ -17,9 +17,12 @@ def profiles(campaign, tmp):
     (tmp/"config.json").write_text(json.dumps(config))
     receipts, tables = [], []
     references = campaign.references()
+    sources = {(r["test"], r["file"]): reports / r["source"]
+               for r in review.table(campaign.folder/"references.tsv")}
     for kind, test in config["profiles"].items():
         job = "335607" if kind == "rigid" else "335738"
-        source = reports/("9is/optimized" if kind == "rigid" else "9iu")
+        source, = {sources[test, name].parent for name in round_profiles.profiles[kind]}
+        assert all(sources[test, name] == source/name for name in round_profiles.profiles[kind])
         output = tmp/(job+".bcm11")
         output.mkdir()
         receipts.append([job, test, "F", "0"])
@@ -205,6 +208,7 @@ if __name__ == "__main__":
     before, after = original(), campaign.references()
     assert set(before) <= set(after)
     for key in sorted(before):
+        assert before[key][1] == after[key][1]
         if before[key] != after[key]:
             print("Updated", *key)
     print(len(after), "tables,", len(set(after)-set(before)), "added")

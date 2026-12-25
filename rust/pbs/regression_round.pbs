@@ -29,6 +29,9 @@ git archive "$rev" rust/pbs rust/tools/{round_review,round_profiles,test_round_r
 if git cat-file -e "$rev:rust/tools/round_selections.py" 2>/dev/null; then
     git archive "$rev" rust/tools/{round_selections,test_round_selections}.py |tar -xf - -C "$run/source"
 fi
+if git cat-file -e "$rev:rust/reports/9qa/rigid/allocation.txt" 2>/dev/null; then
+    git archive "$rev" ':(glob)rust/reports/9qa/rigid/*.txt' |tar -xf - -C "$run/source"
+fi
 python3 -B - "$run/source/$folder" >"$run/references" <<'PY'
 import csv, json, re, sys
 from pathlib import Path
@@ -39,7 +42,10 @@ if prior.exists():
     with prior.open() as f:
         for source in csv.DictReader(f, delimiter="\t"):
             files.update(source["stage"]+"/attempts/"+kind+".tsv" for kind in ("queue", "issues", "receipts"))
-for stage, _, _ in json.loads((root/"config.json").read_text())["add"]:
+config = json.loads((root/"config.json").read_text())
+if "replacements" in config:
+    files.add("9sb/replacements.tsv")
+for stage, _, _ in config["add"]:
     files.update([stage+"/queue.tsv", stage+"/receipts.tsv"])
 with (root/"references.tsv").open() as f:
     files.update(row["source"] for row in csv.DictReader(f, delimiter="\t"))

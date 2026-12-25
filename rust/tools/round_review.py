@@ -81,6 +81,13 @@ def original():
 def references(folder, config):
     expected, seen = original(), set()
     exclusions = round_profiles.exclusions(config)
+    reviewed = {}
+    if "replacements" in config:
+        path = reports / "9sb/replacements.tsv"
+        assert review.digest(path.read_bytes()) == config["replacements"]
+        for row in table(path):
+            reviewed[row["test"], row["file"]] = row
+        assert len(reviewed) == 34
     names = {r["test"] for r in table(folder/"plan.tsv")}
     for row in table(folder/"references.tsv"):
         key = (row["test"], row["file"])
@@ -89,10 +96,19 @@ def references(folder, config):
         data = (reports/row["source"]).read_bytes()
         if row["source"].endswith(".gz"):
             data = gzip.decompress(data)
-        assert key not in expected or expected[key][1] == ""
-        skip = exclusions.get(key, "")
+        # Placement and timing exclusions belong to the original comparison.
+        # A reviewed replacement changes only the reference data.
         assert key not in exclusions or key not in expected
-        expected[key] = review.normalize(data, skip), skip
+        skip = expected[key][1] if key in expected else exclusions.get(key, "")
+        compared = review.normalize(data, skip)
+        if key in reviewed:
+            proof = reviewed.pop(key)
+            assert proof["source"] == row["source"] and proof["dropped"] == (skip or "-")
+            assert proof["raw"] == review.digest(data) and proof["expected"] == compared
+        else:
+            assert key not in expected or not skip
+        expected[key] = compared, skip
+    assert not reviewed
     assert set(exclusions) <= seen
     assert len(expected) == config["tables"]
     return expected
