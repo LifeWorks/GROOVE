@@ -1,5 +1,6 @@
 //! Rigid association geometry in the bulk. All transformations operate
 //! on staged coordinates until both the links and the final pose are valid.
+mod plane_change;
 pub(crate) mod rod;
 use crate::{
     complex::Complexes, input::Vec3, math::rotate, rigid::Body, simulation::Particle,
@@ -1049,55 +1050,6 @@ impl Simulation<'_> {
                 anchored = [false; 2];
             }
         }
-        let mut projected = radius;
-        if anchored == [true, true] {
-            if delta[2].abs() >= radius {
-                return Err("incompatible anchor heights".into());
-            }
-            if self.model.rod_assembly() {
-                // The two identical upright rods each have a single free
-                // tip. A right-angle join needs one common height. Level
-                // the tips before projecting to avoid lengthening the bond.
-                groups[1].members[0].1.center[2] -= delta[2];
-            } else {
-                // Other surface complexes retain both frozen heights.
-                projected = (radius * radius - delta[2] * delta[2]).sqrt();
-            }
-            delta[2] = 0.;
-        }
-        let shift = 1. - projected / distance(delta, [0.; 3]);
-        if !shift.is_finite() {
-            return Err("coincident association sites".into());
-        }
-        let total = add(groups[0].d, groups[1].d);
-        for (i, group) in groups.iter_mut().enumerate() {
-            let mut change = [0.; 3];
-            for k in 0..3 {
-                if total[k] == 0. {
-                    if delta[k] * shift != 0. {
-                        return Err("cannot translate on frozen axis".into());
-                    }
-                } else {
-                    change[k] =
-                        delta[k] * shift * (group.d[k] / total[k]) * if i == 0 { 1. } else { -1. };
-                }
-            }
-            for (_, p) in &mut group.members {
-                p.center = add(p.center, change);
-            }
-        }
-        match anchored {
-            [false, false] => angles.orient(&mut groups, |_| {})?,
-            // The allowed surface-bound rods are already parallel to z.
-            [true, true] if !self.model.wide_sites() => {}
-            [true, true] if self.model.serial_neighbors && self.model.multi_anchor() => {
-                // The serial box restores the slower complex and uses the
-                // second only as the tie breaker. Anchor drag can differ.
-                let slow = usize::from(groups[0].d[0] >= groups[1].d[0]);
-                orient_on_surface(&mut groups, angles, slow)?;
-            }
-            _ => orient_on_surface(&mut groups, angles, usize::from(anchored[1]))?,
-        }
         let state_change = self.model.state_plane()
             && self
                 .model
@@ -1105,21 +1057,76 @@ impl Simulation<'_> {
                 .as_ref()
                 .and_then(|r| r.lookup(self, ends))
                 .is_some_and(|p| p.plane_target.is_some());
-        if state_change {
-            // A catalytic collision restores the in-plane center of mass
-            // after rotation, unlike formation of a persistent planar bond.
-            let mut delta = [0.; 2];
-            let mut total = 0.;
-            for (i, p) in groups.iter().flat_map(|g| &g.members) {
-                let mass = self.model.templates[p.kind].mass;
-                total += mass;
-                for (k, v) in delta.iter_mut().enumerate() {
-                    *v += mass * (self.particles[*i].center[k] - p.center[k]);
+        if state_change && self.model.serial_neighbors && plane_change::applicable(&groups) {
+            plane_change::project(&mut groups, radius, angles, self.model)?;
+        } else {
+            let mut projected = radius;
+            if anchored == [true, true] {
+                if delta[2].abs() >= radius {
+                    return Err("incompatible anchor heights".into());
+                }
+                if self.model.rod_assembly() {
+                    // The two identical upright rods each have a single free
+                    // tip. A right-angle join needs one common height. Level
+                    // the tips before projecting to avoid lengthening the bond.
+                    groups[1].members[0].1.center[2] -= delta[2];
+                } else {
+                    // Other surface complexes retain both frozen heights.
+                    projected = (radius * radius - delta[2] * delta[2]).sqrt();
+                }
+                delta[2] = 0.;
+            }
+            let shift = 1. - projected / distance(delta, [0.; 3]);
+            if !shift.is_finite() {
+                return Err("coincident association sites".into());
+            }
+            let total = add(groups[0].d, groups[1].d);
+            for (i, group) in groups.iter_mut().enumerate() {
+                let mut change = [0.; 3];
+                for k in 0..3 {
+                    if total[k] == 0. {
+                        if delta[k] * shift != 0. {
+                            return Err("cannot translate on frozen axis".into());
+                        }
+                    } else {
+                        change[k] = delta[k]
+                            * shift
+                            * (group.d[k] / total[k])
+                            * if i == 0 { 1. } else { -1. };
+                    }
+                }
+                for (_, p) in &mut group.members {
+                    p.center = add(p.center, change);
                 }
             }
-            for (_, p) in groups.iter_mut().flat_map(|g| &mut g.members) {
-                for (k, v) in delta.iter().enumerate() {
-                    p.center[k] += v / total;
+            match anchored {
+                [false, false] => angles.orient(&mut groups, |_| {})?,
+                // The allowed surface-bound rods are already parallel to z.
+                [true, true] if !self.model.wide_sites() => {}
+                [true, true] if self.model.serial_neighbors && self.model.multi_anchor() => {
+                    // The serial box restores the slower complex and uses the
+                    // second only as the tie breaker. Anchor drag can differ.
+                    let slow = usize::from(groups[0].d[0] >= groups[1].d[0]);
+                    orient_on_surface(&mut groups, angles, slow)?;
+                }
+                _ => orient_on_surface(&mut groups, angles, usize::from(anchored[1]))?,
+            }
+            if state_change {
+                // A catalytic collision restores the in-plane center of mass
+                // after rotation, unlike formation of a persistent planar bond.
+                let mut delta = [0.; 2];
+                let mut total = 0.;
+                for (i, p) in groups.iter().flat_map(|g| &g.members) {
+                    let mass = self.model.templates[p.kind].mass;
+                    total += mass;
+                    for (k, v) in delta.iter_mut().enumerate() {
+                        *v += mass * (self.particles[*i].center[k] - p.center[k]);
+                    }
+                }
+                for (_, p) in groups.iter_mut().flat_map(|g| &mut g.members) {
+                    for (k, v) in delta.iter().enumerate() {
+                        p.center[k] += v / total;
+                    }
                 }
             }
         }
