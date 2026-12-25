@@ -4,3 +4,4 @@ job	test	queue	script	variables
 362479	first	capybara	rust/pbs/regression_round.pbs	REVISION=dee78e0c6fffcf1b87e910c442a364cdf9af0211,STAGE=9ua,MODE=partial
 362661	second	capybara	rust/pbs/regression_round.pbs	REVISION=cb9e1066bd20eaafa419f958e75bda5881c52634,STAGE=9ua,MODE=partial
 362871	third	zeke	rust/pbs/regression_round.pbs	REVISION=c152bd6a8e809ce91bd56e794345caf2be3b3c77,STAGE=9ua,MODE=partial
+363075	fourth	zeke	rust/pbs/regression_round.pbs	REVISION=fc114295faf22ff5d8f043f1f5e59d5e2facfb15,STAGE=9ua,MODE=partial

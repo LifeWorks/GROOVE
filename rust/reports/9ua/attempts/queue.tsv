@@ -1,1 +1,2 @@
 job	test	queue	script	variables
+363001	domain_coupled_resume_flat	capybara	rust/pbs/domain_coupled.pbs	REVISION=0bc23b82beb0c0b3503b929dc3890e03498441cf,CONTINUATION=2,CONSTRAINT=flat
