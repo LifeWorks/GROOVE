@@ -1,0 +1,33 @@
+Testing f58cdff27e9ccffc219afcb499da9d8d55dcc843
+Driver 7ede0da9a6c04a3acfddb77bbc3a3ac39002b012
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/340641.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/340641.bcm11/sphere
+Spherical source_release from /data/fengs/workspace/BioJazz/GROOVE/target/pbs/311745.bcm11
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/340641.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.16s
+0 birth 1
+0 birth 17
+0 birth 123
+0 birth 832
+0 reverse 1
+0 reverse 17
+0 reverse 123
+0 reverse 832
+1 birth 1
+1 birth 17
+1 birth 123
+1 birth 832
+1 reverse 1
+1 reverse 17
+1 reverse 123
+1 reverse 832
+2 birth 1
+2 birth 17
+2 birth 123
+2 birth 832
+2 reverse 1
+2 reverse 17
+2 reverse 123
+2 reverse 832
+exit=0

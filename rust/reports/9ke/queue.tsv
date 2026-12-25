@@ -1,0 +1,9 @@
+job	test	queue	script	variables
+340569	before	craven	rust/pbs/site_switch.pbs	REVISION=23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a,DRIVER=7ede0da9a6c04a3acfddb77bbc3a3ac39002b012,SUITE=source_release,BODY_VOLUME=sphere,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11
+340641	after	craven	rust/pbs/site_switch.pbs	REVISION=f58cdff27e9ccffc219afcb499da9d8d55dcc843,DRIVER=7ede0da9a6c04a3acfddb77bbc3a3ac39002b012,SUITE=source_release,BODY_VOLUME=sphere,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11
+340647	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=f58cdff27e9ccffc219afcb499da9d8d55dcc843
+340657	functional	maggard	rust/pbs/functional.pbs	REVISION=f58cdff27e9ccffc219afcb499da9d8d55dcc843
+340666	sources	zeke	rust/pbs/site_switch.pbs	REVISION=f58cdff27e9ccffc219afcb499da9d8d55dcc843,SUITE=mixed_bodies,BODY_VOLUME=sphere,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,MANY_SOURCES=1
+340674	single	maggard	rust/pbs/site_switch.pbs	REVISION=f58cdff27e9ccffc219afcb499da9d8d55dcc843,SUITE=mixed_bodies,BODY_VOLUME=sphere,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11
+340681	distinct	craven	rust/pbs/site_switch.pbs	REVISION=f58cdff27e9ccffc219afcb499da9d8d55dcc843,SUITE=mixed_bodies,BODY_VOLUME=sphere,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SEPARATE_BODIES=1
+340695	sinks	craven	rust/pbs/site_switch.pbs	REVISION=f58cdff27e9ccffc219afcb499da9d8d55dcc843,SUITE=mixed_bodies,BODY_VOLUME=sphere,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,MANY_SINKS=1

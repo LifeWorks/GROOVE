@@ -1,0 +1,56 @@
+Testing f58cdff27e9ccffc219afcb499da9d8d55dcc843
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/340681.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/340681.bcm11/sphere
+Spherical mixed_bodies from /data/fengs/workspace/BioJazz/GROOVE/target/pbs/311745.bcm11
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/340681.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.81s
+0 1 replace 1
+0 1 replace 17
+0 1 replace 123
+0 1 replace 832
+0 1 state 1
+0 1 state 17
+0 1 state 123
+0 1 state 832
+0 2 replace 1
+0 2 replace 17
+0 2 replace 123
+0 2 replace 832
+0 2 state 1
+0 2 state 17
+0 2 state 123
+0 2 state 832
+1 0 replace 1
+1 0 replace 17
+1 0 replace 123
+1 0 replace 832
+1 0 state 1
+1 0 state 17
+1 0 state 123
+1 0 state 832
+1 2 replace 1
+1 2 replace 17
+1 2 replace 123
+1 2 replace 832
+1 2 state 1
+1 2 state 17
+1 2 state 123
+1 2 state 832
+2 0 replace 1
+2 0 replace 17
+2 0 replace 123
+2 0 replace 832
+2 0 state 1
+2 0 state 17
+2 0 state 123
+2 0 state 832
+2 1 replace 1
+2 1 replace 17
+2 1 replace 123
+2 1 replace 832
+2 1 state 1
+2 1 state 17
+2 1 state 123
+2 1 state 832
+exit=0
