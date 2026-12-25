@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+358811	rigid	maggard	rust/pbs/domain_startup.pbs	REVISION=7bd4f5ba829bf178ae41f0ea10613789605fe0a1,DRIVER=363d10edfd699ffd942e8652653bba759687c155,MODEL=rigid_scale
+358813	reaction	capybara	rust/pbs/domain_startup.pbs	REVISION=7bd4f5ba829bf178ae41f0ea10613789605fe0a1,DRIVER=363d10edfd699ffd942e8652653bba759687c155,MODEL=reaction_scale
+358897	rigid_retry	capybara	rust/pbs/domain_startup.pbs	REVISION=7bd4f5ba829bf178ae41f0ea10613789605fe0a1,DRIVER=363d10edfd699ffd942e8652653bba759687c155,MODEL=rigid_scale

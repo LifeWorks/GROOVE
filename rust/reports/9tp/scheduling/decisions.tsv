@@ -1,0 +1,16 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+358811	rigid	maggard	2	maggard	4	746	768	0	5	resource-match
+358811	rigid	maggard	2	capybara	4	496	512	0	7	resource-match
+358811	rigid	maggard	2	zeke	1	186	192	0	3	insufficient
+358811	rigid	maggard	2	craven	3	320	384	0	1	resource-match
+358811	rigid	maggard	2	kevlishvili	0	0	96	6	12	insufficient
+358813	reaction	capybara	2	capybara	4	498	512	0	6	resource-match
+358813	reaction	capybara	2	zeke	1	186	192	0	3	insufficient
+358813	reaction	capybara	2	maggard	4	736	768	0	7	resource-match
+358813	reaction	capybara	2	craven	3	320	384	0	1	resource-match
+358813	reaction	capybara	2	kevlishvili	0	0	96	6	12	insufficient
+358897	rigid_retry	capybara	2	maggard	4	720	768	0	9	prior-start-failures
+358897	rigid_retry	capybara	2	capybara	4	478	512	0	9	resource-match
+358897	rigid_retry	capybara	2	zeke	1	178	192	0	2	insufficient
+358897	rigid_retry	capybara	2	craven	3	320	384	0	1	resource-match
+358897	rigid_retry	capybara	2	kevlishvili	0	0	96	6	12	insufficient

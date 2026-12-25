@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+358811	rigid	F	maggard	124	00:40:00	00:00:00	8	Fri Dec 25 14:23:50 2026	Fri Dec 25 14:26:19 2026
+358813	reaction	F	capybara	0	00:40:00	00:00:00	8	Fri Dec 25 14:23:58 2026	Fri Dec 25 14:28:13 2026
+358897	rigid_retry	F	capybara	0	00:40:00	00:00:00	8	Fri Dec 25 14:26:25 2026	Fri Dec 25 14:29:08 2026

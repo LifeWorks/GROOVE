@@ -1,0 +1,181 @@
+Testing 7bd4f5ba829bf178ae41f0ea10613789605fe0a1
+Driver 363d10edfd699ffd942e8652653bba759687c155
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358897.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 28.99s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358897.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358897.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 28.05s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358897.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358897.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.80s
+      4 n048
+      4 n049
+Reading hardware for both allocated nodes
+strong-1-1-1
+strong-1-1-1-observe
+strong-1-1-1-sync
+weak-1-1-1
+weak-1-1-1-observe
+weak-1-1-1-sync
+strong-1-1-2
+strong-1-1-2-observe
+strong-1-1-2-sync
+weak-1-1-2
+weak-1-1-2-observe
+weak-1-1-2-sync
+strong-1-2-1
+strong-1-2-1-observe
+strong-1-2-1-sync
+weak-1-2-1
+weak-1-2-1-observe
+weak-1-2-1-sync
+strong-1-2-2
+strong-1-2-2-observe
+strong-1-2-2-sync
+weak-1-2-2
+weak-1-2-2-observe
+weak-1-2-2-sync
+strong-1-4-1
+strong-1-4-1-observe
+strong-1-4-1-sync
+weak-1-4-1
+weak-1-4-1-observe
+weak-1-4-1-sync
+strong-1-4-2
+strong-1-4-2-observe
+strong-1-4-2-sync
+weak-1-4-2
+weak-1-4-2-observe
+weak-1-4-2-sync
+strong-2-2-1-observe
+strong-2-2-1-sync
+strong-2-2-1
+weak-2-2-1-observe
+weak-2-2-1-sync
+weak-2-2-1
+strong-2-2-2-observe
+strong-2-2-2-sync
+strong-2-2-2
+weak-2-2-2-observe
+weak-2-2-2-sync
+weak-2-2-2
+strong-2-4-1-observe
+strong-2-4-1-sync
+strong-2-4-1
+weak-2-4-1-observe
+weak-2-4-1-sync
+weak-2-4-1
+strong-2-4-2-observe
+strong-2-4-2-sync
+strong-2-4-2
+weak-2-4-2-observe
+weak-2-4-2-sync
+weak-2-4-2
+strong-2-1-1-observe
+strong-2-1-1-sync
+strong-2-1-1
+weak-2-1-1-observe
+weak-2-1-1-sync
+weak-2-1-1
+strong-2-1-2-observe
+strong-2-1-2-sync
+strong-2-1-2
+weak-2-1-2-observe
+weak-2-1-2-sync
+weak-2-1-2
+strong-3-4-1-sync
+strong-3-4-1
+strong-3-4-1-observe
+weak-3-4-1-sync
+weak-3-4-1
+weak-3-4-1-observe
+strong-3-4-2-sync
+strong-3-4-2
+strong-3-4-2-observe
+weak-3-4-2-sync
+weak-3-4-2
+weak-3-4-2-observe
+strong-3-1-1-sync
+strong-3-1-1
+strong-3-1-1-observe
+weak-3-1-1-sync
+weak-3-1-1
+weak-3-1-1-observe
+strong-3-1-2-sync
+strong-3-1-2
+strong-3-1-2-observe
+weak-3-1-2-sync
+weak-3-1-2
+weak-3-1-2-observe
+strong-3-2-1-sync
+strong-3-2-1
+strong-3-2-1-observe
+weak-3-2-1-sync
+weak-3-2-1
+weak-3-2-1-observe
+strong-3-2-2-sync
+strong-3-2-2
+strong-3-2-2-observe
+weak-3-2-2-sync
+weak-3-2-2
+weak-3-2-2-observe
+strong-1-1-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-2-1-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-3-1-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-1-1-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-2-1-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-3-1-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-1-2-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-2-2-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-3-2-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-1-2-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-2-2-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-3-2-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-1-4-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-2-4-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-3-4-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-1-4-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-2-4-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+strong-3-4-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+weak-1-1-1 11a55722a886e41bd364235a79a951352c9ea5d7df953fbce6281d11c7e93f98 01024e5d4dcb9e2c29ceb8ee26761f839b93612b5b5263a39a6b86ee578cd862
+weak-2-1-1 11a55722a886e41bd364235a79a951352c9ea5d7df953fbce6281d11c7e93f98 01024e5d4dcb9e2c29ceb8ee26761f839b93612b5b5263a39a6b86ee578cd862
+weak-3-1-1 11a55722a886e41bd364235a79a951352c9ea5d7df953fbce6281d11c7e93f98 01024e5d4dcb9e2c29ceb8ee26761f839b93612b5b5263a39a6b86ee578cd862
+weak-1-1-2 11a55722a886e41bd364235a79a951352c9ea5d7df953fbce6281d11c7e93f98 01024e5d4dcb9e2c29ceb8ee26761f839b93612b5b5263a39a6b86ee578cd862
+weak-2-1-2 11a55722a886e41bd364235a79a951352c9ea5d7df953fbce6281d11c7e93f98 01024e5d4dcb9e2c29ceb8ee26761f839b93612b5b5263a39a6b86ee578cd862
+weak-3-1-2 11a55722a886e41bd364235a79a951352c9ea5d7df953fbce6281d11c7e93f98 01024e5d4dcb9e2c29ceb8ee26761f839b93612b5b5263a39a6b86ee578cd862
+weak-1-2-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+weak-2-2-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+weak-3-2-1 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+weak-1-2-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+weak-2-2-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+weak-3-2-2 88493fe3a2514871ec89a7a26039b9cb4c9953f4a38531d2f0cc763bb5080fe1 61b50dabe8616acce982d7c6d584848f4165ed9f60ed6c27aa70d39468cfb70f
+weak-1-4-1 f9b74c56258474c88b0553bef0faa820f02d0a0a81cf23801cff67b71b79e28a 5383d570614907526f4da7c76cdfcd6e6afd6142e5d02293e17f2b630e68d3fd
+weak-2-4-1 f9b74c56258474c88b0553bef0faa820f02d0a0a81cf23801cff67b71b79e28a 5383d570614907526f4da7c76cdfcd6e6afd6142e5d02293e17f2b630e68d3fd
+weak-3-4-1 f9b74c56258474c88b0553bef0faa820f02d0a0a81cf23801cff67b71b79e28a 5383d570614907526f4da7c76cdfcd6e6afd6142e5d02293e17f2b630e68d3fd
+weak-1-4-2 f9b74c56258474c88b0553bef0faa820f02d0a0a81cf23801cff67b71b79e28a 5383d570614907526f4da7c76cdfcd6e6afd6142e5d02293e17f2b630e68d3fd
+weak-2-4-2 f9b74c56258474c88b0553bef0faa820f02d0a0a81cf23801cff67b71b79e28a 5383d570614907526f4da7c76cdfcd6e6afd6142e5d02293e17f2b630e68d3fd
+weak-3-4-2 f9b74c56258474c88b0553bef0faa820f02d0a0a81cf23801cff67b71b79e28a 5383d570614907526f4da7c76cdfcd6e6afd6142e5d02293e17f2b630e68d3fd
+series	ranks	threads	N	median_ms	min_ms	max_ms	speedup	efficiency	communication_pct	wait_pct	mean_bytes	peak_load_ratio	associations	releases	cross	migrated
+strong	1	1	1024	282.853	282.832	283.280	1.0000	1.0000	0.173	0.032	0	1.0000	1007	975	0	0
+strong	1	2	1024	183.103	182.945	183.366	1.0000	1.0000	0.277	0.063	0	1.0000	1007	975	0	0
+strong	2	1	1024	168.265	167.625	169.082	1.6810	0.8405	13.568	13.160	454678	1.1504	1007	975	126	2
+strong	2	2	1024	114.439	113.712	115.959	1.6000	0.8000	14.851	14.213	454678	1.1504	1007	975	126	2
+strong	4	1	1024	128.983	126.532	140.843	2.1929	0.5482	40.912	36.817	1381930	1.2734	1007	975	219	5
+strong	4	2	1024	102.392	102.204	105.248	1.7883	0.4471	47.497	41.999	1381930	1.2734	1007	975	219	5
+weak	1	1	512	139.490	139.230	139.525	-	1.0000	0.312	0.051	0	1.0000	451	431	0	0
+weak	1	2	512	94.626	94.526	95.760	-	1.0000	0.496	0.108	0	1.0000	451	431	0	0
+weak	2	1	1024	166.553	166.538	167.232	-	0.8375	13.077	12.670	454678	1.1504	1007	975	126	2
+weak	2	2	1024	114.610	114.447	115.723	-	0.8256	14.851	14.211	454678	1.1504	1007	975	126	2
+weak	4	1	2048	204.163	201.049	204.408	-	0.6832	26.527	23.833	1367322	1.1465	2069	2002	255	13
+weak	4	2	2048	152.802	152.147	153.255	-	0.6193	33.751	29.951	1367322	1.1465	2069	2002	255	13
+Verified 108 launches, 252 rank records, 5040 profiled steps rigid_scale
+exit=0

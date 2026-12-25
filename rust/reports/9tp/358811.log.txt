@@ -1,0 +1,24 @@
+Testing 7bd4f5ba829bf178ae41f0ea10613789605fe0a1
+Driver 363d10edfd699ffd942e8652653bba759687c155
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358811.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 23.69s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358811.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358811.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 21.82s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358811.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/358811.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 3.92s
+      4 n099
+      4 n100
+Reading hardware for both allocated nodes
+Hardware probe failed before sampling (exit 124)
+exit=124
