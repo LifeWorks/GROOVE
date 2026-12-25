@@ -458,13 +458,55 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 361034	9kt_review_replay	F	zeke	0	00:12:00	00:00:22	2	Fri Dec 25 15:32:19 2026	Fri Dec 25 15:32:46 2026
 361041	9sn_box	F	capybara	0	00:30:00	00:01:29	4	Fri Dec 25 15:32:27 2026	Fri Dec 25 15:34:01 2026
 361084	9ku_review_archive	F	zeke	0	00:10:00	00:00:02	1	Fri Dec 25 15:34:01 2026	Fri Dec 25 15:34:07 2026
-361091	9sn_sphere	R	capybara	-	00:30:00	00:01:09	4	Fri Dec 25 15:34:08 2026	-
-361098	9kv_short	R	zeke	-	00:10:00	00:00:56	2	Fri Dec 25 15:34:15 2026	-
+361091	9sn_sphere	F	capybara	0	00:30:00	00:01:30	4	Fri Dec 25 15:34:08 2026	Fri Dec 25 15:35:43 2026
+361098	9kv_short	F	zeke	0	00:10:00	00:01:14	2	Fri Dec 25 15:34:15 2026	Fri Dec 25 15:35:34 2026
 361099	9sn_ar	F	capybara	0	00:30:00	00:00:45	4	Fri Dec 25 15:34:19 2026	Fri Dec 25 15:35:09 2026
-361100	9kw_review_history	R	zeke	-	00:12:00	00:00:48	2	Fri Dec 25 15:34:23 2026	-
-361101	9sn_r	E	capybara	0	00:30:00	00:00:49	4	Fri Dec 25 15:34:27 2026	-
+361100	9kw_review_history	F	zeke	0	00:12:00	00:02:02	2	Fri Dec 25 15:34:23 2026	Fri Dec 25 15:36:30 2026
+361101	9sn_r	F	capybara	0	00:30:00	00:00:49	4	Fri Dec 25 15:34:27 2026	Fri Dec 25 15:35:21 2026
 361102	9kw_check_recheck	F	zeke	0	00:08:00	00:00:00	1	Fri Dec 25 15:34:33 2026	Fri Dec 25 15:34:39 2026
-361103	9sp_fixed	R	capybara	-	00:30:00	00:00:40	4	Fri Dec 25 15:34:38 2026	-
+361103	9sp_fixed	F	capybara	0	00:30:00	00:00:45	4	Fri Dec 25 15:34:38 2026	Fri Dec 25 15:35:28 2026
 361110	9ky_replay_git	F	zeke	0	00:15:00	00:00:01	1	Fri Dec 25 15:34:46 2026	Fri Dec 25 15:34:52 2026
-361117	9sp_child	R	capybara	-	00:30:00	00:00:26	4	Fri Dec 25 15:34:52 2026	-
-361126	9kx_review_compact	R	zeke	-	00:10:00	00:00:11	2	Fri Dec 25 15:35:00 2026	-
+361117	9sp_child	F	capybara	0	00:30:00	00:00:44	4	Fri Dec 25 15:34:52 2026	Fri Dec 25 15:35:41 2026
+361126	9kx_review_compact	F	zeke	0	00:10:00	00:02:07	2	Fri Dec 25 15:35:00 2026	Fri Dec 25 15:37:12 2026
+361142	9ss_box	F	capybara	0	00:30:00	00:01:25	4	Fri Dec 25 15:35:42 2026	Fri Dec 25 15:37:12 2026
+361146	9kx_review_full	F	capybara	0	00:10:00	00:02:36	2	Fri Dec 25 15:35:49 2026	Fri Dec 25 15:38:29 2026
+361147	9ss_sphere	F	capybara	0	00:30:00	00:01:31	4	Fri Dec 25 15:35:53 2026	Fri Dec 25 15:37:29 2026
+361149	9kx_active_compact	F	capybara	0	00:10:00	00:02:35	2	Fri Dec 25 15:35:59 2026	Fri Dec 25 15:38:39 2026
+361150	9sx_sheet	F	capybara	0	00:30:00	00:01:45	4	Fri Dec 25 15:36:04 2026	Fri Dec 25 15:37:53 2026
+361156	9kx_active_full	F	zeke	0	00:10:00	00:01:54	2	Fri Dec 25 15:36:16 2026	Fri Dec 25 15:38:14 2026
+361162	9sx_catalyst	F	capybara	0	00:30:00	00:01:49	4	Fri Dec 25 15:36:21 2026	Fri Dec 25 15:38:15 2026
+361173	9la_replay_compact	F	zeke	0	00:10:00	00:02:39	2	Fri Dec 25 15:36:36 2026	Fri Dec 25 15:39:18 2026
+361174	9sx_substrate	F	capybara	0	00:30:00	00:01:47	4	Fri Dec 25 15:36:40 2026	Fri Dec 25 15:38:32 2026
+361175	9la_replay_full	F	zeke	0	00:10:00	00:02:31	2	Fri Dec 25 15:36:46 2026	Fri Dec 25 15:39:20 2026
+361176	9tf_catalyst	F	capybara	0	00:30:00	00:03:05	4	Fri Dec 25 15:36:51 2026	Fri Dec 25 15:40:01 2026
+361177	9le_converted	F	zeke	0	00:12:00	00:00:31	4	Fri Dec 25 15:36:58 2026	Fri Dec 25 15:37:34 2026
+361182	9tf_substrate	F	capybara	0	00:30:00	00:03:02	4	Fri Dec 25 15:37:03 2026	Fri Dec 25 15:40:10 2026
+361189	9le_review_slow	F	zeke	0	00:10:00	00:00:58	2	Fri Dec 25 15:37:09 2026	Fri Dec 25 15:38:11 2026
+361197	9tf_sheet	R	capybara	-	00:30:00	00:03:24	4	Fri Dec 25 15:37:21 2026	-
+361198	9le_review_stop	F	zeke	0	00:10:00	00:01:00	2	Fri Dec 25 15:37:26 2026	Fri Dec 25 15:38:31 2026
+361199	9lh_directions	F	capybara	0	00:12:00	00:00:46	4	Fri Dec 25 15:37:33 2026	Fri Dec 25 15:38:23 2026
+361200	9li_review_paired	F	capybara	0	00:10:00	00:00:29	2	Fri Dec 25 15:37:39 2026	Fri Dec 25 15:38:13 2026
+361205	9li_review_resident	F	zeke	0	00:10:00	00:00:29	2	Fri Dec 25 15:37:46 2026	Fri Dec 25 15:38:19 2026
+361210	9lj_regional	F	zeke	0	00:12:00	00:00:28	4	Fri Dec 25 15:37:51 2026	Fri Dec 25 15:38:24 2026
+361219	9lp_review_slow	F	capybara	0	00:10:00	00:01:23	2	Fri Dec 25 15:37:59 2026	Fri Dec 25 15:39:27 2026
+361224	9lp_review_stop	F	capybara	0	00:10:00	00:01:24	2	Fri Dec 25 15:38:05 2026	Fri Dec 25 15:39:31 2026
+361225	9ls_ci_slow	F	capybara	0	00:10:00	00:01:18	2	Fri Dec 25 15:38:12 2026	Fri Dec 25 15:39:32 2026
+361226	9ls_ci_stop	F	zeke	0	00:10:00	00:00:59	2	Fri Dec 25 15:38:19 2026	Fri Dec 25 15:39:22 2026
+361227	9ly_slow	F	zeke	0	00:10:00	00:01:28	2	Fri Dec 25 15:38:26 2026	Fri Dec 25 15:39:58 2026
+361235	9ly_stop	F	zeke	0	00:10:00	00:01:29	2	Fri Dec 25 15:38:36 2026	Fri Dec 25 15:40:10 2026
+361243	9me_replay_box	F	capybara	0	00:10:00	00:00:25	2	Fri Dec 25 15:38:44 2026	Fri Dec 25 15:39:14 2026
+361247	9me_replay_sphere	F	capybara	0	00:10:00	00:00:25	2	Fri Dec 25 15:38:50 2026	Fri Dec 25 15:39:19 2026
+361251	9mf_placement	F	capybara	0	00:12:00	00:00:29	4	Fri Dec 25 15:39:14 2026	Fri Dec 25 15:39:48 2026
+361257	9mf_review_box	R	capybara	-	00:10:00	00:01:11	2	Fri Dec 25 15:39:19 2026	-
+361264	9mf_review_sphere	R	zeke	-	00:10:00	00:01:23	2	Fri Dec 25 15:39:25 2026	-
+361270	9mi_slow	R	zeke	-	00:10:00	00:01:17	2	Fri Dec 25 15:39:31 2026	-
+361274	9mi_stop	R	capybara	-	00:10:00	00:00:54	2	Fri Dec 25 15:39:36 2026	-
+361275	9mm_replay_alt_slow	R	capybara	-	00:10:00	00:00:48	2	Fri Dec 25 15:39:42 2026	-
+361276	9mm_replay_alt_stop	R	zeke	-	00:10:00	00:00:59	2	Fri Dec 25 15:39:49 2026	-
+361277	9mm_replay_both_slow	R	capybara	-	00:10:00	00:00:44	2	Fri Dec 25 15:39:54 2026	-
+361279	9mm_replay_both_stop	R	capybara	-	00:10:00	00:00:30	2	Fri Dec 25 15:40:00 2026	-
+361288	9mt_audit_slow	R	zeke	-	00:10:00	00:00:41	2	Fri Dec 25 15:40:07 2026	-
+361295	9mt_audit_stop	R	capybara	-	00:10:00	00:00:26	2	Fri Dec 25 15:40:14 2026	-
+361300	9mx_slow	R	zeke	-	00:10:00	00:00:27	2	Fri Dec 25 15:40:21 2026	-
+361301	9mx_stop	R	capybara	-	00:10:00	00:00:18	2	Fri Dec 25 15:40:27 2026	-
+361302	9ne_series_slow	R	capybara	-	00:10:00	00:00:10	2	Fri Dec 25 15:40:35 2026	-
