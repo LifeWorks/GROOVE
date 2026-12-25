@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+363148	axial	F	capybara	0	00:10:00	00:00:25	2	Fri Dec 25 16:43:30 2026	Fri Dec 25 16:44:00 2026
+363150	axial_bulk	F	zeke	1	00:10:00	00:00:23	2	Fri Dec 25 16:43:38 2026	Fri Dec 25 16:44:06 2026
+363151	bulk_axial	F	capybara	1	00:10:00	00:00:25	2	Fri Dec 25 16:43:45 2026	Fri Dec 25 16:44:15 2026

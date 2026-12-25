@@ -1,0 +1,35 @@
+Testing 190f42c4b132d5bdc1f43e08b8cb2fe92baebedd
+Driver d5f07b0b18996734b2ddfadfea35538edf40058a
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363368.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363368.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.87s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363368.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363368.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.17s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363368.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.71s
+FAST_RELEASE=0
+same 1 ok
+same 123 ok
+near 1 ok
+near 123 ok
+remote 1 ok
+remote 123 ok
+far 1 ok
+far 123 ok
+two 1 ok
+two 123 ok
+close_two 1 ok
+close_two 123 ok
+competition 1 ok
+competition 123 ok
+exit=0

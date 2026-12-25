@@ -1,0 +1,31 @@
+Testing 4f27666d0d69be98742e65030e17cdfe6bfa1da4
+Driver 40ea6420aae714e4f1d843b8615a7cce05b6ea86
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363121.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363121.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.89s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363121.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363121.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.94s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363121.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.62s
+FAST_RELEASE=0
+nerdss-rs: reaction line 3: axial pairs require distinct promoters and intrinsic rates
+
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363121.bcm11/source/rust/pbs/domain_point_tracks.py", line 119, in <module>
+    trial(*key,writer)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363121.bcm11/source/rust/pbs/domain_point_tracks.py", line 57, in trial
+    a = invoke(folder,tag,["-r",source/"restart.rsdat",*edits,"--export-cpp"],end)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363121.bcm11/source/rust/pbs/rank_regions.py", line 53, in invoke
+    raise RuntimeError((name, rc))
+RuntimeError: ('off', 1)
+exit=1

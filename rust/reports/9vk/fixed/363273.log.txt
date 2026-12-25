@@ -1,0 +1,34 @@
+Testing 190f42c4b132d5bdc1f43e08b8cb2fe92baebedd
+Driver 40ea6420aae714e4f1d843b8615a7cce05b6ea86
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363273.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363273.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.83s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363273.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363273.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.93s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363273.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.80s
+FAST_RELEASE=0
+same 1 ok
+same 123 ok
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+nerdss-rs: C++ restart cannot distinguish nearby independent fibers
+
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363273.bcm11/source/rust/pbs/domain_point_tracks.py", line 119, in <module>
+    trial(*key,writer)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363273.bcm11/source/rust/pbs/domain_point_tracks.py", line 57, in trial
+    a = invoke(folder,tag,["-r",source/"restart.rsdat",*edits,"--export-cpp"],end)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363273.bcm11/source/rust/pbs/rank_regions.py", line 53, in invoke
+    raise RuntimeError((name, rc))
+RuntimeError: ('now', 1)
+exit=1

@@ -1,0 +1,39 @@
+Testing 4f27666d0d69be98742e65030e17cdfe6bfa1da4
+Driver 49a07438205bd4d598a1ec492ffe0a5741fc9ca4
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/363148.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363148.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.18s
+history 1 rate-first 1 1 1 1 1 1 1 1 continued 3.026930000
+history 1 add-first 1 1 1 1 1 1 1 1 continued 3.026930000
+history 2 rate-first - - - - - - - - overlap 1.914187000
+history 2 add-first - - - - - - - - overlap 1.914187000
+history 3 rate-first - - - - - - - - overlap 1.387069000
+history 3 add-first - - - - - - - - overlap 1.387069000
+history 4 rate-first - - - - - - - - overlap 1.469363000
+history 4 add-first - - - - - - - - overlap 1.469363000
+history 7 rate-first - - - - - - - - overlap 0.158460000
+history 7 add-first - - - - - - - - overlap 0.158460000
+history 11 rate-first 2 1 1 1 1 1 1 1 continued 2.842697000
+history 11 add-first 2 1 1 1 1 1 1 1 continued 2.842697000
+history 19 rate-first 0 1 1 1 1 1 1 1 continued 8.866385000
+history 19 add-first 0 1 1 1 1 1 1 1 continued 8.866385000
+history 123 rate-first - - - - - - - - overlap 0.040788000
+history 123 add-first - - - - - - - - overlap 0.040788000
+release 1 rate-first 2 1 1 1 1 1 1 1 continued 2.384825000
+release 1 add-first 2 1 1 1 1 1 1 1 continued 2.384825000
+release 2 rate-first - - - - - - - - overlap 1.914187000
+release 2 add-first - - - - - - - - overlap 1.914187000
+release 3 rate-first 1 1 1 1 1 1 1 1 continued 9.442005000
+release 3 add-first 1 1 1 1 1 1 1 1 continued 9.442005000
+release 4 rate-first - - - - - - - - overlap 1.469363000
+release 4 add-first - - - - - - - - overlap 1.469363000
+release 7 rate-first - - - - - - - - overlap 0.029873000
+release 7 add-first - - - - - - - - overlap 0.029873000
+release 11 rate-first 2 1 1 1 1 1 1 1 continued 2.842697000
+release 11 add-first 2 1 1 1 1 1 1 1 continued 2.842697000
+release 19 rate-first 3 1 1 1 1 1 1 1 continued 5.078619000
+release 19 add-first 3 1 1 1 1 1 1 1 continued 5.078619000
+release 123 rate-first - - - - - - - - overlap 0.040788000
+release 123 add-first - - - - - - - - overlap 0.040788000
+exit=0

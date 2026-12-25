@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+363148	axial	capybara	rust/pbs/site_switch.pbs	REVISION=4f27666d0d69be98742e65030e17cdfe6bfa1da4,DRIVER=49a07438205bd4d598a1ec492ffe0a5741fc9ca4,REFERENCE_JOB=316507.bcm11,SUITE=point_add,RESIDENT_PRODUCTS=1,CONSTRAINT=axial
+363150	axial_bulk	zeke	rust/pbs/site_switch.pbs	REVISION=4f27666d0d69be98742e65030e17cdfe6bfa1da4,DRIVER=49a07438205bd4d598a1ec492ffe0a5741fc9ca4,REFERENCE_JOB=316507.bcm11,SUITE=point_add,RESIDENT_PRODUCTS=1,CONSTRAINT=axial_bulk
+363151	bulk_axial	capybara	rust/pbs/site_switch.pbs	REVISION=4f27666d0d69be98742e65030e17cdfe6bfa1da4,DRIVER=49a07438205bd4d598a1ec492ffe0a5741fc9ca4,REFERENCE_JOB=316507.bcm11,SUITE=point_add,RESIDENT_PRODUCTS=1,CONSTRAINT=bulk_axial

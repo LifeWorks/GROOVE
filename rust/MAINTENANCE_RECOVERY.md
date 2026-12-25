@@ -944,6 +944,15 @@ cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
 复核。9ua 的第三次中间复核 362871 通过，原始版本不变。R01 新增结合在
 `4f27666d`，从 `cat rust/reports/9vj/queue.tsv` 核对 362982 和 362993。
 
+16:55 CST，最新功能 `190f42c4b132d5bdc1f43e08b8cb2fe92baebedd`。
+见 [9vj 至 9vo](STATUS.md#9vj-至-9vo-轴向激活与混合返回)。
+执行 `python3 -B rust/reports/9vo/check.py`，或按 [测试说明](TESTING.md#axial-activation-and-single-step-return)
+由 `aa961060` 重放六例。保留 #441 至 #444 的首次及复验结果。
+9ua 继续按 `rust/reports/9ua/plan.tsv` 核对已提交及未提交清单，
+先查当前回执与 `qstat -u fengs`。保留独立 PBS 路径修改，
+建好 `target/pbs-logs/` 并在 qsub 显式传 `-o target/pbs-logs/`。
+后续继续 I04、R07、多伙伴与追加，保持全量回归独立锁版。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

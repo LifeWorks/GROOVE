@@ -918,6 +918,15 @@ the [three-way radius refusals](reports/9vh/README.md) and
 Use the [table replay](reports/9vi/check.py) on all three protocols.
 Continue R01 with axial activations on existing tracks.
 
+[9vj](reports/9vj/README.md) extends resident declarations to axial
+and mixed tracks. Include [suspend and resume](reports/9vm/README.md),
+[seven distributed layouts](reports/9vk/README.md) and
+[96 serial starts](reports/9vl/README.md). Preserve both nonzero
+returns. [9vn](reports/9vn/README.md) locates the first conflicting
+free pair under #442 and #443. [9vo](reports/9vo/README.md) replays
+the evidence from Git alone. Keep #80 separate. Continue R07 and I04
+on combinations of state changes, multiple partners and additions.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

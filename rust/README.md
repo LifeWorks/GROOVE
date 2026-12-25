@@ -1183,6 +1183,15 @@ that have the same template list. Use another file for later rate
 changes. [9vg](reports/9vg/README.md) covers a soluble point binding
 to a selected membrane state and a separate planar binding.
 
+When activating a [track binding](reports/9vj/README.md), the default
+mode checks transverse separation across all compatible tracks, even
+for partners far apart along x. With `--independent-fibers` nearby
+tracks can coexist. Axial binding still requires the same track.
+Save those nearby tracks in a native checkpoint after activation.
+The serial C++ format cannot distinguish them. An explicit intrinsic
+`onRate3Dka = 0` suspends axial or mixed capture while the off rate
+still governs existing bonds. A later `-a` can enable capture again.
+
 A stateless parent may have ongoing particle births and removals. Keep these channels in the original file and use fixed counts for the added types. Particle IDs of surviving children and the gaps left by removed particles persist across native restarts. For a serial round trip with gaps, keep the RX1 metadata. The [population tests](reports/9bw/README.md) include free and bound parents.
 
 ## Add soluble rigid bodies on restart

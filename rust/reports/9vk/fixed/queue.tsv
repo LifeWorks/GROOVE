@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+363273	segments	capybara	rust/pbs/domain_dimer_add.pbs	REVISION=190f42c4b132d5bdc1f43e08b8cb2fe92baebedd,DRIVER=40ea6420aae714e4f1d843b8615a7cce05b6ea86,RESIDENT_TRACKS=1

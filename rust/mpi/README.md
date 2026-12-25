@@ -1270,3 +1270,14 @@ occupied sites at step one. [9ta](../reports/9ta/README.md) gives
 the P7–P11 profiles for the preceding common solver. The three
 changed worker digests concern serial absolute reaction numbers.
 [9ut](../reports/9ut/README.md) replays their independent check.
+
+### Axial edits on existing tracks
+
+A restart addition can introduce an axial channel. Before the first
+step owners exchange the distinct transverse coordinates needed for
+each new axial rule. This check includes compatible partners outside
+the x halo. Nearby tracks need `--independent-fibers` on all ranks.
+Keep a native or sharded checkpoint for these runs. After activation
+the usual halo and ownership rules apply. [9vk](../reports/9vk/README.md)
+checks 560 frames through capture, suspension, release and resumption
+on one, two and four owners including hybrid transitions.

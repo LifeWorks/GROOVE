@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+363368	segments	capybara	n050	128	select=1:ncpus=4:mpiprocs=4:mem=8gb

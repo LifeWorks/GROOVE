@@ -1,0 +1,43 @@
+Testing 4f27666d0d69be98742e65030e17cdfe6bfa1da4
+Driver 49a07438205bd4d598a1ec492ffe0a5741fc9ca4
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/363151.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363151.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.21s
+history 1 rate-first - - - - - - - - overlap 1.286139955
+history 1 add-first - - - - - - - - overlap 1.286139955
+history 2 rate-first - - - - - - - - overlap 1.461729827
+history 2 add-first - - - - - - - - overlap 1.461729827
+history 3 rate-first - - - - - - - - overlap 1.425787796
+history 3 add-first - - - - - - - - overlap 1.425787796
+history 4 rate-first 2 1 1 1 1 1 1 1 continued 3.133722980
+history 4 add-first 2 1 1 1 1 1 1 1 continued 3.133722980
+history 7 rate-first 5 1 1 1 1 1 1 1 continued 2.880146989
+history 7 add-first 5 1 1 1 1 1 1 1 continued 2.880146989
+history 11 rate-first - - - - - - - - overlap 0.855791232
+history 11 add-first - - - - - - - - overlap 0.855791232
+history 19 rate-first 4 1 1 1 1 1 1 1 continued 2.871014394
+history 19 add-first 4 1 1 1 1 1 1 1 continued 2.871014394
+history 123 rate-first 6 1 1 1 1 1 1 1 continued 2.899284850
+history 123 add-first 6 1 1 1 1 1 1 1 continued 2.899284850
+release 1 rate-first - - - - - - - - overlap 1.641059682
+release 1 add-first - - - - - - - - overlap 1.641059682
+release 2 rate-first - - - - - - - - overlap 1.461729827
+release 2 add-first - - - - - - - - overlap 1.461729827
+release 3 rate-first 2 1 1 1 1 1 1 1 continued 3.636350669
+release 3 add-first 2 1 1 1 1 1 1 1 continued 3.636350669
+release 4 rate-first 2 1 1 1 1 1 1 1 continued 3.133722980
+release 4 add-first 2 1 1 1 1 1 1 1 continued 3.133722980
+release 7 rate-first 4 1 1 1 1 1 1 1 continued 2.820794759
+release 7 add-first 4 1 1 1 1 1 1 1 continued 2.820794759
+release 11 rate-first - - - - - - - - overlap 0.855791232
+release 11 add-first - - - - - - - - overlap 0.855791232
+release 19 rate-first 4 1 1 1 1 1 0 1 continued 3.562205954
+release 19 add-first 4 1 1 1 1 1 0 1 continued 3.562205954
+release 123 rate-first 4 1 1 1 1 1 1 1 continued 2.899284850
+release 123 add-first 4 1 1 1 1 1 1 1 continued 2.899284850
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363151.bcm11/source/rust/pbs/point_add.py", line 166, in <module>
+    assert passed and passed+refused==len(cases)*len(seeds)*len(orders), (passed,bonded,refused)
+AssertionError: (16, 18, 14)
+exit=1

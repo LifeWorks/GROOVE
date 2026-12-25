@@ -8219,3 +8219,23 @@ and verifies the two template ID ranges.
 ```sh
 python3 -B rust/reports/9vi/check.py | diff -u rust/reports/9vi/summary.tsv -
 ```
+
+### Axial activation and single-step return
+
+Run `python3 -B rust/reports/9vo/check.py` to verify the saved
+[9vk](reports/9vk/README.md) and [9vl](reports/9vl/README.md)
+comparisons and the 42 one-step controls. Use each directory's
+`queue.tsv` for the original solver, driver, arguments and PBS file.
+For a self-contained [replay](reports/9vo/README.md) choose an idle
+queue from the five project queues and run from the repository root.
+
+```sh
+mkdir -p target/pbs-logs
+rev=$(git rev-parse 4f27666d^{commit})
+driver=$(git rev-parse aa961060^{commit})
+qsub -o target/pbs-logs/ -q "${QUEUE:?choose an available queue}" -v "REVISION=$rev,DRIVER=$driver,REPLAY=1" rust/pbs/resident_track_review.pbs
+```
+
+The new job must match all input digests, frames and one-step
+controls in [9vn](reports/9vn/README.md). Retain the strict
+six return differences when evaluating the parent runs.
