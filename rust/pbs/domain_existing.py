@@ -5,7 +5,7 @@ import os
 import shutil
 
 from domain_assemblies import root, run, validate, metrics, groups, digest
-from rigid_existing import setup, profiles, orders
+from rigid_existing import setup, profiles, orders, late_ab
 
 fields = ("domains","changes","counts","histogram","cif","transitions","complexes")
 
@@ -62,6 +62,13 @@ def trial(key,out):
             assert trace[-1] == 0 and totals[1] == 0 and totals[3] == trace[0]
         if start == end:
             assert not merged["changes"] and totals[:7] == [0]*7
+        if late_ab and tag in ("held","split") and cut == 0:
+            # Follow the actual a1-b2 link across the seam, independent
+            # of the order of products in the copy-number table.
+            codes = [r.split("\t")[-1].split("|")[0].split(",")[4:]
+                     for r in merged["domains"] if r.split("\t")[1] == "0"]
+            assert codes[0][0] == "-" and codes[1:] == [["1","1"]]*3, (key, codes)
+            assert trace == [0,1,1,1]
         if tag == "held" and cut == 0:
             # Compare to the same products declared from the outset.
             original = folder/"model.inp"

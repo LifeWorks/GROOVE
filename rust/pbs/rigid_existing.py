@@ -9,7 +9,9 @@ import subprocess
 from conditional_join import prepare, widths
 from site_switch import root, rust, cpp
 
-orders = ("joint","ac","cb")
+late_ab = os.environ.get("DELAY_AB") == "1"
+initial, alternate = ("ac","ab") if late_ab else ("ab","ac")
+orders = ("joint",alternate,"cb")
 profiles = ("two","mixed","state")
 seeds = (1,17,123)
 parts = ("parent","first","added","held","stop","free","open")
@@ -38,10 +40,10 @@ def setup(folder, boundary, profile, order, distributed=False):
 
     def write(name, items, base=""):
         (folder/(name+".inp")).write_text(base+"start reactions\n"+"\n".join(items)+"\nend reactions\n")
-    write("model",blocks["ab"],header)
-    seq = {"joint":["joint"],"ac":["ac","cb"],"cb":["cb","ac"]}[order]
-    blocks["joint"] = blocks["ac"]+blocks["cb"]
-    full = blocks["ab"].copy()
+    write("model",blocks[initial],header)
+    seq = {"joint":["joint"],alternate:[alternate,"cb"],"cb":["cb",alternate]}[order]
+    blocks["joint"] = blocks[alternate]+blocks["cb"]
+    full = blocks[initial].copy()
     for name in seq:
         write(name,blocks[name])
         full.extend(blocks[name])
@@ -138,9 +140,17 @@ def trial(key,writer):
     returns = [back(src,dest,t) for src,dest,t in (("held","continued",3),("stop","inactive",3),("open","last",6))]
     counts = [bonds(tag) for tag in ("parent","added","held","free","last")]
     assert counts[0] == counts[1] and counts[3] == 0, counts
+    if late_ab:
+        with (folder/"held"/"copy_numbers_time.dat").open() as f:
+            header,*rows = csv.reader(f)
+        column, = [k for k,v in enumerate(header) if v.startswith("A(a1!1).B(")]
+        witness = "".join(r[column] for r in rows)
+        if cut == 0 and seed == 123:
+            assert witness == "0111", (key, witness)
+        returns.append(witness)
     writer.writerow([*key,*counts,original,*results,*returns,sha256(snapshot("last")).hexdigest()])
     print(*key,*counts,original,*results,*returns)
-    return original not in ("-","ok") or any(x != "ok" for x in results+returns)
+    return original not in ("-","ok") or any(x != "ok" for x in results+returns[:3])
 
 
 if __name__ == "__main__":
@@ -153,7 +163,7 @@ if __name__ == "__main__":
         writer = csv.writer(f,delimiter="\t",lineterminator="\n")
         writer.writerow(["boundary","profile","order","cut","seed","before","added","held","free","last","original",
                          *(s+"_"+tag for tag in parts for s in ("n","s")),
-                         "cpp_held","cpp_stop","cpp_open","native"])
+                         "cpp_held","cpp_stop","cpp_open",*(["AB"] if late_ab else []),"native"])
         for key in product((boundary,),profiles,orders,(0,1),seeds):
             failed += trial(key,writer)
             f.flush()
