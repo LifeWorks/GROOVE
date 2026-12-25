@@ -357,8 +357,15 @@ and 660 continuations of each format. Retain the first #346 test result.
 [9lz](reports/9lz/README.md) records the missing output after the first
 spatial insertion under #347. [9ma](reports/9ma/README.md) fixes the
 period and verifies both schedules on the same driver with 240 complete
-comparisons and 60 suffixes. Include both jobs in round seven. Expand
-I05 and R08 to batches of dissimilar implicit surface competitors.
+comparisons and 60 suffixes. Include both jobs in round seven.
+
+[9mb](reports/9mb/README.md) adds several implicit surface rods
+in one file and fixes #348. Update the sequence and exchange references
+only for the three explained seed-832 rows. [9mc](reports/9mc/README.md)
+keeps the two #349 diagnostic exits. [9md](reports/9md/README.md)
+records #350 and #352. Replay [9me](reports/9me/README.md) on all
+available original inputs with the matching reader policy. Next verify
+the explicit end of diagnostic draws on a plain serial continuation.
 
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.

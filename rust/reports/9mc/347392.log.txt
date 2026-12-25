@@ -1,0 +1,110 @@
+Testing 5441023428e7bd88e8bb483e5332a86516f4c889
+Driver 95789f1a8b5dc46505d1816cb4dffd23a1865ac7
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347392.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347392.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347392.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.93s
+sphere held 1 123 BCD advance 1 1 2 2 ok ok ok
+sphere held 1 123 BCD reuse 1 1 2 2 ok rng-4 rng-7
+sphere held 1 123 BC-D advance 1 1 3 3 ok ok ok
+sphere held 1 123 BC-D reuse 1 1 3 3 ok rng-4 rng-7
+sphere held 1 123 B-CD advance 1 1 3 3 ok ok ok
+sphere held 1 123 B-CD reuse 1 1 3 3 ok rng-4 rng-7
+sphere held 1 123 B-C-D advance 1 1 4 4 ok ok ok
+sphere held 1 123 B-C-D reuse 1 1 4 4 ok rng-4 rng-7
+sphere held 1 17 BCD advance 1 1 2 2 ok ok ok
+sphere held 1 17 BCD reuse 1 1 2 2 ok rng-4 rng-7
+sphere held 1 17 BC-D advance 1 1 3 3 ok ok ok
+sphere held 1 17 BC-D reuse 1 1 3 3 ok rng-4 rng-7
+sphere held 1 17 B-CD advance 1 1 3 3 ok ok ok
+sphere held 1 17 B-CD reuse 1 1 3 3 ok rng-4 rng-7
+sphere held 1 17 B-C-D advance 1 1 4 4 ok ok ok
+sphere held 1 17 B-C-D reuse 1 1 4 4 ok rng-4 rng-7
+sphere held 1 1 BCD advance 0 1 2 2 ok ok ok
+sphere held 1 1 BCD reuse 0 1 2 2 ok rng-4 rng-7
+sphere held 1 1 BC-D advance 0 1 3 3 ok ok ok
+sphere held 1 1 BC-D reuse 0 0 3 3 ok rng-4 rng-7
+sphere held 1 1 B-CD advance 0 1 3 3 ok ok ok
+sphere held 1 1 B-CD reuse 0 1 3 3 ok rng-4 rng-7
+sphere held 1 1 B-C-D advance 0 1 4 4 ok ok ok
+sphere held 1 1 B-C-D reuse 0 0 4 4 ok rng-4 rng-7
+sphere held 1 832 BCD advance 1 1 2 2 ok ok ok
+sphere held 1 832 BCD reuse 1 1 2 2 ok rng-4 rng-7
+sphere held 1 832 BC-D advance 1 1 3 3 ok ok ok
+sphere held 1 832 BC-D reuse 1 1 3 3 ok rng-4 rng-7
+sphere held 1 832 B-CD advance 1 1 3 3 ok ok ok
+sphere held 1 832 B-CD reuse 1 1 3 3 ok rng-4 rng-7
+sphere held 1 832 B-C-D advance 1 1 4 4 ok ok ok
+sphere held 1 832 B-C-D reuse 1 1 4 4 ok rng-4 rng-7
+sphere single 1 123 BCD advance 0 0 2 2 ok ok ok
+sphere single 1 123 BCD reuse 0 0 2 2 ok rng-4 rng-7
+sphere single 1 123 BC-D advance 0 0 3 3 ok ok ok
+sphere single 1 123 BC-D reuse 0 0 3 3 ok rng-4 rng-7
+sphere single 1 123 B-CD advance 0 0 3 3 ok ok ok
+sphere single 1 123 B-CD reuse 0 0 3 3 ok rng-4 rng-7
+sphere single 1 123 B-C-D advance 0 0 4 4 ok ok ok
+sphere single 1 123 B-C-D reuse 0 0 4 4 ok rng-4 rng-7
+sphere single 1 17 BCD advance 0 0 2 2 ok ok ok
+sphere single 1 17 BCD reuse 0 0 2 2 ok rng-4 rng-7
+sphere single 1 17 BC-D advance 0 0 3 3 ok ok ok
+sphere single 1 17 BC-D reuse 0 0 3 3 ok rng-4 rng-7
+sphere single 1 17 B-CD advance 0 0 3 3 ok ok ok
+sphere single 1 17 B-CD reuse 0 0 3 3 ok rng-4 rng-7
+sphere single 1 17 B-C-D advance 0 0 4 4 ok ok ok
+sphere single 1 17 B-C-D reuse 0 0 4 4 ok rng-4 rng-7
+sphere single 1 1 BCD advance 0 0 2 2 ok ok ok
+sphere single 1 1 BCD reuse 0 0 2 2 ok rng-4 rng-7
+sphere single 1 1 BC-D advance 0 0 3 3 ok ok ok
+sphere single 1 1 BC-D reuse 0 0 3 3 ok rng-4 rng-7
+sphere single 1 1 B-CD advance 0 0 3 3 ok ok ok
+sphere single 1 1 B-CD reuse 0 0 3 3 ok rng-4 rng-7
+sphere single 1 1 B-C-D advance 0 0 4 4 ok ok ok
+sphere single 1 1 B-C-D reuse 0 0 4 4 ok rng-4 rng-7
+sphere single 1 832 BCD advance 0 0 2 2 ok ok ok
+sphere single 1 832 BCD reuse 0 0 2 2 ok rng-4 rng-7
+sphere single 1 832 BC-D advance 0 0 3 3 ok ok ok
+sphere single 1 832 BC-D reuse 0 0 3 3 ok rng-4 rng-7
+sphere single 1 832 B-CD advance 0 0 3 3 ok ok ok
+sphere single 1 832 B-CD reuse 0 1 3 3 ok rng-4 rng-7
+sphere single 1 832 B-C-D advance 0 0 4 4 ok ok ok
+sphere single 1 832 B-C-D reuse 0 0 4 4 ok rng-4 rng-7
+sphere free 8 123 BCD advance 0 0 2 2 ok ok ok
+sphere free 8 123 BCD reuse 0 1 2 2 ok counts-4 rng-7
+sphere free 8 123 BC-D advance 0 0 3 3 ok ok ok
+sphere free 8 123 BC-D reuse 0 1 3 3 ok rng-4 rng-7
+sphere free 8 123 B-CD advance 0 0 3 3 ok ok ok
+sphere free 8 123 B-CD reuse 0 0 3 3 ok rng-4 rng-7
+sphere free 8 123 B-C-D advance 0 0 4 4 ok ok ok
+sphere free 8 123 B-C-D reuse 0 1 4 4 ok rng-4 rng-7
+sphere free 8 17 BCD advance 0 1 2 2 ok ok ok
+sphere free 8 17 BCD reuse 0 1 2 2 ok rng-4 rng-7
+sphere free 8 17 BC-D advance 0 1 3 3 ok ok ok
+sphere free 8 17 BC-D reuse 0 0 3 3 ok rng-4 rng-7
+sphere free 8 17 B-CD advance 0 1 3 3 ok ok ok
+sphere free 8 17 B-CD reuse 0 0 3 3 ok rng-4 rng-7
+sphere free 8 17 B-C-D advance 0 1 4 4 ok ok ok
+sphere free 8 17 B-C-D reuse 0 0 4 4 ok rng-4 rng-7
+sphere free 8 1 BCD advance 0 0 2 2 ok ok ok
+sphere free 8 1 BCD reuse 0 0 2 2 ok rng-4 rng-7
+sphere free 8 1 BC-D advance 0 0 3 3 ok ok ok
+sphere free 8 1 BC-D reuse 0 0 3 3 ok rng-4 rng-7
+sphere free 8 1 B-CD advance 0 0 3 3 ok ok ok
+sphere free 8 1 B-CD reuse 0 0 3 3 ok rng-4 rng-7
+sphere free 8 1 B-C-D advance 0 0 4 4 ok ok ok
+sphere free 8 1 B-C-D reuse 0 0 4 4 ok rng-4 rng-7
+sphere free 8 832 BCD advance 0 0 2 2 ok ok ok
+sphere free 8 832 BCD reuse 0 0 2 2 ok rng-4 rng-7
+sphere free 8 832 BC-D advance 0 0 3 3 ok ok ok
+sphere free 8 832 BC-D reuse 0 0 3 3 ok rng-4 rng-7
+sphere free 8 832 B-CD advance 0 0 3 3 ok ok ok
+sphere free 8 832 B-CD reuse 0 0 3 3 ok rng-4 rng-7
+sphere free 8 832 B-C-D advance 0 0 4 4 ok ok ok
+sphere free 8 832 B-C-D reuse 0 0 4 4 ok rng-4 rng-7
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347392.bcm11/source/rust/pbs/surface_batches.py", line 130, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347392.bcm11/source/rust/pbs/surface_batches.py", line 126, in main
+    assert not failures, failures
+AssertionError: [(['sphere', 'held', 1, 123], ['BCD', 'reuse', 1, 1, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'held', 1, 123], ['BC-D', 'reuse', 1, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'held', 1, 123], ['B-CD', 'reuse', 1, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'held', 1, 123], ['B-C-D', 'reuse', 1, 1, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'held', 1, 17], ['BCD', 'reuse', 1, 1, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'held', 1, 17], ['BC-D', 'reuse', 1, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'held', 1, 17], ['B-CD', 'reuse', 1, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'held', 1, 17], ['B-C-D', 'reuse', 1, 1, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'held', 1, 1], ['BCD', 'reuse', 0, 1, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'held', 1, 1], ['BC-D', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'held', 1, 1], ['B-CD', 'reuse', 0, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'held', 1, 1], ['B-C-D', 'reuse', 0, 0, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'held', 1, 832], ['BCD', 'reuse', 1, 1, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'held', 1, 832], ['BC-D', 'reuse', 1, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'held', 1, 832], ['B-CD', 'reuse', 1, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'held', 1, 832], ['B-C-D', 'reuse', 1, 1, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'single', 1, 123], ['BCD', 'reuse', 0, 0, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'single', 1, 123], ['BC-D', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'single', 1, 123], ['B-CD', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'single', 1, 123], ['B-C-D', 'reuse', 0, 0, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'single', 1, 17], ['BCD', 'reuse', 0, 0, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'single', 1, 17], ['BC-D', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'single', 1, 17], ['B-CD', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'single', 1, 17], ['B-C-D', 'reuse', 0, 0, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'single', 1, 1], ['BCD', 'reuse', 0, 0, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'single', 1, 1], ['BC-D', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'single', 1, 1], ['B-CD', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'single', 1, 1], ['B-C-D', 'reuse', 0, 0, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'single', 1, 832], ['BCD', 'reuse', 0, 0, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'single', 1, 832], ['BC-D', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'single', 1, 832], ['B-CD', 'reuse', 0, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'single', 1, 832], ['B-C-D', 'reuse', 0, 0, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'free', 8, 123], ['BCD', 'reuse', 0, 1, 2, 2, 'ok', 'counts-4', 'rng-7'], 'ok,ok'), (['sphere', 'free', 8, 123], ['BC-D', 'reuse', 0, 1, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'free', 8, 123], ['B-CD', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'free', 8, 123], ['B-C-D', 'reuse', 0, 1, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'free', 8, 17], ['BCD', 'reuse', 0, 1, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'free', 8, 17], ['BC-D', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'free', 8, 17], ['B-CD', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'free', 8, 17], ['B-C-D', 'reuse', 0, 0, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'free', 8, 1], ['BCD', 'reuse', 0, 0, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'free', 8, 1], ['BC-D', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'free', 8, 1], ['B-CD', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'free', 8, 1], ['B-C-D', 'reuse', 0, 0, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok'), (['sphere', 'free', 8, 832], ['BCD', 'reuse', 0, 0, 2, 2, 'ok', 'rng-4', 'rng-7'], 'ok,ok'), (['sphere', 'free', 8, 832], ['BC-D', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'free', 8, 832], ['B-CD', 'reuse', 0, 0, 3, 3, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok'), (['sphere', 'free', 8, 832], ['B-C-D', 'reuse', 0, 0, 4, 4, 'ok', 'rng-4', 'rng-7'], 'ok,ok,ok,ok')]
+exit=1

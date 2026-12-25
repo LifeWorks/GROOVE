@@ -7319,3 +7319,42 @@ qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PLANE=1,PLANE_ADDITIONS=1
 qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PLANE=1,PLANE_ADDITIONS=1,PLANE_EDIT=stop rust/pbs/domain_assemblies.pbs
 python3 -B rust/reports/9ma/check.py | diff -u rust/reports/9ma/summary.tsv -
 ```
+
+## Implicit surface batches
+
+Pick a queue independently before each launch. Use 316507 and 311745
+for the current and historical programs. The [first suite](reports/9mb/README.md)
+compares the original single-template sequences with the corrected
+carrier placement. The archived replay needs only the tracked files.
+
+```bash
+solver=5441023428e7bd88e8bb483e5332a86516f4c889
+ref=REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11
+qsub -q "$Q" -v REVISION=$solver,SURFACE_BATCHES=1 rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
+qsub -q "$Q" -v REVISION=$solver,$ref,SUITE=surface_sequence rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=$solver,$ref,SUITE=surface_exchange rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=1b277fb150d0d3063178c80b3b5ecaa53bc22f3f rust/pbs/rod_insertion_audit.pbs
+python3 -B rust/reports/9mb/check.py | diff -u rust/reports/9mb/replay/changes.tsv -
+```
+
+Use both `shape=box` and `shape=sphere` below. The original
+[plain reload](reports/9mc/README.md) and [additive restart](reports/9md/README.md)
+comparisons both exit 1. The second recipe has unavailable original
+observations. Use the archived [9me](reports/9me/README.md) inputs
+to replay each available observation on later candidates.
+
+```bash
+driver=95789f1a8b5dc46505d1816cb4dffd23a1865ac7
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,$ref,SUITE=surface_batches,BATCH_SHAPE=$shape rust/pbs/site_switch.pbs
+python3 -B rust/reports/9mc/check.py | diff -u rust/reports/9mc/summary.tsv -
+driver=8c1f6d19084c038a649ca877295a3a83f1139053
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,$ref,SUITE=surface_insertion,BATCH_SHAPE=$shape rust/pbs/site_switch.pbs
+solver=c902d01f334ec37dcf60ec897df972e4c1d0de45
+driver=17892d8d784b555576dc5d8fd53d0716acc99080
+qsub -q "$Q" -v REVISION=$solver,SURFACE_BATCHES=1 rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,$ref,SUITE=surface_recorded,BATCH_SHAPE=$shape rust/pbs/site_switch.pbs
+```

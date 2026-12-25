@@ -105,7 +105,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
 | `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
 | `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported centered points and fixed rigid assemblies. A finite implicit surface accepts one rod type per file and repeated files in chronological order. Validate with `--check`. |
+| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported centered points and fixed rigid assemblies. A finite implicit surface accepts several rod types per file and repeated files in chronological order. Validate with `--check`. |
 | `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
 | `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
@@ -1103,9 +1103,13 @@ joint box reflection and external-site exclusion as two-site bodies.
 ## Add rod types on restart
 
 Start with one or more two-site rod types and a shared implicit membrane
-in a reflecting box or sphere. Each addition supplies a new rod type,
-its attachment and at least one distinct soluble pairing with an existing
-type. Use equal contact radii, equal rod lengths and mobilities and zero
+in a reflecting box or sphere. Each [addition](reports/9mb/README.md)
+supplies one or more new rod types. Each needs its own downward
+attachment and at least one soluble partner, which may appear in the
+same batch. Supply the molecules in the desired ID order. New rules
+must involve a new type. The group shares a placement step and a
+schedule. Keep the same grouping when resuming its checkpoint.
+Use equal contact radii, equal rod lengths and mobilities and zero
 rotational diffusion. Each .mol belongs beside the file introducing it.
 The upper tip can compete for several partners. The opposite tip binds
 one membrane site. Intrinsic rates and paired onRate3DMacro and offRateMacro
@@ -1149,7 +1153,14 @@ implicitLipidsParams. Repeat the same neighbor and placement options.
 An external writer can drop SA1. Keep the native checkpoint or original
 parent and the addition files when returning to Rust.
 
-Use `--serial-add` only to compare a short run to the serial C++ restart behavior. It resets the random stream after placement and emulates the observed extra draws. Only the box comparison places added centers at x = 0. This produces correlated placement and motion. Repeat the flag for continuation. The default stream advances through placement. The compatibility mode has limited evidence for other models and later interactions.
+For a [serial addition comparison](reports/9me/README.md), select
+`--serial-add-current` for the full box interval or `--serial-add`
+for the historical reader that places new centers at x = 0. Both
+reset the random stream once per file after placing all new types.
+This correlates placement and motion. The default advances the stream
+through placement. Repeat the selected flag for continuation. The
+[batch comparison](reports/9mc/README.md) distinguishes the extra
+motion draws of an active diagnostic from a plain C++ reload.
 
 ### Adding rods in a sphere
 

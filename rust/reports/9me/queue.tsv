@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+347403	placement	craven	rust/pbs/rigid_regions.pbs	REVISION=c902d01f334ec37dcf60ec897df972e4c1d0de45,SURFACE_BATCHES=1
+347404	serial	craven	rust/pbs/serial_ci.pbs	REVISION=c902d01f334ec37dcf60ec897df972e4c1d0de45
+347405	functional	zeke	rust/pbs/functional.pbs	REVISION=c902d01f334ec37dcf60ec897df972e4c1d0de45

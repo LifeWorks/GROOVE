@@ -495,6 +495,15 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 将 9ma 的两份 MPI 表及逐步记录加入第七轮。I05 和 R08 接续同一
 文件中追加多个隐式表面竞争模板，保留分次追加和跨格式对照。
 
+03:21 CST [9mb 至 9me](TESTING.md#implicit-surface-batches)
+已固定全部输入，最新求解器 `c902d01f334ec37dcf60ec897df972e4c1d0de45`。
+347402 用 [changes.zip](reports/9mb/replay/changes.zip) 复核 #348、
+#351。第七轮采用 9mb/review 的 surface_sequence、surface_exchange 两表，
+其余历史表继续逐一复核。新增 9me/replay 两份作业，
+使用 Git 中的 9me/reference 存档，无需再次采样缺失的 33 例。
+9mc 的普通重载和 9md 的实际追加分别保留。接续 #349，在结束追加
+诊断后将同一存档恢复为普通运行并对照 C++。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
