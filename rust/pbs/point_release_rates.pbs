@@ -19,11 +19,13 @@ echo "Testing $rev"
 echo "Driver $driver"
 hostname
 python3 -V
+export HELD=${HELD:-0}
+[[ "$HELD" =~ ^[01]$ ]]
 kind=${DIRECTION:?}
 case "$kind" in one|zero|back);; *) exit 2;; esac
 git archive "$driver" rust/pbs/point_release_rates.{py,pbs} \
     rust/pbs/point_{mixed,contact}_exchange.py rust/pbs/point_{mixed,classes,release}_reference.py \
-    rust/tests/fixtures/gui/{A.mol,bind.inp,state/B.mol} rust/reports/9ug/protocol.md |tar -xf - -C "$run/source"
+    rust/tests/fixtures/gui/{A.mol,bind.inp,state/B.mol} rust/reports/{9ug,9uh}/protocol.md |tar -xf - -C "$run/source"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
