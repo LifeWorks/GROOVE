@@ -542,7 +542,7 @@ impl<'a> Simulation<'a> {
     }
     // The parent has already been validated. A subsequent rate edit can
     // disable a reverse contact while other channels retain their history.
-    fn retire_disabled_contacts(&mut self, writer: Option<u64>) {
+    pub(crate) fn retire_disabled_contacts(&mut self, writer: Option<u64>) {
         let key = |id| {
             let p = &self.particles[crate::turnover::point_slot(&self.particles, id).unwrap()];
             (p.kind, p.states[0])

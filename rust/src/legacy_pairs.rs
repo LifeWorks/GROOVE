@@ -33,8 +33,7 @@ impl Model {
             (!rules.contact_switches()
                 || (rules.entries.iter().all(|r| r.state_product.is_some())
                     && rules.population.serial.is_empty()
-                    && rules.free_changes.is_empty()
-                    && self.before_rates.is_none()))
+                    && rules.free_changes.is_empty()))
                 && (rules.population.births.is_empty()
                     || (rules.serial_changes().is_empty()
                         && self
@@ -129,9 +128,6 @@ impl PairRules {
 }
 
 fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()> {
-    if rules.contact_switches() {
-        return super::binary::check(rows, &rules.contact_records(model));
-    }
     let n = rules.entries.len();
     let forwards = rules.serial_forwards();
     let types = model.serial_species_count();
@@ -720,12 +716,22 @@ impl Points {
         Complexes::build(model, &self.particles, edges)
     }
 
-    fn history(&self, rules: &PairRules) -> Result<History> {
+    fn history(&self, rules: &PairRules, sources: Option<&[usize]>) -> Result<History> {
+        if sources.is_some_and(|s| s.len() != self.previous.len()) {
+            return Err("PC1 contact list mismatch".into());
+        }
         let mut history = History::new();
-        for (&(i, j), &[distance, weight, survival]) in &self.previous {
+        for (k, (&(i, j), &[distance, weight, survival])) in self.previous.iter().enumerate() {
             let (a, b) = (&self.particles[i], &self.particles[j]);
             if rules.contact_switches() {
-                if let Some(event) = rules.contact_history(a, b, distance, weight, survival)? {
+                if let Some(event) = rules.contact_history(
+                    a,
+                    b,
+                    distance,
+                    weight,
+                    survival,
+                    sources.map(|s| s[k]),
+                )? {
                     history.insert((a.id, b.id), event);
                 }
                 continue;
@@ -964,19 +970,24 @@ pub(super) fn import<'a>(
     rng: Rng,
     (counts, mut transitions): (&[usize], Transitions),
     [rxns, molecules, groups, mut observables, events, lists]: [Rows<'_>; 6],
-    metadata: Option<&str>,
+    (metadata, origin): (Option<&str>, super::contact::Origin),
 ) -> Result<Simulation<'a>> {
-    // A serial restart can precede the rate change or have been written
-    // under the updated model. Require a complete matching reaction list.
+    // Only the writer and its predecessors can have produced the
+    // last encounter. Preserve that order across an immediate save.
     let mut earlier = model
         .before_rates
         .iter()
         .flat_map(|p| p.iter())
         .map(|p| &p.rules);
-    let mut written = rules;
-    while let Err(error) = reactions(Rows(rxns.0.clone()), model, written) {
-        written = earlier.next().ok_or(error)?;
-    }
+    let (writer_id, written, source) = if rules.contact_switches() {
+        origin.tables(model, &rxns)?
+    } else {
+        let mut written = rules;
+        while let Err(error) = reactions(Rows(rxns.0.clone()), model, written) {
+            written = earlier.next().ok_or(error)?;
+        }
+        (model.fingerprint, written, written)
+    };
     let points = Points::read(
         molecules,
         model,
@@ -987,12 +998,14 @@ pub(super) fn import<'a>(
     let complexes = points.bonds(lists, model, rules)?;
     // An immediate export can contain the new rates and the preceding
     // step's survival data. All records must match one complete rate set.
-    let mut history = points.history(written);
-    for previous in earlier {
-        if history.is_ok() {
-            break;
+    let mut history = points.history(source, origin.channels.as_deref());
+    if !rules.contact_switches() {
+        for previous in earlier {
+            if history.is_ok() {
+                break;
+            }
+            history = points.history(previous, None);
         }
-        history = points.history(previous);
     }
     let history = history?;
     let next_id = points.particles.len() as u64;
@@ -1024,6 +1037,10 @@ pub(super) fn import<'a>(
         bond_changes: Vec::new(),
         removal_order: Vec::new(),
     };
+    if rules.contact_switches() {
+        sim.validate_point_history(written)?;
+        sim.retire_disabled_contacts(Some(writer_id));
+    }
     if let Some(tail) = metadata {
         super::assembly::restore_ids(&mut sim, tail)?;
     }

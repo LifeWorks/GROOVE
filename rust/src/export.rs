@@ -27,7 +27,8 @@ impl Simulation<'_> {
     /// fixed multisite assemblies and explicit rod localization in a box,
     /// bulk growth and turnover with RX1 IDs, including a distinct sink,
     /// v15 multi-anchor populations with no retired IDs, two-site chains and rings in a box,
-    /// reversible point pairs in a box, on a plane or in a sphere, independent fixed
+    /// homogeneous soluble point state conversions, reversible point pairs
+    /// in a box, on a plane or in a sphere, independent fixed
     /// point or rigid populations with optional state changes and centered
     /// points with sources, sinks or parent creation in a box or sphere. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
@@ -331,6 +332,8 @@ impl Simulation<'_> {
         // cutoff row accepts a trailing writer and contact source (#236).
         if m.compartment.is_some() {
             self.write_rate_source(out)?;
+        } else if let Some(rules) = m.rules.pair.as_ref().filter(|r| r.contact_switches()) {
+            self.write_contact_source(out, rules)?;
         }
         writeln!(out)?;
         writeln!(

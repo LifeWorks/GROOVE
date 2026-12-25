@@ -1291,3 +1291,106 @@ fn serial_conversion_recovers_the_source_channel_counter_and_stream() {
         }
     }
 }
+
+#[test]
+fn contact_text_carries_the_writer_previous_rates_and_exact_source_channel() {
+    for off_rate in ["0", "199", "988.190000001"] {
+        let dir = points("state/reverse");
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "observeLabel = net\nend reactions",
+        );
+        let first = dir.0.join("first.inp");
+        let second = dir.0.join("second.inp");
+        fs::write(&first, contact_edit("B", "988.19", off_rate)).unwrap();
+        fs::write(&second, contact_edit("B", "988.19", "99.15")).unwrap();
+        let base = Model::load(dir.input()).unwrap();
+        let changed = Model::load_with_add(dir.input(), &first).unwrap();
+        let restored = Model::load_with_additions(dir.input(), &[&first, &second]).unwrap();
+        let mut source =
+            Simulation::with_coordinates(&base, 3, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let root = dir.0.join("base");
+        source.run_to_with_cpp(1, &root).unwrap();
+        let mut next = Simulation::restore(&changed, root.join("restart.rsdat")).unwrap();
+        let immediate = dir.0.join("immediate");
+        next.run_to_with_cpp(1, &immediate).unwrap();
+        for path in [&root, &immediate] {
+            let native = Simulation::restore(&restored, path.join("restart.rsdat")).unwrap();
+            let imported = Simulation::import_cpp_with_rng(
+                &restored,
+                path.join("restart.dat"),
+                path.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(native.snapshot(), imported.snapshot());
+        }
+        let mut again = Simulation::import_cpp_with_rng(
+            &changed,
+            immediate.join("restart.dat"),
+            immediate.join("rng_state"),
+        )
+        .unwrap();
+        assert_eq!(next.snapshot(), again.snapshot());
+        for _ in 1..10 {
+            next.step().unwrap();
+            again.step().unwrap();
+            assert_eq!(again.snapshot(), next.snapshot());
+        }
+        let raw = fs::read_to_string(root.join("restart.dat")).unwrap();
+        let marker = raw
+            .lines()
+            .find_map(|line| line.split_once(" PC1 ").map(|(_, value)| value))
+            .unwrap();
+        let original = marker.split_whitespace().collect::<Vec<_>>();
+        assert_eq!(&original[2..], &["1", "0"]);
+        let file = dir.0.join("plain.dat");
+        for replacement in [
+            "0 0 1 0".to_string(),
+            format!("{} {} 1 1", original[0], original[1]),
+            format!("{} {} 0", original[0], original[1]),
+        ] {
+            fs::write(&file, raw.replace(marker, &replacement)).unwrap();
+            assert!(
+                Simulation::import_cpp_with_rng(&restored, &file, root.join("rng_state")).is_err()
+            );
+        }
+        // Identical raw reaction lists occur both before and after
+        // the inactive interval. Only a marked or selected cut is unique.
+        fs::write(&file, raw.replace(&format!(" PC1 {marker}"), "")).unwrap();
+        assert!(matches!(
+            Simulation::import_cpp_with_rng(&restored, &file, root.join("rng_state")),
+            Err(message) if message.contains("--cpp-stage")
+        ));
+        let status = dir
+            .cmd()
+            .args([
+                "-f",
+                "short.inp",
+                "--import-cpp",
+                "plain.dat",
+                "--cpp-stage",
+                "0",
+                "--cpp-rng",
+                "base/rng_state",
+                "-a",
+                "first.inp",
+                "-a",
+                "second.inp",
+                "--until",
+                "1",
+                "--out",
+                "selected",
+            ])
+            .status()
+            .unwrap();
+        assert!(status.success());
+        assert_eq!(
+            Simulation::restore(&restored, root.join("restart.rsdat"))
+                .unwrap()
+                .snapshot(),
+            fs::read_to_string(dir.0.join("selected/restart.rsdat")).unwrap()
+        );
+    }
+}

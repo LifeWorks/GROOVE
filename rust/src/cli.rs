@@ -21,7 +21,7 @@ const HELP: &str =
   --finish-serial-add  Read with the specified placement mode, then resume ordinary motion
   --import-cpp    Import supported C++ points, bodies, assemblies, surfaces or compartments
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
-  --cpp-stage N   Rigid serial writer, 0 for the base model, count species and rate files only
+  --cpp-stage N   Rigid or contact writer, 0 for the base model, count species and rate files only
   --export-cpp    Write scheduled and final restarts for those serial C++ models
   --debug-force-assoc   Debug only. Select the first contact if it has positive probability
   --debug-force-dissoc  Debug only. Force implicit surface release

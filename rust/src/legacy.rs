@@ -399,6 +399,18 @@ impl<'a> Simulation<'a> {
     ) -> Result<Self> {
         let mut writer = None;
         if let Some(n) = stage {
+            if model
+                .rules
+                .pair
+                .as_ref()
+                .is_some_and(|r| r.contact_switches())
+            {
+                let versions = model.point_writer_ids();
+                let id = *versions
+                    .get(n)
+                    .ok_or_else(|| format!("--cpp-stage must be in 0..={}", versions.len() - 1))?;
+                return Self::read_serial(model, &read(path)?, rng, Some(id), mode);
+            }
             if !model.editable_assembly() && model.implicit.is_none() {
                 return Err(
                     "--cpp-stage requires an assembly with editable rates or implicit rods".into(),
@@ -491,7 +503,13 @@ impl<'a> Simulation<'a> {
         if mode == ImportMode::PointOrigin && types != model.templates.len() {
             return Err("serial point types disagree with --cpp-stage".into());
         }
-        let earlier = writer.map_or(types < model.templates.len(), |id| id != model.fingerprint);
+        let earlier = if model.rules.pair.is_some() {
+            // A point rate edit saves an earlier rule table with the
+            // same types. Only a batch actually changes the type count.
+            types < model.templates.len()
+        } else {
+            writer.map_or(types < model.templates.len(), |id| id != model.fingerprint)
+        };
         if (model.rod_assembly() || model.implicit.is_some()) && earlier {
             let parent = model
                 .before_add
@@ -827,6 +845,16 @@ impl<'a> Simulation<'a> {
             if sections.next().is_some() {
                 return Err("extra C++ restart sections".into());
             }
+            let selection = if mode == ImportMode::PointOrigin {
+                Some(model.fingerprint)
+            } else {
+                requested
+            };
+            let origin = contact::Origin::read(
+                parameter("rMaxLimit").unwrap_or_default(),
+                selection,
+                rules.contact_switches(),
+            )?;
             return pairs::import(
                 model,
                 rules,
@@ -834,7 +862,7 @@ impl<'a> Simulation<'a> {
                 rng,
                 (&counts[1..], transitions),
                 rows,
-                metadata,
+                (metadata, origin),
             );
         }
         let mut reactions = section("Reactions")?;

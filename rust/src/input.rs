@@ -1229,16 +1229,7 @@ impl Model {
         Ok(model)
     }
 
-    // Point rate changes store only their earlier rule tables. Recompile
-    // the writer on rank zero when a serial origin precedes later edits.
-    // Reconstructed history tables never identify a saved model.
-    pub(crate) fn point_writer(
-        &self,
-        path: &Path,
-        additions: &[impl AsRef<Path>],
-        native: Option<u64>,
-        stage: Option<usize>,
-    ) -> Result<Option<Self>> {
+    pub(crate) fn point_writer_ids(&self) -> Vec<u64> {
         let mut versions = Vec::new();
         for model in std::iter::successors(Some(self), |m| m.before_add.as_deref()) {
             versions.push(model.fingerprint);
@@ -1253,6 +1244,20 @@ impl Model {
             );
         }
         versions.reverse();
+        versions
+    }
+
+    // Point rate changes store only their earlier rule tables. Recompile
+    // the writer on rank zero when a serial origin precedes later edits.
+    // Reconstructed history tables never identify a saved model.
+    pub(crate) fn point_writer(
+        &self,
+        path: &Path,
+        additions: &[impl AsRef<Path>],
+        native: Option<u64>,
+        stage: Option<usize>,
+    ) -> Result<Option<Self>> {
+        let versions = self.point_writer_ids();
         let last = versions.len() - 1;
         let position = if let Some(writer) = native {
             versions

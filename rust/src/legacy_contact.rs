@@ -182,7 +182,19 @@ impl PairRules {
         distance: f64,
         weight: f64,
         survival: f64,
+        source: Option<usize>,
     ) -> Result<Option<Encounter>> {
+        if let Some(channel) = source {
+            let rule = self
+                .entries
+                .get(channel)
+                .ok_or("unknown PC1 contact source")?;
+            let event = rule.kernel.weighted(distance, weight)?;
+            if 1. - event.probability() != survival || self.history_source(a, b, event) != source {
+                return Err("inconsistent PC1 contact source".into());
+            }
+            return Ok(Some(event));
+        }
         let current = self.index(a, b);
         let mut found = None;
         for (i, r) in self.entries.iter().enumerate() {
@@ -217,5 +229,118 @@ impl PairRules {
             found = Some(retained);
         }
         found.ok_or_else(|| "invalid C++ contact survival".into())
+    }
+}
+
+// PC1 is on the ignored tail of the serial cutoff row. All encounters
+// in a step share one rate version, but each has its own input channel.
+#[derive(Default)]
+pub(super) struct Origin {
+    writer: Option<u64>,
+    history: Option<u64>,
+    pub channels: Option<Vec<usize>>,
+}
+
+impl Origin {
+    pub(super) fn read(row: &str, requested: Option<u64>, contact: bool) -> Result<Self> {
+        let Some((_, tail)) = row.split_once(" PC1 ") else {
+            return Ok(Self {
+                writer: requested,
+                ..Self::default()
+            });
+        };
+        if !contact {
+            return Err("unexpected PC1 contact version".into());
+        }
+        let bad = "invalid PC1 contact version";
+        let mut tokens = tail.split_whitespace();
+        let mut number = || tokens.next().and_then(|v| v.parse::<u64>().ok()).ok_or(bad);
+        let writer = number()?;
+        let history = number()?;
+        let count = number()?;
+        let channels = tokens.map(super::index).collect::<Result<Vec<_>>>()?;
+        if count != channels.len() as u64 {
+            return Err(bad.into());
+        }
+        if requested.is_some_and(|id| id != writer) {
+            return Err("--cpp-stage disagrees with PC1 writer".into());
+        }
+        Ok(Self {
+            writer: Some(writer),
+            history: Some(history),
+            channels: Some(channels),
+        })
+    }
+
+    pub(super) fn tables<'a>(
+        &self,
+        model: &'a Model,
+        records: &super::Rows<'_>,
+    ) -> Result<(u64, &'a PairRules, &'a PairRules)> {
+        let current = model.rules.pair.as_ref().expect("point model");
+        let versions = || {
+            std::iter::once((model.fingerprint, current, false)).chain(
+                model
+                    .before_rates
+                    .iter()
+                    .flat_map(|p| p.iter())
+                    .map(|p| (p.fingerprint, &p.rules, p.history_only)),
+            )
+        };
+        let mut matches = versions().filter(|&(id, r, history_only)| {
+            !history_only
+                && self.writer.is_none_or(|target| target == id)
+                && super::binary::check(super::Rows(records.0.clone()), &r.contact_records(model))
+                    .is_ok()
+        });
+        let (writer, table, _) = matches
+            .next()
+            .ok_or("C++ contact writer or reaction mismatch")?;
+        if matches.next().is_some() {
+            return Err("ambiguous contact rate history, supply --cpp-stage N".into());
+        }
+        let history = if let Some(source) = self.history {
+            versions()
+                .skip_while(|(id, _, _)| *id != writer)
+                .find(|(id, _, _)| *id == source)
+                .map(|(_, rules, _)| rules)
+                .ok_or("unknown PC1 contact history table")?
+        } else {
+            table
+        };
+        Ok((writer, table, history))
+    }
+}
+
+impl crate::Simulation<'_> {
+    pub(crate) fn write_contact_source(
+        &self,
+        out: &mut impl std::io::Write,
+        rules: &PairRules,
+    ) -> std::io::Result<()> {
+        let id = self.model.fingerprint;
+        let (source, table) = if self.history_matches(rules) {
+            (id, rules)
+        } else {
+            self.model
+                .before_rates
+                .iter()
+                .flat_map(|p| p.iter())
+                .find(|p| self.history_matches(&p.rules))
+                .map(|p| (p.fingerprint, &p.rules))
+                .ok_or_else(|| std::io::Error::other("unknown contact history table"))?
+        };
+        write!(out, " PC1 {id} {source} {}", self.history.len())?;
+        for (&(a, b), &event) in &self.history {
+            let channel = table
+                .history_source(
+                    &self.particles[self.slot(a)],
+                    &self.particles[self.slot(b)],
+                    event,
+                )
+                .ok_or_else(|| std::io::Error::other("missing contact source channel"))?;
+            write!(out, " {channel}")?;
+        }
+        Ok(())
     }
 }
