@@ -179,9 +179,12 @@ impl<'a> RankOutput<'a> {
             .filter(|_| t != 0 || self.labels.len() == 1)
         {
             write!(out, "{time}")?;
-            // As in the serial writer, suppress the switch baseline
-            // only for the initial one-label row. Shards retain it.
-            let initial = t == 0 && !m.initial_switches().is_empty();
+            // A mixed contact label starts its output at zero even if
+            // the first declaration initializes a live switch count.
+            // Independent sources and sinks report the initial live count.
+            let initial = t == 0
+                && run.rules.is_some_and(|r| r.0.contact_switches())
+                && !m.initial_switches().is_empty();
             for &n in self.labels.values() {
                 let value = if initial { 0 } else { n };
                 write!(out, ",{value}")?;
