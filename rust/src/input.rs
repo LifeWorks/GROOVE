@@ -1463,7 +1463,7 @@ impl Model {
         }
         if base.state_plane() {
             // This grammar requires the full anchor/adapter/coat prefix.
-            // Each new template must supply exactly one conversion and
+            // Each new template must supply one or more conversions and
             // one adapter link. The ordered prefix stays at its old indices.
             rows.extend(extra.reactions);
             let assembly = crate::site_rules::Assembly::localization(
@@ -2223,10 +2223,17 @@ impl Model {
     pub(crate) fn state_plane(&self) -> bool {
         self.explicit_network() && self.templates.len() >= 4
     }
-    /// A single catalyst's number of successful conversions follows from
-    /// the plane states. Several catalysts can use different labels.
+    /// The original one-conversion model recovers the observable from
+    /// product copies. A point can now visit several labeled states.
     pub(crate) fn tracks_plane_conversions(&self) -> bool {
-        self.templates.len() > 4 && self.state_plane()
+        self.state_plane()
+            && self.assembly.as_ref().is_some_and(|a| {
+                a.products
+                    .iter()
+                    .filter(|p| p.plane_target.is_some())
+                    .nth(1)
+                    .is_some()
+            })
     }
     pub(crate) fn explicit_network(&self) -> bool {
         self.surface_network() && self.reservoir().is_none()

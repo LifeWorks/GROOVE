@@ -1097,3 +1097,88 @@ fn plane_paths_can_branch_after_an_addition_but_cannot_merge_distinct_histories(
     let result = Model::load_with_add(tmp.input(), add);
     assert!(matches!(result, Err(e) if e.contains("ambiguous plane conversion history")));
 }
+
+fn one_catalyst_path(label: Option<&str>, plane_first: bool) -> Temp {
+    let tmp = state_plane::prepare("switch");
+    tmp.replace("pip2.mol", "head~U~P", "head~U~P~Q");
+    let original = fs::read_to_string(tmp.input()).unwrap();
+    let (before, tail) = original.split_once("### SYN - AP2 ###").unwrap();
+    let (_, template) = before.split_once("### SYN - PIP2 ###").unwrap();
+    let second = if plane_first {
+        "pip2(head~P) + syn(pi) -> pip2(head~Q) + syn(pi)"
+    } else {
+        "syn(pi) + pip2(head~P) -> syn(pi) + pip2(head~Q)"
+    };
+    let rule = template.replace(CHANGE, second).replace(
+        "observeLabel = pip2P",
+        &label.map_or_else(String::new, |s| format!("observeLabel = {s}")),
+    );
+    fs::write(
+        tmp.input(),
+        format!("{before}{rule}### SYN - AP2 ###{tail}"),
+    )
+    .unwrap();
+    tmp
+}
+
+#[test]
+fn one_catalyst_can_convert_two_successive_substrates() {
+    for (label, plane_first) in [
+        (Some("another"), false),
+        (Some("pip2P"), true),
+        (None, false),
+    ] {
+        let tmp = one_catalyst_path(label, plane_first);
+        let model = load(&tmp, &[]);
+        let cut = start(&tmp, 1);
+        assert_eq!(last_label(&cut, "pip2P"), 1);
+        let next = tmp.0.join("next");
+        let run = resume(&model, &cut, &next, 2);
+        assert_eq!(run.particle_states().next().unwrap().1, [2]);
+        assert_eq!(run.association_count(), 0);
+        let end = tmp.0.join("done");
+        let full = resume(&model, &next, &end, 10);
+        assert_eq!(
+            last_label(&end, "pip2P"),
+            if label == Some("pip2P") { 2 } else { 1 }
+        );
+        if label == Some("another") {
+            assert_eq!(last_label(&end, "another"), 1);
+        }
+        let direct = resume(&model, &cut, &tmp.0.join("direct"), 10);
+        assert!(direct.snapshot() == full.snapshot());
+    }
+}
+
+#[test]
+fn a_rate_edit_can_hold_just_the_second_conversion_on_one_catalyst() {
+    let tmp = one_catalyst_path(Some("another"), false);
+    let hold = write(
+        &tmp,
+        "hold",
+        "syn(pi) + pip2(head~P) -> syn(pi) + pip2(head~Q)\nonRate3Dka = 0",
+    );
+    let cut = start(&tmp, 1);
+    let model = load(&tmp, &[&hold]);
+    let out = tmp.0.join("held");
+    let held = resume(&model, &cut, &out, 3);
+    assert_eq!(held.particle_states().next().unwrap().1, [1]);
+    assert_eq!(last_label(&out, "another"), 0);
+    assert_eq!(last_label(&out, "pip2P"), 1);
+}
+
+#[test]
+fn one_catalyst_site_requires_distinct_sources_even_in_reverse_order() {
+    for plane_first in [false, true] {
+        let tmp = one_catalyst_path(Some("another"), plane_first);
+        let source = if plane_first {
+            "pip2(head~P) + syn(pi)"
+        } else {
+            "syn(pi) + pip2(head~P) ->"
+        };
+        tmp.replace("short.inp", source, &source.replace("head~P", "head~U"));
+        assert!(
+            matches!(Model::load(tmp.input()), Err(e) if e.contains("distinct explicit surface reactions"))
+        );
+    }
+}

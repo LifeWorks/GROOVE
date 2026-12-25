@@ -85,7 +85,14 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         p.plane_target = target;
         // A zero on-rate suspends this reaction. Keep the product
         // position so existing bonds can still dissociate after an edit.
-        if !p.rates[0].unconditional() || products.iter().any(|q| q.matches(p.kinds, p.sites)) {
+        // Rules with a common catalyst are disjoint when the free
+        // plane site has different source states. Require a unique
+        // action for each source even if the endpoint order changes.
+        if !p.rates[0].unconditional()
+            || products
+                .iter()
+                .any(|q| q.matches_states(p.kinds, p.sites, p.states))
+        {
             return Err("expected distinct explicit surface reactions".into());
         }
         let [a, b] = p.sites;
@@ -95,10 +102,10 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
                 arm = Some(a);
                 tips |= 1 << b;
             }
-            [k, 0] if k >= 3 && switch && catalysts[k - 3].0.is_none() => {
+            [k, 0] if k >= 3 && switch && catalysts[k - 3].0.is_none_or(|s| s == a) => {
                 catalysts[k - 3].0 = Some(a);
             }
-            [0, k] if k >= 3 && switch && catalysts[k - 3].0.is_none() => {
+            [0, k] if k >= 3 && switch && catalysts[k - 3].0.is_none_or(|s| s == b) => {
                 catalysts[k - 3].0 = Some(b);
             }
             [k, 1] if k >= 3 && catalysts[k - 3].1.is_none() => {
@@ -126,8 +133,9 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         }
     }
     // One anchor, three tip contacts, six unordered pairs among
-    // the three legs, plus a conversion and a bond per catalyst.
-    if products.len() != 10 + 2 * extra.len() {
+    // the three legs, plus one adapter bond per catalyst. The
+    // conversions were checked separately for each switching site.
+    if products.iter().filter(|p| p.plane_target.is_none()).count() != 10 + extra.len() {
         return Err("incomplete explicit surface network".into());
     }
     let base = rod.sites[anchor.ok_or("missing planar anchor")?].offset;

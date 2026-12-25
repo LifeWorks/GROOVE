@@ -220,8 +220,8 @@ impl Product {
         let (c, d) = product.split_once('.').ok_or("expected a bound pair")?;
         let (x, req1, label1, order1) = parse_end(a, c, templates)?;
         let (y, req2, label2, order2) = parse_end(b, d, templates)?;
-        // In the explicit network each catalyst has exactly one
-        // conversion. Its plane endpoint may be an intermediate state.
+        // A catalyst can act on different substrates at the same
+        // plane site, including an intermediate state.
         let plane_conversion = local
             && templates[0].planar
             && !templates[0].implicit
