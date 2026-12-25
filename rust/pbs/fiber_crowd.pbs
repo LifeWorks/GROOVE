@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-track2
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+ref="$PWD/target/pbs/316507.bcm11"
+grep -qx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" | sha256sum -c -
+cp "$ref/cpp" "$run/cpp"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{fiber_crowd.pbs,fiber_crowd.py,fiber_tracks.py,fiber_seams.py,fiber_seams.rs,site_switch.py} \
+    rust/tests/fixtures/fiber/competition rust/reports/9kr/protocol.md |tar -xf - -C "$run/source"
+cd "$run/source"
+mkdir -p rust/examples
+cp rust/pbs/fiber_seams.rs rust/examples/
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --locked --offline -j2 --example fiber_seams --bin nerdss-rs
+python3 -Bu rust/pbs/fiber_crowd.py
+sha256sum "$run"/{crowd,crowd_steps}.tsv
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
