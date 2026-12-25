@@ -21,10 +21,14 @@ def read(path):
 
 def unpack(kind):
     archive = Path("rust/reports/9tu")/kind
-    status = read(archive/"status.tsv")
     cases = [f"{kind}-{seed}" for seed in seeds]
+    return unpack_archive(archive, cases, inputs, reports)
+
+
+def unpack_archive(archive, cases, inputs, reports):
+    status = read(archive/"status.tsv")
     assert [r["case"] for r in status] == cases
-    assert all((r["exit"], r["steps"], r["reports"]) == ("0", "10", "5") for r in status)
+    assert all((r["exit"], r["steps"], r["reports"]) == ("0", "10", str(len(reports))) for r in status)
     files = inputs + ["DATA/"+name for name in reports] + [
         f"RESTARTS/{name}" for t in stages for name in (f"restart{t}.dat", f"rng_state{t}")]
     index = read(archive/"archive.tsv")
@@ -74,12 +78,16 @@ def history(work, active):
     return result
 
 
-def normalize(path):
+def normalize(path, particles=6):
     data = path.read_bytes().splitlines()
     if path.name == "trajectory.xyz":
-        if len(data) == 12*14:
-            assert data[-14:] == data[-28:-14]
-            data = data[:-14]
+        size = 2+2*particles
+        if len(data) == 12*size:
+            assert data[-size:] == data[-2*size:-size]
+            data = data[:-size]
+    elif path.name == "observables_time.dat" and len(data) == 12:
+        assert data[-1] == data[-2]
+        data.pop()
     elif path.name == "event_counters_time.dat":
         marks = [i for i, line in enumerate(data) if line.startswith(b"time (s):")]
         if len(marks) == 12:
