@@ -1,0 +1,33 @@
+Testing b51bae399af09741c9c5c4ef064bc776eff86683
+Driver 085d3dc0e5c1ccfb64fe7fe5e011e0e498eef36a
+n050
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.58s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.92s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.68s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.79s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust/pbs/rank_mixed.py", line 182, in <module>
+    main(sys.argv[2])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust/pbs/rank_mixed.py", line 166, in main
+    both = [check(folder/case,stage,case,out) for stage,folder in sources.items()]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust/pbs/rank_mixed.py", line 166, in <listcomp>
+    both = [check(folder/case,stage,case,out) for stage,folder in sources.items()]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust/pbs/rank_mixed.py", line 133, in check
+    records,series,details = observe(path,n,start,end,initial[:start])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354897.bcm11/source/rust/pbs/rank_mixed.py", line 70, in observe
+    assert len(obs)==len(frames)-int(start==0)
+AssertionError
+exit=1

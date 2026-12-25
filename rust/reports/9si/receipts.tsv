@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+354702	box	F	capybara	1	00:30:00	00:00:55	4	Fri Dec 25 12:37:09 2026	Fri Dec 25 12:38:09 2026
+354712	sphere	F	capybara	1	00:30:00	00:00:55	4	Fri Dec 25 12:37:19 2026	Fri Dec 25 12:38:18 2026
+354713	space	F	capybara	0	00:15:00	00:01:05	16	Fri Dec 25 12:37:27 2026	Fri Dec 25 12:38:37 2026
+354715	serial	F	zeke	0	00:25:00	00:03:10	4	Fri Dec 25 12:37:34 2026	Fri Dec 25 12:40:49 2026
+354717	functional	F	zeke	0	00:25:00	00:04:33	4	Fri Dec 25 12:37:41 2026	Fri Dec 25 12:42:18 2026

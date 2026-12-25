@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+355107	ar	capybara	n051	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355116	r	capybara	n051	112	select=1:ncpus=4:mpiprocs=4:mem=8gb

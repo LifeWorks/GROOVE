@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+354761	box	capybara	1	capybara	4	508	512	0	1	resource-match
+354761	box	capybara	1	zeke	1	180	192	0	4	resource-match
+354761	box	capybara	1	craven	3	316	384	0	2	resource-match
+354761	box	capybara	1	maggard	4	598	768	0	6	resource-match
+354761	box	capybara	1	kevlishvili	0	0	96	6	12	insufficient
+354763	sphere	capybara	1	capybara	4	504	512	0	2	resource-match
+354763	sphere	capybara	1	zeke	1	180	192	0	4	resource-match
+354763	sphere	capybara	1	craven	3	316	384	0	2	resource-match
+354763	sphere	capybara	1	maggard	4	598	768	0	6	resource-match
+354763	sphere	capybara	1	kevlishvili	0	0	96	6	12	insufficient

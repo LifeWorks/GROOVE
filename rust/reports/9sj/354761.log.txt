@@ -1,0 +1,45 @@
+Testing b51bae399af09741c9c5c4ef064bc776eff86683
+Driver bcc455dc389915725aa2e7058947c597942dd66d
+n049
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.28s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.52s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.23s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.50s
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+nerdss-rs-mpi: rank 0: checkpoint input mismatch
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust/pbs/rank_mixed.py", line 178, in <module>
+    main(sys.argv[2])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust/pbs/rank_mixed.py", line 162, in main
+    both = [check(folder/case,stage,case,out) for stage,folder in sources.items()]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust/pbs/rank_mixed.py", line 162, in <listcomp>
+    both = [check(folder/case,stage,case,out) for stage,folder in sources.items()]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust/pbs/rank_mixed.py", line 132, in check
+    path = invoke(src,name,args,end,n,threads,balance)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354761.bcm11/source/rust/pbs/rank_regions.py", line 49, in invoke
+    raise RuntimeError((name, rc))
+RuntimeError: ('native', 1)
+exit=1
