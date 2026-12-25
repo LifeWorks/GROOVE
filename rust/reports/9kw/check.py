@@ -91,7 +91,14 @@ def compare_snapshots(bundle, left, right, case, phase, output):
         tail = new[slot+1:]
         tail.remove(record)
         assert old[slot+1:] == tail
-        assert record.split()[:4] == ["0", "0", "1", "1"]
+        # The occupied c/q pair can point in either direction. Check the
+        # other two sites of those same particles in the saved encounter.
+        assert old[1].split()[6] == "1"
+        first, x, second, y = map(int, old[count+3].split())
+        assert (first, second) == (0, 1) and {x, y} == {0, 1}
+        assert list(map(int, record.split()[:4])) == [first, y, second, x]
+        mobility, separation, weight = map(float, record.split()[4:])
+        assert mobility == 40.71141889820825 and separation >= 0.729108 and weight == 1
         output.writerow([309, *case, phase, 0, 0, record])
 
 
