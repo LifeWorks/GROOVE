@@ -1,3 +1,4 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
 346867	prepare	F	craven	0	00:20:00	00:00:04	1	Fri Dec 25 01:30:55 2026	Fri Dec 25 01:31:04 2026
 346869	previous	F	zeke	1	00:20:00	00:00:06	1	Fri Dec 25 01:31:00 2026	Fri Dec 25 01:31:11 2026
+346964	first	F	zeke	0	00:20:00	00:00:04	1	Fri Dec 25 01:55:10 2026	Fri Dec 25 01:55:18 2026
