@@ -1,0 +1,10 @@
+Testing 308532c978c9fd731ef61319074a526981859e57
+n045
+Python 3.9.25
+  242 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343536.bcm11/integrals.tsv
+    7 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343536.bcm11/history.tsv
+  249 total
+8b802611e4c5b00dcfdf169fcccda345bbb3bb8ed6d0f2a15e4a40d2d7068177  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343536.bcm11/rows.zip
+32865cf89308348e772cd37c1c25e1929b5477ee695004cee965bbdb5331bce6  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343536.bcm11/integrals.tsv
+0ee0297652c8e8b45c94b876999a40b1c18208e2918937b2f819794e978a09f5  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343536.bcm11/history.tsv
+exit=0

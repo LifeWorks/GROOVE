@@ -6848,3 +6848,35 @@ qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER","$FLAGS",BATCH_REPLAY=
 Use `segments.tsv` and `components.tsv` from the producer. The replay
 writes `summary.tsv` for comparison with `reports/9ki/review/summary.tsv`.
 The parent directory's summary comes from the offline check.
+
+## Inner-wall reaction and transfer history
+
+The [reference](reports/9kj/protocol.md) has three competing particles
+inside the compartment. Three outside particles approach the surface.
+The [final visitor trace](reports/9ko/review/trace.tsv) verifies both
+proposal orders after a rejection. Inspect [the before and after
+comparisons](reports/9kp/archive/restarts.tsv) for native handoffs,
+both serial directions, last-place differences and #316.
+
+Run the archived comparison under PBS with the available queue in
+`QUEUE`. To regenerate the data, retain the numbered 316507 reference
+and use the same revision for all children. Use the wall job ID including
+the server suffix as `PARENT`. Wait for a successful parent before the
+four panels. Each panel covers two seeds at all three clearances.
+
+```bash
+qsub -q "$QUEUE" -v REVISION=8c4746fcccd0c901600fe76c1b71c9941ed96e28,REVIEW_CUTS=1 rust/pbs/wall_review.pbs
+rev=4744c39999d33881f883d8fd8db6e5e61bed0fb8
+ref=316507.bcm11
+qsub -q "$QUEUE" -v REVISION=$rev,REFERENCE_JOB=$ref,SUITE=multi_crossing rust/pbs/site_switch.pbs
+parent=$(qsub -q "$QUEUE" -v REVISION=$rev,REFERENCE_JOB=$ref,SUITE=wall_crossing rust/pbs/site_switch.pbs)
+for part in 0 1 2 3; do
+    qsub -q "$QUEUE" -W depend=afterok:"$parent" -v REVISION=$rev,REFERENCE_JOB=$ref,SUITE=wall_cuts,PARENT=$parent,WALL_PART=$part rust/pbs/site_switch.pbs
+done
+```
+
+Compare each `cuts.tsv` with the corresponding file under
+[9kp/review](reports/9kp/review/queue.tsv). Use `WALL_PART=0,WALL_IMPORTS=1`
+on a separate child to reproduce the first three cuts across all seeds.
+Use `rust/pbs/wall_trace.pbs` with the same `REVISION` and `PARENT` for
+the twelve proposal histories.

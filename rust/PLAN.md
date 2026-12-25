@@ -207,11 +207,16 @@ common revision. [9kf](reports/9kf/README.md) introduces sources and
 losses to fixed systems, including the #309 correction. Retain the
 [504 distributed segments](reports/9kg/README.md). After births and
 losses, keep [the v48 and tagged returns](reports/9kh/README.md) and
-[NRAM5](reports/9ki/README.md) on the next common revision. For M09
-check [binding by the inner wall](reports/9kj/protocol.md) together
-with concurrent transfers. Continue the
-original four #222 histories. The [third snapshot](reports/9jq/third/README.md)
-covers 172 new indices including the 111 from the second one.
+[NRAM5](reports/9ki/README.md) on the next common revision. Keep
+[9ko](reports/9ko/README.md) and [9kp](reports/9kp/README.md) for
+compartment joins, the ordinary sphere and all nine internal cuts.
+Retain the original 26 import errors at step 1. Check the pre-transfer
+contact survival before expiring it. Preserve three last-place fresh
+XYZ differences and 16 on import, plus the earlier #87 and #167 verdicts.
+Continue all 16 original returns for #222. The
+[fifth snapshot](reports/9jq/fifth/README.md) covers 241 new indices
+including [all 217 from the fourth](reports/9jq/fourth/README.md).
+Archive completed returns and generator streams independently of the grid.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding
