@@ -2,6 +2,7 @@
 import csv
 from itertools import product
 from math import hypot
+import os
 import shutil
 
 from compartment_residents import modes, setup as resident_edits
@@ -78,8 +79,9 @@ def verify(dest, ranks, start, end, kinds, pairs, active, data):
     return history
 
 
-def experiment(name, mode, writer, log):
-    folder = setup(name).rename(root/f"{name}-{mode}")
+def experiment(name, mode, writer, log, seed=123):
+    scene = name.split("-")[0]
+    folder = setup(scene).rename(root/f"{name}-{mode}")
     source = folder/"edits"
     batch, added = resident_edits(source, "cross", mode)
     for edit in batch+["inactive","active"]:
@@ -94,7 +96,7 @@ def experiment(name, mode, writer, log):
         kinds = original+"".join(k for k in "".join(extra) if k in "YZ")
         active = "inactive" not in edits or "active" in edits
         dest, n = run(folder, start, end, part, shape, workers, parent, edits,
-                      hierarchical=part == "advanced")
+                      hierarchical=part == "advanced", seed=seed)
         totals = metrics(dest, n, start, end, 6)
         data = validate(dest, n, start, end)
         data["transfers"] = verify(dest, n, start, end, kinds, pairs, active, data)
@@ -116,9 +118,9 @@ def experiment(name, mode, writer, log):
                 assert data[key][0] == full[key][0] and data[key][1:] == full[key][start-5:]
             for key in ("transfers","complexes"):
                 assert data[key] == subset(full[key], lambda t: t > start)
-        if name != "cross" and part in ("one","four"):
+        if scene != "cross" and part in ("one","four"):
             assert totals[1] == 2
-        if name != "cross" and part in ("direct","advanced"):
+        if scene != "cross" and part in ("direct","advanced"):
             assert totals[3] == 2
         saved[part] = data
         for row in data["transfers"]:
@@ -137,7 +139,12 @@ if __name__ == "__main__":
         out.writerow(keys+("ranks threads start end edits kinds regions associations cross releases "
                            "migrated migrated_linked replays rounds bytes bonds changes_wall").split()+list(fields))
         log.writerow(keys+"step id before after".split())
-        for name, mode in product(("cross", "close", "seam"), modes):
-            experiment(name, mode, out, log)
+        if os.environ.get("EXTRA_RESIDENT_SEEDS") == "1":
+            cases = [(f"cross-{s}", m, s)
+                     for s,m in product((1, 2, 7, 17, 832), ("residents", "inside", "joint"))]
+        else:
+            cases = [(n,m,123) for n,m in product(("cross", "close", "seam"), modes)]
+        for name, mode, seed in cases:
+            experiment(name, mode, out, log, seed)
             f.flush()
             g.flush()
