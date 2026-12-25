@@ -2,6 +2,7 @@
 //! the serial reaction and rigid-motion kernel independently. A proposed
 //! long jump can join two regions, in which case both are replayed from
 //! their original poses before either result is published.
+mod additions;
 mod output;
 mod piece;
 mod proposals;
@@ -61,7 +62,7 @@ type Regions = BTreeMap<u64, Vec<Piece>>;
 impl<'a> Assemblies<'a> {
     fn validate_model(model: &Model) -> Result<()> {
         if std::iter::successors(Some(model), |m| m.before_add.as_deref())
-            .any(|m| !m.fixed_bulk_assembly() || m.templates.len() != model.templates.len())
+            .any(|m| !m.fixed_bulk_assembly())
         {
             return Err("distributed rigid steps require fixed bulk templates".into());
         }
@@ -300,10 +301,14 @@ impl<'a> Assemblies<'a> {
     }
 
     fn collect_regions<E: Exchange + ?Sized>(&self, team: &mut E) -> Result<Regions> {
+        self.group_pieces(team, true)
+    }
+
+    fn group_pieces<E: Exchange + ?Sized>(&self, team: &mut E, motion: bool) -> Result<Regions> {
         let initial: Vec<_> = self
             .local
             .iter()
-            .map(|p| p.envelope(self.model, p.id(), true))
+            .map(|p| p.envelope(self.model, p.id(), motion))
             .collect();
         let labels = self.grid.contact_regions(team, &initial)?;
         self.send(

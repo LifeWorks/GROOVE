@@ -61,6 +61,10 @@ pub(super) fn assembly_seed(seed: u32, step: u64, id: u64) -> u32 {
     Stream::new(seed, step, id, 0, 0x7269676964).word() as u32
 }
 
+pub(super) fn added_body_seed(seed: u32, step: u64, id: u64, trial: u64) -> u32 {
+    Stream::new(seed, step, id, trial, 0x616464726967).word() as u32
+}
+
 impl Group {
     fn key(&self, index: usize) -> SiteKey {
         (self.members[index].kind, self.state(index))

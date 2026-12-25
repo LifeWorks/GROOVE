@@ -337,3 +337,133 @@ fn rigid_shards_resume_on_empty_and_rebalanced_owners() {
         }
     }
 }
+
+#[test]
+fn rigid_template_batches_preserve_parent_and_pending_rate_order_across_grids() {
+    use std::{fs, path::Path};
+    fn resume(
+        model: &Model,
+        shape: [usize; 3],
+        checkpoint: &Path,
+        output: &Path,
+        end: u64,
+    ) -> Vec<(u64, Vec<u8>)> {
+        let mut all = std::thread::scope(|scope| {
+            let mut workers = vec![];
+            for mut team in make_teams(shape.iter().product()) {
+                workers.push(scope.spawn(move || {
+                    let mut domain =
+                        Assemblies::resume(model, checkpoint, shape, &mut team).unwrap();
+                    domain.rebalance_hierarchical(&mut team).unwrap();
+                    while domain.iteration() < end {
+                        domain.step(&mut team).unwrap();
+                    }
+                    domain.save(&mut team, output).unwrap();
+                    domain.records().collect::<Vec<_>>()
+                }));
+            }
+            workers
+                .into_iter()
+                .flat_map(|h| h.join().unwrap())
+                .collect::<Vec<_>>()
+        });
+        all.sort();
+        all
+    }
+
+    for sphere in [false, true] {
+        let tmp = Temp::case("hetTrimer");
+        let input = include_str!("../fixtures/trimers/shared-cycle.inp");
+        let boundary = if sphere {
+            "isSphere=true\nsphereR=25"
+        } else {
+            "WaterBox=[45,45,45]"
+        };
+        fs::write(
+            tmp.input(),
+            input.replace("WaterBox = [321.47, 321.47, 321.47]", boundary),
+        )
+        .unwrap();
+        let (_, reaction) = input.split_once("A(a1) + B(b2) <-> ").unwrap();
+        let template = fs::read_to_string(tmp.0.join("B.mol")).unwrap();
+        let add = |name: &str, copies: usize| {
+            fs::write(
+                tmp.0.join(format!("{name}.mol")),
+                template.replace("Name = B", &format!("Name = {name}")),
+            )
+            .unwrap();
+            let path = tmp.0.join(format!("{name}.inp"));
+            let body = format!("start molecules\n{name} : {copies}\nend molecules\nstart reactions\nA(a1) + B(b2) <-> {reaction}");
+            fs::write(&path, body.replace("B(", &format!("{name}("))).unwrap();
+            path
+        };
+        let d = add("D", 6);
+        let e = add("E", 4);
+        let edit = |name: &str, on: &str| {
+            let path = tmp.0.join(name);
+            fs::write(&path,format!("start reactions\nA(a1) + B(b2) <-> A(a1!1).B(b2!1)\nonRate3Dka={on}\noffRatekb=1e9\nend reactions\n")).unwrap();
+            path
+        };
+        let hold = edit("hold", "0");
+        let active = edit("active", "1e7");
+        let base = Model::load(tmp.input()).unwrap();
+        let source =
+            Simulation::with_coordinates(&base, 123, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        let mut one = make_teams(1).pop().unwrap();
+        let mut parent =
+            Assemblies::from_simulation(&base, [1; 3], &mut one, 17, Some(&source)).unwrap();
+        parent.step(&mut one).unwrap();
+        let home = tmp.0.join("home");
+        parent.save(&mut one, &home).unwrap();
+        let file = home.join("manifest");
+        let old = parent.centers().collect::<Vec<_>>();
+        let bonds = parent.bonds().collect::<Vec<_>>();
+        for (index, files) in [[&d, &hold, &e, &active], [&hold, &d, &active, &e]]
+            .iter()
+            .enumerate()
+        {
+            let full = Model::load_with_additions(tmp.input(), files).unwrap();
+            let direct = Assemblies::resume(&full, &file, [1; 3], &mut one).unwrap();
+            assert_eq!(direct.centers().count(), 13);
+            assert_eq!(
+                direct
+                    .centers()
+                    .filter(|(id, _)| id.0 < 3)
+                    .collect::<Vec<_>>(),
+                old
+            );
+            assert_eq!(direct.bonds().collect::<Vec<_>>(), bonds);
+            let expected = direct.records().collect::<Vec<_>>();
+            let mut previous = file.clone();
+            for (i, grid) in [[2, 2, 1], [1, 2, 1], [3, 1, 1], [2, 1, 2]]
+                .into_iter()
+                .enumerate()
+            {
+                let stage = Model::load_with_additions(tmp.input(), &files[..=i]).unwrap();
+                let output = tmp.0.join(format!("batch-{index}-{i}"));
+                let rows = resume(&stage, grid, &previous, &output, 1);
+                previous = output.join("manifest");
+                assert!(Assemblies::resume(&base, &previous, [1; 3], &mut one).is_err());
+                if i == 3 {
+                    assert_eq!(rows, expected)
+                }
+            }
+            let reference = resume(
+                &full,
+                [1; 3],
+                &file,
+                &tmp.0.join(format!("direct-{index}")),
+                6,
+            );
+            let tail = resume(
+                &full,
+                [2, 2, 1],
+                &previous,
+                &tmp.0.join(format!("tail-{index}")),
+                6,
+            );
+            assert_eq!(reference, tail);
+        }
+    }
+}

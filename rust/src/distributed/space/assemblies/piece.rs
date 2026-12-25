@@ -32,6 +32,25 @@ fn endpoints(bytes: &mut &[u8]) -> Result<Key> {
 }
 
 impl Piece {
+    pub(super) fn added(particle: Particle, clock_count: usize, step: u64) -> Self {
+        Self {
+            order: vec![(0..particle.offsets.len()).collect()],
+            particles: vec![particle],
+            clocks: vec![step; clock_count],
+            ..Self::default()
+        }
+    }
+
+    pub(super) fn extend_clocks(&mut self, old: usize, new: usize, step: u64) {
+        if old != new {
+            let mut clocks = vec![step; self.particles.len() * new];
+            for (i, row) in clocks.chunks_exact_mut(new).enumerate() {
+                row[..old].copy_from_slice(&self.clocks[i * old..(i + 1) * old]);
+            }
+            self.clocks = clocks;
+        }
+    }
+
     pub fn has_history(&self) -> bool {
         !self.previous.is_empty()
     }
@@ -212,9 +231,8 @@ impl Piece {
     }
 }
 
-pub(super) fn simulation<'a>(
+pub(super) fn configuration<'a>(
     model: &'a Model,
-    history_model: &Model,
     step: u64,
     next_id: u64,
     seed: u32,
@@ -268,6 +286,18 @@ pub(super) fn simulation<'a>(
             }
         }
     }
+    Ok(sim)
+}
+
+pub(super) fn simulation<'a>(
+    model: &'a Model,
+    history_model: &Model,
+    step: u64,
+    next_id: u64,
+    seed: u32,
+    parts: &[Piece],
+) -> Result<Simulation<'a>> {
+    let mut sim = configuration(model, step, next_id, seed, parts)?;
     let rule = history_model.assembly.as_ref().unwrap();
     let edited = history_model.fingerprint != model.fingerprint;
     for h in parts.iter().flat_map(|p| &p.previous) {

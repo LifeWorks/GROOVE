@@ -146,7 +146,16 @@ impl<'a> Assemblies<'a> {
                 .and_then(|s| s.parse::<u64>().ok())
                 .ok_or("invalid rigid manifest")
         };
-        let writer = Self::rate_source(model, next()?)?;
+        let fingerprint = next()?;
+        let mut pending = Vec::new();
+        let mut writer = model;
+        while writer.fingerprint != fingerprint {
+            pending.push(writer);
+            writer = writer
+                .before_add
+                .as_deref()
+                .ok_or("incompatible rigid checkpoint prefix")?;
+        }
         if tag != Some(format!("NRAM{}", version(writer)).as_str()) || grid.ranks != team.size() {
             return Err("incompatible rigid checkpoint".into());
         }
@@ -161,7 +170,12 @@ impl<'a> Assemblies<'a> {
         };
         if old == 0
             || step > model.last_iteration()
-            || next_id != model.templates.iter().map(|t| t.copies as u64).sum::<u64>()
+            || next_id
+                != writer
+                    .templates
+                    .iter()
+                    .map(|t| t.copies as u64)
+                    .sum::<u64>()
         {
             return Err("wrong rigid checkpoint population or step".into());
         }
@@ -223,9 +237,17 @@ impl<'a> Assemblies<'a> {
             return Err("unexpected rigid manifest entry".into());
         }
         state.verify_ids(team, &parts)?;
-        state.model = model;
         state.local = state.redistribute(team, parts, step)?;
-        if writer.fingerprint != model.fingerprint {
+        let mut changed_rates = false;
+        for child in pending.into_iter().rev() {
+            if child.templates.len() > state.model.templates.len() {
+                state.append_templates(team, child)?;
+            } else {
+                state.model = child;
+                changed_rates = true;
+            }
+        }
+        if changed_rates {
             state.apply_rates(team)?;
         }
         Ok(state)
