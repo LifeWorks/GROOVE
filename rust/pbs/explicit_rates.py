@@ -160,7 +160,7 @@ def returned(folder, source, step, seed, begin=1):
     back.mkdir()
     for file in ("restart.dat", "rng_state"):
         shutil.copy(folder / source / file, back)
-    status = invoke(back, "cpp", [cpp, "-r", "restart.dat", "-s", seed])
+    status = invoke(back, "cpp", [cpp, "-r", "restart.dat", "-s", str(seed)])
     if status:
         return f"exit-{status}"
     ref = folder / "direct"
