@@ -671,6 +671,8 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 
 12 月 25 日 07:34 CST，9pa 的求解器和生产驱动固定为 `c8784b2ac791112439c9d98d45d93a3d12d8a158`，预检版本 `08c30fae92f7ce481b44a6d8b2ac3b96a5c8add9`。348642 通过，348643 重放 9oa 保留 #359。按 [9pa](reports/9pa/protocol.md) 及 [plan.tsv](reports/9pa/plan.tsv) 续交，先用 `python3 -B rust/tools/round_review.py 9pa --ledger --partial` 与 `qstat -u fengs` 核对已交作业。共 495 项，16 个预期非零，784 张表。
 
+12 月 25 日 07:43 CST，[9pm](reports/9pm/README.md) 已通过 348648–348650，保留 #393。`ce616c256782437627a93f82f3d8fc2a60312e08` 正在用驱动 `adaca60a17b2ccbc6a3d0db6df49e9d80475e4e9` 运行 [9pn](reports/9pn/protocol.md) 的 348652。用 `tail -n 8 target/pbs/348652.bcm11/job.log` 查看进度。第九轮仍固定 `c8784b2a`，9pm 属于下一版。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

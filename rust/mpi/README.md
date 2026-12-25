@@ -954,7 +954,7 @@ combine records from multiple original owners.
 
 ### Start independent domains from a serial point checkpoint
 
-For independent centered single-site points, choose
+For centered single-site points with or without dynamic pairs, choose
 one serial source and a new seed on PBS. The first two commands below
 are alternative starts. The third resumes the first on fewer ranks.
 
@@ -978,4 +978,12 @@ parent-driven births. At a positive step after possible removals, use
 native or serial text with RX1. Both preserve surviving IDs and the
 next unused ID, even with no surviving particles. Repartitioning
 keeps the cumulative counts from the serial prefix. A new manifest
-appears at each advance and at the endpoint.
+appears at each scheduled advance and at the endpoint.
+
+[9pm](../reports/9pm/README.md) extends this conversion to dynamic
+point dimers. The lower particle ID owns the complete dimer. Every
+free encounter travels with its lower endpoint, including the
+partner state and the previous reaction channel for a contact switch.
+Use the same unedited input on all workers. A fixed link has no
+dynamic pair rule and cannot be imported here. Keep deterministic
+workers for the serial random sequence and its release order.

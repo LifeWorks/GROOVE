@@ -553,6 +553,11 @@ verified the new reference set and the original #359 difference.
 Freeze solver, drivers and decisions while independent development
 continues.
 
+[9pm](reports/9pm/README.md) admits dynamic dimers and surviving
+encounters in serial point origins. Preserve [9pl](reports/9pl/README.md)
+and #393. Follow the eight network imports with [9pn](reports/9pn/protocol.md)
+and separate contact-state and removal cases.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

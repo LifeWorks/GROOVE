@@ -7737,3 +7737,11 @@ cursor, including the no-survivor case. Repeat [9pk](reports/9pk/README.md)
 to check all four models from both encodings at cuts 1, 3 and 6
 and both manifest layouts. Keep the cursor and incoming counters
 independent of the worker count.
+
+### Dynamic dimers from serial origins
+
+Follow [9pm](reports/9pm/README.md) to compare both serial encodings
+before and after a layout change. Check the two historical weights in
+the original history-3 file. At partial-5 verify both A–R and A–B
+product counts and all four ID pairs. Use [9pn](reports/9pn/protocol.md)
+for the extended original checkpoints.
