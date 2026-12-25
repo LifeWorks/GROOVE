@@ -1,0 +1,90 @@
+Testing 55d99d38bca2ff91d0670baf37b2d1157aa9b173
+Driver 55d99d38bca2ff91d0670baf37b2d1157aa9b173
+n048
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/counted: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/sphere-cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/sphere-counted: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/sphere-geometry: OK
+box convert 1 ok
+box convert 2 ok
+box convert 3 ok
+box convert 4 ok
+box reverse 1 ok
+box reverse 2 ok
+box reverse 3 ok
+box reverse 4 ok
+box back 1 ok
+box back 2 ok
+box back 3 ok
+box back 4 ok
+box zero-back 1 ok
+box zero-back 2 ok
+box zero-back 3 ok
+box zero-back 4 ok
+box equal-back 1 ok
+box equal-back 2 ok
+box equal-back 3 ok
+box equal-back 4 ok
+box swap 1 ok
+box swap 2 ok
+box swap 3 ok
+box swap 4 ok
+box separated 1 ok
+box separated 2 ok
+box separated 3 ok
+box separated 4 ok
+box unequal 1 ok
+box unequal 2 ok
+box unequal 3 ok
+box unequal 4 ok
+box swap-separated 1 ok
+box swap-separated 2 ok
+box swap-separated 3 ok
+box swap-separated 4 ok
+box weighted 1 ok
+box weighted 2 ok
+box weighted 3 ok
+box weighted 4 ok
+sphere convert 1 ok
+sphere convert 2 ok
+sphere convert 3 ok
+sphere convert 4 ok
+sphere reverse 1 ok
+sphere reverse 2 ok
+sphere reverse 3 ok
+sphere reverse 4 ok
+sphere back 1 ok
+sphere back 2 ok
+sphere back 3 ok
+sphere back 4 ok
+sphere zero-back 1 ok
+sphere zero-back 2 ok
+sphere zero-back 3 ok
+sphere zero-back 4 ok
+sphere equal-back 1 ok
+sphere equal-back 2 ok
+sphere equal-back 3 ok
+sphere equal-back 4 ok
+sphere swap 1 ok
+sphere swap 2 ok
+sphere swap 3 ok
+sphere swap 4 ok
+sphere separated 1 ok
+sphere separated 2 ok
+sphere separated 3 ok
+sphere separated 4 ok
+sphere unequal 1 ok
+sphere unequal 2 ok
+sphere unequal 3 ok
+sphere unequal 4 ok
+sphere swap-separated 1 ok
+sphere swap-separated 2 ok
+sphere swap-separated 3 ok
+sphere swap-separated 4 ok
+sphere weighted 1 ok
+sphere weighted 2 ok
+sphere weighted 3 ok
+sphere weighted 4 ok
+exit=0
