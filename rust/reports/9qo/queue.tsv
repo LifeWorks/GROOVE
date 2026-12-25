@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349245	stock	capybara	rust/pbs/plane_origin_capture.pbs	REVISION=ec865b8894d24325ef20b509725987a9216ec1e0
