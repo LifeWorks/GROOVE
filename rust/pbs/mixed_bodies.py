@@ -98,13 +98,20 @@ def name(target, mode, seed, sink=None):
 
 
 def run(target, mode, seed, save_all=False, sink=None):
-    d, mix, _, _ = prepare(root/name(target, mode, seed, sink), target, mode, sphere, True, sink=sink)
+    multiple = os.environ.get("MANY_SINKS") == "1"
+    folder = root/name(target, mode, seed, sink)
+    if multiple:
+        import many_sinks
+        d, mix, _ = many_sinks.prepare(folder,target,mode,sphere,True)
+    else:
+        d, mix, _, _ = prepare(folder, target, mode, sphere, True, sink=sink)
     start, opts = ["-c", "coords"], ["--serial-neighbors"]
     args = ["-f", "model.inp", "-s", str(seed), *start]
     flags = ["--export-cpp"] if save_all else []
     invoke(d, "rust", [rust, *args, *opts, *flags, "--out", "rs"])
     header, rows = counts(d/"rs")
-    result = list(validate(d/"rs", mix, mode, rows))
+    result = list(many_sinks.validate(d/"rs", mix, rows, identities) if multiple
+                  else validate(d/"rs", mix, mode, rows))
     reference = not sphere or mode == "birth"
     status = invoke(d, "cpp", [executable, *args], False) if reference else "na"
     checks = ["na"]*4
@@ -160,6 +167,10 @@ if __name__ == "__main__":
         types = [(i,j) for i in range(3) for j in range(3) if i != j] if separate else [
             (i,None) for i in range(3)]
         schedules = ("replace","state") if separate else ("birth","empty","replace","state")
+        if os.getenv("MANY_SINKS") == "1":
+            from many_sinks import scenarios
+            assert not separate
+            schedules = scenarios
         for (target,sink), mode, seed in product(types, schedules, (1,17,123,832)):
             prefix = [target, sink] if separate else [target]
             print(*prefix, mode, seed)

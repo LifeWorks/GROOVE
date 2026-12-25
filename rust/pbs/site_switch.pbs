@@ -69,12 +69,14 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
     fi
     for unit in "${units[@]}"; do sha256sum "$run/reference/$source_dir/$unit"; done
 elif [[ -n ${BRIDGE_REFERENCE:-} ]]; then
-    [[ ( $SUITE == stateless_turnover || $SUITE == turnover_order ) && ${BODY_VOLUME:-box} == box ]]
+    [[ ( $SUITE == stateless_turnover || $SUITE == turnover_order || $SUITE == mixed_bodies ) && ${BODY_VOLUME:-box} == box ]]
     [[ $BRIDGE_REFERENCE =~ ^[0-9]+\.bcm11$ ]]
     bridge="$PWD/target/pbs/$BRIDGE_REFERENCE"
     grep -qx 'exit=0' "$bridge/job.log"
-    grep -F "  $bridge/standard-cpp" "$bridge/job.log" | sha256sum -c -
-    cp "$bridge/standard-cpp" "$run/cpp"
+    variant=${BRIDGE_VARIANT:-standard}
+    [[ $variant == standard || $variant == diagnostic ]]
+    grep -F "  $bridge/$variant-cpp" "$bridge/job.log" | sha256sum -c -
+    cp "$bridge/$variant-cpp" "$run/cpp"
 elif [[ ${REBUILD_RELEASE:-0} == 1 ]]; then
     unit=src/reactions/check_for_unimolecular_reactions_population.cpp
     grep -F "  $ref/reference/$unit" "$ref/job.log" | sha256sum -c -
@@ -151,7 +153,9 @@ case "${SUITE:-sites}" in
         rust/tests/fixtures/sphere_assembly/seven.inp sample_inputs/VALIDATE_SUITE/clathrin/clat.mol rust/reports/9jm/protocol.md);;
     mixed_bodies) driver=mixed_bodies
         inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies}.py rust/reports/9jj/protocol.md)
-        if [[ ${SEPARATE_BODIES:-0} == 1 ]]; then
+        if [[ ${MANY_SINKS:-0} == 1 ]]; then
+            inputs+=(rust/pbs/many_sinks.py rust/reports/9jz/protocol.md)
+        elif [[ ${SEPARATE_BODIES:-0} == 1 ]]; then
             inputs+=(rust/reports/9jt/protocol.md)
         fi;;
     turnover_order) driver=turnover_order; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover,stateless_turnover,turnover_order,turnover_bridge}.py rust/reports/9jh/order/{bridge.tsv,protocol.md});;
