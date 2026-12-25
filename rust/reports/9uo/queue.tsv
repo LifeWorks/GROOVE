@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+361395	bindings	capybara	rust/pbs/site_switch.pbs	REVISION=526c30a677871102e3889c76d7d3ffdaa01b0af1,DRIVER=866eab700301042e265b62a90d054d714d957afa,SUITE=compartment_bindings,REFERENCE_JOB=316507.bcm11

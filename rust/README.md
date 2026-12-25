@@ -2154,9 +2154,14 @@ exchanges that leave the population count unchanged.
 
 Restarting the [six-type input](tests/fixtures/compartment/partners/model.inp)
 with `-a residents.add -a passage.add` adds J and T and then F and E.
-Keep their `.mol` files beside the respective addition. Each new
-binding must involve a new template and connect particles on the same
-side. A new transfer can connect two unpaired residents, introduce
+Keep their `.mol` files beside the respective addition. A new binding
+must connect particles on the same side. It can also join [existing
+types](reports/9un/README.md). Supply both rates, `sigma`, normals,
+angles and other geometry as for the original input. To change rates
+of a previous product, use a separate rate edit. See the
+[serial](reports/9uo/README.md) and [MPI](reports/9up/README.md)
+examples with new CO and DI bonds.
+A new transfer can connect two unpaired residents, introduce
 one opposite-side template, or introduce both templates together.
 For example, to connect the original exterior O and interior I, use
 a reaction-only addition with the matching site and both rates.

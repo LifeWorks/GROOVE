@@ -868,6 +868,25 @@ Next cover binding between residents added by a reaction-only edit
 and independent reverse-index controls. Keep #208, #222, the seven
 earlier changed decisions and all P0–P11 work in scope.
 
+**Twelfth frozen run and current changes, Dec 25.**
+[9ta](reports/9ta/README.md) completed all 555 planned exits and
+879 tables. Preserve both strict failures. [9us](reports/9us/README.md)
+and [9ut](reports/9ut/README.md) verify all three worker changes
+from the original declaration order. Use these three verified
+references for the next round. Keep #208 at 27/28 and maintain
+the [full P0–P11 index](reports/9ta/priorities.tsv).
+
+[9um](reports/9um/README.md) covers both original resident slots.
+[9un](reports/9un/README.md) through [9up](reports/9up/README.md)
+cover reaction-only additions for same-side binding, including
+16 cross-owner events. [9uq](reports/9uq/README.md) and
+[9ur](reports/9ur/README.md) isolate #436. Preserve 48 sub-radius
+stock frames across both reverse indices and template orders.
+Include the new resident panels and the 960 frames at the next
+freeze. Next extend additions to existing rigid partners outside a
+compartment. Continue dynamic ownership, cross-language handoffs,
+P11, #101 and #222 with all original limits.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

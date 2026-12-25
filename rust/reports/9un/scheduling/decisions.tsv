@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+361278	serial	capybara	1	capybara	4	494	512	0	6	resource-match
+361278	serial	capybara	1	zeke	1	182	192	0	4	resource-match
+361278	serial	capybara	1	craven	3	320	384	0	1	resource-match
+361278	serial	capybara	1	maggard	4	588	768	0	8	resource-match
+361278	serial	capybara	1	kevlishvili	0	0	96	6	12	insufficient
+361283	functional	capybara	1	capybara	4	486	512	0	8	resource-match
+361283	functional	capybara	1	zeke	1	182	192	0	5	resource-match
+361283	functional	capybara	1	craven	3	320	384	0	1	resource-match
+361283	functional	capybara	1	maggard	4	588	768	0	8	resource-match
+361283	functional	capybara	1	kevlishvili	0	0	96	6	11	insufficient

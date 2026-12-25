@@ -898,6 +898,29 @@ tail -n 8 rust/reports/9ta/queue.tsv
 继续按 `python3 -B rust/tools/round_review.py 9ta --ledger --partial`
 核对新提交及待提交项目，保留 361134 和既有尝试。
 
+### 12 月 25 日 15:56 CST
+
+[9ta](reports/9ta/README.md) 已封存，勿再提交其中的生产任务。
+求解器 `22a1bed5`，完整核对 `edc2fb6a`，独立重放 `f9f3ae9c`。
+复核与重放均返回 1，三张表的独立验证见 361721、361730。下一轮
+引用 `rust/reports/9us/{sphere,population_box,population_sphere}.tsv`，
+保留旧判定和 #437。在根目录执行
+
+```sh
+git log -1 --format=%H
+python3 -B rust/tools/round_review.py 9ta --ledger
+python3 -B rust/tools/round_priorities.py 9ta --check
+python3 -B rust/tools/feature_matrix.py --check
+for s in 9um 9up 9ur; do
+    python3 -B rust/reports/$s/check.py | diff -u rust/reports/$s/summary.tsv -
+done
+cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
+```
+
+最新功能 `526c30a6`，361278、361283、361395、361426、361545 通过。
+361487 原版归档在 9uq。继续无隔室同侧反应追加、P0–P11、#101、
+#208、#222，#98 和 #102 留到重写后。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

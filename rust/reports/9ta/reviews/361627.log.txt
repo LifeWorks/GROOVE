@@ -1,0 +1,34 @@
+Review f9f3ae9c64f93dc742bb06b7f31135ab5cf4ffd3 9ta replay
+n049
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.258s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7 555 planned jobs
+21 test counts verified from candidate test names
+Delta archive 16224327 bytes
+tmp2gr3gktn 1980 files, 1563 unique, 879 tables, 191232125 table bytes, 31273461 archive bytes
+Review 359584 point_workers_sphere ['workers.tsv'] tests 0 0
+Review 359873 point_workers_population_box ['workers.tsv'] tests 0 0
+Review 359878 point_workers_population_sphere ['workers.tsv'] tests 0 0
+555 finished, 879 tables, 3 changed outcomes, 23 nonzero receipts
+519 new or updated tables, 54 different from 9ig
+3 interrupted launches, 9 artifacts, 3 partial tables
+Reactive profiles reproduced
+358641 rigid profile verified, 4 raw tables, 12 series
+358866 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+Review changed results: ['point_workers_sphere', 'point_workers_population_box', 'point_workers_population_sphere']
+exit=1

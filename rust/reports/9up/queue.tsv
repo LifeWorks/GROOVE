@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+361426	bindings	capybara	rust/pbs/domain_assemblies.pbs	REVISION=526c30a677871102e3889c76d7d3ffdaa01b0af1,DRIVER=a3793b91d54013295d2cc52861a228a0d897aca3,REGION_PASSAGES=1,PASSAGE_RESIDENTS=1,RESIDENT_BINDINGS=1

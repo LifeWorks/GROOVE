@@ -8159,3 +8159,21 @@ For a short check of the archived decisions run
 python3 -B rust/reports/9ui/check.py | diff -u rust/reports/9ui/summary.tsv -
 python3 -B rust/reports/9ul/check.py | diff -u rust/reports/9ul/summary.tsv -
 ```
+
+### Twelfth common regression and worker ID replay
+
+See [9ta](reports/9ta/README.md) for the two-node profiles and the
+expected strict exit. Run the [9ut Git replay](reports/9ut/README.md)
+separately to verify the three changed tables. For added bindings
+use [9uo](reports/9uo/queue.tsv) and [9up](reports/9up/queue.tsv).
+For both directions of the product-side control use the pinned
+[9uq capture](reports/9uq/queue.tsv) followed by the [9ur run](reports/9ur/queue.tsv).
+Check the stored paths without starting new simulations with
+
+```sh
+python3 -B rust/tools/round_priorities.py 9ta --check
+python3 -B rust/reports/9um/check.py | diff -u rust/reports/9um/summary.tsv -
+python3 -B rust/reports/9up/check.py | diff -u rust/reports/9up/summary.tsv -
+python3 -B rust/reports/9ur/check.py | diff -u rust/reports/9ur/summary.tsv -
+cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
+```

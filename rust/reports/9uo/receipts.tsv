@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+361395	bindings	F	capybara	0	00:10:00	00:01:32	2	Fri Dec 25 15:43:19 2026	Fri Dec 25 15:44:57 2026

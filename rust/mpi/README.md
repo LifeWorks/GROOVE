@@ -1245,3 +1245,11 @@ reconstructs every wall crossing by particle ID and verifies all
 six identities in the merged regions. [9ui](../reports/9ui/README.md)
 checks the free, catalytic and contact rate histories across owner
 changes, including the case with a bond before the first edit.
+
+A restart can also add same-side bindings between two existing
+compartment types. [9up](../reports/9up/README.md) covers a full
+addition or two separate additions, before any step and with
+occupied sites at step one. [9ta](../reports/9ta/README.md) gives
+the P7–P11 profiles for the preceding common solver. The three
+changed worker digests concern serial absolute reaction numbers.
+[9ut](../reports/9ut/README.md) replays their independent check.

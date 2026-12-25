@@ -1,0 +1,540 @@
+Testing 526c30a677871102e3889c76d7d3ffdaa01b0af1
+Driver a3793b91d54013295d2cc52861a228a0d897aca3
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361426.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361426.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.37s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361426.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361426.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.27s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361426.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.59s
+old-joint one 1x1x1 1 0 1
+old joint one 0
+old-joint four 2x2x1 1 0 1
+old joint four 0
+old-joint half 1x1x2 2 1 1
+old joint half 0
+old-joint both 1x3x1 1 1 1
+old joint both 0
+old-joint begin 1x1x1 1 1 3
+old joint begin 0
+old-joint split 2x2x1 1 1 3
+old joint split 0
+old-joint stop 2x1x1 2 3 3
+old joint stop 0
+old-joint quiet 1x1x1 1 3 6
+old joint quiet 0
+old-joint held_many 1x1x3 1 3 6
+old joint held_many 0
+old-joint open 1x2x1 2 6 6
+old joint open 0
+old-joint direct 1x1x1 1 6 10
+old joint direct 2
+old-joint advanced 2x1x2 1 6 10
+old joint advanced 2
+old-joint tail 1x3x1 1 8 10
+old joint tail 2
+old-inner one 1x1x1 1 0 1
+old inner one 0
+old-inner four 2x2x1 1 0 1
+old inner four 0
+old-inner half 1x1x2 2 1 1
+old inner half 0
+old-inner both 1x3x1 1 1 1
+old inner both 0
+old-inner begin 1x1x1 1 1 3
+old inner begin 0
+old-inner split 2x2x1 1 1 3
+old inner split 0
+old-inner stop 2x1x1 2 3 3
+old inner stop 0
+old-inner quiet 1x1x1 1 3 6
+old inner quiet 0
+old-inner held_many 1x1x3 1 3 6
+old inner held_many 0
+old-inner open 1x2x1 2 6 6
+old inner open 0
+old-inner direct 1x1x1 1 6 10
+old inner direct 2
+old-inner advanced 2x1x2 1 6 10
+old inner advanced 2
+old-inner tail 1x3x1 1 8 10
+old inner tail 2
+old-outer one 1x1x1 1 0 1
+old outer one 0
+old-outer four 2x2x1 1 0 1
+old outer four 0
+old-outer half 1x1x2 2 1 1
+old outer half 0
+old-outer both 1x3x1 1 1 1
+old outer both 0
+old-outer begin 1x1x1 1 1 3
+old outer begin 0
+old-outer split 2x2x1 1 1 3
+old outer split 0
+old-outer stop 2x1x1 2 3 3
+old outer stop 0
+old-outer quiet 1x1x1 1 3 6
+old outer quiet 0
+old-outer held_many 1x1x3 1 3 6
+old outer held_many 0
+old-outer open 1x2x1 2 6 6
+old outer open 0
+old-outer direct 1x1x1 1 6 10
+old outer direct 2
+old-outer advanced 2x1x2 1 6 10
+old outer advanced 2
+old-outer tail 1x3x1 1 8 10
+old outer tail 2
+old-linked one 1x1x1 1 0 1
+old linked one 0
+old-linked four 2x2x1 1 0 1
+old linked four 0
+old-linked half 1x1x2 2 1 1
+old linked half 0
+old-linked both 1x3x1 1 1 1
+old linked both 0
+old-linked begin 1x1x1 1 1 3
+old linked begin 0
+old-linked split 2x2x1 1 1 3
+old linked split 0
+old-linked stop 2x1x1 2 3 3
+old linked stop 0
+old-linked quiet 1x1x1 1 3 6
+old linked quiet 0
+old-linked held_many 1x1x3 1 3 6
+old linked held_many 0
+old-linked open 1x2x1 2 6 6
+old linked open 0
+old-linked direct 1x1x1 1 6 10
+old linked direct 2
+old-linked advanced 2x1x2 1 6 10
+old linked advanced 2
+old-linked tail 1x3x1 1 8 10
+old linked tail 2
+seam-joint one 1x1x1 1 0 1
+seam joint one 0
+seam-joint four 2x2x1 1 0 1
+seam joint four 0
+seam-joint half 1x1x2 2 1 1
+seam joint half 0
+seam-joint both 1x3x1 1 1 1
+seam joint both 0
+seam-joint begin 1x1x1 1 1 3
+seam joint begin 0
+seam-joint split 2x2x1 1 1 3
+seam joint split 0
+seam-joint stop 2x1x1 2 3 3
+seam joint stop 0
+seam-joint quiet 1x1x1 1 3 6
+seam joint quiet 0
+seam-joint held_many 1x1x3 1 3 6
+seam joint held_many 0
+seam-joint open 1x2x1 2 6 6
+seam joint open 0
+seam-joint direct 1x1x1 1 6 10
+seam joint direct 2
+seam-joint advanced 2x1x2 1 6 10
+seam joint advanced 2
+seam-joint tail 1x3x1 1 8 10
+seam joint tail 2
+seam-inner one 1x1x1 1 0 1
+seam inner one 0
+seam-inner four 2x2x1 1 0 1
+seam inner four 0
+seam-inner half 1x1x2 2 1 1
+seam inner half 0
+seam-inner both 1x3x1 1 1 1
+seam inner both 0
+seam-inner begin 1x1x1 1 1 3
+seam inner begin 0
+seam-inner split 2x2x1 1 1 3
+seam inner split 0
+seam-inner stop 2x1x1 2 3 3
+seam inner stop 0
+seam-inner quiet 1x1x1 1 3 6
+seam inner quiet 0
+seam-inner held_many 1x1x3 1 3 6
+seam inner held_many 0
+seam-inner open 1x2x1 2 6 6
+seam inner open 0
+seam-inner direct 1x1x1 1 6 10
+seam inner direct 2
+seam-inner advanced 2x1x2 1 6 10
+seam inner advanced 2
+seam-inner tail 1x3x1 1 8 10
+seam inner tail 2
+seam-outer one 1x1x1 1 0 1
+seam outer one 0
+seam-outer four 2x2x1 1 0 1
+seam outer four 0
+seam-outer half 1x1x2 2 1 1
+seam outer half 0
+seam-outer both 1x3x1 1 1 1
+seam outer both 0
+seam-outer begin 1x1x1 1 1 3
+seam outer begin 0
+seam-outer split 2x2x1 1 1 3
+seam outer split 0
+seam-outer stop 2x1x1 2 3 3
+seam outer stop 0
+seam-outer quiet 1x1x1 1 3 6
+seam outer quiet 0
+seam-outer held_many 1x1x3 1 3 6
+seam outer held_many 0
+seam-outer open 1x2x1 2 6 6
+seam outer open 0
+seam-outer direct 1x1x1 1 6 10
+seam outer direct 2
+seam-outer advanced 2x1x2 1 6 10
+seam outer advanced 2
+seam-outer tail 1x3x1 1 8 10
+seam outer tail 2
+seam-linked one 1x1x1 1 0 1
+seam linked one 0
+seam-linked four 2x2x1 1 0 1
+seam linked four 0
+seam-linked half 1x1x2 2 1 1
+seam linked half 0
+seam-linked both 1x3x1 1 1 1
+seam linked both 0
+seam-linked begin 1x1x1 1 1 3
+seam linked begin 0
+seam-linked split 2x2x1 1 1 3
+seam linked split 0
+seam-linked stop 2x1x1 2 3 3
+seam linked stop 0
+seam-linked quiet 1x1x1 1 3 6
+seam linked quiet 0
+seam-linked held_many 1x1x3 1 3 6
+seam linked held_many 0
+seam-linked open 1x2x1 2 6 6
+seam linked open 0
+seam-linked direct 1x1x1 1 6 10
+seam linked direct 2
+seam-linked advanced 2x1x2 1 6 10
+seam linked advanced 2
+seam-linked tail 1x3x1 1 8 10
+seam linked tail 2
+new-joint one 1x1x1 1 0 0
+new joint one 0
+new-joint four 2x2x1 1 0 0
+new joint four 0
+new-joint half 1x1x2 2 0 0
+new joint half 0
+new-joint both 1x3x1 1 0 0
+new joint both 0
+new-joint begin 1x1x1 1 0 3
+new joint begin 1
+new-joint split 2x2x1 1 0 3
+new joint split 1
+new-joint stop 2x1x1 2 3 3
+new joint stop 0
+new-joint quiet 1x1x1 1 3 6
+new joint quiet 0
+new-joint held_many 1x1x3 1 3 6
+new joint held_many 0
+new-joint open 1x2x1 2 6 6
+new joint open 0
+new-joint direct 1x1x1 1 6 10
+new joint direct 0
+new-joint advanced 2x1x2 1 6 10
+new joint advanced 0
+new-joint tail 1x3x1 1 8 10
+new joint tail 0
+new-inner one 1x1x1 1 0 0
+new inner one 0
+new-inner four 2x2x1 1 0 0
+new inner four 0
+new-inner half 1x1x2 2 0 0
+new inner half 0
+new-inner both 1x3x1 1 0 0
+new inner both 0
+new-inner begin 1x1x1 1 0 3
+new inner begin 1
+new-inner split 2x2x1 1 0 3
+new inner split 1
+new-inner stop 2x1x1 2 3 3
+new inner stop 0
+new-inner quiet 1x1x1 1 3 6
+new inner quiet 0
+new-inner held_many 1x1x3 1 3 6
+new inner held_many 0
+new-inner open 1x2x1 2 6 6
+new inner open 0
+new-inner direct 1x1x1 1 6 10
+new inner direct 0
+new-inner advanced 2x1x2 1 6 10
+new inner advanced 0
+new-inner tail 1x3x1 1 8 10
+new inner tail 0
+new-outer one 1x1x1 1 0 0
+new outer one 0
+new-outer four 2x2x1 1 0 0
+new outer four 0
+new-outer half 1x1x2 2 0 0
+new outer half 0
+new-outer both 1x3x1 1 0 0
+new outer both 0
+new-outer begin 1x1x1 1 0 3
+new outer begin 1
+new-outer split 2x2x1 1 0 3
+new outer split 1
+new-outer stop 2x1x1 2 3 3
+new outer stop 0
+new-outer quiet 1x1x1 1 3 6
+new outer quiet 0
+new-outer held_many 1x1x3 1 3 6
+new outer held_many 0
+new-outer open 1x2x1 2 6 6
+new outer open 0
+new-outer direct 1x1x1 1 6 10
+new outer direct 0
+new-outer advanced 2x1x2 1 6 10
+new outer advanced 0
+new-outer tail 1x3x1 1 8 10
+new outer tail 0
+new-linked one 1x1x1 1 0 0
+new linked one 0
+new-linked four 2x2x1 1 0 0
+new linked four 0
+new-linked half 1x1x2 2 0 0
+new linked half 0
+new-linked both 1x3x1 1 0 0
+new linked both 0
+new-linked begin 1x1x1 1 0 3
+new linked begin 1
+new-linked split 2x2x1 1 0 3
+new linked split 1
+new-linked stop 2x1x1 2 3 3
+new linked stop 0
+new-linked quiet 1x1x1 1 3 6
+new linked quiet 0
+new-linked held_many 1x1x3 1 3 6
+new linked held_many 0
+new-linked open 1x2x1 2 6 6
+new linked open 0
+new-linked direct 1x1x1 1 6 10
+new linked direct 0
+new-linked advanced 2x1x2 1 6 10
+new linked advanced 0
+new-linked tail 1x3x1 1 8 10
+new linked tail 0
+across-joint one 1x1x1 1 0 0
+across joint one 0
+across-joint four 2x2x1 1 0 0
+across joint four 0
+across-joint half 1x1x2 2 0 0
+across joint half 0
+across-joint both 1x3x1 1 0 0
+across joint both 0
+across-joint begin 1x1x1 1 0 3
+across joint begin 1
+across-joint split 2x2x1 1 0 3
+across joint split 1
+across-joint stop 2x1x1 2 3 3
+across joint stop 0
+across-joint quiet 1x1x1 1 3 6
+across joint quiet 0
+across-joint held_many 1x1x3 1 3 6
+across joint held_many 0
+across-joint open 1x2x1 2 6 6
+across joint open 0
+across-joint direct 1x1x1 1 6 10
+across joint direct 0
+across-joint advanced 2x1x2 1 6 10
+across joint advanced 0
+across-joint tail 1x3x1 1 8 10
+across joint tail 0
+across-inner one 1x1x1 1 0 0
+across inner one 0
+across-inner four 2x2x1 1 0 0
+across inner four 0
+across-inner half 1x1x2 2 0 0
+across inner half 0
+across-inner both 1x3x1 1 0 0
+across inner both 0
+across-inner begin 1x1x1 1 0 3
+across inner begin 1
+across-inner split 2x2x1 1 0 3
+across inner split 1
+across-inner stop 2x1x1 2 3 3
+across inner stop 0
+across-inner quiet 1x1x1 1 3 6
+across inner quiet 0
+across-inner held_many 1x1x3 1 3 6
+across inner held_many 0
+across-inner open 1x2x1 2 6 6
+across inner open 0
+across-inner direct 1x1x1 1 6 10
+across inner direct 0
+across-inner advanced 2x1x2 1 6 10
+across inner advanced 0
+across-inner tail 1x3x1 1 8 10
+across inner tail 0
+across-outer one 1x1x1 1 0 0
+across outer one 0
+across-outer four 2x2x1 1 0 0
+across outer four 0
+across-outer half 1x1x2 2 0 0
+across outer half 0
+across-outer both 1x3x1 1 0 0
+across outer both 0
+across-outer begin 1x1x1 1 0 3
+across outer begin 1
+across-outer split 2x2x1 1 0 3
+across outer split 1
+across-outer stop 2x1x1 2 3 3
+across outer stop 0
+across-outer quiet 1x1x1 1 3 6
+across outer quiet 0
+across-outer held_many 1x1x3 1 3 6
+across outer held_many 0
+across-outer open 1x2x1 2 6 6
+across outer open 0
+across-outer direct 1x1x1 1 6 10
+across outer direct 0
+across-outer advanced 2x1x2 1 6 10
+across outer advanced 0
+across-outer tail 1x3x1 1 8 10
+across outer tail 0
+across-linked one 1x1x1 1 0 0
+across linked one 0
+across-linked four 2x2x1 1 0 0
+across linked four 0
+across-linked half 1x1x2 2 0 0
+across linked half 0
+across-linked both 1x3x1 1 0 0
+across linked both 0
+across-linked begin 1x1x1 1 0 3
+across linked begin 1
+across-linked split 2x2x1 1 0 3
+across linked split 1
+across-linked stop 2x1x1 2 3 3
+across linked stop 0
+across-linked quiet 1x1x1 1 3 6
+across linked quiet 0
+across-linked held_many 1x1x3 1 3 6
+across linked held_many 0
+across-linked open 1x2x1 2 6 6
+across linked open 0
+across-linked direct 1x1x1 1 6 10
+across linked direct 0
+across-linked advanced 2x1x2 1 6 10
+across linked advanced 0
+across-linked tail 1x3x1 1 8 10
+across linked tail 0
+cross-joint one 1x1x1 1 0 0
+cross joint one 0
+cross-joint four 2x2x1 1 0 0
+cross joint four 0
+cross-joint half 1x1x2 2 0 0
+cross joint half 0
+cross-joint both 1x3x1 1 0 0
+cross joint both 0
+cross-joint begin 1x1x1 1 0 3
+cross joint begin 1
+cross-joint split 2x2x1 1 0 3
+cross joint split 1
+cross-joint stop 2x1x1 2 3 3
+cross joint stop 0
+cross-joint quiet 1x1x1 1 3 6
+cross joint quiet 1
+cross-joint held_many 1x1x3 1 3 6
+cross joint held_many 1
+cross-joint open 1x2x1 2 6 6
+cross joint open 0
+cross-joint direct 1x1x1 1 6 10
+cross joint direct 5
+cross-joint advanced 2x1x2 1 6 10
+cross joint advanced 5
+cross-joint tail 1x3x1 1 8 10
+cross joint tail 4
+cross-inner one 1x1x1 1 0 0
+cross inner one 0
+cross-inner four 2x2x1 1 0 0
+cross inner four 0
+cross-inner half 1x1x2 2 0 0
+cross inner half 0
+cross-inner both 1x3x1 1 0 0
+cross inner both 0
+cross-inner begin 1x1x1 1 0 3
+cross inner begin 1
+cross-inner split 2x2x1 1 0 3
+cross inner split 1
+cross-inner stop 2x1x1 2 3 3
+cross inner stop 0
+cross-inner quiet 1x1x1 1 3 6
+cross inner quiet 1
+cross-inner held_many 1x1x3 1 3 6
+cross inner held_many 1
+cross-inner open 1x2x1 2 6 6
+cross inner open 0
+cross-inner direct 1x1x1 1 6 10
+cross inner direct 5
+cross-inner advanced 2x1x2 1 6 10
+cross inner advanced 5
+cross-inner tail 1x3x1 1 8 10
+cross inner tail 4
+cross-outer one 1x1x1 1 0 0
+cross outer one 0
+cross-outer four 2x2x1 1 0 0
+cross outer four 0
+cross-outer half 1x1x2 2 0 0
+cross outer half 0
+cross-outer both 1x3x1 1 0 0
+cross outer both 0
+cross-outer begin 1x1x1 1 0 3
+cross outer begin 1
+cross-outer split 2x2x1 1 0 3
+cross outer split 1
+cross-outer stop 2x1x1 2 3 3
+cross outer stop 0
+cross-outer quiet 1x1x1 1 3 6
+cross outer quiet 1
+cross-outer held_many 1x1x3 1 3 6
+cross outer held_many 1
+cross-outer open 1x2x1 2 6 6
+cross outer open 0
+cross-outer direct 1x1x1 1 6 10
+cross outer direct 5
+cross-outer advanced 2x1x2 1 6 10
+cross outer advanced 5
+cross-outer tail 1x3x1 1 8 10
+cross outer tail 4
+cross-linked one 1x1x1 1 0 0
+cross linked one 0
+cross-linked four 2x2x1 1 0 0
+cross linked four 0
+cross-linked half 1x1x2 2 0 0
+cross linked half 0
+cross-linked both 1x3x1 1 0 0
+cross linked both 0
+cross-linked begin 1x1x1 1 0 3
+cross linked begin 1
+cross-linked split 2x2x1 1 0 3
+cross linked split 1
+cross-linked stop 2x1x1 2 3 3
+cross linked stop 0
+cross-linked quiet 1x1x1 1 3 6
+cross linked quiet 1
+cross-linked held_many 1x1x3 1 3 6
+cross linked held_many 1
+cross-linked open 1x2x1 2 6 6
+cross linked open 0
+cross-linked direct 1x1x1 1 6 10
+cross linked direct 7
+cross-linked advanced 2x1x2 1 6 10
+cross linked advanced 7
+cross-linked tail 1x3x1 1 8 10
+cross linked tail 5
+exit=0

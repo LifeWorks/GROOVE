@@ -1,0 +1,7 @@
+Testing 5f830a3cf0face9a7c55159ea70f95089f089fcb
+Driver 5f830a3cf0face9a7c55159ea70f95089f089fcb
+n049
+Python 3.9.25
+Counter({'rows': 1968, 'unchanged': 1856, 'new text': 256, 'population_box': 48, 'population_sphere': 48, 'sphere': 32})
+replayed 4358 files
+exit=0
