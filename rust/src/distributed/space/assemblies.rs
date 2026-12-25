@@ -213,6 +213,15 @@ impl<'a> Assemblies<'a> {
             .map(|p| (p.id, p.kind, p.center))
     }
 
+    /// Site states in template order for the particles currently owned here.
+    /// Match IDs with `typed_centers` after each migration or repartition.
+    pub fn particle_states(&self) -> impl Iterator<Item = (ParticleId, &[usize])> + '_ {
+        self.local
+            .iter()
+            .flat_map(|p| &p.particles)
+            .map(|p| (p.id, p.states.as_slice()))
+    }
+
     /// Transfers committed on this rank in the last step, with source
     /// and destination template indices. A restart begins a new interval.
     pub fn transfers(&self) -> &[(ParticleId, usize, usize)] {

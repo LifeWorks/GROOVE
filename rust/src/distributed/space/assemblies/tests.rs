@@ -70,6 +70,10 @@ fn rigid_connected_region_matches_serial_kernel_after_exact_pose_import() {
                 let events = run.step(&mut One).unwrap();
                 assert_eq!(events.regions, 1);
                 assert_eq!(events.associations, oracle.association_count() - previous);
+                assert_eq!(
+                    run.particle_states().collect::<BTreeMap<_, _>>(),
+                    oracle.particle_states().collect::<BTreeMap<_, _>>()
+                );
                 let mut expected = vec![];
                 for part in Piece::split(&oracle) {
                     let mut data = vec![];

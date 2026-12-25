@@ -25,7 +25,14 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |
     tar -xf - -C "$run/source"
-if [[ ${REGION_LOCALIZATION:-0} == 1 ]]; then
+if [[ ${REGION_SERIES:-0} == 1 ]]; then
+    [[ ${REGION_LOCALIZATION:-0} == 0 ]]
+    example=domain_series
+    study=9nj
+    git archive "$driver" rust/pbs/{domain_transfer.pbs,plane_series.py,explicit_rates.py,site_switch.py} \
+        rust/reports/9nj/{protocol.md,prepare.py,compare.py} rust/tests/fixtures/state_plane \
+        sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,syn.mol,clat.mol,ap2.mol} |tar -xf - -C "$run/source"
+elif [[ ${REGION_LOCALIZATION:-0} == 1 ]]; then
     example=domain_localization
     study=9lw
     git archive "$driver" rust/pbs/domain_transfer.pbs rust/reports/9lw/{protocol.md,compare.py} \
@@ -39,7 +46,9 @@ else
 fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
-if [[ $study == 9lw ]]; then
+if [[ $study == 9nj ]]; then
+    python3 -B rust/reports/9nj/prepare.py "$run/input"
+elif [[ $study == 9lw ]]; then
     cp sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/{A,B,M}.mol "$run/input"
     sed -e 's/onRate3Dka = 1e7$/onRate3Dka = 800/' -e 's/offRatekb = 1000000000.0$/offRatekb = 2000000/' \
         rust/tests/fixtures/localization/fast-memcycle.inp >"$run/input/model.inp"
