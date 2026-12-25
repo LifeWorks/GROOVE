@@ -4,3 +4,5 @@ job	test	queue	script	variables
 338005	9jb_conditions	maggard	rust/pbs/domain_assemblies.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,DRIVER=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REGION_CONDITIONS=1
 338450	gui_reactions_forms	zeke	rust/pbs/gui_reactions.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REFERENCE_JOB=316507.bcm11,MODE=check
 338560	domain_rules	craven	rust/pbs/domain_rules.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+339344	point_workers_axial	craven	rust/pbs/point_workers.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,POINT_SET=axial
+339359	point_workers_sphere	craven	rust/pbs/point_workers.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,POINT_SET=sphere
