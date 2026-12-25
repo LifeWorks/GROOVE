@@ -1,0 +1,21 @@
+Review be3504ae4f22b90f60d65d523b28d4485154b4fb 9ir replay
+n045
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.255s
+
+OK
+32fab5485c93f0cb705c2c1e7df7ce740ee4d2be 305 planned jobs
+Delta archive 3105455 bytes
+tmp7w1jmp7b 1026 files, 750 unique, 423 tables, 120969358 table bytes, 18537200 archive bytes
+Review 335448 domain_coupled_contact ['exit', 'inventory', 'contact.tsv'] tests 0 0
+Review 335542 domain_coupled_resume2 ['additions.tsv'] tests 0 0
+Review 335558 domain_coupled_resume_sphere ['additions.tsv'] tests 0 0
+305 finished, 423 tables, 3 changed outcomes, 17 nonzero receipts
+24 new or updated tables, 14 different from 9ig
+1 interrupted launches, 2 artifacts, 0 partial tables
+Reactive profiles reproduced
+Verified the archived comparisons, interruptions and timing profiles
+Review changed results: ['domain_coupled_contact', 'domain_coupled_resume2', 'domain_coupled_resume_sphere']
+exit=1

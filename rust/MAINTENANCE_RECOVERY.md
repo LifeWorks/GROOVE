@@ -101,7 +101,8 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 ```
 
 18:27 CST，[9ir](reports/9ir/protocol.md) 305 条终态已在 `e8f78e0` 保存，
-另保留 335449。检查 [335801](reports/9ir/reviews/queue.tsv) 的严格判定。
+另保留 335449。[335801、335803](reports/9ir/README.md) 均确认三处 #278 差异，
+严格重放退出 1。下一轮保留原始参照和 9in 的 11 项修订，单独核对 #278 修复。
 [9is](reports/9is/README.md)、[9it](reports/9it/README.md)、
 [9iu](reports/9iu/README.md) 已完成。最新分区求解器为
 `a2c483bac6c0305ea736c95ff40761a701015245`，#282 复核驱动为
