@@ -1,0 +1,44 @@
+#!/bin/bash
+#PBS -N groove-joinlog
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+pbs="$PWD/target/pbs"
+run="$pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+git archive "$rev" rust/pbs/turnover_contacts.pbs rust/reports/9ku/{protocol.md,serial.py,queue.tsv} |tar -xf - -C "$run/source"
+for job in 344512 344524 316507 311745; do grep -qx 'exit=0' "$pbs/$job.bcm11/job.log"; done
+grep -F "  $pbs/316507.bcm11/cpp" "$pbs/316507.bcm11/job.log" |sha256sum -c -
+cp "$pbs/316507.bcm11/cpp" "$run/cpp"
+cp "$pbs/311745.bcm11/nerdss" "$run/sphere"
+for version in before after current; do
+    case "$version" in
+        before) solver=7e9a2cedd9d148f708941d5244996dabfd67ed0f;;
+        after) solver=3822f901672272ba80b310f2129b07de9c40e0df;;
+        current) solver=0e94f674bb970bbbe1104bd624882addc7907991;;
+    esac
+    echo "$version $solver"
+    work="$run/src-$version"
+    mkdir -p "$work"
+    git archive "$solver" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$work"
+    (cd "$work"; cargo build --locked --offline -j2 --bin nerdss-rs)
+    cp "$work/target/debug/nerdss-rs" "$run/$version"
+done
+cd "$run/source"
+sha256sum "$run"/{cpp,sphere,before,after,current}
+python3 -B rust/reports/9ku/serial.py "$run" "$pbs"
+sha256sum "$run"/serial.{tsv,zip}
+trap - EXIT
+echo "exit=0"

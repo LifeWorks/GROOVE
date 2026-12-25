@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+344512	before	craven	rust/pbs/domain_assemblies.pbs	REVISION=7e9a2cedd9d148f708941d5244996dabfd67ed0f,DRIVER=0e94f674bb970bbbe1104bd624882addc7907991,REGION_TURNOVER=1,STATELESS_TWO=1
+344524	after	craven	rust/pbs/domain_assemblies.pbs	REVISION=3822f901672272ba80b310f2129b07de9c40e0df,DRIVER=0e94f674bb970bbbe1104bd624882addc7907991,REGION_TURNOVER=1,STATELESS_TWO=1
