@@ -53,17 +53,42 @@ int main(int argc, char** argv) {
     std::vector<uint64_t> send(size), recv(size);
     std::vector<int> out(size), in(size), offsets(size);
     Packet packet(1);
-    for (int turn=0; turn<8; ++turn) {
-        send[0] = turn%2 ? packet.size() : 0;
+    const bool paired = argc == 2 && std::strcmp(argv[1], "paired") == 0;
+    if (paired && (size % 2 || rank < size / 2 || size < 4 || size > 8)) {
+        std::cerr << "expected two to four Rust ranks followed by matching C++ peers\n";
+        MPI_Abort(MPI_COMM_WORLD, 1);
+    }
+    const int source = paired ? rank - size / 2 : 0;
+    auto exchange = [&](bool reply) {
+        send[source] = reply ? packet.size() : 0;
         MPI_Alltoall(send.data(), 8, MPI_BYTE, recv.data(), 8, MPI_BYTE, MPI_COMM_WORLD);
-        out[0] = send[0];
-        in[0] = recv[0];
-        Packet incoming(std::max(1, in[0]));
+        out[source] = send[source];
+        in[source] = recv[source];
+        Packet incoming(std::max(1, in[source]));
         MPI_Alltoallv(packet.data(),out.data(),offsets.data(),MPI_BYTE,
                       incoming.data(),in.data(),offsets.data(),MPI_BYTE,MPI_COMM_WORLD);
-        if (turn%2==0) {
-            packet.swap(incoming);
-            translate(packet,rank,rank*(1+turn/2)*0.25);
+        if (in[source]) packet.swap(incoming);
+    };
+    if (paired) {
+        const int half = 2*(size/2-1);
+        exchange(false); // initial distribution among the Rust ranks
+        for (int step = 1; step <= 2*half; ++step) {
+            exchange(false);
+            translate(packet, rank, step <= half ? 2048.0 : -2048.0);
+            exchange(true);
+            exchange(false); // redistribution
+            exchange(false); // measurement
+            if (step % 2) {
+                // Each split and join uses a claim and a new distribution.
+                // The last exchange records the per-slab event counts.
+                for (int phase = 0; phase < 5; ++phase) exchange(false);
+            }
+        }
+    } else {
+        for (int step = 1; step <= 4; ++step) {
+            exchange(false);
+            translate(packet, rank, rank*step*0.25);
+            exchange(true);
         }
     }
     MPI_Finalize();

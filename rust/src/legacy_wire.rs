@@ -5,6 +5,8 @@
 use crate::Result;
 mod ownership;
 pub use ownership::RankNeighborhood;
+mod peers;
+pub use peers::PairedSlabs;
 mod receiver;
 pub use receiver::Neighborhood;
 mod topology;

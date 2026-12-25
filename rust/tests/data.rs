@@ -1620,3 +1620,104 @@ fn merge_rigid_compartment_passages_across_sparse_frames_and_migration() {
         bad(&dir, &domains);
     }
 }
+
+#[test]
+fn mpi_wire_paired_slabs_refresh_primary_only_and_keep_transport_roles() {
+    use nerdss_rs::{
+        distributed::Exchange,
+        legacy_wire::{Message, Neighborhood, PairedSlabs, RankNeighborhood},
+    };
+
+    struct Team {
+        rank: usize,
+        size: usize,
+        reply: Vec<u8>,
+        phase: usize,
+        changed: bool,
+    }
+
+    impl Exchange for Team {
+        fn rank(&self) -> usize {
+            self.rank
+        }
+        fn size(&self) -> usize {
+            self.size
+        }
+        fn gather(&mut self, _: &[u8]) -> Result<Vec<Vec<u8>>, String> {
+            unreachable!()
+        }
+        fn route(&mut self, outbound: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>, String> {
+            assert_eq!(outbound.len(), 4);
+            let mut packets = vec![vec![]; 4];
+            match self.phase {
+                0 => {
+                    assert!(outbound[..3].iter().all(Vec::is_empty));
+                    let mut m = Message::decode(&outbound[3])?;
+                    assert_eq!(m.molecules.len(), 2);
+                    m.apply_cpp_class_fields();
+                    for p in &mut m.molecules {
+                        p.center[0] += 12.;
+                        for site in &mut p.sites {
+                            site.position[0] += 12.;
+                        }
+                    }
+                    m.complexes[0].center[0] += 12.;
+                    m.complexes[0].temporary_center[0] += 12.;
+                    m.complexes[0].owner = if self.changed { 2 } else { 3 };
+                    self.reply = m.encode()?;
+                }
+                1 => {
+                    assert!(outbound.iter().all(Vec::is_empty));
+                    packets[3] = std::mem::take(&mut self.reply);
+                }
+                2 => {
+                    assert!(outbound[2..].iter().all(Vec::is_empty));
+                    packets[0] = vec![7];
+                    packets[1] = outbound[1].clone();
+                }
+                _ => unreachable!(),
+            }
+            self.phase += 1;
+            Ok(packets)
+        }
+    }
+
+    let mut initial = Neighborhood::default();
+    initial
+        .apply(&Message::decode(include_bytes!("fixtures/mpi_wire/wire-1-Left-20.bin")).unwrap())
+        .unwrap();
+    let mut owned = initial.clone();
+    owned.retain_complexes(|g| g.id == 0).unwrap();
+    initial.retain_complexes(|g| g.id != 0).unwrap();
+    assert!(!initial.molecules().is_empty());
+    let state = RankNeighborhood {
+        owned,
+        ghosts: initial,
+    };
+    let mut mock = Team {
+        rank: 1,
+        size: 3,
+        reply: vec![],
+        phase: 0,
+        changed: false,
+    };
+    assert!(PairedSlabs::new(&mut mock).is_err());
+    mock.size = 4;
+    let mut slabs = PairedSlabs::new(&mut mock).unwrap();
+    assert_eq!((slabs.rank(), slabs.size()), (1, 2));
+    let moved = slabs.exchange_poses(&state).unwrap();
+    assert_eq!(moved.topology(), state.owned.topology());
+    assert_eq!(moved.complexes()[0].owner, 3);
+    assert_eq!(
+        moved.molecules()[0].center[0],
+        state.owned.molecules()[0].center[0] + 12.
+    );
+    assert_eq!(slabs.gather(&[8]).unwrap(), [vec![7], vec![8]]);
+    mock.phase = 0;
+    mock.changed = true;
+    let mut slabs = PairedSlabs::new(&mut mock).unwrap();
+    assert!(slabs
+        .exchange_poses(&state)
+        .unwrap_err()
+        .contains("outside the pose update"));
+}

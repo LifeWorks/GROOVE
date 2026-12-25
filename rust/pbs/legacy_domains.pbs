@@ -1,0 +1,63 @@
+#!/bin/bash
+#PBS -N groove-slabs
+#PBS -l select=1:ncpus=8:mpiprocs=8:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Driver $driver"
+echo "Testing $rev"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/{data.rs,common,legacy_peer.cpp,fixtures/mpi_wire} |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/legacy_domains.pbs rust/reports/9lm/{protocol.md,check.py} \
+    rust/reports/9co/peer.tsv rust/reports/9bu/events.tsv rust/reports/9bp/migration.tsv |
+    tar -xf - -C "$run/source"
+git archive 8159fc9 include src/classes/class_Coord.cpp |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+mpic++ -std=c++17 -O2 -Dmpi_ -Iinclude $(gsl-config --cflags) rust/tests/legacy_peer.cpp src/classes/class_Coord.cpp -o "$run/peer"
+cargo test -j4 --offline --locked --test data mpi_wire -- --test-threads=1
+manifest=rust/mpi/Cargo.toml
+cargo clippy -j4 --offline --locked --manifest-path "$manifest" --example legacy_domains --no-deps -- -D warnings
+cargo build -j4 --offline --locked --manifest-path "$manifest" --example legacy_domains --example wire_migration --example legacy_peer
+launch=(mpiexec --host "$(hostname):8" --bind-to none --mca pml ob1 --mca btl self,vader)
+exe="$CARGO_TARGET_DIR/debug/examples"
+printf 'slabs\tstep\trank\tsent\tmolecules\tcomplexes\tghosts\tarrivals\tdimer_owner\tdimer_ghost\n' >"$run/owners.tsv"
+printf 'slabs\tstep\trank\tproducer\tfree_owned\tfree_ghosts\tmolecules\n' >"$run/events.tsv"
+for n in 2 3 4; do
+    timeout --kill-after=5s 90s "${launch[@]}" -np "$n" "$exe/legacy_domains" : -np "$n" "$run/peer" paired >"$run/$n.log"
+    grep '^owner' "$run/$n.log" | cut -f2- >>"$run/owners.tsv"
+    grep '^event' "$run/$n.log" | cut -f2- >>"$run/events.tsv"
+done
+python3 -B rust/reports/9lm/check.py "$run" | tee "$run/summary.tsv"
+printf 'ranks\tpeer\tstep\tmolecules\tcomplexes\tbytes\n' >"$run/peer.tsv"
+printf 'ranks\tstep\trank\towned\tghosts\tarrivals\tdimer_owner\tdimer_ghost\tmolecules\n' >"$run/migration.tsv"
+printf 'ranks\tstep\trank\tproducer\tfree_owned\tfree_ghosts\tmolecules\n' >"$run/controls.tsv"
+for n in 2 3 4; do
+    timeout --kill-after=5s 90s "${launch[@]}" -np 1 "$exe/legacy_peer" : -np "$((n-1))" "$run/peer" >>"$run/peer.tsv"
+    timeout --kill-after=5s 90s "${launch[@]}" -np "$n" "$exe/wire_migration" >"$run/control-$n.log"
+    grep '^wire' "$run/control-$n.log" | cut -f2- >>"$run/migration.tsv"
+    grep '^event' "$run/control-$n.log" | cut -f2- >>"$run/controls.tsv"
+done
+cmp "$run/peer.tsv" rust/reports/9co/peer.tsv
+cmp "$run/migration.tsv" rust/reports/9bp/migration.tsv
+cmp "$run/controls.tsv" rust/reports/9bu/events.tsv
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
