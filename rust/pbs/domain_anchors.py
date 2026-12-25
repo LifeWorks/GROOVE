@@ -36,7 +36,7 @@ def setup(version, name, order, label):
     params = configure(folder, version, EDITS)
     path = folder/"coords"
     lines = path.read_text().splitlines()
-    offset = -0.6 if name == "boundary" else 0
+    offset = {"boundary": -0.6, "moving": -0.2}.get(name, 0)
     gap = 20. if name == "far" else 1.005
     for i, line in enumerate(lines):
         lines[i] = line[:30]+f"{float(line[30:38])+offset:8.3f}"+line[38:]
@@ -117,7 +117,22 @@ if __name__ == "__main__":
         out.writerow(keys+("grid threads start end edits regions associations cross releases migrated "
                            "migrated_linked replays rounds bytes max_bonds").split()+FIELDS)
         track.writerow(keys+"step converted bound head side".split())
-        for params in product((19,), ("near", "boundary", "far"), ("UP", "PU"), ("distinct",)):
-            compare(params, out, track, setup, inspect, LAYOUTS, EQUAL)
+        layouts, equal = LAYOUTS, EQUAL
+        cases = ("near", "boundary", "far")
+        if os.environ.get("ANCHOR_MIGRATION", "0") == "1":
+            cases = ("moving",)
+            layouts += (
+                ("straight", "1x1x1", 1, 0, 3, None, ""),
+                ("travel", "2x2x1", 1, 0, 3, None, ""),
+                ("release", "2x1x1", 2, 3, 10, "travel", RELEASE),
+            )
+            equal = dict(equal, travel="straight", release="full")
+        for params in product((19,), cases, ("UP", "PU"), ("distinct",)):
+            saved = compare(params, out, track, setup, inspect, layouts, equal)
+            if "travel" in saved:
+                # A different U off-rate is irrelevant while P is bound.
+                direct = saved["travel"]["domains"]
+                assert direct[:12] == saved["four"]["domains"]
+                assert direct[8:] == saved["held_many"]["domains"]
             f.flush()
             g.flush()
