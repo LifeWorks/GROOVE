@@ -1,0 +1,65 @@
+Testing d961a139e4138f7671f91d57e33e93c5c825f90e
+Driver baf0063a11f902e0a2e9afb65838ec32fcd39600
+n050
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357895.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.20s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357895.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.02s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357895.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357895.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.08s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357895.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357895.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.31s
+box-sheetforward-1 original complete
+box-sheetforward-2 original complete
+box-sheetforward-3 original complete
+box-sheetforward-4 original complete
+box-sheetreverse-1 original complete
+box-sheetreverse-1 both complete
+box-sheetreverse-1 back complete
+box-sheetreverse-2 original complete
+box-sheetreverse-2 both complete
+box-sheetreverse-2 back complete
+box-sheetreverse-3 original complete
+box-sheetreverse-3 both complete
+box-sheetreverse-3 back complete
+box-sheetreverse-4 original complete
+box-sheetreverse-4 both complete
+box-sheetreverse-4 back complete
+box-sheetbefore-1 original complete
+box-sheetbefore-1 both complete
+box-sheetbefore-1 back complete
+box-sheetbefore-2 original complete
+box-sheetbefore-2 both complete
+box-sheetbefore-2 back complete
+box-sheetbefore-3 original complete
+box-sheetbefore-3 both complete
+box-sheetbefore-3 back complete
+box-sheetbefore-4 original complete
+box-sheetbefore-4 both complete
+box-sheetbefore-4 back complete
+box-sheetafter-1 original complete
+box-sheetafter-1 both complete
+box-sheetafter-1 back complete
+box-sheetafter-2 original complete
+box-sheetafter-2 both complete
+box-sheetafter-2 back complete
+box-sheetafter-3 original complete
+box-sheetafter-3 both complete
+box-sheetafter-3 back complete
+box-sheetafter-4 original complete
+box-sheetafter-4 both complete
+box-sheetafter-4 back complete
+box-sheetmirror-1 original complete
+box-sheetmirror-2 original complete
+box-sheetmirror-3 original complete
+box-sheetmirror-4 original complete
+exit=0

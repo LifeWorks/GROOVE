@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+358100	replay	capybara	rust/pbs/worker_order_replay.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,DRIVER=0392a9d66dd37a9360fd304d5c648dfc3dd319d0

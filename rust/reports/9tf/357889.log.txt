@@ -1,0 +1,65 @@
+Testing d961a139e4138f7671f91d57e33e93c5c825f90e
+Driver baf0063a11f902e0a2e9afb65838ec32fcd39600
+n049
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357889.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.16s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357889.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.09s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357889.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357889.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.82s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357889.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357889.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.90s
+box-substrateforward-1 original complete
+box-substrateforward-2 original complete
+box-substrateforward-3 original complete
+box-substrateforward-4 original complete
+box-substratereverse-1 original complete
+box-substratereverse-1 both complete
+box-substratereverse-1 back complete
+box-substratereverse-2 original complete
+box-substratereverse-2 both complete
+box-substratereverse-2 back complete
+box-substratereverse-3 original complete
+box-substratereverse-3 both complete
+box-substratereverse-3 back complete
+box-substratereverse-4 original complete
+box-substratereverse-4 both complete
+box-substratereverse-4 back complete
+box-substratebefore-1 original complete
+box-substratebefore-1 both complete
+box-substratebefore-1 back complete
+box-substratebefore-2 original complete
+box-substratebefore-2 both complete
+box-substratebefore-2 back complete
+box-substratebefore-3 original complete
+box-substratebefore-3 both complete
+box-substratebefore-3 back complete
+box-substratebefore-4 original complete
+box-substratebefore-4 both complete
+box-substratebefore-4 back complete
+box-substrateafter-1 original complete
+box-substrateafter-1 both complete
+box-substrateafter-1 back complete
+box-substrateafter-2 original complete
+box-substrateafter-2 both complete
+box-substrateafter-2 back complete
+box-substrateafter-3 original complete
+box-substrateafter-3 both complete
+box-substrateafter-3 back complete
+box-substrateafter-4 original complete
+box-substrateafter-4 both complete
+box-substrateafter-4 back complete
+box-substratemirror-1 original complete
+box-substratemirror-2 original complete
+box-substratemirror-3 original complete
+box-substratemirror-4 original complete
+exit=0

@@ -1,0 +1,65 @@
+Testing d961a139e4138f7671f91d57e33e93c5c825f90e
+Driver baf0063a11f902e0a2e9afb65838ec32fcd39600
+n050
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357886.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.02s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357886.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.94s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357886.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357886.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.43s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357886.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357886.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.66s
+box-catalystforward-1 original complete
+box-catalystforward-2 original complete
+box-catalystforward-3 original complete
+box-catalystforward-4 original complete
+box-catalystreverse-1 original complete
+box-catalystreverse-1 both complete
+box-catalystreverse-1 back complete
+box-catalystreverse-2 original complete
+box-catalystreverse-2 both complete
+box-catalystreverse-2 back complete
+box-catalystreverse-3 original complete
+box-catalystreverse-3 both complete
+box-catalystreverse-3 back complete
+box-catalystreverse-4 original complete
+box-catalystreverse-4 both complete
+box-catalystreverse-4 back complete
+box-catalystbefore-1 original complete
+box-catalystbefore-1 both complete
+box-catalystbefore-1 back complete
+box-catalystbefore-2 original complete
+box-catalystbefore-2 both complete
+box-catalystbefore-2 back complete
+box-catalystbefore-3 original complete
+box-catalystbefore-3 both complete
+box-catalystbefore-3 back complete
+box-catalystbefore-4 original complete
+box-catalystbefore-4 both complete
+box-catalystbefore-4 back complete
+box-catalystafter-1 original complete
+box-catalystafter-1 both complete
+box-catalystafter-1 back complete
+box-catalystafter-2 original complete
+box-catalystafter-2 both complete
+box-catalystafter-2 back complete
+box-catalystafter-3 original complete
+box-catalystafter-3 both complete
+box-catalystafter-3 back complete
+box-catalystafter-4 original complete
+box-catalystafter-4 both complete
+box-catalystafter-4 back complete
+box-catalystmirror-1 original complete
+box-catalystmirror-2 original complete
+box-catalystmirror-3 original complete
+box-catalystmirror-4 original complete
+exit=0

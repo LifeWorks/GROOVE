@@ -1,0 +1,16 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+357886	catalyst	capybara	1	capybara	4	498	512	0	7	resource-match
+357886	catalyst	capybara	1	zeke	1	186	192	0	3	resource-match
+357886	catalyst	capybara	1	maggard	4	658	768	0	4	resource-match
+357886	catalyst	capybara	1	craven	3	320	384	0	1	resource-match
+357886	catalyst	capybara	1	kevlishvili	0	0	96	6	12	insufficient
+357889	substrate	capybara	1	zeke	1	188	192	0	2	prior-start-failures
+357889	substrate	capybara	1	capybara	4	494	512	0	8	resource-match
+357889	substrate	capybara	1	maggard	4	658	768	0	4	resource-match
+357889	substrate	capybara	1	craven	3	320	384	0	1	resource-match
+357889	substrate	capybara	1	kevlishvili	0	0	96	6	12	insufficient
+357895	sheet	capybara	1	zeke	1	192	192	0	0	prior-start-failures
+357895	sheet	capybara	1	capybara	4	490	512	0	9	resource-match
+357895	sheet	capybara	1	maggard	4	658	768	0	4	resource-match
+357895	sheet	capybara	1	craven	3	320	384	0	1	resource-match
+357895	sheet	capybara	1	kevlishvili	0	0	96	6	11	insufficient
