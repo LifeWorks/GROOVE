@@ -9,6 +9,7 @@ pub(super) struct Batch {
     pub proposals: Vec<Piece>,
     pub switches: Observations,
     pub changes: Vec<crate::events::BondChange>,
+    pub transfers: Vec<(ParticleId, usize, usize)>,
     pub delta: Delta,
 }
 
@@ -20,6 +21,7 @@ impl Batch {
             proposals: vec![],
             switches: Assemblies::empty_switches(model),
             changes: vec![],
+            transfers: vec![],
             delta: Delta::new(model),
         }
     }
@@ -35,6 +37,7 @@ impl Batch {
         self.proposals.extend(other.proposals);
         apply_observations(&mut self.switches, &other.switches)?;
         self.changes.extend(other.changes);
+        self.transfers.extend(other.transfers);
         self.delta.merge(other.delta)
     }
 }
@@ -114,6 +117,23 @@ impl Assemblies<'_> {
         }
         apply_observations(&mut batch.switches, &sim.sites.switches)?;
         batch.changes.append(&mut sim.bond_changes);
+        if let Some(wall) = &self.model.compartment {
+            for p in parts.iter().flat_map(|part| &part.particles) {
+                let current = &sim.particles[sim.slot(p.id)];
+                if !wall.accepts(current.kind, current.center) {
+                    return Err("committed rigid member on wrong compartment side".into());
+                }
+                if p.kind != current.kind {
+                    if wall.destination(p.kind) != Some(current.kind)
+                        || !wall.active(p.kind)
+                        || sim.complexes.linked(p.id)
+                    {
+                        return Err("inconsistent rigid compartment transfer".into());
+                    }
+                    batch.transfers.push((p.id, p.kind, current.kind));
+                }
+            }
+        }
         let events = &mut batch.events;
         let formed = sim.association_count();
         let after = &sim.complexes.dynamic_bonds;

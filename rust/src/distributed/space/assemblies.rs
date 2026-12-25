@@ -59,6 +59,8 @@ pub struct Assemblies<'a> {
     switches: BTreeMap<String, i64>,
     transitions: Transitions,
     changes: Vec<crate::events::BondChange>,
+    // A transfer belongs to its committing region, even when it migrates.
+    transfers: Vec<(ParticleId, usize, usize)>,
     // Global draw totals by source in declaration order for this step.
     source_counts: Vec<u64>,
     created_ids: Vec<u64>,
@@ -70,9 +72,11 @@ type Regions = BTreeMap<u64, Vec<Piece>>;
 impl<'a> Assemblies<'a> {
     fn validate_model(model: &Model) -> Result<()> {
         if std::iter::successors(Some(model), |m| m.before_add.as_deref())
-            .any(|m| !m.spatial_bulk_assembly())
+            .any(|m| !m.editable_bulk_assembly())
         {
-            return Err("distributed rigid steps require soluble bulk templates".into());
+            return Err(
+                "distributed rigid steps require soluble bulk or compartment templates".into(),
+            );
         }
         Ok(())
     }
@@ -183,6 +187,7 @@ impl<'a> Assemblies<'a> {
             switches: first
                 .map_or_else(|| Self::empty_switches(model), |s| s.sites.switches.clone()),
             changes: vec![],
+            transfers: vec![],
             source_counts: vec![],
             created_ids: vec![],
             removed_ids: vec![],
@@ -200,6 +205,12 @@ impl<'a> Assemblies<'a> {
             .iter()
             .flat_map(|p| &p.particles)
             .map(|p| (p.id, p.center))
+    }
+
+    /// Transfers committed on this rank in the last step, with source
+    /// and destination template indices. A restart begins a new interval.
+    pub fn transfers(&self) -> &[(ParticleId, usize, usize)] {
+        &self.transfers
     }
 
     pub fn bonds(&self) -> impl Iterator<Item = (Endpoint, Endpoint)> + '_ {
@@ -373,6 +384,7 @@ impl<'a> Assemblies<'a> {
                 proposals,
                 switches: increments,
                 changes,
+                transfers,
                 delta,
             } = self.propose(&regions, first_new)?;
             events.replays = phase - 1;
@@ -388,6 +400,7 @@ impl<'a> Assemblies<'a> {
                 self.local = local;
                 self.switches = switches;
                 self.changes = changes;
+                self.transfers = transfers;
                 return Ok(events);
             }
             // Each retry strictly reduces the number of regions globally.

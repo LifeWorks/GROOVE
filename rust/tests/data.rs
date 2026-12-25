@@ -1571,3 +1571,52 @@ fn merge_mixed_rigid_edits_keeps_fixed_types_between_sparse_samples() {
         bad(&dir, &changes);
     }
 }
+
+#[test]
+fn merge_rigid_compartment_passages_across_sparse_frames_and_migration() {
+    let dir = Temp::new();
+    fs::create_dir(dir.0.join("DATA")).unwrap();
+    let header = "step\tid\tkind\tx\ty\tz\tcomplex\tsites\n";
+    let events = "step\tparticles\tcomplexes\tbonds\tregions\tassociations\tcross\treleases\tmigrated\tmigrated_linked\treplays\tpassages\ttransfers\n";
+    let paths = "2:1:1:1:0,3:4:1:1:1";
+    let start = "3\t0\t2\t-20\t0\t0\t0\t0,0,0,0,-,-\n";
+    let end = "5\t0\t1\t10\t0\t0\t0\t0,0,0,0,-,-\n";
+    let a = format!(
+        "{events}3\t1\t1\t0\t0\t0\t0\t0\t0\t0\t0\t{paths}\t-\n\
+        4\t0\t0\t0\t1\t0\t0\t0\t1\t0\t0\t{paths}\t0:2:1\n\
+        5\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t{paths}\t-\n"
+    );
+    let b = format!(
+        "{events}3\t0\t0\t0\t0\t0\t0\t0\t0\t0\t0\t{paths}\t-\n\
+        4\t1\t1\t0\t0\t0\t0\t0\t0\t0\t0\t{paths}\t-\n\
+        5\t1\t1\t0\t1\t0\t0\t0\t0\t0\t0\t{paths}\t-\n"
+    );
+    for (rank, (frames, table)) in [(start, &a), (end, &b)].into_iter().enumerate() {
+        fs::write(
+            dir.0.join(format!("particles-{rank}.tsv")),
+            format!("{header}{frames}"),
+        )
+        .unwrap();
+        fs::write(dir.0.join(format!("events-{rank}.tsv")), table).unwrap();
+        fs::write(dir.0.join(format!("DATA/assoc_dissoc_time_{rank}.dat")), "").unwrap();
+    }
+    let domains = ["domains", "--ranks", "2", "."];
+    let changes = ["changes", "--ranks", "2", "."];
+    assert_eq!(ok(&dir, &domains), format!("{header}{start}{end}"));
+    assert_eq!(ok(&dir, &changes), "");
+    for wrong in ["-", "0:2:4", "0:1:2", "1:2:1", "0:2:1,0:2:1"] {
+        fs::write(dir.0.join("events-0.tsv"), a.replace("0:2:1", wrong)).unwrap();
+        bad(&dir, &domains);
+        bad(&dir, &changes);
+    }
+    for invalid in ["2:1:1:0:1", "2:1:1:1:1,1:4:1:1:1", "2:1:2:1:1"] {
+        for (rank, table) in [&a, &b].into_iter().enumerate() {
+            fs::write(
+                dir.0.join(format!("events-{rank}.tsv")),
+                table.replace(paths, invalid),
+            )
+            .unwrap();
+        }
+        bad(&dir, &domains);
+    }
+}

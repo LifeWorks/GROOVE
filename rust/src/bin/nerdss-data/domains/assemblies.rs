@@ -70,6 +70,7 @@ struct Sample {
 #[derive(Clone, Copy, PartialEq)]
 enum Schema {
     Fixed,
+    Compartment,
     Single,
     Mixed,
     Separate,
@@ -81,6 +82,9 @@ impl Schema {
     fn read(header: &str) -> Result<Self> {
         if header == EVENTS {
             return Ok(Self::Fixed);
+        }
+        if header.strip_prefix(EVENTS) == Some("\tpassages\ttransfers") {
+            return Ok(Self::Compartment);
         }
         match header
             .strip_prefix(EVENTS)
@@ -129,7 +133,7 @@ impl EditKinds {
         births: &mut Option<Vec<usize>>,
     ) -> Result<(&'a str, Self)> {
         let fields = match schema {
-            Schema::Fixed => return Err("unexpected rigid edits".into()),
+            Schema::Fixed | Schema::Compartment => return Err("unexpected rigid edits".into()),
             Schema::Single => 1,
             Schema::Mixed => 2,
             Schema::Separate => 4,
@@ -207,12 +211,112 @@ impl EditKinds {
     }
 }
 
+// A record belongs to the rank committing the region. Movement can
+// put the resulting particle on any rank before the next sampled pose.
+#[derive(Default)]
+struct Passages {
+    description: Option<String>,
+    directions: BTreeMap<usize, (usize, usize, bool)>,
+    changes: BTreeMap<u64, (usize, usize)>,
+}
+
+impl Passages {
+    fn read<'a>(&mut self, row: &'a str) -> Result<&'a str> {
+        let mut fields = row.rsplitn(3, '\t');
+        let moves = fields.next().ok_or("missing rigid transfers")?;
+        let pairs = fields.next().ok_or("missing compartment passages")?;
+        let counts = fields.next().ok_or("missing compartment counters")?;
+        if let Some(known) = &self.description {
+            if known != pairs {
+                return Err("inconsistent compartment passages".into());
+            }
+        } else {
+            for text in pairs.split(',') {
+                let fields = text
+                    .split(':')
+                    .map(str::parse::<usize>)
+                    .collect::<std::result::Result<Vec<_>, _>>()?;
+                let [a, b, width, enter, exit] = fields[..] else {
+                    return Err("invalid compartment passage".into());
+                };
+                if width == 0
+                    || enter > 1
+                    || exit > 1
+                    || self.directions.insert(a, (b, width, enter == 1)).is_some()
+                    || self.directions.insert(b, (a, width, exit == 1)).is_some()
+                {
+                    return Err("ambiguous compartment passage".into());
+                }
+            }
+            self.description = Some(pairs.into());
+        }
+        if moves != "-" {
+            for text in moves.split(',') {
+                let mut parts = text.split(':');
+                let mut next = || parts.next().ok_or("incomplete rigid transfer");
+                let (id, from, to) = (next()?.parse()?, next()?.parse()?, next()?.parse()?);
+                if parts.next().is_some() || self.changes.insert(id, (from, to)).is_some() {
+                    return Err("duplicate or invalid rigid transfer".into());
+                }
+            }
+        }
+        Ok(counts)
+    }
+
+    fn apply(
+        &mut self,
+        first: bool,
+        identity: &mut BTreeMap<u64, (usize, usize)>,
+        mut log: Option<&mut Changes>,
+        frame: &BTreeMap<u64, Pose>,
+    ) -> Result<()> {
+        if first
+            && (!self.changes.is_empty()
+                || identity.values().any(|(kind, n)| {
+                    self.directions
+                        .get(kind)
+                        .is_some_and(|(_, width, _)| width != n)
+                }))
+        {
+            return Err("invalid initial compartment population".into());
+        }
+        for (id, (from, to)) in std::mem::take(&mut self.changes) {
+            let (kind, width) = identity
+                .get_mut(&id)
+                .ok_or("unknown transferred particle")?;
+            if *kind != from || self.directions.get(&from) != Some(&(to, *width, true)) {
+                return Err("invalid compartment transfer direction or type".into());
+            }
+            if frame
+                .get(&id)
+                .is_some_and(|pose| pose.sites.iter().any(Option::is_some))
+            {
+                return Err("transfer to a bound compartment particle".into());
+            }
+            if let Some(history) = log.as_deref_mut() {
+                if history
+                    .links
+                    .range((id, 0)..=(id, usize::MAX))
+                    .next()
+                    .is_some()
+                {
+                    return Err("transfer of a bound compartment particle".into());
+                }
+                history.labels.remove(&id);
+            }
+            *kind = to;
+        }
+        Ok(())
+    }
+}
+
 fn read_step(
     files: &mut [Input],
     mut edits: Option<&mut Edits>,
     schema: Schema,
     births: &mut Option<Vec<usize>>,
     target: &mut Option<EditKinds>,
+    passages: &mut Passages,
 ) -> Result<Option<(u64, Vec<Sample>)>> {
     let mut samples = vec![];
     let mut step = None;
@@ -225,6 +329,8 @@ fn read_step(
                 }
                 *target = Some(kinds);
                 counters
+            } else if schema == Schema::Compartment {
+                passages.read(&row)?
             } else {
                 &row
             };
@@ -386,7 +492,8 @@ pub(super) fn run(
         }
     }
     let schema = common.ok_or("missing rigid events")?;
-    let mut live = (schema != Schema::Fixed).then(Live::default);
+    let mut live = (!matches!(schema, Schema::Fixed | Schema::Compartment)).then(Live::default);
+    let mut passages = Passages::default();
     let mut target = None;
     let mut pending = poses
         .iter_mut()
@@ -417,6 +524,7 @@ pub(super) fn run(
             schema,
             &mut births,
             &mut target,
+            &mut passages,
         )?
         else {
             break;
@@ -506,6 +614,9 @@ pub(super) fn run(
                 }
                 log.labels.retain(|id, _| current.ids.contains(id));
             }
+        }
+        if schema == Schema::Compartment {
+            passages.apply(previous.is_none(), &mut identity, changes.as_mut(), &frame)?;
         }
         if population != identity.len() as u64 {
             return Err("unexpected rigid population change".into());

@@ -1896,14 +1896,7 @@ impl Simulation<'_> {
                 for _ in 0..template.copies {
                     let (i, p) = particles.next().ok_or("missing assembly particle")?;
                     if p.id != ParticleId(i as u64)
-                        || (p.kind != kind
-                            && (self.iteration == 0
-                                || self
-                                    .model
-                                    .compartment
-                                    .as_ref()
-                                    .and_then(|c| c.destination(kind))
-                                    != Some(p.kind)))
+                        || !self.model.assembly_kind_at(self.iteration, kind, p.kind)
                     {
                         return Err("invalid assembly population".into());
                     }

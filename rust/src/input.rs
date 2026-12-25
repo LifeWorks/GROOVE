@@ -2139,6 +2139,18 @@ impl Model {
                 .is_some_and(|a| !a.local && a.reservoir.is_none())
             && (!self.changing_assembly() || self.bulk_population())
     }
+    // Fixed IDs retain the initial template, except for reversible
+    // passage to their own partner after the first physical step.
+    pub(crate) fn assembly_kind_at(&self, step: u64, initial: usize, current: usize) -> bool {
+        initial == current
+            || (step > 0
+                && self
+                    .compartment
+                    .as_ref()
+                    .and_then(|c| c.destination(initial))
+                    == Some(current))
+    }
+
     pub(crate) fn fixed_bulk_assembly(&self) -> bool {
         self.spatial_bulk_assembly() && !self.bulk_population()
     }

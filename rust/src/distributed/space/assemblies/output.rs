@@ -100,8 +100,28 @@ impl Assemblies<'_> {
             _ => "\tsites",
         };
         let variable = format!("{EVENTS}{field}\tallocated\tcreated_ids\tremoved_ids");
-        let mut events =
-            open("events", if edited.is_some() { &variable } else { EVENTS }).map_err(error)?;
+        let passages = self.model.compartment.as_ref().map(|c| {
+            c.transfers
+                .iter()
+                .map(|transfer| {
+                    let [a, b] = transfer.kinds;
+                    let sites = self.model.templates[a].sites.len();
+                    let enter = u8::from(c.active(a) && c.density > 0.);
+                    let exit = u8::from(c.active(b) && c.density > 0.);
+                    format!("{a}:{b}:{sites}:{enter}:{exit}")
+                })
+                .collect::<Vec<_>>()
+                .join(",")
+        });
+        let compartment_header = format!("{EVENTS}\tpassages\ttransfers");
+        let event_header = if passages.is_some() {
+            &compartment_header
+        } else if edited.is_some() {
+            &variable
+        } else {
+            EVENTS
+        };
+        let mut events = open("events", event_header).map_err(error)?;
         let mut traffic=open("traffic","step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns").map_err(error)?;
         let mut profile=profile_exchange.then(||open("exchange","step\talltoall_calls\tallgather_calls\tidle_routes\tpack_ns\tpost_ns\twait_ns\tunpack_ns")).transpose().map_err(error)?;
         let mut output =
@@ -172,6 +192,16 @@ impl Assemblies<'_> {
                     edits(&self.removed_ids)
                 )
                 .map_err(error)?;
+            }
+            if let Some(paths) = &passages {
+                write!(events, "\t{paths}\t").map_err(error)?;
+                if self.transfers.is_empty() {
+                    write!(events, "-").map_err(error)?;
+                }
+                for (index, (id, from, to)) in self.transfers.iter().enumerate() {
+                    let sep = if index == 0 { "" } else { "," };
+                    write!(events, "{sep}{}:{from}:{to}", id.0).map_err(error)?;
+                }
             }
             writeln!(events).map_err(error)?;
             let mut sim = self.simulation(self.seed, &self.local)?;

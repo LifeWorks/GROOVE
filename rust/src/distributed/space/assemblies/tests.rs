@@ -162,3 +162,21 @@ fn reversed_worker_ranges_commit_only_the_final_region_proposals() {
     }
     assert!(retries > 0 && actions >= 4);
 }
+
+#[test]
+fn rigid_compartment_piece_rejects_a_label_on_the_other_side() {
+    let path = "tests/fixtures/compartment/partners";
+    let model = Model::load(format!("{path}/model.inp")).unwrap();
+    let initial = Simulation::with_coordinates(&model, 7, format!("{path}/cross.txt")).unwrap();
+    for mut part in Piece::split(&initial) {
+        let mut data = vec![];
+        part.write(&mut data);
+        Piece::read(&model, &mut data.as_slice()).unwrap();
+        let p = &mut part.particles[0];
+        let c = model.compartment.as_ref().unwrap();
+        p.center = c.mirror(p.center).unwrap();
+        data.clear();
+        part.write(&mut data);
+        assert!(Piece::read(&model, &mut data.as_slice()).is_err());
+    }
+}

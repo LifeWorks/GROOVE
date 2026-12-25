@@ -614,3 +614,75 @@ fn rigid_turnover_restarts_with_id_gaps_and_empty_owners() {
         }
     }
 }
+
+#[test]
+fn rigid_compartment_channels_resume_on_different_owners() {
+    use std::path::Path;
+    let path = Path::new("tests/fixtures/compartment/partners");
+    let model = Model::load(path.join("model.inp")).unwrap();
+    let paused = Model::load_with_add(path.join("model.inp"), path.join("stop.add")).unwrap();
+    for setup in ["cross", "close"] {
+        let start =
+            Simulation::with_coordinates(&model, 123, path.join(format!("{setup}.txt"))).unwrap();
+        let one = frames(&model, &start, [1; 3], 17).0;
+        let four = frames(&model, &start, [2, 2, 1], 17).0;
+        assert!(one == four);
+        let tmp = Temp::new();
+        let mut previous = None;
+        let mut total = 0;
+        for (n, end) in [(2, 3), (4, 6), (1, 9), (3, 9)] {
+            let dest = tmp.0.join(n.to_string());
+            let current = if n == 3 { &paused } else { &model };
+            let results = std::thread::scope(|scope| {
+                let mut tasks = vec![];
+                for mut team in make_teams(n) {
+                    let source = (team.rank() == 0).then_some(&start);
+                    let last = previous.as_deref();
+                    let out = &dest;
+                    tasks.push(scope.spawn(move || {
+                        let mut run = match last {
+                            Some(file) => Assemblies::resume(current, file, [n, 1, 1], &mut team),
+                            None => Assemblies::from_simulation(
+                                current,
+                                [n, 1, 1],
+                                &mut team,
+                                17,
+                                source,
+                            ),
+                        }
+                        .unwrap();
+                        assert!(run.transfers().is_empty());
+                        let mut transfers = 0;
+                        while run.iteration() < end {
+                            run.step(&mut team).unwrap();
+                            transfers += run.transfers().len();
+                            run.rebalance_hierarchical(&mut team).unwrap();
+                        }
+                        run.save(&mut team, out).unwrap();
+                        let records = run.records().collect::<Vec<_>>();
+                        if n == 3 {
+                            run.step(&mut team).unwrap();
+                            assert!(run.transfers().is_empty());
+                        }
+                        (records, transfers)
+                    }));
+                }
+                tasks
+                    .into_iter()
+                    .map(|t| t.join().unwrap())
+                    .collect::<Vec<_>>()
+            });
+            let mut actual = vec![];
+            for (group, transfers) in results {
+                actual.extend(group);
+                total += transfers;
+            }
+            actual.sort();
+            assert!(actual == one[end as usize].records);
+            previous = Some(dest.join("manifest"));
+        }
+        if setup == "cross" {
+            assert!(total > 0);
+        }
+    }
+}

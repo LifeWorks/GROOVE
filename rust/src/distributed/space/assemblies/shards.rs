@@ -240,6 +240,7 @@ impl<'a> Assemblies<'a> {
             switches: Self::empty_switches(writer),
             transitions: Transitions::new(writer, 0),
             changes: vec![],
+            transfers: vec![],
             source_counts: vec![],
             created_ids: vec![],
             removed_ids: vec![],
@@ -370,7 +371,10 @@ impl<'a> Assemblies<'a> {
         for (kind, t) in self.model.templates.iter().enumerate() {
             limit += t.copies as u64;
             while id < limit {
-                if index.remove(&id) != Some(kind) {
+                if index
+                    .remove(&id)
+                    .is_none_or(|current| !self.model.assembly_kind_at(self.step, kind, current))
+                {
                     return Err("wrong distributed rigid member or type".into());
                 }
                 id += team.size() as u64;

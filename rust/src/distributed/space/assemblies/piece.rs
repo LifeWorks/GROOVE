@@ -102,6 +102,13 @@ impl Piece {
         let mut part = Self::default();
         for _ in 0..n {
             let mut p = read_member(model, bytes)?;
+            if model
+                .compartment
+                .as_ref()
+                .is_some_and(|wall| !wall.accepts(p.kind, p.center))
+            {
+                return Err("rigid member on wrong compartment side".into());
+            }
             let mut order = vec![];
             for site in &model.templates[p.kind].sites {
                 let value = take(bytes)? as usize;
