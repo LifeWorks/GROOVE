@@ -444,6 +444,13 @@ verifies the converted pair binds across a face, migrates, then
 releases on two hybrid ranks. Keep 9nu/review and both regional tables
 per driver in the next common round. Preserve #380–#382 separately.
 
+Round eight [9oa](reports/9oa/protocol.md) pins `8478e0bc92ed63c8eeab7893687a41dbd0fb3c45`
+for 468 jobs and 712 table comparisons. PBS 348064 prepared the
+review and 348065 replayed all three 9mg changes. Retain the 16
+expected nonzero results, #208 and the shared sample distinction
+for 259 interval rows. Keep solver and driver changes after this
+commit on their own schedules.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

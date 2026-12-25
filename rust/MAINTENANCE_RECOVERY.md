@@ -577,6 +577,16 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 [重放说明](TESTING.md#regional-anchor-release) 覆盖 #380–#382 和先结合后迁移。
 用 348056 和 348059 的原始同版清单加入下一轮 P9/P10 对照。
 
+05:39 CST，[9oa 第八轮](reports/9oa/protocol.md) 已就绪。候选版本
+`8478e0bc92ed63c8eeab7893687a41dbd0fb3c45`，计划 `39364edc1bda99af45773449d05c63c339927dc0`。
+348064 预检通过，348065 重放 9mg 的原判定。先查 `qstat -u fengs`、
+[主队列](reports/9oa/queue.tsv)、[中断](reports/9oa/attempts/queue.tsv)和
+[审查](reports/9oa/reviews/queue.tsv)。运行
+`python3 -B rust/tools/round_review.py 9oa --check` 和
+`python3 -B rust/tools/round_review.py 9oa --ledger --partial`。
+按计划中缺少的测试名续交，保留已完成结果和原始归档。仅在上游完成后
+代入依赖。每次提交按五队列实时负载择空。完整比较和归档重放都经 PBS。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

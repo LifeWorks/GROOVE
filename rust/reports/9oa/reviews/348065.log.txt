@@ -1,0 +1,28 @@
+Review 39364edc1bda99af45773449d05c63c339927dc0 9mg replay
+n045
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.257s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+d42e60319858fe862514b603d11011e2bf38fb80 433 planned jobs
+Delta archive 9045822 bytes
+tmptcy1skw0 1489 files, 1147 unique, 633 tables, 149302365 table bytes, 24438194 archive bytes
+Review 347830 site_switch_surface_prefix ['surface_prefix.tsv'] tests 0 0
+Review 347833 site_switch_surface_prefix_reference ['surface_prefix.tsv'] tests 0 0
+Review 348000 9lh_directions ['tests'] tests 13 12
+433 finished, 633 tables, 3 changed outcomes, 16 nonzero receipts
+243 new or updated tables, 24 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+Reactive profiles reproduced
+347471 rigid profile verified, 4 raw tables, 12 series
+347539 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+Review changed results: ['site_switch_surface_prefix', 'site_switch_surface_prefix_reference', '9lh_directions']
+exit=1
