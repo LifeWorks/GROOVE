@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348412	plane	maggard	rust/pbs/rigid_regions.pbs	REVISION=b67fa0f22f0cb350035583ce077f7282a7bd7699,PLANE_RATES=1

@@ -482,6 +482,11 @@ workers and region histories separately. Histories with multiple
 different parent states leading to the same product and cyclic
 state graphs remain separate work.
 
+Keep [9on](reports/9on/README.md) with the direct and cut
+deterministic paths and [9oo](reports/9oo/README.md) for regional
+transfers. Extend the comparisons to each of the six orders of U,
+P and Q in the molecule file. Keep the order fixed on each restart.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

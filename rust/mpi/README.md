@@ -414,6 +414,13 @@ This flag applies to the serial comparison only. Matching regional
 layouts do not imply a pathwise match to serial. Of 16,384 starts,
 only 13 regional histories reached the final state in ten steps.
 
+[Mixed starting states](../reports/9oo/README.md) follow the
+original global particle IDs through owner changes. Preserve the
+initial declaration and its order across all restarts. When a label
+is shared by two conversions, count U lost and Q gained relative
+to the initial mixture. The [deterministic layouts](../reports/9on/README.md)
+also share one checkpoint between engines.
+
 A [state-specific attachment](../reports/9nw/README.md) can cross a
 domain boundary, move as one complex and release after repartition.
 The [three edits](../pbs/anchor_release.py) address the U and P rules

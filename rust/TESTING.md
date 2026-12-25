@@ -7636,3 +7636,17 @@ the corresponding history. For the stored results use
 ```sh
 python3 -B rust/reports/9om/check.py | diff -u rust/reports/9om/summary.tsv -
 ```
+
+Repeat [9on](reports/9on/queue.tsv) using the point worker driver
+and [9oo](reports/9oo/queue.tsv) with the recorded two regional
+jobs. Compare `multi_workers.tsv` directly. Compare each
+`domain_initial.tsv` with its edit table and `initial_events.tsv`
+with the corresponding events table. Recount the archived outputs
+with
+
+```sh
+for d in rust/reports/9on rust/reports/9oo
+do
+    python3 -B "$d/check.py" | diff -u "$d/summary.tsv" -
+done
+```
