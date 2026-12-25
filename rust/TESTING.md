@@ -8143,3 +8143,19 @@ write `history.tsv`, `cuts.tsv` and `reports.tsv` under their job
 directory. Compare all three with 9ue/fixed/$direction even on exit
 1. Compare `return.tsv` to 9uf/$direction.tsv. Do not use the
 heading attempts as baselines.
+
+### Resident passages and independent rate edits
+
+Reproduce the serial paths with [9ug](reports/9ug/queue.tsv),
+[9uh](reports/9uh/queue.tsv) and [9uk](reports/9uk/queue.tsv).
+The last job uses reference 316507 with #88. For changed owners see
+[9ui](reports/9ui/queue.tsv) and [9ul](reports/9ul/queue.tsv).
+Use the recorded script and variables with `qsub -q "$queue" -v "$variables" "$script"`
+from the repository root, choosing an available queue at submission.
+Keep the exact solver and driver revisions and the reference directory.
+For a short check of the archived decisions run
+
+```sh
+python3 -B rust/reports/9ui/check.py | diff -u rust/reports/9ui/summary.tsv -
+python3 -B rust/reports/9ul/check.py | diff -u rust/reports/9ul/summary.tsv -
+```

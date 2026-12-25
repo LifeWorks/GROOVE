@@ -888,6 +888,16 @@ tail -n 8 rust/reports/9ta/queue.tsv
 9uf 的三组原版返回表。接续多次变速和分区执行。保留 #101、#208、#222、
 #434 至 #436 的记录。
 
+### 12 月 25 日 15:37 CST
+
+保留 `e3c3b949` 的 360664、360665、360670、360714、360764、
+360766、360772 以及 `c558c653` 的 360862、360864、360968、361032。
+在根目录按 [TESTING](TESTING.md#resident-passages-and-independent-rate-edits)
+核对 9ug–9ul。查看 `tail -10 target/pbs/361148.bcm11/job.log` 和
+`cat rust/reports/9um/queue.tsv`。以 9ul 的单进程唯一段为基准区分重复。
+继续按 `python3 -B rust/tools/round_review.py 9ta --ledger --partial`
+核对新提交及待提交项目，保留 361134 和既有尝试。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

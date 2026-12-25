@@ -1,0 +1,25 @@
+Testing e3c3b9493bd799289412573ca7ca04bd707dd0b1
+Driver 3c70690a4b7fca4e14039a5023dc00a71ec6fa2d
+gpu015
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360714.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.58s
+one-bcf-bind-123 -
+one-bfc-bind-123 -
+one-cbf-bind-123 -
+one-cfb-bind-123 -
+one-fbc-bind-123 -
+one-fcb-bind-123 -
+zero-bcf-bind-123 -
+zero-bfc-bind-123 -
+zero-cbf-bind-123 -
+zero-cfb-bind-123 -
+zero-fbc-bind-123 -
+zero-fcb-bind-123 -
+back-bcf-bind-123 -
+back-bfc-bind-123 -
+back-cbf-bind-123 -
+back-cfb-bind-123 -
+back-fbc-bind-123 -
+back-fcb-bind-123 -
+exit=0

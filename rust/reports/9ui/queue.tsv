@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+360764	one	capybara	rust/pbs/domain_release_rates.pbs	REVISION=e3c3b9493bd799289412573ca7ca04bd707dd0b1,DRIVER=dcdac11514074cd9b806aa7d6566e28685576718,DIRECTION=one
+360766	zero	capybara	rust/pbs/domain_release_rates.pbs	REVISION=e3c3b9493bd799289412573ca7ca04bd707dd0b1,DRIVER=dcdac11514074cd9b806aa7d6566e28685576718,DIRECTION=zero
+360772	back	capybara	rust/pbs/domain_release_rates.pbs	REVISION=e3c3b9493bd799289412573ca7ca04bd707dd0b1,DRIVER=dcdac11514074cd9b806aa7d6566e28685576718,DIRECTION=back

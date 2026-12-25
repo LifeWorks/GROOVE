@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+361032	residents	capybara	rust/pbs/domain_assemblies.pbs	REVISION=c558c653c41ba12b070f85b35d9cf95d8e9d195e,DRIVER=cb0dbb7e6f2793b4e21c7d4894c1a65ca4537a15,REGION_PASSAGES=1,PASSAGE_RESIDENTS=1

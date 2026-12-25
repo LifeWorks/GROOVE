@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+360968	residents	zeke	rust/pbs/site_switch.pbs	REVISION=c558c653c41ba12b070f85b35d9cf95d8e9d195e,DRIVER=81beea1b8e6524e21615031783a5ef9125c6d49d,SUITE=compartment_residents,REFERENCE_JOB=316507.bcm11

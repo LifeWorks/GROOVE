@@ -1235,3 +1235,13 @@ A [rejected release](../reports/9ub/README.md) leaves each rank's
 bond count, release class and event log unchanged. Only the owner
 of the original dimer records a committed split. The `dimer-events`
 reader checks the class totals against the per-owner counts.
+
+### Resident passages and coupled rate changes
+
+A complete new passage can connect previously unpaired residents
+at a restart. Preserve the order of the original types and supply
+all prior additions when changing grids. [9ul](../reports/9ul/README.md)
+reconstructs every wall crossing by particle ID and verifies all
+six identities in the merged regions. [9ui](../reports/9ui/README.md)
+checks the free, catalytic and contact rate histories across owner
+changes, including the case with a bond before the first edit.

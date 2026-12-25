@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+360714	held	zeke	rust/pbs/point_release_rates.pbs	REVISION=e3c3b9493bd799289412573ca7ca04bd707dd0b1,DRIVER=3c70690a4b7fca4e14039a5023dc00a71ec6fa2d,DIRECTION=one,HELD=1

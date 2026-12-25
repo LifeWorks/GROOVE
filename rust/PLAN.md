@@ -856,6 +856,18 @@ tables. Preserve three strict nonzero exits, #435 heading attempts,
 the three channels, signed and shared labels, then redistribute after
 each edit. Follow up on reverse index one independently.
 
+**Rate histories and resident passages, Dec 25.** Include all
+[9ug](reports/9ug/README.md) paths, the [9uh](reports/9uh/README.md)
+held controls and [9ui](reports/9ui/README.md) segments at the next
+freeze. These verify the release links, label subtotals and rate
+edits through multiple owner grids. [9uj](reports/9uj/README.md)
+adds passages for previously declared residents. Include the
+[9uk](reports/9uk/README.md) serial paths and [9ul](reports/9ul/README.md)
+owner histories. Extend slot 3 coverage with [9um](reports/9um/protocol.md).
+Next cover binding between residents added by a reaction-only edit
+and independent reverse-index controls. Keep #208, #222, the seven
+earlier changed decisions and all P0–P11 work in scope.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

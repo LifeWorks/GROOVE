@@ -1,0 +1,488 @@
+Testing c558c653c41ba12b070f85b35d9cf95d8e9d195e
+Driver cb0dbb7e6f2793b4e21c7d4894c1a65ca4537a15
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361032.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361032.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.02s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361032.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361032.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.00s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361032.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.68s
+cross-residents one 1x1x1 1 0 1
+cross residents one 1
+cross-residents four 2x2x1 1 0 1
+cross residents four 1
+cross-residents half 1x1x2 2 1 1
+cross residents half 0
+cross-residents both 1x3x1 1 1 1
+cross residents both 0
+cross-residents begin 1x1x1 1 1 3
+cross residents begin 1
+cross-residents split 2x2x1 1 1 3
+cross residents split 1
+cross-residents stop 2x1x1 2 3 3
+cross residents stop 0
+cross-residents quiet 1x1x1 1 3 6
+cross residents quiet 1
+cross-residents held_many 1x1x3 1 3 6
+cross residents held_many 1
+cross-residents open 1x2x1 2 6 6
+cross residents open 0
+cross-residents direct 1x1x1 1 6 10
+cross residents direct 6
+cross-residents advanced 2x1x2 1 6 10
+cross residents advanced 6
+cross-residents tail 1x3x1 1 8 10
+cross residents tail 5
+cross-inside one 1x1x1 1 0 1
+cross inside one 1
+cross-inside four 2x2x1 1 0 1
+cross inside four 1
+cross-inside half 1x1x2 2 1 1
+cross inside half 0
+cross-inside both 1x3x1 1 1 1
+cross inside both 0
+cross-inside begin 1x1x1 1 1 3
+cross inside begin 0
+cross-inside split 2x2x1 1 1 3
+cross inside split 0
+cross-inside stop 2x1x1 2 3 3
+cross inside stop 0
+cross-inside quiet 1x1x1 1 3 6
+cross inside quiet 1
+cross-inside held_many 1x1x3 1 3 6
+cross inside held_many 1
+cross-inside open 1x2x1 2 6 6
+cross inside open 0
+cross-inside direct 1x1x1 1 6 10
+cross inside direct 5
+cross-inside advanced 2x1x2 1 6 10
+cross inside advanced 5
+cross-inside tail 1x3x1 1 8 10
+cross inside tail 4
+cross-outside one 1x1x1 1 0 1
+cross outside one 1
+cross-outside four 2x2x1 1 0 1
+cross outside four 1
+cross-outside half 1x1x2 2 1 1
+cross outside half 0
+cross-outside both 1x3x1 1 1 1
+cross outside both 0
+cross-outside begin 1x1x1 1 1 3
+cross outside begin 1
+cross-outside split 2x2x1 1 1 3
+cross outside split 1
+cross-outside stop 2x1x1 2 3 3
+cross outside stop 0
+cross-outside quiet 1x1x1 1 3 6
+cross outside quiet 1
+cross-outside held_many 1x1x3 1 3 6
+cross outside held_many 1
+cross-outside open 1x2x1 2 6 6
+cross outside open 0
+cross-outside direct 1x1x1 1 6 10
+cross outside direct 6
+cross-outside advanced 2x1x2 1 6 10
+cross outside advanced 6
+cross-outside tail 1x3x1 1 8 10
+cross outside tail 5
+cross-first_y one 1x1x1 1 0 1
+cross first_y one 1
+cross-first_y four 2x2x1 1 0 1
+cross first_y four 1
+cross-first_y half 1x1x2 2 1 1
+cross first_y half 0
+cross-first_y both 1x3x1 1 1 1
+cross first_y both 0
+cross-first_y begin 1x1x1 1 1 3
+cross first_y begin 1
+cross-first_y split 2x2x1 1 1 3
+cross first_y split 1
+cross-first_y stop 2x1x1 2 3 3
+cross first_y stop 0
+cross-first_y quiet 1x1x1 1 3 6
+cross first_y quiet 1
+cross-first_y held_many 1x1x3 1 3 6
+cross first_y held_many 1
+cross-first_y open 1x2x1 2 6 6
+cross first_y open 0
+cross-first_y direct 1x1x1 1 6 10
+cross first_y direct 6
+cross-first_y advanced 2x1x2 1 6 10
+cross first_y advanced 6
+cross-first_y tail 1x3x1 1 8 10
+cross first_y tail 5
+cross-first_z one 1x1x1 1 0 1
+cross first_z one 1
+cross-first_z four 2x2x1 1 0 1
+cross first_z four 1
+cross-first_z half 1x1x2 2 1 1
+cross first_z half 0
+cross-first_z both 1x3x1 1 1 1
+cross first_z both 0
+cross-first_z begin 1x1x1 1 1 3
+cross first_z begin 1
+cross-first_z split 2x2x1 1 1 3
+cross first_z split 1
+cross-first_z stop 2x1x1 2 3 3
+cross first_z stop 0
+cross-first_z quiet 1x1x1 1 3 6
+cross first_z quiet 1
+cross-first_z held_many 1x1x3 1 3 6
+cross first_z held_many 1
+cross-first_z open 1x2x1 2 6 6
+cross first_z open 0
+cross-first_z direct 1x1x1 1 6 10
+cross first_z direct 6
+cross-first_z advanced 2x1x2 1 6 10
+cross first_z advanced 6
+cross-first_z tail 1x3x1 1 8 10
+cross first_z tail 5
+cross-joint one 1x1x1 1 0 1
+cross joint one 1
+cross-joint four 2x2x1 1 0 1
+cross joint four 1
+cross-joint half 1x1x2 2 1 1
+cross joint half 0
+cross-joint both 1x3x1 1 1 1
+cross joint both 0
+cross-joint begin 1x1x1 1 1 3
+cross joint begin 1
+cross-joint split 2x2x1 1 1 3
+cross joint split 1
+cross-joint stop 2x1x1 2 3 3
+cross joint stop 0
+cross-joint quiet 1x1x1 1 3 6
+cross joint quiet 1
+cross-joint held_many 1x1x3 1 3 6
+cross joint held_many 1
+cross-joint open 1x2x1 2 6 6
+cross joint open 0
+cross-joint direct 1x1x1 1 6 10
+cross joint direct 6
+cross-joint advanced 2x1x2 1 6 10
+cross joint advanced 6
+cross-joint tail 1x3x1 1 8 10
+cross joint tail 5
+close-residents one 1x1x1 1 0 1
+close residents one 0
+close-residents four 2x2x1 1 0 1
+close residents four 0
+close-residents half 1x1x2 2 1 1
+close residents half 0
+close-residents both 1x3x1 1 1 1
+close residents both 0
+close-residents begin 1x1x1 1 1 3
+close residents begin 0
+close-residents split 2x2x1 1 1 3
+close residents split 0
+close-residents stop 2x1x1 2 3 3
+close residents stop 0
+close-residents quiet 1x1x1 1 3 6
+close residents quiet 0
+close-residents held_many 1x1x3 1 3 6
+close residents held_many 0
+close-residents open 1x2x1 2 6 6
+close residents open 0
+close-residents direct 1x1x1 1 6 10
+close residents direct 2
+close-residents advanced 2x1x2 1 6 10
+close residents advanced 2
+close-residents tail 1x3x1 1 8 10
+close residents tail 2
+close-inside one 1x1x1 1 0 1
+close inside one 0
+close-inside four 2x2x1 1 0 1
+close inside four 0
+close-inside half 1x1x2 2 1 1
+close inside half 0
+close-inside both 1x3x1 1 1 1
+close inside both 0
+close-inside begin 1x1x1 1 1 3
+close inside begin 0
+close-inside split 2x2x1 1 1 3
+close inside split 0
+close-inside stop 2x1x1 2 3 3
+close inside stop 0
+close-inside quiet 1x1x1 1 3 6
+close inside quiet 0
+close-inside held_many 1x1x3 1 3 6
+close inside held_many 0
+close-inside open 1x2x1 2 6 6
+close inside open 0
+close-inside direct 1x1x1 1 6 10
+close inside direct 2
+close-inside advanced 2x1x2 1 6 10
+close inside advanced 2
+close-inside tail 1x3x1 1 8 10
+close inside tail 2
+close-outside one 1x1x1 1 0 1
+close outside one 0
+close-outside four 2x2x1 1 0 1
+close outside four 0
+close-outside half 1x1x2 2 1 1
+close outside half 0
+close-outside both 1x3x1 1 1 1
+close outside both 0
+close-outside begin 1x1x1 1 1 3
+close outside begin 0
+close-outside split 2x2x1 1 1 3
+close outside split 0
+close-outside stop 2x1x1 2 3 3
+close outside stop 0
+close-outside quiet 1x1x1 1 3 6
+close outside quiet 0
+close-outside held_many 1x1x3 1 3 6
+close outside held_many 0
+close-outside open 1x2x1 2 6 6
+close outside open 0
+close-outside direct 1x1x1 1 6 10
+close outside direct 2
+close-outside advanced 2x1x2 1 6 10
+close outside advanced 2
+close-outside tail 1x3x1 1 8 10
+close outside tail 2
+close-first_y one 1x1x1 1 0 1
+close first_y one 0
+close-first_y four 2x2x1 1 0 1
+close first_y four 0
+close-first_y half 1x1x2 2 1 1
+close first_y half 0
+close-first_y both 1x3x1 1 1 1
+close first_y both 0
+close-first_y begin 1x1x1 1 1 3
+close first_y begin 0
+close-first_y split 2x2x1 1 1 3
+close first_y split 0
+close-first_y stop 2x1x1 2 3 3
+close first_y stop 0
+close-first_y quiet 1x1x1 1 3 6
+close first_y quiet 0
+close-first_y held_many 1x1x3 1 3 6
+close first_y held_many 0
+close-first_y open 1x2x1 2 6 6
+close first_y open 0
+close-first_y direct 1x1x1 1 6 10
+close first_y direct 2
+close-first_y advanced 2x1x2 1 6 10
+close first_y advanced 2
+close-first_y tail 1x3x1 1 8 10
+close first_y tail 2
+close-first_z one 1x1x1 1 0 1
+close first_z one 0
+close-first_z four 2x2x1 1 0 1
+close first_z four 0
+close-first_z half 1x1x2 2 1 1
+close first_z half 0
+close-first_z both 1x3x1 1 1 1
+close first_z both 0
+close-first_z begin 1x1x1 1 1 3
+close first_z begin 0
+close-first_z split 2x2x1 1 1 3
+close first_z split 0
+close-first_z stop 2x1x1 2 3 3
+close first_z stop 0
+close-first_z quiet 1x1x1 1 3 6
+close first_z quiet 0
+close-first_z held_many 1x1x3 1 3 6
+close first_z held_many 0
+close-first_z open 1x2x1 2 6 6
+close first_z open 0
+close-first_z direct 1x1x1 1 6 10
+close first_z direct 2
+close-first_z advanced 2x1x2 1 6 10
+close first_z advanced 2
+close-first_z tail 1x3x1 1 8 10
+close first_z tail 2
+close-joint one 1x1x1 1 0 1
+close joint one 0
+close-joint four 2x2x1 1 0 1
+close joint four 0
+close-joint half 1x1x2 2 1 1
+close joint half 0
+close-joint both 1x3x1 1 1 1
+close joint both 0
+close-joint begin 1x1x1 1 1 3
+close joint begin 0
+close-joint split 2x2x1 1 1 3
+close joint split 0
+close-joint stop 2x1x1 2 3 3
+close joint stop 0
+close-joint quiet 1x1x1 1 3 6
+close joint quiet 0
+close-joint held_many 1x1x3 1 3 6
+close joint held_many 0
+close-joint open 1x2x1 2 6 6
+close joint open 0
+close-joint direct 1x1x1 1 6 10
+close joint direct 2
+close-joint advanced 2x1x2 1 6 10
+close joint advanced 2
+close-joint tail 1x3x1 1 8 10
+close joint tail 2
+seam-residents one 1x1x1 1 0 1
+seam residents one 0
+seam-residents four 2x2x1 1 0 1
+seam residents four 0
+seam-residents half 1x1x2 2 1 1
+seam residents half 0
+seam-residents both 1x3x1 1 1 1
+seam residents both 0
+seam-residents begin 1x1x1 1 1 3
+seam residents begin 0
+seam-residents split 2x2x1 1 1 3
+seam residents split 0
+seam-residents stop 2x1x1 2 3 3
+seam residents stop 0
+seam-residents quiet 1x1x1 1 3 6
+seam residents quiet 0
+seam-residents held_many 1x1x3 1 3 6
+seam residents held_many 0
+seam-residents open 1x2x1 2 6 6
+seam residents open 0
+seam-residents direct 1x1x1 1 6 10
+seam residents direct 2
+seam-residents advanced 2x1x2 1 6 10
+seam residents advanced 2
+seam-residents tail 1x3x1 1 8 10
+seam residents tail 2
+seam-inside one 1x1x1 1 0 1
+seam inside one 0
+seam-inside four 2x2x1 1 0 1
+seam inside four 0
+seam-inside half 1x1x2 2 1 1
+seam inside half 0
+seam-inside both 1x3x1 1 1 1
+seam inside both 0
+seam-inside begin 1x1x1 1 1 3
+seam inside begin 0
+seam-inside split 2x2x1 1 1 3
+seam inside split 0
+seam-inside stop 2x1x1 2 3 3
+seam inside stop 0
+seam-inside quiet 1x1x1 1 3 6
+seam inside quiet 0
+seam-inside held_many 1x1x3 1 3 6
+seam inside held_many 0
+seam-inside open 1x2x1 2 6 6
+seam inside open 0
+seam-inside direct 1x1x1 1 6 10
+seam inside direct 2
+seam-inside advanced 2x1x2 1 6 10
+seam inside advanced 2
+seam-inside tail 1x3x1 1 8 10
+seam inside tail 2
+seam-outside one 1x1x1 1 0 1
+seam outside one 0
+seam-outside four 2x2x1 1 0 1
+seam outside four 0
+seam-outside half 1x1x2 2 1 1
+seam outside half 0
+seam-outside both 1x3x1 1 1 1
+seam outside both 0
+seam-outside begin 1x1x1 1 1 3
+seam outside begin 0
+seam-outside split 2x2x1 1 1 3
+seam outside split 0
+seam-outside stop 2x1x1 2 3 3
+seam outside stop 0
+seam-outside quiet 1x1x1 1 3 6
+seam outside quiet 0
+seam-outside held_many 1x1x3 1 3 6
+seam outside held_many 0
+seam-outside open 1x2x1 2 6 6
+seam outside open 0
+seam-outside direct 1x1x1 1 6 10
+seam outside direct 2
+seam-outside advanced 2x1x2 1 6 10
+seam outside advanced 2
+seam-outside tail 1x3x1 1 8 10
+seam outside tail 2
+seam-first_y one 1x1x1 1 0 1
+seam first_y one 0
+seam-first_y four 2x2x1 1 0 1
+seam first_y four 0
+seam-first_y half 1x1x2 2 1 1
+seam first_y half 0
+seam-first_y both 1x3x1 1 1 1
+seam first_y both 0
+seam-first_y begin 1x1x1 1 1 3
+seam first_y begin 0
+seam-first_y split 2x2x1 1 1 3
+seam first_y split 0
+seam-first_y stop 2x1x1 2 3 3
+seam first_y stop 0
+seam-first_y quiet 1x1x1 1 3 6
+seam first_y quiet 0
+seam-first_y held_many 1x1x3 1 3 6
+seam first_y held_many 0
+seam-first_y open 1x2x1 2 6 6
+seam first_y open 0
+seam-first_y direct 1x1x1 1 6 10
+seam first_y direct 2
+seam-first_y advanced 2x1x2 1 6 10
+seam first_y advanced 2
+seam-first_y tail 1x3x1 1 8 10
+seam first_y tail 2
+seam-first_z one 1x1x1 1 0 1
+seam first_z one 0
+seam-first_z four 2x2x1 1 0 1
+seam first_z four 0
+seam-first_z half 1x1x2 2 1 1
+seam first_z half 0
+seam-first_z both 1x3x1 1 1 1
+seam first_z both 0
+seam-first_z begin 1x1x1 1 1 3
+seam first_z begin 0
+seam-first_z split 2x2x1 1 1 3
+seam first_z split 0
+seam-first_z stop 2x1x1 2 3 3
+seam first_z stop 0
+seam-first_z quiet 1x1x1 1 3 6
+seam first_z quiet 0
+seam-first_z held_many 1x1x3 1 3 6
+seam first_z held_many 0
+seam-first_z open 1x2x1 2 6 6
+seam first_z open 0
+seam-first_z direct 1x1x1 1 6 10
+seam first_z direct 2
+seam-first_z advanced 2x1x2 1 6 10
+seam first_z advanced 2
+seam-first_z tail 1x3x1 1 8 10
+seam first_z tail 2
+seam-joint one 1x1x1 1 0 1
+seam joint one 0
+seam-joint four 2x2x1 1 0 1
+seam joint four 0
+seam-joint half 1x1x2 2 1 1
+seam joint half 0
+seam-joint both 1x3x1 1 1 1
+seam joint both 0
+seam-joint begin 1x1x1 1 1 3
+seam joint begin 0
+seam-joint split 2x2x1 1 1 3
+seam joint split 0
+seam-joint stop 2x1x1 2 3 3
+seam joint stop 0
+seam-joint quiet 1x1x1 1 3 6
+seam joint quiet 0
+seam-joint held_many 1x1x3 1 3 6
+seam joint held_many 0
+seam-joint open 1x2x1 2 6 6
+seam joint open 0
+seam-joint direct 1x1x1 1 6 10
+seam joint direct 2
+seam-joint advanced 2x1x2 1 6 10
+seam joint advanced 2
+seam-joint tail 1x3x1 1 8 10
+seam joint tail 2
+exit=0

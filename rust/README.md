@@ -2156,8 +2156,24 @@ Restarting the [six-type input](tests/fixtures/compartment/partners/model.inp)
 with `-a residents.add -a passage.add` adds J and T and then F and E.
 Keep their `.mol` files beside the respective addition. Each new
 binding must involve a new template and connect particles on the same
-side. Both templates of a new transfer must be declared in the same
-addition. A template may start with zero copies. The new IDs follow
+side. A new transfer can connect two unpaired residents, introduce
+one opposite-side template, or introduce both templates together.
+For example, to connect the original exterior O and interior I, use
+a reaction-only addition with the matching site and both rates.
+
+```text
+start reactions
+    O(x) + compartment() <-> I(x) + compartment()
+    onRate3Dka = 1e7
+    offRatekb = 1e7
+    sigma = 0.8
+end reactions
+```
+
+Omit `sigma` for subsequent rate changes. See the
+[resident histories](reports/9uk/README.md) and the
+[distributed continuations](reports/9ul/README.md).
+A template may start with zero copies. The new IDs follow
 the original IDs in file order. Each transfer appends two directions
 to TX1 in reaction order. Keep the same sequence on later restarts,
 including rate files between additions. To pause only the new route,

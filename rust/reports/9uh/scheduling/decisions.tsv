@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+360714	held	zeke	1	zeke	1	188	192	0	2	resource-match
+360714	held	zeke	1	capybara	4	492	512	0	3	resource-match
+360714	held	zeke	1	craven	3	300	384	0	6	resource-match
+360714	held	zeke	1	maggard	4	590	768	0	7	resource-match
+360714	held	zeke	1	kevlishvili	0	0	96	6	11	insufficient
