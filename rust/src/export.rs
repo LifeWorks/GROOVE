@@ -32,7 +32,7 @@ impl Simulation<'_> {
     /// points with sources, sinks or parent creation in a box or sphere. The original
     /// C++ reader leaves the x placement bounds at zero on restart. Use
     /// native checkpoints to maintain uniform source placement.
-    /// The three-type explicit plane and two-type compartment are also
+    /// The three-type explicit plane and spherical compartments are also
     /// supported. Compartment text requires the matching input model in Rust.
     /// Use a TX1-aware C++ reader. Older readers can crash on reload (#25).
     pub fn run_to_with_cpp(&mut self, end: u64, dir: impl AsRef<Path>) -> Result<()> {
@@ -297,13 +297,19 @@ impl Simulation<'_> {
                 write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
             }
             if let Some(c) = &m.compartment {
-                let transfer = &c.transfers[0];
-                let site = &m.templates[0].sites[transfer.site].name;
                 write!(
                     out,
-                    " TX1 {:.20e} {:.20e} 2 {site} {site} {:.20e} {site} {site} {:.20e}",
-                    c.diffusion, c.density, transfer.contact, transfer.contact
+                    " TX1 {:.20e} {:.20e} {}",
+                    c.diffusion,
+                    c.density,
+                    2 * c.transfers.len()
                 )?;
+                for transfer in &c.transfers {
+                    let site = &m.templates[transfer.kinds[0]].sites[transfer.site].name;
+                    for _ in 0..2 {
+                        write!(out, " {site} {site} {:.20e}", transfer.contact)?;
+                    }
+                }
             } else {
                 self.write_rate_source(out)?;
             }

@@ -505,3 +505,84 @@ fn transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall() {
             .contains("exactly one compartment side"));
     }
 }
+
+#[test]
+fn serial_order_retains_two_directed_records_per_passage_and_excludes_residents() {
+    let path = Path::new(PARTNERS);
+    let source = path.join("model.inp");
+    let initial = Model::load(&source).unwrap();
+    let edited = Model::load_with_additions(
+        &source,
+        &[
+            path.join("stop.add"),
+            path.join("open.add"),
+            path.join("release.add"),
+        ],
+    )
+    .unwrap();
+    for setup in ["cross.txt", "close.txt"] {
+        for seed in [1, 17, 123, 832] {
+            let tmp = Temp::new();
+            let mut parent =
+                Simulation::with_coordinates(&initial, seed, path.join(setup)).unwrap();
+            let dir = tmp.0.join("one");
+            parent.run_to_with_cpp(1, &dir).unwrap();
+            let archive = dir.join("restart.dat");
+            let rng = dir.join("rng_state");
+            let text = fs::read_to_string(&archive).unwrap();
+            let tx = text.split_once(" TX1 ").unwrap().1.lines().next().unwrap();
+            let fields: Vec<_> = tx.split_whitespace().collect();
+            assert_eq!(fields.len(), 15);
+            assert_eq!(fields[2], "4");
+            for (i, field) in fields[3..].chunks_exact(3).enumerate() {
+                let (name, radius) = if i < 2 { ("x", 1.) } else { ("q", 0.7) };
+                assert_eq!(field[..2], [name; 2]);
+                assert_eq!(field[2].parse::<f64>().unwrap(), radius);
+            }
+            // I and O have a side without a transfer index. A and B take
+            // the first two directed reactions despite appearing last and second.
+            let flags = [
+                "0 1 0 -1", "0 1 1 1", "1 0 1 2", "1 0 0 -1", "0 1 1 3", "1 0 1 0",
+            ];
+            for (i, name) in "IBCODA".chars().enumerate() {
+                let key = format!("\n{i} {name}\n");
+                let template = text.split_once(&key).unwrap().1;
+                assert!(
+                    template.lines().nth(1).unwrap().ends_with(flags[i]),
+                    "{name}"
+                );
+            }
+            let invalid = tmp.0.join("changed");
+            for bad in [
+                tx.replace(" q q ", " x x "),
+                tx.replacen(" 4 ", " 2 ", 1),
+                format!("{tx} q q 1"),
+                fields[..12].join(" "),
+            ] {
+                fs::write(&invalid, text.replace(tx, &bad)).unwrap();
+                assert!(Simulation::import_cpp_with_rng(&initial, &invalid, &rng).is_err());
+            }
+            let wrong = text.replace(&format!(" TX1 {tx}"), "");
+            fs::write(&invalid, wrong).unwrap();
+            assert!(Simulation::import_cpp_with_rng(&initial, &invalid, &rng).is_err());
+            for target in [&initial, &edited] {
+                let mut native = Simulation::restore(target, dir.join("restart.rsdat")).unwrap();
+                let mut serial = Simulation::import_cpp_with_rng(target, &archive, &rng).unwrap();
+                for _ in 1..10 {
+                    assert_eq!(partner_kinds(&native), partner_kinds(&serial));
+                    assert_eq!(
+                        native.links().collect::<Vec<_>>(),
+                        serial.links().collect::<Vec<_>>()
+                    );
+                    native.step().unwrap();
+                    serial.step().unwrap();
+                }
+                assert_eq!(partner_kinds(&native), partner_kinds(&serial));
+                assert_eq!(
+                    native.snapshot().lines().nth(2),
+                    serial.snapshot().lines().nth(2)
+                );
+            }
+        }
+    }
+}

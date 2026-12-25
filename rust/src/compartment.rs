@@ -202,6 +202,16 @@ impl Compartment {
         self.inside[kind]
     }
 
+    // Serial records contain a forward and reverse entry per declaration.
+    pub(crate) fn transmission_index(&self, kind: usize) -> Option<usize> {
+        Some(2 * self.by_kind[kind]? + usize::from(self.interior(kind)))
+    }
+
+    pub(crate) fn active(&self, kind: usize) -> bool {
+        self.by_kind[kind]
+            .is_some_and(|i| self.transfers[i].rates[usize::from(self.interior(kind))] > 0.)
+    }
+
     pub(crate) fn destination(&self, kind: usize) -> Option<usize> {
         let path = &self.transfers[self.by_kind[kind]?];
         Some(path.kinds[usize::from(!self.interior(kind))])

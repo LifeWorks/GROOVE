@@ -14,11 +14,14 @@ use crate::{
 use std::collections::BTreeMap;
 
 impl Model {
-    pub(crate) fn serial_compartment_flags(&self, kind: usize) -> &'static str {
-        match (self.compartment.is_some(), kind) {
-            (true, 0) => "1 0 1 0",
-            (true, 1) => "0 1 1 1",
-            _ => "0 0 0 -1",
+    pub(crate) fn serial_compartment_flags(&self, kind: usize) -> String {
+        let Some(c) = &self.compartment else {
+            return "0 0 0 -1".into();
+        };
+        let side = if c.interior(kind) { "0 1" } else { "1 0" };
+        match c.transmission_index(kind) {
+            Some(index) => format!("{side} 1 {index}"),
+            None => format!("{side} 0 -1"),
         }
     }
 
@@ -203,19 +206,13 @@ impl Model {
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
         let bulk =
             !a.local && (self.bulk_population() || self.wide_sites() && !self.changing_assembly());
-        // Currently the Rust TX1 adapter handles the exterior-first pair.
-        // Other layouts use native v17/v46.
-        let transmission = self
-            .compartment
-            .as_ref()
-            .is_some_and(|c| layout.0 == 2 && c.transfers[0].kinds == [0, 1]);
+        let transmission = self.compartment.is_some();
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))
             || (self.sphere_radius().is_some()
                 && !self.rotating_sphere()
                 && !implicit_rods
                 && !self.editable_bulk_assembly())
-            || (self.compartment.is_some() && !transmission)
             || (self.before_add.is_some() && !self.editable_assembly())
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
             || (self.cluster_overlap
@@ -589,7 +586,7 @@ fn particle(
         && model
             .compartment
             .as_ref()
-            .is_some_and(|c| c.transfers[0].rates[initial_type] > 0.);
+            .is_some_and(|c| c.destination(initial_type) == Some(ty) && c.active(initial_type));
     if t.implicit {
         return Err("implicit type in explicit slots".into());
     }
@@ -650,7 +647,10 @@ fn particle(
     let mut states = Vec::new();
     // Transmission resets the full pose to the unrotated template. For
     // this pose subtracting a large center would lose tiny components.
-    let mut reset_pose = model.compartment.is_some();
+    let mut reset_pose = model
+        .compartment
+        .as_ref()
+        .is_some_and(|c| c.destination(ty).is_some());
     let mut occupied = vec![None; width];
     for (s, is_bound) in bound.into_iter().enumerate() {
         // At a shared site the occupied species selects the product.
@@ -1139,7 +1139,7 @@ fn prior_compartment_types(
     };
     for key in old.keys() {
         let [i, j] = key.map(|end| prior.slot(end.particle));
-        if slots[i].kind == slots[j].kind {
+        if c.interior(slots[i].kind) == c.interior(slots[j].kind) {
             continue;
         }
         let (moved, other) = match (slots[i].transfer_pose, slots[j].transfer_pose) {
@@ -1147,9 +1147,14 @@ fn prior_compartment_types(
             (false, true) => (j, i),
             _ => return Err("invalid assembly encounter sites".into()),
         };
-        let from = slots[other].kind;
+        // The retained contact may belong to a different template on
+        // that side. Only the transmitted molecule identifies its source.
+        let from = c
+            .destination(slots[moved].kind)
+            .ok_or("invalid assembly encounter transfer")?;
         let p = &mut prior.particles[moved];
-        if c.transfers[0].rates[from] == 0.
+        if c.interior(from) != c.interior(slots[other].kind)
+            || !c.active(from)
             || c.density == 0.
             || !c
                 .mirror(p.center)
@@ -1517,20 +1522,36 @@ pub(super) fn import<'a, 'b>(
             .compartment
             .as_ref()
             .ok_or("unexpected TX1 metadata")?;
-        let transfer = &c.transfers[0];
-        let name = &model.templates[0].sites[transfer.site].name;
-        let [d, rho, n, a, b, sigma, x, y, reverse] = Rows(extension.lines()).fields()?;
-        if n != "2"
-            || [a, b, x, y] != [name.as_str(); 4]
+        let parts: Vec<_> = extension.split_whitespace().collect();
+        let [d, rho, n, records @ ..] = parts.as_slice() else {
+            return Err("incomplete TX1 compartment metadata".into());
+        };
+        if index(n)? != 2 * c.transfers.len()
+            || records.len() != 6 * c.transfers.len()
             || finite(d)? != c.diffusion
             || finite(rho)? != c.density
-            || finite(sigma)? != transfer.contact
-            || finite(reverse)? != transfer.contact
         {
             return Err("mismatched TX1 compartment metadata".into());
         }
+        for (fields, transfer) in records.chunks_exact(6).zip(&c.transfers) {
+            let name = model.templates[transfer.kinds[0]].sites[transfer.site]
+                .name
+                .as_str();
+            for direction in fields.chunks_exact(3) {
+                if direction[..2] != [name; 2] || finite(direction[2])? != transfer.contact {
+                    return Err("mismatched TX1 compartment metadata".into());
+                }
+            }
+        }
         geometry
     } else {
+        if model
+            .compartment
+            .as_ref()
+            .is_some_and(|c| c.transfers.len() > 1)
+        {
+            return Err("multiple compartment transfers require TX1 metadata".into());
+        }
         raw
     };
     let [enabled, flat, boxed, sphere, r, compartment, cr] = Rows(geometry.lines()).fields()?;
