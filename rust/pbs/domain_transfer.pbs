@@ -25,21 +25,41 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |
     tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/domain_transfer.pbs rust/reports/9ll/{protocol.md,compare.py} \
-    rust/tests/fixtures/compartment/partners |tar -xf - -C "$run/source"
+if [[ ${REGION_LOCALIZATION:-0} == 1 ]]; then
+    example=domain_localization
+    study=9lw
+    git archive "$driver" rust/pbs/domain_transfer.pbs rust/reports/9lw/{protocol.md,compare.py} \
+        rust/tests/fixtures/localization/fast-memcycle.{inp,txt} \
+        sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/{A,B,M}.mol |tar -xf - -C "$run/source"
+else
+    example=domain_transfer
+    study=9ll
+    git archive "$driver" rust/pbs/domain_transfer.pbs rust/reports/9ll/{protocol.md,compare.py} \
+        rust/tests/fixtures/compartment/partners |tar -xf - -C "$run/source"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
-cp rust/tests/fixtures/compartment/partners/{*.mol,model.inp,cross.txt} "$run/input"
+if [[ $study == 9lw ]]; then
+    cp sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/{A,B,M}.mol "$run/input"
+    sed -e 's/onRate3Dka = 1e7$/onRate3Dka = 800/' -e 's/offRatekb = 1000000000.0$/offRatekb = 2000000/' \
+        rust/tests/fixtures/localization/fast-memcycle.inp >"$run/input/model.inp"
+    sed 's/-375.084$/-374.850/' rust/tests/fixtures/localization/fast-memcycle.txt >"$run/input/coords.txt"
+    grep -q 'onRate3Dka = 800$' "$run/input/model.inp"
+    grep -q 'offRatekb = 2000000$' "$run/input/model.inp"
+    grep -q -- '-374.850$' "$run/input/coords.txt"
+else
+    cp rust/tests/fixtures/compartment/partners/{*.mol,model.inp,cross.txt} "$run/input"
+fi
 sha256sum "$run/input/"* >"$run/inputs.sha256"
-cargo clippy --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_transfer --no-deps -- -D warnings
-cargo build --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_transfer
+cargo clippy --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example "$example" --no-deps -- -D warnings
+cargo build --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example "$example"
 scratch=$(mktemp -d /tmp/groove-p11transfer.XXXXXXXX)
 for n in 1 2 4;do
     export RAYON_NUM_THREADS=1
     if [[ $n == 2 ]];then export RAYON_NUM_THREADS=2;fi
     timeout --kill-after=5s 1000s mpiexec --host "$(hostname):4" --bind-to core --map-by "slot:PE=$RAYON_NUM_THREADS" \
         --mca pml ob1 --mca btl self,vader -np "$n" -x RAYON_NUM_THREADS \
-        "$CARGO_TARGET_DIR/release/examples/domain_transfer" "$run/input" "$scratch" >"$run/metrics-$n.tsv"
+        "$CARGO_TARGET_DIR/release/examples/$example" "$run/input" "$scratch" >"$run/metrics-$n.tsv"
     sha256sum "$run/metrics-$n.tsv"
     cmp "$run/metrics-1.tsv" "$run/metrics-$n.tsv"
 done
@@ -47,6 +67,6 @@ rmdir "$scratch"
 gzip -n -c "$run/metrics-1.tsv" >"$run/metrics.tsv.gz"
 sha256sum --check --quiet "$run/manifest.sha256"
 sha256sum --check --quiet "$run/inputs.sha256"
-python3 -B rust/reports/9ll/compare.py "$run/metrics.tsv.gz" |tee "$run/intervals.tsv"
+python3 -B "rust/reports/$study/compare.py" "$run/metrics.tsv.gz" |tee "$run/intervals.tsv"
 trap - EXIT
 echo "exit=0"
