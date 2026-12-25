@@ -6,3 +6,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 336140	third	F	zeke	0	00:20:00	00:00:03	1	Thu Dec 24 20:13:58 2026	Thu Dec 24 20:14:06 2026
 336253	fourth	F	zeke	0	00:20:00	00:00:04	1	Thu Dec 24 20:25:45 2026	Thu Dec 24 20:25:56 2026
 336314	complete	F	zeke	0	00:20:00	00:00:08	1	Thu Dec 24 20:39:14 2026	Thu Dec 24 20:39:26 2026
+336315	replay	F	zeke	0	00:20:00	00:00:05	1	Thu Dec 24 20:40:19 2026	Thu Dec 24 20:40:29 2026

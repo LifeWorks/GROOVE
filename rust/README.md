@@ -17,7 +17,7 @@ comparisons with serial MT19937 trajectories.
 
 The [rigid spatial solver](reports/9iq/README.md) supports successive
 rate changes, [added soluble templates](mpi/README.md#adding-soluble-rigid-templates),
-[single-template turnover](mpi/README.md#sources-and-removal-of-soluble-rigid-bodies),
+[turnover of a selected rigid type](mpi/README.md#sources-and-removal-of-soluble-rigid-bodies),
 ordered worker proposals and cross-rank restarts on supported models.
 See the [two-node timings](reports/9is/README.md).
 For spatial point and rigid runs, `--rebalance-hierarchical N`
@@ -1822,7 +1822,10 @@ sphere. They compare step 1 → 2 with serial neighbor order and seed 123.
 The native format remains the preferred way to retain all model history.
 
 For nonempty single-template bulk turnover (v18), use the serial C++
-driver at `e70069b` or later for both directions. An `RX1` suffix on
+driver at `e70069b` or later for both directions. For [multiple rigid
+types](reports/9jk/README.md) use `fe897a4` or later. C++ needs a
+tagged file to preserve the IDs. Compare trajectories independently
+when removal can reuse a vacant slot. An `RX1` suffix on
 `implicitLipidsParams` records a checksum, iteration, next unused ID,
 live IDs in slot order and pairs released during this update with their
 site indices. Vacant slots can be reused while external IDs stay unique.
@@ -2042,7 +2045,7 @@ This selects the complete test variant intentionally. Its input is byte-identica
 
 ### Variable populations in rigid bulk assemblies
 
-A single stateless rigid type with two or more sites in a reflecting box or sphere can have a whole-body source, a free-body sink, or both. List each free site once in any order. Both `0` and case-insensitive `NULL` denote the empty side of a creation or removal rule. The [site-order tests](reports/9he/README.md) also cover dual sources and multi-anchor surfaces. The engine samples free monomers for removal. [Two-site bodies](reports/9jh/README.md) then release bonds before creation and keep the free monomer order. Wider stateless bodies create particles before release to preserve their original continuation. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
+In a reflecting box or sphere, one selected stateless rigid type can have a whole-body source, a free-body sink, or both. Give each soluble template at least two sites. [Other partners](reports/9jj/README.md) keep their original IDs and can bind or dissociate. Use the same template for creation and removal and disable transition tables. List each free site once in any order. Both `0` and case-insensitive `NULL` denote the empty side of a creation or removal rule. The [site-order tests](reports/9he/README.md) also cover dual sources and multi-anchor surfaces. The engine samples free monomers for removal. [Two-site bodies](reports/9jh/README.md) then release bonds before creation and keep the free monomer order. Wider stateless bodies create particles before release to preserve their original continuation. Bound members stay in the system. Particle IDs increase monotonically, so a deletion can leave a gap in the live IDs.
 
 Use `--check` with `sample_inputs/gag_coat/solution/parms.inp` for a source and a sink. The source-only example under `sample_inputs/RefinedGagSphere/R65` requires `--template A=sample_inputs/RefinedGagSphere/R65/A_R65.mol`. The examples request millions of iterations and require PBS for full runs.
 
@@ -2206,8 +2209,8 @@ exercise all six declaration orders.
 
 ### Two-site sources and selective removal
 
-For one soluble template with two or more sites in a box or sphere, combine reversible assembly
-and free state changes with one source, one sink, or both. For example,
+For soluble partners with two or more sites each in a box or sphere, combine reversible assembly
+and free state changes with one source, one sink, or both on a single selected template. For example,
 `0 -> A(c~P,q~U)` creates P,U bodies and `A(q~U,c~U) -> 0` removes
 free U,U bodies. Give each rule its own rate. List each free site once.
 An omitted state selects the first template state on creation and accepts

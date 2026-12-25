@@ -1,0 +1,19 @@
+Review 563d51330b76ac1a92c590f31a5f6fe96db7e770 9jc replay
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.148s
+
+OK
+42c7d464e3bd40890cd892277f0cedc67c61342f 322 planned jobs
+Delta archive 3412038 bytes
+tmp9ifzer2x 1090 files, 808 unique, 453 tables, 121680589 table bytes, 18894093 archive bytes
+322 finished, 453 tables, 0 changed outcomes, 16 nonzero receipts
+50 new or updated tables, 11 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+Reactive profiles reproduced
+335885 rigid profile verified, 4 raw tables, 12 series
+335896 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+exit=0

@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+336308	mixture	zeke	rust/pbs/turnover_bridge.pbs	REVISION=fe897a4983b0680139d828b63664cfc224292f13,MIXED_BRIDGE=1
+336309	single	zeke	rust/pbs/turnover_bridge.pbs	REVISION=fe897a4983b0680139d828b63664cfc224292f13

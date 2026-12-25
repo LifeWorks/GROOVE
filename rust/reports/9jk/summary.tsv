@@ -1,0 +1,11 @@
+build	mode	cuts	frames	old	new	lost	ids_match	rng_match
+standard	birth	24	144	24	24	0	24	24
+standard	empty	24	144	24	24	0	24	24
+standard	replace	24	144	1	2	0	4	2
+standard	state	24	144	0	0	0	3	1
+standard	all	96	576	49	50	0	55	51
+diagnostic	birth	24	144	24	24	0	24	24
+diagnostic	empty	24	144	24	24	0	24	24
+diagnostic	replace	24	144	1	2	0	4	2
+diagnostic	state	24	144	0	1	0	4	1
+diagnostic	all	96	576	49	51	0	56	51

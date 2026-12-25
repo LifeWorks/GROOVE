@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+336303	replay	maggard	rust/pbs/domain_assemblies.pbs	REVISION=22c96817ba8b56bfc93fb8fd30cbde11bc795eb4,DRIVER=b41f8aeb28d642fbdb9f1788d7b6fd3c220e0101,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_REPLAY=1

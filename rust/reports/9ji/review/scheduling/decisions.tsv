@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+336303	replay	maggard	1	zeke	1	192	192	0	0	prior-start-failures
+336303	replay	maggard	1	maggard	4	708	768	0	3	resource-match
+336303	replay	maggard	1	craven	3	352	384	0	1	resource-match
+336303	replay	maggard	1	capybara	3	384	512	0	1	resource-match
+336303	replay	maggard	1	kevlishvili	1	40	96	0	7	resource-match

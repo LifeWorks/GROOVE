@@ -420,8 +420,12 @@ files with the two-rank step-3 manifest to continue on four ranks.
 
 #### Sources and removal of soluble rigid bodies
 
-A single soluble template can have a zero-order source, a free-body
-sink or both. Use the same input syntax as in serial bulk turnover.
+Select one soluble template for a zero-order source, a free-body
+sink or both. Each [fixed partner](../reports/9ji/README.md) can
+have a different site count and can bind or dissociate. Use at least
+two sites per template and disable transition tables on all of them.
+The selected type can disappear while other types remain. Use the
+same input syntax as in serial bulk turnover.
 The [distributed tests](../reports/9iw/README.md) include three through
 seven sites in a reflecting box and a sphere. Use a template without
 transition tables. A sink only acts on unbound bodies whose sites

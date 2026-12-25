@@ -135,9 +135,14 @@ release rule and the 105/120 strict result. [9jg](reports/9jg/README.md)
 checks six directions of recapture and three tracks (#288).
 [Stateless two-site population edits](reports/9jh/README.md) cover
 serial, spatial and exchange modes (#289, #107, #108). Retain 26/40
-fresh box matches and the #164 order control. Extend turnover to
-a selected template in a mixed rigid system. Preserve each fixed
-type through edits, release and recovery on different partitions.
+fresh box matches and the #164 order control. [9ji](reports/9ji/README.md)
+verifies turnover on one selected template among three soluble rigid
+partners through 144 segments and 48 replays. [9jj](reports/9jj/README.md)
+keeps 192 distinct native cuts and [9jk](reports/9jk/README.md)
+tracks RX1 across all templates (#295). Keep the original 20/48 box
+and 10/12 sphere results. Trace the two divergent sphere histories
+(#296), then extend mixed populations to repeated rate changes and
+independent edits while preserving both fixed and newly issued IDs.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.
@@ -158,6 +163,10 @@ the corrected contact paths to their original references. The
 [preparation](reports/9jc/reviews/335872.log.txt) checks the two
 new performance controls. [335873](reports/9jc/reviews/335873.log.txt)
 preserves all three previous differences on the same review code.
+[336314 and 336315](reports/9jc/README.md) reproduce the registered
+322 outcomes and 453 tables, including 16 nonzero controls and #208.
+Carry the 9jc timings and original physical columns into the next
+common revision, adding the later spatial and serial controls.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

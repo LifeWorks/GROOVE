@@ -6633,3 +6633,33 @@ For the sphere add `BODY_VOLUME=sphere,SPHERE_JOB=311745.bcm11`
 to the serial job. Keep the differences in untagged histories.
 The replay of six MPI cuts needs only the repository and toolchain.
 The serial comparison needs the original binaries in `target/pbs`.
+
+## Mixed soluble turnover
+
+Use the [three-template protocol](reports/9ji/protocol.md) and select
+a currently available queue for each job. The archive replay needs
+only the tracked model, files and MPI toolchain. The serial controls
+also use the indicated original executables in `target/pbs`. Repeat
+the box run with reference 317429 for the distinct diagnostic.
+
+```sh
+REVISION=22c96817ba8b56bfc93fb8fd30cbde11bc795eb4
+qsub -q "$QUEUE" -v REVISION="$REVISION",REGION_TURNOVER=1,TURNOVER_MIXED=1 rust/pbs/domain_assemblies.pbs
+DRIVER=b41f8aeb28d642fbdb9f1788d7b6fd3c220e0101
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_REPLAY=1 rust/pbs/domain_assemblies.pbs
+DRIVER=af3ccbff55843ac2218057dee2af987d931a6ebd
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REFERENCE_JOB=316507.bcm11,SUITE=mixed_bodies rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REFERENCE_JOB=316507.bcm11,SUITE=mixed_bodies,BODY_VOLUME=sphere,SPHERE_JOB=311745.bcm11 rust/pbs/site_switch.pbs
+REVISION=fe897a4983b0680139d828b63664cfc224292f13
+qsub -q "$QUEUE" -v REVISION="$REVISION",MIXED_BRIDGE=1 rust/pbs/turnover_bridge.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/turnover_bridge.pbs
+for stage in 9ji 9jj 9jk
+do
+    python3 -B rust/reports/"$stage"/check.py | diff -u rust/reports/"$stage"/summary.tsv -
+done
+```
+
+Require 48 resumed spatial segments from the archive. Keep each
+[original comparison](reports/9jj/README.md) and compare only the
+return legs for [#295](reports/9jk/README.md). For the last control
+compare all four output tables to `rust/reports/9iz`.

@@ -279,7 +279,11 @@ leave gaps after a removal.
 For [soluble rigid assemblies](reports/9iw/README.md), the same
 `domains` and `changes` commands handle multiple sites per particle.
 The turnover event table includes the site count in `sites` before the
-three ID fields. This lets the reader follow each endpoint through
+three ID fields. For [mixed templates](reports/9ji/README.md) it
+also gives the zero-based template index in `edit_kind` before `sites`.
+Here `sites` applies to the edited type. The first frame in the
+segment supplies each fixed partner's own type and site count.
+This lets the reader follow each endpoint through
 unsampled steps, including when a whole population is replaced between
 two frames. The last trajectory column has one record per site in
 template order, with offsets, state and reciprocal particle and site IDs.
