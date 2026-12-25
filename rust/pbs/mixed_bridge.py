@@ -1,5 +1,6 @@
 """Measure serial ID handoff after a cut with two fixed partners and one editable type."""
 import csv
+import os
 from pathlib import Path
 import sys
 
@@ -11,7 +12,9 @@ from turnover_bridge import marker, read
 def check(mode):
     assert mode in ("standard", "diagnostic")
     old = "box" if mode == "standard" else mode
-    entries = read(Path(f"rust/reports/9jj/{old}.tsv"))
+    stage = os.environ.get("MIXED_CONTROL", "9jj")
+    assert stage in ("9jj", "9jl")
+    entries = read(Path(f"rust/reports/{stage}/{old}.tsv"))
     assert len(entries) == 48
     case.executable = root/(mode+"-cpp")
     case.root = root/mode
