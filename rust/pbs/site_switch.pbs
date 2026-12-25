@@ -306,7 +306,8 @@ case "${SUITE:-sites}" in
         [[ ${BODY_VOLUME:?} == box || $BODY_VOLUME == sphere ]]
         inputs=(rust/tests/fixtures/trimers/conditional-join.{inp,txt}
             sample_inputs/VALIDATE_SUITE/trimer/{A,B,C}.mol rust/pbs/{conditional_join,rigid_existing}.py
-            rust/reports/9uv/protocol.md);;
+            rust/reports/9uv/protocol.md)
+        if [[ ${RESIDENT_TURNOVER:-0} == 1 ]]; then inputs+=(rust/reports/9vb/protocol.md); fi;;
     mixed_join) driver=mixed_join; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt}
         sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies,mixed_join}.py
         rust/tests/fixtures/sphere_assembly/seven.inp sample_inputs/VALIDATE_SUITE/clathrin/clat.mol rust/reports/9jm/protocol.md);;
