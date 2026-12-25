@@ -1,0 +1,90 @@
+Testing fb8cc61cd59f6414a753d693b56b6892c4dbd545
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353814.bcm11/standard-cpp: OK
+f38699d3adbce93927dd2201e253330af57228f63b9fe5b97333034105276f1a  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354110.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354110.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.97s
+0 birth 1
+0 birth 17
+0 birth 123
+0 birth 832
+0 reverse 1
+0 reverse 17
+0 reverse 123
+0 reverse 832
+0 separate 1
+0 separate 17
+0 separate 123
+0 separate 832
+0 state 1
+0 state 17
+0 state 123
+0 state 832
+0 overlap 1
+0 overlap 17
+0 overlap 123
+0 overlap 832
+0 triple 1
+0 triple 17
+0 triple 123
+0 triple 832
+1 birth 1
+1 birth 17
+1 birth 123
+1 birth 832
+1 reverse 1
+1 reverse 17
+1 reverse 123
+1 reverse 832
+1 separate 1
+1 separate 17
+1 separate 123
+1 separate 832
+1 state 1
+1 state 17
+1 state 123
+1 state 832
+1 overlap 1
+1 overlap 17
+1 overlap 123
+1 overlap 832
+1 triple 1
+1 triple 17
+1 triple 123
+1 triple 832
+2 birth 1
+2 birth 17
+2 birth 123
+2 birth 832
+2 reverse 1
+2 reverse 17
+2 reverse 123
+2 reverse 832
+2 separate 1
+2 separate 17
+2 separate 123
+2 separate 832
+2 state 1
+2 state 17
+2 state 123
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354110.bcm11/source/rust/pbs/mixed_bodies.py", line 184, in <module>
+    out.writerow([*prefix, mode, seed, *run(target,mode,seed,sink=sink)])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354110.bcm11/source/rust/pbs/mixed_bodies.py", line 137, in run
+    native, imported, returned = exchange(sub, seed, start, opts, executable, t)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354110.bcm11/source/rust/pbs/site_switch.py", line 30, in exchange
+    returned = simulate(back, "return", [reference, "-r", "restart.dat", "-s", str(seed)])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354110.bcm11/source/rust/pbs/site_switch.py", line 17, in simulate
+    return subprocess.run(cmd, cwd=where, stdout=f, stderr=f, timeout=45).returncode == 0
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354110.bcm11/cpp'), '-r', 'restart.dat', '-s', '123']' timed out after 44.99996399899828 seconds
+exit=1

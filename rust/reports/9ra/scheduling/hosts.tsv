@@ -53,3 +53,16 @@ job	test	queue	host	idle_cpus	selection
 354445	9jn_two	maggard	n098	172	select=1:ncpus=4:mpiprocs=4:mem=8gb
 354456	9jm_poses_fixed	capybara	n050	124	select=1:ncpus=2:mem=5gb
 354472	body_dual_distinct	capybara	n050	122	select=1:ncpus=2:mem=5gb
+354513	domain_physics	capybara	n051	127	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354528	neighbors	capybara	n050	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354530	candidates	capybara	n051	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354539	fiber_modes	capybara	n049	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354557	domains	capybara	n051	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354561	contests	capybara	n049	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354573	shards	capybara	n050	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354587	edits	capybara	n051	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354604	thread_package	capybara	n051	120	select=1:ncpus=2:mpiprocs=2:mem=5gb
+354620	fiber_lines	capybara	n051	118	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354640	suite	capybara	n050	124	select=1:ncpus=4:mpiprocs=4:mem=5gb
+354762	site_switch_rigid_sequence_distinct	capybara	n049	128	select=1:ncpus=2:mem=5gb
+354764	site_switch_rigid_sequence_shared	capybara	n051	128	select=1:ncpus=2:mem=5gb

@@ -1,1 +1,5 @@
 job	test	queue	script	variables
+354110	9kc_tracked	maggard	rust/pbs/site_switch.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,DRIVER=fb8cc61cd59f6414a753d693b56b6892c4dbd545,SUITE=mixed_bodies,MANY_SOURCES=1,REFERENCE_JOB=316507.bcm11,BRIDGE_REFERENCE=353814.bcm11
+354118	9kc_tracked_diagnostic	maggard	rust/pbs/site_switch.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,DRIVER=fb8cc61cd59f6414a753d693b56b6892c4dbd545,SUITE=mixed_bodies,MANY_SOURCES=1,REFERENCE_JOB=316507.bcm11,BRIDGE_REFERENCE=353814.bcm11,BRIDGE_VARIANT=diagnostic
+354180	site_switch_rigid_sequence_distinct	maggard	rust/pbs/site_switch.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=rigid_sequence,RIGID_LABELS=distinct
+354205	site_switch_rigid_sequence_shared	maggard	rust/pbs/site_switch.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=rigid_sequence,RIGID_LABELS=shared

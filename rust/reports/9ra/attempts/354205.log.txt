@@ -1,0 +1,34 @@
+Testing fb8cc61cd59f6414a753d693b56b6892c4dbd545
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354205.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354205.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354205.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.89s
+box two 1 123 keep 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box two 1 123 reopen 39,44,44,44,44 .CCCCCCCCC 1 CCCCCCCC 1 6 7 ok ok
+box two 1 17 keep 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box two 1 17 reopen 39,44,44,44,44 .......... 1 ........ 1 6 7 ok ok
+box two 12 123 keep 39,44,44,44,44 ..D.D.CCCC 11 .......E 9 6 7 ok ok
+box two 12 123 reopen 39,44,44,44,44 .CCCCCCCCC 11 CCCCCCCC 11 6 7 ok ok
+box two 12 17 keep 39,44,44,44,44 ..D.D.D.D. 12 ........ 12 6 7 ok ok
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354205.bcm11/source/rust/pbs/rigid_sequence.py", line 197, in <module>
+    row = run(*key)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354205.bcm11/source/rust/pbs/rigid_sequence.py", line 169, in run
+    solve(f"s{n}",5,serial(name))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354205.bcm11/source/rust/pbs/rigid_sequence.py", line 128, in solve
+    invoke(name,[*args,*state])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354205.bcm11/source/rust/pbs/rigid_sequence.py", line 121, in invoke
+    subprocess.run(cmd,cwd=path,stdout=log,stderr=log,timeout=45,check=True)
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354205.bcm11/cargo/debug/nerdss-rs'), '-f', 'model.inp', '--serial-neighbors', '--out', 's3', '-a', 'ac', '-a', 'D', '-a', 'ad', '-a', 'E', '-a', 'last', '--import-cpp', 'p3/restart.dat', '--cpp-rng', 'p3/rng_state']' timed out after 44.999957189982524 seconds
+exit=1

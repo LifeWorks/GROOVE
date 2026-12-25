@@ -24,19 +24,15 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 354098	9jx_frames	F	capybara	0	00:12:00	00:01:42	2	Fri Dec 25 12:25:00 2026	Fri Dec 25 12:26:47 2026
 354099	9jz_tracked	F	capybara	0	00:10:00	00:01:42	2	Fri Dec 25 12:25:06 2026	Fri Dec 25 12:26:52 2026
 354101	9jz_tracked_diagnostic	F	capybara	0	00:10:00	00:01:38	2	Fri Dec 25 12:25:13 2026	Fri Dec 25 12:26:56 2026
-354110	9kc_tracked	R	maggard	-	00:10:00	00:07:09	2	Fri Dec 25 12:25:22 2026	-
-354118	9kc_tracked_diagnostic	R	maggard	-	00:10:00	00:07:01	2	Fri Dec 25 12:25:30 2026	-
 354128	9ko_review_trace	F	maggard	0	00:10:00	00:00:36	2	Fri Dec 25 12:25:38 2026	Fri Dec 25 12:26:18 2026
 354137	9kp_review_cuts1	F	zeke	0	00:10:00	00:02:42	2	Fri Dec 25 12:25:47 2026	Fri Dec 25 12:28:32 2026
 354146	9kp_review_cuts2	F	zeke	0	00:10:00	00:02:33	2	Fri Dec 25 12:25:55 2026	Fri Dec 25 12:28:31 2026
 354155	9kp_review_cuts3	F	maggard	0	00:10:00	00:03:13	2	Fri Dec 25 12:26:03 2026	Fri Dec 25 12:29:18 2026
 354162	9kp_review_cuts0	F	capybara	0	00:10:00	00:03:03	2	Fri Dec 25 12:26:09 2026	Fri Dec 25 12:29:17 2026
 354170	threads	F	capybara	0	00:10:00	00:00:47	64	Fri Dec 25 12:26:17 2026	Fri Dec 25 12:27:08 2026
-354180	site_switch_rigid_sequence_distinct	R	maggard	-	00:30:00	00:06:06	2	Fri Dec 25 12:26:25 2026	-
-354205	site_switch_rigid_sequence_shared	R	maggard	-	00:30:00	00:05:39	2	Fri Dec 25 12:26:52 2026	-
-354212	site_switch_rigid_sequence_overlap	R	maggard	-	00:30:00	00:05:32	2	Fri Dec 25 12:26:59 2026	-
+354212	site_switch_rigid_sequence_overlap	R	maggard	-	00:30:00	00:12:15	2	Fri Dec 25 12:26:59 2026	-
 354220	turnover_rates_box_none	F	maggard	0	00:20:00	00:02:43	2	Fri Dec 25 12:27:05 2026	Fri Dec 25 12:29:50 2026
-354227	turnover_rates_sphere_all	R	maggard	-	00:20:00	00:05:19	2	Fri Dec 25 12:27:12 2026	-
+354227	turnover_rates_sphere_all	R	maggard	-	00:20:00	00:12:02	2	Fri Dec 25 12:27:12 2026	-
 354234	turnover_rates_sphere_none	F	capybara	0	00:20:00	00:03:43	2	Fri Dec 25 12:27:18 2026	Fri Dec 25 12:31:06 2026
 354245	turnover_rates_box_all	F	capybara	0	00:20:00	00:03:04	2	Fri Dec 25 12:27:27 2026	Fri Dec 25 12:30:36 2026
 354252	9iq_rigid_regions	F	capybara	0	00:12:00	00:00:56	4	Fri Dec 25 12:27:33 2026	Fri Dec 25 12:28:34 2026
@@ -44,24 +40,48 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 354270	domain_coupled_resume2	F	capybara	0	00:25:00	00:04:07	4	Fri Dec 25 12:27:49 2026	Fri Dec 25 12:32:01 2026
 354276	domain_coupled_resume_sphere	F	capybara	0	00:25:00	00:04:25	4	Fri Dec 25 12:27:56 2026	Fri Dec 25 12:32:25 2026
 354277	9iz_current	F	zeke	0	00:25:00	00:02:42	8	Fri Dec 25 12:28:03 2026	Fri Dec 25 12:30:50 2026
-354278	9kg_review_replay	R	craven	-	00:25:00	00:04:00	4	Fri Dec 25 12:28:11 2026	-
+354278	9kg_review_replay	F	craven	0	00:25:00	00:11:04	4	Fri Dec 25 12:28:11 2026	Fri Dec 25 12:39:20 2026
 354315	thread_results	F	capybara	0	00:03:00	00:00:03	1	Fri Dec 25 12:29:22 2026	Fri Dec 25 12:29:29 2026
 354325	thread_chain	F	capybara	0	00:10:00	00:00:37	64	Fri Dec 25 12:29:30 2026	Fri Dec 25 12:30:11 2026
-354328	9ki_review_replay	R	craven	-	00:25:00	00:02:31	4	Fri Dec 25 12:29:40 2026	-
+354328	9ki_review_replay	F	craven	0	00:25:00	00:03:22	4	Fri Dec 25 12:29:40 2026	Fri Dec 25 12:33:07 2026
 354329	9kh_metadata	F	zeke	0	00:12:00	00:01:02	4	Fri Dec 25 12:29:49 2026	Fri Dec 25 12:30:56 2026
 354330	9jr_bodies	F	zeke	0	00:12:00	00:01:04	4	Fri Dec 25 12:29:54 2026	Fri Dec 25 12:31:02 2026
-354334	9jm_handoff	R	zeke	-	00:25:00	00:02:40	8	Fri Dec 25 12:30:02 2026	-
+354334	9jm_handoff	F	zeke	0	00:25:00	00:03:00	8	Fri Dec 25 12:30:02 2026	Fri Dec 25 12:33:07 2026
 354340	9jt_box	F	maggard	0	00:10:00	00:01:30	2	Fri Dec 25 12:30:08 2026	Fri Dec 25 12:31:41 2026
 354355	9jt_sphere	F	capybara	0	00:10:00	00:01:21	2	Fri Dec 25 12:30:23 2026	Fri Dec 25 12:31:49 2026
-354362	9if_reactions	R	capybara	-	00:30:00	00:02:01	8	Fri Dec 25 12:30:28 2026	-
+354362	9if_reactions	F	capybara	0	00:30:00	00:00:00	8	Fri Dec 25 12:30:28 2026	Fri Dec 25 12:33:54 2026
 354371	9ib_mixed	F	capybara	0	01:00:00	00:00:24	4	Fri Dec 25 12:30:36 2026	Fri Dec 25 12:31:02 2026
 354376	9jq_review_progress	F	capybara	0	04:00:00	00:00:02	4	Fri Dec 25 12:30:43 2026	Fri Dec 25 12:30:49 2026
 354385	9kp_archive_replay	F	capybara	0	00:08:00	00:00:02	1	Fri Dec 25 12:30:51 2026	Fri Dec 25 12:30:58 2026
-354407	9jb_conditions	R	maggard	-	00:25:00	00:01:21	4	Fri Dec 25 12:31:11 2026	-
+354407	9jb_conditions	F	maggard	0	00:25:00	00:02:14	4	Fri Dec 25 12:31:11 2026	Fri Dec 25 12:33:27 2026
 354421	9jb_from_git	F	maggard	0	00:25:00	00:00:59	4	Fri Dec 25 12:31:20 2026	Fri Dec 25 12:32:21 2026
-354426	9je_groups	R	zeke	-	00:10:00	00:01:16	2	Fri Dec 25 12:31:26 2026	-
-354433	9jp_mixed_rates	R	maggard	-	00:25:00	00:00:59	4	Fri Dec 25 12:31:33 2026	-
+354426	9je_groups	F	zeke	0	00:10:00	00:01:30	2	Fri Dec 25 12:31:26 2026	Fri Dec 25 12:33:01 2026
+354433	9jp_mixed_rates	F	maggard	0	00:25:00	00:04:07	4	Fri Dec 25 12:31:33 2026	Fri Dec 25 12:35:41 2026
 354445	9jn_two	F	maggard	0	00:25:00	00:01:01	4	Fri Dec 25 12:31:44 2026	Fri Dec 25 12:32:46 2026
-354456	9jm_poses_fixed	R	capybara	-	00:10:00	00:00:42	2	Fri Dec 25 12:31:54 2026	-
-354465	domain_scale	R	capybara	-	00:30:00	00:00:27	8	Fri Dec 25 12:32:02 2026	-
-354472	body_dual_distinct	R	capybara	-	00:10:00	00:00:26	2	Fri Dec 25 12:32:10 2026	-
+354456	9jm_poses_fixed	F	capybara	0	00:10:00	00:01:07	2	Fri Dec 25 12:31:54 2026	Fri Dec 25 12:33:06 2026
+354465	domain_scale	F	capybara	0	00:30:00	00:00:00	8	Fri Dec 25 12:32:02 2026	Fri Dec 25 12:34:33 2026
+354472	body_dual_distinct	F	capybara	0	00:10:00	00:00:41	2	Fri Dec 25 12:32:10 2026	Fri Dec 25 12:32:56 2026
+354513	domain_physics	F	capybara	0	00:45:00	00:00:45	4	Fri Dec 25 12:33:16 2026	Fri Dec 25 12:34:05 2026
+354523	body_bulk_distinct	F	zeke	0	00:10:00	00:00:50	2	Fri Dec 25 12:33:26 2026	Fri Dec 25 12:34:20 2026
+354528	neighbors	F	capybara	0	00:15:00	00:00:40	4	Fri Dec 25 12:33:33 2026	Fri Dec 25 12:34:17 2026
+354529	body_anchor_distinct	F	zeke	0	00:10:00	00:01:27	2	Fri Dec 25 12:33:40 2026	Fri Dec 25 12:35:12 2026
+354530	candidates	F	capybara	0	00:15:00	00:02:17	4	Fri Dec 25 12:33:48 2026	Fri Dec 25 12:36:10 2026
+354531	body_dual_shared	F	zeke	0	00:10:00	00:00:51	2	Fri Dec 25 12:33:55 2026	Fri Dec 25 12:34:50 2026
+354539	fiber_modes	F	capybara	0	00:15:00	00:02:31	4	Fri Dec 25 12:34:04 2026	Fri Dec 25 12:36:40 2026
+354550	body_bulk_shared	F	zeke	0	00:10:00	00:01:27	2	Fri Dec 25 12:34:14 2026	Fri Dec 25 12:35:46 2026
+354557	domains	F	capybara	0	00:15:00	00:00:43	4	Fri Dec 25 12:34:23 2026	Fri Dec 25 12:35:11 2026
+354559	body_anchor_shared	F	zeke	0	00:10:00	00:01:31	2	Fri Dec 25 12:34:32 2026	Fri Dec 25 12:36:06 2026
+354561	contests	F	capybara	0	00:15:00	00:02:31	4	Fri Dec 25 12:34:38 2026	Fri Dec 25 12:37:14 2026
+354573	shards	F	capybara	0	00:15:00	00:00:50	4	Fri Dec 25 12:34:59 2026	Fri Dec 25 12:35:54 2026
+354581	body_dual_plain	F	zeke	0	00:10:00	00:00:40	2	Fri Dec 25 12:35:06 2026	Fri Dec 25 12:35:51 2026
+354587	edits	F	capybara	0	00:15:00	00:01:50	4	Fri Dec 25 12:35:11 2026	Fri Dec 25 12:37:05 2026
+354595	body_bulk_plain	F	zeke	0	00:10:00	00:00:46	2	Fri Dec 25 12:35:18 2026	Fri Dec 25 12:36:07 2026
+354604	thread_package	F	capybara	0	00:15:00	00:03:18	2	Fri Dec 25 12:35:27 2026	Fri Dec 25 12:38:49 2026
+354609	body_anchor_plain	F	zeke	0	00:10:00	00:01:07	2	Fri Dec 25 12:35:33 2026	Fri Dec 25 12:36:45 2026
+354620	fiber_lines	F	capybara	0	00:15:00	00:02:12	4	Fri Dec 25 12:35:43 2026	Fri Dec 25 12:37:59 2026
+354630	crowded_plane	F	zeke	0	00:10:00	00:00:22	2	Fri Dec 25 12:35:53 2026	Fri Dec 25 12:36:20 2026
+354640	suite	R	capybara	-	00:25:00	00:03:09	4	Fri Dec 25 12:36:00 2026	-
+354714	9kc_tracked	R	zeke	-	00:10:00	00:01:23	2	Fri Dec 25 12:37:32 2026	-
+354716	9kc_tracked_diagnostic	R	zeke	-	00:10:00	00:01:16	2	Fri Dec 25 12:37:40 2026	-
+354762	site_switch_rigid_sequence_distinct	R	capybara	-	00:30:00	00:00:10	2	Fri Dec 25 12:39:07 2026	-
+354764	site_switch_rigid_sequence_shared	R	capybara	-	00:30:00	00:00:11	2	Fri Dec 25 12:39:16 2026	-
