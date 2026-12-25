@@ -1,0 +1,19 @@
+Review d99ba44fe6223b2996f981786298cfbcada52c30 9lf complete
+n100
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.335s
+
+OK
+ac9582b3aca4bbe04e06b0c8233dbac3249c355c 408 planned jobs
+408 finished, 593 tables, 0 changed outcomes, 16 nonzero receipts
+199 new or updated tables, 20 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+346910 reactive scaling, 420 profile rows
+346890 rigid profile verified, 4 raw tables, 12 series
+346901 balance profile verified, 3 raw tables, 10 series
+Delta archive 6614375 bytes
+9lf 1399 files, 1075 unique, 593 tables, 134439188 table bytes, 22027054 archive bytes
+408 finished, 593 tables, 0 changed outcomes, 16 nonzero receipts
+exit=0
