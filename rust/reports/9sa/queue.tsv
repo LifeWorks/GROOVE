@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+352472	original	zeke	rust/pbs/point_mixed_return.pbs	REVISION=c51f70f95b48162418ddf5a3e7ea8b58c4ea4611,DRIVER=c5680fd89eeec886657d35a11c04e8e45840e563,MIXED_CHANGES=2

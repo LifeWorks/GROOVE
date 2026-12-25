@@ -1,0 +1,6 @@
+job	test	queue	host	idle_cpus	selection
+352208	9on_initial	capybara	n051	128	select=1:ncpus=4:mpiprocs=4:mem=9gb
+352215	9pf_initial	maggard	n098	178	select=1:ncpus=4:mpiprocs=4:mem=9gb
+352223	9pk_dynamic	maggard	n100	180	select=1:ncpus=4:mpiprocs=4:mem=8gb
+352230	9pt_contact	capybara	n050	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+352232	9pt_birth	maggard	n098	176	select=1:ncpus=4:mpiprocs=4:mem=8gb

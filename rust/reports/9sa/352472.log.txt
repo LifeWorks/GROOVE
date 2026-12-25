@@ -1,0 +1,74 @@
+Testing c51f70f95b48162418ddf5a3e7ea8b58c4ea4611
+Driver c5680fd89eeec886657d35a11c04e8e45840e563
+gpu015
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/sphere-cpp: OK
+Protocol 9sa
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352472.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.36s
+box-before-1 26 returns 1 refused 0 differences
+box-before-2 53 returns 1 refused 0 differences
+box-before-3 80 returns 1 refused 0 differences
+box-before-4 106 returns 2 refused 0 differences
+box-after-1 132 returns 3 refused 0 differences
+box-after-2 159 returns 3 refused 0 differences
+box-after-3 186 returns 3 refused 0 differences
+box-after-4 212 returns 4 refused 0 differences
+box-middle-1 230 returns 13 refused 0 differences
+box-middle-2 248 returns 22 refused 0 differences
+box-middle-3 266 returns 31 refused 0 differences
+box-middle-4 284 returns 40 refused 0 differences
+box-last-1 302 returns 49 refused 0 differences
+box-last-2 320 returns 58 refused 0 differences
+box-last-3 338 returns 67 refused 0 differences
+box-last-4 356 returns 76 refused 0 differences
+box-lead-1 383 returns 76 refused 0 differences
+box-lead-2 410 returns 76 refused 0 differences
+box-lead-3 437 returns 76 refused 0 differences
+box-lead-4 464 returns 76 refused 0 differences
+box-trail-1 491 returns 76 refused 0 differences
+box-trail-2 518 returns 76 refused 0 differences
+box-trail-3 545 returns 76 refused 0 differences
+box-trail-4 572 returns 76 refused 0 differences
+box-double-1 590 returns 85 refused 0 differences
+box-double-2 608 returns 94 refused 0 differences
+box-double-3 626 returns 103 refused 0 differences
+box-double-4 644 returns 112 refused 0 differences
+box-oneway-1 671 returns 112 refused 0 differences
+box-oneway-2 698 returns 112 refused 0 differences
+box-oneway-3 725 returns 112 refused 0 differences
+box-oneway-4 752 returns 112 refused 0 differences
+sphere-before-1 778 returns 113 refused 0 differences
+sphere-before-2 805 returns 113 refused 0 differences
+sphere-before-3 832 returns 113 refused 0 differences
+sphere-before-4 859 returns 113 refused 0 differences
+sphere-after-1 885 returns 114 refused 0 differences
+sphere-after-2 912 returns 114 refused 0 differences
+sphere-after-3 939 returns 114 refused 0 differences
+sphere-after-4 966 returns 114 refused 0 differences
+sphere-middle-1 984 returns 123 refused 0 differences
+sphere-middle-2 1002 returns 132 refused 0 differences
+sphere-middle-3 1020 returns 141 refused 0 differences
+sphere-middle-4 1038 returns 150 refused 0 differences
+sphere-last-1 1056 returns 159 refused 0 differences
+sphere-last-2 1074 returns 168 refused 0 differences
+sphere-last-3 1092 returns 177 refused 0 differences
+sphere-last-4 1110 returns 186 refused 0 differences
+sphere-lead-1 1137 returns 186 refused 0 differences
+sphere-lead-2 1163 returns 187 refused 0 differences
+sphere-lead-3 1190 returns 187 refused 0 differences
+sphere-lead-4 1217 returns 187 refused 0 differences
+sphere-trail-1 1244 returns 187 refused 0 differences
+sphere-trail-2 1270 returns 188 refused 0 differences
+sphere-trail-3 1297 returns 188 refused 0 differences
+sphere-trail-4 1324 returns 188 refused 0 differences
+sphere-double-1 1342 returns 197 refused 0 differences
+sphere-double-2 1360 returns 206 refused 0 differences
+sphere-double-3 1378 returns 215 refused 0 differences
+sphere-double-4 1396 returns 224 refused 0 differences
+sphere-oneway-1 1423 returns 224 refused 0 differences
+sphere-oneway-2 1450 returns 224 refused 0 differences
+sphere-oneway-3 1477 returns 224 refused 0 differences
+sphere-oneway-4 1504 returns 224 refused 0 differences
+exit=0
