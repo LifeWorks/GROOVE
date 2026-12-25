@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+337502	directed	craven	rust/pbs/turnover_bridge.pbs	REVISION=b0c50335d5d900427002d3fa41f019e237ff0814,MIXED_BRIDGE=1,MIXED_CONTROL=9jt
+337510	shared	craven	rust/pbs/turnover_bridge.pbs	REVISION=b0c50335d5d900427002d3fa41f019e237ff0814,MIXED_BRIDGE=1,MIXED_CONTROL=9jl
+337521	single	zeke	rust/pbs/turnover_bridge.pbs	REVISION=b0c50335d5d900427002d3fa41f019e237ff0814
+337765	frames	craven	rust/pbs/mixed_order.pbs	REVISION=b0c50335d5d900427002d3fa41f019e237ff0814,DRIVER=9e635f1d44974226bee9367b550eaa9f89e59094,REFERENCE_JOB=337502.bcm11,FRAME_CHECK=1
