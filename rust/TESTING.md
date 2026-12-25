@@ -7831,3 +7831,13 @@ done
 python3 -B rust/reports/9qn/check.py rust/reports/9qn/streams.zip | diff -u rust/reports/9qn/summary.tsv -
 python3 -B rust/tools/round_priorities.py 9pa --check
 ```
+
+### Import pending rigid batches on spatial owners
+
+Use [9qo](reports/9qo/README.md) for stock cut selection and
+[9qp](reports/9qp/README.md) for the independent path check.
+[9qq](reports/9qq/README.md) retains both attempts under #399.
+Recreate [9qr](reports/9qr/README.md) using the [recorded solver and driver](reports/9qr/queue.tsv)
+with `REGION_ORIGINS=1,ORIGIN_EDITS=1` in `domain_assemblies.pbs`.
+Run `python3 -B rust/reports/9qr/check.py | diff -u rust/reports/9qr/summary.tsv -`
+to verify the imported writer, bond balances and component comparisons.

@@ -1049,8 +1049,28 @@ seed, grid and source precedes component distribution. The imported
 absolute step and pose determine the first frame. Subsequent steps
 use distributed streams. A native file must match the model identity,
 including its neighbor mode. Do not combine the import with a GSL
-state, coordinates, another restart or additions. Use manifest
-continuation for later rate changes. [9qm](../reports/9qm/README.md)
+state, coordinates or another restart. Rigid origins accept the
+ordered edit list described below. [9qm](../reports/9qm/README.md)
 checks both formats at steps one and four. Text records contain
 absolute sites and can differ from native offsets at the last digits
 ([9qn](../reports/9qn/README.md)).
+
+### Apply pending edits on import
+
+For a rigid origin, supply the same ordered list of `-a` declarations
+that you would supply to a manifest restart. If the source was
+already written after the first rate change and batch, include
+both files again. Only the remaining changes run. For example
+on PBS, with a serial text writer at stage two, run
+
+```bash
+mpiexec -np 4 "$exe" -f model.inp --distributed 2x2x1 --import-cpp cut/restart.dat --cpp-stage 2 -s 123 -a hold.inp -a D.inp -a E.inp -a fast.inp --until 10 --rank-output --out updated
+```
+
+Native input identifies its writer directly. For unmarked text
+with ambiguous history, count rate files and batches from zero
+for the base input when specifying `--cpp-stage`. Schedule-only
+files do not count. New owners place the pending members after
+distribution. [9qr](../reports/9qr/README.md) compares that path
+with edits at a manifest. Point imports continue to require a
+single source without edits or a stage selector.

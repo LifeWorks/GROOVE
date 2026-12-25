@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349266	edits	capybara	rust/pbs/domain_assemblies.pbs	REVISION=bddea2cbaa8879056c9e34d4db8da0911fb84499,DRIVER=3ecf92ed2b99c3a3799914d356317edd1bb7302b,REGION_ORIGINS=1,ORIGIN_EDITS=1

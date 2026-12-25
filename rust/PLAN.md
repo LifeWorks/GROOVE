@@ -637,6 +637,15 @@ the exact same-format layout results. Next exercise original
 explicit plane inputs, turnover with retired IDs, compartment
 crossings and rate edits at a spatial restart.
 
+[9qo](reports/9qo/README.md) archives 256 original explicit plane
+cuts. [9qp](reports/9qp/README.md) checks the same 24 selected
+seeds at steps one and four in 144 segments. Preserve all four
+route histories and keep the balanced panel separate from 9qi.
+[9qq](reports/9qq/README.md) and [9qr](reports/9qr/README.md)
+apply pending rate changes and batches on the new rigid owners.
+Keep the original #399 test failures and the 66-test retest.
+Continue with retired IDs, signed counters and compartment passages.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -700,6 +700,10 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 12 月 25 日 09:05 CST，9pa 已结束，完整回归版 `c8784b2ac791112439c9d98d45d93a3d12d8a158`，重放输入 `5e3d31922cae18876d7c8485b7d4d9940bffdc62`。执行 `python3 -B rust/tools/round_priorities.py 9pa --check` 和 `python3 -B rust/tools/round_review.py 9pa --ledger`。按[复核说明](reports/9pa/README.md)在 PBS 重放预期退出 1，仅 #394。不要补写前七次分段复核的调度时长，后续每批同步保存 `reviews/receipts.tsv`。下一轮先取冻结版本串行测试清单。
 [9qh 至 9qj](STATUS.md#9qh-至-9qj-双路径确定性与统计验证) 已完成。最新测试求解器 `5ab12e5bc721076d1a6bb86850c400c03e7adffd`，9qm 驱动 `87407c838215e8cd19d763408ac8b262d4489fbb`，9qn 复核 `8eb74cd4680bc39dac8eb11906b68ef58b1c997b`。用 `python3 -B rust/reports/9qm/check.py | diff -u rust/reports/9qm/summary.tsv -` 及[差异重放](reports/9qn/README.md)核对。接续真实原版显式膜、增减粒子和隔室存档的分区导入测试。
 
+### 12 月 25 日 09:21 CST
+
+[9qo](reports/9qo/README.md) 至 [9qr](reports/9qr/README.md) 已归档。提交 `bddea2cbaa8879056c9e34d4db8da0911fb84499` 修正 #399，驱动 `3ecf92ed2b99c3a3799914d356317edd1bb7302b` 的 349266 成功。原始失败与复测分别见 `rust/reports/9qq/receipts.tsv` 和 `rust/reports/9qq/retest/receipts.tsv`。用 `python3 -B rust/reports/9qr/check.py | diff -u rust/reports/9qr/summary.tsv -` 核对，9qp 同理。接续刚体增减及隔室起点，再按同版计划执行下一轮。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

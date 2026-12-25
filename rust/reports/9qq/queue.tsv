@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+349255	space	capybara	rust/pbs/space.pbs	REVISION=a9b99782d9925dc247b1bc25763e10e24abf0c3f
+349256	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=a9b99782d9925dc247b1bc25763e10e24abf0c3f
+349259	functional	zeke	rust/pbs/functional.pbs	REVISION=a9b99782d9925dc247b1bc25763e10e24abf0c3f

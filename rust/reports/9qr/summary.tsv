@@ -1,0 +1,9 @@
+case	cut	segments	frames	prior_bonds	prior_history	final_bonds	format_differences
+box	1	10	74	0	2	5	domains,complexes
+box	4	10	56	3	173	3	domains,complexes
+sphere	1	10	74	0	2	5	domains
+sphere	4	10	56	3	174	5	domains,complexes
+wide_box	1	10	74	1	0	4	domains
+wide_box	4	10	56	4	113	3	domains,complexes
+wide_sphere	1	10	74	1	0	6	domains,complexes
+wide_sphere	4	10	56	5	136	4	domains,complexes
