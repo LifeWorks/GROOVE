@@ -116,11 +116,14 @@ case "${SUITE:-sites}" in
             rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
         if [[ ${SERIES_TRACE:-0} == 1 ]]; then inputs+=(rust/reports/9ng/protocol.md); fi;;
-    state_anchors)
-        driver=state_anchors
+    state_anchors|anchor_release)
+        driver=$SUITE
         inputs=(rust/pbs/{explicit_rates,state_anchors}.py rust/reports/{9np,9nq}/protocol.md
             rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
+        if [[ $driver == anchor_release ]]; then
+            inputs+=(rust/pbs/anchor_release.py rust/reports/9nu/protocol.md)
+        fi
         if [[ ${ANCHOR_AUDIT:-0} == 1 ]]; then
             inputs+=(rust/pbs/anchor_audit.py rust/reports/9ns/protocol.md)
         fi;;
