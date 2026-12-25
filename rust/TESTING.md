@@ -6307,3 +6307,35 @@ driver=f660a7bd9268fb8fc47e9466fc839234a514766c
 qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/rigid_regions.pbs
 qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REGION_RATES=1 rust/pbs/domain_assemblies.pbs
 ```
+
+### Rigid worker timings and contact histories
+
+For [9is](reports/9is/README.md), [9it](reports/9it/README.md) and
+the Git-only review, choose a queue for each command using the current
+free nodes and backlog. Use the same pair of nodes and processor type
+when comparing times. The [review](reports/9is/review/335726.log.txt)
+also checks the #278 step-2 and step-8 checkpoints and the six
+addition geometries. Keep the failure record for 335448.
+
+```bash
+driver=bc7cd88f822a4fe342586cdd8d019e5a0edbb72a
+qsub -q "$QUEUE" -v REVISION=32fab5485c93f0cb705c2c1e7df7ce740ee4d2be,DRIVER="$driver",SCALE_RIGID=1 rust/pbs/domain_scale.pbs
+qsub -q "$QUEUE" -v REVISION=bceb70b0ac11fc50db8498cad1649bfc17a5279f,DRIVER="$driver",SCALE_RIGID=1 rust/pbs/domain_scale.pbs
+qsub -q "$QUEUE" -v REVISION=757bb2cb22ab318271e5cd78f49ac84510b8e222,DRIVER="$driver",SCALE_RIGID=1 rust/pbs/domain_scale.pbs
+qsub -q "$QUEUE" -v REVISION=c902b06801c133d60639b04836dbd64ec3f01026 rust/pbs/region_review.pbs
+```
+
+### Conditional spatial cuts
+
+The first job regenerates the [9iu experiment](reports/9iu/README.md).
+The second reads the committed step-2 checkpoint and reruns the
+four continuations. Require identical physical digests for matching
+starts, independent of measured times.
+
+```bash
+rev=a2c483bac6c0305ea736c95ff40761a701015245
+driver=1d65e541bb944c8d07e5519a48fb5c720e354936
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver" rust/pbs/rigid_balance.pbs
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REPLAY=1 rust/pbs/rigid_balance.pbs
+python3 -B rust/reports/9iu/check.py | diff -u rust/reports/9iu/summary.tsv -
+```

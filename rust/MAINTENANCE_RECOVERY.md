@@ -100,6 +100,15 @@ python3 -B rust/tools/round_review.py 9ir --ledger --partial
 wc -l target/pbs/330296.bcm11/progress.tsv
 ```
 
+18:27 CST，[9ir](reports/9ir/protocol.md) 305 条终态已在 `e8f78e0` 保存，
+另保留 335449。检查 [335801](reports/9ir/reviews/queue.tsv) 的严格判定。
+[9is](reports/9is/README.md)、[9it](reports/9it/README.md)、
+[9iu](reports/9iu/README.md) 已完成。最新分区求解器为
+`a2c483bac6c0305ea736c95ff40761a701015245`，#282 复核驱动为
+`1d65e541bb944c8d07e5519a48fb5c720e354936`。
+[分层重放](TESTING.md#conditional-spatial-cuts)可从 Git 验证第 2 步的四份分片。
+接续分区刚体的新模板与种群追加，保留 P0–P11、#101 及其余矩阵缺口。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

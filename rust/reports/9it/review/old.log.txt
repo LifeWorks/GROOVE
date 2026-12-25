@@ -1,0 +1,9 @@
+plain 1 ok
+plain 17 ok
+plain 832 ok
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335706.bcm11/source/rust/pbs/domain_additions.py", line 464, in <module>
+    {'prepare':prepare,'check':check}[sys.argv[1]](*map(Path,sys.argv[2:]))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335706.bcm11/source/rust/pbs/domain_additions.py", line 436, in check
+    assert data[3]==other[3],('encounter history differs',case,seed,left,right,t)
+AssertionError: ('encounter history differs', 'plain', 5, 'twice', 'later', 9)

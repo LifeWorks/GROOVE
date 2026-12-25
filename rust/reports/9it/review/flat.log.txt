@@ -1,0 +1,8 @@
+fast 1 ok
+fast 17 ok
+fast 832 ok
+fast 5 ok
+slow 1 ok
+slow 17 ok
+slow 832 ok
+slow 5 ok

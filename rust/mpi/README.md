@@ -365,7 +365,9 @@ Check merged poses with `nerdss-data domains --ranks 4 DIR` and
 changes with `nerdss-data changes --ranks 4 DIR`. Use
 `-r DIR/restart-STEP/manifest` with the same model to resume on
 another grid. The new grid must have one cell per MPI rank.
-`--rebalance 2` moves the cuts every two steps. `--profile-exchange`
+`--rebalance 2` moves the cuts every two steps. For populations
+concentrated along a diagonal, use `--rebalance-hierarchical 2` to
+[split each slab separately](#conditional-cuts). `--profile-exchange`
 measures the solver exchanges separately from repartition and output.
 
 When requested, rank zero writes `transition_matrix_time.dat` on the
@@ -601,6 +603,25 @@ joining segments. To repartition every N steps use `--rebalance N`.
 Each rank contributes three 512-bin histograms of member-weighted anchor
 coordinates. New cuts approximate marginal quantiles. Empty owners remain
 valid. The grid starts uniform on every resume.
+
+#### Conditional cuts
+
+Use `--rebalance-hierarchical N` in place of `--rebalance N` for
+spatial point or rigid assembly runs. Choose one option and a positive
+interval. Each x slab gets its own y boundaries, and each resulting
+column gets its own z boundaries. With only one split axis both
+options use the marginal method. At each split level one owner per
+parent combines sparse, member-weighted 512-bin histograms. In total
+the team publishes one fewer cut than the number of ranks. Halos
+intersect every neighboring partial face in reach. Component members
+stay together on migration. A single large component or a concentration
+within a histogram bin can still leave uneven populations.
+
+The [diagonal test](../reports/9iu/README.md) puts 512 particles in
+one corner. The four-rank peak at step 2 falls from 512 with fixed
+cells and 256 with marginal cuts to 128 with conditional cuts. Extra
+exchanges at repartition can cost more than the saved work. Compare
+`partition_ns` and total `step_ns` for the intended workload.
 
 Use `--rank-output` to write `DATA/copy_numbers_time_R.dat` and
 `DATA/histogram_complexes_time_R.dat` at the segment boundaries and

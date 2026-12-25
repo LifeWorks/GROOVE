@@ -1,0 +1,16 @@
+plain 1 ok
+plain 17 ok
+plain 832 ok
+plain 5 ok
+contact 1 ok
+contact 17 ok
+contact 832 ok
+contact 5 ok
+disabled 1 ok
+disabled 17 ok
+disabled 832 ok
+disabled 5 ok
+dynamic 1 ok
+dynamic 17 ok
+dynamic 832 ok
+dynamic 5 ok

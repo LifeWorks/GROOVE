@@ -15,6 +15,14 @@ output and sharded restarts. Use [exchange timing](mpi/README.md#exchange-timing
 for per-step costs on each rank. Use the deterministic runners for exact
 comparisons with serial MT19937 trajectories.
 
+The [rigid spatial solver](reports/9iq/README.md) supports successive
+rate changes, ordered worker proposals and cross-rank restarts on
+supported fixed populations. See the [two-node timings](reports/9is/README.md).
+For spatial point and rigid runs, `--rebalance-hierarchical N`
+[adapts cuts within each slab](mpi/README.md#conditional-cuts).
+The [512-particle test](reports/9iu/README.md) includes restoring
+a bonded component on a different grid.
+
 See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
 
 The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.

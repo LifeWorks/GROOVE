@@ -1,0 +1,36 @@
+Testing a2c483bac6c0305ea736c95ff40761a701015245
+Driver 1d65e541bb944c8d07e5519a48fb5c720e354936
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335793.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335793.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 23.95s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335793.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335793.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.11s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335793.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 24.82s
+case	ranks	threads	start	first_before	first_after	mean_peak	mean_peak_over_ideal	associations	releases	migrated_linked	step_ms	communication_ms	wait_ms	partition_ms
+one	1	1	0	512	512	512.000	1.0000	270	251	0	79.191	0.323	0.051	0.000
+fixed	4	1	0	512	512	512.000	4.0000	270	251	0	82.668	80.909	80.556	0.000
+marginal	4	1	0	512	256	255.500	1.9961	270	251	0	59.566	58.248	57.791	1.957
+conditional	4	1	0	512	128	128.000	1.0000	270	251	0	37.382	20.955	20.386	1.541
+hybrid	4	2	0	512	128	128.000	1.0000	270	251	0	26.867	15.637	14.767	1.444
+octants	8	1	0	256	64	64.000	1.0000	270	251	0	31.433	24.220	23.173	1.627
+single	1	1	2	512	512	512.000	1.0000	235	225	0	65.667	0.238	0.035	0.000
+same	4	1	2	512	128	128.000	1.0000	235	225	0	33.325	20.609	20.135	1.317
+changed	2	2	2	512	256	256.000	1.0000	235	225	0	33.086	16.118	15.749	1.386
+more	8	1	2	256	64	64.000	1.0000	235	225	0	23.730	17.963	17.113	1.130
+single 1x1x1 1 None 2
+same 2x2x1 1 --rebalance-hierarchical 2
+changed 1x2x1 2 --rebalance-hierarchical 2
+more 2x2x2 1 --rebalance-hierarchical 2
+Replayed four saved tails, six digests each
+exit=0
