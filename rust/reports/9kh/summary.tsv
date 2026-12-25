@@ -1,0 +1,8 @@
+job	suite	revision	exit	passed
+341783	batches	c0496c60	101	0
+341833	collect	ad55d3a4	101	0
+341886	ranges	fc5dc0a6	0	18
+341923	metadata	9fa9383e	0	18
+341931	serial	9fa9383e	0	803
+341938	functional	9fa9383e	0	693
+341945	regions	9fa9383e	0	12

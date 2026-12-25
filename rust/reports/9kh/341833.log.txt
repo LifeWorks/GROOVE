@@ -1,0 +1,26 @@
+Testing ad55d3a4e2814fc3d6314718eabcc0ca6b52ecc3
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/341833.bcm11/source/rust)
+error: the loop variable `kind` is used to index `self.templates`
+  --> rust/src/input/rigid_ids.rs:64:25
+   |
+64 |             for kind in first..types {
+   |                         ^^^^^^^^^^^^
+   |
+note: for this index operation
+  --> rust/src/input/rigid_ids.rs:65:48
+   |
+65 |                 let Some(end) = at.checked_add(self.templates[kind].copies as u64) else {
+   |                                                ^^^^^^^^^^^^^^^^^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_range_loop
+   = note: `-D clippy::needless-range-loop` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::needless_range_loop)]`
+help: consider using an iterator and `.enumerate()`
+   |
+64 -             for kind in first..types {
+64 +             for (kind, <item>) in self.templates.iter().enumerate().take(types).skip(first) {
+   |
+
+error: could not compile `nerdss-rs` (lib) due to 1 previous error
+exit=101

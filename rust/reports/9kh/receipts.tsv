@@ -1,0 +1,8 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+341783	batches	F	craven	101	00:12:00	00:00:09	4	Thu Dec 24 22:59:13 2026	Thu Dec 24 22:59:26 2026
+341833	collect	F	craven	101	00:12:00	00:00:09	4	Thu Dec 24 23:00:04 2026	Thu Dec 24 23:00:18 2026
+341886	ranges	F	craven	0	00:12:00	00:00:31	4	Thu Dec 24 23:00:56 2026	Thu Dec 24 23:01:32 2026
+341923	metadata	F	craven	0	00:12:00	00:00:32	4	Thu Dec 24 23:02:02 2026	Thu Dec 24 23:02:39 2026
+341931	serial	F	craven	0	00:25:00	00:01:54	4	Thu Dec 24 23:02:07 2026	Thu Dec 24 23:04:07 2026
+341938	functional	F	craven	0	00:25:00	00:02:57	4	Thu Dec 24 23:02:14 2026	Thu Dec 24 23:05:15 2026
+341945	regions	F	zeke	0	00:12:00	00:00:22	4	Thu Dec 24 23:02:19 2026	Thu Dec 24 23:02:46 2026

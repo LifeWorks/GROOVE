@@ -1,0 +1,8 @@
+job	test	queue	script	variables
+341783	batches	craven	rust/pbs/rigid_regions.pbs	REVISION=c0496c60d9071b262a545cecd27190302318a51b,ADD_POPULATION=1
+341833	collect	craven	rust/pbs/rigid_regions.pbs	REVISION=ad55d3a4e2814fc3d6314718eabcc0ca6b52ecc3,ADD_POPULATION=1
+341886	ranges	craven	rust/pbs/rigid_regions.pbs	REVISION=fc5dc0a693963d74543abef4634397fb43bb2b53,ADD_POPULATION=1
+341923	metadata	craven	rust/pbs/rigid_regions.pbs	REVISION=9fa9383ea5b7ee86e05fde0d07aff1b3d89e5cba,ADD_POPULATION=1
+341931	serial	craven	rust/pbs/serial_ci.pbs	REVISION=9fa9383ea5b7ee86e05fde0d07aff1b3d89e5cba
+341938	functional	craven	rust/pbs/functional.pbs	REVISION=9fa9383ea5b7ee86e05fde0d07aff1b3d89e5cba
+341945	regions	zeke	rust/pbs/rigid_regions.pbs	REVISION=9fa9383ea5b7ee86e05fde0d07aff1b3d89e5cba
