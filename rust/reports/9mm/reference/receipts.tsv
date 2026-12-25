@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+347499	alt_slow	F	zeke	0	00:10:00	00:01:16	2	Fri Dec 25 03:48:31 2026	Fri Dec 25 03:49:52 2026
+347501	alt_stop	F	zeke	0	00:10:00	00:01:16	2	Fri Dec 25 03:48:41 2026	Fri Dec 25 03:50:02 2026
+347503	both_slow	F	zeke	0	00:10:00	00:01:12	2	Fri Dec 25 03:48:51 2026	Fri Dec 25 03:50:08 2026
+347505	both_stop	F	craven	0	00:10:00	00:01:25	2	Fri Dec 25 03:49:01 2026	Fri Dec 25 03:50:30 2026

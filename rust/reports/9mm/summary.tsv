@@ -1,0 +1,5 @@
+test	starts	imports	unavailable	native	serial	returns
+alt_slow	72	24	48	288	288	144
+alt_stop	72	24	48	288	288	144
+both_slow	72	0	72	288	288	144
+both_stop	72	0	72	288	288	144
