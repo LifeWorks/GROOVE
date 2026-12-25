@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N groove-cdiff
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+python3 -V
+stage=rust/reports/9ky
+inputs=("$stage"/{queue.tsv,check.py,before,after,capture,prior})
+args=("$PWD/target/pbs")
+if [[ ${HISTORY_AUDIT:-0} == 1 ]]; then
+    inputs+=("$stage"/audit/{components.zip,index.tsv,effects.tsv})
+    args=()
+fi
+git archive "$rev" rust/pbs/component_history.pbs "${inputs[@]}" \
+    rust/reports/9jn/{turnover,turnover_components,catalytic_population,catalytic_components,catalytic_decisions}.tsv \
+    rust/reports/9ix/{combined,combined_components}.tsv |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B "$stage/check.py" "$run" "${args[@]}"
+for name in index.tsv effects.tsv;do
+    sha256sum "$run/$name"
+    if [[ ${HISTORY_AUDIT:-0} == 1 ]];then cmp "$run/$name" "$stage/audit/$name";fi
+done
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
