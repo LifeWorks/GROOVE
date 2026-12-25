@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+365153	archive	capybara	rust/pbs/partial_archive.pbs	REVISION=051c50bfadc08fbcdb7bda1c14a14dfa04ff0a4d

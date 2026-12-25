@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+364673	serial	capybara	n051	128	select=1:ncpus=4:mem=10gb

@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+364673	serial	F	capybara	0	00:25:00	00:02:21	4	Fri Dec 25 17:32:16 2026	Fri Dec 25 17:34:42 2026
+364675	functional	F	zeke	0	00:25:00	00:02:32	4	Fri Dec 25 17:32:22 2026	Fri Dec 25 17:34:59 2026

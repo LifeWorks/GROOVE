@@ -1,0 +1,32 @@
+Testing 492160ad9ab6338730ddf15579a64c9ccc2841e7
+Driver 6081ff581c4c8e252f949dce1006fd1342ca7bcd
+n051
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+ORDER=AB
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364803.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364803.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.64s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364803.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364803.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.89s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364803.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.67s
+AB 1 ok
+AB 3 ok
+AB 7 ok
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364803.bcm11/source/rust/pbs/owner_recovery.py", line 141, in <module>
+    trial(seed,writer,segments)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364803.bcm11/source/rust/pbs/owner_recovery.py", line 125, in trial
+    replay(seed,edited,whole,writer)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364803.bcm11/source/rust/pbs/owner_recovery.py", line 93, in replay
+    assert obs[t] == {"recover":recover,"touch":touch}, record
+AssertionError: ['AB', 17, 0, 1, 250, 1.01, 0.6799825769792599, 0.5370419116854769, 0.5370419116854769, 1, 0, 1, 1, 0]
+exit=1

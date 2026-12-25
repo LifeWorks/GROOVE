@@ -1,0 +1,6 @@
+Archive 051c50bfadc08fbcdb7bda1c14a14dfa04ff0a4d
+n049
+Python 3.9.25
+9ua 1917 files, 1500 unique, 850 tables, 189435770 table bytes, 30728528 archive bytes
+11f3597065644d4a81a4822f1641f9e488d8f249e172fb41e1b7feb91bd37fa4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/365153.bcm11/captured.zip
+exit=0

@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+364895	ab	maggard	1	zeke	1	190	192	0	0	prior-start-failures
+364895	ab	maggard	1	maggard	4	746	768	0	6	resource-match
+364895	ab	maggard	1	capybara	4	494	512	0	5	resource-match
+364895	ab	maggard	1	craven	3	320	384	0	1	resource-match
+364895	ab	maggard	1	kevlishvili	0	0	96	6	12	insufficient
+364903	ba	capybara	1	zeke	1	190	192	0	1	prior-start-failures
+364903	ba	capybara	1	capybara	4	494	512	0	5	resource-match
+364903	ba	capybara	1	maggard	4	738	768	0	6	resource-match
+364903	ba	capybara	1	craven	3	320	384	0	1	resource-match
+364903	ba	capybara	1	kevlishvili	0	0	96	6	12	insufficient
