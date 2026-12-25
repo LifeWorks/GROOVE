@@ -28,7 +28,7 @@ def metrics(result,ref):
     return [*counts,peak]
 
 
-def read(app,root,src,case,t,writer,original,baseline):
+def read(app,root,src,case,t,writer,original,baseline,seed=None):
     suffix = "" if writer=="rewritten" else str(t)
     with TemporaryDirectory(dir=root) as tmp:
         folder = Path(tmp)
@@ -38,7 +38,7 @@ def read(app,root,src,case,t,writer,original,baseline):
         text = (folder/"restart.dat").read_text()
         marker = int(" PB1 " in text)
         bonds = len(frame(folder)[0][1])//2
-        result = subprocess.run([app,"-r","restart.dat","-s",case[-1]],cwd=folder,
+        result = subprocess.run([app,"-r","restart.dat","-s",case[-1] if seed is None else str(seed)],cwd=folder,
                                 capture_output=True,timeout=30)
         row = [case,t,app.name,writer,marker,bonds,result.returncode]
         frames = {}
