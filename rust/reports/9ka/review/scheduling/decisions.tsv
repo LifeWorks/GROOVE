@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+339674	replay	craven	1	zeke	1	184	192	0	3	prior-start-failures
+339674	replay	craven	1	craven	3	356	384	0	7	resource-match
+339674	replay	craven	1	maggard	4	704	768	0	4	resource-match
+339674	replay	craven	1	kevlishvili	1	40	96	1	7	resource-match
+339674	replay	craven	1	capybara	0	0	512	1	4	insufficient

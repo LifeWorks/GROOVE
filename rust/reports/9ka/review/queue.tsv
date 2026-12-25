@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+339674	replay	craven	rust/pbs/domain_assemblies.pbs	REVISION=2bdeb9e075bb7329e7d548606f7b1461ef1635c8,DRIVER=ced6f473632125003fa8010abd89a4f30ad2c5e0,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SINKS=1,MANY_REPLAY=1
