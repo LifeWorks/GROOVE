@@ -140,3 +140,15 @@ job	test	queue	host	idle_cpus	selection
 355663	site_switch_point_add_axial	capybara	n051	128	select=1:ncpus=2:mem=5gb
 355670	domain_pair_states	maggard	n100	190	select=1:ncpus=4:mpiprocs=4:mem=8gb
 355683	contact_edits_mpi	capybara	n049	126	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355728	gui_parallel_contacts	capybara	n051	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355730	gui_parallel_counts	maggard	n098	186	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355737	gui_parallel_models	capybara	n050	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355756	gui_parallel_population	capybara	n049	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355762	site_switch_compartment_switch_middle	capybara	n050	124	select=1:ncpus=2:mem=5gb
+355766	gui_parallel_mixed	capybara	n051	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355768	gui_parallel_dynamic	capybara	n050	122	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355784	gui_parallel_coupled	capybara	n049	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355786	point_workers_rigid_rates_turnover	craven	n045	56	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355789	point_workers_rigid_rates_pair	craven	n045	56	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355803	point_workers_rigid_rates_transfer	craven	n045	56	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355816	point_workers_rigid_rates_unary_box	craven	n045	52	select=1:ncpus=4:mpiprocs=4:mem=9gb
