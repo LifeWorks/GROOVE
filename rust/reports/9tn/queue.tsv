@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+358545	phases	capybara	rust/pbs/scale_phases.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,DRIVER=2eda8a8b3db244b9af7a739eff40b276549a29e6
