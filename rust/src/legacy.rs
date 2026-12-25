@@ -486,7 +486,7 @@ impl<'a> Simulation<'a> {
                 writer.is_none() && model.editable_assembly() && p.templates.len() == types
             }) {
                 let matches = |m: &Model| -> Result<()> {
-                    binary::check(Rows(data[1].0.clone()), &m.serial_assembly_rule()?)
+                    m.check_assembly_records(Rows(data[1].0.clone()), &m.serial_assembly_rule()?)
                 };
                 if matches(model).is_err() {
                     return Self::import_text(parent, text, rng, None)?.extend_bulk(model);

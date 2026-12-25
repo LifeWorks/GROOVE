@@ -876,3 +876,40 @@ fn plane_first_conversions_keep_the_declared_partner_and_state_order() {
         }
     }
 }
+
+#[test]
+fn original_plane_first_table_uses_two_consistent_endpoint_orders() {
+    let tmp = terminal_case("syn", Some("otherQ"));
+    let rule = "pip2(head~U) + alt(pi) -> pip2(head~Q) + alt(pi)";
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~U) -> alt(pi) + pip2(head~Q)",
+        rule,
+    );
+    let edit = write(&tmp, "edit", &format!("{rule}\nonRate3Dka = 0"));
+    let model = load(&tmp, &[&edit]);
+    let cut = start(&tmp, 1);
+    let file = cut.join("restart.dat");
+    let original = fs::read_to_string(&file).unwrap();
+    // Original program 316507, step 1 of 347461/syn-contest-distinct-123.
+    // Both product details remain plane first.
+    let lists = "2 0 15\n2 2 15\n";
+    let details = "2\n0\nhead 0 0\nU 0\n4\npi 15 1\n\0 0\n";
+    let classic_lists = "2 15 0\n2 15 2\n";
+    let classic_details = "2\n4\npi 15 1\n\0 0\n0\nhead 0 0\nU 0\n";
+    let current = format!("{lists}{details}");
+    assert_eq!(original.matches(&current).count(), 1);
+    for mixed in [
+        format!("{classic_lists}{details}"),
+        format!("{lists}{classic_details}"),
+        format!("2 15 0\n2 15 1\n{classic_details}"),
+    ] {
+        fs::write(&file, original.replace(&current, &mixed)).unwrap();
+        let result = Simulation::import_cpp_with_rng(&model, &file, cut.join("rng_state"));
+        assert!(matches!(result, Err(e) if e.contains("binary reaction mismatch")));
+    }
+    let classic = format!("{classic_lists}{classic_details}");
+    fs::write(&file, original.replace(&current, &classic)).unwrap();
+    let tail = resume(&model, &cut, &tmp.0.join("tail"), 10);
+    assert_eq!(tail.particle_states().next().unwrap().1, [1]);
+}

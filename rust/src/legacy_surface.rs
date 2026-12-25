@@ -20,6 +20,7 @@ impl Surface {
     pub(crate) fn serial_rules(&self, model: &Model) -> String {
         super::binary::Rule {
             plane_target: None,
+            cpp_plane_order: false,
             endpoints: [(1, self.site, self.site + 1), (0, 0, 0)],
             label: &self.product,
             observable: None,

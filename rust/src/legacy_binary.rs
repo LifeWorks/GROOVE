@@ -9,6 +9,7 @@ pub(super) struct Rate {
 
 pub(super) struct Rule<'a> {
     pub plane_target: Option<usize>,
+    pub cpp_plane_order: bool,
     // Template, relative site, absolute species.
     pub endpoints: [(usize, usize, usize); 2],
     pub label: &'a str,
@@ -256,9 +257,16 @@ impl Rule<'_> {
             }
             writeln!(out, "\n{}\n{coupling}", u8::from(self.exclude_bound)).unwrap();
         }
+        // The original input reader reorders a plane-first conversion's
+        // reactants and both species lists to put the catalyst first.
+        // The detailed products keep their declared order (#358).
+        let mut reactants = self.endpoints;
+        if self.cpp_plane_order && converts && reactants[0].0 == 0 {
+            reactants.swap(0, 1);
+        }
         for bound in [back, !back] {
             if let Some(target) = self.plane_target.filter(|_| bound) {
-                let [a, b] = self.endpoints.map(|(kind, _, absolute)| {
+                let [a, b] = reactants.map(|(kind, _, absolute)| {
                     if kind == 0 {
                         absolute + target
                     } else {
@@ -269,12 +277,13 @@ impl Rule<'_> {
             } else if bound {
                 writeln!(out, "1 {product}").unwrap();
             } else {
-                writeln!(out, "2 {} {}", self.endpoints[0].2, self.endpoints[1].2).unwrap();
+                writeln!(out, "2 {} {}", reactants[0].2, reactants[1].2).unwrap();
             }
         }
         for bound in [back, !back] {
             out.push_str("2\n");
-            for (kind, rel, absolute) in self.endpoints {
+            let details = if bound { self.endpoints } else { reactants };
+            for (kind, rel, absolute) in details {
                 let name = &model.templates[kind].sites[rel].name;
                 let state = self
                     .plane_target

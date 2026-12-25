@@ -168,6 +168,29 @@ impl Model {
     }
 
     pub(crate) fn serial_assembly_rule(&self) -> Result<String> {
+        self.assembly_records(false)
+    }
+
+    pub(super) fn check_assembly_records(&self, rows: Rows<'_>, expected: &str) -> Result<()> {
+        // Compare complete reaction tables. Never switch between writers
+        // within a table or accept a permutation of individual fields.
+        let first = binary::check(Rows(rows.0.clone()), expected);
+        if first.is_err()
+            && self.state_plane()
+            && self.assembly.as_ref().is_some_and(|assembly| {
+                assembly
+                    .products
+                    .iter()
+                    .any(|p| p.plane_target.is_some() && p.kinds[0] == 0)
+            })
+            && binary::check(rows, &self.assembly_records(true)?).is_ok()
+        {
+            return Ok(());
+        }
+        first
+    }
+
+    fn assembly_records(&self, cpp_plane_order: bool) -> Result<String> {
         let a = self.assembly.as_ref().ok_or("missing assembly rules")?;
         let unsupported = "serial assembly exchange requires fixed site types or a supported surface or compartment assembly in a box, with one loop multiplier per product";
         // The model compiler already checks each network topology. The
@@ -283,6 +306,7 @@ impl Model {
             let angles = p.angles;
             rules.push(binary::Rule {
                 plane_target: p.plane_target,
+                cpp_plane_order,
                 // Carrier-first declarations retain the original angles.
                 // Only the internal endpoint indices were swapped.
                 endpoints: [0, 1].map(|slot| {
@@ -1602,7 +1626,7 @@ pub(super) fn import<'a, 'b>(
     if last.len() != model.templates.len() || last.iter().any(|&v| v as u64 > iteration) {
         return Err("invalid assembly transition times".into());
     }
-    binary::check(rules, &record)?;
+    model.check_assembly_records(rules, &record)?;
     molecules.expect(&format!("{count} {count}"))?;
     let dummy = surface
         .then(|| carrier(&mut molecules, model))
