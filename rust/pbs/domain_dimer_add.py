@@ -1,11 +1,14 @@
 """Append two membrane species to a soluble origin and classify new bonds."""
 from collections import Counter
 import csv
+import os
 from pathlib import Path
 import shutil
 
 from rank_regions import ROOT, digest, invoke, merged, table
 
+fast = os.environ.get("FAST_RELEASE", "0") == "1"
+stop = 20 if fast else 10
 seeds = (1, 2, 3, 4, 7, 11, 19, 123)
 classes = ("3d", "mixed", "2d")
 files = ("restart.rsdat", "restart.dat", "rng_state")
@@ -20,6 +23,8 @@ def model(seed):
     text = (src/"bind.inp").read_text().replace("A : 12", "A : 1").replace("B : 4", "B : 1")
     text = text.replace("100,100,100", "24,24,24").replace("restartWrite = 100", "restartWrite = 1")
     text = text.replace("start parameters", "start parameters\nassocDissocWrite = true")
+    if fast:
+        text = text.replace("nItr = 11", "nItr = 21")
     (folder/"model.inp").write_text(text)
     (folder/"coords").write_text("".join(f"ATOM  {i:5} COM    {k} {i:5}    {x:8.3f}{0.:8.3f}{-11.:8.3f}\n"
                                             for i, k, x in ((1, "A", -1), (2, "B", 1))))
@@ -37,7 +42,8 @@ def model(seed):
         (folder/f"{name}.inp").write_text(f"start molecules\n{types}\nend molecules\nstart reactions\n"
             f"{rules}\nonRate3Dka=988.19\noffRatekb=99.15\nsigma=2\nend reactions\n")
     for name, rule, on, off in (("off", "A(s)+B(s)<->A(s!1).B(s!1)", 988.19, "1e9"),
-                                 ("slow", mix, 242.41, "99.15")):
+                                 ("slow", mix, 242.41, "1e9" if fast else "99.15"),
+                                 ("fast", plane, 988.19, "1e9")):
         (folder/f"{name}.inp").write_text(f"start reactions\n{rule}\nonRate3Dka={on}\n"
                                           f"offRatekb={off}\nend reactions\n")
     return folder
@@ -49,7 +55,7 @@ def serial(folder, seed):
     parent = stage("parent", ["-s", str(seed), "-c", "coords"], 1)
     current = parent
     for label, edits, last in (("now", first, 1), ("advance", first, 3),
-                                ("two", both, 4), ("immediate", off, 4), ("final", all_edits, 10)):
+                                ("two", both, 4), ("immediate", off, 4), ("final", all_edits, stop)):
         a = stage(label+"-native", ["-r", current/files[0], *edits], last)
         b = stage(label+"-text", ["--import-cpp", current/files[1], "--cpp-rng",
                                    current/files[2], *edits], last)
@@ -57,7 +63,7 @@ def serial(folder, seed):
             assert (a/part).read_bytes() == (b/part).read_bytes(), (folder, label, part)
         assert (a/files[0]).read_text().startswith("NERDSS-RS 52 ")
         if label == "immediate":
-            together = stage("both-edits", ["-r", current/files[0], *all_edits], 10)
+            together = stage("both-edits", ["-r", current/files[0], *all_edits], stop)
         if label == "final":
             for part in files:
                 assert (a/part).read_bytes() == (together/part).read_bytes(), part
@@ -122,7 +128,7 @@ def observe(path, n, start, end, count):
 first = ["-a", "c.inp"]
 both = first + ["-a", "d.inp"]
 off = both + ["-a", "off.inp"]
-all_edits = off + ["-a", "slow.inp"]
+all_edits = off + ["-a", "slow.inp"] + (["-a", "fast.inp"] if fast else [])
 
 
 
@@ -145,10 +151,10 @@ def trial(seed, writer):
             ("more", resume("four", 3), both, 3, 4, 2, 2, False),
             ("all", resume("two", 3), both, 3, 4, 1, 1, False),
             ("new", resume("extra", 4), off, 4, 4, 1, 1, False),
-            ("tail", resume("new", 4), all_edits, 4, 10, 2, 2, True),
-            ("direct", resume("more", 4), all_edits, 4, 10, 1, 1, False),
-            ("many", resume("all", 4), all_edits, 4, 10, 4, 1, True),
-            ("end", resume("tail", 10), all_edits, 10, 10, 1, 1, False)):
+            ("tail", resume("new", 4), all_edits, 4, stop, 2, 2, True),
+            ("direct", resume("more", 4), all_edits, 4, stop, 1, 1, False),
+            ("many", resume("all", 4), all_edits, 4, stop, 4, 1, True),
+            ("end", resume("tail", stop), all_edits, stop, stop, 1, 1, False)):
         dest = invoke(folder, label, origin+changes, end, n, workers, balance)
         size = 6 if changes == first else 10
         results, totals, hashes = observe(dest, n, start, end, size)
@@ -177,4 +183,8 @@ if __name__ == "__main__":
         for seed in seeds:
             trial(seed, writer)
             out.flush()
-    assert len(table(ROOT/"segments.tsv")) == 12*len(seeds)
+    rows = table(ROOT/"segments.tsv")
+    assert len(rows) == 12*len(seeds)
+    if fast:
+        for key in keys:
+            assert sum(int(row[key]) for row in rows) > 0, key

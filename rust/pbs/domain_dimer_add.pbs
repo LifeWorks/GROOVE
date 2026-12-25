@@ -25,13 +25,16 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/{domain_dimer_add.py,domain_dimer_add.pbs,rank_regions.py} \
-    rust/reports/9tz/protocol.md rust/tests/fixtures/gui/{state/B.mol,A.mol,B.mol,bind.inp} |tar -xf - -C "$run/source"
+    rust/reports/{9tz,9ub}/protocol.md rust/tests/fixtures/gui/{state/B.mol,A.mol,B.mol,bind.inp} |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 for crate in mpi hybrid;do
     cargo build -j4 --locked --offline --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --locked --offline --bin nerdss-data --bin nerdss-rs
+export FAST_RELEASE=${FAST_RELEASE:-0}
+[[ "$FAST_RELEASE" =~ ^[01]$ ]]
+echo "FAST_RELEASE=$FAST_RELEASE"
 python3 -Bu rust/pbs/domain_dimer_add.py "$run"
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
