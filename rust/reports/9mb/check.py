@@ -58,13 +58,23 @@ def check(z):
                 for job, entry in ((before, a), (after, b)):
                     for cut in CUTS[1:]:
                         state = read(job, cut)
-                        assert state.startswith(b"NERDSS-RS 41 ")
+                        lines = state.splitlines()
+                        centered = mode == "reuse" and cut == "direct"
+                        version = b"42" if centered else b"41"
+                        assert lines[0].split()[1] == version
+                        if centered:
+                            assert lines[-2] == b"1" and lines[-1].split()[0] == b"0"
+                        point = len(lines)-(4 if centered else 2)
                         if cut in ("direct", "late"):
                             assert sha256(state).hexdigest() == entry[cut+"_sha"]
                         else:
                             assert state.splitlines()[3] == parent.splitlines()[3]
-                        kept = state.splitlines()[-2:] == carrier
-                        assert kept == (job == after)
+                        kept = lines[point:point+2] == carrier
+                        moves = mode == "reuse" and cut in ("direct", "late")
+                        assert kept == (job == after and not moves)
+                        if mode == "reuse":
+                            other = read(before, cut).splitlines()
+                            assert lines[1:point] == other[1:point] and lines[point+2:] == other[point+2:]
                         cursor = state.splitlines()[1].split()[4].decode()
                         print(name, mode, job, cut, int(kept), cursor, sha256(state).hexdigest(), sep="\t")
     assert sorted(changes) == ["cells", "exchange", "reuse"]
@@ -75,7 +85,7 @@ if __name__ == "__main__":
         raise SystemExit("assertions required")
     parser = argparse.ArgumentParser()
     parser.add_argument("--collect", type=Path)
-    parser.add_argument("--archive", type=Path, default=ROOT/"audit/changes.zip")
+    parser.add_argument("--archive", type=Path, default=ROOT/"replay/changes.zip")
     args = parser.parse_args()
     if args.collect:
         capture(args.collect, args.archive)
