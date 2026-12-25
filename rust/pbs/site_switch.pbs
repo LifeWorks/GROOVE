@@ -349,6 +349,8 @@ case "${SUITE:-sites}" in
         rust/reports/9fp/{timeouts,comparison,prefixes}.tsv);;
     compartment_contacts) driver=compartment_contacts; inputs=(rust/tests/fixtures/compartment/partners
         rust/pbs/{compartment_contacts,compartment_partners,compartment_add}.py rust/reports/9oe/protocol.md);;
+    compartment_bindings) driver=compartment_bindings; inputs=(rust/tests/fixtures/compartment/partners
+        rust/pbs/{compartment_bindings,compartment_residents,compartment_partners}.py rust/reports/9uo/protocol.md);;
     compartment_residents) driver=compartment_residents; inputs=(rust/tests/fixtures/compartment/partners
         rust/pbs/{compartment_residents,compartment_partners}.py rust/reports/9uk/protocol.md);;
     compartment_add) driver=compartment_add; inputs=(rust/tests/fixtures/compartment/partners
