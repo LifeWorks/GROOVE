@@ -50,6 +50,16 @@ else
     git archive "$rev" EXEs src include Makefile |tar -xf - -C "$run/reference"
     modes=(standard diagnostic)
 fi
+if [[ ${APPEND_RIGID:-0} == 1 ]]; then
+    [[ ${ISOLATED:-0} == 0 ]]
+    git archive "$driver" rust/reports/9jw/protocol.md |tar -xf - -C "$run/source"
+    header="$run/reference/EXEs/serial_ids.hpp"
+    cp "$header" "$run/original.hpp"
+    [[ $(grep -Fxc '        vacancies = Molecule::emptyMolList;' "$header") == 1 ]]
+    sed -i '/^        vacancies = Molecule::emptyMolList;$/a\        if (!independent) Molecule::emptyMolList.clear();' "$header"
+    diff -u --label a/EXEs/serial_ids.hpp --label b/EXEs/serial_ids.hpp "$run/original.hpp" "$header" >"$run/append.diff" || [[ $? == 1 ]]
+    cat "$run/append.diff"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build -j4 --locked --offline --bin nerdss-rs
