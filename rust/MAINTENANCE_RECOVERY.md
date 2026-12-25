@@ -732,6 +732,12 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 用 `python3 -B rust/tools/round_review.py 9qa --ledger --partial` 核对最近配套的回执和清单，运行中先刷新两者。
 #403 的 349454、349463 无作业目录，原始字段见 `rust/reports/9qa/attempts/*.pbs.txt`。继续核对通信差异、变速跨步和混用声明。
 
+12 月 25 日 10:55 CST。已完成 [9rd 及 9rf 至 9rl](STATUS.md#9rd-及-9rf-至-9rl-变速混合声明和同版证据)。
+`13c615e0fef8ec823041b3e134b0d48c033e1572` 的 349898、349908、349916 已通过。
+最新求解器 `a6551356336c44fb49fcc049649e68b1140c5edb` 处理 [#406](https://github.com/LifeWorks/GROOVE/issues/406)。
+读取 `rust/reports/9rm/queue.tsv` 及相应 PBS 回执后继续回传对照。
+9qa 运行到第九次复核 350071。用 `python3 -B rust/reports/9rj/check.py | diff -u rust/reports/9rj/summary.tsv -` 验证挂起作业和第一批替代编号。#246 使用 `attempts` 中的主日志和子进程日志，禁止把未经最终核验的部分输出作通过处理。按当前队列和可用节点选择，暂避 n097、n099。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

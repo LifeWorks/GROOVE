@@ -7889,3 +7889,14 @@ resource limits and current queue availability. [9re](reports/9re/README.md)
 has the two byte comparisons. Keep the first exchange exit 1 under #402.
 For the changed addition histories run
 `python3 -B rust/reports/9rc/check.py | diff -u rust/reports/9rc/summary.tsv -`.
+
+### Multiple point rates and mixed declarations
+
+[9rf](reports/9rf/README.md) checks the stopped-state decisions in
+[the two persisted formats](reports/9rf/refused.zip). [9rg](reports/9rg/README.md)
+and [9ri](reports/9ri/README.md) retain the original mixed writers
+and first reader differences. For the cross-product order replay
+submit `rust/pbs/point_binding_order.pbs` with `REVISION` set to
+`13c615e0fef8ec823041b3e134b0d48c033e1572` on PBS. Use the [9rk command](reports/9rk/README.md)
+to compare the repaired results and the original 56 snapshots.
+For the job ledger see the [9rj checks](reports/9rj/README.md).

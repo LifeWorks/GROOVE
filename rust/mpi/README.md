@@ -1102,3 +1102,8 @@ The [9rc comparison](../reports/9rc/README.md) reconstructs the
 stale entries removed from the dynamic addition histories under #396.
 Each of the 5,571 old entries points at a bound partner. Event and
 frame digests are unchanged in these two cases.
+
+[9rd](../reports/9rd/README.md) verifies all 1,680 step rows against
+84 rank totals, all 21 shard rows and 620 raw monitor rows on both
+revisions. Consult [9rj](../reports/9rj/README.md) for the corresponding
+system holds and replacements in the live regression.

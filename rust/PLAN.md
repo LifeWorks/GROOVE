@@ -686,6 +686,17 @@ addition tables. Reconcile communication and remaining histories
 independently. Retain zero-duration PBS failures with their original
 scheduler reports under [#403](https://github.com/LifeWorks/GROOVE/issues/403).
 
+**9rd and 9rf–9rl.** Compare the [five profiles](reports/9rd/README.md)
+and keep both original PMPI exits. The [rate sweep](reports/9rf/README.md)
+resumes 1,150 of 1,152 edits and identifies the two refused reactivations
+under #404. Preserve both [original writers](reports/9rg/README.md), the
+[initial import verdict](reports/9ri/README.md), [system holds](reports/9rj/README.md)
+and [order ablation](reports/9rk/README.md). Keep [320 exact native
+continuations](reports/9rl/README.md) for #405 and #408. Complete a
+fresh cross-language replay of conversions with binding including
+the previous substrate in #406 and the six new #402 cuts. Keep original
+and returned labels, event totals and stream comparisons separate.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
