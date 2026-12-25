@@ -1,0 +1,17 @@
+Review c8477688ef714695c499b7063efbe590c07066d8 9ir partial
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.145s
+
+OK
+32fab5485c93f0cb705c2c1e7df7ce740ee4d2be 305 planned jobs
+Review 335448 domain_coupled_contact ['exit', 'inventory', 'contact.tsv'] tests 0 0
+Review 335542 domain_coupled_resume2 ['additions.tsv'] tests 0 0
+Review 335558 domain_coupled_resume_sphere ['additions.tsv'] tests 0 0
+126 finished, 214 tables, 3 changed outcomes, 2 nonzero receipts
+14 new or updated tables, 4 different from 9ig
+1 interrupted launches, 2 artifacts, 0 partial tables
+335451 reactive scaling, 420 profile rows
+exit=0

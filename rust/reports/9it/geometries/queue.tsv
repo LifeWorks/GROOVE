@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+335616	sphere	maggard	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=2,SPHERE=1
+335618	flat	craven	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=2,CONSTRAINT=flat
+335620	combined	maggard	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=2,CONSTRAINT=combined
+335623	axial	craven	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=2,CONSTRAINT=axial
+335625	axial_bulk	craven	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=2,CONSTRAINT=axial_bulk

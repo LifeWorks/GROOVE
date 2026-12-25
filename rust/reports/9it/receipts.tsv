@@ -7,5 +7,5 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 335543	planar_b	F	maggard	0	00:25:00	00:02:08	4	Thu Dec 24 17:58:11 2026	Thu Dec 24 18:00:23 2026
 335545	planar_ab	F	craven	0	00:25:00	00:02:28	4	Thu Dec 24 17:58:16 2026	Thu Dec 24 18:00:49 2026
 335546	coupled	F	maggard	0	00:25:00	00:02:54	4	Thu Dec 24 17:58:23 2026	Thu Dec 24 18:01:24 2026
-335548	rates	R	craven	-	00:25:00	00:05:14	4	Thu Dec 24 17:58:30 2026	-
+335548	rates	F	craven	0	00:25:00	00:06:22	4	Thu Dec 24 17:58:30 2026	Thu Dec 24 18:04:55 2026
 335550	additions	F	kevlishvili	0	00:25:00	00:04:02	4	Thu Dec 24 17:58:36 2026	Thu Dec 24 18:02:46 2026

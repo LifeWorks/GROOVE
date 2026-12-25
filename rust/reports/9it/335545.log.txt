@@ -1,0 +1,459 @@
+Testing 2b2fcae018956652e32ee37b94d2de03e34f282f
+Driver 2b2fcae018956652e32ee37b94d2de03e34f282f
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+Planar motion AB
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335545.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335545.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.54s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335545.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335545.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.33s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335545.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.56s
+mixed 1 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 split 1x4x1 4 1 staged 6 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 switched 1x1x2 2 2 multi 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 other 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 third 2x1x2 4 1 split 9 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 1 last 1x1x1 1 1 late 9 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 split 1x4x1 4 1 staged 6 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 switched 1x1x2 2 2 multi 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 other 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 third 2x1x2 4 1 split 9 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 17 last 1x1x1 1 1 late 9 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 split 1x4x1 4 1 staged 6 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 switched 1x1x2 2 2 multi 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 other 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 third 2x1x2 4 1 split 9 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 832 last 1x1x1 1 1 late 9 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 split 1x4x1 4 1 staged 6 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 switched 1x1x2 2 2 multi 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 other 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 third 2x1x2 4 1 split 9 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+mixed 123 last 1x1x1 1 1 late 9 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 split 1x4x1 4 1 staged 6 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 switched 1x1x2 2 2 multi 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 other 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 third 2x1x2 4 1 split 9 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 1 last 1x1x1 1 1 late 9 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 split 1x4x1 4 1 staged 6 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 switched 1x1x2 2 2 multi 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 other 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 third 2x1x2 4 1 split 9 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 17 last 1x1x1 1 1 late 9 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 split 1x4x1 4 1 staged 6 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 switched 1x1x2 2 2 multi 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 other 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 third 2x1x2 4 1 split 9 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 832 last 1x1x1 1 1 late 9 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 one 1x1x1 1 1 - 0 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 multi 2x2x1 4 1 - 0 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 now 1x1x2 2 2 multi 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 paused 1x3x1 3 1 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 plain 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 first 4x1x1 4 1 one 1 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 restored 2x1x1 2 2 now 1 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 twice 1x1x3 3 1 now 1 1 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 early 2x1x2 4 1 twice 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 staged 1x2x1 2 2 paused 6 6 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 late 1x1x1 1 1 plain 6 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 split 1x4x1 4 1 staged 6 16 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 switched 1x1x2 2 2 multi 1 16 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 other 1x1x1 1 1 one 1 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 third 2x1x2 4 1 split 9 16 3
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+shared 123 last 1x1x1 1 1 late 9 16 0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+activated_bound mixed 1 one 1
+activated_bound mixed 1 multi 1
+activated_bound mixed 1 restored 1
+mixed 1 ok
+activated_bound mixed 17 one 6
+activated_bound mixed 17 multi 6
+activated_bound mixed 17 restored 6
+activated_bound mixed 17 late 2
+activated_bound mixed 17 split 2
+activated_bound mixed 17 switched 3
+activated_bound mixed 17 other 3
+mixed 17 ok
+activated_bound mixed 832 late 1
+activated_bound mixed 832 split 1
+activated_bound mixed 832 switched 1
+activated_bound mixed 832 other 1
+mixed 832 ok
+activated_bound mixed 123 one 1
+activated_bound mixed 123 multi 1
+activated_bound mixed 123 restored 1
+activated_bound mixed 123 late 3
+activated_bound mixed 123 split 3
+activated_bound mixed 123 switched 3
+activated_bound mixed 123 other 3
+mixed 123 ok
+activated_bound shared 1 one 1
+activated_bound shared 1 multi 1
+activated_bound shared 1 restored 1
+shared 1 ok
+activated_bound shared 17 one 6
+activated_bound shared 17 multi 6
+activated_bound shared 17 restored 6
+activated_bound shared 17 late 2
+activated_bound shared 17 split 2
+activated_bound shared 17 switched 3
+activated_bound shared 17 other 3
+shared 17 ok
+activated_bound shared 832 late 1
+activated_bound shared 832 split 1
+activated_bound shared 832 switched 1
+activated_bound shared 832 other 1
+shared 832 ok
+activated_bound shared 123 one 1
+activated_bound shared 123 multi 1
+activated_bound shared 123 restored 1
+activated_bound shared 123 late 3
+activated_bound shared 123 split 3
+activated_bound shared 123 switched 3
+activated_bound shared 123 other 3
+shared 123 ok
+AB Counter({'fixed': 11968, 'bound': 3124})
+  129 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335545.bcm11/catalytic.tsv
+  129 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335545.bcm11/plane.tsv
+  258 total
+exit=0

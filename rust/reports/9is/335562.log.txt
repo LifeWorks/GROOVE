@@ -1,0 +1,26 @@
+Testing bceb70b0ac11fc50db8498cad1649bfc17a5279f
+Driver 32fab5485c93f0cb705c2c1e7df7ce740ee4d2be
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335562.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335562.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.04s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335562.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335562.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.89s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335562.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.69s
+replay one 1x1x1 1 0 4
+replay four 2x2x1 1 0 4
+replay split 1x2x1 2 0 2
+replay rest 2x1x2 1 2 4
+replay back 1x1x1 1 2 4
+5 matched segments
+exit=0

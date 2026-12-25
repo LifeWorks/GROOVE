@@ -1,0 +1,111 @@
+Testing bceb70b0ac11fc50db8498cad1649bfc17a5279f
+Driver 32fab5485c93f0cb705c2c1e7df7ce740ee4d2be
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335563.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335563.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.61s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335563.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335563.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.29s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335563.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.21s
+trimer one 1x1x1 1 0 1
+trimer four 2x2x1 1 0 1
+trimer now 1x1x2 2 1 1
+trimer held 1x1x1 1 1 4
+trimer held_many 1x1x3 1 1 4
+trimer restore 2x1x2 1 1 1
+trimer direct 1x1x1 1 1 5
+trimer staged 1x2x1 2 1 5
+trimer go 1x2x1 2 4 4
+trimer active 1x1x1 1 4 7
+trimer advanced 2x1x2 1 4 7
+trimer pause 1x3x1 1 7 7
+trimer final 1x1x1 1 7 10
+trimer final_many 2x2x1 1 7 10
+trimer tail 1x1x2 2 9 10
+mobile one 1x1x1 1 0 1
+mobile four 2x2x1 1 0 1
+mobile now 1x1x2 2 1 1
+mobile held 1x1x1 1 1 4
+mobile held_many 1x1x3 1 1 4
+mobile restore 2x1x2 1 1 1
+mobile direct 1x1x1 1 1 5
+mobile staged 1x2x1 2 1 5
+mobile go 1x2x1 2 4 4
+mobile active 1x1x1 1 4 7
+mobile advanced 2x1x2 1 4 7
+mobile pause 1x3x1 1 7 7
+mobile final 1x1x1 1 7 10
+mobile final_many 2x2x1 1 7 10
+mobile tail 1x1x2 2 9 10
+replay one 1x1x1 1 0 1
+replay four 2x2x1 1 0 1
+replay now 1x1x2 2 1 1
+replay held 1x1x1 1 1 4
+replay held_many 1x1x3 1 1 4
+replay restore 2x1x2 1 1 1
+replay direct 1x1x1 1 1 5
+replay staged 1x2x1 2 1 5
+replay go 1x2x1 2 4 4
+replay active 1x1x1 1 4 7
+replay advanced 2x1x2 1 4 7
+replay pause 1x3x1 1 7 7
+replay final 1x1x1 1 7 10
+replay final_many 2x2x1 1 7 10
+replay tail 1x1x2 2 9 10
+shared one 1x1x1 1 0 1
+shared four 2x2x1 1 0 1
+shared now 1x1x2 2 1 1
+shared held 1x1x1 1 1 4
+shared held_many 1x1x3 1 1 4
+shared restore 2x1x2 1 1 1
+shared direct 1x1x1 1 1 5
+shared staged 1x2x1 2 1 5
+shared go 1x2x1 2 4 4
+shared active 1x1x1 1 4 7
+shared advanced 2x1x2 1 4 7
+shared pause 1x3x1 1 7 7
+shared final 1x1x1 1 7 10
+shared final_many 2x2x1 1 7 10
+shared tail 1x1x2 2 9 10
+stateful one 1x1x1 1 0 1
+stateful four 2x2x1 1 0 1
+stateful now 1x1x2 2 1 1
+stateful held 1x1x1 1 1 4
+stateful held_many 1x1x3 1 1 4
+stateful restore 2x1x2 1 1 1
+stateful direct 1x1x1 1 1 5
+stateful staged 1x2x1 2 1 5
+stateful go 1x2x1 2 4 4
+stateful active 1x1x1 1 4 7
+stateful advanced 2x1x2 1 4 7
+stateful pause 1x3x1 1 7 7
+stateful final 1x1x1 1 7 10
+stateful final_many 2x2x1 1 7 10
+stateful tail 1x1x2 2 9 10
+sphere one 1x1x1 1 0 1
+sphere four 2x2x1 1 0 1
+sphere now 1x1x2 2 1 1
+sphere held 1x1x1 1 1 4
+sphere held_many 1x1x3 1 1 4
+sphere restore 2x1x2 1 1 1
+sphere direct 1x1x1 1 1 5
+sphere staged 1x2x1 2 1 5
+sphere go 1x2x1 2 4 4
+sphere active 1x1x1 1 4 7
+sphere advanced 2x1x2 1 4 7
+sphere pause 1x3x1 1 7 7
+sphere final 1x1x1 1 7 10
+sphere final_many 2x2x1 1 7 10
+sphere tail 1x1x2 2 9 10
+90 matched rigid segments
+exit=0
