@@ -1,0 +1,44 @@
+Testing 2cd6812b8fd1dea53a44422ab52699c94189c8b6
+Driver 1950a4576675daf760b6e19f78cc3625e17b0ed0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+PLANE=1
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363840.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363840.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.83s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363840.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363840.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.08s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363840.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.58s
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+nerdss-rs-mpi: rank 0: C++ pair partner mismatch
+nerdss-rs-mpi: rank 1: inconsistent distributed point origin
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 1 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+[n049:1329988] 1 more process has sent help message help-mpi-api.txt / mpi-abort
+[n049:1329988] Set MCA parameter "orte_base_help_aggregate" to 0 to see all help / error messages
+
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363840.bcm11/source/rust/pbs/resident_contacts.py", line 187, in <module>
+    trial(*key,w)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363840.bcm11/source/rust/pbs/resident_contacts.py", line 154, in trial
+    dest = invoke(folder,"mpi-"+tag,source+edits,end,n,threads,tag in ("four","hybrid","parallel"))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363840.bcm11/source/rust/pbs/rank_regions.py", line 53, in invoke
+    raise RuntimeError((name, rc))
+RuntimeError: ('mpi-middle', 1)
+exit=1

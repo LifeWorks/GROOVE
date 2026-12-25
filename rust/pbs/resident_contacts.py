@@ -135,7 +135,7 @@ def trial(seed, rev, order, writer):
     trace = serial(folder,seed)
     native = ["--import-native","source/restart.rsdat","-s",str(seed)]
     cpp = ["--import-cpp","source/restart.dat","-s",str(seed)]
-    one = ["--import-cpp","first/restart.dat","-s",str(seed)]
+    one = ["--import-cpp","first/restart.dat","--cpp-stage","1","-s",str(seed)]
     previous = {}
     for tag, source, edits, start, end, n, threads, control in (
             ("cut", native,first,0,0,4,1,None),

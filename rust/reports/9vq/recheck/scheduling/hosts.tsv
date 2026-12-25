@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+363838	bulk	maggard	n098	182	select=1:ncpus=4:mpiprocs=4:mem=8gb
+363840	plane	capybara	n049	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
