@@ -1,0 +1,59 @@
+#!/bin/bash
+#PBS -N groove-rx1
+#PBS -l select=1:ncpus=8:mem=20gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,reference,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+g++ --version
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{turnover_bridge.pbs,turnover_bridge.py,coupled_turnover.py,site_switch.py,wide_states.py,state_reference.py} \
+    rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol \
+    rust/reports/9iy/{standard,diagnostic}.tsv rust/reports/9iz/protocol.md |tar -xf - -C "$run/source"
+if [[ ${ISOLATED:-0} == 1 ]]; then
+    ref="$PWD/target/pbs/${REFERENCE_JOB:?}"
+    grep -qx 'exit=0' "$ref/job.log"
+    grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+    cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+    cp -a "$ref/reference/." "$run/reference/"
+    cd "$run/reference"
+    mv bin/nerdss "$run/baseline"
+    line='molTemplateList.front().interfaceList.size()>2'
+    [[ $(grep -Fc "$line" EXEs/nerdss.cpp) == 1 ]]
+    sed -i 's/molTemplateList\.front()\.interfaceList\.size()>2/molTemplateList.front().interfaceList.size()>=2/' EXEs/nerdss.cpp
+    diff -u "$ref/reference/EXEs/nerdss.cpp" EXEs/nerdss.cpp >"$run/entry.diff" || [[ $? == 1 ]]
+    modes=(isolated)
+else
+    git archive "$rev" EXEs src include Makefile |tar -xf - -C "$run/reference"
+    modes=(standard diagnostic)
+fi
+cd "$run/source"
+find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j4 --locked --offline --bin nerdss-rs
+for mode in "${modes[@]}"; do
+    if [[ "$mode" == diagnostic ]]; then
+        python3 -B rust/pbs/state_reference.py "$run/reference"
+    fi
+    (cd "$run/reference"; make -j8 serial CFLAGS="-O2 -ffp-contract=off") >"$run/$mode.build.log" 2>&1
+    if [[ "$mode" != diagnostic ]]; then grep -qx 'Compiling EXEs/nerdss.cpp' "$run/$mode.build.log"; fi
+    cp "$run/reference/bin/nerdss" "$run/$mode-cpp"
+    sha256sum "$run/$mode-cpp" "$run/reference/EXEs/nerdss.cpp" "$run/reference/EXEs/serial_ids.hpp"
+    python3 -Bu rust/pbs/turnover_bridge.py "$mode"
+done
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"

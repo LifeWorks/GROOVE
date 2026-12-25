@@ -450,8 +450,10 @@ int main(int argc, char *argv[]) {
                  createDestructRxns, transmissionRxns, observablesList,
                  membraneObject, counterArrays, paramFile);
     restartFileInput.close();
+    // A two-site soluble body can also carry RX1 across selective loss.
+    // Without that optional record SerialIds leaves the legacy order alone.
     if (addFileNameInput.empty() && molTemplateList.size()==1 &&
-        !molTemplateList.front().isImplicitLipid && molTemplateList.front().interfaceList.size()>2)
+        !molTemplateList.front().isImplicitLipid && molTemplateList.front().interfaceList.size()>=2)
       serialIds.load(restartFileNameInput, simItr, moleculeList);
     else if (addFileNameInput.empty() && forwardRxns.empty() && backRxns.empty()
              && transmissionRxns.empty() && !createDestructRxns.empty()
