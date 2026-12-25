@@ -9264,7 +9264,9 @@ mod bulk_population {
                     }
                     let obs = fs::read_to_string(out.join("observables_time.dat")).unwrap();
                     let net = obs.lines().last().unwrap().split(',').nth(1).unwrap();
-                    assert_eq!(net.parse::<usize>().unwrap(), run.population());
+                    // Only the first declaration initializes a shared label.
+                    // Each of the three types starts with one member.
+                    assert_eq!(net.parse::<i64>().unwrap(), run.population() as i64 - 2);
                     let mut resumed =
                         Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
                     assert_eq!(resumed.snapshot(), run.snapshot());
