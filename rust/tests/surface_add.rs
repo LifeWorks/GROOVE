@@ -1,3 +1,5 @@
+#[path = "surface_add/batch.rs"]
+mod batch;
 #[path = "surface_add/capacity.rs"]
 mod capacity;
 mod common;
@@ -157,7 +159,11 @@ fn staggered_surface_additions_preserve_pose_history_and_schedule() {
 }
 
 fn merge(tmp: &Temp, additions: &[PathBuf]) {
-    let mut combined = fs::read_to_string(tmp.input()).unwrap();
+    merge_into(&tmp.input(), additions);
+}
+
+fn merge_into(destination: &std::path::Path, additions: &[PathBuf]) {
+    let mut combined = fs::read_to_string(destination).unwrap();
     for path in additions {
         let text = fs::read_to_string(path).unwrap();
         for block in ["molecules", "reactions"] {
@@ -172,7 +178,7 @@ fn merge(tmp: &Temp, additions: &[PathBuf]) {
             combined = combined.replace(&end, &format!("{body}{end}"));
         }
     }
-    fs::write(tmp.input(), combined).unwrap();
+    fs::write(destination, combined).unwrap();
 }
 
 const CLOSE: &str = "ATOM      1 COM    A     1       0.000   0.000   0.000\nATOM      2 COM    B     2       1.250   0.000   0.000\n";
@@ -293,8 +299,13 @@ fn new_competitors_preserve_an_existing_soluble_pair() {
     let (tmp, additions) = prepare(false);
     merge(&tmp, &additions[..1]);
     fs::write(tmp.0.join("pair.txt"), CLOSE).unwrap();
+    batch::combine(&tmp, &additions[1..]);
     for (dir, args) in [
         ("pair", vec!["-s", "123", "-c", "pair.txt"]),
+        (
+            "batched",
+            vec!["-r", "pair/restart.rsdat", "-a", "batch.inp"],
+        ),
         (
             "expanded",
             vec!["-r", "pair/restart.rsdat", "-a", "C.inp", "-a", "D.inp"],

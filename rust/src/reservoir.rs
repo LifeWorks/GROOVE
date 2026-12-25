@@ -396,16 +396,19 @@ impl<'a> Simulation<'a> {
         let rules = model.assembly.as_ref().ok_or("missing added rules")?;
         let old = self.population();
         let first = self.model.implicit.is_some();
-        let kind = self.model.templates.len();
-        let template = &model.templates[kind];
+        let first_kind = self.model.templates.len();
+        let added = model.templates[first_kind..]
+            .iter()
+            .try_fold(0usize, |n, t| n.checked_add(t.copies))
+            .ok_or("invalid added population")?;
         let saved_rng = self.rng.clone();
         self.model = model;
         self.particles
-            .try_reserve(template.copies)
+            .try_reserve(added)
             .map_err(|e| e.to_string())?;
         self.sites
             .attached
-            .try_reserve(template.copies)
+            .try_reserve(added)
             .map_err(|e| e.to_string())?;
         if model.planar_rod_carrier() {
             if first && self.sites.carrier.is_none() {
@@ -422,16 +425,20 @@ impl<'a> Simulation<'a> {
             self.sites.sizes.resize(model.event_bins(), 0);
             self.sites.sizes[3] = self.association_count();
         }
-        for _ in 0..template.copies {
-            let id = crate::ParticleId(self.next_id);
-            let mut p = Particle::place(id, kind, model, &mut self.rng)?;
-            // read_restart restores x but leaves xLeft and xRight at zero.
-            if model.serial_add && model.sphere_radius().is_none() {
-                p.center[0] = 0.;
+        // Draw the complete batch before separating new sites. The
+        // serial placement option restores the stream once per file.
+        for (kind, template) in model.templates.iter().enumerate().skip(first_kind) {
+            for _ in 0..template.copies {
+                let id = crate::ParticleId(self.next_id);
+                let mut p = Particle::place(id, kind, model, &mut self.rng)?;
+                // read_restart restores x but leaves xLeft and xRight at zero.
+                if model.serial_add && model.sphere_radius().is_none() {
+                    p.center[0] = 0.;
+                }
+                self.next_id += 1;
+                self.particles.push(p);
+                self.sites.attached.push(false);
             }
-            self.next_id += 1;
-            self.particles.push(p);
-            self.sites.attached.push(false);
         }
         // Rejection sampling may only replace a new particle.
         if first {

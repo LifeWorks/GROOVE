@@ -1161,6 +1161,7 @@ impl Model {
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
     /// declared parent states. These begin on the next simulation step.
+    /// An implicit surface batch can link rods declared in the same file.
     /// On an explicit plane, a conversion takes only onRate3Dka.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
@@ -1561,24 +1562,38 @@ impl Model {
             .map(interval)
             .transpose()?
             .unwrap_or(base.n);
-        if extra.molecules.len() != 1 || extra.reactions.len() < 2 {
-            return Err(
-                "expected one new rod type, a surface attachment and a soluble partner".into(),
-            );
+        if extra.molecules.is_empty() || extra.reactions.len() < 2 {
+            return Err("expected new rod types with attachments and soluble partners".into());
         }
-        let (name, count) = extra.molecules.pop().unwrap();
-        if base.templates.iter().any(|t| t.name == name) {
-            return Err("duplicate type in add file".into());
-        }
-        let file = addition.with_file_name(format!("{name}.mol"));
-        let template = read(&file)?;
-        let new = Template::parse(name, &count, &template, false, false, None)
-            .map_err(|e| format!("{}: {e}", file.display()))?;
-        if new.copies == 0 || !(n as f64 * base.dt).is_finite() {
-            return Err("invalid add population or duration".into());
-        }
+        let batch = extra.molecules.len() > 1;
+        // Retain the v1 identity for single-template files. In a batch
+        // each template contributes a separate length and body in file order.
+        let mut bytes = if batch {
+            b"nerdss-add-rods-v2".to_vec()
+        } else {
+            b"nerdss-add-v1".to_vec()
+        };
+        bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
+        bytes.extend_from_slice(&(raw.len() as u64).to_le_bytes());
+        bytes.extend_from_slice(raw.as_bytes());
         let mut templates = base.templates.clone();
-        templates.push(new);
+        for (name, count) in extra.molecules {
+            if templates.iter().any(|t| t.name == name) {
+                return Err("duplicate type in add file".into());
+            }
+            let file = addition.with_file_name(format!("{name}.mol"));
+            let template = read(&file)?;
+            let new = Template::parse(name, &count, &template, false, false, None)
+                .map_err(|e| format!("{}: {e}", file.display()))?;
+            if new.copies == 0 || !(n as f64 * base.dt).is_finite() {
+                return Err("invalid add population or duration".into());
+            }
+            if batch {
+                bytes.extend_from_slice(&(template.len() as u64).to_le_bytes());
+            }
+            bytes.extend_from_slice(template.as_bytes());
+            templates.push(new);
+        }
         let prior = reactions.len();
         reactions.extend(extra.reactions);
         let assembly = crate::site_rules::Assembly::localization(
@@ -1590,15 +1605,10 @@ impl Model {
         )?;
         if assembly.products[prior..]
             .iter()
-            .any(|p| !p.kinds.contains(&base.templates.len()))
+            .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
         {
-            return Err("added reactions must involve the new rod type".into());
+            return Err("added reactions must involve a new rod type".into());
         }
-        let mut bytes = b"nerdss-add-v1".to_vec();
-        bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
-        bytes.extend_from_slice(&(raw.len() as u64).to_le_bytes());
-        bytes.extend_from_slice(raw.as_bytes());
-        bytes.extend_from_slice(template.as_bytes());
         let model = Self::extended(
             base,
             n,
