@@ -167,7 +167,9 @@ def trial(key,writer):
         with (folder/"last"/"observables_time.dat").open() as f:
             names,*obs = csv.reader(f)
         assert names[1:] == ["fresh","lost"]
-        created, retired = map(int,obs[-1][1:])
+        # Both labels begin with the original C copy. Losses subtract.
+        fresh, lost = map(int,obs[-1][1:])
+        created, retired = fresh-1, 1-lost
         assert 3 + created == issued == live + retired
         returns = [before, allocated, live, issued, created, retired]
     else:

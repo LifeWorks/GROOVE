@@ -24,7 +24,8 @@ def members(dest,n,start,end,ledger):
     frames = {}
     live,issued = ledger[start]
     events = [table(dest/f"events-{r}.tsv") for r in range(n)]
-    for t,rows in enumerate(zip(*events,strict=True), start):
+    assert all(len(rows) == end-start+1 for rows in events)
+    for t,rows in enumerate(zip(*events), start):
         born = ids(rows,"created_ids")
         lost = ids(rows,"removed_ids")
         assert not (t == start and (born or lost))
@@ -49,7 +50,8 @@ def evaluate(dest,n,start,end,ledger):
         assert len(values) == end-max(start,1)+1
         for t,row in enumerate(values,max(start,1)):
             live,issued = ledger[t]
-            assert list(map(int,row[1:])) == [issued-3,issued-len(live)]
+            # C starts with one copy credited to each signed counter.
+            assert list(map(int,row[1:])) == [1+(issued-3),1-(issued-len(live))]
     return totals,merged
 
 
