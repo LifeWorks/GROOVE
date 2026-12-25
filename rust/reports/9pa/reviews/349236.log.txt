@@ -1,0 +1,32 @@
+Review 1e4bb57f009f4db800b9687fa6b126d986a8841b 9pa complete
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.148s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+c8784b2ac791112439c9d98d45d93a3d12d8a158 495 planned jobs
+Review 348678 9lh_directions ['tests'] tests 15 13
+495 finished, 784 tables, 1 changed outcomes, 16 nonzero receipts
+394 new or updated tables, 24 different from 9ig
+1 interrupted launches, 3 artifacts, 1 partial tables
+348683 reactive scaling, 420 profile rows
+348660 rigid profile verified, 4 raw tables, 12 series
+348720 balance profile verified, 3 raw tables, 10 series
+Delta archive 12894497 bytes
+9pa 1765 files, 1372 unique, 784 tables, 173401044 table bytes, 28286869 archive bytes
+Review 348678 9lh_directions ['tests'] tests 15 13
+495 finished, 784 tables, 1 changed outcomes, 16 nonzero receipts
+Review changed results: ['9lh_directions']
+exit=1

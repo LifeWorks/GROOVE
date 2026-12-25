@@ -1,0 +1,15 @@
+job	test	file	rows	pass	fail	other
+348670	9nj_series	intervals.tsv	14	14	0	0
+348671	9nl_compatibility	intervals.tsv	14	14	0	0
+348746	domain_physics	intervals.tsv	7	7	0	0
+348785	domain_competition	intervals.tsv	13	13	0	0
+348789	domain_rotation	intervals.tsv	17	17	0	0
+348793	domain_planes	intervals.tsv	28	27	1	0
+348797	domain_lateral	intervals.tsv	21	21	0	0
+348801	domain_fiber	intervals.tsv	28	28	0	0
+348813	domain_sphere	intervals.tsv	20	20	0	0
+348818	domain_contact	intervals.tsv	20	20	0	0
+348824	domain_contact_dynamic	intervals.tsv	32	32	0	0
+348992	9il_immediate	intervals.tsv	13	13	0	0
+349067	9ll_transfer	intervals.tsv	22	22	0	0
+349077	9lw_localization	intervals.tsv	10	10	0	0
