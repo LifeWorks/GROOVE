@@ -40,6 +40,10 @@ if [[ ${REGION_PLANE:-0} == 1 ]]; then
         ':(glob)sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/*.mol' \
         ':(glob)sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/*.mol' \
         sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/{parms,parms_clath_ap_pip}.inp |tar -xf - -C "$run/source"
+    if [[ ${PLANE_TARGETS:-0} == 1 ]]; then
+        [[ ${PLANE_ADDITIONS:-0} == 0 ]]
+        git archive "$driver" rust/reports/9mi/protocol.md |tar -xf - -C "$run/source"
+    fi
     if [[ ${PLANE_ADDITIONS:-0} == 1 ]]; then
         suite=domain_plane_add
         git archive "$driver" rust/pbs/{plane_add,domain_plane_add}.py rust/reports/9lz/protocol.md |tar -xf - -C "$run/source"

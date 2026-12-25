@@ -4,7 +4,7 @@ import re
 
 from domain_assemblies import root, run, validate, metrics, groups, digest
 from explicit_rates import prepare, stop
-from plane_multi import contacts
+from plane_multi import contacts, targets
 
 LAYOUTS = (
     ("one", "1x1x1", 1, 0, 1, None, ""),
@@ -22,6 +22,12 @@ FIELDS = "domains changes counts histogram observables transitions complexes cif
 
 
 def cases():
+    if targets:
+        for first in ("syn", "alt"):
+            for case in ("dual", "contest", "adapter"):
+                for label in ("distinct", "shared", "bond", "silent"):
+                    yield 44, case, first, label
+        return
     for version, names in [(9, "fast-mem fast-memcycle"),
                            (16, "small_plane_held small_chain_cycle small_survive"),
                            (19, "switch plane survive")]:
@@ -76,26 +82,40 @@ def inspect(result, version, case, label, floor, start, end):
         plane = [p for p in particles.values() if p[0] == (2 if version == 9 else 0)]
         assert len(plane) == (2 if case == "dual" else 1)
         assert all(abs(p[1]-floor) <= 1e-8 for p in plane)
-        converted = sum(int(sites[0][3]) for _, _, sites in plane)
+        actual = [int(sites[0][3]) for _, _, sites in plane]
+        p, q = actual.count(1), actual.count(2)
+        assert all(s in (0, 1, 2) if targets else s in (0, 1) for s in actual)
+        converted = p + q
         bound = sum(sites[0][4] != "-" for _, _, sites in plane)
         links = sum(site[4] != "-" for _, _, sites in particles.values() for site in sites) // 2
         adapter = sum(sites[0][4] != "-" for k, _, sites in particles.values() if k >= 3)
         assert converted + bound <= len(plane)
         if state:
             assert converted >= state[-1][1]
-        state.append((t, converted, bound, links, adapter))
+            if targets:
+                assert p >= state[-1][5] and q >= state[-1][6]
+        state.append((t, converted, bound, links, adapter) + ((p, q) if targets else ()))
     if version >= 19:
         rows = list(csv.DictReader(result["observables"]))
         counts = list(csv.DictReader(result["counts"]))
         expected = [rec for rec in state if rec[0] > 0]
         assert len(rows) == len(expected) and len(counts) >= len(expected)
-        for (_, converted, bound, _, adapter), row, copies in zip(expected, rows, counts[-len(expected):]):
+        for frame, row, copies in zip(expected, rows, counts[-len(expected):]):
+            _, converted, bound, _, adapter = frame[:5]
             total = int(row["pip2P"]) + sum(int(row.get(k, 0)) for k in ("otherP", "altP", "thirdP"))
             if label == "silent":
                 assert 0 <= total <= converted
             else:
                 assert total == converted + (adapter if label == "bond" else 0)
-            assert int(copies["pip2(head~P)"]) == converted
+            if targets:
+                p, q = frame[5:]
+                assert int(copies["pip2(head~P)"]) == p
+                assert int(copies["pip2(head~Q)"]) == q
+                assert ("otherP" in row) == (label == "distinct")
+                if label in ("distinct", "silent"):
+                    assert int(row["pip2P"]) == p
+            else:
+                assert int(copies["pip2(head~P)"]) == converted
             assert int(copies["pip2(head~U)"]) + converted + bound == len(plane)
     return state
 
@@ -147,7 +167,7 @@ if __name__ == "__main__":
         keys = "rate version case first label part ".split()
         out.writerow(keys + ("grid threads start end edits regions associations cross releases migrated "
                              "migrated_linked replays rounds bytes max_bonds").split() + FIELDS)
-        steps.writerow(keys + "step converted anchored bonds adapter".split())
+        steps.writerow(keys + "step converted anchored bonds adapter".split() + (["P", "Q"] if targets else []))
         for item in cases():
             compare(item, out, steps)
             f.flush()
