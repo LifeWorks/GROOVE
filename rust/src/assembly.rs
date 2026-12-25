@@ -1468,11 +1468,15 @@ impl Simulation<'_> {
                 Some(Association::Pair(key @ [a, b])) => {
                     let (x, y) = (trial.slot(a.particle), trial.slot(b.particle));
                     selected[i] = true;
-                    // Keep the history key canonical, but try the pose from
-                    // the current visitor. Product::order restores declared
-                    // order for distinct sites. A symmetric retry starts
-                    // at the other end after a rejected proposal.
-                    let proposal = if i == y { [b, a] } else { key };
+                    // Each compartment proposal starts at the current
+                    // visitor, while the history key remains canonical.
+                    // Product::order restores the order of distinct sites.
+                    // Other containers retain their original pose order.
+                    let proposal = if self.model.compartment.is_some() && i == y {
+                        [b, a]
+                    } else {
+                        key
+                    };
                     trial.bind_sites(rule, proposal, &mut frozen)?;
                     if trial.partner(a) == Some(b)
                         || (self.model.state_plane() && frozen[x] && frozen[y])
