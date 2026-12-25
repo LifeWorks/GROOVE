@@ -40,6 +40,10 @@ if [[ ${REGION_PLANE:-0} == 1 ]]; then
         ':(glob)sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/*.mol' \
         ':(glob)sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/*.mol' \
         sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/{parms,parms_clath_ap_pip}.inp |tar -xf - -C "$run/source"
+    if [[ ${PLANE_ADDITIONS:-0} == 1 ]]; then
+        suite=domain_plane_add
+        git archive "$driver" rust/pbs/{plane_add,domain_plane_add}.py rust/reports/9lz/protocol.md |tar -xf - -C "$run/source"
+    fi
 fi
 if [[ ${REGION_PASSAGES:-0} == 1 ]]; then
     [[ ${REGION_CONDITIONS:-0} == 0 && ${REGION_TURNOVER:-0} == 0 && ${REGION_ADDITIONS:-0} == 0 && ${REGION_RATES:-0} == 0 && ${REGION_REPLAY:-0} == 0 ]]
@@ -220,7 +224,7 @@ for crate in mpi hybrid;do
     cargo build -j4 --offline --locked --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --offline --locked --bin nerdss-data
-if [[ $suite == domain_plane ]]; then
+if [[ $suite == domain_plane || $suite == domain_plane_add ]]; then
     cargo build -j4 --offline --locked --bin nerdss-rs
 fi
 if [[ ${MANY_REPLAY:-0} == 1 ]]; then

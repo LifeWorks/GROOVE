@@ -40,6 +40,10 @@ def setup(version, case, first, label):
         contacts(folder, first, case, label, "123")
     else:
         prepare(folder, version, case)
+    return configure(folder, version, ("middle", "active"))
+
+
+def configure(folder, version, edits):
     path = folder / "model.inp"
     text = re.sub(r"(?im)^\s*(pdbWrite|transitionWrite|bondedComplexWrite|assocDissocWrite|restartWrite)\s*=.*$",
                   "", path.read_text())
@@ -50,7 +54,7 @@ def setup(version, case, first, label):
     restartWrite = 5
     transitionWrite = 1"""))
     # Keep edit names distinct from the output directories.
-    for edit in ("middle", "active"):
+    for edit in edits:
         (folder / edit).rename(folder / (edit + ".inp"))
     centers = (folder / "coords").read_text().splitlines()
     floor = float(centers[2 if version == 9 else 0][46:54])
@@ -86,7 +90,11 @@ def inspect(result, version, case, label, floor, start, end):
         expected = [rec for rec in state if rec[0] > 0]
         assert len(rows) == len(expected) and len(counts) >= len(expected)
         for (_, converted, bound, _, adapter), row, copies in zip(expected, rows, counts[-len(expected):]):
-            assert int(row["pip2P"]) + int(row.get("otherP", 0)) == converted + (adapter if label == "bond" else 0)
+            total = int(row["pip2P"]) + sum(int(row.get(k, 0)) for k in ("otherP", "altP", "thirdP"))
+            if label == "silent":
+                assert 0 <= total <= converted
+            else:
+                assert total == converted + (adapter if label == "bond" else 0)
             assert int(copies["pip2(head~P)"]) == converted
             assert int(copies["pip2(head~U)"]) + converted + bound == len(plane)
     return state
