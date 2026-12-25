@@ -1,0 +1,6 @@
+suite	job	exit	passed	failed
+add	341112	101	15	1
+recover	341200	0	16	0
+serial	341243	0	801	0
+functional	341249	0	691	0
+regions	341260	0	12	0

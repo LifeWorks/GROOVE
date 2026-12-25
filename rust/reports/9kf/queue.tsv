@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+341112	add	maggard	rust/pbs/rigid_regions.pbs	REVISION=7e9a2cedd9d148f708941d5244996dabfd67ed0f,ADD_POPULATION=1
+341200	recover	craven	rust/pbs/rigid_regions.pbs	REVISION=3822f901672272ba80b310f2129b07de9c40e0df,ADD_POPULATION=1
+341243	serial	maggard	rust/pbs/serial_ci.pbs	REVISION=3822f901672272ba80b310f2129b07de9c40e0df
+341249	functional	craven	rust/pbs/functional.pbs	REVISION=3822f901672272ba80b310f2129b07de9c40e0df
+341260	regions	maggard	rust/pbs/rigid_regions.pbs	REVISION=3822f901672272ba80b310f2129b07de9c40e0df
