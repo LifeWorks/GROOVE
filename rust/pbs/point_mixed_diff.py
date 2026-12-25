@@ -7,21 +7,17 @@ import csv
 from point_contact_exchange import RUN, run, incoming
 from point_contact_stages import native, options
 from point_mixed_stages import records, edit
-from point_mixed_exchange import load
+from point_mixed_exchange import frame, load
 
 
 def parts(path):
     data = (path/"restart.dat").read_text()
-    rows = data.split("#All Molecules and coordinates\n",1)[1].splitlines()
-    slots = []
-    for i,line in enumerate(rows):
-        if line.startswith("#"):
-            break
-        if i and (i-1)%9==0:
-            slots.append(line.split()[:4])
+    sites,_ = frame(path)[0]
+    slots = [f"{i},{int(site[2])}" for i,site in enumerate(sites)]
+    assert sorted(int(s[2]) for s in sites)==list(range(len(slots)))
     tables = data.split("#MolTemplates\n",1)[1].split("#All Molecules and coordinates\n",1)[0]
     templates,reactions = tables.split("#Reactions\n")
-    return (templates,reactions)," ".join(",".join(p) for p in slots)
+    return (templates,reactions)," ".join(slots)
 
 
 def main():
