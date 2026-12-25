@@ -1,0 +1,49 @@
+Testing f001776cb83d168f297e482c5a096628725c0db6
+Driver 665af0e5769211b855150dc49f42013c4a76eebd
+n049
+Python 3.9.25
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349529.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.46s
+box-back-1
+box-back-2
+box-back-3
+box-back-4
+box-back-4/cpp/1/1 reactivation refused 1.9635090941188706
+box-equal-back-1
+box-equal-back-2
+box-equal-back-3
+box-equal-back-4
+box-equal-back-4/cpp/1/1 reactivation refused 1.9635090941188706
+box-reverse-1
+box-reverse-2
+box-reverse-3
+box-reverse-4
+box-zero-back-1
+box-zero-back-2
+box-zero-back-3
+box-zero-back-4
+sphere-back-1
+sphere-back-2
+sphere-back-3
+sphere-back-4
+sphere-equal-back-1
+sphere-equal-back-2
+sphere-equal-back-3
+sphere-equal-back-4
+sphere-reverse-1
+sphere-reverse-2
+sphere-reverse-3
+sphere-reverse-4
+sphere-zero-back-1
+sphere-zero-back-2
+sphere-zero-back-3
+sphere-zero-back-4
+1150 paired continuations 2 reactivation refusals
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349529.bcm11/source/rust/pbs/point_contact_stages.py", line 161, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349529.bcm11/source/rust/pbs/point_contact_stages.py", line 157, in main
+    assert not refused, refused
+AssertionError: 2
+exit=1

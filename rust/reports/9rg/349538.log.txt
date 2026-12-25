@@ -1,0 +1,23 @@
+Testing 293a6dcec2d0a2d2f1a6d4645025d36989ec8f47
+Driver 293a6dcec2d0a2d2f1a6d4645025d36989ec8f47
+n050
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/sphere-cpp: OK
+box binding
+box conversion
+box single
+box zero
+box between
+box partner
+box reactant
+box product
+sphere binding
+sphere conversion
+sphere single
+sphere zero
+sphere between
+sphere partner
+sphere reactant
+sphere product
+exit=0

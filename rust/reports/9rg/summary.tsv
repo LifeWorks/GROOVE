@@ -1,0 +1,9 @@
+case	rows	bound_rows	live_bonds	net_positive
+binding	80	14	14	50
+conversion	80	14	14	50
+single	80	14	14	50
+zero	80	14	14	50
+between	80	43	68	40
+partner	80	41	41	10
+reactant	80	19	19	57
+product	80	4	4	53

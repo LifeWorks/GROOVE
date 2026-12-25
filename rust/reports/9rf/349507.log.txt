@@ -1,0 +1,25 @@
+Testing f001776cb83d168f297e482c5a096628725c0db6
+Driver 310f21fbd297b54b57ce1e344848cbbe06590997
+n050
+Python 3.9.25
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349507.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.72s
+box-back-1
+box-back-2
+box-back-3
+box-back-4
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349507.bcm11/source/rust/pbs/point_contact_stages.py", line 140, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349507.bcm11/source/rust/pbs/point_contact_stages.py", line 130, in main
+    for row in cases(tar,Path(tmp)):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349507.bcm11/source/rust/pbs/point_contact_stages.py", line 121, in cases
+    yield stage(src,Path(tmp),case,source,t,key,parent,writer,plain,n,delta)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349507.bcm11/source/rust/pbs/point_contact_stages.py", line 71, in stage
+    returned = run(src,work/"native",step,native(edited)+both)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349507.bcm11/source/rust/pbs/point_contact_exchange.py", line 29, in run
+    raise ValueError(proc.stderr.strip().splitlines()[-1] if proc.stderr.strip() else proc.returncode)
+ValueError: nerdss-rs: overlapping free pair
+exit=1

@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+349538	capture	capybara	n050	126	select=1:ncpus=2:mem=5gb

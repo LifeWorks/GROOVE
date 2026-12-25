@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349538	capture	capybara	rust/pbs/point_mixed_reference.pbs	REVISION=293a6dcec2d0a2d2f1a6d4645025d36989ec8f47

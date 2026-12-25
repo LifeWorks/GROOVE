@@ -1,0 +1,7 @@
+source	edit	rows	immediate	previous	continued	refused	switched	retained
+cpp	live	192	64	10	192	0	90	100
+cpp	near	192	64	0	192	0	80	102
+cpp	stop	192	64	0	190	2	0	11
+rust	live	192	64	48	192	0	90	138
+rust	near	192	64	18	192	0	51	140
+rust	stop	192	64	2	192	0	0	55
