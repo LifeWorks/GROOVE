@@ -34,6 +34,11 @@ suite=domain_assemblies
 if [[ ${REGION_ORIGINS:-0} == 1 ]]; then
     suite=domain_origins
     git archive "$driver" rust/pbs/domain_origins.py rust/reports/9qm/protocol.md |tar -xf - -C "$run/source"
+    if [[ ${ORIGIN_PLANE:-0} == 1 ]]; then
+        suite=domain_stock_origins
+        git archive "$driver" rust/pbs/domain_stock_origins.py rust/reports/9qp/protocol.md \
+            rust/reports/9qo/{stock.zip,seeds.tsv} |tar -xf - -C "$run/source"
+    fi
 fi
 if [[ ${REGION_PLANE:-0} == 1 ]]; then
     [[ ${REGION_PASSAGES:-0} == 0 && ${REGION_CONDITIONS:-0} == 0 && ${REGION_TURNOVER:-0} == 0 && ${REGION_ADDITIONS:-0} == 0 && ${REGION_RATES:-0} == 0 && ${REGION_REPLAY:-0} == 0 ]]

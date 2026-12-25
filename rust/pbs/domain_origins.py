@@ -69,7 +69,7 @@ def check_tail(full, data, offset):
     assert data["cif"] == full["cif"]
 
 
-def compare(folder, source, step, population, out, states, formats=FORMATS, kinds=None):
+def compare(folder, source, step, population, out, states, formats=FORMATS, kinds=None, observer=None):
     for mode, option, filename in formats:
         prefix = f"{mode}-{step}-"
         for part, grid, threads in LAYOUTS:
@@ -84,6 +84,8 @@ def compare(folder, source, step, population, out, states, formats=FORMATS, kind
             data["complexes"] = [f"{t}\t{entry}" for t in range(start+1, 11)
                                  for entry in groups(dest, ranks, t)]
             key = [folder.name, step, mode, part]
+            if observer:
+                observer(key, start, data)
             if tail:
                 check_tail(full, data, start-step)
                 points, err = 0, 0.
@@ -103,14 +105,14 @@ def compare(folder, source, step, population, out, states, formats=FORMATS, kind
                            *(digest(data[k]) if k in data else "-" for k in FIELDS)])
 
 
-def campaign(inputs):
+def campaign(inputs, observer=None):
     with (root/"rigid_origins.tsv").open("w") as f, (root/"origin_steps.tsv").open("w") as g:
         out, states = [csv.writer(x, delimiter="\t", lineterminator="\n") for x in (f, g)]
         out.writerow(("case cut mode part grid threads start end positions error regions associations "
                       "cross releases migrated migrated_linked replays rounds bytes max_bonds").split()+FIELDS)
         states.writerow("case cut mode part step particles bonds formed broken migrated".split())
         for args in inputs:
-            compare(*args[:4], out, states, *args[4:])
+            compare(*args[:4], out, states, *args[4:], observer=observer)
             f.flush()
             g.flush()
 
