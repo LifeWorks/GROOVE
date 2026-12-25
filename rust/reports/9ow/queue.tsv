@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+348563	before	craven	rust/pbs/point_workers.pbs	REVISION=723610f76eca480be13b2111f1e58edba14e4120,DRIVER=8478e0bc92ed63c8eeab7893687a41dbd0fb3c45,POINT_SET=plane_multi
+348565	project	capybara	rust/pbs/point_workers.pbs	REVISION=fcf4d5f389533123c5e774196dc2f1e198ddcb11,DRIVER=8478e0bc92ed63c8eeab7893687a41dbd0fb3c45,POINT_SET=plane_multi
+348566	after	capybara	rust/pbs/point_workers.pbs	REVISION=060a58a9c0bb1ad455b1fd4b884a1cfef07abe51,DRIVER=8478e0bc92ed63c8eeab7893687a41dbd0fb3c45,POINT_SET=plane_multi

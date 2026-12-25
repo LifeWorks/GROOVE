@@ -1,0 +1,16 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+348563	before	craven	1	craven	3	380	384	0	2	resource-match
+348563	before	craven	1	capybara	4	506	512	0	3	resource-match
+348563	before	craven	1	zeke	1	188	192	0	2	resource-match
+348563	before	craven	1	maggard	4	650	768	0	5	resource-match
+348563	before	craven	1	kevlishvili	1	64	96	0	4	resource-match
+348565	project	capybara	1	capybara	4	506	512	0	3	resource-match
+348565	project	capybara	1	zeke	1	188	192	0	2	resource-match
+348565	project	capybara	1	craven	3	374	384	0	4	resource-match
+348565	project	capybara	1	maggard	4	650	768	0	5	resource-match
+348565	project	capybara	1	kevlishvili	1	64	96	0	4	resource-match
+348566	after	capybara	1	zeke	1	190	192	0	1	prior-start-failures
+348566	after	capybara	1	capybara	4	501	512	0	5	resource-match
+348566	after	capybara	1	craven	3	374	384	0	4	resource-match
+348566	after	capybara	1	maggard	4	650	768	0	5	resource-match
+348566	after	capybara	1	kevlishvili	1	64	96	0	4	resource-match

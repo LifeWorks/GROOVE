@@ -1,0 +1,47 @@
+Testing fcf4d5f389533123c5e774196dc2f1e198ddcb11
+Driver 8478e0bc92ed63c8eeab7893687a41dbd0fb3c45
+Set plane_multi
+n048
+mpicc: Open MPI 4.1.8 (Language: C)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348565.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.18s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348565.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348565.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.12s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348565.bcm11/source/rust/mpi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.10s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348565.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348565.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.32s
+syn dual distinct 123 slow
+syn dual distinct 17 stop
+syn dual bond 123 slow
+syn dual bond 17 stop
+syn contest distinct 123 slow
+syn contest distinct 17 stop
+syn contest bond 123 slow
+syn contest bond 17 stop
+syn adapter distinct 123 slow
+syn adapter distinct 17 stop
+syn adapter bond 123 slow
+syn adapter bond 17 stop
+alt dual distinct 123 slow
+alt dual distinct 17 stop
+alt dual bond 123 slow
+alt dual bond 17 stop
+alt contest distinct 123 slow
+alt contest distinct 17 stop
+alt contest bond 123 slow
+alt contest bond 17 stop
+alt adapter distinct 123 slow
+alt adapter distinct 17 stop
+alt adapter bond 123 slow
+alt adapter bond 17 stop
+exit=0

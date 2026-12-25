@@ -1,0 +1,22 @@
+#!/bin/bash
+#PBS -N groove-delta
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+git archive "$rev" rust/pbs/plane_delta.pbs rust/reports/9ow/{compare.py,protocol.md,before.tsv,project.tsv,after.tsv} \
+    rust/reports/9lt/plane.tsv |tar -xf - -C "$run/source"
+cd "$run/source"
+python3 -Bu rust/reports/9ow/compare.py "$run"
+trap - EXIT
+echo exit=0
