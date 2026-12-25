@@ -76,6 +76,36 @@ fn explicit_anchor_stays_bound_until_a_new_off_rate_releases_it() {
             ),
         };
         let base = start(&tmp, 1);
+        // #330. A first mixed join has no soluble event in bin zero.
+        // Keep enforcing the sum of all the populated event classes.
+        let original = load(&tmp, &[]);
+        let file = base.join("restart.dat");
+        let rng = base.join("rng_state");
+        let imported = Simulation::import_cpp_with_rng(&original, &file, &rng).unwrap();
+        assert_eq!(imported.association_count(), 1);
+        if version == 9 {
+            let text = fs::read_to_string(&file).unwrap();
+            let (head, rows) = text
+                .split_once("#counterArrays.NLoops .nCancels\n")
+                .unwrap();
+            let mut lines: Vec<_> = rows.lines().collect();
+            assert!(lines[2].starts_with("1 "));
+            let bad = lines[2].replacen("1 ", "2 ", 1);
+            lines[2] = &bad;
+            let invalid = tmp.0.join("invalid");
+            fs::write(
+                &invalid,
+                format!(
+                    "{head}#counterArrays.NLoops .nCancels\n{}\n",
+                    lines.join("\n")
+                ),
+            )
+            .unwrap();
+            let err = Simulation::import_cpp_with_rng(&original, invalid, rng)
+                .err()
+                .unwrap();
+            assert!(err.contains("inconsistent assembly event bins"), "{err}");
+        }
         let stop = write(
             &tmp,
             "stop",

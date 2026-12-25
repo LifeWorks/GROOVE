@@ -1599,7 +1599,7 @@ pub(super) fn import<'a, 'b>(
         },
         joins as u64,
         0,
-        Some((&mut sites, loops, model.event_stride())),
+        Some((&mut sites, loops, model)),
     )?;
     if !surface || model.surface_network() {
         // Bin one joins a monomer to a larger component. Subsequent

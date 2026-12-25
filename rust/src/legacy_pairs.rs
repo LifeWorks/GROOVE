@@ -767,7 +767,7 @@ pub(super) fn counters(
     max_per_step: u64,
     bonds: u64,
     dimension: usize,
-    assembly: Option<(&mut crate::assembly::SiteState, usize, usize)>,
+    assembly: Option<(&mut crate::assembly::SiteState, usize, &Model)>,
 ) -> Result<Associations> {
     let [a, b, c, d, e, f, g, count, width] = rows.fields()?;
     let total = count
@@ -776,7 +776,8 @@ pub(super) fn counters(
     // The serial text places the span counter after all displacement
     // counters. The native event table lists span before displacement.
     let is_assembly = assembly.is_some();
-    if let Some((state, loops, stride)) = assembly {
+    if let Some((state, loops, model)) = assembly {
+        let stride = model.event_stride();
         if index(a)? != loops {
             return Err("assembly loop count mismatch".into());
         }
@@ -787,8 +788,9 @@ pub(super) fn counters(
                 return Err("C++ rejection counter overflow".into());
             }
         }
-        // Explicit planar particles have no virtual attachment array.
-        let surface = !state.attached.is_empty() || state.sizes.len() == 3 * stride;
+        // Explicit rods use only nine of their twenty counters and have
+        // no virtual attachment array. Their first join can still be mixed.
+        let surface = model.uses_localization();
         let mut sum = 0u64;
         for row in 0..3 {
             for (col, token) in rows.fields::<20>()?.into_iter().enumerate() {
