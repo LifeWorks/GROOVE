@@ -14,9 +14,10 @@ if constraint:
     assert constraint in ("flat","combined","axial","axial_bulk","bulk_axial") and not sphere and not dynamic
 resident = os.getenv("RESIDENT_PRODUCTS") == "1"
 if resident:
-    assert not constraint
+    assert constraint in (None,"axial","axial_bulk","bulk_axial")
+copies = 4 if resident and constraint == "axial" else 12
 two_batches = sphere or bool(constraint) or resident
-seeds = (1,2,7,123)
+seeds = (1,2,3,4,7,11,19,123) if resident and constraint else (1,2,7,123)
 cases = ("parent","bound_parent") if dynamic else ("history","release")
 orders = ("rate-first","add-first")
 if os.getenv("POINT_SEED"):
@@ -46,6 +47,12 @@ def run(case, seed, order):
         original = folder/"d.inp"
         header,rules = original.read_text().split("start reactions")
         original.write_text(header)
+        if copies != 12:
+            for name in "cd":
+                path = folder/(name+".inp")
+                text = path.read_text()
+                assert text.count(" : 12") == 1
+                path.write_text(text.replace(" : 12",f" : {copies}"))
         assert "sigma = 2.0" in rules
         (folder/"resident.inp").write_text("start reactions"+rules)
         changes.insert(changes.index("d.inp")+1,"resident.inp")
@@ -80,7 +87,7 @@ def run(case, seed, order):
             if edit == "resident.inp":
                 coords = (folder/f"edit{i-1}"/"final_coords.xyz").read_text().splitlines()[2:]
                 points = {k:[tuple(map(float,r.split()[1:])) for r in coords if r.split()[0] == k] for k in "CD"}
-                assert all(len(values) == 24 for values in points.values())
+                assert all(len(values) == copies*2 for values in points.values())
                 distance = min(sum((x-y)**2 for x,y in zip(a,b))**0.5 for a in points["C"] for b in points["D"])
                 assert abs(distance-2) > 2e-6
                 if distance < 2:
@@ -114,7 +121,7 @@ def run(case, seed, order):
         data=[tuple(map(int,r[1:])) for r in rows]
         for row in data:
             a,r,*middle,c,d,ar,cd=row
-            assert a+ar==r+ar==1 and c+cd==d+cd==12
+            assert a+ar==r+ar==1 and c+cd==d+cd==copies
             if dynamic:
                 assert len(middle)==1 and middle[0]>0
         return data

@@ -3,6 +3,7 @@
 #PBS -l select=1:ncpus=2:mem=5gb
 #PBS -l walltime=00:10:00
 #PBS -j oe
+#PBS -o target/pbs-logs/
 #PBS -R oe
 set -euo pipefail
 cd "${PBS_O_WORKDIR:?}"
@@ -387,8 +388,12 @@ case "${SUITE:-sites}" in
     *) exit 2;;
 esac
 if [[ ${RESIDENT_PRODUCTS:-0} == 1 ]]; then
-    [[ $driver == point_add && -z ${CONSTRAINT:-} ]]
+    [[ $driver == point_add ]]
     inputs+=(rust/reports/9vh/protocol.md)
+    if [[ -n ${CONSTRAINT:-} ]]; then
+        [[ $CONSTRAINT == axial || $CONSTRAINT == axial_bulk || $CONSTRAINT == bulk_axial ]]
+        inputs+=(rust/reports/9vl/protocol.md)
+    fi
 fi
 if [[ $driver == mixed_join || $driver == source_release || ($driver == rigid_existing && $BODY_VOLUME == sphere) || (${SPHERE:-0} == 1 && $driver == point_add) ||
       (${BODY_VOLUME:-box} == sphere && ( $driver == wide_population || $driver == coupled_turnover || $driver == stateless_turnover || $driver == mixed_bodies )) ]]; then
