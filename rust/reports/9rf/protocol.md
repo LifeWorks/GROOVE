@@ -16,3 +16,13 @@ Compare the new immediate save and step ten, including the entire
 native state, pending encounters, signed count and random stream.
 Keep raw and expanded event counts separate. Do not infer a C++
 trajectory match from the Rust continuations.
+
+## Reactivating the reverse channel (#404)
+
+Preserve attempt 349507. If and only if the stopped reverse reaction
+has an inactive P state strictly inside its positive original radius
+after motion, check the unmodified writer with both readers. For
+each rejection require both readers to identify the same geometry
+when the second file reactivates the reaction. Save both source
+formats, RNG and distance. Count each such row as a strict failure.
+All other combinations retain the original criteria.

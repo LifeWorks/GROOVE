@@ -3,12 +3,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import csv
 import re
+import math
+from zipfile import ZipFile, ZIP_DEFLATED, ZipInfo
 import sys
 import tarfile
-from point_contact_exchange import BASE, RUN, digest, incoming, run
+from point_contact_exchange import BASE, RUN, cut, digest, incoming, run
 
 FIELDS = ("case source start edit elapsed histories active previous switched restored "
-          "origin_sha256 edited_sha256 returned_sha256 final_sha256 rng_sha256").split()
+          "origin_sha256 edited_sha256 returned_sha256 final_sha256 rng_sha256 status").split()
 EDITS = {"live":("205","302"), "stop":("988.19","0"), "near":("988.19","988.190000001")}
 
 
@@ -68,6 +70,22 @@ def stage(src,work,case,source,t,key,parent,original,plain,initial,delta):
     assert writer != original and history in (writer,original)
     selected = run(src,work/"selected",step,text(edited)+["--cpp-stage","1"]+first)
     saved = same(edited,selected)
+    sites,coords,*_ = cut(edited)
+    separation = math.dist(coords[:3],coords[3:])
+    if key=="stop" and delta and sites[1][-2]=="P" and "-zero-back-" not in case and separation < 2-1e-10:
+        # With no active P channel, the old geometry can be valid under
+        # the writer and incompatible with the requested reactivation.
+        same(edited,run(src,work/"previous",step,native(edited)+first))
+        for label,begin in (("native",native(edited)),("serial",text(edited))):
+            reject(src,work,label,step,begin+both,"overlapping free pair")
+        assert not active
+        name = f"{case}/{source}/{t}/{delta}"
+        with ZipFile(RUN/"refused.zip","a") as z:
+            for file in ("restart.rsdat","restart.dat","rng_state"):
+                z.writestr(ZipInfo(name+"/"+file),(edited/file).read_bytes(),compress_type=ZIP_DEFLATED)
+        print(name,"reactivation refused",separation)
+        return [case,source,t,key,delta,initial,active,int(writer!=history),"-","-",
+                digest(parent/"restart.rsdat"),saved,"-","-","-","reactivation"]
     returned = run(src,work/"native",step,native(edited)+both)
     imported = run(src,work/"serial",step,text(edited)+both)
     resumed = same(returned,imported)
@@ -80,7 +98,7 @@ def stage(src,work,case,source,t,key,parent,original,plain,initial,delta):
     replay = run(src,work/"replay",10,text(returned)+["--cpp-stage","2"]+both)
     result = same(final,replay)
     return [case,source,t,key,delta,initial,active,int(writer!=history),int(last!=prev),
-            restored,digest(parent/"restart.rsdat"),saved,resumed,result,digest(final/"rng_state")]
+            restored,digest(parent/"restart.rsdat"),saved,resumed,result,digest(final/"rng_state"),"continued"]
 
 
 def cases(tar,root):
@@ -123,6 +141,7 @@ def cases(tar,root):
 
 def main():
     n = 0
+    refused = 0
     with tarfile.open(BASE/"serial.tar.gz") as tar, TemporaryDirectory(dir="/tmp") as tmp, \
             (RUN/"stages.tsv").open("x") as f:
         out = csv.writer(f,delimiter="\t",lineterminator="\n")
@@ -130,10 +149,12 @@ def main():
         for row in cases(tar,Path(tmp)):
             out.writerow(row)
             n += 1
+            refused += row[-1] != "continued"
             if n%9==0:
                 f.flush()
     assert n == 1152, n
-    print(n,"paired continuations")
+    print(n-refused,"paired continuations",refused,"reactivation refusals")
+    assert not refused, refused
 
 
 if __name__ == "__main__":
