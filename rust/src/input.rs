@@ -1738,8 +1738,7 @@ impl Model {
         let mut templates = vec![];
         // Parse template capabilities before selecting a solver. A malformed
         // rule list must not switch the interpretation of template fields.
-        let possible_plane =
-            geometry.is_none() && !spherical && matches!(doc.molecules.len(), 3 | 4);
+        let possible_plane = geometry.is_none() && !spherical && doc.molecules.len() >= 3;
         let allow_implicit = !has_compartment && (!spherical || geometry.is_none() || rotating);
         let flat_free = geometry.is_none()
             && !spherical
@@ -1794,7 +1793,7 @@ impl Model {
                 .all(|t| !t.implicit && t.sites.len() == 1 && t.sites[0].offset == [0.; 3]);
         if !flat_free
             && !centered_points
-            && !(explicit && templates.len() == 4)
+            && !(explicit && templates.len() >= 4)
             && templates
                 .iter()
                 .any(|t| t.planar && !t.sites[0].states.is_empty())
@@ -2164,7 +2163,12 @@ impl Model {
         self.reservoir().is_some_and(|r| r.multi())
     }
     pub(crate) fn state_plane(&self) -> bool {
-        self.explicit_network() && self.templates.len() == 4
+        self.explicit_network() && self.templates.len() >= 4
+    }
+    /// A single catalyst's number of successful conversions follows from
+    /// the plane states. Several catalysts can use different labels.
+    pub(crate) fn tracks_plane_conversions(&self) -> bool {
+        self.templates.len() > 4 && self.state_plane()
     }
     pub(crate) fn explicit_network(&self) -> bool {
         self.surface_network() && self.reservoir().is_none()

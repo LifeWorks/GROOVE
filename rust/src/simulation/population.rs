@@ -21,6 +21,45 @@ pub(crate) fn apply_delta(counts: &mut Observations, name: &str, delta: i64) -> 
     Ok(())
 }
 
+impl crate::Simulation<'_> {
+    /// Distinct catalysts can convert the same free point. Every point
+    /// can be counted once, including if several rules share a label.
+    pub(crate) fn validate_restored_counts(&self) -> Result<()> {
+        if !self.model.tracks_plane_conversions() {
+            return self.model.validate_observations(
+                &self.sites.switches,
+                self.iteration,
+                self.population(),
+                self.next_id,
+            );
+        }
+        let products = &self.model.assembly.as_ref().unwrap().products;
+        let all_observed = products
+            .iter()
+            .filter(|p| p.converts)
+            .all(|p| p.observable.is_some());
+        let converted = self
+            .particles
+            .iter()
+            .filter(|p| p.kind == 0 && p.states[0] == 1)
+            .count() as i128;
+        let total = self
+            .sites
+            .switches
+            .values()
+            .copied()
+            .map(i128::from)
+            .sum::<i128>();
+        if self.sites.switches.values().any(|n| *n < 0)
+            || total > converted
+            || (all_observed && total != converted)
+        {
+            return Err("inconsistent plane conversion counts".into());
+        }
+        Ok(())
+    }
+}
+
 impl Model {
     pub(crate) fn validate_observations(
         &self,

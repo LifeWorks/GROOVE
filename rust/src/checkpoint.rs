@@ -672,7 +672,11 @@ impl<'a> Simulation<'a> {
             || (model.explicit_plane()
                 && matches!(
                     version,
-                    "NERDSS-RS 9" | "NERDSS-RS 16" | "NERDSS-RS 19" | "NERDSS-RS 49"
+                    "NERDSS-RS 9"
+                        | "NERDSS-RS 16"
+                        | "NERDSS-RS 19"
+                        | "NERDSS-RS 44"
+                        | "NERDSS-RS 49"
                 ))
             || (model.editable_bulk_assembly()
                 && matches!(
@@ -739,7 +743,8 @@ impl<'a> Simulation<'a> {
             version
         };
         let assembly_counts = version == "NERDSS-RS 44";
-        let state_labels = model.rules.changes.iter().any(|c| c.observable.is_some());
+        let state_labels = model.rules.changes.iter().any(|c| c.observable.is_some())
+            || (model.tracks_plane_conversions() && !model.initial_switches().is_empty());
         if assembly_counts
             != (model.uses_assembly() && (state_labels || model.rules.observes_population()))
         {
@@ -748,7 +753,7 @@ impl<'a> Simulation<'a> {
         let rigid_layout;
         let version = if assembly_counts {
             let layout = tokens.get::<u8>()?;
-            if !matches!(layout, 5..=7 | 15 | 17 | 18 | 20 | 23 | 24 | 39 | 45 | 46) {
+            if !matches!(layout, 5..=7 | 15 | 17..=20 | 23 | 24 | 39 | 45 | 46 | 49) {
                 return Err("unsupported observed assembly layout".into());
             }
             rigid_layout = format!("NERDSS-RS {layout}");
@@ -1469,7 +1474,7 @@ impl<'a> Simulation<'a> {
             for value in sim.sites.switches.values_mut() {
                 *value = tokens.get()?;
             }
-            model.validate_observations(&sim.sites.switches, iteration, count, next_id)?;
+            sim.validate_restored_counts()?;
         }
         if version == "NERDSS-RS 12" {
             if model.rules.removal.is_empty() || iteration == 0 {

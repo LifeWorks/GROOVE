@@ -116,6 +116,15 @@ impl Model {
             }
         }
         let mut counts = std::collections::BTreeMap::new();
+        if self.tracks_plane_conversions() {
+            let products = &self.assembly.as_ref().unwrap().products;
+            for product in products.iter().filter(|p| p.converts) {
+                if let Some(label) = &product.observable {
+                    counts.insert(label.clone(), 0);
+                }
+            }
+            return counts;
+        }
         let mut observations = self
             .rules
             .population_observations()

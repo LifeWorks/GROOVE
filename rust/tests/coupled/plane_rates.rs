@@ -242,3 +242,137 @@ fn original_conversion_validates_previous_contact_but_keeps_terminal_state() {
         assert!(Simulation::import_cpp_with_rng(&model, invalid, &rng).is_err());
     }
 }
+
+fn catalysts(case: &str, primary: &str, label: Option<&str>) -> Temp {
+    let tmp = state_plane::prepare(case);
+    let original = fs::read_to_string(tmp.input()).unwrap();
+    let body = fs::read_to_string(tmp.0.join("syn.mol")).unwrap();
+    fs::write(tmp.0.join("alt.mol"), body.replace("= syn", "= alt")).unwrap();
+    let reactions = original.split_once("### SYN - PIP2 ###").unwrap().1;
+    let second = reactions
+        .split_once("end reactions")
+        .unwrap()
+        .0
+        .replace("syn(", "alt(")
+        .replace(
+            "observeLabel = pip2P",
+            &label.map_or(String::new(), |l| format!("observeLabel = {l}")),
+        );
+    let other = if primary == "alt" { "syn" } else { "alt" };
+    let input = original
+        .replace("syn : 1", &format!("{primary} : 1\n    {other} : 1"))
+        .replace("end reactions", &format!("{second}\nend reactions"));
+    fs::write(tmp.input(), input).unwrap();
+    let coords = tmp.0.join("coords");
+    let mut text = fs::read_to_string(&coords)
+        .unwrap()
+        .replace("  syn ", &format!("  {primary} "));
+    text.push_str(&format!(
+        "ATOM      5 COM  {other}     5     107.000  75.000  30.000\n"
+    ));
+    fs::write(coords, text).unwrap();
+    tmp
+}
+
+fn last_label(dir: &Path, label: &str) -> i64 {
+    let data = fs::read_to_string(dir.join("observables_time.dat")).unwrap();
+    let column = data
+        .lines()
+        .next()
+        .unwrap()
+        .split(',')
+        .position(|k| k == label)
+        .unwrap();
+    data.lines()
+        .last()
+        .unwrap()
+        .split(',')
+        .nth(column)
+        .unwrap()
+        .parse()
+        .unwrap()
+}
+
+#[test]
+fn distinct_catalysts_convert_the_same_free_plane_state() {
+    for primary in ["syn", "alt"] {
+        for label in [Some("otherP"), Some("pip2P"), None] {
+            let tmp = catalysts("switch", primary, label);
+            let m = load(&tmp, &[]);
+            let cut = start(&tmp, 1);
+            let tail = tmp.0.join("tail");
+            let run = resume(&m, &cut, &tail, 10);
+            assert_eq!(run.particle_states().next().unwrap().1, [1]);
+            assert_eq!(run.association_count(), 0);
+            assert!(run.snapshot().starts_with("NERDSS-RS 44 "));
+            assert_eq!(
+                last_label(&tail, "pip2P"),
+                i64::from(primary == "syn" || label == Some("pip2P"))
+            );
+            if label == Some("otherP") {
+                assert_eq!(last_label(&tail, "otherP"), i64::from(primary == "alt"));
+            }
+        }
+    }
+}
+
+#[test]
+fn plane_catalyst_rates_are_independent_after_immediate_saves() {
+    let change = CHANGE.replace("syn(", "alt(");
+    for primary in ["syn", "alt"] {
+        let tmp = catalysts("switch", primary, Some("otherP"));
+        let stop = write(&tmp, "stop", &format!("{change}\nonRate3Dka = 0"));
+        let go = write(
+            &tmp,
+            "go",
+            &format!("{change}\nonRate3Dka = 1e7\n{CHANGE}\nonRate3Dka = 0"),
+        );
+        let disabled = load(&tmp, &[&stop]);
+        let opened = load(&tmp, &[&stop, &go]);
+        let base = start(&tmp, 0);
+        let save = tmp.0.join("save");
+        resume(&disabled, &base, &save, 0);
+        let held = tmp.0.join("held");
+        let first = resume(&disabled, &save, &held, 1);
+        assert_eq!(
+            first.particle_states().next().unwrap().1,
+            [usize::from(primary == "syn")]
+        );
+        let reopened = tmp.0.join("open");
+        let second = resume(&opened, &save, &reopened, 1);
+        assert_eq!(
+            second.particle_states().next().unwrap().1,
+            [usize::from(primary == "alt")]
+        );
+        assert_eq!(last_label(&reopened, "otherP"), i64::from(primary == "alt"));
+        assert_eq!(last_label(&reopened, "pip2P"), 0);
+    }
+}
+
+#[test]
+fn extra_plane_catalysts_require_a_distinct_binding_site_and_consistent_labels() {
+    let tmp = catalysts("switch", "alt", Some("otherP"));
+    let m = load(&tmp, &[]);
+    let cut = start(&tmp, 1);
+    let path = cut.join("restart.dat");
+    let saved = fs::read_to_string(&path).unwrap();
+    let changed = saved.replace("otherP 1\n", "otherP 0\n");
+    assert_ne!(changed, saved);
+    fs::write(&path, changed).unwrap();
+    assert!(
+        Simulation::import_cpp_with_rng(&m, &path, cut.join("rng_state"))
+            .err()
+            .unwrap()
+            .contains("plane conversion counts")
+    );
+    let original = fs::read_to_string(tmp.input()).unwrap();
+    for bad in [
+        original
+            .replace("alt(ap)", "alt(pi)")
+            .replace("alt(ap!", "alt(pi!"),
+        original.replace("alt(pi) + pip2(head~P)", "syn(pi) + pip2(head~P)"),
+    ] {
+        fs::write(tmp.input(), bad).unwrap();
+        assert!(Model::load(tmp.input()).is_err());
+    }
+}

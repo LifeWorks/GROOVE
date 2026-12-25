@@ -1139,6 +1139,15 @@ impl Simulation<'_> {
             // their original components and no association is counted.
             trial.complexes = self.complexes.clone();
             trial.particles[j].states[b.site] = 1;
+            if self.model.tracks_plane_conversions() {
+                if let Some(label) = &product.observable {
+                    crate::simulation::population::apply_delta(
+                        &mut trial.sites.switches,
+                        label,
+                        1,
+                    )?;
+                }
+            }
             for &slot in left.iter().chain(&right) {
                 frozen[slot] = true;
             }

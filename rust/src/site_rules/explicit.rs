@@ -1,5 +1,6 @@
 //! Explicit planar points, rotating adapters and soluble bodies.
-//! The optional fourth type can switch the state of a free planar point.
+//! Additional catalysts each use one site to switch a free planar point
+//! and the other to bind the same adapter.
 use super::{Assembly, Product, Reaction, Result, Template};
 use crate::reaction::Pattern;
 
@@ -12,7 +13,7 @@ fn conversion(row: &mut Reaction, t: &[Template]) -> Result<()> {
     let before = Pattern::parse(b, t)?;
     let after = Pattern::parse(d, t)?;
     if a != c
-        || catalyst.kind != 3
+        || catalyst.kind < 3
         || before.kind != 0
         || after.kind != 0
         || before.state != Some(0)
@@ -33,7 +34,7 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     let [plane, rod, body, extra @ ..] = t else {
         return Err("missing explicit surface type".into());
     };
-    let stateful = extra.len() == 1;
+    let stateful = !extra.is_empty();
     if !plane.planar
         || plane.sites[0].states.len() != 2 * usize::from(stateful)
         || plane.groups.iter().any(|(_, s)| s != &[0])
@@ -57,14 +58,14 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     let mut arm = None;
     let mut anchor = None;
     let (mut tips, mut legs) = (0u64, 0u64);
-    let mut source = None;
-    let mut link = None;
+    let mut catalysts = vec![(None, None); extra.len()];
     if stateful {
         crate::angles::validate_pose(rod, &rod.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
-        if extra[0].sites.len() != 2
-            || extra[0].sites[0].offset == [0.; 3]
-            || extra[0].sites[0].offset != extra[0].sites[1].offset.map(|x| -x)
-        {
+        if extra.iter().any(|enzyme| {
+            enzyme.sites.len() != 2
+                || enzyme.sites[0].offset == [0.; 3]
+                || enzyme.sites[0].offset != enzyme.sites[1].offset.map(|x| -x)
+        }) {
             return Err("expected opposed switching sites".into());
         }
     }
@@ -89,15 +90,19 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
                 arm = Some(a);
                 tips |= 1 << b;
             }
-            [3, 0] if switch && source.is_none() => source = Some(a),
-            [3, 1] if stateful && link.is_none() => link = Some([a, b]),
+            [k, 0] if k >= 3 && switch && catalysts[k - 3].0.is_none() => {
+                catalysts[k - 3].0 = Some(a);
+            }
+            [k, 1] if k >= 3 && catalysts[k - 3].1.is_none() => {
+                catalysts[k - 3].1 = Some([a, b]);
+            }
             [2, 2] => legs |= (1 << a) | (1 << b),
             _ => return Err("invalid explicit surface network".into()),
         }
         products.push(p);
     }
-    if stateful {
-        let [end, adapter] = link.ok_or("missing fourth-type bond")?;
+    for (source, link) in catalysts {
+        let [end, adapter] = link.ok_or("missing catalyst bond")?;
         if source.is_none()
             || source == Some(end)
             || arm == Some(adapter)
@@ -107,8 +112,8 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         }
     }
     // One anchor, three tip contacts, six unordered pairs among
-    // the three legs, plus the optional switch and its separate bond.
-    if products.len() != 10 + 2 * usize::from(stateful) {
+    // the three legs, plus a conversion and a bond per catalyst.
+    if products.len() != 10 + 2 * extra.len() {
         return Err("incomplete explicit surface network".into());
     }
     let base = rod.sites[anchor.ok_or("missing planar anchor")?].offset;

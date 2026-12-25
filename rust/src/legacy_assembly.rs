@@ -201,7 +201,7 @@ impl Model {
                     || !self.surface_network()
                         && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
         // The v16 point is a real molecule, with its own slot and mass.
-        // The four-type switching variant has a different state format.
+        // Switching variants also retain the state of each planar point.
         let rods = self.explicit_plane() && !self.wide_sites() && layout == (3, 3);
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
         let bulk =
@@ -842,7 +842,9 @@ impl Simulation<'_> {
             if let Some(name) = p.observable.as_deref() {
                 out.insert(
                     name,
-                    if p.converts {
+                    if p.converts && self.model.tracks_plane_conversions() {
+                        i128::from(self.sites.switches.get(name).copied().unwrap_or(0))
+                    } else if p.converts {
                         self.particles
                             .iter()
                             .filter(|p| p.kind == 0 && p.states[0] == 1)
@@ -1793,7 +1795,7 @@ pub(super) fn import<'a, 'b>(
         return Err("unexpected initial sampling order".into());
     }
     if !sim.sites.switches.is_empty() {
-        model.validate_observations(&sim.sites.switches, iteration, n, sim.next_id)?;
+        sim.validate_restored_counts()?;
     }
     sim.validate_sites(a)?;
     Ok(sim)

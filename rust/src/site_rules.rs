@@ -1257,7 +1257,7 @@ impl Assembly {
         size: Vec3,
         spherical: bool,
     ) -> Result<Self> {
-        if matches!(templates.len(), 3 | 4) && templates[0].planar && !spherical {
+        if templates.len() >= 3 && templates[0].planar && !spherical {
             return explicit::compile(rows, templates, dt);
         }
         // The implicit surface comes first. The older explicit layout

@@ -299,7 +299,7 @@ impl EventTables {
         for (name, value) in &sim.sites.switches {
             *self.labels.get_mut(name).expect("known switch observable") = *value;
         }
-        if sim.model.state_plane() {
+        if sim.model.state_plane() && !sim.model.tracks_plane_conversions() {
             if let Some(label) = sim
                 .model
                 .assembly
