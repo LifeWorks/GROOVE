@@ -1779,12 +1779,66 @@ fn forked_plane(direct: bool, shared: bool, reverse_order: bool) -> Temp {
     tmp
 }
 
+fn calibrate_shortcut(tmp: &Temp) {
+    // #397. Even at rate zero an additional eligible substrate changes
+    // the first-step visit list and secondary pose, as in stock. Use
+    // the full three-channel input for the local placement probe.
+    let model = load(tmp, &[]);
+    let coords = tmp.0.join("coords");
+    let mut sim = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+    let probe = tmp.0.join("local");
+    sim.run_to_with_cpp(1, &probe).unwrap();
+    let text = fs::read_to_string(probe.join("final_coords.xyz")).unwrap();
+    let xyz = |i: usize| -> Vec<f64> {
+        text.lines()
+            .nth(i + 2)
+            .unwrap()
+            .split_whitespace()
+            .skip(1)
+            .map(|v| v.parse().unwrap())
+            .collect()
+    };
+    let (point, tip) = (xyz(1), xyz(18));
+    let distance = point
+        .iter()
+        .zip(&tip)
+        .map(|(u, v)| (u - v).powi(2))
+        .sum::<f64>()
+        .sqrt();
+    assert!((distance - 1.63864846).abs() < 1e-5, "{distance}");
+    let positions = fs::read_to_string(&coords).unwrap();
+    let row = positions.lines().last().unwrap();
+    let mut new = row[..30].to_owned();
+    for i in 0..3 {
+        let start: f64 = row[30 + 8 * i..38 + 8 * i].trim().parse().unwrap();
+        let value = start + point[i] - tip[i] + if i == 2 { 1.005 } else { 0. };
+        new.push_str(&format!("{value:8.3}"));
+    }
+    tmp.replace("coords", row, &new);
+}
+
+#[test]
+fn the_uncalibrated_shortcut_agrees_with_the_stock_intermediate_state() {
+    let tmp = forked_plane(false, false, false);
+    let model = load(&tmp, &[]);
+    let cut = start(&tmp, 1);
+    let run = resume(&model, &cut, &tmp.0.join("at-two"), 2);
+    assert_eq!(run.particle_states().next().unwrap().1, [1]);
+    for (name, expected) in [("pip2P", 1), ("viaP", 0), ("shortcut", 0)] {
+        assert_eq!(last_label(&cut, name), expected);
+        assert_eq!(last_label(&tmp.0.join("at-two"), name), expected);
+    }
+}
+
 #[test]
 fn the_same_plane_substrate_can_reach_one_product_directly_or_through_a_second_state() {
     for direct in [false, true] {
         for shared in [false, true] {
             for reverse_order in [false, true] {
                 let tmp = forked_plane(direct, shared, reverse_order);
+                if !direct {
+                    calibrate_shortcut(&tmp);
+                }
                 let model = load(&tmp, &[]);
                 let first = start(&tmp, 1);
                 let second = tmp.0.join("second");
