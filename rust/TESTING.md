@@ -6497,3 +6497,37 @@ Compare `conditional_domains.tsv` from the first job and `summary.tsv`
 from the second job to the respective committed tables. The second job
 also needs to report 12 cross-owner joins, 12 resumed releases and
 all 168 physical digests.
+
+### Third post-maintenance round
+
+Follow [9jc](reports/9jc/protocol.md). Check for existing producers on
+PBS before resuming, especially if the session ended during submission.
+Use only missing tests from the plan and keep all recorded attempts.
+
+```bash
+qstat -u fengs
+dir=rust/reports/9jc
+python3 -B rust/tools/round_review.py 9jc --check
+python3 -B rust/tools/pbs_receipts.py "$dir/queue.tsv" --previous "$dir/receipts.tsv" >"$dir/receipts.new" &&
+    mv "$dir/receipts.new" "$dir/receipts.tsv"
+python3 -B rust/tools/round_review.py 9jc --ledger --partial
+awk -F '\t' 'NR==FNR{done[$2]=1; next} !($2 in done)' "$dir/queue.tsv" "$dir/plan.tsv"
+```
+
+For each remaining row substitute `42c7d464e3bd40890cd892277f0cedc67c61342f`
+for `@candidate` and the successful job IDs including `.bcm11` for other
+placeholders. Use the exact script at that revision, its listed wall
+limit and the best available of the five queues for the requested
+resources. Keep one decision per queue in `scheduling/decisions.tsv`.
+Verify the complete ledger without `--partial` before final capture.
+
+```bash
+REVISION=$(git rev-parse HEAD)
+qsub -q "$QUEUE" -v REVISION="$REVISION",STAGE=9jc,MODE=partial rust/pbs/regression_round.pbs
+```
+
+Use a committed ledger for each review. For the final capture replace
+`partial` with `complete`. Preserve the tables, archives and all three
+profile directories. Use `MODE=replay` on the subsequent archive commit.
+The previous strict result can be checked with the same review program
+at `71bc6ac` using `STAGE=9ir,MODE=replay`. Keep its exit 1.

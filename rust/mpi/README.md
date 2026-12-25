@@ -410,6 +410,14 @@ identifies the writer and any earlier rates used for pending encounters.
 The [four continuation cases](../reports/9iv/README.md) also show how
 to add E several steps after D.
 
+A [conditional release](../reports/9jb/README.md) can have multiple
+association rates selected by an auxiliary site. Give the product one
+consistent release action even if a rate entry names the partners in
+reverse order. Switching the auxiliary site of a bonded member does
+not release its other site. The archived example changes the auxiliary
+rate at step 1 and the catalytic rate at step 3. Load both ordered rate
+files with the two-rank step-3 manifest to continue on four ranks.
+
 #### Sources and removal of soluble rigid bodies
 
 A single soluble template can have a zero-order source, a free-body

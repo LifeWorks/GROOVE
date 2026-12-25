@@ -1,0 +1,30 @@
+Review 71bc6acb4eb477ad9d4a39f0be59ccd8f51ad4b1 9jc prepare
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.157s
+
+OK
+42c7d464e3bd40890cd892277f0cedc67c61342f 322 planned jobs
+Updated 9hv_domain_partners_box partners.tsv
+Updated 9hv_domain_partners_sphere partners.tsv
+Updated 9ic_planar_a catalytic.tsv
+Updated 9ic_planar_a plane.tsv
+Updated 9ic_planar_ab catalytic.tsv
+Updated 9ic_planar_ab plane.tsv
+Updated 9ic_planar_b catalytic.tsv
+Updated 9ic_planar_b plane.tsv
+Updated domain_catalytic_box catalytic.tsv
+Updated domain_catalytic_sphere catalytic.tsv
+Updated domain_coupled coupled.tsv
+453 tables, 39 added
+Delta archive 873 bytes
+Delta archive 873 bytes
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+335738 balance profile verified, 3 raw tables, 10 series
+335607 rigid profile verified, 4 raw tables, 12 series
+Restored original and new payloads
+exit=0

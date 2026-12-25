@@ -140,6 +140,12 @@ the four-rank communication cost and one-thread strong regression
 separately. [9iu](reports/9iu/protocol.md) covers concentrated
 populations with conditional cuts. Preserve the marginal and fixed
 controls and measure less regular populations and larger components.
+The [third common revision](reports/9jc/protocol.md) uses `42c7d46`
+for 322 jobs and 453 tables. Keep all earlier results and compare
+the corrected contact paths to their original references. The
+[preparation](reports/9jc/reviews/335872.log.txt) checks the two
+new performance controls. [335873](reports/9jc/reviews/335873.log.txt)
+preserves all three previous differences on the same review code.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

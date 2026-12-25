@@ -152,6 +152,15 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 全部判定，加入 9is 分布式测时、9iu 分区及 9iv–9jb 的新控制。
 335805 仍需等终态。先读进度和回执。
 
+19:37 CST，9jc 准备通过。生产版本固定为
+`42c7d464e3bd40890cd892277f0cedc67c61342f`，计划和复核驱动为
+`71bc6acb4eb477ad9d4a39f0be59ccd8f51ad4b1`。按
+[命令](TESTING.md#third-post-maintenance-round)和[清单](reports/9jc/plan.tsv)
+补齐缺项，先查 PBS、[队列记录](reports/9jc/queue.tsv)和回执。
+335873 保留 9ir 的原始退出 1。另查 [9jd](reports/9jd/queue.tsv)
+的 335876–335878，驱动 `dab2aa13c8874973eb6bab3f237a96ff71c7d041`。
+335805 在 19:37 CST 已完成 322/352。以作业记录为准。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

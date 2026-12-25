@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+335876	catalysis	craven	rust/pbs/domain_assemblies.pbs	REVISION=42c7d464e3bd40890cd892277f0cedc67c61342f,DRIVER=dab2aa13c8874973eb6bab3f237a96ff71c7d041,REGION_TURNOVER=1,TURNOVER_CATALYTIC=1
+335877	ordinary	craven	rust/pbs/domain_assemblies.pbs	REVISION=42c7d464e3bd40890cd892277f0cedc67c61342f,DRIVER=dab2aa13c8874973eb6bab3f237a96ff71c7d041,REGION_TURNOVER=1
+335878	rates	craven	rust/pbs/domain_assemblies.pbs	REVISION=42c7d464e3bd40890cd892277f0cedc67c61342f,DRIVER=dab2aa13c8874973eb6bab3f237a96ff71c7d041,REGION_TURNOVER=1,TURNOVER_RATES=1
