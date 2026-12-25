@@ -1156,6 +1156,8 @@ impl Model {
     /// Added point partners may refer to a parent's action by label.
     /// Added soluble rigid partners can reuse a labeled parent state change.
     /// The new binding supplies its own ordinary and catalytic rates.
+    /// A rigid addition may also introduce transitions on previously
+    /// declared parent states. These begin on the next simulation step.
     /// A rate file only replaces the reactions it names. Native snapshots
     /// can be resumed with the same list or with further updates appended.
     pub fn load_with_additions(
@@ -1461,18 +1463,10 @@ impl Model {
         };
         let mut additions = extra.reactions.clone();
         let mut labels = BTreeMap::new();
-        let added_rules =
-            Self::body_switches(&mut additions, &templates, base.dt, volume, &mut labels)?;
-        // Each added batch starts at the next unissued ID, before any
-        // newly declared source or sink runs.
-        // Whole-body rules can target existing partners as well as newcomers.
-        if added_rules
-            .changes
-            .iter()
-            .any(|c| c.from.kind < base.templates.len())
-        {
-            return Err("added state changes require a new type".into());
-        }
+        // A new switch can use a state already declared on a parent.
+        // Compile all switches together below to reject competing changes
+        // across files. No state or rule in the parent itself is changed.
+        Self::body_switches(&mut additions, &templates, base.dt, volume, &mut labels)?;
         // Validate new products in isolation, but let a new partner use
         // the current declaration of a parent's catalytic state change.
         // Only referenced labels belong in this pass. The combined pass

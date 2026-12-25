@@ -1579,3 +1579,87 @@ fn added_rigid_references_must_resolve_the_declared_source_exactly_once() {
         assert!(err.contains(reason), "{reason}: {err}");
     }
 }
+
+#[test]
+fn new_switches_on_a_bound_parent_start_only_after_their_own_addition() {
+    for sphere in [false, true] {
+        let tmp = shared_catalyst(sphere);
+        let parent = load(&tmp, &[]);
+        let mut sim =
+            Simulation::with_coordinates(&parent, 123, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        let start = tmp.0.join("parent");
+        sim.run_to_with_cpp(1, &start).unwrap();
+        assert_eq!(sim.links().count(), 1);
+        let d = add_catalyst(&tmp, "D");
+        let e = add_catalyst(&tmp, "E");
+        tmp.replace(
+            "D.inp",
+            "end reactions",
+            "A(a2~U) -> A(a2~P)\nrate = 1e10\nobserveLabel = gate\nend reactions",
+        );
+        tmp.replace(
+            "E.inp",
+            "end reactions",
+            "A(a2~P) -> A(a2~U)\nrate = 1e10\nobserveLabel = reset\nend reactions",
+        );
+        let stop = tmp.0.join("stop");
+        fs::write(
+            &stop,
+            "start reactions\nA(a2~U) -> A(a2~P)\nrate = 0\nend reactions\n",
+        )
+        .unwrap();
+        let forward = load(&tmp, &[&d]);
+        let reverse = load(&tmp, &[&d, &e]);
+        let stopped = load(&tmp, &[&d, &e, &stop]);
+        let first = tmp.0.join("d");
+        let second = tmp.0.join("e");
+        let last = tmp.0.join("last");
+        let check = |s: &Simulation, gate: usize| {
+            assert_eq!(s.links().count(), 1);
+            assert_eq!(s.particle_states().next().unwrap().1, [0, gate]);
+        };
+        check(&sim, 0);
+        check(&continue_batches(&forward, &start, &first, 3), 1);
+        check(&continue_batches(&reverse, &first, &second, 5), 1);
+        let final_state = continue_batches(&stopped, &second, &last, 10);
+        check(&final_state, 0);
+        let observed = fs::read_to_string(last.join("observables_time.dat")).unwrap();
+        assert!(observed.starts_with("Time (s),bound,changed,gate,reset\n"));
+        // Two forward successes, one previous reverse and the reverse
+        // declaration's initial copy. Only the reverse is still enabled.
+        assert!(observed.lines().nth(1).unwrap().ends_with(",1,0,2,2"));
+        assert!(observed
+            .lines()
+            .skip(2)
+            .all(|line| line.ends_with(",1,0,2,3")));
+        let prefix = tmp.0.join("stop-at-five");
+        check(&continue_batches(&stopped, &second, &prefix, 5), 1);
+        let replay = continue_batches(&stopped, &prefix, &tmp.0.join("tail"), 10);
+        assert!(final_state.snapshot() == replay.snapshot());
+    }
+}
+
+#[test]
+fn rigid_additions_reject_competing_parent_switches_across_batches() {
+    let tmp = shared_catalyst(false);
+    let d = add_catalyst(&tmp, "D");
+    let e = add_catalyst(&tmp, "E");
+    tmp.replace(
+        "D.inp",
+        "end reactions",
+        "A(a2~U) -> A(a2~P)\nrate = 1e8\nend reactions",
+    );
+    let source = fs::read_to_string(&e).unwrap();
+    for expr in ["A(a1~U) -> A(a1~P)", "A(a2~U,a1~U) -> A(a1~U,a2~P)"] {
+        fs::write(
+            &e,
+            source.replace("end reactions", &format!("{expr}\nrate = 1\nend reactions")),
+        )
+        .unwrap();
+        let err = Model::load_with_additions(tmp.input(), &[&d, &e])
+            .err()
+            .unwrap();
+        assert!(err.contains("competing state changes"), "{err}");
+    }
+}
