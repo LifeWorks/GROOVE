@@ -1,0 +1,51 @@
+#!/bin/bash
+#PBS -N groove-flatrows
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+base="$PWD/target/pbs"
+run="$base/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/plane_requested.pbs rust/reports/9jq/{protocol.md,check.py} \
+    rust/reports/9jo/{rows,parents,requests}.tsv rust/reports/9hq/plane-grid.tsv \
+    rust/reports/9hr/comparison.tsv |tar -xf - -C "$run/source"
+cd "$run/source"
+args=()
+if [[ -n ${ROW_JOBS:-} ]]; then
+    [[ $ROW_JOBS =~ ^[0-9]+(:[0-9]+)*$ ]]
+    IFS=: read -ra jobs <<<"$ROW_JOBS"
+    args=(--capture)
+    for id in "${jobs[@]}"; do
+        echo "Snapshot $id"
+        args+=("$base/$id.bcm11")
+    done
+else
+    [[ ${ROW_ARCHIVE:?} =~ ^[a-z0-9_]+$ ]]
+    path="rust/reports/9jq/$ROW_ARCHIVE"
+    git archive "$rev" "$path"/{rows.zip,integrals.tsv,history.tsv} |tar -xf -
+    cp "$path/rows.zip" "$run/"
+fi
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9jq/check.py "$run/rows.zip" "${args[@]}" --history "$run/history.tsv" >"$run/integrals.tsv"
+python3 -B rust/reports/9jq/check.py "$run/rows.zip" --history "$run/replay.tsv" |cmp - "$run/integrals.tsv"
+cmp "$run/replay.tsv" "$run/history.tsv"
+if [[ -z ${ROW_JOBS:-} ]];then
+    for f in history.tsv integrals.tsv;do cmp "$run/$f" "$path/$f";done
+fi
+wc -l "$run"/{integrals,history}.tsv
+sha256sum "$run"/{rows.zip,integrals.tsv,history.tsv}
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
