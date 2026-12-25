@@ -1,0 +1,4 @@
+slabs	frames	comparisons	cpp	rust	arrivals	dimer	ghosts	empty	axes	repeated	turns	max_abs_drift_nm
+2	174	420	78	82	146	1	992	0	87	70	16	1.28786e-14
+3	261	630	117	123	142	1	992	0	87	70	16	5.63993e-14
+4	348	840	156	164	130	4	992	0	87	70	16	8.09797e-13

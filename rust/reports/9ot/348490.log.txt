@@ -1,0 +1,54 @@
+Driver 9ef393c9dae552cad8552b0265ceeaba836ee549
+Testing 2f4567e4bbeb4cc22814dd9d8d97186e23cf1b33
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348490.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.05s
+     Running tests/data.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348490.bcm11/cargo/debug/build/nerdss-rs/ed7e8c3c44959597/out/data-ed7e8c3c44959597)
+
+running 9 tests
+test mpi_wire_captures_distinguish_local_and_external_bonds ... ok
+test mpi_wire_diffusion_follows_ids_and_keeps_the_slab_stream_across_a_cut ... ok
+test mpi_wire_paired_slabs_refresh_primary_only_and_keep_transport_roles ... ok
+test mpi_wire_reactions_consume_whole_inputs_once ... ok
+test mpi_wire_receiver_handles_join_split_and_slot_reuse ... ok
+test mpi_wire_receiver_reconciles_partial_dimers_atomically ... ok
+test mpi_wire_resolves_sites_in_message_order ... ok
+test mpi_wire_rigid_motion_turns_unequal_members_and_all_sites_about_the_mass_center ... ok
+test mpi_wire_routing_keeps_complete_groups_and_rejects_duplicate_producers ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 34 filtered out; finished in 0.05s
+
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348490.bcm11/source/rust/mpi)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348490.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.08s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348490.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348490.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.46s
+slabs	steps	replies	empty	arrivals	ghosts	splits	joins
+2	4	8	2	124	124	2	2
+3	8	24	12	248	248	4	4
+4	12	48	30	372	372	6	6
+2 rust rust 0 16
+2 cpp cpp 0 16
+2 mixed mixed 0 16
+2 to_rust cpp 0 6
+2 from_cpp rust 6 16
+2 to_cpp rust 0 7
+2 from_rust cpp 7 16
+3 rust rust 0 16
+3 cpp cpp 0 16
+3 mixed mixed 0 16
+3 to_rust cpp 0 6
+3 from_cpp rust 6 16
+3 to_cpp rust 0 7
+3 from_rust cpp 7 16
+4 rust rust 0 16
+4 cpp cpp 0 16
+4 mixed mixed 0 16
+4 to_rust cpp 0 6
+4 from_cpp rust 6 16
+4 to_cpp rust 0 7
+4 from_rust cpp 7 16
+exit=0

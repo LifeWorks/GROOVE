@@ -1,0 +1,22 @@
+Review 4e5fbfbcc74b3ee4cbc61be201263384d48941cb 9oa partial
+n048
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.257s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+8478e0bc92ed63c8eeab7893687a41dbd0fb3c45 468 planned jobs
+Review 348480 9lt_plane_multi ['multi_workers.tsv'] tests 0 0
+408 finished, 621 tables, 1 changed outcomes, 16 nonzero receipts
+231 new or updated tables, 24 different from 9ig
+2 interrupted launches, 2 artifacts, 0 partial tables
+348102 reactive scaling, 420 profile rows
+348078 rigid profile verified, 4 raw tables, 12 series
+348138 balance profile verified, 3 raw tables, 10 series
+exit=0

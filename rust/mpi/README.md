@@ -907,6 +907,24 @@ and [9ok](../reports/9ok/README.md) cover both restart directions.
 Full solver recovery also requires the model, rotation and reaction
 history.
 
+#### Free rigid steps on a slab
+
+For a complete group in box coordinates use
+`SlabDiffusion::rigid_motion` or `PairedSlabs::exchange_rigid_motion`.
+The peer receives the same two requests, with a one-byte value of
+1 before the dt and GSL block. Draw the nonzero translation axes
+in xyz order and then the nonzero angular axes. Apply the rotation
+around the old group center. Rebuild the mass center from member
+positions in stored member order. Supply the original coefficients
+for the next step. This free proposal leaves boundary handling,
+reaction decisions, temporary coordinates and status changes to
+the owner. Redistribute after committing each step.
+
+The [62-group](../reports/9os/README.md) and [dimer-only](../reports/9ot/README.md)
+tests use 8159fc9 Complex::propagate for the C++ poses. Their
+fixed-grid cuts store the primary records and GSL stream for each
+owner, including empty slabs.
+
 ### Original rank restart files
 
 At `8159fc9`, src/io_mpi/write_output.cpp disables periodic rank

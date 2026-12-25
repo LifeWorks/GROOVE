@@ -7667,3 +7667,21 @@ do
     python3 -B "$d/check.py" | diff -u "$d/summary.tsv" -
 done
 ```
+
+### Legacy rigid slab steps
+
+Use [9or](reports/9or/ci/queue.tsv) and the [9os](reports/9os/queue.tsv)
+and [9ot](reports/9ot/queue.tsv) submissions. Select a current PBS
+queue that fits the request and use the recorded scripts and variables.
+Both motion jobs require `DIFFUSION=1,SLAB_RIGID=1`. The dimer case
+adds `SLAB_PAIR_ONLY=1`. The driver selects the correct packet format
+for the peer. Compare `motion.tsv` and `axes.tsv` directly. The original
+routing summary in the PBS directory is archived as `paired.tsv`.
+Verify the recorded trial paths and angular errors with
+
+```sh
+for d in rust/reports/9os rust/reports/9ot
+do
+    python3 -B "$d/check.py" | diff -u "$d/summary.tsv" -
+done
+```

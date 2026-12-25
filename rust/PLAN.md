@@ -493,6 +493,14 @@ declarations at 27 placements under both edits. Keep the label and
 named-count comparisons against 9om. Test both single and mixed
 slab populations for rigid motion after 9oj and 9ok.
 
+P02 [9or](reports/9or/README.md), [9os](reports/9os/README.md)
+and [9ot](reports/9ot/README.md) cover rigid rotations, mass
+centers, idle streams and mixed-process restarts of the free step.
+Keep the original translation controls. [9ou](reports/9ou/protocol.md)
+retains direct single-owner records separately from missing returns
+under #388 and the original clock finding #386. Use the [independent
+reader](reports/9ov/protocol.md) after #387.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
