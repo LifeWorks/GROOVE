@@ -1,6 +1,7 @@
 """Check per-particle plane origins in a two-channel conversion network."""
 import csv
-from itertools import product
+from itertools import permutations, product
+import os
 from math import ceil
 
 from explicit_rates import invoke, root, rows, run, rust, stop
@@ -10,16 +11,21 @@ orders = ("U", "P", "Q", "UPQ", "PQU", "QUP", "PUU", "PPU")
 population = "UPQ"
 
 
-def labels(folder, n):
+def labels(folder, n, declaration):
     data = (folder/"restart.rsdat").read_text().splitlines()
     assert data[0].split()[1] == "44"
     points = [r.split() for r in data[3:3+n]]
     assert all(r[:2] == [str(i), "0"] for i, r in enumerate(points))
-    return "".join(population[int(r[-1])] for r in points)
+    return "".join(declaration[int(r[-1])] for r in points)
 
 
-def setup(folder, order, label, seed):
+def setup(folder, order, label, seed, declaration=population):
     setup_cascade(folder, "syn", label, "123")
+    if declaration != population:
+        template = folder/"pip2.mol"
+        text = template.read_text()
+        assert text.count("head~U~P~Q") == 1
+        template.write_text(text.replace("head~U~P~Q", "head~"+"~".join(declaration)))
     path = folder/"model.inp"
     text = path.read_text()
     assert text.count("pip2 : 1") == 1
@@ -39,7 +45,7 @@ def setup(folder, order, label, seed):
     args = [rust, "-f", "model.inp", "-s", seed, "-c", "coords",
             "--serial-neighbors", "--until", "0", "--out", "rotations"]
     assert not invoke(folder, "rotations", args)
-    assert labels(folder/"rotations", n) == order
+    assert labels(folder/"rotations", n, declaration) == order
     xyz = [list(map(float, line.split()[1:])) for line in
            (folder/"rotations/trajectory.xyz").read_text().splitlines()[2:]]
     assert len(xyz) == 2*n+17
@@ -56,21 +62,26 @@ def setup(folder, order, label, seed):
     return lift
 
 
-def measure(order, label, seed, history):
+def measure(order, label, seed, history, declaration=None):
     key = [order, label, seed, stop]
+    if declaration:
+        key.insert(0, declaration)
+    else:
+        declaration = population
     folder = root/"-".join(key)
-    lift = setup(folder, order, label, seed)
+    lift = setup(folder, order, label, seed, declaration)
     result = run(44, folder.name, seed, (folder, lift))
     countfile = "copy_numbers_time.dat"
     parent = rows(folder/"parent", countfile)
     observed = rows(folder/"direct", "observables_time.dat")
     counts = rows(folder/"direct", countfile)
-    assert parent[1][1:4] == [str(order.count(s)) for s in population]
+    assert parent[0][1:4] == [f"pip2(head~{s})" for s in declaration]
+    assert parent[1][1:4] == [str(order.count(s)) for s in declaration]
     assert len(counts) == len(observed) == 11 and counts[1] == parent[2]
     assert ("otherP" in observed[0]) == (label == "distinct")
     last = [0, 0]
     for t, row in enumerate(counts[1:], 1):
-        u, p, q = map(int, row[1:4])
+        u, p, q = (int(row[1+declaration.index(s)]) for s in population)
         assert u+p+q == len(order)
         visits = [order.count("U")-u, q-order.count("Q")]
         assert all(a <= b for a, b in zip(last, visits))
@@ -81,7 +92,7 @@ def measure(order, label, seed, history):
         assert alt == visits[1]*(label == "distinct")
         history.writerow([*key, t, u, p, q, *visits, syn, alt])
         last = visits
-    states = [labels(folder/tag, len(order)) for tag in ("parent", "cut", "direct")]
+    states = [labels(folder/tag, len(order), declaration) for tag in ("parent", "cut", "direct")]
     original = ["unavailable"]*4
     if (folder/"RESTARTS/restart1.dat").is_file():
         stock = rows(folder/"DATA", countfile)
@@ -98,13 +109,19 @@ if __name__ == "__main__":
     with (root/"initial.tsv").open("w") as file, (root/"steps.tsv").open("w") as output:
         writer = csv.writer(file, delimiter="\t", lineterminator="\n")
         history = csv.writer(output, delimiter="\t", lineterminator="\n")
-        writer.writerow(("order label seed edit one four final first second initial copies obs generator "
+        permute = os.environ.get("PLANE_ORDER", "0") == "1"
+        prefix = ["declaration"] if permute else []
+        writer.writerow(prefix + ("order label seed edit one four final first second initial copies obs generator "
                          "native serial incoming back1 back4 counts observables xyz last rng centers lift").split())
-        history.writerow("order label seed edit step U P Q first second pip2P otherP".split())
-        for case in product(orders, ("distinct", "shared", "silent"), ("1", "17", "123")):
-            print(*case, stop)
-            result = measure(*case, history)
+        history.writerow(prefix + "order label seed edit step U P Q first second pip2P otherP".split())
+        declarations = ["".join(p) for p in permutations(population)] if permute else [None]
+        starts = ("UPQ", "PQU", "QUP") if permute else orders
+        for order, label, seed, declaration in product(starts, ("distinct", "shared", "silent"),
+                                                      ("1", "17", "123"), declarations):
+            case = order, label, seed
+            print(*case, stop, *([declaration] if permute else []))
+            result = measure(*case, history, declaration)
             writer.writerow(result)
-            print(*result[4:18])
+            print(*result[4+len(prefix):18+len(prefix)])
             file.flush()
             output.flush()
