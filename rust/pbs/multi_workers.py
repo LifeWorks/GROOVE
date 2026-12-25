@@ -14,6 +14,11 @@ def cases(group):
         for first, case, label, seed in itertools.product(
                 ("syn", "alt"), ("dual", "contest", "adapter"), ("distinct", "bond"), ("123", "17")):
             yield first, case, label, seed, "slow" if seed == "123" else "stop"
+    elif group == "plane_initial":
+        os.environ["PLANE_EDIT"] = "slow"
+        from plane_initial import orders
+        for order, label, seed in itertools.product(orders, ("distinct", "shared", "silent"), ("123", "17")):
+            yield "initial", order, label, seed, "slow" if seed == "123" else "stop"
     elif group == "passages":
         for case, seed, mode in itertools.product(("close", "cross"), ("123", "17", "832"), ("stop", "slow")):
             yield "partners", case, "BI-AO", seed, mode
@@ -35,7 +40,11 @@ def prepare(folder, params):
     import explicit_rates
     import plane_multi
     explicit_rates.stop = mode
-    plane_multi.contacts(folder, name, case, label, seed)
+    if name == "initial":
+        from plane_initial import setup
+        setup(folder, case, label, seed)
+    else:
+        plane_multi.contacts(folder, name, case, label, seed)
     return ["middle", "active"], 1
 
 

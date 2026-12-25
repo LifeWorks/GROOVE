@@ -24,8 +24,12 @@ hostname
 mpicc --showme:version
 rustc -V
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
-if [[ $POINT_SET == plane_multi || $POINT_SET == passages ]]; then
+if [[ $POINT_SET == plane_multi || $POINT_SET == passages || $POINT_SET == plane_initial ]]; then
     script=multi_workers
+    if [[ $POINT_SET == plane_initial ]]; then
+        git archive "$driver" rust/pbs/{plane_cascade,plane_initial}.py \
+            rust/reports/9on/protocol.md |tar -xf - -C "$run/source"
+    fi
     git archive "$driver" rust/reports/9lt/protocol.md \
         rust/tests/fixtures/{compartment/partners,state_plane} \
         sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol} \
