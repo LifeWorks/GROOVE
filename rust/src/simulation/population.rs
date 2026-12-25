@@ -34,53 +34,101 @@ impl crate::Simulation<'_> {
             );
         }
         let products = &self.model.assembly.as_ref().unwrap().products;
-        let all_observed = products
+        let mut terminal = vec![0usize; self.model.templates[0].sites[0].states.len()];
+        for p in &self.particles {
+            if p.kind == 0 && p.states[0] != 0 {
+                terminal[p.states[0]] += 1;
+            }
+        }
+        let channels = products
             .iter()
-            .filter(|p| p.plane_target.is_some())
-            .all(|p| p.observable.is_some());
-        let mut terminal = vec![0i128; self.model.templates[0].sites[0].states.len()];
-        for p in self
-            .particles
-            .iter()
-            .filter(|p| p.kind == 0 && p.states[0] != 0)
-        {
-            terminal[p.states[0]] += 1;
-        }
-        let converted = terminal.iter().sum::<i128>();
-        let total = self
-            .sites
-            .switches
-            .values()
-            .copied()
-            .map(i128::from)
-            .sum::<i128>();
-        // A shared label can cover several targets. A terminal point
-        // with just one possible label must contribute to that label.
-        let mut eligible = vec![std::collections::BTreeSet::new(); terminal.len()];
-        for p in products {
-            if let Some(target) = p.plane_target {
-                eligible[target].insert(p.observable.as_deref());
-            }
-        }
-        for (label, &observed) in &self.sites.switches {
-            let (mut required, mut possible) = (0i128, 0i128);
-            for (labels, &count) in eligible.iter().zip(&terminal) {
-                if labels.contains(&Some(label.as_str())) {
-                    possible += count;
-                    if labels.len() == 1 {
-                        required += count;
-                    }
-                }
-            }
-            if !(required..=possible).contains(&i128::from(observed)) {
-                return Err("inconsistent plane conversion counts".into());
-            }
-        }
-        if total > converted || (all_observed && total != converted) {
+            .filter_map(|p| Some((p.plane_target?, p.observable.as_deref())));
+        if !plane_counts_possible(&terminal, &self.sites.switches, channels) {
             return Err("inconsistent plane conversion counts".into());
         }
         Ok(())
     }
+}
+
+/// Match each terminal point to exactly one possible label. A missing label
+/// is its own channel with demand equal to the number of unobserved points.
+/// Work with whole populations so a large copy count costs no extra nodes.
+fn plane_counts_possible<'a>(
+    terminal: &[usize],
+    observed: &Observations,
+    channels: impl Iterator<Item = (usize, Option<&'a str>)>,
+) -> bool {
+    use std::collections::{BTreeMap, VecDeque};
+
+    let source = 0;
+    let silent = observed.len() + 1;
+    let states = silent + 1;
+    let sink = states + terminal.len();
+    let mut capacity = vec![BTreeMap::new(); sink + 1];
+    let mut labels = BTreeMap::new();
+    let mut remaining = terminal.iter().sum::<usize>();
+    for (i, (name, &count)) in observed.iter().enumerate() {
+        let Ok(count) = usize::try_from(count) else {
+            return false;
+        };
+        let Some(rest) = remaining.checked_sub(count) else {
+            return false;
+        };
+        remaining = rest;
+        labels.insert(name.as_str(), i + 1);
+        capacity[source].insert(i + 1, count);
+    }
+    capacity[source].insert(silent, remaining);
+    for (i, &count) in terminal.iter().enumerate() {
+        capacity[states + i].insert(sink, count);
+    }
+    for (target, label) in channels {
+        let node = match label {
+            None => silent,
+            Some(name) => match labels.get(name) {
+                Some(&node) => node,
+                None => return false,
+            },
+        };
+        capacity[node].insert(states + target, terminal[target]);
+    }
+
+    // A later label may need a state used by an earlier shared label.
+    // Follow residual edges to reassign that flow to another target.
+    while capacity[source].values().any(|&n| n > 0) {
+        let mut parent = vec![None; sink + 1];
+        parent[source] = Some(source);
+        let mut queue = VecDeque::from([source]);
+        while let Some(i) = queue.pop_front() {
+            for (&j, &count) in &capacity[i] {
+                if count > 0 && parent[j].is_none() {
+                    parent[j] = Some(i);
+                    queue.push_back(j);
+                }
+            }
+            if parent[sink].is_some() {
+                break;
+            }
+        }
+        if parent[sink].is_none() {
+            return false;
+        }
+        let mut amount = usize::MAX;
+        let mut j = sink;
+        while j != source {
+            let i = parent[j].unwrap();
+            amount = amount.min(capacity[i][&j]);
+            j = i;
+        }
+        j = sink;
+        while j != source {
+            let i = parent[j].unwrap();
+            *capacity[i].get_mut(&j).unwrap() -= amount;
+            *capacity[j].entry(i).or_default() += amount;
+            j = i;
+        }
+    }
+    true
 }
 
 impl Model {
@@ -371,6 +419,49 @@ impl Update {
             }
             if reordered {
                 Self::compact_independent(particles, moved, vacant, order);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod plane_tests {
+    use super::{plane_counts_possible, Observations};
+    use std::collections::BTreeSet;
+
+    #[test]
+    fn shared_and_silent_labels_match_every_two_target_assignment() {
+        // Each state can be reached by any nonempty subset of A, B
+        // and the unobserved channel. Enumerate the possibilities for
+        // two P points and one Q point independently of the flow solver.
+        let labels = [Some("A"), Some("B"), None];
+        for p in 1..8 {
+            for q in 1..8 {
+                let mut allowed = Vec::new();
+                let mut counts = BTreeSet::from([(0i64, 0i64)]);
+                for (state, mask) in [(1, p), (1, p), (2, q)] {
+                    let mut next = BTreeSet::new();
+                    for (i, label) in labels.into_iter().enumerate() {
+                        if mask & (1 << i) == 0 {
+                            continue;
+                        }
+                        allowed.push((state, label));
+                        for &(a, b) in &counts {
+                            next.insert((a + i64::from(i == 0), b + i64::from(i == 1)));
+                        }
+                    }
+                    counts = next;
+                }
+                for a in -1..=4 {
+                    for b in -1..=4 {
+                        let observed = Observations::from([("A".into(), a), ("B".into(), b)]);
+                        assert_eq!(
+                            plane_counts_possible(&[0, 2, 1], &observed, allowed.iter().copied()),
+                            counts.contains(&(a, b)),
+                            "P={p} Q={q} A={a} B={b}"
+                        );
+                    }
+                }
             }
         }
     }
