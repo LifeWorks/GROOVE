@@ -31,8 +31,8 @@ impl Model {
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
             (!rules.contact_switches()
-                || (rules.entries.iter().all(|r| r.state_product.is_some())
-                    && rules.population.serial.is_empty()
+                || (rules.population.serial.is_empty()
+                    && rules.entries.iter().all(|r| r.coupling.is_none())
                     && rules.free_changes.is_empty()))
                 && (rules.population.births.is_empty()
                     || (rules.serial_changes().is_empty()
@@ -88,9 +88,9 @@ pub(super) fn check_partners(rows: &mut Rows<'_>, rules: &PairRules, kind: usize
     Ok(())
 }
 
-// A declaration consumes two absolute IDs for a binding, one otherwise.
-// Only bindings occupy a product species and a reverse record. The C++
-// file groups all forward records, then reverse records, then edits.
+// In models without contact conversions each binding consumes two
+// absolute IDs. Conversions have independent reverse and product
+// numbering, handled in legacy_contact.
 #[derive(Clone, Copy)]
 pub(crate) enum PointForward<'a> {
     Binding(usize),
@@ -374,7 +374,7 @@ pub(super) fn read_transition(
 
 struct Slot {
     group: usize,
-    // Partner slot and relative reverse rule ID.
+    // Partner slot and compiled channel, after resolving the reverse ID.
     bond: Option<(usize, usize)>,
 }
 
@@ -485,6 +485,13 @@ impl Points {
         let mut points = Self::default();
         let offsets = model.serial_state_offsets();
         let species = model.serial_species_count();
+        let bindings: Vec<_> = model
+            .rules
+            .pair
+            .as_ref()
+            .expect("point model")
+            .serial_bindings()
+            .collect();
         let mut actual = vec![0; counts.len()];
         for i in 0..count {
             let [id, empty, group, kind, _] = rows.fields()?;
@@ -524,13 +531,17 @@ impl Points {
             ) {
                 ("0", [0], [], []) if index(abs)? == offsets[kind] + state => None,
                 ("1", [], [0], &[j]) => {
-                    let [partner, site, rule] = rows.fields()?;
-                    let rule = index(rule)?;
+                    let [partner, site, reverse] = rows.fields()?;
+                    let (rule, expected) = index(abs)?
+                        .checked_sub(species)
+                        .and_then(|p| bindings.get(p))
+                        .copied()
+                        .ok_or("invalid C++ bond product")?;
                     if j >= count
                         || j == i
                         || index(partner)? != j
                         || site != "0"
-                        || index(abs)?.checked_sub(species) != Some(rule)
+                        || index(reverse)? != expected
                     {
                         return Err("invalid C++ bond partner or rule".into());
                     }
@@ -667,7 +678,8 @@ impl Points {
 
     fn bonds(&self, mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<Complexes> {
         let types = model.serial_species_count();
-        let n = types + rules.serial_products();
+        let bindings: Vec<_> = rules.serial_bindings().collect();
+        let n = types + bindings.len();
         if index(rows.row()?)? != n {
             return Err("C++ bond list count mismatch".into());
         }
@@ -690,7 +702,7 @@ impl Points {
                     .and_then(|s| s.bond)
                     .ok_or("invalid C++ bond list entry")?;
                 let (a, b) = (&self.particles[i], &self.particles[j]);
-                if rule != species - types
+                if rule != bindings[species - types].0
                     || seen[i]
                     || seen[j]
                     || self.slots[j].bond != Some((i, rule))
@@ -732,7 +744,13 @@ impl Points {
                     survival,
                     sources.map(|s| s[k]),
                 )? {
-                    history.insert((a.id, b.id), event);
+                    // Stock files can retain pre-capture encounters for
+                    // one step. A marked list describes live entries only.
+                    if self.slots[i].bond.is_none() && self.slots[j].bond.is_none() {
+                        history.insert((a.id, b.id), event);
+                    } else if sources.is_some() {
+                        return Err("unexpected PC1 history at a bound site".into());
+                    }
                 }
                 continue;
             }
@@ -1055,7 +1073,13 @@ pub(super) fn import<'a>(
             if name != label {
                 return Err("C++ contact label mismatch".into());
             }
-            *value = saved.parse().map_err(|_| "invalid contact observable")?;
+            let combined = saved
+                .parse::<i128>()
+                .map_err(|_| "invalid contact observable")?;
+            *value = combined
+                .checked_sub(bonds)
+                .and_then(|v| v.try_into().ok())
+                .ok_or("invalid contact observable")?;
             budget = budget
                 .checked_sub(u128::from(value.unsigned_abs()))
                 .ok_or("invalid contact observable count")?;

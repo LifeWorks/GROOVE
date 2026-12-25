@@ -181,6 +181,10 @@ impl Simulation<'_> {
         let offsets = self.model.serial_state_offsets();
         let n = self.population();
         let mut pools = vec![Vec::new(); species + rules.serial_products()];
+        let mut ids = vec![None; rules.entries.len()];
+        for (product, (channel, reverse)) in rules.serial_bindings().enumerate() {
+            ids[channel] = Some((product, reverse));
+        }
         let mut bonds = vec![None; n];
         // The C++ sampler stores the first reactant of each bond in a
         // product-specific list. Never rebuild this from sorted links().
@@ -193,7 +197,8 @@ impl Simulation<'_> {
             } else {
                 j
             };
-            pools[species + rule].push(self.sites.point_slots.rank(first));
+            let (product, _) = ids[rule].expect("binding product");
+            pools[species + product].push(self.sites.point_slots.rank(first));
             bonds[i] = Some((j, rule));
             bonds[j] = Some((i, rule));
         }
@@ -234,14 +239,15 @@ impl Simulation<'_> {
             let state = p.states[0];
             let label = t.sites[0].states.get(state).map_or("\0", String::as_str);
             if let Some((j, rule)) = bonds[i] {
+                let (product, reverse) = ids[rule].expect("binding product");
                 let j = self.sites.point_slots.rank(j);
                 writeln!(
                     out,
                     "0\n1 0\n1 {j}\n1\n{} 0 {k} {state} {label} 1",
-                    species + rule
+                    species + product
                 )?;
                 vector(out, p.center)?;
-                writeln!(out, "{j} 0 {rule}")?;
+                writeln!(out, "{j} 0 {reverse}")?;
             } else {
                 writeln!(
                     out,

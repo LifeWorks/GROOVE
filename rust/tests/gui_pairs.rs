@@ -730,9 +730,15 @@ fn contact_addition_decodes_the_parent_before_adding_labels_and_clocks() {
         )
         .unwrap();
         assert_eq!(imported.snapshot(), next.snapshot());
-        assert!(imported
-            .run_to_with_cpp(6, dir.0.join("unsupported"))
-            .is_err());
+        let expanded = dir.0.join("expanded");
+        imported.run_to_with_cpp(4, &expanded).unwrap();
+        let reread = Simulation::import_cpp_with_rng(
+            &model,
+            expanded.join("restart.dat"),
+            expanded.join("rng_state"),
+        )
+        .unwrap();
+        assert_eq!(reread.snapshot(), next.snapshot());
         assert_eq!(imported.snapshot(), next.snapshot());
         assert!(next
             .particle_centers()
@@ -1392,5 +1398,82 @@ fn contact_text_carries_the_writer_previous_rates_and_exact_source_channel() {
                 .snapshot(),
             fs::read_to_string(dir.0.join("selected/restart.rsdat")).unwrap()
         );
+    }
+}
+
+#[test]
+fn binding_after_a_conversion_uses_separate_product_and_reverse_ids() {
+    for (case, off) in [
+        ("convert", None),
+        ("reverse", Some("0")),
+        ("reverse", Some("99.15")),
+    ] {
+        let dir = points(&format!("state/{case}"));
+        let template = fs::read_to_string(dir.0.join("A.mol")).unwrap();
+        for name in ["C", "D"] {
+            fs::write(
+                dir.0.join(format!("{name}.mol")),
+                template.replace("Name = A", &format!("Name = {name}")),
+            )
+            .unwrap();
+        }
+        dir.replace("short.inp", "end molecules", "C : 1\nD : 1\nend molecules");
+        if off == Some("0") {
+            dir.replace("short.inp", "offRatekb = 99.15", "offRatekb = 0");
+        }
+        dir.replace("short.inp","end reactions",
+            "observeLabel=net\nC(s)+D(s)<->C(s!1).D(s!1)\nobserveLabel=net\nonRate3Dka=988.19\noffRatekb=99.15\nsigma=2\nend reactions");
+        let coords = dir.0.join("coords");
+        fs::write(
+            &coords,
+            "ATOM      1 COM    A     1      -1.000   0.000   0.000\n\
+            ATOM      2 COM    B     2       1.000   0.000   0.000\n\
+            ATOM      3 COM    C     3       9.000   0.000   0.000\n\
+            ATOM      4 COM    D     4      11.000   0.000   0.000\n",
+        )
+        .unwrap();
+        let model = Model::load(dir.input()).unwrap();
+        let mut checked = false;
+        for seed in 1..=16 {
+            let mut direct = Simulation::with_coordinates(&model, seed, &coords).unwrap();
+            direct.step().unwrap();
+            if direct.links().count() == 0 {
+                continue;
+            }
+            let path = dir.0.join("saved");
+            direct.run_to_with_cpp(1, &path).unwrap();
+            let record = path.join("restart.dat");
+            let rng = path.join("rng_state");
+            let mut resumed = Simulation::import_cpp_with_rng(&model, &record, &rng).unwrap();
+            assert_eq!(resumed.snapshot(), direct.snapshot());
+            let raw = fs::read_to_string(&record).unwrap();
+            let back = usize::from(off.is_some());
+            assert!(raw.contains(&format!("#Reactions\n{} 2 {} 0 0 6\n", 3 + back, 1 + back)));
+            assert!(raw.contains("\n5 0 2 0 \0 1\n"));
+            let (head, tail) = raw.split_once("#All Molecules and coordinates\n").unwrap();
+            for (old, wrong) in [
+                (format!("\n3 0 {back}\n"), format!("\n3 0 {}\n", 1 - back)),
+                ("\n5 0 2 0 \0 1\n".to_owned(), "\n6 0 2 0 \0 1\n".to_owned()),
+            ] {
+                assert!(tail.contains(&old));
+                fs::write(
+                    &record,
+                    format!(
+                        "{head}#All Molecules and coordinates\n{}",
+                        tail.replacen(&old, &wrong, 1)
+                    ),
+                )
+                .unwrap();
+                assert!(Simulation::import_cpp_with_rng(&model, &record, &rng).is_err());
+            }
+            for _ in 1..10 {
+                direct.step().unwrap();
+                resumed.step().unwrap();
+                assert_eq!(resumed.snapshot(), direct.snapshot());
+            }
+            checked = true;
+            break;
+        }
+        assert!(checked, "missing bound case {case} {off:?}");
     }
 }

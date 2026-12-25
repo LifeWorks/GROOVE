@@ -7,20 +7,30 @@ use crate::{
 };
 use std::fmt::Write;
 
-struct Contact<'a> {
+// The file has independent forward, reverse and product spaces. A
+// conversion can have a reverse record without a second active channel.
+// Only a binding contributes a species to the bond pools.
+struct Declaration<'a> {
     rule: &'a PairRule,
+    channel: usize,
     forward: usize,
     absolute: usize,
     reverse: Option<usize>,
+    product: Option<usize>,
     back_rate: f64,
 }
 
-impl Contact<'_> {
+impl Declaration<'_> {
     fn endpoints(&self, product: bool) -> [Pattern; 2] {
-        let to = self.rule.state_product.expect("point conversion");
-        self.rule
-            .reactants
-            .map(|p| if product && p.kind == to.kind { to } else { p })
+        let mut endpoints = self.rule.reactants;
+        if let (true, Some(to)) = (product, self.rule.state_product) {
+            for p in &mut endpoints {
+                if p.kind == to.kind {
+                    *p = to;
+                }
+            }
+        }
+        endpoints
     }
 
     fn write(&self, out: &mut String, model: &Model, offsets: &[usize], back: bool) {
@@ -30,19 +40,31 @@ impl Contact<'_> {
             .observable
             .as_ref()
             .map_or_else(|| "0".to_string(), |name| format!("1 {name}"));
+        let abs_product = self.product.map(|i| model.serial_species_count() + i);
+        let class = if self.product.is_some() {
+            let symmetric = usize::from(r.reactants[0] == r.reactants[1]);
+            format!("1 {symmetric} 0 0")
+        } else {
+            "2 0 0 1".to_string()
+        };
         if back {
             let Some(rev) = self.reverse else {
                 return;
             };
-            writeln!(out, "{} {rev}\n2 0 0 1\n{obs}\n{rel}\n0", self.absolute + 1).unwrap();
+            writeln!(out, "{} {rev}\n{class}\n{obs}\n{rel}\n0", self.absolute + 1).unwrap();
         } else {
             let reverse = self
                 .reverse
                 .map_or_else(|| "0 -1".to_string(), |i| format!("1 {i}"));
             let name = r.label.as_deref().unwrap_or("nonspecified");
+            let label = if self.product.is_some() {
+                r.product.as_str()
+            } else {
+                "twoStates"
+            };
             writeln!(
                 out,
-                "{} {rel} {name}\n2 0 0 1\n{obs} twoStates",
+                "{} {rel} {name}\n{class}\n{obs} {label}",
                 self.absolute
             )
             .unwrap();
@@ -57,11 +79,16 @@ impl Contact<'_> {
         }
         let absolute = |p: Pattern| offsets[p.kind] + p.state.unwrap_or(0);
         for product in [back, !back] {
-            let [a, b] = self.endpoints(product).map(absolute);
-            writeln!(out, "2 {a} {b}").unwrap();
+            if let (true, Some(id)) = (product, abs_product) {
+                writeln!(out, "1 {id}").unwrap();
+            } else {
+                let [a, b] = self.endpoints(product).map(absolute);
+                writeln!(out, "2 {a} {b}").unwrap();
+            }
         }
         for product in [back, !back] {
             out.push_str("2\n");
+            let bound = abs_product.filter(|_| product);
             for p in self.endpoints(product) {
                 let site = &model.templates[p.kind].sites[0];
                 let label = site
@@ -70,10 +97,11 @@ impl Contact<'_> {
                     .map_or("\0", String::as_str);
                 writeln!(
                     out,
-                    "{}\n{} {} 0\n{label} 0",
+                    "{}\n{} {} 0\n{label} {}",
                     p.kind,
                     site.name,
-                    absolute(p)
+                    bound.unwrap_or_else(|| absolute(p)),
+                    usize::from(bound.is_some())
                 )
                 .unwrap();
             }
@@ -95,8 +123,9 @@ impl PairRules {
             .count()
     }
 
-    fn declarations(&self) -> impl Iterator<Item = Contact<'_>> {
+    fn declarations(&self) -> impl Iterator<Item = Declaration<'_>> {
         let mut reverse = 0;
+        let mut products = 0;
         self.entries
             .iter()
             .enumerate()
@@ -104,24 +133,42 @@ impl PairRules {
             .enumerate()
             .map(move |(forward, (i, rule))| {
                 let absolute = forward + reverse;
-                let back = rule.reversible_switch.then(|| {
+                let product = rule.state_product.is_none().then(|| {
+                    let index = products;
+                    products += 1;
+                    index
+                });
+                let back = (product.is_some() || rule.reversible_switch).then(|| {
                     let relative = reverse;
                     reverse += 1;
                     relative
                 });
-                let back_rate = self
-                    .entries
-                    .get(i + 1)
-                    .filter(|r| r.reverse_switch)
-                    .map_or(0., |r| r.serial_rates[0]);
-                Contact {
+                let back_rate = if product.is_some() {
+                    rule.serial_rates[1]
+                } else {
+                    self.entries
+                        .get(i + 1)
+                        .filter(|r| r.reverse_switch)
+                        .map_or(0., |r| r.serial_rates[0])
+                };
+                Declaration {
                     rule,
+                    channel: i,
+                    product,
                     absolute,
                     forward,
                     reverse: back,
                     back_rate,
                 }
             })
+    }
+
+    // Indexed by product ID relative to the first bound species.
+    pub(crate) fn serial_bindings(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+        self.declarations().filter_map(|d| {
+            d.product
+                .map(|_| (d.channel, d.reverse.expect("reversible binding")))
+        })
     }
 
     pub(crate) fn contact_records(&self, model: &Model) -> String {
@@ -131,7 +178,7 @@ impl PairRules {
         let mut out = format!(
             "{} {n} {back} 0 0 {}\n",
             n + back,
-            model.serial_species_count()
+            model.serial_species_count() + self.serial_products()
         );
         for direction in [false, true] {
             for rule in self.declarations() {
@@ -152,24 +199,32 @@ impl PairRules {
         let mut partners = Vec::new();
         let mut indices = Vec::new();
         let mut changes = String::new();
+        let mut count = 0;
         for d in self.declarations() {
-            let Some(i) = d.rule.reactants.iter().position(|p| p.kind == kind) else {
+            let matches = |p: Pattern| p.kind == kind && p.state.unwrap_or(0) == state;
+            let Some(i) = d
+                .rule
+                .reactants
+                .iter()
+                .position(|&p| matches(p))
+                .or_else(|| {
+                    d.reverse?;
+                    d.endpoints(true).into_iter().position(matches)
+                })
+            else {
                 continue;
             };
-            let from = d.rule.reactants[i];
-            if from.state.unwrap_or(0) != state
-                && (d.reverse.is_none() || d.endpoints(true)[i].state != Some(state))
-            {
-                continue;
-            }
             let other = d.rule.reactants[1 - i];
             partners.push(offsets[other.kind] + other.state.unwrap_or(0));
             indices.push(d.forward);
-            let back = d.reverse.map_or(-1, |i| i as i64);
-            write!(changes, " {} {back}", d.forward).unwrap();
+            if d.product.is_none() {
+                count += 1;
+                let back = d.reverse.map_or(-1, |i| i as i64);
+                write!(changes, " {} {back}", d.forward).unwrap();
+            }
         }
         partners.sort_unstable();
-        let changes = format!("{}{changes}", indices.len());
+        let changes = format!("{count}{changes}");
         (partners, indices, changes)
     }
 
