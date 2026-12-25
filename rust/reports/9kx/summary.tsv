@@ -1,0 +1,9 @@
+shape	mode	starts	bound	D_to_P	E_to_P	old_to_P	native	serial	incoming	returned
+box	active	24	15	9	0	0	120	96	24	48
+box	free	12	9	3	6	0	60	48	0	0
+box	held	12	0	0	0	12	60	48	12	24
+box	wide	12	0	0	0	0	60	48	12	24
+sphere	active	24	24	12	12	0	120	96	24	48
+sphere	free	12	12	6	6	0	60	48	0	0
+sphere	held	12	0	0	0	12	60	48	12	24
+sphere	wide	12	0	0	0	0	60	48	12	24

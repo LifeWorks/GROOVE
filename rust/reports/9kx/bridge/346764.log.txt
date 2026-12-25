@@ -1,0 +1,43 @@
+Testing 38b8db15e21935d8abd5b2acc054a673233d259a
+Driver b429f57391bb7f7fcdc9f708aab0638304c2a37d
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346764.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346764.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346764.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.95s
+box held 0 U 123
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 0 U 17
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 0 P 123
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 0 P 17
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 1 U 123
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 1 U 17
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 1 P 123
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 1 P 17
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 2 U 123
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 2 U 17
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 2 P 123
+2 CPPPPPPPPP 5 4 1 ok ok
+box held 2 P 17
+2 CPPPPPPPPP 5 4 1 ok ok
+box free 0 U 123
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346764.bcm11/source/rust/pbs/added_catalysts.py", line 182, in <module>
+    row = run(*key, compact)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346764.bcm11/source/rust/pbs/added_catalysts.py", line 150, in run
+    invoke("cpp", [ref, *start, *sources])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346764.bcm11/source/rust/pbs/added_catalysts.py", line 127, in invoke
+    subprocess.run(cmd, cwd=d, stdout=log, stderr=log, check=True, timeout=45)
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346764.bcm11/cpp'), '-f', 'model.inp', '-s', '123', '-c', 'coords']' returned non-zero exit status 1.
+exit=1

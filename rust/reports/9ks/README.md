@@ -26,3 +26,17 @@ differences and the three tracked summaries. For a fresh replay,
 choose the current queue for each [command](queue.tsv) and use
 `qsub -q "$QUEUE" -v "$variables" "$script"`. See
 [the receipts](receipts.tsv) and [placement data](scheduling/decisions.tsv).
+
+## Fresh cases on the frozen solver
+
+The original 346563 changed the writer and history fields in 384
+of 432 segments and the writer in 912 of 960 component records.
+[346811](fresh/receipts.tsv) uses the same solver with driver
+`95195e71`. Its [432 segments](fresh/combined.tsv) and
+[960 component records](fresh/combined_components.tsv) match 9ka
+byte for byte. From the repository root run
+
+```bash
+cmp rust/reports/9ks/fresh/combined.tsv rust/reports/9ka/combined.tsv
+cmp rust/reports/9ks/fresh/combined_components.tsv rust/reports/9ka/combined_components.tsv
+```

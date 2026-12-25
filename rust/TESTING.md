@@ -6980,3 +6980,53 @@ qsub -q "$QUEUE" -v REVISION="$REV",REGION_CONDITIONS=1,COMPACT_CONDITIONS=1 rus
 qsub -q "$QUEUE" -v REVISION="$REV",ADD_POPULATION=1 rust/pbs/rigid_regions.pbs
 python3 -B rust/reports/9kv/check.py | diff -u rust/reports/9kv/summary.tsv -
 ```
+
+## Worker checkpoints and mobility
+
+For [9kw](reports/9kw/README.md) repeat the complete worker comparison
+and the 600-state check. [9ky](reports/9ky/README.md) verifies every
+changed frame from the three fresh controls and five archive families.
+The raw comparisons in the last two commands use only tracked files.
+Choose an eligible queue afresh for each command.
+
+```bash
+REV=0e94f674bb970bbbe1104bd624882addc7907991
+DRIVER=7427bceb59c4a142a2c4fd71e5cf0c90befbf997
+qsub -q "$QUEUE" -v REVISION="$REV",DRIVER="$DRIVER",POINT_SET=rigid_rates_turnover rust/pbs/point_workers.pbs
+qsub -q "$QUEUE" -v REVISION="$REV",DRIVER=871279068856f213bba1ed9ab3dd45b0d1a83c73 rust/pbs/rate_history.pbs
+qsub -q "$QUEUE" -v REVISION=29dfa7df3b72d1ea99c878ca2bc7477875a01782 rust/pbs/verify_rate_history.pbs
+qsub -q "$QUEUE" -v REVISION=d5d055ead0ac940dffe9339033774d0c1253422b,HISTORY_AUDIT=1 rust/pbs/component_history.pbs
+```
+
+Use the [five checked argument sets](reports/9ky/review/queue.tsv)
+to recover the MPI controls. Each run must reproduce its corresponding
+`summary.tsv` and `replay_history.tsv` in
+[the checked table set](reports/9ky/review). The default comparison
+for these five jobs checks the original cut and the new continuation
+digests. Use `HISTORY_REPLAY=original` only with the old control.
+`HISTORY_REPLAY=capture` writes prospective data for a separate
+comparison and cannot establish a passing replay.
+
+## Shared catalysts on rigid additions
+
+[9kx](reports/9kx/README.md) starts from a parent with two products
+and an existing catalytic switch. [9kz](reports/9kz/README.md) moves
+the continuation between owners, including the immediate and delayed
+addition of E. Use the original reference jobs for the C++ comparison.
+Use the listed solver and driver for the MPI run from the repository.
+
+```bash
+REV=38b8db15e21935d8abd5b2acc054a673233d259a
+DRIVER=c2c2c90480ed356f0e651e370762f27749be8d75
+ARGS=REVISION="$REV",DRIVER="$DRIVER",SUITE=added_catalysts,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11
+qsub -q "$QUEUE" -v "$ARGS",COMPACT_CONDITIONS=1 rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v "$ARGS",COMPACT_CONDITIONS=1,ACTIVE_CATALYSTS=1 rust/pbs/site_switch.pbs
+DRIVER=f19e3a171d6925a7208251a00c920fe09a156357
+qsub -q "$QUEUE" -v REVISION="$REV",DRIVER="$DRIVER",REGION_ADDITIONS=1,ADDED_CATALYSTS=1,COMPACT_CONDITIONS=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9kx/check.py | diff -u rust/reports/9kx/summary.tsv -
+python3 -B rust/reports/9kz/check.py | diff -u rust/reports/9kz/summary.tsv -
+```
+
+Repeat with `COMPACT_CONDITIONS=0`. The spelling must not change the
+measured physical outputs or component digests. Checkpoint writer
+identities change when the model first reads a different input.

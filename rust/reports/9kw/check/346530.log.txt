@@ -1,0 +1,12 @@
+Testing 04a729bc0e3c3808668ef7cd49f6f54cb787e200
+gpu015
+Python 3.9.25
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346530.bcm11/source/rust/reports/9kw/check.py", line 159, in <module>
+    workers(history(events))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346530.bcm11/source/rust/reports/9kw/check.py", line 114, in history
+    compare_snapshots(z, x, y, key, phase, output)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346530.bcm11/source/rust/reports/9kw/check.py", line 94, in compare_snapshots
+    assert record.split()[:4] == ["0", "0", "1", "1"]
+AssertionError
+exit=1

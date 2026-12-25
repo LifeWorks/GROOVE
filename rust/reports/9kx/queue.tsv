@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+346429	edit	zeke	rust/pbs/rigid_regions.pbs	REVISION=38b8db15e21935d8abd5b2acc054a673233d259a,ADD_POPULATION=1
+346453	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=38b8db15e21935d8abd5b2acc054a673233d259a
+346456	functional	zeke	rust/pbs/functional.pbs	REVISION=38b8db15e21935d8abd5b2acc054a673233d259a

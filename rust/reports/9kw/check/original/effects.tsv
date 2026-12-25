@@ -1,0 +1,17 @@
+issue	shape	mode	seed	schedule	phase	numbers	max_delta	record
+308	sphere	loss	123	released	first	1	1.000000082740371e-09	-
+308	sphere	loss	123	released	middle	1	1.000000082740371e-09	-
+308	sphere	loss	123	released	cut	1	1.000000082740371e-09	-
+308	sphere	loss	123	released	later	6	1.367593149836921e-09	-
+308	sphere	loss	123	released	full	3	6.324070156438211e-10	-
+308	sphere	both	17	released	first	1	1.000000082740371e-09	-
+308	sphere	both	17	released	middle	1	1.000000082740371e-09	-
+308	sphere	both	17	released	cut	1	1.000000082740371e-09	-
+308	sphere	both	17	released	later	24	7.974717830538935e-10	-
+308	sphere	both	17	released	full	24	3.671498494117742e-09	-
+308	sphere	both	123	released	first	1	1.000000082740371e-09	-
+308	sphere	both	123	released	middle	1	1.000000082740371e-09	-
+308	sphere	both	123	released	cut	1	1.000000082740371e-09	-
+308	sphere	both	123	released	later	48	3.2781799497172415e-10	-
+308	sphere	both	123	released	full	48	2.4878299420549865e-09	-
+309	box	loss	123	released	later	0	0	0 0 1 1 40.71141889820825 1.7854141313383878 1

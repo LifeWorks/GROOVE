@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+346530	check	zeke	rust/pbs/verify_rate_history.pbs	REVISION=04a729bc0e3c3808668ef7cd49f6f54cb787e200
+346614	recheck	zeke	rust/pbs/verify_rate_history.pbs	REVISION=29dfa7df3b72d1ea99c878ca2bc7477875a01782

@@ -237,8 +237,25 @@ the original interval summaries. Retain #214 and #321. The tests at
 [9kv](reports/9kv/README.md) adds rate-only conditions for two-site
 bulk partners. Retain both spellings, 120 distributed intervals and
 the #323 correction at `af17b00b` (809 serial, 699 functional).
-For #322 keep 345376's incomplete worker table and isolate changes to
-release and encounter history before updating the exact serial digest.
+[9kw](reports/9kw/README.md) keeps the 306 rows from 345376 (#322),
+isolates #308 and #309 and verifies the corrected 432 worker rows.
+[9kx](reports/9kx/README.md) permits new partners to reference an
+existing catalytic state change. Keep the 24 narrow C++ failures and
+the 48 intermediate-volume controls, including 33 D/E releases.
+[9kz](reports/9kz/README.md) checks 448 MPI snapshots per spelling.
+At `38b8db15` expect 811 serial, 701 functional and 22 rate tests.
+
+The [completed fifth regression](reports/9kq/README.md) retains all 20
+changed outcomes, 16 changed tables and seven unexpected exits.
+[9ky](reports/9ky/README.md) verifies the five #325 archive families
+and the new histories for the three fresh runs. In the next common
+revision use the exact 9kw, 9ku and 9ky controls. Retain the original
+archive comparisons and the queue evidence from #324. Include both
+forms of 9kx and 9kz, the worker and population controls from the
+release comparison and the terminal 9jq replay. [346811](reports/9ks/fresh/receipts.tsv)
+reproduced all 432 and 960 rows of 9ka after correcting the driver. Keep the
+historical #208 failure. Continue parallel transport, stateful surface
+and rigid additions with controlled restart and statistical checks.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

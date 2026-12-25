@@ -1,0 +1,40 @@
+Review dc57d9fae185a8ee0bd04bc5608767029c58d3e1 9kq replay
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.143s
+
+OK
+0e94f674bb970bbbe1104bd624882addc7907991 385 planned jobs
+Delta archive 5485455 bytes
+tmpz4a3n9dh 1313 files, 1005 unique, 551 tables, 129191937 table bytes, 20898134 archive bytes
+Review 344144 9ka_review_replay ['exit'] tests 0 0
+Review 344262 9jn_two ['turnover_components.tsv'] tests 0 0
+Review 345097 site_switch_rigid_rates ['rigid_rates.tsv'] tests 0 0
+Review 345118 site_switch_rigid_sequence ['rigid_sequence.tsv'] tests 0 0
+Review 345215 point_workers_rigid_edits ['rigid_workers.tsv'] tests 0 0
+Review 345376 point_workers_rigid_rates_turnover ['exit', 'rate_workers.tsv'] tests 0 0
+Review 345907 site_switch_rigid_sequence_distinct ['rigid_sequence.tsv'] tests 0 0
+Review 345919 site_switch_rigid_sequence_shared ['rigid_sequence.tsv'] tests 0 0
+Review 345921 site_switch_rigid_sequence_overlap ['rigid_sequence.tsv'] tests 0 0
+Review 345938 turnover_rates_sphere_all ['population_rates.tsv'] tests 0 0
+Review 345946 turnover_rates_sphere_none ['population_rates.tsv'] tests 0 0
+Review 346354 9iw_mpi_turnover ['turnover_components.tsv'] tests 0 0
+Review 346371 9iw_review_archive ['exit'] tests 0 0
+Review 346382 9ix_rates ['combined.tsv', 'combined_components.tsv'] tests 0 0
+Review 346397 9ix_review_archive ['exit'] tests 0 0
+Review 346428 9jn_catalytic ['catalytic_components.tsv'] tests 0 0
+Review 346435 9jn_review_one ['exit'] tests 0 0
+Review 346451 9jn_review_two ['exit'] tests 0 0
+Review 346455 9jn_review_catalytic ['exit'] tests 0 0
+Review 346563 9ka_many ['combined.tsv', 'combined_components.tsv'] tests 0 0
+385 finished, 551 tables, 20 changed outcomes, 23 nonzero receipts
+157 new or updated tables, 20 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+Reactive profiles reproduced
+343855 rigid profile verified, 4 raw tables, 12 series
+343948 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+Review changed results: ['9ka_review_replay', '9jn_two', 'site_switch_rigid_rates', 'site_switch_rigid_sequence', 'point_workers_rigid_edits', 'point_workers_rigid_rates_turnover', 'site_switch_rigid_sequence_distinct', 'site_switch_rigid_sequence_shared', 'site_switch_rigid_sequence_overlap', 'turnover_rates_sphere_all', 'turnover_rates_sphere_none', '9iw_mpi_turnover', '9iw_review_archive', '9ix_rates', '9ix_review_archive', '9jn_catalytic', '9jn_review_one', '9jn_review_two', '9jn_review_catalytic', '9ka_many']
+exit=1

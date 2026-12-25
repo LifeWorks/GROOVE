@@ -1051,6 +1051,16 @@ competitor followed by a seven-site one, with a switch on each type.
 [The comparison](reports/9cb/README.md) includes changes of binding
 partner after activation and an existing bond across two additions.
 
+A new soluble partner can also [reuse an existing catalytic state
+change](reports/9kx/README.md). Keep the original free reaction and
+its `rxnLabel` in the parent. In the new pair, set `coupledRxnLabel`
+to that name and specify the ordinary off rate and `kcat` separately.
+One active endpoint must match the source site and state. Repeat the
+action on each conditional variant. A later edit can change the free
+rate independently of the pair's catalytic rate. Do not redeclare the
+parent's label. [The distributed example](reports/9kz/README.md)
+uses the same inputs across changes of grid and rank count.
+
 An addition to a soluble assembly may also introduce whole-body
 sources and losses. List every free site once. Use at most one source
 and one loss for each template. Distinct templates can share a counter.

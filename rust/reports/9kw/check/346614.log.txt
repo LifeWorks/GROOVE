@@ -1,0 +1,7 @@
+Testing 29dfa7df3b72d1ea99c878ca2bc7477875a01782
+gpu015
+Python 3.9.25
+10 controls, 600 native states, 306 original and 432 repeated worker rows verified
+79d147b03cc98e80b235a090cd021960a57b1d91385625b5c4871564cafa10ae  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346614.bcm11/controls.tsv
+ddbbe7ed7bbcf856dcb52a2099837e71ffb29dc2adfbc1a3ac343eae034df363  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346614.bcm11/effects.tsv
+exit=0

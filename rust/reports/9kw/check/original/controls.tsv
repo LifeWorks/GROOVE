@@ -1,0 +1,11 @@
+test	old	new	rows	changes	columns
+point_workers_rigid_edits	339402	345215	600	66	full_sha256,restart_sha256
+site_switch_rigid_rates	339955	345097	96	9	sha256
+site_switch_rigid_sequence	339977	345118	48	3	direct_sha
+site_switch_rigid_sequence_distinct	340500	345907	48	3	direct_sha
+site_switch_rigid_sequence_overlap	340513	345921	48	3	direct_sha
+site_switch_rigid_sequence_shared	340506	345919	48	3	direct_sha
+turnover_rates_box_all	340871	345953	144	0	-
+turnover_rates_box_none	340848	345929	144	0	-
+turnover_rates_sphere_all	340855	345938	144	54	sha256
+turnover_rates_sphere_none	340863	345946	144	54	sha256

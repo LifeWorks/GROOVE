@@ -1,0 +1,152 @@
+Testing 38b8db15e21935d8abd5b2acc054a673233d259a
+Driver 350d3328e13238aefebcac30692c4c693b4a5cab
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346775.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346775.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346775.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.07s
+box held 0 U 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 0 U 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 0 P 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 0 P 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 1 U 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 1 U 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 1 P 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 1 P 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 2 U 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 2 U 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 2 P 123
+2 CPPPPPPPPP 5 4 ok ok ok
+box held 2 P 17
+2 CPPPPPPPPP 5 4 ok ok ok
+box free 0 U 123
+12 .......... 5 4 exit-1 exit--11 exit--11
+box free 0 U 17
+12 ........DP 5 4 exit-1 exit--11 exit--11
+box free 0 P 123
+12 ....EPPPPP 5 4 exit-1 exit--11 exit--11
+box free 0 P 17
+12 ....EPPPPP 5 4 exit-1 exit--11 exit--11
+box free 1 U 123
+12 .......... 5 4 exit-1 exit--11 exit--11
+box free 1 U 17
+12 ........DP 5 4 exit-1 exit--11 exit--11
+box free 1 P 123
+12 ....EPPPPP 5 4 exit-1 exit--11 exit--11
+box free 1 P 17
+12 ....EPPPPP 5 4 exit-1 exit--11 exit--11
+box free 2 U 123
+12 .......... 5 4 exit-1 exit--11 exit--11
+box free 2 U 17
+12 ........DP 5 4 exit-1 exit--11 exit--11
+box free 2 P 123
+12 ....EPPPPP 5 4 exit-1 exit--11 exit--11
+box free 2 P 17
+12 ....EPPPPP 5 4 exit-1 exit--11 exit--11
+box wide 0 U 123
+12 .......... 5 4 ok ok ok
+box wide 0 U 17
+12 .......... 5 4 ok ok ok
+box wide 0 P 123
+12 .......... 5 4 ok ok ok
+box wide 0 P 17
+12 .......... 5 4 ok ok ok
+box wide 1 U 123
+12 .......... 5 4 ok ok ok
+box wide 1 U 17
+12 .......... 5 4 ok ok ok
+box wide 1 P 123
+12 .......... 5 4 ok ok ok
+box wide 1 P 17
+12 .......... 5 4 ok ok ok
+box wide 2 U 123
+12 .......... 5 4 ok ok ok
+box wide 2 U 17
+12 .......... 5 4 ok ok ok
+box wide 2 P 123
+12 .......... 5 4 ok ok ok
+box wide 2 P 17
+12 .......... 5 4 ok ok ok
+sphere held 0 U 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 0 U 17
+2 ..CPPPPPPP 5 4 ok ok ok
+sphere held 0 P 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 0 P 17
+2 ..CPPPPPPP 5 4 ok ok ok
+sphere held 1 U 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 1 U 17
+2 ..CPPPPPPP 5 4 ok ok ok
+sphere held 1 P 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 1 P 17
+2 ..CPPPPPPP 5 4 ok ok ok
+sphere held 2 U 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 2 U 17
+2 ..CPPPPPPP 5 4 ok ok ok
+sphere held 2 P 123
+2 BPPPPPPPPP 5 4 ok ok ok
+sphere held 2 P 17
+2 ..CPPPPPPP 5 4 ok ok ok
+sphere free 0 U 123
+12 ...DPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 0 U 17
+12 ...DPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 0 P 123
+12 .EPPPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 0 P 17
+12 ..EPPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 1 U 123
+12 ...DPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 1 U 17
+12 ...DPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 1 P 123
+12 .EPPPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 1 P 17
+12 ..EPPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 2 U 123
+12 ...DPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 2 U 17
+12 ...DPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 2 P 123
+12 .EPPPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere free 2 P 17
+12 ..EPPPPPPP 5 4 exit-1 exit--11 exit--11
+sphere wide 0 U 123
+12 .......... 5 4 ok ok ok
+sphere wide 0 U 17
+12 .......... 5 4 ok ok ok
+sphere wide 0 P 123
+12 .......... 5 4 ok ok ok
+sphere wide 0 P 17
+12 .......... 5 4 ok ok ok
+sphere wide 1 U 123
+12 .......... 5 4 ok ok ok
+sphere wide 1 U 17
+12 .......... 5 4 ok ok ok
+sphere wide 1 P 123
+12 .......... 5 4 ok ok ok
+sphere wide 1 P 17
+12 .......... 5 4 ok ok ok
+sphere wide 2 U 123
+12 .......... 5 4 ok ok ok
+sphere wide 2 U 17
+12 .......... 5 4 ok ok ok
+sphere wide 2 P 123
+12 .......... 5 4 ok ok ok
+sphere wide 2 P 17
+12 .......... 5 4 ok ok ok
+exit=0

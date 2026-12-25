@@ -1,0 +1,104 @@
+Testing 38b8db15e21935d8abd5b2acc054a673233d259a
+Driver c2c2c90480ed356f0e651e370762f27749be8d75
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346806.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346806.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346806.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.58s
+box active 0 U 123
+24 .......DPP 5 4 ok ok ok
+box active 0 U 17
+24 .........D 5 4 ok ok ok
+box active 0 U 7
+24 ....DPPPPP 5 4 ok ok ok
+box active 0 U 83
+24 .......DPP 5 4 ok ok ok
+box active 0 P 123
+24 .........E 5 4 ok ok ok
+box active 0 P 17
+24 .......... 5 4 ok ok ok
+box active 0 P 7
+24 .......... 5 4 ok ok ok
+box active 0 P 83
+24 .......... 5 4 ok ok ok
+box active 1 U 123
+24 .......DPP 5 4 ok ok ok
+box active 1 U 17
+24 .........D 5 4 ok ok ok
+box active 1 U 7
+24 ....DPPPPP 5 4 ok ok ok
+box active 1 U 83
+24 .......DPP 5 4 ok ok ok
+box active 1 P 123
+24 .........E 5 4 ok ok ok
+box active 1 P 17
+24 .......... 5 4 ok ok ok
+box active 1 P 7
+24 .......... 5 4 ok ok ok
+box active 1 P 83
+24 .......... 5 4 ok ok ok
+box active 2 U 123
+24 .......DPP 5 4 ok ok ok
+box active 2 U 17
+24 .........D 5 4 ok ok ok
+box active 2 U 7
+24 ....DPPPPP 5 4 ok ok ok
+box active 2 U 83
+24 .......DPP 5 4 ok ok ok
+box active 2 P 123
+24 .........E 5 4 ok ok ok
+box active 2 P 17
+24 .......... 5 4 ok ok ok
+box active 2 P 7
+24 .......... 5 4 ok ok ok
+box active 2 P 83
+24 .......... 5 4 ok ok ok
+sphere active 0 U 123
+24 ..DPPPPPPP 5 4 ok ok ok
+sphere active 0 U 17
+24 .DPPPPPPPP 5 4 ok ok ok
+sphere active 0 U 7
+24 ......DPPP 5 4 ok ok ok
+sphere active 0 U 83
+24 .DPPPPPPPP 5 4 ok ok ok
+sphere active 0 P 123
+24 .EPPPPPPPP 5 4 ok ok ok
+sphere active 0 P 17
+24 ....EPPPPP 5 4 ok ok ok
+sphere active 0 P 7
+24 ....EPPPPP 5 4 ok ok ok
+sphere active 0 P 83
+24 .EPPPPPPPP 5 4 ok ok ok
+sphere active 1 U 123
+24 ..DPPPPPPP 5 4 ok ok ok
+sphere active 1 U 17
+24 .DPPPPPPPP 5 4 ok ok ok
+sphere active 1 U 7
+24 ......DPPP 5 4 ok ok ok
+sphere active 1 U 83
+24 .DPPPPPPPP 5 4 ok ok ok
+sphere active 1 P 123
+24 .EPPPPPPPP 5 4 ok ok ok
+sphere active 1 P 17
+24 ....EPPPPP 5 4 ok ok ok
+sphere active 1 P 7
+24 ....EPPPPP 5 4 ok ok ok
+sphere active 1 P 83
+24 .EPPPPPPPP 5 4 ok ok ok
+sphere active 2 U 123
+24 ..DPPPPPPP 5 4 ok ok ok
+sphere active 2 U 17
+24 .DPPPPPPPP 5 4 ok ok ok
+sphere active 2 U 7
+24 ......DPPP 5 4 ok ok ok
+sphere active 2 U 83
+24 .DPPPPPPPP 5 4 ok ok ok
+sphere active 2 P 123
+24 .EPPPPPPPP 5 4 ok ok ok
+sphere active 2 P 17
+24 ....EPPPPP 5 4 ok ok ok
+sphere active 2 P 7
+24 ....EPPPPP 5 4 ok ok ok
+sphere active 2 P 83
+24 .EPPPPPPPP 5 4 ok ok ok
+exit=0

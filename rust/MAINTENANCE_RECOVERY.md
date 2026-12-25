@@ -364,6 +364,31 @@ tail target/pbs/336508.bcm11/job.log
 #323 的修正、9jq 的最终重放和 9kt 的三个切点。保留 #101、P0–P11
 和未完成模块，继续推迟 #98、#102。
 
+12 月 25 日 00:57 CST。最新已验证的求解器为
+`38b8db15e21935d8abd5b2acc054a673233d259a`，追加伙伴的 MPI 驱动为
+`f19e3a171d6925a7208251a00c920fe09a156357`。
+[9kq](reports/9kq/README.md) 的 385 个作业和 10 次检查已结束。
+从 `dc57d9fae185a8ee0bd04bc5608767029c58d3e1` 回放保留 20 项变化，
+完整检查和 Git 回放退出 1。无需重提旧版。先执行
+
+```bash
+git branch --show-current
+git log -3 --oneline
+git status --short --branch
+qstat -u fengs
+python3 -B rust/tools/round_review.py 9kq --ledger
+python3 -B rust/reports/9kx/check.py | diff -u rust/reports/9kx/summary.tsv -
+python3 -B rust/reports/9kz/check.py | diff -u rust/reports/9kz/summary.tsv -
+python3 -B rust/tools/feature_matrix.py --check
+```
+
+见 [9kw 与 9ky 重放](TESTING.md#worker-checkpoints-and-mobility)、
+[追加与分区](TESTING.md#shared-catalysts-on-rigid-additions) 和
+[第五轮后的优先级](PLAN.md#current-execution-order)。
+保留 #319、#320、#322、#324 至 #327 的初次失败及独立复核。
+下一轮用新版本保留所有 385 项和新增检查，包括 9jq 的完整重放。
+不要改写原始 9kq 的预期值。继续 #101 和 P0–P11，#98、#102 仍推迟。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
