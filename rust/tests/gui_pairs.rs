@@ -875,6 +875,109 @@ fn contact_addition_decodes_the_parent_before_adding_labels_and_clocks() {
 }
 
 #[test]
+fn one_way_contact_rates_restore_each_explicit_channel_across_text_and_native_cuts() {
+    let up = "A(s)+B(s~U)->A(s)+B(s~P)";
+    let down = "A(s)+B(s~P)->A(s)+B(s~U)";
+    for both in [false, true] {
+        let dir = points("state/convert");
+        let input = fs::read_to_string(dir.input()).unwrap();
+        let (head, tail) = input.split_once("start reactions\n").unwrap();
+        let first = tail.split_once("end reactions").unwrap().0;
+        let mut rules = format!("{first}observeLabel=up\n");
+        if both {
+            let second = first
+                .replace("B(s~U) -> A(s) + B(s~P)", "B(s~P) -> A(s) + B(s~U)")
+                .replace("988.19", "99.15");
+            rules += &format!("{second}observeLabel=down\n");
+        }
+        fs::write(
+            dir.input(),
+            format!("{head}start reactions\n{rules}end reactions\n"),
+        )
+        .unwrap();
+        let edit = dir.0.join("edit.inp");
+        let reset = dir.0.join("reset.inp");
+        let (target, rate) = if both {
+            (down, "99.15")
+        } else {
+            (up, "988.19")
+        };
+        fs::write(
+            &edit,
+            format!("start reactions\n{target}\nonRate3Dmacro=1\nend reactions\n"),
+        )
+        .unwrap();
+        fs::write(
+            &reset,
+            format!("start reactions\n{target}\nonRate3Dka={rate}\nend reactions\n"),
+        )
+        .unwrap();
+        let original = Model::load(dir.input()).unwrap();
+        let changed = Model::load_with_add(dir.input(), &edit).unwrap();
+        let restored = Model::load_with_additions(dir.input(), &[&edit, &reset]).unwrap();
+        let mut source =
+            Simulation::with_coordinates(&original, 3, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let start = dir.0.join("start");
+        source.run_to_with_cpp(1, &start).unwrap();
+        let mut cut = start;
+        for (name, stage, step) in [("changed", &changed, 4), ("reset", &restored, 10)] {
+            let mut a = Simulation::restore(stage, cut.join("restart.rsdat")).unwrap();
+            let mut b = Simulation::import_cpp_with_rng(
+                stage,
+                cut.join("restart.dat"),
+                cut.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(a.snapshot(), b.snapshot());
+            cut = dir.0.join(name);
+            a.run_to_with_cpp(step, &cut).unwrap();
+            b.run_to(step, dir.0.join(format!("text-{name}"))).unwrap();
+            assert_eq!(a.snapshot(), b.snapshot());
+            let labels = fs::read_to_string(cut.join("observables_time.dat")).unwrap();
+            let header = labels.lines().next().unwrap();
+            assert!(header.contains("up"));
+            assert_eq!(header.contains("down"), both);
+        }
+    }
+}
+
+#[test]
+fn one_way_contact_edits_only_replace_an_on_rate() {
+    let dir = points("state/convert");
+    let edit = dir.0.join("edit.inp");
+    for fields in [
+        "onRate3Dka=205\noffRatekb=302",
+        "onRate3Dka=205\nonRate3Dmacro=1",
+        "onRate3Dka=205\nsigma=3",
+        "rate=205",
+        "kcat=3",
+        "observeLabel=new",
+        "offRatekb=302",
+        "onRate3Dka=-1",
+    ] {
+        fs::write(
+            &edit,
+            format!("start reactions\nA(s)+B(s~U)->A(s)+B(s~P)\n{fields}\nend reactions\n"),
+        )
+        .unwrap();
+        assert!(
+            Model::load_with_add(dir.input(), &edit).is_err(),
+            "{fields}"
+        );
+    }
+    dir.replace("A.mol", "D = [10,10,10]", "isLipid = true\nD = [2,2,0]");
+    dir.replace("A.mol", "Dr = [0.1,0.1,0.1]", "Dr = [0,0,0]");
+    fs::write(
+        &edit,
+        "start reactions\nA(s)+B(s~U)->A(s)+B(s~P)\nonRate3Dmacro=1\nend reactions\n",
+    )
+    .unwrap();
+    let error = Model::load_with_add(dir.input(), &edit).err().unwrap();
+    assert!(error.contains("intrinsic rates"), "{error}");
+}
+
+#[test]
 fn repeated_contact_rate_edits_preserve_the_pending_direction_and_signed_count() {
     for (recorded, named, version) in [
         (false, false, 32),

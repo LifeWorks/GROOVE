@@ -968,6 +968,30 @@ impl Model {
                     row.fields.extend(change.fields);
                     continue;
                 }
+                // Each explicit contact arrow has its own rate and counter.
+                // Recompile using the original geometry, labels and order.
+                if row.is_pair()
+                    && self
+                        .rules
+                        .pair
+                        .as_ref()
+                        .is_some_and(|pair| pair.contact_switches())
+                {
+                    let on = ["onrate3dka", "onrate3dmacro"];
+                    if change.fields.len() != 1
+                        || !on.iter().any(|key| change.fields.contains_key(*key))
+                    {
+                        return Err(format!(
+                            "line {}: supply one on-rate for a one-way contact change",
+                            change.line
+                        ));
+                    }
+                    for key in on {
+                        row.fields.remove(key);
+                    }
+                    row.fields.extend(change.fields);
+                    continue;
+                }
                 // Parent-dependent creation has a '+' only on the right.
                 // A one-way contact has two participants on both sides.
                 // Preserve the creation radius, labels and any rigid kcat.
