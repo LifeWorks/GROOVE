@@ -1,0 +1,9 @@
+job	test	queue	script	variables
+335808	rigid_templates	zeke	rust/pbs/rigid_regions.pbs	REVISION=fdca4d14c3c05254b83e170c689ef23dc9dc88b3
+335809	collisions	zeke	rust/pbs/rigid_regions.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+335811	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+335812	functional	zeke	rust/pbs/functional.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+335813	space	maggard	rust/pbs/space.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+335814	rates	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66,REGION_RATES=1
+335815	control	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+335816	replay	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66,REGION_REPLAY=1

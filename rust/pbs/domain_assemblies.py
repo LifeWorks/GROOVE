@@ -58,7 +58,7 @@ def model(name):
     return folder, int(re.search(r"nItr\s*=\s*(\d+)", source, re.I)[1]) - 1
 
 
-def run(folder, start, stop, label, shape, threads, resume=None, edits=()):
+def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hierarchical=False):
     n = int(shape[0]) * int(shape[2]) * int(shape[4])
     dest = folder / label
     program = exe / ("nerdss-rs-mpi" if threads == 1 else "nerdss-rs-hybrid")
@@ -73,7 +73,9 @@ def run(folder, start, stop, label, shape, threads, resume=None, edits=()):
             command.extend(["-a", folder / (edit+".inp")])
     else:
         command.extend(["-s", "123", "-c", folder / "coords"])
-    if label in ("split", "rest", "four", "held_many", "advanced", "final_many"):
+    if hierarchical:
+        command.extend(["--rebalance-hierarchical", "2"])
+    elif label in ("split", "rest", "four", "held_many", "advanced", "final_many"):
         command.extend(["--rebalance", "2"])
     print(folder.name, label, shape, threads, start, stop)
     with (folder / (label + ".log")).open("w") as log:
@@ -121,13 +123,14 @@ def canonical_cif(lines):
     return header + [row for entity in sorted(entities) for row in entities[entity]] + ["#"]
 
 
-def transition_samples(dest, start, stop):
+def transition_samples(dest, start, stop, kinds=None):
     text = (dest.parent / "model.inp").read_text()
     dt = float(re.search(r"(?i)timestep\s*=\s*(\S+)", text)[1]) * 1e-6
     period = re.search(r"(?i)transitionwrite\s*=\s*(\d+)", text)
     period = int(period[1]) if period else max(1, int(re.search(r"(?i)nitr\s*=\s*(\d+)", text)[1]) // 10)
     steps = [t for t in range(start, stop + 1) if t in (start, stop) or t % period == 0]
-    kinds = {"shared": "ABC", "stateful": "ABC", "sphere": "ABC", "replay": "A"}.get(dest.parent.name, "")
+    if kinds is None:
+        kinds = {"shared": "ABC", "stateful": "ABC", "sphere": "ABC", "replay": "A"}.get(dest.parent.name, "")
     tables = (dest / "transition_matrix_time.dat").read_text().split("time: ")
     assert tables[0] == "" and len(tables) == len(steps) + 1
     for t, record in zip(steps, tables[1:]):
@@ -153,7 +156,7 @@ def transition_samples(dest, start, stop):
     return tables[1:]
 
 
-def validate(dest, n, start, stop):
+def validate(dest, n, start, stop, kinds=None):
     merged = {}
     for mode in ("domains", "changes"):
         values = merge(mode, "--ranks", n, dest)
@@ -166,7 +169,7 @@ def validate(dest, n, start, stop):
             continue
         merged[mode] = merge(mode, *files)
     merged["cif"] = canonical_cif(merge("merge-cif", "--ranks", n, "--step", stop, dest / "PDB"))
-    merged["transitions"] = transition_samples(dest, start, stop)
+    merged["transitions"] = transition_samples(dest, start, stop, kinds)
     # The samples are in physical ID order after merging. Check the
     # reciprocal partner on each endpoint independently of the output merger.
     poses = {}
@@ -190,7 +193,7 @@ def validate(dest, n, start, stop):
     return merged
 
 
-def metrics(dest, n, start, stop):
+def metrics(dest, n, start, stop, population=None):
     counters = {key: 0 for key in ("regions", "associations", "cross", "releases",
                                    "migrated", "migrated_linked", "replays")}
     counts = [0] * (stop - start + 1)
@@ -217,7 +220,7 @@ def metrics(dest, n, start, stop):
             loops += int(flow["rounds"])
             bytes_sent += int(flow["bytes"])
         assert (dest / f"restart-{stop}/rank-{r}.bin").is_file()
-    assert len(set(counts)) == 1 and set(counts) <= {2, 3}
+    assert len(set(counts)) == 1 and set(counts) <= ({2, 3} if population is None else {population})
     for i in range(1, len(counts)):
         assert bonded[i-1] + formed[i] == bonded[i] + broken[i]
     if dest.parent.name == "replay" and start == 0:
