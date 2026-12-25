@@ -23,7 +23,7 @@ echo "Driver $driver"
 hostname
 mpicxx --showme:version
 git archive "$driver" rust/pbs/{rank_surface_add.pbs,rank_surface_add.py,rank_surface_conversions.py,rank_regions.py,rank_mixed.py,domain_states.py,domain_coupled.py,point_mixed_exchange.py,point_contact_exchange.py} \
-    rust/reports/9st/{surface.tar.gz,archive.tsv,status.tsv,check.py} rust/tests/fixtures/gui/state/B.mol rust/reports/9tl/protocol.md |
+    rust/reports/9st/{surface.tar.gz,archive.tsv,status.tsv,check.py} rust/tests/fixtures/gui/state/B.mol rust/reports/9tm/protocol.md |
     tar -xf - -C "$run/source"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
 cd "$run/source"

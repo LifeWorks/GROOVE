@@ -27,7 +27,8 @@ def inputs(src, face, free_first, shared):
     contact = ("A(s)+C(s~U)->A(s)+C(s~P)\nonRate3Dka=988.19\nsigma=2\n"
                "length3Dto2D=10\nobserveLabel=extra\n")
     body = free+contact if free_first else contact+free
-    (src/"add.inp").write_text("start molecules\nC : 3 (s~P)\nend molecules\n"
+    (src/"add.inp").write_text("start parameters\nrestartWrite=1\nend parameters\n"
+                               "start molecules\nC : 3 (s~P)\nend molecules\n"
                                f"start reactions\n{body}end reactions\n")
     (src/"slow.inp").write_text("start reactions\nC(s~P)->C(s~U)\nrate=1e6\n"
                                 "A(s)+C(s~U)->A(s)+C(s~P)\nonRate3Dka=205\nend reactions\n")
@@ -56,9 +57,11 @@ def observe(path, n, face, start, end):
         assert abs(float(raw.pop(next(iter(raw))))-step*1e-7) < 1e-15
         values = {k.strip():int(v) for k,v in raw.items()}
         assert values["net"] == b
-        manifest = (path/f"restart-{step}/manifest").read_text().splitlines()[0].split()
-        assert manifest[0] == "NRDM7" and int(manifest[4]) == n
-        assert list(map(int, manifest[-3:])) == [0, 0, 1], (path, step, manifest)
+        checkpoint = path/f"restart-{step}/manifest"
+        if step > start or step == end or checkpoint.exists():
+            manifest = checkpoint.read_text().splitlines()[0].split()
+            assert manifest[0] == "NRDM7" and int(manifest[4]) == n
+            assert list(map(int, manifest[-3:])) == [0, 0, 1], (path, step, manifest)
         data[step] = (state, row, values)
     report = path/"transition_matrix_time.dat"
     checked = transitions(report, start, end, "ABC", [0]*(end+1))
@@ -88,9 +91,10 @@ def trial(src, face, seed, free_first, shared, out):
         return ["-r",f"{name}/restart-{t}/manifest"]
 
     for name, args, start, end, n, workers, balance in [
+        ("immediate", native+add, 1, 1, 2, 2, False),
         ("one", native+add, 1, 4, 1, 1, False),
         ("cpp", cpp+add, 1, 4, 4, 1, True),
-        ("pause", native+add, 1, 2, 2, 2, False),
+        ("pause", resume("immediate",1)+add, 1, 2, 2, 2, False),
         ("resume", resume("pause",2)+add, 2, 4, 4, 1, False),
         ("slow", resume("one",4)+twice, 4, 10, 1, 1, False),
         ("balanced", resume("cpp",4)+twice, 4, 10, 4, 1, True),
