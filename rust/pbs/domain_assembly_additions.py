@@ -76,7 +76,7 @@ def setup(name):
     return folder
 
 
-def inspect(case, dest, t, n, prefix, identities, introduced):
+def inspect(case, dest, t, n, prefix, identities, introduced, group_sizes=sizes, counters=0):
     """Read the saved clocks, visits and per-edge weights before hashing each component."""
     folder = dest/f"restart-{t}"
     lines = (folder/"manifest").read_text().splitlines()
@@ -85,7 +85,7 @@ def inspect(case, dest, t, n, prefix, identities, introduced):
     writer, step, seed, count, ranks, *extra = map(int, lines[0].split()[1:])
     assert identities.setdefault(prefix, writer) == writer and len(set(identities.values())) == len(identities)
     kinds = 3+min(2,max(prefix-1,0))
-    assert step == t and seed == 123 and count == sum(sizes[:kinds]) and ranks == n
+    assert step == t and seed == 123 and count == sum(group_sizes[:kinds]) and ranks == n
     last = list(map(int, lines[1:1+kinds]))
     assert len(lines) == 1+kinds+n and all(0 <= v <= t for v in last)
     assert len(extra) == int(bool(prefix))
@@ -109,6 +109,7 @@ def inspect(case, dest, t, n, prefix, identities, introduced):
             return [get() for _ in range(total)]
 
         assert read(6+len(extra)) == [writer,step,seed,count,rank,n,*extra]
+        read(counters)
         if wide:
             read(kinds-3)
         for clock in last:
@@ -151,7 +152,7 @@ def inspect(case, dest, t, n, prefix, identities, introduced):
             read(4*links+8*retained)
             pieces[ordered[0]] = sha256(data[begin:offset]).hexdigest()
         assert offset == len(data)
-    assert [ids[i] for i in range(count)] == [k for k in range(kinds) for _ in range(sizes[k])]
+    assert [ids[i] for i in range(count)] == [k for k in range(kinds) for _ in range(group_sizes[k])]
     return writer, history, histories, edges, digest([f"{i} {pieces[i]}" for i in sorted(pieces)])
 
 
