@@ -14,3 +14,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 335685	functional	zeke	1	kevlishvili	1	80	96	0	2	resource-match
 335685	functional	zeke	1	maggard	4	624	768	0	9	resource-match
 335685	functional	zeke	1	capybara	0	0	512	0	4	insufficient
+335738	correlated	craven	1	craven	3	358	384	0	10	resource-match
+335738	correlated	craven	1	zeke	1	178	192	0	7	resource-match
+335738	correlated	craven	1	maggard	4	648	768	0	4	resource-match
+335738	correlated	craven	1	kevlishvili	1	80	96	0	2	resource-match
+335738	correlated	craven	1	capybara	0	0	512	0	4	insufficient

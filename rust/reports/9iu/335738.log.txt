@@ -1,0 +1,37 @@
+Testing a2c483bac6c0305ea736c95ff40761a701015245
+Driver ac04ebd442fe752a88963f378dde5c78544488ee
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335738.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335738.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 24.70s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335738.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335738.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.41s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335738.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.07s
+one 1x1x1 1 None 0
+fixed 2x2x1 1 None 0
+peaks fixed [512, 512, 512, 512, 512, 512]
+marginal 2x2x1 1 --rebalance 0
+peaks marginal [256, 256, 256, 256, 255, 254]
+conditional 2x2x1 1 --rebalance-hierarchical 0
+peaks conditional [128, 128, 128, 128, 128, 128]
+hybrid 2x2x1 2 --rebalance-hierarchical 0
+peaks hybrid [128, 128, 128, 128, 128, 128]
+octants 2x2x2 1 --rebalance-hierarchical 0
+peaks octants [64, 64, 64, 64, 64, 64]
+resume 2 moved linked members 7
+single 1x1x1 1 None 2
+same 2x2x1 1 --rebalance-hierarchical 2
+changed 1x2x1 2 --rebalance-hierarchical 2
+more 2x2x2 1 --rebalance-hierarchical 2
+Verified 10 segments 450 rank steps 200 profiles
+exit=0

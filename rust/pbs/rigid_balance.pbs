@@ -27,6 +27,10 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} 
 git archive "$driver" rust/pbs/{rigid_balance.pbs,rigid_balance.py,domain_assemblies.py,shared_release.py,site_switch.py} \
     rust/tests/fixtures/sites/homoTrimer-cycle.inp sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol \
     rust/reports/9iu/protocol.md |tar -xf - -C "$run/source"
+if [[ ${REPLAY:-0} == 1 ]]; then
+    git archive "$driver" rust/reports/9iu/{check.py,traffic.tsv,digests.tsv,calls.tsv,coords,model.inp,A.mol,restart-2} \
+        |tar -xf - -C "$run/source"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
 for crate in mpi hybrid;do
@@ -34,7 +38,12 @@ for crate in mpi hybrid;do
 done
 cargo build --release -j4 --offline --locked --bin nerdss-data
 export NERDSS_MPI_PROFILE=1
-python3 -Bu rust/pbs/rigid_balance.py "$run"
+if [[ ${REPLAY:-0} == 1 ]]; then
+    python3 -B rust/reports/9iu/check.py >"$run/summary.tsv"
+    python3 -Bu rust/reports/9iu/check.py "$run"
+else
+    python3 -Bu rust/pbs/rigid_balance.py "$run"
+fi
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
 echo "exit=0"
