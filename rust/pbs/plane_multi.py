@@ -9,6 +9,8 @@ from plane_catalysts import setup
 
 
 targets = os.environ.get("PLANE_TARGETS", "0") == "1"
+plane_first = os.environ.get("PLANE_FIRST", "none")
+assert plane_first == "none" or targets and plane_first in ("alt", "both")
 
 
 def split_targets(folder):
@@ -20,7 +22,15 @@ def split_targets(folder):
         path = folder / name
         text = path.read_text()
         assert text.count("alt(pi) + pip2(head~P)") == text.count("syn(pi) + pip2(head~P)") == 1
-        path.write_text(text.replace("alt(pi) + pip2(head~P)", "alt(pi) + pip2(head~Q)"))
+        text = text.replace("alt(pi) + pip2(head~P)", "alt(pi) + pip2(head~Q)")
+        for catalyst, target in (("syn", "P"), ("alt", "Q")):
+            if plane_first in ("both", catalyst):
+                before = f"{catalyst}(pi) + pip2(head~U)"
+                after = f"{catalyst}(pi) + pip2(head~{target})"
+                assert text.count(before) == text.count(after) == 1
+                text = text.replace(before, f"pip2(head~U) + {catalyst}(pi)")
+                text = text.replace(after, f"pip2(head~{target}) + {catalyst}(pi)")
+        path.write_text(text)
 
 
 def contacts(folder, first, case, label, seed):
