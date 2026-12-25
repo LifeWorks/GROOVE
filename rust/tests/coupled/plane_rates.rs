@@ -1143,9 +1143,15 @@ fn one_catalyst_can_convert_two_successive_substrates() {
         let unedited = resume(&original, &cut, &tmp.0.join("unedited"), 10);
         assert_eq!(unedited.particle_states().next().unwrap().1, [1]);
         let model = load(&tmp, &[&hold, &go]);
+        let ambiguous =
+            Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"));
+        assert!(matches!(ambiguous, Err(e) if e.contains("--cpp-stage")));
         assert_eq!(last_label(&cut, "pip2P"), 1);
+        let stopped = tmp.0.join("stopped");
+        let paused = load(&tmp, &[&hold]);
+        resume(&paused, &cut, &stopped, 1);
         let next = tmp.0.join("next");
-        let run = resume(&model, &cut, &next, 2);
+        let run = resume(&model, &stopped, &next, 2);
         assert_eq!(run.particle_states().next().unwrap().1, [2]);
         assert_eq!(run.association_count(), 0);
         let end = tmp.0.join("done");
@@ -1157,7 +1163,8 @@ fn one_catalyst_can_convert_two_successive_substrates() {
         if label == Some("another") {
             assert_eq!(last_label(&end, "another"), 1);
         }
-        let direct = resume(&model, &cut, &tmp.0.join("direct"), 10);
+        let mut direct = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+        direct.run_to_with_cpp(10, tmp.0.join("direct")).unwrap();
         assert!(direct.snapshot() == full.snapshot());
     }
 }
