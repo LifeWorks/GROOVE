@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N groove-origin
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Review $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/plane_origin_capture.pbs rust/reports/9qj/{queue.tsv,receipts.tsv,control.tsv} \
+    rust/reports/9qo/{protocol.md,check.py} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9qo/check.py "$run/stock.zip" --capture "$run/.." >"$run/seeds.tsv"
+python3 -B rust/reports/9qo/check.py "$run/stock.zip" |diff -u "$run/seeds.tsv" -
+sha256sum --check --quiet "$run/manifest.sha256"
+cut -f 3 "$run/seeds.tsv" |sort |uniq -c
