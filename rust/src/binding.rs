@@ -55,6 +55,50 @@ impl PairRule {
     }
 }
 
+// Unique transverse positions by species. The axial search is
+// independent of x, including across partitions far apart along x.
+pub(crate) fn track_lines(
+    model: &crate::Model,
+    particles: impl Iterator<Item = (usize, [f64; 3])>,
+) -> Vec<Vec<[f64; 2]>> {
+    let mut lines = vec![Vec::new(); model.templates.len()];
+    for (kind, [_, y, z]) in particles {
+        if model.templates[kind].fiber && lines[kind].last() != Some(&[y, z]) {
+            lines[kind].push([y, z]);
+        }
+    }
+    for group in &mut lines {
+        group.sort_unstable_by(|a, b| a.partial_cmp(b).expect("finite positions"));
+        group.dedup();
+    }
+    lines
+}
+
+pub(crate) fn check_tracks(
+    model: &crate::Model,
+    entries: &[PairRule],
+    left: &[Vec<[f64; 2]>],
+    right: &[Vec<[f64; 2]>],
+) -> Result<()> {
+    for entry in entries {
+        let Some(([a, b], cutoff)) = entry.track_range(model) else {
+            continue;
+        };
+        for &[y, z] in &left[a] {
+            let first = right[b].partition_point(|p| p[0] < y - cutoff);
+            for &[v, w] in &right[b][first..] {
+                if v > y + cutoff {
+                    break;
+                }
+                if (y != v || z != w) && (y - v).hypot(z - w) <= cutoff {
+                    return Err(format!("distinct fiber lines must be farther than {cutoff} nm apart for this reaction"));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 impl Simulation<'_> {
     fn slots(&self, a: Endpoint, b: Endpoint) -> (usize, usize) {
         (self.slot(a.particle), self.slot(b.particle))
@@ -83,36 +127,11 @@ impl Simulation<'_> {
     // once per partner type. When the transverse separation exceeds the
     // reference 3D cutoff, no x displacement can yield a cross-line pair.
     pub(crate) fn validate_fiber_lines(&self, rules: &PairRules) -> Result<()> {
-        let mut lines = vec![Vec::new(); self.model.templates.len()];
-        for p in &self.particles {
-            if self.model.templates[p.kind].fiber {
-                let yz = [p.center[1], p.center[2]];
-                if lines[p.kind].last() != Some(&yz) {
-                    lines[p.kind].push(yz);
-                }
-            }
-        }
-        for group in &mut lines {
-            group.sort_unstable_by(|a, b| a.partial_cmp(b).expect("finite positions"));
-            group.dedup();
-        }
-        for entry in &rules.entries {
-            let Some(([a, b], cutoff)) = entry.track_range(self.model) else {
-                continue;
-            };
-            for &[y, z] in &lines[a] {
-                let first = lines[b].partition_point(|p| p[0] < y - cutoff);
-                for &[v, w] in &lines[b][first..] {
-                    if v > y + cutoff {
-                        break;
-                    }
-                    if (y != v || z != w) && (y - v).hypot(z - w) <= cutoff {
-                        return Err(format!("distinct fiber lines must be farther than {cutoff} nm apart for this reaction"));
-                    }
-                }
-            }
-        }
-        Ok(())
+        let lines = track_lines(
+            self.model,
+            self.particles.iter().map(|p| (p.kind, p.center)),
+        );
+        check_tracks(self.model, &rules.entries, &lines, &lines)
     }
 
     pub(crate) fn validate_pairs(&self) -> Result<()> {

@@ -1201,7 +1201,7 @@ impl Model {
     /// A release-coupled point or rigid pair accepts `kcat` on the pair
     /// and a separate `rate` on the existing free transition.
     /// Added point partners may refer to a parent's action by label.
-    /// Existing bulk and planar points can gain new binding products.
+    /// Existing bulk, planar and axial points can gain new binding products.
     /// Added soluble rigid partners can reuse a labeled parent state change.
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
@@ -1231,9 +1231,7 @@ impl Model {
             // The first declaration of a new product needs its geometry.
             // Later conditions may reuse it within this batch. A rate-only
             // file must still name existing reactions.
-            let resident_points =
-                model.rules.pair.is_some() && !model.templates.iter().any(|t| t.fiber);
-            let new_resident_rules = (model.editable_bulk_assembly() || resident_points)
+            let new_resident_rules = (model.editable_bulk_assembly() || model.rules.pair.is_some())
                 && extra
                     .reactions
                     .iter()

@@ -478,3 +478,73 @@ fn point_observe_labels_follow_release_and_recapture() {
         assert!(Simulation::import_cpp(&model, &file, 17).is_err());
     }
 }
+
+#[test]
+fn activating_a_resident_axial_rule_checks_lines_without_moving_points() {
+    let tmp = Temp::new();
+    let root = Path::new("tests/fixtures/fiber/competition");
+    for name in ["A.mol", "R.mol", "B.mol"] {
+        fs::copy(root.join(name), tmp.0.join(name)).unwrap();
+    }
+    fs::copy(root.join("transfer.inp"), tmp.input()).unwrap();
+    let line = fs::read_to_string("tests/fixtures/fiber/model.inp").unwrap();
+    let (_, body) = line.split_once("start reactions").unwrap();
+    let add = tmp.0.join("activate");
+    let binding = body.replace("onRate3Dka = 1\n", "onRate3Dka = 1e7\n");
+    fs::write(&add, format!("start reactions{binding}")).unwrap();
+    let base = Model::load(tmp.input()).unwrap();
+    let current = Model::load_with_add(tmp.input(), &add).unwrap();
+    let independent = Model::load_with_add(tmp.input(), &add)
+        .unwrap()
+        .with_independent_fibers()
+        .unwrap();
+    tmp.replace("short.inp", "end reactions", &binding);
+    let full = Model::load(tmp.input()).unwrap();
+    for (name, x, y) in [
+        ("same", 2., 0.),
+        ("far", 2., 32.),
+        ("near", 1., 1.),
+        ("split", 200., 1.),
+    ] {
+        let coords = tmp.0.join(format!("{name}.txt"));
+        let rows = [("A", -x / 2., 0.), ("R", x / 2., y), ("B", 0., 160.)];
+        let mut points = String::new();
+        for (i, (kind, x, y)) in rows.into_iter().enumerate() {
+            let j = i + 1;
+            points.push_str(&format!(
+                "ATOM  {j:5} COM    {kind} {j:5}    {x:8.3}{y:8.3}{:8.3}\n",
+                0.
+            ));
+        }
+        fs::write(&coords, points).unwrap();
+        let mut parent = Simulation::with_coordinates(&base, 123, &coords).unwrap();
+        let out = tmp.0.join(name);
+        parent.run_to_with_cpp(0, &out).unwrap();
+        let saved = out.join("restart.rsdat");
+        let load =
+            |m| Simulation::import_cpp_with_rng(m, out.join("restart.dat"), out.join("rng_state"));
+        let different = y == 1.;
+        if different {
+            assert!(Simulation::restore(&current, &saved)
+                .err()
+                .unwrap()
+                .contains("distinct fiber lines"));
+            assert!(load(&current).is_err());
+        }
+        let model = if different { &independent } else { &current };
+        let mut native = Simulation::restore(model, &saved).unwrap();
+        let mut serial = load(model).unwrap();
+        assert!(parent.typed_centers().eq(native.typed_centers()));
+        let mut reference =
+            Simulation::with_coordinates(if different { &base } else { &full }, 123, &coords)
+                .unwrap();
+        for _ in 0..8 {
+            native.step().unwrap();
+            serial.step().unwrap();
+            reference.step().unwrap();
+            assert!(native.links().eq(reference.links()));
+            assert!(native.typed_centers().eq(reference.typed_centers()));
+            assert!(native.snapshot() == serial.snapshot());
+        }
+    }
+}

@@ -3,6 +3,66 @@
 use super::*;
 
 impl<'a> Dynamics<'a> {
+    // A new axial pair can link two old kinds on different owners.
+    // A spatial halo misses lines that are far apart along x. Send only
+    // the distinct transverse coordinates of the second reactant, one
+    // peer per round. The exchange occurs once at activation.
+    fn check_resident_tracks(
+        &self,
+        model: &Model,
+        added: &[crate::reaction::PairRule],
+        team: &mut dyn Exchange,
+    ) -> Result<()> {
+        use crate::binding::{check_tracks, track_lines};
+        let partners: BTreeSet<_> = added
+            .iter()
+            .filter_map(|rule| rule.track_range(model).map(|([_, b], _)| b))
+            .collect();
+        if partners.is_empty() {
+            return Ok(());
+        }
+        let local = track_lines(
+            model,
+            self.domain
+                .owned
+                .values()
+                .flat_map(|g| &g.members)
+                .map(|p| (p.kind, p.position)),
+        );
+        let mut close = check_tracks(model, added, &local, &local).is_err();
+        let mut packet = Vec::new();
+        for k in partners {
+            for &[y, z] in &local[k] {
+                put(&mut packet, k as u64);
+                put(&mut packet, y.to_bits());
+                put(&mut packet, z.to_bits());
+            }
+        }
+        let (rank, n) = (team.rank(), team.size());
+        for offset in 1..n {
+            let mut outgoing = Vec::new();
+            if !packet.is_empty() {
+                outgoing.push(((rank + offset) % n, packet.clone()));
+            }
+            for (_, bytes) in team.neighbors(outgoing)? {
+                let mut data = bytes.as_slice();
+                let mut remote = vec![Vec::new(); local.len()];
+                // The sender has already sorted each list by y then z.
+                while !data.is_empty() {
+                    let k = take(&mut data)? as usize;
+                    let y = f64::from_bits(take(&mut data)?);
+                    let z = f64::from_bits(take(&mut data)?);
+                    remote.get_mut(k).ok_or("unknown fiber kind")?.push([y, z]);
+                }
+                close |= check_tracks(model, added, &local, &remote).is_err();
+            }
+        }
+        if team.gather(&[u8::from(close)])?.iter().any(|v| v == &[1]) {
+            return Err("distinct fiber lines too close after addition, use --independent-fibers for separate tracks".into());
+        }
+        Ok(())
+    }
+
     pub(in super::super) fn extend(
         mut self,
         model: &'a Model,
@@ -13,6 +73,10 @@ impl<'a> Dynamics<'a> {
         };
         let first_kind = self.model.templates.len();
         let extra = &model.templates[first_kind..];
+        if !model.independent_fibers && extra.is_empty() {
+            let existing = self.model.rules.pair.as_ref().unwrap().entries.len();
+            self.check_resident_tracks(model, &rules.0.entries[existing..], team)?;
+        }
         if !model.independent_fibers && extra.iter().any(|t| t.fiber) {
             // Appended promoters start on y=z=0. The parent already
             // checked all previous tracks. Only old-to-new axial rules
