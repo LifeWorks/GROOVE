@@ -323,6 +323,8 @@ case "${SUITE:-sites}" in
     point_add) driver=point_add; inputs=(rust/tests/fixtures/{pair,rate_restart} rust/pbs/point_{add,inputs}.py);;
     plane_replay) driver=plane_replay; inputs=(rust/tests/fixtures/{pair,rate_restart} rust/pbs/{point_inputs,plane_replay}.py
         rust/reports/9fp/{timeouts,comparison,prefixes}.tsv);;
+    compartment_contacts) driver=compartment_contacts; inputs=(rust/tests/fixtures/compartment/partners
+        rust/pbs/{compartment_contacts,compartment_partners,compartment_add}.py rust/reports/9oe/protocol.md);;
     compartment_add) driver=compartment_add; inputs=(rust/tests/fixtures/compartment/partners
         rust/pbs/{compartment_add,compartment_partners}.py rust/reports/9ny/protocol.md)
         if [[ ${PASSAGE_EXTERIOR:-0} == 1 ]]; then inputs+=(rust/reports/9ob/protocol.md); fi;;
