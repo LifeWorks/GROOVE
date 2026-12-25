@@ -212,7 +212,7 @@ impl<'a> Assemblies<'a> {
         };
         let batch_starts = (0..writer.rigid_batch_count())
             .map(|_| next())
-            .collect::<Result<Vec<_>>>()?;
+            .collect::<std::result::Result<Vec<_>, _>>()?;
         let initial = writer
             .templates
             .iter()
