@@ -253,3 +253,17 @@ job	test	queue	host	idle_cpus	selection
 351321	9lb_replay_full	capybara	n050	114	select=1:ncpus=4:mpiprocs=4:mem=8gb
 351328	9lt_plane_multi	maggard	n098	138	select=1:ncpus=4:mpiprocs=4:mem=9gb
 351343	9lt_passages	maggard	n098	134	select=1:ncpus=4:mpiprocs=4:mem=9gb
+351389	9ma_review_stop	capybara	n049	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351398	9mi_mpi_stop	capybara	n050	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351408	9mw_stop	capybara	n049	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351413	9nh_slow	capybara	n050	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351415	9nh_stop	capybara	n050	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351424	9nj_series	capybara	n051	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351438	9nl_compatibility	capybara	n050	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351443	9nv_check_regional	capybara	n051	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351460	9nw_regional	capybara	n049	112	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351467	9nz_passages	capybara	n050	112	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351472	9oc_passages	capybara	n049	112	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351476	9oh_partners	capybara	n051	112	select=1:ncpus=4:mpiprocs=4:mem=8gb
+351488	9oj_motion	maggard	n100	184	select=1:ncpus=8:mpiprocs=8:mem=8gb
+351508	9nh_stop	capybara	n050	112	select=1:ncpus=4:mpiprocs=4:mem=8gb

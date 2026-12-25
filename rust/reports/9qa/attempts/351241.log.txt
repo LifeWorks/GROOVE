@@ -1,0 +1,157 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.25s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.67s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.49s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+syn-dual-distinct one 1x1x1 1 0 1
+syn-dual-distinct four 2x2x1 1 0 1
+syn-dual-distinct middle 1x1x2 2 1 1
+syn-dual-distinct held 1x1x1 1 1 3
+syn-dual-distinct held_many 2x1x2 1 1 3
+syn-dual-distinct go 1x3x1 1 1 1
+syn-dual-distinct full 1x1x1 1 1 10
+syn-dual-distinct advanced 2x1x2 1 1 10
+syn-dual-distinct tail 1x3x1 1 5 10
+syn-dual-shared one 1x1x1 1 0 1
+syn-dual-shared four 2x2x1 1 0 1
+syn-dual-shared middle 1x1x2 2 1 1
+syn-dual-shared held 1x1x1 1 1 3
+syn-dual-shared held_many 2x1x2 1 1 3
+syn-dual-shared go 1x3x1 1 1 1
+syn-dual-shared full 1x1x1 1 1 10
+syn-dual-shared advanced 2x1x2 1 1 10
+syn-dual-shared tail 1x3x1 1 5 10
+syn-dual-bond one 1x1x1 1 0 1
+syn-dual-bond four 2x2x1 1 0 1
+syn-dual-bond middle 1x1x2 2 1 1
+syn-dual-bond held 1x1x1 1 1 3
+syn-dual-bond held_many 2x1x2 1 1 3
+syn-dual-bond go 1x3x1 1 1 1
+syn-dual-bond full 1x1x1 1 1 10
+syn-dual-bond advanced 2x1x2 1 1 10
+syn-dual-bond tail 1x3x1 1 5 10
+syn-dual-silent one 1x1x1 1 0 1
+syn-dual-silent four 2x2x1 1 0 1
+syn-dual-silent middle 1x1x2 2 1 1
+syn-dual-silent held 1x1x1 1 1 3
+syn-dual-silent held_many 2x1x2 1 1 3
+syn-dual-silent go 1x3x1 1 1 1
+syn-dual-silent full 1x1x1 1 1 10
+syn-dual-silent advanced 2x1x2 1 1 10
+syn-dual-silent tail 1x3x1 1 5 10
+syn-contest-distinct one 1x1x1 1 0 1
+syn-contest-distinct four 2x2x1 1 0 1
+syn-contest-distinct middle 1x1x2 2 1 1
+syn-contest-distinct held 1x1x1 1 1 3
+syn-contest-distinct held_many 2x1x2 1 1 3
+syn-contest-distinct go 1x3x1 1 1 1
+syn-contest-distinct full 1x1x1 1 1 10
+syn-contest-distinct advanced 2x1x2 1 1 10
+syn-contest-distinct tail 1x3x1 1 5 10
+syn-contest-shared one 1x1x1 1 0 1
+syn-contest-shared four 2x2x1 1 0 1
+syn-contest-shared middle 1x1x2 2 1 1
+syn-contest-shared held 1x1x1 1 1 3
+syn-contest-shared held_many 2x1x2 1 1 3
+syn-contest-shared go 1x3x1 1 1 1
+syn-contest-shared full 1x1x1 1 1 10
+syn-contest-shared advanced 2x1x2 1 1 10
+syn-contest-shared tail 1x3x1 1 5 10
+syn-contest-bond one 1x1x1 1 0 1
+syn-contest-bond four 2x2x1 1 0 1
+syn-contest-bond middle 1x1x2 2 1 1
+syn-contest-bond held 1x1x1 1 1 3
+syn-contest-bond held_many 2x1x2 1 1 3
+syn-contest-bond go 1x3x1 1 1 1
+syn-contest-bond full 1x1x1 1 1 10
+syn-contest-bond advanced 2x1x2 1 1 10
+syn-contest-bond tail 1x3x1 1 5 10
+syn-contest-silent one 1x1x1 1 0 1
+syn-contest-silent four 2x2x1 1 0 1
+syn-contest-silent middle 1x1x2 2 1 1
+syn-contest-silent held 1x1x1 1 1 3
+syn-contest-silent held_many 2x1x2 1 1 3
+syn-contest-silent go 1x3x1 1 1 1
+syn-contest-silent full 1x1x1 1 1 10
+syn-contest-silent advanced 2x1x2 1 1 10
+syn-contest-silent tail 1x3x1 1 5 10
+syn-adapter-distinct one 1x1x1 1 0 1
+syn-adapter-distinct four 2x2x1 1 0 1
+syn-adapter-distinct middle 1x1x2 2 1 1
+syn-adapter-distinct held 1x1x1 1 1 3
+syn-adapter-distinct held_many 2x1x2 1 1 3
+syn-adapter-distinct go 1x3x1 1 1 1
+syn-adapter-distinct full 1x1x1 1 1 10
+syn-adapter-distinct advanced 2x1x2 1 1 10
+syn-adapter-distinct tail 1x3x1 1 5 10
+syn-adapter-shared one 1x1x1 1 0 1
+syn-adapter-shared four 2x2x1 1 0 1
+syn-adapter-shared middle 1x1x2 2 1 1
+syn-adapter-shared held 1x1x1 1 1 3
+syn-adapter-shared held_many 2x1x2 1 1 3
+syn-adapter-shared go 1x3x1 1 1 1
+syn-adapter-shared full 1x1x1 1 1 10
+syn-adapter-shared advanced 2x1x2 1 1 10
+syn-adapter-shared tail 1x3x1 1 5 10
+syn-adapter-bond one 1x1x1 1 0 1
+syn-adapter-bond four 2x2x1 1 0 1
+syn-adapter-bond middle 1x1x2 2 1 1
+syn-adapter-bond held 1x1x1 1 1 3
+syn-adapter-bond held_many 2x1x2 1 1 3
+syn-adapter-bond go 1x3x1 1 1 1
+syn-adapter-bond full 1x1x1 1 1 10
+syn-adapter-bond advanced 2x1x2 1 1 10
+syn-adapter-bond tail 1x3x1 1 5 10
+syn-adapter-silent one 1x1x1 1 0 1
+syn-adapter-silent four 2x2x1 1 0 1
+syn-adapter-silent middle 1x1x2 2 1 1
+syn-adapter-silent held 1x1x1 1 1 3
+syn-adapter-silent held_many 2x1x2 1 1 3
+syn-adapter-silent go 1x3x1 1 1 1
+syn-adapter-silent full 1x1x1 1 1 10
+syn-adapter-silent advanced 2x1x2 1 1 10
+syn-adapter-silent tail 1x3x1 1 5 10
+alt-dual-distinct one 1x1x1 1 0 1
+alt-dual-distinct four 2x2x1 1 0 1
+alt-dual-distinct middle 1x1x2 2 1 1
+alt-dual-distinct held 1x1x1 1 1 3
+alt-dual-distinct held_many 2x1x2 1 1 3
+alt-dual-distinct go 1x3x1 1 1 1
+alt-dual-distinct full 1x1x1 1 1 10
+alt-dual-distinct advanced 2x1x2 1 1 10
+alt-dual-distinct tail 1x3x1 1 5 10
+alt-dual-shared one 1x1x1 1 0 1
+alt-dual-shared four 2x2x1 1 0 1
+alt-dual-shared middle 1x1x2 2 1 1
+alt-dual-shared held 1x1x1 1 1 3
+alt-dual-shared held_many 2x1x2 1 1 3
+alt-dual-shared go 1x3x1 1 1 1
+alt-dual-shared full 1x1x1 1 1 10
+alt-dual-shared advanced 2x1x2 1 1 10
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust/pbs/domain_plane.py", line 181, in <module>
+    compare(item, out, steps)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust/pbs/domain_plane.py", line 128, in compare
+    dest, ranks = run(folder, start, end, part, shape, threads, parent,
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/source/rust/pbs/domain_assemblies.py", line 87, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n049:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '4', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/alt-dual-shared/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '2x1x2', '--until', '10', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/alt-dual-shared/advanced'), '-r', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/alt-dual-shared/go/restart-1/manifest'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/alt-dual-shared/middle.inp'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351241.bcm11/alt-dual-shared/active.inp'), '--rebalance-hierarchical', '2']' returned non-zero exit status 1.
+exit=1

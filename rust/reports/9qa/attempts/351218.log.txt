@@ -1,0 +1,150 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 29.24s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.93s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.44s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+switch-together-distinct one 1x1x1 1 0 1
+switch-together-distinct four 2x2x1 1 0 1
+switch-together-distinct hold 1x1x2 2 1 1
+switch-together-distinct batch1 1x3x1 1 1 1
+switch-together-distinct ready 1x2x1 2 1 1
+switch-together-distinct full 1x1x1 1 1 10
+switch-together-distinct advanced 2x1x2 1 1 10
+switch-together-distinct tail 1x3x1 1 5 10
+switch-together-distinct held 1x1x1 1 1 3
+switch-together-distinct held_many 2x2x1 1 1 3
+switch-together-distinct insert 1x1x2 2 3 3
+switch-together-distinct late 1x1x1 1 3 10
+switch-together-distinct delayed 1x2x2 1 3 10
+switch-together-shared one 1x1x1 1 0 1
+switch-together-shared four 2x2x1 1 0 1
+switch-together-shared hold 1x1x2 2 1 1
+switch-together-shared batch1 1x3x1 1 1 1
+switch-together-shared ready 1x2x1 2 1 1
+switch-together-shared full 1x1x1 1 1 10
+switch-together-shared advanced 2x1x2 1 1 10
+switch-together-shared tail 1x3x1 1 5 10
+switch-together-shared held 1x1x1 1 1 3
+switch-together-shared held_many 2x2x1 1 1 3
+switch-together-shared insert 1x1x2 2 3 3
+switch-together-shared late 1x1x1 1 3 10
+switch-together-shared delayed 1x2x2 1 3 10
+switch-together-silent one 1x1x1 1 0 1
+switch-together-silent four 2x2x1 1 0 1
+switch-together-silent hold 1x1x2 2 1 1
+switch-together-silent batch1 1x3x1 1 1 1
+switch-together-silent ready 1x2x1 2 1 1
+switch-together-silent full 1x1x1 1 1 10
+switch-together-silent advanced 2x1x2 1 1 10
+switch-together-silent tail 1x3x1 1 5 10
+switch-together-silent held 1x1x1 1 1 3
+switch-together-silent held_many 2x2x1 1 1 3
+switch-together-silent insert 1x1x2 2 3 3
+switch-together-silent late 1x1x1 1 3 10
+switch-together-silent delayed 1x2x2 1 3 10
+switch-split-distinct one 1x1x1 1 0 1
+switch-split-distinct four 2x2x1 1 0 1
+switch-split-distinct hold 1x1x2 2 1 1
+switch-split-distinct batch1 1x3x1 1 1 1
+switch-split-distinct batch2 2x1x1 1 1 1
+switch-split-distinct ready 1x2x1 2 1 1
+switch-split-distinct full 1x1x1 1 1 10
+switch-split-distinct advanced 2x1x2 1 1 10
+switch-split-distinct tail 1x3x1 1 5 10
+switch-split-distinct held 1x1x1 1 1 3
+switch-split-distinct held_many 2x2x1 1 1 3
+switch-split-distinct insert 1x1x2 2 3 3
+switch-split-distinct late 1x1x1 1 3 10
+switch-split-distinct delayed 1x2x2 1 3 10
+switch-split-shared one 1x1x1 1 0 1
+switch-split-shared four 2x2x1 1 0 1
+switch-split-shared hold 1x1x2 2 1 1
+switch-split-shared batch1 1x3x1 1 1 1
+switch-split-shared batch2 2x1x1 1 1 1
+switch-split-shared ready 1x2x1 2 1 1
+switch-split-shared full 1x1x1 1 1 10
+switch-split-shared advanced 2x1x2 1 1 10
+switch-split-shared tail 1x3x1 1 5 10
+switch-split-shared held 1x1x1 1 1 3
+switch-split-shared held_many 2x2x1 1 1 3
+switch-split-shared insert 1x1x2 2 3 3
+switch-split-shared late 1x1x1 1 3 10
+switch-split-shared delayed 1x2x2 1 3 10
+switch-split-silent one 1x1x1 1 0 1
+switch-split-silent four 2x2x1 1 0 1
+switch-split-silent hold 1x1x2 2 1 1
+switch-split-silent batch1 1x3x1 1 1 1
+switch-split-silent batch2 2x1x1 1 1 1
+switch-split-silent ready 1x2x1 2 1 1
+switch-split-silent full 1x1x1 1 1 10
+switch-split-silent advanced 2x1x2 1 1 10
+switch-split-silent tail 1x3x1 1 5 10
+switch-split-silent held 1x1x1 1 1 3
+switch-split-silent held_many 2x2x1 1 1 3
+switch-split-silent insert 1x1x2 2 3 3
+switch-split-silent late 1x1x1 1 3 10
+switch-split-silent delayed 1x2x2 1 3 10
+plane-together-distinct one 1x1x1 1 0 1
+plane-together-distinct four 2x2x1 1 0 1
+plane-together-distinct hold 1x1x2 2 1 1
+plane-together-distinct batch1 1x3x1 1 1 1
+plane-together-distinct ready 1x2x1 2 1 1
+plane-together-distinct full 1x1x1 1 1 10
+plane-together-distinct advanced 2x1x2 1 1 10
+plane-together-distinct tail 1x3x1 1 5 10
+plane-together-distinct held 1x1x1 1 1 3
+plane-together-distinct held_many 2x2x1 1 1 3
+plane-together-distinct insert 1x1x2 2 3 3
+plane-together-distinct late 1x1x1 1 3 10
+plane-together-distinct delayed 1x2x2 1 3 10
+plane-together-shared one 1x1x1 1 0 1
+plane-together-shared four 2x2x1 1 0 1
+plane-together-shared hold 1x1x2 2 1 1
+plane-together-shared batch1 1x3x1 1 1 1
+plane-together-shared ready 1x2x1 2 1 1
+plane-together-shared full 1x1x1 1 1 10
+plane-together-shared advanced 2x1x2 1 1 10
+plane-together-shared tail 1x3x1 1 5 10
+plane-together-shared held 1x1x1 1 1 3
+plane-together-shared held_many 2x2x1 1 1 3
+plane-together-shared insert 1x1x2 2 3 3
+plane-together-shared late 1x1x1 1 3 10
+plane-together-shared delayed 1x2x2 1 3 10
+plane-together-silent one 1x1x1 1 0 1
+plane-together-silent four 2x2x1 1 0 1
+plane-together-silent hold 1x1x2 2 1 1
+plane-together-silent batch1 1x3x1 1 1 1
+plane-together-silent ready 1x2x1 2 1 1
+plane-together-silent full 1x1x1 1 1 10
+plane-together-silent advanced 2x1x2 1 1 10
+plane-together-silent tail 1x3x1 1 5 10
+plane-together-silent held 1x1x1 1 1 3
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust/pbs/domain_plane_add.py", line 103, in <module>
+    compare(*params, out, trace)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust/pbs/domain_plane_add.py", line 45, in compare
+    dest, ranks = run(folder, start, end, part, grid, threads, parent, changes,
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/source/rust/pbs/domain_assemblies.py", line 87, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n050:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '1', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/plane-together-silent/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '1x1x1', '--until', '3', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/plane-together-silent/held'), '-r', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/plane-together-silent/one/restart-1/manifest'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351218.bcm11/plane-together-silent/middle.inp')]' returned non-zero exit status 1.
+exit=1

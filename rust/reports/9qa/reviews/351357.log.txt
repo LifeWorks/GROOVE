@@ -1,0 +1,61 @@
+Review d6eed197c22a3a9d9589d563d463ba1923c3daee 9qa partial
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.150s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+7819e46c3574645f3af935060864472a6c8aa0a5 517 planned jobs
+21 test counts verified from candidate test names
+Review 349322 domain_coupled_resume2 ['additions.tsv'] tests 0 0
+Review 349323 domain_coupled_resume_sphere ['additions.tsv'] tests 0 0
+Review 349357 9is_fixed_workers_retry ['collectives.tsv'] tests 0 0
+Review 349358 9iu_correlated ['calls.tsv'] tests 0 0
+Review 349372 9if_reactions ['steps.tsv', 'timings.tsv'] tests 0 -
+Review 349397 shards ['traffic.tsv'] tests 0 0
+Review 349415 domain_coupled ['coupled.tsv'] tests 0 0
+Review 349430 domain_coupled_pop3 ['birth.tsv'] tests 0 0
+Review 349439 domain_coupled_sphere3 ['birth.tsv'] tests 0 0
+Review 349445 domain_rules ['rules.tsv'] tests 0 0
+Review 349469 domain_output_sparse ['snapshots.tsv'] tests 0 0
+Review 349477 domain_output_rotation ['snapshots.tsv'] tests 0 0
+Review 349479 domain_coupled_resume_axial ['additions.tsv'] tests 0 0
+Review 349483 domain_coupled_resume_axial_bulk ['additions.tsv'] tests 0 0
+Review 349501 domain_rules_sphere_both ['rules.tsv'] tests 0 0
+Review 349508 domain_output_axial_bulk ['snapshots.tsv'] tests 0 0
+Review 349515 domain_output_sphere ['snapshots.tsv'] tests 0 0
+Review 349548 domain_pair_states ['pairs.tsv'] tests 0 0
+Review 349635 domain_output_snapshots ['snapshots.tsv'] tests 0 0
+Review 349648 domain_coupled_resume_combined ['additions.tsv'] tests 0 0
+Review 349653 domain_rules_rotate_one ['rules.tsv'] tests 0 0
+Review 349658 domain_rules_sphere_one ['rules.tsv'] tests 0 0
+Review 349810 domain_rules_rotate_both ['rules.tsv'] tests 0 0
+Review 349878 domain_coupled_resume_flat ['additions.tsv'] tests 0 0
+Review 349883 domain_catalytic_box ['catalytic.tsv'] tests 0 0
+Review 349893 domain_catalytic_sphere ['catalytic.tsv'] tests 0 0
+Review 350079 domain_removal_rates_box ['removal_rates.tsv'] tests 0 0
+Review 350088 domain_removal_rates_sphere ['removal_rates.tsv'] tests 0 0
+Review 350099 9hv_domain_partners_box ['partners.tsv'] tests 0 -
+Review 350121 9hv_domain_partners_sphere ['partners.tsv'] tests 0 -
+Review 350340 9ic_planar_a ['catalytic.tsv'] tests 0 -
+Review 350585 9ic_planar_b ['catalytic.tsv'] tests 0 -
+Review 350596 9ic_planar_ab ['catalytic.tsv'] tests 0 -
+Review 351218 9ma_review_stop ['exit', 'domain_plane_add.tsv', 'plane_add_events.tsv'] tests 0 0
+329 finished, 502 tables, 34 changed outcomes, 13 nonzero receipts
+176 new or updated tables, 48 different from 9ig
+71 interrupted launches, 148 artifacts, 47 partial tables
+349372 reactive scaling, 420 profile rows
+349357 rigid profile verified, 4 raw tables, 12 series
+349358 balance profile verified, 3 raw tables, 10 series
+exit=0
