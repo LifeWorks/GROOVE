@@ -1,0 +1,15 @@
+Testing 4f27666d0d69be98742e65030e17cdfe6bfa1da4
+Driver 48adda0a577eb60b85eee5a676376e33e6e48719
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Track C 363150.bcm11 and track D 363151.bcm11
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/363454.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.36s
+C history-11-rate-first {'xyz': 6, 'counts': 7, 'rng': 7}
+C history-11-add-first {'xyz': 6, 'counts': 7, 'rng': 7}
+C release-11-rate-first {'xyz': 7, 'rng': 8}
+C release-11-add-first {'xyz': 7, 'rng': 8}
+D release-19-rate-first {'xyz': 10}
+D release-19-add-first {'xyz': 10}
+42 frame comparisons and import controls
+exit=0

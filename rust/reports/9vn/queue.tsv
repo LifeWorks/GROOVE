@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+363454	localize	zeke	rust/pbs/resident_track_review.pbs	REVISION=4f27666d0d69be98742e65030e17cdfe6bfa1da4,DRIVER=48adda0a577eb60b85eee5a676376e33e6e48719,C_TRACK_JOB=363150.bcm11,D_TRACK_JOB=363151.bcm11
