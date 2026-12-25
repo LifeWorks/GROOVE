@@ -473,7 +473,9 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 保留 #345 的首次失败，当前 9lv 使用 `800fc662` 的驱动和同一求解器。
 347296、347297 已通过[两种速率的域输出与切分点核对](reports/9lv/README.md)。
 [复跑命令](TESTING.md#distributed-membrane-trajectories)包含完整版本。
-继续 347328，[9lw](reports/9lw/protocol.md) 方案固定在 `07c3f5ae`。
+347328 已完成，[9lw](reports/9lw/README.md) 的十项区间均通过。
+[复跑](TESTING.md#paired-membrane-ensemble)固定
+`9c0b188bb32d418d3803235898175b475b7801fc`。后续继续 I05 的显式膜催化模板追加。
 
 ## 维护前记录
 

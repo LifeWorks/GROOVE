@@ -337,6 +337,11 @@ observations. Retain both rates, including the immediate second edit.
 [9lw](reports/9lw/protocol.md) fixes ten paired endpoints before the
 localization experiment. Keep the #208 result separate.
 
+[9lw](reports/9lw/README.md) passes all ten intervals on 16,384
+paired seeds and retains exact samples across three layouts. Next
+extend the explicit plane restart path to newly declared catalysts,
+including a parent with a converted site and a pending survival.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

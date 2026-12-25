@@ -7243,3 +7243,19 @@ qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PLANE=1,PLANE_EDIT=slow r
 qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PLANE=1,PLANE_EDIT=stop rust/pbs/domain_assemblies.pbs
 python3 -B rust/reports/9lv/check.py | diff -u rust/reports/9lv/summary.tsv -
 ```
+
+## Paired membrane ensemble
+
+Choose a four-core MPI queue. Use the [registered settings](reports/9lw/protocol.md)
+and recheck the [10 intervals](reports/9lw/intervals.tsv) on PBS.
+The script compares all three sample files before running the analysis.
+Retain any failed comparison.
+
+```bash
+solver=9c0b188bb32d418d3803235898175b475b7801fc
+qsub -q "$Q" -v REVISION=$solver,REGION_LOCALIZATION=1 rust/pbs/domain_transfer.pbs
+```
+
+Compare the job's `metrics.tsv.gz` and `intervals.tsv` against
+[9lw](reports/9lw/README.md). The default transfer study uses
+the independent [9ll](reports/9ll/README.md) protocol.

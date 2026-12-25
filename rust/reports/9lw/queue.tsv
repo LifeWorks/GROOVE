@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+347328	localization	craven	rust/pbs/domain_transfer.pbs	REVISION=9c0b188bb32d418d3803235898175b475b7801fc,REGION_LOCALIZATION=1
