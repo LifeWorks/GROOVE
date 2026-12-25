@@ -314,6 +314,52 @@ fn reflect_join(groups: &mut [Group; 2], size: Vec3) -> Result<()> {
     Ok(())
 }
 
+// The two soluble reactants share a translation. The second wall test
+// sees the first proposal. For a remaining protrusion the serial span
+// check translates the whole pair to the wall without another bounce.
+fn reflect_spherical_join(
+    groups: &mut [Group; 2],
+    model: &crate::Model,
+    radius: f64,
+) -> Result<()> {
+    fn furthest(groups: &[Group], shift: Vec3) -> (f64, Vec3) {
+        let mut far = (0., [0.; 3]);
+        for (_, p) in groups.iter().flat_map(|g| &g.members) {
+            let center = add(p.center, shift);
+            for offset in std::iter::once([0.; 3]).chain(p.offsets.iter().copied()) {
+                let point = add(center, offset);
+                let r = dot(point, point).sqrt();
+                if r > far.0 {
+                    far = (r, point);
+                }
+            }
+        }
+        far
+    }
+    let body = Body::properties(groups.iter().flat_map(|g| &g.members).map(|(_, p)| {
+        let t = &model.templates[p.kind];
+        (p.center, t.mass, t.d, t.dr)
+    }))?;
+    if furthest(groups, body.center.map(|x| -x)).0 > radius {
+        return Err("joined component spans the sphere".into());
+    }
+    let mut shift = [0.; 3];
+    for group in groups.iter() {
+        let (r, point) = furthest(std::slice::from_ref(group), shift);
+        if r > radius {
+            shift = point.map(|x| x * (-2. * (r - radius) / r));
+        }
+    }
+    let (r, point) = furthest(groups, shift);
+    if r > radius {
+        shift = add(shift, point.map(|x| x * ((radius - r) / r)));
+    }
+    for (_, p) in groups.iter_mut().flat_map(|g| &mut g.members) {
+        p.center = add(p.center, shift);
+    }
+    Ok(())
+}
+
 // Restore the anchored group's original axis after the relative rotations.
 // Share the remaining azimuthal displacement around the contact midpoint.
 fn orient_on_surface(
@@ -1093,6 +1139,12 @@ impl Simulation<'_> {
                     *p = next;
                 }
             }
+        } else if let Some(limit) = self
+            .model
+            .sphere_radius()
+            .filter(|_| self.model.spatial_bulk_assembly())
+        {
+            reflect_spherical_join(&mut groups, self.model, limit)?;
         } else if state_change
             || (self.model.surface_network()
                 || (self.model.fixed_bulk_assembly() && self.model.sphere_radius().is_none()))
