@@ -256,7 +256,7 @@ impl<'a> Dynamics<'a> {
             stateful,
             saved,
             active.is_some(),
-            model.before_add.is_some(),
+            model.point_batches().next().is_some(),
             model.point_transitions(),
         );
         if manifest != format!("NRDM{version}") {

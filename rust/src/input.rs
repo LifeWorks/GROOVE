@@ -1201,6 +1201,7 @@ impl Model {
     /// A release-coupled point or rigid pair accepts `kcat` on the pair
     /// and a separate `rate` on the existing free transition.
     /// Added point partners may refer to a parent's action by label.
+    /// Existing bulk and planar points can gain new binding products.
     /// Added soluble rigid partners can reuse a labeled parent state change.
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
@@ -1230,7 +1231,9 @@ impl Model {
             // The first declaration of a new product needs its geometry.
             // Later conditions may reuse it within this batch. A rate-only
             // file must still name existing reactions.
-            let new_resident_rules = model.editable_bulk_assembly()
+            let resident_points =
+                model.rules.pair.is_some() && !model.templates.iter().any(|t| t.fiber);
+            let new_resident_rules = (model.editable_bulk_assembly() || resident_points)
                 && extra
                     .reactions
                     .iter()
@@ -1256,6 +1259,16 @@ impl Model {
             };
         }
         Ok(model)
+    }
+
+    // Only a batch declaring templates reserves IDs. Binding additions
+    // have a distinct writer but may occur arbitrarily often between births.
+    pub(crate) fn point_batches(&self) -> impl Iterator<Item = std::ops::Range<usize>> + '_ {
+        std::iter::successors(Some(self), |m| m.before_add.as_deref()).filter_map(|m| {
+            let parent = m.before_add.as_deref()?;
+            let kinds = parent.templates.len()..m.templates.len();
+            (!kinds.is_empty()).then_some(kinds)
+        })
     }
 
     pub(crate) fn point_writer_ids(&self) -> Vec<u64> {
@@ -1399,7 +1412,14 @@ impl Model {
         if base.sphere_radius().is_some() {
             Self::check_sphere_pairs(&pair, base.size[0])?;
         }
-        if pair.entries[parent.entries.len()..]
+        let new = &pair.entries[parent.entries.len()..];
+        if templates.len() == base.templates.len() {
+            // Each new binding adds a distinct serial product. Contacts
+            // without a product need a different writer discriminator.
+            if new.is_empty() || new.iter().any(|r| r.state_product.is_some()) {
+                return Err("expected new point binding products".into());
+            }
+        } else if new
             .iter()
             .any(|rule| rule.reactants.iter().all(|p| p.kind < base.templates.len()))
             || pair

@@ -534,10 +534,17 @@ impl<'a> Simulation<'a> {
         if matches!(mode, ImportMode::PointOrigin(_)) && types != model.templates.len() {
             return Err("serial point types disagree with --cpp-stage".into());
         }
-        let earlier = if model.rules.pair.is_some() {
-            // A point rate edit saves an earlier rule table with the
-            // same types. Only a batch actually changes the type count.
+        let earlier = if let Some(pair) = &model.rules.pair {
+            // A new binding between existing types increases the product
+            // count. A rate change leaves both counts unchanged.
             types < model.templates.len()
+                || (types == model.templates.len()
+                    && model
+                        .before_add
+                        .as_ref()
+                        .is_some_and(|p| p.templates.len() == types)
+                    && index(parameter("numTotalSpecies")?)?
+                        < model.serial_species_count() + pair.serial_products())
         } else {
             writer.map_or(types < model.templates.len(), |id| id != model.fingerprint)
         };

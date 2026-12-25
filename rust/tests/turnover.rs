@@ -1026,3 +1026,55 @@ fn point_coupled_removal_edits_keep_release_and_free_sink_separate() {
         }
     }
 }
+
+#[test]
+fn resident_point_products_do_not_reserve_ids_between_template_batches() {
+    let tmp = case("bound_parent");
+    tmp.replace(
+        "short.inp",
+        "end reactions",
+        "RNA(a) -> NULL\nrate = 1e9\nend reactions",
+    );
+    let base = Model::load(tmp.input()).unwrap();
+    let mut parent =
+        Simulation::with_coordinates(&base, 123, Path::new(BASE).join("bound_parent.txt")).unwrap();
+    let initial = tmp.0.join("initial");
+    parent.run_to_with_cpp(4, &initial).unwrap();
+    let c = extra_type(&tmp, "C");
+    let d = extra_type(&tmp, "D");
+    let product = |a: &str, b: &str| {
+        let path = tmp.0.join(format!("{a}{b}.inp"));
+        fs::write(&path,format!("start reactions\n{a}(r) + {b}(r) <-> {a}(r!1).{b}(r!1)\nonRate3Dka=10\noffRatekb=1\nsigma=2\nend reactions\n")).unwrap();
+        path
+    };
+    let rc = product("R", "C");
+    let cd = product("C", "D");
+    let first = Model::load_with_additions(tmp.input(), &[&c, &rc]).unwrap();
+    let mut middle = Simulation::restore(&first, initial.join("restart.rsdat")).unwrap();
+    assert!(middle
+        .particle_ids()
+        .map(|p| p.0)
+        .eq(parent.particle_ids().map(|p| p.0).chain([5, 6])));
+    let cut = tmp.0.join("cut");
+    middle.run_to_with_cpp(6, &cut).unwrap();
+    let all = Model::load_with_additions(tmp.input(), &[&c, &rc, &d, &cd]).unwrap();
+    let mut end = Simulation::restore(&all, cut.join("restart.rsdat")).unwrap();
+    assert!(end
+        .particle_ids()
+        .map(|p| p.0)
+        .eq(middle.particle_ids().map(|p| p.0).chain([9, 10])));
+    let mut serial =
+        Simulation::import_cpp_with_rng(&all, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    let final_cut = tmp.0.join("expanded");
+    end.run_to_with_cpp(6, &final_cut).unwrap();
+    let mut resume = Simulation::restore(&all, final_cut.join("restart.rsdat")).unwrap();
+    for _ in 6..10 {
+        end.step().unwrap();
+        resume.step().unwrap();
+        serial.step().unwrap();
+        assert!(end.snapshot() == resume.snapshot());
+        assert!(end.particle_ids().eq(serial.particle_ids()));
+        assert!(end.links().eq(serial.links()));
+    }
+}

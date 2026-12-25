@@ -100,16 +100,11 @@ pub(super) struct Ranges {
 
 impl Ranges {
     pub(super) fn read(model: &Model, starts: &[u64], gaps: bool) -> Result<Self> {
-        let mut batch = Vec::new();
-        let mut earlier = model;
-        while let Some(parent) = earlier.before_add.as_deref() {
-            batch.push(parent.templates.len());
-            earlier = parent;
-        }
+        let batch: Vec<_> = model.point_batches().map(|r| r.start).collect();
         if starts.len() != batch.len() {
             return Err("wrong number of point additions".into());
         }
-        let original = earlier.templates.len();
+        let original = batch.last().copied().unwrap_or(model.templates.len());
         let mut batches = batch.into_iter().rev().zip(starts).peekable();
         let mut next = 0u64;
         let mut ids = Vec::new();

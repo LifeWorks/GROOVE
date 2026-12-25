@@ -78,15 +78,15 @@ impl Simulation<'_> {
         let mut first = 0u64;
         // Births can precede an addition or fall between two additions.
         // Each added block has fixed counts and consecutive fresh IDs.
-        let mut batches = Vec::new();
-        let mut original = self.model;
-        if !rules.population.births.is_empty() {
-            while let Some(parent) = original.before_add.as_deref() {
-                batches.push(parent.templates.len()..original.templates.len());
-                original = parent;
-            }
-        }
-        for (kind, t) in original.templates.iter().enumerate() {
+        let batches = if rules.population.births.is_empty() {
+            Vec::new()
+        } else {
+            self.model.point_batches().collect::<Vec<_>>()
+        };
+        let original = batches
+            .last()
+            .map_or(self.model.templates.len(), |r| r.start);
+        for (kind, t) in self.model.templates[..original].iter().enumerate() {
             let end = first
                 .checked_add(t.copies as u64)
                 .ok_or("invalid population size")?;

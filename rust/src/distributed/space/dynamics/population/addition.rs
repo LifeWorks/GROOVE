@@ -54,7 +54,9 @@ impl<'a> Dynamics<'a> {
             self.model.templates.iter().map(|t| t.copies as u64).sum()
         };
         let end = first.checked_add(n).ok_or("point ID exhaustion")?;
-        self.additions.push(first);
+        if !extra.is_empty() {
+            self.additions.push(first);
+        }
         self.history_rates = self.history_rates.extend(self.model, model)?;
         let mut clocks = 0;
         if model.point_transitions() {
@@ -89,6 +91,33 @@ impl<'a> Dynamics<'a> {
             for g in domain.owned.values_mut() {
                 g.states.resize(g.members.len(), 0);
             }
+        }
+
+        if extra.is_empty() {
+            // A new product can enlarge the halo. No particle is placed
+            // or moved. Like the serial reader, reject an already
+            // overlapping pair of free sites under the new rules.
+            domain.refresh(team)?;
+            let conflict = domain
+                .contacts(model.workers.as_deref())?
+                .into_iter()
+                .any(|c| {
+                    let a = domain.sites[&c.a.particle.0];
+                    let b = domain.sites[&c.b.particle.0];
+                    a.free
+                        && b.free
+                        && rules
+                            .contact(a, b)
+                            .is_some_and(|r| r.kernel.overlaps(c.distance))
+                });
+            if team
+                .gather(&[u8::from(conflict)])?
+                .iter()
+                .any(|flag| flag == &[1])
+            {
+                return Err("overlapping free pair".into());
+            }
+            return Ok(self);
         }
 
         // Each template group starts with its prescribed state. Assign

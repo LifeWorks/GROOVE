@@ -1085,3 +1085,103 @@ fn interleaved_coupled_actions_keep_native_order_across_rate_files() {
         }
     }
 }
+
+#[test]
+fn resident_products_gain_a_point_contact_without_moving_the_parent() {
+    for sphere in [false, true] {
+        let tmp = case("pair", "history");
+        if sphere {
+            tmp.replace(
+                "short.inp",
+                "WaterBox = [939.993,939.993,939.993]",
+                "isSphere = true\nsphereR = 200",
+            );
+        }
+        for kind in ["C", "D"] {
+            let text = fs::read_to_string(tmp.0.join("R.mol"))
+                .unwrap()
+                .replace("Name    = R", &format!("Name    = {kind}"));
+            fs::write(tmp.0.join(format!("{kind}.mol")), text).unwrap();
+        }
+        tmp.replace(
+            "short.inp",
+            "end molecules",
+            "    C : 1\n    D : 1\nend molecules",
+        );
+        let coords = tmp.0.join("contact.txt");
+        let extra = "ATOM      3 COM    C     3      -1.000  40.000   0.000
+ATOM      4 COM    D     4       1.000  40.000   0.000\n";
+        fs::write(
+            &coords,
+            format!(
+                "{}\n{extra}",
+                fs::read_to_string(&coords).unwrap().trim_end()
+            ),
+        )
+        .unwrap();
+        let source = "C(r) + D(r) <-> C(r!1).D(r!1)\nonRate3Dka = 1e10\noffRatekb = 0\nsigma = 2";
+        let add = tmp.0.join("resident.inp");
+        fs::write(&add, format!("start reactions\n{source}\nend reactions\n")).unwrap();
+        let base = Model::load(tmp.input()).unwrap();
+        let model = Model::load_with_add(tmp.input(), &add).unwrap();
+        assert!(Model::load_with_additions(tmp.input(), &[&add, &add]).is_err());
+        let mut untouched = Simulation::with_coordinates(&base, 123, &coords).unwrap();
+        let parent = tmp.0.join("parent");
+        untouched.run_to_with_cpp(0, &parent).unwrap();
+        let mut changed = Simulation::restore(&model, parent.join("restart.rsdat")).unwrap();
+        assert!(untouched.typed_centers().eq(changed.typed_centers()));
+        let mut serial = Simulation::import_cpp_with_rng(
+            &model,
+            parent.join("restart.dat"),
+            parent.join("rng_state"),
+        )
+        .unwrap();
+        tmp.replace(
+            "short.inp",
+            "end reactions",
+            &format!("{source}\nend reactions"),
+        );
+        let full = Model::load(tmp.input()).unwrap();
+        let mut reference = Simulation::with_coordinates(&full, 123, &coords).unwrap();
+        for _ in 0..8 {
+            reference.step().unwrap();
+            changed.step().unwrap();
+            serial.step().unwrap();
+            assert!(changed.links().any(|(a, b)| (a.0, b.0) == (2, 3)));
+            assert!(changed.snapshot() == serial.snapshot());
+            assert!(changed.typed_centers().eq(reference.typed_centers()));
+            assert!(changed.links().eq(reference.links()));
+        }
+    }
+}
+
+#[test]
+fn point_resident_edits_preserve_preceding_rate_history() {
+    for mode in ["history", "release"] {
+        let tmp = case("pair", mode);
+        let base = parent(&tmp);
+        let path = tmp.0.join("parent");
+        let mut old = Simulation::restore(&base, &path).unwrap();
+        let serial = tmp.0.join("serial");
+        old.run_to_with_cpp(1, &serial).unwrap();
+        let rates = tmp.0.join("rates.inp");
+        let add = tmp.0.join("resident.inp");
+        fs::write(&add,"start reactions\nA(a) + A(a) <-> A(a!1).A(a!1)\nonRate3Dka=4\noffRatekb=7\nsigma=2\nend reactions\n").unwrap();
+        let current = Model::load_with_additions(tmp.input(), &[&rates, &add, &rates]).unwrap();
+        let mut direct = Simulation::restore(&current, &path).unwrap();
+        let start = tmp.0.join("prefix");
+        direct.run_to_with_cpp(1, &start).unwrap();
+        let mut staged = Simulation::restore(&current, start.join("restart.rsdat")).unwrap();
+        let mut imports = [&serial, &start].map(|p| {
+            Simulation::import_cpp_with_rng(&current, p.join("restart.dat"), p.join("rng_state"))
+                .unwrap()
+        });
+        for _ in 1..=6 {
+            direct.step().unwrap();
+            for other in imports.iter_mut().chain([&mut staged]) {
+                other.step().unwrap();
+                assert!(direct.snapshot() == other.snapshot());
+            }
+        }
+    }
+}

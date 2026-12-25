@@ -677,7 +677,9 @@ impl<'a> Simulation<'a> {
             order.extend(old..count);
             self.sites.point_slots.restore(order)?;
         }
-        self.place_added_points(pair, old)?;
+        if first < model.templates.len() {
+            self.place_added_points(pair, old)?;
+        }
         if model.before_rates.is_some() && pair.contact_switches() {
             self.retire_disabled_contacts(None);
         }

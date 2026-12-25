@@ -41,13 +41,11 @@ impl Prepared {
         // Every added kind has fixed members. Births between additions
         // can leave gaps, so recover the actual first ID of each batch.
         let mut additions = Vec::new();
-        for parent in
-            std::iter::successors(model.before_add.as_deref(), |p| p.before_add.as_deref())
-        {
+        for batch in model.point_batches() {
             let first = source
                 .particles
                 .iter()
-                .find(|p| p.kind == parent.templates.len())
+                .find(|p| p.kind == batch.start)
                 .ok_or("missing added point kind at origin")?;
             additions.push(first.id.0);
         }
@@ -302,10 +300,8 @@ impl<'a> Dynamics<'a> {
             saved
         };
         let mut additions = Vec::new();
-        let mut prefix = base.before_add.as_deref();
-        while let Some(parent) = prefix {
+        for _ in base.point_batches() {
             additions.push(take(&mut metadata)?);
-            prefix = parent.before_add.as_deref();
         }
         let mut prepared = prepared?;
         if team.rank() != 0 {
