@@ -470,9 +470,6 @@ impl<'a> Dynamics<'a> {
                 }
             }
         }
-        if rules.0.contact_switches() {
-            switches::retire(d, team, &accepted)?;
-        }
         Ok(accepted)
     }
 
@@ -541,13 +538,19 @@ impl<'a> Dynamics<'a> {
         original: &BTreeMap<u64, Group>,
         splits: &mut BTreeMap<u64, u64>,
         switches: &Switches<'_>,
+        votes: &BTreeMap<u64, u64>,
     ) -> Result<()> {
         let d = &mut self.domain;
         let mut restored = BTreeSet::new();
+        let mut occupied = BTreeSet::new();
         for retry in
             1..=12 + team.size() + self.model.templates.iter().map(|t| t.copies).sum::<usize>()
         {
-            d.halo(team)?;
+            if retry == 1 {
+                occupied = d.halo_with_votes(team, votes.keys().copied())?;
+            } else {
+                d.halo(team)?;
+            }
             let mut conflicts = BTreeSet::new();
             let mut mail = Mail::new();
             for c in d.contacts(self.model.workers.as_deref())? {
@@ -582,6 +585,17 @@ impl<'a> Dynamics<'a> {
                 .iter()
                 .all(|v| v == &[0])
             {
+                // A retry may have restored a pre-move group, so prune
+                // after convergence and before reassigning any owners.
+                if !occupied.is_empty() {
+                    for (id, g) in &mut d.owned {
+                        g.history.retain(|peer, _| match votes.get(id) {
+                            // A contact change can retain its own pair.
+                            Some(chosen) => chosen == peer,
+                            None => !occupied.contains(peer),
+                        });
+                    }
+                }
                 return Ok(());
             }
             if rules.0.contact_switches() {
@@ -737,7 +751,7 @@ impl<'a> Dynamics<'a> {
             d.owned.insert(g.id(), g);
         }
         if let Some(rules) = self.rules {
-            self.resolve(team, rules, &original, &mut splits, &switches)?;
+            self.resolve(team, rules, &original, &mut splits, &switches, &votes)?;
             if self.population.is_some()
                 && rules.0.entries.iter().any(|entry| {
                     entry

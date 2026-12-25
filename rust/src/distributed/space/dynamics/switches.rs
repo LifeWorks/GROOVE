@@ -44,38 +44,6 @@ struct Contact {
     source: usize,
 }
 
-// A participant in an accepted pair cannot carry survival from any
-// third point. Notify the same neighbors as the pre-move halo.
-pub(super) fn retire(
-    d: &mut Domain,
-    team: &mut dyn Exchange,
-    accepted: &BTreeMap<u64, u64>,
-) -> Result<()> {
-    let mut occupied = BTreeSet::new();
-    let mut mail = Mail::new();
-    for &id in accepted.keys() {
-        occupied.insert(id);
-        d.grid.visit(d.sites[&id].point.position, d.radius, |dst| {
-            if dst != d.rank {
-                send(&mut mail, dst, &[id]);
-            }
-        });
-    }
-    for (_, packet) in team.neighbors(mail.into_iter().collect())? {
-        let mut data = &packet[..];
-        while !data.is_empty() {
-            occupied.insert(take(&mut data)?);
-        }
-    }
-    for (id, g) in &mut d.owned {
-        g.history.retain(|peer, _| match accepted.get(id) {
-            Some(chosen) => chosen == peer,
-            None => !occupied.contains(peer),
-        });
-    }
-    Ok(())
-}
-
 impl<'a> Switches<'a> {
     pub(super) fn with_frozen(frozen: BTreeSet<u64>) -> Self {
         Self {

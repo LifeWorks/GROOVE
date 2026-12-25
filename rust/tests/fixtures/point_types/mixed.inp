@@ -1,0 +1,44 @@
+start parameters
+    nItr=25
+    timeStep=0.1
+    timeWrite=1
+    trajWrite=1
+    restartWrite=8
+    assocDissocWrite=true
+    bondedComplexWrite=4
+end parameters
+start boundaries
+    WaterBox=[40,40,40]
+end boundaries
+start molecules
+    A:2(x~L),2(x~H)
+    B:4
+end molecules
+start reactions
+    B(x) + A(x~L) <-> B(x!1).A(x~L!1)
+    onRate3Dka=1e8
+    offRatekb=7000000000
+    kcat=3000000000
+    sigma=1
+    coupledRxnLabel=changeL
+    observeLabel=pairs
+
+    A(x~L) -> A(x~H)
+    rate=3000000
+    rxnLabel=changeL
+    observeLabel=edits
+
+    A(x~H) + B(x) <-> A(x~H!1).B(x!1)
+    onRate3Dka=1e8
+    offRatekb=3500000000
+    kcat=6500000000
+    sigma=1.5
+    coupledRxnLabel=changeH
+    observeLabel=pairs
+
+    A(x~H) -> A(x~L)
+    rate=1000000
+    rxnLabel=changeH
+    observeLabel=edits
+
+end reactions

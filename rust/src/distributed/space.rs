@@ -406,8 +406,34 @@ impl Domain {
         self.halo(team)
     }
     fn halo(&mut self, team: &mut dyn Exchange) -> Result<()> {
-        self.sites.clear();
+        self.halo_with_votes(team, std::iter::empty()).map(drop)
+    }
+
+    // On the first trial, report each mutually selected endpoint to
+    // the ranks that saw it *before* motion. Its new position may lie
+    // outside their halos, or its new owner may be on another rank.
+    fn halo_with_votes(
+        &mut self,
+        team: &mut dyn Exchange,
+        selected: impl Iterator<Item = u64>,
+    ) -> Result<BTreeSet<u64>> {
+        // A regular site uses bits 0 (free) and 1 (state). A selection
+        // is just an ID and this tag, in the same neighbor exchange.
+        const SELECTED: u8 = 4;
+        let mut occupied = BTreeSet::new();
         let mut mail = Mail::new();
+        for id in selected {
+            occupied.insert(id);
+            self.grid
+                .visit(self.sites[&id].point.position, self.radius, |dst| {
+                    if dst != self.rank {
+                        let out = mail.entry(dst).or_default();
+                        put(out, id);
+                        out.push(SELECTED);
+                    }
+                });
+        }
+        self.sites.clear();
         let mut ids = BTreeSet::new();
         for g in self.owned.values() {
             for (index, &point) in g.members.iter().enumerate() {
@@ -445,6 +471,10 @@ impl Domain {
                 let body = take(&mut data)?;
                 let (&flag, tail) = data.split_first().ok_or("missing occupancy")?;
                 data = tail;
+                if flag == SELECTED {
+                    occupied.insert(body);
+                    continue;
+                }
                 let free = flag & 1 == 1;
                 let point = Member::unpack(&mut data)?;
                 let state = if flag & 2 == 0 {
@@ -472,7 +502,7 @@ impl Domain {
             }
         }
         self.current = true;
-        Ok(())
+        Ok(occupied)
     }
     pub fn contacts(&self, pool: Option<&dyn Workers>) -> Result<Vec<Contact>> {
         if !self.current {

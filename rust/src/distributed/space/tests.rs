@@ -93,3 +93,94 @@ fn imported_network_histories_stay_with_the_lower_id_before_the_first_move() {
         assert_eq!(old.peer_state, sim.particles[sim.slot(b)].states[0]);
     }
 }
+
+#[test]
+fn a_new_dimer_retires_the_captured_peers_other_encounters() {
+    // The mixed case of rank_state.py, seed 1, imported at step one (#396).
+    let dir = Path::new("tests/fixtures/point_types");
+    let model = Model::load(dir.join("mixed.inp")).unwrap();
+    let mut sim = crate::Simulation::with_coordinates(&model, 1, dir.join("mixed.txt")).unwrap();
+    sim.step().unwrap();
+    let mut state = Dynamics::from_simulation(&model, [1; 3], &mut One, 1, Some(&sim)).unwrap();
+    for t in 2..=10 {
+        state.advance(&mut One).unwrap();
+        let d = state.domain();
+        if t == 5 {
+            assert_eq!(d.owned[&0].members[1].id, 4);
+            assert_eq!(
+                d.owned[&1].history.keys().copied().collect::<Vec<_>>(),
+                [5, 6, 7]
+            );
+            assert_eq!(d.owned.values().map(|g| g.history.len()).sum::<usize>(), 8);
+        }
+        for g in d.owned() {
+            for &peer in g.history.keys() {
+                assert!(
+                    d.sites[&g.id()].free && d.sites[&peer].free,
+                    "step {t}: {}-{peer}",
+                    g.id()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn selected_site_outside_the_trial_halo_still_notifies_its_old_neighbor() {
+    #[derive(Default)]
+    struct Peer {
+        rank: usize,
+        calls: usize,
+        packet: Vec<u8>,
+    }
+    impl Exchange for Peer {
+        fn rank(&self) -> usize {
+            self.rank
+        }
+        fn size(&self) -> usize {
+            2
+        }
+        fn gather(&mut self, _: &[u8]) -> Result<Vec<Vec<u8>>> {
+            unreachable!()
+        }
+        fn route(&mut self, mut outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
+            self.calls += 1;
+            match self.rank {
+                0 => {
+                    self.packet = outgoing.pop().unwrap();
+                    Ok(vec![vec![], vec![]])
+                }
+                _ => {
+                    assert!(outgoing.iter().all(Vec::is_empty));
+                    Ok(vec![std::mem::take(&mut self.packet), vec![]])
+                }
+            }
+        }
+    }
+    let grid = Grid::new([16.; 3], [2, 1, 1]).unwrap();
+    let groups = [4, 5].map(|id| {
+        Group::new(vec![Member {
+            id,
+            kind: 0,
+            position: [-0.25, id as f64, 0.],
+        }])
+        .unwrap()
+    });
+    let mut left = Domain::new(grid.clone(), 0, 1., groups).unwrap();
+    let mut right = Domain::new(grid, 1, 1., []).unwrap();
+    let mut peer = Peer::default();
+    left.halo(&mut peer).unwrap();
+    let two_sites = peer.packet.len();
+    left.owned.get_mut(&4).unwrap().members[0].position[0] = -3.;
+    let local = left.halo_with_votes(&mut peer, [4].into_iter()).unwrap();
+    assert_eq!(local, BTreeSet::from([4]));
+    assert_eq!(peer.calls, 2);
+    assert_eq!(peer.packet.len(), two_sites / 2 + 9);
+    peer.rank = 1;
+    let remote = right
+        .halo_with_votes(&mut peer, std::iter::empty())
+        .unwrap();
+    assert_eq!(peer.calls, 3);
+    assert_eq!(remote, local);
+    assert_eq!(right.ghost_ids().collect::<Vec<_>>(), [5]);
+}
