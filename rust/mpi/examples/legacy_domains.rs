@@ -1,4 +1,6 @@
 //! Each Rust slab exchanges its live primary set with a separate C++ peer.
+#[path = "wire_common/diffusion.rs"]
+mod diffusion;
 #[path = "../src/transport.rs"]
 mod transport;
 mod wire_common;
@@ -142,5 +144,9 @@ fn experiment(team: &mut dyn Exchange) -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    transport::run(false, |team| experiment(team))
+    if std::env::args().nth(1).as_deref() == Some("diffusion") {
+        transport::run(false, |team| diffusion::run(team))
+    } else {
+        transport::run(false, |team| experiment(team))
+    }
 }
