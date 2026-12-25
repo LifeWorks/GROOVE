@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N groove-seams
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+previous="$PWD/target/pbs/316454.bcm11"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/fiber_seams.{pbs,py,rs} rust/reports/9jf/protocol.md \
+    rust/reports/dbaf1815b0f3/{mixed,geometry}.tsv |tar -xf - -C "$run/source"
+cd "$run/source"
+cmp "$previous/many.tsv" rust/reports/dbaf1815b0f3/mixed.tsv
+grep -qx 'exit=1' "$previous/job.log"
+mkdir -p rust/examples
+cp rust/pbs/fiber_seams.rs rust/examples/
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --locked --offline -j2 --example fiber_seams
+python3 -Bu rust/pbs/fiber_seams.py "$run" "$previous"
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo exit=0
