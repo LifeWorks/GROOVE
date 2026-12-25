@@ -1,0 +1,10 @@
+Testing 313ed74d057bac1bef632fd5922ec506f3cbfb99
+Driver 313ed74d057bac1bef632fd5922ec506f3cbfb99
+gpu015
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+mp-1 0 10 5
+mp-2 0 10 5
+mp-7 0 10 5
+mp-123 0 10 5
+exit=0

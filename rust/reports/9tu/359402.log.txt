@@ -1,0 +1,10 @@
+Testing 313ed74d057bac1bef632fd5922ec506f3cbfb99
+Driver 313ed74d057bac1bef632fd5922ec506f3cbfb99
+n100
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+bp-1 0 10 5
+bp-2 0 10 5
+bp-7 0 10 5
+bp-123 0 10 5
+exit=0

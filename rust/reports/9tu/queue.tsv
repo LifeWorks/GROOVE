@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+359399	bmp	maggard	rust/pbs/point_classes_reference.pbs	REVISION=313ed74d057bac1bef632fd5922ec506f3cbfb99,CLASSES=bmp
+359401	mp	zeke	rust/pbs/point_classes_reference.pbs	REVISION=313ed74d057bac1bef632fd5922ec506f3cbfb99,CLASSES=mp
+359402	bp	maggard	rust/pbs/point_classes_reference.pbs	REVISION=313ed74d057bac1bef632fd5922ec506f3cbfb99,CLASSES=bp
+359405	bm	maggard	rust/pbs/point_classes_reference.pbs	REVISION=313ed74d057bac1bef632fd5922ec506f3cbfb99,CLASSES=bm

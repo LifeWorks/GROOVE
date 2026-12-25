@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+359399	bmp	F	maggard	0	00:30:00	00:11:08	2	Fri Dec 25 14:41:46 2026	Fri Dec 25 14:52:57 2026
+359401	mp	F	zeke	0	00:30:00	00:07:09	2	Fri Dec 25 14:41:55 2026	Fri Dec 25 14:49:08 2026
+359402	bp	F	maggard	0	00:30:00	00:11:10	2	Fri Dec 25 14:42:04 2026	Fri Dec 25 14:53:18 2026
+359405	bm	F	maggard	0	00:30:00	00:00:01	2	Fri Dec 25 14:42:12 2026	Fri Dec 25 14:42:18 2026
