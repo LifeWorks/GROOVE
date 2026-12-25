@@ -97,7 +97,7 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         }
         let [a, b] = p.sites;
         match p.kinds {
-            [0, 1] if anchor.is_none() => anchor = Some(b),
+            [0, 1] if anchor.is_none_or(|site| site == b) => anchor = Some(b),
             [1, 2] if arm.is_none_or(|s| s == a) => {
                 arm = Some(a);
                 tips |= 1 << b;
@@ -132,10 +132,11 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
             return Err("switch and bond sites must be separate".into());
         }
     }
-    // One anchor, three tip contacts, six unordered pairs among
-    // the three legs, plus one adapter bond per catalyst. The
-    // conversions were checked separately for each switching site.
-    if products.iter().filter(|p| p.plane_target.is_none()).count() != 10 + extra.len() {
+    // Count the soluble contacts separately. Each state of the free
+    // point may have its own attachment to the same adapter site.
+    // The soluble network has three tips, six leg pairs and one bond
+    // per catalyst. An anchor remains required below.
+    if products.iter().filter(|p| !p.kinds.contains(&0)).count() != 9 + extra.len() {
         return Err("incomplete explicit surface network".into());
     }
     let base = rod.sites[anchor.ok_or("missing planar anchor")?].offset;

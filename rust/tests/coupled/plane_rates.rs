@@ -1224,3 +1224,79 @@ fn changing_substrate_keeps_the_probability_from_the_previous_reaction() {
         assert!(tail.snapshot() == direct.snapshot());
     }
 }
+
+fn state_anchors(case: &str, states: &str) -> Temp {
+    let tmp = state_plane::prepare(case);
+    let text = fs::read_to_string(tmp.input()).unwrap();
+    let begin = text.find(&ANCHOR.replace("head", "head~U")).unwrap();
+    let end = text[begin..].find("#### AP2").unwrap() + begin;
+    let row = &text[begin..end];
+    let blocks = states
+        .chars()
+        .map(|s| {
+            row.replace("head~U", &format!("head~{s}"))
+                .replace("ap2Mem", &format!("attach{s}"))
+        })
+        .collect::<String>();
+    fs::write(
+        tmp.input(),
+        format!("{}{}{}", &text[..begin], blocks, &text[end..]),
+    )
+    .unwrap();
+    tmp
+}
+
+#[test]
+fn a_converted_site_anchor_cannot_capture_an_initial_point() {
+    let tmp = state_anchors("plane", "P");
+    let parent = start(&tmp, 0);
+    let model = load(&tmp, &[]);
+    let dir = tmp.0.join("unconverted");
+    let sim = resume(&model, &parent, &dir, 1);
+    assert_eq!(sim.links().count(), 0);
+    assert_eq!(sim.particle_states().next().unwrap().1, [0]);
+    assert_eq!(last_label(&dir, "attachP"), 0);
+}
+
+#[test]
+fn state_specific_anchors_keep_their_own_reverse_rate_and_label() {
+    for order in ["UP", "PU"] {
+        let tmp = state_anchors("plane", order);
+        let parent = start(&tmp, 0);
+        let original = load(&tmp, &[]);
+        let dir = tmp.0.join("held");
+        let sim = resume(&original, &parent, &dir, 1);
+        assert_eq!(sim.links().count(), 1);
+        assert_eq!(last_label(&dir, "attachU"), 1);
+        assert_eq!(last_label(&dir, "attachP"), 0);
+        let off = |state| {
+            format!(
+                "{}\nonRate3Dka = 0\noffRatekb = 1e9",
+                ANCHOR.replace("head", &format!("head~{state}"))
+            )
+        };
+        let other = write(&tmp, "other", &off('P'));
+        let current = write(&tmp, "current", &off('U'));
+        let edit = load(&tmp, &[&other]);
+        let cut = tmp.0.join("cut");
+        assert_eq!(resume(&edit, &dir, &cut, 2).links().count(), 1);
+        let changed = load(&tmp, &[&other, &current]);
+        let tail = tmp.0.join("tail");
+        let free = resume(&changed, &cut, &tail, 3);
+        assert_eq!(free.links().count(), 0);
+        assert_eq!(free.particle_states().next().unwrap().1, [0]);
+        assert_eq!(last_label(&tail, "attachU"), 0);
+        assert_eq!(last_label(&tail, "attachP"), 0);
+    }
+}
+
+#[test]
+fn anchor_variants_need_distinct_plane_states_and_a_common_attachment_site() {
+    for states in ["UU", "PP", "UPP"] {
+        assert!(Model::load(state_anchors("plane", states).input()).is_err());
+    }
+    let tmp = state_anchors("plane", "UP");
+    let text = fs::read_to_string(tmp.input()).unwrap();
+    fs::write(tmp.input(), text.replacen("m2muh", "sy", 2)).unwrap();
+    assert!(Model::load(tmp.input()).is_err());
+}

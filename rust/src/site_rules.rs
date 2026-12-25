@@ -220,19 +220,20 @@ impl Product {
         let (c, d) = product.split_once('.').ok_or("expected a bound pair")?;
         let (x, req1, label1, order1) = parse_end(a, c, templates)?;
         let (y, req2, label2, order2) = parse_end(b, d, templates)?;
-        // A catalyst can act on different substrates at the same
-        // plane site, including an intermediate state.
-        let plane_conversion = local
+        // Explicit points can bind an adapter or meet a catalyst after
+        // conversion. Their state distinguishes products at the same site.
+        let plane_state_rule = local
             && templates[0].planar
             && !templates[0].implicit
-            && ((x.kind == 0 && y.kind >= 3) || (y.kind == 0 && x.kind >= 3));
+            && templates.len() >= 4
+            && matches!((x.kind, y.kind), (0, 1 | 3..) | (3.., 0));
         for (pat, condition) in [(x, &req1), (y, &req2)] {
             let t = &templates[pat.kind];
             if local
                 && t.sites.len() != 2
                 && (!condition.states.is_empty()
                     || pat.state.is_some()
-                        && !(t.planar && (pat.state == Some(0) || plane_conversion)))
+                        && !(t.planar && (pat.state == Some(0) || plane_state_rule)))
             {
                 return Err("unexpected state constraint on surface template".into());
             }
@@ -245,7 +246,7 @@ impl Product {
             if templates[pat.kind].planar
                 && !templates[pat.kind].sites[pat.site].states.is_empty()
                 && pat.state != Some(0)
-                && !plane_conversion
+                && !plane_state_rule
             {
                 return Err("expected the initial plane state".into());
             }
