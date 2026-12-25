@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+357181	sheet	capybara	rust/pbs/point_sheet_exchange.pbs	REVISION=3eb95af9b825f15c6af4674770e32c93abd972ea,DRIVER=19dd3d5ca1573efcfe9ce13051d30d6f7dc26f8c
+357183	mixed	zeke	rust/pbs/point_surface_exchange.pbs	REVISION=3eb95af9b825f15c6af4674770e32c93abd972ea,DRIVER=6f7aeb0979b176f33592458a923fe45300e1b812
+357184	space	capybara	rust/pbs/space.pbs	REVISION=3eb95af9b825f15c6af4674770e32c93abd972ea
+357189	serial	maggard	rust/pbs/serial_ci.pbs	REVISION=3eb95af9b825f15c6af4674770e32c93abd972ea
+357195	functional	maggard	rust/pbs/functional.pbs	REVISION=3eb95af9b825f15c6af4674770e32c93abd972ea

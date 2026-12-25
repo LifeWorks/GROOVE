@@ -1,0 +1,5 @@
+job	test	queue	host	idle_cpus	selection
+357181	sheet	capybara	n050	126	select=1:ncpus=2:mem=5gb
+357184	space	capybara	n051	126	select=1:ncpus=16:mpiprocs=16:mem=8gb
+357189	serial	maggard	n100	180	select=1:ncpus=4:mem=10gb
+357195	functional	maggard	n098	178	select=1:ncpus=4:mem=10gb

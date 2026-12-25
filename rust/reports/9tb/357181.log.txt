@@ -1,0 +1,30 @@
+Testing 3eb95af9b825f15c6af4674770e32c93abd972ea
+Driver 19dd3d5ca1573efcfe9ce13051d30d6f7dc26f8c
+n050
+Python 3.9.25
+Protocol 9sy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357181.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.13s
+box-sheetforward-1 {}
+box-sheetforward-2 {}
+box-sheetforward-3 {}
+box-sheetforward-4 {}
+box-sheetreverse-1 {'nerdss-rs: overlapping free pair': 3}
+box-sheetreverse-2 {'nerdss-rs: overlapping free pair': 5}
+box-sheetreverse-3 {'nerdss-rs: overlapping free pair': 3}
+box-sheetreverse-4 {}
+box-sheetbefore-1 {'nerdss-rs: overlapping free pair': 3}
+box-sheetbefore-2 {}
+box-sheetbefore-3 {'nerdss-rs: overlapping free pair': 1}
+box-sheetbefore-4 {}
+box-sheetafter-1 {'nerdss-rs: overlapping free pair': 3}
+box-sheetafter-2 {}
+box-sheetafter-3 {'nerdss-rs: overlapping free pair': 1}
+box-sheetafter-4 {}
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357181.bcm11/source/rust/pbs/point_sheet_exchange.py", line 46, in <module>
+    main(Path(tmp), f, g)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357181.bcm11/source/rust/pbs/point_sheet_exchange.py", line 41, in main
+    assert not failures, failures
+AssertionError: Counter({'nerdss-rs: overlapping free pair': 19})
+exit=1
