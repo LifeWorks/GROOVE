@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+361148	seeds	capybara	rust/pbs/domain_assemblies.pbs	REVISION=c558c653c41ba12b070f85b35d9cf95d8e9d195e,DRIVER=ef6e938767b1fc8021fe83c339415e9c6ae4c346,REGION_PASSAGES=1,PASSAGE_RESIDENTS=1,EXTRA_RESIDENT_SEEDS=1

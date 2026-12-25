@@ -1,0 +1,410 @@
+Testing c558c653c41ba12b070f85b35d9cf95d8e9d195e
+Driver ef6e938767b1fc8021fe83c339415e9c6ae4c346
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361148.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361148.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.94s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361148.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361148.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.06s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361148.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.79s
+cross-1-residents one 1x1x1 1 0 1
+cross-1 residents one 4
+cross-1-residents four 2x2x1 1 0 1
+cross-1 residents four 4
+cross-1-residents half 1x1x2 2 1 1
+cross-1 residents half 0
+cross-1-residents both 1x3x1 1 1 1
+cross-1 residents both 0
+cross-1-residents begin 1x1x1 1 1 3
+cross-1 residents begin 6
+cross-1-residents split 2x2x1 1 1 3
+cross-1 residents split 6
+cross-1-residents stop 2x1x1 2 3 3
+cross-1 residents stop 0
+cross-1-residents quiet 1x1x1 1 3 6
+cross-1 residents quiet 3
+cross-1-residents held_many 1x1x3 1 3 6
+cross-1 residents held_many 3
+cross-1-residents open 1x2x1 2 6 6
+cross-1 residents open 0
+cross-1-residents direct 1x1x1 1 6 10
+cross-1 residents direct 4
+cross-1-residents advanced 2x1x2 1 6 10
+cross-1 residents advanced 4
+cross-1-residents tail 1x3x1 1 8 10
+cross-1 residents tail 2
+cross-1-inside one 1x1x1 1 0 1
+cross-1 inside one 4
+cross-1-inside four 2x2x1 1 0 1
+cross-1 inside four 4
+cross-1-inside half 1x1x2 2 1 1
+cross-1 inside half 0
+cross-1-inside both 1x3x1 1 1 1
+cross-1 inside both 0
+cross-1-inside begin 1x1x1 1 1 3
+cross-1 inside begin 4
+cross-1-inside split 2x2x1 1 1 3
+cross-1 inside split 4
+cross-1-inside stop 2x1x1 2 3 3
+cross-1 inside stop 0
+cross-1-inside quiet 1x1x1 1 3 6
+cross-1 inside quiet 3
+cross-1-inside held_many 1x1x3 1 3 6
+cross-1 inside held_many 3
+cross-1-inside open 1x2x1 2 6 6
+cross-1 inside open 0
+cross-1-inside direct 1x1x1 1 6 10
+cross-1 inside direct 4
+cross-1-inside advanced 2x1x2 1 6 10
+cross-1 inside advanced 4
+cross-1-inside tail 1x3x1 1 8 10
+cross-1 inside tail 2
+cross-1-joint one 1x1x1 1 0 1
+cross-1 joint one 4
+cross-1-joint four 2x2x1 1 0 1
+cross-1 joint four 4
+cross-1-joint half 1x1x2 2 1 1
+cross-1 joint half 0
+cross-1-joint both 1x3x1 1 1 1
+cross-1 joint both 0
+cross-1-joint begin 1x1x1 1 1 3
+cross-1 joint begin 6
+cross-1-joint split 2x2x1 1 1 3
+cross-1 joint split 6
+cross-1-joint stop 2x1x1 2 3 3
+cross-1 joint stop 0
+cross-1-joint quiet 1x1x1 1 3 6
+cross-1 joint quiet 3
+cross-1-joint held_many 1x1x3 1 3 6
+cross-1 joint held_many 3
+cross-1-joint open 1x2x1 2 6 6
+cross-1 joint open 0
+cross-1-joint direct 1x1x1 1 6 10
+cross-1 joint direct 4
+cross-1-joint advanced 2x1x2 1 6 10
+cross-1 joint advanced 4
+cross-1-joint tail 1x3x1 1 8 10
+cross-1 joint tail 2
+cross-2-residents one 1x1x1 1 0 1
+cross-2 residents one 1
+cross-2-residents four 2x2x1 1 0 1
+cross-2 residents four 1
+cross-2-residents half 1x1x2 2 1 1
+cross-2 residents half 0
+cross-2-residents both 1x3x1 1 1 1
+cross-2 residents both 0
+cross-2-residents begin 1x1x1 1 1 3
+cross-2 residents begin 2
+cross-2-residents split 2x2x1 1 1 3
+cross-2 residents split 2
+cross-2-residents stop 2x1x1 2 3 3
+cross-2 residents stop 0
+cross-2-residents quiet 1x1x1 1 3 6
+cross-2 residents quiet 0
+cross-2-residents held_many 1x1x3 1 3 6
+cross-2 residents held_many 0
+cross-2-residents open 1x2x1 2 6 6
+cross-2 residents open 0
+cross-2-residents direct 1x1x1 1 6 10
+cross-2 residents direct 2
+cross-2-residents advanced 2x1x2 1 6 10
+cross-2 residents advanced 2
+cross-2-residents tail 1x3x1 1 8 10
+cross-2 residents tail 1
+cross-2-inside one 1x1x1 1 0 1
+cross-2 inside one 1
+cross-2-inside four 2x2x1 1 0 1
+cross-2 inside four 1
+cross-2-inside half 1x1x2 2 1 1
+cross-2 inside half 0
+cross-2-inside both 1x3x1 1 1 1
+cross-2 inside both 0
+cross-2-inside begin 1x1x1 1 1 3
+cross-2 inside begin 2
+cross-2-inside split 2x2x1 1 1 3
+cross-2 inside split 2
+cross-2-inside stop 2x1x1 2 3 3
+cross-2 inside stop 0
+cross-2-inside quiet 1x1x1 1 3 6
+cross-2 inside quiet 0
+cross-2-inside held_many 1x1x3 1 3 6
+cross-2 inside held_many 0
+cross-2-inside open 1x2x1 2 6 6
+cross-2 inside open 0
+cross-2-inside direct 1x1x1 1 6 10
+cross-2 inside direct 2
+cross-2-inside advanced 2x1x2 1 6 10
+cross-2 inside advanced 2
+cross-2-inside tail 1x3x1 1 8 10
+cross-2 inside tail 1
+cross-2-joint one 1x1x1 1 0 1
+cross-2 joint one 1
+cross-2-joint four 2x2x1 1 0 1
+cross-2 joint four 1
+cross-2-joint half 1x1x2 2 1 1
+cross-2 joint half 0
+cross-2-joint both 1x3x1 1 1 1
+cross-2 joint both 0
+cross-2-joint begin 1x1x1 1 1 3
+cross-2 joint begin 2
+cross-2-joint split 2x2x1 1 1 3
+cross-2 joint split 2
+cross-2-joint stop 2x1x1 2 3 3
+cross-2 joint stop 0
+cross-2-joint quiet 1x1x1 1 3 6
+cross-2 joint quiet 0
+cross-2-joint held_many 1x1x3 1 3 6
+cross-2 joint held_many 0
+cross-2-joint open 1x2x1 2 6 6
+cross-2 joint open 0
+cross-2-joint direct 1x1x1 1 6 10
+cross-2 joint direct 2
+cross-2-joint advanced 2x1x2 1 6 10
+cross-2 joint advanced 2
+cross-2-joint tail 1x3x1 1 8 10
+cross-2 joint tail 1
+cross-7-residents one 1x1x1 1 0 1
+cross-7 residents one 0
+cross-7-residents four 2x2x1 1 0 1
+cross-7 residents four 0
+cross-7-residents half 1x1x2 2 1 1
+cross-7 residents half 0
+cross-7-residents both 1x3x1 1 1 1
+cross-7 residents both 0
+cross-7-residents begin 1x1x1 1 1 3
+cross-7 residents begin 1
+cross-7-residents split 2x2x1 1 1 3
+cross-7 residents split 1
+cross-7-residents stop 2x1x1 2 3 3
+cross-7 residents stop 0
+cross-7-residents quiet 1x1x1 1 3 6
+cross-7 residents quiet 4
+cross-7-residents held_many 1x1x3 1 3 6
+cross-7 residents held_many 4
+cross-7-residents open 1x2x1 2 6 6
+cross-7 residents open 0
+cross-7-residents direct 1x1x1 1 6 10
+cross-7 residents direct 5
+cross-7-residents advanced 2x1x2 1 6 10
+cross-7 residents advanced 5
+cross-7-residents tail 1x3x1 1 8 10
+cross-7 residents tail 3
+cross-7-inside one 1x1x1 1 0 1
+cross-7 inside one 0
+cross-7-inside four 2x2x1 1 0 1
+cross-7 inside four 0
+cross-7-inside half 1x1x2 2 1 1
+cross-7 inside half 0
+cross-7-inside both 1x3x1 1 1 1
+cross-7 inside both 0
+cross-7-inside begin 1x1x1 1 1 3
+cross-7 inside begin 1
+cross-7-inside split 2x2x1 1 1 3
+cross-7 inside split 1
+cross-7-inside stop 2x1x1 2 3 3
+cross-7 inside stop 0
+cross-7-inside quiet 1x1x1 1 3 6
+cross-7 inside quiet 4
+cross-7-inside held_many 1x1x3 1 3 6
+cross-7 inside held_many 4
+cross-7-inside open 1x2x1 2 6 6
+cross-7 inside open 0
+cross-7-inside direct 1x1x1 1 6 10
+cross-7 inside direct 4
+cross-7-inside advanced 2x1x2 1 6 10
+cross-7 inside advanced 4
+cross-7-inside tail 1x3x1 1 8 10
+cross-7 inside tail 2
+cross-7-joint one 1x1x1 1 0 1
+cross-7 joint one 0
+cross-7-joint four 2x2x1 1 0 1
+cross-7 joint four 0
+cross-7-joint half 1x1x2 2 1 1
+cross-7 joint half 0
+cross-7-joint both 1x3x1 1 1 1
+cross-7 joint both 0
+cross-7-joint begin 1x1x1 1 1 3
+cross-7 joint begin 1
+cross-7-joint split 2x2x1 1 1 3
+cross-7 joint split 1
+cross-7-joint stop 2x1x1 2 3 3
+cross-7 joint stop 0
+cross-7-joint quiet 1x1x1 1 3 6
+cross-7 joint quiet 4
+cross-7-joint held_many 1x1x3 1 3 6
+cross-7 joint held_many 4
+cross-7-joint open 1x2x1 2 6 6
+cross-7 joint open 0
+cross-7-joint direct 1x1x1 1 6 10
+cross-7 joint direct 5
+cross-7-joint advanced 2x1x2 1 6 10
+cross-7 joint advanced 5
+cross-7-joint tail 1x3x1 1 8 10
+cross-7 joint tail 3
+cross-17-residents one 1x1x1 1 0 1
+cross-17 residents one 1
+cross-17-residents four 2x2x1 1 0 1
+cross-17 residents four 1
+cross-17-residents half 1x1x2 2 1 1
+cross-17 residents half 0
+cross-17-residents both 1x3x1 1 1 1
+cross-17 residents both 0
+cross-17-residents begin 1x1x1 1 1 3
+cross-17 residents begin 3
+cross-17-residents split 2x2x1 1 1 3
+cross-17 residents split 3
+cross-17-residents stop 2x1x1 2 3 3
+cross-17 residents stop 0
+cross-17-residents quiet 1x1x1 1 3 6
+cross-17 residents quiet 2
+cross-17-residents held_many 1x1x3 1 3 6
+cross-17 residents held_many 2
+cross-17-residents open 1x2x1 2 6 6
+cross-17 residents open 0
+cross-17-residents direct 1x1x1 1 6 10
+cross-17 residents direct 1
+cross-17-residents advanced 2x1x2 1 6 10
+cross-17 residents advanced 1
+cross-17-residents tail 1x3x1 1 8 10
+cross-17 residents tail 1
+cross-17-inside one 1x1x1 1 0 1
+cross-17 inside one 1
+cross-17-inside four 2x2x1 1 0 1
+cross-17 inside four 1
+cross-17-inside half 1x1x2 2 1 1
+cross-17 inside half 0
+cross-17-inside both 1x3x1 1 1 1
+cross-17 inside both 0
+cross-17-inside begin 1x1x1 1 1 3
+cross-17 inside begin 3
+cross-17-inside split 2x2x1 1 1 3
+cross-17 inside split 3
+cross-17-inside stop 2x1x1 2 3 3
+cross-17 inside stop 0
+cross-17-inside quiet 1x1x1 1 3 6
+cross-17 inside quiet 2
+cross-17-inside held_many 1x1x3 1 3 6
+cross-17 inside held_many 2
+cross-17-inside open 1x2x1 2 6 6
+cross-17 inside open 0
+cross-17-inside direct 1x1x1 1 6 10
+cross-17 inside direct 1
+cross-17-inside advanced 2x1x2 1 6 10
+cross-17 inside advanced 1
+cross-17-inside tail 1x3x1 1 8 10
+cross-17 inside tail 1
+cross-17-joint one 1x1x1 1 0 1
+cross-17 joint one 1
+cross-17-joint four 2x2x1 1 0 1
+cross-17 joint four 1
+cross-17-joint half 1x1x2 2 1 1
+cross-17 joint half 0
+cross-17-joint both 1x3x1 1 1 1
+cross-17 joint both 0
+cross-17-joint begin 1x1x1 1 1 3
+cross-17 joint begin 3
+cross-17-joint split 2x2x1 1 1 3
+cross-17 joint split 3
+cross-17-joint stop 2x1x1 2 3 3
+cross-17 joint stop 0
+cross-17-joint quiet 1x1x1 1 3 6
+cross-17 joint quiet 2
+cross-17-joint held_many 1x1x3 1 3 6
+cross-17 joint held_many 2
+cross-17-joint open 1x2x1 2 6 6
+cross-17 joint open 0
+cross-17-joint direct 1x1x1 1 6 10
+cross-17 joint direct 1
+cross-17-joint advanced 2x1x2 1 6 10
+cross-17 joint advanced 1
+cross-17-joint tail 1x3x1 1 8 10
+cross-17 joint tail 1
+cross-832-residents one 1x1x1 1 0 1
+cross-832 residents one 3
+cross-832-residents four 2x2x1 1 0 1
+cross-832 residents four 3
+cross-832-residents half 1x1x2 2 1 1
+cross-832 residents half 0
+cross-832-residents both 1x3x1 1 1 1
+cross-832 residents both 0
+cross-832-residents begin 1x1x1 1 1 3
+cross-832 residents begin 3
+cross-832-residents split 2x2x1 1 1 3
+cross-832 residents split 3
+cross-832-residents stop 2x1x1 2 3 3
+cross-832 residents stop 0
+cross-832-residents quiet 1x1x1 1 3 6
+cross-832 residents quiet 0
+cross-832-residents held_many 1x1x3 1 3 6
+cross-832 residents held_many 0
+cross-832-residents open 1x2x1 2 6 6
+cross-832 residents open 0
+cross-832-residents direct 1x1x1 1 6 10
+cross-832 residents direct 2
+cross-832-residents advanced 2x1x2 1 6 10
+cross-832 residents advanced 2
+cross-832-residents tail 1x3x1 1 8 10
+cross-832 residents tail 2
+cross-832-inside one 1x1x1 1 0 1
+cross-832 inside one 3
+cross-832-inside four 2x2x1 1 0 1
+cross-832 inside four 3
+cross-832-inside half 1x1x2 2 1 1
+cross-832 inside half 0
+cross-832-inside both 1x3x1 1 1 1
+cross-832 inside both 0
+cross-832-inside begin 1x1x1 1 1 3
+cross-832 inside begin 3
+cross-832-inside split 2x2x1 1 1 3
+cross-832 inside split 3
+cross-832-inside stop 2x1x1 2 3 3
+cross-832 inside stop 0
+cross-832-inside quiet 1x1x1 1 3 6
+cross-832 inside quiet 0
+cross-832-inside held_many 1x1x3 1 3 6
+cross-832 inside held_many 0
+cross-832-inside open 1x2x1 2 6 6
+cross-832 inside open 0
+cross-832-inside direct 1x1x1 1 6 10
+cross-832 inside direct 2
+cross-832-inside advanced 2x1x2 1 6 10
+cross-832 inside advanced 2
+cross-832-inside tail 1x3x1 1 8 10
+cross-832 inside tail 2
+cross-832-joint one 1x1x1 1 0 1
+cross-832 joint one 3
+cross-832-joint four 2x2x1 1 0 1
+cross-832 joint four 3
+cross-832-joint half 1x1x2 2 1 1
+cross-832 joint half 0
+cross-832-joint both 1x3x1 1 1 1
+cross-832 joint both 0
+cross-832-joint begin 1x1x1 1 1 3
+cross-832 joint begin 3
+cross-832-joint split 2x2x1 1 1 3
+cross-832 joint split 3
+cross-832-joint stop 2x1x1 2 3 3
+cross-832 joint stop 0
+cross-832-joint quiet 1x1x1 1 3 6
+cross-832 joint quiet 0
+cross-832-joint held_many 1x1x3 1 3 6
+cross-832 joint held_many 0
+cross-832-joint open 1x2x1 2 6 6
+cross-832 joint open 0
+cross-832-joint direct 1x1x1 1 6 10
+cross-832 joint direct 2
+cross-832-joint advanced 2x1x2 1 6 10
+cross-832 joint advanced 2
+cross-832-joint tail 1x3x1 1 8 10
+cross-832 joint tail 2
+exit=0

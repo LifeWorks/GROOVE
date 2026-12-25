@@ -52,7 +52,7 @@ def plan(config):
         # A later review must not substitute the latest cache contents.
         assert re.fullmatch(
             r"9[a-z]{2}(/(review|order|bridge|active|check|replay|mpi|series|rates|audit))?"
-            r"|9kp/archive|9jq/[a-z]+/review|9ls/ci", stage)
+            r"|9kp/archive|9jq/[a-z]+/review|9ls/ci|9ub/fixed|9ue/fixed", stage)
         folder = reports/stage
         r, = (r for r in table(folder/"receipts.tsv") if int(r["job"]) == job)
         row, = (r for r in table(folder/"queue.tsv") if int(r["job"]) == job)

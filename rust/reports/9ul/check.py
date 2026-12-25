@@ -51,15 +51,18 @@ def serial():
         yield ("serial", *key, *counts(key[1], moves))
 
 
-def distributed():
+def distributed(folder=root, extra=False):
     parts = ("one","four","half","both","begin","split","stop","quiet","held_many","open",
              "direct","advanced","tail")
-    keys = list(product(("cross","close","seam"), modes, parts))
-    segments = table(root/"segments.tsv")
+    samples = [(name,mode) for name,mode in product(("cross","close","seam"), modes)]
+    if extra:
+        samples = [(f"cross-{s}",m) for s,m in product((1,2,7,17,832), ("residents","inside","joint"))]
+    keys = [(n,m,p) for (n,m),p in product(samples, parts)]
+    segments = table(folder/"segments.tsv")
     index = {(r["case"],r["mode"],r["part"]): r for r in segments}
     assert len(index) == len(segments) and list(index) == keys
     transfers = {key: [] for key in index}
-    for r in table(root/"transfers.tsv"):
+    for r in table(folder/"transfers.tsv"):
         key = r["case"], r["mode"], r["part"]
         t = int(r["step"])
         assert int(index[key]["start"]) < t <= int(index[key]["end"])
@@ -67,7 +70,7 @@ def distributed():
     for key, record in index.items():
         assert len(transfers[key]) == int(record["changes_wall"])
         assert len({x[:2] for x in transfers[key]}) == len(transfers[key])
-    for name, mode in product(("cross","close","seam"), modes):
+    for name, mode in samples:
         legs = []
         for a,b in (("one","four"),("begin","split"),("quiet","held_many"),("direct","advanced")):
             x, y = (name,mode,a), (name,mode,b)
@@ -80,7 +83,8 @@ def distributed():
         for _, i, a, b in legs:
             assert state[i] == a
             state[i] = b
-        yield ("mpi", name, mode, "-", *counts(mode, legs))
+        scene, _, seed = name.partition("-")
+        yield ("mpi", scene, mode, seed or "-", *counts(mode, legs))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+engine	setup	mode	seed	I_2_3	O_2_3	I_7_10	O_7_10	old_1_6	old_7_10
+mpi	cross	residents	1	2	1	0	0	10	4
+mpi	cross	inside	1	0	1	0	0	10	4
+mpi	cross	joint	1	2	1	0	0	10	4
+mpi	cross	residents	2	0	1	0	1	2	1
+mpi	cross	inside	2	0	1	0	1	2	1
+mpi	cross	joint	2	0	1	0	1	2	1
+mpi	cross	residents	7	0	0	1	2	5	2
+mpi	cross	inside	7	0	0	0	2	5	2
+mpi	cross	joint	7	0	0	1	2	5	2
+mpi	cross	residents	17	0	0	0	0	6	1
+mpi	cross	inside	17	0	0	0	0	6	1
+mpi	cross	joint	17	0	0	0	0	6	1
+mpi	cross	residents	832	0	0	0	0	6	2
+mpi	cross	inside	832	0	0	0	0	6	2
+mpi	cross	joint	832	0	0	0	0	6	2
