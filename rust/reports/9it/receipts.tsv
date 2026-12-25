@@ -1,0 +1,11 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+335531	before	F	zeke	101	00:25:00	00:00:37	4	Thu Dec 24 17:57:26 2026	Thu Dec 24 17:58:06 2026
+335535	contact	F	kevlishvili	0	00:25:00	00:03:57	4	Thu Dec 24 17:57:44 2026	Thu Dec 24 18:01:46 2026
+335537	serial_ci	F	zeke	0	00:25:00	00:01:10	4	Thu Dec 24 17:57:49 2026	Thu Dec 24 17:59:05 2026
+335539	functional	F	zeke	0	00:25:00	00:02:00	4	Thu Dec 24 17:57:57 2026	Thu Dec 24 18:00:02 2026
+335541	planar_a	F	craven	0	00:25:00	00:02:19	4	Thu Dec 24 17:58:04 2026	Thu Dec 24 18:00:28 2026
+335543	planar_b	F	maggard	0	00:25:00	00:02:08	4	Thu Dec 24 17:58:11 2026	Thu Dec 24 18:00:23 2026
+335545	planar_ab	F	craven	0	00:25:00	00:02:28	4	Thu Dec 24 17:58:16 2026	Thu Dec 24 18:00:49 2026
+335546	coupled	F	maggard	0	00:25:00	00:02:54	4	Thu Dec 24 17:58:23 2026	Thu Dec 24 18:01:24 2026
+335548	rates	R	craven	-	00:25:00	00:05:14	4	Thu Dec 24 17:58:30 2026	-
+335550	additions	F	kevlishvili	0	00:25:00	00:04:02	4	Thu Dec 24 17:58:36 2026	Thu Dec 24 18:02:46 2026

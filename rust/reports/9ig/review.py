@@ -354,7 +354,7 @@ def capture(root, partial, campaign=original):
         pack.build(here, root, here / "raw.zip")
 
 
-def replay(campaign=original):
+def replay(campaign=original, *, defer_verdict=False):
     here = campaign.folder
     runs, receipts = inputs(False, campaign)
     archive = here / "raw.zip"
@@ -368,8 +368,9 @@ def replay(campaign=original):
     for name, data in output.items():
         assert (here / name).read_bytes() == data, name
     changed = [r["test"] for r in table(here / "decisions.tsv") if r["changes"] != "-"]
-    if changed:
+    if changed and not defer_verdict:
         raise SystemExit(f"Review changed results: {changed}")
+    return changed
 
 
 if __name__ == "__main__":

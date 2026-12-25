@@ -165,12 +165,17 @@ def main():
                 (work/path.name).symlink_to(path)
             archived = review.Round(work, campaign.revision, campaign.render, campaign.references)
             archive(work, True)
-            review.replay(archived)
+            changed = review.replay(archived, defer_verdict=True)
             changes(archived, True)
             with tempfile.TemporaryDirectory() as retry:
                 replay.attempts(work, Path(retry))
             with tempfile.TemporaryDirectory() as profile:
                 replay.profiles(folder, Path(profile))
+            # An actual mismatch still fails the command. Check the
+            # interrupted and timing evidence even on that revision.
+            print("Verified the archived comparisons, interruptions and timing profiles", flush=True)
+            if changed:
+                raise SystemExit(f"Review changed results: {changed}")
 
 
 if __name__ == "__main__":

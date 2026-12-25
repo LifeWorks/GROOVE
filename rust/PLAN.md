@@ -115,6 +115,13 @@ loads and independent multi-node rigid scaling.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.
+Preserve 335449 and the isolated [driver correction](reports/9ir/driver_corrections.tsv)
+for #277. Accept only the original solver and test revisions in this comparison.
+Keep the actual 335448 failure for #278. Store the subsequent [9it](reports/9it/queue.tsv)
+results separately and verify the original contact table after the correction.
+For [9is](reports/9is/protocol.md) compare the per-region dispatch and
+the correction for #279 on the same registered series. Record the #263
+hardware interruption and repeat unsuccessful launches that never measured a step.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

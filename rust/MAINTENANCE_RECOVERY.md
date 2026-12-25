@@ -80,6 +80,26 @@ R07 的 `11786abfa2008585e98c8fb5e8cd3e62a95179a9` 通过 330367、330368。
 用 `python3 -B rust/tools/round_review.py 9ir --ledger --partial` 复核
 已更新的回执。沿用原参数和依赖，运行中的作业不要重复提交。
 
+18:01 CST，9ir 的首批复核见 [335509](reports/9ir/reviews/335509.log.txt)。
+保留 #277 的原始 335449 和驱动修正后的 335508，以及 #278 的 335448。
+不要用 9it 的成功对照覆盖同版结果。修正求解器为
+`2b2fcae018956652e32ee37b94d2de03e34f282f`，接续 [9it](reports/9it/queue.tsv)。
+刚体线程调度已到 `757bb2cb22ab318271e5cd78f49ac84510b8e222`。
+用 `python3 -B rust/reports/9is/check.py | diff -u rust/reports/9is/baseline/summary.tsv -`
+核对基线，另查 [9is 提交记录](reports/9is/queue.tsv) 和 335555 的 #263 中断。
+对每个阶段先在仓库根目录用下列命令核对账本。只在回执具备完整内容后替换旧文件。
+
+```sh
+qstat -u fengs
+for stage in 9ir 9ir/reviews 9is 9it; do
+    dir=rust/reports/$stage
+    python3 -B rust/tools/pbs_receipts.py "$dir/queue.tsv" --previous "$dir/receipts.tsv" >"$dir/receipts.new" &&
+        mv "$dir/receipts.new" "$dir/receipts.tsv"
+done
+python3 -B rust/tools/round_review.py 9ir --ledger --partial
+wc -l target/pbs/330296.bcm11/progress.tsv
+```
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

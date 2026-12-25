@@ -1,0 +1,46 @@
+Testing bceb70b0ac11fc50db8498cad1649bfc17a5279f
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335553.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.81s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335553.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.61s
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335553.bcm11/cargo/debug/build/nerdss-rs/ef2440f7a8848f6a/out/space-ef2440f7a8848f6a)
+
+running 6 tests
+test assembly_domains::rigid_disjoint_groups_keep_nonconsecutive_site_ids ... ok
+test assembly_domains::rigid_rate_prefixes_match_a_serial_parent_through_immediate_resharding ... ok
+test assembly_domains::rigid_region_binding_release_and_history ... ok
+test assembly_domains::rigid_shards_resume_on_empty_and_rebalanced_owners ... ok
+test assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts ... ok
+test transitive_rigid_contact_regions ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.25s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335553.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.25s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335553.bcm11/cargo/debug/build/nerdss-rs/6ba57240c723222e/out/nerdss_rs-6ba57240c723222e)
+
+running 3 tests
+test distributed::space::assemblies::tests::reversed_worker_ranges_commit_only_the_final_region_proposals ... FAILED
+test distributed::space::assemblies::tests::rigid_connected_region_matches_serial_kernel_after_exact_pose_import ... ok
+test distributed::space::assemblies::tests::rigid_trial_with_a_new_neighbor_replays_only_committed_events ... ok
+
+failures:
+
+---- distributed::space::assemblies::tests::reversed_worker_ranges_commit_only_the_final_region_proposals stdout ----
+
+thread 'distributed::space::assemblies::tests::reversed_worker_ranges_commit_only_the_final_region_proposals' (732713) panicked at rust/src/distributed/space/assemblies/tests.rs:158:9:
+assertion `left == right` failed
+  left: 14
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    distributed::space::assemblies::tests::reversed_worker_ranges_commit_only_the_final_region_proposals
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--lib`
+exit=101

@@ -1,0 +1,11 @@
+job	test	queue	script	variables
+335531	before	zeke	rust/pbs/serial_ci.pbs	REVISION=aea1d911b0d1bb461929da6eae92890bc8827ec5
+335535	contact	kevlishvili	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTACT=1
+335537	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f
+335539	functional	zeke	rust/pbs/functional.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f
+335541	planar_a	craven	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=7,PLANAR_TYPES=A
+335543	planar_b	maggard	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=7,PLANAR_TYPES=B
+335545	planar_ab	craven	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=7,PLANAR_TYPES=AB
+335546	coupled	maggard	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f
+335548	rates	craven	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=1
+335550	additions	kevlishvili	rust/pbs/domain_coupled.pbs	REVISION=2b2fcae018956652e32ee37b94d2de03e34f282f,CONTINUATION=2

@@ -1,2 +1,18 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
 335468	baseline	F	craven	0	00:30:00	00:00:00	8	Thu Dec 24 17:49:36 2026	Thu Dec 24 17:51:25 2026
+335553	regions	F	zeke	101	00:12:00	00:00:23	4	Thu Dec 24 17:58:51 2026	Thu Dec 24 17:59:18 2026
+335555	workers	F	maggard	124	00:30:00	00:00:00	8	Thu Dec 24 17:58:59 2026	Thu Dec 24 18:01:20 2026
+335557	serial_ci	F	zeke	101	00:25:00	00:00:34	4	Thu Dec 24 17:59:05 2026	Thu Dec 24 17:59:44 2026
+335560	control	F	craven	0	00:25:00	00:01:01	4	Thu Dec 24 17:59:12 2026	Thu Dec 24 18:00:18 2026
+335562	replay	F	maggard	0	00:25:00	00:00:29	4	Thu Dec 24 17:59:20 2026	Thu Dec 24 17:59:53 2026
+335563	rates	F	craven	0	00:25:00	00:01:37	4	Thu Dec 24 17:59:25 2026	Thu Dec 24 18:01:06 2026
+335564	functional	F	zeke	0	00:25:00	00:01:54	4	Thu Dec 24 17:59:32 2026	Thu Dec 24 18:01:29 2026
+335574	fixed_regions	F	zeke	0	00:12:00	00:00:24	4	Thu Dec 24 18:00:52 2026	Thu Dec 24 18:01:23 2026
+335576	fixed_serial_ci	F	zeke	0	00:25:00	00:01:20	4	Thu Dec 24 18:00:58 2026	Thu Dec 24 18:02:23 2026
+335578	fixed_workers	F	maggard	124	00:30:00	00:00:00	8	Thu Dec 24 18:01:03 2026	Thu Dec 24 18:03:26 2026
+335580	fixed_control	F	craven	0	00:25:00	00:00:59	4	Thu Dec 24 18:01:10 2026	Thu Dec 24 18:02:14 2026
+335582	fixed_replay	F	craven	0	00:25:00	00:00:33	4	Thu Dec 24 18:01:18 2026	Thu Dec 24 18:01:55 2026
+335584	fixed_rates	F	maggard	0	00:25:00	00:01:43	4	Thu Dec 24 18:01:22 2026	Thu Dec 24 18:03:11 2026
+335586	fixed_functional	F	zeke	0	00:25:00	00:02:35	4	Thu Dec 24 18:01:29 2026	Thu Dec 24 18:04:06 2026
+335590	workers_retry	F	craven	0	00:30:00	00:00:00	8	Thu Dec 24 18:01:50 2026	Thu Dec 24 18:03:40 2026
+335607	fixed_workers_retry	R	craven	-	00:30:00	00:00:10	8	Thu Dec 24 18:03:48 2026	-
