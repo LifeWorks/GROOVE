@@ -1,0 +1,27 @@
+Review 955412c785d7bf234a06c2c73b9701de91d18899 9pa partial
+n048
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.262s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.011s
+
+OK
+c8784b2ac791112439c9d98d45d93a3d12d8a158 495 planned jobs
+Review 348678 9lh_directions ['tests'] tests 15 13
+349 finished, 537 tables, 1 changed outcomes, 12 nonzero receipts
+183 new or updated tables, 24 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+348683 reactive scaling, 420 profile rows
+348660 rigid profile verified, 4 raw tables, 12 series
+348720 balance profile verified, 3 raw tables, 10 series
+exit=0
