@@ -7721,3 +7721,11 @@ on one or two aligned catalysts, including points starting at P.
 Keep all 90 starts per edit, both file formats and the unmodified
 original return path. Two alternatives from the same starting
 state to the same final state still fail compilation.
+
+### Parallel plane conversion from two separate origins
+
+[9pf](reports/9pf/README.md) tests 60 starts with exact files after
+two immediate edits and a worker change. [9pg](reports/9pg/README.md)
+checks the same state graph with two independent spatial schedules.
+Verify every particle against its declared state and compare the
+eight merged output types on equivalent layouts.

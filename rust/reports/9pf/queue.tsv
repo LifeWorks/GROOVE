@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348628	initial	craven	rust/pbs/point_workers.pbs	REVISION=0e3a71069ab2a24f108fcf90d518aa8b9a98cc99,DRIVER=00084ed85571c9e5106b350eff352db5d56662d7,POINT_SET=plane_initial,PLANE_JOIN=1

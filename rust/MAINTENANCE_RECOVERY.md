@@ -660,6 +660,13 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 348629、348630。下轮保留 9pe 两张主表和两张逐步表。
 当前重叠测试计数为串行 889、功能 777、平面 45、分区 56。
 
+07:23 CST，9pf 和 9pg 已完成。分别执行
+`python3 -B rust/reports/9pf/check.py` 和 `python3 -B rust/reports/9pg/check.py`
+对照各自 `summary.tsv`，保留 `PLANE_JOIN=1`。新分区起点实现
+`6b417b2c` 见 [9ph](reports/9ph/protocol.md)。[9pi](reports/9pi/README.md)
+348635 只留下第一组输入和表头，#391 的驱动修正为 `43a57ac2`，
+在 348636 重跑同一协议。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

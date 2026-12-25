@@ -532,6 +532,13 @@ covers 180 stock imports and 360 returns. Continue with the
 [deterministic](reports/9pf/protocol.md) and [regional](reports/9pg/protocol.md)
 layouts. Preserve the old 9om and 9oq paths.
 
+[9pf](reports/9pf/README.md) checks the shared plane product with
+660 identical worker trees and 60 native suffixes. [9pg](reports/9pg/README.md)
+adds two sets of 270 regional segments, 1,140 frames and 534 migrations
+each. Keep these in the next common round with the original 9on/9oo
+single-path controls. Distinguish same-origin branches from disjoint
+origins when testing future conversions.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
