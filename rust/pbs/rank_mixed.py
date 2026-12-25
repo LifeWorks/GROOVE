@@ -58,7 +58,7 @@ def transitions(path, start, end, types, series):
     return result
 
 
-def observe(path, n, start, end, prefix, shared):
+def observe(path, n, start, end, prefix, shared, *, arrows=False):
     frames, pose = domain_coupled.frames(path,BIN/"nerdss-data",n,start,end,cache=False)
     counts = merged("counts",*(path/f"DATA/copy_numbers_time_{r}.dat" for r in range(n)))
     labels = merged("observables",*(path/f"DATA/observables_time_{r}.dat" for r in range(n)))
@@ -88,7 +88,10 @@ def observe(path, n, start, end, prefix, shared):
             row = obs[i-skipped]
             assert abs(float(row.pop(next(iter(row))))-t*1e-7)<1e-15
             values = {k.strip():int(v) for k,v in row.items()}
-            assert "net" in values and (len(values)==1)==shared
+            if arrows:
+                assert not shared and {"up", "back"} <= values.keys() and "net" not in values
+            else:
+                assert "net" in values and (len(values)==1)==shared
             if not t:
                 assert values=={"net":0}, (path,values)
         if "bonds" in values:
