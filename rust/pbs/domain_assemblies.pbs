@@ -148,6 +148,9 @@ if [[ -n ${MANY_CAPTURE:-} ]]; then
     ref="$PBS_O_WORKDIR/target/pbs/$MANY_CAPTURE"
     cmp "$ref/combined.tsv" "rust/reports/$many_stage/combined.tsv"
     cmp "$ref/combined_components.tsv" "rust/reports/$many_stage/combined_components.tsv"
+    if [[ $many_stage == 9kg ]]; then
+        cmp "$ref/parents.tsv" "rust/reports/$many_stage/parents.tsv"
+    fi
     python3 -B rust/reports/9jp/check.py "$many_mode" --capture "$ref" >"$run/summary.tsv"
     cp "rust/reports/$many_stage/cuts.zip" "$run/"
     sha256sum --quiet -c "$run/manifest.sha256"

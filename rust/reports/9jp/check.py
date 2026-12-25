@@ -11,11 +11,12 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 here = Path(__file__).resolve().parent
 separate = sys.argv[1:2] == ["--separate"]
-sources = sys.argv[1:2] == ["--sources"]
+introduced = sys.argv[1:2] == ["--introduced"]
+sources = introduced or sys.argv[1:2] == ["--sources"]
 many = sources or sys.argv[1:2] == ["--many"]
 if separate or many:
     del sys.argv[1]
-    here = here.parent/("9kd" if sources else "9ka" if many else "9jr")
+    here = here.parent/("9kg" if introduced else "9kd" if sources else "9ka" if many else "9jr")
 sys.path.insert(0, str(here.parents[1]/"pbs"))
 if not __debug__ or len(sys.argv) > 3:
     raise SystemExit("review, --capture JOB or pass replay directory")
@@ -34,6 +35,14 @@ base = test.base
 cuts = (("advanced", 7, 4), ("again", 7, 3), ("final_many", 9, 4))
 inputs = ["model.inp", "coords", "A.mol", "B.mol", "C.mol", *(s+".inp" for s in test.edits)]
 sequence = ("one", "hold", "active", "final")
+early = ()
+prefix_files = ()
+if introduced:
+    sys.path.insert(0,str(here))
+    import introduced_population as added
+    from domain_new_population import prefix as prefix_files
+    inputs.extend(s+".inp" for s in prefix_files)
+    early = added.cuts
 
 
 def members(tag, step, ranks):
@@ -44,7 +53,7 @@ def capture(job, runs):
     with ZipFile(here/"cuts.zip", "x") as saved:
         for name in sorted({r["case"] for r in runs}):
             paths = inputs + [f"{tag}/events-0.tsv" for tag in sequence]
-            for cut in cuts:
+            for cut in early + cuts:
                 paths.extend(members(*cut))
             for path in paths:
                 saved.writestr(ZipInfo(name+"/"+path), (job/name/path).read_bytes(), compress_type=ZIP_DEFLATED)
@@ -61,6 +70,8 @@ def audit(runs, pieces, mode, target):
     assert len(runs) == 18 and len(pieces) == 40
     writers = {}
     for tag, grid, workers, first, last, parent, prefix, ref in test.runs:
+        if introduced and parent is None:
+            first = 1
         run = runs[tag]
         ranks = int(grid[0])*int(grid[2])*int(grid[4])
         assert [int(run[k]) for k in ("ranks","threads","start","end","prefix")] == [
@@ -113,6 +124,9 @@ def audit(runs, pieces, mode, target):
 def history(saved, name, mix, pieces):
     snapshots = {}
     live, issued, edges, last = {0,1,2}, 3, 0, 0
+    if introduced:
+        last = 1
+        edges = int("_bound_" in name)
     for tag in sequence:
         lines = saved.read(name+"/"+tag+"/events-0.tsv").decode()
         for offset, row in enumerate(csv.DictReader(StringIO(lines), delimiter="\t")):
@@ -174,6 +188,8 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
         if many:
             folder = base.root/name
             rebuilt,other = multi.setup(folder,target,mode,sphere)
+            if introduced:
+                added.split(folder, "_bound_" in name)
         else:
             folder, other, rebuilt = test.mixed_setup(mode, sphere, target)
         assert other == labels and vars(rebuilt) == vars(mix)
@@ -181,6 +197,8 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
             assert (folder/path).read_bytes() == saved.read(name+"/"+path)
     else:
         folder = tmp/name
+    if introduced:
+        added.verify(saved,folder,name,mix,labels,runs,pieces,replay,members)
     snapshots = history(saved, name, mix, pieces)
     if sources:
         issued = mix.issued.copy()
@@ -211,7 +229,7 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
             ref = "final" if step == 7 else "tail"
             for tag, layout, workers in (("single","1x1x1",1), ("hybrid","1x2x1",2), ("many","2x1x2",1)):
                 dest, n = base.run(folder, step, 10, parent+"_"+tag, layout, workers, parent,
-                                   test.edits, hierarchical=True)
+                                   prefix_files+test.edits, hierarchical=True)
                 if sources:
                     mix.issued = issued[:allocated]
                 trace = {step:(state,kept,checksum)}
@@ -231,6 +249,9 @@ if __name__ == "__main__":
     intervals, data = (base.table(here/(k+".tsv")) for k in ("combined","combined_components"))
     targets = [(i,j) for i in range(3) for j in range(3) if i != j] if separate else list(range(3))
     scenarios = multi.scenarios if many else ("replace","state")
+    if introduced:
+        targets = [1]
+        scenarios = [mode+"_"+kind for kind in ("free","bound") for mode in scenarios]
     cases = len(targets)*len(scenarios)*2
     assert len(intervals) == cases*18 and len(data) == cases*40
     if record:
@@ -255,13 +276,18 @@ if __name__ == "__main__":
                 assert sum(map(int,re.findall(r"test result: ok\. (\d+) passed", log))) == count
     print("case\twidth\theld\tactive\tstopped\treopened\tbefore_edits\tafter_edits")
     with ZipFile(here/"cuts.zip") as saved, TemporaryDirectory() as tmp:
-        assert len(saved.namelist()) == cases*27
+        expected = 27+len(prefix_files)+sum(1+n for _,_,n in early)
+        assert len(saved.namelist()) == len(set(saved.namelist())) == cases*expected
         for sphere, target, mode in product((False, True),targets,scenarios):
             tag = "_to_".join("ABC"[i] for i in target) if separate else "ABC"[target]
             name = tag+"_"+mode+("_sphere" if sphere else "_box")
             runs = {r["run"]:r for r in intervals if r["case"] == name}
             pieces = {(r["run"],int(r["step"])):r for r in data if r["case"] == name}
+            if introduced:
+                mode = mode.rsplit("_",1)[0]
             audit(runs,pieces,mode,target)
             verify(saved,name,target,mode,sphere,runs,pieces,Path(tmp))
     if replay:
-        print(cases*9, "continuations,", cases*21, "component digests,", cases*63, "output digests verified")
+        tests = len(early)*3
+        print(cases*(9+2*tests), "continuations,", cases*(21+5*tests), "component digests,",
+              cases*(63+14*tests), "output digests verified")
