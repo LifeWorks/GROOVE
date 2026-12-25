@@ -473,6 +473,13 @@ fn transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall() {
                 "C(q) + compartment() <-> D(q)",
                 "A(x) + compartment() <-> I(x)",
             ),
+            "geometry and mobility",
+        ),
+        (
+            src.replace(
+                "C(q) + compartment() <-> D(q)",
+                "A(y) + compartment() <-> B(y)",
+            ),
             "ambiguous",
         ),
         (src.replace("D(q)", "D(z)"), "matching sites"),
