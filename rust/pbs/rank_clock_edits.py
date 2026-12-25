@@ -26,7 +26,8 @@ def prepare(folder,child,tracked):
         (folder/(k+".mol")).write_text(src.read_text().replace("Name = B","Name = "+k))
     text=(GUI/("child.inp" if child else "bind.inp")).read_text()
     text=text.replace("A : 12","A : 3" if child else "A : 1").replace("B : 4","B : 1")
-    text=text.replace("restartWrite = 100","restartWrite = 1").replace("rate = 100000","rate = 2e6")
+    text=text.replace("restartWrite = 100","restartWrite = 1").replace("rate = 100000","rate = 2e6\n    creationRadius = 3.5")
+    assert ("creationRadius = 3.5" in text)==child
     (folder/"model.inp").write_text(text)
     first,last=Path("rust/tests/fixtures/pair/contact.txt").read_text().replace("COM    R","COM    B").splitlines()
     rows=[first,last]
