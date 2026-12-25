@@ -1,0 +1,262 @@
+Testing db828933fa8eea191a118f820cd019ca5948d4d0
+Driver 558fd59c5f72452f98f79ac445420c4ce70df9ac
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337231.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337231.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.47s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337231.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337231.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.99s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337231.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.28s
+case	width	held	active	stopped	reopened	before_edits	after_edits
+A_to_B_replace_box advanced_single 1x1x1 1 7 10
+A_to_B_replace_box advanced_hybrid 1x2x1 2 7 10
+A_to_B_replace_box advanced_many 2x1x2 1 7 10
+A_to_B_replace_box again_single 1x1x1 1 7 10
+A_to_B_replace_box again_hybrid 1x2x1 2 7 10
+A_to_B_replace_box again_many 2x1x2 1 7 10
+A_to_B_replace_box final_many_single 1x1x1 1 9 10
+A_to_B_replace_box final_many_hybrid 1x2x1 2 9 10
+A_to_B_replace_box final_many_many 2x1x2 1 9 10
+A_to_B_replace_box	3	2	11	11	18	0	0
+A_to_B_state_box advanced_single 1x1x1 1 7 10
+A_to_B_state_box advanced_hybrid 1x2x1 2 7 10
+A_to_B_state_box advanced_many 2x1x2 1 7 10
+A_to_B_state_box again_single 1x1x1 1 7 10
+A_to_B_state_box again_hybrid 1x2x1 2 7 10
+A_to_B_state_box again_many 2x1x2 1 7 10
+A_to_B_state_box final_many_single 1x1x1 1 9 10
+A_to_B_state_box final_many_hybrid 1x2x1 2 9 10
+A_to_B_state_box final_many_many 2x1x2 1 9 10
+A_to_B_state_box	3	3	11	11	18	0	0
+A_to_C_replace_box advanced_single 1x1x1 1 7 10
+A_to_C_replace_box advanced_hybrid 1x2x1 2 7 10
+A_to_C_replace_box advanced_many 2x1x2 1 7 10
+A_to_C_replace_box again_single 1x1x1 1 7 10
+A_to_C_replace_box again_hybrid 1x2x1 2 7 10
+A_to_C_replace_box again_many 2x1x2 1 7 10
+A_to_C_replace_box final_many_single 1x1x1 1 9 10
+A_to_C_replace_box final_many_hybrid 1x2x1 2 9 10
+A_to_C_replace_box final_many_many 2x1x2 1 9 10
+A_to_C_replace_box	3	2	11	11	18	0	0
+A_to_C_state_box advanced_single 1x1x1 1 7 10
+A_to_C_state_box advanced_hybrid 1x2x1 2 7 10
+A_to_C_state_box advanced_many 2x1x2 1 7 10
+A_to_C_state_box again_single 1x1x1 1 7 10
+A_to_C_state_box again_hybrid 1x2x1 2 7 10
+A_to_C_state_box again_many 2x1x2 1 7 10
+A_to_C_state_box final_many_single 1x1x1 1 9 10
+A_to_C_state_box final_many_hybrid 1x2x1 2 9 10
+A_to_C_state_box final_many_many 2x1x2 1 9 10
+A_to_C_state_box	3	3	11	11	18	0	0
+B_to_A_replace_box advanced_single 1x1x1 1 7 10
+B_to_A_replace_box advanced_hybrid 1x2x1 2 7 10
+B_to_A_replace_box advanced_many 2x1x2 1 7 10
+B_to_A_replace_box again_single 1x1x1 1 7 10
+B_to_A_replace_box again_hybrid 1x2x1 2 7 10
+B_to_A_replace_box again_many 2x1x2 1 7 10
+B_to_A_replace_box final_many_single 1x1x1 1 9 10
+B_to_A_replace_box final_many_hybrid 1x2x1 2 9 10
+B_to_A_replace_box final_many_many 2x1x2 1 9 10
+B_to_A_replace_box	4	2	11	11	18	0	0
+B_to_A_state_box advanced_single 1x1x1 1 7 10
+B_to_A_state_box advanced_hybrid 1x2x1 2 7 10
+B_to_A_state_box advanced_many 2x1x2 1 7 10
+B_to_A_state_box again_single 1x1x1 1 7 10
+B_to_A_state_box again_hybrid 1x2x1 2 7 10
+B_to_A_state_box again_many 2x1x2 1 7 10
+B_to_A_state_box final_many_single 1x1x1 1 9 10
+B_to_A_state_box final_many_hybrid 1x2x1 2 9 10
+B_to_A_state_box final_many_many 2x1x2 1 9 10
+B_to_A_state_box	4	3	12	11	19	0	0
+B_to_C_replace_box advanced_single 1x1x1 1 7 10
+B_to_C_replace_box advanced_hybrid 1x2x1 2 7 10
+B_to_C_replace_box advanced_many 2x1x2 1 7 10
+B_to_C_replace_box again_single 1x1x1 1 7 10
+B_to_C_replace_box again_hybrid 1x2x1 2 7 10
+B_to_C_replace_box again_many 2x1x2 1 7 10
+B_to_C_replace_box final_many_single 1x1x1 1 9 10
+B_to_C_replace_box final_many_hybrid 1x2x1 2 9 10
+B_to_C_replace_box final_many_many 2x1x2 1 9 10
+B_to_C_replace_box	4	2	11	11	18	0	0
+B_to_C_state_box advanced_single 1x1x1 1 7 10
+B_to_C_state_box advanced_hybrid 1x2x1 2 7 10
+B_to_C_state_box advanced_many 2x1x2 1 7 10
+B_to_C_state_box again_single 1x1x1 1 7 10
+B_to_C_state_box again_hybrid 1x2x1 2 7 10
+B_to_C_state_box again_many 2x1x2 1 7 10
+B_to_C_state_box final_many_single 1x1x1 1 9 10
+B_to_C_state_box final_many_hybrid 1x2x1 2 9 10
+B_to_C_state_box final_many_many 2x1x2 1 9 10
+B_to_C_state_box	4	3	11	11	18	0	0
+C_to_A_replace_box advanced_single 1x1x1 1 7 10
+C_to_A_replace_box advanced_hybrid 1x2x1 2 7 10
+C_to_A_replace_box advanced_many 2x1x2 1 7 10
+C_to_A_replace_box again_single 1x1x1 1 7 10
+C_to_A_replace_box again_hybrid 1x2x1 2 7 10
+C_to_A_replace_box again_many 2x1x2 1 7 10
+C_to_A_replace_box final_many_single 1x1x1 1 9 10
+C_to_A_replace_box final_many_hybrid 1x2x1 2 9 10
+C_to_A_replace_box final_many_many 2x1x2 1 9 10
+C_to_A_replace_box	5	2	11	11	18	0	0
+C_to_A_state_box advanced_single 1x1x1 1 7 10
+C_to_A_state_box advanced_hybrid 1x2x1 2 7 10
+C_to_A_state_box advanced_many 2x1x2 1 7 10
+C_to_A_state_box again_single 1x1x1 1 7 10
+C_to_A_state_box again_hybrid 1x2x1 2 7 10
+C_to_A_state_box again_many 2x1x2 1 7 10
+C_to_A_state_box final_many_single 1x1x1 1 9 10
+C_to_A_state_box final_many_hybrid 1x2x1 2 9 10
+C_to_A_state_box final_many_many 2x1x2 1 9 10
+C_to_A_state_box	5	3	12	11	19	0	0
+C_to_B_replace_box advanced_single 1x1x1 1 7 10
+C_to_B_replace_box advanced_hybrid 1x2x1 2 7 10
+C_to_B_replace_box advanced_many 2x1x2 1 7 10
+C_to_B_replace_box again_single 1x1x1 1 7 10
+C_to_B_replace_box again_hybrid 1x2x1 2 7 10
+C_to_B_replace_box again_many 2x1x2 1 7 10
+C_to_B_replace_box final_many_single 1x1x1 1 9 10
+C_to_B_replace_box final_many_hybrid 1x2x1 2 9 10
+C_to_B_replace_box final_many_many 2x1x2 1 9 10
+C_to_B_replace_box	5	2	11	11	18	0	0
+C_to_B_state_box advanced_single 1x1x1 1 7 10
+C_to_B_state_box advanced_hybrid 1x2x1 2 7 10
+C_to_B_state_box advanced_many 2x1x2 1 7 10
+C_to_B_state_box again_single 1x1x1 1 7 10
+C_to_B_state_box again_hybrid 1x2x1 2 7 10
+C_to_B_state_box again_many 2x1x2 1 7 10
+C_to_B_state_box final_many_single 1x1x1 1 9 10
+C_to_B_state_box final_many_hybrid 1x2x1 2 9 10
+C_to_B_state_box final_many_many 2x1x2 1 9 10
+C_to_B_state_box	5	3	12	11	19	0	0
+A_to_B_replace_sphere advanced_single 1x1x1 1 7 10
+A_to_B_replace_sphere advanced_hybrid 1x2x1 2 7 10
+A_to_B_replace_sphere advanced_many 2x1x2 1 7 10
+A_to_B_replace_sphere again_single 1x1x1 1 7 10
+A_to_B_replace_sphere again_hybrid 1x2x1 2 7 10
+A_to_B_replace_sphere again_many 2x1x2 1 7 10
+A_to_B_replace_sphere final_many_single 1x1x1 1 9 10
+A_to_B_replace_sphere final_many_hybrid 1x2x1 2 9 10
+A_to_B_replace_sphere final_many_many 2x1x2 1 9 10
+A_to_B_replace_sphere	3	2	11	11	18	0	0
+A_to_B_state_sphere advanced_single 1x1x1 1 7 10
+A_to_B_state_sphere advanced_hybrid 1x2x1 2 7 10
+A_to_B_state_sphere advanced_many 2x1x2 1 7 10
+A_to_B_state_sphere again_single 1x1x1 1 7 10
+A_to_B_state_sphere again_hybrid 1x2x1 2 7 10
+A_to_B_state_sphere again_many 2x1x2 1 7 10
+A_to_B_state_sphere final_many_single 1x1x1 1 9 10
+A_to_B_state_sphere final_many_hybrid 1x2x1 2 9 10
+A_to_B_state_sphere final_many_many 2x1x2 1 9 10
+A_to_B_state_sphere	3	3	11	11	18	0	0
+A_to_C_replace_sphere advanced_single 1x1x1 1 7 10
+A_to_C_replace_sphere advanced_hybrid 1x2x1 2 7 10
+A_to_C_replace_sphere advanced_many 2x1x2 1 7 10
+A_to_C_replace_sphere again_single 1x1x1 1 7 10
+A_to_C_replace_sphere again_hybrid 1x2x1 2 7 10
+A_to_C_replace_sphere again_many 2x1x2 1 7 10
+A_to_C_replace_sphere final_many_single 1x1x1 1 9 10
+A_to_C_replace_sphere final_many_hybrid 1x2x1 2 9 10
+A_to_C_replace_sphere final_many_many 2x1x2 1 9 10
+A_to_C_replace_sphere	3	2	11	11	18	0	0
+A_to_C_state_sphere advanced_single 1x1x1 1 7 10
+A_to_C_state_sphere advanced_hybrid 1x2x1 2 7 10
+A_to_C_state_sphere advanced_many 2x1x2 1 7 10
+A_to_C_state_sphere again_single 1x1x1 1 7 10
+A_to_C_state_sphere again_hybrid 1x2x1 2 7 10
+A_to_C_state_sphere again_many 2x1x2 1 7 10
+A_to_C_state_sphere final_many_single 1x1x1 1 9 10
+A_to_C_state_sphere final_many_hybrid 1x2x1 2 9 10
+A_to_C_state_sphere final_many_many 2x1x2 1 9 10
+A_to_C_state_sphere	3	3	11	11	18	0	0
+B_to_A_replace_sphere advanced_single 1x1x1 1 7 10
+B_to_A_replace_sphere advanced_hybrid 1x2x1 2 7 10
+B_to_A_replace_sphere advanced_many 2x1x2 1 7 10
+B_to_A_replace_sphere again_single 1x1x1 1 7 10
+B_to_A_replace_sphere again_hybrid 1x2x1 2 7 10
+B_to_A_replace_sphere again_many 2x1x2 1 7 10
+B_to_A_replace_sphere final_many_single 1x1x1 1 9 10
+B_to_A_replace_sphere final_many_hybrid 1x2x1 2 9 10
+B_to_A_replace_sphere final_many_many 2x1x2 1 9 10
+B_to_A_replace_sphere	4	2	11	11	18	0	0
+B_to_A_state_sphere advanced_single 1x1x1 1 7 10
+B_to_A_state_sphere advanced_hybrid 1x2x1 2 7 10
+B_to_A_state_sphere advanced_many 2x1x2 1 7 10
+B_to_A_state_sphere again_single 1x1x1 1 7 10
+B_to_A_state_sphere again_hybrid 1x2x1 2 7 10
+B_to_A_state_sphere again_many 2x1x2 1 7 10
+B_to_A_state_sphere final_many_single 1x1x1 1 9 10
+B_to_A_state_sphere final_many_hybrid 1x2x1 2 9 10
+B_to_A_state_sphere final_many_many 2x1x2 1 9 10
+B_to_A_state_sphere	4	3	12	11	19	0	0
+B_to_C_replace_sphere advanced_single 1x1x1 1 7 10
+B_to_C_replace_sphere advanced_hybrid 1x2x1 2 7 10
+B_to_C_replace_sphere advanced_many 2x1x2 1 7 10
+B_to_C_replace_sphere again_single 1x1x1 1 7 10
+B_to_C_replace_sphere again_hybrid 1x2x1 2 7 10
+B_to_C_replace_sphere again_many 2x1x2 1 7 10
+B_to_C_replace_sphere final_many_single 1x1x1 1 9 10
+B_to_C_replace_sphere final_many_hybrid 1x2x1 2 9 10
+B_to_C_replace_sphere final_many_many 2x1x2 1 9 10
+B_to_C_replace_sphere	4	2	11	11	18	0	0
+B_to_C_state_sphere advanced_single 1x1x1 1 7 10
+B_to_C_state_sphere advanced_hybrid 1x2x1 2 7 10
+B_to_C_state_sphere advanced_many 2x1x2 1 7 10
+B_to_C_state_sphere again_single 1x1x1 1 7 10
+B_to_C_state_sphere again_hybrid 1x2x1 2 7 10
+B_to_C_state_sphere again_many 2x1x2 1 7 10
+B_to_C_state_sphere final_many_single 1x1x1 1 9 10
+B_to_C_state_sphere final_many_hybrid 1x2x1 2 9 10
+B_to_C_state_sphere final_many_many 2x1x2 1 9 10
+B_to_C_state_sphere	4	3	11	11	18	0	0
+C_to_A_replace_sphere advanced_single 1x1x1 1 7 10
+C_to_A_replace_sphere advanced_hybrid 1x2x1 2 7 10
+C_to_A_replace_sphere advanced_many 2x1x2 1 7 10
+C_to_A_replace_sphere again_single 1x1x1 1 7 10
+C_to_A_replace_sphere again_hybrid 1x2x1 2 7 10
+C_to_A_replace_sphere again_many 2x1x2 1 7 10
+C_to_A_replace_sphere final_many_single 1x1x1 1 9 10
+C_to_A_replace_sphere final_many_hybrid 1x2x1 2 9 10
+C_to_A_replace_sphere final_many_many 2x1x2 1 9 10
+C_to_A_replace_sphere	5	2	11	11	18	0	0
+C_to_A_state_sphere advanced_single 1x1x1 1 7 10
+C_to_A_state_sphere advanced_hybrid 1x2x1 2 7 10
+C_to_A_state_sphere advanced_many 2x1x2 1 7 10
+C_to_A_state_sphere again_single 1x1x1 1 7 10
+C_to_A_state_sphere again_hybrid 1x2x1 2 7 10
+C_to_A_state_sphere again_many 2x1x2 1 7 10
+C_to_A_state_sphere final_many_single 1x1x1 1 9 10
+C_to_A_state_sphere final_many_hybrid 1x2x1 2 9 10
+C_to_A_state_sphere final_many_many 2x1x2 1 9 10
+C_to_A_state_sphere	5	3	12	11	19	0	0
+C_to_B_replace_sphere advanced_single 1x1x1 1 7 10
+C_to_B_replace_sphere advanced_hybrid 1x2x1 2 7 10
+C_to_B_replace_sphere advanced_many 2x1x2 1 7 10
+C_to_B_replace_sphere again_single 1x1x1 1 7 10
+C_to_B_replace_sphere again_hybrid 1x2x1 2 7 10
+C_to_B_replace_sphere again_many 2x1x2 1 7 10
+C_to_B_replace_sphere final_many_single 1x1x1 1 9 10
+C_to_B_replace_sphere final_many_hybrid 1x2x1 2 9 10
+C_to_B_replace_sphere final_many_many 2x1x2 1 9 10
+C_to_B_replace_sphere	5	2	11	11	18	0	0
+C_to_B_state_sphere advanced_single 1x1x1 1 7 10
+C_to_B_state_sphere advanced_hybrid 1x2x1 2 7 10
+C_to_B_state_sphere advanced_many 2x1x2 1 7 10
+C_to_B_state_sphere again_single 1x1x1 1 7 10
+C_to_B_state_sphere again_hybrid 1x2x1 2 7 10
+C_to_B_state_sphere again_many 2x1x2 1 7 10
+C_to_B_state_sphere final_many_single 1x1x1 1 9 10
+C_to_B_state_sphere final_many_hybrid 1x2x1 2 9 10
+C_to_B_state_sphere final_many_many 2x1x2 1 9 10
+C_to_B_state_sphere	5	3	12	11	19	0	0
+216 continuations, 504 component digests, 1512 output digests verified
+exit=0

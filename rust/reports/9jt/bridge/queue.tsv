@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+337211	directed_rx1	craven	rust/pbs/turnover_bridge.pbs	REVISION=db828933fa8eea191a118f820cd019ca5948d4d0,DRIVER=a1096589ffebbc86c1a77853e9f1704c8dbde344,MIXED_BRIDGE=1,MIXED_CONTROL=9jt

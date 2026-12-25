@@ -1,0 +1,114 @@
+Testing db828933fa8eea191a118f820cd019ca5948d4d0
+Driver a1096589ffebbc86c1a77853e9f1704c8dbde344
+n045
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337211.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.36s
+5f7feef9b342e0ec861770e2856e925c559ae6a052f1a1e6d05ca7a1cf373d6a  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337211.bcm11/standard-cpp
+beb79fb7030d5e5d1c56225638a0188dc407c3f783fa490e34ea05e3e1da9971  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337211.bcm11/reference/EXEs/nerdss.cpp
+6893ab381bc7c21c07fe39251c9b2e54702750536e7378984f7ce749c48f410c  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337211.bcm11/reference/EXEs/serial_ids.hpp
+standard 0 1 replace 1
+standard 0 1 replace 17
+standard 0 1 replace 123
+standard 0 1 replace 832
+standard 0 1 state 1
+standard 0 1 state 17
+standard 0 1 state 123
+standard 0 1 state 832
+standard 0 2 replace 1
+standard 0 2 replace 17
+standard 0 2 replace 123
+standard 0 2 replace 832
+standard 0 2 state 1
+standard 0 2 state 17
+standard 0 2 state 123
+standard 0 2 state 832
+standard 1 0 replace 1
+standard 1 0 replace 17
+standard 1 0 replace 123
+standard 1 0 replace 832
+standard 1 0 state 1
+standard 1 0 state 17
+standard 1 0 state 123
+standard 1 0 state 832
+standard 1 2 replace 1
+standard 1 2 replace 17
+standard 1 2 replace 123
+standard 1 2 replace 832
+standard 1 2 state 1
+standard 1 2 state 17
+standard 1 2 state 123
+standard 1 2 state 832
+standard 2 0 replace 1
+standard 2 0 replace 17
+standard 2 0 replace 123
+standard 2 0 replace 832
+standard 2 0 state 1
+standard 2 0 state 17
+standard 2 0 state 123
+standard 2 0 state 832
+standard 2 1 replace 1
+standard 2 1 replace 17
+standard 2 1 replace 123
+standard 2 1 replace 832
+standard 2 1 state 1
+standard 2 1 state 17
+standard 2 1 state 123
+standard 2 1 state 832
+edf5b916470a365239422780bcb99352b76c158cf1263b6d13a78b309c23e61f  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337211.bcm11/diagnostic-cpp
+beb79fb7030d5e5d1c56225638a0188dc407c3f783fa490e34ea05e3e1da9971  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337211.bcm11/reference/EXEs/nerdss.cpp
+6893ab381bc7c21c07fe39251c9b2e54702750536e7378984f7ce749c48f410c  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337211.bcm11/reference/EXEs/serial_ids.hpp
+diagnostic 0 1 replace 1
+diagnostic 0 1 replace 17
+diagnostic 0 1 replace 123
+diagnostic 0 1 replace 832
+diagnostic 0 1 state 1
+diagnostic 0 1 state 17
+diagnostic 0 1 state 123
+diagnostic 0 1 state 832
+diagnostic 0 2 replace 1
+diagnostic 0 2 replace 17
+diagnostic 0 2 replace 123
+diagnostic 0 2 replace 832
+diagnostic 0 2 state 1
+diagnostic 0 2 state 17
+diagnostic 0 2 state 123
+diagnostic 0 2 state 832
+diagnostic 1 0 replace 1
+diagnostic 1 0 replace 17
+diagnostic 1 0 replace 123
+diagnostic 1 0 replace 832
+diagnostic 1 0 state 1
+diagnostic 1 0 state 17
+diagnostic 1 0 state 123
+diagnostic 1 0 state 832
+diagnostic 1 2 replace 1
+diagnostic 1 2 replace 17
+diagnostic 1 2 replace 123
+diagnostic 1 2 replace 832
+diagnostic 1 2 state 1
+diagnostic 1 2 state 17
+diagnostic 1 2 state 123
+diagnostic 1 2 state 832
+diagnostic 2 0 replace 1
+diagnostic 2 0 replace 17
+diagnostic 2 0 replace 123
+diagnostic 2 0 replace 832
+diagnostic 2 0 state 1
+diagnostic 2 0 state 17
+diagnostic 2 0 state 123
+diagnostic 2 0 state 832
+diagnostic 2 1 replace 1
+diagnostic 2 1 replace 17
+diagnostic 2 1 replace 123
+diagnostic 2 1 replace 832
+diagnostic 2 1 state 1
+diagnostic 2 1 state 17
+diagnostic 2 1 state 123
+diagnostic 2 1 state 832
+exit=0

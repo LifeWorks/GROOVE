@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-body-order
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+pbs="$PWD/target/pbs"
+run="$pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ && ${REFERENCE_JOB:?} =~ ^[0-9]+\.bcm11$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+ref="$pbs/$REFERENCE_JOB"
+grep -qx 'exit=0' "$ref/job.log"
+for mode in standard diagnostic;do
+    grep -F "  $ref/$mode-cpp" "$ref/job.log" |sha256sum -c -
+done
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{mixed_order.pbs,mixed_order.py,mixed_bodies.py,mixed_body_inputs.py,site_switch.py,turnover_bridge.py,coupled_turnover.py,wide_states.py} \
+    rust/reports/9jt/bridge/{standard,diagnostic}.tsv rust/reports/9ju/protocol.md \
+    rust/tests/fixtures/sites/homoTrimer-cycle.inp sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j2 --offline --locked --bin nerdss-rs
+python3 -Bu rust/pbs/mixed_order.py
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
