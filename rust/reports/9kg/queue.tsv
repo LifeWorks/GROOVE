@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+341358	introduced	maggard	rust/pbs/domain_assemblies.pbs	REVISION=3822f901672272ba80b310f2129b07de9c40e0df,DRIVER=2269d20efa17cf10b5ab66f3a419252e9ad9dc76,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,ADDED_SOURCES=1
