@@ -86,6 +86,47 @@ fn frames(
 }
 
 #[test]
+fn rigid_startup_declines_an_inconsistent_origin_on_every_rank() {
+    let dir = Temp::case("homoTrimer");
+    let base = "tests/fixtures/sites/homoTrimer-cycle";
+    std::fs::copy(format!("{base}.inp"), dir.input()).unwrap();
+    let model = Model::load(dir.input()).unwrap();
+    let source = Simulation::with_coordinates(&model, 123, format!("{base}.txt")).unwrap();
+    dir.replace("short.inp", "timestep = 0.3", "timestep = 0.2");
+    let other = Model::load(dir.input()).unwrap();
+
+    for scenario in 0..7 {
+        std::thread::scope(|scope| {
+            for mut team in make_teams(2) {
+                let root = team.rank() == 0;
+                let source = match scenario {
+                    0 => None,
+                    1 => Some(&source),
+                    _ => root.then_some(&source),
+                };
+                let seed = if scenario == 2 && !root { 23 } else { 19 };
+                let shape = match (scenario, root) {
+                    (3, false) => [1, 2, 1],
+                    (4, false) => [1, 1, 1],
+                    _ => [2, 1, 1],
+                };
+                let rule = if scenario == 5 && !root || scenario == 6 {
+                    &other
+                } else {
+                    &model
+                };
+                scope.spawn(move || {
+                    let err = Assemblies::from_simulation(rule, shape, &mut team, seed, source)
+                        .err()
+                        .expect("inconsistent rigid origin");
+                    assert!(err.contains("origin"), "{scenario} {root} {err}");
+                });
+            }
+        });
+    }
+}
+
+#[test]
 fn rigid_region_binding_release_and_history() {
     for name in ["homoTrimer", "hexamer"] {
         let tmp = Temp::case(name);

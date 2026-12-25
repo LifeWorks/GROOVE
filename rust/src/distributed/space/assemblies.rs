@@ -103,10 +103,23 @@ impl<'a> Assemblies<'a> {
         team: &mut E,
         seed: u32,
     ) -> Result<Self> {
-        let first = (team.rank() == 0)
-            .then(|| Simulation::new(model, seed))
-            .transpose()?;
-        Self::from_simulation(model, shape, team, seed, first.as_ref())
+        Self::from_root(model, shape, team, seed, || Simulation::new(model, seed))
+    }
+
+    /// Always join the startup exchange, even if the source failed to load.
+    /// The root can then report the original error to its caller.
+    pub(crate) fn from_root<E: Exchange + ?Sized>(
+        model: &'a Model,
+        shape: [usize; 3],
+        team: &mut E,
+        seed: u32,
+        load: impl FnOnce() -> Result<Simulation<'a>>,
+    ) -> Result<Self> {
+        let first = (team.rank() == 0).then(load).transpose();
+        let source = first.as_ref().ok().and_then(Option::as_ref);
+        let state = Self::from_simulation(model, shape, team, seed, source);
+        drop(first?);
+        state
     }
 
     /// Import current poses, partners and encounter histories from one
@@ -118,23 +131,33 @@ impl<'a> Assemblies<'a> {
         seed: u32,
         first: Option<&Simulation<'_>>,
     ) -> Result<Self> {
-        let grid = Grid::new(model.size, shape)?;
-        Self::validate_model(model)?;
-        if grid.ranks != team.size() || (team.rank() == 0) != first.is_some() {
-            return Err("wrong grid or rigid placement source".into());
-        }
-        let mut initial = vec![];
-        let mut parts = vec![];
-        let mut transitions = Transitions::new(model, 0);
-        if let Some(s) = first {
-            if s.model.fingerprint != model.fingerprint {
-                return Err("rigid placement source has different rules".into());
+        let grid = Grid::new(model.size, shape).and_then(|grid| {
+            Self::validate_model(model)?;
+            if grid.ranks != team.size() || (team.rank() == 0) != first.is_some() {
+                return Err("expected a matching grid and one rigid origin on rank zero".into());
             }
-            initial.extend_from_slice(b"NRGI\x01");
+            if first.is_some_and(|s| s.model.fingerprint != model.fingerprint) {
+                return Err("rigid origin has different rules".into());
+            }
+            Ok(grid)
+        });
+        // One startup collective. Each worker contributes its settings or
+        // an empty rejection. Only the root appends the clock metadata.
+        let mut settings = b"NRGI\x02".to_vec();
+        put(&mut settings, model.fingerprint);
+        put(&mut settings, seed.into());
+        for n in shape {
+            put(&mut settings, n as u64);
+        }
+        let mut initial = if grid.is_ok() {
+            settings.clone()
+        } else {
+            vec![]
+        };
+        let mut transitions = Transitions::new(model, 0);
+        if let (Ok(_), Some(s)) = (&grid, first) {
             put(&mut initial, s.iteration);
             put(&mut initial, s.next_id);
-            put(&mut initial, model.fingerprint);
-            put(&mut initial, seed as u64);
             if model.before_add.is_some() {
                 put(
                     &mut initial,
@@ -144,21 +167,22 @@ impl<'a> Assemblies<'a> {
             for &first in &s.sites.batch_starts {
                 put(&mut initial, first);
             }
-            parts = Piece::split(s);
             transitions.clone_from(&s.sites.transitions);
             for table in transitions.0.iter_mut().flatten() {
                 put(&mut initial, table.last);
                 table.clocks = vec![];
             }
         }
-        let packet = team.broadcast_from(0, initial)?;
-        let mut bytes = packet
-            .strip_prefix(b"NRGI\x01")
-            .ok_or("missing rigid initialization")?;
-        let (step, next_id) = (take(&mut bytes)?, take(&mut bytes)?);
-        if take(&mut bytes)? != model.fingerprint || take(&mut bytes)? != seed as u64 {
-            return Err("inconsistent distributed rigid settings".into());
+        let all = team.gather(&initial)?;
+        let grid = grid?;
+        let (root, peers) = all.split_first().ok_or("missing rigid origin")?;
+        if all.len() != team.size() || peers.iter().any(|p| p != &settings) {
+            return Err("inconsistent distributed rigid origin settings".into());
         }
+        let mut bytes = root
+            .strip_prefix(settings.as_slice())
+            .ok_or("missing or inconsistent distributed rigid origin")?;
+        let (step, next_id) = (take(&mut bytes)?, take(&mut bytes)?);
         let history_model = if model.before_add.is_some() {
             Self::rate_source(model, take(&mut bytes)?)?
         } else {
@@ -192,6 +216,7 @@ impl<'a> Assemblies<'a> {
             created_ids: vec![],
             removed_ids: vec![],
         };
+        let parts = first.map_or_else(Vec::new, Piece::split);
         state.local = state.redistribute(team, parts, step)?;
         Ok(state)
     }

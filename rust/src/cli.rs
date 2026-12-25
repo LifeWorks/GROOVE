@@ -442,17 +442,12 @@ pub fn run_with_workers(
                 Assemblies::resume(&model, std::path::Path::new(&path), shape, team)?
             } else {
                 let seed = seed.unwrap_or(1);
-                let first = if writer {
-                    Some(match coords {
-                        Some(path) => {
-                            Simulation::with_coordinates(&model, seed, std::path::Path::new(&path))?
-                        }
-                        None => Simulation::new(&model, seed)?,
-                    })
-                } else {
-                    None
-                };
-                Assemblies::from_simulation(&model, shape, team, seed, first.as_ref())?
+                Assemblies::from_root(&model, shape, team, seed, || match coords {
+                    Some(path) => {
+                        Simulation::with_coordinates(&model, seed, std::path::Path::new(&path))
+                    }
+                    None => Simulation::new(&model, seed),
+                })?
             };
             return regions.run(team, end, &dir, rebalance, profile_exchange, rank_output);
         }

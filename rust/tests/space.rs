@@ -25,7 +25,7 @@ impl Exchange for Team {
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
         assert!(
             local.starts_with(b"NRSA\x01")
-                || local.starts_with(b"NRGI\x01")
+                || local.starts_with(b"NRGI\x02")
                 || local
                     .strip_prefix(b"NRAC\x04")
                     .is_some_and(|v| v.len() == 16)
