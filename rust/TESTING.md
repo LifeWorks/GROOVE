@@ -7650,3 +7650,20 @@ do
     python3 -B "$d/check.py" | diff -u "$d/summary.tsv" -
 done
 ```
+
+### Declaration order of explicit plane products
+
+Repeat [9op](reports/9op/queue.tsv) and the [two test builds](reports/9op/ci/queue.tsv)
+using `b67fa0f22f0cb350035583ce077f7282a7bd7699`.
+For [9oq](reports/9oq/queue.tsv) retain `PLANE_ORDER=1`, the two
+edit values and original 316507. Use the same output mapping as
+9om. Within each declaration compare the exact species table from
+the original and Rust. Across declarations compare the named counts.
+Validate the saved controls in order with
+
+```sh
+for d in rust/reports/9om rust/reports/9oq
+do
+    python3 -B "$d/check.py" | diff -u "$d/summary.tsv" -
+done
+```

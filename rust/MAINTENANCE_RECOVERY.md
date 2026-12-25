@@ -621,6 +621,13 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 348419、348421 的六种声明顺序按 [9oq](reports/9oq/protocol.md)
 先分别核对，再按状态名比较。保持第八轮固定版本。
 
+06:38 CST，9op、9oq 的[六种声明顺序](STATUS.md#9op-至-9oq-初始状态和产物的声明顺序)
+已保存。运行 `python3 -B rust/reports/9oq/check.py | diff -u rust/reports/9oq/summary.tsv -`。
+第八轮第七次审查在 `35863b24`，继续核对实时队列和未提交项。
+P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
+[348479](reports/9os/queue.tsv) 和 [9os 约定](reports/9os/protocol.md)。
+保留只平移的 9oj、9ok 原始对照。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

@@ -2230,6 +2230,13 @@ It contributes zero to U to P. Keep the same order at restart.
 Each conversion product must have a unique source state. Distinct
 catalysts may share the same source and target.
 
+The [order of the state list](reports/9oq/README.md) determines
+species columns. The first state is the default for a point with
+no explicit starting state. It can also be an intermediate or a
+terminal product. For example, `head~P~U~Q` accepts U to P to Q
+when you include an initial U in the molecule list. Preserve both
+the state list and the molecule list at restart.
+
 A [state-specific adapter](reports/9nn/README.md) can attach to the
 free point before or after conversion. For example, use separate
 reversible rules for `pip2(head~U)` and `pip2(head~P)` with the same
