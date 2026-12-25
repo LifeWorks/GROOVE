@@ -802,6 +802,23 @@ tables in the next freeze. Continue the remaining I04, I05 and R07
 combinations, dynamic ownership, restart interoperability and P11
 profiles under #101. Keep #98 and #102 deferred.
 
+**P11 entry and current planar restarts, Dec 25.** [9tn](reports/9tn/README.md)
+reproduces all 96 historical timing medians. [9to](reports/9to/README.md),
+[9tp](reports/9tp/README.md) and [9tq](reports/9tq/README.md) isolate
+setup latency with passive and synchronized probes. Retain ordinary
+full 20-step timing and both diagnostic modes. [9ts](reports/9ts/README.md)
+removes repeated directory setup, with all non-time fields unchanged.
+Include the 9tq cut table on the next common version. Keep the
+two-node timings as separate diagnostic evidence.
+
+The [9tr full-cache comparison](reports/9tr/README.md) now confirms
+the 16 original and 16 matched returns from current PB1 exporters,
+including 224 intermediate and final frames. Preserve the limited
+708-value control, corrected count in #432, 9jq terminal replay and
+unmodified stock timeouts under #222. Include all four 9tr result
+tables in the next common version. Continue joint point dimer classes,
+changes of writer and grids, and new additions under I04/I05/R07/P01.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

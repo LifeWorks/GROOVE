@@ -8059,3 +8059,22 @@ python3 -B rust/tools/round_review.py 9ta --check
 [9ra](reports/9ra/README.md) includes all seven changed decisions
 and a complete Git replay. [9ta](reports/9ta/protocol.md) keeps them
 as historical evidence and freezes the reviewed worker files.
+
+### Entry probes and planar returns
+
+Use [9tp](reports/9tp/queue.tsv) and [9tq](reports/9tq/queue.tsv)
+to repeat the paired measurements on PBS. Keep solver, driver, model
+and resource parameters and select the queue at submission. The
+[9ts review](reports/9ts/review/queue.tsv) compares both rigid builds,
+the 36 restart segments and all 108 timing summaries from Git.
+
+```sh
+python3 -B rust/reports/9ts/compare.py | diff -u rust/reports/9ts/review/compare.tsv -
+```
+
+[9tr](reports/9tr/queue.tsv) uses `rust/pbs/plane_cached.pbs` with
+`FULL_RETURNS=1` and the same 316507 and 9fp inputs as 9jo. The default
+retains the original incomplete table. Reproduce the 708-row control
+using `rust/pbs/plane_order.pbs` on `0ca1dcf5`. See [9tr](reports/9tr/README.md)
+for the complete query and trajectory checks. Do not count the cached
+reader as an unmodified stock run.

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+359223	compare	zeke	rust/pbs/startup_compare.pbs	REVISION=954a1b4974fd1c51b2bf3725f23e02d85b3b336e

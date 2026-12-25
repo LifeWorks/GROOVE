@@ -856,6 +856,14 @@ python3 -B rust/reports/9tm/verify.py
 tail -n 8 rust/reports/9ta/queue.tsv
 ```
 
+12 月 25 日 14:39 CST，9ta 正在按 `22a1bed5` 和 `af5fc241`
+分批运行。按 [清单](reports/9ta/queue.tsv) 对照
+[回执](reports/9ta/receipts.tsv) 和 [复核](reports/9ta/reviews/queue.tsv)，
+继续未提交项。新开发从 `f7390bfe` 的 [9ts](reports/9ts/README.md) 接续。
+见 [9tr](reports/9tr/README.md) 和 [测试说明](TESTING.md#entry-probes-and-planar-returns)。
+下一版保留 9tm、9tq、9tr。`adb4e889` 新增点成键分类，`2abb4b84`
+修订 #433 的验证，检查 9tt 和 9tt/fixed 后再纳入综合回归。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

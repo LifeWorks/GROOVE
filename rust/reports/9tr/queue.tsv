@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+358953	grid	zeke	rust/pbs/plane_order.pbs	REVISION=0ca1dcf5979b58ef397d8106c83b2ef22ea27b0a
+359004	full	zeke	rust/pbs/plane_cached.pbs	REVISION=7bd4f5ba829bf178ae41f0ea10613789605fe0a1,DRIVER=afc09e6715c210757e7553a5b061de888bb4483a,FULL_RETURNS=1

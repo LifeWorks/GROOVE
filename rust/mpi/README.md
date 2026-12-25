@@ -1194,3 +1194,16 @@ begins at the added copy count. Transition clocks for new types start
 at the addition. To retain that frame as a checkpoint run to the
 addition step before continuing. See [9tm](../reports/9tm/README.md)
 for examples with changed layouts.
+
+### Startup timing
+
+Add `--profile-startup observe` or `--profile-startup sync` alongside
+`--profile-exchange` and `--distributed` on every rank. Both modes
+write `startup-R.tsv` after the run. Each row gives rank, starting step,
+mode and four nanosecond fields for the wait before opening files,
+opening and headers, the initial frame, and the wait before stepping.
+The first frame can include an immediate checkpoint on a pause.
+Observe introduces no synchronization. Sync adds two empty exchanges
+before step timing and works on empty owners. Compare [9tp](../reports/9tp/README.md)
+and [9ts](../reports/9ts/README.md) for the latency of these operations.
+Neither mode changes the step numbering or the P11 acceptance window.

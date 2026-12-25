@@ -1,0 +1,51 @@
+Testing 7bd4f5ba829bf178ae41f0ea10613789605fe0a1
+Driver afc09e6715c210757e7553a5b061de888bb4483a
+gpu015
+11
+exit=0
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+rust/reports/9fp/rate_988.tsv: OK
+rust/reports/9hs/335805-rows.tsv: OK
+3280980f8f13733e5764399faf524af4d7846b21590d945298b663f191b3588e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359004.bcm11/reference/src/reactions/create_survMatrix.cpp
+6d1e97b2fb057a8c29116fe87565a929f1e318e04f5a812c29fe37ff7e8f4426  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359004.bcm11/reference/src/reactions/get_prevSurv.cpp
+0e1cd2236112f36c057d269b2b89a88f44306a978eec64b23ae12e23d76693fd  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359004.bcm11/lookup
+c3f7f9d369c49a34394e87b82ef8a8b4b717c429da0b466aa51832114fde35f1  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359004.bcm11/rows.tsv
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359004.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.62s
+matched-history-1-rate-first 318147 34 1 1 0 -
+matched-history-1-add-first 318149 34 1 1 0 -
+matched-release-1-rate-first 318151 34 1 1 0 -
+matched-release-1-add-first 318153 34 1 1 0 -
+matched-history-2-rate-first 318154 34 1 1 0 -
+matched-history-2-add-first 318155 34 1 1 0 -
+matched-release-2-rate-first 318156 34 1 1 0 -
+matched-release-2-add-first 318158 34 1 1 0 -
+matched-history-7-rate-first 318160 34 1 1 0 -
+matched-history-7-add-first 318161 34 1 1 0 -
+verified native order release-7-rate-first PB1 4 1 1 1 0 8be388c9baa18f167b6d2926b4c94862149062f244c443a342737c1cb436b7bb
+matched-release-7-rate-first 318163 34 1 1 0 -
+verified native order release-7-add-first PB1 4 1 1 1 0 8be388c9baa18f167b6d2926b4c94862149062f244c443a342737c1cb436b7bb
+matched-release-7-add-first 318164 34 1 1 0 -
+matched-history-123-rate-first 318166 34 1 1 0 -
+matched-history-123-add-first 318167 34 1 1 0 -
+matched-release-123-rate-first 318168 34 1 1 0 -
+matched-release-123-add-first 318169 34 1 1 0 -
+original-history-1-rate-first 318053 34 1 1 0 -
+original-history-1-add-first 318054 34 1 1 0 -
+original-release-1-rate-first 318055 0 1 1 0 -
+original-release-1-add-first 318056 0 1 1 0 -
+original-history-2-rate-first 318057 34 1 1 0 -
+original-history-2-add-first 318058 34 1 1 0 -
+original-release-2-rate-first 318059 0 1 1 0 -
+original-release-2-add-first 318060 0 1 1 0 -
+original-history-7-rate-first 318061 34 1 1 0 -
+original-history-7-add-first 318062 34 1 1 0 -
+original-release-7-rate-first 318063 0 1 1 0 -
+original-release-7-add-first 318064 0 1 1 0 -
+original-history-123-rate-first 318065 34 1 1 0 -
+original-history-123-add-first 318066 34 1 1 0 -
+original-release-123-rate-first 318067 0 1 1 0 -
+original-release-123-add-first 318069 0 1 1 0 -
+Original-rate queries 1724 unique 250000 indices 290
+C++ vs Rust frames 224 of 224
+exit=0

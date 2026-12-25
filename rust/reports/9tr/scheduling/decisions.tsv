@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+358953	grid	zeke	1	zeke	1	186	192	0	3	resource-match
+358953	grid	zeke	1	maggard	4	740	768	0	7	resource-match
+358953	grid	zeke	1	capybara	4	472	512	0	8	resource-match
+358953	grid	zeke	1	craven	3	320	384	0	1	resource-match
+358953	grid	zeke	1	kevlishvili	0	0	96	6	12	insufficient
+359004	full	zeke	1	zeke	1	190	192	0	1	resource-match
+359004	full	zeke	1	capybara	4	496	512	0	4	resource-match
+359004	full	zeke	1	maggard	4	740	768	0	7	resource-match
+359004	full	zeke	1	craven	3	320	384	0	1	resource-match
+359004	full	zeke	1	kevlishvili	0	0	96	6	12	insufficient

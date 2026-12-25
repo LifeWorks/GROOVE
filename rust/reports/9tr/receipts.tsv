@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+358953	grid	F	zeke	0	00:05:00	00:00:01	1	Fri Dec 25 14:28:22 2026	Fri Dec 25 14:28:26 2026
+359004	full	F	zeke	0	00:25:00	00:06:40	2	Fri Dec 25 14:29:48 2026	Fri Dec 25 14:36:33 2026
