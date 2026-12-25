@@ -1898,3 +1898,55 @@ fn mpi_wire_rigid_motion_turns_unequal_members_and_all_sites_about_the_mass_cent
     );
     assert_eq!(stream.gsl_state(), trial.gsl_state());
 }
+
+#[test]
+fn dimer_classes_merge_after_migration_and_an_unsampled_release() {
+    let dir = Temp::new();
+    let input = ["dimer-events", "--ranks", "2", "."];
+    let poses = "step\tid\tkind\tx\ty\tz\tpartner\n";
+    let header = format!("step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers{}\n",
+        nerdss_rs::distributed::space::Events::CLASS_COLUMNS);
+    let rows = [
+        ("4 0 0 0 0 0 1\n4 1 1 1 0 0 0\n6 2 2 3 0 0 3\n6 3 3 4 0 0 2\n",
+         "4 2 1 0 0 0 0 0 0 0 0 0 0 0 0\n5 2 0 0 0 0 0 1 0 0 0 0 0 1 0\n6 2 1 0 0 0 0 0 1 0 0 0 0 0 0\n"),
+        ("4 2 2 3 0 0 -\n4 3 3 5 0 0 -\n6 0 0 0 0 0 1\n6 1 1 1 0 0 0\n",
+         "4 2 0 0 0 0 0 0 0 0 0 0 0 0 0\n5 2 1 0 1 1 0 0 0 0 0 1 0 0 0\n6 2 1 0 1 1 1 0 0 0 1 0 0 0 0\n"),
+    ];
+    for (i, (points, events)) in rows.iter().enumerate() {
+        fs::write(
+            dir.0.join(format!("particles-{i}.tsv")),
+            format!("{poses}{}", points.replace(' ', "\t")),
+        )
+        .unwrap();
+        fs::write(
+            dir.0.join(format!("events-{i}.tsv")),
+            format!("{header}{}", events.replace(' ', "\t")),
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        ok(&dir, &["domains", "--ranks", "2", "."]).lines().count(),
+        9
+    );
+    let merged = ok(&dir, &input);
+    assert_eq!(
+        merged.lines().skip(1).collect::<Vec<_>>(),
+        [
+            "4\t1\t0\t0\t0\t0\t0\t0\t0\t0",
+            "5\t1\t1\t1\t0\t0\t1\t0\t1\t0",
+            "6\t2\t1\t0\t0\t1\t0\t0\t0\t0"
+        ]
+    );
+    let path = dir.0.join("events-0.tsv");
+    let original = fs::read_to_string(&path).unwrap();
+    for wrong in [
+        original.replace("formed_mixed", "formed_other"),
+        original.replace("5\t2\t0", "5\t2\t1"),
+        original.replace("4\t2\t1", "4\t2\t0"),
+        original.replace("0\t1\t0\n", "0\t0\t0\n"),
+    ] {
+        assert_ne!(wrong, original);
+        fs::write(&path, wrong).unwrap();
+        bad(&dir, &input);
+    }
+}

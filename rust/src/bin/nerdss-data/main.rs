@@ -18,6 +18,7 @@ nerdss-data histogram [--composition [LABEL:]TYPE=N[,TYPE=N...]]... FILE...
 nerdss-data clusters --type TYPE FILE...
 nerdss-data domains --ranks N DIR
 nerdss-data changes --ranks N DIR
+nerdss-data dimer-events --ranks N DIR
 nerdss-data mpi-wire [--topology|--merge] CAPTURE.bin [MORE...]
 nerdss-data xyz TRAJECTORY
 nerdss-data legacy-xyz --model INPUT --counts TABLE [--restart-step ITER] TRAJECTORY
@@ -78,7 +79,7 @@ fn run() -> Result<()> {
     match mode.as_str() {
         "-h" | "--help" => writeln!(out, "{HELP}")?,
         "counts" | "observables" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
-        "domains" | "changes" => domains::run(mode, args, &mut out)?,
+        "domains" | "changes" | "dimer-events" => domains::run(mode, args, &mut out)?,
         "mpi-wire" => mpi_wire(args, &mut out)?,
         "join" => join::run(args, &mut out)?,
         "xyz" | "legacy-xyz" | "xyz-pdb" | "centers" | "merge-cif" => {

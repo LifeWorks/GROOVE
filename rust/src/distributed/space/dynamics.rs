@@ -26,6 +26,16 @@ pub struct Events {
     pub proposals: u64,
     pub cross: u64,
     pub migrated_dimers: u64,
+    /// Bonds formed by this owner in bulk, mixed and membrane encounters.
+    pub formed: [u64; 3],
+    /// Bonds released by this owner, in the same order.
+    pub broken: [u64; 3],
+}
+
+impl Events {
+    /// Optional columns following migrated_dimers for multiple bond classes.
+    pub const CLASS_COLUMNS: &'static str =
+        "\tformed_3d\tformed_mixed\tformed_2d\tbroken_3d\tbroken_mixed\tbroken_2d";
 }
 
 // SplitMix64 substreams are indexed by physical identity, never rank.
@@ -704,6 +714,8 @@ impl<'a> Dynamics<'a> {
                         }
                         d.owned.insert(id, joined);
                         events.associations += 1;
+                        let class = rules.0.entries[rule.index].dimer_class(&self.model.templates);
+                        events.formed[class] += 1;
                         events.cross += u64::from(other.rank != d.rank);
                     }
                     continue;
@@ -723,6 +735,8 @@ impl<'a> Dynamics<'a> {
                         continue;
                     }
                     switches.release(rules, g, rule, self.seed, self.step)?;
+                    let class = rules.0.entries[rule.index].dimer_class(&self.model.templates);
+                    events.broken[class] += 1;
                     for (i, &p) in g.members.iter().enumerate() {
                         splits.insert(p.id, id);
                         if switches.removals.contains_key(&p.id) {
@@ -835,6 +849,7 @@ impl Dynamics<'_> {
         let first = self.step;
         let profile_exchange = profiling.exchange;
         let mut startup = profiling.begin(team)?;
+        let classified = self.rules.is_some_and(|r| r.0.multiple_dimer_classes());
         let io = || -> std::io::Result<_> {
             fs::create_dir_all(dir)?;
             let file = |name: &str| {
@@ -850,7 +865,12 @@ impl Dynamics<'_> {
             } else {
                 ""
             };
-            writeln!(counts,"step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers{edits}")?;
+            let classes = if classified {
+                Events::CLASS_COLUMNS
+            } else {
+                ""
+            };
+            writeln!(counts,"step\tparticles\tdimers\tghosts\tproposals\tassociations\tcross\treleases\tmigrated_dimers{classes}{edits}")?;
             let mut trace = file("traffic")?;
             writeln!(trace,"step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns")?;
             let exchange = if profile_exchange {
@@ -914,15 +934,25 @@ impl Dynamics<'_> {
                     writeln!(poses).map_err(|e| e.to_string())?;
                 }
             }
-            writeln!(
+            write!(
                 counts,
-                "{t}\t{count}\t{dimers}\t{}\t{}\t{}\t{}\t{}\t{}{}",
+                "{t}\t{count}\t{dimers}\t{}\t{}\t{}\t{}\t{}\t{}",
                 self.domain.ghost_ids().count(),
                 e.proposals,
                 e.associations,
                 e.cross,
                 e.releases,
-                e.migrated_dimers,
+                e.migrated_dimers
+            )
+            .map_err(|e| e.to_string())?;
+            if classified {
+                for n in e.formed.into_iter().chain(e.broken) {
+                    write!(counts, "\t{n}").map_err(|e| e.to_string())?;
+                }
+            }
+            writeln!(
+                counts,
+                "{}",
                 self.population
                     .as_ref()
                     .map_or_else(String::new, Population::row)

@@ -7,15 +7,28 @@ pub(super) struct Counts {
     dimers: usize,
     bonds: usize,
     breaks: usize,
+    classes: [usize; 6],
 }
 
 impl Counts {
-    pub(super) fn parse(fields: std::str::Split<'_, char>) -> Result<Self> {
+    pub(super) fn parse(fields: std::str::Split<'_, char>, classified: bool) -> Result<Self> {
         let values = fields
             .map(str::parse::<usize>)
             .collect::<std::result::Result<Vec<_>, _>>()?;
-        let [dimers, _, proposals, bonds, cross, breaks, _] = values[..] else {
+        let [dimers, _, proposals, bonds, cross, breaks, _, ref rest @ ..] = values[..] else {
             return Err("expected seven event counters".into());
+        };
+        let classes = if classified {
+            let counts: [usize; 6] = rest.try_into().map_err(|_| "expected six bond classes")?;
+            if total(&counts[..3])? != bonds || total(&counts[3..])? != breaks {
+                return Err("bond class totals disagree with local events".into());
+            }
+            counts
+        } else {
+            if !rest.is_empty() {
+                return Err("expected seven event counters".into());
+            }
+            [0; 6]
         };
         if cross > bonds || bonds > proposals {
             return Err("inconsistent event counts".into());
@@ -24,7 +37,71 @@ impl Counts {
             dimers,
             bonds,
             breaks,
+            classes,
         })
+    }
+}
+
+fn total(values: &[usize]) -> Result<usize> {
+    values
+        .iter()
+        .copied()
+        .try_fold(0, usize::checked_add)
+        .ok_or_else(|| "bond class sum is too large".into())
+}
+
+#[derive(Default)]
+pub(super) struct DimerHistory {
+    previous: Option<usize>,
+}
+
+impl DimerHistory {
+    pub(super) fn step(
+        &mut self,
+        t: u64,
+        counts: &[Counts],
+        frame: &Frame,
+        out: &mut dyn Write,
+    ) -> Result<()> {
+        let mut live = 0usize;
+        let mut bins = [0usize; 6];
+        for rank in counts {
+            live = total(&[live, rank.dimers])?;
+            for (n, v) in bins.iter_mut().zip(rank.classes) {
+                *n = total(&[*n, v])?;
+            }
+        }
+        if !frame.is_empty() {
+            let mut observed = vec![0; counts.len()];
+            for (&id, (rank, peer, _)) in frame {
+                if peer.is_some_and(|p| id < p) {
+                    observed[*rank] += 1;
+                }
+            }
+            if observed.iter().zip(counts).any(|(&n, row)| n != row.dimers) {
+                return Err("dimer classes disagree with sampled ownership".into());
+            }
+        }
+        let formed = total(&bins[..3])?;
+        let broken = total(&bins[3..])?;
+        if let Some(before) = self.previous {
+            if before
+                .checked_sub(broken)
+                .and_then(|n| n.checked_add(formed))
+                != Some(live)
+            {
+                return Err("inconsistent dimer history".into());
+            }
+        } else if formed != 0 || broken != 0 {
+            return Err("initial point events must be zero".into());
+        }
+        self.previous = Some(live);
+        write!(out, "{t}\t{live}\t{formed}\t{broken}")?;
+        for n in bins {
+            write!(out, "\t{n}")?;
+        }
+        writeln!(out)?;
+        Ok(())
     }
 }
 
