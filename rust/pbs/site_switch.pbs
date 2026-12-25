@@ -153,7 +153,9 @@ case "${SUITE:-sites}" in
         rust/tests/fixtures/sphere_assembly/seven.inp sample_inputs/VALIDATE_SUITE/clathrin/clat.mol rust/reports/9jm/protocol.md);;
     mixed_bodies) driver=mixed_bodies
         inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies}.py rust/reports/9jj/protocol.md)
-        if [[ ${MANY_SINKS:-0} == 1 ]]; then
+        if [[ ${MANY_SOURCES:-0} == 1 ]]; then
+            inputs+=(rust/pbs/many_sources.py rust/reports/9kc/protocol.md)
+        elif [[ ${MANY_SINKS:-0} == 1 ]]; then
             inputs+=(rust/pbs/many_sinks.py rust/reports/9jz/protocol.md)
         elif [[ ${SEPARATE_BODIES:-0} == 1 ]]; then
             inputs+=(rust/reports/9jt/protocol.md)

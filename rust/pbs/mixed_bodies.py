@@ -98,11 +98,14 @@ def name(target, mode, seed, sink=None):
 
 
 def run(target, mode, seed, save_all=False, sink=None):
-    multiple = os.environ.get("MANY_SINKS") == "1"
+    population = None
+    if os.getenv("MANY_SOURCES") == "1":
+        import many_sources as population
+    elif os.getenv("MANY_SINKS") == "1":
+        import many_sinks as population
     folder = root/name(target, mode, seed, sink)
-    if multiple:
-        import many_sinks
-        d, mix, _ = many_sinks.prepare(folder,target,mode,sphere,True)
+    if population:
+        d, mix, _ = population.prepare(folder,target,mode,sphere,True)
     else:
         d, mix, _, _ = prepare(folder, target, mode, sphere, True, sink=sink)
     start, opts = ["-c", "coords"], ["--serial-neighbors"]
@@ -110,9 +113,9 @@ def run(target, mode, seed, save_all=False, sink=None):
     flags = ["--export-cpp"] if save_all else []
     invoke(d, "rust", [rust, *args, *opts, *flags, "--out", "rs"])
     header, rows = counts(d/"rs")
-    result = list(many_sinks.validate(d/"rs", mix, rows, identities) if multiple
+    result = list(population.validate(d/"rs", mix, rows, identities) if population
                   else validate(d/"rs", mix, mode, rows))
-    reference = not sphere or mode == "birth"
+    reference = not sphere or mode in ("birth","reverse")
     status = invoke(d, "cpp", [executable, *args], False) if reference else "na"
     checks = ["na"]*4
     if status == 0:
@@ -167,7 +170,11 @@ if __name__ == "__main__":
         types = [(i,j) for i in range(3) for j in range(3) if i != j] if separate else [
             (i,None) for i in range(3)]
         schedules = ("replace","state") if separate else ("birth","empty","replace","state")
-        if os.getenv("MANY_SINKS") == "1":
+        if os.getenv("MANY_SOURCES") == "1":
+            from many_sources import scenarios
+            assert not separate and os.getenv("MANY_SINKS") != "1"
+            schedules = scenarios
+        elif os.getenv("MANY_SINKS") == "1":
             from many_sinks import scenarios
             assert not separate
             schedules = scenarios
