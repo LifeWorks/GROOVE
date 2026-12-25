@@ -1,0 +1,37 @@
+Testing 6b417b2c8bb021a86810215e0fe6122115548529
+Driver 43a57ac2791c7164d09dc13e521663dc7b724ae4
+n048
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.84s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.86s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.52s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.11s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust/pbs/rank_populations.py", line 186, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust/pbs/rank_populations.py", line 178, in main
+    run(case, seed, k, writer, history)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust/pbs/rank_populations.py", line 155, in run
+    records = inspect(dest, seed, n, start, 8)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/source/rust/pbs/rank_populations.py", line 120, in inspect
+    manifest = (path/f"restart-{t}/manifest").read_text().splitlines()[0].split()
+  File "/usr/lib64/python3.9/pathlib.py", line 1194, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib64/python3.9/pathlib.py", line 1180, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/usr/lib64/python3.9/pathlib.py", line 1038, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348636.bcm11/renew-1-1/one/restart-1/manifest'
+exit=1

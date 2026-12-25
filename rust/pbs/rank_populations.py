@@ -117,8 +117,12 @@ def inspect(path, seed, n, start, end):
         assert abs(float(counts[j][0])-t*1e-7) < 1e-15 and obs[j][0] == counts[j][0]
         allocated = int(rows[0]["allocated"])
         assert all(int(r["allocated"]) == allocated for r in rows)
-        manifest = (path/f"restart-{t}/manifest").read_text().splitlines()[0].split()
-        assert manifest[0] == "NRDM4" and list(map(int, manifest[2:])) == [t, seed, n, allocated, len(frame)]
+        manifest = path/f"restart-{t}/manifest"
+        if t > start or t == end:
+            header = manifest.read_text().splitlines()[0].split()
+            assert header[0] == "NRDM4" and list(map(int, header[2:])) == [t, seed, n, allocated, len(frame)]
+        else:
+            assert not manifest.exists()
         born, died = ids(rows, "created_ids"), ids(rows, "removed_ids")
         if t == start:
             assert not born and not died
