@@ -40,7 +40,10 @@ def setup(folder, target, scenario, sphere):
                 elif line.endswith("-> 0"):
                     kind = "ABC".index(line[0])
                     assert kind in mix.sinks
-                    value = loss/2**mix.sinks.index(kind)
+                    # 9ka writes the primary loss verbatim, including integer zero.
+                    # 9kd and its successors always divide, even for the first sink.
+                    index = mix.sinks.index(kind)
+                    value = loss if not several and index == 0 else loss/2**index
                 else:
                     value = switch
                 file.append(f"rate = {value}")
