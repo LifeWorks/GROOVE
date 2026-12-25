@@ -8020,8 +8020,9 @@ mod compartment {
     fn interior_span_is_resolved_after_selecting_the_join() {
         let tmp = entry_with_competition();
         let model = Model::load(tmp.input()).unwrap();
-        // Stock 342528, held entry with 3 nm clearance. Seed 17
-        // distinguishes partner selection and 123 the final translation.
+        // Stock 342528 and 342710, held entry with 3 nm clearance
+        // (17 and 123) or 1 nm (832). Seeds 17 and 832 require the
+        // second visitor's pose. Seed 123 tests the final translation.
         for (seed, file, expected) in [
             (
                 17,
@@ -8039,6 +8040,15 @@ mod compartment {
                     [348.669018, -3.635364, -1.052233],
                     [371.771158, 0.741962, -14.160718],
                     [357.177525, 6.955665, -9.504181],
+                ],
+            ),
+            (
+                832,
+                "inner-832-1.05.txt",
+                [
+                    [347.552736, -0.637560, 0.731036],
+                    [359.747140, -6.662137, -7.695172],
+                    [370.663482, -12.804277, -8.389795],
                 ],
             ),
         ] {

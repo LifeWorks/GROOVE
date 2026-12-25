@@ -1468,7 +1468,12 @@ impl Simulation<'_> {
                 Some(Association::Pair(key @ [a, b])) => {
                     let (x, y) = (trial.slot(a.particle), trial.slot(b.particle));
                     selected[i] = true;
-                    trial.bind_sites(rule, key, &mut frozen)?;
+                    // Keep the history key canonical, but try the pose from
+                    // the current visitor. Product::order restores declared
+                    // order for distinct sites. A symmetric retry starts
+                    // at the other end after a rejected proposal.
+                    let proposal = if i == y { [b, a] } else { key };
+                    trial.bind_sites(rule, proposal, &mut frozen)?;
                     if trial.partner(a) == Some(b)
                         || (self.model.state_plane() && frozen[x] && frozen[y])
                     {
