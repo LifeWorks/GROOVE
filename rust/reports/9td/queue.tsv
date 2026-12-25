@@ -1,0 +1,7 @@
+job	test	queue	script	variables
+357484	space	capybara	rust/pbs/space.pbs	REVISION=d961a139e4138f7671f91d57e33e93c5c825f90e
+357486	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=d961a139e4138f7671f91d57e33e93c5c825f90e
+357488	functional	capybara	rust/pbs/functional.pbs	REVISION=d961a139e4138f7671f91d57e33e93c5c825f90e
+357576	catalyst	capybara	rust/pbs/point_surface_stages.pbs	REVISION=d961a139e4138f7671f91d57e33e93c5c825f90e,DRIVER=48b4d3b4c7f16a0d8065a727ccc069e7ef304c20,FACE=catalyst
+357578	substrate	capybara	rust/pbs/point_surface_stages.pbs	REVISION=d961a139e4138f7671f91d57e33e93c5c825f90e,DRIVER=48b4d3b4c7f16a0d8065a727ccc069e7ef304c20,FACE=substrate
+357584	sheet	zeke	rust/pbs/point_surface_stages.pbs	REVISION=d961a139e4138f7671f91d57e33e93c5c825f90e,DRIVER=48b4d3b4c7f16a0d8065a727ccc069e7ef304c20,FACE=sheet

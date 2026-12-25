@@ -1,0 +1,12 @@
+Testing d961a139e4138f7671f91d57e33e93c5c825f90e
+Driver 48b4d3b4c7f16a0d8065a727ccc069e7ef304c20
+n050
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/357578.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.60s
+substrate forward Counter({'rust': 24, 'cpp': 8}) Counter()
+substrate reverse Counter({'rust': 96, 'cpp': 16}) Counter()
+substrate before Counter({'rust': 168, 'cpp': 24}) Counter()
+substrate after Counter({'rust': 240, 'cpp': 32}) Counter()
+substrate mirror Counter({'rust': 264, 'cpp': 32}) Counter()
+exit=0

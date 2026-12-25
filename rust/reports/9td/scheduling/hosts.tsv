@@ -1,0 +1,5 @@
+job	test	queue	host	idle_cpus	selection
+357484	space	capybara	n051	126	select=1:ncpus=16:mpiprocs=16:mem=8gb
+357488	functional	capybara	n049	126	select=1:ncpus=4:mem=10gb
+357576	catalyst	capybara	n049	118	select=1:ncpus=2:mem=5gb
+357578	substrate	capybara	n050	118	select=1:ncpus=2:mem=5gb

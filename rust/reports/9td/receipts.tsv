@@ -1,0 +1,7 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+357484	space	F	capybara	0	00:15:00	00:00:58	16	Fri Dec 25 13:44:19 2026	Fri Dec 25 13:45:22 2026
+357486	serial	F	zeke	0	00:25:00	00:03:33	4	Fri Dec 25 13:44:25 2026	Fri Dec 25 13:48:07 2026
+357488	functional	F	capybara	0	00:25:00	00:06:34	4	Fri Dec 25 13:44:32 2026	Fri Dec 25 13:51:11 2026
+357576	catalyst	F	capybara	0	00:25:00	00:00:39	2	Fri Dec 25 13:46:07 2026	Fri Dec 25 13:46:52 2026
+357578	substrate	F	capybara	0	00:25:00	00:00:38	2	Fri Dec 25 13:46:12 2026	Fri Dec 25 13:46:56 2026
+357584	sheet	F	zeke	0	00:25:00	00:01:30	2	Fri Dec 25 13:46:19 2026	Fri Dec 25 13:47:54 2026
