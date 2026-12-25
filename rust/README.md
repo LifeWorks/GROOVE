@@ -1161,6 +1161,28 @@ For single-site bulk point pairs in a reflecting box or [sphere](reports/9fm/REA
 
 Repeat `-a` in chronological order, including earlier changes. A native checkpoint can start at the original model or a saved prefix. No species is added twice. Existing coordinates, IDs, links and pending contacts survive. New particles draw from the resumed Rust stream. The serial bridge also accepts a matching C++ parent with fewer types and its paired RNG file. See [9br](reports/9br/README.md) for the comparison and limitations. The `--serial-add` placement diagnostic applies to surface additions only.
 
+To add [a binding between two existing point types](reports/9vf/README.md),
+use a reactions-only file. Supply the partner sites, any state selectors,
+`sigma`, the forward and reverse rates and the rest of the new geometry.
+For example, with C and D already declared and each exposing site `r`,
+
+```text
+start reactions
+    C(r) + D(r) <-> C(r!1).D(r!1)
+    onRate3Dka = 988.19
+    offRatekb = 99.15
+    sigma = 2
+end reactions
+```
+
+The edit keeps coordinates and issued IDs. If it would bring a
+compatible pair of free sites inside its new radius, the edit fails
+before continuing. [9vh](reports/9vh/README.md) shows an example.
+On serial import the number of product species distinguishes writers
+that have the same template list. Use another file for later rate
+changes. [9vg](reports/9vg/README.md) covers a soluble point binding
+to a selected membrane state and a separate planar binding.
+
 A stateless parent may have ongoing particle births and removals. Keep these channels in the original file and use fixed counts for the added types. Particle IDs of surviving children and the gaps left by removed particles persist across native restarts. For a serial round trip with gaps, keep the RX1 metadata. The [population tests](reports/9bw/README.md) include free and bound parents.
 
 ## Add soluble rigid bodies on restart

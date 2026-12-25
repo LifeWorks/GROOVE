@@ -743,6 +743,14 @@ conflicts. The owners check simultaneous proposals and prior particles,
 including bound sites. Later births may leave gaps between batches. The
 new owner receives the final position, and new observation labels start
 at zero. A larger interaction range also changes the halo.
+
+A [binding edit](../reports/9vg/README.md) on two resident point types
+uses its own reactions-only file. The owners update their halos at
+the new interaction range and reject overlapping free partners before
+advancing. A binding edit alone leaves the template batch count
+unchanged. [Two template insertions and three binding edits](../reports/9vi/README.md)
+produce only two new ID ranges, even with intervening births and losses.
+
 In a [spherical container](../reports/9fm/README.md), every trial is
 inside the sphere before conflict resolution. A rejected proposal
 continues with the next draws for that ID. For [planar additions](../reports/9fn/README.md)

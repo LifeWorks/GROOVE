@@ -8206,3 +8206,16 @@ and [distributed](reports/9vc/protocol.md) protocols.
 ```sh
 python3 -B rust/reports/9ve/check.py | diff -u rust/reports/9ve/summary.tsv -
 ```
+
+## Point binding products with unchanged templates
+
+Use the [9vg jobs](reports/9vg/queue.tsv) for the mixed and planar
+case, [9vh jobs](reports/9vh/queue.tsv) for the C++ returns and
+[9vi jobs](reports/9vi/queue.tsv) for concurrent turnover. Replay
+each row's script and variables on PBS after checking current loads.
+The compact checker compares identical time windows across owners
+and verifies the two template ID ranges.
+
+```sh
+python3 -B rust/reports/9vi/check.py | diff -u rust/reports/9vi/summary.tsv -
+```

@@ -911,6 +911,13 @@ and their [distributed](reports/9vc/README.md)
 Keep the corrected validation for #438 and #439 alongside the first
 attempts. Extend resident products to single-site point partners next.
 
+[9vf](reports/9vf/README.md) introduces point products between
+resident types. Preserve [mixed and planar binding](reports/9vg/README.md),
+the [three-way radius refusals](reports/9vh/README.md) and
+[distributed births between additions](reports/9vi/README.md).
+Use the [table replay](reports/9vi/check.py) on all three protocols.
+Continue R01 with axial activations on existing tracks.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -939,6 +939,11 @@ cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
 复核修正 #438、#439 后的证据。下一步处理单点粒子的追加反应，
 继续按作业清单检查 9ua 未完成项，勿混用两个版本。
 
+12 月 25 日 16:39 CST，单点追加验证版本 `c329a30b9bc379b8e75625a79b776f3a715fe227`。
+证据 `9c71d82b` 用 `python3 -B rust/reports/9vi/check.py | diff -u rust/reports/9vi/summary.tsv -`
+复核。9ua 的第三次中间复核 362871 通过，原始版本不变。R01 新增结合在
+`4f27666d`，从 `cat rust/reports/9vj/queue.tsv` 核对 362982 和 362993。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
