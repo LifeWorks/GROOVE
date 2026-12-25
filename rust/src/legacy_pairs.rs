@@ -33,7 +33,15 @@ impl Model {
             (!rules.contact_switches()
                 || (rules.population.serial.is_empty()
                     && rules.entries.iter().all(|r| r.coupling.is_none())
-                    && rules.free_changes.is_empty()))
+                    && rules.free_changes.values().all(|change| {
+                        // A plain serial label cannot distinguish the two
+                        // independent contributions to the same total.
+                        change.observable.as_ref().is_none_or(|name| {
+                            !rules.entries.iter().any(|r| {
+                                r.state_product.is_some() && r.observable.as_ref() == Some(name)
+                            })
+                        })
+                    })))
                 && (rules.population.births.is_empty()
                     || (rules.serial_changes().is_empty()
                         && self
@@ -88,22 +96,27 @@ pub(super) fn check_partners(rows: &mut Rows<'_>, rules: &PairRules, kind: usize
     Ok(())
 }
 
-// In models without contact conversions each binding consumes two
-// absolute IDs. Conversions have independent reverse and product
-// numbering, handled in legacy_contact.
+// A reverse switch is a runtime channel, not a second forward
+// declaration. Both pair and unimolecular records share the forward IDs.
 #[derive(Clone, Copy)]
 pub(crate) enum PointForward<'a> {
-    Binding(usize),
+    Pair(usize),
     Change(&'a Coupling),
 }
 
 impl PairRules {
     pub(crate) fn serial_forwards(&self) -> Vec<PointForward<'_>> {
-        let mut entries: Vec<_> = (0..self.entries.len()).map(PointForward::Binding).collect();
+        let mut entries: Vec<_> = self
+            .entries
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| !r.reverse_switch)
+            .map(|(i, _)| PointForward::Pair(i))
+            .collect();
         if !self.free_changes.is_empty() {
             entries.extend(self.serial_changes().into_iter().map(PointForward::Change));
             entries.sort_by_key(|r| match r {
-                PointForward::Binding(i) => self.entries[*i].line,
+                PointForward::Pair(i) => self.entries[*i].line,
                 PointForward::Change(c) => c.line,
             });
         }
@@ -152,7 +165,7 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
     for back in [false, true] {
         for (rel, &record) in forwards.iter().enumerate() {
             let i = match record {
-                PointForward::Binding(i) => i,
+                PointForward::Pair(i) => i,
                 PointForward::Change(c) => {
                     if !back {
                         read_state_change(&mut rows, model, &offsets, rules, c)?;

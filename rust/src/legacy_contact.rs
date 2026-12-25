@@ -1,8 +1,8 @@
 //! Serial point state conversions. One declared reverse record may
 //! correspond to a second active channel or to a zero-rate direction.
-use super::{pairs::compatible_survival, Model, Particle, Result};
+use super::{pairs::compatible_survival, Model, Particle, PointForward, Result};
 use crate::{
-    reaction::{PairRule, PairRules, Pattern},
+    reaction::{Coupling, PairRule, PairRules, Pattern, ReleaseAction},
     Encounter,
 };
 use std::fmt::Write;
@@ -10,6 +10,15 @@ use std::fmt::Write;
 // The file has independent forward, reverse and product spaces. A
 // conversion can have a reverse record without a second active channel.
 // Only a binding contributes a species to the bond pools.
+enum Record<'a> {
+    Pair(Declaration<'a>),
+    Free {
+        change: &'a Coupling,
+        absolute: usize,
+        forward: usize,
+    },
+}
+
 struct Declaration<'a> {
     rule: &'a PairRule,
     channel: usize,
@@ -123,16 +132,25 @@ impl PairRules {
             .count()
     }
 
-    fn declarations(&self) -> impl Iterator<Item = Declaration<'_>> {
+    fn declarations(&self) -> impl Iterator<Item = Record<'_>> {
         let mut reverse = 0;
         let mut products = 0;
-        self.entries
-            .iter()
+        self.serial_forwards()
+            .into_iter()
             .enumerate()
-            .filter(|(_, r)| !r.reverse_switch)
-            .enumerate()
-            .map(move |(forward, (i, rule))| {
+            .map(move |(forward, record)| {
                 let absolute = forward + reverse;
+                let i = match record {
+                    PointForward::Change(change) => {
+                        return Record::Free {
+                            change,
+                            absolute,
+                            forward,
+                        }
+                    }
+                    PointForward::Pair(i) => i,
+                };
+                let rule = &self.entries[i];
                 let product = rule.state_product.is_none().then(|| {
                     let index = products;
                     products += 1;
@@ -151,7 +169,7 @@ impl PairRules {
                         .filter(|r| r.reverse_switch)
                         .map_or(0., |r| r.serial_rates[0])
                 };
-                Declaration {
+                Record::Pair(Declaration {
                     rule,
                     channel: i,
                     product,
@@ -159,13 +177,14 @@ impl PairRules {
                     forward,
                     reverse: back,
                     back_rate,
-                }
+                })
             })
     }
 
     // Indexed by product ID relative to the first bound species.
     pub(crate) fn serial_bindings(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
-        self.declarations().filter_map(|d| {
+        self.declarations().filter_map(|record| {
+            let Record::Pair(d) = record else { return None };
             d.product
                 .map(|_| (d.channel, d.reverse.expect("reversible binding")))
         })
@@ -173,19 +192,45 @@ impl PairRules {
 
     pub(crate) fn contact_records(&self, model: &Model) -> String {
         let offsets = model.serial_state_offsets();
-        let n = self.declarations().count();
-        let back = self.declarations().filter(|r| r.reverse.is_some()).count();
-        let mut out = format!(
-            "{} {n} {back} 0 0 {}\n",
-            n + back,
-            model.serial_species_count() + self.serial_products()
-        );
-        for direction in [false, true] {
-            for rule in self.declarations() {
-                rule.write(&mut out, model, &offsets, direction);
+        let mut front = String::new();
+        let mut rear = String::new();
+        let (mut n, mut back) = (0, 0);
+        for record in self.declarations() {
+            n += 1;
+            match record {
+                Record::Pair(rule) => {
+                    back += usize::from(rule.reverse.is_some());
+                    rule.write(&mut front, model, &offsets, false);
+                    rule.write(&mut rear, model, &offsets, true);
+                }
+                Record::Free {
+                    change,
+                    absolute,
+                    forward,
+                } => {
+                    let ReleaseAction::Change(to) = change.action else {
+                        unreachable!("removals are population edits")
+                    };
+                    let mut data = Vec::new();
+                    model
+                        .cpp_state_change(
+                            &mut data,
+                            (absolute, forward, &change.label),
+                            offsets[change.source.kind],
+                            change.source,
+                            to,
+                            change.free_rate,
+                        )
+                        .expect("write a compiled free point record");
+                    front.push_str(std::str::from_utf8(&data).expect("text reaction"));
+                }
             }
         }
-        out
+        format!(
+            "{} {n} {back} 0 0 {}\n{front}{rear}",
+            n + back,
+            model.serial_species_count() + self.serial_products()
+        )
     }
 
     // The unchanged catalyst has one entry for a reversible pair.
@@ -200,18 +245,25 @@ impl PairRules {
         let mut indices = Vec::new();
         let mut changes = String::new();
         let mut count = 0;
-        for d in self.declarations() {
-            let matches = |p: Pattern| p.kind == kind && p.state.unwrap_or(0) == state;
-            let Some(i) = d
-                .rule
-                .reactants
-                .iter()
-                .position(|&p| matches(p))
-                .or_else(|| {
-                    d.reverse?;
-                    d.endpoints(true).into_iter().position(matches)
-                })
-            else {
+        let matches = |p: Pattern| p.kind == kind && p.state.unwrap_or(0) == state;
+        for record in self.declarations() {
+            let d = match record {
+                Record::Pair(d) => d,
+                Record::Free {
+                    change, forward, ..
+                } => {
+                    if matches(change.source) {
+                        count += 1;
+                        write!(changes, " {forward} -1").unwrap();
+                    }
+                    continue;
+                }
+            };
+            let from = d.rule.reactants.into_iter().position(matches);
+            let Some(i) = from.or_else(|| {
+                d.reverse?;
+                d.endpoints(true).into_iter().position(matches)
+            }) else {
                 continue;
             };
             let other = d.rule.reactants[1 - i];
@@ -219,8 +271,14 @@ impl PairRules {
             indices.push(d.forward);
             if d.product.is_none() {
                 count += 1;
-                let back = d.reverse.map_or(-1, |i| i as i64);
-                write!(changes, " {} {back}", d.forward).unwrap();
+                // The product site lists the backward reaction first.
+                // The unchanged catalyst is always a forward reactant.
+                if from.is_some() {
+                    let back = d.reverse.map_or(-1, |i| i as i64);
+                    write!(changes, " {} {back}", d.forward).unwrap();
+                } else {
+                    write!(changes, " {} {}", d.reverse.unwrap(), d.forward).unwrap();
+                }
             }
         }
         partners.sort_unstable();

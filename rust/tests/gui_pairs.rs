@@ -1610,3 +1610,65 @@ fn stock_binding_history_requires_a_proven_conversion_on_the_other_pair() {
     }
     panic!("missing conversion")
 }
+
+#[test]
+fn free_and_contact_changes_share_forward_numbers_but_reverse_the_product_list() {
+    for first in [true, false] {
+        let dir = points("state/reverse");
+        let free = "B(s~P) -> B(s~U)\nrate=1000000\nobserveLabel=down";
+        dir.replace(
+            "short.inp",
+            "offRatekb = 99.15",
+            "offRatekb = 99.15\nobserveLabel=net",
+        );
+        if first {
+            dir.replace(
+                "short.inp",
+                "start reactions",
+                &format!("start reactions\n{free}"),
+            );
+        } else {
+            dir.replace(
+                "short.inp",
+                "end reactions",
+                &format!("{free}\nend reactions"),
+            );
+        }
+        let model = Model::load(dir.input()).unwrap();
+        let mut direct =
+            Simulation::with_coordinates(&model, 1, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let (input, output, free_id) = if first {
+            ("1 1 0", "2 0 -1 0 1", "0 0")
+        } else {
+            ("1 0 0", "2 0 0 1 -1", "2 1")
+        };
+        for step in 1..=6 {
+            let folder = dir.0.join(format!("step-{step}"));
+            direct.run_to_with_cpp(step, &folder).unwrap();
+            let record = folder.join("restart.dat");
+            let rng = folder.join("rng_state");
+            let text = fs::read_to_string(&record).unwrap();
+            assert!(text.contains("#Reactions\n3 2 1 0 0 3\n"));
+            assert!(text.contains(&format!(
+                "\n{free_id} nonspecified\n0 0 0 1\n1 down oneStates\n"
+            )));
+            let site = text.split_once("\n1 U\n").unwrap().1;
+            assert_eq!(site.lines().nth(3), Some(input));
+            assert_eq!(
+                site.split_once("\n2 P\n").unwrap().1.lines().nth(3),
+                Some(output)
+            );
+            let resumed = Simulation::import_cpp_with_rng(&model, &record, &rng).unwrap();
+            let native = Simulation::restore(&model, folder.join("restart.rsdat")).unwrap();
+            assert_eq!(resumed.snapshot(), direct.snapshot());
+            assert_eq!(native.snapshot(), direct.snapshot());
+            if first && step == 1 {
+                let wrong = text.replacen("\n2 0 -1 0 1\n", "\n2 0 -1 1 0\n", 1);
+                assert_ne!(text, wrong);
+                fs::write(&record, wrong).unwrap();
+                assert!(Simulation::import_cpp_with_rng(&model, &record, &rng).is_err());
+            }
+        }
+    }
+}

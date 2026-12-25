@@ -48,7 +48,7 @@ impl Simulation<'_> {
         for back in [false, true] {
             for (rel, &record) in forwards.iter().enumerate() {
                 let i = match record {
-                    PointForward::Binding(i) => i,
+                    PointForward::Pair(i) => i,
                     PointForward::Change(c) => {
                         if !back {
                             let crate::reaction::ReleaseAction::Change(to) = c.action else {

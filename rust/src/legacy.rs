@@ -219,7 +219,7 @@ impl Model {
         match &self.rules.pair {
             Some(rules) => match rules.serial_forwards().get(relative)? {
                 pairs::PointForward::Change(c) => c.observable.as_deref(),
-                pairs::PointForward::Binding(_) => None,
+                pairs::PointForward::Pair(_) => None,
             },
             None => self.rules.changes.get(relative)?.observable.as_deref(),
         }
@@ -292,7 +292,7 @@ impl Model {
                 return (partners, indices);
             }
             for (i, record) in rules.serial_forwards().into_iter().enumerate() {
-                let pairs::PointForward::Binding(product) = record else {
+                let pairs::PointForward::Pair(product) = record else {
                     continue;
                 };
                 let rule = &rules.entries[product];
