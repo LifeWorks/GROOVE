@@ -35,11 +35,22 @@ fn several_types_in_one_file_preserve_order_and_restore_the_occupied_parent() {
                 assert_eq!(sim.snapshot(), replay.snapshot());
                 // The file sequence has its own identity, but these placements
                 // need no rejection and consume the same draws.
-                assert!(sim
-                    .snapshot()
+                let grouped = sim.snapshot();
+                let separate = control.snapshot();
+                let context = format!("sphere={sphere} cells={cells} step={end}");
+                assert_eq!(
+                    grouped.split_whitespace().count(),
+                    separate.split_whitespace().count(),
+                    "{context}"
+                );
+                for (i, (left, right)) in grouped
                     .split_whitespace()
+                    .zip(separate.split_whitespace())
+                    .enumerate()
                     .skip(4)
-                    .eq(control.snapshot().split_whitespace().skip(4)));
+                {
+                    assert_eq!(left, right, "{context} token={i}");
+                }
             }
         }
     }
