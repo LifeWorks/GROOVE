@@ -44,6 +44,9 @@ if [[ ${REGION_PLANE:-0} == 1 ]]; then
         [[ ${PLANE_TARGETS:-0} == 0 && ${PLANE_ADDITIONS:-0} == 0 ]]
         suite=domain_cascade
         git archive "$driver" rust/pbs/{plane_cascade,domain_cascade}.py rust/reports/9mu/protocol.md |tar -xf - -C "$run/source"
+        if [[ ${CASCADE_MEASURED:-0} == 1 ]]; then
+            git archive "$driver" rust/reports/9mv/protocol.md |tar -xf - -C "$run/source"
+        fi
     fi
     if [[ ${PLANE_TARGETS:-0} == 1 ]]; then
         [[ ${PLANE_ADDITIONS:-0} == 0 ]]

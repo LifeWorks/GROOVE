@@ -2,11 +2,15 @@
 import csv
 from functools import partial
 from itertools import product
-from math import ceil
+from math import ceil, dist
+import os
 
 from domain_assemblies import root, run, table
 from domain_plane import compare, configure, FIELDS
 from plane_cascade import setup_cascade
+
+
+measured = os.environ.get("CASCADE_MEASURED", "0") == "1"
 
 
 def position(row, index):
@@ -18,6 +22,12 @@ def position(row, index):
 def setup(version, gap, first, label):
     folder = root / f"{first}-{label}-{gap}"
     setup_cascade(folder, first, label, "123")
+    if measured:
+        path = folder/("alt.mol" if first == "syn" else "syn.mol")
+        text = path.read_text()
+        assert text.count("[25.0,25.0,25.0]") == text.count("[0.5,0.5,0.5]") == 1
+        path.write_text(text.replace("[25.0,25.0,25.0]", "[0.1,0.1,0.1]")
+                        .replace("[0.5,0.5,0.5]", "[0.001,0.001,0.001]"))
     params = configure(folder, version, ("middle", "active"))
     dest, _ = run(folder, 0, 1, "probe", "1x1x1", 1)
     rows = table(dest/"particles-0.tsv")
@@ -73,7 +83,15 @@ if __name__ == "__main__":
         out.writerow(keys + ("grid threads start end edits regions associations cross releases migrated "
                              "migrated_linked replays rounds bytes max_bonds").split() + FIELDS)
         steps.writerow(keys + "step P Q second pip2P otherP".split())
-        for first, label, gap in product(("syn", "alt"), ("distinct", "shared", "silent"), ("1.005", "1.5")):
-            compare((44, gap, first, label), out, steps, setup, partial(inspect, first))
-            f.flush()
-            g.flush()
+        gaps = ("1.005", "9") if measured else ("1.005", "1.5")
+        with (root/"placements.tsv").open("w") as h:
+            writer = csv.writer(h, delimiter="\t", lineterminator="\n")
+            writer.writerow(["first", "label", "gap", "actual"])
+            for first, label, gap in product(("syn", "alt"), ("distinct", "shared", "silent"), gaps):
+                compare((44, gap, first, label), out, steps, setup, partial(inspect, first))
+                rows = table(root/f"{first}-{label}-{gap}"/"one/particles-0.tsv")
+                actual = dist(position(rows[5], 0), position(rows[-1], 1))
+                writer.writerow([first, label, gap, format(actual, ".12f")])
+                f.flush()
+                g.flush()
+                h.flush()
