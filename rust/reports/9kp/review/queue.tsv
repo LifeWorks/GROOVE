@@ -1,0 +1,9 @@
+job	test	queue	script	variables
+343302	wall	craven	rust/pbs/site_switch.pbs	REVISION=4744c39999d33881f883d8fd8db6e5e61bed0fb8,REFERENCE_JOB=316507.bcm11,SUITE=wall_crossing
+343312	groups	craven	rust/pbs/site_switch.pbs	REVISION=4744c39999d33881f883d8fd8db6e5e61bed0fb8,REFERENCE_JOB=316507.bcm11,SUITE=multi_crossing
+343319	serial	craven	rust/pbs/serial_ci.pbs	REVISION=4744c39999d33881f883d8fd8db6e5e61bed0fb8
+343329	functional	craven	rust/pbs/functional.pbs	REVISION=4744c39999d33881f883d8fd8db6e5e61bed0fb8
+343421	cuts1	zeke	rust/pbs/site_switch.pbs	REVISION=4744c39999d33881f883d8fd8db6e5e61bed0fb8,REFERENCE_JOB=316507.bcm11,SUITE=wall_cuts,PARENT=343302.bcm11,WALL_PART=1
+343425	cuts2	craven	rust/pbs/site_switch.pbs	REVISION=4744c39999d33881f883d8fd8db6e5e61bed0fb8,REFERENCE_JOB=316507.bcm11,SUITE=wall_cuts,PARENT=343302.bcm11,WALL_PART=2
+343432	cuts3	craven	rust/pbs/site_switch.pbs	REVISION=4744c39999d33881f883d8fd8db6e5e61bed0fb8,REFERENCE_JOB=316507.bcm11,SUITE=wall_cuts,PARENT=343302.bcm11,WALL_PART=3
+343438	cuts0	zeke	rust/pbs/site_switch.pbs	REVISION=4744c39999d33881f883d8fd8db6e5e61bed0fb8,REFERENCE_JOB=316507.bcm11,SUITE=wall_cuts,PARENT=343302.bcm11,WALL_PART=0

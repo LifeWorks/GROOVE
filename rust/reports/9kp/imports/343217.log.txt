@@ -1,0 +1,33 @@
+Testing dcff5a6ff9a24eb75a28cd23d807a1b8634b2420
+Driver ae6777bd807507d8cc9d0bdb248804b01a695685
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343217.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/343217.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.69s
+held-123-1.05-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+held-123-1.05-swap-3 1 1 nerdss-rs: invalid assembly encounter sites
+held-123-1.05-swap-8 1 1 nerdss-rs: invalid assembly encounter sites
+held-123-2.0-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+held-123-2.0-swap-3 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-123-1.05-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-123-1.05-swap-3 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-123-1.05-swap-8 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-123-2.0-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-123-2.0-swap-3 1 1 nerdss-rs: invalid assembly encounter sites
+held-832-1.05-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+held-832-2.0-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+held-832-2.0-swap-3 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-832-1.05-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-832-2.0-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-832-2.0-swap-3 1 1 nerdss-rs: invalid assembly encounter sites
+held-7-1.05-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+held-7-1.05-swap-3 1 1 nerdss-rs: invalid assembly encounter sites
+held-7-1.05-swap-8 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-7-1.05-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-7-1.05-swap-3 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-7-1.05-swap-8 1 1 nerdss-rs: invalid assembly encounter sites
+held-11-2.0-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-11-2.0-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+held-29-2.0-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+cycle-29-2.0-swap-1 1 1 nerdss-rs: invalid assembly encounter sites
+exit=0

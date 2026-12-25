@@ -1,0 +1,4 @@
+Testing 4744c39999d33881f883d8fd8db6e5e61bed0fb8
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343336.bcm11/cpp
+exit=1
