@@ -1,0 +1,40 @@
+Testing 23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/340070.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.04s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/340070.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.65s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/340070.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 26 tests
+test bulk_population::growing_box_preserves_the_join_after_wall_reflection ... ok
+test bulk_population::growing_sphere_reflects_both_soluble_partners_together ... ok
+test bulk_population::growing_sphere_tests_external_sites_before_committing_a_pair ... ok
+test bulk_population::inactive_rigid_source_does_not_redirect_births ... ok
+test bulk_population::initial_empty_population_and_strict_patterns ... ok
+test bulk_population::mixed_body_edits_leave_other_templates_intact_after_restart ... ok
+test bulk_population::mixed_body_selective_loss_respects_site_and_template ... ok
+test bulk_population::mixed_population_does_not_redirect_another_templates_edits ... ok
+test bulk_population::observed_body_edits_count_freely_moving_bodies ... ok
+test bulk_population::released_pairs_require_valid_endpoints_and_release_distance ... ok
+test bulk_population::remove_free_particles_and_restore_with_id_gaps ... ok
+test bulk_population::separate_body_removal_does_not_sample_the_new_source ... ok
+test bulk_population::separate_body_source_and_sink_keep_ids_states_and_counts ... ok
+test bulk_population::serial_bound_release_and_recapture ... ok
+test bulk_population::serial_pre_binding_growth ... ok
+test bulk_population::serial_retirement_to_zero_and_repopulation ... ok
+test bulk_population::serial_turnover_and_binding ... ok
+test bulk_population::several_body_sinks_keep_their_own_states_and_sampling_order ... ok
+test bulk_population::several_body_sinks_without_birth_keep_fixed_ids_and_allow_empty_runs ... ok
+test bulk_population::stateless_two_site_birth_follows_release ... ok
+test bulk_population::stateless_two_site_population_requires_complete_distinct_free_sites ... ok
+test bulk_population::stateless_two_site_removal_uses_the_released_monomer_order ... ok
+test bulk_population::stateless_two_site_turnover_preserves_native_and_serial_continuations ... ok
+test bulk_population::three_sources_with_losses_preserve_one_signed_counter ... ok
+test bulk_population::two_body_sources_keep_independent_states_widths_and_order ... ok
+test bulk_population::two_sinks_and_an_independent_wide_source_keep_new_ids ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 294 filtered out; finished in 8.54s
+
+exit=0

@@ -1,0 +1,7 @@
+job	test	queue	script	variables
+340070	pools	zeke	rust/pbs/rigid_regions.pbs	REVISION=23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a,BODY_TESTS=1
+340078	serial	craven	rust/pbs/serial_ci.pbs	REVISION=23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a
+340091	functional	zeke	rust/pbs/functional.pbs	REVISION=23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a
+340101	regions	zeke	rust/pbs/rigid_regions.pbs	REVISION=23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a
+340111	losses	craven	rust/pbs/domain_assemblies.pbs	REVISION=23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SINKS=1
+340118	cuts	maggard	rust/pbs/domain_assemblies.pbs	REVISION=23a6354f10d4a6b5039edeb7c8e1db2fc5209b3a,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SINKS=1,MANY_REPLAY=1
