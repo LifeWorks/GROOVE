@@ -1,0 +1,15 @@
+Testing d3851a1a8d552b859c3ece0b6bf5edb11aefe43c
+gpu015
+Python 3.9.25
+9iw_mpi_turnover 84 changed frames, 1307 additional contacts
+9ix_rates 38 changed frames, 450 additional contacts
+9jn_catalytic 645 changed frames, 10107 additional contacts
+9iw_review_archive 18 changed steps, 822 additional contacts
+9ix_review_archive 48 changed steps, 912 additional contacts
+9jn_review_one 12 changed steps, 786 additional contacts
+9jn_review_two 15 changed steps, 855 additional contacts
+9jn_review_catalytic 167 changed steps, 3321 additional contacts
+7510 raw artifacts, 5043 distinct
+bcba5cfe787ffa04b94c12cb4c9b44d34bde567c2efec184c0ee5d70bef22621  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346797.bcm11/index.tsv
+5b585df19cbc09276a167639cc7499f2df4623b0f09b530469caacc901c30aab  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346797.bcm11/effects.tsv
+exit=0

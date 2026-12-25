@@ -1,0 +1,66 @@
+Testing 0e94f674bb970bbbe1104bd624882addc7907991
+Driver fb66b09d9cfa920a91e167a85f7fd7481a980baf
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+Component history checked 9ix_review_archive
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346789.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346789.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.57s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346789.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346789.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.21s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346789.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.42s
+case	held	active	stopped	reopened	before_edits	after_edits
+replace_box	0	7	0	14	2	0
+replace_box advanced_one 1x1x1 1 7 10
+replace_box advanced_hybrid 2x1x1 2 7 10
+replace_box advanced_many 2x2x1 1 7 10
+replace_box again_one 1x1x1 1 7 10
+replace_box again_hybrid 2x1x1 2 7 10
+replace_box again_many 2x2x1 1 7 10
+state_box	2	9	0	16	2	0
+state_box advanced_one 1x1x1 1 7 10
+state_box advanced_hybrid 2x1x1 2 7 10
+state_box advanced_many 2x2x1 1 7 10
+state_box again_one 1x1x1 1 7 10
+state_box again_hybrid 2x1x1 2 7 10
+state_box again_many 2x2x1 1 7 10
+shared_box	2	7	0	14	2	0
+shared_box advanced_one 1x1x1 1 7 10
+shared_box advanced_hybrid 2x1x1 2 7 10
+shared_box advanced_many 2x2x1 1 7 10
+shared_box again_one 1x1x1 1 7 10
+shared_box again_hybrid 2x1x1 2 7 10
+shared_box again_many 2x2x1 1 7 10
+replace_sphere	0	7	0	14	2	0
+replace_sphere advanced_one 1x1x1 1 7 10
+replace_sphere advanced_hybrid 2x1x1 2 7 10
+replace_sphere advanced_many 2x2x1 1 7 10
+replace_sphere again_one 1x1x1 1 7 10
+replace_sphere again_hybrid 2x1x1 2 7 10
+replace_sphere again_many 2x2x1 1 7 10
+state_sphere	2	9	0	16	2	0
+state_sphere advanced_one 1x1x1 1 7 10
+state_sphere advanced_hybrid 2x1x1 2 7 10
+state_sphere advanced_many 2x2x1 1 7 10
+state_sphere again_one 1x1x1 1 7 10
+state_sphere again_hybrid 2x1x1 2 7 10
+state_sphere again_many 2x2x1 1 7 10
+shared_sphere	2	7	0	14	2	0
+shared_sphere advanced_one 1x1x1 1 7 10
+shared_sphere advanced_hybrid 2x1x1 2 7 10
+shared_sphere advanced_many 2x2x1 1 7 10
+shared_sphere again_one 1x1x1 1 7 10
+shared_sphere again_hybrid 2x1x1 2 7 10
+shared_sphere again_many 2x2x1 1 7 10
+checked 108 archive continuations by step, 48 different from original
+Verified 36 continuations and 108 component digests
+exit=0

@@ -1,0 +1,11 @@
+case	created	removed	peak	final	formed	released	retained_at_7
+empty_box	0	2	0	0	0	0	0
+birth_box	23	0	25	25	10	10	42
+replace_box	23	21	5	4	0	0	0
+state_box	23	13	12	12	3	3	6
+shared_box	23	13	12	12	3	3	6
+empty_sphere	0	2	0	0	0	0	0
+birth_sphere	23	0	25	25	17	11	20
+replace_sphere	23	21	5	4	0	0	0
+state_sphere	23	13	12	12	3	3	6
+shared_sphere	23	13	12	12	3	3	6
