@@ -673,3 +673,76 @@ fn check_survivors(input: &str) {
         }
     }
 }
+
+#[test]
+fn a_catalytic_split_precedes_state_selected_removal_and_survives_a_rate_edit() {
+    let (tmp, text) = inputs();
+    for (site, product, active) in [("c", "c~P,q~U", 0), ("q", "c~U,q~P", 1)] {
+        let expr = pair("", "");
+        let input = text
+            .replace(PAIR, &expr)
+            .replace("A : 2", "A : 2(c~U,q~U,x~U,y~U)")
+            .replace(
+                "offRatekb = 1000000000.0",
+                "offRatekb = 0\n    kcat = 1e10\n    coupledRxnLabel = release\n    observeLabel = bound",
+            )
+            .replace(
+                "end reactions",
+                &format!(
+                    "A({site}~U) -> A({site}~P)\n    rate = 0\n    rxnLabel = release\n    observeLabel = changed\n\
+                     A(y~U,x~U,{product}) -> 0\n    rate = 1e10\n    observeLabel = lost\nend reactions"
+                ),
+            );
+        fs::write(tmp.input(), input).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, COO).unwrap();
+        sim.step().unwrap();
+        let (a, b) = sim.links().next().unwrap();
+        let gone = if a.site == active { a } else { b };
+        let out = tmp.0.join(site);
+        sim.run_to_with_cpp(2, &out).unwrap();
+        assert_eq!(sim.links().count(), 0);
+        assert_eq!(sim.population(), 2);
+        let snapshot = out.join("restart.rsdat");
+        let mut native = Simulation::restore(&model, &snapshot).unwrap();
+        let mut serial =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        assert_eq!(native.snapshot(), sim.snapshot());
+        let edit = tmp.0.join("ordinary.inp");
+        fs::write(
+            &edit,
+            format!(
+            "start reactions\n{expr}\nonRate3Dka = 0\noffRatekb = 1e9\nkcat = 0\nend reactions\n"
+        ),
+        )
+        .unwrap();
+        let changed = Model::load_with_add(tmp.input(), &edit).unwrap();
+        let held = Simulation::restore(&changed, &snapshot).unwrap();
+        let immediate = out.join("ordinary.rsdat");
+        fs::write(&immediate, held.snapshot()).unwrap();
+        let mut edited = Simulation::restore(&changed, immediate).unwrap();
+        for (run, id) in [
+            (&mut sim, "direct"),
+            (&mut native, "native"),
+            (&mut serial, "serial"),
+        ] {
+            let dest = out.join(id);
+            run.run_to(3, &dest).unwrap();
+            assert_eq!(run.population(), 1);
+            assert!(!run.particle_ids().any(|p| p == gone.particle));
+            let observations = fs::read_to_string(dest.join("observables_time.dat")).unwrap();
+            assert_eq!(
+                observations.lines().next(),
+                Some("Time (s),bound,changed,lost")
+            );
+            assert!(observations.lines().last().unwrap().ends_with(",0,1,1"));
+        }
+        edited.step().unwrap();
+        assert_eq!(
+            edited.particle_ids().collect::<Vec<_>>(),
+            sim.particle_ids().collect::<Vec<_>>()
+        );
+        assert_eq!(sim.snapshot(), native.snapshot());
+    }
+}

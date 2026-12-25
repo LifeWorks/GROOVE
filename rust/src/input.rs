@@ -1351,8 +1351,11 @@ impl Model {
             let Some((create, body)) = population_body(&row.expression) else {
                 continue;
             };
-            if templates.len() != 1 || templates[0].transitions.is_some() || !labels.is_empty() {
-                return Err("stateful body population changes require one type without transition tables or release coupling".into());
+            if templates.len() != 1 || templates[0].transitions.is_some() {
+                return Err(
+                    "stateful body population changes require one type without transition tables"
+                        .into(),
+                );
             }
             let t = &templates[0];
             let states = population_sites(body, templates, 0)?;

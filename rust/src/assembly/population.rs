@@ -1,6 +1,6 @@
 //! Whole-body creation and removal in solution or near a shared plane. Keep live IDs
 //! sorted so a compacted slot can never inherit a removed body's bonds.
-use super::{Assembly, Complexes, ParticleId, Result, Simulation};
+use super::{Assembly, Complexes, Key, ParticleId, Product, Result, Simulation};
 use crate::simulation::Particle;
 use std::collections::BTreeSet;
 
@@ -22,6 +22,30 @@ impl Simulation<'_> {
         Ok(())
     }
 
+    // A catalytic release changes one of the just-detached sites. The
+    // current state can therefore identify a different binding rule, or
+    // no binding rule at all. Match the outcome in declaration order.
+    fn release_matches(&self, product: &Product, key: Key) -> bool {
+        let ordered = product.order(self, key);
+        let mut ordinary = true;
+        let mut catalytic = false;
+        for (i, e) in ordered.into_iter().enumerate() {
+            let p = &self.particles[self.slot(e.particle)];
+            if e.site != product.sites[i] || p.kind != product.kinds[i] {
+                return false;
+            }
+            let state = p.states[e.site];
+            let before = product.states[i].is_none_or(|s| s == state);
+            if let Some(change) = product.switch_on_release.as_ref().filter(|c| c.side == i) {
+                catalytic = change.chance > 0. && state == change.target;
+                ordinary = change.chance < 1. && before;
+            } else if !before {
+                return false;
+            }
+        }
+        ordinary || catalytic
+    }
+
     pub(super) fn validate_releases(&self, rule: &Assembly) -> Result<()> {
         let bad = "invalid released dimer";
         if !self.model.bulk_population()
@@ -36,21 +60,7 @@ impl Simulation<'_> {
                 particle: ids[j],
                 site: sites[j],
             });
-            let product = rule.lookup(self, key).ok_or(bad)?;
-            // An edit at the cut can stop a product that released on the
-            // preceding step. Binding can precede the release by an edit.
-            let mut can_release = false;
-            let possible = std::iter::once(product)
-                .chain(
-                    self.model
-                        .body_rate_sources()
-                        .filter_map(|m| m.assembly.as_ref()?.lookup(self, key)),
-                )
-                .any(|p| {
-                    can_release |= p.release > 0.;
-                    can_release && p.can_bind()
-                });
-            if ids[0] >= ids[1] || !possible {
+            if ids[0] >= ids[1] {
                 return Err(bad.into());
             }
             for e in key {
@@ -64,7 +74,26 @@ impl Simulation<'_> {
                 }
             }
             let distance = crate::spatial::distance(self.position(key[0]), self.position(key[1]));
-            if (distance - product.radius).abs() > 1e-7 * product.radius + 2e-9 {
+            // Rate edits preserve product order. Walk each product back
+            // from the current rates to the rates that could release it,
+            // then to the same or earlier rates that could bind it.
+            let possible = rule.products.iter().enumerate().any(|(i, product)| {
+                if (distance - product.radius).abs() > 1e-7 * product.radius + 2e-9 {
+                    return false;
+                }
+                let mut can_release = false;
+                std::iter::once(product)
+                    .chain(
+                        self.model
+                            .body_rate_sources()
+                            .filter_map(|m| m.assembly.as_ref()?.products.get(i)),
+                    )
+                    .any(|p| {
+                        can_release |= p.release > 0. && self.release_matches(p, key);
+                        can_release && p.can_bind()
+                    })
+            });
+            if !possible {
                 return Err(bad.into());
             }
         }
