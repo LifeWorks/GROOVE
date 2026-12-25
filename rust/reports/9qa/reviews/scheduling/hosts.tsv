@@ -4,3 +4,4 @@ job	test	queue	host	idle_cpus	selection
 352492	eighteenth	capybara	n049	128	select=1:ncpus=1:mem=4gb
 352842	twentieth	maggard	n100	184	select=1:ncpus=1:mem=4gb
 353625	complete	capybara	n049	128	select=1:ncpus=1:mem=4gb
+353702	replay	capybara	n049	128	select=1:ncpus=1:mem=4gb

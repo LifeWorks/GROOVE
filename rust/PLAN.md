@@ -727,6 +727,21 @@ recoverable unmarked counts. Retain the [1,504 stock returns](reports/9sa/README
 including the 352 rewrites. Next test rate changes on the mixed
 declarations and verify that distributed origins preserve the subtotals.
 
+**Tenth comparison, 9qa.** All [517 jobs](reports/9qa/README.md) have
+the planned exits. Both 353625 and 353702 returned 1. Retain 34 changed
+tables, 33 changed decisions and all 111 earlier attempts. The physical
+and protocol checks reproduce the [9sb manifest](reports/9sb/README.md).
+Keep 275/276 intervals and 261/262 distinct results, including #208.
+
+**Eleventh comparison, 9ra.** Use `fb8cc61c` and the [529-job protocol](reports/9ra/protocol.md).
+Preflight covers all 21 selections. 353741 passed and 353750 restored
+the previous strict result. The first production job was 353799.
+Keep the eleven rounds separate. The [9sc order correction](reports/9sc/README.md)
+is later than this candidate. Carry the [9sd distributed inputs](reports/9sd/README.md)
+and [9sf equal-step checks](reports/9sf/README.md) forward. Validate
+transition and lifetime statistics for point reactions across owners,
+migration, imported states, output and changing rank counts.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

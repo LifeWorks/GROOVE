@@ -1126,3 +1126,12 @@ crossed owners. Keep the [communication totals](../reports/9rd/README.md)
 separate from saved encounters. Five [paired session runs](../reports/9rz/README.md)
 gave identical tables. This does not establish why earlier MPI jobs
 stopped (#246).
+
+### Edited point origins and tenth scaling comparison
+
+[9sd](../reports/9sd/README.md) retains 220 distributed segments after
+#412. [9qa](../reports/9qa/README.md#statistics-and-scaling) records
+all scaling measurements, including a single-thread four-rank speedup
+below one on the rigid case. The conditional cuts reached ideal peak
+load on that correlated input. Use the full placement and timing files
+for comparisons with other allocations.

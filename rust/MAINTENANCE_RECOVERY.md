@@ -764,6 +764,17 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 最新进度见 [STATUS](STATUS.md)。完成全量复核和 Git 重放后，核对 9sb
 的 34 个新摘要，下一轮另固定新版本。I05 接着检查混合反应变速和分区续跑。
 
+12 月 25 日 12:18 CST，`a434f77b2f7a84b6526cc4157a971f51eb4874db` 已通过 [9sf](reports/9sf/README.md)。
+[9qa](reports/9qa/README.md) 已完成，归档 `13c4df0b`，重放 353702。
+[9ra](reports/9ra/protocol.md) 在 `fb8cc61cd59f6414a753d693b56b6892c4dbd545` 上运行，
+方案 `2a0a4818a58663ad57cce9f1f386b0760b203fc6`，请保留后续补丁。
+先执行 `qstat -u fengs`、`python3 -B rust/tools/round_review.py 9ra --check`。
+按 [9ra 提交清单](reports/9ra/queue.tsv) 更新生产和 reviews 两份回执，
+再执行 `python3 -B rust/tools/round_review.py 9ra --ledger --partial`。
+仅提交计划中缺失且依赖全部成功的测试，候选版本来自 config.json。
+保留初始 21 个预期非零和先前的 34 张变更，不移动默认分支。
+下一步完成 9ra 对照并接续点反应的分区转移统计。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

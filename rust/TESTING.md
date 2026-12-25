@@ -7957,3 +7957,22 @@ For the paired MPI sessions see [9rz](reports/9rz/README.md).
 Reconstruct changes to saved encounters with [9ru](reports/9ru/README.md)
 and [9rv](reports/9rv/README.md). The [9sb protocol](reports/9sb/protocol.md)
 also checks raw and normalized hashes against the original review.
+
+### Tenth and eleventh post-maintenance comparisons
+
+Use the [9qa replay](reports/9qa/README.md#reproduce) for the 835-table
+result and its 34 reviewed changes. [9ra](reports/9ra/protocol.md)
+includes the revised PMPI controls and 15 new tables. Use the comparable
+[9sc](reports/9sc/README.md), [9sd](reports/9sd/README.md),
+[9se](reports/9se/README.md) and [9sf](reports/9sf/README.md) controls
+on the later declaration-order correction. Compare complete templates
+immediately before and after each edit. Lifetime and matrix entries can
+advance between edits while all reaction numbers remain fixed.
+
+```bash
+for s in 9sc 9se 9sf; do
+    python3 -B rust/reports/$s/check.py | diff -u rust/reports/$s/summary.tsv -
+done
+python3 -B rust/tools/round_review.py 9ra --check
+python3 -B rust/tools/round_selections.py 9ra rust/reports/9ra/inventory/352731.log.txt --rayon rust/reports/9ra/inventory/352735.log.txt | diff -u rust/reports/9ra/inventory/selected.tsv -
+```
