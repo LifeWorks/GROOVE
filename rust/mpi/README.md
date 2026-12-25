@@ -951,3 +951,24 @@ compares full deterministic trees across layouts. The original MPI
 schedule tries free state changes twice ([#389](../reports/9ox/README.md)).
 Expect a different random cursor after advancing. This test does not
 combine records from multiple original owners.
+
+### Start independent domains from a serial point checkpoint
+
+For an unlinked, fixed number of centered single-site points, choose
+one serial source and a new seed on PBS. The first two commands below
+are alternative starts. The third resumes the first on fewer ranks.
+
+```bash
+mpiexec -np 4 "$exe" -f model.inp --distributed 2x1x2 --import-native saved/restart.rsdat -s 19 --until 8 --out first
+mpiexec -np 4 "$exe" -f model.inp --distributed 2x1x2 --import-cpp frame_5.dat -s 19 --until 8 --out text
+mpiexec -np 2 "$exe" -f model.inp --distributed 1x2x1 -r first/restart-8/manifest --until 11 --out tail
+```
+
+Rank zero reads the serial file. Workers agree on the model, grid,
+seed and source before scattering. Absolute step, point IDs, positions,
+states and named counters carry over. The new distributed random stream
+uses the seed, step and identity. Omit `--cpp-rng`, additions and other
+placement flags on conversion. Manifest restarts restore the distributed
+seed directly. [9pc](../reports/9pc/README.md) covers both files from
+the same origin and three manifest layouts. Use a deterministic worker
+mode when the serial sequence must continue.

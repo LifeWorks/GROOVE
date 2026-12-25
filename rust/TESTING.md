@@ -7703,3 +7703,12 @@ check](reports/9oy/README.md). All three consume Git records or fresh
 builds. Keep the unavailable [9ou](reports/9ou/README.md) comparisons
 separate. An imported origin, a deterministic continuation and a match
 to the original MPI scheduler are three different checks.
+
+### Independent point origins for P8–P10
+
+[9oz](reports/9oz/README.md) exercises the startup agreement and
+seed selection with a test transport. [9pc](reports/9pc/README.md)
+checks the direct records and corresponding native states on a real
+MPI node. Keep the 20 seed-sensitive and two final-step cases, 66
+manifest suffixes and merged observables separate from the [9oy
+deterministic references](reports/9oy/README.md).

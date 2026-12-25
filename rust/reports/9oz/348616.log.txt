@@ -1,0 +1,73 @@
+Testing de7a4dcc2667924d825f2eafcafc827ab5bed972
+Driver de7a4dcc2667924d825f2eafcafc827ab5bed972
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348616.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.95s
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348616.bcm11/cargo/debug/build/nerdss-rs/ef2440f7a8848f6a/out/space-ef2440f7a8848f6a)
+
+running 56 tests
+test activated_point_binds_across_owners_with_one_count_on_either_endpoint ... ok
+test assembly_domains::rigid_compartment_channels_resume_on_different_owners ... ok
+test assembly_domains::rigid_disjoint_groups_keep_nonconsecutive_site_ids ... ok
+test assembly_domains::rigid_explicit_plane_matches_three_rank_layouts ... ok
+test assembly_domains::rigid_rate_prefixes_match_a_serial_parent_through_immediate_resharding ... ok
+test assembly_domains::rigid_region_binding_release_and_history ... ok
+test assembly_domains::rigid_shards_resume_on_empty_and_rebalanced_owners ... ok
+test assembly_domains::rigid_template_batches_preserve_parent_and_pending_rate_order_across_grids ... ok
+test assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts ... ok
+test assembly_domains::rigid_turnover_restarts_with_id_gaps_and_empty_owners ... ok
+test axial_domains_keep_a_soluble_partner_on_the_track_only_while_bound ... ok
+test axial_domains_keep_close_tracks_separate_and_match_far_tracks ... ok
+test axial_live_selection_survives_a_restart_before_a_certain_capture ... ok
+test axial_point_batches_cover_both_soluble_partner_orders ... ok
+test axial_point_batches_inherit_track_mode_at_all_restart_prefixes ... ok
+test boundary_conventions ... ok
+test competing_owners_match_one_rank_with_histories ... ok
+test competing_rules_select_their_own_radii_and_release_rates ... ok
+test contact_conflict_restores_both_positions_and_discards_the_label ... ok
+test contact_directions_and_signed_history_resume_on_different_owners ... ok
+test contact_ownership_and_migration ... ok
+test disabling_then_reenabling_does_not_revive_a_retired_contact ... ok
+test distributed_add_then_disable_reverse_preserves_only_active_histories ... ok
+test distributed_additions_in_a_sphere_repartition_at_every_edit ... ok
+test distributed_additions_keep_creation_gaps_before_and_between_new_templates ... ok
+test distributed_additions_use_each_rate_prefix_and_inherit_observations ... ok
+test distributed_points_capture_move_and_release_on_the_lower_plane ... ok
+test distributed_schedule_edit_extends_duration_without_changing_identity ... ok
+test exchange_profile_covers_only_solver_steps ... ok
+test free_and_release_coupled_switches_only_count_committed_changes ... ok
+test hierarchical_diagonal_load_and_motion_match_one_owner ... ok
+test independent_states_keep_shared_observations_across_a_rank_change ... ok
+test local_output_archives_keyed_streams_on_the_default_schedule ... ok
+test local_output_counts_only_owned_points_including_empty_partitions ... ok
+test local_output_logs_only_committed_changes_in_reactant_order ... ok
+test local_output_schedules_bonded_groups_without_rank_tables ... ok
+test migrated_dimer_shards_survive_repartition_and_empty_owners ... ok
+test mixed_repeated_contact_selects_a_finite_threshold_above_one ... ok
+test ordered_rate_restarts_keep_old_contact_survival_and_retire_disabled_channels ... ok
+test planar_point_batches_use_lower_face_for_new_and_retried_centers ... ok
+test point_origins::all_ranks_decline_inconsistent_or_missing_origins_before_scattering ... ok
+test point_origins::point_origin_requires_an_explicit_new_seed_and_one_source ... ok
+test point_origins::reject_interacting_and_variable_origins_without_losing_their_history ... ok
+test point_origins::serial_points_enter_at_their_absolute_step_and_change_rank_count ... ok
+test population_children_of_free_and_bound_parents_restore_their_encounters ... ok
+test population_conflicting_release_restores_pending_removal_and_pair ... ok
+test population_free_and_coupled_deaths_preserve_the_other_endpoint ... ok
+test population_impossible_placement_preserves_removed_ids_and_step ... ok
+test population_parent_ids_are_stable_after_removal_and_redistribution ... ok
+test population_sparse_trajectories_allow_empty_owners_and_repeated_sources ... ok
+test reverted_switch_drops_trials_with_a_different_encounter_radius ... ok
+test rotating_dimers_keep_bond_vectors_across_owners ... ok
+test same_type_different_states_keep_reactant_order_after_migration ... ok
+test spherical_points_keep_rotating_dimers_within_the_wall_and_change_grid ... ok
+test spherical_sources_use_the_inscribed_volume_on_each_owner ... ok
+test transitive_rigid_contact_regions ... ok
+
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.65s
+
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348616.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348616.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.95s
+exit=0
