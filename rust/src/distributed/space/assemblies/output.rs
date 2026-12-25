@@ -56,15 +56,15 @@ impl Assemblies<'_> {
         let first = self.step;
         let profile_exchange = profiling.exchange;
         let mut startup = profiling.begin(team)?;
+        let error = |e: io::Error| e.to_string();
+        fs::create_dir_all(dir).map_err(error)?;
         let open = |name: &str, header: &str| -> io::Result<_> {
-            fs::create_dir_all(dir)?;
             let mut writer = BufWriter::new(File::create_new(
                 dir.join(format!("{name}-{}.tsv", self.rank)),
             )?);
             writeln!(writer, "{header}")?;
             Ok(writer)
         };
-        let error = |e: io::Error| e.to_string();
         let mut positions = open("particles", POSES).map_err(error)?;
         let edited = self.model.bulk_edit_kinds();
         let mixed = self.model.templates.len() > 1;
