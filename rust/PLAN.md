@@ -539,6 +539,14 @@ each. Keep these in the next common round with the original 9on/9oo
 single-path controls. Distinguish same-origin branches from disjoint
 origins when testing future conversions.
 
+[9ph](reports/9ph/README.md) and [9pk](reports/9pk/README.md) extend
+distributed point origins to changing independent populations.
+Preserve the next ID after total removal and include prior labels
+once per imported frame. Keep the #391 and #392 observer failures
+with their evidence. Include the 36 origins in the next regression.
+Next handle point bonds and the previous encounter records used in
+the following diffusion step.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

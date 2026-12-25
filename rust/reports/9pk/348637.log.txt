@@ -1,0 +1,57 @@
+Testing 6b417b2c8bb021a86810215e0fe6122115548529
+Driver a53cf32b1b958ac896d55651b367152841f05f16
+n048
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348637.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.85s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348637.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.87s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348637.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348637.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.03s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348637.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348637.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.15s
+renew 1 1 4 8 24 8 52
+renew 1 3 5 8 32 8 52
+renew 1 6 7 8 44 8 52
+renew 17 1 4 8 24 8 52
+renew 17 3 5 8 32 8 52
+renew 17 6 7 8 44 8 52
+renew 123 1 4 8 24 8 52
+renew 123 3 5 8 32 8 52
+renew 123 6 7 8 44 8 52
+partial 1 1 4 15 21 7 26
+partial 1 3 5 11 23 8 28
+partial 1 6 7 9 26 8 29
+partial 17 1 4 16 21 9 32
+partial 17 3 5 10 24 7 33
+partial 17 6 7 11 29 8 32
+partial 123 1 4 19 24 7 37
+partial 123 3 5 9 27 7 35
+partial 123 6 7 8 31 8 34
+immigrate 1 1 4 4 5 8 20
+immigrate 1 3 5 6 12 10 21
+immigrate 1 6 7 6 23 9 29
+immigrate 17 1 4 5 7 6 29
+immigrate 17 3 5 9 14 6 30
+immigrate 17 6 7 12 28 8 33
+immigrate 123 1 4 4 5 7 21
+immigrate 123 3 5 7 11 7 22
+immigrate 123 6 7 9 21 5 27
+empty 1 1 4 0 3 0 3
+empty 1 3 5 0 3 0 3
+empty 1 6 7 0 3 0 3
+empty 17 1 4 0 3 0 3
+empty 17 3 5 0 3 0 3
+empty 17 6 7 0 3 0 3
+empty 123 1 4 0 3 0 3
+empty 123 3 5 0 3 0 3
+empty 123 6 7 0 3 0 3
+exit=0

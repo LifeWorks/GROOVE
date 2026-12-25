@@ -954,7 +954,7 @@ combine records from multiple original owners.
 
 ### Start independent domains from a serial point checkpoint
 
-For an unlinked, fixed number of centered single-site points, choose
+For independent centered single-site points, choose
 one serial source and a new seed on PBS. The first two commands below
 are alternative starts. The third resumes the first on fewer ranks.
 
@@ -972,3 +972,10 @@ placement flags on conversion. Manifest restarts restore the distributed
 seed directly. [9pc](../reports/9pc/README.md) covers both files from
 the same origin and three manifest layouts. Use a deterministic worker
 mode when the serial sequence must continue.
+
+[9pk](../reports/9pk/README.md) includes point sources, sinks and
+parent-driven births. At a positive step after possible removals, use
+native or serial text with RX1. Both preserve surviving IDs and the
+next unused ID, even with no surviving particles. Repartitioning
+keeps the cumulative counts from the serial prefix. A new manifest
+appears at each advance and at the endpoint.

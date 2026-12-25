@@ -1,0 +1,5 @@
+case	starts	segments	frames	population_rows	births	removals	final_live_sum
+renew	9	45	219	51	168	168	72
+partial	9	45	219	51	60	99	69
+immigrate	9	45	219	51	106	102	66
+empty	9	45	219	51	0	0	0

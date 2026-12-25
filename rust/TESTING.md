@@ -7729,3 +7729,11 @@ two immediate edits and a worker change. [9pg](reports/9pg/README.md)
 checks the same state graph with two independent spatial schedules.
 Verify every particle against its declared state and compare the
 eight merged output types on equivalent layouts.
+
+### Point origins after turnover
+
+[9ph](reports/9ph/README.md) checks the live count and allocation
+cursor, including the no-survivor case. Repeat [9pk](reports/9pk/README.md)
+to check all four models from both encodings at cuts 1, 3 and 6
+and both manifest layouts. Keep the cursor and incoming counters
+independent of the worker count.
