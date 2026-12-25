@@ -245,6 +245,90 @@ fn competing(wide: bool) -> Temp {
     tmp
 }
 
+fn compact_conditions() -> String {
+    let text = include_str!("fixtures/trimers/conditional-join.inp");
+    let (first, later) = text.split_once("#Trimer reactions").unwrap();
+    let mut result = first.to_owned();
+    for line in later.lines() {
+        let field = line.split_once('=').map(|(name, _)| name.trim());
+        if !matches!(
+            field,
+            Some("norm1" | "norm2" | "sigma" | "assocAngles" | "bindRadSameCom" | "loopCoopFactor")
+        ) {
+            result.push_str(line);
+            result.push('\n');
+        }
+    }
+    assert_eq!(result.matches("sigma =").count(), 3);
+    assert_eq!(result.matches("<->").count(), 9);
+    result
+}
+
+#[test]
+fn rate_only_conditions_share_the_product_across_partner_order_and_edits() {
+    for wide in [false, true] {
+        let full = competing(wide);
+        let short = competing(wide);
+        fs::write(short.input(), compact_conditions()).unwrap();
+        for seed in [17, 123] {
+            for tmp in [&full, &short] {
+                let base = load(tmp, &[]);
+                let mut sim = Simulation::with_coordinates(&base, seed, JOIN).unwrap();
+                let cut = tmp.0.join(format!("{seed}-cut"));
+                sim.run_to_with_cpp(1, &cut).unwrap();
+                let a = rate(tmp, "stop-ac", AC, "0", "0");
+                let b = rate(tmp, "reopen-ac", AC, "100", "0");
+                let model = load(tmp, &[&a, &b]);
+                let mut restored = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+                let exported = Simulation::import_cpp_with_rng(
+                    &model,
+                    cut.join("restart.dat"),
+                    cut.join("rng_state"),
+                )
+                .unwrap();
+                assert!(restored.links().eq(exported.links()));
+                restored
+                    .run_to(10, tmp.0.join(format!("{seed}-resumed")))
+                    .unwrap();
+                sim.run_to(10, tmp.0.join(format!("{seed}-direct")))
+                    .unwrap();
+            }
+            for suffix in ["cut", "resumed", "direct"] {
+                for name in [
+                    "copy_numbers_time.dat",
+                    "trajectory.xyz",
+                    "final_coords.xyz",
+                    "rng_state",
+                ] {
+                    let path = PathBuf::from(format!("{seed}-{suffix}")).join(name);
+                    assert!(
+                        fs::read(full.0.join(&path)).unwrap()
+                            == fs::read(short.0.join(&path)).unwrap(),
+                        "{wide} {seed} {suffix} {name}"
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_two_site_shorthand_requires_the_same_active_pair_and_complete_rate_fields() {
+    let tmp = competing(false);
+    let compact = compact_conditions();
+    let branch = "A(a1!*,a2) + C(c1) <-> A(a1!*,a2!1).C(c1!1)";
+    for (from, to) in [
+        (branch, "A(a1!*,a2) + C(c2) <-> A(a1!*,a2!1).C(c2!1)"),
+        (branch, &format!("{branch}\n    sigma = 1.0")),
+        (branch, &format!("{branch}\n    offRatekb = 1")),
+    ] {
+        let changed = compact.replacen(from, to, 1);
+        assert_ne!(changed, compact);
+        fs::write(tmp.input(), changed).unwrap();
+        assert!(Model::load(tmp.input()).is_err(), "{to}");
+    }
+}
+
 #[test]
 fn stop_uses_the_conditions_that_made_the_survivor_before_the_competing_join() {
     for wide in [false, true] {

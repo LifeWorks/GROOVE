@@ -1,6 +1,7 @@
 """Two competitors share a catalytic switch through disjoint rate conditions."""
 import csv
 from itertools import product
+import os
 import re
 import subprocess
 
@@ -36,6 +37,14 @@ def setup(d, shape, order, reverse, gate, schedule):
                 # This fixture has equal endpoint normals and theta and phi angles.
                 branch = "    "+" + ".join(reversed(left.split(" + ")))+" <-> "+(
                     ".".join(reversed(right.split("."))))+"\n"+rest
+            if state == "P" and os.environ.get("COMPACT_CONDITIONS") == "1":
+                # The geometry and observation belong to the first declaration.
+                # The release action still needs the label and kcat on each row.
+                fields = {"onRate3Dka", "offRatekb", "kcat", "coupledRxnLabel"}
+                kept = [line for line in branch.splitlines()
+                        if "<->" in line or line.split("=",1)[0].strip() in fields]
+                assert len(kept) == 5
+                branch = "\n".join(kept)+"\n"
             full += branch
     path.write_text(full+"end reactions\n")
     (d/"projected.inp").write_text(single+"end reactions\n")

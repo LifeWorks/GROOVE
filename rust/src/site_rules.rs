@@ -285,8 +285,10 @@ impl Product {
         }
         // A later rate-only declaration belongs to the same physical
         // product, even if its two active sites occur in reverse order.
+        // In bulk, two-site partners use the same condition lookup as
+        // wider bodies. Surface layouts still require their own geometry.
         let inherited = if !at_center
-            && wide
+            && (!local || wide)
             && (conditional || local && kinds == [2, 2])
             && fields.keys().all(|k| {
                 matches!(
