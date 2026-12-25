@@ -58,7 +58,7 @@ def transitions(path, start, end, types, series):
     return result
 
 
-def observe(path, n, start, end, prefix):
+def observe(path, n, start, end, prefix, shared):
     frames, pose = domain_coupled.frames(path,BIN/"nerdss-data",n,start,end,cache=False)
     counts = merged("counts",*(path/f"DATA/copy_numbers_time_{r}.dat" for r in range(n)))
     labels = merged("observables",*(path/f"DATA/observables_time_{r}.dat" for r in range(n)))
@@ -66,8 +66,10 @@ def observe(path, n, start, end, prefix):
     data = list(csv.reader(counts))[1:]
     obs = list(csv.DictReader(labels))
     assert all(len(v)==len(frames) for v in [data,*events])
-    # Both writers begin observables at the first nonzero step (#384).
-    assert len(obs)==len(frames)-int(start==0)
+    # A single label has a literal zero at step zero, other headers
+    # begin with the first nonzero sample (#112, #384, #418).
+    skipped = int(start==0 and not shared)
+    assert len(obs)==len(frames)-skipped
     types = "ABCD"[:len(frames[start])]
     assert types in ("AB","ABCD")
     series = list(prefix)
@@ -82,11 +84,13 @@ def observe(path, n, start, end, prefix):
         assert sum(map(int,data[i][1:]))==len(state)-series[t]
         assert abs(float(data[i][0])-t*1e-7)<1e-15
         values = {}
-        if t:
-            row = obs[i-int(start==0)]
+        if t or shared:
+            row = obs[i-skipped]
             assert abs(float(row.pop(next(iter(row))))-t*1e-7)<1e-15
             values = {k.strip():int(v) for k,v in row.items()}
-            assert "net" in values
+            assert "net" in values and (len(values)==1)==shared
+            if not t:
+                assert values=={"net":0}, (path,values)
         if "bonds" in values:
             assert values["bonds"]==series[t]
         record = [part[i] for part in events]
@@ -114,6 +118,12 @@ def check(src, stage, case, out):
     shutil.copyfile(src/"parms.inp",src/"model.inp")
     fresh = ["-s",seed,"-c","initial.txt"]
     serial = invoke(src,"serial",[*fresh,"--export-cpp"],4)
+    with (serial/"observables_time.dat").open() as f:
+        baseline = list(csv.reader(f))[1:]
+    if stage=="9rw":
+        assert baseline[0]==["0","0"] and len(baseline)==5
+    else:
+        assert len(baseline)==4 and float(baseline[0][0])>0
     old = [frame(serial/"RESTARTS",t) for t in range(1,5)]
     prefix = [0]+[int(bool(f[0][1])) for f in old]
     native = ["-s",seed,"--import-native","serial/restart.rsdat"]
@@ -130,7 +140,7 @@ def check(src, stage, case, out):
     ]:
         path = invoke(src,name,args,end,n,threads,balance)
         initial = results["pause"][1] if name=="resume" else prefix
-        records,series,details = observe(path,n,start,end,initial[:start])
+        records,series,details = observe(path,n,start,end,initial[:start],stage=="9rw")
         if name=="fresh":
             with (serial/"restart.rsdat").open() as f:
                 assert next(f).startswith("NERDSS-RS ")
@@ -169,7 +179,7 @@ def main(shape):
                 assert series==values
                 for t,(state,counts,labels) in records.items():
                     if not t:
-                        assert shared[t]==(state,counts,{}) and not labels
+                        assert shared[t]==(state,counts,{"net":0}) and not labels
                         continue
                     initial = int(mode in ("before","lead"))-int("down" in labels)
                     assert shared[t]==(state,counts,{"net":sum(labels.values())+initial}), (case,name,t,labels,shared[t][2])

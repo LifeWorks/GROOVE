@@ -2539,3 +2539,16 @@ fn imported_point_lifetimes_survive_a_rate_edit_release_and_repartition() {
         .unwrap()
         .starts_with("NRDM7 "));
 }
+
+#[test]
+fn shared_point_switch_baseline_is_hidden_only_in_the_initial_row() {
+    let dir = spatial_contact('L', "A(x~H) -> A(x~L)\nrate=1000000\nobserveLabel=net\nB(x) + A(x~L) <-> B(x) + A(x~H)\nonRate3Dka=988.19\noffRatekb=700\nsigma=1\nobserveLabel=net");
+    run_states(&dir, 4, "four", None);
+    run_states(&dir, 1, "one", None);
+    run_states(&dir, 2, "last", Some("four/restart-1/manifest"));
+    let obs = state_table(&dir, "four", 4, "observables");
+    assert!(obs.starts_with("Time (s),net\n0,0\n1e-07,2\n"), "{obs}");
+    assert_eq!(state_table(&dir, "one", 1, "observables"), obs);
+    let resumed = state_table(&dir, "last", 2, "observables");
+    assert!(resumed.lines().skip(1).eq(obs.lines().skip(2)));
+}

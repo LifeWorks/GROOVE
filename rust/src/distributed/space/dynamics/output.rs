@@ -179,8 +179,12 @@ impl<'a> RankOutput<'a> {
             .filter(|_| t != 0 || self.labels.len() == 1)
         {
             write!(out, "{time}")?;
-            for n in self.labels.values() {
-                write!(out, ",{n}")?;
+            // As in the serial writer, suppress the switch baseline
+            // only for the initial one-label row. Shards retain it.
+            let initial = t == 0 && !m.initial_switches().is_empty();
+            for &n in self.labels.values() {
+                let value = if initial { 0 } else { n };
+                write!(out, ",{value}")?;
             }
             writeln!(out)?;
         }
