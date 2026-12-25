@@ -71,7 +71,7 @@ def serial(folder, seed):
     return digest((current/files[0]).read_text().splitlines())
 
 
-def observe(path, n, start, end, count):
+def observe(path, n, start, end, count, activation=2):
     poses = merged("domains", "--ranks", n, path)
     events = merged("dimer-events", "--ranks", n, path)
     changes = merged("changes", "--ranks", n, path)
@@ -85,7 +85,7 @@ def observe(path, n, start, end, count):
         if i >= 2:
             assert float(row["z"]) == -12
         if kind == 2:
-            assert int(row["state"]) == int(step >= 2)
+            assert int(row["state"]) == int(step >= activation)
         pairs[step][i] = row
     assert len(pairs) == len(events)-1 == len(counts)-1 == len(labels)-1
     previous = set()
@@ -95,7 +95,7 @@ def observe(path, n, start, end, count):
             pairs.items(), csv.DictReader(events, delimiter="\t"), csv.DictReader(counts),
             list(csv.reader(labels))[1:]):
         assert len(points) == count and int(e["step"]) == t
-        assert int(changed) == 4*int(t >= 2), (path, t, changed)
+        assert int(changed) == 4*int(t >= activation), (path, t, changed)
         live = set()
         for i, p in points.items():
             if p["partner"] != "-" and int(p["partner"]) > i:
@@ -112,7 +112,7 @@ def observe(path, n, start, end, count):
         expected = Counter()
         for i, p in points.items():
             kind = "ABCD"[int(p["kind"])]
-            site = "s~"+("P" if t >= 2 else "U") if kind == "C" else "s"
+            site = "s~"+("P" if t >= activation else "U") if kind == "C" else "s"
             if i not in occupied:
                 expected[f"{kind}({site})"] += 1
         for k, _, _ in live:
