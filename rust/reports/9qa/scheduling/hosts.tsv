@@ -1,0 +1,6 @@
+job	test	queue	host	idle_cpus	selection
+349369	9jm_handoff	capybara	n049	128	select=1:ncpus=8:mem=20gb
+349370	9jt_box	capybara	n050	128	select=1:ncpus=2:mem=5gb
+349371	9jt_sphere	capybara	n051	128	select=1:ncpus=2:mem=5gb
+349374	9jq_review_progress	capybara	n050	126	select=1:ncpus=4:mem=8gb
+349378	9je_groups	capybara	n050	126	select=1:ncpus=2:mem=5gb

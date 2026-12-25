@@ -1,0 +1,30 @@
+Review 0929be08090d952922ef1ea36f744fd841e82417 9qa partial
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.144s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.006s
+
+OK
+7819e46c3574645f3af935060864472a6c8aa0a5 517 planned jobs
+21 test counts verified from candidate test names
+Review 349328 9kp_review_cuts1 ['receipt', 'exit', 'cuts.tsv'] tests 0 0
+Review 349329 9kp_review_cuts2 ['receipt', 'exit', 'cuts.tsv'] tests 0 0
+Review 349357 9is_fixed_workers_retry ['collectives.tsv'] tests 0 0
+Review 349358 9iu_correlated ['calls.tsv'] tests 0 0
+29 finished, 48 tables, 4 changed outcomes, 2 nonzero receipts
+42 new or updated tables, 2 different from 9ig
+4 interrupted launches, 15 artifacts, 5 partial tables
+349357 rigid profile verified, 4 raw tables, 12 series
+349358 balance profile verified, 3 raw tables, 10 series
+exit=0

@@ -1,0 +1,47 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/349329.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349329.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.90s
+checked held-7-1.05-enter-1
+checked held-7-1.05-enter-3
+checked held-7-1.05-enter-8
+checked held-7-1.05-swap-1
+checked held-7-1.05-swap-3
+checked held-7-1.05-swap-8
+checked held-7-2.0-enter-1
+checked held-7-2.0-enter-3
+checked held-7-2.0-enter-8
+checked held-7-2.0-swap-1
+checked held-7-2.0-swap-3
+checked held-7-2.0-swap-8
+checked cycle-7-1.05-enter-1
+checked cycle-7-1.05-enter-3
+checked cycle-7-1.05-enter-8
+checked cycle-7-1.05-swap-1
+checked cycle-7-1.05-swap-3
+checked cycle-7-1.05-swap-8
+checked cycle-7-2.0-enter-1
+checked cycle-7-2.0-enter-3
+checked cycle-7-2.0-enter-8
+checked cycle-7-2.0-swap-1
+checked cycle-7-2.0-swap-3
+checked cycle-7-2.0-swap-8
+checked held-11-1.05-enter-1
+checked held-11-1.05-enter-3
+checked held-11-1.05-enter-8
+checked held-11-1.05-swap-1
+checked held-11-1.05-swap-3
+checked held-11-1.05-swap-8
+checked held-11-2.0-enter-1
+checked held-11-2.0-enter-3
+checked held-11-2.0-enter-8
+checked held-11-2.0-swap-1
+checked held-11-2.0-swap-3
+checked held-11-2.0-swap-8
+checked cycle-11-1.05-enter-1
+checked cycle-11-1.05-enter-3
+checked cycle-11-1.05-enter-8
+checked cycle-11-1.05-swap-1
+Terminated
+exit=143
