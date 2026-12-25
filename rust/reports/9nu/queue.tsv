@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348045	release	capybara	rust/pbs/site_switch.pbs	REVISION=0805511eb95bc31d41b88f6f175cbe661ca62881,DRIVER=0805511eb95bc31d41b88f6f175cbe661ca62881,SUITE=anchor_release,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11

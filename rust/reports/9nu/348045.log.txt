@@ -1,0 +1,35 @@
+Testing 0805511eb95bc31d41b88f6f175cbe661ca62881
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348045.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348045.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.26s
+1 UP up
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 UP east
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 UP west
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 UP north
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 UP south
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU up
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU east
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU west
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU north
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU south
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+25 UP up
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348045.bcm11/source/rust/pbs/anchor_release.py", line 107, in <module>
+    result = measure(key, track)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348045.bcm11/source/rust/pbs/anchor_release.py", line 71, in measure
+    state(folder/"moved", 2, 3, key, track, 2)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348045.bcm11/source/rust/pbs/anchor_release.py", line 33, in state
+    assert values == [0, 1-engaged, 0, engaged] and observed == [0, engaged, 1], (key, step, values, observed)
+AssertionError: (('25', 'UP', 'up'), 2, [0, 1, 0, 0], [0, 0, 1])
+exit=1
