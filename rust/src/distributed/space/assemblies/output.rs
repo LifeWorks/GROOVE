@@ -47,13 +47,15 @@ impl Assemblies<'_> {
         end: u64,
         dir: &Path,
         rebalance: Option<crate::distributed::space::Rebalance>,
-        profile_exchange: bool,
+        profiling: crate::distributed::space::RunProfile,
         rank_output: bool,
     ) -> Result<()> {
         if end < self.step {
             return Err("final step precedes rigid checkpoint".into());
         }
         let first = self.step;
+        let profile_exchange = profiling.exchange;
+        let mut startup = profiling.begin(team)?;
         let open = |name: &str, header: &str| -> io::Result<_> {
             fs::create_dir_all(dir)?;
             let mut writer = BufWriter::new(File::create_new(
@@ -130,6 +132,9 @@ impl Assemblies<'_> {
             .then(|| File::create_new(dir.join("transition_matrix_time.dat")))
             .transpose()
             .map_err(error)?;
+        if let Some(timer) = &mut startup {
+            timer.opened();
+        }
         let mut e = AssemblyEvents::default();
         loop {
             let t = self.step;
@@ -225,6 +230,11 @@ impl Assemblies<'_> {
                     .map_err(error)?;
                 self.save(team, &dir.join(format!("restart-{t}")))?;
             }
+            if t == first {
+                if let Some(timer) = &mut startup {
+                    timer.ready(team)?;
+                }
+            }
             if t == end {
                 break;
             }
@@ -274,6 +284,9 @@ impl Assemblies<'_> {
         }
         if let Some(mut file) = profile {
             file.flush().map_err(error)?;
+        }
+        if let Some(timer) = startup {
+            timer.save(dir, first)?;
         }
         traffic.flush().map_err(error)
     }

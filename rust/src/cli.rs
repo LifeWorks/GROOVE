@@ -91,7 +91,7 @@ pub fn run_with_workers(
     let mut check = false;
     let mut distributed = None;
     let mut rebalance = None;
-    let mut profile_exchange = false;
+    let mut profiling = crate::distributed::space::RunProfile::default();
     let mut resident = false;
     let mut local_motion = false;
     let mut local_contacts = false;
@@ -111,7 +111,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  Origins accept repeated -a FILE. For point text --cpp-stage N selects the writer (default 0)\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  Origins accept repeated -a FILE. For point text --cpp-stage N selects the writer (default 0)\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --profile-startup observe|sync  Measure initial output, optionally synchronize before and after it\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -164,7 +164,17 @@ pub fn run_with_workers(
             "--independent-fibers" if !independent_fibers => independent_fibers = true,
             "--serial-neighbors" if !serial_neighbors => serial_neighbors = true,
             "--inspect" if !inspect => inspect = true,
-            "--profile-exchange" if !profile_exchange && world.is_some() => profile_exchange = true,
+            "--profile-exchange" if !profiling.exchange && world.is_some() => {
+                profiling.exchange = true
+            }
+            "--profile-startup" if profiling.startup.is_none() && world.is_some() => {
+                use crate::distributed::space::StartupMode;
+                profiling.startup = Some(match value()?.as_str() {
+                    "observe" => StartupMode::Observe,
+                    "sync" => StartupMode::Sync,
+                    _ => return Err("expected --profile-startup observe or sync".into()),
+                });
+            }
             "--rebalance" | "--rebalance-hierarchical"
                 if rebalance.is_none() && world.is_some() =>
             {
@@ -221,7 +231,10 @@ pub fn run_with_workers(
     {
         return Err("distributed import requires one serial source and a new -s SEED, without other restart options".into());
     }
-    if distributed.is_none() && profile_exchange {
+    if profiling.startup.is_some() && !profiling.exchange {
+        return Err("--profile-startup requires --profile-exchange".into());
+    }
+    if distributed.is_none() && profiling.exchange {
         return Err("--profile-exchange requires --distributed".into());
     }
     if distributed.is_none() && rebalance.is_some() {
@@ -438,7 +451,7 @@ pub fn run_with_workers(
                         state.iteration()
                     );
                 }
-                return state.run(team, end, &dir, rebalance, profile_exchange, rank_output);
+                return state.run(team, end, &dir, rebalance, profiling, rank_output);
             }
             let input = writer.then(|| -> crate::Result<_> {
                 let file = native_origin
@@ -482,7 +495,7 @@ pub fn run_with_workers(
                     state.iteration()
                 );
             }
-            return state.run(team, end, &dir, rebalance, profile_exchange, rank_output);
+            return state.run(team, end, &dir, rebalance, profiling, rank_output);
         }
         if model.distributed_assembly() {
             use crate::distributed::space::Assemblies;
@@ -497,7 +510,7 @@ pub fn run_with_workers(
                     None => Simulation::new(&model, seed),
                 })?
             };
-            return regions.run(team, end, &dir, rebalance, profile_exchange, rank_output);
+            return regions.run(team, end, &dir, rebalance, profiling, rank_output);
         }
         let mut dynamics = if let Some(path) = restart {
             crate::distributed::space::Dynamics::resume(
@@ -515,7 +528,7 @@ pub fn run_with_workers(
                 team,
             )?
         };
-        return dynamics.run(team, end, &dir, rebalance, profile_exchange, rank_output);
+        return dynamics.run(team, end, &dir, rebalance, profiling, rank_output);
     }
     if local_workers && !writer {
         Simulation::run_local_workers(

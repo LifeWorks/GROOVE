@@ -459,6 +459,40 @@ fn exchange_profile_covers_only_solver_steps() {
     assert!(!root.join("base/exchange-0.tsv").exists());
     mode.push("--profile-exchange");
     run("timed", &mode).unwrap();
+    assert!(!root.join("timed/startup-0.tsv").exists());
+    let only = ["--distributed", "1x1x1", "--profile-startup", "sync"];
+    assert!(run("only", &only)
+        .unwrap_err()
+        .contains("requires --profile-exchange"));
+    let mut bad = mode.clone();
+    bad.extend(["--profile-startup", "invalid"]);
+    assert!(run("bad", &bad).unwrap_err().contains("observe or sync"));
+    for label in ["observe", "sync"] {
+        let mut flags = mode.clone();
+        flags.extend(["--profile-startup", label]);
+        run(label, &flags).unwrap();
+        let path = root.join(label);
+        let record = fs::read_to_string(path.join("startup-0.tsv")).unwrap();
+        let row: Vec<_> = record.lines().nth(1).unwrap().split_whitespace().collect();
+        assert_eq!(record.lines().count(), 2);
+        assert_eq!(row.len(), 7);
+        assert_eq!(row[..3], ["0", "0", label]);
+        if label == "observe" {
+            assert_eq!([row[3], row[6]], ["0", "0"]);
+        }
+        for file in [
+            "particles-0.tsv",
+            "events-0.tsv",
+            "restart-3/manifest",
+            "restart-3/rank-0.bin",
+            "exchange-0.tsv",
+        ] {
+            assert_eq!(
+                fs::read(root.join("timed").join(file)).unwrap(),
+                fs::read(path.join(file)).unwrap()
+            );
+        }
+    }
     mode.push("--profile-exchange");
     assert!(run("twice", &mode).unwrap_err().contains("repeated"));
     assert!(!root.join("twice").exists());

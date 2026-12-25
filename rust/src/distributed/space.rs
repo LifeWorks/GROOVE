@@ -5,6 +5,8 @@ mod assemblies;
 mod dynamics;
 mod regions;
 mod statistics;
+mod timing;
+pub(crate) use timing::{RunProfile, StartupMode};
 #[cfg(test)]
 mod tests;
 use super::{put, take, Exchange};

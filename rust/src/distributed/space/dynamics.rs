@@ -822,7 +822,7 @@ impl Dynamics<'_> {
         end: u64,
         dir: &Path,
         rebalance: Option<crate::distributed::space::Rebalance>,
-        profile_exchange: bool,
+        profiling: crate::distributed::space::RunProfile,
         rank_output: bool,
     ) -> Result<()> {
         use std::{
@@ -833,6 +833,8 @@ impl Dynamics<'_> {
             return Err("final step precedes distributed checkpoint".into());
         }
         let first = self.step;
+        let profile_exchange = profiling.exchange;
+        let mut startup = profiling.begin(team)?;
         let io = || -> std::io::Result<_> {
             fs::create_dir_all(dir)?;
             let file = |name: &str| {
@@ -867,6 +869,9 @@ impl Dynamics<'_> {
             .then(|| File::create_new(dir.join("transition_matrix_time.dat")))
             .transpose()
             .map_err(|e| e.to_string())?;
+        if let Some(timer) = &mut startup {
+            timer.opened();
+        }
         let mut e = Events::default();
         loop {
             let t = self.step;
@@ -937,6 +942,11 @@ impl Dynamics<'_> {
                     .map_err(|e| e.to_string())?;
                 self.save(team, &dir.join(format!("restart-{t}")))?;
             }
+            if t == first {
+                if let Some(timer) = &mut startup {
+                    timer.ready(team)?;
+                }
+            }
             if self.step == end {
                 break;
             }
@@ -987,6 +997,9 @@ impl Dynamics<'_> {
                 load(&self.domain)
             )
             .map_err(|e| e.to_string())?;
+        }
+        if let Some(timer) = startup {
+            timer.save(dir, first)?;
         }
         outputs.flush().map_err(|e| e.to_string())?;
         if let Some(mut out) = exchange {
