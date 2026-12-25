@@ -76,7 +76,8 @@ def setup(name):
     return folder
 
 
-def inspect(case, dest, t, n, prefix, identities, introduced, group_sizes=sizes, counters=0):
+def inspect(case, dest, t, n, prefix, identities, introduced, group_sizes=sizes, counters=0,
+            expected_counters=None):
     """Read the saved clocks, visits and per-edge weights before hashing each component."""
     folder = dest/f"restart-{t}"
     lines = (folder/"manifest").read_text().splitlines()
@@ -94,6 +95,7 @@ def inspect(case, dest, t, n, prefix, identities, introduced, group_sizes=sizes,
     assert case in cases
     wide = case.startswith("wide")
     pieces, ids, histories, edges = {}, {}, 0, 0
+    totals = [0] * counters
     for rank in range(n):
         data = (folder/f"rank-{rank}.bin").read_bytes()
         assert data[:5] == b"NRAS"+bytes([version])
@@ -109,7 +111,8 @@ def inspect(case, dest, t, n, prefix, identities, introduced, group_sizes=sizes,
             return [get() for _ in range(total)]
 
         assert read(6+len(extra)) == [writer,step,seed,count,rank,n,*extra]
-        read(counters)
+        for j, value in enumerate(read(counters)):
+            totals[j] += value if value < 2**63 else value - 2**64
         if wide:
             read(kinds-3)
         for clock in last:
@@ -152,6 +155,8 @@ def inspect(case, dest, t, n, prefix, identities, introduced, group_sizes=sizes,
             read(4*links+8*retained)
             pieces[ordered[0]] = sha256(data[begin:offset]).hexdigest()
         assert offset == len(data)
+    if expected_counters is not None:
+        assert totals == expected_counters, (dest, t, totals, expected_counters)
     assert [ids[i] for i in range(count)] == [k for k in range(kinds) for _ in range(group_sizes[k])]
     return writer, history, histories, edges, digest([f"{i} {pieces[i]}" for i in sorted(pieces)])
 

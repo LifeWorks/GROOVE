@@ -3,7 +3,7 @@ import csv
 from itertools import product
 import os
 
-from added_catalysts import setup, edits
+from added_catalysts import setup, edits, gate_state, late_switch
 from domain_assemblies import digest, metrics, root, run, validate
 from domain_assembly_additions import fields, inspect, runs
 
@@ -20,14 +20,16 @@ def model(shape, gate, mode, copies):
     return folder
 
 
-def trace(data, start, end, kinds, gate, copies):
+def trace(data, start, end, kinds, gate, copies, past, prefix, later):
     poses = {}
     for line in data["domains"]:
         t, i, kind, _, _, _, _, sites = line.split("\t")
         poses[int(t), int(i)] = (int(kind), [s.split(",")[3:] for s in sites.split("|")])
     header, *counts = csv.reader(data["counts"])
     labels, *obs = csv.reader(data["observables"])
-    assert labels[1:] == ["bound", "changed"] and len(obs) == end-max(1,start)+1
+    extra = ["gate", "reset"][:len(kinds)-3] if late_switch else []
+    assert labels[1:] == ["bound", "changed", *extra] and len(obs) == end-max(1,start)+1
+    counters = {}
     assert len(counts) == end-start+1
     partners = "CB"+kinds[3:]
     assert len(header) == 1+2+2*len(kinds)+len(partners)
@@ -38,10 +40,14 @@ def trace(data, start, end, kinds, gate, copies):
         p = numbers["A(a1~P)"]
         n = sum(bound.values())
         assert p+n+numbers["A(a1~U)"] == 1
-        assert numbers["A(a2~"+gate+")"] == 1
-        assert bound.get("E" if gate == "U" else "D", 0) == 0
+        sequence += "P" if p else next((k for k, v in bound.items() if v), ".")
+        events = past + sequence[int(start == 0):]
+        assert len(events) == t
+        state, counts_by_label = gate_state(gate, events, prefix, later)
+        assert numbers["A(a2~"+state+")"] == 1
+        assert bound.get("E" if state == "U" else "D", 0) == 0
         active, aux = poses[t,0][1]
-        assert aux == [str(int(gate=="P")), "-", "-"] and active[0] == str(p)
+        assert aux == [str(int(state=="P")), "-", "-"] and active[0] == str(p)
         for k, edges in bound.items():
             site = "c1" if k == "C" else "b2"
             assert numbers[f"{k}({site})"] + edges == (copies if k in "DE" else 1)
@@ -52,11 +58,11 @@ def trace(data, start, end, kinds, gate, copies):
             assert active[1:] == ["-", "-"]
         if t:
             sample = obs[t-max(1,start)]
-            assert list(map(int, sample[1:])) == [n, p]
+            counters[t] = [p, *counts_by_label]
+            assert list(map(int, sample[1:])) == [n, *counters[t]], (t, events, sample, counters[t])
             assert abs(float(sample[0])/3e-7-t) < 1e-6
-        sequence += "P" if p else next((k for k, v in bound.items() if v), ".")
     assert "P" not in sequence or sequence.endswith("P"*sequence.count("P"))
-    return sequence
+    return sequence, events, counters
 
 
 def compare(case, out, cuts):
@@ -65,7 +71,7 @@ def compare(case, out, cuts):
     sizes = (1,1,1,copies,copies)
     folder = model(shape, gate, mode, copies)
     name = folder.name
-    writers, results, checkpoints, traces = {}, {}, {}, {}
+    writers, results, checkpoints, traces, events = {}, {}, {}, {}, {}
     for tag, grid, threads, start, end, parent, prefix, ref in runs:
         kinds = "ABCDE"[:3+min(2,max(0,prefix-1))]
         population = sum(sizes[:len(kinds)])
@@ -81,7 +87,8 @@ def compare(case, out, cuts):
             assert data["domains"][:len(previous)] == previous
         if start == end:
             assert measures[:7] == [0]*7 and not data["changes"]
-        sequence = trace(data,start,end,kinds,gate,copies)
+        past = events[parent][:start-1] if parent else ""
+        sequence, events[tag], counters = trace(data,start,end,kinds,gate,copies,past,prefix,late)
         traces[tag] = sequence
         if ref:
             expected = results[ref]
@@ -96,7 +103,8 @@ def compare(case, out, cuts):
             else:
                 assert data == expected, (name,tag,ref)
         for t in range(min(start+1,end),end+1):
-            state = inspect(shape,dest,t,n,prefix,writers,introduced,sizes,1)
+            state = inspect(shape,dest,t,n,prefix,writers,introduced,sizes,
+                            len(counters[t]),counters[t])
             assert state[0] == state[1] or (state[2] and t == start)
             if ref:
                 assert state == checkpoints[ref,t], (name,tag,t)

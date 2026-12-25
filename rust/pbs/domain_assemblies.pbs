@@ -110,6 +110,9 @@ if [[ ${REGION_ADDITIONS:-0} == 1 ]]; then
     if [[ ${ADDED_CATALYSTS:-0} == 1 ]]; then
         [[ ${ADD_REPLAY:-0} == 0 ]]
         suite=domain_added_catalysts
+        if [[ ${LATE_SWITCH:-0} == 1 ]]; then
+            git archive "$driver" rust/reports/9la/protocol.md |tar -xf - -C "$run/source"
+        fi
         git archive "$driver" rust/pbs/{added_catalysts,domain_added_catalysts}.py rust/reports/9kz/protocol.md |tar -xf - -C "$run/source"
     elif [[ ${ADD_REPLAY:-0} == 1 ]]; then
         git archive "$driver" rust/reports/9iv |tar -xf - -C "$run/source"
