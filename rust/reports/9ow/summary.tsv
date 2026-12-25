@@ -1,0 +1,13 @@
+from	to	field	changed_values	max_abs_nm
+before	project	center	2352	1.06936681732e-11
+before	project	offset	3896	3.22844528888e-12
+before	project	serial_radius	112	2.81996648255e-14
+before	project	serial_xyz	1048	1.06936681732e-11
+project	after	center	3408	9.94049287328e-11
+project	after	offset	6136	1.29066757282e-11
+project	after	serial_radius	88	2.84217094304e-14
+project	after	serial_xyz	1392	9.94049287328e-11
+before	after	center	3528	1.10098596906e-10
+before	after	offset	6768	9.68037455751e-12
+before	after	serial_radius	152	2.84217094304e-14
+before	after	serial_xyz	1512	1.10098596906e-10

@@ -501,6 +501,14 @@ retains direct single-owner records separately from missing returns
 under #388 and the original clock finding #386. Use the [independent
 reader](reports/9ov/protocol.md) after #387.
 
+[Round eight](reports/9oa/README.md) at `8478e0bc` finished all 468
+jobs. Keep the 16 expected nonzero results, two #383 interruptions
+and both strict reviews. Only `9lt_plane_multi` changed. The [adjacent
+runs](reports/9ow/README.md) isolate #359. Use the [corrected table](reports/9ow/after.tsv)
+for the next revision. Retain 259 intervals including 14 sensitivity
+rows, the original #208 miss and all 144 P0–P11 assignments. Add
+focused work after 9nw separately, starting with [9ny](reports/9ny/README.md).
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

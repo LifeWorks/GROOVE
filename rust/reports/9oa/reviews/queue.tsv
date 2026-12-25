@@ -13,3 +13,4 @@ job	test	queue	script	variables
 348550	ninth	capybara	rust/pbs/regression_round.pbs	REVISION=4e5fbfbcc74b3ee4cbc61be201263384d48941cb,STAGE=9oa,MODE=partial
 348610	tenth	craven	rust/pbs/regression_round.pbs	REVISION=e3fb71847c4ea768f2e922cd029d6eca9afa0f85,STAGE=9oa,MODE=partial
 348612	complete	capybara	rust/pbs/regression_round.pbs	REVISION=a9e9904335bb52170138647a73aa0214704cdf5c,STAGE=9oa,MODE=complete
+348613	replay	capybara	rust/pbs/regression_round.pbs	REVISION=d415bd461f370833f760b10d31ce88d02d582194,STAGE=9oa,MODE=replay

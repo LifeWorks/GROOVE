@@ -1,0 +1,27 @@
+Testing 4b547e8f0fff12eaaeea343de2f791f5001b78eb
+n045
+syn-dual-distinct-123-slow 21
+syn-dual-distinct-17-stop 42
+syn-dual-bond-123-slow 63
+syn-dual-bond-17-stop 84
+syn-contest-distinct-123-slow 105
+syn-contest-distinct-17-stop 126
+syn-contest-bond-123-slow 147
+syn-contest-bond-17-stop 168
+syn-adapter-distinct-123-slow 189
+syn-adapter-distinct-17-stop 210
+syn-adapter-bond-123-slow 231
+syn-adapter-bond-17-stop 252
+alt-dual-distinct-123-slow 273
+alt-dual-distinct-17-stop 294
+alt-dual-bond-123-slow 315
+alt-dual-bond-17-stop 336
+alt-contest-distinct-123-slow 357
+alt-contest-distinct-17-stop 378
+alt-contest-bond-123-slow 399
+alt-contest-bond-17-stop 420
+alt-adapter-distinct-123-slow 441
+alt-adapter-distinct-17-stop 462
+alt-adapter-bond-123-slow 483
+alt-adapter-bond-17-stop 504
+exit=0

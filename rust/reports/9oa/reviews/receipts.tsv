@@ -13,3 +13,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 348550	ninth	F	capybara	0	00:20:00	00:00:07	1	Fri Dec 25 06:47:03 2026	Fri Dec 25 06:47:14 2026
 348610	tenth	F	craven	0	00:20:00	00:00:07	1	Fri Dec 25 06:54:28 2026	Fri Dec 25 06:54:40 2026
 348612	complete	F	capybara	1	00:20:00	00:00:16	1	Fri Dec 25 06:57:41 2026	Fri Dec 25 06:58:02 2026
+348613	replay	F	capybara	1	00:20:00	00:00:11	1	Fri Dec 25 06:58:31 2026	Fri Dec 25 06:58:47 2026

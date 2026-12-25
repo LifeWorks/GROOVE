@@ -7685,3 +7685,12 @@ do
     python3 -B "$d/check.py" | diff -u "$d/summary.tsv" -
 done
 ```
+
+### Eighth post-maintenance comparison
+
+Use the [9oa commands](reports/9oa/README.md#reproduction) with the
+original [protocol](reports/9oa/protocol.md) and the #383
+[observer hashes](reports/9oa/driver_corrections.tsv). The one strict
+change is expected on replay. [9ow](reports/9ow/README.md) verifies
+the 504 distinct saved payloads and measures each intervening edit.
+Keep the original signatures when using the later reference.
