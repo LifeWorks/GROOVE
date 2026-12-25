@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+338910	stateless	zeke	rust/pbs/site_switch.pbs	REVISION=c2423047a283a8faccb4cadf02dd71177bbb73af,REFERENCE_JOB=316507.bcm11,SUITE=stateless_turnover,BRIDGE_REFERENCE=338709.bcm11

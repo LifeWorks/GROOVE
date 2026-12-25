@@ -1825,12 +1825,13 @@ For nonempty single-template bulk turnover (v18), use the serial C++
 driver at `e70069b` or later for both directions. For [multiple rigid
 types](reports/9jk/README.md) use `fe897a4` or later. C++ needs a
 tagged file to preserve the IDs. For [different templates](reports/9jt/README.md),
-use `b0c5033` or later so the numbered output and restart use the same
-order when a body retires. Compare trajectories independently
-when removal can reuse a vacant slot. An `RX1` suffix on
+use `c242304` or later for [stable order](reports/9jx/README.md) when a
+body retires. On tagged rigid restarts C++ appends newborns after the
+survivors before assigning motion. Untagged trajectories can still
+differ after the first reuse of a vacant slot. An `RX1` suffix on
 `implicitLipidsParams` records a checksum, iteration, next unused ID,
 live IDs in slot order and pairs released during this update with their
-site indices. Vacant slots can be reused while external IDs stay unique.
+site indices. External IDs remain unique after compaction.
 Keep the suffix intact and use the matching `rng_state`. Older C++ writers
 can discard the suffix. Missing IDs and release history cannot be
 recovered reliably from dense indices alone. Rust also writes RX1 for

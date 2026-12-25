@@ -6732,3 +6732,17 @@ qsub -q "$QUEUE" -v REVISION="$REVISION",REFERENCE_JOB="$REFERENCE_JOB",FRAME_CH
 Check each tagged restart against the numbered PDB and XYZ frame. PDB
 centers are shifted by half the box width. Keep the rounding allowance
 of each writer separate from strict trajectory and generator comparisons.
+
+### Tracked serial retirement order
+
+Use [9jx](reports/9jx/README.md) for the tracked #164 result on
+`c242304`. Pass the new directed bridge job ID from the previous
+section to the two jobs below. Use its `FRAME_CHECK=1` command without
+`MATCH_ORDER` only for the older #303 build.
+
+```sh
+qsub -q "$QUEUE" -v REVISION="$REVISION",REFERENCE_JOB="$REFERENCE_JOB",FRAME_CHECK=1,MATCH_ORDER=9jw rust/pbs/mixed_order.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",REFERENCE_JOB=316507.bcm11,SUITE=stateless_turnover,BRIDGE_REFERENCE="$REFERENCE_JOB" rust/pbs/site_switch.pbs
+(cd rust/reports/9jx && sha256sum --check matches.sha256)
+(cd rust/reports/9jw && sha256sum --check ../9jx/matches.sha256)
+```

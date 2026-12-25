@@ -1,0 +1,47 @@
+Testing c2423047a283a8faccb4cadf02dd71177bbb73af
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338709.bcm11/standard-cpp: OK
+f38699d3adbce93927dd2201e253330af57228f63b9fe5b97333034105276f1a  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/338910.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338910.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.53s
+cq birth 1 0
+cq birth 17 0
+cq birth 123 0
+cq birth 832 0
+cq loss 1 2e5
+cq loss 1 1e6
+cq loss 17 2e5
+cq loss 17 1e6
+cq loss 123 2e5
+cq loss 123 1e6
+cq loss 832 2e5
+cq loss 832 1e6
+cq both 1 2e5
+cq both 1 1e6
+cq both 17 2e5
+cq both 17 1e6
+cq both 123 2e5
+cq both 123 1e6
+cq both 832 2e5
+cq both 832 1e6
+qc birth 1 0
+qc birth 17 0
+qc birth 123 0
+qc birth 832 0
+qc loss 1 2e5
+qc loss 1 1e6
+qc loss 17 2e5
+qc loss 17 1e6
+qc loss 123 2e5
+qc loss 123 1e6
+qc loss 832 2e5
+qc loss 832 1e6
+qc both 1 2e5
+qc both 1 1e6
+qc both 17 2e5
+qc both 17 1e6
+qc both 123 2e5
+qc both 123 1e6
+qc both 832 2e5
+qc both 832 1e6
+exit=0
