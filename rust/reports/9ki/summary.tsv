@@ -1,0 +1,9 @@
+case	first_id	second_id	after_D	after_EF	stopped	reopened	replays	components	outputs
+birth_box	23	45	25	44	39	52	21	57	147
+birth_sphere	23	45	25	44	39	52	21	57	147
+reverse_box	24	48	26	49	42	57	21	57	147
+reverse_sphere	24	48	26	49	42	57	21	57	147
+separate_box	23	45	25	44	38	52	21	57	147
+separate_sphere	23	45	25	44	38	52	21	57	147
+triple_box	24	49	19	25	1	33	21	57	147
+triple_sphere	24	49	19	25	1	33	21	57	147

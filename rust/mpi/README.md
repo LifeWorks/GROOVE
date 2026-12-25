@@ -413,6 +413,15 @@ identifies the writer and any earlier rates used for pending encounters.
 The [four continuation cases](../reports/9iv/README.md) also show how
 to add E several steps after D.
 
+A parent already using sources or losses may receive further templates.
+Keep all earlier files, including the original declarations if their rates
+were subsequently set to zero. For each such batch, the NRAM5 manifest
+appends its first ID after the live count. The same sequence follows the
+history writer in each NRAS v5 header. Rank reassignment checks the
+declared copy ranges and the source types active between consecutive
+batches. The [two-addition tests](../reports/9ki/README.md) cover
+independent schedules on the same saved state.
+
 A [conditional release](../reports/9jb/README.md) can have multiple
 association rates selected by an auxiliary site. Give the product one
 consistent release action even if a rate entry names the partners in

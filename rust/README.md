@@ -1032,7 +1032,7 @@ A stateless parent may have ongoing particle births and removals. Keep these cha
 
 ## Add soluble rigid bodies on restart
 
-For a fixed bulk assembly in a reflecting box or [sphere](reports/9cd/README.md), supply one or more
+For a soluble bulk assembly in a reflecting box or [sphere](reports/9cd/README.md), supply one or more
 `-a` files in chronological order. Put each new template beside the file
 declaring it. Provide a positive count and reversible binding rules
 involving at least one new type. Keep existing switches and rates in the
@@ -1045,13 +1045,21 @@ competitor followed by a seven-site one, with a switch on each type.
 [The comparison](reports/9cb/README.md) includes changes of binding
 partner after activation and an existing bond across two additions.
 
-An addition to a fixed soluble assembly may also introduce whole-body
+An addition to a soluble assembly may also introduce whole-body
 sources and losses. List every free site once. Use at most one source
 and one loss for each template. Distinct templates can share a counter.
 Leave transition tables disabled on all types. A loss rule can target
 an old type. Bound molecules stay out of its initial monomer pool.
 The [box and sphere examples](reports/9kf/README.md) change two
 binding rates, add two types, then stop both sources after step 4.
+
+[After turnover](reports/9kh/README.md), an added batch begins at
+the next never-issued ID. Empty populations can receive new templates.
+The native v48 file identifies the previous layout and every batch
+start in file order. For a serial return keep the RX1 record and
+its RA1 suffix. Stock output can lose this information. Do not infer
+the first new ID from the live count or the largest survivor.
+[Distributed additions](reports/9ki/README.md) use NRAM5.
 
 Alternate species files and rate files as needed. A newly added
 reaction can be edited by any subsequent rate file. The [five-file

@@ -6821,3 +6821,30 @@ REVISION=3822f901672272ba80b310f2129b07de9c40e0df
 DRIVER=e9fa9051bed61854fd9db5b60dc9321a3350eeee
 qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,ADDED_SOURCES=1,MANY_REPLAY=1 rust/pbs/domain_assemblies.pbs
 ```
+
+## Rigid additions after turnover
+
+The [9kh tests](reports/9kh/README.md) compare native v48 and RX1
+with RA1. The [9ki driver](reports/9ki/README.md) adds two batches,
+then compares stopped and resumed schedules. Run the offline table
+checks at the repository root. For fresh PBS jobs choose the least
+busy eligible queue for each run.
+
+```sh
+python3 -B rust/reports/9kh/check.py | diff -u rust/reports/9kh/summary.tsv -
+python3 -B rust/reports/9ki/check.py | diff -u rust/reports/9ki/summary.tsv -
+REVISION=9fa9383ea5b7ee86e05fde0d07aff1b3d89e5cba
+qsub -q "$QUEUE" -v REVISION="$REVISION",ADD_POPULATION=1 rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/serial_ci.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/functional.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/rigid_regions.pbs
+FLAGS=REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,REPEATED_ADDITIONS=1
+DRIVER=9479015dc47c9ba5f6bfa4dc34718344ce28b2aa
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER","$FLAGS" rust/pbs/domain_assemblies.pbs
+DRIVER=155c06ac843def6675e08272f143ed19d4d0cf19
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER","$FLAGS",BATCH_REPLAY=1 rust/pbs/domain_assemblies.pbs
+```
+
+Use `segments.tsv` and `components.tsv` from the producer. The replay
+writes `summary.tsv` for comparison with `reports/9ki/review/summary.tsv`.
+The parent directory's summary comes from the offline check.
