@@ -1,14 +1,17 @@
 """Follow mixed initial plane states through MPI ownership changes."""
 import csv
 from itertools import product
+import os
 
 from domain_plane import compare, configure, root, FIELDS
-from plane_initial import orders, population, setup
+from plane_initial import joined, orders, population, setup
+
+converge = os.environ.get("PLANE_JOIN", "0") == "1"
 
 
 def prepare(version, order, first, label):
     folder = root/f"{order}-{first}-{label}"
-    setup(folder, order, label, "123")
+    setup(folder, order, label, "123", join=first if converge else None)
     return configure(folder, version, ("middle", "active"))
 
 
@@ -35,12 +38,15 @@ def inspect(data, version, order, label, floor, start, end):
         states = "".join(frame[i] for i in range(len(order)))
         if step == 0:
             assert states == order
-        assert states[1:] == order[1:] and population.index(states[0]) >= population.index(previous[0])
+        if converge:
+            assert all(now in (old, "P") for old, now in zip(previous, states))
+        else:
+            assert states[1:] == order[1:] and population.index(states[0]) >= population.index(previous[0])
         sizes = [states.count(s) for s in population]
         copies = counts[step-end-1]
         assert [int(copies[f"pip2(head~{s})"]) for s in population] == sizes
         first = order.count("U")-sizes[0]
-        second = sizes[2]-order.count("Q")
+        second = order.count("Q")-sizes[2] if converge else sizes[2]-order.count("Q")
         a = b = 0
         if step:
             values = obs[step-end-1]
@@ -63,8 +69,9 @@ if __name__ == "__main__":
         out.writerow(keys + ("grid threads start end edits regions associations cross releases migrated "
                              "migrated_linked replays rounds bytes max_bonds").split() + FIELDS)
         steps.writerow(keys + "step states U P Q first second pip2P otherP".split())
-        for order, label in product(orders, ("distinct", "shared", "silent")):
-            catalyst = "syn" if order.startswith("U") else "alt"
+        alignments = ("first", "both") if converge else (None,)
+        for order, label, alignment in product(joined if converge else orders, ("distinct", "shared", "silent"), alignments):
+            catalyst = alignment or ("syn" if order.startswith("U") else "alt")
             compare((44, order, catalyst, label), out, steps, prepare, inspect)
             f.flush()
             g.flush()

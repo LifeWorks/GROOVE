@@ -44,6 +44,9 @@ if [[ ${REGION_PLANE:-0} == 1 ]]; then
         [[ ${PLANE_TARGETS:-0} == 0 && ${PLANE_ADDITIONS:-0} == 0 && ${PLANE_CASCADE:-0} == 0 && ${PLANE_SERIES:-0} == 0 && ${PLANE_ANCHORS:-0} == 0 ]]
         suite=domain_plane_initial
         git archive "$driver" rust/pbs/{plane_cascade,plane_initial,domain_plane_initial}.py rust/reports/9oo/protocol.md |tar -xf - -C "$run/source"
+        if [[ ${PLANE_JOIN:-0} == 1 ]]; then
+            git archive "$driver" rust/reports/9pg/protocol.md |tar -xf - -C "$run/source"
+        fi
     fi
     if [[ ${PLANE_ANCHORS:-0} == 1 ]]; then
         [[ ${PLANE_TARGETS:-0} == 0 && ${PLANE_ADDITIONS:-0} == 0 && ${PLANE_CASCADE:-0} == 0 && ${PLANE_SERIES:-0} == 0 && $PLANE_EDIT == stop ]]

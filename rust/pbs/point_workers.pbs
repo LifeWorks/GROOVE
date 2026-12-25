@@ -29,6 +29,9 @@ if [[ $POINT_SET == plane_multi || $POINT_SET == passages || $POINT_SET == plane
     if [[ $POINT_SET == plane_initial ]]; then
         git archive "$driver" rust/pbs/{plane_cascade,plane_initial}.py \
             rust/reports/9on/protocol.md |tar -xf - -C "$run/source"
+        if [[ ${PLANE_JOIN:-0} == 1 ]]; then
+            git archive "$driver" rust/reports/9pf/protocol.md |tar -xf - -C "$run/source"
+        fi
     fi
     git archive "$driver" rust/reports/9lt/protocol.md \
         rust/tests/fixtures/{compartment/partners,state_plane} \
