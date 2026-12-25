@@ -355,7 +355,10 @@ the explicit membrane and compartment rate histories. Keep the
 [9ly](reports/9ly/README.md) verifies 120 original imports, 240 returns
 and 660 continuations of each format. Retain the first #346 test result.
 [9lz](reports/9lz/README.md) records the missing output after the first
-spatial insertion under #347. Recheck both schedules with the same driver.
+spatial insertion under #347. [9ma](reports/9ma/README.md) fixes the
+period and verifies both schedules on the same driver with 240 complete
+comparisons and 60 suffixes. Include both jobs in round seven. Expand
+I05 and R08 to batches of dissimilar implicit surface competitors.
 
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.

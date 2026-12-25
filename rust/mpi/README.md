@@ -400,6 +400,12 @@ several catalysts the regional decision increments the corresponding
 label on that rank. A later migration can separate the count from
 the original molecule. Merge all ranks with `nerdss-data observables`
 to obtain the physical total, including any current bonds sharing a label.
+You may [add more catalysts](../reports/9ma/README.md) between saves.
+Repeat all addition and rate files in their original order on every
+rank. A restart can change both the grid and the number of threads.
+New labels start at zero. A previously declared transition period
+survives each batch unless the parameters specify a new one.
+
 Implicit surface resources require a separate population protocol.
 
 #### Spherical compartments in a reflecting box

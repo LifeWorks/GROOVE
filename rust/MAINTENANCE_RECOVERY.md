@@ -490,7 +490,10 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 `109232ac02e05b13e65cf5704ed34524f7109e48`，保留 #346 的首次断言。
 #347 对应 [9lz](reports/9lz/README.md)。同一驱动 `7c6e5379`
 用修正版本 `bccb329dc0de6a2f56976e3cf859b47e8b464694` 复跑 347374、
-347376。先检查这两份回执及 347372、347373、347375 的测试结果。
+347376。03:02 CST [五份回执](reports/9ma/README.md)全部通过。
+执行[复核命令](TESTING.md#distributed-catalyst-insertion)即可核对。
+将 9ma 的两份 MPI 表及逐步记录加入第七轮。I05 和 R08 接续同一
+文件中追加多个隐式表面竞争模板，保留分次追加和跨格式对照。
 
 ## 维护前记录
 

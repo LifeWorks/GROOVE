@@ -2157,6 +2157,9 @@ using the two opposed sites. Multiple new types may share an addition.
 Keep the original input and repeat the ordered list of `-a` files on
 each restart. The first addition credits existing converted sites to
 their original label. Each later addition preserves those counts.
+Both explicit catalyst additions and implicit rod additions keep the
+parent's `transitionWrite` period unless the new parameters override it.
+See [changing partitions between additions](reports/9ma/README.md).
 A rate change can precede or follow a batch. A disabled reaction
 discards its pending contact before a later edit reopens the channel.
 

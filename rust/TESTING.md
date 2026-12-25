@@ -7302,3 +7302,20 @@ qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_add,REFERENCE_JOB=31
 qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_add,REFERENCE_JOB=316507.bcm11,PLANE_EDIT=stop rust/pbs/site_switch.pbs
 python3 -B rust/reports/9ly/check.py | diff -u rust/reports/9ly/summary.tsv -
 ```
+
+## Distributed catalyst insertion
+
+Use the same driver for both [9lz](reports/9lz/README.md) and
+[9ma](reports/9ma/README.md). Select a queue for each launch. To
+reproduce the missing output use the 9lx solver with this driver.
+
+```bash
+solver=bccb329dc0de6a2f56976e3cf859b47e8b464694
+driver=7c6e5379f207e77df80c051fef28f05f47572e9f
+qsub -q "$Q" -v REVISION=$solver,PLANE_RATES=1 rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PLANE=1,PLANE_ADDITIONS=1,PLANE_EDIT=slow rust/pbs/domain_assemblies.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,REGION_PLANE=1,PLANE_ADDITIONS=1,PLANE_EDIT=stop rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9ma/check.py | diff -u rust/reports/9ma/summary.tsv -
+```
