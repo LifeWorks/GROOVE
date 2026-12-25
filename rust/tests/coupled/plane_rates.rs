@@ -764,3 +764,78 @@ fn terminal_counts_cannot_move_to_a_label_for_another_target() {
     );
     assert!(Model::load(tmp.input()).is_err());
 }
+
+#[test]
+fn terminal_observables_need_a_joint_assignment_to_converted_points() {
+    // Two real contacts from 9mi. The other two catalysts are far from
+    // the membrane and supply additional reaction labels for P and Q.
+    let tmp = terminal_case("syn", Some("otherQ"));
+    tmp.replace("short.inp", "pip2 : 1", "pip2 : 2");
+    tmp.replace(
+        "short.inp",
+        "alt : 1",
+        "alt : 1\n    third : 1\n    last : 1",
+    );
+    let template = fs::read_to_string(tmp.0.join("syn.mol")).unwrap();
+    for name in ["third", "last"] {
+        fs::write(
+            tmp.0.join(format!("{name}.mol")),
+            template.replace("= syn", &format!("= {name}")),
+        )
+        .unwrap();
+    }
+    let text = fs::read_to_string(tmp.input()).unwrap();
+    let extra = text
+        .split_once("### SYN - PIP2 ###")
+        .unwrap()
+        .1
+        .split_once("end reactions")
+        .unwrap()
+        .0
+        .replace("syn(", "third(")
+        .replace("alt(", "last(")
+        .replace("pip2P", "thirdP")
+        .replace("otherQ", "lastQ");
+    tmp.replace(
+        "short.inp",
+        "end reactions",
+        &format!("{extra}\nend reactions"),
+    );
+    fs::write(
+        tmp.0.join("coords"),
+        concat!(
+            "ATOM      1 COM  pip2    1     -40.000   0.000-247.000\n",
+            "ATOM      2 COM  pip2    2      40.000   0.000-247.000\n",
+            "ATOM      3 COM  ap2     3      80.000   0.000   0.000\n",
+            "ATOM      4 COM  clat    4     145.000   0.000   0.000\n",
+            "ATOM      5 COM  syn     5     -40.353  -0.178-246.302\n",
+            "ATOM      6 COM  alt     6      39.872   0.439-246.197\n",
+            "ATOM      7 COM  third   7    -120.000  10.000  10.000\n",
+            "ATOM      8 COM  last    8    -170.000  10.000  10.000\n",
+        ),
+    )
+    .unwrap();
+    let model = load(&tmp, &[]);
+    let cut = start(&tmp, 1);
+    let actual = resume(&model, &cut, &tmp.0.join("correct"), 4);
+    assert_eq!(
+        actual
+            .particle_states()
+            .take(2)
+            .map(|(_, s)| s[0])
+            .collect::<Vec<_>>(),
+        [1, 2]
+    );
+    let path = cut.join("restart.dat");
+    let saved = fs::read_to_string(&path).unwrap();
+    assert!(saved.contains("thirdP 0\n") && saved.contains("otherQ 1\n"));
+    fs::write(
+        &path,
+        saved
+            .replace("thirdP 0\n", "thirdP 1\n")
+            .replace("otherQ 1\n", "otherQ 0\n"),
+    )
+    .unwrap();
+    let restored = Simulation::import_cpp_with_rng(&model, &path, cut.join("rng_state"));
+    assert!(matches!(restored, Err(e) if e.contains("plane conversion counts")));
+}
