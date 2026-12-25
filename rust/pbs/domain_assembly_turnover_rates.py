@@ -41,8 +41,14 @@ def setup(mode, sphere):
 
 
 def mixed_setup(mode, sphere, target):
-    from domain_mixed_turnover import setup as mixed
-    folder, mix, labels, _ = mixed(target, mode, sphere)
+    if isinstance(target, tuple):
+        from mixed_body_inputs import prepare
+        source, sink = target
+        name = "ABC"[source]+"_to_"+ "ABC"[sink]+"_"+mode+("_sphere" if sphere else "_box")
+        folder, mix, labels, _ = prepare(base.root/name, source, mode, sphere, sink=sink)
+    else:
+        from domain_mixed_turnover import setup as mixed
+        folder, mix, labels, _ = mixed(target, mode, sphere)
     configure(folder, mode, 4*math.pi*25**3/3 if sphere else 42**3, 2)
     return folder, labels, mix
 
@@ -137,12 +143,15 @@ def compare(mode, sphere, out, detail, report, history, target=None):
                     released = {int(parts[k]) for parts in csv.reader(merged["changes"])
                                 if parts[:2] == [f"ITR:{t}", "BREAK"] for k in (3, 6)}
                     old = trace[t-1][0][0]
-                    assert all(state == (old[i] if i in released or mix and not mix.editable(i) else 1)
-                               for i, state in record[0].items())
+                    for i, state in record[0].items():
+                        if mix and not mix.retirable(i):
+                            assert state == int(i >= size)
+                        else:
+                            assert state == (old[i] if i in released else 1)
             if length == 3:
                 assert kept == 0 and allocated == previous[0][2]
                 if t > first:
-                    assert {i for i in record[0] if not mix or mix.editable(i)} <= record[1]
+                    assert {i for i in record[0] if not mix or mix.retirable(i)} <= record[1]
         if tag in ("paused", "cold"):
             assert not merged["changes"]
         if mode == "state" and tag in ("direct", "active"):
@@ -168,6 +177,9 @@ if __name__ == "__main__":
         mixed = os.environ.get("MIXED_RATES") == "1"
         cases = [(mode, i) for i in range(3) for mode in ("replace", "state")] if mixed else [
             (mode, None) for mode in modes]
+        if os.environ.get("SEPARATE_RATES") == "1":
+            assert mixed
+            cases = [(mode, (i,j)) for mode, i in cases for j in range(3) if i != j]
         for sphere in (False, True):
             for mode, target in cases:
                 compare(mode, sphere, out, detail, report, history, target)

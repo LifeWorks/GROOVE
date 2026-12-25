@@ -174,7 +174,7 @@ def derive(mode, before, t, rows, rates=None, mixture=None):
     else:
         p = 1-math.exp(-loss*3e-7)
         retired = {i for i, state in states.items() if (state or mode not in stateful)
-                   and (mixture is None or mixture.editable(i))
+                   and (mixture is None or mixture.retirable(i))
                    and i not in bound and next(stream(123, t-1, i, 0x73696e6b)) < p}
     created, removed = edits(rows, "created_ids"), edits(rows, "removed_ids")
     assert (created, removed) == (issued, retired), (mode, t, created, removed, issued, retired)
@@ -218,9 +218,15 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
         else:
             previous = checkpoints[t-1][0]
             live, issued, bonds, created, removed = derive(mode, previous, t, rows, rates, mixture)
-        assert {int(r["sites"]) for r in rows} == {width}
-        if mixture is not None:
-            assert {int(r["edit_kind"]) for r in rows} == {mixture.kind}
+        if mixture is not None and mixture.kind != mixture.sink:
+            fields = ("source_kind", "source_sites", "sink_kind", "sink_sites")
+            assert {tuple(int(r[k]) for k in fields) for r in rows} == {
+                (*mixture.member(mixture.kind), *mixture.member(mixture.sink))}
+            assert set(range(issued))-live <= {mixture.sink}
+        else:
+            assert {int(r["sites"]) for r in rows} == {width}
+            if mixture is not None:
+                assert {int(r["edit_kind"]) for r in rows} == {mixture.kind}
         assert {int(r["allocated"]) for r in rows} == {issued}
         assert sum(int(r["particles"]) for r in rows) == len(live)
         assert sum(int(r["bonds"]) for r in rows) == bonds

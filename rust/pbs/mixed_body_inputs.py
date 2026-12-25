@@ -9,25 +9,28 @@ extras = ["x 0.15 0.1 0.05", "y -0.1 0.2 -0.2", "z 0.3 0.3 0.3"]
 
 
 class Mixture:
-    def __init__(self, target):
+    def __init__(self, target, sink=None):
         self.kind = target
         self.width = 3+target
+        self.sink = target if sink is None else sink
 
     def member(self, i):
         kind = i if i < 3 else self.kind
-        return kind, self.width if kind == self.kind else 2
+        return kind, 3+kind if kind in (self.kind, self.sink) else 2
 
     def editable(self, i):
-        return self.member(i)[0] == self.kind
+        return self.member(i)[0] in (self.kind, self.sink)
+
+    def retirable(self, i):
+        return self.member(i)[0] == self.sink
 
     def bond(self, i, a, j, b):
         ends = {(self.member(i)[0], a), (self.member(j)[0], b)}
         return ends in ({(0, 0), (1, 1)}, {(0, 0), (2, 0)})
 
 
-def prepare(folder, target, mode, sphere, serial=False):
-    mix = Mixture(target)
-    tag = "ABC"[target]
+def prepare(folder, target, mode, sphere, serial=False, *, sink=None):
+    mix = Mixture(target, sink)
     folder.mkdir()
     shutil.copy(fixtures/"trimers/shared-both.txt", folder/"coords")
     script = (fixtures/"trimers/shared-cycle.inp").read_text()
@@ -45,31 +48,33 @@ def prepare(folder, target, mode, sphere, serial=False):
     labels = {"bound":"bound"}
     script = script.replace("loopCoopFactor = 0.0", "loopCoopFactor = 0.0\n    observeLabel = bound")
     rules = []
-    active = "xyz"[target]
-    names = [tag.lower()+"1", tag.lower()+"2", *"xyz"[:target+1]]
-    for name in "ABC":
+    patterns = {}
+    for kind, name in enumerate("ABC"):
         text = (templates/f"hetTrimer/{name}.mol").read_text()
         text = text.replace("countTransition = true", "countTransition = false")
-        if name == tag:
+        if mix.editable(kind):
+            active = "xyz"[kind]
+            names = [name.lower()+"1", name.lower()+"2", *"xyz"[:kind+1]]
             lines = text.splitlines()
-            at = next(i+1 for i, line in enumerate(lines) if line.startswith(tag.lower()+"2 "))
-            lines[at:at] = extras[:target+1]
+            at = next(i+1 for i, line in enumerate(lines) if line.startswith(name.lower()+"2 "))
+            lines[at:at] = extras[:kind+1]
             text = "\n".join(lines)+"\n"
             if mode == "state":
                 text += f"state = {active}~U~P\n"
                 names[-1] += "~P"
-                script = script.replace(f"{tag} : 1", f"{tag} : 1({active}~U)")
-                labels["changed"] = "changed"
-                rules.append(f"{tag}({active}~U) -> {tag}({active}~P)\n    rate = 2e6\n    observeLabel = changed")
+                script = script.replace(f"{name} : 1", f"{name} : 1({active}~U)")
+                if kind == mix.sink:
+                    labels["changed"] = "changed"
+                    rules.append(f"{name}({active}~U) -> {name}({active}~P)\n    rate = 2e6\n    observeLabel = changed")
+            patterns[kind] = name+"("+",".join(reversed(names))+")"
         (folder/f"{name}.mol").write_text(text)
-    pattern = tag+"("+",".join(reversed(names))+")"
     loss = 1e12 if mode == "empty" else 1.5e6
     if mode != "empty":
         labels["added"] = "added"
         rate = 2.5/(0.6022*volume*3e-7)
-        rules.append(f"0 -> {pattern}\n    rate = {rate}\n    observeLabel = added")
+        rules.append(f"0 -> {patterns[target]}\n    rate = {rate}\n    observeLabel = added")
     if mode != "birth":
         labels["lost"] = "lost"
-        rules.append(f"{pattern} -> 0\n    rate = {loss}\n    observeLabel = lost")
+        rules.append(f"{patterns[mix.sink]} -> 0\n    rate = {loss}\n    observeLabel = lost")
     (folder/"model.inp").write_text(script.replace("end reactions", "\n".join(rules)+"\nend reactions"))
     return folder, mix, labels, (2.5, loss)
