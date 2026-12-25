@@ -191,12 +191,27 @@ impl Product {
 pub(crate) struct PlanePaths<'a> {
     previous: BTreeMap<(usize, usize), (usize, usize)>,
     pub(crate) edges: usize,
+    pub(crate) cycle: Vec<usize>,
     pub(crate) channels: Vec<(usize, Option<&'a str>)>,
 }
 
 impl PlanePaths<'_> {
     pub(crate) fn previous(&self, initial: usize, state: usize) -> Option<(usize, usize)> {
         self.previous.get(&(initial, state)).copied()
+    }
+
+    // A point at its own start may have just converted back. It can
+    // only have done so after at least a full cycle of time steps.
+    pub(crate) fn previous_at(
+        &self,
+        initial: usize,
+        state: usize,
+        elapsed: u64,
+    ) -> Option<(usize, usize)> {
+        if initial == state && elapsed < self.cycle.len() as u64 {
+            return None;
+        }
+        self.previous(initial, state)
     }
 }
 
@@ -260,6 +275,7 @@ impl Assembly {
                 order.push(state);
             }
         }
+        let degrees = incoming.clone();
         let mut cursor = 0;
         while cursor < order.len() {
             for &target in outgoing[order[cursor]].keys() {
@@ -270,12 +286,42 @@ impl Assembly {
             }
             cursor += 1;
         }
-        if order.len() != states {
-            return Err("cyclic plane conversion history".into());
+        // One isolated simple cycle has a unique predecessor at every
+        // state. Its unknown total number of full turns is shared by
+        // all edges and can be recovered (or bounded) from the labels.
+        let mut cycle = Vec::new();
+        if let Some(start) = incoming.iter().position(|&degree| degree != 0) {
+            let mut state = start;
+            loop {
+                if degrees[state] != 1 || outgoing[state].len() != 1 {
+                    return Err("branched plane conversion cycle".into());
+                }
+                let (&next, &edge) = outgoing[state].first_key_value().unwrap();
+                cycle.push(edge);
+                state = next;
+                if state == start {
+                    break;
+                }
+            }
+            if cycle.len() + order.len() != states {
+                return Err("multiple plane conversion cycles".into());
+            }
+            if !(0..states).any(|i| incoming[i] != 0 && origins[i]) {
+                return Err("unreachable plane conversion substrate".into());
+            }
         }
         let mut previous = BTreeMap::new();
         for (origin, enabled) in origins.into_iter().enumerate() {
             if !enabled {
+                continue;
+            }
+            if incoming[origin] != 0 {
+                let mut state = origin;
+                for _ in &cycle {
+                    let (&next, &edge) = outgoing[state].first_key_value().unwrap();
+                    previous.insert((origin, next), (state, edge));
+                    state = next;
+                }
                 continue;
             }
             for &start in &order {
@@ -292,6 +338,7 @@ impl Assembly {
         Ok(PlanePaths {
             previous,
             edges,
+            cycle,
             channels,
         })
     }

@@ -22,8 +22,8 @@ pub(crate) fn apply_delta(counts: &mut Observations, name: &str, delta: i64) -> 
 }
 
 impl crate::Simulation<'_> {
-    /// A conversion into each state on the path from the initial
-    /// state can be counted once, even when several rules share a label.
+    /// Count the shortest path per point and check all feasible full
+    /// turns against the actual named and unobserved channels.
     pub(crate) fn validate_restored_counts(&self) -> Result<()> {
         if !self.model.tracks_plane_conversions() {
             return self.model.validate_observations(
@@ -35,34 +35,86 @@ impl crate::Simulation<'_> {
         }
         let assembly = self.model.assembly.as_ref().unwrap();
         let paths = assembly.plane_paths(&self.model.templates[0])?;
-        let mut visits = vec![0usize; paths.edges];
+        let mut visits = vec![0u128; paths.edges];
+        let mut turns = 0;
         for p in self.particles.iter().filter(|p| p.kind == 0) {
             let mut state = p.states[0];
             let initial = self.model.templates[0].initial_plane_state(p.id.0)?;
+            let mut remaining = self.iteration;
             while state != initial {
                 let (before, edge) = paths
                     .previous(initial, state)
                     .ok_or("unreachable plane state")?;
+                remaining = remaining
+                    .checked_sub(1)
+                    .ok_or("plane conversion history exceeds elapsed steps")?;
                 visits[edge] += 1;
                 state = before;
             }
+            if paths.previous(initial, initial).is_some() {
+                // Each point can use any number of its remaining full
+                // turns. Their sum covers every integer up to this bound.
+                turns += u128::from(remaining / paths.cycle.len() as u64);
+            }
         }
-        if !plane_counts_possible(&visits, &self.sites.switches, paths.channels.into_iter()) {
+        if !plane_counts_possible(
+            &visits,
+            &self.sites.switches,
+            &paths.channels,
+            &paths.cycle,
+            turns,
+        ) {
             return Err("inconsistent plane conversion counts".into());
         }
         Ok(())
     }
 }
 
-/// Match each traversed edge to exactly one possible label. A missing label
-/// is its own channel with demand equal to the number of unobserved points.
-/// Work with whole populations so a large copy count costs no extra nodes.
-fn plane_counts_possible<'a>(
-    terminal: &[usize],
+/// Each full turn adds one visit to every edge on the cycle. The
+/// named demands become easier to satisfy as the number of turns rises.
+/// Once they fit, the remaining visits must all admit a silent channel.
+/// Failure at this second stage means the mandatory named edges need
+/// more counts than their labels can supply, also true at larger totals.
+fn plane_counts_possible(
+    visits: &[u128],
     observed: &Observations,
-    channels: impl Iterator<Item = (usize, Option<&'a str>)>,
+    channels: &[(usize, Option<&str>)],
+    cycle: &[usize],
+    max_turns: u128,
 ) -> bool {
-    use std::collections::{BTreeMap, VecDeque};
+    let mut lo = 0;
+    let mut hi = max_turns;
+    let mut totals = visits.to_vec();
+    while lo <= hi {
+        let n = lo + (hi - lo) / 2;
+        for &e in cycle {
+            totals[e] = visits[e] + n;
+        }
+        match assign_plane_counts(&totals, observed, channels) {
+            Assignment::Complete => return true,
+            Assignment::TooFew => lo = n + 1,
+            Assignment::TooMany if n > 0 => hi = n - 1,
+            _ => return false,
+        }
+    }
+    false
+}
+
+enum Assignment {
+    TooFew,
+    TooMany,
+    Complete,
+    Invalid,
+}
+
+// Supply named channels first. Then allow the anonymous channel to
+// reroute named assignments along residual edges, keeping their totals.
+fn assign_plane_counts(
+    terminal: &[u128],
+    observed: &Observations,
+    channels: &[(usize, Option<&str>)],
+) -> Assignment {
+    use std::collections::BTreeMap;
 
     let source = 0;
     let silent = observed.len() + 1;
@@ -70,33 +122,46 @@ fn plane_counts_possible<'a>(
     let sink = states + terminal.len();
     let mut capacity = vec![BTreeMap::new(); sink + 1];
     let mut labels = BTreeMap::new();
-    let mut remaining = terminal.iter().sum::<usize>();
+    let mut remaining = terminal.iter().sum::<u128>();
     for (i, (name, &count)) in observed.iter().enumerate() {
-        let Ok(count) = usize::try_from(count) else {
-            return false;
+        let Ok(count) = u128::try_from(count) else {
+            return Assignment::Invalid;
         };
         let Some(rest) = remaining.checked_sub(count) else {
-            return false;
+            return Assignment::TooFew;
         };
         remaining = rest;
         labels.insert(name.as_str(), i + 1);
         capacity[source].insert(i + 1, count);
     }
-    capacity[source].insert(silent, remaining);
     for (i, &count) in terminal.iter().enumerate() {
         capacity[states + i].insert(sink, count);
     }
-    for (target, label) in channels {
+    for &(target, label) in channels {
         let node = match label {
             None => silent,
             Some(name) => match labels.get(name) {
                 Some(&node) => node,
-                None => return false,
+                None => return Assignment::Invalid,
             },
         };
         capacity[node].insert(states + target, terminal[target]);
     }
+    if !assign_channels(&mut capacity, sink) {
+        return Assignment::TooFew;
+    }
+    capacity[source].insert(silent, remaining);
+    if assign_channels(&mut capacity, sink) {
+        Assignment::Complete
+    } else {
+        Assignment::TooMany
+    }
+}
 
+fn assign_channels(capacity: &mut [std::collections::BTreeMap<usize, u128>], sink: usize) -> bool {
+    use std::collections::VecDeque;
+
+    let source = 0;
     // A later label may need a state used by an earlier shared label.
     // Follow residual edges to reassign that flow to another target.
     while capacity[source].values().any(|&n| n > 0) {
@@ -117,7 +182,7 @@ fn plane_counts_possible<'a>(
         if parent[sink].is_none() {
             return false;
         }
-        let mut amount = usize::MAX;
+        let mut amount = u128::MAX;
         let mut j = sink;
         while j != source {
             let i = parent[j].unwrap();
@@ -434,6 +499,71 @@ mod plane_tests {
     use std::collections::BTreeSet;
 
     #[test]
+    fn cycle_counts_match_every_labeling_through_three_full_turns() {
+        // One extra visit to the first edge, and an unrelated visit
+        // which competes for the same A counter. Enumerate histories
+        // separately from the search over whole-cycle capacities.
+        let labels = [Some("A"), Some("B"), None];
+        for p in 1..8 {
+            for q in 1..8 {
+                let mut channels = vec![(2, Some("A"))];
+                for (edge, mask) in [(0, p), (1, q)] {
+                    for (i, label) in labels.into_iter().enumerate() {
+                        if mask & (1 << i) != 0 {
+                            channels.push((edge, label));
+                        }
+                    }
+                }
+                let mut counts = BTreeSet::from([(1i64, 0i64)]);
+                let mut possible = BTreeSet::new();
+                for step in 0..7 {
+                    let mut next = BTreeSet::new();
+                    for &(edge, label) in &channels {
+                        if edge == step % 2 {
+                            for &(a, b) in &counts {
+                                next.insert((
+                                    a + i64::from(label == Some("A")),
+                                    b + i64::from(label == Some("B")),
+                                ));
+                            }
+                        }
+                    }
+                    counts = next;
+                    if step % 2 == 0 {
+                        possible.extend(counts.iter().copied());
+                    }
+                }
+                for a in 0..=9 {
+                    for b in 0..=9 {
+                        let observed = Observations::from([("A".into(), a), ("B".into(), b)]);
+                        assert_eq!(
+                            plane_counts_possible(&[1, 0, 1], &observed, &channels, &[0, 1], 3),
+                            possible.contains(&(a, b)),
+                            "P={p} Q={q} A={a} B={b}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn many_silent_turns_use_aggregate_counts() {
+        let observed = Observations::from([("A".into(), 1_000_000_000_000)]);
+        let channels = [(0, Some("A")), (1, None)];
+        for (max, expected) in [
+            (999_999_999_999, false),
+            (1_000_000_000_000, true),
+            (u128::from(u64::MAX), true),
+        ] {
+            assert_eq!(
+                plane_counts_possible(&[0, 0], &observed, &channels, &[0, 1], max),
+                expected
+            );
+        }
+    }
+
+    #[test]
     fn shared_and_silent_labels_match_every_two_target_assignment() {
         // Each state can be reached by any nonempty subset of A, B
         // and the unobserved channel. Enumerate the possibilities for
@@ -460,7 +590,7 @@ mod plane_tests {
                     for b in -1..=4 {
                         let observed = Observations::from([("A".into(), a), ("B".into(), b)]);
                         assert_eq!(
-                            plane_counts_possible(&[0, 2, 1], &observed, allowed.iter().copied()),
+                            plane_counts_possible(&[0, 2, 1], &observed, &allowed, &[], 0),
                             counts.contains(&(a, b)),
                             "P={p} Q={q} A={a} B={b}"
                         );

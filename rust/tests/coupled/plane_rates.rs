@@ -1529,16 +1529,105 @@ fn the_first_declared_state_can_be_a_conversion_product() {
     }
 }
 
+fn cycle_case(label: Option<&str>) -> Temp {
+    let tmp = cascade_case(label);
+    tmp.replace(
+        "short.inp",
+        "-> alt(pi) + pip2(head~Q)",
+        "-> alt(pi) + pip2(head~U)",
+    );
+    cascade_contacts(&tmp);
+    tmp
+}
+
 #[test]
-fn the_first_state_cannot_hide_a_conversion_cycle() {
-    let tmp = one_catalyst_path(Some("otherQ"), false);
+fn a_return_to_the_initial_plane_state_credits_both_changes() {
+    for label in [Some("back"), Some("pip2P"), None] {
+        let tmp = cycle_case(label);
+        let model = load(&tmp, &[]);
+        let first = start(&tmp, 1);
+        let second = tmp.0.join("second");
+        let run = resume(&model, &first, &second, 2);
+        assert_eq!(run.particle_states().next().unwrap().1, [0]);
+        assert_eq!(run.association_count(), 0);
+        assert_eq!(
+            last_label(&second, "pip2P"),
+            if label == Some("pip2P") { 2 } else { 1 }
+        );
+        if label == Some("back") {
+            assert_eq!(last_label(&second, "back"), 1);
+        }
+        let tail = resume(&model, &second, &tmp.0.join("tail"), 10);
+        let direct = resume(&model, &first, &tmp.0.join("direct"), 10);
+        assert!(tail.snapshot() == direct.snapshot());
+    }
+}
+
+#[test]
+fn the_cycle_count_is_limited_by_elapsed_steps_and_label_eligibility() {
+    let tmp = cycle_case(Some("back"));
+    let model = load(&tmp, &[]);
+    let second = start(&tmp, 2);
+    let file = second.join("restart.dat");
+    let original = fs::read_to_string(&file).unwrap();
+    for (there, back) in [(2, 2), (0, 2), (1, 0)] {
+        let text = original
+            .replace("pip2P 1\n", &format!("pip2P {there}\n"))
+            .replace("back 1\n", &format!("back {back}\n"));
+        assert_ne!(original, text);
+        fs::write(&file, text).unwrap();
+        let err = Simulation::import_cpp_with_rng(&model, &file, second.join("rng_state"))
+            .err()
+            .unwrap();
+        assert!(err.contains("plane conversion counts"), "{err}");
+    }
+}
+
+#[test]
+fn one_catalyst_can_resume_a_cycle_after_an_inactive_return_step() {
+    let tmp = one_catalyst_path(Some("back"), false);
     tmp.replace(
         "short.inp",
         "-> syn(pi) + pip2(head~Q)",
         "-> syn(pi) + pip2(head~U)",
     );
+    let expr = "syn(pi) + pip2(head~P) -> syn(pi) + pip2(head~U)";
+    let off = write(&tmp, "hold", &format!("{expr}\nonRate3Dka = 0"));
+    let on = write(&tmp, "go", &format!("{expr}\nonRate3Dka = 1e7"));
+    let parent = start(&tmp, 1);
+    let held = load(&tmp, &[&off]);
+    let cut = tmp.0.join("held");
+    let initial = resume(&held, &parent, &cut, 1);
+    assert_eq!(initial.particle_states().next().unwrap().1, [1]);
+    let model = load(&tmp, &[&off, &on]);
+    let second = tmp.0.join("second");
+    let run = resume(&model, &cut, &second, 2);
+    assert_eq!(run.particle_states().next().unwrap().1, [0]);
+    assert_eq!(last_label(&second, "pip2P"), 1);
+    assert_eq!(last_label(&second, "back"), 1);
+    let tail = resume(&model, &second, &tmp.0.join("tail"), 10);
+    let mut direct = Simulation::restore(&model, parent.join("restart.rsdat")).unwrap();
+    direct.run_to_with_cpp(10, tmp.0.join("direct")).unwrap();
+    assert!(direct.snapshot() == tail.snapshot());
+}
+
+#[test]
+fn a_cycle_with_an_exit_still_requires_a_distinct_history() {
+    let tmp = state_plane::prepare("switch");
+    tmp.replace("pip2.mol", "head~U~P", "head~U~P~Q");
+    let add = add_catalysts(&tmp, &[("alt", "back"), ("third", "exit")]);
+    tmp.replace(
+        "alt.add",
+        &CHANGE.replace("syn(", "alt("),
+        "alt(pi) + pip2(head~P) -> alt(pi) + pip2(head~U)",
+    );
+    tmp.replace(
+        "alt.add",
+        "-> third(pi) + pip2(head~P)",
+        "-> third(pi) + pip2(head~Q)",
+    );
     assert!(
-        matches!(Model::load(tmp.input()), Err(e) if e.contains("cyclic plane conversion history"))
+        matches!(Model::load_with_add(tmp.input(), add), Err(e) if e.contains("branched plane conversion cycle"))
     );
 }
 

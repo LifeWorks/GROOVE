@@ -1224,12 +1224,11 @@ fn prior_plane_conversions(
                 continue;
             }
             let initial = source.templates[0].initial_plane_state(p.id.0)?;
-            if p.states[0] != initial {
+            if let Some((before, _)) = paths.previous_at(initial, p.states[0], prior.iteration) {
                 changed.insert(i, p.states[0]);
-                p.states[0] = paths
-                    .previous(initial, p.states[0])
-                    .ok_or("unreachable plane state")?
-                    .0;
+                p.states[0] = before;
+            } else if p.states[0] != initial {
+                return Err("unreachable plane state".into());
             }
         }
     }
