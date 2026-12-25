@@ -2165,7 +2165,7 @@ to combine counts, choose different names for separate counters or omit
 a label to count only the final particle states. If a bond uses the
 same name, its current occupancy contributes to that observable as well.
 
-The plane site can declare several terminal states, for example
+The plane site can declare several product states, for example
 `state = head~U~P~Q`. One catalyst may specify
 `syn(pi) + pip2(head~U) -> syn(pi) + pip2(head~P)` and a second
 `alt(pi) + pip2(head~U) -> alt(pi) + pip2(head~Q)`.
@@ -2173,9 +2173,18 @@ The plane site can declare several terminal states, for example
 same order on both sides and use that exact declaration for rate edits.
 The default exchange reader understands the original writer's two
 endpoint orders. See [9mm](reports/9mm/README.md) for the remaining
-original-input limitations. Only the initial state
-can bind or convert. A point in P or Q stays there. Both products appear
-in the [copy table](reports/9mi/README.md) even with shared observables.
+original-input limitations. Only the initial state can bind the adapter.
+Both products appear in the [copy table](reports/9mi/README.md) even
+with shared observables.
+
+For [successive conversions](reports/9mn/README.md), change the second
+reaction's substrate to `pip2(head~P)`. A point then visits P on its way
+to Q. It can advance once per step. An observable records each transition
+on the path, so a shared label counts twice when Q is reached. The copy
+table counts only the current state. Each product must have a unique
+predecessor state reachable from the initial state. Different catalysts
+can perform the same transition or take separate branches. Cycles and
+merging paths from different predecessor states are unsupported.
 
 With multiple catalysts, native checkpoints use the existing v44
 counter table around v19 or v49 whenever conversions have labels.

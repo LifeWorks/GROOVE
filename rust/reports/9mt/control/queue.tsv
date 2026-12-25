@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+347685	single	zeke	rust/pbs/site_switch.pbs	REVISION=060a58a9c0bb1ad455b1fd4b884a1cfef07abe51,DRIVER=723610f76eca480be13b2111f1e58edba14e4120,REFERENCE_JOB=316507.bcm11,SUITE=plane_multi,PLANE_EDIT=slow
+347687	targets	craven	rust/pbs/site_switch.pbs	REVISION=060a58a9c0bb1ad455b1fd4b884a1cfef07abe51,DRIVER=723610f76eca480be13b2111f1e58edba14e4120,REFERENCE_JOB=316507.bcm11,SUITE=plane_multi,PLANE_EDIT=slow,PLANE_TARGETS=1
+347689	alternate	capybara	rust/pbs/site_switch.pbs	REVISION=060a58a9c0bb1ad455b1fd4b884a1cfef07abe51,DRIVER=723610f76eca480be13b2111f1e58edba14e4120,REFERENCE_JOB=316507.bcm11,SUITE=plane_multi,PLANE_EDIT=stop,PLANE_TARGETS=1
+347690	addition	craven	rust/pbs/site_switch.pbs	REVISION=060a58a9c0bb1ad455b1fd4b884a1cfef07abe51,DRIVER=723610f76eca480be13b2111f1e58edba14e4120,REFERENCE_JOB=316507.bcm11,SUITE=plane_add,PLANE_EDIT=slow
+347692	catalysts	capybara	rust/pbs/site_switch.pbs	REVISION=060a58a9c0bb1ad455b1fd4b884a1cfef07abe51,DRIVER=723610f76eca480be13b2111f1e58edba14e4120,REFERENCE_JOB=316507.bcm11,SUITE=plane_catalysts,PLANE_EDIT=slow

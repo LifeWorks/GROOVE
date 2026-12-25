@@ -1,0 +1,18 @@
+rate	starts	steps	second	returns	exact_imports
+slow	36	360	24	72	72
+stop	36	360	24	72	72
+actual	reference	rows
+audit/slow.tsv	9ms/audit/slow.tsv	36
+audit/slow_audit.tsv	9ms/audit/slow_audit.tsv	72
+audit/slow_steps.tsv	9mo/slow_steps.tsv	360
+audit/stop.tsv	9ms/audit/stop.tsv	36
+audit/stop_audit.tsv	9ms/audit/stop_audit.tsv	72
+audit/stop_steps.tsv	9mo/stop_steps.tsv	360
+control/single.tsv	9ls/ci/slow.tsv	54
+control/single_steps.tsv	9ls/ci/slow_steps.tsv	540
+control/targets.tsv	9mi/slow.tsv	72
+control/targets_steps.tsv	9mi/slow_steps.tsv	720
+control/alternate.tsv	9mi/stop.tsv	72
+control/alternate_steps.tsv	9mi/stop_steps.tsv	720
+control/addition.tsv	9ly/slow.tsv	60
+control/catalysts.tsv	9lp/review/slow.tsv	60

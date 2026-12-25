@@ -390,6 +390,13 @@ resolves #358 on all 48 inputs. Use the four 9mm/replay records in
 the next regression. Continue through intermediate states and preserve
 the original single-step controls and both declaration orders.
 
+[9mn](reports/9mn/README.md) through [9mt](reports/9mt/README.md)
+cover successive plane conversions. Retain the [original 72 starts](reports/9mp/README.md)
+and both incoming cuts. Use the corrected six 9mt/audit tables for
+#359 and #360 in the next common regression. Test both paths across
+distributed restarts and add the second conversion during a restart.
+Keep 9mg pinned to its existing 433 jobs.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -1,0 +1,12 @@
+Testing 060a58a9c0bb1ad455b1fd4b884a1cfef07abe51
+Driver 2548213c086d38884ec1c76cc384ef639076c0f0
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347664.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.89s
+syn-distinct-1.005-123 12
+syn-distinct-1.005-17 12
+syn-distinct-1.005-832 12
+alt-distinct-1.005-123 12
+alt-distinct-1.005-17 12
+alt-distinct-1.005-832 12
+exit=0

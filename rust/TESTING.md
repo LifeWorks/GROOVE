@@ -7416,3 +7416,22 @@ Leave PLANE_SOURCE unset for regular replay.
 python3 -B rust/reports/9ml/check.py | diff -u rust/reports/9ml/summary.tsv -
 python3 -B rust/reports/9mm/check.py | diff -u rust/reports/9mm/summary.tsv -
 ```
+
+### Successive plane transitions
+
+[9mn](reports/9mn/README.md) and [9mo](reports/9mo/README.md)
+exercise both paths with two rate schedules. The stored 9mo results
+include the original 48 unequal imports. Replay [the fixed starts](reports/9mp/README.md)
+using the variables in [9mt/audit](reports/9mt/audit/queue.tsv) and
+`rust/pbs/site_switch.pbs`. Keep both the solver and driver revisions
+and select a currently available PBS queue. Compare runs.tsv, audit.tsv
+and cascade_steps.tsv to the rate, rate_audit and rate_steps files.
+[9mr](reports/9mr/README.md) and [9ms](reports/9ms/README.md)
+use the same six starts to isolate the two projections. The [controls](reports/9mt/control/queue.tsv)
+cover earlier products and additions. Verify the archived tables with
+
+```bash
+for stage in 9mo 9mp 9mr 9ms 9mt; do
+    python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
+done
+```

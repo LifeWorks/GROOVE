@@ -1,0 +1,38 @@
+Testing fcf4d5f389533123c5e774196dc2f1e198ddcb11
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347632.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.54s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347632.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.30s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347632.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 24 tests
+test plane_rates::a_later_bond_label_keeps_converted_plane_counts ... ok
+test plane_rates::added_channel_credits_an_earlier_nonadjacent_terminal_state ... ok
+test plane_rates::added_plane_labels_keep_the_requested_transition_schedule ... ok
+test plane_rates::catalyst_addition_needs_a_new_type_and_both_of_its_products ... ok
+test plane_rates::catalyst_addition_preserves_anchors_and_pending_rate_sources ... ok
+test plane_rates::competing_plane_catalysts_use_the_original_sweep_and_only_convert_once ... ok
+test plane_rates::disabling_an_explicit_conversion_does_not_undo_an_existing_terminal_state ... ok
+test plane_rates::distinct_catalysts_convert_the_same_free_plane_state ... ok
+test plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it ... ok
+test plane_rates::extra_plane_catalysts_require_a_distinct_binding_site_and_consistent_labels ... ok
+test plane_rates::independent_plane_targets_survive_native_and_serial_round_trips ... ok
+test plane_rates::missing_plane_catalyst_bond_identifies_the_incomplete_template ... ok
+test plane_rates::multiple_terminal_changes_can_be_suspended_independently ... ok
+test plane_rates::new_catalysts_keep_the_original_point_count_across_batches ... ok
+test plane_rates::original_conversion_validates_previous_contact_but_keeps_terminal_state ... ok
+test plane_rates::original_multi_catalyst_records_keep_all_change_indices_in_order ... ok
+test plane_rates::original_plane_first_table_uses_two_consistent_endpoint_orders ... ok
+test plane_rates::pending_explicit_encounters_retain_the_original_writer_across_two_updates ... ok
+test plane_rates::plane_catalyst_rates_are_independent_after_immediate_saves ... ok
+test plane_rates::plane_conversion_paths_must_be_reachable_and_unambiguous ... ok
+test plane_rates::plane_first_conversions_keep_the_declared_partner_and_state_order ... ok
+test plane_rates::terminal_counts_cannot_move_to_a_label_for_another_target ... ok
+test plane_rates::terminal_observables_need_a_joint_assignment_to_converted_points ... ok
+test plane_rates::two_catalysts_act_on_consecutive_steps_and_both_counts_survive ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 328 filtered out; finished in 4.11s
+
+exit=0

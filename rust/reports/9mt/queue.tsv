@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+347683	paths	zeke	rust/pbs/rigid_regions.pbs	REVISION=25196f3f76b382c68606c393afef0771df25087c,PLANE_RATES=1
