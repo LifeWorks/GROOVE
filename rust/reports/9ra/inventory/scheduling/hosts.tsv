@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+352735	rayon	capybara	n051	126	select=1:ncpus=4:mem=6gb
