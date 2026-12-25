@@ -77,6 +77,59 @@ def invoke(where, tag, args):
         return subprocess.run(args, cwd=where, stdout=log, stderr=log, timeout=45).returncode
 
 
+def align(folder, version, name, seed):
+    """Resolve near-contact centers using the starting rotations for this seed."""
+    path = folder/"coords"
+    lines = path.read_text().splitlines()
+    centers = [[float(s[i:i+8]) for i in (30,38,46)] for s in lines]
+    plane = 2 if version == 9 else 0
+    floor = centers[plane][2]
+    assert floor < 0 and seed != "123"
+
+    def write(points):
+        path.write_text("".join(line[:30] + "".join(f"{v:8.3f}" for v in point) + "\n"
+                                for line, point in zip(lines, points)))
+
+    # Moving a supplied center leaves its initial rotation unchanged.
+    far = [[0., 0., floor] if i == plane else [float(20*(i-1)), 0., 0.]
+           for i in range(len(lines))]
+    write(far)
+    rc = invoke(folder, "rotations", [rust,"-f","model.inp","-s",seed,"-c","coords",
+                                      "--serial-neighbors","--until","0","--out","rotations"])
+    assert rc == 0, (name, seed, "rotations")
+    xyz = [[float(v) for v in line.split()[1:]]
+           for line in (folder/"rotations/trajectory.xyz").read_text().splitlines()[2:]]
+    origin = {9: [0,3,6], 16: [0,2,5], 19: [0,2,6,13]}[version]
+    assert [xyz[i] for i in origin] == far
+
+    def place(i, x, j, y, delta):
+        centers[j] = [centers[i][d] + xyz[x][d] - far[i][d]
+                      - xyz[y][d] + far[j][d] + delta[d] for d in range(3)]
+        centers[j][2] = max(centers[j][2], floor + 0.001)
+
+    if version == 9:
+        if "mem" in name:
+            place(2,7,0,2,(0.,0.,1.003))
+        else:
+            place(0,1,1,4,(1.002,0.,0.))
+    elif version == 16:
+        if "arm" in name:
+            place(1,4,2,8+int(name.split("arm")[1][0]),(1.005,0.,0.))
+        else:
+            place(0,1,1,3,(0.,0.,1.005))
+            if "chain" in name or "survive" in name:
+                place(1,4,2,9,(1.301 if "survive" in name else 1.005,0.,0.))
+    elif "arm" in name:
+        place(1,4,2,9+int(name[-1]),(1.005,0.,0.))
+    elif name == "side":
+        place(1,5,3,14,(1.005,0.,0.))
+    elif name in ("plane","release"):
+        place(0,1,1,3,(0.,0.,1.005))
+    else:
+        place(0,1,3,15,(1.5 if name == "survive" else 0.,0.,1.005))
+    write(centers)
+
+
 def rows(folder, key):
     with (folder / key).open() as f:
         return list(csv.reader(f))
@@ -132,6 +185,8 @@ def returned(folder, source, step, seed):
 def run(version, name, seed):
     folder = root / f"{name}-{seed}"
     prepare(folder, version, name)
+    if seed != "123":
+        align(folder, version, name, seed)
     args = ["-f", "model.inp"]
     initial = ["-s", seed, "-c", "coords"]
 
@@ -183,7 +238,8 @@ def run(version, name, seed):
     if version == 19:
         assert all(sum(int(r[k]) for k in (1,2,14)) == 1 for r in counts[1:])
         assert [int(r[2]) for r in counts[1:]] == sorted(int(r[2]) for r in counts[1:])
-    return [*layouts, 4, 4, incoming, *back, *(sha256((direct/k).read_bytes()).hexdigest() for k in outputs)]
+    return [*layouts, 4, 4, incoming, *back, *(sha256((direct/k).read_bytes()).hexdigest() for k in outputs),
+            sha256((folder/"coords").read_bytes()).hexdigest()]
 
 
 if __name__ == "__main__":
@@ -191,7 +247,7 @@ if __name__ == "__main__":
         raise SystemExit("enable assertions")
     with (root/"explicit_rates.tsv").open("w") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow("version name seed edit parent middle active cut final native serial incoming first later counts labels xyz last rng".split())
+        w.writerow("version name seed edit parent middle active cut final native serial incoming first later counts labels xyz last rng centers".split())
         for version, names in cases.items():
             for name, seed in product(names, ("123", "17")):
                 print(version, name, seed, stop, flush=True)

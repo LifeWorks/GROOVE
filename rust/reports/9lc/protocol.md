@@ -20,3 +20,10 @@ four-type plane. Include held and released bonds, near-contact free
 sites, conversion, soluble association and post-capture motion. Save
 counts, labels, Cartesian output and generator comparisons. Do not
 replace a completed C++ difference with an alternative input.
+
+The original centers are specific to the rotations at seed 123. Keep
+those files byte-for-byte. For seed 17, obtain the starting site offsets
+at separated centers without stepping. Reposition the chosen end points
+at the prescribed contact separation and record a hash of the new center
+file. Use the same file in both languages and both rate schedules.
+Retain the failed attempt to reuse the seed 123 centers in #332.
