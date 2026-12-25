@@ -1,0 +1,46 @@
+#!/bin/bash
+#PBS -N groove-save
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+pbs="$PWD/target/pbs"
+run="$pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+[[ "$rev" =~ ^[a-f0-9]{40}$ ]]
+echo "Archive $rev"
+hostname
+python3 -V
+git archive "$rev" rust/reports/9ga/pack.py rust/reports/9ua/{queue,receipts,outcomes,tables,plan}.tsv \
+    rust/pbs/partial_archive.pbs | tar -xf - -C "$run/source"
+cd "$run/source"
+python3 -B - "$pbs" "$run" <<'PY'
+from pathlib import Path
+import sys
+sys.path.insert(0, "rust/reports/9ga")
+import pack
+
+root, work = map(Path,sys.argv[1:])
+folder = Path("rust/reports/9ua")
+finished = pack.read(folder/"receipts.tsv")
+assert len(finished)==538 and all(r["state"]=="F" for r in finished)
+assert len(pack.read(folder/"tables.tsv"))==850
+done = {r["test"] for r in finished}
+plan = pack.read(folder/"plan.tsv")
+rest = [r["test"] for r in plan if r["test"] not in done]
+assert len(done)==538 and len(rest)==56 and len(plan)==594
+(work/"not_run.tsv").write_text("test\n"+"".join(t+"\n" for t in rest))
+archive = work/"captured.zip"
+pack.build(folder,root,archive)
+pack.check(folder,archive)
+PY
+sha256sum "$run/captured.zip"
+trap - EXIT
+echo "exit=0"
