@@ -235,6 +235,21 @@ R01 的 [9jf](reports/9jf/protocol.md) 用驱动
 #303，保留 #164 的运动差异。336508 仍按上一节继续。下一轮综合回归
 需包含跨模板续跑和当前生成的 RX1 结果，继续 #101 和 P0–P11。
 
+21:53 CST，第四轮 [9js](reports/9js/protocol.md) 在 `57a03f8`
+按 `3200548` 预登记。执行 `python3 -B rust/tools/round_review.py 9js --ledger --partial`，
+再用 `python3 -B rust/tools/pbs_receipts.py rust/reports/9js/queue.tsv --previous rust/reports/9js/receipts.tsv`
+核对当前终态。检查 [计划](reports/9js/plan.tsv) 与 [提交](reports/9js/queue.tsv)
+差集，所有 @candidate 使用计划中同一版本，其余 @ 名称解析为本轮同名
+成功作业的完整 ID。核对 `qstat -u fengs` 后按五队列实时数据补交。
+保留 [中断作业](reports/9js/attempts/issues.tsv) 的启动日志和 #246，
+按原资源和时限重试。338390 复核时 338005 尚在主表，保留早期判定。
+继续 MODE=partial、complete、replay。历史 9jc 重放已通过。
+[9jq 首批快照](reports/9jq/first/README.md) 采用独立的
+`rust/pbs/plane_requested.pbs`，原版回程仍在 336508，不要重复提交。
+查看 `tail target/pbs/338301.bcm11/job.log`、`qstat -xf 337973.bcm11`
+和 [9jw](reports/9jw/protocol.md)。先检验原有全部续跑对照，再决定 #164
+的顺序修正范围。继续不同模板的可溶刚体增减、状态、续跑和分区验证。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

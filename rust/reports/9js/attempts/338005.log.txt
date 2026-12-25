@@ -1,0 +1,106 @@
+Testing 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+Driver 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.36s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.32s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 26.63s
+box-0-U one 1x1x1 1 0 1
+box-0-U four 2x2x1 1 0 1
+box-0-U enable 1x2x1 2 1 1
+box-0-U held 1x1x1 1 1 3
+box-0-U held_many 1x3x1 1 1 3
+box-0-U between 2x1x2 1 2 3
+box-0-U release 2x1x1 2 3 3
+box-0-U final 1x1x1 1 3 10
+box-0-U final_many 2x2x1 1 3 10
+box-0-U rest 1x1x2 2 4 10
+box-0-P one 1x1x1 1 0 1
+box-0-P four 2x2x1 1 0 1
+box-0-P enable 1x2x1 2 1 1
+box-0-P held 1x1x1 1 1 3
+box-0-P held_many 1x3x1 1 1 3
+box-0-P between 2x1x2 1 2 3
+box-0-P release 2x1x1 2 3 3
+box-0-P final 1x1x1 1 3 10
+box-0-P final_many 2x2x1 1 3 10
+box-0-P rest 1x1x2 2 4 10
+box-1-U one 1x1x1 1 0 1
+box-1-U four 2x2x1 1 0 1
+box-1-U enable 1x2x1 2 1 1
+box-1-U held 1x1x1 1 1 3
+box-1-U held_many 1x3x1 1 1 3
+box-1-U between 2x1x2 1 2 3
+box-1-U release 2x1x1 2 3 3
+box-1-U final 1x1x1 1 3 10
+box-1-U final_many 2x2x1 1 3 10
+box-1-U rest 1x1x2 2 4 10
+box-1-P one 1x1x1 1 0 1
+box-1-P four 2x2x1 1 0 1
+box-1-P enable 1x2x1 2 1 1
+box-1-P held 1x1x1 1 1 3
+box-1-P held_many 1x3x1 1 1 3
+box-1-P between 2x1x2 1 2 3
+box-1-P release 2x1x1 2 3 3
+box-1-P final 1x1x1 1 3 10
+box-1-P final_many 2x2x1 1 3 10
+box-1-P rest 1x1x2 2 4 10
+sphere-0-U one 1x1x1 1 0 1
+sphere-0-U four 2x2x1 1 0 1
+sphere-0-U enable 1x2x1 2 1 1
+sphere-0-U held 1x1x1 1 1 3
+sphere-0-U held_many 1x3x1 1 1 3
+sphere-0-U between 2x1x2 1 2 3
+sphere-0-U release 2x1x1 2 3 3
+sphere-0-U final 1x1x1 1 3 10
+sphere-0-U final_many 2x2x1 1 3 10
+sphere-0-U rest 1x1x2 2 4 10
+sphere-0-P one 1x1x1 1 0 1
+sphere-0-P four 2x2x1 1 0 1
+sphere-0-P enable 1x2x1 2 1 1
+sphere-0-P held 1x1x1 1 1 3
+sphere-0-P held_many 1x3x1 1 1 3
+sphere-0-P between 2x1x2 1 2 3
+sphere-0-P release 2x1x1 2 3 3
+sphere-0-P final 1x1x1 1 3 10
+sphere-0-P final_many 2x2x1 1 3 10
+sphere-0-P rest 1x1x2 2 4 10
+sphere-1-U one 1x1x1 1 0 1
+sphere-1-U four 2x2x1 1 0 1
+sphere-1-U enable 1x2x1 2 1 1
+sphere-1-U held 1x1x1 1 1 3
+sphere-1-U held_many 1x3x1 1 1 3
+sphere-1-U between 2x1x2 1 2 3
+sphere-1-U release 2x1x1 2 3 3
+sphere-1-U final 1x1x1 1 3 10
+sphere-1-U final_many 2x2x1 1 3 10
+sphere-1-U rest 1x1x2 2 4 10
+sphere-1-P one 1x1x1 1 0 1
+sphere-1-P four 2x2x1 1 0 1
+sphere-1-P enable 1x2x1 2 1 1
+sphere-1-P held 1x1x1 1 1 3
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust/pbs/domain_assembly_conditions.py", line 122, in <module>
+    bound = [compare(*params, writer, f) for params in product(("box","sphere","wall"), (0,1), "UP")]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust/pbs/domain_assembly_conditions.py", line 122, in <listcomp>
+    bound = [compare(*params, writer, f) for params in product(("box","sphere","wall"), (0,1), "UP")]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust/pbs/domain_assembly_conditions.py", line 74, in compare
+    dest, n = run(folder, first, last, tag, grid, workers, parent, ("flip","release")[:prefix],
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/source/rust/pbs/domain_assemblies.py", line 82, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n100:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '1', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/sphere-1-P/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '1x1x1', '--until', '3', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/sphere-1-P/held'), '-r', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/sphere-1-P/one/restart-1/manifest'), '-a', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338005.bcm11/sphere-1-P/flip.inp')]' returned non-zero exit status 1.
+exit=1

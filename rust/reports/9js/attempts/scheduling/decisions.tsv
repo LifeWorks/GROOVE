@@ -9,3 +9,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 338037	9jp_mixed_rates	maggard	1	craven	3	334	384	0	9	resource-match
 338037	9jp_mixed_rates	maggard	1	kevlishvili	1	40	96	1	7	resource-match
 338037	9jp_mixed_rates	maggard	1	capybara	0	0	512	1	4	insufficient
+338005	9jb_conditions	maggard	1	maggard	4	698	768	0	9	resource-match
+338005	9jb_conditions	maggard	1	craven	3	342	384	0	8	resource-match
+338005	9jb_conditions	maggard	1	zeke	1	167	192	0	5	resource-match
+338005	9jb_conditions	maggard	1	kevlishvili	1	40	96	1	7	resource-match
+338005	9jb_conditions	maggard	1	capybara	0	0	512	1	4	insufficient

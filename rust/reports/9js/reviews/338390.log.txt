@@ -1,0 +1,17 @@
+Review cc583b530ecafb4cbd5f0c4ffc5e1f49cf54110a 9js partial
+n045
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.265s
+
+OK
+57a03f8b7993091074a7b47917f00f1c3f0ea8a1 355 planned jobs
+Review 338005 9jb_conditions ['exit', 'conditional_domains.tsv'] tests 0 0
+21 finished, 36 tables, 1 changed outcomes, 2 nonzero receipts
+21 new or updated tables, 0 different from 9ig
+2 interrupted launches, 7 artifacts, 3 partial tables
+338025 reactive scaling, 420 profile rows
+337920 rigid profile verified, 4 raw tables, 12 series
+337985 balance profile verified, 3 raw tables, 10 series
+exit=0

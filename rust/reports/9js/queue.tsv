@@ -16,7 +16,6 @@ job	test	queue	script	variables
 337985	9iu_correlated	maggard	rust/pbs/rigid_balance.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,DRIVER=57a03f8b7993091074a7b47917f00f1c3f0ea8a1
 337993	9iz_current	craven	rust/pbs/turnover_bridge.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1
 337999	9iz_isolated	zeke	rust/pbs/turnover_bridge.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,ISOLATED=1,REFERENCE_JOB=317429.bcm11
-338005	9jb_conditions	maggard	rust/pbs/domain_assemblies.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,DRIVER=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REGION_CONDITIONS=1
 338018	domain_planes	maggard	rust/pbs/domain_planes.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1
 338025	9if_reactions	craven	rust/pbs/domain_scale.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,SCALE_REACTIONS=1
 338032	9jm_handoff	maggard	rust/pbs/turnover_bridge.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,DRIVER=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,MIXED_BRIDGE=1,MIXED_CONTROL=9jl
@@ -42,3 +41,10 @@ job	test	queue	script	variables
 338320	9ji_review_replay	craven	rust/pbs/domain_assemblies.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,DRIVER=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_REPLAY=1
 338328	9jf_from_git	zeke	rust/pbs/fiber_seams.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,DRIVER=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,VERIFY_SEAMS=1,GIT_ONLY=1
 338338	9jt_diagnostic	zeke	rust/pbs/site_switch.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,DRIVER=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REFERENCE_JOB=317429.bcm11,SUITE=mixed_bodies,SEPARATE_BODIES=1
+338432	9jb_conditions	craven	rust/pbs/domain_assemblies.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,DRIVER=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REGION_CONDITIONS=1
+338438	domain_scale	craven	rust/pbs/domain_scale.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+338445	neighbors	craven	rust/pbs/neighbors.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+338450	gui_reactions_forms	zeke	rust/pbs/gui_reactions.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REFERENCE_JOB=316507.bcm11,MODE=check
+338454	contact_states_forms	zeke	rust/pbs/contact_states.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,MODE=check
+338463	contact_observables	zeke	rust/pbs/contact_observables.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,CONTACT_JOB=317103.bcm11
+338471	domain_physics	craven	rust/pbs/domain_physics.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1

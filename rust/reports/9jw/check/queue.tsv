@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+338420	stateless	craven	rust/pbs/site_switch.pbs	REVISION=57a03f8b7993091074a7b47917f00f1c3f0ea8a1,REFERENCE_JOB=316507.bcm11,SUITE=stateless_turnover,BRIDGE_REFERENCE=337956.bcm11
