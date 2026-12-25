@@ -31,7 +31,7 @@ def signed(state):
     return (*state[:2], labels, *state[3:])
 
 
-def check(folder, case, out):
+def check(folder, case, out, seconds):
     edited = folder/"directions"
     edited.mkdir()
     for name in ("initial.txt","A.mol","B.mol"):
@@ -42,7 +42,7 @@ def check(folder, case, out):
     standard = run(folder, folder/"standard", 10, args)/"RESTARTS"
     direct = run(edited, edited/"rust", 10, args)/"RESTARTS"
     with (RUN/(case+".log")).open("w") as log:
-        subprocess.run([sys.argv[2], "-f", "parms.inp", *args], check=True, timeout=30,
+        subprocess.run([sys.argv[2], "-f", "parms.inp", *args], check=True, timeout=seconds,
                        cwd=edited, stdout=log, stderr=log)
     ok = 0
     for t in range(1,11):
@@ -62,14 +62,24 @@ def check(folder, case, out):
 
 def main(root, stream):
     rows = verify(Path("rust/reports/9st"), root)
-    cases = sorted({r["case"] for r in rows if r["kind"] in ("reverse","before","after")})
-    assert len(cases)==24
+    kinds = ("reverse", "before", "after")
+    if len(sys.argv) == 4:
+        kind = sys.argv[3]
+        assert kind in kinds
+        rows = verify(Path("rust/reports/9su") / kind, root)
+        cases = sorted({r["case"] for r in rows})
+        assert len(cases) == 4 and len(rows) == 40
+        seconds = 540
+    else:
+        cases = sorted({r["case"] for r in rows if r["kind"] in kinds})
+        assert len(sys.argv) == 3 and len(cases) == 24
+        seconds = 30
     out = csv.writer(stream, delimiter="\t", lineterminator="\n")
     out.writerow(["case","step","deck",*("old_"+k for k in MATCH),"old_error",*MATCH,"error",
                   "old_net","rust_net","cpp_up","cpp_back","rust_up","rust_back","cpp_gsl","rust_gsl"])
     total = 0
     for case in cases:
-        count = check(root/case,case,out)
+        count = check(root/case,case,out,seconds)
         stream.flush()
         total += count
         print(case,count)
