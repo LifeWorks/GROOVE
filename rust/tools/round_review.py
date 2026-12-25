@@ -48,7 +48,9 @@ def plan(config):
         add(row["group"], row, row["limit"], row["comparison_exit"], totals.get(row["test"], row["tests"]))
     parents = dict(config.get("parents", {}))
     for stage, job, tests in config["add"]:
-        assert re.fullmatch(r"9[a-z]{2}(/(review|order|bridge))?", stage)
+        # Preserve the named snapshot of an in-progress plane calculation.
+        # A later review must not substitute the latest cache contents.
+        assert re.fullmatch(r"9[a-z]{2}(/(review|order|bridge))?|9jq/[a-z]+/review", stage)
         folder = reports/stage
         r, = (r for r in table(folder/"receipts.tsv") if int(r["job"]) == job)
         row, = (r for r in table(folder/"queue.tsv") if int(r["job"]) == job)
