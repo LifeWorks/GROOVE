@@ -94,6 +94,13 @@ case "${SUITE:-sites}" in
     joint_actions) driver=joint_actions; inputs=(rust/tests/fixtures/point_types/{A,B,C}.mol
         rust/tests/fixtures/coupled/convert.inp rust/pbs/joint_actions.py);;
     sites) driver=site_switch; inputs=(rust/tests/fixtures/site_switch);;
+    explicit_rates)
+        driver=explicit_rates
+        inputs=(rust/pbs/explicit_rates.py rust/reports/9lc/protocol.md
+            rust/tests/fixtures/{explicit_plane,state_plane,localization}
+            sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/{A,B,M}.mol
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol}
+            sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/{parms.inp,parms_clath_ap_pip.inp,pip2.mol,ap2.mol,clat.mol});;
     switch_observables) driver=switch_observables; inputs=(rust/tests/fixtures/site_switch rust/tests/fixtures/point_types/A.mol rust/pbs/switch_observables.py);;
     point_observables) driver=point_observables; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/point_observables.py);;
     tracks) driver=fiber_tracks; inputs=(rust/tests/fixtures/fiber/competition rust/pbs/fiber_tracks.py rust/reports/9jg/protocol.md);;
