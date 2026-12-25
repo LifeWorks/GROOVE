@@ -911,23 +911,13 @@ impl Model {
         templates: &[Template],
         dt: f64,
     ) -> Result<crate::reaction::PairRules> {
-        if rows
-            .iter()
-            .any(|r| r.fields.contains_key("coupledrxnlabel"))
-        {
-            let (pairs, changes) = Self::ordered_rows(rows)
-                .into_iter()
-                .partition(Reaction::is_pair);
-            return crate::reaction::PairRules::compile(pairs, changes, templates, dt);
-        }
-        let (mut pairs, mut other): (Vec<_>, Vec<_>) =
-            rows.iter().cloned().partition(Reaction::is_pair);
-        if !other.is_empty() {
-            for (i, row) in pairs.iter_mut().chain(&mut other).enumerate() {
-                row.line = i + 1;
-            }
-        }
-        crate::reaction::PairRules::compile(pairs, other, templates, dt)
+        // Rate files supply their own line numbers. Restore declaration
+        // positions before splitting the lists so a free change can still
+        // precede a contact or bond sharing its observation label.
+        let (pairs, changes) = Self::ordered_rows(rows)
+            .into_iter()
+            .partition(Reaction::is_pair);
+        crate::reaction::PairRules::compile(pairs, changes, templates, dt)
     }
 
     fn editable_points(&self, rows: &[Reaction]) -> bool {

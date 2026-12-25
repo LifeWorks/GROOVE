@@ -1796,3 +1796,76 @@ fn only_opposite_free_changes_have_a_unique_split_in_unmarked_contact_text() {
         }
     }
 }
+
+#[test]
+fn restoring_point_rates_preserves_free_reaction_order_and_shared_counts() {
+    fn records(data: &str) -> &str {
+        data.split_once("#MolTemplates")
+            .unwrap()
+            .1
+            .split_once("#All Molecules and coordinates")
+            .unwrap()
+            .0
+    }
+
+    for first in [true, false] {
+        let dir = points("state/reverse");
+        let free = "B(s~P) -> B(s~U)\nrate=1e6\nobserveLabel=net";
+        dir.replace(
+            "short.inp",
+            "offRatekb = 99.15",
+            "offRatekb = 99.15\nobserveLabel=net",
+        );
+        if first {
+            dir.replace(
+                "short.inp",
+                "start reactions",
+                &format!("start reactions\n{free}"),
+            );
+        } else {
+            dir.replace(
+                "short.inp",
+                "end reactions",
+                &format!("{free}\nend reactions"),
+            );
+        }
+        let edit = dir.0.join("edit.inp");
+        let reset = dir.0.join("reset.inp");
+        fs::write(&edit, contact_edit("B", "205", "302")).unwrap();
+        fs::write(&reset, contact_edit("B", "988.19", "99.15")).unwrap();
+        let base = Model::load(dir.input()).unwrap();
+        let changed = Model::load_with_add(dir.input(), &edit).unwrap();
+        let restored = Model::load_with_additions(dir.input(), &[&edit, &reset]).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&base, 1, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let mut path = dir.0.join("initial");
+        sim.run_to_with_cpp(1, &path).unwrap();
+        let original = fs::read_to_string(path.join("restart.dat")).unwrap();
+        assert!(original.contains(&format!(" PS1 1 {}\n", i64::from(first))));
+        for (index, model) in [&changed, &restored].into_iter().enumerate() {
+            let mut native = Simulation::restore(model, path.join("restart.rsdat")).unwrap();
+            let imported = Simulation::import_cpp_with_rng(
+                model,
+                path.join("restart.dat"),
+                path.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(native.snapshot(), imported.snapshot());
+            path = dir.0.join(index.to_string());
+            native.run_to_with_cpp(1, &path).unwrap();
+            let saved = fs::read_to_string(path.join("restart.dat")).unwrap();
+            assert_eq!(records(&saved) == records(&original), index == 1);
+            let mut reread = Simulation::import_cpp_with_rng(
+                model,
+                path.join("restart.dat"),
+                path.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(native.snapshot(), reread.snapshot());
+            native.step().unwrap();
+            reread.step().unwrap();
+            assert_eq!(native.snapshot(), reread.snapshot());
+        }
+    }
+}
