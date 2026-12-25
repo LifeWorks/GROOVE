@@ -195,7 +195,7 @@ def returned(folder, source, step, seed):
     return "ok"
 
 
-def run(version, name, seed, prepared=None):
+def run(version, name, seed, prepared=None, recorded=None):
     if prepared is None:
         folder = root / f"{name}-{seed}"
         prepare(folder, version, name)
@@ -240,13 +240,13 @@ def run(version, name, seed, prepared=None):
                for tag in ("parent", "one", "two", "cut", "direct")]
     assert layouts[0] == layouts[3] == layouts[4] == str(version)
     assert layouts[1] == layouts[2] and layouts[1] in ("49", str(version))
-    rc = invoke(folder, "cpp", [cpp, *args, *initial])
-    if rc:
-        incoming = "exit-" + str(rc)
-    elif solve("incoming", "cpp", 2, 10):
-        incoming = "import"
+    if recorded is None:
+        rc = invoke(folder, "cpp", [cpp, *args, *initial])
+        incoming = "exit-" + str(rc) if rc else None
     else:
-        incoming = compare(direct, folder/"incoming")
+        incoming = recorded(folder)
+    if incoming is None:
+        incoming = "import" if solve("incoming", "cpp", 2, 10) else compare(direct, folder/"incoming")
     back = returned(folder, "two", 1, seed), returned(folder, "cut", 4, seed)
     counts = rows(direct, outputs[0])
     assert len(counts) == 11

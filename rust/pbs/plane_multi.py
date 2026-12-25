@@ -82,11 +82,11 @@ def contacts(folder, first, case, label, seed):
     return n
 
 
-def measure(first, case, label, seed, stream):
+def measure(first, case, label, seed, stream, recorded=None):
     name = "-".join((first, case, label))
     folder = root / f"{name}-{seed}"
     n = contacts(folder, first, case, label, seed)
-    info = run(44, name, seed, (folder, 0.))
+    info = run(44, name, seed, (folder, 0.), recorded=recorded)
     counts = rows(folder / "direct", outputs[0])
     observables = rows(folder / "direct", outputs[1])
     assert len(counts) == len(observables) == 11
@@ -117,6 +117,10 @@ def measure(first, case, label, seed, stream):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("assertions required")
+    recorded = None
+    if os.environ.get("PLANE_RECORDED") == "1":
+        from plane_recorded import replay
+        recorded = replay(plane_first, stop)
     with (root / "plane_multi.tsv").open("w") as f, (root / "plane_steps.tsv").open("w") as log:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         cases = csv.writer(log, delimiter="\t", lineterminator="\n")
@@ -128,7 +132,7 @@ if __name__ == "__main__":
         for params in itertools.product(("syn", "alt"), ("dual", "contest", "adapter"),
                                         labels, ("123", "17", "832")):
             print(*params, stop, flush=True)
-            result = measure(*params, cases)
+            result = measure(*params, cases, recorded)
             w.writerow([*params, stop, *result])
             f.flush()
             log.flush()

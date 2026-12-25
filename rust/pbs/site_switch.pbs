@@ -105,7 +105,15 @@ case "${SUITE:-sites}" in
             rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
         if [[ ${PLANE_TARGETS:-0} == 1 ]]; then inputs+=(rust/reports/9mi/protocol.md); fi
-        if [[ ${PLANE_FIRST:-none} != none ]]; then inputs+=(rust/reports/9ml/protocol.md); fi;;
+        if [[ ${PLANE_FIRST:-none} != none ]]; then inputs+=(rust/reports/9ml/protocol.md); fi
+        if [[ ${PLANE_RECORDED:-0} == 1 ]]; then
+            [[ $PLANE_FIRST == alt || $PLANE_FIRST == both ]]
+            [[ $PLANE_EDIT == slow || $PLANE_EDIT == stop ]]
+            key="${PLANE_FIRST}_$PLANE_EDIT"
+            inputs+=(rust/pbs/plane_recorded.py rust/reports/9mm/protocol.md
+                rust/reports/9ml/{receipts,"$key"}.tsv)
+            if [[ -z ${PLANE_SOURCE:-} ]]; then inputs+=("rust/reports/9mm/reference/$key.zip"); fi
+        fi;;
     plane_catalysts)
         driver=plane_catalysts
         inputs=(rust/pbs/{explicit_rates,plane_catalysts}.py rust/reports/9lo/protocol.md
