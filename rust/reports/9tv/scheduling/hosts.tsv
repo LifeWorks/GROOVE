@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+359488	bm	capybara	n050	124	select=1:ncpus=2:mem=5gb
+359805	bp	maggard	n100	192	select=1:ncpus=2:mem=5gb
+359814	bmp	maggard	n100	190	select=1:ncpus=2:mem=5gb

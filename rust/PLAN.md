@@ -830,6 +830,18 @@ output and all [9tv cuts](reports/9tv/protocol.md). Continue I05 with
 a first lower-face batch added during a bulk continuation, a second
 lipid and further rate changes.
 
+**Multi-class point exchange and additions, Dec 25.**
+[9tu](reports/9tu/README.md) keeps 16 original controls. Require
+all 12 [9tv tables](reports/9tv/README.md) in the next common run,
+including 160 fresh comparisons, 160 cuts and 720 downstream frames.
+[9ty](reports/9ty/README.md) permits the first membrane addition in a
+fixed soluble box. Retain [9tz](reports/9tz/README.md) for both
+writers, independent edits and 96 rank segments. Next cover contact
+conversions alongside release-triggered changes, including the
+serial reaction list, rate edits, counters and distributed ownership.
+Keep the open geometric, population, interoperability and performance
+work under #101 and the independent #208 and #222 criteria.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

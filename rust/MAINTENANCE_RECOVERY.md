@@ -871,6 +871,15 @@ tail -n 8 rust/reports/9ta/queue.tsv
 `status.tsv` 和 [9tv](reports/9tv/protocol.md) 的 `cuts.tsv`。
 `71b57887` 在 9ty 试验首次加入平面点，继续按 9ta 清单核对回执。
 
+12 月 25 日 15:02 CST，`71b5788788f8003276492e3529aa1e24d1b7c812`
+通过 359726、359739、359745 和 `f59763b5` 驱动的 359991。见
+[9tv 校验](reports/9tv/README.md) 和 [重放命令](TESTING.md#combined-dimer-classes-and-membrane-additions)。
+9ta 第七次阶段复核 360038 的输入为 `f7e6aac0`，共 249 项已完成。
+读取 `rust/reports/9ta/{queue,receipts}.tsv` 和 `qstat -u fengs`
+确认增量。359854、359855、359857 均已退出 0，保留 #246 中断记录。
+继续同版回归和接触切换、解离联动的组合检验。下次冻结需纳入
+9tm、9tq、9tr、9tv、9tx 和 9tz。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

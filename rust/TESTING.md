@@ -8090,3 +8090,27 @@ inputs with association logging. [9tx](reports/9tx/queue.tsv) pins
 the script along with the simulator revision. See the
 [segment records](reports/9tx/segments.tsv) for each physical start,
 end, per-class event count and four output digests.
+
+## Combined dimer classes and membrane additions
+
+Choose a queue from the five project queues using current availability.
+Use the archived [9tu inputs](reports/9tu/README.md) directly. Set
+`queue` before running the following from the repository root.
+
+```sh
+rev=$(git rev-parse 2abb4b84^{commit})
+driver=$(git rev-parse cb895366^{commit})
+for classes in bm bp mp bmp
+do
+    qsub -q "$queue" -v "REVISION=$rev,DRIVER=$driver,CLASSES=$classes" rust/pbs/point_classes_exchange.pbs
+done
+python3 -B rust/reports/9tv/check.py | diff -u rust/reports/9tv/summary.tsv -
+rev=$(git rev-parse 71b57887^{commit})
+driver=$(git rev-parse f59763b5^{commit})
+qsub -q "$queue" -v "REVISION=$rev,DRIVER=$driver" rust/pbs/domain_dimer_add.pbs
+```
+
+Compare `history.tsv`, `cuts.tsv` and `reports.tsv` in each new job
+directory with the corresponding [9tv](reports/9tv/README.md) group.
+For the last job compare `segments.tsv` with [9tz](reports/9tz/README.md).
+The offline check above only reads archived decision tables.

@@ -1,0 +1,5 @@
+case	bound_pair_time.dat	event_counters_time.dat	copy_numbers_time.dat	trajectory.xyz	final_coords.xyz	native_sha256
+bm-1	1	1	1	1	1	36f6d1effc1ab785f5c92e492b587ee3b1231937278b3103fc32ba6c05b348a2
+bm-2	1	1	1	1	1	94155f670af67c28813c6fe4d587a98d69cd3c5f35c0cc0b5ac34b8a3e7fa9ba
+bm-7	1	1	1	1	1	8074c840391e967703ec3301115d1baa983c3d4d77f1e2220a436432d9f3caec
+bm-123	1	1	1	1	1	68036836149f6d4f2fe899da9b94b43b77f3c7126e65115b3f84dfac798edb1f

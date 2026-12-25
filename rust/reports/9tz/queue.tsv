@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+359991	segments	maggard	rust/pbs/domain_dimer_add.pbs	REVISION=71b5788788f8003276492e3529aa1e24d1b7c812,DRIVER=f59763b532c46f8a55bf4bc218ac715a1e1932c6

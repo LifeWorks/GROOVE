@@ -1,0 +1,116 @@
+Testing 71b5788788f8003276492e3529aa1e24d1b7c812
+Driver f59763b532c46f8a55bf4bc218ac715a1e1932c6
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359991.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359991.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.56s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359991.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359991.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.63s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359991.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.11s
+1 now 0
+1 one 0
+1 four 0
+1 two 0
+1 extra 0
+1 more 0
+1 all 0
+1 new 0
+1 tail 1
+1 direct 1
+1 many 1
+1 end 0
+2 now 0
+2 one 0
+2 four 0
+2 two 0
+2 extra 0
+2 more 0
+2 all 0
+2 new 0
+2 tail 0
+2 direct 0
+2 many 0
+2 end 0
+3 now 0
+3 one 0
+3 four 0
+3 two 0
+3 extra 0
+3 more 0
+3 all 0
+3 new 0
+3 tail 4
+3 direct 4
+3 many 4
+3 end 0
+4 now 0
+4 one 0
+4 four 0
+4 two 0
+4 extra 1
+4 more 1
+4 all 1
+4 new 0
+4 tail 3
+4 direct 3
+4 many 3
+4 end 0
+7 now 0
+7 one 0
+7 four 0
+7 two 0
+7 extra 0
+7 more 0
+7 all 0
+7 new 0
+7 tail 1
+7 direct 1
+7 many 1
+7 end 0
+11 now 0
+11 one 0
+11 four 0
+11 two 0
+11 extra 0
+11 more 0
+11 all 0
+11 new 0
+11 tail 2
+11 direct 2
+11 many 2
+11 end 0
+19 now 0
+19 one 1
+19 four 1
+19 two 1
+19 extra 0
+19 more 0
+19 all 0
+19 new 0
+19 tail 1
+19 direct 1
+19 many 1
+19 end 0
+123 now 0
+123 one 0
+123 four 0
+123 two 0
+123 extra 1
+123 more 1
+123 all 1
+123 new 0
+123 tail 3
+123 direct 3
+123 many 3
+123 end 0
+exit=0

@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+359488	bm	capybara	rust/pbs/point_classes_exchange.pbs	REVISION=2abb4b84867fa5cb72064113b52ac456fbfef6f9,DRIVER=1a1a46c431e05119e07528a0ee05408413ba5bc9,CLASSES=bm
+359671	mp	zeke	rust/pbs/point_classes_exchange.pbs	REVISION=2abb4b84867fa5cb72064113b52ac456fbfef6f9,DRIVER=56d01b830c9bb82515d0213085ba1ac39a796a98,CLASSES=mp
+359805	bp	maggard	rust/pbs/point_classes_exchange.pbs	REVISION=2abb4b84867fa5cb72064113b52ac456fbfef6f9,DRIVER=cb895366f96a4f266673ace898386a0f61757603,CLASSES=bp
+359814	bmp	maggard	rust/pbs/point_classes_exchange.pbs	REVISION=2abb4b84867fa5cb72064113b52ac456fbfef6f9,DRIVER=cb895366f96a4f266673ace898386a0f61757603,CLASSES=bmp

@@ -1138,6 +1138,16 @@ A soluble partner still uses full spatial distance. In
 axes in the mean mobility. The ordinary search keeps the entire
 axial or planar reaction range.
 
+A fixed population of soluble point pairs in a box may introduce its
+[first membrane species](reports/9ty/README.md) in an add file.
+Place its template next to the file, set `isLipid = true` and use
+equal lateral diffusion and zero normal diffusion. The
+[two-batch example](reports/9tz/README.md) adds a free state change,
+a mixed bond and then a second membrane type and a planar bond.
+It applies independent rate files after the second addition. The
+first membrane addition is unavailable for spheres, fiber parents
+and models with births or removals.
+
 For a [planar or mixed model](reports/9fn/README.md), added lower-face points start at
 `z = -Lz/2` on every trial. For each mixed reaction specify one
 planar and one soluble partner. A soluble partner can join an

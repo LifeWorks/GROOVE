@@ -1223,3 +1223,10 @@ segment. Its columns give the step, live dimers, total formations,
 total releases and the six class counts. Use `domains` for coordinates
 and `changes` for the optional bond log. [9tx](../reports/9tx/README.md)
 compares the three views across checkpoints and changed rank counts.
+
+The [two lower-face additions](../reports/9tz/README.md) start
+from a soluble pair on step one. Imports from serial text and native
+checkpoints use the same distributed seed. On a manifest restart
+repeat every prior `-a` in the same order. Changing grids between
+batches or to resume immediately after a rate change retains all
+old particles, states and bond classes.

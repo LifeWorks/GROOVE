@@ -1,0 +1,12 @@
+Testing 2abb4b84867fa5cb72064113b52ac456fbfef6f9
+Driver 1a1a46c431e05119e07528a0ee05408413ba5bc9
+n050
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359488.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.03s
+bm-1 files 1 1 1 1 1
+bm-2 files 1 1 1 1 1
+bm-7 files 1 1 1 1 1
+bm-123 files 1 1 1 1 1
+decision failures 0
+exit=0
