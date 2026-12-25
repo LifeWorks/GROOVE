@@ -1,0 +1,66 @@
+Testing ce616c256782437627a93f82f3d8fc2a60312e08
+Driver 9a6341631a8905d6cc788d756f604cf1ec2ed175
+n100
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348701.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.34s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348701.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.66s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348701.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348701.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.25s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348701.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348701.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.87s
+free 1 1 13 13 0 (8, 4) 4
+free 1 3 21 21 10 (16, 4) 4
+free 1 6 26 33 13 (28, -3) 3
+free 17 1 13 13 0 (8, 4) 4
+free 17 3 20 21 8 (16, 3) 4
+free 17 6 29 33 27 (28, 0) 3
+free 123 1 13 13 0 (8, 4) 4
+free 123 3 20 21 7 (16, 3) 4
+free 123 6 27 33 19 (28, -2) 3
+bound 1 1 9 9 0 (4, 4) 4
+bound 1 3 16 17 0 (12, 3) 4
+bound 1 6 23 29 17 (24, -2) 3
+bound 17 1 9 9 0 (4, 4) 4
+bound 17 3 17 17 1 (12, 4) 4
+bound 17 6 25 29 16 (24, 0) 3
+bound 123 1 9 9 0 (4, 4) 4
+bound 123 3 17 17 1 (12, 4) 4
+bound 123 6 24 29 12 (24, -1) 3
+cycle 1 1 9 9 0 (4, 4) 4
+cycle 1 3 12 13 1 (8, 3) 4
+cycle 1 6 18 21 4 (16, 1) 3
+cycle 17 1 9 9 0 (4, 4) 4
+cycle 17 3 13 13 1 (8, 4) 4
+cycle 17 6 18 21 3 (16, 1) 3
+cycle 123 1 9 9 0 (4, 4) 4
+cycle 123 3 13 13 2 (8, 4) 4
+cycle 123 6 19 21 5 (16, 2) 3
+mixed 1 1 13 13 0 (8, 4) 4
+mixed 1 3 16 18 8 (13, 2) 4
+mixed 1 6 16 23 5 (18, -3) 3
+mixed 17 1 11 11 0 (6, 4) 4
+mixed 17 3 13 15 0 (10, 2) 4
+mixed 17 6 18 23 9 (18, -1) 3
+mixed 123 1 11 11 0 (6, 4) 4
+mixed 123 3 15 15 3 (10, 4) 4
+mixed 123 6 21 23 15 (18, 2) 3
+shared 1 1 13 13 0 (4,) 4
+shared 1 3 16 18 8 (7,) 4
+shared 1 6 16 23 5 (7,) 3
+shared 17 1 11 11 0 (2,) 4
+shared 17 3 13 15 0 (4,) 4
+shared 17 6 18 23 9 (9,) 3
+shared 123 1 11 11 0 (2,) 4
+shared 123 3 15 15 3 (6,) 4
+shared 123 6 21 23 15 (12,) 3
+exit=0

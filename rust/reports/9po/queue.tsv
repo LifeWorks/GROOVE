@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+348697	contact	craven	rust/pbs/rank_state.pbs	REVISION=ce616c256782437627a93f82f3d8fc2a60312e08,DRIVER=9a6341631a8905d6cc788d756f604cf1ec2ed175,POINT_STATE=contact
+348699	release	capybara	rust/pbs/rank_state.pbs	REVISION=ce616c256782437627a93f82f3d8fc2a60312e08,DRIVER=9a6341631a8905d6cc788d756f604cf1ec2ed175,POINT_STATE=release
+348701	birth	maggard	rust/pbs/rank_state.pbs	REVISION=ce616c256782437627a93f82f3d8fc2a60312e08,DRIVER=9a6341631a8905d6cc788d756f604cf1ec2ed175,POINT_STATE=birth

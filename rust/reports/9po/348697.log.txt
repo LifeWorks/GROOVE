@@ -1,0 +1,98 @@
+Testing ce616c256782437627a93f82f3d8fc2a60312e08
+Driver 9a6341631a8905d6cc788d756f604cf1ec2ed175
+n045
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.07s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.13s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.49s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.27s
+forward 1 1 2 2 1 (1,) 4
+forward 1 3 2 2 1 (1,) 4
+forward 1 6 2 2 1 (1,) 3
+forward 17 1 2 2 1 (0,) 4
+forward 17 3 2 2 1 (0,) 4
+forward 17 6 2 2 1 (0,) 3
+forward 123 1 2 2 1 (0,) 4
+forward 123 3 2 2 1 (0,) 4
+forward 123 6 2 2 1 (0,) 3
+reverse 1 1 2 2 1 (-1,) 4
+reverse 1 3 2 2 1 (-1,) 4
+reverse 1 6 2 2 1 (-1,) 3
+reverse 17 1 2 2 1 (0,) 4
+reverse 17 3 2 2 1 (0,) 4
+reverse 17 6 2 2 1 (0,) 3
+reverse 123 1 2 2 1 (0,) 4
+reverse 123 3 2 2 1 (0,) 4
+reverse 123 6 2 2 1 (0,) 3
+mirror 1 1 2 2 1 (-1,) 4
+mirror 1 3 2 2 1 (-1,) 4
+mirror 1 6 2 2 1 (-1,) 3
+mirror 17 1 2 2 1 (0,) 4
+mirror 17 3 2 2 1 (0,) 4
+mirror 17 6 2 2 1 (0,) 3
+mirror 123 1 2 2 1 (0,) 4
+mirror 123 3 2 2 1 (0,) 4
+mirror 123 6 2 2 1 (0,) 3
+arrows 1 1 2 2 1 (0, 1) 4
+arrows 1 3 2 2 1 (0, 1) 4
+arrows 1 6 2 2 1 (0, 1) 3
+arrows 17 1 2 2 1 (0, 0) 4
+arrows 17 3 2 2 1 (0, 0) 4
+arrows 17 6 2 2 1 (0, 0) 3
+arrows 123 1 2 2 1 (0, 0) 4
+arrows 123 3 2 2 1 (0, 0) 4
+arrows 123 6 2 2 1 (0, 0) 3
+bond 1 1 2 2 1 (1,) 4
+bond 1 3 2 2 1 (1,) 4
+bond 1 6 2 2 1 (1,) 3
+bond 17 1 2 2 1 (0,) 4
+bond 17 3 2 2 1 (0,) 4
+bond 17 6 2 2 1 (0,) 3
+bond 123 1 2 2 1 (0,) 4
+bond 123 3 2 2 1 (0,) 4
+bond 123 6 2 2 1 (0,) 3
+blocked 1 1 2 2 1 (0,) 4
+blocked 1 3 2 2 1 (0,) 4
+blocked 1 6 2 2 1 (0,) 3
+blocked 17 1 2 2 1 (0,) 4
+blocked 17 3 2 2 1 (0,) 4
+blocked 17 6 2 2 1 (0,) 3
+blocked 123 1 2 2 1 (0,) 4
+blocked 123 3 2 2 1 (0,) 4
+blocked 123 6 2 2 1 (0,) 3
+many 1 1 8 8 6 (2,) 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+nerdss-rs-mpi: rank 0: overlapping free pair
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
+
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust/pbs/rank_state.py", line 220, in <module>
+    main(sys.argv[2])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust/pbs/rank_state.py", line 212, in main
+    emit(case, seed, k, *writers, mode)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust/pbs/rank_state.py", line 171, in emit
+    dest = invoke(path, tag, args, last, n, threads, n == 4)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348697.bcm11/source/rust/pbs/rank_regions.py", line 49, in invoke
+    raise RuntimeError((name, rc))
+RuntimeError: ('one', 1)
+exit=1
