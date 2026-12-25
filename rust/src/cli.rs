@@ -73,6 +73,7 @@ pub fn run_with_workers(
     let mut coords = None;
     let mut links = None;
     let mut cpp = None;
+    let mut native_origin = None;
     let mut force_assoc = false;
     let mut force_dissoc = false;
     let mut system_info = false;
@@ -108,7 +109,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point snapshot and a new seed\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -131,6 +132,9 @@ pub fn run_with_workers(
             "--debug-force-dissoc" if !force_dissoc => force_dissoc = true,
             "--print-system-info" if !system_info => system_info = true,
             "--export-cpp" if !export => export = true,
+            "--import-native" if world.is_some() && native_origin.is_none() => {
+                native_origin = Some(value()?)
+            }
             "--cpp-rng" if cpp_rng.is_none() => cpp_rng = Some(value()?),
             "--cpp-stage" if cpp_stage.is_none() => {
                 cpp_stage = Some(
@@ -199,6 +203,21 @@ pub fn run_with_workers(
         return Err("choose only one MPI worker mode".into());
     }
     let local_workers = resident || local_motion || local_contacts;
+    if distributed.is_none() && native_origin.is_some() {
+        return Err("--import-native requires --distributed".into());
+    }
+    let point_origin = distributed.is_some() && (native_origin.is_some() || cpp.is_some());
+    if point_origin
+        && (seed.is_none()
+            || (native_origin.is_some() && cpp.is_some())
+            || cpp_rng.is_some()
+            || cpp_stage.is_some()
+            || restart.is_some()
+            || coords.is_some()
+            || !additions.is_empty())
+    {
+        return Err("distributed point import requires one serial source and a new -s SEED, without other restart options".into());
+    }
     if distributed.is_none() && profile_exchange {
         return Err("--profile-exchange requires --distributed".into());
     }
@@ -216,7 +235,6 @@ pub fn run_with_workers(
             || export
             || system_info
             || links.is_some()
-            || cpp.is_some()
             || serial_add.is_some()
             || (restart.is_some() && (seed.is_some() || coords.is_some())))
     {
@@ -390,6 +408,35 @@ pub fn run_with_workers(
         let team = world.ok_or("distributed execution requires MPI")?;
         if writer {
             eprintln!("Experimental distributed trajectory with independent random streams and rank-local output.");
+        }
+        if point_origin {
+            use crate::distributed::space::Dynamics;
+            let seed = seed.ok_or("distributed import requires a new seed")?;
+            let first = writer
+                .then(|| {
+                    if let Some(file) = native_origin {
+                        Simulation::restore(&model, file)
+                    } else {
+                        let path = cpp.as_deref().ok_or("missing serial point origin")?;
+                        Simulation::import_with_rng(
+                            &model,
+                            path.as_ref(),
+                            crate::math::Rng::new(seed),
+                            None,
+                        )
+                    }
+                })
+                .transpose();
+            // If the file did not load, the root still reports a missing
+            // source to every worker before returning its local diagnostic.
+            let source = first.as_ref().ok().and_then(Option::as_ref);
+            let state = Dynamics::from_simulation(&model, shape, team, seed, source);
+            drop(first?);
+            let mut state = state?;
+            if writer {
+                eprintln!("Imported independent points at step {} with new distributed streams (seed {seed}).", state.iteration());
+            }
+            return state.run(team, end, &dir, rebalance, profile_exchange, rank_output);
         }
         if model.distributed_assembly() {
             use crate::distributed::space::Assemblies;

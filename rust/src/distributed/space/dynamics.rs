@@ -2,6 +2,7 @@
 //! A proposal is evaluated once, by the owner of the lower particle ID.
 pub(super) mod balance;
 mod continuation;
+mod origin;
 pub(super) mod output;
 mod population;
 pub(super) mod shards;
@@ -260,6 +261,17 @@ impl<'a> Dynamics<'a> {
         shape: [usize; 3],
         team: &mut dyn Exchange,
     ) -> Result<Self> {
+        Self::initialize(model, seed, coords, shape, team, None)
+    }
+
+    fn initialize(
+        model: &'a Model,
+        seed: u32,
+        coords: Option<&Path>,
+        shape: [usize; 3],
+        team: &mut dyn Exchange,
+        first: Option<&Simulation<'_>>,
+    ) -> Result<Self> {
         if model.before_rates.is_some() || model.before_add.is_some() {
             return Err("distributed rate and population edits require a restart".into());
         }
@@ -277,12 +289,18 @@ impl<'a> Dynamics<'a> {
         let mut packets = vec![];
         if team.rank() == 0 {
             packets.resize_with(team.size(), Vec::new);
-            let original = if let Some(path) = coords {
-                Simulation::with_coordinates(model, seed, path)?
+            let fresh;
+            let original = if let Some(source) = first {
+                switches.clone_from(&source.sites.switches);
+                source
             } else {
-                Simulation::new(model, seed)?
+                fresh = match coords {
+                    Some(path) => Simulation::with_coordinates(model, seed, path)?,
+                    None => Simulation::new(model, seed)?,
+                };
+                &fresh
             };
-            for p in original.particles {
+            for p in &original.particles {
                 let out = &mut packets[grid.owner(p.center)];
                 Member {
                     id: p.id.0,

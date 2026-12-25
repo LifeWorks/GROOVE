@@ -3,6 +3,8 @@ mod assembly_domains;
 mod common;
 #[path = "common/line_edit.rs"]
 mod line_edit;
+#[path = "common/point_origins.rs"]
+mod point_origins;
 #[path = "common/space_contract.rs"]
 mod space_contract;
 use nerdss_rs::distributed::{space::Grid, Exchange};
