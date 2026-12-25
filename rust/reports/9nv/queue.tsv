@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348050	regional	capybara	rust/pbs/domain_assemblies.pbs	REVISION=0805511eb95bc31d41b88f6f175cbe661ca62881,DRIVER=dfcca3e651d24e6894c745aec378518679b5060d,REGION_PLANE=1,PLANE_ANCHORS=1,PLANE_EDIT=stop

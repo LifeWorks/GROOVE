@@ -437,6 +437,13 @@ counter and geometry controls, and the original #376 and #379 deltas.
 Continue with release after conversion, changes to each reverse rate
 and distributed ownership across those cuts. Keep #101 open.
 
+[9nt](reports/9nt/README.md) and [9nu](reports/9nu/README.md)
+verify early and late release as well as the ten unbound controls.
+[9nv](reports/9nv/README.md) checks both restart origins. [9nw](reports/9nw/README.md)
+verifies the converted pair binds across a face, migrates, then
+releases on two hybrid ranks. Keep 9nu/review and both regional tables
+per driver in the next common round. Preserve #380–#382 separately.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

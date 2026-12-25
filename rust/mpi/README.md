@@ -414,6 +414,14 @@ This flag applies to the serial comparison only. Matching regional
 layouts do not imply a pathwise match to serial. Of 16,384 starts,
 only 13 regional histories reached the final state in ten steps.
 
+A [state-specific attachment](../reports/9nw/README.md) can cross a
+domain boundary, move as one complex and release after repartition.
+The [three edits](../pbs/anchor_release.py) address the U and P rules
+separately. For a restart at three, give every rank the same edit
+sequence, including the earlier U file. Observe the bond on the
+owner of the whole component. A binding across a face and a later
+migration are separate events.
+
 Implicit surface resources require a separate population protocol.
 
 #### Spherical compartments in a reflecting box

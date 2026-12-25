@@ -1,0 +1,214 @@
+Testing 0805511eb95bc31d41b88f6f175cbe661ca62881
+Driver 8b43686e5acca2a89bbc9be805b535425b0108ee
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348057.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348057.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.95s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348057.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348057.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.05s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348057.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.74s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348057.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.54s
+10-forward-distinct one 1x1x1 1 0 1
+10-forward-distinct four 2x2x1 1 0 1
+10-forward-distinct middle 1x1x2 2 1 1
+10-forward-distinct held 1x1x1 1 1 3
+10-forward-distinct held_many 2x1x2 1 1 3
+10-forward-distinct go 1x3x1 1 1 1
+10-forward-distinct full 1x1x1 1 1 10
+10-forward-distinct advanced 2x1x2 1 1 10
+10-forward-distinct tail 1x3x1 1 5 10
+10-forward-distinct fresh 1x1x1 1 0 10
+10-forward-distinct plain 1x1x1 1 1 10
+10-forward-distinct plain_many 2x1x2 1 1 10
+10-forward-distinct pair 2x2x1 1 1 2
+10-forward-distinct paused 1x2x1 2 2 2
+10-forward-distinct through 1x1x1 1 2 10
+10-forward-distinct through_many 1x3x1 1 2 10
+10-forward-shared one 1x1x1 1 0 1
+10-forward-shared four 2x2x1 1 0 1
+10-forward-shared middle 1x1x2 2 1 1
+10-forward-shared held 1x1x1 1 1 3
+10-forward-shared held_many 2x1x2 1 1 3
+10-forward-shared go 1x3x1 1 1 1
+10-forward-shared full 1x1x1 1 1 10
+10-forward-shared advanced 2x1x2 1 1 10
+10-forward-shared tail 1x3x1 1 5 10
+10-forward-shared fresh 1x1x1 1 0 10
+10-forward-shared plain 1x1x1 1 1 10
+10-forward-shared plain_many 2x1x2 1 1 10
+10-forward-shared pair 2x2x1 1 1 2
+10-forward-shared paused 1x2x1 2 2 2
+10-forward-shared through 1x1x1 1 2 10
+10-forward-shared through_many 1x3x1 1 2 10
+10-forward-silent one 1x1x1 1 0 1
+10-forward-silent four 2x2x1 1 0 1
+10-forward-silent middle 1x1x2 2 1 1
+10-forward-silent held 1x1x1 1 1 3
+10-forward-silent held_many 2x1x2 1 1 3
+10-forward-silent go 1x3x1 1 1 1
+10-forward-silent full 1x1x1 1 1 10
+10-forward-silent advanced 2x1x2 1 1 10
+10-forward-silent tail 1x3x1 1 5 10
+10-forward-silent fresh 1x1x1 1 0 10
+10-forward-silent plain 1x1x1 1 1 10
+10-forward-silent plain_many 2x1x2 1 1 10
+10-forward-silent pair 2x2x1 1 1 2
+10-forward-silent paused 1x2x1 2 2 2
+10-forward-silent through 1x1x1 1 2 10
+10-forward-silent through_many 1x3x1 1 2 10
+10-reverse-distinct one 1x1x1 1 0 1
+10-reverse-distinct four 2x2x1 1 0 1
+10-reverse-distinct middle 1x1x2 2 1 1
+10-reverse-distinct held 1x1x1 1 1 3
+10-reverse-distinct held_many 2x1x2 1 1 3
+10-reverse-distinct go 1x3x1 1 1 1
+10-reverse-distinct full 1x1x1 1 1 10
+10-reverse-distinct advanced 2x1x2 1 1 10
+10-reverse-distinct tail 1x3x1 1 5 10
+10-reverse-distinct fresh 1x1x1 1 0 10
+10-reverse-distinct plain 1x1x1 1 1 10
+10-reverse-distinct plain_many 2x1x2 1 1 10
+10-reverse-distinct pair 2x2x1 1 1 2
+10-reverse-distinct paused 1x2x1 2 2 2
+10-reverse-distinct through 1x1x1 1 2 10
+10-reverse-distinct through_many 1x3x1 1 2 10
+10-reverse-shared one 1x1x1 1 0 1
+10-reverse-shared four 2x2x1 1 0 1
+10-reverse-shared middle 1x1x2 2 1 1
+10-reverse-shared held 1x1x1 1 1 3
+10-reverse-shared held_many 2x1x2 1 1 3
+10-reverse-shared go 1x3x1 1 1 1
+10-reverse-shared full 1x1x1 1 1 10
+10-reverse-shared advanced 2x1x2 1 1 10
+10-reverse-shared tail 1x3x1 1 5 10
+10-reverse-shared fresh 1x1x1 1 0 10
+10-reverse-shared plain 1x1x1 1 1 10
+10-reverse-shared plain_many 2x1x2 1 1 10
+10-reverse-shared pair 2x2x1 1 1 2
+10-reverse-shared paused 1x2x1 2 2 2
+10-reverse-shared through 1x1x1 1 2 10
+10-reverse-shared through_many 1x3x1 1 2 10
+10-reverse-silent one 1x1x1 1 0 1
+10-reverse-silent four 2x2x1 1 0 1
+10-reverse-silent middle 1x1x2 2 1 1
+10-reverse-silent held 1x1x1 1 1 3
+10-reverse-silent held_many 2x1x2 1 1 3
+10-reverse-silent go 1x3x1 1 1 1
+10-reverse-silent full 1x1x1 1 1 10
+10-reverse-silent advanced 2x1x2 1 1 10
+10-reverse-silent tail 1x3x1 1 5 10
+10-reverse-silent fresh 1x1x1 1 0 10
+10-reverse-silent plain 1x1x1 1 1 10
+10-reverse-silent plain_many 2x1x2 1 1 10
+10-reverse-silent pair 2x2x1 1 1 2
+10-reverse-silent paused 1x2x1 2 2 2
+10-reverse-silent through 1x1x1 1 2 10
+10-reverse-silent through_many 1x3x1 1 2 10
+10000-forward-distinct one 1x1x1 1 0 1
+10000-forward-distinct four 2x2x1 1 0 1
+10000-forward-distinct middle 1x1x2 2 1 1
+10000-forward-distinct held 1x1x1 1 1 3
+10000-forward-distinct held_many 2x1x2 1 1 3
+10000-forward-distinct go 1x3x1 1 1 1
+10000-forward-distinct full 1x1x1 1 1 10
+10000-forward-distinct advanced 2x1x2 1 1 10
+10000-forward-distinct tail 1x3x1 1 5 10
+10000-forward-distinct fresh 1x1x1 1 0 10
+10000-forward-distinct plain 1x1x1 1 1 10
+10000-forward-distinct plain_many 2x1x2 1 1 10
+10000-forward-distinct pair 2x2x1 1 1 2
+10000-forward-distinct paused 1x2x1 2 2 2
+10000-forward-distinct through 1x1x1 1 2 10
+10000-forward-distinct through_many 1x3x1 1 2 10
+10000-forward-shared one 1x1x1 1 0 1
+10000-forward-shared four 2x2x1 1 0 1
+10000-forward-shared middle 1x1x2 2 1 1
+10000-forward-shared held 1x1x1 1 1 3
+10000-forward-shared held_many 2x1x2 1 1 3
+10000-forward-shared go 1x3x1 1 1 1
+10000-forward-shared full 1x1x1 1 1 10
+10000-forward-shared advanced 2x1x2 1 1 10
+10000-forward-shared tail 1x3x1 1 5 10
+10000-forward-shared fresh 1x1x1 1 0 10
+10000-forward-shared plain 1x1x1 1 1 10
+10000-forward-shared plain_many 2x1x2 1 1 10
+10000-forward-shared pair 2x2x1 1 1 2
+10000-forward-shared paused 1x2x1 2 2 2
+10000-forward-shared through 1x1x1 1 2 10
+10000-forward-shared through_many 1x3x1 1 2 10
+10000-forward-silent one 1x1x1 1 0 1
+10000-forward-silent four 2x2x1 1 0 1
+10000-forward-silent middle 1x1x2 2 1 1
+10000-forward-silent held 1x1x1 1 1 3
+10000-forward-silent held_many 2x1x2 1 1 3
+10000-forward-silent go 1x3x1 1 1 1
+10000-forward-silent full 1x1x1 1 1 10
+10000-forward-silent advanced 2x1x2 1 1 10
+10000-forward-silent tail 1x3x1 1 5 10
+10000-forward-silent fresh 1x1x1 1 0 10
+10000-forward-silent plain 1x1x1 1 1 10
+10000-forward-silent plain_many 2x1x2 1 1 10
+10000-forward-silent pair 2x2x1 1 1 2
+10000-forward-silent paused 1x2x1 2 2 2
+10000-forward-silent through 1x1x1 1 2 10
+10000-forward-silent through_many 1x3x1 1 2 10
+10000-reverse-distinct one 1x1x1 1 0 1
+10000-reverse-distinct four 2x2x1 1 0 1
+10000-reverse-distinct middle 1x1x2 2 1 1
+10000-reverse-distinct held 1x1x1 1 1 3
+10000-reverse-distinct held_many 2x1x2 1 1 3
+10000-reverse-distinct go 1x3x1 1 1 1
+10000-reverse-distinct full 1x1x1 1 1 10
+10000-reverse-distinct advanced 2x1x2 1 1 10
+10000-reverse-distinct tail 1x3x1 1 5 10
+10000-reverse-distinct fresh 1x1x1 1 0 10
+10000-reverse-distinct plain 1x1x1 1 1 10
+10000-reverse-distinct plain_many 2x1x2 1 1 10
+10000-reverse-distinct pair 2x2x1 1 1 2
+10000-reverse-distinct paused 1x2x1 2 2 2
+10000-reverse-distinct through 1x1x1 1 2 10
+10000-reverse-distinct through_many 1x3x1 1 2 10
+10000-reverse-shared one 1x1x1 1 0 1
+10000-reverse-shared four 2x2x1 1 0 1
+10000-reverse-shared middle 1x1x2 2 1 1
+10000-reverse-shared held 1x1x1 1 1 3
+10000-reverse-shared held_many 2x1x2 1 1 3
+10000-reverse-shared go 1x3x1 1 1 1
+10000-reverse-shared full 1x1x1 1 1 10
+10000-reverse-shared advanced 2x1x2 1 1 10
+10000-reverse-shared tail 1x3x1 1 5 10
+10000-reverse-shared fresh 1x1x1 1 0 10
+10000-reverse-shared plain 1x1x1 1 1 10
+10000-reverse-shared plain_many 2x1x2 1 1 10
+10000-reverse-shared pair 2x2x1 1 1 2
+10000-reverse-shared paused 1x2x1 2 2 2
+10000-reverse-shared through 1x1x1 1 2 10
+10000-reverse-shared through_many 1x3x1 1 2 10
+10000-reverse-silent one 1x1x1 1 0 1
+10000-reverse-silent four 2x2x1 1 0 1
+10000-reverse-silent middle 1x1x2 2 1 1
+10000-reverse-silent held 1x1x1 1 1 3
+10000-reverse-silent held_many 2x1x2 1 1 3
+10000-reverse-silent go 1x3x1 1 1 1
+10000-reverse-silent full 1x1x1 1 1 10
+10000-reverse-silent advanced 2x1x2 1 1 10
+10000-reverse-silent tail 1x3x1 1 5 10
+10000-reverse-silent fresh 1x1x1 1 0 10
+10000-reverse-silent plain 1x1x1 1 1 10
+10000-reverse-silent plain_many 2x1x2 1 1 10
+10000-reverse-silent pair 2x2x1 1 1 2
+10000-reverse-silent paused 1x2x1 2 2 2
+10000-reverse-silent through 1x1x1 1 2 10
+10000-reverse-silent through_many 1x3x1 1 2 10
+exit=0

@@ -1,0 +1,106 @@
+Testing 0805511eb95bc31d41b88f6f175cbe661ca62881
+Driver 8b43686e5acca2a89bbc9be805b535425b0108ee
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348056.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348056.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.91s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348056.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348056.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.91s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348056.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.23s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348056.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
+UP-near probe 1x1x1 1 0 1
+UP-near probe shift 0.0 head 1.717837715845205 side 2.7476000765984043
+UP-near local 1x1x1 1 0 1
+UP-near local shift 0.065 head 1.0019604162855846 side 1.8673320468327954
+UP-near one 1x1x1 1 0 2
+UP-near four 2x2x1 1 0 2
+UP-near edit 1x1x2 2 2 2
+UP-near held 1x1x1 1 2 3
+UP-near held_many 2x1x2 1 2 3
+UP-near paused 1x3x1 1 3 3
+UP-near open 1x2x1 2 3 3
+UP-near full 1x1x1 1 3 10
+UP-near advanced 2x2x1 1 3 10
+UP-near tail 1x3x1 1 5 10
+PU-near probe 1x1x1 1 0 1
+PU-near probe shift 0.0 head 1.717837715845205 side 2.7476000765984043
+PU-near local 1x1x1 1 0 1
+PU-near local shift 0.065 head 1.0019604162855846 side 1.8673320468327954
+PU-near one 1x1x1 1 0 2
+PU-near four 2x2x1 1 0 2
+PU-near edit 1x1x2 2 2 2
+PU-near held 1x1x1 1 2 3
+PU-near held_many 2x1x2 1 2 3
+PU-near paused 1x3x1 1 3 3
+PU-near open 1x2x1 2 3 3
+PU-near full 1x1x1 1 3 10
+PU-near advanced 2x2x1 1 3 10
+PU-near tail 1x3x1 1 5 10
+UP-boundary probe 1x1x1 1 0 1
+UP-boundary probe shift 0.0 head 1.717837715845205 side 2.7476000765984003
+UP-boundary local 1x1x1 1 0 1
+UP-boundary local shift 0.065 head 1.0019604162855846 side 1.8673320468327954
+UP-boundary one 1x1x1 1 0 2
+UP-boundary four 2x2x1 1 0 2
+UP-boundary edit 1x1x2 2 2 2
+UP-boundary held 1x1x1 1 2 3
+UP-boundary held_many 2x1x2 1 2 3
+UP-boundary paused 1x3x1 1 3 3
+UP-boundary open 1x2x1 2 3 3
+UP-boundary full 1x1x1 1 3 10
+UP-boundary advanced 2x2x1 1 3 10
+UP-boundary tail 1x3x1 1 5 10
+PU-boundary probe 1x1x1 1 0 1
+PU-boundary probe shift 0.0 head 1.717837715845205 side 2.7476000765984003
+PU-boundary local 1x1x1 1 0 1
+PU-boundary local shift 0.065 head 1.0019604162855846 side 1.8673320468327954
+PU-boundary one 1x1x1 1 0 2
+PU-boundary four 2x2x1 1 0 2
+PU-boundary edit 1x1x2 2 2 2
+PU-boundary held 1x1x1 1 2 3
+PU-boundary held_many 2x1x2 1 2 3
+PU-boundary paused 1x3x1 1 3 3
+PU-boundary open 1x2x1 2 3 3
+PU-boundary full 1x1x1 1 3 10
+PU-boundary advanced 2x2x1 1 3 10
+PU-boundary tail 1x3x1 1 5 10
+UP-far probe 1x1x1 1 0 1
+UP-far probe shift 0.0 head 19.343493011793555 side 19.358185144470262
+UP-far local 1x1x1 1 0 1
+UP-far local shift 0.0 head 19.343493011793555 side 19.358185144470262
+UP-far one 1x1x1 1 0 2
+UP-far four 2x2x1 1 0 2
+UP-far edit 1x1x2 2 2 2
+UP-far held 1x1x1 1 2 3
+UP-far held_many 2x1x2 1 2 3
+UP-far paused 1x3x1 1 3 3
+UP-far open 1x2x1 2 3 3
+UP-far full 1x1x1 1 3 10
+UP-far advanced 2x2x1 1 3 10
+UP-far tail 1x3x1 1 5 10
+PU-far probe 1x1x1 1 0 1
+PU-far probe shift 0.0 head 19.343493011793555 side 19.358185144470262
+PU-far local 1x1x1 1 0 1
+PU-far local shift 0.0 head 19.343493011793555 side 19.358185144470262
+PU-far one 1x1x1 1 0 2
+PU-far four 2x2x1 1 0 2
+PU-far edit 1x1x2 2 2 2
+PU-far held 1x1x1 1 2 3
+PU-far held_many 2x1x2 1 2 3
+PU-far paused 1x3x1 1 3 3
+PU-far open 1x2x1 2 3 3
+PU-far full 1x1x1 1 3 10
+PU-far advanced 2x2x1 1 3 10
+PU-far tail 1x3x1 1 5 10
+exit=0

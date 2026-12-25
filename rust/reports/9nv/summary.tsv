@@ -1,0 +1,7 @@
+case	order	segments	frames	cross	linked	released	gap
+boundary	PU	10	35	1	0	1	1.007069764
+boundary	UP	10	35	1	0	1	1.007069764
+far	PU	10	35	0	0	0	19.999934562
+far	UP	10	35	0	0	0	19.999934562
+near	PU	10	35	0	0	1	1.007069764
+near	UP	10	35	0	0	1	1.007069764

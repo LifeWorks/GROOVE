@@ -2217,6 +2217,12 @@ still contributes to the cumulative conversion count. Keep the
 [slow partner caveat](reports/9ns/README.md) in mind for serial files
 from C++.
 
+To [release a converted point](reports/9nu/README.md), set the
+off-rate on its current state. Changing only the U rule leaves a
+bound P in place. Setting both P rates to zero pauses the reaction.
+When P is released, the point remains in state P. Its attachment
+label decreases while the conversion label stays unchanged.
+
 If any planar or mixed displacement rejection has occurred, native
 [v51](reports/9nr/README.md) stores both counts and the previous
 layout. Label totals can wrap it in v44. The serial file lists

@@ -7546,3 +7546,21 @@ done
 
 The [orientation diagnostic](reports/9ns/README.md) changes only a
 temporary copy of associate_box.cpp. Keep its results separate.
+
+## Regional anchor release
+
+Use [the recorded PBS function](#conversion-and-attachment) for
+9nt 348043, 9nt/ci 348047 and 348048, 9nu/review 348049, 9nv/check
+348056 and 348057, and 9nw 348059. The MPI runs require four slots.
+Keep the initial failed inputs under 9nu, 9nv and 9nv/review.
+
+```bash
+for stage in 9nu 9nv 9nw; do
+    python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
+done
+```
+
+[9nw](reports/9nw/README.md) checks both endpoints in the individual
+rank files on either side of the repartition. The prior stationary
+case is an independent check of the merged counts and transitions
+starting at step three.

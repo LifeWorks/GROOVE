@@ -1,0 +1,56 @@
+Testing 0805511eb95bc31d41b88f6f175cbe661ca62881
+Driver 231f69d031978146f0e0de85a8445186410d03a7
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348059.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348059.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.27s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348059.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348059.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.92s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348059.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.80s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348059.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+UP-moving probe 1x1x1 1 0 1
+UP-moving probe shift 0.0 head 1.717837715845205 side 2.7476000765984043
+UP-moving local 1x1x1 1 0 1
+UP-moving local shift 0.065 head 1.0019604162855846 side 1.8673320468327954
+UP-moving one 1x1x1 1 0 2
+UP-moving four 2x2x1 1 0 2
+UP-moving edit 1x1x2 2 2 2
+UP-moving held 1x1x1 1 2 3
+UP-moving held_many 2x1x2 1 2 3
+UP-moving paused 1x3x1 1 3 3
+UP-moving open 1x2x1 2 3 3
+UP-moving full 1x1x1 1 3 10
+UP-moving advanced 2x2x1 1 3 10
+UP-moving tail 1x3x1 1 5 10
+UP-moving straight 1x1x1 1 0 3
+UP-moving travel 2x2x1 1 0 3
+UP-moving release 2x1x1 2 3 10
+PU-moving probe 1x1x1 1 0 1
+PU-moving probe shift 0.0 head 1.717837715845205 side 2.7476000765984043
+PU-moving local 1x1x1 1 0 1
+PU-moving local shift 0.065 head 1.0019604162855846 side 1.8673320468327954
+PU-moving one 1x1x1 1 0 2
+PU-moving four 2x2x1 1 0 2
+PU-moving edit 1x1x2 2 2 2
+PU-moving held 1x1x1 1 2 3
+PU-moving held_many 2x1x2 1 2 3
+PU-moving paused 1x3x1 1 3 3
+PU-moving open 1x2x1 2 3 3
+PU-moving full 1x1x1 1 3 10
+PU-moving advanced 2x2x1 1 3 10
+PU-moving tail 1x3x1 1 5 10
+PU-moving straight 1x1x1 1 0 3
+PU-moving travel 2x2x1 1 0 3
+PU-moving release 2x1x1 2 3 10
+exit=0

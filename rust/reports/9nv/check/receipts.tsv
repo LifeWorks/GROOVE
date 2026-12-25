@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+348056	regional	F	capybara	0	00:25:00	00:01:05	4	Fri Dec 25 05:34:31 2026	Fri Dec 25 05:35:41 2026
+348057	previous	F	craven	0	00:25:00	00:02:05	4	Fri Dec 25 05:34:38 2026	Fri Dec 25 05:36:47 2026
