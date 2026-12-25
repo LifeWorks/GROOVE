@@ -51,7 +51,11 @@ if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
             [[ ${MIXED_REPLAY:-0} == 0 ]]
             suite=domain_assembly_turnover_rates
             git archive "$driver" "rust/pbs/$suite.py" rust/reports/9jp/protocol.md |tar -xf - -C "$run/source"
-            if [[ ${SEPARATE_RATES:-0} == 1 ]]; then
+            if [[ ${MANY_SINKS:-0} == 1 ]]; then
+                [[ ${MIXED_RATE_REPLAY:-0} == 0 && ${SEPARATE_RATES:-0} == 0 ]]
+                suite=domain_many_sinks
+                git archive "$driver" rust/pbs/{many_sinks,domain_many_sinks}.py rust/reports/9ka/protocol.md |tar -xf - -C "$run/source"
+            elif [[ ${SEPARATE_RATES:-0} == 1 ]]; then
                 [[ ${MIXED_RATE_REPLAY:-0} == 0 ]]
                 git archive "$driver" rust/reports/9jr/protocol.md |tar -xf - -C "$run/source"
                 if [[ ${SEPARATE_REPLAY:-0} == 1 ]]; then

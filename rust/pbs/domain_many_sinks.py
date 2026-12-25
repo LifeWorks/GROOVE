@@ -1,0 +1,117 @@
+"""Reconcile multiple rigid loss types and changing MPI grids."""
+import csv
+import math
+import re
+
+from many_sinks import prepare, scenarios
+from domain_assembly_turnover_rates import base, edits, rates, runs
+
+
+def setup(folder, target, scenario, sphere):
+    _, mix, labels = prepare(folder,target,scenario,sphere,False)
+    volume = 4*math.pi*25**3/3 if sphere else 42**3
+    path = folder/"model.inp"
+    text = re.sub(r"(?m)^(\s*rate = )\S+",r"\g<1>0",path.read_text())
+    text = re.sub(r"offRatekb = \S+","offRatekb = 0",text)
+    assert text.count("offRatekb = 0") == 2 and "trajWrite = 2" in text
+    lines = [line.strip() for line in text.splitlines() if "->" in line]
+    assert len(lines) == 4+int(mix.source is not None)+int(mix.mode == "state")
+    path.write_text(text)
+    for name,(on,off,mean,loss,switch) in zip(edits,rates):
+        file = ["start reactions"]
+        for line in reversed(lines):
+            file.append(line)
+            if "<->" in line:
+                file.extend([f"onRate3Dka = {on}",f"offRatekb = {off}"])
+            else:
+                if line.startswith("0 ->"):
+                    value = mean/(0.6022*volume*3e-7)
+                elif line.endswith("-> 0"):
+                    kind = "ABC".index(line[0])
+                    assert kind in mix.sinks
+                    value = loss if kind == mix.sink else loss/2
+                else:
+                    value = switch
+                file.append(f"rate = {value}")
+        (folder/(name+".inp")).write_text("\n".join(file+["end reactions",""]))
+    return mix,labels
+
+
+def start(labels):
+    initial = {v: int(v != "changed") for v in set(labels.values())-{"bound"}}
+    return ((dict.fromkeys(range(3),0),set(),3,0,initial),0,"")
+
+
+def verify_state(mix,record):
+    states,bound,allocated,edges,counters = record
+    assert len(bound) <= 2*edges
+    if mix.source is None:
+        assert allocated == 3
+    else:
+        assert counters["added"] == allocated-2
+    if mix.mode == "state":
+        assert states[mix.kind] == 0
+        assert all(value == 1 for i,value in states.items() if i >= 3)
+        assert counters["changed"] == states.get(mix.sink,1)
+    retired = set(range(allocated))-states.keys()
+    first, other = mix.losses(retired)
+    if mix.shared:
+        assert counters["lost"] == 1-first-other
+    else:
+        assert counters["lost"] == 1-first and counters["other"] == 1-other
+
+
+def compare(target,scenario,sphere,report,history):
+    folder = base.root/("ABC"[target]+"_"+scenario+("_sphere" if sphere else "_box"))
+    mix,labels = setup(folder,target,scenario,sphere)
+    saved,outputs,writers = {},{},{}
+    for tag,grid,workers,first,last,parent,length,ref in runs:
+        dest,n = base.run(folder, first, last, tag, grid, workers, parent, edits[:length],
+                          hierarchical=tag in ("staged","cold","final_many"))
+        trace = {first:saved[parent][first] if parent else start(labels)}
+        updated = rates[length-1][2:4] if length else (0,0)
+        merged,frames = base.physical(mix.mode,labels,dest,n,first,last,trace,history,
+                                     rates=updated,prior=writers.values(),width=mix.width,mixture=mix)
+        if ref:
+            assert merged == outputs[ref],(folder,tag,ref)
+            assert all(trace[t] == saved[ref][t] for t in range(first+1,last+1))
+        if tag == "tail":
+            assert trace == {t:saved["final"][t] for t in (9,10)}
+            assert merged["cif"] == outputs["final"]["cif"]
+        if first == last:
+            assert not merged["changes"]
+        for t in range(min(first+1,last),last+1):
+            manifest = (dest/f"restart-{t}/manifest").read_text().splitlines()[0].split()
+            writer,step,seed,allocated,ranks,prior,live = map(int,manifest[1:])
+            assert writers.setdefault(length,writer) == writer and len(set(writers.values())) == len(writers)
+            record,kept,_ = trace[t]
+            verify_state(mix,record)
+            if t > first or not kept:
+                assert writer == prior
+            if length < 2:
+                assert allocated == live == 3
+            if length == 3 and t > first:
+                assert allocated == trace[first][0][2]
+            if length == 4 and t > first:
+                assert trace[t-1][0][0].keys() <= record[0].keys()
+        saved[tag],outputs[tag] = trace,merged
+        report.writerow([folder.name,tag,n,workers,first,last,length,ref or "-",writer,prior,allocated,live,kept,
+                         *(base.digest(merged[k]) for k in base.outputs)])
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise SystemExit("enable assertions")
+    with (base.root/"combined.tsv").open("w") as out, (base.root/"combined_components.tsv").open("w") as detail:
+        report = csv.writer(out,delimiter="\t",lineterminator="\n")
+        history = csv.writer(detail,delimiter="\t",lineterminator="\n")
+        report.writerow("case run ranks threads start end prefix reference writer history allocated live retained".split()
+                        + list(base.outputs))
+        history.writerow("case run step writer allocated live created removed bonds bound active retained components".split())
+        for sphere in (False,True):
+            for target in range(3):
+                for scenario in scenarios:
+                    compare(target,scenario,sphere,report,history)
+                    out.flush()
+                    detail.flush()
+    print(6*len(scenarios)*len(runs),"multi-sink segments verified")

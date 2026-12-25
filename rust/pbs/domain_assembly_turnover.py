@@ -171,6 +171,15 @@ def derive(mode, before, t, rows, rates=None, mixture=None):
     issued = set(range(allocated, allocated+born))
     if mode == "birth":
         retired = set()
+    elif hasattr(mixture, "sinks"):
+        retired = set()
+        for i, state in states.items():
+            kind = mixture.member(i)[0]
+            if i in bound or kind not in mixture.sinks or (kind in mixture.selective and not state):
+                continue
+            rate = loss if kind == mixture.sink else loss/2
+            if next(stream(123, t-1, i, 0x73696e6b)) < 1-math.exp(-rate*3e-7):
+                retired.add(i)
     else:
         p = 1-math.exp(-loss*3e-7)
         retired = {i for i, state in states.items() if (state or mode not in stateful)
@@ -183,7 +192,7 @@ def derive(mode, before, t, rows, rates=None, mixture=None):
     return (set(states)-retired) | issued, allocated+born, edges+formed-broken, issued, retired
 
 
-def observe(mode, labels, states, issued, retired, previous, newborn=None):
+def observe(mode, labels, states, issued, retired, previous, newborn=None, mixture=None):
     old, _, _, _, previous_totals = previous
     changed = 0
     for i, state in states.items():
@@ -195,7 +204,8 @@ def observe(mode, labels, states, issued, retired, previous, newborn=None):
     if mode not in stateful:
         assert not changed and not any(states.values())
     expected = previous_totals.copy()
-    for key, value in (("added", len(issued)), ("lost", -len(retired)), ("changed", changed)):
+    first, other = mixture.losses(retired) if hasattr(mixture, "sinks") else (len(retired), 0)
+    for key, value in (("added", len(issued)), ("lost", -first), ("other", -other), ("changed", changed)):
         if key in labels:
             expected[labels[key]] += value
     return expected
@@ -218,7 +228,10 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
         else:
             previous = checkpoints[t-1][0]
             live, issued, bonds, created, removed = derive(mode, previous, t, rows, rates, mixture)
-        if mixture is not None and mixture.kind != mixture.sink:
+        if hasattr(mixture, "sinks"):
+            assert {(r["source_kind"],r["source_sites"],r["sinks"]) for r in rows} == {mixture.schema()}
+            assert all(mixture.retirable(i) for i in set(range(issued))-live)
+        elif mixture is not None and mixture.kind != mixture.sink:
             fields = ("source_kind", "source_sites", "sink_kind", "sink_sites")
             assert {tuple(int(r[k]) for k in fields) for r in rows} == {
                 (*mixture.member(mixture.kind), *mixture.member(mixture.sink))}
@@ -234,7 +247,7 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
             writer, states, bound, counters, kept, checksum = inspect(
                 dest, t, n, width, labels, issued, live, bonds, prior if not offset else None, active, mixture)
             if offset:
-                totals = observe(mode, labels, states, created, removed, previous, newborn)
+                totals = observe(mode, labels, states, created, removed, previous, newborn, mixture)
             assert counters == totals, (dest, t, counters, totals)
             state = (states, bound, issued, bonds, totals)
             record = state, kept, checksum
