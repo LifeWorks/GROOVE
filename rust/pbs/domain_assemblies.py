@@ -58,7 +58,7 @@ def model(name):
     return folder, int(re.search(r"nItr\s*=\s*(\d+)", source, re.I)[1]) - 1
 
 
-def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hierarchical=False):
+def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hierarchical=False, seed=123):
     n = int(shape[0]) * int(shape[2]) * int(shape[4])
     dest = folder / label
     program = exe / ("nerdss-rs-mpi" if threads == 1 else "nerdss-rs-hybrid")
@@ -72,7 +72,7 @@ def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hiera
         for edit in edits:
             command.extend(["-a", folder / (edit+".inp")])
     else:
-        command.extend(["-s", "123", "-c", folder / "coords"])
+        command.extend(["-s", str(seed), "-c", folder / "coords"])
     if hierarchical:
         command.extend(["--rebalance-hierarchical", "2"])
     elif label in ("split", "rest", "four", "held_many", "advanced", "final_many"):

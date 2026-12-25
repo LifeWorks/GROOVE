@@ -78,7 +78,12 @@ if [[ ${REGION_PASSAGES:-0} == 1 ]]; then
     [[ ${REGION_CONDITIONS:-0} == 0 && ${REGION_TURNOVER:-0} == 0 && ${REGION_ADDITIONS:-0} == 0 && ${REGION_RATES:-0} == 0 && ${REGION_REPLAY:-0} == 0 ]]
     suite=domain_passages
     git archive "$driver" rust/pbs/domain_passages.py rust/tests/fixtures/compartment/partners rust/reports/9lk/protocol.md |tar -xf - -C "$run/source"
-    if [[ ${PASSAGE_ADDITIONS:-0} == 1 ]]; then
+    if [[ ${PASSAGE_CONTACTS:-0} == 1 ]]; then
+        [[ ${PASSAGE_ADDITIONS:-0} == 0 && ${PASSAGE_MIXED:-0} == 0 ]]
+        suite=domain_resident_contacts
+        git archive "$driver" rust/pbs/{domain_resident_contacts,domain_passage_batches,compartment_contacts,compartment_add,compartment_partners}.py \
+            rust/reports/9og/protocol.md |tar -xf - -C "$run/source"
+    elif [[ ${PASSAGE_ADDITIONS:-0} == 1 ]]; then
         suite=domain_passage_batches
         git archive "$driver" rust/pbs/domain_passage_batches.py rust/reports/9nz/protocol.md |tar -xf - -C "$run/source"
     fi
