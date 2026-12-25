@@ -1242,6 +1242,85 @@ fn contact_only_edits_distinguish_multiple_writers_with_the_same_species_count()
 }
 
 #[test]
+fn add_free_recovery_by_itself_then_edit_the_rate_on_resident_points() {
+    for shared in [false, true] {
+        let dir = points("state/convert");
+        dir.replace("short.inp", "B : 1 (s~U)", "B : 1 (s~P)");
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "observeLabel=touch\nend reactions",
+        );
+        let files = ["start-rate", "recover", "enable"].map(|name| dir.0.join(name));
+        let label = if shared { "touch" } else { "back" };
+        let free = "B(s~P)->B(s~U)";
+        let contact = "A(s)+B(s~U)->A(s)+B(s~P)";
+        fs::write(
+            &files[0],
+            format!("start reactions\n{contact}\nonRate3Dka=250\nend reactions\n"),
+        )
+        .unwrap();
+        fs::write(
+            &files[1],
+            format!("start reactions\n{free}\nrate=0\nobserveLabel={label}\nend reactions\n"),
+        )
+        .unwrap();
+        fs::write(
+            &files[2],
+            format!("start reactions\n{free}\nrate=1e11\nend reactions\n"),
+        )
+        .unwrap();
+        let coords = dir.0.join("coords");
+        fs::write(&coords,"ATOM      1 COM    A     1     -30.000   0.000   0.000\nATOM      2 COM    B     2      30.000   0.000   0.000\n").unwrap();
+        let base = Model::load(dir.input()).unwrap();
+        let mut source = Simulation::with_coordinates(&base, 3, &coords).unwrap();
+        let first = dir.0.join("origin");
+        source.run_to_with_cpp(2, &first).unwrap();
+        let final_model = Model::load_with_additions(dir.input(), &files).unwrap();
+        let direct = Simulation::restore(&final_model, first.join("restart.rsdat")).unwrap();
+        let mut cut = first;
+        for n in 1..=3 {
+            let model = Model::load_with_additions(dir.input(), &files[..n]).unwrap();
+            let mut next = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+            let text = Simulation::import_cpp_with_rng(
+                &model,
+                cut.join("restart.dat"),
+                cut.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(next.snapshot(), text.snapshot());
+            assert!(next.particle_centers().eq(source.particle_centers()));
+            cut = dir.0.join(format!("cut-{n}"));
+            next.run_to_with_cpp(2, &cut).unwrap();
+            let restored = Simulation::import_cpp_with_rng(
+                &final_model,
+                cut.join("restart.dat"),
+                cut.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(restored.snapshot(), direct.snapshot());
+        }
+        let mut resumed = Simulation::restore(&final_model, cut.join("restart.rsdat")).unwrap();
+        let out = dir.0.join("result");
+        resumed.run_to_with_cpp(3, &out).unwrap();
+        let labels = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+        let total = if shared { "3e-07,2" } else { "3e-07,2,0" };
+        assert_eq!(labels.lines().last(), Some(total), "{labels}");
+
+        // Mixing a replacement with a declaration must not replace the
+        // parent's expression silently. A duplicate free source also fails.
+        let bad = dir.0.join("bad");
+        for invalid in [
+            format!("{contact}\nonRate3Dka=12\n{free}\nrate=1"),
+            format!("{free}\nrate=1\n{free}\nrate=2"),
+        ] {
+            fs::write(&bad, format!("start reactions\n{invalid}\nend reactions\n")).unwrap();
+            assert!(Model::load_with_add(dir.input(), &bad).is_err());
+        }
+    }
+}
+
+#[test]
 fn point_additions_still_reject_new_population_rules() {
     let dir = points("state/reverse");
     extra_point(&dir, true);

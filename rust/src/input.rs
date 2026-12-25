@@ -1203,7 +1203,8 @@ impl Model {
     /// Added point partners may refer to a parent's action by label.
     /// Existing bulk, planar and axial points can gain new binding products.
     /// A point batch can also declare contact conversions and new free
-    /// transitions on resident states. Apply rate replacements separately.
+    /// transitions on resident states. A new free transition can also
+    /// be added by itself. Apply rate replacements separately.
     /// Added soluble rigid partners can reuse a labeled parent state change.
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
@@ -1231,13 +1232,18 @@ impl Model {
             let raw = read(file.as_ref())?;
             let extra = Document::parse_add(&raw)?;
             // The first declaration of a new product needs its geometry.
-            // Later conditions may reuse it within this batch. A rate-only
-            // file must still name existing reactions.
+            // Later conditions may reuse it within this batch. A batch
+            // of new free changes has no contact distance. Existing
+            // expressions must still go through the rate editor.
+            let free_only = model.rules.pair.is_some()
+                && !extra.reactions.is_empty()
+                && extra.reactions.iter().all(Reaction::is_free_change);
             let new_resident_rules = (model.editable_bulk_assembly() || model.rules.pair.is_some())
-                && extra
-                    .reactions
-                    .iter()
-                    .any(|r| r.fields.contains_key("sigma"))
+                && (free_only
+                    || extra
+                        .reactions
+                        .iter()
+                        .any(|r| r.fields.contains_key("sigma")))
                 && extra.reactions.iter().all(|r| {
                     (if model.rules.pair.is_some() {
                         r.is_pair() || r.is_free_change()
@@ -1422,8 +1428,11 @@ impl Model {
         // A new free transition may start on a resident, even when its
         // catalyst is new. Compilation above rejects duplicate source
         // states and competing pairs across the whole declaration list.
-        if templates.len() == base.templates.len() && pair.entries.len() == parent.entries.len() {
-            return Err("expected new point bindings or contacts".into());
+        if templates.len() == base.templates.len()
+            && pair.entries.len() == parent.entries.len()
+            && pair.free_changes.len() == parent.free_changes.len()
+        {
+            return Err("expected new point bindings, contacts or free changes".into());
         }
         let fingerprint = checksum(&bytes);
         let mut history = None;
