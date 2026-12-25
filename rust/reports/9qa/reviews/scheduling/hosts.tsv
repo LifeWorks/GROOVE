@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+350829	twelfth	capybara	n050	126	select=1:ncpus=1:mem=4gb
