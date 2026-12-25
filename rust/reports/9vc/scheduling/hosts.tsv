@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+362257	box	capybara	n050	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
+362265	sphere	capybara	n049	128	select=1:ncpus=4:mpiprocs=4:mem=8gb

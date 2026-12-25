@@ -1,0 +1,13 @@
+Testing 5693d2cb8778690f0958c79ca15db99661cfdf26
+Driver 1ad3ddd1fe2e2dbe0a09753a62592b4aa77230e1
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/362246.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362246.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.12s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362246.bcm11/source/rust/pbs/rigid_existing.py", line 203, in <module>
+    failed += trial(key,writer)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362246.bcm11/source/rust/pbs/rigid_existing.py", line 171, in trial
+    assert 3 + created == issued == live + retired
+AssertionError
+exit=1

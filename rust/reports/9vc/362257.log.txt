@@ -1,0 +1,31 @@
+Testing 5693d2cb8778690f0958c79ca15db99661cfdf26
+Driver b6a5ab1cb0024afc9fdd39fd46adc4c3e0f8edc6
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.78s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.98s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.51s
+box-two-joint-0 one 1x1x1 1 0 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust/pbs/domain_existing.py", line 152, in <module>
+    trial(key,out)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust/pbs/domain_existing.py", line 83, in trial
+    totals,merged = evaluate(dest,n,start,end,ledger)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust/pbs/domain_existing.py", line 43, in evaluate
+    frames = members(dest,n,start,end,ledger) if turnover else None
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362257.bcm11/source/rust/pbs/domain_existing.py", line 27, in members
+    for t,rows in enumerate(zip(*events,strict=True), start):
+TypeError: zip() takes no keyword arguments
+exit=1
