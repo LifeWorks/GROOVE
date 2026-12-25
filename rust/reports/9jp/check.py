@@ -2,6 +2,7 @@
 import csv
 from io import StringIO
 from itertools import product
+import os
 from pathlib import Path
 import re
 import sys
@@ -10,10 +11,11 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 here = Path(__file__).resolve().parent
 separate = sys.argv[1:2] == ["--separate"]
-many = sys.argv[1:2] == ["--many"]
+sources = sys.argv[1:2] == ["--sources"]
+many = sources or sys.argv[1:2] == ["--many"]
 if separate or many:
     del sys.argv[1]
-    here = here.parent/("9ka" if many else "9jr")
+    here = here.parent/("9kd" if sources else "9ka" if many else "9jr")
 sys.path.insert(0, str(here.parents[1]/"pbs"))
 if not __debug__ or len(sys.argv) > 3:
     raise SystemExit("review, --capture JOB or pass replay directory")
@@ -24,6 +26,9 @@ if not replay:
 import domain_assembly_turnover_rates as test
 from mixed_body_inputs import Mixture
 if many:
+    os.environ["MANY_SOURCES"] = str(int(sources))
+    if sources:
+        from many_sources import Sources
     import domain_many_sinks as multi
 base = test.base
 cuts = (("advanced", 7, 4), ("again", 7, 3), ("final_many", 9, 4))
@@ -45,7 +50,14 @@ def capture(job, runs):
                 saved.writestr(ZipInfo(name+"/"+path), (job/name/path).read_bytes(), compress_type=ZIP_DEFLATED)
 
 
-def audit(runs, pieces, mode):
+def source_counts(mix,t,prefix):
+    mean = test.rates[prefix-1][2] if prefix else 0
+    return [base.births(t-1,mix.mean(k,mean),order) if mean else 0 for order,k in enumerate(mix.sources)]
+
+
+def audit(runs, pieces, mode, target):
+    if sources:
+        mix = Sources(target,mode)
     assert len(runs) == 18 and len(pieces) == 40
     writers = {}
     for tag, grid, workers, first, last, parent, prefix, ref in test.runs:
@@ -68,11 +80,14 @@ def audit(runs, pieces, mode):
         for t in range(min(first+1,last), last+1):
             row = pieces[tag,t]
             assert row["writer"] == run["writer"]
-            born = base.births(t-1, test.rates[prefix-1][2]) if t > first and prefix and mode != "empty" else 0
+            if sources:
+                born = sum(source_counts(mix,t,prefix)) if t > first else 0
+            else:
+                born = base.births(t-1, test.rates[prefix-1][2]) if t > first and prefix and mode != "empty" else 0
             allocated += born
             live += born-int(row["removed"])
             assert [int(row[k]) for k in ("created","allocated","live")] == [born,allocated,live]
-            assert live >= (1 if many else 2) and (mode in ("state","overlap") or row["active"] == "0")
+            assert live >= (0 if mode == "triple" else 1 if many else 2) and (mode in ("state","overlap") or row["active"] == "0")
             if ref or tag == "tail":
                 other = pieces[ref or "final",t]
                 assert all(row[k] == other[k] for k in row if k != "run")
@@ -102,7 +117,14 @@ def history(saved, name, mix, pieces):
         lines = saved.read(name+"/"+tag+"/events-0.tsv").decode()
         for offset, row in enumerate(csv.DictReader(StringIO(lines), delimiter="\t")):
             t = int(row["step"])
-            if many:
+            if sources:
+                assert (row["sources"],row["sinks"]) == mix.schema()
+                prefix = {"one":0,"hold":1,"active":2,"final":4}[tag] if offset else 0
+                counts = source_counts(mix,t,prefix)
+                assert list(map(int,row["birth_counts"].split(","))) == counts
+                for kind,n in zip(mix.sources,counts):
+                    mix.issued.extend([kind]*n)
+            elif many:
                 assert tuple(row[k] for k in ("source_kind","source_sites","sinks")) == mix.schema()
             elif separate:
                 fields = ("source_kind", "source_sites", "sink_kind", "sink_sites")
@@ -121,6 +143,8 @@ def history(saved, name, mix, pieces):
                 assert not created and not removed
             live = (live-removed) | created
             issued += len(created)
+            if sources:
+                assert issued == len(mix.issued)
             edges += int(row["associations"])-int(row["releases"])
             assert all(i in live for i in range(issued) if not mix.retirable(i))
             assert [int(row[k]) for k in ("particles","allocated","bonds")] == [len(live), issued, edges]
@@ -130,7 +154,12 @@ def history(saved, name, mix, pieces):
 
 
 def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
-    if many:
+    if sources:
+        mix = Sources(target,mode)
+        labels = {"bound":"bound"}
+        labels.update({label:label for label in mix.creation.values()})
+        labels.update(dict(zip(("lost","other","last"),mix.removal.values())))
+    elif many:
         from many_sinks import Sinks
         mix = Sinks(target,mode)
         labels = {"lost":"lost","bound":"bound","other":"lost" if mix.shared else "other"}
@@ -141,7 +170,6 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
         labels = {"added":"added", "lost":"lost", "bound":"bound"}
     if mode in ("state","overlap"):
         labels["changed"] = "changed"
-    snapshots = history(saved, name, mix, pieces)
     if replay:
         if many:
             folder = base.root/name
@@ -153,6 +181,9 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
             assert (folder/path).read_bytes() == saved.read(name+"/"+path)
     else:
         folder = tmp/name
+    snapshots = history(saved, name, mix, pieces)
+    if sources:
+        issued = mix.issued.copy()
     seven = None
     for parent, step, ranks in cuts:
         row = pieces[parent,step]
@@ -181,10 +212,14 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
             for tag, layout, workers in (("single","1x1x1",1), ("hybrid","1x2x1",2), ("many","2x1x2",1)):
                 dest, n = base.run(folder, step, 10, parent+"_"+tag, layout, workers, parent,
                                    test.edits, hierarchical=True)
+                if sources:
+                    mix.issued = issued[:allocated]
                 trace = {step:(state,kept,checksum)}
                 merged, _ = base.physical(mix.mode if many else mode,labels,dest,n,step,10,trace,csv.writer(StringIO()),
                                           rates=test.rates[-1][2:4], period=2 if many else 1,
                                           width=mix.width, mixture=mix)
+                if sources:
+                    assert mix.issued == issued
                 assert all(base.digest(merged[k]) == runs[ref][k] for k in base.outputs)
                 for t in range(step+1,11):
                     assert trace[t][-1] == pieces["final",t]["components"]
@@ -226,7 +261,7 @@ if __name__ == "__main__":
             name = tag+"_"+mode+("_sphere" if sphere else "_box")
             runs = {r["run"]:r for r in intervals if r["case"] == name}
             pieces = {(r["run"],int(r["step"])):r for r in data if r["case"] == name}
-            audit(runs,pieces,mode)
+            audit(runs,pieces,mode,target)
             verify(saved,name,target,mode,sphere,runs,pieces,Path(tmp))
     if replay:
         print(cases*9, "continuations,", cases*21, "component digests,", cases*63, "output digests verified")

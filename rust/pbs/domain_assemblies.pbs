@@ -55,13 +55,14 @@ if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
                 [[ ${MANY_SINKS:-0} == 0 && ${MIXED_RATE_REPLAY:-0} == 0 && ${SEPARATE_RATES:-0} == 0 ]]
                 suite=domain_many_sinks
                 git archive "$driver" rust/pbs/{many_sources,domain_many_sinks}.py rust/reports/9kd/protocol.md |tar -xf - -C "$run/source"
+                many_stage=9kd
+                many_mode=--sources
             elif [[ ${MANY_SINKS:-0} == 1 ]]; then
                 [[ ${MIXED_RATE_REPLAY:-0} == 0 && ${SEPARATE_RATES:-0} == 0 ]]
                 suite=domain_many_sinks
                 git archive "$driver" rust/pbs/{many_sinks,domain_many_sinks}.py rust/reports/9ka/protocol.md |tar -xf - -C "$run/source"
-                if [[ ${MANY_REPLAY:-0} == 1 || -n ${MANY_CAPTURE:-} ]]; then
-                    git archive "$driver" rust/reports/9jp/check.py rust/reports/9ka |tar -xf - -C "$run/source"
-                fi
+                many_stage=9ka
+                many_mode=--many
             elif [[ ${SEPARATE_RATES:-0} == 1 ]]; then
                 [[ ${MIXED_RATE_REPLAY:-0} == 0 ]]
                 git archive "$driver" rust/reports/9jr/protocol.md |tar -xf - -C "$run/source"
@@ -115,6 +116,10 @@ if [[ ${REGION_RATES:-0} == 1 ]]; then
     suite=domain_assembly_rates
     git archive "$driver" "rust/pbs/$suite.py" |tar -xf - -C "$run/source"
 fi
+if [[ ${MANY_REPLAY:-0} == 1 || -n ${MANY_CAPTURE:-} ]]; then
+    [[ $suite == domain_many_sinks ]]
+    git archive "$driver" rust/reports/9jp/check.py "rust/reports/$many_stage" |tar -xf - -C "$run/source"
+fi
 join_args=()
 two_summary=rust/reports/9jh/order/owners.tsv
 catalytic_summary=rust/reports/9jd/summary.tsv
@@ -135,10 +140,10 @@ find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 if [[ -n ${MANY_CAPTURE:-} ]]; then
     [[ $suite == domain_many_sinks && ${MANY_REPLAY:-0} == 0 && $MANY_CAPTURE =~ ^[0-9]+\.bcm11$ ]]
     ref="$PBS_O_WORKDIR/target/pbs/$MANY_CAPTURE"
-    cmp "$ref/combined.tsv" rust/reports/9ka/combined.tsv
-    cmp "$ref/combined_components.tsv" rust/reports/9ka/combined_components.tsv
-    python3 -B rust/reports/9jp/check.py --many --capture "$ref" >"$run/summary.tsv"
-    cp rust/reports/9ka/cuts.zip "$run/"
+    cmp "$ref/combined.tsv" "rust/reports/$many_stage/combined.tsv"
+    cmp "$ref/combined_components.tsv" "rust/reports/$many_stage/combined_components.tsv"
+    python3 -B rust/reports/9jp/check.py "$many_mode" --capture "$ref" >"$run/summary.tsv"
+    cp "rust/reports/$many_stage/cuts.zip" "$run/"
     sha256sum --quiet -c "$run/manifest.sha256"
     trap - EXIT
     echo "exit=0"
@@ -150,9 +155,9 @@ done
 cargo build -j4 --offline --locked --bin nerdss-data
 if [[ ${MANY_REPLAY:-0} == 1 ]]; then
     [[ $suite == domain_many_sinks ]]
-    python3 -B rust/reports/9jp/check.py --many >"$run/summary.tsv"
-    cmp "$run/summary.tsv" rust/reports/9ka/summary.tsv
-    python3 -Bu rust/reports/9jp/check.py --many "$run"
+    python3 -B rust/reports/9jp/check.py "$many_mode" >"$run/summary.tsv"
+    cmp "$run/summary.tsv" "rust/reports/$many_stage/summary.tsv"
+    python3 -Bu rust/reports/9jp/check.py "$many_mode" "$run"
 elif [[ ${SEPARATE_REPLAY:-0} == 1 ]]; then
     [[ $suite == domain_assembly_turnover_rates && ${SEPARATE_RATES:-0} == 1 ]]
     python3 -B rust/reports/9jp/check.py --separate >"$run/summary.tsv"
