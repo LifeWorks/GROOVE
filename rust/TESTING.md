@@ -6787,3 +6787,26 @@ python3 -B rust/reports/9ke/check.py | diff -u rust/reports/9ke/summary.tsv -
 qsub -q "$QUEUE" -v REVISION="$REVISION",SUITE=source_release,BODY_VOLUME=sphere,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11 rust/pbs/site_switch.pbs
 qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,MANY_REPLAY=1 rust/pbs/domain_assemblies.pbs
 ```
+
+## Introducing turnover on a rigid addition
+
+The [9kf log check](reports/9kf/README.md) includes the first failure
+for #309. The revised test covers prefixes zero through five, a physical
+interval with two sources and three losses, and a final two-source stop.
+For a fresh run choose an eligible queue before each submission. Compare
+available slots and backlog following [queue selection](#queue-selection).
+
+```sh
+python3 -B rust/reports/9kf/check.py | diff -u rust/reports/9kf/summary.tsv -
+REVISION=3822f901672272ba80b310f2129b07de9c40e0df
+qsub -q "$QUEUE" -v REVISION="$REVISION",ADD_POPULATION=1 rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/serial_ci.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/functional.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/rigid_regions.pbs
+DRIVER=2269d20efa17cf10b5ab66f3a419252e9ad9dc76
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,ADDED_SOURCES=1 rust/pbs/domain_assemblies.pbs
+```
+
+The [MPI protocol](reports/9kg/protocol.md) uses a fixed two-template
+parent. The new addition file introduces C and the population declarations.
+Check the first output with all three types before any physical step.

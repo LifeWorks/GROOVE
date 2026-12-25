@@ -1045,6 +1045,14 @@ competitor followed by a seven-site one, with a switch on each type.
 [The comparison](reports/9cb/README.md) includes changes of binding
 partner after activation and an existing bond across two additions.
 
+An addition to a fixed soluble assembly may also introduce whole-body
+sources and losses. List every free site once. Use at most one source
+and one loss for each template. Distinct templates can share a counter.
+Leave transition tables disabled on all types. A loss rule can target
+an old type. Bound molecules stay out of its initial monomer pool.
+The [box and sphere examples](reports/9kf/README.md) change two
+binding rates, add two types, then stop both sources after step 4.
+
 Alternate species files and rate files as needed. A newly added
 reaction can be edited by any subsequent rate file. The [five-file
 example](reports/9ek/README.md) applies changes immediately or lets

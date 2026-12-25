@@ -397,9 +397,12 @@ followed by the new files in order. For example, pass
 Each addition declares fresh types with two to 64 sites and at least
 one member each. The corresponding .mol files belong beside that
 addition. Added binding rules must include a new type. State changes
-must target an added type. Use fixed-count soluble assemblies in a
-reflecting box or sphere. Compartments and time-dependent sources
-and sinks are excluded from template additions.
+must target an added type. Use soluble assemblies in a reflecting box
+or sphere. Keep compartments separate. A fixed parent without transition
+tables can acquire sources and losses through an addition. After this
+change save NRAM4 and keep the full input sequence on restart. The
+[distributed controls](../reports/9kg/protocol.md) cover both a bound
+and a free parent.
 
 New IDs follow input order. The random placement stream uses the saved
 seed, absolute step, particle ID and trial number. If sites clash the

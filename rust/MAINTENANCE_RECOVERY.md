@@ -286,6 +286,17 @@ tail target/pbs/336508.bcm11/job.log
 的 I05 追加和变速，然后推进剩余模块。下一轮验收纳入 9jx、9jz、9ka、
 9kc 至 9ke，#308 的修正仅更改 9kc 的球内一行。继续保留 #98、#102 的顺序。
 
+22:53 CST，`3822f901672272ba80b310f2129b07de9c40e0df` 为 #309 修复，
+`f6dbb38f` 为五份测试证据。执行
+`python3 -B rust/reports/9kf/check.py | diff -u rust/reports/9kf/summary.tsv -`，
+按[重放说明](TESTING.md#introducing-turnover-on-a-rigid-addition)
+核对 341358 的 `parents.tsv`、`combined.tsv` 和 `combined_components.tsv`。
+9kg 回放驱动为 `36c6c79c`，先提交原始三表和终态日志再捕获分片。
+[9js](reports/9js/queue.tsv) 已交全部 355 项，最后平面组为 341148，仍需完整复核和 Git 重放。
+336508 正在继续四条原始历史，已取得 167 个额外索引，按 9jq 的协议做下一次快照。
+用 `git log -1 --format=%H`、`git status --short --branch` 和 `qstat -u fengs` 更新本节状态，
+继续 [9kh](reports/9kh/protocol.md)。保留所有早期失败判定。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

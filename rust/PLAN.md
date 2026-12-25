@@ -201,8 +201,10 @@ cover two and three sources and ordered assignments of IDs. Preserve
 the first 24 spherical comparisons, then use [9ke](reports/9ke/README.md)
 for the verified #308 release correction. Retain the single-source
 and implicit controls and [9kd](reports/9kd/README.md) on the next
-common revision. Test additions that introduce sources and sinks to
-a fixed assembly in [9kf](reports/9kf/protocol.md). Continue the
+common revision. [9kf](reports/9kf/README.md) introduces sources and
+losses to fixed systems, including the #309 correction. Retain the
+[distributed prefixes](reports/9kg/protocol.md) and proceed to
+[additions after births](reports/9kh/protocol.md). Continue the
 original four #222 histories. The [second snapshot](reports/9jq/second/README.md)
 covers 111 new indices including the 54 from the first one.
 Keep I05, M09, R01, R11, P01,
