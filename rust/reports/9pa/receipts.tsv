@@ -285,15 +285,15 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 348984	9ic_planar_a	F	capybara	0	00:25:00	00:01:50	4	Fri Dec 25 08:21:31 2026	Fri Dec 25 08:23:26 2026
 348985	site_switch_surface_contacts_g2	F	zeke	0	00:30:00	00:04:30	2	Fri Dec 25 08:21:38 2026	Fri Dec 25 08:26:13 2026
 348986	9ic_planar_b	F	craven	0	00:25:00	00:01:49	4	Fri Dec 25 08:21:45 2026	Fri Dec 25 08:23:39 2026
-348987	site_switch_surface_contacts_g3	R	craven	-	00:30:00	00:05:02	2	Fri Dec 25 08:21:53 2026	-
+348987	site_switch_surface_contacts_g3	F	craven	0	00:30:00	00:09:24	2	Fri Dec 25 08:21:53 2026	Fri Dec 25 08:31:22 2026
 348988	9ic_planar_ab	F	craven	0	00:25:00	00:01:56	4	Fri Dec 25 08:21:59 2026	Fri Dec 25 08:24:00 2026
 348990	9iq_control	F	capybara	0	00:25:00	00:00:50	4	Fri Dec 25 08:22:44 2026	Fri Dec 25 08:23:40 2026
 348991	site_switch_surface_contacts_g4	F	zeke	1	00:30:00	00:02:59	2	Fri Dec 25 08:22:53 2026	Fri Dec 25 08:25:57 2026
 348992	9il_immediate	F	capybara	0	01:00:00	00:01:23	4	Fri Dec 25 08:22:58 2026	Fri Dec 25 08:24:26 2026
 348994	site_switch_surface_prefix	F	capybara	1	00:30:00	00:01:40	2	Fri Dec 25 08:23:04 2026	Fri Dec 25 08:24:48 2026
-348995	9io_box	R	capybara	-	00:25:00	00:03:44	4	Fri Dec 25 08:23:09 2026	-
+348995	9io_box	F	capybara	0	00:25:00	00:04:15	4	Fri Dec 25 08:23:09 2026	Fri Dec 25 08:27:28 2026
 348996	site_switch_surface_prefix_reference	F	zeke	0	00:30:00	00:01:05	2	Fri Dec 25 08:23:14 2026	Fri Dec 25 08:24:23 2026
-348997	9io_sphere	R	capybara	-	00:25:00	00:03:33	4	Fri Dec 25 08:23:20 2026	-
+348997	9io_sphere	F	capybara	0	00:25:00	00:04:11	4	Fri Dec 25 08:23:20 2026	Fri Dec 25 08:27:35 2026
 348998	site_switch_surface_cluster_plain	F	capybara	1	00:30:00	00:01:12	2	Fri Dec 25 08:23:28 2026	Fri Dec 25 08:24:44 2026
 349000	9iq_replay	F	capybara	0	00:25:00	00:00:34	4	Fri Dec 25 08:23:37 2026	Fri Dec 25 08:24:15 2026
 349001	site_switch_surface_cluster_reference	F	craven	0	00:30:00	00:01:19	2	Fri Dec 25 08:23:44 2026	Fri Dec 25 08:25:06 2026
@@ -313,10 +313,58 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 349018	site_switch_surface_capacity_single_small	F	craven	0	00:30:00	00:00:32	2	Fri Dec 25 08:25:36 2026	Fri Dec 25 08:26:15 2026
 349019	9iw_review_archive	F	craven	0	00:25:00	00:00:50	4	Fri Dec 25 08:25:41 2026	Fri Dec 25 08:26:38 2026
 349021	site_switch_surface_capacity_turnover	F	capybara	0	00:30:00	00:00:45	2	Fri Dec 25 08:25:47 2026	Fri Dec 25 08:26:36 2026
-349023	9ix_rates	R	capybara	-	00:25:00	00:01:00	4	Fri Dec 25 08:25:53 2026	-
+349023	9ix_rates	F	capybara	0	00:25:00	00:01:35	4	Fri Dec 25 08:25:53 2026	Fri Dec 25 08:27:32 2026
 349025	site_switch_surface_capacity_single_turnover	F	craven	0	00:30:00	00:00:37	2	Fri Dec 25 08:26:06 2026	Fri Dec 25 08:26:48 2026
-349026	9ix_review_archive	R	craven	-	00:25:00	00:00:42	4	Fri Dec 25 08:26:13 2026	-
+349026	9ix_review_archive	F	craven	0	00:25:00	00:00:52	4	Fri Dec 25 08:26:13 2026	Fri Dec 25 08:27:10 2026
 349027	site_switch_surface_capacity_placement	F	zeke	0	00:30:00	00:00:38	2	Fri Dec 25 08:26:21 2026	Fri Dec 25 08:27:04 2026
-349028	9ji_merged	R	capybara	-	00:25:00	00:00:26	4	Fri Dec 25 08:26:27 2026	-
-349029	site_switch_surface_capacity_single_placement	R	zeke	-	00:30:00	00:00:27	2	Fri Dec 25 08:26:33 2026	-
-349030	9ji_review_replay	R	craven	-	00:25:00	00:00:10	4	Fri Dec 25 08:26:45 2026	-
+349028	9ji_merged	F	capybara	0	00:25:00	00:01:53	4	Fri Dec 25 08:26:27 2026	Fri Dec 25 08:28:26 2026
+349029	site_switch_surface_capacity_single_placement	F	zeke	0	00:30:00	00:00:32	2	Fri Dec 25 08:26:33 2026	Fri Dec 25 08:27:10 2026
+349030	9ji_review_replay	F	craven	0	00:25:00	00:00:56	4	Fri Dec 25 08:26:45 2026	Fri Dec 25 08:27:46 2026
+349032	9jn_catalytic	F	craven	0	00:25:00	00:02:29	4	Fri Dec 25 08:27:29 2026	Fri Dec 25 08:30:02 2026
+349033	continuation	F	zeke	0	00:40:00	00:00:38	4	Fri Dec 25 08:27:37 2026	Fri Dec 25 08:28:18 2026
+349034	9jn_review_one	F	capybara	0	00:25:00	00:00:45	4	Fri Dec 25 08:27:44 2026	Fri Dec 25 08:28:34 2026
+349035	consumers	F	capybara	0	00:08:00	00:00:05	2	Fri Dec 25 08:27:51 2026	Fri Dec 25 08:27:59 2026
+349036	9jn_review_two	F	craven	0	00:25:00	00:00:40	4	Fri Dec 25 08:27:59 2026	Fri Dec 25 08:28:43 2026
+349037	gui_exchange_forms	F	capybara	0	00:15:00	00:00:37	2	Fri Dec 25 08:28:04 2026	Fri Dec 25 08:28:46 2026
+349038	9jn_review_catalytic	F	capybara	0	00:25:00	00:01:13	4	Fri Dec 25 08:28:12 2026	Fri Dec 25 08:29:31 2026
+349039	plane_replay	F	craven	0	00:20:00	00:01:09	2	Fri Dec 25 08:28:17 2026	Fri Dec 25 08:29:32 2026
+349040	9jp_review_mixed_corrected	F	capybara	0	00:25:00	00:01:35	4	Fri Dec 25 08:28:22 2026	Fri Dec 25 08:30:03 2026
+349041	sphere_population_distinct	F	zeke	0	00:20:00	00:00:43	2	Fri Dec 25 08:28:31 2026	Fri Dec 25 08:29:19 2026
+349042	9jr_review_replay	F	capybara	0	00:25:00	00:02:36	4	Fri Dec 25 08:28:39 2026	Fri Dec 25 08:31:19 2026
+349043	sphere_population_plain	F	zeke	0	00:20:00	00:00:38	2	Fri Dec 25 08:28:46 2026	Fri Dec 25 08:29:29 2026
+349044	9ka_many	R	craven	-	00:25:00	00:04:03	4	Fri Dec 25 08:28:53 2026	-
+349045	sphere_population_shared	F	zeke	0	00:20:00	00:00:44	2	Fri Dec 25 08:29:02 2026	Fri Dec 25 08:29:51 2026
+349046	9kd_sources	R	capybara	-	00:25:00	00:03:51	4	Fri Dec 25 08:29:12 2026	-
+349047	sphere_population_overlap	F	capybara	0	00:20:00	00:00:57	2	Fri Dec 25 08:29:21 2026	Fri Dec 25 08:30:22 2026
+349048	9kg_introduced	R	craven	-	00:25:00	00:03:24	4	Fri Dec 25 08:29:32 2026	-
+349049	sphere_population_all	F	zeke	0	00:20:00	00:00:42	2	Fri Dec 25 08:29:39 2026	Fri Dec 25 08:30:26 2026
+349050	9ki_batches	F	capybara	0	00:25:00	00:01:53	4	Fri Dec 25 08:29:46 2026	Fri Dec 25 08:31:43 2026
+349051	sphere_population_birth	F	zeke	0	00:20:00	00:00:33	2	Fri Dec 25 08:29:51 2026	Fri Dec 25 08:30:26 2026
+349052	9kv_regions	F	capybara	0	00:25:00	00:01:44	4	Fri Dec 25 08:29:58 2026	Fri Dec 25 08:31:47 2026
+349053	dual_reverse_distinct	F	zeke	0	00:20:00	00:00:20	2	Fri Dec 25 08:30:04 2026	Fri Dec 25 08:30:26 2026
+349054	9kz_compact	F	craven	0	00:25:00	00:01:48	4	Fri Dec 25 08:30:14 2026	Fri Dec 25 08:32:07 2026
+349055	dual_reverse_shared	F	zeke	0	00:20:00	00:00:19	2	Fri Dec 25 08:30:24 2026	Fri Dec 25 08:30:49 2026
+349057	9kz_full	F	capybara	0	00:25:00	00:01:52	4	Fri Dec 25 08:30:32 2026	Fri Dec 25 08:32:30 2026
+349059	dual_reverse_plain	F	zeke	0	00:20:00	00:00:19	2	Fri Dec 25 08:30:41 2026	Fri Dec 25 08:31:05 2026
+349061	9lb_replay_compact	F	capybara	0	00:25:00	00:01:47	4	Fri Dec 25 08:31:02 2026	Fri Dec 25 08:32:55 2026
+349062	downstream	F	zeke	0	00:15:00	00:00:02	1	Fri Dec 25 08:31:08 2026	Fri Dec 25 08:31:15 2026
+349063	9lb_replay_full	R	craven	-	00:25:00	00:01:43	4	Fri Dec 25 08:31:13 2026	-
+349064	history_compare_join	R	zeke	-	00:20:00	00:01:46	4	Fri Dec 25 08:31:22 2026	-
+349065	9lk_edited	F	capybara	0	00:25:00	00:00:49	4	Fri Dec 25 08:31:30 2026	Fri Dec 25 08:32:24 2026
+349066	dual_middle_distinct	F	zeke	0	00:20:00	00:00:18	2	Fri Dec 25 08:31:38 2026	Fri Dec 25 08:32:02 2026
+349067	9ll_transfer	F	capybara	0	01:00:00	00:01:08	4	Fri Dec 25 08:31:47 2026	Fri Dec 25 08:33:00 2026
+349068	dual_middle_shared	R	zeke	-	00:20:00	00:01:14	2	Fri Dec 25 08:31:54 2026	-
+349069	9lt_plane_multi	R	capybara	-	00:35:00	00:01:04	4	Fri Dec 25 08:31:59 2026	-
+349070	dual_middle_plain	R	zeke	-	00:20:00	00:01:06	2	Fri Dec 25 08:32:02 2026	-
+349071	9lt_passages	R	capybara	-	00:35:00	00:00:54	4	Fri Dec 25 08:32:09 2026	-
+349072	dual_after_distinct	R	craven	-	00:20:00	00:00:43	2	Fri Dec 25 08:32:13 2026	-
+349073	9lv_slow	R	craven	-	00:25:00	00:00:39	4	Fri Dec 25 08:32:17 2026	-
+349074	dual_after_shared	R	zeke	-	00:20:00	00:00:46	2	Fri Dec 25 08:32:22 2026	-
+349075	9lv_stop	R	capybara	-	00:25:00	00:00:36	4	Fri Dec 25 08:32:27 2026	-
+349076	dual_after_plain	R	zeke	-	00:20:00	00:00:36	2	Fri Dec 25 08:32:32 2026	-
+349077	9lw_localization	R	capybara	-	01:00:00	00:00:28	4	Fri Dec 25 08:32:35 2026	-
+349078	body_sites_bulk_reverse	E	capybara	0	00:10:00	00:00:31	2	Fri Dec 25 08:32:40 2026	-
+349079	9ma_review_slow	R	craven	-	00:25:00	00:00:10	4	Fri Dec 25 08:32:46 2026	-
+349080	body_sites_dual_reverse	R	capybara	-	00:10:00	00:00:14	2	Fri Dec 25 08:32:49 2026	-
+349081	9ma_review_stop	R	capybara	-	00:25:00	00:00:10	4	Fri Dec 25 08:32:52 2026	-
+349082	body_sites_anchor_reverse	R	zeke	-	00:10:00	00:00:10	2	Fri Dec 25 08:32:58 2026	-
