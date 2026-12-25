@@ -1560,6 +1560,21 @@ impl Simulation<'_> {
             if !frozen[x] && !frozen[y] {
                 return true;
             }
+            // A planar conversion leaves both sites free. The original
+            // neighbor list keys its weight by site pair, so a catalyst
+            // acting on the new substrate can consume the previous
+            // encounter on its next visit (#362, #363).
+            if self.model.state_plane()
+                && [x, y].into_iter().any(|i| {
+                    trial.particles[i].kind == 0
+                        && self.particles[i].states != trial.particles[i].states
+                })
+                && rule
+                    .lookup(&trial, key)
+                    .is_some_and(|p| p.plane_target.is_some() && p.can_bind())
+            {
+                return true;
+            }
             if bulk {
                 return trial.partner(a).is_none()
                     && trial.partner(b).is_none()

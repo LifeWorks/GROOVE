@@ -1129,8 +1129,20 @@ fn one_catalyst_can_convert_two_successive_substrates() {
         (None, false),
     ] {
         let tmp = one_catalyst_path(label, plane_first);
-        let model = load(&tmp, &[]);
+        let expr = if plane_first {
+            "pip2(head~P) + syn(pi) -> pip2(head~Q) + syn(pi)"
+        } else {
+            "syn(pi) + pip2(head~P) -> syn(pi) + pip2(head~Q)"
+        };
+        let hold = write(&tmp, "pause", &format!("{expr}\nonRate3Dka = 0"));
+        let go = write(&tmp, "go", &format!("{expr}\nonRate3Dka = 1e7"));
         let cut = start(&tmp, 1);
+        // The original trajectory remains in P after the first encounter.
+        // A disabled second channel retires that contact before resuming.
+        let original = load(&tmp, &[]);
+        let unedited = resume(&original, &cut, &tmp.0.join("unedited"), 10);
+        assert_eq!(unedited.particle_states().next().unwrap().1, [1]);
+        let model = load(&tmp, &[&hold, &go]);
         assert_eq!(last_label(&cut, "pip2P"), 1);
         let next = tmp.0.join("next");
         let run = resume(&model, &cut, &next, 2);
