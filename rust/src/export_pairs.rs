@@ -170,7 +170,62 @@ impl Simulation<'_> {
     }
 }
 
+fn serial_bond_ids(rules: &PairRules) -> Vec<Option<(usize, usize)>> {
+    let mut ids = vec![None; rules.entries.len()];
+    for (product, (channel, reverse)) in rules.serial_bindings().enumerate() {
+        ids[channel] = Some((product, reverse));
+    }
+    ids
+}
+
+// Keep the usual fixed format when it round-trips. Near zero even
+// twenty digits after the decimal point can lose a coordinate bit.
+fn point_center(center: [f64; 3]) -> String {
+    center
+        .map(|x| {
+            let fixed = format!("{x:.20}");
+            if fixed.parse::<f64>() == Ok(x) {
+                fixed
+            } else {
+                format!("{x:.20e}")
+            }
+        })
+        .join(" ")
+}
+
 impl Simulation<'_> {
+    pub(super) fn write_pair_order(
+        &self,
+        out: &mut impl Write,
+        rules: &PairRules,
+    ) -> io::Result<()> {
+        let edges = &self.complexes.dynamic_bonds;
+        if edges.len() < 2 || rules.serial_products() < 2 {
+            return Ok(());
+        }
+        let ids = serial_bond_ids(rules);
+        let products: Vec<_> = edges
+            .iter()
+            .map(|&(a, b)| {
+                let channel = rules
+                    .index(
+                        &self.particles[self.slot(a.particle)],
+                        &self.particles[self.slot(b.particle)],
+                    )
+                    .expect("validated bond");
+                ids[channel].expect("binding product").0
+            })
+            .collect();
+        // Without a marker the reader concatenates pools in product order.
+        if !products.is_sorted() {
+            write!(out, " PB1 {}", products.len())?;
+            for id in products {
+                write!(out, " {id}")?;
+            }
+        }
+        Ok(())
+    }
+
     pub(super) fn cpp_pair_points(
         &self,
         out: &mut impl Write,
@@ -181,10 +236,7 @@ impl Simulation<'_> {
         let offsets = self.model.serial_state_offsets();
         let n = self.population();
         let mut pools = vec![Vec::new(); species + rules.serial_products()];
-        let mut ids = vec![None; rules.entries.len()];
-        for (product, (channel, reverse)) in rules.serial_bindings().enumerate() {
-            ids[channel] = Some((product, reverse));
-        }
+        let ids = serial_bond_ids(rules);
         let mut bonds = vec![None; n];
         // The C++ sampler stores the first reactant of each bond in a
         // product-specific list. Never rebuild this from sorted links().
@@ -235,7 +287,8 @@ impl Simulation<'_> {
                 u8::from(t.planar),
                 u8::from(t.fiber)
             )?;
-            vector(out, p.center)?;
+            let center = point_center(p.center);
+            writeln!(out, "{center}")?;
             let state = p.states[0];
             let label = t.sites[0].states.get(state).map_or("\0", String::as_str);
             if let Some((j, rule)) = bonds[i] {
@@ -246,7 +299,7 @@ impl Simulation<'_> {
                     "0\n1 0\n1 {j}\n1\n{} 0 {k} {state} {label} 1",
                     species + product
                 )?;
-                vector(out, p.center)?;
+                writeln!(out, "{center}")?;
                 writeln!(out, "{j} 0 {reverse}")?;
             } else {
                 writeln!(
@@ -254,7 +307,7 @@ impl Simulation<'_> {
                     "1 0\n0\n0\n1\n{} 0 {k} {state} {label} 0",
                     offsets[k] + state
                 )?;
-                vector(out, p.center)?;
+                writeln!(out, "{center}")?;
             }
             self.cpp_encounters(out, i)?;
         }
@@ -326,5 +379,25 @@ impl Simulation<'_> {
             writeln!(out)?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::point_center;
+
+    #[test]
+    fn retain_small_point_centers_without_changing_exact_fixed_fields() {
+        let z = -0.000010694227132956868;
+        let text = point_center([0., 1., z]);
+        assert!(text.starts_with("0.00000000000000000000 1.00000000000000000000 "));
+        assert_eq!(
+            text.split_whitespace()
+                .next_back()
+                .unwrap()
+                .parse::<f64>()
+                .unwrap(),
+            z
+        );
     }
 }

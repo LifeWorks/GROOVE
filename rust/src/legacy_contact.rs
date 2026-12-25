@@ -294,13 +294,26 @@ pub(super) struct Origin {
     writer: Option<u64>,
     history: Option<u64>,
     pub channels: Option<Vec<usize>>,
+    pub products: Option<Vec<usize>>,
 }
 
 impl Origin {
     pub(super) fn read(row: &str, requested: Option<u64>, contact: bool) -> Result<Self> {
+        let (row, products) = if let Some((head, order)) = row.split_once(" PB1 ") {
+            let mut fields = order.split_whitespace();
+            let count = super::index(fields.next().ok_or("missing PB1 bond count")?)?;
+            let ids = fields.map(super::index).collect::<Result<Vec<_>>>()?;
+            if count != ids.len() || count < 2 {
+                return Err("invalid PB1 bond count".into());
+            }
+            (head, Some(ids))
+        } else {
+            (row, None)
+        };
         let Some((_, tail)) = row.split_once(" PC1 ") else {
             return Ok(Self {
                 writer: requested,
+                products,
                 ..Self::default()
             });
         };
@@ -324,6 +337,7 @@ impl Origin {
             writer: Some(writer),
             history: Some(history),
             channels: Some(channels),
+            products,
         })
     }
 

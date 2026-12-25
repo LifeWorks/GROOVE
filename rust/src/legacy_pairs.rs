@@ -676,7 +676,13 @@ impl Points {
         Ok(())
     }
 
-    fn bonds(&self, mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<Complexes> {
+    fn bonds(
+        &self,
+        mut rows: Rows<'_>,
+        model: &Model,
+        rules: &PairRules,
+        order: Option<&[usize]>,
+    ) -> Result<Complexes> {
         let types = model.serial_species_count();
         let bindings: Vec<_> = rules.serial_bindings().collect();
         let n = types + bindings.len();
@@ -684,6 +690,7 @@ impl Points {
             return Err("C++ bond list count mismatch".into());
         }
         let mut edges = Vec::new();
+        let mut pools = Vec::new();
         let mut seen = vec![false; self.slots.len()];
         for species in 0..n {
             let size = index(rows.row()?)?;
@@ -694,6 +701,9 @@ impl Points {
                 .collect::<Result<Vec<_>>>()?;
             if members.len() != size || (species < types && size != 0) {
                 return Err("invalid C++ bond list size".into());
+            }
+            if species >= types && order.is_some() {
+                pools.push(edges.len()..edges.len() + size);
             }
             for i in members {
                 let (j, rule) = self
@@ -724,6 +734,23 @@ impl Points {
             .any(|(s, found)| s.bond.is_some() != found)
         {
             return Err("incomplete C++ bond list".into());
+        }
+        if let Some(order) = order {
+            if order.len() != edges.len() {
+                return Err("PB1 length differs from occupied pools".into());
+            }
+            // The pools retain the serial sampler's within-product order.
+            // Consume the next edge of each product in the saved sequence.
+            edges = order
+                .iter()
+                .map(|&id| {
+                    let index = pools
+                        .get_mut(id)
+                        .and_then(Iterator::next)
+                        .ok_or("PB1 product absent from bond pools")?;
+                    Ok(edges[index])
+                })
+                .collect::<Result<Vec<_>>>()?;
         }
         Complexes::build(model, &self.particles, edges)
     }
@@ -1013,7 +1040,7 @@ pub(super) fn import<'a>(
         iteration == 1 && metadata.is_none(),
     )?;
     points.groups(groups, model, iteration, &mut transitions)?;
-    let complexes = points.bonds(lists, model, rules)?;
+    let complexes = points.bonds(lists, model, rules, origin.products.as_deref())?;
     // An immediate export can contain the new rates and the preceding
     // step's survival data. All records must match one complete rate set.
     let mut history = points.history(source, origin.channels.as_deref());

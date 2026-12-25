@@ -1477,3 +1477,62 @@ fn binding_after_a_conversion_uses_separate_product_and_reverse_ids() {
         assert!(checked, "missing bound case {case} {off:?}");
     }
 }
+
+#[test]
+fn interleaved_dimer_pools_retain_the_original_point_bond_sequence() {
+    let dir = points("state/reverse");
+    let template = fs::read_to_string(dir.0.join("A.mol")).unwrap();
+    for kind in ["C", "D", "E", "F"] {
+        fs::write(
+            dir.0.join(format!("{kind}.mol")),
+            template.replace("Name = A", &format!("Name = {kind}")),
+        )
+        .unwrap();
+    }
+    dir.replace(
+        "short.inp",
+        "end molecules",
+        "C : 1\nD : 1\nE : 1\nF : 1\nend molecules",
+    );
+    dir.replace("short.inp","start reactions",
+        "start reactions\nC(s)+D(s)<->C(s!1).D(s!1)\nobserveLabel=bonds\nonRate3Dka=988.19\noffRatekb=1000000\nsigma=2");
+    dir.replace("short.inp","end reactions",
+        "observeLabel=net\nE(s)+F(s)<->E(s!1).F(s!1)\nobserveLabel=pairs\nonRate3Dka=988.19\noffRatekb=1000000\nsigma=2\nend reactions");
+    let coords = dir.0.join("coords");
+    fs::write(
+        &coords,
+        "ATOM      1 COM    A     1      -1.000   0.000   0.000\n\
+        ATOM      2 COM    B     2       1.000   0.000   0.000\n\
+        ATOM      3 COM    C     3       9.000   0.000   0.000\n\
+        ATOM      4 COM    D     4      11.000   0.000   0.000\n\
+        ATOM      5 COM    E     5     -11.000   0.000   0.000\n\
+        ATOM      6 COM    F     6      -9.000   0.000   0.000\n",
+    )
+    .unwrap();
+    let model = Model::load(dir.input())
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+    let mut sim = Simulation::with_coordinates(&model, 3, &coords).unwrap();
+    let folder = dir.0.join("both");
+    sim.run_to_with_cpp(4, &folder).unwrap();
+    let path = folder.join("restart.dat");
+    let rng = folder.join("rng_state");
+    let mut loaded = Simulation::import_cpp_with_rng(&model, &path, &rng).unwrap();
+    assert_eq!(sim.snapshot(), loaded.snapshot());
+    let original = fs::read_to_string(&path).unwrap();
+    assert!(original.contains(" PB1 2 1 0\n"));
+    for bad in [" PB1 3 1 0", " PB1 2 2 0", " PB1 2 1 1", " PB1 2 0 0"] {
+        fs::write(&path, original.replace(" PB1 2 1 0", bad)).unwrap();
+        assert!(Simulation::import_cpp_with_rng(&model, &path, &rng).is_err());
+    }
+    fs::write(&path, original.replace(" PB1 2 1 0", "")).unwrap();
+    let plain = Simulation::import_cpp_with_rng(&model, &path, &rng).unwrap();
+    assert_ne!(sim.snapshot(), plain.snapshot());
+    assert!(sim.links().eq(plain.links()));
+    for _ in 4..10 {
+        loaded.step().unwrap();
+        sim.step().unwrap();
+        assert_eq!(sim.snapshot(), loaded.snapshot());
+    }
+}

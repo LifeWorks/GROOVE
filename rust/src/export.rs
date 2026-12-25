@@ -332,8 +332,11 @@ impl Simulation<'_> {
         // cutoff row accepts a trailing writer and contact source (#236).
         if m.compartment.is_some() {
             self.write_rate_source(out)?;
-        } else if let Some(rules) = m.rules.pair.as_ref().filter(|r| r.contact_switches()) {
-            self.write_contact_source(out, rules)?;
+        } else if let Some(rules) = &m.rules.pair {
+            if rules.contact_switches() {
+                self.write_contact_source(out, rules)?;
+            }
+            self.write_pair_order(out, rules)?;
         }
         writeln!(out)?;
         writeln!(
