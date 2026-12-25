@@ -1,0 +1,22 @@
+Review 51a2f4d8a5ad4af642f0895f79126887a2756d93 9kq partial
+n100
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.332s
+
+OK
+0e94f674bb970bbbe1104bd624882addc7907991 385 planned jobs
+Review 344144 9ka_review_replay ['exit'] tests 0 0
+Review 344262 9jn_two ['turnover_components.tsv'] tests 0 0
+Review 345097 site_switch_rigid_rates ['rigid_rates.tsv'] tests 0 0
+Review 345118 site_switch_rigid_sequence ['rigid_sequence.tsv'] tests 0 0
+Review 345215 point_workers_rigid_edits ['rigid_workers.tsv'] tests 0 0
+Review 345376 point_workers_rigid_rates_turnover ['exit', 'rate_workers.tsv'] tests 0 0
+209 finished, 344 tables, 6 changed outcomes, 3 nonzero receipts
+72 new or updated tables, 5 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+344034 reactive scaling, 420 profile rows
+343855 rigid profile verified, 4 raw tables, 12 series
+343948 balance profile verified, 3 raw tables, 10 series
+exit=0
