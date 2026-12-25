@@ -1070,7 +1070,7 @@ fn serial_plane_pose_keeps_the_absolute_sites_at_both_encounters() {
 }
 
 #[test]
-fn plane_paths_can_branch_after_an_addition_but_cannot_merge_distinct_histories() {
+fn plane_paths_can_branch_and_rejoin_after_an_addition() {
     let tmp = state_plane::prepare("switch");
     tmp.replace("pip2.mol", "head~U~P", "head~U~P~Q~R");
     let add = add_catalysts(&tmp, &[("alt", "aQ"), ("next", "bR")]);
@@ -1094,8 +1094,13 @@ fn plane_paths_can_branch_after_an_addition_but_cannot_merge_distinct_histories(
         "next(pi) + pip2(head~P) -> next(pi) + pip2(head~R)",
         "next(pi) + pip2(head~U) -> next(pi) + pip2(head~Q)",
     );
-    let result = Model::load_with_add(tmp.input(), add);
-    assert!(matches!(result, Err(e) if e.contains("ambiguous plane conversion history")));
+    let joined = load(&tmp, &[&add]);
+    let merged = tmp.0.join("merge");
+    let sim = resume(&joined, &cut, &merged, 1);
+    assert_eq!(sim.particle_states().next().unwrap().1, [1]);
+    assert_eq!(last_label(&merged, "pip2P"), 1);
+    assert_eq!(last_label(&merged, "aQ"), 0);
+    assert_eq!(last_label(&merged, "bR"), 0);
 }
 
 fn one_catalyst_path(label: Option<&str>, plane_first: bool) -> Temp {
@@ -1735,4 +1740,114 @@ fn one_catalyst_recovers_the_incoming_edge_before_a_common_next_conversion() {
     for (label, n) in [("fromR", 1), ("pip2P", 0), ("afterP", 1)] {
         assert_eq!(last_label(&end, label), n);
     }
+}
+
+fn forked_plane(direct: bool, shared: bool, reverse_order: bool) -> Temp {
+    let via = if shared { "pip2P" } else { "viaP" };
+    let shortcut = if shared { "pip2P" } else { "shortcut" };
+    let tmp = if direct {
+        terminal_case("alt", Some(shortcut))
+    } else {
+        let t = cascade_case(Some(via));
+        cascade_contacts(&t);
+        t
+    };
+    let text = fs::read_to_string(tmp.input()).unwrap();
+    let from = text.find("alt(pi) + pip2(head~").unwrap();
+    let to = from + text[from..].find("### SYN - AP2 ###").unwrap();
+    let original = &text[from..to];
+    let extra = if direct {
+        original.replace("head~U", "head~P").replace(shortcut, via)
+    } else {
+        // Suppress the shortcut so the closer catalyst cannot win the
+        // first step. It is still a possible route in the model graph.
+        original
+            .replace("head~P", "head~U")
+            .replace(via, shortcut)
+            .replace("onRate3Dka = 10000000", "onRate3Dka = 0")
+    };
+    let combined = if reverse_order {
+        format!("{extra}{original}")
+    } else {
+        format!("{original}{extra}")
+    };
+    fs::write(
+        tmp.input(),
+        format!("{}{combined}{}", &text[..from], &text[to..]),
+    )
+    .unwrap();
+    tmp
+}
+
+#[test]
+fn the_same_plane_substrate_can_reach_one_product_directly_or_through_a_second_state() {
+    for direct in [false, true] {
+        for shared in [false, true] {
+            for reverse_order in [false, true] {
+                let tmp = forked_plane(direct, shared, reverse_order);
+                let model = load(&tmp, &[]);
+                let first = start(&tmp, 1);
+                let second = tmp.0.join("second");
+                let run = resume(&model, &first, &second, 2);
+                assert_eq!(run.particle_states().next().unwrap().1, [2]);
+                assert_eq!(run.association_count(), 0);
+                if shared {
+                    assert_eq!(last_label(&second, "pip2P"), if direct { 1 } else { 2 });
+                } else {
+                    assert_eq!(last_label(&second, "pip2P"), i64::from(!direct));
+                    assert_eq!(last_label(&second, "viaP"), i64::from(!direct));
+                    assert_eq!(last_label(&second, "shortcut"), i64::from(direct));
+                }
+                let tail = resume(&model, &second, &tmp.0.join("tail"), 10);
+                let full = resume(&model, &first, &tmp.0.join("full"), 10);
+                assert!(tail.snapshot() == full.snapshot());
+            }
+        }
+    }
+}
+
+#[test]
+fn one_step_is_too_early_to_report_both_legs_of_the_plane_detour() {
+    let tmp = forked_plane(true, false, false);
+    let model = load(&tmp, &[]);
+    let first = start(&tmp, 1);
+    let file = first.join("restart.dat");
+    let original = fs::read_to_string(&file).unwrap();
+    let changed = original
+        .replace("pip2P 0\n", "pip2P 1\n")
+        .replace("viaP 0\n", "viaP 1\n")
+        .replace("shortcut 1\n", "shortcut 0\n");
+    assert_ne!(original, changed);
+    fs::write(&file, changed).unwrap();
+    let result = Simulation::import_cpp_with_rng(&model, &file, first.join("rng_state"));
+    assert!(matches!(result, Err(e) if e.contains("inconsistent plane conversion counts")));
+}
+
+#[test]
+fn a_third_plane_route_requires_another_independent_count() {
+    let tmp = state_plane::prepare("switch");
+    tmp.replace("pip2.mol", "head~U~P", "head~U~P~Q~R");
+    let add = add_catalysts(
+        &tmp,
+        &[
+            ("alt", "viaP"),
+            ("direct", "shortcut"),
+            ("out", "viaR"),
+            ("finish", "last"),
+        ],
+    );
+    for (name, start, end) in [
+        ("alt", "P", "Q"),
+        ("direct", "U", "Q"),
+        ("out", "U", "R"),
+        ("finish", "R", "Q"),
+    ] {
+        tmp.replace(
+            "alt.add",
+            &CHANGE.replace("syn(", &format!("{name}(")),
+            &format!("{name}(pi) + pip2(head~{start}) -> {name}(pi) + pip2(head~{end})"),
+        );
+    }
+    let result = Model::load_with_add(tmp.input(), add);
+    assert!(matches!(result, Err(e) if e.contains("more than two routes to a plane state")));
 }

@@ -35,15 +35,27 @@ impl crate::Simulation<'_> {
                 self.next_id,
             );
         }
+        self.validate_plane_sources(&Default::default())
+    }
+
+    /// A stock writer can retain a consumed contact. Where two routes
+    /// meet, constrain the count assignment to its actual substrate.
+    pub(crate) fn validate_plane_sources(
+        &self,
+        sources: &std::collections::BTreeMap<ParticleId, usize>,
+    ) -> Result<()> {
         let assembly = self.model.assembly.as_ref().unwrap();
         let paths = assembly.plane_paths(&self.model.templates[0])?;
         let mut visits = vec![0u128; paths.edges];
-        let mut turns = 0;
+        let mut alternatives = 0;
+        let mut required = 0;
         for p in self.particles.iter().filter(|p| p.kind == 0) {
             let mut state = p.states[0];
             let initial = self.model.templates[0].initial_plane_state(p.id.0)?;
             let mut remaining = self.iteration;
+            let mut fork = false;
             while state != initial {
+                fork |= paths.has_alternative(initial, state);
                 let (before, edge) = paths
                     .previous(initial, state)
                     .ok_or("unreachable plane state")?;
@@ -53,19 +65,38 @@ impl crate::Simulation<'_> {
                 visits[edge] += 1;
                 state = before;
             }
+            if let Some(&source) = sources.get(&p.id) {
+                let [first, other] = paths.predecessors(initial, p.states[0], self.iteration);
+                if other == Some(source) {
+                    required += 1;
+                } else if first != Some(source) {
+                    return Err("unmatched plane conversion substrate".into());
+                }
+                continue;
+            }
             if paths.previous(initial, initial).is_some() {
                 // Each point can use any number of its remaining full
                 // turns. Their sum covers every integer up to this bound.
-                turns += u128::from(remaining / paths.cycle.len() as u64);
+                alternatives += u128::from(remaining / paths.added.len() as u64);
+            } else if fork && remaining >= (paths.added.len() - paths.removed.len()) as u64 {
+                // A shared suffix after the merge has already spent its
+                // steps. Only the unused budget can pay for the detour.
+                alternatives += 1;
             }
+        }
+        for &edge in &paths.removed {
+            visits[edge] -= required;
+        }
+        for &edge in &paths.added {
+            visits[edge] += required;
         }
         if !plane_counts_possible(
             &visits,
             &self.sites.switches,
             &paths.channels,
-            &[],
-            &paths.cycle,
-            turns,
+            &paths.removed,
+            &paths.added,
+            alternatives,
         ) {
             return Err("inconsistent plane conversion counts".into());
         }

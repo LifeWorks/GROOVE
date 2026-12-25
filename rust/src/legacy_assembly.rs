@@ -1200,6 +1200,7 @@ fn prior_compartment_types(
 // conversion leaves no bond, but its two sites still have the projected
 // contact pose. Reconstruct the source only in the validation copy.
 fn prior_plane_conversions(
+    saved: &Simulation<'_>,
     prior: &mut Simulation<'_>,
     old: &History,
     source: &Model,
@@ -1210,7 +1211,17 @@ fn prior_plane_conversions(
     }
     let rules = source.assembly.as_ref().unwrap();
     let paths = rules.plane_paths(&source.templates[0])?;
-    let mut changed = std::collections::BTreeMap::new();
+    let mut changed = BTreeMap::new();
+    let mut selected = BTreeMap::new();
+    let mut unresolved = Vec::new();
+    let mut contacts = BTreeMap::<_, Vec<_>>::new();
+    if !paths.removed.is_empty() {
+        for &key in old.keys() {
+            for end in key {
+                contacts.entry(end.particle).or_default().push(key);
+            }
+        }
+    }
     for &key in old.keys() {
         // A surviving contact with the next catalyst already has the
         // correct reactant state. A consumed contact uses its predecessor.
@@ -1224,13 +1235,76 @@ fn prior_plane_conversions(
                 continue;
             }
             let initial = source.templates[0].initial_plane_state(p.id.0)?;
-            if let Some((before, _)) = paths.previous_at(initial, p.states[0], prior.iteration) {
-                changed.insert(i, p.states[0]);
-                p.states[0] = before;
-            } else if p.states[0] != initial {
-                return Err("unreachable plane state".into());
-            }
+            let target = p.states[0];
+            let [first, alternative] = paths.predecessors(initial, target, prior.iteration);
+            let Some(first) = first else {
+                if target != initial {
+                    return Err("unreachable plane state".into());
+                }
+                continue;
+            };
+            changed.insert(i, target);
+            let Some(second) = alternative else {
+                p.states[0] = first;
+                continue;
+            };
+            // A competing unselected contact can sort before the one
+            // that converted this point. Use all records of this point.
+            let entries = &contacts[&end.particle];
+            let mut inspect = |state| {
+                prior.particles[i].states[0] = state;
+                let mut converted = false;
+                let mut kernels = Vec::new();
+                for &pair in entries {
+                    let rule = rules.lookup(prior, pair)?;
+                    let [a, b] = pair.map(|e| prior.position(e));
+                    let matches = rule.plane_target == Some(target)
+                        && rule.can_bind()
+                        && (distance(a, b) / rule.radius - 1.).abs() <= 1e-7;
+                    converted |= matches;
+                    kernels.push((matches, rule.radius, rule.base_rate()));
+                }
+                converted.then_some(kernels)
+            };
+            let state = match (inspect(first), inspect(second)) {
+                (Some(a), Some(b)) if a == b => {
+                    // Both alternatives consume the same encounter. They
+                    // are indistinguishable here, so leave this choice
+                    // open for the joint count assignment.
+                    prior.particles[i].states[0] = first;
+                    continue;
+                }
+                (Some(_), Some(_)) => {
+                    unresolved.push((i, first, second));
+                    continue;
+                }
+                (Some(_), None) => first,
+                (None, Some(_)) => second,
+                (None, None) => return Err("missing plane conversion contact".into()),
+            };
+            prior.particles[i].states[0] = state;
+            selected.insert(end.particle, state);
         }
+    }
+    if !selected.is_empty() {
+        saved.validate_plane_sources(&selected)?;
+    }
+    // Decide any remaining different kernels only after all uniquely
+    // determined points have contributed their constraints.
+    for (i, first, second) in unresolved {
+        let point = prior.particles[i].id;
+        let mut fits = |state| {
+            selected.insert(point, state);
+            saved.validate_plane_sources(&selected).is_ok()
+        };
+        let state = match (fits(first), fits(second)) {
+            (true, false) => first,
+            (false, true) => second,
+            (false, false) => return Err("inconsistent plane conversion counts".into()),
+            (true, true) => return Err("ambiguous plane conversion contact".into()),
+        };
+        prior.particles[i].states[0] = state;
+        selected.insert(point, state);
     }
     if changed.is_empty() {
         return Ok(());
@@ -1296,7 +1370,7 @@ fn recover_contacts(
     }
     prior_compartment_types(&mut prior, old, slots, source)?;
     prior.complexes = Complexes::build(sim.model, &prior.particles, keep)?;
-    prior_plane_conversions(&mut prior, old, source, &mut frozen)?;
+    prior_plane_conversions(sim, &mut prior, old, source, &mut frozen)?;
     for (&key @ [a, b], &[r, w, survival]) in old {
         if sim.iteration == 0
             || r < 0.

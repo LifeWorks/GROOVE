@@ -306,15 +306,17 @@ impl Simulation<'_> {
         let side = usize::from(current.kinds[0] != 0);
         let point = current.order(self, key)[side];
         let origin = plane.initial_plane_state(point.particle.0).ok()?;
-        let (from, _) = rule.plane_paths(plane).ok()?.previous_at(
-            origin,
-            current.states[side]?,
-            self.iteration,
-        )?;
-        let prior = rule.plane_step_from(current, Some(from))?;
-        let kernel = self.history_kernel(prior, key, d, prior.base_rate()).ok()?;
-        let event = kernel.weighted(r, w).ok()?;
-        ((event.probability() - probability).abs() <= 1e-10).then_some(event)
+        rule.plane_paths(plane)
+            .ok()?
+            .predecessors(origin, current.states[side]?, self.iteration)
+            .into_iter()
+            .flatten()
+            .find_map(|from| {
+                let prior = rule.plane_step_from(current, Some(from))?;
+                let kernel = self.history_kernel(prior, key, d, prior.base_rate()).ok()?;
+                let event = kernel.weighted(r, w).ok()?;
+                ((event.probability() - probability).abs() <= 1e-10).then_some(event)
+            })
     }
 
     pub(crate) fn history_on(&self, product: &Product, key: Key, d: f64) -> Result<Option<f64>> {

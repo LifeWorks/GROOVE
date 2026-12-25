@@ -186,12 +186,16 @@ impl Product {
     }
 }
 
-/// The declared initial state of a point is stable across all writers.
-/// Look up the last edge by that origin as well as the current state.
+/// All writers retain the initial state of a plane point. Follow
+/// predecessors on a shortest path, and keep the alternative where
+/// the two paths meet. Each choice changes the same set of edge counts.
 pub(crate) struct PlanePaths<'a> {
     previous: BTreeMap<(usize, usize), (usize, usize)>,
+    // Source and number of steps needed for the alternative route.
+    other: BTreeMap<(usize, usize), (usize, u64)>,
     pub(crate) edges: usize,
-    pub(crate) cycle: Vec<usize>,
+    pub(crate) removed: Vec<usize>,
+    pub(crate) added: Vec<usize>,
     pub(crate) channels: Vec<(usize, Option<&'a str>)>,
 }
 
@@ -200,18 +204,65 @@ impl PlanePaths<'_> {
         self.previous.get(&(initial, state)).copied()
     }
 
+    pub(crate) fn has_alternative(&self, initial: usize, state: usize) -> bool {
+        self.other.contains_key(&(initial, state))
+    }
+
     // A point at its own start may have just converted back. It can
     // only have done so after at least a full cycle of time steps.
-    pub(crate) fn previous_at(
+    pub(crate) fn predecessors(
         &self,
         initial: usize,
         state: usize,
         elapsed: u64,
-    ) -> Option<(usize, usize)> {
-        if initial == state && elapsed < self.cycle.len() as u64 {
-            return None;
+    ) -> [Option<usize>; 2] {
+        if initial == state && elapsed < self.added.len() as u64 {
+            return [None; 2];
         }
-        self.previous(initial, state)
+        let alt = self.other.get(&(initial, state)).filter(|p| p.1 <= elapsed);
+        [self.previous(initial, state).map(|p| p.0), alt.map(|p| p.0)]
+    }
+
+    fn route(&self, initial: usize, (mut state, edge): (usize, usize)) -> Vec<usize> {
+        let mut route = vec![edge];
+        while state != initial {
+            let (prev, e) = self.previous[&(initial, state)];
+            route.push(e);
+            state = prev;
+        }
+        route.reverse();
+        route
+    }
+
+    fn reach(&mut self, origin: usize, target: usize, via: (usize, usize)) -> Result<()> {
+        let key = (origin, target);
+        let Some(other) = self.previous(origin, target) else {
+            self.previous.insert(key, via);
+            return Ok(());
+        };
+        if self.other.contains_key(&key) {
+            return Err("more than two routes to a plane state".into());
+        }
+        let mut a = (self.route(origin, other), other);
+        let mut b = (self.route(origin, via), via);
+        // Canonical order also handles equal lengths and origins with
+        // different prefixes that arrive at the same fork.
+        if (a.0.len(), &a.0) > (b.0.len(), &b.0) {
+            std::mem::swap(&mut a, &mut b);
+        }
+        let shared = a.0.iter().zip(&b.0).take_while(|(x, y)| x == y).count();
+        let removed = &a.0[shared..];
+        let added = &b.0[shared..];
+        if self.added.is_empty() {
+            self.removed = removed.to_vec();
+            self.added = added.to_vec();
+        } else if self.removed != removed || self.added != added {
+            return Err("multiple independent plane conversion choices".into());
+        }
+        self.previous.insert(key, a.1);
+        let (before, _) = b.1;
+        self.other.insert(key, (before, b.0.len() as u64));
+        Ok(())
     }
 }
 
@@ -237,8 +288,8 @@ impl Assembly {
     }
 
     /// A particle can have multiple possible routes to different products.
-    /// Convergence is unambiguous when its initial state selects a single
-    /// route. Multiple catalysts acting on one edge share a visit count.
+    /// A single shared fork may rejoin at a later state. Multiple
+    /// catalysts acting on one edge share a visit count.
     pub(crate) fn plane_paths(&self, plane: &Template) -> Result<PlanePaths<'_>> {
         let states = plane.sites[0].states.len();
         let mut outgoing = vec![BTreeMap::new(); states];
@@ -310,36 +361,36 @@ impl Assembly {
                 return Err("unreachable plane conversion substrate".into());
             }
         }
-        let mut previous = BTreeMap::new();
+        let mut paths = PlanePaths {
+            previous: BTreeMap::new(),
+            other: BTreeMap::new(),
+            edges,
+            removed: Vec::new(),
+            added: cycle,
+            channels,
+        };
         for (origin, enabled) in origins.into_iter().enumerate() {
             if !enabled {
                 continue;
             }
             if incoming[origin] != 0 {
                 let mut state = origin;
-                for _ in &cycle {
+                for _ in &paths.added {
                     let (&next, &edge) = outgoing[state].first_key_value().unwrap();
-                    previous.insert((origin, next), (state, edge));
+                    paths.previous.insert((origin, next), (state, edge));
                     state = next;
                 }
                 continue;
             }
             for &start in &order {
-                if start != origin && !previous.contains_key(&(origin, start)) {
+                if start != origin && !paths.previous.contains_key(&(origin, start)) {
                     continue;
                 }
                 for (&target, &edge) in &outgoing[start] {
-                    if previous.insert((origin, target), (start, edge)).is_some() {
-                        return Err("ambiguous plane conversion history".into());
-                    }
+                    paths.reach(origin, target, (start, edge))?;
                 }
             }
         }
-        Ok(PlanePaths {
-            previous,
-            edges,
-            cycle,
-            channels,
-        })
+        Ok(paths)
     }
 }
