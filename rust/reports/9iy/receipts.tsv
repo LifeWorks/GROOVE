@@ -4,3 +4,6 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 335844	standard	F	zeke	1	00:10:00	00:00:10	2	Thu Dec 24 19:09:32 2026	Thu Dec 24 19:09:47 2026
 335845	diagnostic	F	zeke	1	00:10:00	00:00:09	2	Thu Dec 24 19:09:39 2026	Thu Dec 24 19:09:54 2026
 335846	sphere	F	maggard	1	00:10:00	00:00:13	2	Thu Dec 24 19:09:48 2026	Thu Dec 24 19:10:06 2026
+335847	standard2	F	maggard	0	00:10:00	00:01:05	2	Thu Dec 24 19:10:40 2026	Thu Dec 24 19:11:49 2026
+335848	diagnostic2	F	zeke	0	00:10:00	00:01:04	2	Thu Dec 24 19:10:47 2026	Thu Dec 24 19:11:56 2026
+335849	sphere2	F	maggard	0	00:10:00	00:00:53	2	Thu Dec 24 19:10:55 2026	Thu Dec 24 19:11:52 2026
