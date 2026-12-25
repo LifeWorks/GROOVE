@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+350406	plane	capybara	rust/pbs/point_workers.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,POINT_SET=plane,OMPI_MCA_orte_tmpdir_base=/tmp
