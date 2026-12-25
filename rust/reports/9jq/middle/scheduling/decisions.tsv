@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+344621	capture	zeke	1	zeke	1	184	192	0	3	resource-match
+344621	capture	zeke	1	craven	3	352	384	0	8	resource-match
+344621	capture	zeke	1	maggard	4	682	768	0	3	resource-match
+344621	capture	zeke	1	capybara	0	0	512	0	4	insufficient
+344621	capture	zeke	1	kevlishvili	1	40	96	11	7	resource-match
