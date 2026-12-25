@@ -6427,3 +6427,35 @@ qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REGION_TURNOVER=1,TURNOVER_
 qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$replay",REGION_TURNOVER=1,TURNOVER_RATES=1,TURNOVER_RATE_REPLAY=1 rust/pbs/domain_assemblies.pbs
 python3 -B rust/reports/9ix/check.py | diff -u rust/reports/9ix/summary.tsv -
 ```
+
+### Catalysis during rigid turnover
+
+[9iy](reports/9iy/README.md) separates native and RX1 controls from
+the standard, diagnostic and sphere C++ decisions. Check current
+availability before each PBS submission and compare the output
+`coupled_turnover.tsv` with its named table.
+
+```bash
+rev=f8db3154bff60ad82bb129324d05fd673a794000
+driver=6cdc8f0a8b33624ea933572442dced1a029a5857
+vars=REVISION="$rev",DRIVER="$driver",SUITE=coupled_turnover
+qsub -q "$QUEUE" -v "$vars",REFERENCE_JOB=316507.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v "$vars",REFERENCE_JOB=317429.bcm11 rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v "$vars",REFERENCE_JOB=316507.bcm11,BODY_VOLUME=sphere,SPHERE_JOB=311745.bcm11 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9iy/check.py | diff -u rust/reports/9iy/summary.tsv -
+```
+
+### Two-site RX1 handoff
+
+The [9iz](reports/9iz/README.md) isolated comparison uses the original
+317429 build directory. The second job rebuilds the serial target from
+Git and repeats the same comparisons using a diagnostic copy. Refresh
+the queue selection for each job. Check the two output tables per build
+against their archived versions.
+
+```bash
+rev=2ec65a13e9932ab55cf2d669416e84147969dcc8
+qsub -q "$QUEUE" -v REVISION="$rev",REFERENCE_JOB=317429.bcm11,ISOLATED=1 rust/pbs/turnover_bridge.pbs
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/turnover_bridge.pbs
+python3 -B rust/reports/9iz/check.py | diff -u rust/reports/9iz/summary.tsv -
+```

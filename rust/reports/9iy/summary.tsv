@@ -1,0 +1,4 @@
+reference	cases	births	losses	changes	bond_samples	compared	fresh	import2	rx1_2	return2	import3	rx1_3	return3
+standard	72	621	156	333	54	72	24	24	48	24	24	48	24
+diagnostic	72	621	156	333	54	72	54	48	24	66	30	42	68
+sphere	72	372	120	168	54	24	18	18	0	24	18	0	24

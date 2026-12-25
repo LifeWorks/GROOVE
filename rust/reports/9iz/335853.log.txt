@@ -1,0 +1,88 @@
+Testing 2ec65a13e9932ab55cf2d669416e84147969dcc8
+Driver 2ec65a13e9932ab55cf2d669416e84147969dcc8
+gpu015
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317429.bcm11/cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335853.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.25s
+dc3178e0c1213bc5cad5d0b0de17789fd015e308bcfe4be5594d83824735ae0c  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335853.bcm11/isolated-cpp
+cc72003bc9883c7f71911f193d4cdd2a11b11c1ca3040990289e5de2ba26578a  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335853.bcm11/reference/EXEs/nerdss.cpp
+36505a4f5558cf1e43ab1a2150ec38fe87ad2a9260a910547fd93f800b867eb0  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/335853.bcm11/reference/EXEs/serial_ids.hpp
+isolated 2-c-birth-split-123
+isolated 2-c-birth-split-17
+isolated 2-c-birth-mixed-123
+isolated 2-c-birth-mixed-17
+isolated 2-c-loss-split-123
+isolated 2-c-loss-split-17
+isolated 2-c-loss-mixed-123
+isolated 2-c-loss-mixed-17
+isolated 2-c-both-split-123
+isolated 2-c-both-split-17
+isolated 2-c-both-mixed-123
+isolated 2-c-both-mixed-17
+isolated 2-q-birth-split-123
+isolated 2-q-birth-split-17
+isolated 2-q-birth-mixed-123
+isolated 2-q-birth-mixed-17
+isolated 2-q-loss-split-123
+isolated 2-q-loss-split-17
+isolated 2-q-loss-mixed-123
+isolated 2-q-loss-mixed-17
+isolated 2-q-both-split-123
+isolated 2-q-both-split-17
+isolated 2-q-both-mixed-123
+isolated 2-q-both-mixed-17
+isolated 4-c-birth-split-123
+isolated 4-c-birth-split-17
+isolated 4-c-birth-mixed-123
+isolated 4-c-birth-mixed-17
+isolated 4-c-loss-split-123
+isolated 4-c-loss-split-17
+isolated 4-c-loss-mixed-123
+isolated 4-c-loss-mixed-17
+isolated 4-c-both-split-123
+isolated 4-c-both-split-17
+isolated 4-c-both-mixed-123
+isolated 4-c-both-mixed-17
+isolated 4-q-birth-split-123
+isolated 4-q-birth-split-17
+isolated 4-q-birth-mixed-123
+isolated 4-q-birth-mixed-17
+isolated 4-q-loss-split-123
+isolated 4-q-loss-split-17
+isolated 4-q-loss-mixed-123
+isolated 4-q-loss-mixed-17
+isolated 4-q-both-split-123
+isolated 4-q-both-split-17
+isolated 4-q-both-mixed-123
+isolated 4-q-both-mixed-17
+isolated 7-c-birth-split-123
+isolated 7-c-birth-split-17
+isolated 7-c-birth-mixed-123
+isolated 7-c-birth-mixed-17
+isolated 7-c-loss-split-123
+isolated 7-c-loss-split-17
+isolated 7-c-loss-mixed-123
+isolated 7-c-loss-mixed-17
+isolated 7-c-both-split-123
+isolated 7-c-both-split-17
+isolated 7-c-both-mixed-123
+isolated 7-c-both-mixed-17
+isolated 7-q-birth-split-123
+isolated 7-q-birth-split-17
+isolated 7-q-birth-mixed-123
+isolated 7-q-birth-mixed-17
+isolated 7-q-loss-split-123
+isolated 7-q-loss-split-17
+isolated 7-q-loss-mixed-123
+isolated 7-q-loss-mixed-17
+isolated 7-q-both-split-123
+isolated 7-q-both-split-17
+isolated 7-q-both-mixed-123
+isolated 7-q-both-mixed-17
+exit=0

@@ -118,7 +118,11 @@ controls. [9iw](reports/9iw/README.md) covers whole-body production,
 state-selective removal and NRAM4 restarts on a different grid.
 [9ix](reports/9ix/README.md) verifies consecutive rate edits across
 the same population changes and an immediate save after reopening a
-contact. Extend the stateful models to catalytic whole-body turnover.
+contact. [9iy](reports/9iy/README.md) checks whole-body turnover with
+a catalytic switch on either binding endpoint. [9iz](reports/9iz/README.md)
+fixes two-site RX1 recovery (#287). Preserve the standard and diagnostic
+comparisons separately. Next cover coupled conditional rates with
+multiple binding partners.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.

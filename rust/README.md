@@ -2200,7 +2200,15 @@ and free state changes with one source, one sink, or both. For example,
 free U,U bodies. Give each rule its own rate. List each free site once.
 An omitted state selects the first template state on creation and accepts
 any state on removal. `NULL` and `0` are interchangeable here. Leave out
-transition tables and release coupling for these rules.
+transition tables for these rules.
+
+A [catalytic release](reports/9iy/README.md) can change either binding
+site. Give the corresponding free switch an `rxnLabel`, then set
+`coupledRxnLabel` and `kcat` on the reversible reaction. The product's
+total release rate includes both ordinary and catalytic contributions.
+A state-selective sink sees the new state at the start of the following
+update. See the [two-site RX1 comparison](reports/9iz/README.md) for
+serial continuation after a removal.
 
 Removal precedes dissociation and birth. New bodies start switching on the
 following step. Use native restart files. Source-only runs use v18. A sink

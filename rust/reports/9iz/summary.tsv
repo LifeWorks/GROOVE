@@ -1,0 +1,4 @@
+version	starts	returns	old_matches	new_matches	changed	markers	plain	plain_matches
+standard	72	144	48	48	0	1080	16	0
+isolated	72	144	134	144	10	1080	16	6
+diagnostic	72	144	134	144	10	1080	16	6

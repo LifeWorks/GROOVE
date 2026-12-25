@@ -135,6 +135,15 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 按 [9iy 清单](reports/9iy/queue.tsv) 区分初版 #286 和修正后对照。
 继续跟进 335805 及下一轮同版回归。
 
+19:20 CST，[9iy](reports/9iy/README.md) 的修正驱动为
+`6cdc8f0a8b33624ea933572442dced1a029a5857`，对应[重放命令](TESTING.md#catalysis-during-rigid-turnover)。
+[9iz](reports/9iz/README.md) 的串行兼容修复为
+`2ec65a13e9932ab55cf2d669416e84147969dcc8`。按[命令](TESTING.md#two-site-rx1-handoff)
+重放诊断和未修订的标准判定。接续条件解离 9ja
+`69c7067060d3d6ba19d08d7f7d35c3b431e0cecc`。335855、335856 通过。
+335805 在 19:19 CST 为 322/352，接续前从 PBS 读取终态和实际数据。
+下一轮回归应保留 9ir 的结果及原有参照。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
