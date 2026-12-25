@@ -1402,6 +1402,10 @@ fn merge_several_body_sinks_tracks_the_remaining_fixed_template() {
     fs::write(&edits, &events).unwrap();
     assert_eq!(ok(&dir, &domains), trajectory);
     assert_eq!(ok(&dir, &changes), "");
+    // A different declaration order is valid if every step agrees.
+    fs::write(&edits, events.replace("1:2,2:3", "2:3,1:2")).unwrap();
+    assert_eq!(ok(&dir, &domains), trajectory);
+    assert_eq!(ok(&dir, &changes), "");
     for wrong in [
         events.replace("1:2,2:3", "0:2,2:3"),
         events.replace("1:2,2:3", "1:3,2:3"),

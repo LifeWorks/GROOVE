@@ -70,7 +70,8 @@ struct Sample {
 #[derive(PartialEq)]
 struct EditKinds {
     source: Option<(usize, usize)>,
-    sinks: BTreeMap<usize, usize>,
+    // Compare declaration order across rank files as well as the site count.
+    sinks: BTreeMap<usize, (usize, usize)>,
 }
 
 impl EditKinds {
@@ -79,12 +80,16 @@ impl EditKinds {
         if fields == 3 {
             let list = items.next().ok_or("missing rigid sinks")?;
             let mut sinks = BTreeMap::new();
-            for field in list.split(',') {
+            for (position, field) in list.split(',').enumerate() {
                 let (kind, width) = field
                     .split_once(':')
                     .ok_or("expected rigid sink kind and width")?;
                 let width = width.parse::<usize>()?;
-                if width == 0 || sinks.insert(kind.parse::<usize>()?, width).is_some() {
+                if width == 0
+                    || sinks
+                        .insert(kind.parse::<usize>()?, (position, width))
+                        .is_some()
+                {
                     return Err("repeated rigid sink or missing sites".into());
                 }
             }
@@ -97,7 +102,7 @@ impl EditKinds {
                 None
             } else {
                 let (kind, width) = (kind.parse::<usize>()?, width.parse::<usize>()?);
-                if width == 0 || sinks.get(&kind).is_some_and(|&n| n != width) {
+                if width == 0 || sinks.get(&kind).is_some_and(|&(_, n)| n != width) {
                     return Err("inconsistent source width".into());
                 }
                 Some((kind, width))
@@ -129,7 +134,7 @@ impl EditKinds {
             items.next().ok_or("missing rigid counters")?,
             Self {
                 source: Some(source),
-                sinks: BTreeMap::from([sink]),
+                sinks: BTreeMap::from([(kind, (0, sites))]),
             },
         ))
     }
@@ -407,7 +412,7 @@ pub(super) fn run(
             // Across sparse samples only sink IDs may disappear and only
             // source IDs may appear. The two widths need not agree.
             if identity.iter().any(|(id, &entry)| {
-                if let Some(&width) = sinks.get(&entry.0) {
+                if let Some(&(_, width)) = sinks.get(&entry.0) {
                     entry.1 != width
                 } else {
                     !current.ids.contains(id)
