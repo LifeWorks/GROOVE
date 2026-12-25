@@ -8,3 +8,4 @@ job	test	queue	script	variables
 335815	control	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
 335816	replay	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66,REGION_REPLAY=1
 335818	additions	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66,DRIVER=970681fb65be68d53612f8f41dfd0f79aae8bbfb,REGION_ADDITIONS=1
+335819	component_clocks	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66,DRIVER=aecfc2f66ffdbe2b0296affede6fb306f47c23b1,REGION_ADDITIONS=1
