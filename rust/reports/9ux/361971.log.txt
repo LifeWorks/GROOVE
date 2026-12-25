@@ -1,0 +1,61 @@
+Testing 366f9aadb12ec39d98e54673672de7bee9964ac1
+Driver 0bc23b82beb0c0b3503b929dc3890e03498441cf
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/361971.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361971.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.46s
+box two joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box two joint 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box two joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box two joint 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box two joint 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box two joint 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box two ab 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box two ab 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box two ab 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box two ab 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box two ab 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box two ab 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box two cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box two cb 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box two cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box two cb 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box two cb 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box two cb 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box mixed joint 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box mixed joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box mixed joint 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed joint 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed joint 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed ab 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box mixed ab 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box mixed ab 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box mixed ab 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed ab 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed ab 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box mixed cb 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box mixed cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box mixed cb 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed cb 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box mixed cb 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box state joint 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box state joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box state joint 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state joint 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state joint 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state ab 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box state ab 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box state ab 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box state ab 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state ab 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state ab 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box state cb 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0000
+box state cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 0111
+box state cb 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state cb 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+box state cb 1 123 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok 000
+exit=0

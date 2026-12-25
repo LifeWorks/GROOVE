@@ -921,6 +921,17 @@ cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
 361487 原版归档在 9uq。继续无隔室同侧反应追加、P0–P11、#101、
 #208、#222，#98 和 #102 留到重写后。
 
+### 12 月 25 日 16:08 CST
+
+`366f9aad` 通过 361833、361836。361887、361892、361917、361927、
+361971、361975、361961、361973 已归档。执行
+`python3 -B rust/reports/9uy/check.py | diff -u rust/reports/9uy/summary.tsv -`。
+9ua 的求解器和驱动同为 `0bc23b82beb0c0b3503b929dc3890e03498441cf`。
+先核对 `cat rust/reports/9ua/reviews/queue.tsv`、`qstat -u fengs`、
+`python3 -B rust/tools/round_review.py 9ua --ledger --partial`。
+仅按 [9ua 方案](reports/9ua/protocol.md) 中未提交行续排。保留之前
+9ta 的三个变化判定，准备任务应返回 0，重放 9ta 应返回 1。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

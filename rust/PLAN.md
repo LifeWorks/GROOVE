@@ -887,6 +887,22 @@ freeze. Next extend additions to existing rigid partners outside a
 compartment. Continue dynamic ownership, cross-language handoffs,
 P11, #101 and #222 with all original limits.
 
+**New rigid products and the next freeze, Dec 25.**
+[9uu](reports/9uu/README.md) extends fixed rigid additions in a box
+or sphere to new binding products on existing templates. Include
+the [9uv](reports/9uv/README.md) serial profiles, [9uw](reports/9uw/README.md)
+distributed returns and both [9ux](reports/9ux/README.md) and
+[9uy](reports/9uy/README.md) for the contact introduced by the edit.
+Preserve all 216 serial paths, 936 distributed segments and the
+eighteen cross-owner additions at the initial cut.
+
+The [9ua protocol](reports/9ua/protocol.md) fixes 594 jobs and 944
+tables on `0bc23b82`, including 26 planned nonzero exits.
+Keep all earlier strict comparisons, #208 and #222. Continue I04,
+I05, R07 and P01 with variable populations and additions to existing
+products only when their existing encounter identities are preserved.
+The remaining #101 work and all P0–P11 decisions stay in scope.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -8177,3 +8177,19 @@ python3 -B rust/reports/9up/check.py | diff -u rust/reports/9up/summary.tsv -
 python3 -B rust/reports/9ur/check.py | diff -u rust/reports/9ur/summary.tsv -
 cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
 ```
+
+### New rigid products on existing templates
+
+For both volumes use the [9uv serial](reports/9uv/queue.tsv)
+and [9uw owner](reports/9uw/queue.tsv) jobs first. Add `DELAY_AB=1`
+with the later drivers from [9ux](reports/9ux/queue.tsv) and
+[9uy](reports/9uy/queue.tsv) to exercise the new contact itself.
+Retain the two reader revisions indicated by the scripts. The
+[9ua protocol](reports/9ua/protocol.md) selects all eight jobs
+at the same solver and driver revision.
+
+```sh
+python3 -B rust/reports/9uy/check.py | diff -u rust/reports/9uy/summary.tsv -
+python3 -B rust/tools/round_review.py 9ua --check
+python3 -B rust/tools/round_review.py 9ua --ledger --partial
+```

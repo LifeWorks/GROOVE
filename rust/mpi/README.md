@@ -463,9 +463,14 @@ alongside the pose samples when using `nerdss-data domains` or
 Resume the same original model with all previously applied files,
 followed by the new files in order. For example, pass
 `-r parent/restart-1/manifest -a hold.inp -a D.inp -a E.inp -a fast.inp`.
-Each addition declares fresh types with two to 64 sites and at least
-one member each. The corresponding .mol files belong beside that
-addition. Added binding rules must include a new type. A new one-way
+A template addition declares fresh types with two to 64 sites and at
+least one member each. The corresponding .mol files belong beside
+that addition. Binding rules in this batch must include a new type.
+For a fixed population a separate reactions-only file can instead add
+a new binding product between existing partners. Include its geometry,
+rates and conditions. See [9uw](../reports/9uw/README.md) and
+[9uy](../reports/9uy/README.md) for continuations from one to four ranks.
+A new one-way
 state change can also refer to a [previously declared site](../reports/9la/README.md).
 The combined rules must remain unambiguous. Template batches support
 soluble assemblies in a reflecting box or sphere without a compartment.

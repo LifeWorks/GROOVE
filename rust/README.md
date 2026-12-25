@@ -1165,6 +1165,17 @@ A stateless parent may have ongoing particle births and removals. Keep these cha
 
 ## Add soluble rigid bodies on restart
 
+For a fixed population in a box or sphere you can also add a new
+binding product between **two existing templates**. Use a separate
+`-a` file with just a reactions block. Include geometry and both rates
+on the first declaration of each product. Further conditions in the
+same file can reuse that geometry. A new product first reacts on the
+next physical step. Keep existing products and their conditions fixed.
+To change their rates use a separate [rate edit](#change-soluble-rigid-body-rates-on-restart).
+The [trimer tests](reports/9uv/README.md) include both orders of two
+additions. The [contact tests](reports/9ux/README.md) follow the new
+bond through release and reactivation.
+
 For a soluble bulk assembly in a reflecting box or [sphere](reports/9cd/README.md), supply one or more
 `-a` files in chronological order. Put each new template beside the file
 declaring it. Provide a positive count and reversible binding rules

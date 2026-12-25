@@ -1,0 +1,9 @@
+stage	shape	paths	fresh	native	serial	cpp	before	held	last	segments	frames	cross
+9uv	box	54	27	378	378	162	9	18	0	-	-	-
+9uv	sphere	54	27	378	378	162	9	18	0	-	-	-
+9uw	box	18	9	-	-	-	9	18	0	234	630	18
+9uw	sphere	18	9	-	-	-	9	18	0	234	630	18
+9ux	box	54	27	378	378	162	0	9	0	-	-	-
+9ux	sphere	54	27	378	378	162	0	9	0	-	-	-
+9uy	box	18	9	-	-	-	0	9	0	234	630	9
+9uy	sphere	18	9	-	-	-	0	9	0	234	630	9

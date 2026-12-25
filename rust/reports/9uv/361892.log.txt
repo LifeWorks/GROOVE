@@ -1,0 +1,63 @@
+Testing 366f9aadb12ec39d98e54673672de7bee9964ac1
+Driver 76275308790568330066802bc2710de0a9686ae7
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/361892.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/361892.bcm11/sphere
+Spherical rigid_existing from /data/fengs/workspace/BioJazz/GROOVE/target/pbs/311745.bcm11
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361892.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.00s
+sphere two joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two joint 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two joint 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two joint 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two joint 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two ac 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two ac 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two ac 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two ac 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two ac 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two ac 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two cb 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two cb 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two cb 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere two cb 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed joint 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed joint 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed joint 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed joint 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed ac 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed ac 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed ac 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed ac 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed ac 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed ac 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed cb 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed cb 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed cb 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere mixed cb 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state joint 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state joint 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state joint 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state joint 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state joint 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state joint 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state ac 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state ac 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state ac 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state ac 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state ac 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state ac 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state cb 0 1 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state cb 0 17 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state cb 0 123 0 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state cb 1 1 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state cb 1 17 0 0 0 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+sphere state cb 1 123 1 1 1 0 0 - ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+exit=0

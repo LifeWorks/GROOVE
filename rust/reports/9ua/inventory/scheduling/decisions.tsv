@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+361972	serial	zeke	1	zeke	1	192	192	0	0	resource-match
+361972	serial	zeke	1	capybara	4	500	512	0	3	resource-match
+361972	serial	zeke	1	craven	3	320	384	0	1	resource-match
+361972	serial	zeke	1	maggard	4	550	768	0	8	resource-match
+361972	serial	zeke	1	kevlishvili	0	0	96	6	12	insufficient
+361974	rayon	capybara	1	capybara	4	500	512	0	3	resource-match
+361974	rayon	capybara	1	zeke	1	186	192	0	2	resource-match
+361974	rayon	capybara	1	craven	3	320	384	0	1	resource-match
+361974	rayon	capybara	1	maggard	4	550	768	0	8	resource-match
+361974	rayon	capybara	1	kevlishvili	0	0	96	6	12	insufficient

@@ -1,0 +1,281 @@
+Testing 366f9aadb12ec39d98e54673672de7bee9964ac1
+Driver 9ab761376c29eec6964edd8717abb83f8de7dae7
+n051
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361917.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361917.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.75s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361917.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361917.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.21s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/361917.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.53s
+box-two-joint-0 one 1x1x1 1 0 0
+box-two-joint-0 four 2x2x1 1 0 0
+box-two-joint-0 first 1x1x2 2 0 0
+box-two-joint-0 second 1x3x1 1 0 0
+box-two-joint-0 held 1x1x1 1 0 3
+box-two-joint-0 fresh 1x1x1 1 0 3
+box-two-joint-0 split 2x2x1 1 0 3
+box-two-joint-0 off 2x1x1 2 3 3
+box-two-joint-0 free 1x1x1 1 3 6
+box-two-joint-0 held_many 1x3x1 1 3 6
+box-two-joint-0 on 1x1x2 2 6 6
+box-two-joint-0 last 1x1x1 1 6 10
+box-two-joint-0 advanced 2x1x2 1 6 10
+box-two-joint-0 tail 1x3x1 1 8 10
+box two joint 0 ok
+box-two-joint-1 one 1x1x1 1 0 1
+box-two-joint-1 four 2x2x1 1 0 1
+box-two-joint-1 first 1x1x2 2 1 1
+box-two-joint-1 second 1x3x1 1 1 1
+box-two-joint-1 held 1x1x1 1 1 3
+box-two-joint-1 split 2x2x1 1 1 3
+box-two-joint-1 off 2x1x1 2 3 3
+box-two-joint-1 free 1x1x1 1 3 6
+box-two-joint-1 held_many 1x3x1 1 3 6
+box-two-joint-1 on 1x1x2 2 6 6
+box-two-joint-1 last 1x1x1 1 6 10
+box-two-joint-1 advanced 2x1x2 1 6 10
+box-two-joint-1 tail 1x3x1 1 8 10
+box two joint 1 ok
+box-two-ac-0 one 1x1x1 1 0 0
+box-two-ac-0 four 2x2x1 1 0 0
+box-two-ac-0 first 1x1x2 2 0 0
+box-two-ac-0 second 1x3x1 1 0 0
+box-two-ac-0 held 1x1x1 1 0 3
+box-two-ac-0 fresh 1x1x1 1 0 3
+box-two-ac-0 split 2x2x1 1 0 3
+box-two-ac-0 off 2x1x1 2 3 3
+box-two-ac-0 free 1x1x1 1 3 6
+box-two-ac-0 held_many 1x3x1 1 3 6
+box-two-ac-0 on 1x1x2 2 6 6
+box-two-ac-0 last 1x1x1 1 6 10
+box-two-ac-0 advanced 2x1x2 1 6 10
+box-two-ac-0 tail 1x3x1 1 8 10
+box two ac 0 ok
+box-two-ac-1 one 1x1x1 1 0 1
+box-two-ac-1 four 2x2x1 1 0 1
+box-two-ac-1 first 1x1x2 2 1 1
+box-two-ac-1 second 1x3x1 1 1 1
+box-two-ac-1 held 1x1x1 1 1 3
+box-two-ac-1 split 2x2x1 1 1 3
+box-two-ac-1 off 2x1x1 2 3 3
+box-two-ac-1 free 1x1x1 1 3 6
+box-two-ac-1 held_many 1x3x1 1 3 6
+box-two-ac-1 on 1x1x2 2 6 6
+box-two-ac-1 last 1x1x1 1 6 10
+box-two-ac-1 advanced 2x1x2 1 6 10
+box-two-ac-1 tail 1x3x1 1 8 10
+box two ac 1 ok
+box-two-cb-0 one 1x1x1 1 0 0
+box-two-cb-0 four 2x2x1 1 0 0
+box-two-cb-0 first 1x1x2 2 0 0
+box-two-cb-0 second 1x3x1 1 0 0
+box-two-cb-0 held 1x1x1 1 0 3
+box-two-cb-0 fresh 1x1x1 1 0 3
+box-two-cb-0 split 2x2x1 1 0 3
+box-two-cb-0 off 2x1x1 2 3 3
+box-two-cb-0 free 1x1x1 1 3 6
+box-two-cb-0 held_many 1x3x1 1 3 6
+box-two-cb-0 on 1x1x2 2 6 6
+box-two-cb-0 last 1x1x1 1 6 10
+box-two-cb-0 advanced 2x1x2 1 6 10
+box-two-cb-0 tail 1x3x1 1 8 10
+box two cb 0 ok
+box-two-cb-1 one 1x1x1 1 0 1
+box-two-cb-1 four 2x2x1 1 0 1
+box-two-cb-1 first 1x1x2 2 1 1
+box-two-cb-1 second 1x3x1 1 1 1
+box-two-cb-1 held 1x1x1 1 1 3
+box-two-cb-1 split 2x2x1 1 1 3
+box-two-cb-1 off 2x1x1 2 3 3
+box-two-cb-1 free 1x1x1 1 3 6
+box-two-cb-1 held_many 1x3x1 1 3 6
+box-two-cb-1 on 1x1x2 2 6 6
+box-two-cb-1 last 1x1x1 1 6 10
+box-two-cb-1 advanced 2x1x2 1 6 10
+box-two-cb-1 tail 1x3x1 1 8 10
+box two cb 1 ok
+box-mixed-joint-0 one 1x1x1 1 0 0
+box-mixed-joint-0 four 2x2x1 1 0 0
+box-mixed-joint-0 first 1x1x2 2 0 0
+box-mixed-joint-0 second 1x3x1 1 0 0
+box-mixed-joint-0 held 1x1x1 1 0 3
+box-mixed-joint-0 fresh 1x1x1 1 0 3
+box-mixed-joint-0 split 2x2x1 1 0 3
+box-mixed-joint-0 off 2x1x1 2 3 3
+box-mixed-joint-0 free 1x1x1 1 3 6
+box-mixed-joint-0 held_many 1x3x1 1 3 6
+box-mixed-joint-0 on 1x1x2 2 6 6
+box-mixed-joint-0 last 1x1x1 1 6 10
+box-mixed-joint-0 advanced 2x1x2 1 6 10
+box-mixed-joint-0 tail 1x3x1 1 8 10
+box mixed joint 0 ok
+box-mixed-joint-1 one 1x1x1 1 0 1
+box-mixed-joint-1 four 2x2x1 1 0 1
+box-mixed-joint-1 first 1x1x2 2 1 1
+box-mixed-joint-1 second 1x3x1 1 1 1
+box-mixed-joint-1 held 1x1x1 1 1 3
+box-mixed-joint-1 split 2x2x1 1 1 3
+box-mixed-joint-1 off 2x1x1 2 3 3
+box-mixed-joint-1 free 1x1x1 1 3 6
+box-mixed-joint-1 held_many 1x3x1 1 3 6
+box-mixed-joint-1 on 1x1x2 2 6 6
+box-mixed-joint-1 last 1x1x1 1 6 10
+box-mixed-joint-1 advanced 2x1x2 1 6 10
+box-mixed-joint-1 tail 1x3x1 1 8 10
+box mixed joint 1 ok
+box-mixed-ac-0 one 1x1x1 1 0 0
+box-mixed-ac-0 four 2x2x1 1 0 0
+box-mixed-ac-0 first 1x1x2 2 0 0
+box-mixed-ac-0 second 1x3x1 1 0 0
+box-mixed-ac-0 held 1x1x1 1 0 3
+box-mixed-ac-0 fresh 1x1x1 1 0 3
+box-mixed-ac-0 split 2x2x1 1 0 3
+box-mixed-ac-0 off 2x1x1 2 3 3
+box-mixed-ac-0 free 1x1x1 1 3 6
+box-mixed-ac-0 held_many 1x3x1 1 3 6
+box-mixed-ac-0 on 1x1x2 2 6 6
+box-mixed-ac-0 last 1x1x1 1 6 10
+box-mixed-ac-0 advanced 2x1x2 1 6 10
+box-mixed-ac-0 tail 1x3x1 1 8 10
+box mixed ac 0 ok
+box-mixed-ac-1 one 1x1x1 1 0 1
+box-mixed-ac-1 four 2x2x1 1 0 1
+box-mixed-ac-1 first 1x1x2 2 1 1
+box-mixed-ac-1 second 1x3x1 1 1 1
+box-mixed-ac-1 held 1x1x1 1 1 3
+box-mixed-ac-1 split 2x2x1 1 1 3
+box-mixed-ac-1 off 2x1x1 2 3 3
+box-mixed-ac-1 free 1x1x1 1 3 6
+box-mixed-ac-1 held_many 1x3x1 1 3 6
+box-mixed-ac-1 on 1x1x2 2 6 6
+box-mixed-ac-1 last 1x1x1 1 6 10
+box-mixed-ac-1 advanced 2x1x2 1 6 10
+box-mixed-ac-1 tail 1x3x1 1 8 10
+box mixed ac 1 ok
+box-mixed-cb-0 one 1x1x1 1 0 0
+box-mixed-cb-0 four 2x2x1 1 0 0
+box-mixed-cb-0 first 1x1x2 2 0 0
+box-mixed-cb-0 second 1x3x1 1 0 0
+box-mixed-cb-0 held 1x1x1 1 0 3
+box-mixed-cb-0 fresh 1x1x1 1 0 3
+box-mixed-cb-0 split 2x2x1 1 0 3
+box-mixed-cb-0 off 2x1x1 2 3 3
+box-mixed-cb-0 free 1x1x1 1 3 6
+box-mixed-cb-0 held_many 1x3x1 1 3 6
+box-mixed-cb-0 on 1x1x2 2 6 6
+box-mixed-cb-0 last 1x1x1 1 6 10
+box-mixed-cb-0 advanced 2x1x2 1 6 10
+box-mixed-cb-0 tail 1x3x1 1 8 10
+box mixed cb 0 ok
+box-mixed-cb-1 one 1x1x1 1 0 1
+box-mixed-cb-1 four 2x2x1 1 0 1
+box-mixed-cb-1 first 1x1x2 2 1 1
+box-mixed-cb-1 second 1x3x1 1 1 1
+box-mixed-cb-1 held 1x1x1 1 1 3
+box-mixed-cb-1 split 2x2x1 1 1 3
+box-mixed-cb-1 off 2x1x1 2 3 3
+box-mixed-cb-1 free 1x1x1 1 3 6
+box-mixed-cb-1 held_many 1x3x1 1 3 6
+box-mixed-cb-1 on 1x1x2 2 6 6
+box-mixed-cb-1 last 1x1x1 1 6 10
+box-mixed-cb-1 advanced 2x1x2 1 6 10
+box-mixed-cb-1 tail 1x3x1 1 8 10
+box mixed cb 1 ok
+box-state-joint-0 one 1x1x1 1 0 0
+box-state-joint-0 four 2x2x1 1 0 0
+box-state-joint-0 first 1x1x2 2 0 0
+box-state-joint-0 second 1x3x1 1 0 0
+box-state-joint-0 held 1x1x1 1 0 3
+box-state-joint-0 fresh 1x1x1 1 0 3
+box-state-joint-0 split 2x2x1 1 0 3
+box-state-joint-0 off 2x1x1 2 3 3
+box-state-joint-0 free 1x1x1 1 3 6
+box-state-joint-0 held_many 1x3x1 1 3 6
+box-state-joint-0 on 1x1x2 2 6 6
+box-state-joint-0 last 1x1x1 1 6 10
+box-state-joint-0 advanced 2x1x2 1 6 10
+box-state-joint-0 tail 1x3x1 1 8 10
+box state joint 0 ok
+box-state-joint-1 one 1x1x1 1 0 1
+box-state-joint-1 four 2x2x1 1 0 1
+box-state-joint-1 first 1x1x2 2 1 1
+box-state-joint-1 second 1x3x1 1 1 1
+box-state-joint-1 held 1x1x1 1 1 3
+box-state-joint-1 split 2x2x1 1 1 3
+box-state-joint-1 off 2x1x1 2 3 3
+box-state-joint-1 free 1x1x1 1 3 6
+box-state-joint-1 held_many 1x3x1 1 3 6
+box-state-joint-1 on 1x1x2 2 6 6
+box-state-joint-1 last 1x1x1 1 6 10
+box-state-joint-1 advanced 2x1x2 1 6 10
+box-state-joint-1 tail 1x3x1 1 8 10
+box state joint 1 ok
+box-state-ac-0 one 1x1x1 1 0 0
+box-state-ac-0 four 2x2x1 1 0 0
+box-state-ac-0 first 1x1x2 2 0 0
+box-state-ac-0 second 1x3x1 1 0 0
+box-state-ac-0 held 1x1x1 1 0 3
+box-state-ac-0 fresh 1x1x1 1 0 3
+box-state-ac-0 split 2x2x1 1 0 3
+box-state-ac-0 off 2x1x1 2 3 3
+box-state-ac-0 free 1x1x1 1 3 6
+box-state-ac-0 held_many 1x3x1 1 3 6
+box-state-ac-0 on 1x1x2 2 6 6
+box-state-ac-0 last 1x1x1 1 6 10
+box-state-ac-0 advanced 2x1x2 1 6 10
+box-state-ac-0 tail 1x3x1 1 8 10
+box state ac 0 ok
+box-state-ac-1 one 1x1x1 1 0 1
+box-state-ac-1 four 2x2x1 1 0 1
+box-state-ac-1 first 1x1x2 2 1 1
+box-state-ac-1 second 1x3x1 1 1 1
+box-state-ac-1 held 1x1x1 1 1 3
+box-state-ac-1 split 2x2x1 1 1 3
+box-state-ac-1 off 2x1x1 2 3 3
+box-state-ac-1 free 1x1x1 1 3 6
+box-state-ac-1 held_many 1x3x1 1 3 6
+box-state-ac-1 on 1x1x2 2 6 6
+box-state-ac-1 last 1x1x1 1 6 10
+box-state-ac-1 advanced 2x1x2 1 6 10
+box-state-ac-1 tail 1x3x1 1 8 10
+box state ac 1 ok
+box-state-cb-0 one 1x1x1 1 0 0
+box-state-cb-0 four 2x2x1 1 0 0
+box-state-cb-0 first 1x1x2 2 0 0
+box-state-cb-0 second 1x3x1 1 0 0
+box-state-cb-0 held 1x1x1 1 0 3
+box-state-cb-0 fresh 1x1x1 1 0 3
+box-state-cb-0 split 2x2x1 1 0 3
+box-state-cb-0 off 2x1x1 2 3 3
+box-state-cb-0 free 1x1x1 1 3 6
+box-state-cb-0 held_many 1x3x1 1 3 6
+box-state-cb-0 on 1x1x2 2 6 6
+box-state-cb-0 last 1x1x1 1 6 10
+box-state-cb-0 advanced 2x1x2 1 6 10
+box-state-cb-0 tail 1x3x1 1 8 10
+box state cb 0 ok
+box-state-cb-1 one 1x1x1 1 0 1
+box-state-cb-1 four 2x2x1 1 0 1
+box-state-cb-1 first 1x1x2 2 1 1
+box-state-cb-1 second 1x3x1 1 1 1
+box-state-cb-1 held 1x1x1 1 1 3
+box-state-cb-1 split 2x2x1 1 1 3
+box-state-cb-1 off 2x1x1 2 3 3
+box-state-cb-1 free 1x1x1 1 3 6
+box-state-cb-1 held_many 1x3x1 1 3 6
+box-state-cb-1 on 1x1x2 2 6 6
+box-state-cb-1 last 1x1x1 1 6 10
+box-state-cb-1 advanced 2x1x2 1 6 10
+box-state-cb-1 tail 1x3x1 1 8 10
+box state cb 1 ok
+exit=0
