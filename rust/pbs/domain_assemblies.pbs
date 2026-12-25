@@ -34,7 +34,11 @@ suite=domain_assemblies
 if [[ ${REGION_ORIGINS:-0} == 1 ]]; then
     suite=domain_origins
     git archive "$driver" rust/pbs/domain_origins.py rust/reports/9qm/protocol.md |tar -xf - -C "$run/source"
-    if [[ ${ORIGIN_EDITS:-0} == 1 ]]; then
+    if [[ ${ORIGIN_TURNOVER:-0} == 1 ]]; then
+        suite=domain_origin_turnover
+        git archive "$driver" rust/pbs/{domain_origin_turnover,domain_assembly_turnover,domain_states}.py \
+            rust/reports/9qs/protocol.md |tar -xf - -C "$run/source"
+    elif [[ ${ORIGIN_EDITS:-0} == 1 ]]; then
         suite=domain_origin_edits
         git archive "$driver" rust/pbs/{domain_origin_edits,domain_assembly_additions}.py \
             rust/reports/9qr/protocol.md |tar -xf - -C "$run/source"

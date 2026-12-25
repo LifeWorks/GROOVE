@@ -28,7 +28,7 @@ def prepare(folder, step, seed=123):
     return path
 
 
-def origin_check(path, data, start):
+def origin_check(path, data, start, order=None):
     for field, name in [("counts", "copy_numbers"), ("observables", "observables")]:
         file = path/(name+"_time.dat")
         if field not in data:
@@ -41,18 +41,22 @@ def origin_check(path, data, start):
         assert list(map(float, reference[-1])) == list(map(float, imported[1])), (field, reference[-1], imported[1])
     source = (path/"final_coords.xyz").read_text().splitlines()
     expected = [list(map(float, line.split()[1:])) for line in source[2:]]
-    actual = []
+    points = {}
     for line in data["domains"]:
         t, idx, kind, x, y, z, owner, sites = line.split("\t")
         if int(t) != start:
             break
         center = list(map(float, [x, y, z]))
-        actual.append(center)
+        actual = points[int(idx)] = [center]
         for site in sites.split("|"):
             offset = [float(value) for value in site.split(",")[:3]]
             actual.append([a+b for a, b in zip(center, offset)])
+    if order is None:
+        order = list(points)
+    assert set(order) == set(points)
+    actual = [p for i in order for p in points[i]]
     assert int(source[0]) == len(expected) == len(actual)
-    error = max(abs(x-y) for p, q in zip(actual, expected) for x, y in zip(p, q))
+    error = max((abs(x-y) for p, q in zip(actual, expected) for x, y in zip(p, q)), default=0.)
     assert error <= 5.01e-7, (path, error)
     return len(expected), error
 
@@ -60,7 +64,8 @@ def origin_check(path, data, start):
 def check_tail(full, data, offset):
     assert full.keys() == data.keys()
     assert data["domains"] == [r for r in full["domains"] if int(r.split("\t")[0]) >= 5]
-    assert data["complexes"] == [r for r in full["complexes"] if int(r.split("\t")[0]) > 5]
+    if "complexes" in data:
+        assert data["complexes"] == [r for r in full["complexes"] if int(r.split("\t")[0]) > 5]
     assert data["changes"] == [r for r in full["changes"] if int(r.split(",")[0][4:]) > 5]
     for k in ("counts", "observables"):
         if k in data:
