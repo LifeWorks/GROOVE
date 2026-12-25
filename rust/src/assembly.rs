@@ -1153,11 +1153,11 @@ impl Simulation<'_> {
                 }
             }
         }
-        if product.converts {
+        if let Some(target) = product.plane_target {
             // Only the encounter pose survives. The two bodies remain in
             // their original components and no association is counted.
             trial.complexes = self.complexes.clone();
-            trial.particles[j].states[b.site] = 1;
+            trial.particles[j].states[b.site] = target;
             if self.model.tracks_plane_conversions() {
                 if let Some(label) = &product.observable {
                     crate::simulation::population::apply_delta(
@@ -1955,8 +1955,17 @@ impl Simulation<'_> {
         for p in &self.particles {
             let template = &self.model.templates[p.kind];
             if template.planar {
-                if self.model.state_plane() && self.iteration == 0 && p.states[0] != 0 {
-                    return Err("invalid initial plane state".into());
+                if self.model.state_plane() && p.states[0] != 0 {
+                    if self.iteration == 0 {
+                        return Err("invalid initial plane state".into());
+                    }
+                    if !rule
+                        .products
+                        .iter()
+                        .any(|r| r.plane_target == Some(p.states[0]))
+                    {
+                        return Err("unreachable terminal plane state".into());
+                    }
                 }
                 p.validate_plane_anchor(self.model)?;
                 continue;
@@ -2031,7 +2040,7 @@ impl Simulation<'_> {
                     .as_ref()
                     .is_some_and(|plane| plane.symmetric_dimer);
             let span = distance(self.position(a), self.position(b));
-            if p.converts
+            if p.plane_target.is_some()
                 || (closing && span <= 0.)
                 || (!p.can_bind()
                     && !self.model.body_rate_sources().any(|m| {

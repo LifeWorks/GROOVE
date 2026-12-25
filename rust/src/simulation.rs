@@ -118,7 +118,7 @@ impl Model {
         let mut counts = std::collections::BTreeMap::new();
         if self.tracks_plane_conversions() {
             let products = &self.assembly.as_ref().unwrap().products;
-            for product in products.iter().filter(|p| p.converts) {
+            for product in products.iter().filter(|p| p.plane_target.is_some()) {
                 if let Some(label) = &product.observable {
                     counts.insert(label.clone(), 0);
                 }

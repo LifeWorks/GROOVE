@@ -195,15 +195,15 @@ impl crate::Model {
         if !self.state_plane() || self.tracks_plane_conversions() {
             return None;
         }
-        let label = self
+        let (label, target) = self
             .assembly
             .as_ref()?
             .products
             .iter()
-            .find(|p| p.converts)?
-            .observable
-            .as_deref()?;
-        let changed = points.filter(|p| p.kind == 0 && p.states[0] == 1).count();
+            .find_map(|p| Some((p.observable.as_deref()?, p.plane_target?)))?;
+        let changed = points
+            .filter(|p| p.kind == 0 && p.states[0] == target)
+            .count();
         Some((label, changed as i64))
     }
 }

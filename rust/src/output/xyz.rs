@@ -68,7 +68,11 @@ impl Model {
             columns.push((offsets[0], Some(offsets[1] + plane.site)));
         }
         if let Some(assembly) = &self.assembly {
-            for p in assembly.products.iter().filter(|p| !p.converts) {
+            for p in assembly
+                .products
+                .iter()
+                .filter(|p| p.plane_target.is_none())
+            {
                 columns.push((
                     offsets[p.kinds[0]] + p.sites[0],
                     Some(offsets[p.kinds[1]] + p.sites[1]),

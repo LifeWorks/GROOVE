@@ -19,7 +19,7 @@ impl Surface {
     // reducing them to the special cases used by the motion kernel.
     pub(crate) fn serial_rules(&self, model: &Model) -> String {
         super::binary::Rule {
-            converts: false,
+            plane_target: None,
             endpoints: [(1, self.site, self.site + 1), (0, 0, 0)],
             label: &self.product,
             observable: None,

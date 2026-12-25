@@ -231,7 +231,8 @@ impl Model {
                 .iter()
                 .enumerate()
                 .filter(|(_, p)| {
-                    p.converts && (0..2).any(|i| p.kinds[i] == kind && p.sites[i] == site)
+                    p.plane_target.is_some()
+                        && (0..2).any(|i| p.kinds[i] == kind && p.sites[i] == site)
                 })
                 .map(|(i, _)| i)
                 .collect()

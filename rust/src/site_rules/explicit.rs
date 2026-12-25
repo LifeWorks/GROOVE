@@ -4,7 +4,7 @@
 use super::{Assembly, Product, Reaction, Result, Template};
 use crate::reaction::Pattern;
 
-fn conversion(row: &mut Reaction, t: &[Template]) -> Result<()> {
+fn conversion(row: &mut Reaction, t: &[Template]) -> Result<usize> {
     let bad = "expected a single irreversible state change at the free plane site";
     let (left, right) = row.expression.split_once("->").ok_or(bad)?;
     let (a, b) = left.split_once('+').ok_or(bad)?;
@@ -12,12 +12,13 @@ fn conversion(row: &mut Reaction, t: &[Template]) -> Result<()> {
     let catalyst = Pattern::parse(a, t)?;
     let before = Pattern::parse(b, t)?;
     let after = Pattern::parse(d, t)?;
+    let target = after.state.filter(|&s| s != 0).ok_or(bad)?;
     if a != c
         || catalyst.kind < 3
         || before.kind != 0
         || after.kind != 0
         || before.state != Some(0)
-        || after.state != Some(1)
+        || before.site != after.site
         || !row.fields.contains_key("onrate3dka")
         || row.fields.insert("offratekb".into(), "0".into()).is_some()
     {
@@ -27,7 +28,7 @@ fn conversion(row: &mut Reaction, t: &[Template]) -> Result<()> {
     // enters the stored bond graph or the list of bound species.
     let bound = |s: &str| format!("{}!1)", s.trim_end_matches(')'));
     row.expression = format!("{left}<->{}.{}", bound(a), bound(b));
-    Ok(())
+    Ok(target)
 }
 
 pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<Assembly> {
@@ -36,7 +37,8 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     };
     let stateful = !extra.is_empty();
     if !plane.planar
-        || plane.sites[0].states.len() != 2 * usize::from(stateful)
+        || (stateful && plane.sites[0].states.len() < 2)
+        || (!stateful && !plane.sites[0].states.is_empty())
         || plane.groups.iter().any(|(_, s)| s != &[0])
         || rod.sites.len() != 2 + usize::from(stateful)
         || body.sites.len() != 6
@@ -72,12 +74,10 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     for mut row in rows {
         let line = row.line;
         let switch = stateful && !row.expression.contains("<->");
-        if switch {
-            conversion(&mut row, t)?;
-        }
+        let target = switch.then(|| conversion(&mut row, t)).transpose()?;
         let mut p = Product::compile(row, t, dt, true, &products)
             .map_err(|e| format!("reaction line {line}: {e}"))?;
-        p.converts = switch;
+        p.plane_target = target;
         // A zero on-rate suspends this reaction. Keep the product
         // position so existing bonds can still dissociate after an edit.
         if !p.rates[0].unconditional() || products.iter().any(|q| q.matches(p.kinds, p.sites)) {

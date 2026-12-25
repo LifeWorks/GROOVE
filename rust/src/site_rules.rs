@@ -30,7 +30,7 @@ pub(crate) struct Product {
     // A merged product keeps the position of its first rule.
     pub(crate) line: usize,
     pub label: String,
-    pub converts: bool,
+    pub plane_target: Option<usize>,
     pub planar: crate::plane::TableCache<std::sync::Arc<crate::plane::Plane>>,
     pub observable: Option<String>,
     pub kinds: [usize; 2],
@@ -496,7 +496,7 @@ impl Product {
             planar: Default::default(),
             observable,
             label: format!("{label1}.{label2}"),
-            converts: false,
+            plane_target: None,
             kinds,
             sites,
             states,

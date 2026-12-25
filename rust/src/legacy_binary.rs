@@ -8,7 +8,7 @@ pub(super) struct Rate {
 }
 
 pub(super) struct Rule<'a> {
-    pub converts: bool,
+    pub plane_target: Option<usize>,
     // Template, relative site, absolute species.
     pub endpoints: [(usize, usize, usize); 2],
     pub label: &'a str,
@@ -95,7 +95,7 @@ impl Rule<'_> {
         let changes = &model.rules.changes;
         let forward = n + changes.len();
         let first = model.serial_species_count();
-        let bound = rules.iter().filter(|r| !r.converts).count();
+        let bound = rules.iter().filter(|r| r.plane_target.is_none()).count();
         let edits = model.rules.population_rows.len();
         let transfers = model
             .compartment
@@ -120,7 +120,7 @@ impl Rule<'_> {
             });
             let abs = rel + (product - first) + extra;
             rule.write_record(model, &mut entries[rel], product, (i, rel), false, abs);
-            if !rule.converts {
+            if rule.plane_target.is_none() {
                 rule.write_record(model, &mut reverse, product, (i, rel), true, abs);
                 product += 1;
             }
@@ -194,7 +194,7 @@ impl Rule<'_> {
         absolute: usize,
     ) {
         let rev = product - model.serial_species_count();
-        let converts = self.converts;
+        let converts = self.plane_target.is_some();
         let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
         let coupling = model
             .assembly
@@ -257,8 +257,14 @@ impl Rule<'_> {
             writeln!(out, "\n{}\n{coupling}", u8::from(self.exclude_bound)).unwrap();
         }
         for bound in [back, !back] {
-            if bound && converts {
-                writeln!(out, "2 {} {}", self.endpoints[0].2, self.endpoints[1].2 + 1).unwrap();
+            if let Some(target) = self.plane_target.filter(|_| bound) {
+                writeln!(
+                    out,
+                    "2 {} {}",
+                    self.endpoints[0].2,
+                    self.endpoints[1].2 + target
+                )
+                .unwrap();
             } else if bound {
                 writeln!(out, "1 {product}").unwrap();
             } else {
@@ -269,7 +275,10 @@ impl Rule<'_> {
             out.push_str("2\n");
             for (kind, rel, absolute) in self.endpoints {
                 let name = &model.templates[kind].sites[rel].name;
-                let state = usize::from(converts && bound && kind == 0);
+                let state = self
+                    .plane_target
+                    .filter(|_| bound && kind == 0)
+                    .unwrap_or(0);
                 let template = &model.templates[kind];
                 let start = template.serial_site_base(model.assembly_offset(kind), rel);
                 let label = template.sites[rel]

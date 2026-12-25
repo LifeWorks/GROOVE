@@ -57,7 +57,7 @@ impl Model {
             .iter()
             .flat_map(|a| &a.products)
             .filter(|p| p.line < line)
-            .map(|p| 1 + usize::from(!p.converts))
+            .map(|p| 1 + usize::from(p.plane_target.is_none()))
             .sum::<usize>();
         products
             + self.rules.changes.iter().filter(|s| s.line < line).count()
@@ -124,14 +124,17 @@ impl Model {
             .sum()
     }
     pub(crate) fn serial_product_count(&self) -> usize {
-        self.assembly
-            .as_ref()
-            .map_or(0, |a| a.products.iter().filter(|p| !p.converts).count())
+        self.assembly.as_ref().map_or(0, |a| {
+            a.products
+                .iter()
+                .filter(|p| p.plane_target.is_none())
+                .count()
+        })
     }
     pub(crate) fn serial_product(&self, index: usize) -> usize {
         self.assembly.as_ref().unwrap().products[..index]
             .iter()
-            .filter(|p| !p.converts)
+            .filter(|p| p.plane_target.is_none())
             .count()
     }
     pub(crate) fn product_for_serial(&self, index: usize) -> Result<usize> {
@@ -141,7 +144,7 @@ impl Model {
             .products
             .iter()
             .enumerate()
-            .filter(|(_, p)| !p.converts)
+            .filter(|(_, p)| p.plane_target.is_none())
             .nth(index)
             .map(|(i, _)| i)
             .ok_or("invalid serial product".into())
@@ -272,14 +275,14 @@ impl Model {
                 return Err("invalid serial coupling label".into());
             }
             if (surface && !indirect && !multi && p.conditional())
-                || (p.converts && !self.state_plane())
+                || (p.plane_target.is_some() && !self.state_plane())
                 || (!network && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
                 return Err(unsupported.into());
             }
             let angles = p.angles;
             rules.push(binary::Rule {
-                converts: p.converts,
+                plane_target: p.plane_target,
                 // Carrier-first declarations retain the original angles.
                 // Only the internal endpoint indices were swapped.
                 endpoints: [0, 1].map(|slot| {
@@ -756,7 +759,7 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
     let mut edges = Vec::new();
     // The file carries a separate ordered dissociation list per product.
     for (id, product) in products.iter().enumerate() {
-        if product.converts {
+        if product.plane_target.is_some() {
             continue;
         }
         let [first, second] = product.sites;
@@ -843,13 +846,13 @@ impl Simulation<'_> {
                 // A later bond may reuse a conversion label. Only the
                 // dynamic bond list below contributes to the total.
                 let value = out.entry(name).or_default();
-                if p.converts {
+                if let Some(target) = p.plane_target {
                     *value = if self.model.tracks_plane_conversions() {
                         i128::from(self.sites.switches.get(name).copied().unwrap_or(0))
                     } else {
                         self.particles
                             .iter()
-                            .filter(|p| p.kind == 0 && p.states[0] == 1)
+                            .filter(|p| p.kind == 0 && p.states[0] == target)
                             .count() as i128
                     };
                 }
@@ -1182,14 +1185,14 @@ fn prior_plane_conversions(
         return Ok(());
     }
     let rules = source.assembly.as_ref().unwrap();
-    let mut changed = std::collections::BTreeSet::new();
+    let mut changed = std::collections::BTreeMap::new();
     for &key in old.keys() {
         for end in key {
             let i = prior.slot(end.particle);
             let p = &mut prior.particles[i];
-            if p.kind == 0 && p.states[0] == 1 {
+            if p.kind == 0 && p.states[0] != 0 {
+                changed.insert(i, p.states[0]);
                 p.states[0] = 0;
-                changed.insert(i);
             }
         }
     }
@@ -1199,13 +1202,13 @@ fn prior_plane_conversions(
     for &key in old.keys() {
         let Some(product) = rules
             .lookup(prior, key)
-            .filter(|p| p.converts && p.can_bind())
+            .filter(|p| p.plane_target.is_some() && p.can_bind())
         else {
             continue;
         };
         let [catalyst, point] = product.order(prior, key);
         let i = prior.slot(point.particle);
-        if changed.contains(&i)
+        if changed.get(&i).copied() == product.plane_target
             && (distance(prior.position(point), prior.position(catalyst)) / product.radius - 1.)
                 .abs()
                 <= 1e-7

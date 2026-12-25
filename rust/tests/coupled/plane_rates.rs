@@ -632,3 +632,135 @@ fn added_plane_labels_keep_the_requested_transition_schedule() {
         assert_eq!(steps, expected);
     }
 }
+
+fn terminal_case(primary: &str, label: Option<&str>) -> Temp {
+    let tmp = catalysts("switch", primary, label);
+    tmp.replace("pip2.mol", "head~U~P", "head~U~P~Q");
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~P)",
+        "alt(pi) + pip2(head~Q)",
+    );
+    tmp
+}
+
+#[test]
+fn independent_plane_targets_survive_native_and_serial_round_trips() {
+    for (kind, target) in [("syn", 1), ("alt", 2)] {
+        for label in [Some("otherQ"), Some("pip2P"), None] {
+            let tmp = terminal_case(kind, label);
+            let model = load(&tmp, &[]);
+            let parent = start(&tmp, 1);
+            let out = tmp.0.join("tail");
+            let sim = resume(&model, &parent, &out, 10);
+            assert_eq!(sim.particle_states().next().unwrap().1, [target]);
+            assert_eq!(sim.association_count(), 0);
+            let data = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+            assert!(data
+                .lines()
+                .next()
+                .unwrap()
+                .starts_with("Time (s),pip2(head~U),pip2(head~P),pip2(head~Q),"));
+            for line in data.lines().skip(1) {
+                let observed: Vec<_> = line.split(',').skip(1).take(3).collect();
+                assert_eq!(
+                    observed,
+                    if target == 1 {
+                        ["0", "1", "0"]
+                    } else {
+                        ["0", "0", "1"]
+                    }
+                );
+            }
+            assert_eq!(
+                last_label(&out, "pip2P"),
+                i64::from(kind == "syn" || label == Some("pip2P"))
+            );
+            if label == Some("otherQ") {
+                assert_eq!(last_label(&out, "otherQ"), i64::from(kind == "alt"));
+            }
+        }
+    }
+}
+
+#[test]
+fn multiple_terminal_changes_can_be_suspended_independently() {
+    let tmp = terminal_case("alt", Some("otherQ"));
+    let change = CHANGE.replace("syn(", "alt(").replace("head~P", "head~Q");
+    let stop = write(&tmp, "stop", &format!("{change}\nonRate3Dka = 0"));
+    let open = write(
+        &tmp,
+        "open",
+        &format!("{change}\nonRate3Dka = 1e7\n{CHANGE}\nonRate3Dka = 0"),
+    );
+    let held = load(&tmp, &[&stop]);
+    let active = load(&tmp, &[&stop, &open]);
+    let first = start(&tmp, 0);
+    let before = tmp.0.join("before");
+    resume(&held, &first, &before, 0);
+    let unchanged = resume(&held, &before, &tmp.0.join("held"), 1);
+    assert_eq!(unchanged.particle_states().next().unwrap().1, [0]);
+    let release = tmp.0.join("activated");
+    let changed = resume(&active, &before, &release, 1);
+    assert_eq!(changed.particle_states().next().unwrap().1, [2]);
+    assert_eq!(last_label(&release, "otherQ"), 1);
+    assert_eq!(last_label(&release, "pip2P"), 0);
+    let wrong = write(
+        &tmp,
+        "wrong",
+        &format!("{}\nonRate3Dka = 0", CHANGE.replace("syn(", "alt(")),
+    );
+    assert!(Model::load_with_add(tmp.input(), wrong).is_err());
+}
+
+#[test]
+fn added_channel_credits_an_earlier_nonadjacent_terminal_state() {
+    let tmp = state_plane::prepare("switch");
+    tmp.replace("pip2.mol", "head~U~P", "head~U~P~Q");
+    tmp.replace(
+        "short.inp",
+        "syn(pi) + pip2(head~P)",
+        "syn(pi) + pip2(head~Q)",
+    );
+    let addition = add_catalysts(&tmp, &[("alt", "otherP")]);
+    tmp.replace(
+        "alt.add",
+        "alt(pi) + pip2(head~Q)",
+        "alt(pi) + pip2(head~P)",
+    );
+    let parent = start(&tmp, 1);
+    assert_eq!(last_label(&parent, "pip2P"), 1);
+    let plain = load(&tmp, &[]);
+    let original = resume(&plain, &parent, &tmp.0.join("original"), 5);
+    assert_eq!(original.particle_states().next().unwrap().1, [2]);
+    let full = load(&tmp, &[&addition]);
+    let out = tmp.0.join("expanded");
+    let sim = resume(&full, &parent, &out, 10);
+    assert_eq!(sim.particle_states().next().unwrap().1, [2]);
+    assert_eq!(last_label(&out, "pip2P"), 1);
+    assert_eq!(last_label(&out, "otherP"), 0);
+}
+
+#[test]
+fn terminal_counts_cannot_move_to_a_label_for_another_target() {
+    let tmp = terminal_case("alt", Some("otherQ"));
+    let model = load(&tmp, &[]);
+    let parent = start(&tmp, 1);
+    let file = parent.join("restart.dat");
+    let saved = fs::read_to_string(&file).unwrap();
+    let changed = saved
+        .replace("otherQ 1\n", "otherQ 0\n")
+        .replace("pip2P 0\n", "pip2P 1\n");
+    assert_ne!(changed, saved);
+    fs::write(&file, changed).unwrap();
+    let error = Simulation::import_cpp_with_rng(&model, &file, parent.join("rng_state"))
+        .err()
+        .unwrap();
+    assert!(error.contains("plane conversion counts"), "{error}");
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~Q)",
+        "alt(pi) + pip2(head~U)",
+    );
+    assert!(Model::load(tmp.input()).is_err());
+}

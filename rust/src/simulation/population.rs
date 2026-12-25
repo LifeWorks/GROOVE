@@ -36,13 +36,17 @@ impl crate::Simulation<'_> {
         let products = &self.model.assembly.as_ref().unwrap().products;
         let all_observed = products
             .iter()
-            .filter(|p| p.converts)
+            .filter(|p| p.plane_target.is_some())
             .all(|p| p.observable.is_some());
-        let converted = self
+        let mut terminal = vec![0i128; self.model.templates[0].sites[0].states.len()];
+        for p in self
             .particles
             .iter()
-            .filter(|p| p.kind == 0 && p.states[0] == 1)
-            .count() as i128;
+            .filter(|p| p.kind == 0 && p.states[0] != 0)
+        {
+            terminal[p.states[0]] += 1;
+        }
+        let converted = terminal.iter().sum::<i128>();
         let total = self
             .sites
             .switches
@@ -50,10 +54,29 @@ impl crate::Simulation<'_> {
             .copied()
             .map(i128::from)
             .sum::<i128>();
-        if self.sites.switches.values().any(|n| *n < 0)
-            || total > converted
-            || (all_observed && total != converted)
-        {
+        // A shared label can cover several targets. A terminal point
+        // with just one possible label must contribute to that label.
+        let mut eligible = vec![std::collections::BTreeSet::new(); terminal.len()];
+        for p in products {
+            if let Some(target) = p.plane_target {
+                eligible[target].insert(p.observable.as_deref());
+            }
+        }
+        for (label, &observed) in &self.sites.switches {
+            let (mut required, mut possible) = (0i128, 0i128);
+            for (labels, &count) in eligible.iter().zip(&terminal) {
+                if labels.contains(&Some(label.as_str())) {
+                    possible += count;
+                    if labels.len() == 1 {
+                        required += count;
+                    }
+                }
+            }
+            if !(required..=possible).contains(&i128::from(observed)) {
+                return Err("inconsistent plane conversion counts".into());
+            }
+        }
+        if total > converted || (all_observed && total != converted) {
             return Err("inconsistent plane conversion counts".into());
         }
         Ok(())

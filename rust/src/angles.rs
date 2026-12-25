@@ -1104,7 +1104,7 @@ impl Simulation<'_> {
                 .assembly
                 .as_ref()
                 .and_then(|r| r.lookup(self, ends))
-                .is_some_and(|p| p.converts);
+                .is_some_and(|p| p.plane_target.is_some());
         if state_change {
             // A catalytic collision restores the in-plane center of mass
             // after rotation, unlike formation of a persistent planar bond.
