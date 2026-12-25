@@ -1,14 +1,32 @@
 """Competing and concurrent explicit plane conversions with a common adapter."""
 import csv
 import itertools
+import os
 import re
 
 from explicit_rates import root, rust, invoke, run, rows, outputs, stop
 from plane_catalysts import setup
 
 
+targets = os.environ.get("PLANE_TARGETS", "0") == "1"
+
+
+def split_targets(folder):
+    template = folder / "pip2.mol"
+    text = template.read_text()
+    assert text.count("head~U~P") == 1
+    template.write_text(text.replace("head~U~P", "head~U~P~Q"))
+    for name in ("model.inp", "middle", "active"):
+        path = folder / name
+        text = path.read_text()
+        assert text.count("alt(pi) + pip2(head~P)") == text.count("syn(pi) + pip2(head~P)") == 1
+        path.write_text(text.replace("alt(pi) + pip2(head~P)", "alt(pi) + pip2(head~Q)"))
+
+
 def contacts(folder, first, case, label, seed):
-    setup(folder, "switch", "123", first, "distinct" if label == "distinct" else "shared")
+    setup(folder, "switch", "123", first, "shared" if label == "bond" else label)
+    if targets:
+        split_targets(folder)
     path = folder / "model.inp"
     model = path.read_text()
     n = 2 if case == "dual" else 1
@@ -62,17 +80,27 @@ def measure(first, case, label, seed, stream):
     counts = rows(folder / "direct", outputs[0])
     observables = rows(folder / "direct", outputs[1])
     assert len(counts) == len(observables) == 11
-    previous = 0
+    offset = int(targets)
+    if targets:
+        assert counts[0][1:4] == ["pip2(head~U)", "pip2(head~P)", "pip2(head~Q)"]
+    previous = (0, 0)
     for t, (row, obs) in enumerate(zip(counts[1:], observables[1:]), 1):
-        changed = int(row[2])
-        assert int(row[1]) + changed + int(row[16]) == n and previous <= changed
-        previous = changed
-        bonds = int(row[26]) + int(row[27])
+        p, q = int(row[2]), int(row[3]) if targets else 0
+        changed = p + q
+        assert int(row[1]) + changed + int(row[16+offset]) == n
+        assert previous[0] <= p and previous[1] <= q
+        previous = p, q
+        bonds = int(row[26+offset]) + int(row[27+offset])
         assert bonds in (0, 1)
         values = dict(zip(observables[0], obs))
         a, b = int(values["pip2P"]), int(values.get("otherP", 0))
-        assert a + b == changed + (bonds if label == "bond" else 0)
-        stream.writerow([first, case, label, seed, stop, t, changed, bonds, a, b])
+        assert a + b == changed + (bonds if label == "bond" else 0) - (q if label == "silent" else 0)
+        if targets:
+            assert ("otherP" in values) == (label == "distinct")
+            if label == "distinct":
+                assert (a, b) == (p, q)
+        stream.writerow([first, case, label, seed, stop, t, changed, bonds, a, b]
+                        + ([p, q] if targets else []))
     return info
 
 
@@ -85,9 +113,10 @@ if __name__ == "__main__":
         keys = "first case label seed edit "
         w.writerow((keys+"parent middle active cut final native serial incoming return1 return4 counts "
                     "observables xyz last rng centers floor_lift_nm").split())
-        cases.writerow((keys+"step converted bonds pip2P otherP").split())
+        cases.writerow((keys+"step converted bonds pip2P otherP").split() + (["P", "Q"] if targets else []))
+        labels = ("distinct", "shared", "bond") + (("silent",) if targets else ())
         for params in itertools.product(("syn", "alt"), ("dual", "contest", "adapter"),
-                                        ("distinct", "shared", "bond"), ("123", "17", "832")):
+                                        labels, ("123", "17", "832")):
             print(*params, stop, flush=True)
             result = measure(*params, cases)
             w.writerow([*params, stop, *result])
