@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+346871	partners	craven	rust/pbs/rigid_regions.pbs	REVISION=bb125b67ad7d375f83d4dc9aa9be1d9f4225f2f0,COMPARTMENT_TESTS=1
+346873	distinct	craven	rust/pbs/rigid_regions.pbs	REVISION=cfed84c20c327e53babbdce9ca2bc88792083433,COMPARTMENT_TESTS=1

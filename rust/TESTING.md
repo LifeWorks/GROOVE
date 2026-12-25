@@ -7083,3 +7083,28 @@ before interpreting a seed 17 contact. The twelve slow cases retaining
 a prior table must use v49 at both edits. A stop retires the contact.
 The two schedules have the same five physical and generator digests
 for these ten steps.
+
+## Multiple compartment transfers
+
+[9lg](reports/9lg/README.md) and [9lh](reports/9lh/README.md) cover
+separate rate changes, ongoing dimers and TX1 exchange. Select a free
+queue for each submission. The two [9li](reports/9li/README.md)
+tables cover six seeds each. Keep 316507 unchanged.
+
+```bash
+REV=7acc5acb08e31846e888883db77c425413def985
+DRIVER=d8f9a398ecd5fa0261bfd1ea19041633522b6049
+qsub -q "$QUEUE" -v REVISION="$REV",COMPARTMENT_TESTS=1 rust/pbs/rigid_regions.pbs
+ARGS=REVISION="$REV",DRIVER="$DRIVER",SUITE=compartment_partners,REFERENCE_JOB=316507.bcm11
+qsub -q "$QUEUE" -v "$ARGS",COMPARTMENT_SET=paired rust/pbs/site_switch.pbs
+qsub -q "$QUEUE" -v "$ARGS",COMPARTMENT_SET=resident rust/pbs/site_switch.pbs
+python3 -B rust/reports/9li/check.py | diff -u rust/reports/9li/summary.tsv -
+```
+
+Check all s1, s2, s3, s6, back3 and back6 fields. Inbound must be
+`ok` for the paired cases. A `resident` value excludes fresh C++
+startup for the unpaired species under #335. For a direct replay of
+a saved TX1 writer choose a directory in `rust/reports/9li/review`,
+use its matching `.txt` and `.bin` files and recover the order of
+edits from [the driver](pbs/compartment_partners.py). BR1 on the
+cutoff line and TX1 on the geometry line have different roles.

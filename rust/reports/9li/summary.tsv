@@ -1,0 +1,11 @@
+setup	mode	runs	A_B	B_A	C_D	D_C	multi	native	serial	imports	returns
+BCDA	open	6	13	14	3	8	11	12	24	6	12
+BCDA	select	6	6	1	0	2	1	12	24	6	12
+ADCB	open	6	11	9	5	6	7	12	24	6	12
+ADCB	select	6	5	3	0	4	3	12	24	6	12
+cross	open	6	10	11	5	6	4	12	24	0	12
+cross	select	6	5	3	1	6	2	12	24	0	12
+cross	release	6	10	11	5	6	4	12	24	0	12
+close	open	6	0	0	5	6	0	12	24	0	12
+close	select	6	0	0	0	4	0	12	24	0	12
+close	release	6	0	0	2	5	0	12	24	0	12

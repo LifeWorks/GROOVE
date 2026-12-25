@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+346871	partners	craven	1	craven	3	384	384	0	0	resource-match
+346871	partners	craven	1	zeke	1	192	192	0	0	resource-match
+346871	partners	craven	1	maggard	4	738	768	0	3	resource-match
+346871	partners	craven	1	capybara	3	384	512	0	1	resource-match
+346871	partners	craven	1	kevlishvili	1	32	96	3	8	resource-match
+346873	distinct	craven	1	craven	3	384	384	0	0	resource-match
+346873	distinct	craven	1	zeke	1	192	192	0	0	resource-match
+346873	distinct	craven	1	maggard	4	738	768	0	3	resource-match
+346873	distinct	craven	1	capybara	3	384	512	0	1	resource-match
+346873	distinct	craven	1	kevlishvili	1	32	96	3	8	resource-match

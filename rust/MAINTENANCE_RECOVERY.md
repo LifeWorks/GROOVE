@@ -406,6 +406,35 @@ python3 -B rust/tools/feature_matrix.py --check
 下轮固定同一版，保留 9kq 及补充表。不要覆盖 9kq 原始偏差。
 继续 I04、I05、R07、多组分隔室、分区决策和实时归属，保留 #101 全部验收项。
 
+12 月 25 日 01:42 CST，第六轮同版回归准备完成。
+[9lf](reports/9lf/protocol.md) 的求解器为 `ac9582b3aca4bbe04e06b0c8233dbac3249c355c`，
+冻结清单提交 `a29ab490653a4bd511e6154ae161d3f22f4581cd`。
+准备作业 346867 成功，346869 重现上一轮 20 项变化，预期退出 1。
+切勿用当前 HEAD 代替求解器。恢复时从仓库根目录执行
+
+```bash
+git status --short --branch
+git log -3 --oneline
+qstat -u fengs
+qstat -Q maggard craven capybara kevlishvili zeke
+python3 -B rust/tools/round_review.py 9lf --check
+python3 -B rust/tools/round_review.py 9lf --ledger --partial
+```
+
+对照 9lf/plan.tsv、queue.tsv、receipts.tsv 与 PBS 实况，先补回执，
+不能重复已完成的统计判定。全部结束后去掉 --partial，再提交
+[审查脚本](pbs/regression_round.pbs) 的 complete 和 Git replay。
+
+12 月 25 日 01:44 CST，346886 开始 9lf。另一个版本
+`7acc5acb08e31846e888883db77c425413def985`
+已完成[多组分隔室](STATUS.md#9lg-至-9li-多组分隔室)。
+[复跑命令](TESTING.md#multiple-compartment-transfers) 使用驱动
+`d8f9a398ecd5fa0261bfd1ea19041633522b6049`。346871 至 346883
+的相关终态见 9lg、9lh、9li 和 9li/review 的 receipts.tsv。
+保留 #335 的原版启动限制和 #336 至 #338 的初次失败。
+恢复时核对 `python3 -B rust/reports/9li/check.py | diff -u rust/reports/9li/summary.tsv -`。
+本组进入下一轮。当前 9lf 仍固定为 ac9582b3，切勿混用。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

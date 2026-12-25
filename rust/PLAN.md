@@ -275,6 +275,23 @@ addition and four plane tests at this revision. Preserve the checks
 on inputs with missing labels or inconsistent event histories.
 Include these controls with the fifth-round follow-ups.
 
+The [sixth common revision](reports/9lf/protocol.md) pins
+`ac9582b3aca4bbe04e06b0c8233dbac3249c355c` before the compartment
+extension. Keep all 408 entries and 593 tables, preserving the
+independent 9kq replay with 20 changed outcomes and every #208
+verdict. Use the same reference and the committed drivers throughout.
+Retain direct timing profiles and the recorded placement exclusions.
+
+[9lg](reports/9lg/README.md) adds independent spherical passages,
+interleaved residents and same-side binding. [9lh](reports/9lh/README.md)
+covers variable TX1 counts, template-specific flags and control records.
+[9li](reports/9li/README.md) uses the 316507 reference for 24 original
+imports and 120 returns. Keep #335 separate from the corrected negative
+control and comparison windows. In the next regression require all 60
+histories, 12 compartment checks and the 822 serial and 712 functional
+tests of `7acc5acb`. Continue the remaining exterior motion and state
+comparisons under #87 and #167.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+346871	partners	F	craven	101	00:12:00	00:00:29	4	Fri Dec 25 01:35:43 2026	Fri Dec 25 01:36:17 2026
+346873	distinct	F	craven	0	00:12:00	00:00:42	4	Fri Dec 25 01:36:49 2026	Fri Dec 25 01:37:36 2026

@@ -1,0 +1,16 @@
+Testing 7acc5acb08e31846e888883db77c425413def985
+Driver f04e6640d4ff7119f12b8e8dcbb581f4ecfeaa81
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/346880.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346880.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.86s
+BCDA open 1
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346880.bcm11/source/rust/pbs/compartment_partners.py", line 210, in <module>
+    row = run(*params)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346880.bcm11/source/rust/pbs/compartment_partners.py", line 166, in run
+    assert trace(folder/"off", order, 2, 3) == [states[-1]]*2
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/346880.bcm11/source/rust/pbs/compartment_partners.py", line 60, in trace
+    assert len(lines) == stride*(end-start+1)
+AssertionError
+exit=1

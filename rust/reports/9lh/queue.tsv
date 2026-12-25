@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+346875	serial	craven	rust/pbs/rigid_regions.pbs	REVISION=9118bd66eb40ac5e924c6538cdd91b16a81fcb12,COMPARTMENT_TESTS=1
+346877	directions	craven	rust/pbs/rigid_regions.pbs	REVISION=7acc5acb08e31846e888883db77c425413def985,COMPARTMENT_TESTS=1
+346878	all	zeke	rust/pbs/serial_ci.pbs	REVISION=7acc5acb08e31846e888883db77c425413def985
+346879	functional	craven	rust/pbs/functional.pbs	REVISION=7acc5acb08e31846e888883db77c425413def985
