@@ -1154,6 +1154,60 @@ fn prior_compartment_types(
     Ok(())
 }
 
+// The serial encounter list predates selection. A successful transient
+// conversion leaves no bond, but its two sites still have the projected
+// contact pose. Reconstruct the source only in the validation copy.
+fn prior_plane_conversions(
+    prior: &mut Simulation<'_>,
+    old: &History,
+    source: &Model,
+    frozen: &mut [bool],
+) -> Result<()> {
+    if !source.state_plane() {
+        return Ok(());
+    }
+    let rules = source.assembly.as_ref().unwrap();
+    let mut changed = std::collections::BTreeSet::new();
+    for &key in old.keys() {
+        for end in key {
+            let i = prior.slot(end.particle);
+            let p = &mut prior.particles[i];
+            if p.kind == 0 && p.states[0] == 1 {
+                p.states[0] = 0;
+                changed.insert(i);
+            }
+        }
+    }
+    if changed.is_empty() {
+        return Ok(());
+    }
+    for &key in old.keys() {
+        let Some(product) = rules
+            .lookup(prior, key)
+            .filter(|p| p.converts && p.can_bind())
+        else {
+            continue;
+        };
+        let [catalyst, point] = product.order(prior, key);
+        let i = prior.slot(point.particle);
+        if changed.contains(&i)
+            && (distance(prior.position(point), prior.position(catalyst)) / product.radius - 1.)
+                .abs()
+                <= 1e-7
+        {
+            changed.remove(&i);
+            frozen[i] = true;
+            for j in prior.members(prior.slot(catalyst.particle)) {
+                frozen[j] = true;
+            }
+        }
+    }
+    if !changed.is_empty() {
+        return Err("missing plane conversion contact".into());
+    }
+    Ok(())
+}
+
 fn recover_contacts(
     sim: &mut Simulation<'_>,
     old: &History,
@@ -1183,6 +1237,7 @@ fn recover_contacts(
     }
     prior_compartment_types(&mut prior, old, slots, source)?;
     prior.complexes = Complexes::build(sim.model, &prior.particles, keep)?;
+    prior_plane_conversions(&mut prior, old, source, &mut frozen)?;
     for (&key @ [a, b], &[r, w, survival]) in old {
         if sim.iteration == 0
             || r < 0.
@@ -1252,6 +1307,7 @@ fn recover_contacts(
         if key.iter().any(|e| {
             let i = sim.slot(e.particle);
             prior.particles[i].kind != slots[i].kind
+                || (source.state_plane() && prior.particles[i].states != sim.particles[i].states)
         }) {
             continue;
         }

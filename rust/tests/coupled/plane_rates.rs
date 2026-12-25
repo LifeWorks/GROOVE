@@ -187,3 +187,58 @@ fn pending_explicit_encounters_retain_the_original_writer_across_two_updates() {
         assert!(tail.snapshot() == other.snapshot());
     }
 }
+
+#[test]
+fn original_conversion_validates_previous_contact_but_keeps_terminal_state() {
+    let tmp = state_plane::prepare("switch");
+    let stop = write(&tmp, "off", &format!("{CHANGE}\nonRate3Dka = 0"));
+    let fixture = Path::new("tests/fixtures/state_plane");
+    let file = fixture.join("converted-1.txt");
+    let rng = fixture.join("converted-1.bin");
+    let parent = start(&tmp, 1);
+    for (index, model) in [load(&tmp, &[]), load(&tmp, &[&stop])]
+        .into_iter()
+        .enumerate()
+    {
+        let mut imported = Simulation::import_cpp_with_rng(&model, &file, &rng).unwrap();
+        let mut native = Simulation::restore(&model, parent.join("restart.rsdat")).unwrap();
+        for t in 1..=10 {
+            assert!(imported.snapshot().starts_with("NERDSS-RS 19 "));
+            assert_eq!(imported.particle_states().next().unwrap().1, [1]);
+            assert_eq!(imported.association_count(), 0);
+            assert!(native.particle_states().eq(imported.particle_states()));
+            if t < 10 {
+                imported.step().unwrap();
+                native.step().unwrap();
+            }
+        }
+        let ends = ["original", "native"].map(|s| tmp.0.join(format!("{index}-{s}")));
+        imported.run_to_with_cpp(10, &ends[0]).unwrap();
+        native.run_to_with_cpp(10, &ends[1]).unwrap();
+        for name in [
+            "rng_state",
+            "final_coords.xyz",
+            "copy_numbers_time.dat",
+            "observables_time.dat",
+        ] {
+            assert!(
+                fs::read(ends[0].join(name)).unwrap() == fs::read(ends[1].join(name)).unwrap(),
+                "{name}"
+            );
+        }
+    }
+    let text = fs::read_to_string(file).unwrap();
+    let model = load(&tmp, &[]);
+    for (old, new) in [
+        ("1 0.00647459806210914923", "1 0.5"),
+        (
+            "\n1 3\n1 0\n1 1\n1 1.00000000000000000000",
+            "\n1 3\n1 0\n1 0\n1 1.00000000000000000000",
+        ),
+    ] {
+        let invalid = tmp.0.join("invalid");
+        assert!(text.contains(old));
+        fs::write(&invalid, text.replacen(old, new, 1)).unwrap();
+        assert!(Simulation::import_cpp_with_rng(&model, invalid, &rng).is_err());
+    }
+}
