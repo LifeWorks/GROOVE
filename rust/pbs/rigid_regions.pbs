@@ -23,9 +23,14 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples} \
 cd "$run/source"
 find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
 cargo fmt --all --check
-cargo clippy --locked --offline --test space -- -D warnings
-cargo test --locked --offline --test space -- rigid
-cargo test --locked --offline --lib -- distributed::space::assemblies
+if [[ ${BODY_TESTS:-0} == 1 ]]; then
+    cargo clippy --locked --offline --test coupled -- -D warnings
+    cargo test --locked --offline --test coupled -- bulk_population::
+else
+    cargo clippy --locked --offline --test space -- -D warnings
+    cargo test --locked --offline --test space -- rigid
+    cargo test --locked --offline --lib -- distributed::space::assemblies
+fi
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
 echo "exit=0"

@@ -8918,6 +8918,90 @@ mod template_directory {
 
 mod bulk_population {
     use super::*;
+    fn stateless_two_site(rules: &str, sphere: bool) -> Temp {
+        let tmp = Temp::new();
+        fs::copy(
+            "../sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol",
+            tmp.0.join("A.mol"),
+        )
+        .unwrap();
+        let mut input = fs::read_to_string("tests/fixtures/sites/homoTrimer-cycle.inp")
+            .unwrap()
+            .replace("end reactions", &format!("{rules}\nend reactions"));
+        if sphere {
+            input = input.replace(
+                "WaterBox = [321.47, 321.47, 321.47]",
+                "isSphere = true\n    sphereR = 160",
+            );
+        }
+        fs::write(tmp.input(), input).unwrap();
+        tmp
+    }
+
+    #[test]
+    fn stateless_two_site_turnover_preserves_native_and_serial_continuations() {
+        for sphere in [false, true] {
+            for sites in ["c,q", "q,c"] {
+                for (create, remove) in [(true, false), (false, true), (true, true)] {
+                    let mut rules = String::new();
+                    if create {
+                        rules += &format!("0 -> A({sites})\n rate = 0.2\n observeLabel = copies\n");
+                    }
+                    if remove {
+                        rules += &format!("A({sites}) -> 0\n rate = 1e6\n observeLabel = copies\n");
+                    }
+                    let tmp = stateless_two_site(&rules, sphere);
+                    let model = Model::load(tmp.input())
+                        .unwrap()
+                        .with_serial_neighbors()
+                        .unwrap();
+                    let mut run = Simulation::with_coordinates(
+                        &model,
+                        123,
+                        "tests/fixtures/sites/homoTrimer-cycle.txt",
+                    )
+                    .unwrap();
+                    run.run_to(2, tmp.0.join("start")).unwrap();
+                    let saved = tmp.0.join("start/restart.rsdat");
+                    let mut recovered = Simulation::restore(&model, &saved).unwrap();
+                    assert_eq!(recovered.snapshot(), run.snapshot());
+                    exchange(&mut run, &model, &tmp.0.join("export"));
+                    for _ in 2..model.last_iteration() {
+                        run.step().unwrap();
+                        recovered.step().unwrap();
+                        assert_eq!(run.snapshot(), recovered.snapshot());
+                    }
+                    if create && !remove {
+                        assert!(run.population() > 2);
+                    } else if remove && !create {
+                        assert!(run.population() <= 2);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn stateless_two_site_population_requires_complete_distinct_free_sites() {
+        for bad in ["c", "q", "c,c", "q,q", "c,x", "c!1,q", "c~U,q", "c,q,x"] {
+            for expression in [format!("0 -> A({bad})"), format!("A({bad}) -> 0")] {
+                let tmp = stateless_two_site(&format!("{expression}\n rate = 0.2"), false);
+                assert!(Model::load(tmp.input()).is_err(), "{expression}");
+            }
+        }
+        let tmp = stateless_two_site("A(q,c) -> 0\n rate = 1e12", false);
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut run =
+            Simulation::with_coordinates(&model, 17, "tests/fixtures/sites/homoTrimer-cycle.txt")
+                .unwrap();
+        run.step().unwrap();
+        assert_eq!(run.population(), 0);
+        exchange(&mut run, &model, &tmp.0.join("empty"));
+    }
+
     const DIR: &str = "tests/fixtures/bulk_population";
     const BOTH: &str = "../sample_inputs/gag_coat/solution/parms.inp";
     const BIRTH: &str = "../sample_inputs/RefinedGagSphere/R65/parm_R65.inp";
