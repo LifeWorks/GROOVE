@@ -68,6 +68,13 @@ if [[ ${STATE_REFERENCE:-0} == 1 || ${TRANSFER_REFERENCE:-0} == 1 || ${SURFACE_R
         if cmp -s "$run/baseline" "$run/cpp"; then exit 1; fi
     fi
     for unit in "${units[@]}"; do sha256sum "$run/reference/$source_dir/$unit"; done
+elif [[ -n ${BRIDGE_REFERENCE:-} ]]; then
+    [[ $SUITE == stateless_turnover && ${BODY_VOLUME:-box} == box ]]
+    [[ $BRIDGE_REFERENCE =~ ^[0-9]+\.bcm11$ ]]
+    bridge="$PWD/target/pbs/$BRIDGE_REFERENCE"
+    grep -qx 'exit=0' "$bridge/job.log"
+    grep -F "  $bridge/standard-cpp" "$bridge/job.log" | sha256sum -c -
+    cp "$bridge/standard-cpp" "$run/cpp"
 elif [[ ${REBUILD_RELEASE:-0} == 1 ]]; then
     unit=src/reactions/check_for_unimolecular_reactions_population.cpp
     grep -F "  $ref/reference/$unit" "$ref/job.log" | sha256sum -c -
