@@ -14,7 +14,10 @@ def links(folder, step, direction, order):
     rel = len(before)
     absolute = rel + int("b" in before) + int("c" in before and direction != "one")
     raw = (folder/"RESTARTS"/f"restart{step}.dat").read_text()
-    rows = raw.split("#Reactions\n")[1].split("#")[0].splitlines()
+    lines = raw.splitlines()
+    start, = [i for i, line in enumerate(lines) if line.strip() == "#Reactions"]
+    end = next(i for i in range(start+1, len(lines)) if lines[i].lstrip().startswith("#"))
+    rows = lines[start+1:end]
     back = 1 + int(direction != "one")
     values = [r.split() for r in rows if len(r.split()) == 6 and r.split()[4] == "flip"]
     return int(list(map(int, rows[0].split())) == [3+back, 3, back, 0, 0, 5] and len(values) == 2

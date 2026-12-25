@@ -1,0 +1,17 @@
+Testing e3c3b9493bd799289412573ca7ca04bd707dd0b1
+Driver f080a8e03ef88949a6d0f10284496efd97e84f88
+n050
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360376.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.25s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360376.bcm11/source/rust/pbs/point_release_exchange.py", line 109, in <module>
+    sys.exit(main(sys.argv[2]))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360376.bcm11/source/rust/pbs/point_release_exchange.py", line 93, in main
+    verdict = [links(p, t, direction, order) for p in (folder, full)]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360376.bcm11/source/rust/pbs/point_release_exchange.py", line 93, in <listcomp>
+    verdict = [links(p, t, direction, order) for p in (folder, full)]
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360376.bcm11/source/rust/pbs/point_release_exchange.py", line 17, in links
+    rows = raw.split("#Reactions\n")[1].split("#")[0].splitlines()
+IndexError: list index out of range
+exit=1
