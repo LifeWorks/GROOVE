@@ -1,0 +1,17 @@
+case	seed	order	bonds	native	in_counts	in_xyz	in_rng	out_counts	out_xyz	out_rng	result	distance
+history	1	rate-first	4	1	1	1	1	1	1	1	continued	3.161731201
+history	1	add-first	4	1	1	1	1	1	1	1	continued	3.161731201
+history	2	rate-first	3	1	1	1	1	1	1	1	continued	3.279820249
+history	2	add-first	3	1	1	1	1	1	1	1	continued	3.279820249
+history	7	rate-first	4	1	1	1	1	1	1	1	continued	3.995054816
+history	7	add-first	4	1	1	1	1	1	1	1	continued	3.995054816
+history	123	rate-first	5	1	1	1	1	1	1	1	continued	4.040572447
+history	123	add-first	5	1	1	1	1	1	1	1	continued	4.040572447
+release	1	rate-first	5	1	1	1	1	1	1	1	continued	3.161731201
+release	1	add-first	5	1	1	1	1	1	1	1	continued	3.161731201
+release	2	rate-first	6	1	1	1	1	1	1	1	continued	3.279820249
+release	2	add-first	6	1	1	1	1	1	1	1	continued	3.279820249
+release	7	rate-first	4	1	1	1	1	1	1	1	continued	3.821025673
+release	7	add-first	4	1	1	1	1	1	1	1	continued	3.821025673
+release	123	rate-first	8	1	1	1	1	1	1	1	continued	4.040572447
+release	123	add-first	8	1	1	1	1	1	1	1	continued	4.040572447

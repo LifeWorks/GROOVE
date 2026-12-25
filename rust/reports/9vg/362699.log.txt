@@ -1,0 +1,101 @@
+Testing c329a30b9bc379b8e75625a79b776f3a715fe227
+Driver 3c0ed9d95bddc9b4036d676722decc04bbbff086
+n051
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362699.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362699.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.84s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362699.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362699.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.05s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362699.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.63s
+FAST_RELEASE=1
+1 first 0
+1 both 0
+1 one 4
+1 four 4
+1 two 4
+1 immediate 0
+1 direct 58
+1 many 58
+1 tail 58
+1 last 0
+2 first 0
+2 both 0
+2 one 5
+2 four 5
+2 two 5
+2 immediate 0
+2 direct 32
+2 many 32
+2 tail 32
+2 last 0
+3 first 0
+3 both 0
+3 one 3
+3 four 3
+3 two 3
+3 immediate 0
+3 direct 53
+3 many 53
+3 tail 53
+3 last 0
+4 first 0
+4 both 0
+4 one 3
+4 four 3
+4 two 3
+4 immediate 0
+4 direct 21
+4 many 21
+4 tail 21
+4 last 0
+7 first 0
+7 both 0
+7 one 3
+7 four 3
+7 two 3
+7 immediate 0
+7 direct 44
+7 many 44
+7 tail 44
+7 last 0
+11 first 0
+11 both 0
+11 one 4
+11 four 4
+11 two 4
+11 immediate 0
+11 direct 36
+11 many 36
+11 tail 36
+11 last 0
+19 first 0
+19 both 0
+19 one 4
+19 four 4
+19 two 4
+19 immediate 0
+19 direct 45
+19 many 45
+19 tail 45
+19 last 0
+123 first 0
+123 both 0
+123 one 4
+123 four 4
+123 two 4
+123 immediate 0
+123 direct 47
+123 many 47
+123 tail 47
+123 last 0
+exit=0

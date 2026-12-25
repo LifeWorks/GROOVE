@@ -1,0 +1,17 @@
+case	seed	order	children	native	in_counts	in_xyz	in_rng	out_counts	out_xyz	out_rng	result	distance
+parent	1	rate-first	10	1	1	1	1	1	1	1	continued	78.008157507
+parent	1	add-first	10	1	1	1	1	1	1	1	continued	78.008157507
+parent	2	rate-first	10	1	1	1	1	1	1	1	continued	159.251261272
+parent	2	add-first	10	1	1	1	1	1	1	1	continued	159.251261272
+parent	7	rate-first	10	1	1	1	1	1	1	1	continued	201.250870800
+parent	7	add-first	10	1	1	1	1	1	1	1	continued	201.250870800
+parent	123	rate-first	10	1	1	1	1	1	1	1	continued	98.451784532
+parent	123	add-first	10	1	1	1	1	1	1	1	continued	98.451784532
+bound_parent	1	rate-first	9	1	1	1	1	1	1	1	continued	138.476809590
+bound_parent	1	add-first	9	1	1	1	1	1	1	1	continued	138.476809590
+bound_parent	2	rate-first	9	1	1	1	1	1	1	1	continued	153.336605936
+bound_parent	2	add-first	9	1	1	1	1	1	1	1	continued	153.336605936
+bound_parent	7	rate-first	9	1	1	1	1	1	1	1	continued	111.451423129
+bound_parent	7	add-first	9	1	1	1	1	1	1	1	continued	111.451423129
+bound_parent	123	rate-first	9	1	1	1	1	1	1	1	continued	82.509493463
+bound_parent	123	add-first	9	1	1	1	1	1	1	1	continued	82.509493463

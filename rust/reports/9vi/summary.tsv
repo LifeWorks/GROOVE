@@ -1,0 +1,9 @@
+stage	case	rows	exchange	refused	formed_or_created	released	removed
+9vg	normal	80	-	-	31	1	-
+9vg	fast	80	-	-	188	178	-
+9vh	fixed_box	16	12	4	-	-	-
+9vh	fixed_sphere	16	16	0	-	-	-
+9vh	dynamic_box	16	16	0	-	-	-
+9vh	dynamic_sphere	16	16	0	-	-	-
+9vi	box	156	-	-	114	12	51
+9vi	sphere	156	-	-	114	12	51

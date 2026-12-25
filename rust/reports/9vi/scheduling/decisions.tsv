@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+362869	box	maggard	1	zeke	1	188	192	0	2	prior-start-failures
+362869	box	maggard	1	maggard	4	738	768	0	4	resource-match
+362869	box	maggard	1	capybara	4	490	512	0	6	resource-match
+362869	box	maggard	1	craven	3	320	384	0	1	resource-match
+362869	box	maggard	1	kevlishvili	0	0	96	6	12	insufficient
+362870	sphere	capybara	1	zeke	1	192	192	0	0	prior-start-failures
+362870	sphere	capybara	1	capybara	4	492	512	0	5	resource-match
+362870	sphere	capybara	1	maggard	4	734	768	0	5	resource-match
+362870	sphere	capybara	1	craven	3	320	384	0	1	resource-match
+362870	sphere	capybara	1	kevlishvili	0	0	96	6	12	insufficient

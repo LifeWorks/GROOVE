@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+362869	box	maggard	rust/pbs/domain_dimer_add.pbs	REVISION=c329a30b9bc379b8e75625a79b776f3a715fe227,DRIVER=f605df4898a6543de1f257f48a92d2374dad4d53,RESIDENT_TURNOVER=1,SPHERE=0
+362870	sphere	capybara	rust/pbs/domain_dimer_add.pbs	REVISION=c329a30b9bc379b8e75625a79b776f3a715fe227,DRIVER=f605df4898a6543de1f257f48a92d2374dad4d53,RESIDENT_TURNOVER=1,SPHERE=1

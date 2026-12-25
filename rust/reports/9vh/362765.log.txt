@@ -1,0 +1,23 @@
+Testing c329a30b9bc379b8e75625a79b776f3a715fe227
+Driver 437e7c0aaca0e74b26fc3c2bcc0bf96291478483
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/362765.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362765.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.19s
+parent 1 rate-first 10 1 1 1 1 1 1 1 continued 142.961965655
+parent 1 add-first 10 1 1 1 1 1 1 1 continued 142.961965655
+parent 2 rate-first 10 1 1 1 1 1 1 1 continued 180.034075459
+parent 2 add-first 10 1 1 1 1 1 1 1 continued 180.034075459
+parent 7 rate-first 10 1 1 1 1 1 1 1 continued 210.950691088
+parent 7 add-first 10 1 1 1 1 1 1 1 continued 210.950691088
+parent 123 rate-first 10 1 1 1 1 1 1 1 continued 154.433202888
+parent 123 add-first 10 1 1 1 1 1 1 1 continued 154.433202888
+bound_parent 1 rate-first 9 1 1 1 1 1 1 1 continued 242.905740081
+bound_parent 1 add-first 9 1 1 1 1 1 1 1 continued 242.905740081
+bound_parent 2 rate-first 9 1 1 1 1 1 1 1 continued 169.064976826
+bound_parent 2 add-first 9 1 1 1 1 1 1 1 continued 169.064976826
+bound_parent 7 rate-first 9 1 1 1 1 1 1 1 continued 196.944914954
+bound_parent 7 add-first 9 1 1 1 1 1 1 1 continued 196.944914954
+bound_parent 123 rate-first 9 1 1 1 1 1 1 1 continued 89.210962952
+bound_parent 123 add-first 9 1 1 1 1 1 1 1 continued 89.210962952
+exit=0

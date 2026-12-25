@@ -1,0 +1,31 @@
+Testing ce8ddd7ae5397b50bf2724d697c63fe8f1b2e24d
+n051
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362601.bcm11/source/rust)
+error[E0609]: no field `0` on type `Endpoint`
+    --> rust/tests/rate_restart.rs:1150:53
+     |
+1150 |             assert!(changed.links().any(|(a, b)| (a.0, b.0) == (2, 3)));
+     |                                                     ^ unknown field
+     |
+help: one of the expressions' fields has a field of the same name
+     |
+1150 |             assert!(changed.links().any(|(a, b)| (a.particle.0, b.0) == (2, 3)));
+     |                                                     +++++++++
+
+error[E0609]: no field `0` on type `Endpoint`
+    --> rust/tests/rate_restart.rs:1150:58
+     |
+1150 |             assert!(changed.links().any(|(a, b)| (a.0, b.0) == (2, 3)));
+     |                                                          ^ unknown field
+     |
+help: one of the expressions' fields has a field of the same name
+     |
+1150 |             assert!(changed.links().any(|(a, b)| (a.0, b.particle.0) == (2, 3)));
+     |                                                          +++++++++
+
+For more information about this error, try `rustc --explain E0609`.
+error: could not compile `nerdss-rs` (test "rate_restart") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit=101

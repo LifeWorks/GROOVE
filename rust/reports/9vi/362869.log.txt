@@ -1,0 +1,177 @@
+Testing c329a30b9bc379b8e75625a79b776f3a715fe227
+Driver f605df4898a6543de1f257f48a92d2374dad4d53
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362869.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362869.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.61s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362869.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362869.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.70s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362869.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.19s
+FAST_RELEASE=0
+parent 0 1 one 7 0111
+parent 0 1 four 7 0111
+parent 0 1 e 9 1
+parent 0 1 re 9 1
+parent 0 1 middle 12 1111
+parent 0 1 distributed 12 1111
+parent 0 1 direct 12 1111
+parent 0 1 f 14 1
+parent 0 1 ef 14 1
+parent 0 1 tail 18 10000
+parent 0 1 hybrid 18 10000
+parent 0 1 many 18 10000
+parent 0 1 final 18 0
+parent 0 17 one 7 0111
+parent 0 17 four 7 0111
+parent 0 17 e 9 1
+parent 0 17 re 9 1
+parent 0 17 middle 12 1111
+parent 0 17 distributed 12 1111
+parent 0 17 direct 12 1111
+parent 0 17 f 14 1
+parent 0 17 ef 14 1
+parent 0 17 tail 18 10000
+parent 0 17 hybrid 18 10000
+parent 0 17 many 18 10000
+parent 0 17 final 18 0
+parent 0 123 one 7 0111
+parent 0 123 four 7 0111
+parent 0 123 e 9 1
+parent 0 123 re 9 1
+parent 0 123 middle 12 1111
+parent 0 123 distributed 12 1111
+parent 0 123 direct 12 1111
+parent 0 123 f 14 1
+parent 0 123 ef 14 1
+parent 0 123 tail 18 10000
+parent 0 123 hybrid 18 10000
+parent 0 123 many 18 10000
+parent 0 123 final 18 0
+parent 1 1 one 7 0111
+parent 1 1 four 7 0111
+parent 1 1 e 9 1
+parent 1 1 re 9 1
+parent 1 1 middle 12 1111
+parent 1 1 distributed 12 1111
+parent 1 1 direct 12 1111
+parent 1 1 f 14 1
+parent 1 1 ef 14 1
+parent 1 1 tail 18 10000
+parent 1 1 hybrid 18 10000
+parent 1 1 many 18 10000
+parent 1 1 final 18 0
+parent 1 17 one 7 0111
+parent 1 17 four 7 0111
+parent 1 17 e 9 1
+parent 1 17 re 9 1
+parent 1 17 middle 12 1111
+parent 1 17 distributed 12 1111
+parent 1 17 direct 12 1111
+parent 1 17 f 14 1
+parent 1 17 ef 14 1
+parent 1 17 tail 18 10000
+parent 1 17 hybrid 18 10000
+parent 1 17 many 18 10000
+parent 1 17 final 18 0
+parent 1 123 one 7 0111
+parent 1 123 four 7 0111
+parent 1 123 e 9 1
+parent 1 123 re 9 1
+parent 1 123 middle 12 1111
+parent 1 123 distributed 12 1111
+parent 1 123 direct 12 1111
+parent 1 123 f 14 1
+parent 1 123 ef 14 1
+parent 1 123 tail 18 10000
+parent 1 123 hybrid 18 10000
+parent 1 123 many 18 10000
+parent 1 123 final 18 0
+bound_parent 0 1 one 6 0111
+bound_parent 0 1 four 6 0111
+bound_parent 0 1 e 8 1
+bound_parent 0 1 re 8 1
+bound_parent 0 1 middle 11 1111
+bound_parent 0 1 distributed 11 1111
+bound_parent 0 1 direct 11 1111
+bound_parent 0 1 f 13 1
+bound_parent 0 1 ef 13 1
+bound_parent 0 1 tail 17 10000
+bound_parent 0 1 hybrid 17 10000
+bound_parent 0 1 many 17 10000
+bound_parent 0 1 final 17 0
+bound_parent 0 17 one 6 0111
+bound_parent 0 17 four 6 0111
+bound_parent 0 17 e 8 1
+bound_parent 0 17 re 8 1
+bound_parent 0 17 middle 11 1111
+bound_parent 0 17 distributed 11 1111
+bound_parent 0 17 direct 11 1111
+bound_parent 0 17 f 13 1
+bound_parent 0 17 ef 13 1
+bound_parent 0 17 tail 17 10000
+bound_parent 0 17 hybrid 17 10000
+bound_parent 0 17 many 17 10000
+bound_parent 0 17 final 17 0
+bound_parent 0 123 one 6 0111
+bound_parent 0 123 four 6 0111
+bound_parent 0 123 e 8 1
+bound_parent 0 123 re 8 1
+bound_parent 0 123 middle 11 1111
+bound_parent 0 123 distributed 11 1111
+bound_parent 0 123 direct 11 1111
+bound_parent 0 123 f 13 1
+bound_parent 0 123 ef 13 1
+bound_parent 0 123 tail 17 10000
+bound_parent 0 123 hybrid 17 10000
+bound_parent 0 123 many 17 10000
+bound_parent 0 123 final 17 0
+bound_parent 1 1 one 6 0111
+bound_parent 1 1 four 6 0111
+bound_parent 1 1 e 8 1
+bound_parent 1 1 re 8 1
+bound_parent 1 1 middle 11 1111
+bound_parent 1 1 distributed 11 1111
+bound_parent 1 1 direct 11 1111
+bound_parent 1 1 f 13 1
+bound_parent 1 1 ef 13 1
+bound_parent 1 1 tail 17 10000
+bound_parent 1 1 hybrid 17 10000
+bound_parent 1 1 many 17 10000
+bound_parent 1 1 final 17 0
+bound_parent 1 17 one 6 0111
+bound_parent 1 17 four 6 0111
+bound_parent 1 17 e 8 1
+bound_parent 1 17 re 8 1
+bound_parent 1 17 middle 11 1111
+bound_parent 1 17 distributed 11 1111
+bound_parent 1 17 direct 11 1111
+bound_parent 1 17 f 13 1
+bound_parent 1 17 ef 13 1
+bound_parent 1 17 tail 17 10000
+bound_parent 1 17 hybrid 17 10000
+bound_parent 1 17 many 17 10000
+bound_parent 1 17 final 17 0
+bound_parent 1 123 one 6 0111
+bound_parent 1 123 four 6 0111
+bound_parent 1 123 e 8 1
+bound_parent 1 123 re 8 1
+bound_parent 1 123 middle 11 1111
+bound_parent 1 123 distributed 11 1111
+bound_parent 1 123 direct 11 1111
+bound_parent 1 123 f 13 1
+bound_parent 1 123 ef 13 1
+bound_parent 1 123 tail 17 10000
+bound_parent 1 123 hybrid 17 10000
+bound_parent 1 123 many 17 10000
+bound_parent 1 123 final 17 0
+exit=0

@@ -1,0 +1,25 @@
+Testing c329a30b9bc379b8e75625a79b776f3a715fe227
+Driver 437e7c0aaca0e74b26fc3c2bcc0bf96291478483
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/362772.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/362772.bcm11/sphere
+Spherical point_add from /data/fengs/workspace/BioJazz/GROOVE/target/pbs/311745.bcm11
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/362772.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.42s
+history 1 rate-first 4 1 1 1 1 1 1 1 continued 3.161731201
+history 1 add-first 4 1 1 1 1 1 1 1 continued 3.161731201
+history 2 rate-first 3 1 1 1 1 1 1 1 continued 3.279820249
+history 2 add-first 3 1 1 1 1 1 1 1 continued 3.279820249
+history 7 rate-first 4 1 1 1 1 1 1 1 continued 3.995054816
+history 7 add-first 4 1 1 1 1 1 1 1 continued 3.995054816
+history 123 rate-first 5 1 1 1 1 1 1 1 continued 4.040572447
+history 123 add-first 5 1 1 1 1 1 1 1 continued 4.040572447
+release 1 rate-first 5 1 1 1 1 1 1 1 continued 3.161731201
+release 1 add-first 5 1 1 1 1 1 1 1 continued 3.161731201
+release 2 rate-first 6 1 1 1 1 1 1 1 continued 3.279820249
+release 2 add-first 6 1 1 1 1 1 1 1 continued 3.279820249
+release 7 rate-first 4 1 1 1 1 1 1 1 continued 3.821025673
+release 7 add-first 4 1 1 1 1 1 1 1 continued 3.821025673
+release 123 rate-first 8 1 1 1 1 1 1 1 continued 4.040572447
+release 123 add-first 8 1 1 1 1 1 1 1 continued 4.040572447
+exit=0
