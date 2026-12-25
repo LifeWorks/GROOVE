@@ -1715,3 +1715,111 @@ fn retrying_motion_preserves_the_switch_that_was_counted_on_a_free_site() {
     sim.run_to_with_cpp(10, tmp.0.join("direct")).unwrap();
     assert!(sim.snapshot() == resumed.snapshot());
 }
+
+fn split_existing_products(tmp: &Temp, sphere: bool) -> (PathBuf, PathBuf, PathBuf) {
+    let mut text = compact_conditions();
+    if sphere {
+        text = text.replace(
+            "WaterBox = [118.41,118.41,118.41]",
+            "isSphere = true\n    sphereR = 100",
+        );
+    }
+    let mut blocks = [String::new(), String::new(), String::new()];
+    let (header, tail) = text.split_once("start reactions").unwrap();
+    let mut active = 0;
+    for line in tail.split_once("end reactions").unwrap().0.lines() {
+        if let Some((reactants, _)) = line.split_once("<->") {
+            active = if !reactants.contains("C(") {
+                0
+            } else if reactants.contains("A(") {
+                1
+            } else {
+                2
+            };
+        }
+        blocks[active].push_str(line);
+        blocks[active].push('\n');
+    }
+    let write = |path: PathBuf, prefix: &str, group: &str| {
+        fs::write(
+            &path,
+            format!("{prefix}start reactions\n{group}end reactions\n"),
+        )
+        .unwrap();
+        path
+    };
+    write(tmp.input(), header, &blocks[0]);
+    let ac = write(tmp.0.join("ac.add"), "", &blocks[1]);
+    let cb = write(tmp.0.join("cb.add"), "", &blocks[2]);
+    let both = write(
+        tmp.0.join("both.add"),
+        "",
+        &(blocks[1].clone() + &blocks[2]),
+    );
+    write(tmp.0.join("original.inp"), header, &blocks.concat());
+    (ac, cb, both)
+}
+
+#[test]
+fn new_rigid_bindings_on_existing_templates_match_the_initial_declarations() {
+    for sphere in [false, true] {
+        for wide in [false, true] {
+            let tmp = competing(wide);
+            let (ac, cb, both) = split_existing_products(&tmp, sphere);
+            let original = Model::load(tmp.0.join("original.inp"))
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let parent = load(&tmp, &[]);
+            let edited = load(&tmp, &[&ac, &cb]);
+            let together = load(&tmp, &[&both]);
+            let mut base = Simulation::with_coordinates(&parent, 123, JOIN).unwrap();
+            let mut full = Simulation::with_coordinates(&original, 123, JOIN).unwrap();
+            let dir = tmp.0.join("initial");
+            base.run_to_with_cpp(0, &dir).unwrap();
+            let mut separate = Simulation::restore(&edited, dir.join("restart.rsdat")).unwrap();
+            let mut joint = Simulation::restore(&together, dir.join("restart.rsdat")).unwrap();
+            for _ in 1..=10 {
+                full.step().unwrap();
+                for sim in [&mut separate, &mut joint] {
+                    sim.step().unwrap();
+                    assert!(sim.links().eq(full.links()));
+                    assert!(sim.typed_centers().eq(full.typed_centers()));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn existing_rigid_partners_keep_bonds_across_new_products_and_rate_edits() {
+    for sphere in [false, true] {
+        let tmp = competing(true);
+        let (ac, cb, _) = split_existing_products(&tmp, sphere);
+        let parent = load(&tmp, &[]);
+        let mut sim = Simulation::with_coordinates(&parent, 123, JOIN).unwrap();
+        let work = tmp.0.join("before");
+        sim.run_to_with_cpp(1, &work).unwrap();
+        assert_eq!(sim.links().count(), 1);
+        let off = rate(&tmp, "pause", AC, "0", "0");
+        let on = rate(&tmp, "active", AC, "1", "0");
+        let current = load(&tmp, &[&ac, &off, &cb, &on]);
+        let mut next = Simulation::restore(&current, work.join("restart.rsdat")).unwrap();
+        assert!(next.links().eq(sim.links()));
+        assert!(next.typed_centers().eq(sim.typed_centers()));
+        let cut = tmp.0.join("after");
+        next.run_to_with_cpp(1, &cut).unwrap();
+        let mut text = Simulation::import_cpp_with_rng(
+            &current,
+            cut.join("restart.dat"),
+            cut.join("rng_state"),
+        )
+        .unwrap();
+        for _ in 2..=10 {
+            next.step().unwrap();
+            text.step().unwrap();
+            assert!(next.links().eq(text.links()));
+        }
+        assert!(Model::load_with_additions(tmp.input(), &[&ac, &ac]).is_err());
+    }
+}

@@ -1205,7 +1205,8 @@ impl Model {
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
     /// declared parent states. These begin on the next simulation step.
-    /// Compartment residents can gain new same-side bonds or a matching
+    /// Existing rigid types in a fixed population can gain new bindings.
+    /// Compartment residents can gain same-side bonds or a matching
     /// opposite-side passage. Supply the contact distance on addition.
     /// An implicit surface batch can link rods declared in the same file.
     /// On an explicit plane, a conversion takes only onRate3Dka.
@@ -1226,13 +1227,16 @@ impl Model {
         for file in additions {
             let raw = read(file.as_ref())?;
             let extra = Document::parse_add(&raw)?;
-            // A complete compartment rule can join two existing templates.
-            // Rate-only overlays must still refer to a declared reaction.
-            let new_resident_rules = model.compartment.is_some()
-                && !extra.reactions.is_empty()
+            // The first declaration of a new product needs its geometry.
+            // Later conditions may reuse it within this batch. A rate-only
+            // file must still name existing reactions.
+            let new_resident_rules = (model.fixed_bulk_assembly() || model.compartment.is_some())
+                && extra
+                    .reactions
+                    .iter()
+                    .any(|r| r.fields.contains_key("sigma"))
                 && extra.reactions.iter().all(|r| {
                     r.expression.contains("<->")
-                        && r.fields.contains_key("sigma")
                         && !rows.iter().any(|old| old.expression == r.expression)
                 });
             model = if !extra.molecules.is_empty() || new_resident_rules {
@@ -1661,6 +1665,7 @@ impl Model {
         }
         let new = compile(additions, labels)?;
         if boundary.is_none()
+            && templates.len() != base.templates.len()
             && new
                 .products
                 .iter()
@@ -1681,13 +1686,12 @@ impl Model {
         let mut labels = BTreeMap::new();
         let rules = Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
         let assembly = compile(products, labels)?;
+        // A reversed expression or a new condition can still address a
+        // parent's product. Do not merge rates into an existing encounter.
+        if assembly.products.len() != prior.products.len() + new.products.len() {
+            return Err("addition changes an existing binding product".into());
+        }
         if let Some(c) = &compartment {
-            // A different expression (including reversed partners or a
-            // new condition) may still address a parent's product. Do not
-            // merge rates into a contact with an existing encounter table.
-            if assembly.products.len() != prior.products.len() + new.products.len() {
-                return Err("compartment addition changes an existing binding product".into());
-            }
             if !rules.body_births.is_empty() || !rules.body_sinks.is_empty() {
                 return Err("mixed body population changes cannot transfer compartments".into());
             }
