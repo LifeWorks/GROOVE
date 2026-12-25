@@ -1108,9 +1108,14 @@ file and one new batch can take a second batch on four owners.
 mpiexec -np 4 "$exe" -f model.inp --distributed 2x2x1 --import-cpp cut/restart.dat --cpp-stage 2 -s 17 -a first-rate.inp -a batch1.inp -a batch2.inp --until 10 --out continued
 ```
 
-For the base text writer omit `--cpp-stage`. For native input
-use `--import-native cut/restart.rsdat` and leave writer selection
-to the reader. Rank zero restores the applied rates and first IDs.
+For point text with a PC1 marker, leave out `--cpp-stage`.
+Rank zero identifies the writer before reconstructing the prefix.
+An explicit stage must agree. Unmarked point text defaults to
+stage zero. Supply the index for later unmarked stages. A file
+that only changes the schedule does not advance this index.
+See [9vz](../reports/9vz/README.md). For native input use
+`--import-native cut/restart.rsdat` and leave writer selection to
+the reader. Rank zero restores the applied rates and first IDs.
 Owners place the remaining members using the distributed seed.
 [9qv](../reports/9qv/README.md) compares this with adding at an
 unedited manifest and restarting on a new decomposition.

@@ -112,7 +112,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, v18 turnover with RX1, tested clock, stateful plane, two-source and spherical models, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
-| `--cpp-stage N` | Select the writer for an ambiguous serial rigid assembly or point conversion. Count species and rate files applied before the save, starting at 0. |
+| `--cpp-stage N` | Select the writer for an ambiguous serial rigid assembly or point conversion. Count species and rate files applied before the save, starting at 0. [MPI point import](mpi/README.md#point-imports-with-pending-edits) recognizes PC1 automatically. |
 | `--cpp-free-counts FILE` | Supply [independent free counts](#independent-free-counts-for-shared-point-observables) for unmarked point contacts. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |

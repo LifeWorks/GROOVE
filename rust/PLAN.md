@@ -939,6 +939,12 @@ the partial combined copy as completed. Continue I05 and P01 on
 marked text origins at intermediate edits, including schedules,
 and retain the full 9ua outcomes before comparing the next solver.
 
+[9vy](reports/9vy/README.md) selects the PC1 writer before the
+point scatter. Retain the [seven cuts](reports/9vz/README.md)
+and unmarked controls. Continue P01 and R07 on free recovery
+followed by contact within a single owner step. Verify two
+committed labels, cancellation and a change of partition.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

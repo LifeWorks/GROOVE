@@ -962,6 +962,16 @@ cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
 先核对 364179 后的新增项。下一步为 I05、P01 中间阶段 PC1 写入者的识别。
 保留独立 PBS 目录调整，原版结果、诊断结果和后续锁版各自存放。
 
+### 12 月 25 日 17:33 CST
+
+#447 对应 `b108030a`，从仓库根目录运行
+`python3 -B rust/reports/9vz/check.py` 核对两种几何。
+9ua 已登记的第十一批见 `913cea55`，继续从
+`rust/reports/9ua/queue.tsv` 和 `receipts.tsv` 核对余项。
+`492160ad` 在 9wb、9wc、9wd 检验同一步自由恢复与再接触，
+查各自的 `queue.tsv` 和 `target/pbs/<作业号>.bcm11/job.log`。
+保留 `rust-rewrite` 及独立 PBS 改动。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

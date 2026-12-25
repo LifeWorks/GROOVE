@@ -8262,3 +8262,12 @@ Use `PLANE=1` for the other geometry. Preserve exit 1 if exactly the
 four known #449 differences recur. The original reader comes from
 job 317103. [9vs](reports/9vs/README.md) saves all first differences,
 including the unmodified inputs before each step.
+
+### Point contacts with marked writers
+
+Use the [9vz queue](reports/9vz/queue.tsv) for a run with
+`MARKED=1`. From the repository root run
+`python3 -B rust/reports/9vz/check.py` to replay the positive
+tables. For the wrong-stage diagnostic see
+`point_contact_text_selects_its_writer_before_scatter` and the
+two negative MPI checks per input in `resident_contacts.py`.
