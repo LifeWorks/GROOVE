@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+337105	box	craven	rust/pbs/site_switch.pbs	REVISION=db828933fa8eea191a118f820cd019ca5948d4d0,DRIVER=a9f0fce6d9fb4a0243668be08d043aeaec9ca057,REFERENCE_JOB=316507.bcm11,SUITE=mixed_bodies,SEPARATE_BODIES=1
+337114	sphere	craven	rust/pbs/site_switch.pbs	REVISION=db828933fa8eea191a118f820cd019ca5948d4d0,DRIVER=a9f0fce6d9fb4a0243668be08d043aeaec9ca057,REFERENCE_JOB=316507.bcm11,SUITE=mixed_bodies,SEPARATE_BODIES=1,BODY_VOLUME=sphere,SPHERE_JOB=311745.bcm11
+337121	diagnostic	craven	rust/pbs/site_switch.pbs	REVISION=db828933fa8eea191a118f820cd019ca5948d4d0,DRIVER=a9f0fce6d9fb4a0243668be08d043aeaec9ca057,REFERENCE_JOB=317429.bcm11,SUITE=mixed_bodies,SEPARATE_BODIES=1

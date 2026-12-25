@@ -1,0 +1,16 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+337105	box	craven	1	craven	3	380	384	0	1	resource-match
+337105	box	craven	1	zeke	1	188	192	0	1	resource-match
+337105	box	craven	1	maggard	4	720	768	0	1	resource-match
+337105	box	craven	1	kevlishvili	1	48	96	0	6	resource-match
+337105	box	craven	1	capybara	0	0	512	1	4	insufficient
+337114	sphere	craven	1	craven	3	378	384	0	2	resource-match
+337114	sphere	craven	1	zeke	1	188	192	0	1	resource-match
+337114	sphere	craven	1	maggard	4	720	768	0	1	resource-match
+337114	sphere	craven	1	kevlishvili	1	48	96	0	6	resource-match
+337114	sphere	craven	1	capybara	0	0	512	1	4	insufficient
+337121	diagnostic	craven	1	craven	3	376	384	0	3	resource-match
+337121	diagnostic	craven	1	zeke	1	188	192	0	1	resource-match
+337121	diagnostic	craven	1	maggard	4	720	768	0	1	resource-match
+337121	diagnostic	craven	1	kevlishvili	1	48	96	0	6	resource-match
+337121	diagnostic	craven	1	capybara	0	0	512	1	4	insufficient

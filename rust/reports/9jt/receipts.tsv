@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+337105	box	F	craven	0	00:10:00	00:01:04	2	Thu Dec 24 21:27:27 2026	Thu Dec 24 21:28:36 2026
+337114	sphere	F	craven	0	00:10:00	00:00:50	2	Thu Dec 24 21:27:34 2026	Thu Dec 24 21:28:28 2026
+337121	diagnostic	F	craven	0	00:10:00	00:01:07	2	Thu Dec 24 21:27:43 2026	Thu Dec 24 21:28:55 2026
