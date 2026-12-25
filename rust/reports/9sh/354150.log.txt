@@ -1,0 +1,41 @@
+Testing fb8cc61cd59f6414a753d693b56b6892c4dbd545
+Driver 6a85ba37f25bdf2861c9058b649ab7d2b4f198af
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354150.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354150.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.07s
+original history 1 rate-first 318053 1 1 1 na 1 1
+original history 1 add-first 318054 1 1 1 na 1 1
+original release 1 rate-first 318055 1 1 na na 1 1
+original release 1 add-first 318056 1 1 na na 1 1
+original history 2 rate-first 318057 1 1 1 na 1 1
+original history 2 add-first 318058 1 1 1 na 1 1
+original release 2 rate-first 318059 1 1 na na 1 1
+original release 2 add-first 318060 1 1 na na 1 1
+original history 7 rate-first 318061 1 1 1 na 1 1
+original history 7 add-first 318062 1 1 1 na 1 1
+original release 7 rate-first 318063 1 1 na na 1 1
+original release 7 add-first 318064 1 1 na na 1 1
+original history 123 rate-first 318065 1 1 1 na 1 1
+original history 123 add-first 318066 1 1 1 na 1 1
+original release 123 rate-first 318067 1 1 na na 1 1
+original release 123 add-first 318069 1 1 na na 1 1
+matched history 1 rate-first 318147 1 1 1 1 1 1
+matched history 1 add-first 318149 1 1 1 1 1 1
+matched release 1 rate-first 318151 1 1 1 1 1 1
+matched release 1 add-first 318153 1 1 1 1 1 1
+matched history 2 rate-first 318154 1 1 1 1 1 1
+matched history 2 add-first 318155 1 1 1 1 1 1
+matched release 2 rate-first 318156 1 1 1 1 1 1
+matched release 2 add-first 318158 1 1 1 1 1 1
+matched history 7 rate-first 318160 1 1 1 1 1 1
+matched history 7 add-first 318161 1 1 1 1 1 1
+verified native order release-7-rate-first PB1 4 1 1 1 0 8be388c9baa18f167b6d2926b4c94862149062f244c443a342737c1cb436b7bb
+matched release 7 rate-first 318163 1 1 1 1 1 1
+verified native order release-7-add-first PB1 4 1 1 1 0 8be388c9baa18f167b6d2926b4c94862149062f244c443a342737c1cb436b7bb
+matched release 7 add-first 318164 1 1 1 1 1 1
+matched history 123 rate-first 318166 1 1 1 1 1 1
+matched history 123 add-first 318167 1 1 1 1 1 1
+matched release 123 rate-first 318168 1 1 1 1 1 1
+matched release 123 add-first 318169 1 1 1 1 1 1
+exit=0

@@ -1,0 +1,29 @@
+#!/bin/bash
+#PBS -N groove-pb1
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+git archive "$rev" rust/pbs/plane_order.pbs rust/reports/{9jo,9sh}/{parents,rows,requests}.tsv \
+    rust/reports/9sh/{check.py,plane_replay.tsv} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9sh/check.py "$run"
+ln -s "$run/splits.zip" rust/reports/9sh/splits.zip
+python3 -B rust/reports/9sh/check.py
+sha256sum --quiet -c "$run/manifest.sha256"
+sha256sum "$run/splits.zip"
+trap - EXIT
+echo exit=0

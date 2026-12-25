@@ -1,0 +1,49 @@
+Testing fb8cc61cd59f6414a753d693b56b6892c4dbd545
+Driver 6a85ba37f25bdf2861c9058b649ab7d2b4f198af
+gpu015
+11
+exit=0
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+rust/reports/9fp/rate_988.tsv: OK
+rust/reports/9hs/335805-rows.tsv: OK
+3280980f8f13733e5764399faf524af4d7846b21590d945298b663f191b3588e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354143.bcm11/reference/src/reactions/create_survMatrix.cpp
+6d1e97b2fb057a8c29116fe87565a929f1e318e04f5a812c29fe37ff7e8f4426  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354143.bcm11/reference/src/reactions/get_prevSurv.cpp
+0e1cd2236112f36c057d269b2b89a88f44306a978eec64b23ae12e23d76693fd  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354143.bcm11/lookup
+677fae74f77f522942ec90d39e72ea845fdfd4421974453f1b14cec3cec8e028  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354143.bcm11/rows.tsv
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354143.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.57s
+matched-history-1-rate-first 318147 34 1 1 0 -
+matched-history-1-add-first 318149 34 1 1 0 -
+matched-release-1-rate-first 318151 34 1 1 0 -
+matched-release-1-add-first 318153 34 1 1 0 -
+matched-history-2-rate-first 318154 34 1 1 0 -
+matched-history-2-add-first 318155 34 1 1 0 -
+matched-release-2-rate-first 318156 34 1 1 0 -
+matched-release-2-add-first 318158 34 1 1 0 -
+matched-history-7-rate-first 318160 34 1 1 0 -
+matched-history-7-add-first 318161 34 1 1 0 -
+verified native order release-7-rate-first PB1 4 1 1 1 0 8be388c9baa18f167b6d2926b4c94862149062f244c443a342737c1cb436b7bb
+matched-release-7-rate-first 318163 34 1 1 0 -
+verified native order release-7-add-first PB1 4 1 1 1 0 8be388c9baa18f167b6d2926b4c94862149062f244c443a342737c1cb436b7bb
+matched-release-7-add-first 318164 34 1 1 0 -
+matched-history-123-rate-first 318166 34 1 1 0 -
+matched-history-123-add-first 318167 34 1 1 0 -
+matched-release-123-rate-first 318168 34 1 1 0 -
+matched-release-123-add-first 318169 34 1 1 0 -
+original-history-1-rate-first 318053 34 1 1 75 269,270
+original-history-1-add-first 318054 34 1 1 75 269,270
+original-release-1-rate-first 318055 0 1 1 75 184,185
+original-release-1-add-first 318056 0 1 1 75 184,185
+original-history-2-rate-first 318057 34 1 1 75 349,350
+original-history-2-add-first 318058 34 1 1 75 349,350
+original-release-2-rate-first 318059 0 1 1 75 120,121
+original-release-2-add-first 318060 0 1 1 75 120,121
+original-history-7-rate-first 318061 34 1 1 75 317,318
+original-history-7-add-first 318062 34 1 1 75 317,318
+original-release-7-rate-first 318063 0 1 1 75 297,298
+original-release-7-add-first 318064 0 1 1 75 297,298
+original-history-123-rate-first 318065 34 1 1 75 329,330
+original-history-123-add-first 318066 34 1 1 75 329,330
+original-release-123-rate-first 318067 0 1 1 75 305,306
+original-release-123-add-first 318069 0 1 1 75 305,306
+exit=0
