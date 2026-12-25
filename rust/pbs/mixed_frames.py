@@ -44,8 +44,9 @@ def check(peer, step, mix, bodies, bad_length):
     return count,sha256(repr((live,bodies)).encode()).hexdigest()
 
 
-def compare(root):
-    prior = read(Path("rust/reports/9ju/frames.tsv"))
+def compare(root, append_rigid=False):
+    control = Path("rust/reports/9jv" if append_rigid else "rust/reports/9ju")
+    prior = read(control/"frames.tsv")
     now = read(root/"frames.tsv")
     checked = read(root/"structures.tsv")
     assert len(prior) == len(now) == 4032 and len(checked) == 2112
@@ -60,8 +61,24 @@ def compare(root):
             assert a == b
         else:
             assert ids(a) in tagged and b["header"] == "0"
-            assert all(a[k] == b[k] for k in a if k not in ("header","reorder")), (a,b)
+            if not append_rigid:
+                assert all(a[k] == b[k] for k in a if k not in ("header","reorder")), (a,b)
             changed += int(a["reorder"]=="1" and b["reorder"]=="0")
             assert b["reorder"] == "0", b
     print("Verified",len(checked),"RX1/XYZ/PDB frames,",sum(int(r["atoms"]) for r in checked),
           "centers and sites,",changed,"order corrections")
+    if append_rigid:
+        baseline, trial = read(control/"order.tsv"), read(root/"order.tsv")
+        assert len(baseline) == len(trial) == 480
+        def match(row):
+            return row["counts"] == row["rng"] == "-" and row["xyz"] == "1"
+        for a,b in zip(baseline,trial):
+            assert all(a[k] == b[k] for k in ("control","case","cut","leg","retired","same_step_births"))
+            if b["leg"] in ("fresh","plain") or 0 < int(b["retired"]) <= int(b["cut"]):
+                assert a == b
+        for mode in ("standard","diagnostic"):
+            for leg in ("tagged","second","sixth"):
+                pairs = [(match(a),match(b)) for a,b in zip(baseline,trial)
+                         if a["control"] == mode and a["leg"] == leg]
+                assert len(pairs) == 48
+                print(mode, leg, "gained", pairs.count((False,True)), "lost", pairs.count((True,False)))

@@ -12,6 +12,7 @@ from site_switch import root, rust
 from turnover_bridge import marker, read
 
 source = root.parent/os.environ["REFERENCE_JOB"]
+append_rigid = os.environ.get("APPEND_RIGID") == "1"
 
 
 def frames(path, mix):
@@ -141,12 +142,18 @@ if __name__ == "__main__":
         details.writerow("control case leg step rust_live cpp_live rust_mt cpp_mt header reorder motion counts rng ids".split())
         for build in ("standard","diagnostic"):
             path = source/(build+".tsv")
-            assert (Path("rust/reports/9jt/bridge")/path.name).read_bytes() == path.read_bytes()
-            for row in read(path):
+            prior = Path("rust/reports/9jt/bridge")/path.name
+            if not append_rigid:
+                assert prior.read_bytes() == path.read_bytes()
+            entries, old = read(path), read(prior)
+            assert len(entries) == len(old) == 48
+            for row, expected in zip(entries, old):
+                assert row.keys() == expected.keys()
+                assert all(row[k] == expected[k] for k in row if not k.startswith("to_cpp"))
                 analyze(build,row,out,details,structures)
                 summary.flush()
                 log.flush()
     if structures:
         extra.close()
         import mixed_frames
-        mixed_frames.compare(root)
+        mixed_frames.compare(root, append_rigid)
