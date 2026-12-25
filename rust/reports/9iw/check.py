@@ -9,10 +9,15 @@ import sys
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parents[1]/"pbs"))
+revised = here.parent/"9jn"
 two_sites = sys.argv[1:2] == ["--two-sites"]
 if two_sites:
     sys.argv.pop(1)
     here = here.parent/"9jh/order"
+post_join = sys.argv[1:2] == ["--post-join"]
+if post_join:
+    sys.argv.pop(1)
+data = (revised/"two" if two_sites else revised) if post_join else here
 replay = len(sys.argv) == 2
 if not replay:
     sys.argv.append(".")
@@ -37,8 +42,12 @@ def verify_jobs():
     assert len(case.table(here/"space.tsv")) == 93
 
 
+def archive(name):
+    return (data if post_join and name == "birth_box" else here)/name
+
+
 def verify_cut(name, mode, labels, cuts):
-    ledger = case.table(here/name/"events.tsv")
+    ledger = case.table(archive(name)/"events.tsv")
     assert [int(r["step"]) for r in ledger] == list(range(11))
     live, allocated = {0, 1}, 2
     peak = created = removed = formed = released = 0
@@ -61,7 +70,7 @@ def verify_cut(name, mode, labels, cuts):
             allocated, len(live), count, len(lost), formed-released]
         if t == 7:
             writer, states, bound, counters, kept, digest = case.inspect(
-                here/name, t, 3, case.modes[mode], labels, allocated, live, formed-released)
+                archive(name), t, 3, case.modes[mode], labels, allocated, live, formed-released)
             sample = cuts["thirds", t]
             assert [str(v) for v in (writer, len(bound), sum(states.values()), kept, digest)] == [
                 sample[k] for k in ("writer", "bound", "active", "retained", "components")]
@@ -78,8 +87,8 @@ def verify_cut(name, mode, labels, cuts):
 def review():
     if not two_sites:
         verify_jobs()
-    segments = case.table(here/"turnover.tsv")
-    components = case.table(here/"turnover_components.tsv")
+    segments = case.table(data/"turnover.tsv")
+    components = case.table(data/"turnover_components.tsv")
     cases = 2*len(case.modes)
     assert len(segments) == 6*cases and len(components) == 31*cases
     print("case\tcreated\tremoved\tpeak\tfinal\tformed\treleased\tretained_at_7")
@@ -115,7 +124,7 @@ def review():
             for row in (here/name/"inputs.sha256").read_text().splitlines():
                 key, path = row.split()
                 assert sha256((folder/path).read_bytes()).hexdigest() == key
-            shutil.copytree(here/name/"restart-7", folder/"thirds/restart-7")
+            shutil.copytree(archive(name)/"restart-7", folder/"thirds/restart-7")
             for tag, grid, workers in (("single","1x1x1",1), ("hybrid","1x2x1",2), ("many","2x2x1",1)):
                 dest, n = case.run(folder, 7, 10, tag, grid, workers, "thirds", hierarchical=True)
                 actual = {7:record}

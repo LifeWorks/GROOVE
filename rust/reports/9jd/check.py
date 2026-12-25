@@ -11,6 +11,10 @@ from zipfile import ZipFile
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parents[1]/"pbs"))
+data = here
+if sys.argv[1:2] == ["--post-join"]:
+    sys.argv.pop(1)
+    data = here.parent/"9jn"
 replay = len(sys.argv) == 2
 if not replay:
     sys.argv.append(".")
@@ -115,7 +119,7 @@ def restore(saved, case, width, site, schedule, sphere, records, runs, decisions
 
 
 def check():
-    runs, raw, actions = (table(here/("catalytic_"+part+".tsv"))
+    runs, raw, actions = (table(data/("catalytic_"+part+".tsv"))
                           for part in ("population","components","decisions"))
     assert (len(runs),len(raw),len(actions)) == (216,1116,396)
     scores = {}

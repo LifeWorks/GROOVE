@@ -1,0 +1,9 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+336360	single	F	maggard	0	00:25:00	00:01:04	4	Thu Dec 24 20:52:47 2026	Thu Dec 24 20:53:56 2026
+336362	catalytic	F	maggard	0	00:25:00	00:02:54	4	Thu Dec 24 20:52:59 2026	Thu Dec 24 20:55:58 2026
+336364	two	F	maggard	0	00:25:00	00:00:50	4	Thu Dec 24 20:53:10 2026	Thu Dec 24 20:54:05 2026
+336366	mixture	F	craven	0	00:25:00	00:01:45	4	Thu Dec 24 20:53:16 2026	Thu Dec 24 20:55:06 2026
+336368	rates	F	maggard	0	00:25:00	00:01:39	4	Thu Dec 24 20:53:27 2026	Thu Dec 24 20:55:10 2026
+336370	single_sites	F	maggard	0	00:25:00	00:01:07	4	Thu Dec 24 20:53:39 2026	Thu Dec 24 20:54:52 2026
+336371	catalytic_sites	F	craven	0	00:25:00	00:02:27	4	Thu Dec 24 20:53:45 2026	Thu Dec 24 20:56:15 2026
+336373	two_sites	F	maggard	0	00:25:00	00:00:48	4	Thu Dec 24 20:54:40 2026	Thu Dec 24 20:55:32 2026
