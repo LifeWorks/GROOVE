@@ -101,6 +101,8 @@ def align(folder, version, name, seed):
     xyz = [[float(v) for v in line.split()[1:]]
            for line in (folder/"rotations/trajectory.xyz").read_text().splitlines()[2:]]
     origin = {9: [0,3,6], 16: [0,2,5], 19: [0,2,6,13]}[version]
+    if version == 19:
+        origin.extend(range(16, len(xyz), 3))
     assert [xyz[i] for i in origin] == far
 
     def place(i, x, j, y, delta):
@@ -193,10 +195,13 @@ def returned(folder, source, step, seed):
     return "ok"
 
 
-def run(version, name, seed):
-    folder = root / f"{name}-{seed}"
-    prepare(folder, version, name)
-    lift = align(folder, version, name, seed) if seed != "123" else 0.
+def run(version, name, seed, prepared=None):
+    if prepared is None:
+        folder = root / f"{name}-{seed}"
+        prepare(folder, version, name)
+        lift = align(folder, version, name, seed) if seed != "123" else 0.
+    else:
+        folder, lift = prepared
     args = ["-f", "model.inp"]
     initial = ["-s", seed, "-c", "coords"]
 
