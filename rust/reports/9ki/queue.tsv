@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+342043	batches	craven	rust/pbs/domain_assemblies.pbs	REVISION=9fa9383ea5b7ee86e05fde0d07aff1b3d89e5cba,DRIVER=9479015dc47c9ba5f6bfa4dc34718344ce28b2aa,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,REPEATED_ADDITIONS=1

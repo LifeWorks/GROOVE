@@ -1,0 +1,149 @@
+Testing 9fa9383ea5b7ee86e05fde0d07aff1b3d89e5cba
+Driver 9479015dc47c9ba5f6bfa4dc34718344ce28b2aa
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/342043.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/342043.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.44s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/342043.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/342043.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.08s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/342043.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.25s
+birth_box one 1x1x1 1 0 1
+birth_box four 2x2x1 1 0 1
+birth_box fast 1x1x1 1 1 4
+birth_box many 2x1x2 1 1 4
+birth_box d 1x2x1 2 4 4
+birth_box second 1x1x1 1 4 7
+birth_box second_many 1x1x3 1 4 7
+birth_box ef 2x1x2 1 7 7
+birth_box off 1x2x1 2 7 7
+birth_box immediate 1x1x3 1 7 7
+birth_box clear 1x1x1 1 7 10
+birth_box sparse 2x2x1 1 7 10
+birth_box on 2x1x1 2 7 7
+birth_box final 1x1x1 1 7 10
+birth_box final_many 2x1x2 1 7 10
+birth_box tail 1x2x1 2 9 10
+reverse_box one 1x1x1 1 0 1
+reverse_box four 2x2x1 1 0 1
+reverse_box fast 1x1x1 1 1 4
+reverse_box many 2x1x2 1 1 4
+reverse_box d 1x2x1 2 4 4
+reverse_box second 1x1x1 1 4 7
+reverse_box second_many 1x1x3 1 4 7
+reverse_box ef 2x1x2 1 7 7
+reverse_box off 1x2x1 2 7 7
+reverse_box immediate 1x1x3 1 7 7
+reverse_box clear 1x1x1 1 7 10
+reverse_box sparse 2x2x1 1 7 10
+reverse_box on 2x1x1 2 7 7
+reverse_box final 1x1x1 1 7 10
+reverse_box final_many 2x1x2 1 7 10
+reverse_box tail 1x2x1 2 9 10
+separate_box one 1x1x1 1 0 1
+separate_box four 2x2x1 1 0 1
+separate_box fast 1x1x1 1 1 4
+separate_box many 2x1x2 1 1 4
+separate_box d 1x2x1 2 4 4
+separate_box second 1x1x1 1 4 7
+separate_box second_many 1x1x3 1 4 7
+separate_box ef 2x1x2 1 7 7
+separate_box off 1x2x1 2 7 7
+separate_box immediate 1x1x3 1 7 7
+separate_box clear 1x1x1 1 7 10
+separate_box sparse 2x2x1 1 7 10
+separate_box on 2x1x1 2 7 7
+separate_box final 1x1x1 1 7 10
+separate_box final_many 2x1x2 1 7 10
+separate_box tail 1x2x1 2 9 10
+triple_box one 1x1x1 1 0 1
+triple_box four 2x2x1 1 0 1
+triple_box fast 1x1x1 1 1 4
+triple_box many 2x1x2 1 1 4
+triple_box d 1x2x1 2 4 4
+triple_box second 1x1x1 1 4 7
+triple_box second_many 1x1x3 1 4 7
+triple_box ef 2x1x2 1 7 7
+triple_box off 1x2x1 2 7 7
+triple_box immediate 1x1x3 1 7 7
+triple_box clear 1x1x1 1 7 10
+triple_box sparse 2x2x1 1 7 10
+triple_box on 2x1x1 2 7 7
+triple_box final 1x1x1 1 7 10
+triple_box final_many 2x1x2 1 7 10
+triple_box tail 1x2x1 2 9 10
+birth_sphere one 1x1x1 1 0 1
+birth_sphere four 2x2x1 1 0 1
+birth_sphere fast 1x1x1 1 1 4
+birth_sphere many 2x1x2 1 1 4
+birth_sphere d 1x2x1 2 4 4
+birth_sphere second 1x1x1 1 4 7
+birth_sphere second_many 1x1x3 1 4 7
+birth_sphere ef 2x1x2 1 7 7
+birth_sphere off 1x2x1 2 7 7
+birth_sphere immediate 1x1x3 1 7 7
+birth_sphere clear 1x1x1 1 7 10
+birth_sphere sparse 2x2x1 1 7 10
+birth_sphere on 2x1x1 2 7 7
+birth_sphere final 1x1x1 1 7 10
+birth_sphere final_many 2x1x2 1 7 10
+birth_sphere tail 1x2x1 2 9 10
+reverse_sphere one 1x1x1 1 0 1
+reverse_sphere four 2x2x1 1 0 1
+reverse_sphere fast 1x1x1 1 1 4
+reverse_sphere many 2x1x2 1 1 4
+reverse_sphere d 1x2x1 2 4 4
+reverse_sphere second 1x1x1 1 4 7
+reverse_sphere second_many 1x1x3 1 4 7
+reverse_sphere ef 2x1x2 1 7 7
+reverse_sphere off 1x2x1 2 7 7
+reverse_sphere immediate 1x1x3 1 7 7
+reverse_sphere clear 1x1x1 1 7 10
+reverse_sphere sparse 2x2x1 1 7 10
+reverse_sphere on 2x1x1 2 7 7
+reverse_sphere final 1x1x1 1 7 10
+reverse_sphere final_many 2x1x2 1 7 10
+reverse_sphere tail 1x2x1 2 9 10
+separate_sphere one 1x1x1 1 0 1
+separate_sphere four 2x2x1 1 0 1
+separate_sphere fast 1x1x1 1 1 4
+separate_sphere many 2x1x2 1 1 4
+separate_sphere d 1x2x1 2 4 4
+separate_sphere second 1x1x1 1 4 7
+separate_sphere second_many 1x1x3 1 4 7
+separate_sphere ef 2x1x2 1 7 7
+separate_sphere off 1x2x1 2 7 7
+separate_sphere immediate 1x1x3 1 7 7
+separate_sphere clear 1x1x1 1 7 10
+separate_sphere sparse 2x2x1 1 7 10
+separate_sphere on 2x1x1 2 7 7
+separate_sphere final 1x1x1 1 7 10
+separate_sphere final_many 2x1x2 1 7 10
+separate_sphere tail 1x2x1 2 9 10
+triple_sphere one 1x1x1 1 0 1
+triple_sphere four 2x2x1 1 0 1
+triple_sphere fast 1x1x1 1 1 4
+triple_sphere many 2x1x2 1 1 4
+triple_sphere d 1x2x1 2 4 4
+triple_sphere second 1x1x1 1 4 7
+triple_sphere second_many 1x1x3 1 4 7
+triple_sphere ef 2x1x2 1 7 7
+triple_sphere off 1x2x1 2 7 7
+triple_sphere immediate 1x1x3 1 7 7
+triple_sphere clear 1x1x1 1 7 10
+triple_sphere sparse 2x2x1 1 7 10
+triple_sphere on 2x1x1 2 7 7
+triple_sphere final 1x1x1 1 7 10
+triple_sphere final_many 2x1x2 1 7 10
+triple_sphere tail 1x2x1 2 9 10
+128 rigid batch segments
+exit=0
