@@ -1,0 +1,24 @@
+Testing 123e12cdedc7f1829ae7e20c2f18c7c2d3a0991f
+gpu015
+Python 3.9.25
+   11 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344663.bcm11/returns.tsv
+  280 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344663.bcm11/integrals.tsv
+   15 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344663.bcm11/history.tsv
+  306 total
+job	case	calls	k250000	k2500000	counts	final_xyz	mt4	mt5	mt6	mt7	mt8	mt9	mt10
+336508	original-history-1-add-first	130	130	0	1	1	1	1	1	1	1	1	1
+336508	original-history-1-rate-first	130	130	0	1	1	1	1	1	1	1	1	1
+336508	original-history-123-add-first	104	104	0	1	1	1	1	1	1	1	1	1
+336508	original-history-123-rate-first	104	104	0	1	1	1	1	1	1	1	1	1
+336508	original-history-2-add-first	102	102	0	1	1	1	1	1	1	1	1	1
+336508	original-history-2-rate-first	102	102	0	1	1	1	1	1	1	1	1	1
+336508	original-history-7-add-first	84	84	0	1	1	1	1	1	1	1	1	1
+336508	original-history-7-rate-first	84	84	0	1	1	1	1	1	1	1	1	1
+336508	original-release-1-rate-first	110	104	6	1	1	1	1	1	1	1	1	1
+336508	original-release-2-rate-first	96	90	6	1	1	1	1	1	1	1	1	1
+ae136d3d178c6bea746443993116378de9d1c326d01166a4dcb4c35243e361bc  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344663.bcm11/rows.zip
+9993659abd85e5769956d5a78daca80e73abd40751a31c64efaa8b68f52d2f28  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344663.bcm11/completed.zip
+7164bc324fe3fa6d320cf37248317aa689b940bf88acbb646963c32fd2b1183a  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344663.bcm11/integrals.tsv
+9eb568553f8afdc5baa2bf1cf96a12fbe9a19c0008f4fb890d490982fe8d75e9  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344663.bcm11/history.tsv
+25f42102ada102ca1a597261fc4d67dcc174381d8a37b21417cd683abc74447d  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344663.bcm11/returns.tsv
+exit=0

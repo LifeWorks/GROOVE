@@ -1,0 +1,12 @@
+start reactions
+C(c2,c1) -> 0
+rate = 0.0
+B(y,x,b2,b1) -> 0
+rate = 0.0
+A(a1) + B(b2) <-> A(a1!1).B(b2!1)
+onRate3Dka = 100
+offRatekb = 0
+C(c1) + A(a1) <-> C(c1!1).A(a1!1)
+onRate3Dka = 100
+offRatekb = 0
+end reactions

@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+344281	sinks	F	craven	0	00:25:00	00:02:51	4	Thu Dec 24 23:53:15 2026	Thu Dec 24 23:56:11 2026
+344283	sources	F	craven	0	00:25:00	00:03:53	4	Thu Dec 24 23:53:23 2026	Thu Dec 24 23:57:22 2026
+344287	added	F	craven	0	00:25:00	00:07:02	4	Thu Dec 24 23:53:33 2026	Fri Dec 25 00:00:39 2026
