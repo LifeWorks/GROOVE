@@ -774,6 +774,16 @@ probe, both 9sr tables and both 9ss tables at the next freeze.
 For I04 and R07 compare planar conversions with the unmodified stock
 program on [9st](reports/9st/protocol.md) and [9su](reports/9su/protocol.md).
 
+**Planar point changes, Dec 25.** [9sw](reports/9sw/README.md)
+and [9tb](reports/9tb/README.md) preserve separate strict comparisons
+for centered membrane and mixed point reactions. [9sx](reports/9sx/README.md)
+covers rank changes. Retain [9sz](reports/9sz/README.md) as a control
+for #130, along with the original single-declaration results. Keep the
+strict #402 and #424 records and the initial #423 and #425 failures.
+Next exercise independent edits to explicit arrows, including a
+reversible conversion interleaved with an independent free change.
+Add those checks and both planar directions to the next frozen suite.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

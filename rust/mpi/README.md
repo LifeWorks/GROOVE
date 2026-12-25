@@ -1173,3 +1173,12 @@ only on the original distributed `--import-cpp` command. The root reads
 manifest and shards contain the resumed counters, so omit this file
 when reading `-r`. [9ss](../reports/9ss/README.md) records the original
 three orders across both geometries.
+
+### Planar point changes
+
+[9sx](../reports/9sx/README.md) exercises all three assignments of
+a centered planar catalyst or substrate. The 60 Rust inputs include
+swapped participant order. For stock step-one cuts, use only the 32
+completed mixed parents. The direct four-rank reader agrees with a
+native one-rank start using the same new distributed seed. All 424
+segments also check planar height and contact histories.

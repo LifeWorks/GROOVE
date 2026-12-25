@@ -8022,3 +8022,19 @@ use `MIXED_SHAPE=box` and `MIXED_SHAPE=sphere`.
 python3 -B rust/reports/9sr/check.py | diff -u rust/reports/9sr/summary.tsv -
 python3 -B rust/reports/9ss/check.py
 ```
+
+### Centered lower-face point reactions
+
+[9st](reports/9st/README.md) and [9su](reports/9su/README.md) store
+the original input and paired cuts. Compare [9sw](reports/9sw/README.md)
+and [9sy](reports/9sy/README.md) with [9tb](reports/9tb/README.md).
+Recheck those small tables using the commands below. Exact exchange
+and agreement with a separately running stock trajectory have separate
+columns. The [9sz](reports/9sz/README.md) comparison preserves the
+latter distinction for two explicit directions.
+
+```sh
+python3 -B rust/reports/9sw/check.py | diff -u rust/reports/9sw/summary.tsv -
+python3 -B rust/reports/9sx/check.py
+python3 -B rust/reports/9tb/verify.py
+```

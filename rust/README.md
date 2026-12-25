@@ -524,6 +524,17 @@ for the original model, one after the first edit, and skip files that
 only change the schedule. [Reader comparisons](reports/9re/README.md)
 include the three original box files rejected under #402.
 
+In a reflecting box, the catalyst, substrate or both can be centered
+points on the lower face. Set `isLipid = true`, use the same positive
+diffusion coefficient for x and y, zero for z and zero rotation, and
+start the lipid centers at `-Lz/2`. Use an intrinsic `onRate3Dka` with
+a positive `sigma`. For two planar participants the surface rate uses
+`length3Dto2D`. During a mixed reaction only the soluble partner adjusts
+its height. See the [mixed](reports/9sw/README.md) and
+[two-lipid](reports/9tb/README.md) restart comparisons. Keep the PC1
+record for directional encounter history. An original file can be
+rejected for an overlapping free pair or incomplete partner records.
+
 Binding and contact changes can also occur together. Keep the order
 of declarations, including reversible entries with zero reverse rate.
 The [product number](reports/9rg/README.md) counts binding products.

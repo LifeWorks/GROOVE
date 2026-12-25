@@ -807,6 +807,28 @@ child；9ra 的 #415 严格结果单列。继续 I04、R07 的未标记共享计
 检查 `tail -n 8 target/pbs/356333.bcm11/job.log`、356360 和 356367；
 保留十秒结果并核对较长时限的同输入。
 
+### 12 月 25 日 13:46　平面点转换和变速
+
+`rust-rewrite` 上修复 #423 和 #425，证据 `ede21922`、`fe5c61fd`。
+按下面的命令核对汇总和 PBS 状态。9st 和 9su 已归档。
+9tc 的 357207、357210、357212 各核对四个种子。
+9td 的解算器 `d961a139` 和驱动 `48b4d3b4` 核对单向接触变速。
+按 `queue.tsv` 中的版本和环境变量复跑。保留 9tb 严格退出值 1。
+9ra 解算器仍为 `fb8cc61c`，第十七批输入为 `7562b2e8`。
+继续收集终态和独立回放，再冻结新版本。保留 #415 原结果。
+
+```sh
+python3 -B rust/reports/9sw/check.py | diff -u rust/reports/9sw/summary.tsv -
+python3 -B rust/reports/9sx/check.py
+python3 -B rust/reports/9tb/verify.py
+qstat -u fengs
+for suite in 9tc 9td; do
+  tail -n +2 rust/reports/$suite/queue.tsv | cut -f1 | while read -r job; do
+    tail -n 3 target/pbs/$job.bcm11/job.log
+  done
+done
+```
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
