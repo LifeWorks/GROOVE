@@ -33,6 +33,13 @@ if [[ ${DIFFUSION:-0} == 1 ]]; then
     git archive "$driver" rust/mpi/examples/{legacy_domains.rs,wire_common/diffusion.rs} \
         rust/tests/legacy_diffusion.cpp rust/reports/9oj/protocol.md rust/pbs/legacy_diffusion.py |
         tar -xf - -C "$run/source"
+    motion_sources=()
+    if [[ ${SLAB_RIGID:-0} == 1 ]]; then
+        git archive "$driver" rust/reports/9os/protocol.md |tar -xf - -C "$run/source"
+        git archive 8159fc9 src/classes/class_Quat.cpp src/reactions/functions_for_spherical_system.cpp |
+            tar -xf - -C "$run/source"
+        motion_sources=(-DSLAB_RIGID src/classes/class_Quat.cpp src/reactions/functions_for_spherical_system.cpp)
+    fi
     if [[ ${SLAB_PAIR_ONLY:-0} == 1 ]]; then
         git archive "$driver" rust/reports/9ok/protocol.md |tar -xf - -C "$run/source"
     fi
@@ -72,7 +79,7 @@ if [[ ${DIFFUSION:-0} == 1 ]]; then
     mpic++ -std=c++17 -O2 -ffp-contract=off -ffunction-sections -fdata-sections -Dmpi_ -Iinclude \
         $(gsl-config --cflags) rust/tests/legacy_diffusion.cpp \
         src/classes/{class_Molecule_Complex,class_Coord,class_Vector}.cpp src/math/rand_gsl.cpp \
-        -Wl,--gc-sections $(gsl-config --libs) -o "$run/diffusion-peer"
+        "${motion_sources[@]}" -Wl,--gc-sections $(gsl-config --libs) -o "$run/diffusion-peer"
     python3 -Bu rust/pbs/legacy_diffusion.py "$run" "$exe/legacy_domains"
 fi
 sha256sum --check --quiet "$run/manifest.sha256"

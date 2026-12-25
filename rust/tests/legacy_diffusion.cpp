@@ -24,12 +24,18 @@ static void require(bool ok) {
 // Read and write the same independent GSL file as the original solver.
 static double resume(const Packet& input) {
     double dt;
-    std::memcpy(&dt, input.data(), sizeof(dt));
+#ifdef SLAB_RIGID
+    require(input.size() == gsl_rng_size(r)+sizeof(dt)+1 && input.front() == 1);
+    constexpr size_t prefix = 1;
+#else
+    constexpr size_t prefix = 0;
+#endif
+    std::memcpy(&dt, input.data()+prefix, sizeof(dt));
     auto* stream = std::tmpfile();
     require(stream);
     const auto size = gsl_rng_size(r);
-    require(input.size() == size + sizeof(dt));
-    require(std::fwrite(input.data()+sizeof(dt), size, 1, stream) == 1);
+    require(input.size() == size + sizeof(dt) + prefix);
+    require(std::fwrite(input.data()+prefix+sizeof(dt), size, 1, stream) == 1);
     std::rewind(stream);
     require(gsl_rng_fread(stream, r) == 0);
     std::fclose(stream);
@@ -68,6 +74,17 @@ static void move_primaries(Packet& bytes, double dt, int writer) {
         return complexes[a].id < complexes[b].id;
     });
     auto draw = [dt](double d) { return d == 0. ? 0. : std::sqrt(2.*dt*d) * GaussV(); };
+#ifdef SLAB_RIGID
+    // Return only poses. The owner supplies the coefficients for each step.
+    Membrane box;
+    std::vector<MolTemplate> templates;
+    for (const auto& m : molecules) {
+        require(m.molTypeIndex >= 0 && m.linksToSurface == 0);
+        if (templates.size() <= size_t(m.molTypeIndex))
+            templates.resize(m.molTypeIndex+1);
+    }
+    auto trial = molecules;
+#endif
     for (auto index : order) {
         auto& g = complexes[index];
         const double dx = draw(g.D.x);
@@ -78,10 +95,27 @@ static void move_primaries(Packet& bytes, double dt, int writer) {
         // every member by global ID, including both ends of the dimer.
         const auto ids = g.memberList;
         for (int& id : g.memberList) id = local.at(id);
+#ifdef SLAB_RIGID
+        Complex proposal = g;
+        proposal.trajTrans = delta;
+        proposal.trajRot.x = draw(g.Dr.x);
+        proposal.trajRot.y = draw(g.Dr.y);
+        proposal.trajRot.z = draw(g.Dr.z);
+        proposal.propagate(trial, box, templates);
+        g.comCoord = proposal.comCoord;
+        for (int member : g.memberList) {
+            auto& m = molecules[member];
+            const auto& moved = trial[member];
+            m.comCoord = moved.comCoord;
+            for (size_t i = 0; i < m.interfaceList.size(); ++i)
+                m.interfaceList[i].coord = moved.interfaceList[i].coord;
+        }
+#else
         g.translate(delta, molecules);
-        g.memberList = ids;
         g.comCoord += delta;
         g.tmpComCoord += delta;
+#endif
+        g.memberList = ids;
         g.ownerRank = writer;
     }
     nArrayRank = 0;

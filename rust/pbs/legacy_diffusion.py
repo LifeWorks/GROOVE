@@ -1,5 +1,6 @@
 """Run pure and alternating motion cases, including fresh-process cuts."""
 import csv
+from math import dist
 import os
 from hashlib import sha256
 from pathlib import Path
@@ -21,7 +22,7 @@ cases = (
 )
 
 
-def launch(n, label, mode, start, stop, parent, writer):
+def launch(n, label, mode, start, stop, parent, writer, axes):
     dest = root/f"{n}-{label}"
     dest.mkdir()
     args = ["mpiexec", "--host", socket.gethostname()+":8", "--bind-to", "none",
@@ -41,6 +42,12 @@ def launch(n, label, mode, start, stop, parent, writer):
             fields = list(map(int, row[4:]))
             assert len(fields) == 6
             values = [x+y for x, y in zip(values, fields)]
+            if fields[-1] and axes:
+                axis = (dest/(tag+".axis")).read_text()
+                assert axis == (base/(tag+".axis")).read_text()
+                v = list(map(float, axis.split()))
+                assert len(v) == 3 and dist(v, [0, 0, 0]) > 0.
+                axes.writerow([label, n, t, rank, *axis.split()])
             hashes = []
             for ext in ("primary", "halo", "gsl"):
                 name = tag+"."+ext
@@ -54,11 +61,17 @@ def launch(n, label, mode, start, stop, parent, writer):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("enable assertions")
-    with (root/"motion.tsv").open("w") as f:
+    rigid = os.environ.get("SLAB_RIGID") == "1"
+    with (root/"motion.tsv").open("w") as f, open(root/"axes.tsv" if rigid else os.devnull, "w") as g:
+        axes = None
+        if rigid:
+            axes = csv.writer(g, delimiter="\t", lineterminator="\n")
+            axes.writerow("run slabs step rank x y z".split())
         writer = csv.writer(f, delimiter="\t", lineterminator="\n")
         writer.writerow(("run slabs step rank writer molecules complexes ghosts arrivals "
                          "dimer_arrival dimer_owner primary halo gsl").split())
         for n in (2, 3, 4):
             for case in cases:
-                launch(n, *case, writer)
+                launch(n, *case, writer, axes)
                 f.flush()
+                g.flush()
