@@ -55,6 +55,9 @@ if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
                 [[ ${MIXED_RATE_REPLAY:-0} == 0 && ${SEPARATE_RATES:-0} == 0 ]]
                 suite=domain_many_sinks
                 git archive "$driver" rust/pbs/{many_sinks,domain_many_sinks}.py rust/reports/9ka/protocol.md |tar -xf - -C "$run/source"
+                if [[ ${MANY_REPLAY:-0} == 1 || -n ${MANY_CAPTURE:-} ]]; then
+                    git archive "$driver" rust/reports/9jp/check.py rust/reports/9ka |tar -xf - -C "$run/source"
+                fi
             elif [[ ${SEPARATE_RATES:-0} == 1 ]]; then
                 [[ ${MIXED_RATE_REPLAY:-0} == 0 ]]
                 git archive "$driver" rust/reports/9jr/protocol.md |tar -xf - -C "$run/source"
@@ -125,11 +128,28 @@ if [[ ${JOIN_TRACE:-0} == 1 ]]; then
 fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+if [[ -n ${MANY_CAPTURE:-} ]]; then
+    [[ $suite == domain_many_sinks && ${MANY_REPLAY:-0} == 0 && $MANY_CAPTURE =~ ^[0-9]+\.bcm11$ ]]
+    ref="$PBS_O_WORKDIR/target/pbs/$MANY_CAPTURE"
+    cmp "$ref/combined.tsv" rust/reports/9ka/combined.tsv
+    cmp "$ref/combined_components.tsv" rust/reports/9ka/combined_components.tsv
+    python3 -B rust/reports/9jp/check.py --many --capture "$ref" >"$run/summary.tsv"
+    cp rust/reports/9ka/cuts.zip "$run/"
+    sha256sum --quiet -c "$run/manifest.sha256"
+    trap - EXIT
+    echo "exit=0"
+    exit 0
+fi
 for crate in mpi hybrid;do
     cargo build -j4 --offline --locked --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --offline --locked --bin nerdss-data
-if [[ ${SEPARATE_REPLAY:-0} == 1 ]]; then
+if [[ ${MANY_REPLAY:-0} == 1 ]]; then
+    [[ $suite == domain_many_sinks ]]
+    python3 -B rust/reports/9jp/check.py --many >"$run/summary.tsv"
+    cmp "$run/summary.tsv" rust/reports/9ka/summary.tsv
+    python3 -Bu rust/reports/9jp/check.py --many "$run"
+elif [[ ${SEPARATE_REPLAY:-0} == 1 ]]; then
     [[ $suite == domain_assembly_turnover_rates && ${SEPARATE_RATES:-0} == 1 ]]
     python3 -B rust/reports/9jp/check.py --separate >"$run/summary.tsv"
     cmp "$run/summary.tsv" rust/reports/9jr/summary.tsv

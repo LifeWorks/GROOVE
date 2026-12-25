@@ -10,9 +10,10 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 here = Path(__file__).resolve().parent
 separate = sys.argv[1:2] == ["--separate"]
-if separate:
+many = sys.argv[1:2] == ["--many"]
+if separate or many:
     del sys.argv[1]
-    here = here.parent/"9jr"
+    here = here.parent/("9ka" if many else "9jr")
 sys.path.insert(0, str(here.parents[1]/"pbs"))
 if not __debug__ or len(sys.argv) > 3:
     raise SystemExit("review, --capture JOB or pass replay directory")
@@ -22,6 +23,8 @@ if not replay:
     sys.argv.append(".")
 import domain_assembly_turnover_rates as test
 from mixed_body_inputs import Mixture
+if many:
+    import domain_many_sinks as multi
 base = test.base
 cuts = (("advanced", 7, 4), ("again", 7, 3), ("final_many", 9, 4))
 inputs = ["model.inp", "coords", "A.mol", "B.mol", "C.mol", *(s+".inp" for s in test.edits)]
@@ -65,17 +68,25 @@ def audit(runs, pieces, mode):
         for t in range(min(first+1,last), last+1):
             row = pieces[tag,t]
             assert row["writer"] == run["writer"]
-            born = base.births(t-1, test.rates[prefix-1][2]) if t > first and prefix else 0
+            born = base.births(t-1, test.rates[prefix-1][2]) if t > first and prefix and mode != "empty" else 0
             allocated += born
             live += born-int(row["removed"])
             assert [int(row[k]) for k in ("created","allocated","live")] == [born,allocated,live]
-            assert live >= 2 and (mode == "state" or row["active"] == "0")
+            assert live >= (1 if many else 2) and (mode in ("state","overlap") or row["active"] == "0")
             if ref or tag == "tail":
                 other = pieces[ref or "final",t]
                 assert all(row[k] == other[k] for k in row if k != "run")
         assert all(run[k] == row[k] for k in ("allocated","live","retained"))
     assert len(set(writers.values())) == 5
-    if separate:
+    if many:
+        assert runs["hold"]["live"] == "3"
+        if mode == "empty":
+            assert all(r["allocated"] == "3" for r in runs.values())
+            assert int(runs["paused"]["live"]) <= int(runs["advanced"]["live"])
+            assert runs["final"]["live"] == runs["advanced"]["live"]
+        else:
+            assert int(runs["final"]["live"]) > int(runs["paused"]["live"])
+    elif separate:
         for tag, row in runs.items():
             assert int(row["allocated"])-int(row["live"]) in (0,1)
         assert int(runs["final"]["live"]) > int(runs["paused"]["live"]) > 2
@@ -91,7 +102,9 @@ def history(saved, name, mix, pieces):
         lines = saved.read(name+"/"+tag+"/events-0.tsv").decode()
         for offset, row in enumerate(csv.DictReader(StringIO(lines), delimiter="\t")):
             t = int(row["step"])
-            if separate:
+            if many:
+                assert tuple(row[k] for k in ("source_kind","source_sites","sinks")) == mix.schema()
+            elif separate:
                 fields = ("source_kind", "source_sites", "sink_kind", "sink_sites")
                 assert tuple(int(row[k]) for k in fields) == (*mix.member(mix.kind), *mix.member(mix.sink))
             else:
@@ -117,13 +130,24 @@ def history(saved, name, mix, pieces):
 
 
 def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
-    mix = Mixture(*target) if separate else Mixture(target)
-    labels = {"added":"added", "lost":"lost", "bound":"bound"}
-    if mode == "state":
+    if many:
+        from many_sinks import Sinks
+        mix = Sinks(target,mode)
+        labels = {"lost":"lost","bound":"bound","other":"lost" if mix.shared else "other"}
+        if mix.source is not None:
+            labels["added"] = "added"
+    else:
+        mix = Mixture(*target) if separate else Mixture(target)
+        labels = {"added":"added", "lost":"lost", "bound":"bound"}
+    if mode in ("state","overlap"):
         labels["changed"] = "changed"
     snapshots = history(saved, name, mix, pieces)
     if replay:
-        folder, other, rebuilt = test.mixed_setup(mode, sphere, target)
+        if many:
+            folder = base.root/name
+            rebuilt,other = multi.setup(folder,target,mode,sphere)
+        else:
+            folder, other, rebuilt = test.mixed_setup(mode, sphere, target)
         assert other == labels and vars(rebuilt) == vars(mix)
         for path in inputs:
             assert (folder/path).read_bytes() == saved.read(name+"/"+path)
@@ -140,7 +164,9 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
             folder/parent, step, ranks, mix.width, labels, allocated, snapshots[step], bonds, mixture=mix)
         assert [str(writer), str(kept), checksum] == [row[k] for k in ("writer","retained","components")]
         state = (states, bound, allocated, bonds, totals)
-        if separate:
+        if many:
+            multi.verify_state(mix,state)
+        elif separate:
             assert mix.kind in states and states[mix.kind] == 0
             assert all(states[i] == int(mode == "state") for i in range(3, allocated))
             assert totals["added"] == allocated-2 and totals["lost"] == int(mix.sink in states)
@@ -156,8 +182,9 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
                 dest, n = base.run(folder, step, 10, parent+"_"+tag, layout, workers, parent,
                                    test.edits, hierarchical=True)
                 trace = {step:(state,kept,checksum)}
-                merged, _ = base.physical(mode,labels,dest,n,step,10,trace,csv.writer(StringIO()),
-                                          rates=test.rates[-1][2:4], period=1, width=mix.width, mixture=mix)
+                merged, _ = base.physical(mix.mode if many else mode,labels,dest,n,step,10,trace,csv.writer(StringIO()),
+                                          rates=test.rates[-1][2:4], period=2 if many else 1,
+                                          width=mix.width, mixture=mix)
                 assert all(base.digest(merged[k]) == runs[ref][k] for k in base.outputs)
                 for t in range(step+1,11):
                     assert trace[t][-1] == pieces["final",t]["components"]
@@ -168,17 +195,19 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
 if __name__ == "__main__":
     intervals, data = (base.table(here/(k+".tsv")) for k in ("combined","combined_components"))
     targets = [(i,j) for i in range(3) for j in range(3) if i != j] if separate else list(range(3))
-    cases = len(targets)*4
+    scenarios = multi.scenarios if many else ("replace","state")
+    cases = len(targets)*len(scenarios)*2
     assert len(intervals) == cases*18 and len(data) == cases*40
     if record:
         capture(Path(sys.argv[2]), intervals)
-    for control, prior in (("control","combined"),("control_components","combined_components")):
+    controls = () if many else (("control","combined"),("control_components","combined_components"))
+    for control, prior in controls:
         ref = here.parent/("9jp" if separate else "9ix")
         assert (here/(control+".tsv")).read_bytes() == (ref/(prior+".tsv")).read_bytes()
     if separate:
         assert (here/"prior.tsv").read_bytes() == (here.parent/"9jp/summary.tsv").read_bytes()
     jobs, receipts = (base.table(here/(k+".tsv")) for k in ("queue","receipts"))
-    assert len(jobs) == len(receipts) == (7 if separate else 2)
+    assert len(jobs) == len(receipts) == (1 if many else 7 if separate else 2)
     for job, receipt in zip(jobs,receipts):
         assert all(job[k] == receipt[k] for k in ("job","test","queue"))
         assert receipt["state"] == "F" and receipt["exit"] == "0"
@@ -192,7 +221,7 @@ if __name__ == "__main__":
     print("case\twidth\theld\tactive\tstopped\treopened\tbefore_edits\tafter_edits")
     with ZipFile(here/"cuts.zip") as saved, TemporaryDirectory() as tmp:
         assert len(saved.namelist()) == cases*27
-        for sphere, target, mode in product((False, True),targets,("replace","state")):
+        for sphere, target, mode in product((False, True),targets,scenarios):
             tag = "_to_".join("ABC"[i] for i in target) if separate else "ABC"[target]
             name = tag+"_"+mode+("_sphere" if sphere else "_box")
             runs = {r["run"]:r for r in intervals if r["case"] == name}
