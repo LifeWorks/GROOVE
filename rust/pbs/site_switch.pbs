@@ -170,6 +170,11 @@ case "${SUITE:-sites}" in
         inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade,cascade_audit}.py
             rust/reports/9mo/{receipts,"$PLANE_EDIT","${PLANE_EDIT}_steps"}.tsv rust/reports/9mp/protocol.md)
         if [[ -z ${CASCADE_SOURCE:-} ]]; then inputs+=("rust/reports/9mp/reference/$PLANE_EDIT.zip"); fi;;
+    plane_initial)
+        driver=plane_initial
+        inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade,plane_initial}.py
+            rust/reports/9om/protocol.md rust/tests/fixtures/state_plane
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
     plane_cascade)
         driver=plane_cascade
         inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade}.py
