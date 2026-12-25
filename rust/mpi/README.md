@@ -935,3 +935,19 @@ periodic checkpoint for every rank. Use a Rust native checkpoint for
 deterministic MPI or the manifest and its complete shard set for
 `--distributed`. No conversion from a collection of original rank
 restart files has been validated.
+
+### One-owner original MPI checkpoints
+
+The [9ou archive](../reports/9ou/README.md) contains both original
+single-owner inputs and the paired files through step 12. For an
+extracted stock directory, import a worker cut as follows on PBS.
+
+```bash
+mpiexec -np 4 "$exe" -f model.inp --import-cpp frame_5.dat --cpp-rng state_5.gsl --resident-motion --until 11 --export-cpp --out workers
+```
+
+Pair both files from the same run and step. [9oy](../reports/9oy/README.md)
+compares full deterministic trees across layouts. The original MPI
+schedule tries free state changes twice ([#389](../reports/9ox/README.md)).
+Expect a different random cursor after advancing. This test does not
+combine records from multiple original owners.

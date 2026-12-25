@@ -1,0 +1,60 @@
+Testing 2f4567e4bbeb4cc22814dd9d8d97186e23cf1b33
+Driver 7f820541674d0b38a9797c7af131d37b80a0cced
+n048
+mpicxx: Open MPI 4.1.8 (Language: C++)
+8159fc90acb159941f596a2b47c04492925f24e6
+668026501e0e356e5e2ce7f690aa57d13d1fd49ca7ef991cc7285622c9a82d1c  bin/nerdss_mpi
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348598.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.95s
+trace 5897fe71051175ddd5b46070d20ca307532930989777113bc789c67880d6a1dc
+adjusted 03f4e79ab913590b5b035ef40666acc4782435dbc2dd1db3373edf4c6f0d1f7e
+Observer 2d58446ab169988b7fed0d472d281be7e9d75b14606ccc4b0aae19c25d5df062
+stock twice 1 0 0 0 0 0 1e-07 108 0 1 1 1 1 0
+stock twice 2 0 0 0 0 0 2e-07 108 0 1 1 1 1 0
+stock twice 3 0 0 0 0 0 3e-07 108 0 1 1 1 1 0
+stock twice 4 0 0 0 0 0 4e-07 108 0 1 1 1 1 0
+stock twice 5 0 0 0 0 0 5e-07 108 0 1 1 1 1 0
+stock twice 6 0 0 0 0 0 6e-07 108 0 1 1 1 1 0
+stock twice 7 0 0 0 0 0 7e-07 108 0 1 1 1 1 0
+stock twice 8 0 0 0 0 0 8e-07 108 0 1 1 1 1 0
+stock twice 9 0 0 0 0 0 9e-07 108 0 1 1 1 1 0
+stock twice 10 0 0 0 0 0 1e-06 108 0 1 1 1 1 0
+stock twice 11 0 0 0 0 0 1.1e-06 108 0 1 1 1 1 0
+stock twice 12 0 0 0 0 0 1.2e-06 108 0 1 1 1 - -
+stock once 1 0 0 0 0 0 1e-07 108 0 1 0 0 1 1
+stock once 2 0 0 0 0 0 2e-07 108 0 1 0 0 1 1
+stock once 3 0 0 0 0 0 3e-07 108 0 1 0 0 1 1
+stock once 4 0 0 0 0 0 4e-07 108 0 1 0 0 1 1
+stock once 5 0 0 0 0 0 5e-07 108 0 1 0 0 1 1
+stock once 6 0 0 0 0 0 6e-07 108 0 1 0 0 1 1
+stock once 7 0 0 0 0 0 7e-07 108 0 1 0 0 1 1
+stock once 8 0 0 0 0 0 8e-07 108 0 1 0 0 1 1
+stock once 9 0 0 0 0 0 9e-07 108 0 1 0 0 1 1
+stock once 10 0 0 0 0 0 1e-06 108 0 1 0 0 1 1
+stock once 11 0 0 0 0 0 1.1e-06 108 0 1 0 0 1 1
+stock once 12 0 0 0 0 0 1.2e-06 108 0 1 0 0 - -
+fast twice 1 27 0 25 0 0 1e-07 56 52 1 1 1 0 0
+fast twice 2 10 20 12 13 0 2e-07 67 41 1 1 1 0 0
+fast twice 3 14 17 17 10 0 3e-07 63 45 1 1 1 0 0
+fast twice 4 20 16 10 12 0 4e-07 61 47 1 1 1 0 0
+fast twice 5 15 17 11 13 0 5e-07 65 43 1 1 1 0 0
+fast twice 6 17 18 11 9 0 6e-07 64 44 1 1 1 0 0
+fast twice 7 16 12 16 11 0 7e-07 55 53 1 1 1 0 0
+fast twice 8 12 23 10 11 0 8e-07 67 41 1 1 1 0 0
+fast twice 9 16 17 12 12 0 9e-07 68 40 1 1 1 0 0
+fast twice 10 14 17 18 10 0 1e-06 63 45 1 1 1 0 0
+fast twice 11 18 18 9 9 0 1.1e-06 63 45 1 1 1 0 0
+fast twice 12 20 17 9 11 0 1.2e-06 62 46 1 1 1 - -
+fast once 1 0 0 27 0 0 1e-07 81 27 0 0 0 1 1
+fast once 2 0 0 19 15 0 2e-07 77 31 0 0 0 1 1
+fast once 3 0 0 22 11 0 3e-07 66 42 0 0 0 1 1
+fast once 4 0 0 19 15 0 4e-07 62 46 0 0 0 1 1
+fast once 5 0 0 17 23 0 5e-07 68 40 0 0 0 1 1
+fast once 6 0 0 16 15 0 6e-07 67 41 0 0 0 1 1
+fast once 7 0 0 12 17 0 7e-07 72 36 0 0 0 1 1
+fast once 8 0 0 22 15 0 8e-07 65 43 0 0 0 1 1
+fast once 9 0 0 24 18 0 9e-07 59 49 0 0 0 1 1
+fast once 10 0 0 15 17 0 1e-06 61 47 0 0 0 1 1
+fast once 11 0 0 11 20 0 1.1e-06 70 38 0 0 0 1 1
+fast once 12 0 0 19 14 0 1.2e-06 65 43 0 0 0 - -
+exit=0

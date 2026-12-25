@@ -509,6 +509,14 @@ for the next revision. Retain 259 intervals including 14 sensitivity
 rows, the original #208 miss and all 144 P0–P11 assignments. Add
 focused work after 9nw separately, starting with [9ny](reports/9ny/README.md).
 
+[9ov](reports/9ov/README.md) recovers all 22 single-owner origins,
+[9ox](reports/9ox/README.md) measures the extra state trials in
+#389, and [9oy](reports/9oy/README.md) preserves exact deterministic
+continuations across layouts. Include all three in the next common
+revision. Keep the #386, #387 and #388 records distinct. Test a new
+distributed trajectory from these absolute times with a fresh seed,
+then check same- and changed-rank manifest restarts.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

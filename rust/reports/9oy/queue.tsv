@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348614	workers	capybara	rust/pbs/rank_workers.pbs	REVISION=2f4567e4bbeb4cc22814dd9d8d97186e23cf1b33,DRIVER=e0dcee08d9154c323ecc5b5829b6926646b02639

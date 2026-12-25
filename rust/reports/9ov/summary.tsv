@@ -1,0 +1,3 @@
+mode	cuts	native	serial	rows	mpi_exact_rows	positive_cuts	mpi_final_rng
+stock	11	11	11	66	66	10	0
+fast	11	11	11	66	14	10	0

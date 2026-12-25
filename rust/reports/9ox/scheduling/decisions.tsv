@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+348598	trials	capybara	1	zeke	1	188	192	0	2	prior-start-failures
+348598	trials	capybara	1	capybara	4	500	512	0	6	resource-match
+348598	trials	capybara	1	craven	3	374	384	0	5	resource-match
+348598	trials	capybara	1	maggard	4	666	768	0	4	resource-match
+348598	trials	capybara	1	kevlishvili	1	64	96	0	4	resource-match

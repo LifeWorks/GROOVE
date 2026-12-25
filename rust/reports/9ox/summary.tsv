@@ -1,0 +1,5 @@
+mode	calls	first_up	first_pu	second_up	second_pu	both	mpi_rows	mpi_rng	mpi_record	serial_rows	serial_rng
+stock	twice	0	0	0	0	0	12	12	12	11	0
+stock	once	0	0	0	0	0	12	0	0	11	11
+fast	twice	199	192	160	121	0	12	12	12	0	0
+fast	once	0	0	223	180	0	0	0	0	11	11

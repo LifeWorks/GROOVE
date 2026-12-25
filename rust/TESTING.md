@@ -7694,3 +7694,12 @@ original [protocol](reports/9oa/protocol.md) and the #383
 change is expected on replay. [9ow](reports/9ow/README.md) verifies
 the 504 distinct saved payloads and measures each intervening edit.
 Keep the original signatures when using the later reference.
+
+### Original one-owner MPI origins and state trials
+
+Use the [9ov archive verification](reports/9ov/README.md),
+[9ox per-particle recount](reports/9ox/README.md) and [9oy cross-layout
+check](reports/9oy/README.md). All three consume Git records or fresh
+builds. Keep the unavailable [9ou](reports/9ou/README.md) comparisons
+separate. An imported origin, a deterministic continuation and a match
+to the original MPI scheduler are three different checks.

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348598	trials	capybara	rust/pbs/rank_clock.pbs	REVISION=2f4567e4bbeb4cc22814dd9d8d97186e23cf1b33,DRIVER=7f820541674d0b38a9797c7af131d37b80a0cced,STATE_TRIALS=1
