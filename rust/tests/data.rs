@@ -1374,3 +1374,51 @@ fn merge_rigid_turnover_from_sparse_cuts_through_empty_and_replacement_steps() {
     fs::write(&actions, bond.replace("A,5,0", "A,2,0")).unwrap();
     bad(&dir, &changes);
 }
+
+#[test]
+fn merge_mixed_rigid_edits_keeps_fixed_types_between_sparse_samples() {
+    let dir = Temp::new();
+    fs::create_dir(dir.0.join("DATA")).unwrap();
+    fs::write(dir.0.join("DATA/assoc_dissoc_time_0.dat"), "").unwrap();
+    let poses = "step\tid\tkind\tx\ty\tz\tcomplex\tsites\n";
+    let sites = "1,0,0,0,-,-|0,1,0,0,-,-";
+    let a = format!("7\t0\t0\t0\t0\t0\t0\t{sites}\n");
+    let b = format!("7\t4\t1\t2\t0\t0\t4\t{sites}|0,0,1,0,-,-\n");
+    let c = format!("7\t2\t2\t4\t0\t0\t2\t{sites}\n");
+    let last = format!("{a}{c}").replace("7\t", "9\t");
+    let newborn = "9\t5\t1\t3\t0\t0\t5\t";
+    let trajectory = format!("{poses}{a}{c}{b}{last}{newborn}{sites}|0,0,1,0,-,-\n");
+    let header = "step\tparticles\tcomplexes\tbonds\tregions\tassociations\tcross\treleases\tmigrated\tmigrated_linked\treplays\tedit_kind\tsites\tallocated\tcreated_ids\tremoved_ids\n";
+    let events = format!(
+        "{header}7\t3\t3\t0\t0\t0\t0\t0\t0\t0\t0\t1\t3\t5\t-\t-\n\
+        8\t2\t2\t0\t0\t0\t0\t0\t0\t0\t0\t1\t3\t5\t-\t4\n\
+        9\t3\t3\t0\t0\t0\t0\t0\t0\t0\t0\t1\t3\t6\t5\t-\n"
+    );
+    let particles = dir.0.join("particles-0.tsv");
+    let edits = dir.0.join("events-0.tsv");
+    let domains = ["domains", "--ranks", "1", "."];
+    let changes = ["changes", "--ranks", "1", "."];
+    fs::write(&particles, &trajectory).unwrap();
+    fs::write(&edits, &events).unwrap();
+    assert_eq!(ok(&dir, &domains), trajectory);
+    assert_eq!(ok(&dir, &changes), "");
+    for invalid in [
+        events.replace("\t1\t3\t6\t5\t-", "\t2\t3\t6\t5\t-"),
+        events.replace("\t1\t3\t5\t-", "\t1\t2\t5\t-"),
+        events.replace("5\t-\t4\n", "5\t-\t2\n"),
+    ] {
+        fs::write(&edits, invalid).unwrap();
+        bad(&dir, &domains);
+        bad(&dir, &changes);
+    }
+    fs::write(&edits, events).unwrap();
+    for altered in [
+        trajectory.replace(newborn, "9\t5\t2\t3\t0\t0\t5\t"),
+        trajectory.replace("9\t2\t2\t4\t", "9\t2\t1\t4\t"),
+        trajectory.replace("|0,0,1,0,-,-", ""),
+    ] {
+        fs::write(&particles, altered).unwrap();
+        bad(&dir, &domains);
+        bad(&dir, &changes);
+    }
+}

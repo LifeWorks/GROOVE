@@ -70,7 +70,8 @@ struct Sample {
 fn read_step(
     files: &mut [Input],
     mut edits: Option<&mut Edits>,
-    width: &mut Option<usize>,
+    mixed: bool,
+    target: &mut Option<(usize, usize)>,
 ) -> Result<Option<(u64, Vec<Sample>)>> {
     let mut samples = vec![];
     let mut step = None;
@@ -82,8 +83,20 @@ fn read_step(
                     .rsplit_once('\t')
                     .ok_or("missing rigid site count")?;
                 let n = sites.parse::<usize>()?;
-                if n == 0 || width.replace(n).is_some_and(|old| old != n) {
-                    return Err("inconsistent rigid site count".into());
+                let (counters, kind) = if mixed {
+                    let (prefix, name) = counters
+                        .rsplit_once('\t')
+                        .ok_or("missing edited rigid type")?;
+                    (prefix, name.parse::<usize>()?)
+                } else {
+                    (counters, 0)
+                };
+                if n == 0
+                    || target
+                        .replace((kind, n))
+                        .is_some_and(|old| old != (kind, n))
+                {
+                    return Err("inconsistent editable rigid type or site count".into());
                 }
                 counters
             } else {
@@ -238,17 +251,21 @@ pub(super) fn run(
     mut events: Vec<Input>,
     out: &mut dyn Write,
 ) -> Result<()> {
-    let mut changing = None;
+    let mut schema = None;
     let variable = format!("{EVENTS}\tsites{SUFFIX}");
+    let mixture = format!("{EVENTS}\tedit_kind\tsites{SUFFIX}");
     for file in &mut events {
         let line = file.next()?.ok_or("missing rigid events header")?;
-        let dynamic = line == variable;
-        if (!dynamic && line != EVENTS) || changing.replace(dynamic).is_some_and(|d| d != dynamic) {
+        if (line != variable && line != mixture && line != EVENTS)
+            || schema.as_ref().is_some_and(|old| old != &line)
+        {
             return Err("wrong rigid events header".into());
         }
+        schema = Some(line);
     }
-    let mut live = changing.unwrap_or(false).then(Live::default);
-    let mut width = None;
+    let mixed = schema.as_ref() == Some(&mixture);
+    let mut live = (mixed || schema.as_ref() == Some(&variable)).then(Live::default);
+    let mut target = None;
     let mut pending = poses
         .iter_mut()
         .map(Input::next)
@@ -271,7 +288,7 @@ pub(super) fn run(
     let mut bonds = 0u64;
     loop {
         let mut edits = live.as_ref().map(|_| Edits::default());
-        let Some((t, counts)) = read_step(&mut events, edits.as_mut(), &mut width)? else {
+        let Some((t, counts)) = read_step(&mut events, edits.as_mut(), mixed, &mut target)? else {
             break;
         };
         if previous.is_some_and(|last| Some(last) != t.checked_sub(1)) {
@@ -300,10 +317,10 @@ pub(super) fn run(
             if !sampled || formed != 0 || broken != 0 {
                 return Err("missing rigid starting frame".into());
             }
-            if live.is_none() {
-                if !frame.keys().copied().eq(0..population) {
-                    return Err("nonconsecutive rigid IDs".into());
-                }
+            if live.is_none() && !frame.keys().copied().eq(0..population) {
+                return Err("nonconsecutive rigid IDs".into());
+            }
+            if live.is_none() || mixed {
                 identity = frame
                     .iter()
                     .map(|(&id, r)| (id, (r.kind, r.sites.len())))
@@ -318,8 +335,22 @@ pub(super) fn run(
                 .map(|r| r.particles as usize)
                 .collect::<Vec<_>>();
             current.apply(&frame, &expected, delta)?;
-            let sites = width.ok_or("missing rigid template width")?;
-            identity = current.ids.iter().map(|&id| (id, (0, sites))).collect();
+            let edited = target.ok_or("missing editable rigid template")?;
+            // Fixed partners retain their original type and width across
+            // sparse samples. Only new IDs take the edited template.
+            if identity.iter().any(|(id, &entry)| {
+                if entry.0 == edited.0 {
+                    entry != edited
+                } else {
+                    !current.ids.contains(id)
+                }
+            }) {
+                return Err("fixed rigid partner removed or inconsistent site count".into());
+            }
+            identity.retain(|id, _| current.ids.contains(id));
+            for &id in &current.ids {
+                identity.entry(id).or_insert(edited);
+            }
             if let Some(log) = &mut changes {
                 if log.links.keys().any(|(id, _)| !current.ids.contains(id)) {
                     return Err("removed a bound rigid member".into());

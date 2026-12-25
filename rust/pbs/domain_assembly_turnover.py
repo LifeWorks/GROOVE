@@ -219,6 +219,8 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
             previous = checkpoints[t-1][0]
             live, issued, bonds, created, removed = derive(mode, previous, t, rows, rates, mixture)
         assert {int(r["sites"]) for r in rows} == {width}
+        if mixture is not None:
+            assert {int(r["edit_kind"]) for r in rows} == {mixture.kind}
         assert {int(r["allocated"]) for r in rows} == {issued}
         assert sum(int(r["particles"]) for r in rows) == len(live)
         assert sum(int(r["bonds"]) for r in rows) == bonds

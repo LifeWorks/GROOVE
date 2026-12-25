@@ -64,10 +64,12 @@ impl Assemblies<'_> {
         };
         let error = |e: io::Error| e.to_string();
         let mut positions = open("particles", POSES).map_err(error)?;
-        let changing = self.model.bulk_population();
-        let variable = format!("{EVENTS}\tsites\tallocated\tcreated_ids\tremoved_ids");
+        let edited = self.model.bulk_edit_kind();
+        let mixed = self.model.templates.len() > 1;
+        let field = if mixed { "\tedit_kind" } else { "" };
+        let variable = format!("{EVENTS}{field}\tsites\tallocated\tcreated_ids\tremoved_ids");
         let mut events =
-            open("events", if changing { &variable } else { EVENTS }).map_err(error)?;
+            open("events", if edited.is_some() { &variable } else { EVENTS }).map_err(error)?;
         let mut traffic=open("traffic","step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns").map_err(error)?;
         let mut profile=profile_exchange.then(||open("exchange","step\talltoall_calls\tallgather_calls\tidle_routes\tpack_ns\tpost_ns\twait_ns\tunpack_ns")).transpose().map_err(error)?;
         let mut output =
@@ -108,11 +110,12 @@ impl Assemblies<'_> {
                 e.replays
             )
             .map_err(error)?;
-            if changing {
+            if let Some(kind) = edited {
                 use super::super::dynamics::id_list;
-                let width = self.model.templates[self.model.bulk_edit_kind().unwrap()]
-                    .sites
-                    .len();
+                if mixed {
+                    write!(events, "\t{kind}").map_err(error)?;
+                }
+                let width = self.model.templates[kind].sites.len();
                 let edits = |ids: &[u64]| id_list(if t == first { &[] } else { ids });
                 write!(
                     events,

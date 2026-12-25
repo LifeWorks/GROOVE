@@ -46,7 +46,7 @@ if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
     if [[ ${TURNOVER_MIXED:-0} == 1 ]]; then
         [[ ${TURNOVER_CATALYTIC:-0} == 0 && ${TURNOVER_RATES:-0} == 0 && ${TURNOVER_REPLAY:-0} == 0 && ${STATELESS_TWO:-0} == 0 ]]
         suite=domain_mixed_turnover
-        git archive "$driver" "rust/pbs/$suite.py" rust/reports/9ji/protocol.md |tar -xf - -C "$run/source"
+        git archive "$driver" "rust/pbs/$suite.py" rust/pbs/mixed_body_inputs.py rust/reports/9ji/protocol.md |tar -xf - -C "$run/source"
     fi
     if [[ ${STATELESS_TWO:-0} == 1 ]]; then
         [[ ${TURNOVER_CATALYTIC:-0} == 0 && ${TURNOVER_RATES:-0} == 0 && ${TURNOVER_REPLAY:-0} == 0 ]]
