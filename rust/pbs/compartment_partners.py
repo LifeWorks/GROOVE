@@ -92,11 +92,16 @@ def returned(folder, source, tail, cut, seed, labeled):
                 continue
             return "missing-"+name
         rows = list(csv.reader(actual.read_text().splitlines()))
+        if name == "observables_time.dat":
+            # The serial continuation omits the observable header and
+            # reports only new steps. Counts include the saved instant.
+            expected = expected[2:]
         if rows not in (expected, expected+expected[-1:]):
             return name
     xyz = (folder/tail/"trajectory.xyz").read_bytes().splitlines()
     width = int(xyz[0])+2
-    assert len(xyz) == (10-cut)*width
+    assert len(xyz) == (11-cut)*width
+    xyz = xyz[width:]
     other_xyz = (back/"DATA/trajectory.xyz").read_bytes().splitlines()
     if other_xyz not in (xyz, xyz+xyz[-width:]):
         return "trajectory"
@@ -163,9 +168,12 @@ def run(setup, mode, seed):
         assert (folder/tag/"restart.rsdat").read_bytes() == (folder/"direct/restart.rsdat").read_bytes()
     states = trace(folder/"one", order, 0, 1)
     assert states[0] == order
-    assert trace(folder/"off", order, 2, 3) == [states[-1]]*2
-    after = trace(folder/"direct", order, 4, 10)
-    complete = states + [states[-1]]*2 + after
+    off = trace(folder/"off", order, 1, 3)
+    assert off == [states[-1]]*3
+    after = trace(folder/"direct", order, 3, 10)
+    assert after[0] == off[-1]
+    assert trace(folder/"tail", order, 6, 10) == after[3:]
+    complete = states + off[1:] + after[1:]
     movement = {name: 0 for name in "ABCD"}
     for i, (before, now) in enumerate(zip(complete, complete[1:])):
         for a, b in zip(before, now):
