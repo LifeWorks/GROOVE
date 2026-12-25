@@ -1,0 +1,31 @@
+Testing 5441023428e7bd88e8bb483e5332a86516f4c889
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347390.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347390.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347390.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.02s
+box held 1 123 9 ok ok ok ok - -
+box held 1 17 9 ok ok ok ok - -
+box held 1 1 9 ok ok ok ok - -
+box held 1 832 9 ok ok ok ok - -
+box free 8 123 9 ok ok ok ok - -
+box free 8 17 9 ok ok ok ok - -
+box free 8 1 9 ok ok ok ok - -
+box free 8 832 9 ok ok ok ok - -
+box tips 1 123 9 ok ok ok ok - -
+box tips 1 17 9 ok ok ok ok - -
+box tips 1 1 9 ok ok ok ok - -
+box tips 1 832 9 ok ok ok ok - -
+sphere held 1 123 9 ok ok ok ok rng-4 rng-4
+sphere held 1 17 9 ok ok ok ok rng-4 rng-4
+sphere held 1 1 9 ok ok ok ok rng-4 rng-4
+sphere held 1 832 9 ok ok ok ok rng-4 rng-4
+sphere free 8 123 9 ok ok ok ok rng-4 rng-4
+sphere free 8 17 9 ok ok ok ok rng-4 rng-4
+sphere free 8 1 9 ok ok ok ok rng-4 rng-4
+sphere free 8 832 9 ok ok ok ok rng-4 rng-4
+sphere tips 1 123 9 ok ok ok ok rng-4 rng-4
+sphere tips 1 17 9 ok ok ok ok rng-4 rng-4
+sphere tips 1 1 9 ok ok ok ok rng-4 rng-4
+sphere tips 1 832 9 ok ok ok ok rng-4 rng-4
+exit=0

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+347379	batches	craven	rust/pbs/rigid_regions.pbs	REVISION=6c0e6670dc88f83e7b2f3e8a6b3655a0222b11c6,SURFACE_BATCHES=1

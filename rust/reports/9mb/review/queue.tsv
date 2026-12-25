@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+347385	batches	zeke	rust/pbs/rigid_regions.pbs	REVISION=5441023428e7bd88e8bb483e5332a86516f4c889,SURFACE_BATCHES=1
+347387	serial	craven	rust/pbs/serial_ci.pbs	REVISION=5441023428e7bd88e8bb483e5332a86516f4c889
+347388	functional	craven	rust/pbs/functional.pbs	REVISION=5441023428e7bd88e8bb483e5332a86516f4c889
+347389	sequence	zeke	rust/pbs/site_switch.pbs	REVISION=5441023428e7bd88e8bb483e5332a86516f4c889,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=surface_sequence
+347390	exchange	zeke	rust/pbs/site_switch.pbs	REVISION=5441023428e7bd88e8bb483e5332a86516f4c889,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=surface_exchange
