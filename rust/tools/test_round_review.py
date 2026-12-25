@@ -107,6 +107,28 @@ def trace_correction(tmp):
     print("Checked repeated observer failures with the same fixed parent")
 
 
+def failed_launch(tmp):
+    data = {"job":"23","state":"F","queue":"maggard","exit":"-2","elapsed":"00:00:00",
+            "cores":"4","started":"start","ended":"finish"}
+    report = ("Job Id: 23.bcm11\njob_state = F\nqueue = maggard\nExit_status = -2\n"
+              "resources_used.cput = 00:00:00\nresources_used.walltime = 00:00:00\n"
+              "resources_used.ncpus = 4\nstime = start\nobittime = finish\n"
+              "exec_host = n099/0*4\ncomment = Job run and failed\n")
+    path = tmp/"23.pbs.txt"
+    path.write_text(report)
+    review.failed_launch(tmp,data)
+    for changes in ({"exit":"0"},{"queue":"craven"},{"started":"later"},{"cores":"8"},
+                    {"elapsed":"00:00:01"},{}):
+        if not changes:
+            (tmp/"23.log.txt").write_text("exit=1\n")
+        try:
+            review.failed_launch(tmp,dict(data,**changes))
+        except AssertionError:
+            continue
+        raise AssertionError("accepted inconsistent failed launch")
+    print("Checked failed launch without solver output")
+
+
 def exercise(tmp):
     # Reuse one real content hash, keep one new payload and all four
     # ledger files. Rebuild into a second directory with no raw capture.
@@ -163,6 +185,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         prior_launches(Path(tmp))
         trace_correction(Path(tmp))
+        failed_launch(Path(tmp))
         exercise(Path(tmp))
         profiles(campaign, Path(tmp))
     print("Restored original and new payloads")

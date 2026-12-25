@@ -15,7 +15,11 @@ def attempts(root, work):
     rows = review.table(root / "interrupted.tsv")
     failed = {r["job"]: r["test"] for r in review.table(root / "attempts/queue.tsv")}
     jobs = {r["test"]: r["job"] for r in review.table(root / "queue.tsv")}
-    assert set(failed) == {r["job"] for r in rows}
+    # PBS -2 attempts have an independently checked scheduler report,
+    # without a job directory or any payload to reconstruct.
+    unstarted = {r["job"] for r in review.table(root/"attempts/issues.tsv") if r["issue"] == "403"}
+    assert unstarted <= failed.keys()
+    assert set(failed) - unstarted == {r["job"] for r in rows}
     raw = review.pack.index(root)
     with ZipFile(root / "interrupted.zip") as z, ZipFile(root / "raw.zip") as complete:
         assert set(z.namelist()) == {"data/" + r["sha256"] for r in rows}

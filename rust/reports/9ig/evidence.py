@@ -15,6 +15,7 @@ def interrupted(pbs, out, here=here):
     statuses = {r["job"]: r for r in table(here / "receipts.tsv")}
     current = {r["test"]: r["job"] for r in table(here / "queue.tsv")}
     runs = table(attempts / "queue.tsv")
+    unstarted = {r["job"] for r in table(attempts/"issues.tsv") if r["issue"] == "403"}
     files, comparisons = [], []
     with ZipFile(out / "interrupted.zip", "x") as z:
         saved = set()
@@ -23,6 +24,8 @@ def interrupted(pbs, out, here=here):
             retry = current.get(row["test"])
             complete = retry and statuses[retry]["state"] == "F"
             path = pbs / (job + ".bcm11")
+            if job in unstarted:
+                assert not path.exists(), (job, "unexpected output on failed launch")
             if not path.is_dir():
                 assert not (attempts / (job + ".log.txt")).exists()
                 continue

@@ -247,6 +247,23 @@ def runs_in(folder, ids, specs, partial=False, corrections=None):
     return runs, receipts
 
 
+def failed_launch(folder, status):
+    """Verify the scheduler evidence when no job directory was created (#403)."""
+    job = status["job"]
+    assert status["state"] == "F" and status["exit"] == "-2"
+    assert status["elapsed"] == "00:00:00" and not (folder/(job+".log.txt")).exists()
+    header, *rows = (folder/(job+".pbs.txt")).read_text().splitlines()
+    assert header == f"Job Id: {job}.bcm11"
+    record = dict(row.split(" = ",1) for row in rows)
+    assert len(record) == len(rows)
+    expected = {"job_state": "F", "Exit_status": "-2", "queue": status["queue"],
+                "resources_used.cput": "00:00:00", "resources_used.walltime": status["elapsed"],
+                "resources_used.ncpus": status["cores"], "stime": status["started"],
+                "obittime": status["ended"]}
+    assert all(record.get(k) == v for k,v in expected.items())
+    assert record["exec_host"] and record["comment"].endswith("failed")
+
+
 def inputs(partial, campaign=original):
     here, revision = campaign.folder, campaign.revision
     specs = campaign.specs()
@@ -270,6 +287,9 @@ def inputs(partial, campaign=original):
     for r, status in zip(failed, statuses):
         job = r["job"]
         log = attempts / (job + ".log.txt")
+        if causes[job] == "403":
+            failed_launch(attempts, status)
+            continue
         if causes[job] == "248":
             assert not log.exists()
             continue
