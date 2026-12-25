@@ -1,0 +1,34 @@
+#!/bin/bash
+#PBS -N groove-mix-stg
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+python3 -V
+git archive "$driver" rust/pbs/point_mixed_stages.{py,pbs} \
+    rust/pbs/{point_contact_exchange,point_contact_stages,point_mixed_exchange}.py \
+    rust/reports/9sc/protocol.md rust/reports/{9rs,9ry}/exchange.tsv \
+    rust/reports/{9rq,9rw}/{archive.tsv,mixed.tar.gz,check.py,summary.tsv} |tar -xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9rw/check.py --archive |diff -u rust/reports/9rw/summary.tsv -
+cargo build --offline --locked -j2 --bin nerdss-rs
+python3 -Bu rust/pbs/point_mixed_stages.py "$run"
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo exit=0
