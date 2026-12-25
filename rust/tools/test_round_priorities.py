@@ -1,7 +1,40 @@
 """Review labels can differ from PBS modes and a ledger can include prior replays."""
 from unittest import TestCase, main
 
-from round_priorities import review_for
+from round_priorities import result_tables, review_for
+
+
+class TableTests(TestCase):
+    def setUp(self):
+        self.key = dict(test="back", job="357867", file="return.tsv")
+        self.queue = {"back": self.key}
+        self.decisions = {"back": dict(changes="exit,inventory,return.tsv")}
+        self.row = dict(self.key, expected="sha", observed="-", match="0")
+
+    def tables(self, rows, raw):
+        return result_tables(self.queue, self.decisions, rows, raw, 1)
+
+    def test_report_acknowledged_missing_file(self):
+        results, missing = self.tables([self.row], [])
+        self.assertEqual(results["back"], [])
+        self.assertEqual(missing["back"], ["return.tsv"])
+
+    def test_inconsistent_absence_is_an_error(self):
+        for comparison, actual in [([dict(self.row, match="1")], []),
+                                   ([self.row], [self.key]), ([], []),
+                                   ([self.row, self.row], [])]:
+            with self.assertRaises(ValueError):
+                self.tables(comparison, actual)
+        self.decisions["back"]["changes"] = "exit,return.tsv"
+        with self.assertRaisesRegex(ValueError, "unconfirmed"):
+            self.tables([self.row], [])
+
+    def test_present_files_must_have_a_unique_inventory_row(self):
+        row = dict(self.row, observed="sha", match="1")
+        self.assertEqual(self.tables([row], [self.key])[0]["back"], ["return.tsv"])
+        for actual in [[], [self.key, self.key], [dict(self.key, job="100")]]:
+            with self.assertRaises(ValueError):
+                self.tables([row], actual)
 
 
 class ReviewTests(TestCase):

@@ -39,6 +39,38 @@ def review_for(stage, mode, launches, receipts):
     return receipt, args["REVISION"]
 
 
+def result_tables(queue, decisions, comparisons, inventory, expected):
+    """Account for expected rows separately from files actually returned."""
+    results = defaultdict(list)
+    missing = defaultdict(list)
+    seen = set()
+    actual = {(r["job"], r["test"], r["file"]) for r in inventory}
+    if len(actual) != len(inventory):
+        raise ValueError("duplicate raw table")
+    for r in comparisons:
+        test, name = r["test"], r["file"]
+        key = r["job"], test, name
+        if queue[test]["job"] != r["job"]:
+            raise ValueError(f"comparison job changed for {test}")
+        if key in seen:
+            raise ValueError("duplicate comparison table")
+        seen.add(key)
+        if r["observed"] == "-":
+            changes = decisions[test]["changes"].split(",")
+            if (r["match"] != "0" or r["expected"] == "-" or key in actual
+                    or "inventory" not in changes or name not in changes):
+                raise ValueError(f"unconfirmed missing table for {test}")
+            missing[test].append(name)
+        else:
+            if key not in actual:
+                raise ValueError(f"comparison has no raw table for {test}")
+            actual.remove(key)
+            results[test].append(name)
+    if len(seen) != expected or actual:
+        raise ValueError("incomplete table inventory")
+    return results, missing
+
+
 def render(stage):
     spec = json.loads((stage / "config.json").read_text())
     solver = spec["revision"]
@@ -46,14 +78,8 @@ def render(stage):
                                   for key in ("queue", "receipts", "decisions")]
     if queue.keys() != receipts.keys() or queue.keys() != decisions.keys() or len(queue) != spec["jobs"]:
         raise ValueError("incomplete common revision")
-    results = defaultdict(list)
-    rows = read(stage / "comparison.tsv")
-    for r in rows:
-        if queue[r["test"]]["job"] != r["job"]:
-            raise ValueError(f"comparison job changed for {r['test']}")
-        results[r["test"]].append(r["file"])
-    if len(rows) != spec["tables"] or any(len(v) != len(set(v)) for v in results.values()):
-        raise ValueError("missing or duplicate result tables")
+    results, missing = result_tables(queue, decisions, read(stage / "comparison.tsv"),
+                                     read(stage / "tables.tsv"), spec["tables"])
     for test, job in queue.items():
         r, d = receipts[test], decisions[test]
         args = dict(x.split("=", 1) for x in job["variables"].split(",") if x)
@@ -92,9 +118,10 @@ def render(stage):
             else:
                 d, launch = decisions[test], queue[test]
                 args = dict(x.split("=", 1) for x in launch["variables"].split(",") if x)
+                files = results[test] + [f"missing({name})" for name in missing[test]]
                 writer.writerow([priority, scope, test, launch["job"], launch["queue"], solver,
                                  args.get("DRIVER", solver), d["expected"], d["scheduler"],
-                                 d["tests"], d["changes"], ",".join(results[test]) or "-"])
+                                 d["tests"], d["changes"], ",".join(files) or "-"])
     if order != [f"P{i}" for i in range(12)]:
         raise ValueError("the priority list must cover all twelve stages in order")
     if any(r["priority"] not in order for r in extras):
