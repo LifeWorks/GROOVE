@@ -1,0 +1,6 @@
+job	test	replacement	file	lines	comparison
+354110	9kc_tracked	354714	mixed_bodies.tsv	63	prefix
+354118	9kc_tracked_diagnostic	354716	mixed_bodies.tsv	58	prefix
+354180	site_switch_rigid_sequence_distinct	354762	rigid_sequence.tsv	17	prefix
+354205	site_switch_rigid_sequence_shared	354764	rigid_sequence.tsv	8	prefix
+354227	turnover_rates_sphere_all	355125	population_rates.tsv	12	prefix
