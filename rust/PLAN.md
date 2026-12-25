@@ -903,6 +903,14 @@ I05, R07 and P01 with variable populations and additions to existing
 products only when their existing encounter identities are preserved.
 The remaining #101 work and all P0–P11 decisions stay in scope.
 
+[9uz](reports/9uz/README.md) adds new reversible products on
+resident rigid templates during soluble turnover. Keep the two
+[serial](reports/9vb/README.md) [orders](reports/9vd/README.md)
+and their [distributed](reports/9vc/README.md)
+[continuations](reports/9ve/README.md) for the next revision.
+Keep the corrected validation for #438 and #439 alongside the first
+attempts. Extend resident products to single-site point partners next.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

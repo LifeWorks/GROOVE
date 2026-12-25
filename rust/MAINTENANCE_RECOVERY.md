@@ -932,6 +932,13 @@ cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
 仅按 [9ua 方案](reports/9ua/protocol.md) 中未提交行续排。保留之前
 9ta 的三个变化判定，准备任务应返回 0，重放 9ta 应返回 1。
 
+12 月 25 日 16:22 CST，9ua 首个作业 362312。综合回归继续固定在
+`0bc23b82`，已提交部分见 [作业表](reports/9ua/queue.tsv)。
+另行开发到 `5693d2cb8778690f0958c79ca15db99661cfdf26`，验证记录 `693eed7d`。
+用 `python3 -B rust/reports/9ve/check.py | diff -u rust/reports/9ve/summary.tsv -`
+复核修正 #438、#439 后的证据。下一步处理单点粒子的追加反应，
+继续按作业清单检查 9ua 未完成项，勿混用两个版本。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

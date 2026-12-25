@@ -8193,3 +8193,16 @@ python3 -B rust/reports/9uy/check.py | diff -u rust/reports/9uy/summary.tsv -
 python3 -B rust/tools/round_review.py 9ua --check
 python3 -B rust/tools/round_review.py 9ua --ledger --partial
 ```
+
+## Binding additions during rigid creation and removal
+
+For the serial paths, run the [AC and CB](reports/9vb/fixed/queue.tsv)
+and [AB and CB](reports/9vd/queue.tsv) rows with their archived solver,
+driver and variable lists. For the owner comparisons use the matching
+[9vc](reports/9vc/fixed/queue.tsv) and [9ve](reports/9ve/queue.tsv)
+jobs. Select a queue at submission time. Follow the [serial](reports/9vb/protocol.md)
+and [distributed](reports/9vc/protocol.md) protocols.
+
+```sh
+python3 -B rust/reports/9ve/check.py | diff -u rust/reports/9ve/summary.tsv -
+```

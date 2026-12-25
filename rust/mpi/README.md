@@ -466,10 +466,14 @@ followed by the new files in order. For example, pass
 A template addition declares fresh types with two to 64 sites and at
 least one member each. The corresponding .mol files belong beside
 that addition. Binding rules in this batch must include a new type.
-For a fixed population a separate reactions-only file can instead add
-a new binding product between existing partners. Include its geometry,
+A separate reactions-only file can add a new binding product between
+existing partners, including during creation and removal. Include its geometry,
 rates and conditions. See [9uw](../reports/9uw/README.md) and
 [9uy](../reports/9uy/README.md) for continuations from one to four ranks.
+During turnover the [surviving IDs](../reports/9vc/README.md) can
+have gaps. A new product on existing templates does not start another
+ID range. [Later bindings](../reports/9ve/README.md) can still join
+particles across owners.
 A new one-way
 state change can also refer to a [previously declared site](../reports/9la/README.md).
 The combined rules must remain unambiguous. Template batches support
