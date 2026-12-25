@@ -1,0 +1,42 @@
+Testing 3c6f3b5083b7db01fc253a638fc53ec7aaded6c5
+Driver 3c6f3b5083b7db01fc253a638fc53ec7aaded6c5
+gpu015
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+zero-bcf-bind-1 0 10 6
+zero-bcf-bind-123 0 10 6
+zero-bcf-switch-1 0 10 6
+zero-bcf-switch-123 0 10 6
+zero-bcf-both-1 0 10 6
+zero-bcf-both-123 0 10 6
+zero-bfc-bind-1 0 10 6
+zero-bfc-bind-123 0 10 6
+zero-bfc-switch-1 0 10 6
+zero-bfc-switch-123 0 10 6
+zero-bfc-both-1 0 10 6
+zero-bfc-both-123 0 10 6
+zero-cbf-bind-1 0 10 6
+zero-cbf-bind-123 0 10 6
+zero-cbf-switch-1 0 10 6
+zero-cbf-switch-123 0 10 6
+zero-cbf-both-1 0 10 6
+zero-cbf-both-123 0 10 6
+zero-cfb-bind-1 0 10 6
+zero-cfb-bind-123 0 10 6
+zero-cfb-switch-1 0 10 6
+zero-cfb-switch-123 0 10 6
+zero-cfb-both-1 0 10 6
+zero-cfb-both-123 0 10 6
+zero-fbc-bind-1 0 10 6
+zero-fbc-bind-123 0 10 6
+zero-fbc-switch-1 0 10 6
+zero-fbc-switch-123 0 10 6
+zero-fbc-both-1 0 10 6
+zero-fbc-both-123 0 10 6
+zero-fcb-bind-1 0 10 6
+zero-fcb-bind-123 0 10 6
+zero-fcb-switch-1 0 10 6
+zero-fcb-switch-123 0 10 6
+zero-fcb-both-1 0 10 6
+zero-fcb-both-123 0 10 6
+exit=0

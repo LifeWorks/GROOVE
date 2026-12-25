@@ -1,0 +1,16 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+360301	one	capybara	1	capybara	4	496	512	0	5	resource-match
+360301	one	capybara	1	zeke	1	184	192	0	2	resource-match
+360301	one	capybara	1	maggard	4	674	768	0	11	resource-match
+360301	one	capybara	1	craven	3	320	384	0	1	resource-match
+360301	one	capybara	1	kevlishvili	0	0	96	6	12	insufficient
+360311	zero	zeke	1	zeke	1	188	192	0	2	resource-match
+360311	zero	zeke	1	capybara	4	500	512	0	4	resource-match
+360311	zero	zeke	1	maggard	4	670	768	0	12	resource-match
+360311	zero	zeke	1	craven	3	320	384	0	1	resource-match
+360311	zero	zeke	1	kevlishvili	0	0	96	6	12	insufficient
+360317	back	capybara	1	capybara	4	502	512	0	4	resource-match
+360317	back	capybara	1	zeke	1	186	192	0	2	resource-match
+360317	back	capybara	1	maggard	4	678	768	0	10	resource-match
+360317	back	capybara	1	craven	3	320	384	0	1	resource-match
+360317	back	capybara	1	kevlishvili	0	0	96	6	12	insufficient

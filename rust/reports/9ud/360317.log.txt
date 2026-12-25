@@ -1,0 +1,42 @@
+Testing 3c6f3b5083b7db01fc253a638fc53ec7aaded6c5
+Driver 3c6f3b5083b7db01fc253a638fc53ec7aaded6c5
+n050
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+back-bcf-bind-1 0 10 6
+back-bcf-bind-123 0 10 6
+back-bcf-switch-1 0 10 6
+back-bcf-switch-123 0 10 6
+back-bcf-both-1 0 10 6
+back-bcf-both-123 0 10 6
+back-bfc-bind-1 0 10 6
+back-bfc-bind-123 0 10 6
+back-bfc-switch-1 0 10 6
+back-bfc-switch-123 0 10 6
+back-bfc-both-1 0 10 6
+back-bfc-both-123 0 10 6
+back-cbf-bind-1 0 10 6
+back-cbf-bind-123 0 10 6
+back-cbf-switch-1 0 10 6
+back-cbf-switch-123 0 10 6
+back-cbf-both-1 0 10 6
+back-cbf-both-123 0 10 6
+back-cfb-bind-1 0 10 6
+back-cfb-bind-123 0 10 6
+back-cfb-switch-1 0 10 6
+back-cfb-switch-123 0 10 6
+back-cfb-both-1 0 10 6
+back-cfb-both-123 0 10 6
+back-fbc-bind-1 0 10 6
+back-fbc-bind-123 0 10 6
+back-fbc-switch-1 0 10 6
+back-fbc-switch-123 0 10 6
+back-fbc-both-1 0 10 6
+back-fbc-both-123 0 10 6
+back-fcb-bind-1 0 10 6
+back-fcb-bind-123 0 10 6
+back-fcb-switch-1 0 10 6
+back-fcb-switch-123 0 10 6
+back-fcb-both-1 0 10 6
+back-fcb-both-123 0 10 6
+exit=0
