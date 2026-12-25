@@ -107,6 +107,11 @@ public:
         }
     }
 
+    // Tagged rigid restarts restore ascending member IDs in finish().
+    bool reordersRigidMembers() const {
+        return enabled && !independent && !vacancies.empty();
+    }
+
     // The independent serial algorithm replaces each hole with the
     // current tail. Mirror those moves without changing the serial order.
     void removeTail(std::size_t slot) {
@@ -143,7 +148,7 @@ public:
             ids.push_back(allocate());
         }
         if (independent) return;
-        if (!vacancies.empty()) {
+        if (reordersRigidMembers()) {
             // RX1 uses ascending stable IDs. Repair all live references
             // before the next cell-list rebuild, including encounter peers.
             std::vector<int> order, map(mol.size(), -1);

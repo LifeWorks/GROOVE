@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+337359	order	craven	rust/pbs/mixed_order.pbs	REVISION=db828933fa8eea191a118f820cd019ca5948d4d0,DRIVER=aaa719e4993a2d198ae54b232e2ee805ffab0d40,REFERENCE_JOB=337211.bcm11

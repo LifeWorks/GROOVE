@@ -1536,21 +1536,22 @@ int main(int argc, char *argv[]) {
       checkpoint.reset();
     }
 
-    if (simItr % params.trajWrite == 0) {
-      // std::cout << "Writing trajectory...\n";
-      std::ofstream trajFile{trajFileName, std::ios::app}; // for append
-      write_traj(simItr, trajFile, params, moleculeList, molTemplateList,
-                 membraneObject);
-      trajFile.close();
-    }
-
-    if (params.pdbWrite != -1) {
-      if (simItr % params.pdbWrite == 0) {
-        // std::cout << "Writing PDB file for current frame...\n";
+    // An RX1 turnover frame must use the member order and unit count
+    // recorded in this step's restart. Preserve the legacy write point
+    // for untagged runs and independent points.
+    const bool deferFrames = serialIds.reordersRigidMembers();
+    const auto writeFrames = [&]() {
+      if (simItr % params.trajWrite == 0) {
+        std::ofstream trajFile{trajFileName, std::ios::app};
+        write_traj(simItr, trajFile, params, moleculeList, molTemplateList,
+                   membraneObject);
+      }
+      if (params.pdbWrite != -1 && simItr % params.pdbWrite == 0) {
         write_pdb(simItr, simItr, params, moleculeList, molTemplateList,
                   membraneObject);
       }
-    }
+    };
+    if (!deferFrames) writeFrames();
 
     if (params.transitionWrite != -1) {
       if (simItr % params.transitionWrite == 0) {
@@ -1743,6 +1744,7 @@ int main(int argc, char *argv[]) {
       complexList[oneMol.myComIndex].ncross = 0;
       complexList[oneMol.myComIndex].trajStatus = TrajStatus::none;
     }
+    if (deferFrames) writeFrames();
 
     // debug using
     //  if (simItr > 31111){
