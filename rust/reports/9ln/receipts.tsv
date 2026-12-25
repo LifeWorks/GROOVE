@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+347092	catalysts	F	zeke	0	00:12:00	00:00:19	4	Fri Dec 25 02:11:00 2026	Fri Dec 25 02:11:22 2026
+347097	serial	F	zeke	101	00:25:00	00:00:52	4	Fri Dec 25 02:11:40 2026	Fri Dec 25 02:12:37 2026
+347098	functional	F	zeke	101	00:25:00	00:01:41	4	Fri Dec 25 02:11:48 2026	Fri Dec 25 02:13:33 2026

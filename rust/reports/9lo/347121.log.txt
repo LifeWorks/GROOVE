@@ -1,0 +1,127 @@
+Testing d77cebfeba828cbdd8ed6279fbecb44179f5fec6
+Driver cf8306c7fc624aef1bcc3bd2622b7ac3726a7e91
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347121.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347121.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.72s
+syn distinct switch 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn distinct switch 17 slow
+19 19 19 19 19 4 4 import ok ok
+syn distinct ordinary 123 slow
+19 49 49 19 19 4 4 import ok ok
+syn distinct ordinary 17 slow
+19 49 49 19 19 4 4 import ok ok
+syn distinct survive 123 slow
+19 49 49 19 19 4 4 import ok ok
+syn distinct survive 17 slow
+19 49 49 19 19 4 4 import ok ok
+syn distinct side 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn distinct side 17 slow
+19 19 19 19 19 4 4 import ok ok
+syn distinct plane 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn distinct plane 17 slow
+19 19 19 19 19 4 4 import ok ok
+syn shared switch 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn shared switch 17 slow
+19 19 19 19 19 4 4 import ok ok
+syn shared ordinary 123 slow
+19 49 49 19 19 4 4 import ok ok
+syn shared ordinary 17 slow
+19 49 49 19 19 4 4 import ok ok
+syn shared survive 123 slow
+19 49 49 19 19 4 4 import ok ok
+syn shared survive 17 slow
+19 49 49 19 19 4 4 import ok ok
+syn shared side 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn shared side 17 slow
+19 19 19 19 19 4 4 import ok ok
+syn shared plane 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn shared plane 17 slow
+19 19 19 19 19 4 4 import ok ok
+syn silent switch 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn silent switch 17 slow
+19 19 19 19 19 4 4 import ok ok
+syn silent ordinary 123 slow
+19 49 49 19 19 4 4 import ok ok
+syn silent ordinary 17 slow
+19 49 49 19 19 4 4 import ok ok
+syn silent survive 123 slow
+19 49 49 19 19 4 4 import ok ok
+syn silent survive 17 slow
+19 49 49 19 19 4 4 import ok ok
+syn silent side 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn silent side 17 slow
+19 19 19 19 19 4 4 import ok ok
+syn silent plane 123 slow
+19 19 19 19 19 4 4 import ok ok
+syn silent plane 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt distinct switch 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt distinct switch 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt distinct ordinary 123 slow
+19 49 49 19 19 4 4 import ok ok
+alt distinct ordinary 17 slow
+19 49 49 19 19 4 4 import ok ok
+alt distinct survive 123 slow
+19 49 49 19 19 4 4 import ok ok
+alt distinct survive 17 slow
+19 49 49 19 19 4 4 import ok ok
+alt distinct side 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt distinct side 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt distinct plane 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt distinct plane 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt shared switch 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt shared switch 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt shared ordinary 123 slow
+19 49 49 19 19 4 4 import ok ok
+alt shared ordinary 17 slow
+19 49 49 19 19 4 4 import ok ok
+alt shared survive 123 slow
+19 49 49 19 19 4 4 import ok ok
+alt shared survive 17 slow
+19 49 49 19 19 4 4 import ok ok
+alt shared side 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt shared side 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt shared plane 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt shared plane 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt silent switch 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt silent switch 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt silent ordinary 123 slow
+19 49 49 19 19 4 4 import ok ok
+alt silent ordinary 17 slow
+19 49 49 19 19 4 4 import ok ok
+alt silent survive 123 slow
+19 49 49 19 19 4 4 import ok ok
+alt silent survive 17 slow
+19 49 49 19 19 4 4 import ok ok
+alt silent side 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt silent side 17 slow
+19 19 19 19 19 4 4 import ok ok
+alt silent plane 123 slow
+19 19 19 19 19 4 4 import ok ok
+alt silent plane 17 slow
+19 19 19 19 19 4 4 import ok ok
+exit=0

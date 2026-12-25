@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+347111	catalysts	zeke	rust/pbs/rigid_regions.pbs	REVISION=d77cebfeba828cbdd8ed6279fbecb44179f5fec6,PLANE_RATES=1
+347113	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=d77cebfeba828cbdd8ed6279fbecb44179f5fec6
+347115	functional	zeke	rust/pbs/functional.pbs	REVISION=d77cebfeba828cbdd8ed6279fbecb44179f5fec6
