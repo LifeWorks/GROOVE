@@ -564,6 +564,19 @@ segments and all three tables in the next common revision. Continue
 with signed contact labels, switches to a new kernel and point
 bonds across turnover.
 
+Preserve [9po](reports/9po/README.md) for #395. [9pq](reports/9pq/README.md)
+and [9pr](reports/9pr/README.md) verify the free-site exclusion and
+153 stateful point imports through step ten. [9pr](reports/9pr/bound.tsv)
+also identifies a separate set of 218 bound-peer histories in 9po
+and 9pr. Follow [9ps](reports/9ps/protocol.md) for #396 and keep
+all unaffected encounters, event decisions and trajectory rows.
+
+[9pp](reports/9pp/README.md) records #394. The fourth 9pa partial
+review covers 152 finished jobs and 273 tables. Keep the original
+13-test expectation and the observed 15 for `9lh_directions` visible.
+Before freezing the tenth common revision, verify the selection against
+the pinned serial log and include the two new transit names.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

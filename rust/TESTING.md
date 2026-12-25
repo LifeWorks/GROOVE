@@ -7753,3 +7753,17 @@ two and four ranks. Count an event only once per seed and step in
 the direct trajectory. Check distance and weight at the input step,
 the manifest split and the final step. Retain the complete checks
 on the merged histogram, copy numbers and per-ID trajectories.
+
+### Stateful point imports and competing free contacts
+
+Use [9po](reports/9po/protocol.md) and [9pq](reports/9pq/protocol.md)
+for #395. For the distributed matrix submit `rust/pbs/rank_state.pbs`
+three times on an available MPI queue with `REVISION=fc3539e3fa0eabc65a77acdf68ec3af34c238f74`,
+`DRIVER=9a6341631a8905d6cc788d756f604cf1ec2ed175` and `POINT_STATE`
+set in turn to `contact`, `release` and `birth`. The [9pr replay](reports/9pr/README.md)
+compares the original serial inputs and verifies the signed labels,
+live IDs, turnover and pair membership independently. For new results
+pass the report directory to `python3 -B rust/reports/9pr/check.py`.
+The historical 218 entries in #396 require the explicit `--allow-bound`
+option only for the 9pr audit. Use [9pp](reports/9pp/README.md) for
+the separate release and focused test inventory check.

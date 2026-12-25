@@ -676,6 +676,14 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 12 月 25 日 07:45 CST，348652 的 [9pn](reports/9pn/README.md) 已通过。
 运行 `python3 -B rust/reports/9pn/check.py | diff -u rust/reports/9pn/summary.tsv -` 复核。9pa 的第一个作业为 348656，按其提交台账接续。9pn 加到下一轮，继续状态转换与增减中的动态点对。
 
+12 月 25 日 08:07 CST，`0639a885` 保存 [9pq](reports/9pq/README.md)
+和 [9pr](reports/9pr/README.md) 证据。`ed665a8f44da4313f104408db85a6cefdc03a792`
+处理 #396，核对 348838、348840、348842，348846 至 348848 用驱动 `9a634163` 重放 9pr，348849 用 `adaca60a` 重放 9pn。
+严格重算命令见 [9pr](reports/9pr/README.md)。原版应报告 218 条，修正版要求为零。
+第九轮 [9pa](reports/9pa/queue.tsv) 按原冻结版本继续，检查 [复核队列](reports/9pa/reviews/queue.tsv)
+和已有终态，勿重交。348850 复核已完成的 152 项。保留 #394 并按 [9pp](reports/9pp/README.md)
+为下一轮生成候选测试清单。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

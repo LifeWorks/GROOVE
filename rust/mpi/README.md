@@ -993,3 +993,14 @@ six reflecting-sphere files, four planar and mixed files, and a
 labeled homodimer. Use `--until` equal to the stored step to publish
 a distributed manifest immediately. Continuing it on a new layout
 retains the old contacts and the new distributed seed.
+
+### Contact states and turnover at a serial cut
+
+[9pr](../reports/9pr/README.md) covers 153 imports with contact-state
+changes, switches on release and changing populations. The first
+frame and the state of the encounters come from the serial save.
+Later comparisons use the same new seed and absolute step on each
+layout. Repartitioning must preserve the signed labels, encounter
+sources, bonds and population cursor. [9ps](../reports/9ps/protocol.md)
+includes an additional check for obsolete free encounters when
+another pair wins the vote.
