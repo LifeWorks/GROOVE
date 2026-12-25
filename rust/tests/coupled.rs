@@ -8943,18 +8943,38 @@ mod bulk_population {
         tmp
     }
 
-    fn spherical_source_join(target: &str, cut: u64, links: &[(u64, u64)], counters: &str) {
+    fn source_join(
+        target: &str,
+        sphere: bool,
+        seed: u32,
+        cut: u64,
+        links: &[(u64, u64)],
+        counters: &str,
+    ) {
         let (pattern, sites) = match target {
             "A" => ("A(x,a2,a1)", "x 0.15 0.1 0.05"),
             "B" => ("B(y,x,b2,b1)", "x 0.15 0.1 0.05\ny -0.1 0.2 -0.2"),
+            "C" => (
+                "C(z,y,x,c2,c1)",
+                "x 0.15 0.1 0.05\ny -0.1 0.2 -0.2\nz 0.3 0.3 0.3",
+            ),
             _ => unreachable!(),
         };
+        let rate = if sphere {
+            211.4313425332386
+        } else {
+            186.77989700340856
+        };
         let tmp = mixed_body_input(
-            &format!("0 -> {pattern}\n    rate = 211.4313425332386\n    observeLabel = added"),
-            true,
+            &format!("0 -> {pattern}\n    rate = {rate}\n    observeLabel = added"),
+            sphere,
             None,
         );
-        tmp.replace("short.inp", "sphereR = 160", "sphereR = 25");
+        if sphere {
+            tmp.replace("short.inp", "sphereR = 160", "sphereR = 25");
+        } else {
+            tmp.replace("short.inp", "321.47", "42");
+        }
         tmp.replace(
             &format!("{target}.mol"),
             "# bonds",
@@ -8965,7 +8985,7 @@ mod bulk_population {
             .with_serial_neighbors()
             .unwrap();
         let mut sim =
-            Simulation::with_coordinates(&model, 17, "tests/fixtures/trimers/shared-both.txt")
+            Simulation::with_coordinates(&model, seed, "tests/fixtures/trimers/shared-both.txt")
                 .unwrap();
         let out = tmp.0.join("before");
         sim.run_to(cut, &out).unwrap();
@@ -8999,12 +9019,19 @@ mod bulk_population {
 
     #[test]
     fn growing_sphere_tests_external_sites_before_committing_a_pair() {
-        spherical_source_join("A", 4, &[(0, 2), (1, 8)], "1 1 0 0 1 0 0 0 0 4");
+        source_join("A", true, 17, 4, &[(0, 2), (1, 8)], "1 1 0 0 1 0 0 0 0 4");
     }
 
     #[test]
     fn growing_sphere_reflects_both_soluble_partners_together() {
-        spherical_source_join("B", 6, &[(0, 14)], "1 0 0 0 0 0 0 0 0 1");
+        source_join("B", true, 17, 6, &[(0, 14)], "1 0 0 0 0 0 0 0 0 1");
+    }
+
+    #[test]
+    fn growing_box_preserves_the_join_after_wall_reflection() {
+        source_join("A", false, 2, 5, &[(2, 15)], "0 1 0 0 1 0 0 0 0 1");
+        source_join("C", false, 2, 6, &[(0, 13)], "0 1 0 0 0 0 0 0 0 1");
+        source_join("C", false, 5, 8, &[(0, 20)], "0 1 0 0 0 0 0 0 0 1");
     }
 
     #[test]

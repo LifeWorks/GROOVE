@@ -572,6 +572,12 @@ fn spherical_assembly_rejects_a_projected_site_at_the_wall() {
             .snapshot(),
         s.snapshot()
     );
+    // The explicit serial mode first translates the two partners
+    // together, as in the separate 311745 seven-site control.
+    let serial = model.with_serial_neighbors().unwrap();
+    let mut reflected = Simulation::with_coordinates(&serial, 123, &coords).unwrap();
+    reflected.step().unwrap();
+    assert_eq!(reflected.links().count(), 1);
     tmp.replace(
         "short.inp",
         "isSphere = true\n    sphereR = 100",
