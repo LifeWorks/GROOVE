@@ -208,7 +208,7 @@ def schedule(folder, runs, specs):
                 assert r["queue"] == "zeke" or (
                     nodes == 2 and r["queue"] == "maggard" and int(job) > 333315
                 ) or (
-                    nodes == 1 and r["queue"] == "maggard"
+                    nodes == 1 and r["queue"] in ("maggard", "capybara")
                     and any(prev < int(job) and queue == r["queue"] and script == actual["script"]
                             for prev, queue, script in failed)
                 )
