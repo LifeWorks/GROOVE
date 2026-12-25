@@ -219,3 +219,13 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 349358	9iu_correlated	maggard	1	craven	3	308	384	0	3	resource-match
 349358	9iu_correlated	maggard	1	capybara	4	394	512	0	20	resource-match
 349358	9iu_correlated	maggard	1	kevlishvili	0	0	96	5	12	insufficient
+349361	domain_coupled_contact	maggard	1	zeke	1	186	192	0	3	prior-start-failures
+349361	domain_coupled_contact	maggard	1	maggard	4	714	768	0	2	resource-match
+349361	domain_coupled_contact	maggard	1	capybara	4	458	512	0	19	resource-match
+349361	domain_coupled_contact	maggard	1	craven	3	308	384	0	3	resource-match
+349361	domain_coupled_contact	maggard	1	kevlishvili	0	0	96	5	12	insufficient
+349362	9kg_review_replay	craven	1	zeke	1	186	192	0	3	prior-start-failures
+349362	9kg_review_replay	craven	1	maggard	4	710	768	0	3	prior-start-failures
+349362	9kg_review_replay	craven	1	capybara	4	458	512	0	19	prior-start-failures
+349362	9kg_review_replay	craven	1	craven	3	308	384	0	3	resource-match
+349362	9kg_review_replay	craven	1	kevlishvili	0	0	96	5	12	insufficient

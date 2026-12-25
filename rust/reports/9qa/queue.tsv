@@ -43,3 +43,5 @@ job	test	queue	script	variables
 349356	9jr_bodies	zeke	rust/pbs/rigid_regions.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,BODY_TESTS=1
 349357	9is_fixed_workers_retry	craven	rust/pbs/domain_scale.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,DRIVER=e2789d39ad146beb708d34b2e96a5b9e14090eff,SCALE_RIGID=1
 349358	9iu_correlated	maggard	rust/pbs/rigid_balance.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,DRIVER=e2789d39ad146beb708d34b2e96a5b9e14090eff
+349361	domain_coupled_contact	maggard	rust/pbs/domain_coupled.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,CONTACT=1
+349362	9kg_review_replay	craven	rust/pbs/domain_assemblies.pbs	REVISION=7819e46c3574645f3af935060864472a6c8aa0a5,DRIVER=7819e46c3574645f3af935060864472a6c8aa0a5,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,ADDED_SOURCES=1,MANY_REPLAY=1
