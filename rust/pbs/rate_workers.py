@@ -75,6 +75,16 @@ def prepare(folder, group, scenario):
     with Path(f"rust/reports/{stage}/rates.tsv").open() as f:
         baseline, = [r for r in csv.DictReader(f,delimiter="\t")
                      if all(r[k]==str(v) for k,v in match.items())]
+    if group == "turnover" and shape == "sphere":
+        # The first daughter now takes the serial release displacement (#308).
+        # The independent 9kw control changes only the native digest (#322).
+        with Path("rust/reports/9kw/after/turnover_rates_sphere_all.tsv").open() as f:
+            current, = [r for r in csv.DictReader(f, delimiter="\t")
+                        if all(r[k] == str(v) for k, v in match.items())]
+        changed = {k for k, value in current.items() if baseline[k] != value}
+        shifted = schedule == "released" and (mode == "both" or seed == 123)
+        assert changed == ({"sha256"} if shifted else set()), (scenario, changed)
+        baseline = current
     return start, cut, edits, flags, ["-s",str(seed),"-c",coords], baseline
 
 

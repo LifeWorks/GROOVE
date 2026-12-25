@@ -32,6 +32,12 @@ if [[ $POINT_SET == rigid_* ]]; then
         extra=(rust/tests/fixtures/compartment/pair2_held.case
             rust/pbs/{wide_states,population_rates,compartment_rates,rate_workers}.py
             rust/reports/{9hd,9hh}/rates.tsv)
+        if [[ $POINT_SET == rigid_rates_turnover ]]; then
+            control=rust/reports/9kw/after/turnover_rates_sphere_all.tsv
+            if git cat-file -e "$driver:$control" 2>/dev/null; then
+                extra+=("$control")
+            fi
+        fi
         if [[ $POINT_SET == rigid_rates_unary_* ]]; then
             extra+=(rust/pbs/unary_rates.py rust/reports/9hi/rates.tsv)
         fi
