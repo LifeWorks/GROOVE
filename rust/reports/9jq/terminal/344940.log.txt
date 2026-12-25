@@ -1,0 +1,31 @@
+Testing e604c9df924c50ded6e83f857996784c52a4abd5
+gpu015
+Python 3.9.25
+Read completed cases from 336508
+   17 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344940.bcm11/returns.tsv
+  287 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344940.bcm11/integrals.tsv
+   17 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344940.bcm11/history.tsv
+  321 total
+job	case	calls	k250000	k2500000	counts	final_xyz	mt4	mt5	mt6	mt7	mt8	mt9	mt10
+336508	original-history-1-add-first	130	130	0	1	1	1	1	1	1	1	1	1
+336508	original-history-1-rate-first	130	130	0	1	1	1	1	1	1	1	1	1
+336508	original-history-123-add-first	104	104	0	1	1	1	1	1	1	1	1	1
+336508	original-history-123-rate-first	104	104	0	1	1	1	1	1	1	1	1	1
+336508	original-history-2-add-first	102	102	0	1	1	1	1	1	1	1	1	1
+336508	original-history-2-rate-first	102	102	0	1	1	1	1	1	1	1	1	1
+336508	original-history-7-add-first	84	84	0	1	1	1	1	1	1	1	1	1
+336508	original-history-7-rate-first	84	84	0	1	1	1	1	1	1	1	1	1
+336508	original-release-1-add-first	110	104	6	1	1	1	1	1	1	1	1	1
+336508	original-release-1-rate-first	110	104	6	1	1	1	1	1	1	1	1	1
+336508	original-release-123-add-first	152	146	6	1	1	1	1	1	1	1	1	1
+336508	original-release-123-rate-first	152	146	6	1	1	1	1	1	1	1	1	1
+336508	original-release-2-add-first	96	90	6	1	1	1	1	1	1	1	1	1
+336508	original-release-2-rate-first	96	90	6	1	1	1	1	1	1	1	1	1
+336508	original-release-7-add-first	84	78	6	1	1	1	1	1	1	1	1	1
+336508	original-release-7-rate-first	84	78	6	1	1	1	1	1	1	1	1	1
+a1c81f61a575cf7055c203f2a6e0bebcef24a815533d357f154b1dc7284b8b29  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344940.bcm11/rows.zip
+dbc404342fe8fd26d5fcd734fb8eba8c1d0711380b32ed9be888c2956c29c2de  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344940.bcm11/completed.zip
+4866a7a26f76756a07dada8f290fb197b393c0894576b6b1e710b19688ccb11e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344940.bcm11/integrals.tsv
+c291b0efec98dfd32ff8af79097383b1185cdbbe910768edc688faa4889e6ae7  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344940.bcm11/history.tsv
+2dd6aaf7b31f2606b3cc59b5aa9ab0749fc8c92660f6aab0c5c8052ec5eb4138  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/344940.bcm11/returns.tsv
+exit=0

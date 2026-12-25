@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+344940	capture	zeke	rust/pbs/plane_finished.pbs	REVISION=e604c9df924c50ded6e83f857996784c52a4abd5,ROW_JOBS=336508,COMPLETE=1
