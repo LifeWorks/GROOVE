@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+342710	wall	F	craven	0	00:10:00	00:01:30	2	Thu Dec 24 23:19:08 2026	Thu Dec 24 23:20:44 2026
+342717	groups	F	craven	0	00:10:00	00:00:55	2	Thu Dec 24 23:19:15 2026	Thu Dec 24 23:20:13 2026
+342721	serial	F	craven	101	00:25:00	00:01:31	4	Thu Dec 24 23:19:18 2026	Thu Dec 24 23:20:53 2026
+342725	functional	F	zeke	101	00:25:00	00:01:27	4	Thu Dec 24 23:19:21 2026	Thu Dec 24 23:20:53 2026

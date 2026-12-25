@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+342342	wall	craven	1	craven	3	384	384	0	0	resource-match
+342342	wall	craven	1	zeke	1	188	192	0	1	resource-match
+342342	wall	craven	1	maggard	4	586	768	0	7	resource-match
+342342	wall	craven	1	kevlishvili	1	48	96	0	6	resource-match
+342342	wall	craven	1	capybara	0	0	512	1	4	insufficient
+342347	groups	craven	1	craven	3	382	384	0	1	resource-match
+342347	groups	craven	1	zeke	1	188	192	0	1	resource-match
+342347	groups	craven	1	maggard	4	586	768	0	7	resource-match
+342347	groups	craven	1	kevlishvili	1	48	96	0	6	resource-match
+342347	groups	craven	1	capybara	0	0	512	1	4	insufficient
