@@ -73,3 +73,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 351218	9ma_review_stop	F	capybara	1	00:25:00	00:02:40	4	Fri Dec 25 11:17:46 2026	Fri Dec 25 11:20:30 2026
 351241	9mi_mpi_stop	F	capybara	1	00:25:00	00:02:39	4	Fri Dec 25 11:18:13 2026	Fri Dec 25 11:20:57 2026
 351415	9nh_stop	F	capybara	1	00:25:00	00:01:52	4	Fri Dec 25 11:22:10 2026	Fri Dec 25 11:24:07 2026
+351592	9pf_initial	F	maggard	1	00:35:00	00:01:28	4	Fri Dec 25 11:26:23 2026	Fri Dec 25 11:27:54 2026
