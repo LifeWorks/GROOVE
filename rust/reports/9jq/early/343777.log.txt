@@ -1,0 +1,18 @@
+Testing e604c9df924c50ded6e83f857996784c52a4abd5
+n045
+Python 3.9.25
+Read completed cases from 336508
+    4 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343777.bcm11/returns.tsv
+  260 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343777.bcm11/integrals.tsv
+    8 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343777.bcm11/history.tsv
+  272 total
+job	case	calls	k250000	k2500000	counts	final_xyz	mt4	mt5	mt6	mt7	mt8	mt9	mt10
+336508	original-history-123-rate-first	104	104	0	1	1	1	1	1	1	1	1	1
+336508	original-history-2-rate-first	102	102	0	1	1	1	1	1	1	1	1	1
+336508	original-release-2-rate-first	96	90	6	1	1	1	1	1	1	1	1	1
+94d5655093135d77f3af91518abe9cdd6ee1d5132fd359cc4994acb30e749e73  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343777.bcm11/rows.zip
+c793871b91ea80ed624ccbd8a61192c46044e54e4cc0a9adcda40c9965745e09  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343777.bcm11/completed.zip
+f4d7985a44a3c32da5a238e22aebac7ae6a68d734c07e687403622b0143968ff  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343777.bcm11/integrals.tsv
+42577164de29c8973b29f023cf5b064ab8d65674732f9014f6d1d99fbad249c2  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343777.bcm11/history.tsv
+18e4def3a9e32dc85b57b8dc32bba7c24993492683e1d6d4d13036ea0c2cac32  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343777.bcm11/returns.tsv
+exit=0

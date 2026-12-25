@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+343777	capture	craven	rust/pbs/plane_finished.pbs	REVISION=e604c9df924c50ded6e83f857996784c52a4abd5,ROW_JOBS=336508
