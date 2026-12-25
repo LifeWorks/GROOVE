@@ -1,0 +1,19 @@
+Review b0176ccacc173a93f1f0d02b4f210e83cec088a4 9lf replay
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.157s
+
+OK
+ac9582b3aca4bbe04e06b0c8233dbac3249c355c 408 planned jobs
+Delta archive 6614375 bytes
+tmp9kplfpyo 1399 files, 1075 unique, 593 tables, 134439188 table bytes, 22027054 archive bytes
+408 finished, 593 tables, 0 changed outcomes, 16 nonzero receipts
+199 new or updated tables, 20 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+Reactive profiles reproduced
+346890 rigid profile verified, 4 raw tables, 12 series
+346901 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+exit=0

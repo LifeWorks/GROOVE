@@ -509,6 +509,16 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 检查 347423–347427。第七轮继承 9lf 和 9lh 至 9mf 中新增对照，
 下一项开发为 I04 和 R07 显式平面多个终态。
 
+03:30 CST [9mg 排期](reports/9mg/protocol.md) 已准备，求解器为
+`d42e60319858fe862514b603d11011e2bf38fb80`，准备与第六轮重放的提交为
+`b0176ccacc173a93f1f0d02b4f210e83cec088a4`。查阅
+[清单](reports/9mg/plan.tsv)、[回执](reports/9mg/receipts.tsv)、
+[复核](reports/9mg/reviews/receipts.tsv) 和当前队列。
+执行 `python3 -B rust/tools/round_review.py 9mg --check` 和
+`python3 -B rust/tools/round_review.py 9mg --ledger --partial`。
+347430 和 347431 均通过，预定 03:44 CST 起提交其余作业。
+保留 9lf 最终结果。后续版本单独固定。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

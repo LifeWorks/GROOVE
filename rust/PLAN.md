@@ -369,6 +369,12 @@ verifies 384 changes of mode and 576 plain C++ returns under #349.
 Retain those controls when extending I04 and R07 to multiple terminal
 states on an explicit plane.
 
+Round seven [9mg](reports/9mg/protocol.md) fixes
+`d42e60319858fe862514b603d11011e2bf38fb80` on December 25.
+The 433 jobs and 633 comparisons include the earlier 408 jobs.
+Both preflight and the independent 9lf replay passed. Compare
+231 intervals including #208, and pin subsequent changes separately.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
