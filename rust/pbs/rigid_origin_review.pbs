@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N groove-poses
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Review $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/rigid_origin_review.pbs rust/reports/9qm/{queue.tsv,receipts.tsv,rigid_origins.tsv} \
+    rust/reports/9qn/{check.py,protocol.md} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9qn/check.py "$run/streams.zip" --capture "$run/.." >"$run/summary.tsv"
+python3 -B rust/reports/9qn/check.py "$run/streams.zip" |diff -u "$run/summary.tsv" -
+sha256sum --check --quiet "$run/manifest.sha256"
+cat "$run/summary.tsv"
