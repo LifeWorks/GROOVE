@@ -94,6 +94,11 @@ case "${SUITE:-sites}" in
     joint_actions) driver=joint_actions; inputs=(rust/tests/fixtures/point_types/{A,B,C}.mol
         rust/tests/fixtures/coupled/convert.inp rust/pbs/joint_actions.py);;
     sites) driver=site_switch; inputs=(rust/tests/fixtures/site_switch);;
+    cascade_add)
+        driver=cascade_add
+        inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade,plane_add,cascade_add}.py
+            rust/reports/9mx/protocol.md rust/tests/fixtures/state_plane
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
     plane_add)
         driver=plane_add
         inputs=(rust/pbs/{explicit_rates,plane_add}.py rust/reports/9ly/protocol.md

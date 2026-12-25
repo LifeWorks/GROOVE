@@ -55,6 +55,11 @@ def layers(folder):
 def run(case, seed, batch, labels):
     folder = root / "-".join((case, seed, batch, labels))
     lift, edits = setup(folder, case, seed, batch, labels)
+    history = compare_cuts(folder, seed, edits)
+    return check_single(folder, case, seed, batch, labels, lift, history)
+
+
+def compare_cuts(folder, seed, edits, layered=False):
     solve(folder, seed, [], "parent", None, 1)
     solve(folder, seed, edits, "direct", "parent", 10)
     direct = folder/"direct"
@@ -64,7 +69,8 @@ def run(case, seed, batch, labels):
         solve(folder, seed, edits[:i], tag, sources[-1], 1)
         sources.append(tag)
     versions = [layers(folder/s) for s in sources]
-    assert versions[0] == "19" and versions[1] in ("19", "49")
+    prefix = "44-" if layered else ""
+    assert versions[0] == prefix+"19" and versions[1] in (prefix+"19", prefix+"49")
     assert all(v in ("44-19", "44-49") for v in versions[2:])
     assert layers(direct) == "44-19"
     for source in sources:
@@ -87,6 +93,12 @@ def run(case, seed, batch, labels):
         incoming = compare(direct, folder/"incoming")
     early = returned(folder, sources[-1], 1, seed)
     late = returned(folder, "cut", 4, seed)
+    return versions, len(sources)+1, incoming, early, late
+
+
+def check_single(folder, case, seed, batch, labels, lift, history):
+    versions, cuts, incoming, early, late = history
+    direct = folder/"direct"
     copies, obs = (rows(direct, k) for k in outputs[:2])
     assert len(copies) == len(obs) == 11
     p = copies[0].index("pip2(head~P)")
@@ -97,7 +109,7 @@ def run(case, seed, batch, labels):
     for row, value in zip(obs[1:], converted):
         total = sum(int(row[i]) for i in selected)
         assert total == value or (labels == "silent" and 0 <= total < value)
-    return [stop, case, seed, batch, labels, ",".join(versions), len(sources)+1, len(sources)+1,
+    return [stop, case, seed, batch, labels, ",".join(versions), cuts, cuts,
             converted[0], converted[-1], incoming, early, late,
             *(sha256((direct/key).read_bytes()).hexdigest() for key in outputs),
             sha256((folder/"coords").read_bytes()).hexdigest(), f"{lift:.3f}"]
