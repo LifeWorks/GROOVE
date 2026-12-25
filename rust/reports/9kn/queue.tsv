@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+342915	wall	maggard	rust/pbs/site_switch.pbs	REVISION=7489dc4a68dd7897d0bd595c4fd011f969f67ed2,REFERENCE_JOB=316507.bcm11,SUITE=wall_crossing
+342926	groups	craven	rust/pbs/site_switch.pbs	REVISION=7489dc4a68dd7897d0bd595c4fd011f969f67ed2,REFERENCE_JOB=316507.bcm11,SUITE=multi_crossing
+342933	serial	craven	rust/pbs/serial_ci.pbs	REVISION=7489dc4a68dd7897d0bd595c4fd011f969f67ed2
+342937	functional	craven	rust/pbs/functional.pbs	REVISION=7489dc4a68dd7897d0bd595c4fd011f969f67ed2

@@ -1,0 +1,47 @@
+Testing 7489dc4a68dd7897d0bd595c4fd011f969f67ed2
+Driver 7489dc4a68dd7897d0bd595c4fd011f969f67ed2
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+a027dcc471ea33c60076ad194ed955d337cedb86803c3089fd500e4b1284f6c8  ../reference/src/reactions/associate_box.cpp
+871e632a25065fff67836c76f9d1f8c3f26bd29a3559f1abeab02814e5e913a6  rust/src/assembly.rs
+ab2b23f55a721b41a3230f69c77deaab1feeed5b149012e1546ef7e5789bd779  rust/src/angles.rs
+Compiling src/reactions/associate_box.cpp to obj/reactions/associate_box.o
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/342982.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.69s
+held-1-1.05-enter-1
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+held-1-1.05-enter-3
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+held-1-1.05-enter-8
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+held-17-1.05-enter-1
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+held-17-1.05-enter-3
+cpp 6 records, original histories verified
+rust 8 records, original histories verified
+held-17-1.05-enter-8
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+held-123-2.0-enter-1
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+held-123-2.0-enter-3
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+held-123-2.0-enter-8
+cpp 3 records, original histories verified
+rust 8 records, original histories verified
+held-832-1.05-enter-1
+cpp 6 records, original histories verified
+rust 8 records, original histories verified
+held-832-1.05-enter-3
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+held-832-1.05-enter-8
+cpp 3 records, original histories verified
+rust 4 records, original histories verified
+1d4f21de36a87685b1471547015a20f89b2e5c81112f36e907231fe045719ea2  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/342982.bcm11/trace.tsv
+exit=0

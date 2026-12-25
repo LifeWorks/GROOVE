@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+342915	wall	F	maggard	0	00:10:00	00:01:14	2	Thu Dec 24 23:23:30 2026	Thu Dec 24 23:24:48 2026
+342926	groups	F	craven	0	00:10:00	00:00:59	2	Thu Dec 24 23:23:34 2026	Thu Dec 24 23:24:38 2026
+342933	serial	F	craven	101	00:25:00	00:01:02	4	Thu Dec 24 23:23:40 2026	Thu Dec 24 23:24:47 2026
+342937	functional	F	craven	101	00:25:00	00:02:26	4	Thu Dec 24 23:23:44 2026	Thu Dec 24 23:26:15 2026
