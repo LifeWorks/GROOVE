@@ -20,7 +20,7 @@ def setup(d, shape, order, gate, mode, copies, compact):
     model = re.sub(r"kcat = \S+", "kcat = 1e-8", model)
     if mode != "held":
         model = model.replace("onRate3Dka = 1e7", "onRate3Dka = 1e-10")
-        side, radius = ("24", "15") if mode == "free" else ("84", "44")
+        side, radius = {"free": ("24", "15"), "wide": ("84", "44"), "active": ("42", "24")}[mode]
         model = model.replace("321.47", side).replace("sphereR = 100", f"sphereR = {radius}")
     (d / "model.inp").write_text(model)
     pairs = [r.strip() for r in model.splitlines() if "<->" in r and not r.strip().startswith("#")]
@@ -119,7 +119,7 @@ def returned(d, tag, ref, seed, cut, step, copies):
 def run(shape, mode, order, gate, seed, compact):
     name = f"{shape}-{mode}-{order}-{gate}-{seed}"
     d = root / name
-    copies = 2 if mode == "held" else 12
+    copies = {"held": 2, "active": 24}.get(mode, 12)
     setup(d, shape, order, gate, mode, copies, compact)
     start = ["-f", "model.inp"]
     sources = ["-s", seed, "-c", "coords"]
@@ -188,7 +188,10 @@ if __name__ == "__main__":
     with (root/"added_catalysts.tsv").open("w") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow("shape mode order gate seed copies trace native serial from_cpp initial later counts labels xyz rng".split())
-        for key in product(("box", "sphere"), ("held", "free", "wide"), range(3), "UP", ("123", "17")):
+        active = os.getenv("ACTIVE_CATALYSTS") == "1"
+        modes = ("active",) if active else ("held", "free", "wide")
+        seeds = ("123", "17", "7", "83") if active else ("123", "17")
+        for key in product(("box", "sphere"), modes, range(3), "UP", seeds):
             print(*key, flush=True)
             row = run(*key, compact)
             w.writerow([*key, *row])

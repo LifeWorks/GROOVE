@@ -15,3 +15,12 @@ including continuations via native checkpoints and paired serial files.
 Test boxes and spheres, fresh and resumed results, and compare the
 reaction order and the single release count against matched controls.
 Retain any original reference differences separately.
+
+Keep the 24 nm box and 15 nm radius controls despite #214 and #327.
+The original C++ parent reports a 37.5804 nm cell length. Also run an
+84 nm box and 44 nm radius with the same 12 copies per addition. For
+active new partners in a domain larger than the cell length, repeat
+with a 42 nm box or a 24 nm radius, 24 copies of each new partner,
+three declaration positions, two gates and seeds 123, 17, 7 and 83.
+Collect the two spellings separately. Count transitions from D or E
+to P and keep the immediate and step-five C++ returns distinct.
