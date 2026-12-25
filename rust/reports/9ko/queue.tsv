@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+342999	wall	craven	rust/pbs/site_switch.pbs	REVISION=dcff5a6ff9a24eb75a28cd23d807a1b8634b2420,REFERENCE_JOB=316507.bcm11,SUITE=wall_crossing
+343000	groups	craven	rust/pbs/site_switch.pbs	REVISION=dcff5a6ff9a24eb75a28cd23d807a1b8634b2420,REFERENCE_JOB=316507.bcm11,SUITE=multi_crossing
+343001	serial	craven	rust/pbs/serial_ci.pbs	REVISION=dcff5a6ff9a24eb75a28cd23d807a1b8634b2420
+343002	functional	zeke	rust/pbs/functional.pbs	REVISION=dcff5a6ff9a24eb75a28cd23d807a1b8634b2420

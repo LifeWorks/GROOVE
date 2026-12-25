@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N groove-wallcheck
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+python3 -V
+files=(rust/pbs/wall_review.pbs rust/reports/9je/{groups,group_steps}.tsv
+       rust/reports/9k{j,k,l,n,o}/{wall,wall_steps,wall_centers,groups,group_steps}.tsv
+       rust/reports/9k{n,o}/review/trace.tsv rust/reports/9ko/check.py)
+if [[ ${REVIEW_CUTS:-0} == 1 ]];then
+    files+=(rust/reports/9kp/{check.py,protocol.md} rust/reports/9kp/{,review/}cuts{0,1,2,3}.tsv
+            rust/reports/9kp/imports/{before,after}.tsv
+            rust/reports/9kp/review/{wall,wall_steps,wall_centers,groups,group_steps}.tsv)
+fi
+git archive "$rev" "${files[@]}" | tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9ko/check.py >"$run/summary.tsv"
+cat "$run/summary.tsv"
+if [[ ${REVIEW_CUTS:-0} == 1 ]];then
+    python3 -B rust/reports/9kp/check.py >"$run/restarts.tsv"
+    cat "$run/restarts.tsv"
+fi
+sha256sum -c --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"

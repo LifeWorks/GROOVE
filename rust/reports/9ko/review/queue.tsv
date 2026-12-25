@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+343086	trace	craven	rust/pbs/wall_trace.pbs	REVISION=dcff5a6ff9a24eb75a28cd23d807a1b8634b2420,PARENT=342999.bcm11

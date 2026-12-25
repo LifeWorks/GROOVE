@@ -1,0 +1,64 @@
+Testing dcff5a6ff9a24eb75a28cd23d807a1b8634b2420
+Driver 4541c14deb30935bfaffd693b23d31d5f510b9be
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/343127.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/343127.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.89s
+checked held-7-1.05-enter-1
+checked held-7-1.05-enter-3
+checked held-7-1.05-enter-8
+difference held-7-1.05-swap-1 1 [1, 0, 1] [[1, 1, 1, '-', '0'], ['na', 'na', 'na', 'na', 'na'], [1, 1, 1, '-', '0']]
+checked held-7-1.05-swap-1
+difference held-7-1.05-swap-3 1 [1, 0, 1] [[1, 1, 1, '-', '0'], ['na', 'na', 'na', 'na', 'na'], [1, 1, 1, '-', '0']]
+checked held-7-1.05-swap-3
+difference held-7-1.05-swap-8 1 [1, 0, 1] [[1, 1, 1, '-', '0'], ['na', 'na', 'na', 'na', 'na'], [1, 1, 1, '-', '0']]
+checked held-7-1.05-swap-8
+checked held-7-2.0-enter-1
+checked held-7-2.0-enter-3
+checked held-7-2.0-enter-8
+checked held-7-2.0-swap-1
+checked held-7-2.0-swap-3
+checked held-7-2.0-swap-8
+checked cycle-7-1.05-enter-1
+checked cycle-7-1.05-enter-3
+checked cycle-7-1.05-enter-8
+difference cycle-7-1.05-swap-1 1 [1, 0, 1] [[1, 1, 1, '-', '0'], ['na', 'na', 'na', 'na', 'na'], [1, 1, 1, '-', '0']]
+checked cycle-7-1.05-swap-1
+difference cycle-7-1.05-swap-3 1 [1, 0, 1] [[1, 1, 1, '-', '0'], ['na', 'na', 'na', 'na', 'na'], [1, 1, 1, '-', '0']]
+checked cycle-7-1.05-swap-3
+difference cycle-7-1.05-swap-8 1 [1, 0, 1] [[1, 1, 1, '-', '0'], ['na', 'na', 'na', 'na', 'na'], [1, 1, 1, '-', '0']]
+checked cycle-7-1.05-swap-8
+checked cycle-7-2.0-enter-1
+checked cycle-7-2.0-enter-3
+checked cycle-7-2.0-enter-8
+checked cycle-7-2.0-swap-1
+checked cycle-7-2.0-swap-3
+checked cycle-7-2.0-swap-8
+checked held-11-1.05-enter-1
+checked held-11-1.05-enter-3
+checked held-11-1.05-enter-8
+checked held-11-1.05-swap-1
+checked held-11-1.05-swap-3
+checked held-11-1.05-swap-8
+checked held-11-2.0-enter-1
+checked held-11-2.0-enter-3
+checked held-11-2.0-enter-8
+difference held-11-2.0-swap-1 1 [1, 0, 1] [[1, 1, 1, '-', '0'], ['na', 'na', 'na', 'na', 'na'], [1, 1, 1, '-', '0']]
+checked held-11-2.0-swap-1
+checked held-11-2.0-swap-3
+checked held-11-2.0-swap-8
+checked cycle-11-1.05-enter-1
+checked cycle-11-1.05-enter-3
+checked cycle-11-1.05-enter-8
+checked cycle-11-1.05-swap-1
+checked cycle-11-1.05-swap-3
+checked cycle-11-1.05-swap-8
+checked cycle-11-2.0-enter-1
+checked cycle-11-2.0-enter-3
+checked cycle-11-2.0-enter-8
+difference cycle-11-2.0-swap-1 1 [1, 0, 1] [[1, 1, 1, '-', '0'], ['na', 'na', 'na', 'na', 'na'], [1, 1, 1, '-', '0']]
+checked cycle-11-2.0-swap-1
+checked cycle-11-2.0-swap-3
+checked cycle-11-2.0-swap-8
+a native continuation or serial comparison differs
+exit=1
