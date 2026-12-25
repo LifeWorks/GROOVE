@@ -1,0 +1,3 @@
+rate	starts	steps	second	returns	exact_imports
+slow	36	360	24	72	48
+stop	36	360	24	72	48

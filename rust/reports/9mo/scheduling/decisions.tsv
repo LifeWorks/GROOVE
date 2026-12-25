@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+347566	slow	zeke	1	zeke	1	188	192	0	1	resource-match
+347566	slow	zeke	1	craven	3	344	384	0	9	resource-match
+347566	slow	zeke	1	maggard	4	650	768	0	6	resource-match
+347566	slow	zeke	1	capybara	3	384	512	0	1	resource-match
+347566	slow	zeke	1	kevlishvili	1	64	96	0	4	resource-match
+347568	stop	zeke	1	zeke	1	186	192	0	3	resource-match
+347568	stop	zeke	1	craven	3	348	384	0	8	resource-match
+347568	stop	zeke	1	maggard	4	650	768	0	6	resource-match
+347568	stop	zeke	1	capybara	3	384	512	0	1	resource-match
+347568	stop	zeke	1	kevlishvili	1	64	96	0	4	resource-match

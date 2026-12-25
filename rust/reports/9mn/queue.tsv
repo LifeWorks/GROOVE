@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+347540	paths	zeke	rust/pbs/rigid_regions.pbs	REVISION=ef7446d9b03de5d6eebd343d6e645aa8876ec2cf,PLANE_RATES=1
+347547	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=ef7446d9b03de5d6eebd343d6e645aa8876ec2cf
+347549	functional	zeke	rust/pbs/functional.pbs	REVISION=ef7446d9b03de5d6eebd343d6e645aa8876ec2cf

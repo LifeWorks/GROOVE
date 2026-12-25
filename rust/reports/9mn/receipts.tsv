@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+347540	paths	F	zeke	0	00:12:00	00:00:24	4	Fri Dec 25 03:52:47 2026	Fri Dec 25 03:53:17 2026
+347547	serial	F	zeke	0	00:25:00	00:01:16	4	Fri Dec 25 03:53:25 2026	Fri Dec 25 03:54:47 2026
+347549	functional	F	zeke	0	00:25:00	00:02:06	4	Fri Dec 25 03:53:32 2026	Fri Dec 25 03:55:45 2026
