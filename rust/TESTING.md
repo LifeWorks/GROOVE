@@ -7850,3 +7850,14 @@ Repeat [9qs](reports/9qs/queue.tsv) using its second row and
 `ORIGIN_PASSAGES=1` for native and TX1. Verify the archived tables
 with `python3 -B rust/reports/9qs/check.py` and
 `python3 -B rust/reports/9qt/check.py` against each `summary.tsv`.
+
+### Distributed point imports with prior edits
+
+On PBS repeat [9qu](reports/9qu/queue.tsv) for the writer tests.
+For [9qv](reports/9qv/queue.tsv), submit `rust/pbs/rank_edits.pbs`
+with the recorded `REVISION` and `DRIVER` for both `SPHERE=0`
+and `SPHERE=1`. Verify the archived joins with
+
+```bash
+python3 -B rust/reports/9qv/check.py | diff -u rust/reports/9qv/summary.tsv -
+```

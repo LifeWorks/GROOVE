@@ -660,6 +660,13 @@ the unchanged 9pa #394 result. Preserve 16 expected nonzero exits,
 #208, two-node profiles and 262 distinct statistical comparisons.
 Keep subsequent point changes separate from the 517 pinned launches.
 
+**9qu–9qv.** Keep point imports with earlier rates and pending
+members in I05/P01. [Writer selection](reports/9qu/README.md)
+and [220 segments](reports/9qv/README.md) include turnover, mixed
+state and binding channels and a disabled channel. Preserve the
+native and text subsets separately in the next common revision
+after 9qa. Carry serial contact text selection forward in I04/R07.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

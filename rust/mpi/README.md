@@ -967,8 +967,8 @@ mpiexec -np 2 "$exe" -f model.inp --distributed 1x2x1 -r first/restart-8/manifes
 Rank zero reads the serial file. Workers agree on the model, grid,
 seed and source before scattering. Absolute step, point IDs, positions,
 states and named counters carry over. The new distributed random stream
-uses the seed, step and identity. Omit `--cpp-rng`, additions and other
-placement flags on conversion. Manifest restarts restore the distributed
+uses the seed, step and identity. Omit `--cpp-rng` and initial placement
+flags on conversion. See below for pending `-a` batches. Manifest restarts restore the distributed
 seed directly. [9pc](../reports/9pc/README.md) covers both files from
 the same origin and three manifest layouts. Use a deterministic worker
 mode when the serial sequence must continue.
@@ -1072,11 +1072,28 @@ with ambiguous history, count rate files and batches from zero
 for the base input when specifying `--cpp-stage`. Schedule-only
 files do not count. New owners place the pending members after
 distribution. [9qr](../reports/9qr/README.md) compares that path
-with edits at a manifest. Point imports continue to require a
-single source without edits or a stage selector.
+with edits at a manifest. Point imports use the same convention
+for a single serial source with edits.
 
 [9qs](../reports/9qs/README.md) also covers the empty population,
 persistent IDs and signed cumulative counters from a native or RX1
 origin. For resident partners supply the original compartment file.
 [9qt](../reports/9qt/README.md) checks native and TX1 inputs with
 both channels paused or reopened on the receiving domains.
+
+### Point imports with pending edits
+
+Pass the same ordered list used by the writer followed by any
+new edits. For example, a text origin written after one rate
+file and one new batch can take a second batch on four owners.
+
+```bash
+mpiexec -np 4 "$exe" -f model.inp --distributed 2x2x1 --import-cpp cut/restart.dat --cpp-stage 2 -s 17 -a first-rate.inp -a batch1.inp -a batch2.inp --until 10 --out continued
+```
+
+For the base text writer omit `--cpp-stage`. For native input
+use `--import-native cut/restart.rsdat` and leave writer selection
+to the reader. Rank zero restores the applied rates and first IDs.
+Owners place the remaining members using the distributed seed.
+[9qv](../reports/9qv/README.md) compares this with adding at an
+unedited manifest and restarting on a new decomposition.

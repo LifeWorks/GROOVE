@@ -1,0 +1,9 @@
+geometry	case	segments	frames	added	retries	births	deaths	switches	bonds	breaks	history	sourced
+box	plain	30	204	148	20	0	0	0	35	14	5041	0
+box	contact	20	130	86	8	0	0	6	24	7	3422	6
+box	disabled	20	130	86	8	0	0	2	25	7	3329	2
+box	dynamic	40	260	172	40	60	56	0	58	8	7666	0
+sphere	plain	30	204	148	54	0	0	0	56	23	5138	0
+sphere	contact	20	130	86	36	0	0	6	35	14	2900	6
+sphere	disabled	20	130	86	36	0	0	9	33	12	2948	8
+sphere	dynamic	40	260	172	96	60	56	0	80	32	6806	0

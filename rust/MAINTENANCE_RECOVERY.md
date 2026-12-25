@@ -712,6 +712,12 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 
 [9qa](reports/9qa/protocol.md) 预检提交 `8839838aa42d1fe923e4b419e7d5765d481ebabd`，候选 `7819e46c3574645f3af935060864472a6c8aa0a5`。349282 成功，349283 复现 9pa 原有的 #394。`python3 -B rust/tools/round_review.py 9qa --check`，再执行 `python3 -B rust/tools/round_review.py 9qa --ledger --partial`。按 `rust/reports/9qa/plan.tsv` 和 `queue.tsv` 差集继续，先查 `qstat -u fengs`。每批更新生产与复核的凭据，保留旧尝试。目标在 09:44 至 10:44 CST 之间开始。
 
+12 月 25 日 09:42 CST，9qu 的求解器为 `fb7202e1f786ad436d5b5877c1b5225c9eca277d`，
+9qv 驱动为 `d99eb5b8a56a1a7342a5d6da05959b8232186d2d`。349285–349289 已结束，
+运行 `python3 -B rust/reports/9qv/check.py | diff -u rust/reports/9qv/summary.tsv -`。
+接续 349291 的接触状态文本存档，另按 [9qa](reports/9qa/protocol.md)
+固定版本回归，9qu 之后的修改留给下一轮。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
