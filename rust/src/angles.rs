@@ -1147,7 +1147,9 @@ impl Simulation<'_> {
             reflect_spherical_join(&mut groups, self.model, limit)?;
         } else if state_change
             || (self.model.surface_network()
-                || (self.model.fixed_bulk_assembly() && self.model.sphere_radius().is_none()))
+                || (self.model.spatial_bulk_assembly()
+                    && (self.model.serial_neighbors || !self.model.bulk_population())
+                    && self.model.sphere_radius().is_none()))
                 && !anchored.contains(&true)
         {
             reflect_join(&mut groups, self.model.size)?;
