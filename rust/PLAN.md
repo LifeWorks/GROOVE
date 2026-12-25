@@ -765,6 +765,15 @@ placement refusal [9so](reports/9so/README.md) separate. Preserve
 9ra at `fb8cc61c` with the #415 outcomes. Continue I04 and R07 with
 unmarked shared counters and extend P01 to the remaining combinations.
 
+**Shared point observations, Dec 25.** [9sq](reports/9sq/README.md)
+reproduces #421 and verifies 24 first-step visits after the correction.
+Keep the default 9ry refusals. With independent counts [9sr](reports/9sr/README.md)
+restores 623 original cuts and [9ss](reports/9ss/README.md) covers
+the 24 step-three origins on MPI. Include the corrected subtotal
+probe, both 9sr tables and both 9ss tables at the next freeze.
+For I04 and R07 compare planar conversions with the unmodified stock
+program on [9st](reports/9st/protocol.md) and [9su](reports/9su/protocol.md).
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

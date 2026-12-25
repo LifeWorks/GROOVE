@@ -1166,3 +1166,10 @@ unchanged in [9sp](../reports/9sp/README.md). For a single shared
 contact and free observable the first printed row is zero. Independent
 population-only runs keep their original initial value
 ([9sn](../reports/9sn/README.md)).
+
+Use [independent counts](../README.md#independent-free-counts-for-shared-point-observables)
+only on the original distributed `--import-cpp` command. The root reads
+`--cpp-free-counts FILE` before distributing point groups. The distributed
+manifest and shards contain the resumed counters, so omit this file
+when reading `-r`. [9ss](../reports/9ss/README.md) records the original
+three orders across both geometries.

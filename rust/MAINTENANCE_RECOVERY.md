@@ -796,6 +796,17 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 `af1304b3`。下一版增加 9sn 的 box、sphere、AR、R 和 9sp 的 fixed、
 child；9ra 的 #415 严格结果单列。继续 I04、R07 的未标记共享计数。
 
+### 12 月 25 日 13:17　共享计数恢复和新对照
+
+解算器 `39a71a6460f9342e3e03c3cb5aa1941bd0661915`，证据 `c785ad50`。
+运行 `python3 -B rust/reports/9sr/check.py | diff -u rust/reports/9sr/summary.tsv -`
+和 `python3 -B rust/reports/9ss/check.py`。保留 355880 失败及 #421。
+旧版存档的独立计数只用于有同一步对照的样本。
+9ra 以 `rust/reports/9ra/queue.tsv` 为准，审阅输入提交 `06f1ee31`。
+按 9st 和 9su 的 `queue.tsv`、`protocol.md` 收取原版存档。
+检查 `tail -n 8 target/pbs/356333.bcm11/job.log`、356360 和 356367；
+保留十秒结果并核对较长时限的同输入。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

@@ -8007,3 +8007,18 @@ failure in [9so](reports/9so/README.md).
 python3 -B rust/reports/9sn/check.py
 python3 -B rust/reports/9sp/check.py
 ```
+
+## Unmarked stock point totals
+
+Use the [9sq](reports/9sq/queue.tsv), [9sr](reports/9sr/queue.tsv)
+and [9ss](reports/9ss/queue.tsv) scripts with their exact variables.
+The control 355880 must return 1. For the positive runs use solver
+`39a71a6460f9342e3e03c3cb5aa1941bd0661915`, the serial driver
+`6b00efd76299153c5dcef5f5c47a5e9d8f8019cc` and the MPI driver
+`5e29ecccd5f7cc6c4834c86e1d236b43827b60c3`. The two rank runs
+use `MIXED_SHAPE=box` and `MIXED_SHAPE=sphere`.
+
+```bash
+python3 -B rust/reports/9sr/check.py | diff -u rust/reports/9sr/summary.tsv -
+python3 -B rust/reports/9ss/check.py
+```

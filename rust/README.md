@@ -113,6 +113,7 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, v18 turnover with RX1, tested clock, stateful plane, two-source and spherical models, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
 | `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
 | `--cpp-stage N` | Select the writer for an ambiguous serial rigid assembly or point conversion. Count species and rate files applied before the save, starting at 0. |
+| `--cpp-free-counts FILE` | Supply [independent free counts](#independent-free-counts-for-shared-point-observables) for unmarked point contacts. |
 | `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
@@ -545,6 +546,35 @@ a single free reaction opposite the contact change can sometimes be
 recovered from the population difference. If several splits remain
 possible, use the Rust save or record distinct labels from the start.
 [Original reader returns](reports/9sa/README.md) include both formats.
+
+### Independent free counts for shared point observables
+
+If a stock file provides only the combined label, use
+`--cpp-free-counts counts.tsv` with `--import-cpp` **only when the free
+subtotal was recorded independently for that same run and step**.
+[9sr](reports/9sr/README.md) uses a second archive with matching
+positions, histories, states and GSL. An unmatched rerun cannot supply
+this information. Do not estimate the split from the displayed count.
+
+The file is whitespace separated. Include one row per label shared
+by a free transition and a contact transition. Use the full printed
+total including current bonds. The free column includes only free
+events and the shared label's initial contribution. If the first
+declaration initializes the label to zero, remove any nonzero
+initial value specific to the separate label. For the first
+`box-before-1` cut in the [paired tables](reports/9sr/free.tsv), use
+
+```text
+step label total free
+1 net 2 1
+```
+
+The reader checks the step, exact labels, displayed totals, visit
+limits and independently inferable counts. The file cannot replace a
+PC1 record. It has no run identifier, so a physically possible but
+incorrect split may be indistinguishable from a correct observation.
+Retain the file alongside the original restart. Native saves and
+Rust text exports preserve both counters on subsequent imports.
 
 ### Historical inputs with no copy count
 
