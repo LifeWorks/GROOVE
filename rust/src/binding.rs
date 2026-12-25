@@ -3,11 +3,27 @@
 use crate::events::Action;
 use crate::{
     complex::Complexes,
+    input::Template,
     reaction::{PairRule, PairRules, ReleaseAction},
     spatial::distance,
     Contact, Encounter, Endpoint, ParticleId, Result, Simulation,
 };
 use std::collections::BTreeMap;
+
+// A conversion restores the mass center along shared mobile axes.
+// Only the soluble partner takes the height correction for a mixed
+// encounter. Neither lipid can leave the plane.
+pub(crate) fn switch_fraction(here: &Template, peer: &Template, axis: usize) -> f64 {
+    if axis == 2 && (here.planar || peer.planar) {
+        if here.planar {
+            0.
+        } else {
+            1.
+        }
+    } else {
+        peer.mass / (here.mass + peer.mass)
+    }
+}
 
 // Candidate probabilities depend on the frozen geometry and previous
 // history. Selection and motion still consume draws in serial order.
@@ -171,17 +187,14 @@ impl Simulation<'_> {
         }
     }
 
-    // A free state change restores the original center of mass after
-    // moving the two sites to contact. For two soluble points the net
-    // displacement depends only on the mass of the opposite endpoint.
     fn switch_position(&mut self, i: usize, j: usize, r: f64, radius: f64) {
-        let mass = |slot: usize| self.model.templates[self.particles[slot].kind].mass;
-        let (a, b) = (mass(i), mass(j));
+        let a = &self.model.templates[self.particles[i].kind];
+        let b = &self.model.templates[self.particles[j].kind];
         let shift = (r - radius) / r;
         for axis in 0..3 {
             let delta = (self.particles[j].center[axis] - self.particles[i].center[axis]) * shift;
-            self.particles[i].center[axis] += delta * (b / (a + b));
-            self.particles[j].center[axis] -= delta * (a / (a + b));
+            self.particles[i].center[axis] += delta * switch_fraction(a, b, axis);
+            self.particles[j].center[axis] -= delta * switch_fraction(b, a, axis);
         }
     }
 

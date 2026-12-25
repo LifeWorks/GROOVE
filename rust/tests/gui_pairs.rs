@@ -407,6 +407,79 @@ fn contact_changes_preserve_the_participants_and_select_a_single_site() {
 }
 
 #[test]
+fn planar_and_mixed_changes_move_only_mobile_axes_and_retain_the_input_channel() {
+    for planar in ["AB", "A", "B"] {
+        let dir = points("state/reverse");
+        dir.replace(
+            "short.inp",
+            "end reactions",
+            "observeLabel=net\nend reactions",
+        );
+        let mut coords = String::new();
+        for (i, key) in ['A', 'B'].into_iter().enumerate() {
+            let name = format!("{key}.mol");
+            let mass = 1 + i * 2;
+            dir.replace(
+                &name,
+                "checkOverlap = True",
+                &format!("mass = {mass}\ncheckOverlap = True"),
+            );
+            let z = if planar.contains(key) {
+                dir.replace(&name, "D = [10,10,10]", "isLipid = true\nD = [2,2,0]");
+                dir.replace(&name, "Dr = [0.1,0.1,0.1]", "Dr = [0,0,0]");
+                -50.
+            } else {
+                -48.8
+            };
+            let x = if i == 0 { -1.1 } else { 1.1 };
+            let serial = i + 1;
+            coords += &format!(
+                "ATOM  {serial:5} COM    {key} {serial:5}    {x:8.3}{:8.3}{z:8.3}\n",
+                0.
+            );
+        }
+        let file = dir.0.join("separated.txt");
+        fs::write(&file, coords).unwrap();
+        let model = Model::load(dir.input()).unwrap();
+        let mut sim = (1..=64)
+            .find_map(|seed| {
+                let mut trial = Simulation::with_coordinates(&model, seed, &file).unwrap();
+                trial.step().unwrap();
+                let switched = trial.particle_states().nth(1).unwrap().1[0] == 1;
+                switched.then_some(trial)
+            })
+            .expect("first-step conversion");
+        let pos = sim.particle_centers().map(|(_, p)| p).collect::<Vec<_>>();
+        let separation = (0..3)
+            .map(|k| (pos[0][k] - pos[1][k]).powi(2))
+            .sum::<f64>()
+            .sqrt();
+        assert!((separation - 2.).abs() < 1e-12);
+        assert!((pos[0][0] + 3. * pos[1][0] - 2.2).abs() < 1e-12);
+        for (i, key) in ['A', 'B'].into_iter().enumerate() {
+            if planar.contains(key) {
+                assert_eq!(pos[i][2], -50.);
+            } else {
+                assert!((-50. ..-48.8).contains(&pos[i][2]));
+            }
+        }
+        let out = dir.0.join("first");
+        sim.run_to_with_cpp(1, &out).unwrap();
+        let mut native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        let mut text =
+            Simulation::import_cpp_with_rng(&model, out.join("restart.dat"), out.join("rng_state"))
+                .unwrap();
+        for _ in 1..=6 {
+            assert_eq!(native.snapshot(), sim.snapshot());
+            assert_eq!(text.snapshot(), sim.snapshot());
+            sim.step().unwrap();
+            native.step().unwrap();
+            text.step().unwrap();
+        }
+    }
+}
+
+#[test]
 fn contact_switches_conserve_mass_center_with_unequal_mobilities() {
     let dir = points("state/convert");
     for (name, mass) in [("A.mol", 1), ("B.mol", 3)] {

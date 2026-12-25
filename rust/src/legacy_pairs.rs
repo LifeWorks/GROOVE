@@ -390,15 +390,11 @@ struct Points {
     previous: BTreeMap<(usize, usize), [f64; 3]>,
 }
 
-fn fits_bulk_contact(
-    rule: &crate::reaction::PairRule,
-    [distance, weight, survival]: [f64; 3],
-) -> bool {
-    matches!(rule.kernel, crate::pair::Kernel::Bulk(_))
-        && rule
-            .kernel
-            .weighted(distance, weight)
-            .is_ok_and(|event| compatible_survival(false, event.probability(), survival))
+fn fits_contact(rule: &crate::reaction::PairRule, [distance, weight, survival]: [f64; 3]) -> bool {
+    let planar = matches!(rule.kernel, crate::pair::Kernel::Surface(_));
+    rule.kernel
+        .weighted(distance, weight)
+        .is_ok_and(|event| compatible_survival(planar, event.probability(), survival))
 }
 
 impl Points {
@@ -780,10 +776,7 @@ impl Points {
                 continue;
             }
             let (a, b) = (&self.particles[i], &self.particles[j]);
-            if rules
-                .lookup(a, b)
-                .is_some_and(|r| fits_bulk_contact(r, values))
-            {
+            if rules.lookup(a, b).is_some_and(|r| fits_contact(r, values)) {
                 continue;
             }
             for r in &rules.entries {
@@ -801,7 +794,7 @@ impl Points {
                 } else {
                     (second, first)
                 };
-                if !self.particles[catalyst].matches(other) || !fits_bulk_contact(r, values) {
+                if !self.particles[catalyst].matches(other) || !fits_contact(r, values) {
                     continue;
                 }
                 if let Some(state) = from.state {
@@ -847,7 +840,7 @@ impl Points {
             .state_index((self.particles[site].kind, state), (p.kind, p.states[0]))
             .is_some_and(|k| {
                 let old = &rules.entries[k];
-                old.state_product.is_none() && fits_bulk_contact(old, values)
+                old.state_product.is_none() && fits_contact(old, values)
             })
     }
 

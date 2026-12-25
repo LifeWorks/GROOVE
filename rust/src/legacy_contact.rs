@@ -328,7 +328,8 @@ impl PairRules {
             let Ok(event) = r.kernel.weighted(distance, weight) else {
                 continue;
             };
-            if !compatible_survival(false, event.probability(), survival) {
+            let planar = matches!(r.kernel, crate::pair::Kernel::Surface(_));
+            if !compatible_survival(planar, event.probability(), survival) {
                 continue;
             }
             let retained = current

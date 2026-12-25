@@ -626,7 +626,13 @@ impl PairRules {
         let active = &self.entries[current];
         let matches = |r: &PairRule| match r.kernel {
             crate::pair::Kernel::Bulk(k) => e.kernel == Some(k),
-            _ => e.kernel.is_none(),
+            // A planar survivor has no 3D kernel. A conversion may
+            // already have changed the active direction. Recover the
+            // producing channel from the stored probability instead.
+            crate::pair::Kernel::Surface(_) => {
+                r.kernel.weighted(e.distance(), e.weight()).as_ref() == Ok(&e)
+            }
+            crate::pair::Kernel::Fiber(_) => e.kernel.is_none(),
         };
         if matches(active) {
             return Some(current);
@@ -917,9 +923,7 @@ impl PairRule {
             let products = [Pattern::parse(c, templates)?, Pattern::parse(d, templates)?];
             if kinds[0] == kinds[1]
                 || kinds != products.map(|p| p.kind)
-                || kinds
-                    .iter()
-                    .any(|&k| templates[k].planar || templates[k].fiber)
+                || kinds.iter().any(|&k| templates[k].fiber)
                 || change.is_some()
             {
                 return Err(invalid());
@@ -1002,6 +1006,25 @@ impl PairRule {
         let [first, second] = kinds.map(|k| &templates[k]);
         let mut conversion_length = 2. * sigma;
         let mut capture_area = 4. * std::f64::consts::PI * sigma * sigma;
+        // A single-site bulk point or a conversion leaving both points
+        // free cannot form a loop or exclude volume on a bound site.
+        if state_product.is_some()
+            || (!first.fiber && !second.fiber && !first.planar && !second.planar)
+        {
+            if let Some(value) = fields.remove("loopcoopfactor") {
+                if nonnegative(&value)? != 1. {
+                    return Err("point reactions require loopCoopFactor = 1".into());
+                }
+            }
+            if let Some(value) = fields.remove("excludevolumebound") {
+                if crate::input::output_flag("excludeVolumeBound", &value)? {
+                    return Err("point reactions do not support bound-site exclusion".into());
+                }
+            }
+            if !(first.planar && second.planar) && fields.contains_key("length3dto2d") {
+                conversion_length = surface_length(&mut fields, sigma)?;
+            }
+        }
         let kernel = if first.fiber != second.fiber {
             if macro_rates || rate <= 0. || sigma <= 0. {
                 return Err("bulk/fiber pairs require positive intrinsic rates and radius".into());
@@ -1043,21 +1066,6 @@ impl PairRule {
                 crate::plane::Plane::new(sigma, d, dt, rate / conversion_length)?.into(),
             )
         } else {
-            // A single-site bulk point cannot close a loop or undergo a
-            // dimensional crossover. Validate the GUI's extra fields.
-            if let Some(value) = fields.remove("loopcoopfactor") {
-                if nonnegative(&value)? != 1. {
-                    return Err("bulk points require loopCoopFactor = 1".into());
-                }
-            }
-            if let Some(value) = fields.remove("excludevolumebound") {
-                if crate::input::output_flag("excludeVolumeBound", &value)? {
-                    return Err("bulk points do not support bound-site exclusion".into());
-                }
-            }
-            if fields.contains_key("length3dto2d") {
-                conversion_length = surface_length(&mut fields, sigma)?;
-            }
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
         };
         let label = fields.remove("rxnlabel");

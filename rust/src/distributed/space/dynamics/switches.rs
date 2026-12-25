@@ -134,12 +134,12 @@ impl<'a> Switches<'a> {
         let a = &mut trial.members[0];
         let b = other.point;
         let r = spatial::distance(a.position, b.position);
-        let ma = model.templates[a.kind].mass;
-        let mb = model.templates[b.kind].mass;
+        let here = &model.templates[a.kind];
+        let peer = &model.templates[b.kind];
         let shift = (r - rule.kernel.radius()) / r;
         for axis in 0..3 {
             let delta = (b.position[axis] - a.position[axis]) * shift;
-            a.position[axis] += delta * (mb / (ma + mb));
+            a.position[axis] += delta * crate::binding::switch_fraction(here, peer, axis);
         }
         self.contacts.insert(
             a.id,
