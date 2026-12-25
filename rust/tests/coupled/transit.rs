@@ -534,7 +534,7 @@ fn serial_order_retains_two_directed_records_per_passage_and_excludes_residents(
             let fields: Vec<_> = tx.split_whitespace().collect();
             assert_eq!(fields.len(), 15);
             assert_eq!(fields[2], "4");
-            for (i, field) in fields[3..].chunks_exact(3).enumerate() {
+            for (i, field) in fields[3..].as_chunks::<3>().0.iter().enumerate() {
                 let (name, radius) = if i < 2 { ("x", 1.) } else { ("q", 0.7) };
                 assert_eq!(field[..2], [name; 2]);
                 assert_eq!(field[2].parse::<f64>().unwrap(), radius);

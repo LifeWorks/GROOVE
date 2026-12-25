@@ -1533,11 +1533,11 @@ pub(super) fn import<'a, 'b>(
         {
             return Err("mismatched TX1 compartment metadata".into());
         }
-        for (fields, transfer) in records.chunks_exact(6).zip(&c.transfers) {
+        for (fields, transfer) in records.as_chunks::<6>().0.iter().zip(&c.transfers) {
             let name = model.templates[transfer.kinds[0]].sites[transfer.site]
                 .name
                 .as_str();
-            for direction in fields.chunks_exact(3) {
+            for direction in fields.as_chunks::<3>().0 {
                 if direction[..2] != [name; 2] || finite(direction[2])? != transfer.contact {
                     return Err("mismatched TX1 compartment metadata".into());
                 }
