@@ -187,8 +187,10 @@ preserves all three previous differences on the same review code.
 322 outcomes and 453 tables, including 16 nonzero controls and #208.
 The [fourth common revision](reports/9js/protocol.md) pins 355 jobs
 and 506 tables at `57a03f8`. Use 337873 for preparation and 337879
-for the 9jc replay. Track #246 interruptions separately. Keep all
-original physical columns and both performance summaries. Retain
+for the 9jc replay. [341593 and 341644](reports/9js/README.md)
+verified all tables and outcomes. Retain 16 nonzero controls, the
+single failed interval from #208, seven interrupted attempts for #246
+and #247, all physical columns and both performance summaries. Retain
 [9jv](reports/9jv/README.md) and the [isolated ordering trial](reports/9jw/protocol.md)
 for #164. The [tracked order](reports/9jx/README.md) at `c242304`
 matches the trial in all 16 comparisons. Keep the original untagged
@@ -203,10 +205,10 @@ for the verified #308 release correction. Retain the single-source
 and implicit controls and [9kd](reports/9kd/README.md) on the next
 common revision. [9kf](reports/9kf/README.md) introduces sources and
 losses to fixed systems, including the #309 correction. Retain the
-[distributed prefixes](reports/9kg/protocol.md) and proceed to
+[504 distributed segments](reports/9kg/README.md) and proceed to
 [additions after births](reports/9kh/protocol.md). Continue the
-original four #222 histories. The [second snapshot](reports/9jq/second/README.md)
-covers 111 new indices including the 54 from the first one.
+original four #222 histories. The [third snapshot](reports/9jq/third/README.md)
+covers 172 new indices including the 111 from the second one.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

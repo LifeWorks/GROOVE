@@ -6810,3 +6810,14 @@ qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURN
 The [MPI protocol](reports/9kg/protocol.md) uses a fixed two-template
 parent. The new addition file introduces C and the population declarations.
 Check the first output with all three types before any physical step.
+
+For a standalone replay of [the six cuts per case](reports/9kg/README.md)
+use the archived driver. The initial capture relied on producer files.
+The replay below uses the copy in Git.
+
+```sh
+cmp rust/reports/9kg/summary.tsv rust/reports/9kg/review/summary.tsv
+REVISION=3822f901672272ba80b310f2129b07de9c40e0df
+DRIVER=e9fa9051bed61854fd9db5b60dc9321a3350eeee
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,MANY_SOURCES=1,ADDED_SOURCES=1,MANY_REPLAY=1 rust/pbs/domain_assemblies.pbs
+```

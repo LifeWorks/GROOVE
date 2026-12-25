@@ -297,6 +297,17 @@ tail target/pbs/336508.bcm11/job.log
 用 `git log -1 --format=%H`、`git status --short --branch` 和 `qstat -u fengs` 更新本节状态，
 继续 [9kh](reports/9kh/protocol.md)。保留所有早期失败判定。
 
+23:00 CST，第四轮同版回归已结束，归档见 `6061a5ba`。用
+`python3 -B rust/tools/round_review.py 9js --ledger` 核对 355 项，
+[341644](reports/9js/README.md) 已按文末命令由 Git 重放，禁止重置 #208 等判定。
+[9jq 第三份快照](reports/9jq/third/README.md) 已保存 172 行，提交 `6805142a`。
+核对 336508 是否已有终态，后续原始数据保存到新目录。
+[9kg](reports/9kg/review/queue.tsv) 的 341358 已完成 504 段，341626 已保存 144 个分片切点，
+从 `e9fa9051` 核对 341659 的重放结果。9kh 的首个实现为 `c0496c60`，
+保留 341783 的 [#310](https://github.com/LifeWorks/GROOVE/issues/310)，接着查
+[341833](reports/9kh/protocol.md) 在 `ad55d3a4` 的结果。第五轮按前一轮 21:43 CST 的
+首次提交时间起算，先登记修订后的比较表和基准，使用新的冻结版本。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
