@@ -8982,6 +8982,55 @@ mod bulk_population {
     }
 
     #[test]
+    fn stateless_two_site_birth_follows_release() {
+        let tmp = stateless_two_site("0 -> A(q,c)\n rate = 0.2", false);
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut run =
+            Simulation::with_coordinates(&model, 832, "tests/fixtures/sites/homoTrimer-cycle.txt")
+                .unwrap();
+        run.step().unwrap();
+        assert_eq!((run.population(), run.links().count()), (3, 1));
+        run.step().unwrap();
+        // C++ 316507 draws the dimer release before the three births.
+        assert_eq!((run.population(), run.links().count()), (6, 0));
+    }
+
+    #[test]
+    fn stateless_two_site_removal_uses_the_released_monomer_order() {
+        let tmp = stateless_two_site("A(c,q) -> 0\n rate = 2e5", false);
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut run =
+            Simulation::with_coordinates(&model, 123, "tests/fixtures/sites/homoTrimer-cycle.txt")
+                .unwrap();
+        run.run_to(6, tmp.0.join("before")).unwrap();
+        assert_eq!((run.population(), run.links().count()), (2, 0));
+        let mut resumed = Simulation::restore(&model, tmp.0.join("before/restart.rsdat")).unwrap();
+        for sim in [&mut run, &mut resumed] {
+            for _ in 6..10 {
+                sim.step().unwrap();
+            }
+        }
+        assert_eq!(run.snapshot(), resumed.snapshot());
+        assert_eq!(run.population(), 1);
+        run.run_to(10, tmp.0.join("end")).unwrap();
+        let xyz = fs::read_to_string(tmp.0.join("end/final_coords.xyz")).unwrap();
+        assert_eq!(
+            xyz.lines()
+                .nth(2)
+                .unwrap()
+                .split_whitespace()
+                .collect::<Vec<_>>(),
+            ["A", "-1.698798", "6.228740", "4.310384"],
+        );
+    }
+
+    #[test]
     fn stateless_two_site_population_requires_complete_distinct_free_sites() {
         for bad in ["c", "q", "c,c", "q,q", "c,x", "c!1,q", "c~U,q", "c,q,x"] {
             for expression in [format!("0 -> A({bad})"), format!("A({bad}) -> 0")] {
