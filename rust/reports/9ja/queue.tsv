@@ -1,3 +1,4 @@
 job	test	queue	script	variables
 335855	serial_ci	zeke	rust/pbs/serial_ci.pbs	REVISION=69c7067060d3d6ba19d08d7f7d35c3b431e0cecc
 335856	functional	zeke	rust/pbs/functional.pbs	REVISION=69c7067060d3d6ba19d08d7f7d35c3b431e0cecc
+335858	conditions	zeke	rust/pbs/site_switch.pbs	REVISION=69c7067060d3d6ba19d08d7f7d35c3b431e0cecc,DRIVER=0ccf6e5af9e0318d819412b100fa916e1089eead,REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=conditional_release

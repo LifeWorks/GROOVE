@@ -121,8 +121,11 @@ the same population changes and an immediate save after reopening a
 contact. [9iy](reports/9iy/README.md) checks whole-body turnover with
 a catalytic switch on either binding endpoint. [9iz](reports/9iz/README.md)
 fixes two-site RX1 recovery (#287). Preserve the standard and diagnostic
-comparisons separately. Next cover coupled conditional rates with
-multiple binding partners.
+comparisons separately. [9ja](reports/9ja/README.md) verifies
+shared catalytic release on conditional rates with two partners.
+[9jb](reports/9jb/README.md) switches the auxiliary site during a
+bond, then changes the release rate and the spatial grid. Extend the
+single-template turnover check to catalytic release on spatial owners.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.

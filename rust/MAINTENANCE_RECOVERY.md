@@ -144,6 +144,14 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 335805 在 19:19 CST 为 322/352，接续前从 PBS 读取终态和实际数据。
 下一轮回归应保留 9ir 的结果及原有参照。
 
+19:31 CST，[9ja](reports/9ja/README.md) 与 [9jb](reports/9jb/README.md)
+的求解器均为 `69c7067060d3d6ba19d08d7f7d35c3b431e0cecc`。335858
+已通过[串行交换](TESTING.md#conditional-catalytic-release)。335862 与
+335866 已通过[分区重放](TESTING.md#distributed-conditional-release)。
+从仓库恢复不需要 335862 的工作目录。接续 9jc 同版回归，保留 9ir
+全部判定，加入 9is 分布式测时、9iu 分区及 9iv–9jb 的新控制。
+335805 仍需等终态。先读进度和回执。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

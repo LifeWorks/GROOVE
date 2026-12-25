@@ -6459,3 +6459,41 @@ qsub -q "$QUEUE" -v REVISION="$rev",REFERENCE_JOB=317429.bcm11,ISOLATED=1 rust/p
 qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/turnover_bridge.pbs
 python3 -B rust/reports/9iz/check.py | diff -u rust/reports/9iz/summary.tsv -
 ```
+
+### Conditional catalytic release
+
+[9ja](reports/9ja/README.md) uses a distinct choice of active partner
+for each auxiliary state and a second schedule where both can bind.
+Run from the repository root after selecting a free queue.
+
+```bash
+REVISION=69c7067060d3d6ba19d08d7f7d35c3b431e0cecc
+DRIVER=0ccf6e5af9e0318d819412b100fa916e1089eead
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/serial_ci.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION" rust/pbs/functional.pbs
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11,SUITE=conditional_release rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ja/check.py | diff -u rust/reports/9ja/summary.tsv -
+```
+
+Verify the new job's `conditional_release.tsv` against the archived
+table. Each row records the active site's history, the cut, fresh
+comparisons, three continuation directions and all five counter checks.
+
+### Distributed conditional release
+
+[9jb](reports/9jb/README.md) includes the step-3 manifests and rank
+files. Select a queue with four free cores for each submission.
+
+```bash
+REVISION=69c7067060d3d6ba19d08d7f7d35c3b431e0cecc
+DRIVER=51e85be30fc11cf035146cde16a1705de0bc90ef
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_CONDITIONS=1 rust/pbs/domain_assemblies.pbs
+DRIVER=97fc02c566f0d3c1063ed834fa886725c8fd27cc
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REGION_CONDITIONS=1,CONDITIONS_REPLAY=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9jb/check.py | diff -u rust/reports/9jb/summary.tsv -
+```
+
+Compare `conditional_domains.tsv` from the first job and `summary.tsv`
+from the second job to the respective committed tables. The second job
+also needs to report 12 cross-owner joins, 12 resumed releases and
+all 168 physical digests.
