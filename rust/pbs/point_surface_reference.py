@@ -4,6 +4,7 @@ import gzip
 import itertools
 import re
 import subprocess
+import sys
 import tarfile
 
 from point_mixed_reference import ARCHIVE, ROOT, CONTROL, add
@@ -43,7 +44,7 @@ def prepare(src, folder, face, kind, seed):
     (folder/"initial.txt").write_text("".join(lines))
 
 
-def capture(src, dest, out, face, kind, seed):
+def capture(src, dest, out, face, kind, seed, seconds):
     case = f"box-{face}{kind}-{seed}"
     folder = ROOT/case
     folder.mkdir()
@@ -53,7 +54,7 @@ def capture(src, dest, out, face, kind, seed):
     with (folder/"run.log").open("w") as log:
         try:
             status = subprocess.run([CONTROL/"cpp", "-f", "parms.inp", "-c", "initial.txt", "-s", str(seed)],
-                                    cwd=folder, stdout=log, stderr=log, timeout=10).returncode
+                                    cwd=folder, stdout=log, stderr=log, timeout=seconds).returncode
         except subprocess.TimeoutExpired:
             status = "timeout"
     steps = 0
@@ -74,6 +75,12 @@ def capture(src, dest, out, face, kind, seed):
 
 
 def main():
+    faces, kinds, seconds = PLANES, KINDS, 10
+    if sys.argv[3] == "9su":
+        assert sys.argv[4] in KINDS
+        faces, kinds, seconds = ["sheet"], [sys.argv[4]], 240
+    else:
+        assert sys.argv[3] == "9st"
     with tarfile.open(ARCHIVE) as src, (ROOT/"archive.tsv").open("x") as records, \
             (ROOT/"status.tsv").open("x") as states, (ROOT/"surface.tar.gz").open("xb") as file, \
             gzip.GzipFile(fileobj=file, mode="wb", mtime=0) as z, tarfile.open(fileobj=z,mode="w|") as dest:
@@ -82,13 +89,13 @@ def main():
         jobs = csv.writer(states, delimiter="\t", lineterminator="\n")
         jobs.writerow(["case", "exit", "steps"])
         passed = 0
-        for face, kind, seed in itertools.product(PLANES, KINDS, range(1, 5)):
-            result = capture(src, dest, out, face, kind, seed)
+        for face, kind, seed in itertools.product(faces, kinds, range(1, 5)):
+            result = capture(src, dest, out, face, kind, seed, seconds)
             jobs.writerow(result)
             states.flush()
             records.flush()
             passed += int(result[1:] == (0, 10))
-    assert passed == 60, passed
+    assert passed == 4 * len(faces) * len(kinds), passed
 
 
 if __name__ == "__main__":
