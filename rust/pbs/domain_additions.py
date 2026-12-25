@@ -241,6 +241,7 @@ def decode(path,t,n,case,order,frame,starts,limit,stats,ids,active):
     counted='C' in order or 'A' in order
     observed=sum(p[1] for p in frame.values())
     recorded=0
+    histories={}
     seen=set()
     for rank in range(n):
         data=(folder/f'rank-{rank}.bin').read_bytes()
@@ -280,12 +281,15 @@ def decode(path,t,n,case,order,frame,starts,limit,stats,ids,active):
                 i=group[0]
                 assert m==1 and i<j and j in frame
                 assert r>0 and math.isfinite(w) and w>0
+                peer=src=0
                 if counted:
                     peer=read('Q')[0]
                     assert peer==frame[j][1]
                 if sourced:
                     src=read('Q')[0]
                     stats['sourced']+=int(src!=0)
+                assert (i,j) not in histories, (path,t,i,j)
+                histories[i,j]=(r,w,peer,src)
                 stats['history']+=1
                 stats['new_peer']+=int(bool(starts) and j>=starts[0])
         assert pos==len(data)
@@ -294,6 +298,7 @@ def decode(path,t,n,case,order,frame,starts,limit,stats,ids,active):
     # Eight appended C points start in Q. State labels accumulate
     # signed changes since their insertion, independent of initial Q.
     assert recorded==observed-8*int('C' in order),(recorded,observed)
+    return (model, extra[0] if version>=5 else None, histories)
 
 
 def changes(t,old,now,table,order,stats):
@@ -344,10 +349,10 @@ if shape:
         keys+=['separate','mixed_frames']
 
 
-def inspect(root,reader,case,seed,layout,traces,ids):
+def inspect(root,reader,case,seed,layout,traces,ids,cache=True):
     name,_,n,_,source,start,last,_,active=layout
     path=root/name
-    data,digest=frames(path,reader,n,start,last)
+    data,digest=frames(path,reader,n,start,last,cache=cache)
     stats=Counter()
     starts=[]
     limit=len(names(case,0))
@@ -355,7 +360,7 @@ def inspect(root,reader,case,seed,layout,traces,ids):
     order=names(case,batches)
     table=rules(case,batches,case=='disabled' and 'last' in active)
     if source!='-':
-        old,limit,prefix=traces[source][start]
+        old,limit,prefix,_=traces[source][start]
         starts=list(prefix)
         for batch in range(len(starts)+1,batches+1):
             starts.append(limit)
@@ -391,7 +396,6 @@ def inspect(root,reader,case,seed,layout,traces,ids):
                 limit+=len(births)
             else:
                 assert frame.keys()==old.keys()
-        traces[name][t]=frame,limit,tuple(starts)
         fields,labels=expected(frame,table,order)
         stamp,*values=rows[t-start+1]
         assert clock(stamp)==t and list(map(int,values))==fields,(case,name,t,values,fields)
@@ -399,28 +403,39 @@ def inspect(root,reader,case,seed,layout,traces,ids):
             observations.append(['Time (s)',*sorted(labels)])
         if t or len(labels)==1:
             observations.append([stamp,*(str(labels[k]) for k in sorted(labels))])
+        history=None
         if t>start or t==last:
-            decode(path,t,n,case,order,frame,starts,limit,stats,ids,active)
+            history=decode(path,t,n,case,order,frame,starts,limit,stats,ids,active)
+        traces[name][t]=frame,limit,tuple(starts),history
     assert observations==tables(obs.decode()), (case,name,observations,tables(obs.decode()))
     assert events.decode().splitlines()==log,(case,name,events,log)
     for file,raw in [('counts.dat',counts),('observables.dat',obs),('changes.dat',events)]:
-        (path/file).write_bytes(raw)
+        if cache:
+            (path/file).write_bytes(raw)
+        else:
+            assert (path/file).read_bytes()==raw,(path,file)
     return [case,seed,name,n,start,last,*(stats[k] for k in keys),digest,sha(counts),sha(obs),sha(events)]
 
 
-def check(root,reader):
+def check(root,reader,output=None):
     rows=[]
     for case in cases:
         ids={}
         for seed in seeds:
             traces={}
             for layout in layouts:
-                rows.append(inspect(root/case/str(seed),reader,case,seed,layout,traces,ids))
+                rows.append(inspect(root/case/str(seed),reader,case,seed,layout,traces,ids,cache=output is None))
             for left,right in peers.items():
                 for t,data in traces[left].items():
-                    assert data==traces[right][t],(case,seed,left,right,t)
+                    other=traces[right][t]
+                    assert data[:3]==other[:3],(case,seed,left,right,t)
+                    # A restarted segment reprints its initial frame but
+                    # need not write a new checkpoint at that step.
+                    if data[3] is not None:
+                        assert other[3] is not None
+                        assert data[3]==other[3],('encounter history differs',case,seed,left,right,t)
             print(case,seed,'ok',flush=True)
-    with (root/'additions.tsv').open('w') as f:
+    with ((output or root)/'additions.tsv').open('w') as f:
         writer=csv.writer(f,delimiter='\t',lineterminator='\n')
         writer.writerow(['variant','seed','case','ranks','first','last',*keys,
                          'frames_sha256','counts_sha256','observations_sha256','changes_sha256'])

@@ -1,0 +1,52 @@
+#!/bin/bash
+#PBS -N groove-addrev
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+pbs="$PWD/target/pbs"
+run="$pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Review $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/{review_additions.pbs,domain_additions.py,domain_states.py,domain_coupled.py,domain_constraints.py} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
+for pair in old:335558 box:335550 sphere:335616 flat:335618 combined:335620 axial:335623 axial_bulk:335625;do
+    geometry=${pair%:*}
+    job=${pair#*:}
+    root="$pbs/$job.bcm11"
+    unset SPHERE CONSTRAINT
+    case $geometry in
+        old|sphere) export SPHERE=1 ;;
+        box) ;;
+        *) export CONSTRAINT="$geometry" ;;
+    esac
+    echo "Reviewing $job $geometry"
+    [ "$(tail -1 "$root/job.log")" = "exit=0" ]
+    mkdir "$run/$geometry"
+    status=0
+    python3 -Bu rust/pbs/domain_additions.py check "$root" "$root/cargo/debug/nerdss-data" \
+        "$run/$geometry" >"$run/$geometry.log" 2>&1 || status=$?
+    if [[ "$geometry" == old ]]; then
+        [[ $status == 1 ]]
+        grep -F 'AssertionError:' "$run/$geometry.log" |grep -F 'encounter history differs'
+    else
+        if (( status )); then tail -20 "$run/$geometry.log";exit "$status";fi
+        cmp "$root/additions.tsv" "$run/$geometry/additions.tsv"
+        wc -l "$run/$geometry/additions.tsv"
+    fi
+done
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
