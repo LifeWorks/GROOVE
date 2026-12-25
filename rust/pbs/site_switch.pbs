@@ -133,6 +133,7 @@ case "${SUITE:-sites}" in
     state_population) driver=state_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/state_population.py);;
     wide_origin) driver=wide_origin; inputs=(rust/pbs/wide_origin.py);;
     wide_population) driver=wide_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_population}.py);;
+    coupled_turnover) driver=coupled_turnover; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover}.py rust/reports/9iy/protocol.md);;
     population_rates) driver=population_rates; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,population_rates}.py);;
     catalytic_rates)
         driver=catalytic_rates
@@ -173,7 +174,7 @@ case "${SUITE:-sites}" in
     *) exit 2;;
 esac
 if [[ (${SPHERE:-0} == 1 && $driver == point_add) ||
-      (${BODY_VOLUME:-box} == sphere && $driver == wide_population) ]]; then
+      (${BODY_VOLUME:-box} == sphere && ( $driver == wide_population || $driver == coupled_turnover )) ]]; then
     [[ ${STATE_REFERENCE:-0} == 0 ]]
     sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
     grep -qx 'exit=0' "$sphere/job.log"
