@@ -1,0 +1,31 @@
+Review 5e3d31922cae18876d7c8485b7d4d9940bffdc62 9pa replay
+n048
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.263s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+c8784b2ac791112439c9d98d45d93a3d12d8a158 495 planned jobs
+Delta archive 12894497 bytes
+tmpvasfm0b6 1765 files, 1372 unique, 784 tables, 173401044 table bytes, 28286869 archive bytes
+Review 348678 9lh_directions ['tests'] tests 15 13
+495 finished, 784 tables, 1 changed outcomes, 16 nonzero receipts
+394 new or updated tables, 24 different from 9ig
+1 interrupted launches, 3 artifacts, 1 partial tables
+Reactive profiles reproduced
+348660 rigid profile verified, 4 raw tables, 12 series
+348720 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+Review changed results: ['9lh_directions']
+exit=1

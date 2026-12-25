@@ -7,3 +7,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 349187	eleventh	F	zeke	0	00:20:00	00:00:05	1	Fri Dec 25 08:48:57 2026	Fri Dec 25 08:49:06 2026
 349231	twelfth	F	craven	0	00:20:00	00:00:08	1	Fri Dec 25 08:54:11 2026	Fri Dec 25 08:54:24 2026
 349236	complete	F	zeke	1	00:20:00	00:00:12	1	Fri Dec 25 08:56:38 2026	Fri Dec 25 08:56:55 2026
+349237	replay	F	capybara	1	00:20:00	00:00:12	1	Fri Dec 25 08:59:05 2026	Fri Dec 25 08:59:21 2026
