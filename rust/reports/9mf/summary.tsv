@@ -1,0 +1,7 @@
+shape	mode	histories	native	sa1	returns	ended
+box	advance	48	144	144	96	0
+box	reuse	48	144	144	96	96
+box	current	48	144	144	96	96
+sphere	advance	48	144	144	96	0
+sphere	reuse	48	144	144	96	96
+sphere	current	48	144	144	96	96

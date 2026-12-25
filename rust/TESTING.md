@@ -7358,3 +7358,20 @@ qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
 qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
 qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,$ref,SUITE=surface_recorded,BATCH_SHAPE=$shape rust/pbs/site_switch.pbs
 ```
+
+## Ending a serial placement comparison
+
+The [9mf controls](reports/9mf/README.md) include rate identities
+on both sides of an addition. Choose a queue for each launch.
+
+```bash
+solver=b3075d2320eaf6759285ddfbd5be67446a2a381b
+driver=94929ec4fbad7412a9ac04058ed947c138d11d1c
+ref=REFERENCE_JOB=316507.bcm11,SPHERE_JOB=311745.bcm11
+qsub -q "$Q" -v REVISION=$solver,SURFACE_BATCHES=1 rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,$ref,SUITE=surface_batches,BATCH_FINISH=1,BATCH_SHAPE=box rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,$ref,SUITE=surface_batches,BATCH_FINISH=1,BATCH_SHAPE=sphere rust/pbs/site_switch.pbs
+python3 -B rust/reports/9mf/check.py | diff -u rust/reports/9mf/summary.tsv -
+```

@@ -364,8 +364,10 @@ in one file and fixes #348. Update the sequence and exchange references
 only for the three explained seed-832 rows. [9mc](reports/9mc/README.md)
 keeps the two #349 diagnostic exits. [9md](reports/9md/README.md)
 records #350 and #352. Replay [9me](reports/9me/README.md) on all
-available original inputs with the matching reader policy. Next verify
-the explicit end of diagnostic draws on a plain serial continuation.
+available original inputs with the matching reader policy. [9mf](reports/9mf/README.md)
+verifies 384 changes of mode and 576 plain C++ returns under #349.
+Retain those controls when extending I04 and R07 to multiple terminal
+states on an explicit plane.
 
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.

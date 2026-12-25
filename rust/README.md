@@ -1162,6 +1162,17 @@ through placement. Repeat the selected flag for continuation. The
 [batch comparison](reports/9mc/README.md) distinguishes the extra
 motion draws of an active diagnostic from a plain C++ reload.
 
+To [resume ordinary motion](reports/9mf/README.md) from a diagnostic
+file, supply the original placement option and `--finish-serial-add`
+once. This applies any remaining files before switching modes. Then
+omit both options on later restarts. Keep the neighbor policy unchanged.
+
+```bash
+"$exe" -f "$work/base.inp" -r "$work/first/restart.rsdat" -a "$work/add.inp" --serial-add-current --until 14 --out "$work/diagnostic"
+"$exe" -f "$work/base.inp" -r "$work/diagnostic/restart.rsdat" -a "$work/add.inp" --serial-add-current --finish-serial-add --until 16 --out "$work/plain"
+"$exe" -f "$work/base.inp" -r "$work/plain/restart.rsdat" -a "$work/add.inp" --out "$work/continued"
+```
+
 ### Adding rods in a sphere
 
 Use the same commands with a matched pair from `sample_inputs/testAdd/sphere` or its subdirectory `1`. For a short native example run the following after a debug build.
