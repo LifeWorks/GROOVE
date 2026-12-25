@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+356360	forward	capybara	n049	120	select=1:ncpus=2:mem=5gb
+356367	reverse	capybara	n050	124	select=1:ncpus=2:mem=5gb
+356523	before	capybara	n051	124	select=1:ncpus=2:mem=5gb

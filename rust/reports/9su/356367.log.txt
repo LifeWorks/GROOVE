@@ -1,0 +1,12 @@
+Testing 9c8159cb0390d8832c68cb076cb32e69542ca64c
+Driver d2ea72646f11b92ea018f74bf536aa8ace1d4eca
+n050
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/sphere-cpp: OK
+Protocol 9su
+box-sheetreverse-1 0 10
+box-sheetreverse-2 0 10
+box-sheetreverse-3 0 10
+box-sheetreverse-4 0 10
+exit=0
