@@ -58,7 +58,8 @@ def model(name):
     return folder, int(re.search(r"nItr\s*=\s*(\d+)", source, re.I)[1]) - 1
 
 
-def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hierarchical=False, seed=123):
+def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hierarchical=False, seed=123,
+        origin=None):
     n = int(shape[0]) * int(shape[2]) * int(shape[4])
     dest = folder / label
     program = exe / ("nerdss-rs-mpi" if threads == 1 else "nerdss-rs-hybrid")
@@ -67,7 +68,10 @@ def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hiera
                "-x", "RAYON_NUM_THREADS", program, "-f", folder / "model.inp",
                "--rank-output", "--profile-exchange", "--distributed", shape,
                "--until", str(stop), "--out", dest]
-    if resume:
+    if origin:
+        assert not resume and not edits
+        command.extend(["-s", str(seed), *origin])
+    elif resume:
         command.extend(["-r", folder / resume / f"restart-{start}" / "manifest"])
         for edit in edits:
             command.extend(["-a", folder / (edit+".inp")])
