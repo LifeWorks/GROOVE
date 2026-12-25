@@ -49,7 +49,10 @@ def setup(target, mode, sphere):
         text = (templates/f"hetTrimer/{name}.mol").read_text()
         text = text.replace("countTransition = true", "countTransition = false")
         if name == tag:
-            text += "\n"+"\n".join(check.extras[:target+1])+"\n"
+            lines = text.splitlines()
+            at = next(i+1 for i, line in enumerate(lines) if line.startswith(tag.lower()+"2 "))
+            lines[at:at] = check.extras[:target+1]
+            text = "\n".join(lines)+"\n"
             if mode == "state":
                 text += f"state = {active}~U~P\n"
                 names[-1] += "~P"

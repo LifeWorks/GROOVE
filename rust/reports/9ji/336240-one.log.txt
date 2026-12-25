@@ -1,0 +1,9 @@
+nerdss-rs-mpi: rank 0: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/A_birth_box/A.mol: line 27: put x in the COM block before other fields
+--------------------------------------------------------------------------
+MPI_ABORT was invoked on rank 0 in communicator MPI_COMM_WORLD
+with errorcode 1.
+
+NOTE: invoking MPI_ABORT causes Open MPI to kill all MPI processes.
+You may or may not see output from other processes, depending on
+exactly when Open MPI kills them.
+--------------------------------------------------------------------------
