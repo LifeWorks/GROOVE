@@ -103,7 +103,7 @@ case "${SUITE:-sites}" in
         [[ $PLANE_EDIT == slow || $PLANE_EDIT == stop ]]
         driver=cascade_audit
         inputs=(rust/pbs/{explicit_rates,plane_catalysts,plane_multi,plane_cascade,cascade_audit}.py
-            rust/reports/9mo/{receipts,"$PLANE_EDIT"}.tsv rust/reports/9mp/protocol.md)
+            rust/reports/9mo/{receipts,"$PLANE_EDIT","${PLANE_EDIT}_steps"}.tsv rust/reports/9mp/protocol.md)
         if [[ -z ${CASCADE_SOURCE:-} ]]; then inputs+=("rust/reports/9mp/reference/$PLANE_EDIT.zip"); fi;;
     plane_cascade)
         driver=plane_cascade

@@ -61,6 +61,11 @@ def measure(first, label, seed, gap, steps):
     lift = prepare_cascade(folder, first, label, seed, gap)
     history = run(44, name, seed, (folder, lift))
     ref = second_import(folder) if not history[7].startswith("exit-") else "unavailable"
+    previous = record_steps(folder, first, label, seed, gap, steps)
+    return [*history, ref, previous]
+
+
+def record_steps(folder, first, label, seed, gap, steps):
     copies, observed = [rows(folder/"direct", file) for file in outputs[:2]]
     assert len(copies) == len(observed) == 11
     assert copies[0][1:4] == ["pip2(head~U)", "pip2(head~P)", "pip2(head~Q)"]
@@ -76,7 +81,7 @@ def measure(first, label, seed, gap, steps):
         a, b = int(values["pip2P"]), int(values.get("otherP", 0))
         assert a == syn + alt * (label == "shared") and b == alt * (label == "distinct")
         steps.writerow([first, label, seed, gap, stop, t, p, q, done, a, b])
-    return [*history, ref, previous]
+    return previous
 
 
 if __name__ == "__main__":

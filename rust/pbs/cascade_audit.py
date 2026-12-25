@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from explicit_rates import outputs, root, run, stop
-from plane_cascade import second_import
+from plane_cascade import record_steps, second_import
 
 REPORT = Path("rust/reports")
 BASE = REPORT / "9mo"
@@ -91,7 +91,10 @@ if __name__ == "__main__":
     with (BASE/(stop+".tsv")).open() as f:
         table = list(csv.DictReader(f, delimiter="\t"))
     extract(table)
-    with (root/"audit.tsv").open("w") as f, (root/"runs.tsv").open("w") as g:
+    steps_file = root/"cascade_steps.tsv"
+    with (root/"audit.tsv").open("w") as f, (root/"runs.tsv").open("w") as g, steps_file.open("w") as h:
+        steps = csv.writer(h, delimiter="\t", lineterminator="\n")
+        steps.writerow(KEYS + "step P Q second pip2P otherP".split())
         audit = csv.writer(f, delimiter="\t", lineterminator="\n")
         runs = csv.writer(g, delimiter="\t", lineterminator="\n")
         audit.writerow(KEYS + ("cut counts observables xyz last rng different max_nm exact_mt mt "
@@ -103,9 +106,12 @@ if __name__ == "__main__":
             result = run(44, name(row), row["seed"], (folder, float(row["floor_lift_nm"])),
                          recorded=lambda _: None)
             other = second_import(folder)
-            runs.writerow([*key, *result, other, row["second"]])
+            second = record_steps(folder, *key[:4], steps)
+            runs.writerow([*key, *result, other, second])
             print(*key, *result[7:10], other, flush=True)
             for cut in (1, 2):
                 audit.writerow([*key, *measure(folder, cut)])
             f.flush()
             g.flush()
+            h.flush()
+    assert steps_file.read_bytes() == (BASE/(stop+"_steps.tsv")).read_bytes()
