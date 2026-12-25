@@ -375,6 +375,14 @@ The 433 jobs and 633 comparisons include the earlier 408 jobs.
 Both preflight and the independent 9lf replay passed. Compare
 231 intervals including #208, and pin subsequent changes separately.
 
+[9mh](reports/9mh/README.md) and [9mi](reports/9mi/README.md) add a
+second terminal state to the explicit plane. Retain both target columns
+and shared, silent and mixed bond observations. Include serial and MPI
+tables under both edits in the following common regression. The
+[joint assignment check](reports/9mj/README.md) covers #354 and the
+fixture correction #355. Track #356 with a separate comparison of
+[plane-first input](reports/9ml/protocol.md). Keep 9mg pinned.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

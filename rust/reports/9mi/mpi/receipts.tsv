@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+347444	slow	F	craven	0	00:25:00	00:02:43	4	Fri Dec 25 03:35:35 2026	Fri Dec 25 03:38:23 2026
+347445	stop	F	craven	0	00:25:00	00:02:49	4	Fri Dec 25 03:35:42 2026	Fri Dec 25 03:38:36 2026
+347446	control	F	craven	0	00:25:00	00:02:23	4	Fri Dec 25 03:35:48 2026	Fri Dec 25 03:38:15 2026

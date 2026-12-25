@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+347444	slow	craven	rust/pbs/domain_assemblies.pbs	REVISION=c42403da0c34bee076a868cd659ae75540c1614a,DRIVER=d23096c94e43b834e3f0339831c67f4b42e42fcf,REGION_PLANE=1,PLANE_EDIT=slow,PLANE_TARGETS=1
+347445	stop	craven	rust/pbs/domain_assemblies.pbs	REVISION=c42403da0c34bee076a868cd659ae75540c1614a,DRIVER=d23096c94e43b834e3f0339831c67f4b42e42fcf,REGION_PLANE=1,PLANE_EDIT=stop,PLANE_TARGETS=1
+347446	control	craven	rust/pbs/domain_assemblies.pbs	REVISION=c42403da0c34bee076a868cd659ae75540c1614a,DRIVER=d23096c94e43b834e3f0339831c67f4b42e42fcf,REGION_PLANE=1,PLANE_EDIT=slow

@@ -7375,3 +7375,26 @@ qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,$ref,SUITE=surface_batches,BATCH
 qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,$ref,SUITE=surface_batches,BATCH_FINISH=1,BATCH_SHAPE=sphere rust/pbs/site_switch.pbs
 python3 -B rust/reports/9mf/check.py | diff -u rust/reports/9mf/summary.tsv -
 ```
+
+### Distinct terminal states at an explicit plane
+
+Replay [9mh](reports/9mh/receipts.tsv), [9mi](reports/9mi/receipts.tsv)
+and [its MPI jobs](reports/9mi/mpi/receipts.tsv) from their queue.tsv
+records. Use the recorded REVISION and DRIVER and select a currently
+available queue. The serial comparison needs the successful unmodified
+316507 program. Use PLANE_TARGETS=1 for P and Q, omit it to replay the
+single-target control. With REGION_PLANE=1 the MPI driver uses the same
+seed 123 geometries as the serial case. The suffix check runs from
+step 5 on a different rank layout. The [offline replay](reports/9mi/check.py)
+needs only the committed tables.
+
+```sh
+python3 -B rust/reports/9mi/check.py | diff -u rust/reports/9mi/summary.tsv -
+```
+
+For [9mj](reports/9mj/README.md) use its ci/queue.tsv to exercise
+the corrected solver. Its parent directory keeps the two separate
+failures for #355 and #354. Serial CI includes the independent enumeration
+of the two-target assignment problem. The directed test creates two real
+contacts, checks a valid round trip, then moves a saved conversion onto
+a different label and requires the restart reader to reject the total.

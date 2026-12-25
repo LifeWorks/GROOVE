@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+347434	plane	F	craven	0	00:12:00	00:00:32	4	Fri Dec 25 03:33:46 2026	Fri Dec 25 03:34:24 2026
+347438	serial	F	craven	0	00:25:00	00:02:34	4	Fri Dec 25 03:34:41 2026	Fri Dec 25 03:37:19 2026
+347440	functional	F	zeke	0	00:25:00	00:02:06	4	Fri Dec 25 03:34:48 2026	Fri Dec 25 03:36:59 2026

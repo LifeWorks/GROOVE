@@ -519,6 +519,11 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 347430 和 347431 均通过，预定 03:44 CST 起提交其余作业。
 保留 9lf 最终结果。后续版本单独固定。
 
+03:42 CST [9mh 至 9mj](TESTING.md#distinct-terminal-states-at-an-explicit-plane)
+已核对多终态及 #354、#355。求解器 `53168a9df0ab9d4a2d454b54633d4746b50869b6`。
+9mk 的 347457 对应 #356。接续时核对 9mk/ci 的回执，继续
+[9ml](reports/9ml/protocol.md) 双向测试。9mg 仍独立按原版本排期。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

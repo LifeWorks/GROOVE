@@ -2165,6 +2165,14 @@ to combine counts, choose different names for separate counters or omit
 a label to count only the final particle states. If a bond uses the
 same name, its current occupancy contributes to that observable as well.
 
+The plane site can declare several terminal states, for example
+`state = head~U~P~Q`. One catalyst may specify
+`syn(pi) + pip2(head~U) -> syn(pi) + pip2(head~P)` and a second
+`alt(pi) + pip2(head~U) -> alt(pi) + pip2(head~Q)`.
+Use the same target in an edit to that reaction. Only the initial state
+can bind or convert. A point in P or Q stays there. Both products appear
+in the [copy table](reports/9mi/README.md) even with shared observables.
+
 With multiple catalysts, native checkpoints use the existing v44
 counter table around v19 or v49 whenever conversions have labels.
 The serial template stores all applicable conversion indices in
