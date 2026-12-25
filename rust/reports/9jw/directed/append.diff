@@ -1,0 +1,10 @@
+--- a/EXEs/serial_ids.hpp
++++ b/EXEs/serial_ids.hpp
+@@ -99,6 +99,7 @@
+     void removed() {
+         if (!enabled) return;
+         vacancies = Molecule::emptyMolList;
++        if (!independent) Molecule::emptyMolList.clear();
+         if (independent && !vacancies.empty()) {
+             std::vector<bool> gone(ids.size());
+             for (int slot : vacancies) gone.at(slot) = true;

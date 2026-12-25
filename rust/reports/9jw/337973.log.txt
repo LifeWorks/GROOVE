@@ -1,0 +1,172 @@
+Testing 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+Driver 96ed2d2def4691f020c99adb1deefdcb9c2ca1c1
+n100
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+--- a/EXEs/serial_ids.hpp
++++ b/EXEs/serial_ids.hpp
+@@ -99,6 +99,7 @@
+     void removed() {
+         if (!enabled) return;
+         vacancies = Molecule::emptyMolList;
++        if (!independent) Molecule::emptyMolList.clear();
+         if (independent && !vacancies.empty()) {
+             std::vector<bool> gone(ids.size());
+             for (int slot : vacancies) gone.at(slot) = true;
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337973.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.81s
+ca63a20afc18a3e66167a3281e234542db6140bd2f3aaba58bb5ec70d17607ff  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337973.bcm11/standard-cpp
+bc4b386c22e1b0164529a74049b85caf32a26b799cdfac6e9a90566aa392130e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337973.bcm11/reference/EXEs/nerdss.cpp
+51d499d59c2657b62dd1e3477a4a31abe23602c60d89d0b2cc57ba2966401af1  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337973.bcm11/reference/EXEs/serial_ids.hpp
+standard 2-c-birth-split-123
+standard 2-c-birth-split-17
+standard 2-c-birth-mixed-123
+standard 2-c-birth-mixed-17
+standard 2-c-loss-split-123
+standard 2-c-loss-split-17
+standard 2-c-loss-mixed-123
+standard 2-c-loss-mixed-17
+standard 2-c-both-split-123
+standard 2-c-both-split-17
+standard 2-c-both-mixed-123
+standard 2-c-both-mixed-17
+standard 2-q-birth-split-123
+standard 2-q-birth-split-17
+standard 2-q-birth-mixed-123
+standard 2-q-birth-mixed-17
+standard 2-q-loss-split-123
+standard 2-q-loss-split-17
+standard 2-q-loss-mixed-123
+standard 2-q-loss-mixed-17
+standard 2-q-both-split-123
+standard 2-q-both-split-17
+standard 2-q-both-mixed-123
+standard 2-q-both-mixed-17
+standard 4-c-birth-split-123
+standard 4-c-birth-split-17
+standard 4-c-birth-mixed-123
+standard 4-c-birth-mixed-17
+standard 4-c-loss-split-123
+standard 4-c-loss-split-17
+standard 4-c-loss-mixed-123
+standard 4-c-loss-mixed-17
+standard 4-c-both-split-123
+standard 4-c-both-split-17
+standard 4-c-both-mixed-123
+standard 4-c-both-mixed-17
+standard 4-q-birth-split-123
+standard 4-q-birth-split-17
+standard 4-q-birth-mixed-123
+standard 4-q-birth-mixed-17
+standard 4-q-loss-split-123
+standard 4-q-loss-split-17
+standard 4-q-loss-mixed-123
+standard 4-q-loss-mixed-17
+standard 4-q-both-split-123
+standard 4-q-both-split-17
+standard 4-q-both-mixed-123
+standard 4-q-both-mixed-17
+standard 7-c-birth-split-123
+standard 7-c-birth-split-17
+standard 7-c-birth-mixed-123
+standard 7-c-birth-mixed-17
+standard 7-c-loss-split-123
+standard 7-c-loss-split-17
+standard 7-c-loss-mixed-123
+standard 7-c-loss-mixed-17
+standard 7-c-both-split-123
+standard 7-c-both-split-17
+standard 7-c-both-mixed-123
+standard 7-c-both-mixed-17
+standard 7-q-birth-split-123
+standard 7-q-birth-split-17
+standard 7-q-birth-mixed-123
+standard 7-q-birth-mixed-17
+standard 7-q-loss-split-123
+standard 7-q-loss-split-17
+standard 7-q-loss-mixed-123
+standard 7-q-loss-mixed-17
+standard 7-q-both-split-123
+standard 7-q-both-split-17
+standard 7-q-both-mixed-123
+standard 7-q-both-mixed-17
+a053578807156e39a8f3f893dc2d339e05743321218f02e75035d386f4b07ee3  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337973.bcm11/diagnostic-cpp
+bc4b386c22e1b0164529a74049b85caf32a26b799cdfac6e9a90566aa392130e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337973.bcm11/reference/EXEs/nerdss.cpp
+51d499d59c2657b62dd1e3477a4a31abe23602c60d89d0b2cc57ba2966401af1  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/337973.bcm11/reference/EXEs/serial_ids.hpp
+diagnostic 2-c-birth-split-123
+diagnostic 2-c-birth-split-17
+diagnostic 2-c-birth-mixed-123
+diagnostic 2-c-birth-mixed-17
+diagnostic 2-c-loss-split-123
+diagnostic 2-c-loss-split-17
+diagnostic 2-c-loss-mixed-123
+diagnostic 2-c-loss-mixed-17
+diagnostic 2-c-both-split-123
+diagnostic 2-c-both-split-17
+diagnostic 2-c-both-mixed-123
+diagnostic 2-c-both-mixed-17
+diagnostic 2-q-birth-split-123
+diagnostic 2-q-birth-split-17
+diagnostic 2-q-birth-mixed-123
+diagnostic 2-q-birth-mixed-17
+diagnostic 2-q-loss-split-123
+diagnostic 2-q-loss-split-17
+diagnostic 2-q-loss-mixed-123
+diagnostic 2-q-loss-mixed-17
+diagnostic 2-q-both-split-123
+diagnostic 2-q-both-split-17
+diagnostic 2-q-both-mixed-123
+diagnostic 2-q-both-mixed-17
+diagnostic 4-c-birth-split-123
+diagnostic 4-c-birth-split-17
+diagnostic 4-c-birth-mixed-123
+diagnostic 4-c-birth-mixed-17
+diagnostic 4-c-loss-split-123
+diagnostic 4-c-loss-split-17
+diagnostic 4-c-loss-mixed-123
+diagnostic 4-c-loss-mixed-17
+diagnostic 4-c-both-split-123
+diagnostic 4-c-both-split-17
+diagnostic 4-c-both-mixed-123
+diagnostic 4-c-both-mixed-17
+diagnostic 4-q-birth-split-123
+diagnostic 4-q-birth-split-17
+diagnostic 4-q-birth-mixed-123
+diagnostic 4-q-birth-mixed-17
+diagnostic 4-q-loss-split-123
+diagnostic 4-q-loss-split-17
+diagnostic 4-q-loss-mixed-123
+diagnostic 4-q-loss-mixed-17
+diagnostic 4-q-both-split-123
+diagnostic 4-q-both-split-17
+diagnostic 4-q-both-mixed-123
+diagnostic 4-q-both-mixed-17
+diagnostic 7-c-birth-split-123
+diagnostic 7-c-birth-split-17
+diagnostic 7-c-birth-mixed-123
+diagnostic 7-c-birth-mixed-17
+diagnostic 7-c-loss-split-123
+diagnostic 7-c-loss-split-17
+diagnostic 7-c-loss-mixed-123
+diagnostic 7-c-loss-mixed-17
+diagnostic 7-c-both-split-123
+diagnostic 7-c-both-split-17
+diagnostic 7-c-both-mixed-123
+diagnostic 7-c-both-mixed-17
+diagnostic 7-q-birth-split-123
+diagnostic 7-q-birth-split-17
+diagnostic 7-q-birth-mixed-123
+diagnostic 7-q-birth-mixed-17
+diagnostic 7-q-loss-split-123
+diagnostic 7-q-loss-split-17
+diagnostic 7-q-loss-mixed-123
+diagnostic 7-q-loss-mixed-17
+diagnostic 7-q-both-split-123
+diagnostic 7-q-both-split-17
+diagnostic 7-q-both-mixed-123
+diagnostic 7-q-both-mixed-17
+exit=0

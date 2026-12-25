@@ -1,0 +1,112 @@
+Testing 57a03f8b7993091074a7b47917f00f1c3f0ea8a1
+Driver c345ffeed740bd896f6d0b458ae89a43d927565e
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337956.bcm11/standard-cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/337956.bcm11/diagnostic-cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/338301.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.46s
+standard 0-1-replace-1 5 5
+standard 0-1-replace-17 4 3
+standard 0-1-replace-123 5 3
+standard 0-1-replace-832 1 4
+standard 0-1-state-1 8 1
+standard 0-1-state-17 4 7
+standard 0-1-state-123 0 0
+standard 0-1-state-832 8 4
+standard 0-2-replace-1 4 0
+standard 0-2-replace-17 4 3
+standard 0-2-replace-123 5 3
+standard 0-2-replace-832 1 4
+standard 0-2-state-1 5 2
+standard 0-2-state-17 4 3
+standard 0-2-state-123 3 2
+standard 0-2-state-832 0 0
+standard 1-0-replace-1 4 2
+standard 1-0-replace-17 3 2
+standard 1-0-replace-123 0 0
+standard 1-0-replace-832 1 4
+standard 1-0-state-1 0 0
+standard 1-0-state-17 4 1
+standard 1-0-state-123 0 0
+standard 1-0-state-832 4 1
+standard 1-2-replace-1 4 2
+standard 1-2-replace-17 3 2
+standard 1-2-replace-123 3 3
+standard 1-2-replace-832 1 4
+standard 1-2-state-1 5 3
+standard 1-2-state-17 7 0
+standard 1-2-state-123 4 1
+standard 1-2-state-832 4 1
+standard 2-0-replace-1 6 2
+standard 2-0-replace-17 3 2
+standard 2-0-replace-123 0 0
+standard 2-0-replace-832 1 4
+standard 2-0-state-1 4 5
+standard 2-0-state-17 4 2
+standard 2-0-state-123 0 0
+standard 2-0-state-832 5 3
+standard 2-1-replace-1 3 1
+standard 2-1-replace-17 3 2
+standard 2-1-replace-123 0 0
+standard 2-1-replace-832 1 4
+standard 2-1-state-1 6 4
+standard 2-1-state-17 4 2
+standard 2-1-state-123 0 0
+standard 2-1-state-832 7 6
+diagnostic 0-1-replace-1 5 5
+diagnostic 0-1-replace-17 4 3
+diagnostic 0-1-replace-123 5 3
+diagnostic 0-1-replace-832 1 4
+diagnostic 0-1-state-1 8 1
+diagnostic 0-1-state-17 4 7
+diagnostic 0-1-state-123 0 0
+diagnostic 0-1-state-832 8 4
+diagnostic 0-2-replace-1 4 0
+diagnostic 0-2-replace-17 4 3
+diagnostic 0-2-replace-123 5 3
+diagnostic 0-2-replace-832 1 4
+diagnostic 0-2-state-1 5 2
+diagnostic 0-2-state-17 4 3
+diagnostic 0-2-state-123 3 2
+diagnostic 0-2-state-832 0 0
+diagnostic 1-0-replace-1 4 2
+diagnostic 1-0-replace-17 3 2
+diagnostic 1-0-replace-123 0 0
+diagnostic 1-0-replace-832 1 4
+diagnostic 1-0-state-1 0 0
+diagnostic 1-0-state-17 4 1
+diagnostic 1-0-state-123 0 0
+diagnostic 1-0-state-832 4 1
+diagnostic 1-2-replace-1 4 2
+diagnostic 1-2-replace-17 3 2
+diagnostic 1-2-replace-123 3 3
+diagnostic 1-2-replace-832 1 4
+diagnostic 1-2-state-1 5 3
+diagnostic 1-2-state-17 7 0
+diagnostic 1-2-state-123 4 1
+diagnostic 1-2-state-832 4 1
+diagnostic 2-0-replace-1 6 2
+diagnostic 2-0-replace-17 3 2
+diagnostic 2-0-replace-123 0 0
+diagnostic 2-0-replace-832 1 4
+diagnostic 2-0-state-1 4 5
+diagnostic 2-0-state-17 4 2
+diagnostic 2-0-state-123 0 0
+diagnostic 2-0-state-832 5 3
+diagnostic 2-1-replace-1 3 1
+diagnostic 2-1-replace-17 3 2
+diagnostic 2-1-replace-123 0 0
+diagnostic 2-1-replace-832 1 4
+diagnostic 2-1-state-1 6 4
+diagnostic 2-1-state-17 4 2
+diagnostic 2-1-state-123 0 0
+diagnostic 2-1-state-832 7 6
+Verified 2112 RX1/XYZ/PDB frames, 184854 centers and sites, 0 order corrections
+standard tagged gained 9 lost 0
+standard second gained 8 lost 0
+standard sixth gained 0 lost 0
+diagnostic tagged gained 19 lost 0
+diagnostic second gained 18 lost 0
+diagnostic sixth gained 2 lost 0
+exit=0

@@ -1,5 +1,5 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
 337956	directed	F	zeke	0	00:25:00	00:05:53	8	Thu Dec 24 21:44:38 2026	Thu Dec 24 21:50:37 2026
 337965	shared	F	craven	0	00:25:00	00:06:54	8	Thu Dec 24 21:44:44 2026	Thu Dec 24 21:51:43 2026
-337973	single	R	maggard	-	00:25:00	00:09:10	8	Thu Dec 24 21:44:53 2026	-
+337973	single	F	maggard	0	00:25:00	00:12:05	8	Thu Dec 24 21:44:53 2026	Thu Dec 24 21:57:02 2026
 338301	frames	F	zeke	0	00:12:00	00:02:10	2	Thu Dec 24 21:51:10 2026	Thu Dec 24 21:53:24 2026

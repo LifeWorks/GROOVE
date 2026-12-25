@@ -1,0 +1,9 @@
+group	control	cuts	markers	prior	trial	gained	lost
+directed	standard	96	576	40	48	8	0
+directed	diagnostic	96	576	76	96	20	0
+shared	standard	96	576	50	72	22	0
+shared	diagnostic	96	576	51	96	45	0
+single	standard	144	1080	48	48	0	0
+single	diagnostic	144	1080	144	144	0	0
+step_zero	standard	48	480	15	24	9	0
+step_zero	diagnostic	48	480	29	48	19	0
