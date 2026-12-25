@@ -265,17 +265,17 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 346065	9ic_planar_b	F	craven	0	00:25:00	00:01:58	4	Fri Dec 25 00:28:14 2026	Fri Dec 25 00:30:16 2026
 346073	site_switch_surface_rates_reference	F	zeke	0	00:30:00	00:01:22	2	Fri Dec 25 00:28:21 2026	Fri Dec 25 00:29:48 2026
 346081	9ic_planar_ab	F	maggard	0	00:25:00	00:02:04	4	Fri Dec 25 00:28:28 2026	Fri Dec 25 00:30:36 2026
-346089	site_switch_surface_contacts_group	R	craven	-	00:30:00	00:04:15	2	Fri Dec 25 00:28:34 2026	-
+346089	site_switch_surface_contacts_group	F	craven	1	00:30:00	00:10:20	2	Fri Dec 25 00:28:34 2026	Fri Dec 25 00:38:59 2026
 346095	9iq_control	F	craven	0	00:25:00	00:00:54	4	Fri Dec 25 00:28:40 2026	Fri Dec 25 00:29:36 2026
-346106	site_switch_surface_contacts_both	R	craven	-	00:30:00	00:04:00	2	Fri Dec 25 00:28:50 2026	-
+346106	site_switch_surface_contacts_both	F	craven	1	00:30:00	00:09:24	2	Fri Dec 25 00:28:50 2026	Fri Dec 25 00:38:17 2026
 346111	9il_immediate	F	craven	0	01:00:00	00:01:20	4	Fri Dec 25 00:28:56 2026	Fri Dec 25 00:30:20 2026
 346129	hybrid_nodes	F	craven	0	00:05:00	00:00:00	4	Fri Dec 25 00:29:13 2026	Fri Dec 25 00:29:26 2026
-346140	site_switch_surface_contacts_g2	R	zeke	-	00:30:00	00:03:21	2	Fri Dec 25 00:29:22 2026	-
+346140	site_switch_surface_contacts_g2	F	zeke	0	00:30:00	00:04:26	2	Fri Dec 25 00:29:22 2026	Fri Dec 25 00:33:53 2026
 346147	hybrid_scale	F	maggard	0	00:10:00	00:00:14	4	Fri Dec 25 00:29:29 2026	Fri Dec 25 00:29:48 2026
-346156	site_switch_surface_contacts_g3	R	zeke	-	00:30:00	00:03:06	2	Fri Dec 25 00:29:37 2026	-
-346162	9io_box	R	craven	-	00:25:00	00:03:05	4	Fri Dec 25 00:29:45 2026	-
+346156	site_switch_surface_contacts_g3	F	zeke	0	00:30:00	00:04:30	2	Fri Dec 25 00:29:37 2026	Fri Dec 25 00:34:12 2026
+346162	9io_box	F	craven	0	00:25:00	00:04:12	4	Fri Dec 25 00:29:45 2026	Fri Dec 25 00:34:02 2026
 346163	site_switch_surface_contacts_g4	F	zeke	1	00:30:00	00:03:02	2	Fri Dec 25 00:29:50 2026	Fri Dec 25 00:32:58 2026
-346164	9io_sphere	R	craven	-	00:25:00	00:02:52	4	Fri Dec 25 00:29:58 2026	-
+346164	9io_sphere	F	craven	0	00:25:00	00:04:11	4	Fri Dec 25 00:29:58 2026	Fri Dec 25 00:34:13 2026
 346165	site_switch_surface_prefix	F	zeke	1	00:30:00	00:01:02	2	Fri Dec 25 00:30:07 2026	Fri Dec 25 00:31:13 2026
 346167	9iq_replay	F	craven	0	00:25:00	00:00:34	4	Fri Dec 25 00:30:12 2026	Fri Dec 25 00:30:51 2026
 346176	site_switch_surface_prefix_reference	F	zeke	0	00:30:00	00:01:09	2	Fri Dec 25 00:30:19 2026	Fri Dec 25 00:31:32 2026
@@ -285,3 +285,56 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 346188	site_switch_surface_cluster_reference	F	zeke	0	00:30:00	00:00:45	2	Fri Dec 25 00:30:53 2026	Fri Dec 25 00:31:42 2026
 346195	9iv_component_clocks	F	craven	0	00:25:00	00:01:14	4	Fri Dec 25 00:31:00 2026	Fri Dec 25 00:32:18 2026
 346202	site_switch_surface_cycles_threshold	F	maggard	1	00:30:00	00:01:13	2	Fri Dec 25 00:31:05 2026	Fri Dec 25 00:32:22 2026
+346337	9iv_review_named	F	craven	0	00:25:00	00:00:38	4	Fri Dec 25 00:33:50 2026	Fri Dec 25 00:34:34 2026
+346346	site_switch_surface_timeline	F	zeke	1	00:30:00	00:01:11	2	Fri Dec 25 00:33:59 2026	Fri Dec 25 00:35:14 2026
+346354	9iw_mpi_turnover	F	craven	0	00:25:00	00:01:09	4	Fri Dec 25 00:34:05 2026	Fri Dec 25 00:35:18 2026
+346363	site_switch_surface_timeline_surface	F	zeke	1	00:30:00	00:01:06	2	Fri Dec 25 00:34:14 2026	Fri Dec 25 00:35:24 2026
+346371	9iw_review_archive	F	craven	1	00:25:00	00:00:31	4	Fri Dec 25 00:34:21 2026	Fri Dec 25 00:34:57 2026
+346375	site_switch_surface_timeline_center	F	zeke	1	00:30:00	00:01:06	2	Fri Dec 25 00:34:26 2026	Fri Dec 25 00:35:38 2026
+346382	9ix_rates	F	craven	0	00:25:00	00:01:29	4	Fri Dec 25 00:34:33 2026	Fri Dec 25 00:36:08 2026
+346391	site_switch_surface_timeline_both	F	zeke	0	00:30:00	00:01:11	2	Fri Dec 25 00:34:40 2026	Fri Dec 25 00:35:53 2026
+346397	9ix_review_archive	F	craven	1	00:25:00	00:00:30	4	Fri Dec 25 00:34:46 2026	Fri Dec 25 00:35:19 2026
+346405	site_switch_surface_capacity_small	F	zeke	0	00:30:00	00:00:28	2	Fri Dec 25 00:34:52 2026	Fri Dec 25 00:35:23 2026
+346414	9ji_merged	F	craven	0	00:25:00	00:02:02	4	Fri Dec 25 00:35:01 2026	Fri Dec 25 00:37:07 2026
+346420	site_switch_surface_capacity_single_small	F	craven	0	00:30:00	00:00:32	2	Fri Dec 25 00:35:08 2026	Fri Dec 25 00:35:45 2026
+346425	9ji_review_replay	F	craven	0	00:25:00	00:01:00	4	Fri Dec 25 00:35:15 2026	Fri Dec 25 00:36:18 2026
+346426	site_switch_surface_capacity_turnover	F	zeke	0	00:30:00	00:00:30	2	Fri Dec 25 00:35:20 2026	Fri Dec 25 00:35:53 2026
+346428	9jn_catalytic	F	craven	0	00:25:00	00:02:45	4	Fri Dec 25 00:35:30 2026	Fri Dec 25 00:38:18 2026
+346430	site_switch_surface_capacity_single_turnover	F	zeke	0	00:30:00	00:00:25	2	Fri Dec 25 00:35:35 2026	Fri Dec 25 00:36:02 2026
+346435	9jn_review_one	F	craven	1	00:25:00	00:00:32	4	Fri Dec 25 00:35:40 2026	Fri Dec 25 00:36:15 2026
+346447	site_switch_surface_capacity_placement	F	zeke	0	00:30:00	00:00:36	2	Fri Dec 25 00:35:50 2026	Fri Dec 25 00:36:30 2026
+346451	9jn_review_two	F	craven	1	00:25:00	00:00:32	4	Fri Dec 25 00:36:04 2026	Fri Dec 25 00:36:42 2026
+346452	site_switch_surface_capacity_single_placement	F	zeke	0	00:30:00	00:00:32	2	Fri Dec 25 00:36:12 2026	Fri Dec 25 00:36:48 2026
+346455	9jn_review_catalytic	F	craven	1	00:25:00	00:00:31	4	Fri Dec 25 00:36:21 2026	Fri Dec 25 00:36:56 2026
+346466	continuation	F	craven	0	00:40:00	00:01:05	4	Fri Dec 25 00:36:29 2026	Fri Dec 25 00:37:39 2026
+346469	9jp_review_mixed_corrected	F	craven	0	00:25:00	00:01:33	4	Fri Dec 25 00:36:35 2026	Fri Dec 25 00:38:14 2026
+346470	consumers	F	zeke	0	00:08:00	00:00:05	2	Fri Dec 25 00:36:41 2026	Fri Dec 25 00:36:48 2026
+346471	9jr_review_replay	F	craven	0	00:25:00	00:02:33	4	Fri Dec 25 00:36:47 2026	Fri Dec 25 00:39:26 2026
+346472	gui_exchange_forms	F	zeke	0	00:15:00	00:00:23	2	Fri Dec 25 00:36:55 2026	Fri Dec 25 00:37:22 2026
+346563	9ka_many	R	craven	-	00:25:00	00:03:47	4	Fri Dec 25 00:38:27 2026	-
+346572	downstream	F	zeke	0	00:15:00	00:00:04	1	Fri Dec 25 00:38:34 2026	Fri Dec 25 00:38:44 2026
+346581	9kd_sources	R	craven	-	00:25:00	00:03:31	4	Fri Dec 25 00:38:43 2026	-
+346593	history_compare_join	F	zeke	0	00:20:00	00:01:00	4	Fri Dec 25 00:38:53 2026	Fri Dec 25 00:39:56 2026
+346602	9kg_introduced	R	craven	-	00:25:00	00:03:11	4	Fri Dec 25 00:39:03 2026	-
+346612	plane_replay	F	zeke	0	00:20:00	00:00:40	2	Fri Dec 25 00:39:11 2026	Fri Dec 25 00:39:56 2026
+346620	9ki_batches	F	craven	0	00:25:00	00:02:08	4	Fri Dec 25 00:39:17 2026	Fri Dec 25 00:41:29 2026
+346631	sphere_population_distinct	F	zeke	0	00:20:00	00:00:34	2	Fri Dec 25 00:39:27 2026	Fri Dec 25 00:40:06 2026
+346642	sphere_population_plain	F	zeke	0	00:20:00	00:00:35	2	Fri Dec 25 00:39:36 2026	Fri Dec 25 00:40:15 2026
+346652	sphere_population_shared	F	zeke	0	00:20:00	00:00:42	2	Fri Dec 25 00:39:45 2026	Fri Dec 25 00:40:32 2026
+346661	sphere_population_overlap	F	zeke	0	00:20:00	00:00:43	2	Fri Dec 25 00:39:53 2026	Fri Dec 25 00:40:39 2026
+346674	sphere_population_all	F	zeke	0	00:20:00	00:00:41	2	Fri Dec 25 00:40:03 2026	Fri Dec 25 00:40:47 2026
+346683	sphere_population_birth	F	zeke	0	00:20:00	00:00:34	2	Fri Dec 25 00:40:11 2026	Fri Dec 25 00:40:50 2026
+346691	dual_reverse_distinct	F	zeke	0	00:20:00	00:00:20	2	Fri Dec 25 00:40:18 2026	Fri Dec 25 00:40:41 2026
+346699	dual_reverse_shared	F	zeke	0	00:20:00	00:00:19	2	Fri Dec 25 00:40:24 2026	Fri Dec 25 00:40:47 2026
+346701	dual_reverse_plain	F	zeke	0	00:20:00	00:00:20	2	Fri Dec 25 00:40:35 2026	Fri Dec 25 00:41:00 2026
+346703	dual_middle_distinct	F	zeke	0	00:20:00	00:00:19	2	Fri Dec 25 00:40:44 2026	Fri Dec 25 00:41:08 2026
+346707	dual_middle_shared	F	zeke	0	00:20:00	00:00:20	2	Fri Dec 25 00:40:53 2026	Fri Dec 25 00:41:18 2026
+346718	dual_middle_plain	F	zeke	0	00:20:00	00:00:18	2	Fri Dec 25 00:41:03 2026	Fri Dec 25 00:41:25 2026
+346725	dual_after_distinct	F	zeke	0	00:20:00	00:00:19	2	Fri Dec 25 00:41:12 2026	Fri Dec 25 00:41:37 2026
+346727	dual_after_shared	F	zeke	0	00:20:00	00:00:19	2	Fri Dec 25 00:41:18 2026	Fri Dec 25 00:41:44 2026
+346728	dual_after_plain	F	zeke	0	00:20:00	00:00:18	2	Fri Dec 25 00:41:26 2026	Fri Dec 25 00:41:52 2026
+346729	body_sites_bulk_reverse	F	zeke	0	00:10:00	00:00:21	2	Fri Dec 25 00:41:34 2026	Fri Dec 25 00:42:00 2026
+346730	body_sites_dual_reverse	F	zeke	0	00:10:00	00:00:18	2	Fri Dec 25 00:41:42 2026	Fri Dec 25 00:42:06 2026
+346731	body_sites_anchor_reverse	R	zeke	-	00:10:00	00:00:25	2	Fri Dec 25 00:41:52 2026	-
+346734	body_sites_bulk_rotate	E	zeke	0	00:10:00	00:00:21	2	Fri Dec 25 00:42:00 2026	-
+346736	body_sites_dual_rotate	R	zeke	-	00:10:00	00:00:11	2	Fri Dec 25 00:42:06 2026	-
