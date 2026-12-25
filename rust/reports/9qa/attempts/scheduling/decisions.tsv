@@ -294,3 +294,13 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 350359	9ic_planar_ab	craven	1	maggard	4	622	768	0	6	prior-start-failures
 350359	9ic_planar_ab	craven	1	craven	3	296	384	0	7	resource-match
 350359	9ic_planar_ab	craven	1	kevlishvili	0	0	96	6	12	insufficient
+350448	9ia_box	maggard	1	zeke	1	188	192	0	2	prior-start-failures
+350448	9ia_box	maggard	1	capybara	4	496	512	0	5	prior-start-failures
+350448	9ia_box	maggard	1	maggard	4	634	768	0	10	resource-match
+350448	9ia_box	maggard	1	craven	3	304	384	0	5	resource-match
+350448	9ia_box	maggard	1	kevlishvili	0	0	96	6	12	insufficient
+350568	point_workers_rigid_rates_unary_switch_pair	maggard	1	zeke	1	192	192	0	0	prior-start-failures
+350568	point_workers_rigid_rates_unary_switch_pair	maggard	1	capybara	4	504	512	0	2	prior-start-failures
+350568	point_workers_rigid_rates_unary_switch_pair	maggard	1	maggard	4	638	768	0	9	resource-match
+350568	point_workers_rigid_rates_unary_switch_pair	maggard	1	craven	3	312	384	0	3	resource-match
+350568	point_workers_rigid_rates_unary_switch_pair	maggard	1	kevlishvili	0	0	96	6	12	insufficient

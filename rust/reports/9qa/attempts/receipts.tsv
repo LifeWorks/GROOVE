@@ -58,3 +58,5 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 350282	9ia_sphere	F	capybara	1	00:35:00	00:03:28	4	Fri Dec 25 10:55:59 2026	Fri Dec 25 10:59:31 2026
 350350	9ic_planar_b	F	craven	1	00:25:00	00:02:05	4	Fri Dec 25 10:57:21 2026	Fri Dec 25 10:59:29 2026
 350359	9ic_planar_ab	F	craven	1	00:25:00	00:01:54	4	Fri Dec 25 10:57:31 2026	Fri Dec 25 10:59:30 2026
+350448	9ia_box	F	maggard	1	00:35:00	00:04:03	4	Fri Dec 25 11:00:10 2026	Fri Dec 25 11:04:15 2026
+350568	point_workers_rigid_rates_unary_switch_pair	F	maggard	1	00:35:00	00:03:09	4	Fri Dec 25 11:02:48 2026	Fri Dec 25 11:06:00 2026
