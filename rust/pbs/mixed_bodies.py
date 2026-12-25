@@ -1,4 +1,4 @@
-"""Compare turnover of one target among three soluble rigid binding partners."""
+"""Compare separate or shared source and sink templates among three rigid partners."""
 import csv
 from itertools import product
 import os
@@ -38,7 +38,7 @@ def identities(folder, mix):
         assert 0 <= i < issued and kind == mix.member(i)[0]
         live.append(i)
     assert live == sorted(set(live)) and len(live) == n
-    assert all(i in live for i in range(3) if i != mix.kind)
+    assert all(i in live for i in range(issued) if not mix.retirable(i))
     return issued, live
 
 
@@ -47,25 +47,30 @@ def validate(folder, mix, mode, rows):
         ca, ab = row[-2:]
         assert min(row) >= 0 and ca+ab <= (1 if mix.kind != 0 else 2)
         pos = 0
+        population = active = 0
         for kind, bound in enumerate(((ca+ab,0), (0,ab), (ca,0))):
             free, other = row[pos:pos+2]
             count = free+bound[0]
+            population += count
             assert other+bound[1] == count
             pos += 2
-            if kind != mix.kind:
+            if not mix.editable(kind):
                 assert count == 1
                 continue
-            population = count
-            for _ in range(mix.width-2-int(mode == "state")):
+            if mix.kind != mix.sink:
+                assert count >= 1 if kind == mix.kind else count <= 1
+            for _ in range(mix.member(kind)[1]-2-int(mode == "state")):
                 assert row[pos] == count
                 pos += 1
             if mode == "state":
                 assert row[pos]+row[pos+1] == count
-                active = row[pos+1]
+                if mix.kind != mix.sink and kind == mix.kind:
+                    assert row[pos] == 1
+                active += row[pos+1]
                 pos += 2
         assert pos+2 == len(row)
     issued, live = identities(folder, mix)
-    assert population+2 == len(live)
+    assert population == len(live)
     births, deaths = issued-3, issued-len(live)
     expected = {"bound":ca+ab}
     if mode != "empty":
@@ -87,8 +92,13 @@ def validate(folder, mix, mode, rows):
     return len(live), births, deaths, sum(sum(r[-2:]) for r in rows), expected.get("changed", 0)
 
 
-def run(target, mode, seed, save_all=False):
-    d, mix, _, _ = prepare(root/f"{target}-{mode}-{seed}", target, mode, sphere, True)
+def name(target, mode, seed, sink=None):
+    types = str(target) if sink is None else f"{target}-{sink}"
+    return f"{types}-{mode}-{seed}"
+
+
+def run(target, mode, seed, save_all=False, sink=None):
+    d, mix, _, _ = prepare(root/name(target, mode, seed, sink), target, mode, sphere, True, sink=sink)
     start, opts = ["-c", "coords"], ["--serial-neighbors"]
     args = ["-f", "model.inp", "-s", str(seed), *start]
     flags = ["--export-cpp"] if save_all else []
@@ -109,11 +119,11 @@ def run(target, mode, seed, save_all=False):
     for t in (2,6):
         sub = d/str(t)
         sub.mkdir()
-        for name in ("coords", "model.inp", "A.mol", "B.mol", "C.mol"):
-            shutil.copy(d/name, sub)
+        for item in ("coords", "model.inp", "A.mol", "B.mol", "C.mol"):
+            shutil.copy(d/item, sub)
         if status == 0:
-            for name in ("RESTARTS","rs"):
-                (sub/name).symlink_to(d/name, target_is_directory=True)
+            for item in ("RESTARTS","rs"):
+                (sub/item).symlink_to(d/item, target_is_directory=True)
             native, imported, returned = exchange(sub, seed, start, opts, executable, t)
             assert native == 1
             if not imported:
@@ -132,8 +142,8 @@ def run(target, mode, seed, save_all=False):
         for file in ("copy_numbers_time.dat", "observables_time.dat", "final_coords.xyz"):
             assert (sub/"native"/file).read_bytes() == (sub/"reimport"/file).read_bytes(), (sub, file)
         for step in range(t+1, 11):
-            name = f"RESTARTS/rng_state{step}"
-            assert (sub/"reimport"/name).read_bytes() == (d/"rs"/name).read_bytes()
+            item = f"RESTARTS/rng_state{step}"
+            assert (sub/"reimport"/item).read_bytes() == (d/"rs"/item).read_bytes()
         result.extend((native, imported, returned))
     return result
 
@@ -143,9 +153,15 @@ if __name__ == "__main__":
         raise SystemExit("enable assertions")
     with (root/"mixed_bodies.tsv").open("w") as f:
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
-        out.writerow(("target mode seed live births deaths bonds changed cpp header counts_diff rng_diff "
+        separate = os.getenv("SEPARATE_BODIES") == "1"
+        fields = "target sink" if separate else "target"
+        out.writerow((fields+" mode seed live births deaths bonds changed cpp header counts_diff rng_diff "
                       "xyz native2 from_cpp2 to_cpp2 native6 from_cpp6 to_cpp6").split())
-        for args in product(range(3), ("birth", "empty", "replace", "state"), (1,17,123,832)):
-            print(*args)
-            out.writerow([*args, *run(*args)])
+        types = [(i,j) for i in range(3) for j in range(3) if i != j] if separate else [
+            (i,None) for i in range(3)]
+        schedules = ("replace","state") if separate else ("birth","empty","replace","state")
+        for (target,sink), mode, seed in product(types, schedules, (1,17,123,832)):
+            prefix = [target, sink] if separate else [target]
+            print(*prefix, mode, seed)
+            out.writerow([*prefix, mode, seed, *run(target,mode,seed,sink=sink)])
             f.flush()

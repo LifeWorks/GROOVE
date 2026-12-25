@@ -149,7 +149,11 @@ case "${SUITE:-sites}" in
     mixed_join) driver=mixed_join; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt}
         sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies,mixed_join}.py
         rust/tests/fixtures/sphere_assembly/seven.inp sample_inputs/VALIDATE_SUITE/clathrin/clat.mol rust/reports/9jm/protocol.md);;
-    mixed_bodies) driver=mixed_bodies; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies}.py rust/reports/9jj/protocol.md);;
+    mixed_bodies) driver=mixed_bodies
+        inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies}.py rust/reports/9jj/protocol.md)
+        if [[ ${SEPARATE_BODIES:-0} == 1 ]]; then
+            inputs+=(rust/reports/9jt/protocol.md)
+        fi;;
     turnover_order) driver=turnover_order; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover,stateless_turnover,turnover_order,turnover_bridge}.py rust/reports/9jh/order/{bridge.tsv,protocol.md});;
     population_rates) driver=population_rates; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,population_rates}.py);;
     catalytic_rates)
