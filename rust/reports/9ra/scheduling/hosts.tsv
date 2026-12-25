@@ -39,3 +39,17 @@ job	test	queue	host	idle_cpus	selection
 354270	domain_coupled_resume2	capybara	n051	126	select=1:ncpus=4:mpiprocs=4:mem=8gb
 354276	domain_coupled_resume_sphere	capybara	n049	122	select=1:ncpus=4:mpiprocs=4:mem=8gb
 354278	9kg_review_replay	craven	n046	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354315	thread_results	capybara	n050	122	select=1:ncpus=1:mem=1gb
+354325	thread_chain	capybara	n051	124	select=1:ncpus=64:mem=8gb
+354328	9ki_review_replay	craven	n046	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354340	9jt_box	maggard	n098	186	select=1:ncpus=2:mem=5gb
+354355	9jt_sphere	capybara	n051	124	select=1:ncpus=2:mem=5gb
+354371	9ib_mixed	capybara	n050	122	select=1:ncpus=4:mem=9gb
+354376	9jq_review_progress	capybara	n051	122	select=1:ncpus=4:mem=8gb
+354385	9kp_archive_replay	capybara	n050	120	select=1:ncpus=1:mem=2gb
+354407	9jb_conditions	maggard	n098	184	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354421	9jb_from_git	maggard	n098	180	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354433	9jp_mixed_rates	maggard	n098	176	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354445	9jn_two	maggard	n098	172	select=1:ncpus=4:mpiprocs=4:mem=8gb
+354456	9jm_poses_fixed	capybara	n050	124	select=1:ncpus=2:mem=5gb
+354472	body_dual_distinct	capybara	n050	122	select=1:ncpus=2:mem=5gb

@@ -1,0 +1,27 @@
+Review 86180913b70b0f7ac2d7c66cecd1245225b7ce32 9ra partial
+n049
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.264s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+fb8cc61cd59f6414a753d693b56b6892c4dbd545 529 planned jobs
+21 test counts verified from candidate test names
+Review 353833 9jo_parents ['exit', 'parents.tsv', 'requests.tsv'] tests 0 0
+30 finished, 51 tables, 1 changed outcomes, 1 nonzero receipts
+45 new or updated tables, 1 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+353839 rigid profile verified, 4 raw tables, 12 series
+353871 balance profile verified, 3 raw tables, 10 series
+exit=0
