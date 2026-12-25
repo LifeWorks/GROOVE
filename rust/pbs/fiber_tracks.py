@@ -37,7 +37,13 @@ def prepare(order, direction, rate, seed):
         for i,name in enumerate(order,1):
             a,b = tracks[name]
             f.write(f"ATOM  {i:5d} COM  {name:4} {i:4d}    {0:8.3f}{a:8.3f}{b:8.3f}\n")
-    return directory,tracks
+    # Compare fixed axes to the three-decimal coordinates supplied to
+    # both solvers. The diagonal third track includes -3.5 * 0.8.
+    stored = {}
+    for line in (directory/"coords").read_text().splitlines():
+        stored[line[17:21].strip()] = (float(line[38:46]),float(line[46:54]))
+    assert set(stored) == set(order)
+    return directory,stored
 
 
 def read(path,order,tracks):
