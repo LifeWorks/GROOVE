@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-crs-back
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+python3 -V
+[[ ${PLANE:?} =~ ^[01]$ ]]
+echo "PLANE=$PLANE"
+src="$PWD/target/pbs/317103.bcm11"
+grep -Fqx 'exit=0' "$src/job.log"
+grep -F "  $src/cpp" "$src/job.log" |sha256sum -c -
+git archive "$driver" rust/pbs/{resident_contact_return.py,resident_contact_return.pbs,resident_contacts.py,rank_regions.py} \
+    rust/pbs/point_{mixed,contact}_exchange.py rust/reports/9vr/protocol.md \
+    rust/tests/fixtures/gui/state/{A.mol,B.mol,reverse.inp} |tar -xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --offline --locked -j2 --bin nerdss-rs
+python3 -Bu rust/pbs/resident_contact_return.py "$run" "$src/cpp"
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo exit=0
