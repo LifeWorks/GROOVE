@@ -67,15 +67,21 @@ def check():
     assert changes == {("sphere","contact","17",name): (1,1)
                        for name in ("direct","all","staged","restart")}
     sphere = root/"sphere"
-    for item in ("merged.tsv", "changes.dat", "observables.dat", "counts.dat",
+    for item in ("merged.tsv", "changes.dat.txt", "observables.dat.txt", "counts.dat.txt",
                  "restart-6/manifest", "restart-6/rank-0.bin",
                  "restart-7/manifest", "restart-7/rank-0.bin"):
         assert (sphere/"332208"/item).read_bytes() == (sphere/"335616"/item).read_bytes()
     a, b = (rows(sphere/job/"merged.tsv") for job in ("335558", "335616"))
     assert len(a) == len(b)
     assert next(r["step"] for r, s in zip(a,b) if r != s) == "6"
-    old, new = ((sphere/job/"changes.dat").read_text().splitlines() for job in ("335558","335616"))
-    assert old[:6] == new[:6]
+    old, new = ((sphere/job/"changes.dat.txt").read_text().splitlines() for job in ("335558","335616"))
+    assert old[:7] == new[:7]
+    for job, name in (("335558","before.tsv"), ("335616","after.tsv")):
+        direct, = (r for r in rows(sphere/name) if
+                   (r["variant"],r["seed"],r["case"]) == ("contact","17","direct"))
+        for file, key in (("changes","changes"), ("counts","counts"), ("observables","observations")):
+            payload = (sphere/job/(file+".dat.txt")).read_bytes()
+            assert sha256(payload).hexdigest() == direct[key+"_sha256"]
     assert set(old)-set(new) == {"ITR:8,BOND,E,21,0,C,10,0"}
     assert set(new)-set(old) == {"ITR:7,BOND,E,21,0,B,1,0",
                                 "ITR:10,BOND,C,7,0,C,10,0", "ITR:10,BREAK,E,30,0,G,18,0"}
