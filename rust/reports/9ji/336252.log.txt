@@ -1,0 +1,38 @@
+Testing e781d1e5eed77507ba3f0a2f868fe6b999b6f8a8
+Driver fb0544cc27822c022176ef03523b3b72320d5623
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.82s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.68s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.33s
+A_birth_box one 1x1x1 1 0 10
+nerdss-data: rigid particle identity changed
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust/pbs/domain_mixed_turnover.py", line 108, in <module>
+    compare(*args, out, detail, result, history)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust/pbs/domain_mixed_turnover.py", line 85, in compare
+    merged, frames = check.physical(mode, labels, dest, n, start, end, checkpoints, detail,
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust/pbs/domain_assembly_turnover.py", line 260, in physical
+    merged = validate(dest, n, start, end, "", frames)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust/pbs/domain_assemblies.py", line 164, in validate
+    values = merge(mode, "--ranks", n, dest)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/source/rust/pbs/domain_assemblies.py", line 88, in merge
+    return subprocess.check_output([data, *map(str, args)], timeout=60).decode().splitlines()
+  File "/usr/lib64/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/cargo/debug/nerdss-data'), 'domains', '--ranks', '1', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336252.bcm11/A_birth_box/one']' returned non-zero exit status 1.
+exit=1

@@ -47,6 +47,9 @@ if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
         [[ ${TURNOVER_CATALYTIC:-0} == 0 && ${TURNOVER_RATES:-0} == 0 && ${TURNOVER_REPLAY:-0} == 0 && ${STATELESS_TWO:-0} == 0 ]]
         suite=domain_mixed_turnover
         git archive "$driver" "rust/pbs/$suite.py" rust/pbs/mixed_body_inputs.py rust/reports/9ji/protocol.md |tar -xf - -C "$run/source"
+        if [[ ${MIXED_REPLAY:-0} == 1 ]]; then
+            git archive "$driver" rust/reports/9ji |tar -xf - -C "$run/source"
+        fi
     fi
     if [[ ${STATELESS_TWO:-0} == 1 ]]; then
         [[ ${TURNOVER_CATALYTIC:-0} == 0 && ${TURNOVER_RATES:-0} == 0 && ${TURNOVER_REPLAY:-0} == 0 ]]
@@ -94,7 +97,12 @@ for crate in mpi hybrid;do
     cargo build -j4 --offline --locked --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --offline --locked --bin nerdss-data
-if [[ ${STATELESS_REPLAY:-0} == 1 ]]; then
+if [[ ${MIXED_REPLAY:-0} == 1 ]]; then
+    [[ $suite == domain_mixed_turnover ]]
+    python3 -B rust/reports/9ji/check.py >"$run/summary.tsv"
+    cmp "$run/summary.tsv" rust/reports/9ji/summary.tsv
+    python3 -Bu rust/reports/9ji/check.py "$run"
+elif [[ ${STATELESS_REPLAY:-0} == 1 ]]; then
     [[ $suite == domain_assembly_turnover && ${STATELESS_TWO:-0} == 1 ]]
     python3 -B rust/reports/9iw/check.py --two-sites >"$run/summary.tsv"
     cmp "$run/summary.tsv" rust/reports/9jh/order/owners.tsv

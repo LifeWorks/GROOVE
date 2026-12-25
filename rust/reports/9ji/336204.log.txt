@@ -1,0 +1,45 @@
+Testing c7f5f4670fd88d61502dc6663aaddfab620cfbf6
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336204.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.78s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336204.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.26s
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336204.bcm11/cargo/debug/build/nerdss-rs/ef2440f7a8848f6a/out/space-ef2440f7a8848f6a)
+
+running 8 tests
+test assembly_domains::rigid_disjoint_groups_keep_nonconsecutive_site_ids ... ok
+test assembly_domains::rigid_rate_prefixes_match_a_serial_parent_through_immediate_resharding ... ok
+test assembly_domains::rigid_region_binding_release_and_history ... ok
+test assembly_domains::rigid_shards_resume_on_empty_and_rebalanced_owners ... ok
+test assembly_domains::rigid_template_batches_preserve_parent_and_pending_rate_order_across_grids ... ok
+test assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts ... ok
+test assembly_domains::rigid_turnover_restarts_with_id_gaps_and_empty_owners ... FAILED
+test transitive_rigid_contact_regions ... ok
+
+failures:
+
+---- assembly_domains::rigid_turnover_restarts_with_id_gaps_and_empty_owners stdout ----
+
+thread '<unnamed>' (2750677) panicked at rust/tests/space.rs:22:9:
+assertion failed: local.starts_with(b"NRSA\x01") || local.starts_with(b"NRGI\x01") ||
+        local.strip_prefix(b"NRAC\x04").is_some_and(|v| v.len() == 16) ||
+    matches!(local.len(), 0 | 1 | 8 | 32 | 12288)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (2750678) panicked at rust/tests/space.rs:22:9:
+assertion failed: local.starts_with(b"NRSA\x01") || local.starts_with(b"NRGI\x01") ||
+        local.strip_prefix(b"NRAC\x04").is_some_and(|v| v.len() == 16) ||
+    matches!(local.len(), 0 | 1 | 8 | 32 | 12288)
+
+thread 'assembly_domains::rigid_turnover_restarts_with_id_gaps_and_empty_owners' (2750670) panicked at rust/tests/common/assembly_domains.rs:533:70:
+called `Result::unwrap()` on an `Err` value: Any { .. }
+
+
+failures:
+    assembly_domains::rigid_turnover_restarts_with_id_gaps_and_empty_owners
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.47s
+
+error: test failed, to rerun pass `--test space`
+exit=101

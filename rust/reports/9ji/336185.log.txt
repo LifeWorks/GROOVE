@@ -1,0 +1,48 @@
+Testing c3912a13511237aad32d51b4cbadc0de24888759
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336185.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.69s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336185.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.96s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336185.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 15 tests
+test bulk_population::initial_empty_population_and_strict_patterns ... ok
+test bulk_population::mixed_body_edits_leave_other_templates_intact_after_restart ... FAILED
+test bulk_population::mixed_body_selective_loss_respects_site_and_template ... FAILED
+test bulk_population::mixed_population_does_not_redirect_another_templates_edits ... ok
+test bulk_population::observed_body_edits_count_freely_moving_bodies ... ok
+test bulk_population::released_pairs_require_valid_endpoints_and_release_distance ... ok
+test bulk_population::remove_free_particles_and_restore_with_id_gaps ... ok
+test bulk_population::serial_bound_release_and_recapture ... ok
+test bulk_population::serial_pre_binding_growth ... ok
+test bulk_population::serial_retirement_to_zero_and_repopulation ... ok
+test bulk_population::serial_turnover_and_binding ... ok
+test bulk_population::stateless_two_site_birth_follows_release ... ok
+test bulk_population::stateless_two_site_population_requires_complete_distinct_free_sites ... ok
+test bulk_population::stateless_two_site_removal_uses_the_released_monomer_order ... ok
+test bulk_population::stateless_two_site_turnover_preserves_native_and_serial_continuations ... ok
+
+failures:
+
+---- bulk_population::mixed_body_edits_leave_other_templates_intact_after_restart stdout ----
+
+thread 'bulk_population::mixed_body_edits_leave_other_templates_intact_after_restart' (1118445) panicked at rust/tests/coupled.rs:8960:26:
+called `Result::unwrap()` on an `Err` value: "reaction line 61: expected reversible binding"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- bulk_population::mixed_body_selective_loss_respects_site_and_template stdout ----
+
+thread 'bulk_population::mixed_body_selective_loss_respects_site_and_template' (1118447) panicked at rust/tests/coupled.rs:9004:14:
+called `Result::unwrap()` on an `Err` value: "stateful body population changes require one type without transition tables"
+
+
+failures:
+    bulk_population::mixed_body_edits_leave_other_templates_intact_after_restart
+    bulk_population::mixed_body_selective_loss_respects_site_and_template
+
+test result: FAILED. 13 passed; 2 failed; 0 ignored; 0 measured; 294 filtered out; finished in 2.29s
+
+error: test failed, to rerun pass `--test coupled`
+exit=101

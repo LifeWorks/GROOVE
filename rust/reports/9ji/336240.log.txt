@@ -1,0 +1,31 @@
+Testing e781d1e5eed77507ba3f0a2f868fe6b999b6f8a8
+Driver e24afb0e5717980d89a1a23bec28eaa730807da6
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.32s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.11s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.72s
+A_birth_box one 1x1x1 1 0 10
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/source/rust/pbs/domain_mixed_turnover.py", line 105, in <module>
+    compare(*args, out, detail, result, history)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/source/rust/pbs/domain_mixed_turnover.py", line 81, in compare
+    dest, n = run(folder, start, end, label, layout, workers, parent, hierarchical=hierarchical)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/source/rust/pbs/domain_assemblies.py", line 82, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n100:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '1', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/A_birth_box/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '1x1x1', '--until', '10', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/A_birth_box/one'), '-s', '123', '-c', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336240.bcm11/A_birth_box/coords')]' returned non-zero exit status 1.
+exit=1
