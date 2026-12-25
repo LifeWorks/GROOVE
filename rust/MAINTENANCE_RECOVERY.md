@@ -607,6 +607,13 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 `f82fa876`，348332 的 39 项通过，348334、348336 跟进串行与功能结果。
 继续按原版、串行导入和返回、跨线程和分区重启的顺序核实初始 P 与 Q。
 
+06:26 CST，9oa 第五次审查输入 `db0f48a2` 通过。显式膜混合初态
+[9ol 与 9om](STATUS.md#9ol-至-9om-显式膜混合初态) 已通过，驱动 `aee8ac5f`。
+执行 `python3 -B rust/reports/9om/check.py | diff -u rust/reports/9om/summary.tsv -`。
+用 `qstat -xf 348367.bcm11 348376.bcm11 348378.bcm11` 核对 9on、9oo，
+按 [9on](reports/9on/protocol.md) 与 [9oo](reports/9oo/protocol.md) 逐项收表。
+第八轮仅使用已固定的版本。新增混合初态留给下一轮。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

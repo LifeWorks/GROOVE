@@ -28,7 +28,7 @@
 | v40 | 共享隐式膜的杆在变速前有仍生效的接触，记录原速率模型。追加物种时另存最近一次追加步数，下一步回到 v10 或 v11 | 串行保留 BR1 及适用时的 SA1。原 C++ 零捕获率会抑制释放，见 #179 | [9en](reports/9en/README.md) |
 | v41、v42 | 平面和球面双位点杆的串行对照，指纹后记录原 v10、v11 或 v40 布局。v41 保存载体中心和位点，v42 另存反射后无法精确重算的单杆复合体中心 | 保留 `--serial-neighbors` 和有序变更文件。旧版原生文件继续使用原路径。原版 C++ 自读例外见 #194 | [9er](reports/9er/README.md)、[9es](reports/9es/README.md) |
 | v43 | 平面非旋转双位点杆另存共享载体中心与位点 | 保留 v8 的旧读取路径。追加类型后使用适用的新布局 | [9ey](reports/9ey/README.md) |
-| v44 | 刚体计数，指纹后带原布局号，末尾按标签顺序写累计值 | 逐步核对状态、生成移除和键共用标签的计数。保留变速时的底层格式 | [9fy](reports/9fy/README.md)、[9ht](reports/9ht/README.md) |
+| v44 | 刚体计数，指纹后带原布局号，末尾按标签顺序写累计值 | 逐步核对状态、生成移除和键共用标签的计数。保留变速时的底层格式 | [9fy](reports/9fy/README.md)、[9ht](reports/9ht/README.md)、[9om 混合初态](reports/9om/README.md) |
 | v45 | 整体生成移除的刚体变速后保留相遇来源 | 恢复时重传有序变更。带观测值时使用外层 v44 | [9hd](reports/9hd/README.md) |
 | v46 | 隔室内同侧结合在变速后保留旧相遇核 | 允许同一步连续变速。保留模板和变更顺序 | [9hf](reports/9hf/README.md)、[9hh](reports/9hh/README.md) |
 | v47 | 启用 `--serial-neighbors` 的点对仅有移除时，若访问次序已改变，指纹后附原布局号，末尾按串行位置附各存活粒子的零起始下标 | 稳定编号仍用于键及相遇记录。恢复单拷贝异类倒序。多拷贝有歧义时须保留 RX1。顺序未变继续写原布局 | [9hw](reports/9hw/README.md)、[删除续跑测试](tests/turnover.rs) |

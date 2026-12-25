@@ -475,6 +475,13 @@ to the original prescribed slab controls. Retain both the 62-group
 and single-dimer cases. Keep rotational propagation, full reaction
 history and original process restart files separate.
 
+[9ol](reports/9ol/README.md) and [9om](reports/9om/README.md)
+extend I04 and R07 to ordered U, P and Q starts. Carry both edit
+schedules and the serial returns forward. Compare deterministic
+workers and region histories separately. Histories with multiple
+different parent states leading to the same product and cyclic
+state graphs remain separate work.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

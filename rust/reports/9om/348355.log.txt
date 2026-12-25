@@ -1,0 +1,151 @@
+Testing f82fa8765dcff04a05699d549862ba4b711bc0f4
+Driver aee8ac5fdd167708972468058e661a9dbdda6475
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348355.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348355.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.25s
+U distinct 1 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+U distinct 17 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+U distinct 123 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+U shared 1 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+U shared 17 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+U shared 123 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+U silent 1 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+U silent 17 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+U silent 123 stop
+P P P 1 0 ok ok ok ok 4 4 ok ok ok
+P distinct 1 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+P distinct 17 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+P distinct 123 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+P shared 1 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+P shared 17 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+P shared 123 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+P silent 1 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+P silent 17 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+P silent 123 stop
+Q Q Q 0 1 ok ok ok ok 4 4 ok ok ok
+Q distinct 1 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+Q distinct 17 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+Q distinct 123 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+Q shared 1 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+Q shared 17 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+Q shared 123 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+Q silent 1 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+Q silent 17 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+Q silent 123 stop
+Q Q Q 0 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 1 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 17 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 123 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 1 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 17 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 123 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 1 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 17 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 123 stop
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+PQU distinct 1 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 17 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 123 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU shared 1 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU shared 17 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU shared 123 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU silent 1 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU silent 17 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU silent 123 stop
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+QUP distinct 1 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+QUP distinct 17 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+QUP distinct 123 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+QUP shared 1 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+QUP shared 17 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+QUP shared 123 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+QUP silent 1 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+QUP silent 17 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+QUP silent 123 stop
+QUP QUP QUP 0 0 ok ok ok ok 4 4 ok ok ok
+PUU distinct 1 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PUU distinct 17 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PUU distinct 123 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PUU shared 1 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PUU shared 17 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PUU shared 123 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PUU silent 1 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PUU silent 17 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PUU silent 123 stop
+QUU QUU QUU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU distinct 1 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU distinct 17 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU distinct 123 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU shared 1 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU shared 17 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU shared 123 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU silent 1 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU silent 17 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+PPU silent 123 stop
+QPU QPU QPU 0 1 ok ok ok ok 4 4 ok ok ok
+exit=0

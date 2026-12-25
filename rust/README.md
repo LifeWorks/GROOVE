@@ -2222,6 +2222,14 @@ at that point.
 The [stock comparison](reports/9ng/README.md) explains a difference
 when an earlier threshold exceeds one.
 
+For [mixed starting populations](reports/9om/README.md), use
+`pip2 : 1(head~P),1(head~U),1(head~Q)` in the molecules block.
+The first point starts in P, the second in U and the third in Q.
+For U to P to Q, an initial P can contribute to a P to Q event.
+It contributes zero to U to P. Keep the same order at restart.
+Each conversion product must have a unique source state. Distinct
+catalysts may share the same source and target.
+
 A [state-specific adapter](reports/9nn/README.md) can attach to the
 free point before or after conversion. For example, use separate
 reversible rules for `pip2(head~U)` and `pip2(head~P)` with the same

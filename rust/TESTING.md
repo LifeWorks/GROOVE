@@ -7622,3 +7622,17 @@ done
 Compare a given layout only with itself. The new-process cuts
 resume on the original number of slabs. The [MPI guide](mpi/README.md#alternating-free-translations)
 describes the collective order and state ownership.
+
+### Mixed initial plane states
+
+For [9ol](reports/9ol/queue.tsv) and its [two test builds](reports/9ol/ci/queue.tsv)
+use solver `f82fa8765dcff04a05699d549862ba4b711bc0f4`.
+Replay the [two 9om jobs](reports/9om/queue.tsv) with the listed
+driver and original 316507. Request each PBS job with its recorded
+script and variables on an available queue. In each output directory
+compare `initial.tsv` with the named edit table and `steps.tsv` with
+the corresponding history. For the stored results use
+
+```sh
+python3 -B rust/reports/9om/check.py | diff -u rust/reports/9om/summary.tsv -
+```
