@@ -1,5 +1,7 @@
 #[path = "common/assembly_domains.rs"]
 mod assembly_domains;
+#[path = "common/assembly_origins.rs"]
+mod assembly_origins;
 mod common;
 #[path = "common/line_edit.rs"]
 mod line_edit;

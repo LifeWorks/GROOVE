@@ -250,11 +250,14 @@ fn point_origin_requires_an_explicit_new_seed_and_one_source() {
         let args = format!("-f missing --distributed 1x1x1 {options}");
         let error = nerdss_rs::cli::run(args.split_whitespace().map(String::from), Some(&mut one))
             .unwrap_err();
-        assert!(error.contains("distributed point import"), "{error}");
+        assert!(
+            error.contains("distributed import requires one serial source"),
+            "{error}"
+        );
     }
 }
 
-fn run_import(
+pub(super) fn run_import(
     dir: &Temp,
     name: &str,
     ranks: usize,

@@ -109,7 +109,7 @@ pub fn run_with_workers(
                             "{}",
                             HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
                                 "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point snapshot and a new seed\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
+                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
@@ -206,8 +206,8 @@ pub fn run_with_workers(
     if distributed.is_none() && native_origin.is_some() {
         return Err("--import-native requires --distributed".into());
     }
-    let point_origin = distributed.is_some() && (native_origin.is_some() || cpp.is_some());
-    if point_origin
+    let serial_origin = distributed.is_some() && (native_origin.is_some() || cpp.is_some());
+    if serial_origin
         && (seed.is_none()
             || (native_origin.is_some() && cpp.is_some())
             || cpp_rng.is_some()
@@ -216,7 +216,7 @@ pub fn run_with_workers(
             || coords.is_some()
             || !additions.is_empty())
     {
-        return Err("distributed point import requires one serial source and a new -s SEED, without other restart options".into());
+        return Err("distributed import requires one serial source and a new -s SEED, without other restart options".into());
     }
     if distributed.is_none() && profile_exchange {
         return Err("--profile-exchange requires --distributed".into());
@@ -409,19 +409,33 @@ pub fn run_with_workers(
         if writer {
             eprintln!("Experimental distributed trajectory with independent random streams and rank-local output.");
         }
-        if point_origin {
-            use crate::distributed::space::Dynamics;
+        if serial_origin {
+            use crate::distributed::space::{Assemblies, Dynamics};
             let seed = seed.ok_or("distributed import requires a new seed")?;
-            let first = writer
-                .then(|| {
-                    if let Some(file) = native_origin {
-                        Simulation::restore(&model, file)
+            let rigid = model.distributed_assembly();
+            let load = || {
+                if let Some(file) = native_origin {
+                    Simulation::restore(&model, file)
+                } else {
+                    let path = cpp.as_deref().ok_or("missing serial origin")?;
+                    if rigid {
+                        Simulation::import_cpp(&model, path, seed)
                     } else {
-                        let path = cpp.as_deref().ok_or("missing serial point origin")?;
                         Simulation::import_point_origin(&model, path.as_ref(), seed)
                     }
-                })
-                .transpose();
+                }
+            };
+            if rigid {
+                let mut state = Assemblies::from_root(&model, shape, team, seed, load)?;
+                if writer {
+                    eprintln!(
+                        "Imported rigid origin at step {} with new distributed streams (seed {seed}).",
+                        state.iteration()
+                    );
+                }
+                return state.run(team, end, &dir, rebalance, profile_exchange, rank_output);
+            }
+            let first = writer.then(load).transpose();
             // If the file did not load, the root still reports a missing
             // source to every worker before returning its local diagnostic.
             let source = first.as_ref().ok().and_then(Option::as_ref);
