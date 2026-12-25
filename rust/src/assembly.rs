@@ -613,8 +613,7 @@ impl Simulation<'_> {
             self.complexes = new;
             dissociated.extend([a.particle, b.particle]);
             let ordered = rule.order(self, [a, b]);
-            if self.model.rules.body_sink.is_some() {
-                let kind = self.model.rules.removal[0].0.kind;
+            if let Some(kind) = self.model.ordered_body_sink() {
                 for end in ordered {
                     if self.particles[self.slot(end.particle)].kind == kind
                         && !self.complexes.linked(end.particle)
@@ -1211,7 +1210,7 @@ impl Simulation<'_> {
             self.sites
                 .order
                 .extend_from_slice(&trial.sites.order[existing..]);
-            if self.model.rules.body_sink.is_some() {
+            if self.model.ordered_body_sink() == Some(kind) {
                 self.sites
                     .monomers
                     .extend(trial.particles[existing..].iter().map(|p| p.id));
@@ -1793,14 +1792,21 @@ impl Simulation<'_> {
             {
                 return Err("invalid two-source population".into());
             }
-        } else if let Some(kind) = self.model.bulk_edit_kind().filter(|_| self.iteration > 0) {
+        } else if let Some((source, sink)) =
+            self.model.bulk_edit_kinds().filter(|_| self.iteration > 0)
+        {
             let initial = self
                 .model
                 .templates
                 .iter()
                 .map(|t| t.copies as u64)
                 .sum::<u64>();
-            let fixed = initial - self.model.templates[kind].copies as u64;
+            // In a split source/sink every newborn must still be present.
+            let required = if source == sink {
+                initial
+            } else {
+                self.next_id
+            };
             if self.next_id < initial
                 || (self.model.rules.sources.is_empty() && self.next_id != initial)
                 || (self.model.rules.removal.is_empty() && self.population() as u64 != self.next_id)
@@ -1808,7 +1814,8 @@ impl Simulation<'_> {
                 || self.particles.iter().any(|p| {
                     p.id.0 >= self.next_id || self.model.bulk_kind_for_id(p.id.0) != Some(p.kind)
                 })
-                || self.particles.iter().filter(|p| p.kind != kind).count() as u64 != fixed
+                || self.particles.iter().filter(|p| p.kind != sink).count() as u64
+                    != required - self.model.templates[sink].copies as u64
             {
                 return Err("invalid variable assembly population".into());
             }

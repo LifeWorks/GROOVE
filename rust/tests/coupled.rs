@@ -9130,9 +9130,104 @@ mod bulk_population {
     }
 
     #[test]
+    fn separate_body_source_and_sink_keep_ids_states_and_counts() {
+        let patterns = ["A(a2,a1)", "B(b1,b2)", "C(c2,c1)"];
+        for sphere in [false, true] {
+            for (source, birth) in patterns.iter().enumerate() {
+                let birth = birth.replace('(', "(x~P,");
+                for (sink, remove) in patterns.iter().enumerate().filter(|(k, _)| *k != source) {
+                    let add = format!("0 -> {birth}\n rate = 0.33\n observeLabel = added");
+                    let loss = format!("{remove} -> 0\n rate = 1e12\n observeLabel = lost");
+                    let rules = if source < sink {
+                        format!("{loss}\n{add}")
+                    } else {
+                        format!("{add}\n{loss}")
+                    };
+                    let name = &birth[..1];
+                    let tmp = mixed_body_input(&rules, sphere, Some((name, "x")));
+                    let path = tmp.0.join(format!("{name}.mol"));
+                    let mol = fs::read_to_string(&path)
+                        .unwrap()
+                        .replace("# bonds", "x 0.15 0.1 0.05\n\n# bonds");
+                    fs::write(path, mol).unwrap();
+                    let model = Model::load(tmp.input())
+                        .unwrap()
+                        .with_serial_neighbors()
+                        .unwrap();
+                    let mut run = Simulation::with_coordinates(
+                        &model,
+                        123,
+                        "tests/fixtures/trimers/shared-both.txt",
+                    )
+                    .unwrap();
+                    let mut prior = 2;
+                    for step in [1, 4, 7] {
+                        let out = tmp.0.join(format!("stage-{step}"));
+                        run.run_to(step, &out).unwrap();
+                        assert!(run.population() >= prior);
+                        prior = run.population();
+                        let expected = (0..(prior + 1) as u64).filter(|&id| id != sink as u64);
+                        assert!(run.particle_ids().map(|id| id.0).eq(expected));
+                        for (id, state) in run.particle_states() {
+                            if id.0 >= 3 {
+                                assert_eq!(state, [0, 0, 1]);
+                            } else {
+                                assert_eq!(state.len(), if id.0 == source as u64 { 3 } else { 2 });
+                                assert!(state.iter().all(|&s| s == 0));
+                            }
+                        }
+                        let obs = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+                        let values = obs
+                            .lines()
+                            .last()
+                            .unwrap()
+                            .split(',')
+                            .skip(1)
+                            .map(|s| s.parse::<usize>().unwrap())
+                            .collect::<Vec<_>>();
+                        assert_eq!(values, [prior - 1, 0]);
+                        let mut resumed =
+                            Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+                        assert_eq!(resumed.snapshot(), run.snapshot());
+                        exchange(&mut resumed, &model, &out.join("serial"));
+                        run = resumed;
+                    }
+                    assert!(prior > 3);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn separate_body_removal_does_not_sample_the_new_source() {
+        let tmp = mixed_body_input(
+            "B(b2,b1~P) -> 0\n rate = 1e12\n observeLabel = net\n0 -> C(c2,c1)\n rate = 0.33\n observeLabel = net",
+            false, Some(("B","b1")));
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut run =
+            Simulation::with_coordinates(&model, 123, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        let out = tmp.0.join("saved");
+        run.run_to(5, &out).unwrap();
+        assert!(run.population() > 3);
+        assert!(run
+            .particle_ids()
+            .map(|id| id.0)
+            .eq(0..run.population() as u64));
+        let label = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+        let net = label.lines().last().unwrap().split(',').nth(1).unwrap();
+        assert_eq!(net.parse::<usize>().unwrap(), run.population() - 2);
+        let mut restored = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        exchange(&mut restored, &model, &out.join("serial"));
+    }
+
+    #[test]
     fn mixed_population_does_not_redirect_another_templates_edits() {
         for rule in [
-            "0 -> B(b2,b1)\n rate = 0.3\n C(c2,c1) -> 0\n rate = 1e12",
+            "B(b2,b1) -> 0\n rate = 0.3\n C(c2,c1) -> 0\n rate = 1e12",
             "0 -> B(b2,b1)\n rate = 0.3\n 0 -> A(a2,a1)\n rate = 0.3",
             "0 -> B(a1,a2)\n rate = 0.3",
             "B(b1) -> 0\n rate = 1e6",

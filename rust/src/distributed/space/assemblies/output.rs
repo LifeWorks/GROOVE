@@ -64,10 +64,16 @@ impl Assemblies<'_> {
         };
         let error = |e: io::Error| e.to_string();
         let mut positions = open("particles", POSES).map_err(error)?;
-        let edited = self.model.bulk_edit_kind();
+        let edited = self.model.bulk_edit_kinds();
         let mixed = self.model.templates.len() > 1;
-        let field = if mixed { "\tedit_kind" } else { "" };
-        let variable = format!("{EVENTS}{field}\tsites\tallocated\tcreated_ids\tremoved_ids");
+        let field = match edited {
+            Some((source, sink)) if source != sink => {
+                "\tsource_kind\tsource_sites\tsink_kind\tsink_sites"
+            }
+            _ if mixed => "\tedit_kind\tsites",
+            _ => "\tsites",
+        };
+        let variable = format!("{EVENTS}{field}\tallocated\tcreated_ids\tremoved_ids");
         let mut events =
             open("events", if edited.is_some() { &variable } else { EVENTS }).map_err(error)?;
         let mut traffic=open("traffic","step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns").map_err(error)?;
@@ -110,16 +116,21 @@ impl Assemblies<'_> {
                 e.replays
             )
             .map_err(error)?;
-            if let Some(kind) = edited {
+            if let Some((source, sink)) = edited {
                 use super::super::dynamics::id_list;
-                if mixed {
-                    write!(events, "\t{kind}").map_err(error)?;
+                let width = self.model.templates[source].sites.len();
+                if source != sink {
+                    let other = self.model.templates[sink].sites.len();
+                    write!(events, "\t{source}\t{width}\t{sink}\t{other}").map_err(error)?;
+                } else if mixed {
+                    write!(events, "\t{source}\t{width}").map_err(error)?;
+                } else {
+                    write!(events, "\t{width}").map_err(error)?;
                 }
-                let width = self.model.templates[kind].sites.len();
                 let edits = |ids: &[u64]| id_list(if t == first { &[] } else { ids });
                 write!(
                     events,
-                    "\t{width}\t{}\t{}\t{}",
+                    "\t{}\t{}\t{}",
                     self.next_id,
                     edits(&self.created_ids),
                     edits(&self.removed_ids)

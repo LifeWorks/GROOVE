@@ -1376,6 +1376,46 @@ fn merge_rigid_turnover_from_sparse_cuts_through_empty_and_replacement_steps() {
 }
 
 #[test]
+fn merge_independent_rigid_edits_tracks_both_site_counts() {
+    let dir = Temp::new();
+    fs::create_dir(dir.0.join("DATA")).unwrap();
+    fs::write(dir.0.join("DATA/assoc_dissoc_time_0.dat"), "").unwrap();
+    let poses = "step\tid\tkind\tx\ty\tz\tcomplex\tsites\n";
+    let sites = "1,0,0,0,-,-|0,1,0,0,-,-";
+    let extra = "|0,0,1,0,-,-";
+    let fixed = format!("7\t0\t0\t0\t0\t0\t0\t{sites}\n");
+    let b = format!("7\t1\t1\t1\t0\t0\t1\t{sites}\n");
+    let c = format!("7\t2\t2\t2\t0\t0\t2\t{sites}{extra}\n");
+    let last = format!("{fixed}{c}").replace("7\t", "9\t");
+    let newborn = format!("9\t3\t2\t3\t0\t0\t3\t{sites}{extra}\n");
+    let trajectory = format!("{poses}{fixed}{b}{c}{last}{newborn}");
+    let header = "step\tparticles\tcomplexes\tbonds\tregions\tassociations\tcross\treleases\tmigrated\tmigrated_linked\treplays\tsource_kind\tsource_sites\tsink_kind\tsink_sites\tallocated\tcreated_ids\tremoved_ids\n";
+    let events = format!(
+        "{header}7\t3\t3\t0\t0\t0\t0\t0\t0\t0\t0\t2\t3\t1\t2\t3\t-\t-\n\
+        8\t2\t2\t0\t0\t0\t0\t0\t0\t0\t0\t2\t3\t1\t2\t3\t-\t1\n\
+        9\t3\t3\t0\t0\t0\t0\t0\t0\t0\t0\t2\t3\t1\t2\t4\t3\t-\n"
+    );
+    let edits = dir.0.join("events-0.tsv");
+    let domains = ["domains", "--ranks", "1", "."];
+    let changes = ["changes", "--ranks", "1", "."];
+    fs::write(dir.0.join("particles-0.tsv"), &trajectory).unwrap();
+    fs::write(&edits, &events).unwrap();
+    assert_eq!(ok(&dir, &domains), trajectory);
+    assert_eq!(ok(&dir, &changes), "");
+    for wrong in [
+        events.replace("\t2\t3\t1\t2\t", "\t2\t3\t0\t2\t"),
+        events.replace("\t2\t3\t1\t2\t", "\t2\t2\t1\t2\t"),
+        events.replace("\t2\t3\t1\t2\t", "\t2\t3\t1\t3\t"),
+        events.replace("\t2\t3\t1\t2\t4", "\t1\t2\t2\t3\t4"),
+        events.replace("\t2\t3\t1\t2\t", "\t2\t3\t2\t3\t"),
+    ] {
+        fs::write(&edits, wrong).unwrap();
+        bad(&dir, &domains);
+        bad(&dir, &changes);
+    }
+}
+
+#[test]
 fn merge_mixed_rigid_edits_keeps_fixed_types_between_sparse_samples() {
     let dir = Temp::new();
     fs::create_dir(dir.0.join("DATA")).unwrap();

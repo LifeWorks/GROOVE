@@ -209,7 +209,7 @@ impl Simulation<'_> {
                 if !placed {
                     return Err("unable to place a new rigid body".into());
                 }
-                if self.model.rules.body_sink.is_some() {
+                if self.model.ordered_body_sink() == Some(kind) {
                     self.sites.monomers.push(id);
                 }
                 if self.model.reservoir().is_some() {

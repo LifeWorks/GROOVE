@@ -443,7 +443,7 @@ fn template(
         let pool = rows.indices()?;
         let matches = if model.two_sources() {
             pool.is_empty()
-        } else if model.rules.body_sink.is_some() && model.bulk_edit_kind() == Some(kind) {
+        } else if model.ordered_body_sink() == Some(kind) {
             // Released members need not follow slot order. Validate membership
             // separately and recover the saved sampling order after RX1.
             let mut sorted = pool.clone();
@@ -453,9 +453,12 @@ fn template(
                 .filter(|&i| slots[i].kind == kind && slots[i].peers.iter().all(Option::is_none)))
         } else if model.bulk_population() {
             pool.into_iter().eq((0..slots.len()).filter(|&i| {
-                !model.rules.removal.is_empty()
+                model
+                    .rules
+                    .removal
+                    .first()
+                    .is_some_and(|(p, _)| p.kind == kind)
                     && slots[i].kind == kind
-                    && model.bulk_edit_kind() == Some(kind)
                     && slots[i].peers.iter().all(Option::is_none)
             }))
         } else if model.compartment.is_some() {
@@ -1307,10 +1310,48 @@ pub(super) fn import<'a, 'b>(
             return Err("invalid two-source population".into());
         }
         counts[1] + counts[2]
+    } else if let Some((source, sink)) = model.bulk_edit_kinds().filter(|(a, b)| a != b) {
+        // The number of units alone cannot distinguish replacement of
+        // a longer molecule from several births of a shorter template.
+        let counts = Rows(templates.0.clone()).indices()?;
+        if counts.len() != model.templates.len()
+            || units > i32::MAX as usize
+            || counts
+                .iter()
+                .zip(&model.templates)
+                .enumerate()
+                .any(|(kind, (&live, t))| {
+                    (live > t.copies && kind != source) || (live < t.copies && kind != sink)
+                })
+            || counts
+                .iter()
+                .zip(&model.templates)
+                .try_fold(0usize, |sum, (&live, t)| {
+                    sum.checked_add(live.checked_mul(1 + t.sites.len())?)
+                })
+                != Some(units)
+        {
+            return Err("invalid C++ source and sink counts".into());
+        }
+        let born = counts[source] - model.templates[source].copies;
+        let removed = model.templates[sink].copies - counts[sink];
+        let history = || std::iter::once(model).chain(model.body_rate_sources());
+        if ((born != 0 || removed != 0) && iteration == 0)
+            || (born != 0 && !history().any(Model::has_independent_sources))
+            || (removed != 0 && !history().any(|m| m.rules.removal.iter().any(|(_, p)| *p > 0.)))
+        {
+            return Err("unreachable C++ source and sink counts".into());
+        }
+        if removed != 0 && metadata.is_none() {
+            return Err("body removal requires RX1 to recover retired particle IDs".into());
+        }
+        counts.iter().sum()
     } else if model.changing_assembly() {
         // Fixed partners can have different site counts. Only the
         // selected body's contribution changes with the population.
-        let edited = &model.templates[model.bulk_edit_kind().unwrap_or(usize::from(surface))];
+        let edited = &model.templates[model
+            .bulk_edit_kinds()
+            .map_or(usize::from(surface), |(kind, _)| kind)];
         let width = 1 + edited.sites.len();
         let fixed = initial - edited.copies;
         let fixed_units = initial_units - width * edited.copies;

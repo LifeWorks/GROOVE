@@ -67,35 +67,53 @@ struct Sample {
     broken: u64,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+struct EditKinds {
+    source: (usize, usize),
+    sink: (usize, usize),
+}
+
+impl EditKinds {
+    fn read(row: &str, fields: usize) -> Result<(&str, Self)> {
+        let mut items = row.rsplitn(fields + 1, '\t');
+        let mut number =
+            || -> Result<usize> { Ok(items.next().ok_or("missing rigid edit field")?.parse()?) };
+        let sites = number()?;
+        let kind = if fields == 1 { 0 } else { number()? };
+        let sink = (kind, sites);
+        let source = if fields == 4 {
+            let width = number()?;
+            let source = number()?;
+            if source == kind {
+                return Err("expected distinct rigid source and sink".into());
+            }
+            (source, width)
+        } else {
+            sink
+        };
+        if sites == 0 || source.1 == 0 {
+            return Err("missing rigid edit sites".into());
+        }
+        Ok((
+            items.next().ok_or("missing rigid counters")?,
+            Self { source, sink },
+        ))
+    }
+}
+
 fn read_step(
     files: &mut [Input],
     mut edits: Option<&mut Edits>,
-    mixed: bool,
-    target: &mut Option<(usize, usize)>,
+    fields: usize,
+    target: &mut Option<EditKinds>,
 ) -> Result<Option<(u64, Vec<Sample>)>> {
     let mut samples = vec![];
     let mut step = None;
     for file in files.iter_mut() {
         if let Some(row) = file.next()? {
             let row = if let Some(delta) = edits.as_deref_mut() {
-                let (counters, sites) = delta
-                    .read(&row)?
-                    .rsplit_once('\t')
-                    .ok_or("missing rigid site count")?;
-                let n = sites.parse::<usize>()?;
-                let (counters, kind) = if mixed {
-                    let (prefix, name) = counters
-                        .rsplit_once('\t')
-                        .ok_or("missing edited rigid type")?;
-                    (prefix, name.parse::<usize>()?)
-                } else {
-                    (counters, 0)
-                };
-                if n == 0
-                    || target
-                        .replace((kind, n))
-                        .is_some_and(|old| old != (kind, n))
-                {
+                let (counters, kinds) = EditKinds::read(delta.read(&row)?, fields)?;
+                if target.replace(kinds).is_some_and(|old| old != kinds) {
                     return Err("inconsistent editable rigid type or site count".into());
                 }
                 counters
@@ -254,17 +272,24 @@ pub(super) fn run(
     let mut schema = None;
     let variable = format!("{EVENTS}\tsites{SUFFIX}");
     let mixture = format!("{EVENTS}\tedit_kind\tsites{SUFFIX}");
+    let separate = format!("{EVENTS}\tsource_kind\tsource_sites\tsink_kind\tsink_sites{SUFFIX}");
     for file in &mut events {
         let line = file.next()?.ok_or("missing rigid events header")?;
-        if (line != variable && line != mixture && line != EVENTS)
+        if (line != variable && line != mixture && line != separate && line != EVENTS)
             || schema.as_ref().is_some_and(|old| old != &line)
         {
             return Err("wrong rigid events header".into());
         }
         schema = Some(line);
     }
-    let mixed = schema.as_ref() == Some(&mixture);
-    let mut live = (mixed || schema.as_ref() == Some(&variable)).then(Live::default);
+    let fields = if schema.as_ref() == Some(&separate) {
+        4
+    } else if schema.as_ref() == Some(&mixture) {
+        2
+    } else {
+        usize::from(schema.as_ref() == Some(&variable))
+    };
+    let mut live = (fields != 0).then(Live::default);
     let mut target = None;
     let mut pending = poses
         .iter_mut()
@@ -288,7 +313,7 @@ pub(super) fn run(
     let mut bonds = 0u64;
     loop {
         let mut edits = live.as_ref().map(|_| Edits::default());
-        let Some((t, counts)) = read_step(&mut events, edits.as_mut(), mixed, &mut target)? else {
+        let Some((t, counts)) = read_step(&mut events, edits.as_mut(), fields, &mut target)? else {
             break;
         };
         if previous.is_some_and(|last| Some(last) != t.checked_sub(1)) {
@@ -320,7 +345,7 @@ pub(super) fn run(
             if live.is_none() && !frame.keys().copied().eq(0..population) {
                 return Err("nonconsecutive rigid IDs".into());
             }
-            if live.is_none() || mixed {
+            if live.is_none() || fields > 1 {
                 identity = frame
                     .iter()
                     .map(|(&id, r)| (id, (r.kind, r.sites.len())))
@@ -335,21 +360,21 @@ pub(super) fn run(
                 .map(|r| r.particles as usize)
                 .collect::<Vec<_>>();
             current.apply(&frame, &expected, delta)?;
-            let edited = target.ok_or("missing editable rigid template")?;
-            // Fixed partners retain their original type and width across
-            // sparse samples. Only new IDs take the edited template.
+            let EditKinds { source, sink } = target.ok_or("missing editable rigid template")?;
+            // Across sparse samples only sink IDs may disappear and only
+            // source IDs may appear. The two widths need not agree.
             if identity.iter().any(|(id, &entry)| {
-                if entry.0 == edited.0 {
-                    entry != edited
+                if entry.0 == sink.0 {
+                    entry != sink
                 } else {
-                    !current.ids.contains(id)
+                    !current.ids.contains(id) || (entry.0 == source.0 && entry != source)
                 }
             }) {
                 return Err("fixed rigid partner removed or inconsistent site count".into());
             }
             identity.retain(|id, _| current.ids.contains(id));
             for &id in &current.ids {
-                identity.entry(id).or_insert(edited);
+                identity.entry(id).or_insert(source);
             }
             if let Some(log) = &mut changes {
                 if log.links.keys().any(|(id, _)| !current.ids.contains(id)) {

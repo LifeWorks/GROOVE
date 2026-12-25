@@ -332,24 +332,30 @@ impl<'a> Assemblies<'a> {
                 }
             }
         }
-        if let Some(edited) = self.model.bulk_edit_kind() {
+        if let Some((source, sink)) = self.model.bulk_edit_kinds() {
             let invalid = index.iter().any(|(&id, &kind)| {
                 id >= self.next_id || self.model.bulk_kind_for_id(id) != Some(kind)
             });
             // This rank received every ID congruent to rank modulo size.
             // Count its fixed partners from the original template ranges.
             // The global live total still needs only one u64 per rank.
-            let owned = |end: usize| end.saturating_sub(self.rank).div_ceil(team.size());
+            let owned = |end: u64| {
+                end.saturating_sub(self.rank as u64)
+                    .div_ceil(team.size() as u64)
+            };
             let mut expected = 0;
             let mut start = 0;
             for (kind, t) in self.model.templates.iter().enumerate() {
-                let end = start + t.copies;
-                if kind != edited {
+                let end = start + t.copies as u64;
+                if kind != sink {
                     expected += owned(end) - owned(start);
                 }
                 start = end;
             }
-            let fixed = index.values().filter(|&&kind| kind != edited).count();
+            if source != sink {
+                expected += owned(self.next_id) - owned(start);
+            }
+            let fixed = index.values().filter(|&&kind| kind != sink).count() as u64;
             let counts = team.gather(&(index.len() as u64).to_le_bytes())?;
             let mut total = 0u64;
             for bytes in counts {

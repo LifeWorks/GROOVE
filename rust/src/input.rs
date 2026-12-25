@@ -1356,7 +1356,6 @@ impl Model {
         }
         let mut birth = None;
         let mut sink = None;
-        let mut edited = None;
         for row in &mut switches {
             let Some((create, body)) = population_body(&row.expression) else {
                 continue;
@@ -1374,9 +1373,6 @@ impl Model {
                 .split_once('(')
                 .and_then(|(name, _)| templates.iter().position(|t| t.name == name))
                 .ok_or("expected a known whole-body template")?;
-            if edited.replace(kind).is_some_and(|prior| prior != kind) {
-                return Err("body creation and removal must select the same template".into());
-            }
             let t = &templates[kind];
             let states = population_sites(body, templates, kind)?;
             // Delegate rate parsing and volume conversion to the existing
@@ -2062,20 +2058,22 @@ impl Model {
         self.reservoir().is_some_and(|p| p.side_anchor)
     }
     pub(crate) fn bulk_population(&self) -> bool {
-        self.bulk_edit_kind().is_some()
+        self.bulk_edit_kinds().is_some()
     }
-    // A soluble source and sink select one template. The other body
-    // types retain their original IDs, even when the edited type is
-    // declared between two fixed populations.
-    pub(crate) fn bulk_edit_kind(&self) -> Option<usize> {
+    // The source assigns kinds to all newly issued IDs. Only sink
+    // members can leave holes in the live sequence. A one-way edit
+    // retains the same single-template representation in event files.
+    pub(crate) fn bulk_edit_kinds(&self) -> Option<(usize, usize)> {
         if !self.uses_assembly() || self.templates[0].implicit {
             return None;
         }
-        self.rules
-            .sources
-            .first()
-            .or_else(|| self.rules.removal.first())
-            .map(|(pat, _)| pat.kind)
+        let source = self.rules.sources.first().map(|(pat, _)| pat.kind);
+        let sink = self.rules.removal.first().map(|(pat, _)| pat.kind);
+        Some((source.or(sink)?, sink.or(source)?))
+    }
+    pub(crate) fn ordered_body_sink(&self) -> Option<usize> {
+        self.rules.body_sink.as_ref()?;
+        Some(self.rules.removal[0].0.kind)
     }
     pub(crate) fn bulk_kind_for_id(&self, mut id: u64) -> Option<usize> {
         for (kind, t) in self.templates.iter().enumerate() {
