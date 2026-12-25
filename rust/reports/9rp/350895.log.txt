@@ -1,0 +1,34 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver f84dd3f9bcb5c7699e7e7d40f34b0445293ee856
+gpu015
+Python 3.9.25
+Review 350614.bcm11 176ed479ea0b8c1c599f6b98a25d5c94d300fa2f
+domain_coupled_resume2 additions.tsv 36 288 ['history', 'new_peer']
+domain_coupled_resume_sphere additions.tsv 35 288 ['history', 'new_peer']
+domain_coupled coupled.tsv 30 192 ['history']
+domain_coupled_pop3 birth.tsv 95 198 ['history', 'later', 'remote']
+domain_coupled_sphere3 birth.tsv 86 198 ['history', 'later', 'remote']
+domain_rules rules.tsv 8 132 ['histories', 'histories_sha256']
+domain_output_sparse snapshots.tsv 23 96 ['files_sha256']
+domain_output_rotation snapshots.tsv 14 80 ['files_sha256']
+domain_coupled_resume_axial additions.tsv 46 288 ['history', 'new_peer']
+domain_coupled_resume_axial_bulk additions.tsv 103 288 ['history', 'new_peer']
+domain_rules_sphere_both rules.tsv 9 176 ['histories', 'histories_sha256']
+domain_output_axial_bulk snapshots.tsv 26 32 ['files_sha256']
+domain_output_sphere snapshots.tsv 14 80 ['files_sha256']
+domain_pair_states pairs.tsv 8 132 ['histories', 'remote']
+domain_output_snapshots snapshots.tsv 23 96 ['files_sha256']
+domain_coupled_resume_combined additions.tsv 115 288 ['history', 'new_peer']
+domain_rules_rotate_one rules.tsv 8 132 ['histories', 'histories_sha256']
+domain_rules_sphere_one rules.tsv 9 176 ['histories', 'histories_sha256']
+domain_rules_rotate_both rules.tsv 8 132 ['histories', 'histories_sha256']
+domain_coupled_resume_flat additions.tsv 62 144 ['history', 'new_peer']
+domain_catalytic_box catalytic.tsv 110 128 ['history']
+domain_catalytic_sphere catalytic.tsv 110 128 ['history']
+domain_removal_rates_box removal_rates.tsv 10 128 ['history']
+domain_removal_rates_sphere removal_rates.tsv 10 128 ['history']
+9hv_domain_partners_box partners.tsv 110 128 ['history']
+9hv_domain_partners_sphere partners.tsv 110 128 ['history']
+9ic_planar_a catalytic.tsv 110 128 ['history']
+394 tables 5 profiles 27 other differences 2043 changed cells
+exit=0
