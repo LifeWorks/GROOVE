@@ -6880,3 +6880,24 @@ Compare each `cuts.tsv` with the corresponding file under
 on a separate child to reproduce the first three cuts across all seeds.
 Use `rust/pbs/wall_trace.pbs` with the same `REVISION` and `PARENT` for
 the twelve proposal histories.
+
+### Crowded parallel tracks
+
+Run [9kr](reports/9kr/README.md) on a freshly selected queue for each
+job. Use the original 316507 binary verified by the producer. The
+second job reads the committed 343971 outputs and both runs of the
+diagnostic have the same grouped verdicts. For a direct comparison
+with a fresh producer, compare both crowd TSV files independently.
+
+```bash
+qsub -q "$QUEUE" -v REVISION=0e94f674bb970bbbe1104bd624882addc7907991,DRIVER=aa7ee152657f57881453ff07d2efba5a3b86417a rust/pbs/fiber_crowd.pbs
+qsub -q "$QUEUE" -v REVISION=5e453343a8cc9cbddd3c515ad586c2481747dd44 rust/pbs/fiber_crowd_review.pbs
+for table in first history matches; do
+    cmp "target/pbs/$REVIEW.bcm11/$table.tsv" "rust/reports/9kr/check/$table.tsv"
+done
+```
+
+The imported generator column begins one step after the cut.
+Use `parent` for a comparison against the incoming C++ trajectory.
+Use `import` for comparison against uninterrupted Rust. Do not treat a
+rejected incoming frame as an executed continuation.

@@ -2204,6 +2204,10 @@ A soluble point can leave one track, diffuse in bulk and bind to another
 [parallel track](reports/9bz/README.md). In the
 [three-track comparison](reports/9jg/README.md) all six directions
 of transfer occur, with at least one free step between partners.
+With [two axial sites per track](reports/9kr/README.md), the native
+splits agree in all 192 cases. In 29 of the C++ starts a release
+exposes a conflicting pair. Two incoming checkpoints still have such
+a pair and are rejected. Use the native checkpoint for exact recovery.
 Axial particles stay on their own tracks. Rotation and zero-radius
 reactions remain unsupported.
 

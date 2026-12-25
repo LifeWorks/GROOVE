@@ -217,6 +217,16 @@ Continue all 16 original returns for #222. The
 [fifth snapshot](reports/9jq/fifth/README.md) covers 241 new indices
 including [all 217 from the fourth](reports/9jq/fourth/README.md).
 Archive completed returns and generator streams independently of the grid.
+The [first three completed returns](reports/9jq/early/README.md)
+cover 302 calls and 259 distinct new rows in the concurrent snapshot.
+The [fifth common version](reports/9kq/protocol.md) freezes 385 tests
+and 551 tables at `0e94f674`. Retain the failure of 344144 for #319.
+Verify the corrected generator independently with the original 9ka
+cuts and the multi-source 9kd and 9kg archives. Include the fix in the
+next common version. [9kr](reports/9kr/README.md) adds two soluble
+partners and two sites on each track. Keep the 163/192 comparison
+and two rejected imports. Replay immediately before all 29 initial
+differences to separate incoming state differences from a new branch.
 Keep I05, M09, R01, R11, P01,
 legacy live ownership and all remaining matrix gaps in scope. Retain
 the original serial, Rayon and deterministic MPI controls while expanding

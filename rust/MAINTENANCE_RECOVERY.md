@@ -330,6 +330,18 @@ tail target/pbs/336508.bcm11/job.log
 第五轮拟保留 9js 的 355 项并增加多来源增减、跨批次变速与追加、分片、近壁重试与续跑、
 9jq 各快照回放。先查 `rust/reports/9kq/queue.tsv` 和各级回执，勿重复提交。
 
+23:54 CST，[第五轮](reports/9kq/protocol.md) 使用 `0e94f674bb970bbbe1104bd624882addc7907991`，
+清单在 `bfaadfbeaf48afccefe988df092b7543a3a23843`，343714、343715 完成，343827 开始。
+运行 `python3 -B rust/tools/round_review.py 9kq --ledger --partial`，
+对照 `rust/reports/9kq/{plan,queue,receipts}.tsv` 和实时 PBS 补齐未交项。
+保留 344144 的退出码 1 及 #319，修正驱动 `95195e7102d55b3e133d84132ba2276aa30cd213`
+单独运行 344281、344283、344287。不要用修正后的作业替换第五轮记录。
+[9kr 复验](TESTING.md#crowded-parallel-tracks) 见 343971、344183、344243。
+从 [9jq 早期返回](reports/9jq/early/README.md) 接续 #222。读
+`wc -l target/pbs/336508.bcm11/finished.tsv` 后使用
+`qsub -q "$QUEUE" -v REVISION=e604c9df924c50ded6e83f857996784c52a4abd5,ROW_JOBS=336508 rust/pbs/plane_finished.pbs`
+抓取后续完成的返回，避免把中间快照当作 16 例的终态。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
