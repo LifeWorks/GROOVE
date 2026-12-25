@@ -1,0 +1,408 @@
+Testing 22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7
+Driver 22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7
+GUI job 359361.bcm11
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.30s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.47s
+source-separate-1 full full 4
+iteration 10, 14 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-1/full-full
+source-separate-1 local first 4
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-1/local-first
+source-separate-1 local last 2
+iteration 10, 14 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-1/local-last
+source-separate-1 spatial first 4
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-1/spatial-first
+source-separate-1 spatial last 2
+iteration 10, 14 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-1/spatial-last
+source-separate-1 blocks first 4
+iteration 4, 13 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-1/blocks-first
+source-separate-1 blocks last 2
+iteration 10, 14 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-1/blocks-last
+source-separate-3 full full 4
+iteration 10, 18 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-3/full-full
+source-separate-3 local first 4
+iteration 4, 16 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-3/local-first
+source-separate-3 local last 2
+iteration 10, 18 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-3/local-last
+source-separate-3 spatial first 4
+iteration 4, 16 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-3/spatial-first
+source-separate-3 spatial last 2
+iteration 10, 18 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-3/spatial-last
+source-separate-3 blocks first 4
+iteration 4, 16 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-3/blocks-first
+source-separate-3 blocks last 2
+iteration 10, 18 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-3/blocks-last
+source-separate-123 full full 4
+iteration 10, 16 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-123/full-full
+source-separate-123 local first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-123/local-first
+source-separate-123 local last 2
+iteration 10, 16 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-123/local-last
+source-separate-123 spatial first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-123/spatial-first
+source-separate-123 spatial last 2
+iteration 10, 16 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-123/spatial-last
+source-separate-123 blocks first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-123/blocks-first
+source-separate-123 blocks last 2
+iteration 10, 16 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-123/blocks-last
+source-separate-207 full full 4
+iteration 10, 14 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-207/full-full
+source-separate-207 local first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-207/local-first
+source-separate-207 local last 2
+iteration 10, 14 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-207/local-last
+source-separate-207 spatial first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-207/spatial-first
+source-separate-207 spatial last 2
+iteration 10, 14 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-207/spatial-last
+source-separate-207 blocks first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-207/blocks-first
+source-separate-207 blocks last 2
+iteration 10, 14 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-source-separate-207/blocks-last
+sink-separate-1 full full 4
+iteration 10, 10 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-1/full-full
+sink-separate-1 local first 4
+iteration 4, 11 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-1/local-first
+sink-separate-1 local last 2
+iteration 10, 10 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-1/local-last
+sink-separate-1 spatial first 4
+iteration 4, 11 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-1/spatial-first
+sink-separate-1 spatial last 2
+iteration 10, 10 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-1/spatial-last
+sink-separate-1 blocks first 4
+iteration 4, 11 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-1/blocks-first
+sink-separate-1 blocks last 2
+iteration 10, 10 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-1/blocks-last
+sink-separate-3 full full 4
+iteration 10, 8 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-3/full-full
+sink-separate-3 local first 4
+iteration 4, 9 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-3/local-first
+sink-separate-3 local last 2
+iteration 10, 8 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-3/local-last
+sink-separate-3 spatial first 4
+iteration 4, 9 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-3/spatial-first
+sink-separate-3 spatial last 2
+iteration 10, 8 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-3/spatial-last
+sink-separate-3 blocks first 4
+iteration 4, 9 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-3/blocks-first
+sink-separate-3 blocks last 2
+iteration 10, 8 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-3/blocks-last
+sink-separate-123 full full 4
+iteration 10, 9 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-123/full-full
+sink-separate-123 local first 4
+iteration 4, 11 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-123/local-first
+sink-separate-123 local last 2
+iteration 10, 9 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-123/local-last
+sink-separate-123 spatial first 4
+iteration 4, 11 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-123/spatial-first
+sink-separate-123 spatial last 2
+iteration 10, 9 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-123/spatial-last
+sink-separate-123 blocks first 4
+iteration 4, 11 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-123/blocks-first
+sink-separate-123 blocks last 2
+iteration 10, 9 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-123/blocks-last
+sink-separate-207 full full 4
+iteration 10, 10 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-207/full-full
+sink-separate-207 local first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-207/local-first
+sink-separate-207 local last 2
+iteration 10, 10 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-207/local-last
+sink-separate-207 spatial first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-207/spatial-first
+sink-separate-207 spatial last 2
+iteration 10, 10 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-207/spatial-last
+sink-separate-207 blocks first 4
+iteration 4, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-207/blocks-first
+sink-separate-207 blocks last 2
+iteration 10, 10 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-sink-separate-207/blocks-last
+parent-separate-1 full full 4
+iteration 10, 27 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-1/full-full
+parent-separate-1 local first 4
+iteration 4, 21 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-1/local-first
+parent-separate-1 local last 2
+iteration 10, 27 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-1/local-last
+parent-separate-1 spatial first 4
+iteration 4, 21 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-1/spatial-first
+parent-separate-1 spatial last 2
+iteration 10, 27 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-1/spatial-last
+parent-separate-1 blocks first 4
+iteration 4, 21 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-1/blocks-first
+parent-separate-1 blocks last 2
+iteration 10, 27 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-1/blocks-last
+parent-separate-3 full full 4
+iteration 10, 28 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-3/full-full
+parent-separate-3 local first 4
+iteration 4, 21 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-3/local-first
+parent-separate-3 local last 2
+iteration 10, 28 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-3/local-last
+parent-separate-3 spatial first 4
+iteration 4, 21 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-3/spatial-first
+parent-separate-3 spatial last 2
+iteration 10, 28 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-3/spatial-last
+parent-separate-3 blocks first 4
+iteration 4, 21 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-3/blocks-first
+parent-separate-3 blocks last 2
+iteration 10, 28 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-3/blocks-last
+parent-separate-123 full full 4
+iteration 10, 26 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-123/full-full
+parent-separate-123 local first 4
+iteration 4, 20 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-123/local-first
+parent-separate-123 local last 2
+iteration 10, 26 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-123/local-last
+parent-separate-123 spatial first 4
+iteration 4, 20 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-123/spatial-first
+parent-separate-123 spatial last 2
+iteration 10, 26 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-123/spatial-last
+parent-separate-123 blocks first 4
+iteration 4, 20 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-123/blocks-first
+parent-separate-123 blocks last 2
+iteration 10, 26 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-123/blocks-last
+parent-separate-207 full full 4
+iteration 10, 29 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-207/full-full
+parent-separate-207 local first 4
+iteration 4, 20 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-207/local-first
+parent-separate-207 local last 2
+iteration 10, 29 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-207/local-last
+parent-separate-207 spatial first 4
+iteration 4, 20 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-207/spatial-first
+parent-separate-207 spatial last 2
+iteration 10, 29 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-207/spatial-last
+parent-separate-207 blocks first 4
+iteration 4, 20 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-207/blocks-first
+parent-separate-207 blocks last 2
+iteration 10, 29 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-parent-separate-207/blocks-last
+growth-shared-1 full full 4
+iteration 10, 150 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-1/full-full
+growth-shared-1 local first 4
+iteration 4, 80 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-1/local-first
+growth-shared-1 local last 2
+iteration 10, 150 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-1/local-last
+growth-shared-1 spatial first 4
+iteration 4, 80 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-1/spatial-first
+growth-shared-1 spatial last 2
+iteration 10, 150 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-1/spatial-last
+growth-shared-1 blocks first 4
+iteration 4, 80 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-1/blocks-first
+growth-shared-1 blocks last 2
+iteration 10, 150 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-1/blocks-last
+growth-shared-3 full full 4
+iteration 10, 144 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-3/full-full
+growth-shared-3 local first 4
+iteration 4, 91 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-3/local-first
+growth-shared-3 local last 2
+iteration 10, 144 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-3/local-last
+growth-shared-3 spatial first 4
+iteration 4, 91 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-3/spatial-first
+growth-shared-3 spatial last 2
+iteration 10, 144 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-3/spatial-last
+growth-shared-3 blocks first 4
+iteration 4, 91 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-3/blocks-first
+growth-shared-3 blocks last 2
+iteration 10, 144 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-3/blocks-last
+growth-shared-123 full full 4
+iteration 10, 155 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-123/full-full
+growth-shared-123 local first 4
+iteration 4, 78 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-123/local-first
+growth-shared-123 local last 2
+iteration 10, 155 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-123/local-last
+growth-shared-123 spatial first 4
+iteration 4, 78 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-123/spatial-first
+growth-shared-123 spatial last 2
+iteration 10, 155 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-123/spatial-last
+growth-shared-123 blocks first 4
+iteration 4, 78 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-123/blocks-first
+growth-shared-123 blocks last 2
+iteration 10, 155 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-123/blocks-last
+growth-shared-207 full full 4
+iteration 10, 163 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-207/full-full
+growth-shared-207 local first 4
+iteration 4, 86 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-207/local-first
+growth-shared-207 local last 2
+iteration 10, 163 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-207/local-last
+growth-shared-207 spatial first 4
+iteration 4, 86 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-207/spatial-first
+growth-shared-207 spatial last 2
+iteration 10, 163 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-207/spatial-last
+growth-shared-207 blocks first 4
+iteration 4, 86 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-207/blocks-first
+growth-shared-207 blocks last 2
+iteration 10, 163 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-shared-207/blocks-last
+growth-separate-1 full full 4
+iteration 10, 150 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-1/full-full
+growth-separate-1 local first 4
+iteration 4, 80 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-1/local-first
+growth-separate-1 local last 2
+iteration 10, 150 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-1/local-last
+growth-separate-1 spatial first 4
+iteration 4, 80 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-1/spatial-first
+growth-separate-1 spatial last 2
+iteration 10, 150 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-1/spatial-last
+growth-separate-1 blocks first 4
+iteration 4, 80 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-1/blocks-first
+growth-separate-1 blocks last 2
+iteration 10, 150 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-1/blocks-last
+growth-separate-3 full full 4
+iteration 10, 144 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-3/full-full
+growth-separate-3 local first 4
+iteration 4, 91 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-3/local-first
+growth-separate-3 local last 2
+iteration 10, 144 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-3/local-last
+growth-separate-3 spatial first 4
+iteration 4, 91 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-3/spatial-first
+growth-separate-3 spatial last 2
+iteration 10, 144 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-3/spatial-last
+growth-separate-3 blocks first 4
+iteration 4, 91 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-3/blocks-first
+growth-separate-3 blocks last 2
+iteration 10, 144 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-3/blocks-last
+growth-separate-123 full full 4
+iteration 10, 155 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-123/full-full
+growth-separate-123 local first 4
+iteration 4, 78 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-123/local-first
+growth-separate-123 local last 2
+iteration 10, 155 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-123/local-last
+growth-separate-123 spatial first 4
+iteration 4, 78 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-123/spatial-first
+growth-separate-123 spatial last 2
+iteration 10, 155 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-123/spatial-last
+growth-separate-123 blocks first 4
+iteration 4, 78 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-123/blocks-first
+growth-separate-123 blocks last 2
+iteration 10, 155 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-123/blocks-last
+growth-separate-207 full full 4
+iteration 10, 163 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-207/full-full
+growth-separate-207 local first 4
+iteration 4, 86 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-207/local-first
+growth-separate-207 local last 2
+iteration 10, 163 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-207/local-last
+growth-separate-207 spatial first 4
+iteration 4, 86 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-207/spatial-first
+growth-separate-207 spatial last 2
+iteration 10, 163 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-207/spatial-last
+growth-separate-207 blocks first 4
+iteration 4, 86 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-207/blocks-first
+growth-separate-207 blocks last 2
+iteration 10, 163 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-growth-separate-207/blocks-last
+reuse-shared-1 full full 4
+iteration 7, 71 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-1/full-full
+reuse-shared-1 local first 4
+iteration 4, 52 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-1/local-first
+reuse-shared-1 local last 2
+iteration 7, 71 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-1/local-last
+reuse-shared-1 spatial first 4
+iteration 4, 52 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-1/spatial-first
+reuse-shared-1 spatial last 2
+iteration 7, 71 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-1/spatial-last
+reuse-shared-1 blocks first 4
+iteration 4, 52 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-1/blocks-first
+reuse-shared-1 blocks last 2
+iteration 7, 71 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-1/blocks-last
+reuse-shared-3 full full 4
+iteration 7, 64 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-3/full-full
+reuse-shared-3 local first 4
+iteration 4, 49 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-3/local-first
+reuse-shared-3 local last 2
+iteration 7, 64 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-3/local-last
+reuse-shared-3 spatial first 4
+iteration 4, 49 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-3/spatial-first
+reuse-shared-3 spatial last 2
+iteration 7, 64 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-3/spatial-last
+reuse-shared-3 blocks first 4
+iteration 4, 49 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-3/blocks-first
+reuse-shared-3 blocks last 2
+iteration 7, 64 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-3/blocks-last
+reuse-shared-123 full full 4
+iteration 7, 68 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-123/full-full
+reuse-shared-123 local first 4
+iteration 4, 46 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-123/local-first
+reuse-shared-123 local last 2
+iteration 7, 68 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-123/local-last
+reuse-shared-123 spatial first 4
+iteration 4, 46 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-123/spatial-first
+reuse-shared-123 spatial last 2
+iteration 7, 68 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-123/spatial-last
+reuse-shared-123 blocks first 4
+iteration 4, 46 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-123/blocks-first
+reuse-shared-123 blocks last 2
+iteration 7, 68 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-123/blocks-last
+reuse-shared-207 full full 4
+iteration 7, 72 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-207/full-full
+reuse-shared-207 local first 4
+iteration 4, 55 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-207/local-first
+reuse-shared-207 local last 2
+iteration 7, 72 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-207/local-last
+reuse-shared-207 spatial first 4
+iteration 4, 55 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-207/spatial-first
+reuse-shared-207 spatial last 2
+iteration 7, 72 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-207/spatial-last
+reuse-shared-207 blocks first 4
+iteration 4, 55 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-207/blocks-first
+reuse-shared-207 blocks last 2
+iteration 7, 72 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-shared-207/blocks-last
+reuse-separate-1 full full 4
+iteration 7, 71 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-1/full-full
+reuse-separate-1 local first 4
+iteration 4, 52 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-1/local-first
+reuse-separate-1 local last 2
+iteration 7, 71 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-1/local-last
+reuse-separate-1 spatial first 4
+iteration 4, 52 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-1/spatial-first
+reuse-separate-1 spatial last 2
+iteration 7, 71 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-1/spatial-last
+reuse-separate-1 blocks first 4
+iteration 4, 52 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-1/blocks-first
+reuse-separate-1 blocks last 2
+iteration 7, 71 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-1/blocks-last
+reuse-separate-3 full full 4
+iteration 7, 64 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-3/full-full
+reuse-separate-3 local first 4
+iteration 4, 49 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-3/local-first
+reuse-separate-3 local last 2
+iteration 7, 64 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-3/local-last
+reuse-separate-3 spatial first 4
+iteration 4, 49 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-3/spatial-first
+reuse-separate-3 spatial last 2
+iteration 7, 64 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-3/spatial-last
+reuse-separate-3 blocks first 4
+iteration 4, 49 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-3/blocks-first
+reuse-separate-3 blocks last 2
+iteration 7, 64 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-3/blocks-last
+reuse-separate-123 full full 4
+iteration 7, 68 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359706.bcm11/model-reuse-separate-123/full-full
+--------------------------------------------------------------------------
+mpiexec has exited due to process rank 2 with PID 0 on
+node n100 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpiexec (as reported here).
+
+You can avoid this message by specifying -quiet on the mpiexec command line.
+--------------------------------------------------------------------------
+exit=1

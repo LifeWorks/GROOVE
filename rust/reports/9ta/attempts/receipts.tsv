@@ -1,1 +1,4 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
+359678	gui_parallel_contacts	F	maggard	1	00:30:00	00:03:48	4	Fri Dec 25 14:50:21 2026	Fri Dec 25 14:54:11 2026
+359706	gui_parallel_population	F	maggard	1	00:30:00	00:02:57	4	Fri Dec 25 14:51:12 2026	Fri Dec 25 14:54:11 2026
+359730	gui_parallel_coupled	F	capybara	1	00:30:00	00:02:13	4	Fri Dec 25 14:51:56 2026	Fri Dec 25 14:54:14 2026

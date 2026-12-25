@@ -1,0 +1,879 @@
+Testing 22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7
+Driver 22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7
+GUI job 359300.bcm11
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.40s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.76s
+box-convert-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-1/full-full
+box-convert-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-1/contacts-first
+box-convert-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-1/contacts-last
+box-convert-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-2/full-full
+box-convert-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-2/contacts-first
+box-convert-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-2/contacts-last
+box-convert-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-3/full-full
+box-convert-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-3/contacts-first
+box-convert-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-3/contacts-last
+box-convert-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-4/full-full
+box-convert-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-4/contacts-first
+box-convert-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-convert-4/contacts-last
+box-reverse-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-1/full-full
+box-reverse-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-1/contacts-first
+box-reverse-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-1/contacts-last
+box-reverse-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-2/full-full
+box-reverse-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-2/contacts-first
+box-reverse-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-2/contacts-last
+box-reverse-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-3/full-full
+box-reverse-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-3/contacts-first
+box-reverse-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-3/contacts-last
+box-reverse-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-4/full-full
+box-reverse-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-4/contacts-first
+box-reverse-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-reverse-4/contacts-last
+box-back-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-1/full-full
+box-back-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-1/contacts-first
+box-back-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-1/contacts-last
+box-back-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-2/full-full
+box-back-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-2/contacts-first
+box-back-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-2/contacts-last
+box-back-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-3/full-full
+box-back-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-3/contacts-first
+box-back-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-3/contacts-last
+box-back-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-4/full-full
+box-back-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-4/contacts-first
+box-back-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-back-4/contacts-last
+box-zero-back-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-1/full-full
+box-zero-back-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-1/contacts-first
+box-zero-back-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-1/contacts-last
+box-zero-back-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-2/full-full
+box-zero-back-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-2/contacts-first
+box-zero-back-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-2/contacts-last
+box-zero-back-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-3/full-full
+box-zero-back-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-3/contacts-first
+box-zero-back-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-3/contacts-last
+box-zero-back-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-4/full-full
+box-zero-back-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-4/contacts-first
+box-zero-back-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-zero-back-4/contacts-last
+box-equal-back-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-1/full-full
+box-equal-back-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-1/contacts-first
+box-equal-back-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-1/contacts-last
+box-equal-back-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-2/full-full
+box-equal-back-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-2/contacts-first
+box-equal-back-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-2/contacts-last
+box-equal-back-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-3/full-full
+box-equal-back-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-3/contacts-first
+box-equal-back-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-3/contacts-last
+box-equal-back-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-4/full-full
+box-equal-back-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-4/contacts-first
+box-equal-back-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-equal-back-4/contacts-last
+box-swap-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-1/full-full
+box-swap-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-1/contacts-first
+box-swap-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-1/contacts-last
+box-swap-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-2/full-full
+box-swap-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-2/contacts-first
+box-swap-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-2/contacts-last
+box-swap-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-3/full-full
+box-swap-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-3/contacts-first
+box-swap-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-3/contacts-last
+box-swap-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-4/full-full
+box-swap-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-4/contacts-first
+box-swap-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-4/contacts-last
+box-separated-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-1/full-full
+box-separated-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-1/contacts-first
+box-separated-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-1/contacts-last
+box-separated-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-2/full-full
+box-separated-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-2/contacts-first
+box-separated-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-2/contacts-last
+box-separated-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-3/full-full
+box-separated-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-3/contacts-first
+box-separated-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-3/contacts-last
+box-separated-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-4/full-full
+box-separated-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-4/contacts-first
+box-separated-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-separated-4/contacts-last
+box-unequal-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-1/full-full
+box-unequal-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-1/contacts-first
+box-unequal-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-1/contacts-last
+box-unequal-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-2/full-full
+box-unequal-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-2/contacts-first
+box-unequal-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-2/contacts-last
+box-unequal-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-3/full-full
+box-unequal-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-3/contacts-first
+box-unequal-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-3/contacts-last
+box-unequal-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-4/full-full
+box-unequal-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-4/contacts-first
+box-unequal-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-unequal-4/contacts-last
+box-swap-separated-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-1/full-full
+box-swap-separated-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-1/contacts-first
+box-swap-separated-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-1/contacts-last
+box-swap-separated-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-2/full-full
+box-swap-separated-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-2/contacts-first
+box-swap-separated-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-2/contacts-last
+box-swap-separated-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-3/full-full
+box-swap-separated-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-3/contacts-first
+box-swap-separated-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-3/contacts-last
+box-swap-separated-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-4/full-full
+box-swap-separated-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-4/contacts-first
+box-swap-separated-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-swap-separated-4/contacts-last
+box-weighted-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-1/full-full
+box-weighted-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-1/contacts-first
+box-weighted-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-1/contacts-last
+box-weighted-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-2/full-full
+box-weighted-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-2/contacts-first
+box-weighted-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-2/contacts-last
+box-weighted-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-3/full-full
+box-weighted-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-3/contacts-first
+box-weighted-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-3/contacts-last
+box-weighted-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-4/full-full
+box-weighted-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-4/contacts-first
+box-weighted-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-weighted-4/contacts-last
+box-rotate-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-1/full-full
+box-rotate-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-1/contacts-first
+box-rotate-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-1/contacts-last
+box-rotate-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-2/full-full
+box-rotate-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-2/contacts-first
+box-rotate-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-2/contacts-last
+box-rotate-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-3/full-full
+box-rotate-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-3/contacts-first
+box-rotate-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-3/contacts-last
+box-rotate-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-4/full-full
+box-rotate-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-4/contacts-first
+box-rotate-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-4/contacts-last
+box-rotate-5 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-5/full-full
+box-rotate-5 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-5/contacts-first
+box-rotate-5 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-5/contacts-last
+box-rotate-6 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-6/full-full
+box-rotate-6 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-6/contacts-first
+box-rotate-6 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-6/contacts-last
+box-rotate-7 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-7/full-full
+box-rotate-7 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-7/contacts-first
+box-rotate-7 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-7/contacts-last
+box-rotate-8 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-8/full-full
+box-rotate-8 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-8/contacts-first
+box-rotate-8 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-8/contacts-last
+box-rotate-9 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-9/full-full
+box-rotate-9 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-9/contacts-first
+box-rotate-9 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-9/contacts-last
+box-rotate-10 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-10/full-full
+box-rotate-10 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-10/contacts-first
+box-rotate-10 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-10/contacts-last
+box-rotate-11 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-11/full-full
+box-rotate-11 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-11/contacts-first
+box-rotate-11 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-11/contacts-last
+box-rotate-12 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-12/full-full
+box-rotate-12 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-12/contacts-first
+box-rotate-12 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-12/contacts-last
+box-rotate-13 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-13/full-full
+box-rotate-13 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-13/contacts-first
+box-rotate-13 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-13/contacts-last
+box-rotate-14 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-14/full-full
+box-rotate-14 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-14/contacts-first
+box-rotate-14 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-14/contacts-last
+box-rotate-15 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-15/full-full
+box-rotate-15 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-15/contacts-first
+box-rotate-15 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-15/contacts-last
+box-rotate-16 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-16/full-full
+box-rotate-16 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-16/contacts-first
+box-rotate-16 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-rotate-16/contacts-last
+box-stationary-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-1/full-full
+box-stationary-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-1/contacts-first
+box-stationary-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-1/contacts-last
+box-stationary-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-2/full-full
+box-stationary-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-2/contacts-first
+box-stationary-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-2/contacts-last
+box-stationary-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-3/full-full
+box-stationary-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-3/contacts-first
+box-stationary-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-3/contacts-last
+box-stationary-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-4/full-full
+box-stationary-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-4/contacts-first
+box-stationary-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-4/contacts-last
+box-stationary-5 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-5/full-full
+box-stationary-5 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-5/contacts-first
+box-stationary-5 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-5/contacts-last
+box-stationary-6 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-6/full-full
+box-stationary-6 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-6/contacts-first
+box-stationary-6 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-6/contacts-last
+box-stationary-7 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-7/full-full
+box-stationary-7 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-7/contacts-first
+box-stationary-7 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-7/contacts-last
+box-stationary-8 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-8/full-full
+box-stationary-8 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-8/contacts-first
+box-stationary-8 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-8/contacts-last
+box-stationary-9 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-9/full-full
+box-stationary-9 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-9/contacts-first
+box-stationary-9 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-9/contacts-last
+box-stationary-10 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-10/full-full
+box-stationary-10 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-10/contacts-first
+box-stationary-10 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-10/contacts-last
+box-stationary-11 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-11/full-full
+box-stationary-11 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-11/contacts-first
+box-stationary-11 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-11/contacts-last
+box-stationary-12 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-12/full-full
+box-stationary-12 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-12/contacts-first
+box-stationary-12 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-12/contacts-last
+box-stationary-13 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-13/full-full
+box-stationary-13 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-13/contacts-first
+box-stationary-13 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-13/contacts-last
+box-stationary-14 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-14/full-full
+box-stationary-14 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-14/contacts-first
+box-stationary-14 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-14/contacts-last
+box-stationary-15 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-15/full-full
+box-stationary-15 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-15/contacts-first
+box-stationary-15 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-15/contacts-last
+box-stationary-16 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-16/full-full
+box-stationary-16 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-16/contacts-first
+box-stationary-16 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-box-stationary-16/contacts-last
+sphere-convert-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-1/full-full
+sphere-convert-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-1/contacts-first
+sphere-convert-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-1/contacts-last
+sphere-convert-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-2/full-full
+sphere-convert-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-2/contacts-first
+sphere-convert-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-2/contacts-last
+sphere-convert-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-3/full-full
+sphere-convert-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-3/contacts-first
+sphere-convert-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-3/contacts-last
+sphere-convert-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-4/full-full
+sphere-convert-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-4/contacts-first
+sphere-convert-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-convert-4/contacts-last
+sphere-reverse-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-1/full-full
+sphere-reverse-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-1/contacts-first
+sphere-reverse-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-1/contacts-last
+sphere-reverse-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-2/full-full
+sphere-reverse-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-2/contacts-first
+sphere-reverse-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-2/contacts-last
+sphere-reverse-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-3/full-full
+sphere-reverse-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-3/contacts-first
+sphere-reverse-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-3/contacts-last
+sphere-reverse-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-4/full-full
+sphere-reverse-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-4/contacts-first
+sphere-reverse-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-reverse-4/contacts-last
+sphere-back-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-1/full-full
+sphere-back-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-1/contacts-first
+sphere-back-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-1/contacts-last
+sphere-back-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-2/full-full
+sphere-back-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-2/contacts-first
+sphere-back-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-2/contacts-last
+sphere-back-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-3/full-full
+sphere-back-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-3/contacts-first
+sphere-back-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-3/contacts-last
+sphere-back-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-4/full-full
+sphere-back-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-4/contacts-first
+sphere-back-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-back-4/contacts-last
+sphere-zero-back-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-1/full-full
+sphere-zero-back-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-1/contacts-first
+sphere-zero-back-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-1/contacts-last
+sphere-zero-back-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-2/full-full
+sphere-zero-back-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-2/contacts-first
+sphere-zero-back-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-2/contacts-last
+sphere-zero-back-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-3/full-full
+sphere-zero-back-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-3/contacts-first
+sphere-zero-back-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-3/contacts-last
+sphere-zero-back-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-4/full-full
+sphere-zero-back-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-4/contacts-first
+sphere-zero-back-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-zero-back-4/contacts-last
+sphere-equal-back-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-1/full-full
+sphere-equal-back-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-1/contacts-first
+sphere-equal-back-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-1/contacts-last
+sphere-equal-back-2 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-2/full-full
+sphere-equal-back-2 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-2/contacts-first
+sphere-equal-back-2 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-2/contacts-last
+sphere-equal-back-3 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-3/full-full
+sphere-equal-back-3 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-3/contacts-first
+sphere-equal-back-3 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-3/contacts-last
+sphere-equal-back-4 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-4/full-full
+sphere-equal-back-4 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-4/contacts-first
+sphere-equal-back-4 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-equal-back-4/contacts-last
+sphere-swap-1 full full 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-swap-1/full-full
+sphere-swap-1 contacts first 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-swap-1/contacts-first
+sphere-swap-1 contacts last 2
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/359678.bcm11/model-sphere-swap-1/contacts-last
+--------------------------------------------------------------------------
+mpiexec has exited due to process rank 0 with PID 0 on
+node n100 exiting improperly. There are three reasons this could occur:
+
+1. this process did not call "init" before exiting, but others in
+the job did. This can cause a job to hang indefinitely while it waits
+for all processes to call "init". By rule, if one process calls "init",
+then ALL processes must call "init" prior to termination.
+
+2. this process called "init", but exited without calling "finalize".
+By rule, all processes that call "init" MUST call "finalize" prior to
+exiting or it will be considered an "abnormal termination"
+
+3. this process called "MPI_Abort" or "orte_abort" and the mca parameter
+orte_create_session_dirs is set to false. In this case, the run-time cannot
+detect that the abort call was an abnormal termination. Hence, the only
+error message you will receive is this one.
+
+This may have caused other processes in the application to be
+terminated by signals sent by mpiexec (as reported here).
+
+You can avoid this message by specifying -quiet on the mpiexec command line.
+--------------------------------------------------------------------------
+exit=1

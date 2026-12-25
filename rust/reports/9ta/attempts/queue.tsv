@@ -1,1 +1,4 @@
 job	test	queue	script	variables
+359678	gui_parallel_contacts	maggard	rust/pbs/gui_parallel.pbs	REVISION=22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7,SOURCE_JOB=359300.bcm11
+359706	gui_parallel_population	maggard	rust/pbs/gui_parallel.pbs	REVISION=22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7,SOURCE_JOB=359361.bcm11
+359730	gui_parallel_coupled	capybara	rust/pbs/gui_parallel.pbs	REVISION=22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7,SOURCE_JOB=359400.bcm11
