@@ -12,6 +12,7 @@ import tarfile
 ROOT, CONTROL = map(Path, sys.argv[1:3])
 ARCHIVE = Path("rust/reports/9qw/serial.tar.gz")
 CASES = ("binding","conversion","single","zero","between","partner","reactant","product")
+FREE_CASES = ("before","after","middle","last","lead","trail","double","oneway")
 
 
 def add(tar,case,name,data):
@@ -35,11 +36,26 @@ def prepare(src,folder,shape,kind,seed):
                 .replace("offRatekb = 99.15","offRatekb = 1000000"))
     first = bond("C(s)","D(s)","bonds")
     centers = [-1,1,9,11]
-    if kind == "single":
+    if kind in ("single","oneway"):
         changes = changes.replace("<->","->").replace("    offRatekb = 99.15\n","")
     if kind == "zero":
         changes = changes.replace("offRatekb = 99.15","offRatekb = 0")
-    if kind == "between":
+    if kind in FREE_CASES:
+        up = "    B(s~U) -> B(s~P)\n    rate = 2000000\n    observeLabel = up\n\n"
+        down = "    B(s~P) -> B(s~U)\n    rate = 1000000\n    observeLabel = down\n\n"
+        rules = {
+            "before":down+changes,
+            "after":changes+down,
+            "middle":changes+up+first,
+            "last":first+changes+up,
+            "lead":down+first+changes,
+            "trail":changes+first+down,
+            "double":up+changes+down+first,
+            "oneway":changes+down+first,
+        }[kind]
+        if kind in ("before","after"):
+            centers = centers[:2]
+    elif kind == "between":
         rules = first+changes+bond("E(s)","F(s)","pairs")
         centers.extend([-11,-9])
     elif kind in ("partner","reactant","product"):
@@ -85,13 +101,16 @@ def capture(src,dest,out,shape,kind,seed):
 
 
 def main():
+    protocol = sys.argv[3] if len(sys.argv)>3 else "9rg"
+    assert protocol in ("9rg","9rq")
+    cases = FREE_CASES if protocol=="9rq" else CASES
     with tarfile.open(ARCHIVE) as src, (ROOT/"archive.tsv").open("x") as records, \
             (ROOT/"mixed.tar.gz").open("xb") as file, gzip.GzipFile(fileobj=file,mode="wb",mtime=0) as z, \
             tarfile.open(fileobj=z,mode="w|") as dest:
         out = csv.writer(records,delimiter="\t",lineterminator="\n")
         out.writerow("case writer step types reactions forward back edits transmit species pools labels text gsl".split())
         for shape in ("box","sphere"):
-            for kind in CASES:
+            for kind in cases:
                 print(shape,kind)
                 for seed in range(1,5):
                     capture(src,dest,out,shape,kind,seed)

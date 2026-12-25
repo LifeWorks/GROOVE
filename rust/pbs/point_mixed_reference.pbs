@@ -24,12 +24,18 @@ grep -Fqx 'exit=0' "$src/job.log"
 for app in cpp sphere-cpp; do
     grep -F "  $src/$app" "$src/job.log" |sha256sum -c -
 done
-git archive "$driver" rust/pbs/point_mixed_reference.{py,pbs} rust/reports/9rg/protocol.md \
+case "${MIXED_CHANGES:-0}" in
+    0) protocol=9rg ;;
+    1) protocol=9rq ;;
+    *) exit 2 ;;
+esac
+echo "Protocol $protocol"
+git archive "$driver" rust/pbs/point_mixed_reference.{py,pbs} rust/reports/"$protocol"/protocol.md \
     rust/reports/9qw/{archive.tsv,serial.tar.gz,check.py,summary.tsv} rust/reports/9db/results.tsv |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 python3 -B rust/reports/9qw/check.py |diff -u rust/reports/9qw/summary.tsv -
-python3 -Bu rust/pbs/point_mixed_reference.py "$run" "$src"
+python3 -Bu rust/pbs/point_mixed_reference.py "$run" "$src" "$protocol"
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
 echo exit=0
