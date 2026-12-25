@@ -144,13 +144,21 @@ def compare(params, out, steps, prepare_case=setup, inspect_case=inspect, layout
                 assert data[k] == reference[k], (params, part, k)
         if part == "tail":
             full = saved["full"]
+            origin = int(full["domains"][0].split("\t", 1)[0])
+            assert origin <= start <= end and int(full["domains"][-1].split("\t", 1)[0]) == end
             assert data["domains"] == at_or_after(full["domains"], start)
             assert data["complexes"] == at_or_after(full["complexes"], start+1)
             assert data["changes"] == [r for r in full["changes"] if int(r.split(",")[0][4:]) > start]
             for k in ("counts", "observables"):
                 if k in data:
-                    assert data[k][0] == full[k][0] and data[k][1:] == full[k][start:]
-            assert data["cif"] == full["cif"] and data["transitions"] == full["transitions"][start-1:]
+                    # Counts include step zero. Observations begin at the
+                    # first positive step or at the actual restart origin.
+                    initial = int(k == "observables")
+                    first, resumed = max(origin, initial), max(start, initial)
+                    assert len(full[k]) == end-first+2 and len(data[k]) == end-resumed+2
+                    assert data[k][0] == full[k][0] and data[k][1:] == full[k][1+resumed-first:]
+            assert len(full["transitions"]) == end-origin+1
+            assert data["cif"] == full["cif"] and data["transitions"] == full["transitions"][start-origin:]
         saved[part] = data
         key = [stop, *params, part]
         steps.writerows([*key, *frame] for frame in history)
