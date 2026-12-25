@@ -3,3 +3,4 @@ job	test	queue	host	idle_cpus	selection
 362479	first	capybara	n051	124	select=1:ncpus=1:mem=4gb
 362661	second	capybara	n050	126	select=1:ncpus=1:mem=4gb
 363297	fifth	capybara	n049	128	select=1:ncpus=1:mem=4gb
+363744	seventh	maggard	n098	186	select=1:ncpus=1:mem=4gb

@@ -39,3 +39,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 363540	sixth	zeke	1	maggard	4	684	768	0	4	resource-match
 363540	sixth	zeke	1	craven	3	304	384	0	5	resource-match
 363540	sixth	zeke	1	kevlishvili	0	0	96	6	12	insufficient
+363744	seventh	maggard	1	maggard	4	746	768	0	2	resource-match
+363744	seventh	maggard	1	capybara	4	492	512	0	6	resource-match
+363744	seventh	maggard	1	zeke	1	184	192	0	4	resource-match
+363744	seventh	maggard	1	craven	3	312	384	0	3	resource-match
+363744	seventh	maggard	1	kevlishvili	0	0	96	6	12	insufficient
