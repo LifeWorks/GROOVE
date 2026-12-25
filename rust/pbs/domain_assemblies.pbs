@@ -137,8 +137,15 @@ if [[ ${REGION_PASSAGES:-0} == 1 ]]; then
 fi
 if [[ ${REGION_CONDITIONS:-0} == 1 ]]; then
     [[ ${REGION_TURNOVER:-0} == 0 && ${REGION_REPLAY:-0} == 0 && ${REGION_ADDITIONS:-0} == 0 && ${REGION_RATES:-0} == 0 ]]
-    suite=domain_assembly_conditions
-    git archive "$driver" "rust/pbs/$suite.py" rust/pbs/conditional_release.py rust/reports/9jb/protocol.md |tar -xf - -C "$run/source"
+    if [[ ${EXISTING_PRODUCTS:-0} == 1 ]]; then
+        [[ ${CONDITIONS_REPLAY:-0} == 0 && (${BODY_VOLUME:?} == box || $BODY_VOLUME == sphere) ]]
+        suite=domain_existing
+        git archive "$driver" rust/pbs/{domain_existing,rigid_existing,conditional_join}.py \
+            sample_inputs/VALIDATE_SUITE/trimer/{A,B,C}.mol rust/reports/9uw/protocol.md |tar -xf - -C "$run/source"
+    else
+        suite=domain_assembly_conditions
+        git archive "$driver" "rust/pbs/$suite.py" rust/pbs/conditional_release.py rust/reports/9jb/protocol.md |tar -xf - -C "$run/source"
+    fi
     if [[ ${CONDITIONS_REPLAY:-0} == 1 ]]; then
         git archive "$driver" rust/reports/9jb/{check.py,conditional_domains.tsv,cuts.zip,summary.tsv} |tar -xf - -C "$run/source"
     fi
