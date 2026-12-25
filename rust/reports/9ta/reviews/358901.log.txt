@@ -1,0 +1,26 @@
+Review 661e117f8dcba61dfd8cdc838c570fcf8c979405 9ta partial
+n098
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.331s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.000s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7 555 planned jobs
+21 test counts verified from candidate test names
+39 finished, 56 tables, 0 changed outcomes, 1 nonzero receipts
+53 new or updated tables, 6 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+358641 rigid profile verified, 4 raw tables, 12 series
+358866 balance profile verified, 3 raw tables, 10 series
+exit=0
