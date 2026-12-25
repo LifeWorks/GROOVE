@@ -1209,14 +1209,20 @@ fn prior_plane_conversions(
         return Ok(());
     }
     let rules = source.assembly.as_ref().unwrap();
+    let parents = rules.plane_predecessors(source.templates[0].sites[0].states.len())?;
     let mut changed = std::collections::BTreeMap::new();
     for &key in old.keys() {
+        // A surviving contact with the next catalyst already has the
+        // correct reactant state. A consumed contact uses its predecessor.
+        if rules.lookup(prior, key).is_some() {
+            continue;
+        }
         for end in key {
             let i = prior.slot(end.particle);
             let p = &mut prior.particles[i];
-            if p.kind == 0 && p.states[0] != 0 {
+            if p.kind == 0 && p.states[0] != 0 && !changed.contains_key(&i) {
                 changed.insert(i, p.states[0]);
-                p.states[0] = 0;
+                p.states[0] = parents[p.states[0]].ok_or("unreachable plane state")?;
             }
         }
     }

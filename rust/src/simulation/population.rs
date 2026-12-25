@@ -22,8 +22,8 @@ pub(crate) fn apply_delta(counts: &mut Observations, name: &str, delta: i64) -> 
 }
 
 impl crate::Simulation<'_> {
-    /// Distinct catalysts can convert the same free point. Every point
-    /// can be counted once, including if several rules share a label.
+    /// A conversion into each state on the path from the initial
+    /// state can be counted once, even when several rules share a label.
     pub(crate) fn validate_restored_counts(&self) -> Result<()> {
         if !self.model.tracks_plane_conversions() {
             return self.model.validate_observations(
@@ -33,24 +33,28 @@ impl crate::Simulation<'_> {
                 self.next_id,
             );
         }
-        let products = &self.model.assembly.as_ref().unwrap().products;
-        let mut terminal = vec![0usize; self.model.templates[0].sites[0].states.len()];
-        for p in &self.particles {
-            if p.kind == 0 && p.states[0] != 0 {
-                terminal[p.states[0]] += 1;
+        let assembly = self.model.assembly.as_ref().unwrap();
+        let parents = assembly.plane_predecessors(self.model.templates[0].sites[0].states.len())?;
+        let mut visits = vec![0usize; parents.len()];
+        for p in self.particles.iter().filter(|p| p.kind == 0) {
+            let mut state = p.states[0];
+            while state != 0 {
+                visits[state] += 1;
+                state = parents[state].ok_or("unreachable plane state")?;
             }
         }
-        let channels = products
+        let channels = assembly
+            .products
             .iter()
             .filter_map(|p| Some((p.plane_target?, p.observable.as_deref())));
-        if !plane_counts_possible(&terminal, &self.sites.switches, channels) {
+        if !plane_counts_possible(&visits, &self.sites.switches, channels) {
             return Err("inconsistent plane conversion counts".into());
         }
         Ok(())
     }
 }
 
-/// Match each terminal point to exactly one possible label. A missing label
+/// Match each state visit to exactly one possible label. A missing label
 /// is its own channel with demand equal to the number of unobserved points.
 /// Work with whole populations so a large copy count costs no extra nodes.
 fn plane_counts_possible<'a>(

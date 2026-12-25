@@ -220,12 +220,19 @@ impl Product {
         let (c, d) = product.split_once('.').ok_or("expected a bound pair")?;
         let (x, req1, label1, order1) = parse_end(a, c, templates)?;
         let (y, req2, label2, order2) = parse_end(b, d, templates)?;
+        // In the explicit network each catalyst has exactly one
+        // conversion. Its plane endpoint may be an intermediate state.
+        let plane_conversion = local
+            && templates[0].planar
+            && !templates[0].implicit
+            && ((x.kind == 0 && y.kind >= 3) || (y.kind == 0 && x.kind >= 3));
         for (pat, condition) in [(x, &req1), (y, &req2)] {
             let t = &templates[pat.kind];
             if local
                 && t.sites.len() != 2
                 && (!condition.states.is_empty()
-                    || pat.state.is_some() && !(pat.state == Some(0) && t.planar))
+                    || pat.state.is_some()
+                        && !(t.planar && (pat.state == Some(0) || plane_conversion)))
             {
                 return Err("unexpected state constraint on surface template".into());
             }
@@ -238,6 +245,7 @@ impl Product {
             if templates[pat.kind].planar
                 && !templates[pat.kind].sites[pat.site].states.is_empty()
                 && pat.state != Some(0)
+                && !plane_conversion
             {
                 return Err("expected the initial plane state".into());
             }
@@ -347,12 +355,7 @@ impl Product {
             parse_geometry(&mut fields)?
         };
         let planar_first = local && templates[0].planar && kinds == [0, 1];
-        let conversion_first = local
-            && kinds[0] == 0
-            && kinds[1] >= 3
-            && templates[0].planar
-            && !templates[0].implicit
-            && x.state.is_some();
+        let conversion_first = plane_conversion && kinds[0] == 0;
         let surface =
             conversion_first || templates[kinds[1]].planar || templates[kinds[1]].implicit;
         if planar_first {
@@ -1477,9 +1480,6 @@ impl Assembly {
             let p = sim
                 .particles
                 .get(crate::turnover::point_slot(&sim.particles, e.particle)?)?;
-            if p.kind == 0 && sim.model.state_plane() && p.states[0] != 0 {
-                return None;
-            }
             Some((p.kind, e.site, *p.states.get(e.site)?))
         };
         let a = end(key[0])?;

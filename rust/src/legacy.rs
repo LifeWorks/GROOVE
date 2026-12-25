@@ -223,7 +223,7 @@ impl Model {
         let matches = |p: crate::reaction::Pattern| {
             p.kind == kind && p.site == site && p.state == Some(state)
         };
-        let indices: Vec<_> = if self.state_plane() && state == 0 {
+        let indices: Vec<_> = if self.state_plane() {
             self.assembly
                 .as_ref()
                 .unwrap()
@@ -232,7 +232,11 @@ impl Model {
                 .enumerate()
                 .filter(|(_, p)| {
                     p.plane_target.is_some()
-                        && (0..2).any(|i| p.kinds[i] == kind && p.sites[i] == site)
+                        && (0..2).any(|i| {
+                            p.kinds[i] == kind
+                                && p.sites[i] == site
+                                && p.states[i].unwrap_or(0) == state
+                        })
                 })
                 .map(|(i, _)| i)
                 .collect()

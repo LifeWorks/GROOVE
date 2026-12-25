@@ -913,3 +913,115 @@ fn original_plane_first_table_uses_two_consistent_endpoint_orders() {
     let tail = resume(&model, &cut, &tmp.0.join("tail"), 10);
     assert_eq!(tail.particle_states().next().unwrap().1, [1]);
 }
+
+fn cascade_case(label: Option<&str>) -> Temp {
+    let tmp = terminal_case("syn", label);
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~U)",
+        "alt(pi) + pip2(head~P)",
+    );
+    tmp
+}
+
+#[test]
+fn plane_conversion_paths_must_be_reachable_and_unambiguous() {
+    let tmp = cascade_case(Some("otherQ"));
+    assert!(Model::load(tmp.input()).is_ok());
+    tmp.replace("pip2.mol", "head~U~P~Q", "head~U~P~Q~R");
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~P)",
+        "alt(pi) + pip2(head~R)",
+    );
+    assert!(Model::load(tmp.input()).is_err());
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~R)",
+        "alt(pi) + pip2(head~P)",
+    );
+    tmp.replace(
+        "short.inp",
+        "syn(pi) + pip2(head~U)",
+        "syn(pi) + pip2(head~Q)",
+    );
+    assert!(Model::load(tmp.input()).is_err());
+    tmp.replace(
+        "short.inp",
+        "syn(pi) + pip2(head~Q)",
+        "syn(pi) + pip2(head~U)",
+    );
+    tmp.replace(
+        "short.inp",
+        "alt(pi) + pip2(head~Q)",
+        "alt(pi) + pip2(head~P)",
+    );
+    assert!(Model::load(tmp.input()).is_err());
+}
+
+fn cascade_contacts(tmp: &Temp) {
+    // Place the second catalyst at the predicted position of the point
+    // on the next step, using its free move in a distant trial.
+    let model = load(tmp, &[]);
+    let coordinates = tmp.0.join("coords");
+    let trial = tmp.0.join("trial");
+    let mut sim = Simulation::with_coordinates(&model, 123, &coordinates).unwrap();
+    sim.run_to_with_cpp(1, &trial).unwrap();
+    let xyz = fs::read_to_string(trial.join("final_coords.xyz")).unwrap();
+    let values: Vec<Vec<f64>> = xyz
+        .lines()
+        .skip(2)
+        .map(|line| {
+            line.split_whitespace()
+                .skip(1)
+                .map(|n| n.parse().unwrap())
+                .collect()
+        })
+        .collect();
+    assert_eq!(values.len(), 19);
+    let mut center = [107., 75., 30.];
+    for (d, x) in center.iter_mut().enumerate() {
+        *x += values[1][d] - values[18][d];
+    }
+    center[2] += 1.005;
+    let [x, y, z] = center;
+    tmp.replace(
+        "coords",
+        " 107.000  75.000  30.000",
+        &format!("{x:8.3}{y:8.3}{z:8.3}"),
+    );
+}
+
+#[test]
+fn two_catalysts_act_on_consecutive_steps_and_both_counts_survive() {
+    for label in [Some("otherQ"), Some("pip2P"), None] {
+        let tmp = cascade_case(label);
+        cascade_contacts(&tmp);
+        let model = load(&tmp, &[]);
+        let first = start(&tmp, 1);
+        assert_eq!(last_label(&first, "pip2P"), 1);
+        let second = tmp.0.join("second");
+        let run = resume(&model, &first, &second, 2);
+        assert_eq!(run.particle_states().next().unwrap().1, [2]);
+        let tail = tmp.0.join("tail");
+        let done = resume(&model, &second, &tail, 10);
+        assert_eq!(done.particle_states().next().unwrap().1, [2]);
+        assert_eq!(
+            last_label(&tail, "pip2P"),
+            if label == Some("pip2P") { 2 } else { 1 }
+        );
+        if label == Some("otherQ") {
+            assert_eq!(last_label(&tail, "otherQ"), 1);
+        }
+        let direct = resume(&model, &first, &tmp.0.join("direct"), 10);
+        assert!(direct.snapshot() == done.snapshot());
+        let hold = write(
+            &tmp,
+            "hold",
+            "alt(pi) + pip2(head~P) -> alt(pi) + pip2(head~Q)\nonRate3Dka = 0",
+        );
+        let paused = load(&tmp, &[&hold]);
+        let unchanged = resume(&paused, &first, &tmp.0.join("paused"), 2);
+        assert_eq!(unchanged.particle_states().next().unwrap().1, [1]);
+    }
+}

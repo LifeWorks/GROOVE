@@ -1957,19 +1957,22 @@ impl Simulation<'_> {
         {
             return Err("invalid assembly counters".into());
         }
+        let parents = if self.model.state_plane() {
+            rule.plane_predecessors(self.model.templates[0].sites[0].states.len())?
+        } else {
+            Vec::new()
+        };
         for p in &self.particles {
             let template = &self.model.templates[p.kind];
             if template.planar {
-                if self.model.state_plane() && p.states[0] != 0 {
-                    if self.iteration == 0 {
-                        return Err("invalid initial plane state".into());
-                    }
-                    if !rule
-                        .products
-                        .iter()
-                        .any(|r| r.plane_target == Some(p.states[0]))
-                    {
-                        return Err("unreachable terminal plane state".into());
+                if !parents.is_empty() {
+                    let mut state = p.states[0];
+                    let mut elapsed = self.iteration;
+                    while state != 0 {
+                        elapsed = elapsed
+                            .checked_sub(1)
+                            .ok_or("plane conversion history exceeds elapsed steps")?;
+                        state = parents[state].ok_or("unreachable terminal plane state")?;
                     }
                 }
                 p.validate_plane_anchor(self.model)?;

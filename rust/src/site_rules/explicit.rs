@@ -22,7 +22,7 @@ fn conversion(row: &mut Reaction, t: &[Template]) -> Result<usize> {
         || catalyst.kind < 3
         || before.kind != 0
         || after.kind != 0
-        || before.state != Some(0)
+        || before.state.is_none_or(|s| s == target)
         || before.site != after.site
         || !row.fields.contains_key("onrate3dka")
         || row.fields.insert("offratekb".into(), "0".into()).is_some()
@@ -140,7 +140,7 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     {
         return Err("expected opposed rod sites and distinct sets of three partner sites".into());
     }
-    Ok(Assembly {
+    let assembly = Assembly {
         local: true,
         reservoir: None,
         radius: products.iter().map(|p| p.radius).fold(0., f64::max),
@@ -148,5 +148,50 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         products,
         separation: 0.1,
         max_move: 100.,
-    })
+    };
+    if stateful {
+        assembly.plane_predecessors(plane.sites[0].states.len())?;
+    }
+    Ok(assembly)
+}
+
+impl Assembly {
+    /// A point can leave an intermediate state by any of several paths.
+    /// Its current state must determine which earlier states it visited,
+    /// including where the earlier conversion had no observed label.
+    pub(crate) fn plane_predecessors(&self, states: usize) -> Result<Vec<Option<usize>>> {
+        let mut parents = vec![None; states];
+        for product in &self.products {
+            if let Some(target) = product.plane_target {
+                let side = usize::from(product.kinds[0] != 0);
+                let start = product.states[side].ok_or("missing plane conversion state")?;
+                if parents[target]
+                    .replace(start)
+                    .is_some_and(|old| old != start)
+                {
+                    return Err("ambiguous plane conversion history".into());
+                }
+            }
+        }
+        let mut reachable = vec![false; states];
+        reachable[0] = true;
+        for start in 1..states {
+            if parents[start].is_none() || reachable[start] {
+                continue;
+            }
+            let mut path = Vec::new();
+            let mut current = start;
+            while !reachable[current] {
+                if path.len() == states {
+                    return Err("cyclic plane conversion history".into());
+                }
+                path.push(current);
+                current = parents[current].ok_or("unreachable plane conversion substrate")?;
+            }
+            for state in path {
+                reachable[state] = true;
+            }
+        }
+        Ok(parents)
+    }
 }

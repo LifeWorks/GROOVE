@@ -266,9 +266,10 @@ impl Rule<'_> {
         }
         for bound in [back, !back] {
             if let Some(target) = self.plane_target.filter(|_| bound) {
-                let [a, b] = reactants.map(|(kind, _, absolute)| {
+                let [a, b] = reactants.map(|(kind, site, absolute)| {
                     if kind == 0 {
-                        absolute + target
+                        model.templates[kind].serial_site_base(model.assembly_offset(kind), site)
+                            + target
                     } else {
                         absolute
                     }
@@ -285,20 +286,20 @@ impl Rule<'_> {
             let details = if bound { self.endpoints } else { reactants };
             for (kind, rel, absolute) in details {
                 let name = &model.templates[kind].sites[rel].name;
+                let template = &model.templates[kind];
+                let start = template.serial_site_base(model.assembly_offset(kind), rel);
                 let state = self
                     .plane_target
                     .filter(|_| bound && kind == 0)
-                    .unwrap_or(0);
-                let template = &model.templates[kind];
-                let start = template.serial_site_base(model.assembly_offset(kind), rel);
+                    .unwrap_or(absolute - start);
                 let label = template.sites[rel]
                     .states
-                    .get(absolute - start + state)
+                    .get(state)
                     .map_or("\0", String::as_str);
                 let abs = if bound && !converts {
                     product
                 } else {
-                    absolute + state
+                    start + state
                 };
                 writeln!(
                     out,
