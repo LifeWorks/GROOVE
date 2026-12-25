@@ -652,6 +652,14 @@ reader failure. [9qt](reports/9qt/README.md) checks TX1 across
 two resident transfer channels. Keep these in the next common
 revision, including repeated rate changes on the new owners.
 
+The [tenth comparison](reports/9qa/protocol.md) pins `7819e46c`.
+[349280 and 349281](reports/9qa/inventory/receipts.tsv) verify all
+21 test counts, including 15 in `9lh_directions`. The [prepare job](reports/9qa/reviews/349282.log.txt)
+passes and [349283](reports/9qa/reviews/349283.log.txt) reproduces
+the unchanged 9pa #394 result. Preserve 16 expected nonzero exits,
+#208, two-node profiles and 262 distinct statistical comparisons.
+Keep subsequent point changes separate from the 517 pinned launches.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

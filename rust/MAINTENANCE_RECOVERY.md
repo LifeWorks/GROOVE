@@ -708,6 +708,10 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 
 [349278](reports/9qs/README.md) 和 [349279](reports/9qt/README.md) 都通过，保留 349275 及 #400。`for s in 9qs 9qt; do python3 -B rust/reports/$s/check.py | diff -u rust/reports/$s/summary.tsv -; done`。新一轮候选 `7819e46c3574645f3af935060864472a6c8aa0a5` 已提交清单作业 349280、349281，见 `rust/reports/9qa/inventory/`。
 
+### 12 月 25 日 09:31 CST
+
+[9qa](reports/9qa/protocol.md) 预检提交 `8839838aa42d1fe923e4b419e7d5765d481ebabd`，候选 `7819e46c3574645f3af935060864472a6c8aa0a5`。349282 成功，349283 复现 9pa 原有的 #394。`python3 -B rust/tools/round_review.py 9qa --check`，再执行 `python3 -B rust/tools/round_review.py 9qa --ledger --partial`。按 `rust/reports/9qa/plan.tsv` 和 `queue.tsv` 差集继续，先查 `qstat -u fengs`。每批更新生产与复核的凭据，保留旧尝试。目标在 09:44 至 10:44 CST 之间开始。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
