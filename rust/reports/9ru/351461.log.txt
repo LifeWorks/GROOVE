@@ -1,0 +1,17 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 119652bba8a63b3976cd56537255d76c54803671
+gpu015
+Python 3.9.25
+domain_rules 8 changed rows 24 removed
+domain_output_sparse 23 changed rows 105 removed
+domain_output_rotation 14 changed rows 32 removed
+domain_rules_sphere_both 9 changed rows 28 removed
+domain_output_axial_bulk 26 changed rows 78 removed
+domain_output_sphere 14 changed rows 32 removed
+domain_pair_states 8 changed rows 24 removed
+domain_output_snapshots 23 changed rows 105 removed
+domain_rules_rotate_one 8 changed rows 24 removed
+domain_rules_sphere_one 9 changed rows 28 removed
+domain_rules_rotate_both 8 changed rows 24 removed
+150 changed rows 504 removals
+exit=0

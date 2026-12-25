@@ -1,0 +1,13 @@
+test	segments	steps	shards	affected	changed	previous	current	removed	remote
+all	150	1013	3014	262	316	2175	1671	504	324
+domain_output_axial_bulk	26	245	710	38	56	1185	1107	78	30
+domain_output_rotation	14	154	450	22	22	148	116	32	24
+domain_output_snapshots	23	205	602	65	65	241	136	105	47
+domain_output_sparse	23	205	602	65	65	241	136	105	47
+domain_output_sphere	14	154	450	22	22	148	116	32	24
+domain_pair_states	8	8	32	8	14	32	8	24	24
+domain_rules	8	8	32	8	14	32	8	24	24
+domain_rules_rotate_both	8	8	32	8	14	32	8	24	24
+domain_rules_rotate_one	8	8	32	8	14	32	8	24	24
+domain_rules_sphere_both	9	9	36	9	15	42	14	28	28
+domain_rules_sphere_one	9	9	36	9	15	42	14	28	28
