@@ -1144,14 +1144,14 @@ impl Simulation<'_> {
             let existing = next.population();
             // Keep the established placement stream for surface anchors
             // and legacy wide assemblies, including v15 and v23 replay.
-            if self.model.rules.body_birth.is_none() {
+            if self.model.rules.body_births.is_empty() {
                 next.create_bodies(rule)?;
             }
             next.propagate_sites(
                 rule,
                 existing,
                 search,
-                self.model.rules.body_birth.is_some(),
+                !self.model.rules.body_births.is_empty(),
             )?;
             next.sites.monomers.retain(|&id| !next.complexes.linked(id));
             if self.model.rules.body_sinks.len() > 1 {
@@ -1208,8 +1208,12 @@ impl Simulation<'_> {
         // zeroth-order creation. Keep births in the fallback pose as well.
         if create_after_release {
             trial.create_bodies(rule)?;
-            let kind = self.model.rules.sources[0].0.kind;
-            self.count_body_edits(kind, (trial.population() - existing) as i64)?;
+            // A failed motion proposal keeps all newborns, but not the
+            // proposed switches on released members. Carry the counts by type.
+            let newborns = &trial.particles[existing..];
+            for group in newborns.chunk_by(|a, b| a.kind == b.kind) {
+                self.count_body_edits(group[0].kind, group.len() as i64)?;
+            }
             frozen.resize(trial.population(), true);
             self.next_id = trial.next_id;
             self.particles
@@ -1217,11 +1221,12 @@ impl Simulation<'_> {
             self.sites
                 .order
                 .extend_from_slice(&trial.sites.order[existing..]);
-            if self.model.ordered_body_sink(kind) {
-                self.sites
-                    .monomers
-                    .extend(trial.particles[existing..].iter().map(|p| p.id));
-            }
+            self.sites.monomers.extend(
+                newborns
+                    .iter()
+                    .filter(|p| self.model.ordered_body_sink(p.kind))
+                    .map(|p| p.id),
+            );
         }
         let mut visited = vec![false; self.population()];
         // A free interface can switch while a different site is bound.
@@ -1800,40 +1805,13 @@ impl Simulation<'_> {
                 return Err("invalid two-source population".into());
             }
         } else if self.model.bulk_population() && self.iteration > 0 {
-            let initial = self
-                .model
-                .templates
-                .iter()
-                .map(|t| t.copies as u64)
-                .sum::<u64>();
-            let required = self
-                .model
-                .templates
-                .iter()
-                .enumerate()
-                .filter(|(kind, _)| !self.model.body_sink(*kind))
-                .map(|(_, t)| t.copies as u64)
-                .sum::<u64>();
-            let births = self
-                .model
-                .rules
-                .sources
-                .first()
-                .filter(|(pat, _)| !self.model.body_sink(pat.kind))
-                .map_or(0, |_| self.next_id.saturating_sub(initial));
-            if self.next_id < initial
-                || (self.model.rules.sources.is_empty() && self.next_id != initial)
-                || (self.model.rules.removal.is_empty() && self.population() as u64 != self.next_id)
-                || !self.particles.windows(2).all(|w| w[0].id < w[1].id)
-                || self.particles.iter().any(|p| {
-                    p.id.0 >= self.next_id || self.model.bulk_kind_for_id(p.id.0) != Some(p.kind)
-                })
-                || self
-                    .particles
-                    .iter()
-                    .filter(|p| !self.model.body_sink(p.kind))
-                    .count() as u64
-                    != required + births
+            if !self.particles.windows(2).all(|w| w[0].id < w[1].id)
+                || !self.model.bulk_ids_valid(
+                    self.next_id,
+                    0,
+                    1,
+                    self.particles.iter().map(|p| (p.id.0, p.kind)),
+                )
             {
                 return Err("invalid variable assembly population".into());
             }

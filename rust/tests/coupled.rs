@@ -9344,11 +9344,117 @@ mod bulk_population {
         assert!(run.population() > 1);
     }
 
+    fn multi_run(input: &Temp, seed: u32, steps: u64, mut check: impl FnMut(&Simulation, &[i64])) {
+        let model = Model::load(input.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut run =
+            Simulation::with_coordinates(&model, seed, "tests/fixtures/trimers/shared-both.txt")
+                .unwrap();
+        exchange(&mut run, &model, &input.0.join("initial"));
+        for step in 1..=steps {
+            let out = input.0.join(format!("step-{step}"));
+            run.run_to(step, &out).unwrap();
+            let obs = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+            let values = obs
+                .lines()
+                .last()
+                .unwrap()
+                .split(',')
+                .skip(1)
+                .map(|x| x.parse::<i64>().unwrap())
+                .collect::<Vec<_>>();
+            check(&run, &values);
+            let mut other = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+            assert_eq!(run.snapshot(), other.snapshot());
+            exchange(&mut other, &model, &out.join("serial"));
+            run = other;
+        }
+    }
+
+    #[test]
+    fn two_body_sources_keep_independent_states_widths_and_order() {
+        for sphere in [false, true] {
+            for reverse in [false, true] {
+                let mut edits = [
+                    "0 -> A(a2,x~P,a1)\n rate = 0.43\n observeLabel = countA",
+                    "C(c2,c1) -> 0\n rate = 1e12",
+                    "NULL -> B(b1,b2)\n rate = 0.61\n observeLabel = countB",
+                ];
+                if reverse {
+                    edits.reverse();
+                }
+                let tmp = mixed_body_input(&edits.join("\n"), sphere, Some(("A", "x")));
+                let path = tmp.0.join("A.mol");
+                let mol = fs::read_to_string(&path)
+                    .unwrap()
+                    .replace("# bonds", "x 0.15 0.1 0.05\n\n# bonds");
+                fs::write(path, mol).unwrap();
+                let mut next = 3;
+                let mut counts = [1i64, 1];
+                multi_run(&tmp, 123, 5, |run, observed| {
+                    let mut sources = vec![];
+                    for (id, state) in run.particle_states().filter(|(id, _)| id.0 >= next) {
+                        let kind = match state {
+                            [0, 0, 1] => 0,
+                            [0, 0] => 1,
+                            _ => panic!("unexpected newborn {id:?} {state:?}"),
+                        };
+                        counts[kind] += 1;
+                        sources.push(kind);
+                    }
+                    if reverse {
+                        sources.reverse();
+                    }
+                    assert!(sources.is_sorted());
+                    next += sources.len() as u64;
+                    assert!(run
+                        .particle_ids()
+                        .map(|id| id.0)
+                        .eq((0..next).filter(|&id| id != 2)));
+                    assert_eq!(observed, counts);
+                });
+                assert!(counts.into_iter().all(|n| n > 1));
+            }
+        }
+    }
+
+    #[test]
+    fn three_sources_with_losses_preserve_one_signed_counter() {
+        let edits = ["A(a1,a2)", "C(c2,c1)", "B(b2,b1)"].into_iter()
+            .map(|body|format!("{body} -> 0\n rate = 1e12\n observeLabel = net\n0 -> {body}\n rate = 0.36\n observeLabel = net"))
+            .collect::<Vec<_>>().join("\n");
+        let tmp = mixed_body_input(&edits, false, None);
+        let mut next = 3;
+        multi_run(&tmp, 17, 6, |run, observed| {
+            let end = next + run.population() as u64;
+            assert!(run.particle_ids().map(|id| id.0).eq(next..end));
+            next = end;
+            assert_eq!(observed, [run.population() as i64 - 2]);
+        });
+        assert!(next > 10);
+    }
+
+    #[test]
+    fn inactive_rigid_source_does_not_redirect_births() {
+        let tmp = mixed_body_input(
+            "0 -> B(b2,b1~P)\n rate = 0\n observeLabel = countB\n0 -> A(a1,a2)\n rate = 0.5\n observeLabel = countA",
+            false,Some(("B","b1")));
+        multi_run(&tmp, 832, 5, |run, observed| {
+            assert!(run.particle_states().all(|(_, state)| state == [0, 0]));
+            assert_eq!(observed, [run.population() as i64 - 2, 1]);
+            if run.iteration() == 5 {
+                assert!(run.population() > 3);
+            }
+        });
+    }
+
     #[test]
     fn mixed_population_does_not_redirect_another_templates_edits() {
         for rule in [
             "B(b2,b1) -> 0\n rate = 0.3\n B(b1,b2) -> 0\n rate = 1e12",
-            "0 -> B(b2,b1)\n rate = 0.3\n 0 -> A(a2,a1)\n rate = 0.3",
+            "0 -> B(b2,b1)\n rate = 0.3\n 0 -> B(b1,b2)\n rate = 0.3",
             "0 -> B(a1,a2)\n rate = 0.3",
             "B(b1) -> 0\n rate = 1e6",
         ] {

@@ -62,7 +62,7 @@ impl<'a> Assemblies<'a> {
             // region. Retain histories in the original pieces unchanged.
             let seed = assembly_seed(self.seed, self.step, parts[0].id());
             let mut sim = piece::configuration(self.model, self.step, self.next_id, seed, parts)?;
-            if self.model.rules.body_birth.is_some() && !sim.complexes.dynamic_bonds.is_empty() {
+            if !self.model.rules.body_births.is_empty() && !sim.complexes.dynamic_bonds.is_empty() {
                 sim.preview_body_releases()?;
             }
             let mut redraw = BTreeSet::new();
@@ -130,7 +130,7 @@ impl<'a> Assemblies<'a> {
         added.append(&mut self.local);
         self.local = self.redistribute(team, added, self.step)?;
         for trial in 1..=50 {
-            let mut regions = self.group_pieces(team, self.model.rules.body_birth.is_some())?;
+            let mut regions = self.group_pieces(team, !self.model.rules.body_births.is_empty())?;
             let changed = agreed(team, self.retry_batch(&mut regions, first_id, trial))?;
             if !any(team, changed)? {
                 return Ok(());

@@ -748,7 +748,9 @@ fn body_population(
     // and rejoin the monomer list in release order (#107, #108).
     // Preserve the placement stream of older wide and surface runs.
     if templates.len() == 1 && t.sites.len() == 2 {
-        rules.body_birth = create.then(|| vec![0; 2]);
+        if create {
+            rules.body_births.insert(kind, vec![0; 2]);
+        }
         if remove {
             rules.body_sinks.insert(kind, vec![None; 2]);
         }
@@ -1356,7 +1358,7 @@ impl Model {
                 row.fields.remove("rxnlabel");
             }
         }
-        let mut birth = None;
+        let mut births = BTreeMap::new();
         let mut sinks = BTreeMap::new();
         for row in &mut switches {
             let Some((create, body)) = population_body(&row.expression) else {
@@ -1381,11 +1383,9 @@ impl Model {
             // population compiler after resolving the site patterns.
             let point = format!("{}({})", t.name, t.sites[0].name);
             if create {
-                if birth
-                    .replace(states.into_iter().map(Option::unwrap_or_default).collect())
-                    .is_some()
-                {
-                    return Err("multiple stateful body sources".into());
+                let state = states.into_iter().map(Option::unwrap_or_default).collect();
+                if births.insert(kind, state).is_some() {
+                    return Err("multiple body sources for the same template".into());
                 }
                 row.expression = format!("NULL->{point}");
             } else {
@@ -1396,7 +1396,7 @@ impl Model {
             }
         }
         let mut rules = Rules::compile(switches, templates, dt, volume)?;
-        rules.body_birth = birth;
+        rules.body_births = births;
         rules.body_sinks = sinks;
         Ok(rules)
     }
@@ -2072,23 +2072,69 @@ impl Model {
         let sink = self.rules.removal.first().map(|(pat, _)| pat.kind);
         Some((source.or(sink)?, sink.or(source)?))
     }
-    pub(crate) fn body_sink(&self, kind: usize) -> bool {
-        self.rules.removal.iter().any(|(pat, _)| pat.kind == kind)
-    }
     pub(crate) fn ordered_body_sink(&self, kind: usize) -> bool {
         self.rules.body_sinks.contains_key(&kind)
     }
-    pub(crate) fn bulk_kind_for_id(&self, mut id: u64) -> Option<usize> {
-        for (kind, t) in self.templates.iter().enumerate() {
-            if id < t.copies as u64 {
-                return Some(kind);
+    // Validate a complete population or one residue class of its sorted,
+    // unique IDs. Initial template ranges remain fixed. Later IDs can be
+    // drawn from any source active in this or an earlier rate stage.
+    pub(crate) fn bulk_ids_valid(
+        &self,
+        next: u64,
+        rank: usize,
+        ranks: usize,
+        ids: impl Iterator<Item = (u64, usize)>,
+    ) -> bool {
+        let owned = |end: u64| end.saturating_sub(rank as u64).div_ceil(ranks as u64);
+        let mut required = 0;
+        let mut initial = 0;
+        let mut ends = Vec::new();
+        let mut sources = vec![false; self.templates.len()];
+        let mut sinks = vec![false; self.templates.len()];
+        for model in std::iter::once(self).chain(self.body_rate_sources()) {
+            for &(pat, mean) in &model.rules.sources {
+                sources[pat.kind] |= mean > 0.;
             }
-            id -= t.copies as u64;
+            for &(pat, chance) in &model.rules.removal {
+                sinks[pat.kind] |= chance > 0.;
+            }
         }
-        self.rules.sources.first().map(|(pat, _)| pat.kind)
+        for (kind, template) in self.templates.iter().enumerate() {
+            let end = initial + template.copies as u64;
+            if !sinks[kind] {
+                required += owned(end) - owned(initial);
+            }
+            ends.push(end);
+            initial = end;
+        }
+        if next < initial || (next > initial && !sources.contains(&true)) {
+            return false;
+        }
+        let can_replace = sources
+            .iter()
+            .zip(&sinks)
+            .any(|(source, sink)| *source && *sink);
+        let (mut fixed, mut born) = (0, 0);
+        for (id, kind) in ids {
+            if id >= next {
+                return false;
+            }
+            if id < initial {
+                if ends.partition_point(|&end| end <= id) != kind {
+                    return false;
+                }
+                fixed += u64::from(!sinks[kind]);
+            } else {
+                if sources.get(kind) != Some(&true) {
+                    return false;
+                }
+                born += 1;
+            }
+        }
+        fixed == required && (can_replace || born == owned(next) - owned(initial))
     }
     pub(crate) fn two_sources(&self) -> bool {
-        self.uses_assembly() && self.rules.sources.len() == 2
+        self.reservoir().is_some() && self.rules.sources.len() == 2
     }
     pub(crate) fn two_site_box(&self) -> bool {
         self.templates.len() == 1

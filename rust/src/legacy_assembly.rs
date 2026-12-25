@@ -1310,10 +1310,9 @@ pub(super) fn import<'a, 'b>(
             return Err("invalid two-source population".into());
         }
         counts[1] + counts[2]
-    } else if model
-        .bulk_edit_kinds()
-        .is_some_and(|(a, b)| a != b || model.rules.removal.len() > 1)
-    {
+    } else if model.bulk_edit_kinds().is_some_and(|(a, b)| {
+        a != b || model.rules.removal.len() > 1 || model.rules.sources.len() > 1
+    }) {
         // The number of units alone cannot distinguish replacement of
         // a longer molecule from several births of a shorter template.
         let counts = Rows(templates.0.clone()).indices()?;

@@ -66,8 +66,8 @@ pub(super) fn added_body_seed(seed: u32, step: u64, id: u64, trial: u64) -> u32 
     Stream::new(seed, step, id, trial, 0x616464726967).word() as u32
 }
 
-pub(super) fn body_births(seed: u32, step: u64, mean: f64) -> u64 {
-    let mut source = Stream::new(seed, step, 0, 0, 0x6269727468);
+pub(super) fn body_births(seed: u32, step: u64, order: usize, mean: f64) -> u64 {
+    let mut source = Stream::new(seed, step, order as u64, 0, 0x6269727468);
     Rng::poisson_with(mean, || source.uniform()) as u64
 }
 

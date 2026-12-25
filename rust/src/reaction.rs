@@ -48,7 +48,7 @@ pub(crate) struct Rules {
     pub population_rows: Vec<PopulationRow>,
     // Whole free body in template order. Omitted state labels on a
     // source select the initial state, on a sink they accept any state.
-    pub body_birth: Option<Vec<usize>>,
+    pub body_births: std::collections::BTreeMap<usize, Vec<usize>>,
     // Removal rules draw in declaration order. Index the site mask by
     // template so it cannot be applied to a different body width.
     pub body_sinks: std::collections::BTreeMap<usize, Vec<Option<usize>>>,

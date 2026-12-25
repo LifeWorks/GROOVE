@@ -62,7 +62,7 @@ impl Model {
                     let state = if template.sites.len() == 1 {
                         row.state
                     } else if source {
-                        self.rules.body_birth.as_ref().map(|states| states[i])
+                        self.rules.body_births.get(&kind).map(|states| states[i])
                     } else {
                         self.rules
                             .body_sinks

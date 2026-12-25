@@ -198,7 +198,7 @@ impl Simulation<'_> {
                 let mut placed = false;
                 for _ in 0..50 {
                     let mut body = Particle::place(id, kind, self.model, &mut self.rng)?;
-                    if let Some(states) = &self.model.rules.body_birth {
+                    if let Some(states) = self.model.rules.body_births.get(&kind) {
                         body.states.copy_from_slice(states);
                     }
                     self.particles.push(body);

@@ -228,6 +228,7 @@ impl<'a> Assemblies<'a> {
             switches: Self::empty_switches(writer),
             transitions: Transitions::new(writer, 0),
             changes: vec![],
+            source_counts: vec![],
             created_ids: vec![],
             removed_ids: vec![],
         };
@@ -333,38 +334,12 @@ impl<'a> Assemblies<'a> {
             }
         }
         if self.model.bulk_population() {
-            let invalid = index.iter().any(|(&id, &kind)| {
-                id >= self.next_id || self.model.bulk_kind_for_id(id) != Some(kind)
-            });
-            // This rank received every ID congruent to rank modulo size.
-            // Count its fixed partners from the original template ranges.
-            // The global live total still needs only one u64 per rank.
-            let owned = |end: u64| {
-                end.saturating_sub(self.rank as u64)
-                    .div_ceil(team.size() as u64)
-            };
-            let mut expected = 0;
-            let mut start = 0;
-            for (kind, t) in self.model.templates.iter().enumerate() {
-                let end = start + t.copies as u64;
-                if !self.model.body_sink(kind) {
-                    expected += owned(end) - owned(start);
-                }
-                start = end;
-            }
-            if self
-                .model
-                .rules
-                .sources
-                .first()
-                .is_some_and(|(pat, _)| !self.model.body_sink(pat.kind))
-            {
-                expected += owned(self.next_id) - owned(start);
-            }
-            let fixed = index
-                .values()
-                .filter(|&&kind| !self.model.body_sink(kind))
-                .count() as u64;
+            let valid = self.model.bulk_ids_valid(
+                self.next_id,
+                self.rank,
+                team.size(),
+                index.iter().map(|(&id, &kind)| (id, kind)),
+            );
             let counts = team.gather(&(index.len() as u64).to_le_bytes())?;
             let mut total = 0u64;
             for bytes in counts {
@@ -372,7 +347,7 @@ impl<'a> Assemblies<'a> {
                     .checked_add(take(&mut bytes.as_slice())?)
                     .ok_or("rigid population too large")?;
             }
-            if total != live || any(team, invalid || fixed != expected)? {
+            if total != live || any(team, !valid)? {
                 return Err("incorrect live rigid population".into());
             }
             return Ok(());

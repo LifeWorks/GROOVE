@@ -58,6 +58,8 @@ pub struct Assemblies<'a> {
     switches: BTreeMap<String, i64>,
     transitions: Transitions,
     changes: Vec<crate::events::BondChange>,
+    // Global draw totals by source in declaration order for this step.
+    source_counts: Vec<u64>,
     created_ids: Vec<u64>,
     removed_ids: Vec<u64>,
 }
@@ -173,6 +175,7 @@ impl<'a> Assemblies<'a> {
             switches: first
                 .map_or_else(|| Self::empty_switches(model), |s| s.sites.switches.clone()),
             changes: vec![],
+            source_counts: vec![],
             created_ids: vec![],
             removed_ids: vec![],
         };

@@ -39,13 +39,13 @@ impl Assemblies<'_> {
         retired
     }
 
-    fn birth_trials(&self, ranks: usize, first: u64, end: u64) -> Result<Vec<Piece>> {
-        let kind = self.model.rules.sources[0].0.kind;
+    fn birth_trials(&self, ranks: usize, kind: usize, first: u64, end: u64) -> Result<Vec<Piece>> {
         let states = self
             .model
             .rules
-            .body_birth
-            .clone()
+            .body_births
+            .get(&kind)
+            .cloned()
             .unwrap_or_else(|| vec![0; self.model.templates[kind].sites.len()]);
         let offset = (self.rank as u64 + ranks as u64 - first % ranks as u64) % ranks as u64;
         (first.saturating_add(offset)..end)
@@ -64,26 +64,35 @@ impl Assemblies<'_> {
         self.created_ids.clear();
         self.removed_ids.clear();
         let removed = self.retire_free();
-        let n = self
-            .model
-            .rules
-            .sources
-            .first()
-            .map_or(0, |&(_, mean)| body_births(self.seed, self.step, mean));
-        let mut created = 0;
-        if n != 0 {
-            let first = self.next_id;
-            let end = first.checked_add(n).ok_or("rigid source ID exhaustion")?;
-            let trials = self.birth_trials(team.size(), first, end);
-            let added = agreed(team, trials)?;
+        let first = self.next_id;
+        let mut end = first;
+        let mut added = Vec::new();
+        let mut local_counts = vec![0; self.model.templates.len()];
+        self.source_counts.clear();
+        for (order, &(pattern, mean)) in self.model.rules.sources.iter().enumerate() {
+            let count = body_births(self.seed, self.step, order, mean);
+            self.source_counts.push(count);
+            if count == 0 {
+                continue;
+            }
+            let start = end;
+            end = start
+                .checked_add(count)
+                .ok_or("rigid source ID exhaustion")?;
+            let trials = self.birth_trials(team.size(), pattern.kind, start, end);
+            let members = agreed(team, trials)?;
+            local_counts[pattern.kind] = members.len() as i64;
+            added.extend(members);
+        }
+        let created = added.len() as u64;
+        if first != end {
             self.next_id = end;
-            created = added.len() as u64;
             self.created_ids.extend(added.iter().map(Piece::id));
             self.place_batch(team, added, first)?;
         }
         for (_, label, kind, birth) in self.model.rules.population_observations() {
             let delta = if birth {
-                created as i64
+                local_counts[kind]
             } else {
                 -(removed[kind] as i64)
             };

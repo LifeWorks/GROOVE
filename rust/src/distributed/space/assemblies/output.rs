@@ -66,23 +66,32 @@ impl Assemblies<'_> {
         let mut positions = open("particles", POSES).map_err(error)?;
         let edited = self.model.bulk_edit_kinds();
         let mixed = self.model.templates.len() > 1;
-        let many = (self.model.rules.removal.len() > 1).then(|| {
+        let several_sources = self.model.rules.sources.len() > 1;
+        let many = (several_sources || self.model.rules.removal.len() > 1).then(|| {
             let width = |kind: usize| self.model.templates[kind].sites.len();
-            let source = self.model.rules.sources.first().map_or_else(
-                || "-\t-".to_string(),
-                |(pat, _)| format!("{}\t{}", pat.kind, width(pat.kind)),
-            );
-            let sinks = self
-                .model
-                .rules
-                .removal
-                .iter()
-                .map(|(pat, _)| format!("{}:{}", pat.kind, width(pat.kind)))
-                .collect::<Vec<_>>()
-                .join(",");
+            let list = |patterns: &[(crate::reaction::Pattern, f64)]| {
+                if patterns.is_empty() {
+                    return "-".to_string();
+                }
+                patterns
+                    .iter()
+                    .map(|(pat, _)| format!("{}:{}", pat.kind, width(pat.kind)))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            };
+            let source = if several_sources {
+                list(&self.model.rules.sources)
+            } else {
+                self.model.rules.sources.first().map_or_else(
+                    || "-\t-".to_string(),
+                    |(pat, _)| format!("{}\t{}", pat.kind, width(pat.kind)),
+                )
+            };
+            let sinks = list(&self.model.rules.removal);
             format!("{source}\t{sinks}")
         });
         let field = match edited {
+            _ if several_sources => "\tsources\tsinks\tbirth_counts",
             _ if many.is_some() => "\tsource_kind\tsource_sites\tsinks",
             Some((source, sink)) if source != sink => {
                 "\tsource_kind\tsource_sites\tsink_kind\tsink_sites"
@@ -138,6 +147,14 @@ impl Assemblies<'_> {
                 let width = self.model.templates[source].sites.len();
                 if let Some(description) = &many {
                     write!(events, "\t{description}").map_err(error)?;
+                    if several_sources {
+                        let counts = if t == first {
+                            vec![0; self.model.rules.sources.len()]
+                        } else {
+                            self.source_counts.clone()
+                        };
+                        write!(events, "\t{}", id_list(&counts)).map_err(error)?;
+                    }
                 } else if source != sink {
                     let other = self.model.templates[sink].sites.len();
                     write!(events, "\t{source}\t{width}\t{sink}\t{other}").map_err(error)?;

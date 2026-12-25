@@ -67,83 +67,151 @@ struct Sample {
     broken: u64,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Schema {
+    Fixed,
+    Single,
+    Mixed,
+    Separate,
+    Sinks,
+    Sources,
+}
+
+impl Schema {
+    fn read(header: &str) -> Result<Self> {
+        if header == EVENTS {
+            return Ok(Self::Fixed);
+        }
+        match header
+            .strip_prefix(EVENTS)
+            .and_then(|tail| tail.strip_suffix(SUFFIX))
+        {
+            Some("\tsites") => Ok(Self::Single),
+            Some("\tedit_kind\tsites") => Ok(Self::Mixed),
+            Some("\tsource_kind\tsource_sites\tsink_kind\tsink_sites") => Ok(Self::Separate),
+            Some("\tsource_kind\tsource_sites\tsinks") => Ok(Self::Sinks),
+            Some("\tsources\tsinks\tbirth_counts") => Ok(Self::Sources),
+            _ => Err("wrong rigid events header".into()),
+        }
+    }
+}
+
 #[derive(PartialEq)]
 struct EditKinds {
-    source: Option<(usize, usize)>,
+    sources: Vec<(usize, usize)>,
     // Compare declaration order across rank files as well as the site count.
     sinks: BTreeMap<usize, (usize, usize)>,
 }
 
+fn templates(list: &str) -> Result<Vec<(usize, usize)>> {
+    let mut seen = BTreeSet::new();
+    let mut kinds = vec![];
+    if list != "-" {
+        for field in list.split(',') {
+            let (kind, width) = field
+                .split_once(':')
+                .ok_or("expected rigid type and site count")?;
+            let kind = kind.parse()?;
+            let width = width.parse()?;
+            if width == 0 || !seen.insert(kind) {
+                return Err("repeated rigid template or missing sites".into());
+            }
+            kinds.push((kind, width));
+        }
+    }
+    Ok(kinds)
+}
+
 impl EditKinds {
-    fn read(row: &str, fields: usize) -> Result<(&str, Self)> {
-        let mut items = row.rsplitn(fields + 1, '\t');
-        if fields == 3 {
-            let list = items.next().ok_or("missing rigid sinks")?;
-            let mut sinks = BTreeMap::new();
-            for (position, field) in list.split(',').enumerate() {
-                let (kind, width) = field
-                    .split_once(':')
-                    .ok_or("expected rigid sink kind and width")?;
-                let width = width.parse::<usize>()?;
-                if width == 0
-                    || sinks
-                        .insert(kind.parse::<usize>()?, (position, width))
-                        .is_some()
-                {
-                    return Err("repeated rigid sink or missing sites".into());
-                }
-            }
-            if sinks.len() < 2 {
-                return Err("expected multiple rigid sinks".into());
-            }
-            let width = items.next().ok_or("missing rigid source width")?;
-            let kind = items.next().ok_or("missing rigid source kind")?;
-            let source = if (kind, width) == ("-", "-") {
-                None
-            } else {
-                let (kind, width) = (kind.parse::<usize>()?, width.parse::<usize>()?);
-                if width == 0 || sinks.get(&kind).is_some_and(|&(_, n)| n != width) {
-                    return Err("inconsistent source width".into());
-                }
-                Some((kind, width))
-            };
-            return Ok((
-                items.next().ok_or("missing rigid counters")?,
-                Self { source, sinks },
-            ));
-        }
-        let mut number =
-            || -> Result<usize> { Ok(items.next().ok_or("missing rigid edit field")?.parse()?) };
-        let sites = number()?;
-        let kind = if fields == 1 { 0 } else { number()? };
-        let sink = (kind, sites);
-        let source = if fields == 4 {
-            let width = number()?;
-            let source = number()?;
-            if source == kind {
-                return Err("expected distinct rigid source and sink".into());
-            }
-            (source, width)
-        } else {
-            sink
+    fn read<'a>(
+        row: &'a str,
+        schema: Schema,
+        births: &mut Option<Vec<usize>>,
+    ) -> Result<(&'a str, Self)> {
+        let fields = match schema {
+            Schema::Fixed => return Err("unexpected rigid edits".into()),
+            Schema::Single => 1,
+            Schema::Mixed => 2,
+            Schema::Separate => 4,
+            Schema::Sources | Schema::Sinks => 3,
         };
-        if sites == 0 || source.1 == 0 {
-            return Err("missing rigid edit sites".into());
+        let mut items = row.rsplitn(fields + 1, '\t');
+        let mut field = || items.next().ok_or("missing rigid edit field");
+        let (sources, sinks) = match schema {
+            Schema::Sources => {
+                let counts = field()?
+                    .split(',')
+                    .map(str::parse::<usize>)
+                    .collect::<std::result::Result<Vec<_>, _>>()?;
+                let sinks = templates(field()?)?;
+                let sources = templates(field()?)?;
+                if sources.len() < 2
+                    || counts.len() != sources.len()
+                    || births.as_ref().is_some_and(|old| old != &counts)
+                {
+                    return Err("inconsistent rigid birth counts".into());
+                }
+                *births = Some(counts);
+                (sources, sinks)
+            }
+            Schema::Sinks => {
+                let sinks = templates(field()?)?;
+                if sinks.len() < 2 {
+                    return Err("expected multiple rigid sinks".into());
+                }
+                let width = field()?;
+                let kind = field()?;
+                let sources = if (kind, width) == ("-", "-") {
+                    vec![]
+                } else {
+                    vec![(kind.parse()?, width.parse()?)]
+                };
+                (sources, sinks)
+            }
+            _ => {
+                let sites = field()?.parse()?;
+                let kind = if schema == Schema::Single {
+                    0
+                } else {
+                    field()?.parse()?
+                };
+                if sites == 0 {
+                    return Err("missing rigid edit sites".into());
+                }
+                let sink = (kind, sites);
+                let source = if schema == Schema::Separate {
+                    let width = field()?.parse()?;
+                    let source = field()?.parse()?;
+                    if source == kind {
+                        return Err("expected distinct rigid source and sink".into());
+                    }
+                    (source, width)
+                } else {
+                    sink
+                };
+                (vec![source], vec![sink])
+            }
+        };
+        let sinks = sinks
+            .into_iter()
+            .enumerate()
+            .map(|(pos, (kind, width))| (kind, (pos, width)))
+            .collect::<BTreeMap<_, _>>();
+        if sources
+            .iter()
+            .any(|&(kind, width)| width == 0 || sinks.get(&kind).is_some_and(|&(_, n)| n != width))
+        {
+            return Err("inconsistent source width".into());
         }
-        Ok((
-            items.next().ok_or("missing rigid counters")?,
-            Self {
-                source: Some(source),
-                sinks: BTreeMap::from([(kind, (0, sites))]),
-            },
-        ))
+        Ok((field()?, Self { sources, sinks }))
     }
 }
 
 fn read_step(
     files: &mut [Input],
     mut edits: Option<&mut Edits>,
-    fields: usize,
+    schema: Schema,
+    births: &mut Option<Vec<usize>>,
     target: &mut Option<EditKinds>,
 ) -> Result<Option<(u64, Vec<Sample>)>> {
     let mut samples = vec![];
@@ -151,7 +219,7 @@ fn read_step(
     for file in files.iter_mut() {
         if let Some(row) = file.next()? {
             let row = if let Some(delta) = edits.as_deref_mut() {
-                let (counters, kinds) = EditKinds::read(delta.read(&row)?, fields)?;
+                let (counters, kinds) = EditKinds::read(delta.read(&row)?, schema, births)?;
                 if target.as_ref().is_some_and(|old| old != &kinds) {
                     return Err("inconsistent editable rigid type or site count".into());
                 }
@@ -309,34 +377,16 @@ pub(super) fn run(
     mut events: Vec<Input>,
     out: &mut dyn Write,
 ) -> Result<()> {
-    let mut schema = None;
-    let variable = format!("{EVENTS}\tsites{SUFFIX}");
-    let mixture = format!("{EVENTS}\tedit_kind\tsites{SUFFIX}");
-    let multiple = format!("{EVENTS}\tsource_kind\tsource_sites\tsinks{SUFFIX}");
-    let separate = format!("{EVENTS}\tsource_kind\tsource_sites\tsink_kind\tsink_sites{SUFFIX}");
+    let mut common = None;
     for file in &mut events {
         let line = file.next()?.ok_or("missing rigid events header")?;
-        if (line != variable
-            && line != mixture
-            && line != multiple
-            && line != separate
-            && line != EVENTS)
-            || schema.as_ref().is_some_and(|old| old != &line)
-        {
+        let schema = Schema::read(&line)?;
+        if common.replace(schema).is_some_and(|old| old != schema) {
             return Err("wrong rigid events header".into());
         }
-        schema = Some(line);
     }
-    let fields = if schema.as_ref() == Some(&separate) {
-        4
-    } else if schema.as_ref() == Some(&multiple) {
-        3
-    } else if schema.as_ref() == Some(&mixture) {
-        2
-    } else {
-        usize::from(schema.as_ref() == Some(&variable))
-    };
-    let mut live = (fields != 0).then(Live::default);
+    let schema = common.ok_or("missing rigid events")?;
+    let mut live = (schema != Schema::Fixed).then(Live::default);
     let mut target = None;
     let mut pending = poses
         .iter_mut()
@@ -360,7 +410,15 @@ pub(super) fn run(
     let mut bonds = 0u64;
     loop {
         let mut edits = live.as_ref().map(|_| Edits::default());
-        let Some((t, counts)) = read_step(&mut events, edits.as_mut(), fields, &mut target)? else {
+        let mut births = None;
+        let Some((t, counts)) = read_step(
+            &mut events,
+            edits.as_mut(),
+            schema,
+            &mut births,
+            &mut target,
+        )?
+        else {
             break;
         };
         if previous.is_some_and(|last| Some(last) != t.checked_sub(1)) {
@@ -392,7 +450,7 @@ pub(super) fn run(
             if live.is_none() && !frame.keys().copied().eq(0..population) {
                 return Err("nonconsecutive rigid IDs".into());
             }
-            if live.is_none() || fields > 1 {
+            if schema != Schema::Single {
                 identity = frame
                     .iter()
                     .map(|(&id, r)| (id, (r.kind, r.sites.len())))
@@ -407,7 +465,7 @@ pub(super) fn run(
                 .map(|r| r.particles as usize)
                 .collect::<Vec<_>>();
             current.apply(&frame, &expected, delta)?;
-            let EditKinds { source, sinks } =
+            let EditKinds { sources, sinks } =
                 target.as_ref().ok_or("missing editable rigid template")?;
             // Across sparse samples only sink IDs may disappear and only
             // source IDs may appear. The two widths need not agree.
@@ -416,16 +474,31 @@ pub(super) fn run(
                     entry.1 != width
                 } else {
                     !current.ids.contains(id)
-                        || source.is_some_and(|s| entry.0 == s.0 && entry != s)
+                        || sources.iter().any(|&s| entry.0 == s.0 && entry != s)
                 }
             }) {
                 return Err("fixed rigid partner removed or inconsistent site count".into());
             }
             identity.retain(|id, _| current.ids.contains(id));
+            // New IDs form a contiguous interval ordered first by source
+            // and then by ID. Retain types even between trajectory samples.
+            let mut created = sources
+                .iter()
+                .copied()
+                .zip(births.iter().flatten())
+                .flat_map(|(source, &n)| std::iter::repeat_n(source, n));
             for &id in &current.ids {
                 if let std::collections::btree_map::Entry::Vacant(slot) = identity.entry(id) {
+                    let source = if births.is_some() {
+                        created.next()
+                    } else {
+                        sources.first().copied()
+                    };
                     slot.insert(source.ok_or("unexpected rigid creation without a source")?);
                 }
+            }
+            if created.next().is_some() {
+                return Err("rigid source counts exceed new IDs".into());
             }
             if let Some(log) = &mut changes {
                 if log.links.keys().any(|(id, _)| !current.ids.contains(id)) {

@@ -1376,6 +1376,61 @@ fn merge_rigid_turnover_from_sparse_cuts_through_empty_and_replacement_steps() {
 }
 
 #[test]
+fn multiple_rigid_sources_follow_created_ids_between_samples() {
+    let dir = Temp::new();
+    fs::create_dir(dir.0.join("DATA")).unwrap();
+    let poses = "step\tid\tkind\tx\ty\tz\tcomplex\tsites\n";
+    let sites = "1,0,0,0,-,-|0,1,0,0,-,-";
+    let a = format!("7\t0\t0\t0\t0\t0\t0\t{sites}\n");
+    let fixed = a.replacen("7\t", "9\t", 1);
+    let last = format!("9\t2\t1\t2\t0\t0\t2\t{sites}\n");
+    let header = "step\tparticles\tcomplexes\tbonds\tregions\tassociations\tcross\treleases\tmigrated\tmigrated_linked\treplays\tsources\tsinks\tbirth_counts\tallocated\tcreated_ids\tremoved_ids\n";
+    let events = |rank: usize| {
+        let n = usize::from(rank == 0);
+        let (created, removed) = if rank == 0 { ("2", "-") } else { ("1", "1") };
+        format!(
+            "{header}7\t{n}\t{n}\t0\t0\t0\t0\t0\t0\t0\t0\t2:3,1:2\t2:3\t0,0\t1\t-\t-\n\
+            8\t{}\t{}\t0\t0\t0\t0\t0\t0\t0\t0\t2:3,1:2\t2:3\t1,1\t3\t{created}\t-\n\
+            9\t1\t1\t0\t0\t0\t0\t0\t0\t0\t0\t2:3,1:2\t2:3\t0,0\t3\t-\t{removed}\n",
+            n + 1,
+            n + 1
+        )
+    };
+    for rank in 0..2 {
+        fs::write(dir.0.join(format!("DATA/assoc_dissoc_time_{rank}.dat")), "").unwrap();
+        fs::write(dir.0.join(format!("events-{rank}.tsv")), events(rank)).unwrap();
+    }
+    fs::write(dir.0.join("particles-0.tsv"), format!("{poses}{a}{fixed}")).unwrap();
+    fs::write(dir.0.join("particles-1.tsv"), format!("{poses}{last}")).unwrap();
+    let domains = ["domains", "--ranks", "2", "."];
+    let changes = ["changes", "--ranks", "2", "."];
+    assert_eq!(ok(&dir, &domains), format!("{poses}{a}{fixed}{last}"));
+    assert_eq!(ok(&dir, &changes), "");
+    let second = events(1);
+    for altered in [
+        second.replace("2:3,1:2", "1:2,2:3"),
+        second.replace("2:3,1:2", "2:3,2:3"),
+        second.replace("1,1\t3", "0,2\t3"),
+        second.replace("2:3\t0,0", "2:2\t0,0"),
+    ] {
+        fs::write(dir.0.join("events-1.tsv"), altered).unwrap();
+        bad(&dir, &domains);
+        bad(&dir, &changes);
+    }
+    for count in ["1,0", "1,2", "0,2"] {
+        for rank in 0..2 {
+            fs::write(
+                dir.0.join(format!("events-{rank}.tsv")),
+                events(rank).replace("1,1\t3", &format!("{count}\t3")),
+            )
+            .unwrap();
+        }
+        bad(&dir, &domains);
+        bad(&dir, &changes);
+    }
+}
+
+#[test]
 fn merge_several_body_sinks_tracks_the_remaining_fixed_template() {
     let dir = Temp::new();
     fs::create_dir(dir.0.join("DATA")).unwrap();
