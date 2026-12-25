@@ -81,6 +81,32 @@ impl Counts {
     }
 }
 
+// The traffic meter allows a single byte per agreement. Pack two
+// templates in the low bits and use the high bit to request another
+// round. An idle step costs just one flag, irrespective of model size.
+fn agree(team: &mut dyn Exchange, flags: &mut [u8]) -> Result<()> {
+    let last = flags.iter().rposition(|&f| f != 0);
+    for (i, pair) in flags.chunks_mut(2).enumerate() {
+        let more = last.is_some_and(|j| j >= 2 * (i + 1));
+        let packed = pair[0] | (pair.get(1).copied().unwrap_or(0) << 3) | (u8::from(more) << 7);
+        let mut combined = 0;
+        for entry in team.gather(&[packed])? {
+            let [value] = entry.as_slice() else {
+                return Err("inconsistent point transition flags".into());
+            };
+            combined |= *value;
+        }
+        pair[0] = combined & 7;
+        if let Some(next) = pair.get_mut(1) {
+            *next = (combined >> 3) & 7;
+        }
+        if combined & 128 == 0 {
+            break;
+        }
+    }
+    Ok(())
+}
+
 impl Changes {
     pub(super) fn receive(
         &mut self,
@@ -189,19 +215,7 @@ impl Changes {
             .zip(&counts)
             .filter_map(|(t, c)| t.as_ref().map(|_| c.flags))
             .collect();
-        let mut packet = b"NRPT\x01".to_vec();
-        packet.extend_from_slice(&flags);
-        for part in team.gather(&packet)? {
-            let part = part
-                .strip_prefix(b"NRPT\x01")
-                .ok_or("missing point transition flags")?;
-            if part.len() != flags.len() {
-                return Err("inconsistent point transition flags".into());
-            }
-            for (total, f) in flags.iter_mut().zip(part) {
-                *total |= *f;
-            }
-        }
+        agree(team, &mut flags)?;
         if flags.iter().all(|&f| f == 0) {
             return Ok(());
         }
@@ -227,5 +241,29 @@ impl Changes {
             counts[i].apply(t, now, f, team.rank() == 0)?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::distributed::space::tests::One;
+
+    #[test]
+    fn metered_step_only_agrees_on_single_bytes_until_the_last_active_pair() {
+        let mut team = One;
+        let mut meter = balance::Trace::new(&mut team);
+        let mut flags = [0; 7];
+        agree(&mut meter, &mut flags).unwrap();
+        assert_eq!(meter.flags, 1);
+        flags = [MERGE, RELEASE, 0, MERGE | RELEASE, TOO_SMALL, 0, 0];
+        let original = flags;
+        agree(&mut meter, &mut flags).unwrap();
+        assert_eq!(flags, original);
+        assert_eq!(meter.flags, 4);
+        flags[6] = MERGE;
+        agree(&mut meter, &mut flags).unwrap();
+        assert_eq!(flags[6], MERGE);
+        assert_eq!(meter.flags, 8);
     }
 }

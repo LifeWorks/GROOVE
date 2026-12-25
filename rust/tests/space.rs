@@ -27,9 +27,6 @@ impl Exchange for Team {
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
         assert!(
             local.starts_with(b"NRSA\x01")
-                || local
-                    .strip_prefix(b"NRPT\x01")
-                    .is_some_and(|flags| { !flags.is_empty() && flags.iter().all(|&f| f < 8) })
                 || local.strip_prefix(b"NRPO\x01").is_some_and(|fields| {
                     fields.len() == 32
                         || (self.rank == 0 && fields.len() >= 48 && fields.len().is_multiple_of(8))
