@@ -27,7 +27,7 @@ def merged(*args):
     return subprocess.check_output([BIN/"nerdss-data", *map(str, args)], timeout=40, text=True).splitlines()
 
 
-def invoke(folder, name, args, end, ranks=0, threads=1, balance=False):
+def invoke(folder, name, args, end, ranks=0, threads=1, balance=False, expected_error=None):
     prefix = []
     if ranks:
         prefix = ["mpiexec", "--host", socket.gethostname()+":4", "--map-by", f"slot:PE={threads}",
@@ -44,6 +44,10 @@ def invoke(folder, name, args, end, ranks=0, threads=1, balance=False):
     with log.open("w") as stream:
         rc = subprocess.run(cmd, cwd=folder, env=dict(os.environ, RAYON_NUM_THREADS=str(threads)),
                             stdout=stream, stderr=stream, timeout=90).returncode
+    if expected_error is not None:
+        if not rc or expected_error not in log.read_text():
+            raise RuntimeError((name,rc,log.read_text()[:1200]))
+        return
     if rc:
         print(log.read_text()[:1300])
         raise RuntimeError((name, rc))
