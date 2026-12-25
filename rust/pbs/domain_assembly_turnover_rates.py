@@ -1,6 +1,7 @@
 """Direct and staged NRAM4 resumes with competing changes in source, sink and pair rates."""
 import csv
 import math
+import os
 import re
 
 import domain_assembly_turnover as base
@@ -35,14 +36,27 @@ runs = (
 
 def setup(mode, sphere):
     folder, labels = base.setup(mode, sphere)
+    configure(folder, mode, 4*math.pi*15**3/3 if sphere else 24**3, 1)
+    return folder, labels
+
+
+def mixed_setup(mode, sphere, target):
+    from domain_mixed_turnover import setup as mixed
+    folder, mix, labels, _ = mixed(target, mode, sphere)
+    configure(folder, mode, 4*math.pi*25**3/3 if sphere else 42**3, 2)
+    return folder, labels, mix
+
+
+def configure(folder, mode, volume, associations):
     path = folder/"model.inp"
     text = path.read_text().replace("trajWrite = 2", "trajWrite = 1")
     text = text.replace("offRatekb = 1000000000.0", "offRatekb = 0")
+    text = text.replace("offRatekb = 1e9", "offRatekb = 0")
+    assert text.count("offRatekb = 0") == associations
     if mode == "shared":
         text = text.replace("onRate3Dka = 10000000.0", "onRate3Dka = 1")
-    volume = 4*math.pi*15**3/3 if sphere else 24**3
     lines = [row.strip() for row in text.splitlines() if "->" in row]
-    assert len(lines) == (3 if mode == "replace" else 4)
+    assert len(lines) == associations + (2 if mode == "replace" else 3)
     text = re.sub(r"(?m)^(\s*rate = )\S+", r"\g<1>0", text)
     if mode == "replace":
         text = text.replace(lines[-1]+"\n    rate = 0", lines[-1]+"\n    rate = 1e12")
@@ -58,17 +72,21 @@ def setup(mode, sphere):
                          else sink if rule.endswith("-> 0") else switch)
                 applied.append(f"rate = {value}")
         (folder/(edit+".inp")).write_text("\n".join(applied+["end reactions", ""]))
-    return folder, labels
 
 
 def segment(data, t):
     return [row for row in data["domains"] if int(row.split("\t")[0]) == t]
 
 
-def compare(mode, sphere, out, detail, report, history):
-    folder, labels = setup(mode, sphere)
-    initial = {name: int(name in ("added", "lost"))*2 for name in set(labels.values())-{"bound"}}
-    start = (({0: 0, 1: 0}, set(), 2, 0, initial), 0, "")
+def compare(mode, sphere, out, detail, report, history, target=None):
+    if target is None:
+        folder, labels = setup(mode, sphere)
+        mix, size, selected = None, 2, 2
+    else:
+        folder, labels, mix = mixed_setup(mode, sphere, target)
+        size, selected = 3, 1
+    initial = {name: int(name in ("added", "lost"))*selected for name in set(labels.values())-{"bound"}}
+    start = ((dict.fromkeys(range(size), 0), set(), size, 0, initial), 0, "")
     results, saved, writers = {}, {}, {}
     for tag, grid, workers, first, last, parent, length, ref in runs:
         dest, n = base.run(folder, first, last, tag, grid, workers, parent, edits[:length],
@@ -77,7 +95,8 @@ def compare(mode, sphere, out, detail, report, history):
         trace = {first:previous}
         updated = rates[length-1][2:4] if length else (0, 1e12 if mode == "replace" else 0)
         merged, frames = base.physical(mode, labels, dest, n, first, last, trace, detail,
-                                       rates=updated, prior=writers.values(), period=1)
+                                       rates=updated, prior=writers.values(), period=1,
+                                       width=mix.width if mix else None, mixture=mix)
         if parent:
             assert segment(merged, first) == segment(results[parent], first), (folder, tag, "poses")
         if first == last:
@@ -104,26 +123,26 @@ def compare(mode, sphere, out, detail, report, history):
             if tag in ("now", "immediate") and mode == "shared":
                 assert kept > 0 and prior == writers[0]
             if length == 0:
-                assert allocated == 2 and live == (0 if mode == "replace" else 2)
+                assert allocated == size and live == (size-selected if mode == "replace" else size)
                 if mode == "state":
                     assert record[3] == 1
             if length == 1:
-                assert allocated == 2 and not any(record[0].values())
+                assert allocated == size and not any(record[0].values())
                 if mode == "state":
                     assert record[3] == 1
             if length == 2 and t > first:
-                assert allocated > 2
+                assert allocated > size
                 if mode in base.stateful:
                     # A release consumes that member's switch visit.
                     released = {int(parts[k]) for parts in csv.reader(merged["changes"])
                                 if parts[:2] == [f"ITR:{t}", "BREAK"] for k in (3, 6)}
                     old = trace[t-1][0][0]
-                    assert all(state == (old[i] if i in released else 1)
+                    assert all(state == (old[i] if i in released or mix and not mix.editable(i) else 1)
                                for i, state in record[0].items())
             if length == 3:
                 assert kept == 0 and allocated == previous[0][2]
                 if t > first:
-                    assert set(record[0]) == record[1]
+                    assert {i for i in record[0] if not mix or mix.editable(i)} <= record[1]
         if tag in ("paused", "cold"):
             assert not merged["changes"]
         if mode == "state" and tag in ("direct", "active"):
@@ -146,7 +165,10 @@ if __name__ == "__main__":
                       "retained").split()+list(base.outputs))
         detail.writerow(("case run step writer allocated live created removed bonds bound "
                          "active retained components").split())
+        mixed = os.environ.get("MIXED_RATES") == "1"
+        cases = [(mode, i) for i in range(3) for mode in ("replace", "state")] if mixed else [
+            (mode, None) for mode in modes]
         for sphere in (False, True):
-            for mode in modes:
-                compare(mode, sphere, out, detail, report, history)
-    print(len(modes)*len(runs)*2, "matched turnover and rate segments")
+            for mode, target in cases:
+                compare(mode, sphere, out, detail, report, history, target)
+    print(len(cases)*len(runs)*2, "matched turnover and rate segments")
