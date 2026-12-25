@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+335836	rates	maggard	rust/pbs/domain_assemblies.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10,DRIVER=599fed03d7f5b2361b2095511a6a4e1c4ce0e853,REGION_TURNOVER=1,TURNOVER_RATES=1
+335837	ordinary	maggard	rust/pbs/domain_assemblies.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10,DRIVER=599fed03d7f5b2361b2095511a6a4e1c4ce0e853,REGION_TURNOVER=1
+335838	replay	maggard	rust/pbs/domain_assemblies.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10,DRIVER=599fed03d7f5b2361b2095511a6a4e1c4ce0e853,REGION_TURNOVER=1,TURNOVER_REPLAY=1

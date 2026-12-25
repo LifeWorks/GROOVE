@@ -39,6 +39,9 @@ if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
         [[ ${TURNOVER_REPLAY:-0} == 0 ]]
         suite=domain_assembly_turnover_rates
         git archive "$driver" "rust/pbs/$suite.py" rust/reports/9ix/protocol.md |tar -xf - -C "$run/source"
+        if [[ ${TURNOVER_RATE_REPLAY:-0} == 1 ]]; then
+            git archive "$driver" rust/reports/9ix |tar -xf - -C "$run/source"
+        fi
     fi
     if [[ ${TURNOVER_REPLAY:-0} == 1 ]]; then
         git archive "$driver" rust/reports/9iw |tar -xf - -C "$run/source"
@@ -63,7 +66,10 @@ for crate in mpi hybrid;do
     cargo build -j4 --offline --locked --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --offline --locked --bin nerdss-data
-if [[ ${TURNOVER_REPLAY:-0} == 1 ]]; then
+if [[ ${TURNOVER_RATE_REPLAY:-0} == 1 ]]; then
+    python3 -B rust/reports/9ix/check.py >"$run/summary.tsv"
+    python3 -Bu rust/reports/9ix/check.py "$run"
+elif [[ ${TURNOVER_REPLAY:-0} == 1 ]]; then
     python3 -B rust/reports/9iw/check.py >"$run/summary.tsv"
     python3 -Bu rust/reports/9iw/check.py "$run"
 elif [[ ${ADD_REPLAY:-0} == 1 ]]; then

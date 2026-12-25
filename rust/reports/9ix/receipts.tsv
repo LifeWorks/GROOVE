@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+335836	rates	F	maggard	0	00:25:00	00:01:34	4	Thu Dec 24 19:03:22 2026	Thu Dec 24 19:05:02 2026
+335837	ordinary	F	maggard	0	00:25:00	00:01:06	4	Thu Dec 24 19:03:27 2026	Thu Dec 24 19:04:39 2026
+335838	replay	F	maggard	0	00:25:00	00:00:45	4	Thu Dec 24 19:03:36 2026	Thu Dec 24 19:04:26 2026
