@@ -96,6 +96,8 @@ def compare(case, both, x, crossing=None, seed=123, scene=None):
             points = (("clat",-400-x,0,0),("inr",-400+x+12,-7.7,3.2))
         else:
             header = header.replace("offRatekb = 50.0", "offRatekb = 10000000")
+            if crossing == "swap":
+                header = header.replace("onRate3Dka = 0.0", "onRate3Dka = 10000000")
             points = (("clat",-400-x-12.7,2.5,-0.24),("inr",-400+x,0,0))
         if scene:
             points = scene
@@ -122,7 +124,7 @@ def compare(case, both, x, crossing=None, seed=123, scene=None):
     rng = next((i for i in range(1,11) if (folder/f"RESTARTS/rng_state{i}").read_bytes()[:4996] !=
                 (folder/f"rs/RESTARTS/rng_state{i}").read_bytes()[:4996]),"-")
     events=[]
-    if scene and x!="cal":
+    if scene and x!="cal" and crossing!="swap":
         def distance(u,v):
             return math.sqrt(sum((a-b)**2 for a,b in zip(u,v)))
         for source in ("DATA","rs"):
@@ -271,6 +273,11 @@ def concurrent():
                         w.writerow([case,seed,distance,direction,*row])
                         f.flush()
 
+
+if os.getenv("SUITE") == "multi_crossing":
+    from compartment_groups import check
+    check(root, compare, competing)
+    raise SystemExit
 
 if os.getenv("SUITE")=="concurrent":
     concurrent()

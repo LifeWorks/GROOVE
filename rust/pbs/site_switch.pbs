@@ -171,9 +171,10 @@ case "${SUITE:-sites}" in
         rust/pbs/compartment_{transit,rates}.py);;
     compartment_states|compartment_switch) driver=compartment_states; inputs=(rust/tests/fixtures/compartment/pair1_held.case
         rust/pbs/compartment_states.py sample_inputs/compartment/{clat,clatComp}.mol sample_inputs/compartment/clath_compartment.inp);;
-    compartment|crossing|competition|concurrent) driver=exterior_compartment; inputs=(rust/tests/fixtures/compartment
+    compartment|crossing|competition|concurrent|multi_crossing) driver=exterior_compartment; inputs=(rust/tests/fixtures/compartment
         rust/pbs/exterior_compartment.py sample_inputs/compartment/{clat,clatComp}.mol
-        sample_inputs/compartment/clath_compartment.inp);;
+        sample_inputs/compartment/clath_compartment.inp)
+        if [[ $SUITE == multi_crossing ]]; then inputs+=(rust/pbs/compartment_groups.py rust/reports/9je/protocol.md); fi;;
     *) exit 2;;
 esac
 if [[ (${SPHERE:-0} == 1 && $driver == point_add) ||
