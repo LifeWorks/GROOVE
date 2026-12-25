@@ -116,6 +116,14 @@ if [[ ${REGION_RATES:-0} == 1 ]]; then
     suite=domain_assembly_rates
     git archive "$driver" "rust/pbs/$suite.py" |tar -xf - -C "$run/source"
 fi
+if [[ ${REPEATED_ADDITIONS:-0} == 1 ]]; then
+    [[ $suite == domain_many_sinks && ${MANY_SOURCES:-0} == 1 ]]
+    suite=domain_rigid_batches
+    git archive "$driver" rust/pbs/domain_rigid_batches.py rust/reports/9ki/protocol.md |tar -xf - -C "$run/source"
+    if [[ ${BATCH_REPLAY:-0} == 1 ]]; then
+        git archive "$driver" rust/reports/9ki/{segments.tsv,components.tsv,cuts.zip} |tar -xf - -C "$run/source"
+    fi
+fi
 if [[ ${ADDED_SOURCES:-0} == 1 ]]; then
     [[ $suite == domain_many_sinks && ${MANY_SOURCES:-0} == 1 ]]
     git archive "$driver" rust/pbs/domain_new_population.py rust/reports/9kg/protocol.md |tar -xf - -C "$run/source"

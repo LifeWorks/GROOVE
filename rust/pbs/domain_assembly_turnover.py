@@ -97,8 +97,10 @@ def inspect(dest, t, n, width, labels, allocated, live, links, prior=None, activ
     directory = dest/f"restart-{t}"
     rows = (directory/"manifest").read_text().splitlines()
     tag, *meta = rows[0].split()
-    writer, step, seed, issued, ranks, history, count = map(int, meta)
-    assert tag == "NRAM4" and len(rows) == n+1
+    writer, step, seed, issued, ranks, history, count, *starts = map(int, meta)
+    assert starts == getattr(mixture, "batch_starts", [])
+    version = 5 if starts else 4
+    assert tag == f"NRAM{version}" and len(rows) == n+1
     assert (step, seed, issued, ranks, count) == (t, 123, allocated, n, len(live))
     assert history == writer or (prior is not None and history in prior)
     seen, bound, pieces = {}, set(), {}
@@ -107,7 +109,7 @@ def inspect(dest, t, n, width, labels, allocated, live, links, prior=None, activ
     for rank in range(n):
         assert int(rows[rank+1].split()[0]) == rank
         data = (directory/f"rank-{rank}.bin").read_bytes()
-        assert data[:5] == b"NRAS\x04"
+        assert data[:5] == b"NRAS" + bytes([version])
         at = 5
 
         def read(size, code="Q"):
@@ -117,6 +119,7 @@ def inspect(dest, t, n, width, labels, allocated, live, links, prior=None, activ
             return fields
 
         assert read(7) == (writer, t, seed, issued, rank, ranks, history)
+        assert list(read(len(starts))) == starts
         keys = sorted(set(labels.values())-{"bound"})
         totals.update(dict(zip(keys, read(len(keys), "q"))))
         while at < len(data):
