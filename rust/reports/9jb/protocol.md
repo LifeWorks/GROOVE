@@ -15,3 +15,10 @@ immediate save at each edit, an interior cut and a changed grid after
 release. Compare the seven merged physical outputs and independent
 particle states, per-site occupancy, event counts and labels. Keep
 all starts, including those where the initial encounter does not bind.
+
+A second control starts the same 12 cases with a 1x2x2 grid. The
+original 2x2x1 grid puts C on the same initial rank as A. Splitting z
+places both partners on the opposite side. Require a cross-owner join
+for each case and unchanged physical output, then reload the archived
+two-rank cuts from step 3 with four ranks and a hierarchical partition.
+Compare all seven output digests and the original exchange counters.

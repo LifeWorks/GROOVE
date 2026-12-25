@@ -1,0 +1,13 @@
+case	partner	intervals	cross	linked_moves	trace
+box-0-U	B	10	1	3	.BBBPPPPPPP
+box-0-P	C	10	0	1	.CCCPPPPPPP
+box-1-U	B	10	1	3	.BBBPPPPPPP
+box-1-P	C	10	0	1	.CCCPPPPPPP
+sphere-0-U	B	10	1	3	.BBBPPPPPPP
+sphere-0-P	C	10	0	2	.CCCPPPPPPP
+sphere-1-U	B	10	1	3	.BBBPPPPPPP
+sphere-1-P	C	10	0	2	.CCCPPPPPPP
+wall-0-U	B	10	0	2	.BBBPPPPPPP
+wall-0-P	C	10	0	1	.CCCPPPPPPP
+wall-1-U	B	10	0	2	.BBBPPPPPPP
+wall-1-P	C	10	0	1	.CCCPPPPPPP

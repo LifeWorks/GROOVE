@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+335862	conditions	maggard	rust/pbs/domain_assemblies.pbs	REVISION=69c7067060d3d6ba19d08d7f7d35c3b431e0cecc,DRIVER=51e85be30fc11cf035146cde16a1705de0bc90ef,REGION_CONDITIONS=1
