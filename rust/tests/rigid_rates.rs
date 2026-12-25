@@ -1823,3 +1823,95 @@ fn existing_rigid_partners_keep_bonds_across_new_products_and_rate_edits() {
         assert!(Model::load_with_additions(tmp.input(), &[&ac, &ac]).is_err());
     }
 }
+
+#[test]
+fn add_bindings_between_residents_after_births_and_removals() {
+    for sphere in [false, true] {
+        let tmp = competing(false);
+        let (ac, cb, both) = split_existing_products(&tmp, sphere);
+        for name in ["A", "B", "C"] {
+            tmp.replace(
+                &format!("{name}.mol"),
+                "countTransition = true",
+                "countTransition = false",
+            );
+        }
+        tmp.replace(
+            "short.inp",
+            "end reactions",
+            "0 -> C(c1,c2)
+    rate = 6.4
+    observeLabel = fresh
+    C(c1,c2) -> 0
+    rate = 2e6
+    observeLabel = lost
+end reactions",
+        );
+        let base = load(&tmp, &[]);
+        let mut sim = Simulation::with_coordinates(&base, 123, JOIN).unwrap();
+        let parent = tmp.0.join("parent");
+        sim.run_to_with_cpp(5, &parent).unwrap();
+        assert_eq!(sim.links().count(), 1);
+        assert!(sim.particle_ids().any(|id| id.0 > 2));
+        assert!(sim.particle_ids().all(|id| id.0 != 2));
+
+        let one = load(&tmp, &[&ac]);
+        let middle = tmp.0.join("middle");
+        let partial = continue_batches(&one, &parent, &middle, 5);
+        assert!(sim.particle_ids().eq(partial.particle_ids()));
+        assert!(sim.links().eq(partial.links()));
+        let two = load(&tmp, &[&ac, &cb]);
+        let two_path = tmp.0.join("separate");
+        let split = continue_batches(&two, &middle, &two_path, 10);
+        let joint = load(&tmp, &[&both]);
+        let joint_path = tmp.0.join("joint");
+        let together = continue_batches(&joint, &parent, &joint_path, 10);
+        assert!(split.particle_ids().eq(together.particle_ids()));
+        compare_added_outputs(&two_path, &joint_path);
+    }
+}
+
+#[test]
+fn new_binding_preserves_single_template_turnover_sequence() {
+    for sphere in [false, true] {
+        let tmp = case(true, sphere, "1");
+        let text = fs::read_to_string(tmp.input()).unwrap();
+        let (_, reactions) = text.split_once("start reactions").unwrap();
+        let pair = reactions
+            .split_once("end reactions")
+            .unwrap()
+            .0
+            .replace(CONTACT, "A(x) + A(y) <-> A(x!1).A(y!1)");
+        let addition = tmp.0.join("extra.add");
+        fs::write(&addition, format!("start reactions\n{pair}end reactions\n")).unwrap();
+        let parent = text.replace(
+            "end reactions",
+            "0 -> A(c,q,x,y)
+    rate = 0.8
+    observeLabel = added
+    A(c,q,x,y) -> 0
+    rate = 8e5
+    observeLabel = lost
+end reactions",
+        );
+        fs::write(tmp.input(), &parent).unwrap();
+        let base = load(&tmp, &[]);
+        let edited = load(&tmp, &[&addition]);
+        fs::write(
+            tmp.input(),
+            parent.replace("end reactions", &format!("{pair}end reactions")),
+        )
+        .unwrap();
+        let full = load(&tmp, &[]);
+        let mut before = Simulation::with_coordinates(&base, 123, COORDS).unwrap();
+        let start = tmp.0.join("initial");
+        before.run_to_with_cpp(0, &start).unwrap();
+        let edited_path = tmp.0.join("edited");
+        let after = continue_batches(&edited, &start, &edited_path, 10);
+        let mut fresh = Simulation::with_coordinates(&full, 123, COORDS).unwrap();
+        let full_path = tmp.0.join("full");
+        fresh.run_to_with_cpp(10, &full_path).unwrap();
+        assert!(after.particle_ids().eq(fresh.particle_ids()));
+        compare_added_outputs(&edited_path, &full_path);
+    }
+}

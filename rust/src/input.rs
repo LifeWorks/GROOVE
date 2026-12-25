@@ -1205,7 +1205,7 @@ impl Model {
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
     /// declared parent states. These begin on the next simulation step.
-    /// Existing rigid types in a fixed population can gain new bindings.
+    /// Existing soluble rigid types can gain bindings, including during turnover.
     /// Compartment residents can gain same-side bonds or a matching
     /// opposite-side passage. Supply the contact distance on addition.
     /// An implicit surface batch can link rods declared in the same file.
@@ -1230,7 +1230,7 @@ impl Model {
             // The first declaration of a new product needs its geometry.
             // Later conditions may reuse it within this batch. A rate-only
             // file must still name existing reactions.
-            let new_resident_rules = (model.fixed_bulk_assembly() || model.compartment.is_some())
+            let new_resident_rules = model.editable_bulk_assembly()
                 && extra
                     .reactions
                     .iter()
@@ -1683,9 +1683,16 @@ impl Model {
         } else {
             None
         };
-        let mut labels = BTreeMap::new();
-        let rules = Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
-        let assembly = compile(products, labels)?;
+        let (rules, assembly) = if templates.len() == base.templates.len() {
+            // Like a rate change, a new binding on resident types must
+            // preserve the parent's source and removal sampling order.
+            base.updated_bulk_bodies(products)?
+        } else {
+            let mut labels = BTreeMap::new();
+            let rules =
+                Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
+            (rules, compile(products, labels)?)
+        };
         // A reversed expression or a new condition can still address a
         // parent's product. Do not merge rates into an existing encounter.
         if assembly.products.len() != prior.products.len() + new.products.len() {
