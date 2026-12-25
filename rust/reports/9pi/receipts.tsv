@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+348635	dynamic	F	capybara	1	00:15:00	00:00:34	4	Fri Dec 25 07:24:44 2026	Fri Dec 25 07:25:23 2026

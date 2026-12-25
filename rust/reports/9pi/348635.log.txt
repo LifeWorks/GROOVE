@@ -1,0 +1,31 @@
+Testing 6b417b2c8bb021a86810215e0fe6122115548529
+Driver 51c5344e4551fa57f20b895a8028780df9afc6a5
+n048
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.87s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.87s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.07s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.18s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust/pbs/rank_populations.py", line 179, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust/pbs/rank_populations.py", line 171, in main
+    run(case, seed, k, writer, history)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust/pbs/rank_populations.py", line 138, in run
+    incoming = initial(folder, seed, k)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348635.bcm11/source/rust/pbs/rank_populations.py", line 73, in initial
+    assert [saved, allocated, live] == list(map(int, rx[:3])) and saved == step
+AssertionError
+exit=1

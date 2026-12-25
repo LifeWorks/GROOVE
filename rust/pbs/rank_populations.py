@@ -64,11 +64,12 @@ end reactions
 """)
 
 
-def initial(folder, seed, step):
-    path = invoke(folder, "serial", ["-s", str(seed), "--export-cpp"], step)
-    serial = (path/"restart.dat").read_text()
-    rx = next(line for line in serial.splitlines() if " RX1 " in line).split(" RX1 ")[1].split()
-    lines = (path/"restart.rsdat").read_text().splitlines()
+def decode(serial, native, step):
+    extension = next(line for line in serial.splitlines() if " RX1 " in line).split(" RX1 ", 1)[1]
+    checksum, body = extension.split(" ", 1)
+    assert checksum.isdecimal()
+    rx = body.split()
+    lines = native.splitlines()
     _, saved, live, _, allocated, _ = map(int, lines[1].split())
     assert [saved, allocated, live] == list(map(int, rx[:3])) and saved == step
     points = {}
@@ -77,6 +78,12 @@ def initial(folder, seed, step):
         assert dx == dy == dz == "0"
         points[int(who)] = (kind, x, y, z, state)
     assert points.keys() == set(map(int, rx[3:3+live])) and len(points) == live
+    return points, allocated
+
+
+def initial(folder, seed, step):
+    path = invoke(folder, "serial", ["-s", str(seed), "--export-cpp"], step)
+    points, allocated = decode((path/"restart.dat").read_text(), (path/"restart.rsdat").read_text(), step)
     first = []
     for stem in ("copy_numbers", "observables"):
         with (path/(stem+"_time.dat")).open() as f:
