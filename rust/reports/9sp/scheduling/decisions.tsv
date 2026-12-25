@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+355568	fixed	capybara	1	zeke	1	190	192	0	1	prior-start-failures
+355568	fixed	capybara	1	capybara	4	506	512	0	2	resource-match
+355568	fixed	capybara	1	maggard	4	756	768	0	3	resource-match
+355568	fixed	capybara	1	craven	3	304	384	0	5	resource-match
+355568	fixed	capybara	1	kevlishvili	0	0	96	6	12	insufficient
+355576	child	maggard	1	zeke	1	190	192	0	1	prior-start-failures
+355576	child	maggard	1	maggard	4	756	768	0	3	resource-match
+355576	child	maggard	1	capybara	4	502	512	0	4	resource-match
+355576	child	maggard	1	craven	3	304	384	0	5	resource-match
+355576	child	maggard	1	kevlishvili	0	0	96	6	12	insufficient

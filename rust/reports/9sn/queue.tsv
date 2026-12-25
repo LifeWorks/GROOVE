@@ -1,0 +1,11 @@
+job	test	queue	script	variables
+355174	space	capybara	rust/pbs/space.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9
+355186	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9
+355194	functional	zeke	rust/pbs/functional.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9
+355195	box	capybara	rust/pbs/rank_mixed.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,DRIVER=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,MIXED_SHAPE=box
+355196	sphere	capybara	rust/pbs/rank_mixed.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,DRIVER=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,MIXED_SHAPE=sphere
+355204	ar	capybara	rust/pbs/rank_sizes.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,DRIVER=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,SIZE_CASE=AR
+355212	r	capybara	rust/pbs/rank_sizes.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,DRIVER=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,SIZE_CASE=R
+355220	pop1	capybara	rust/pbs/domain_coupled.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,POPULATION=1
+355230	pop2	capybara	rust/pbs/domain_coupled.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,POPULATION=2
+355239	pop3	capybara	rust/pbs/domain_coupled.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,POPULATION=3

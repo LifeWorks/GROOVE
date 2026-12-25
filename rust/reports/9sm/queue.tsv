@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+355027	box	capybara	rust/pbs/rank_mixed.pbs	REVISION=b722da6c57604736138003ac5fa1b23e696e658f,DRIVER=b722da6c57604736138003ac5fa1b23e696e658f,MIXED_SHAPE=box
+355034	sphere	capybara	rust/pbs/rank_mixed.pbs	REVISION=b722da6c57604736138003ac5fa1b23e696e658f,DRIVER=b722da6c57604736138003ac5fa1b23e696e658f,MIXED_SHAPE=sphere
+355042	space	capybara	rust/pbs/space.pbs	REVISION=b722da6c57604736138003ac5fa1b23e696e658f
+355050	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=b722da6c57604736138003ac5fa1b23e696e658f
+355059	functional	zeke	rust/pbs/functional.pbs	REVISION=b722da6c57604736138003ac5fa1b23e696e658f

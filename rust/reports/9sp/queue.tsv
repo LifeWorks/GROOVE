@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+355568	fixed	capybara	rust/pbs/rank_clock_edits.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,DRIVER=005277d86036b5e433291d2a89d3a5f9d8cd9328,CLOCK_CASE=fixed
+355576	child	maggard	rust/pbs/rank_clock_edits.pbs	REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9,DRIVER=005277d86036b5e433291d2a89d3a5f9d8cd9328,CLOCK_CASE=child
