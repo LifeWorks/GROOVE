@@ -1696,8 +1696,11 @@ fn retrying_motion_preserves_the_switch_that_was_counted_on_a_free_site() {
     let model = load(&tmp, &[&tmp.0.join("D.inp"), &tmp.0.join("E.inp")]);
     let mut sim = Simulation::restore(&model, parent.join("restart.rsdat")).unwrap();
     for step in 2..=8 {
+        let prior = sim.particle_centers().next().unwrap();
         sim.step().unwrap();
         assert_eq!(sim.links().count(), 0);
+        // #329. Redraw the incoming competitor, not the switched monomer.
+        assert_eq!(sim.particle_centers().next().unwrap(), prior, "step {step}");
         assert_eq!(
             sim.particle_states().next().unwrap().1,
             [0, step % 2],

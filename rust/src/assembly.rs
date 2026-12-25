@@ -1263,6 +1263,7 @@ impl Simulation<'_> {
             );
         }
         let mut visited = vec![false; self.population()];
+        let mut switched_monomers = Vec::new();
         // A free interface can switch while a different site is bound.
         // A switch consumes the motion proposal only. The new state can
         // bind immediately. Another member can still move the whole body.
@@ -1289,6 +1290,9 @@ impl Simulation<'_> {
                         )?;
                     }
                     visited[i] = true;
+                    if !complexes.linked(particle) {
+                        switched_monomers.push(i);
+                    }
                 }
             }
         }
@@ -1563,6 +1567,14 @@ impl Simulation<'_> {
                 .displacement(self.model.templates[0].dr, self.model.dt);
             if self.model.sphere_radius().is_some() {
                 trial.rng.discard_retry_axes(false);
+            }
+        }
+        // The free switch consumed the monomer's move. It was eligible
+        // for association above but cannot be redrawn by another body's
+        // collision retry. A linked partner can still move its group.
+        for i in switched_monomers {
+            if !trial.complexes.linked(trial.particles[i].id) {
+                frozen[i] = true;
             }
         }
         if self.model.cluster_overlap && self.model.serial_neighbors {
