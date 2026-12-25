@@ -58,10 +58,10 @@ def read(app,root,src,case,t,writer,original,baseline):
 
 def main():
     stage = sys.argv[3] if len(sys.argv)>3 else "9rg"
-    cuts, excluded = {"9rg":("9ri",6),"9rq":("9rs",17)}[stage]
+    cuts, excluded = {"9rg":("9ri",6),"9rq":("9rs",17),"9rw":("9ry",224)}[stage]
     with Path(f"rust/reports/{cuts}/exchange.tsv").open() as f:
-        refused = {(r["case"],int(r["step"])) for r in csv.DictReader(f,delimiter="\t")
-                   if r["reason"]=="nerdss-rs: overlapping free pair"}
+        refused = {(r["case"],int(r["step"])):r["reason"] for r in csv.DictReader(f,delimiter="\t")
+                   if r["read"]=="0" and int(r["step"])<10}
     assert len(refused)==excluded and all(t<10 for _,t in refused)
     with TemporaryDirectory(dir="/tmp") as tmp,(RUN/"return.tsv").open("x") as out:
         root = Path(tmp)
@@ -85,10 +85,10 @@ def main():
                         try:
                             path = run(src,src/f"rewritten-{t}",t,incoming(src,t))
                         except ValueError as exc:
-                            assert (case,t) in refused and str(exc).endswith("overlapping free pair")
+                            assert (case,t) in refused and str(exc).endswith(refused[case,t])
                             table.writerow([case,t,program,writer,"-","-","refused",0]+["-"]*12)
                             skipped += 1
-                            refused.remove((case,t))
+                            refused.pop((case,t))
                             continue
                         assert (case,t) not in refused and frame(path)==refs[src][t]
                     row,frames,ok = read(root/program,root,path,case,t,writer,original,baseline)

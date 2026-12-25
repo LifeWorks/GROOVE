@@ -1,0 +1,10 @@
+case	rows	own	read	cut	native	recut	overlap	ambiguous	also_overlap	excluded_return	frames	state	pose	labels	associations	rng
+after	80	80	0	0	0	0	0	80	3	72	0	0	0	0	0	0
+all	640	640	0	0	0	0	0	640	17	576	0	0	0	0	0	0
+before	80	80	0	0	0	0	0	80	3	72	0	0	0	0	0	0
+double	80	80	0	0	0	0	0	80	3	72	0	0	0	0	0	0
+last	80	80	0	0	0	0	0	80	3	72	0	0	0	0	0	0
+lead	80	80	0	0	0	0	0	80	1	72	0	0	0	0	0	0
+middle	80	80	0	0	0	0	0	80	3	72	0	0	0	0	0	0
+oneway	80	80	0	0	0	0	0	80	0	72	0	0	0	0	0	0
+trail	80	80	0	0	0	0	0	80	1	72	0	0	0	0	0	0

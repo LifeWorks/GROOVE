@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+351873	serial	maggard	rust/pbs/serial_ci.pbs	REVISION=985d8a140399ef6ddc53b4c81d24623019e900fd
+351881	functional	maggard	rust/pbs/functional.pbs	REVISION=985d8a140399ef6ddc53b4c81d24623019e900fd
+351966	shared	zeke	rust/pbs/point_mixed_exchange.pbs	REVISION=985d8a140399ef6ddc53b4c81d24623019e900fd,DRIVER=ce86dc533b7f2e1031c598dfaa4ed4015f42f8e5,MIXED_CHANGES=2
+352021	rerun	capybara	rust/pbs/point_mixed_exchange.pbs	REVISION=985d8a140399ef6ddc53b4c81d24623019e900fd,DRIVER=444e38f0f1afab2280eeff42785c11d0768ab001,MIXED_CHANGES=2

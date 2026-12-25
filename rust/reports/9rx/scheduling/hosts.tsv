@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+351873	serial	maggard	n100	184	select=1:ncpus=4:mem=10gb
+351881	functional	maggard	n098	180	select=1:ncpus=4:mem=10gb
+352021	rerun	capybara	n050	128	select=1:ncpus=2:mem=5gb

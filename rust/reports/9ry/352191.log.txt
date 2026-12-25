@@ -1,0 +1,18 @@
+Testing c51f70f95b48162418ddf5a3e7ea8b58c4ea4611
+Driver c51f70f95b48162418ddf5a3e7ea8b58c4ea4611
+n050
+Python 3.9.25
+Protocol 9rx
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352191.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.92s
+box-middle-1 1 nerdss-rs: shared free and contact labels require PS1 counters
+183 cuts {'nerdss-rs: shared free and contact labels require PS1 counters': 141}
+box-before-1 4 nerdss-rs: overlapping free pair
+640 cuts {'nerdss-rs: shared free and contact labels require PS1 counters': 240, 'nerdss-rs: overlapping free pair': 8}
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352191.bcm11/source/rust/pbs/point_mixed_exchange.py", line 180, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352191.bcm11/source/rust/pbs/point_mixed_exchange.py", line 176, in main
+    assert not failures, failures
+AssertionError: Counter({'nerdss-rs: shared free and contact labels require PS1 counters': 240, 'nerdss-rs: overlapping free pair': 8})
+exit=1

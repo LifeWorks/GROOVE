@@ -1,0 +1,20 @@
+Testing 985d8a140399ef6ddc53b4c81d24623019e900fd
+Driver ce86dc533b7f2e1031c598dfaa4ed4015f42f8e5
+gpu015
+Python 3.9.25
+Protocol 9rx
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351966.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.87s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351966.bcm11/source/rust/pbs/point_mixed_exchange.py", line 179, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351966.bcm11/source/rust/pbs/point_mixed_exchange.py", line 156, in main
+    shared_counts(root,inputs)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351966.bcm11/source/rust/pbs/point_mixed_exchange.py", line 116, in shared_counts
+    load(separate,"9rq")
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351966.bcm11/source/rust/pbs/point_mixed_exchange.py", line 109, in load
+    path.parent.mkdir(exist_ok=True)
+  File "/usr/lib64/python3.9/pathlib.py", line 1251, in mkdir
+    self._accessor.mkdir(self, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpuhjykh_4/separate/box-before-1'
+exit=1
