@@ -7745,3 +7745,11 @@ before and after a layout change. Check the two historical weights in
 the original history-3 file. At partial-5 verify both A–R and A–B
 product counts and all four ID pairs. Use [9pn](reports/9pn/protocol.md)
 for the extended original checkpoints.
+
+### Stock dimers on regional workers
+
+[9pn](reports/9pn/README.md) compares the 19 original cuts on one,
+two and four ranks. Count an event only once per seed and step in
+the direct trajectory. Check distance and weight at the input step,
+the manifest split and the final step. Retain the complete checks
+on the merged histogram, copy numbers and per-ID trajectories.

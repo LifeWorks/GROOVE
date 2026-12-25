@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348652	bonds	capybara	rust/pbs/rank_bonds.pbs	REVISION=ce616c256782437627a93f82f3d8fc2a60312e08,DRIVER=adaca60a17b2ccbc6a3d0db6df49e9d80475e4e9

@@ -987,3 +987,9 @@ partner state and the previous reaction channel for a contact switch.
 Use the same unedited input on all workers. A fixed link has no
 dynamic pair rule and cannot be imported here. Keep deterministic
 workers for the serial random sequence and its release order.
+
+[9pn](../reports/9pn/README.md) covers eight original network files,
+six reflecting-sphere files, four planar and mixed files, and a
+labeled homodimer. Use `--until` equal to the stored step to publish
+a distributed manifest immediately. Continuing it on a new layout
+retains the old contacts and the new distributed seed.

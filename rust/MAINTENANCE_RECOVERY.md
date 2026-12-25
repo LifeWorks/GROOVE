@@ -673,6 +673,9 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 
 12 月 25 日 07:43 CST，[9pm](reports/9pm/README.md) 已通过 348648–348650，保留 #393。`ce616c256782437627a93f82f3d8fc2a60312e08` 正在用驱动 `adaca60a17b2ccbc6a3d0db6df49e9d80475e4e9` 运行 [9pn](reports/9pn/protocol.md) 的 348652。用 `tail -n 8 target/pbs/348652.bcm11/job.log` 查看进度。第九轮仍固定 `c8784b2a`，9pm 属于下一版。
 
+12 月 25 日 07:45 CST，348652 的 [9pn](reports/9pn/README.md) 已通过。
+运行 `python3 -B rust/reports/9pn/check.py | diff -u rust/reports/9pn/summary.tsv -` 复核。9pa 的第一个作业为 348656，按其提交台账接续。9pn 加到下一轮，继续状态转换与增减中的动态点对。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

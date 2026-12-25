@@ -558,6 +558,12 @@ encounters in serial point origins. Preserve [9pl](reports/9pl/README.md)
 and #393. Follow the eight network imports with [9pn](reports/9pn/protocol.md)
 and separate contact-state and removal cases.
 
+[9pn](reports/9pn/README.md) checks all 19 stock point checkpoints
+and 76 repartitioned or same-size continuations. Include the 266
+segments and all three tables in the next common revision. Continue
+with signed contact labels, switches to a new kernel and point
+bonds across turnover.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
