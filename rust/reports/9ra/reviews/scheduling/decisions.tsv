@@ -79,3 +79,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 356895	fourteenth	zeke	1	maggard	4	638	768	0	14	resource-match
 356895	fourteenth	zeke	1	craven	3	316	384	0	2	resource-match
 356895	fourteenth	zeke	1	kevlishvili	0	0	96	6	12	insufficient
+357137	fifteenth	capybara	1	capybara	4	502	512	0	3	resource-match
+357137	fifteenth	capybara	1	zeke	1	186	192	0	3	resource-match
+357137	fifteenth	capybara	1	maggard	4	742	768	0	6	resource-match
+357137	fifteenth	capybara	1	craven	3	304	384	0	5	resource-match
+357137	fifteenth	capybara	1	kevlishvili	0	0	96	6	12	insufficient
