@@ -6,10 +6,11 @@ import csv
 import itertools
 import re
 import tarfile
+import sys
 
 from point_contact_exchange import RUN, run, digest, incoming
 
-BASE = Path("rust/reports/9rg")
+REPORTS = Path("rust/reports")
 MATCH = ("state","pose","labels","associations","rng")
 COLS = ("case step bound own read cut native recut live peak_error "
         "state pose labels associations rng final_sha256 reason").split()
@@ -96,10 +97,12 @@ def origin(root,src,case,t,full,frames):
     return result
 
 
-def load(root):
-    with (BASE/"archive.tsv").open() as f:
+def load(root, stage="9rg"):
+    assert stage in ("9rg","9rq")
+    base = REPORTS/stage
+    with (base/"archive.tsv").open() as f:
         rows = list(csv.DictReader(f,delimiter="\t"))
-    with tarfile.open(BASE/"mixed.tar.gz","r|gz") as tar:
+    with tarfile.open(base/"mixed.tar.gz","r|gz") as tar:
         for entry in tar:
             assert re.fullmatch(r"(?:box|sphere)-[a-z]+-[1-4]/(?:parms\.inp|[A-F]\.mol|initial\.txt|restart\d+\.dat|rng_state\d+)",entry.name)
             path = root/entry.name
@@ -112,7 +115,8 @@ def main():
     failures = Counter()
     with TemporaryDirectory(dir="/tmp") as tmp,(RUN/"exchange.tsv").open("x") as f:
         root = Path(tmp)
-        rows = load(root)
+        stage = sys.argv[2] if len(sys.argv)>2 else "9rg"
+        rows = load(root,stage)
         out = csv.DictWriter(f,delimiter="\t",lineterminator="\n",fieldnames=COLS,restval="-")
         out.writeheader()
         inputs = {}
@@ -136,7 +140,8 @@ def main():
                             print(case,t,reason)
                         failures[reason]+=1
                 f.flush()
-            assert n == (163 if occupied else 640)
+            occupied_count = 183 if stage=="9rq" else 163
+            assert n == (occupied_count if occupied else 640)
             print(n,"cuts",dict(failures))
     assert not failures, failures
 

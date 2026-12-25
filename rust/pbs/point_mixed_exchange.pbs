@@ -19,14 +19,20 @@ echo "Testing $rev"
 echo "Driver $driver"
 hostname
 python3 -V
-git archive "$driver" rust/pbs/point_mixed_exchange.{py,pbs} rust/pbs/point_contact_exchange.py rust/reports/9ri/protocol.md \
-    rust/reports/9rg/{archive.tsv,mixed.tar.gz,check.py,summary.tsv} |tar -xf - -C "$run/source"
+case "${MIXED_CHANGES:-0}" in
+    0) source_stage=9rg; protocol=9ri ;;
+    1) source_stage=9rq; protocol=9rr ;;
+    *) exit 2 ;;
+esac
+echo "Protocol $protocol"
+git archive "$driver" rust/pbs/point_mixed_exchange.{py,pbs} rust/pbs/point_contact_exchange.py rust/reports/"$protocol"/protocol.md \
+    rust/reports/"$source_stage"/{archive.tsv,mixed.tar.gz,check.py,summary.tsv} |tar -xf - -C "$run/source"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon} |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
-python3 -B rust/reports/9rg/check.py --archive |diff -u rust/reports/9rg/summary.tsv -
+python3 -B rust/reports/"$source_stage"/check.py --archive |diff -u rust/reports/"$source_stage"/summary.tsv -
 cargo build --offline --locked -j2 --bin nerdss-rs
-python3 -Bu rust/pbs/point_mixed_exchange.py "$run"
+python3 -Bu rust/pbs/point_mixed_exchange.py "$run" "$source_stage"
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
 echo exit=0

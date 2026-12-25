@@ -1,0 +1,9 @@
+case	rows	bound_rows	net_sum	up_sum	down_sum
+before	80	0	78	0	114
+after	80	0	78	0	114
+middle	80	52	30	47	0
+last	80	52	30	47	0
+lead	80	14	50	0	91
+trail	80	14	50	0	91
+double	80	37	33	49	101
+oneway	80	14	50	0	91
