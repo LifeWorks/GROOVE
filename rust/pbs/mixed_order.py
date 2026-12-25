@@ -73,7 +73,7 @@ def starts(folder, old, seed, exe):
     assert (folder/"plain/rng_state").read_bytes() == (folder/"tagged/rng_state").read_bytes()
 
 
-def analyze(build, row, out, details):
+def analyze(build, row, out, details, structures):
     target, sink = int(row["target"]), int(row["sink"])
     schedule, seed = row["mode"], row["seed"]
     key = name(target,schedule,seed,sink)
@@ -97,6 +97,9 @@ def analyze(build, row, out, details):
         first = {}
         for t in range(cut+1,11):
             actual, header = pose[t]
+            if structures and marked:
+                import mixed_frames
+                structures.writerow([build,key,tag,t,*mixed_frames.check(peer,t,mix,actual,header)])
             reference = bodies[t][0]
             match = actual == reference
             same = Counter(actual) == Counter(reference)
@@ -128,6 +131,11 @@ if __name__ == "__main__":
         raise SystemExit("enable assertions")
     with (root/"order.tsv").open("w") as summary, (root/"frames.tsv").open("w") as log:
         out = csv.writer(summary,delimiter="\t",lineterminator="\n")
+        structures = None
+        if os.environ.get("FRAME_CHECK") == "1":
+            extra = (root/"structures.tsv").open("w")
+            structures = csv.writer(extra,delimiter="\t",lineterminator="\n")
+            structures.writerow("control case leg step atoms members".split())
         details = csv.writer(log,delimiter="\t",lineterminator="\n")
         out.writerow("control case leg cut retired same_step_births header reorder motion counts rng ids xyz".split())
         details.writerow("control case leg step rust_live cpp_live rust_mt cpp_mt header reorder motion counts rng ids".split())
@@ -135,6 +143,10 @@ if __name__ == "__main__":
             path = source/(build+".tsv")
             assert (Path("rust/reports/9jt/bridge")/path.name).read_bytes() == path.read_bytes()
             for row in read(path):
-                analyze(build,row,out,details)
+                analyze(build,row,out,details,structures)
                 summary.flush()
                 log.flush()
+    if structures:
+        extra.close()
+        import mixed_frames
+        mixed_frames.compare(root)

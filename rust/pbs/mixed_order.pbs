@@ -29,6 +29,9 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$r
 git archive "$driver" rust/pbs/{mixed_order.pbs,mixed_order.py,mixed_bodies.py,mixed_body_inputs.py,site_switch.py,turnover_bridge.py,coupled_turnover.py,wide_states.py} \
     rust/reports/9jt/bridge/{standard,diagnostic}.tsv rust/reports/9ju/protocol.md \
     rust/tests/fixtures/sites/homoTrimer-cycle.inp sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol |tar -xf - -C "$run/source"
+if [[ ${FRAME_CHECK:-0} == 1 ]]; then
+    git archive "$driver" rust/pbs/mixed_frames.py rust/reports/9ju/frames.tsv rust/reports/9jv/protocol.md |tar -xf - -C "$run/source"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z |xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build -j2 --offline --locked --bin nerdss-rs
