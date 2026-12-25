@@ -52,7 +52,7 @@ def capture(rows):
 
 
 def measure(work, group, policy, flags):
-    name = group+"-"+policy
+    name = "rust-"+group+"-"+policy
     command = [rust, "-f", "model.inp", "-a", "add-"+group+".inp", "--serial-neighbors", *flags]
     initial = ["--import-cpp", "RESTARTS/restart3.dat", "--cpp-rng", "RESTARTS/rng_state3"]
     run(work, name, command+initial+["--out", name])

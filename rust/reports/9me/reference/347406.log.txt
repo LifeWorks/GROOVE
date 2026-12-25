@@ -1,0 +1,21 @@
+Testing c902d01f334ec37dcf60ec897df972e4c1d0de45
+Driver 2151284c473453203c19b87a7384ebbf58acbbc0
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.01s
+Reference 8c576b75206072020dcc9f5a96e577047e9791c6f8e27f1cc572780427f51d5a 381
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/source/rust/pbs/surface_recorded.py", line 114, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/source/rust/pbs/surface_recorded.py", line 92, in main
+    states = {mode: measure(work, batch, mode, args) for mode, args in policies.items()}
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/source/rust/pbs/surface_recorded.py", line 92, in <dictcomp>
+    states = {mode: measure(work, batch, mode, args) for mode, args in policies.items()}
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/source/rust/pbs/surface_recorded.py", line 58, in measure
+    run(work, name, command+initial+["--out", name])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/source/rust/pbs/surface_sequence.py", line 56, in run
+    raise RuntimeError(f"{d} {label} {status}")
+RuntimeError: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347406.bcm11/box-held-1-123 B-current 1
+exit=1

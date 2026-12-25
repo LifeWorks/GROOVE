@@ -1,0 +1,5 @@
+Current C++ add comparison reuses placement draws with full box width.
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+nerdss-rs: B-current: File exists (os error 17)
