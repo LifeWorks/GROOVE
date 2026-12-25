@@ -4,3 +4,17 @@ job	test	queue	host	idle_cpus	selection
 349371	9jt_sphere	capybara	n051	128	select=1:ncpus=2:mem=5gb
 349374	9jq_review_progress	capybara	n050	126	select=1:ncpus=4:mem=8gb
 349378	9je_groups	capybara	n050	126	select=1:ncpus=2:mem=5gb
+349386	domain_physics	capybara	n051	126	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349388	neighbors	capybara	n050	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349390	candidates	capybara	n051	122	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349393	body_bulk_shared	capybara	n050	120	select=1:ncpus=2:mem=5gb
+349395	body_anchor_shared	capybara	n051	120	select=1:ncpus=2:mem=5gb
+349397	shards	capybara	n050	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349399	edits	capybara	n051	122	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349401	thread_package	capybara	n050	120	select=1:ncpus=2:mpiprocs=2:mem=5gb
+349403	fiber_lines	capybara	n050	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349407	wire_migration	capybara	n050	118	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349409	legacy_peer	capybara	n050	118	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349411	switch_modes	capybara	n051	122	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349413	domain_rules	capybara	n050	118	select=1:ncpus=4:mpiprocs=4:mem=8gb
+349417	domain_competition	capybara	n051	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
