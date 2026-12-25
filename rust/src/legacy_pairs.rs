@@ -32,16 +32,7 @@ impl Model {
         self.rules.pair.as_ref().is_some_and(|rules| {
             (!rules.contact_switches()
                 || (rules.population.serial.is_empty()
-                    && rules.entries.iter().all(|r| r.coupling.is_none())
-                    && rules.free_changes.values().all(|change| {
-                        // A plain serial label cannot distinguish the two
-                        // independent contributions to the same total.
-                        change.observable.as_ref().is_none_or(|name| {
-                            !rules.entries.iter().any(|r| {
-                                r.state_product.is_some() && r.observable.as_ref() == Some(name)
-                            })
-                        })
-                    })))
+                    && rules.entries.iter().all(|r| r.coupling.is_none())))
                 && (rules.population.births.is_empty()
                     || (rules.serial_changes().is_empty()
                         && self
@@ -1213,6 +1204,14 @@ pub(super) fn import<'a>(
     let observed = sim.point_observables();
     let mut switches = model.initial_switches();
     let mut contacts = model.initial_contacts();
+    let shared = switches
+        .keys()
+        .filter(|name| contacts.contains_key(*name))
+        .count();
+    let mut split = origin.shared.as_deref().unwrap_or_default().iter();
+    if split.len() != shared && (iteration != 0 || origin.shared.is_some()) {
+        return Err("shared free and contact labels require PS1 counters".into());
+    }
     let mut budget = u128::from(iteration) * u128::from(next_id / 2);
     observables.expect(&observed.len().to_string())?;
     for (name, bonds) in observed {
@@ -1224,8 +1223,14 @@ pub(super) fn import<'a>(
             let combined = saved
                 .parse::<i128>()
                 .map_err(|_| "invalid contact observable")?;
-            *value = combined
-                .checked_sub(bonds)
+            let mut net = combined.checked_sub(bonds);
+            if let Some(free) = switches.get_mut(name) {
+                if let Some(saved) = split.next() {
+                    *free = *saved;
+                }
+                net = net.and_then(|v| v.checked_sub(i128::from(*free)));
+            }
+            *value = net
                 .and_then(|v| v.try_into().ok())
                 .ok_or("invalid contact observable")?;
             budget = budget

@@ -353,6 +353,7 @@ pub(super) struct Origin {
     history: Option<u64>,
     pub channels: Option<Vec<usize>>,
     pub products: Option<Vec<usize>>,
+    pub shared: Option<Vec<i64>>,
 }
 
 impl Origin {
@@ -368,7 +369,24 @@ impl Origin {
         } else {
             (row, None)
         };
+        let (row, shared) = if let Some((head, tail)) = row.split_once(" PS1 ") {
+            let bad = "invalid PS1 free counters";
+            let mut fields = tail.split_whitespace();
+            let count = super::index(fields.next().ok_or(bad)?)?;
+            let values = fields
+                .map(|s| s.parse::<i64>().map_err(|_| bad))
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            if count == 0 || values.len() != count {
+                return Err(bad.into());
+            }
+            (head, Some(values))
+        } else {
+            (row, None)
+        };
         let Some((_, tail)) = row.split_once(" PC1 ") else {
+            if shared.is_some() {
+                return Err("PS1 requires a PC1 point writer".into());
+            }
             return Ok(Self {
                 writer: requested,
                 products,
@@ -396,6 +414,7 @@ impl Origin {
             history: Some(history),
             channels: Some(channels),
             products,
+            shared,
         })
     }
 
@@ -467,6 +486,21 @@ impl crate::Simulation<'_> {
                 )
                 .ok_or_else(|| std::io::Error::other("missing contact source channel"))?;
             write!(out, " {channel}")?;
+        }
+        // The original file stores one total for each label. A shared
+        // label needs its free contribution to recover the two native
+        // counters. Both maps are sorted by label.
+        let shared = self
+            .sites
+            .switches
+            .iter()
+            .filter(|(name, _)| self.sites.contact_counts.contains_key(*name));
+        let n = shared.clone().count();
+        if n != 0 {
+            write!(out, " PS1 {n}")?;
+            for (_, count) in shared {
+                write!(out, " {count}")?;
+            }
         }
         Ok(())
     }

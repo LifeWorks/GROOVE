@@ -81,10 +81,7 @@ impl Simulation<'_> {
         if let Some(rules) = &self.model.rules.pair {
             for rule in &rules.entries {
                 if let Some(label) = rule.observable.as_deref() {
-                    labels.insert(
-                        label,
-                        i128::from(self.sites.contact_counts.get(label).copied().unwrap_or(0)),
-                    );
+                    labels.insert(label, 0);
                 }
             }
             let declarations = self
@@ -93,10 +90,13 @@ impl Simulation<'_> {
                 .population_observations()
                 .chain(self.model.rules.state_observations());
             for (_, label, _, _) in declarations {
-                labels.insert(
-                    label,
-                    i128::from(self.sites.switches.get(label).copied().unwrap_or(0)),
-                );
+                labels.insert(label, 0);
+            }
+            // Count each counter once even when several declarations
+            // share its label or represent opposite directions.
+            for (&name, value) in &mut labels {
+                *value = i128::from(self.sites.switches.get(name).copied().unwrap_or(0))
+                    + i128::from(self.sites.contact_counts.get(name).copied().unwrap_or(0));
             }
         }
         if !labels.is_empty() {

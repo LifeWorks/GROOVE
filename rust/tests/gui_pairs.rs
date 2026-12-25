@@ -1689,3 +1689,76 @@ fn free_and_contact_changes_share_forward_numbers_but_reverse_the_product_list()
         }
     }
 }
+
+#[test]
+fn shared_free_and_contact_labels_keep_the_total_and_both_counters() {
+    for first in [false, true] {
+        let dir = points("state/reverse");
+        let free = "B(s~P) -> B(s~U)\nrate=1e7\nobserveLabel=net";
+        dir.replace(
+            "short.inp",
+            "offRatekb = 99.15",
+            "offRatekb = 99.15\nobserveLabel=net",
+        );
+        if first {
+            dir.replace(
+                "short.inp",
+                "start reactions",
+                &format!("start reactions\n{free}"),
+            );
+        } else {
+            dir.replace(
+                "short.inp",
+                "end reactions",
+                &format!("{free}\nend reactions"),
+            );
+        }
+        let model = Model::load(dir.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 1, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        for t in 1..=8 {
+            let path = dir.0.join(t.to_string());
+            sim.run_to_with_cpp(t, &path).unwrap();
+            let file = path.join("restart.dat");
+            let rng = path.join("rng_state");
+            let data = fs::read_to_string(&file).unwrap();
+            let free_part = data
+                .split_once(" PS1 1 ")
+                .unwrap()
+                .1
+                .split_whitespace()
+                .next()
+                .unwrap()
+                .parse::<i64>()
+                .unwrap();
+            let observed = fs::read_to_string(path.join("observables_time.dat")).unwrap();
+            let expected = observed
+                .lines()
+                .last()
+                .unwrap()
+                .split(',')
+                .nth(1)
+                .unwrap()
+                .parse::<i64>()
+                .unwrap();
+            assert!(data.contains(&format!("\nnet {expected}\n")));
+            if t == 1 {
+                assert_eq!(free_part, i64::from(first));
+                assert_eq!(expected, free_part + 1);
+            }
+            let mut loaded = Simulation::import_cpp_with_rng(&model, &file, &rng).unwrap();
+            assert_eq!(sim.snapshot(), loaded.snapshot());
+            let mut direct = sim.clone();
+            direct.step().unwrap();
+            loaded.step().unwrap();
+            assert_eq!(direct.snapshot(), loaded.snapshot());
+            if t == 1 {
+                for record in [" PS1 1 -10", " PS1 1 9999", " PS1 2 0 0", " PS1 2 1", ""] {
+                    fs::write(&file, data.replace(&format!(" PS1 1 {free_part}"), record)).unwrap();
+                    assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
+                }
+            }
+        }
+    }
+}
