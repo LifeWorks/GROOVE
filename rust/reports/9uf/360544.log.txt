@@ -1,0 +1,44 @@
+Testing e3c3b9493bd799289412573ca7ca04bd707dd0b1
+Driver 3782924104b6b1850f1da5e0ca3581d95ceb3ab9
+n051
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360544.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.88s
+back-bcf-bind-1 cumulative failures 0
+back-bcf-bind-123 cumulative failures 0
+back-bcf-switch-1 cumulative failures 0
+back-bcf-switch-123 cumulative failures 0
+back-bcf-both-1 cumulative failures 0
+back-bcf-both-123 cumulative failures 0
+back-bfc-bind-1 cumulative failures 0
+back-bfc-bind-123 cumulative failures 0
+back-bfc-switch-1 cumulative failures 0
+back-bfc-switch-123 cumulative failures 0
+back-bfc-both-1 cumulative failures 0
+back-bfc-both-123 cumulative failures 0
+back-cbf-bind-1 cumulative failures 0
+back-cbf-bind-123 cumulative failures 0
+back-cbf-switch-1 cumulative failures 0
+back-cbf-switch-123 cumulative failures 0
+back-cbf-both-1 cumulative failures 0
+back-cbf-both-123 cumulative failures 0
+back-cfb-bind-1 cumulative failures 0
+back-cfb-bind-123 cumulative failures 0
+back-cfb-switch-1 cumulative failures 0
+back-cfb-switch-123 cumulative failures 0
+back-cfb-both-1 cumulative failures 0
+back-cfb-both-123 cumulative failures 0
+back-fbc-bind-1 cumulative failures 0
+back-fbc-bind-123 cumulative failures 0
+back-fbc-switch-1 cumulative failures 0
+back-fbc-switch-123 cumulative failures 0
+back-fbc-both-1 cumulative failures 0
+back-fbc-both-123 cumulative failures 0
+back-fcb-bind-1 cumulative failures 0
+back-fcb-bind-123 cumulative failures 0
+back-fcb-switch-1 cumulative failures 0
+back-fcb-switch-123 cumulative failures 0
+back-fcb-both-1 cumulative failures 0
+back-fcb-both-123 cumulative failures 0
+exit=0

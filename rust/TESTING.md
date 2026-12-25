@@ -8114,3 +8114,32 @@ Compare `history.tsv`, `cuts.tsv` and `reports.tsv` in each new job
 directory with the corresponding [9tv](reports/9tv/README.md) group.
 For the last job compare `segments.tsv` with [9tz](reports/9tz/README.md).
 The offline check above only reads archived decision tables.
+
+## Contact release and dimer returns
+
+From the repository root, select an available project queue before
+each PBS submission. Keep the [original cases](reports/9ud/README.md)
+fixed. The table reconciliation commands require only the saved TSVs.
+
+```sh
+rev=$(git rev-parse 68d35a3a^{commit})
+qsub -q "$queue" -v "REVISION=$rev,FAST_RELEASE=1" rust/pbs/domain_dimer_add.pbs
+rev=$(git rev-parse e3c3b949^{commit})
+for direction in one zero back
+do
+    driver=$(git rev-parse 7a1bbe54^{commit})
+    qsub -q "$queue" -v "REVISION=$rev,DRIVER=$driver,DIRECTION=$direction" rust/pbs/point_release_exchange.pbs
+    driver=$(git rev-parse 37829241^{commit})
+    qsub -q "$queue" -v "REVISION=$rev,DRIVER=$driver,DIRECTION=$direction" rust/pbs/point_release_return.pbs
+done
+for stage in 9ub 9ue 9uf
+do
+    python3 -B "rust/reports/$stage/check.py" | diff -u "rust/reports/$stage/summary.tsv" -
+done
+```
+
+Compare `segments.tsv` to 9ub/fixed/fast.tsv. The exchange jobs
+write `history.tsv`, `cuts.tsv` and `reports.tsv` under their job
+directory. Compare all three with 9ue/fixed/$direction even on exit
+1. Compare `return.tsv` to 9uf/$direction.tsv. Do not use the
+heading attempts as baselines.

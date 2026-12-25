@@ -1,0 +1,5 @@
+job	test	queue	host	idle_cpus	selection
+360223	fast	capybara	n051	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
+360233	space	maggard	n100	180	select=1:ncpus=16:mpiprocs=16:mem=8gb
+360239	control	capybara	n051	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+360240	classes	capybara	n049	122	select=1:ncpus=4:mpiprocs=4:mem=8gb

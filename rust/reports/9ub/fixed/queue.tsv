@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+360223	fast	capybara	rust/pbs/domain_dimer_add.pbs	REVISION=68d35a3a6cc85d0185e3690f5fa7b4106f9e9a7f,FAST_RELEASE=1
+360233	space	maggard	rust/pbs/space.pbs	REVISION=68d35a3a6cc85d0185e3690f5fa7b4106f9e9a7f
+360239	control	capybara	rust/pbs/domain_dimer_add.pbs	REVISION=68d35a3a6cc85d0185e3690f5fa7b4106f9e9a7f,FAST_RELEASE=0
+360240	classes	capybara	rust/pbs/domain_dimer_events.pbs	REVISION=68d35a3a6cc85d0185e3690f5fa7b4106f9e9a7f

@@ -1409,11 +1409,16 @@ The reader checks each label, both reaction directions and the indexed
 bond lists. For two particles of the same type with different labels,
 the first reactant in the rule determines which member is stored for
 dissociation. Bulk pairs can also couple release to a labeled state
-change. For exchange, declare all pair rules before the state changes.
-Keep each coupled label and the separate free and release rates unchanged.
-A coupled removal, a population change or an interleaved declaration
-order still requires native continuation. Rate overlays remain limited
-to uncoupled pairs.
+change. The change can precede or follow its binding rule. For fixed
+populations it can also appear alongside a contact conversion, as in
+[these six declaration orders](reports/9ue/README.md). The bond and
+its reverse record identify the same change. Keep the free rate
+on the change, and the independent release and catalytic rates on the
+binding rule. The contact and release actions use separate channels.
+For rate changes keep all earlier files in the same order. Contact
+conversion with a population edit is outside this serial exchange
+path. See [the stock comparison](reports/9ue/README.md) for original
+copy-number and reverse-direction differences.
 
 To resume a two-particle labeled example from a serial C++ bond, use
 the matched fixture files from the repository root.

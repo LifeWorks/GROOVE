@@ -842,6 +842,20 @@ serial reaction list, rate edits, counters and distributed ownership.
 Keep the open geometric, population, interoperability and performance
 work under #101 and the independent #208 and #222 criteria.
 
+**Release counts and mixed contact records, Dec 25.**
+[9ub](reports/9ub/README.md) fixes #434 after the placement decision
+and covers all six event fields after additions. Include its fast
+table alongside 9tz and 9tx in the next common version.
+[9uc](reports/9uc/README.md) resolves both serialized references
+for a binding with a free action on release and a separate point
+contact conversion. Keep [9ud](reports/9ud/README.md) as the fixed
+original archive and all nine [9ue](reports/9ue/README.md) result
+tables. Preserve three strict nonzero exits, #435 heading attempts,
+#126, #130, #402 and #436. Include all three original-reader
+[9uf](reports/9uf/README.md) returns. Next test multiple edits to
+the three channels, signed and shared labels, then redistribute after
+each edit. Follow up on reverse index one independently.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

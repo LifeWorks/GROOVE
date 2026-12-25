@@ -1230,3 +1230,8 @@ checkpoints use the same distributed seed. On a manifest restart
 repeat every prior `-a` in the same order. Changing grids between
 batches or to resume immediately after a rate change retains all
 old particles, states and bond classes.
+
+A [rejected release](../reports/9ub/README.md) leaves each rank's
+bond count, release class and event log unchanged. Only the owner
+of the original dimer records a committed split. The `dimer-events`
+reader checks the class totals against the per-owner counts.

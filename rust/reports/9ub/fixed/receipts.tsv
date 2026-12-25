@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+360223	fast	F	capybara	0	00:25:00	00:01:21	4	Fri Dec 25 15:07:28 2026	Fri Dec 25 15:08:54 2026
+360233	space	F	maggard	0	00:15:00	00:00:44	16	Fri Dec 25 15:07:37 2026	Fri Dec 25 15:08:25 2026
+360239	control	F	capybara	0	00:25:00	00:01:19	4	Fri Dec 25 15:07:44 2026	Fri Dec 25 15:09:08 2026
+360240	classes	F	capybara	0	00:25:00	00:01:48	4	Fri Dec 25 15:07:51 2026	Fri Dec 25 15:09:43 2026

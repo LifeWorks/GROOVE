@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+360539	one	capybara	rust/pbs/point_release_return.pbs	REVISION=e3c3b9493bd799289412573ca7ca04bd707dd0b1,DRIVER=3782924104b6b1850f1da5e0ca3581d95ceb3ab9,DIRECTION=one
+360543	zero	zeke	rust/pbs/point_release_return.pbs	REVISION=e3c3b9493bd799289412573ca7ca04bd707dd0b1,DRIVER=3782924104b6b1850f1da5e0ca3581d95ceb3ab9,DIRECTION=zero
+360544	back	capybara	rust/pbs/point_release_return.pbs	REVISION=e3c3b9493bd799289412573ca7ca04bd707dd0b1,DRIVER=3782924104b6b1850f1da5e0ca3581d95ceb3ab9,DIRECTION=back
