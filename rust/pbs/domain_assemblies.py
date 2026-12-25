@@ -69,14 +69,15 @@ def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hiera
                "--rank-output", "--profile-exchange", "--distributed", shape,
                "--until", str(stop), "--out", dest]
     if origin:
-        assert not resume and not edits
+        assert not resume
         command.extend(["-s", str(seed), *origin])
     elif resume:
         command.extend(["-r", folder / resume / f"restart-{start}" / "manifest"])
-        for edit in edits:
-            command.extend(["-a", folder / (edit+".inp")])
     else:
+        assert not edits
         command.extend(["-s", str(seed), "-c", folder / "coords"])
+    for edit in edits:
+        command.extend(["-a", folder / (edit+".inp")])
     if hierarchical:
         command.extend(["--rebalance-hierarchical", "2"])
     elif label in ("split", "rest", "four", "held_many", "advanced", "final_many"):
