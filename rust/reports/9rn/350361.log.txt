@@ -1,0 +1,73 @@
+Testing a6551356336c44fb49fcc049649e68b1140c5edb
+Driver 558550a9653557720e404c4c1d3f2c532274290e
+gpu015
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/sphere-cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350361.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.14s
+box-binding-1 27 returns 0 refused 0 differences
+box-binding-2 54 returns 0 refused 0 differences
+box-binding-3 81 returns 0 refused 0 differences
+box-binding-4 108 returns 0 refused 0 differences
+box-conversion-1 135 returns 0 refused 0 differences
+box-conversion-2 162 returns 0 refused 0 differences
+box-conversion-3 189 returns 0 refused 0 differences
+box-conversion-4 216 returns 0 refused 0 differences
+box-single-1 243 returns 0 refused 0 differences
+box-single-2 270 returns 0 refused 0 differences
+box-single-3 297 returns 0 refused 0 differences
+box-single-4 324 returns 0 refused 0 differences
+box-zero-1 351 returns 0 refused 0 differences
+box-zero-2 378 returns 0 refused 0 differences
+box-zero-3 405 returns 0 refused 0 differences
+box-zero-4 432 returns 0 refused 0 differences
+box-between-1 459 returns 0 refused 0 differences
+box-between-2 485 returns 1 refused 0 differences
+box-between-3 512 returns 1 refused 0 differences
+box-between-4 539 returns 1 refused 0 differences
+box-partner-1 566 returns 1 refused 0 differences
+box-partner-2 593 returns 1 refused 0 differences
+box-partner-3 620 returns 1 refused 0 differences
+box-partner-4 647 returns 1 refused 0 differences
+box-reactant-1 674 returns 1 refused 0 differences
+box-reactant-2 701 returns 1 refused 0 differences
+box-reactant-3 727 returns 2 refused 0 differences
+box-reactant-4 754 returns 2 refused 0 differences
+box-product-1 781 returns 2 refused 0 differences
+box-product-2 808 returns 2 refused 0 differences
+box-product-3 835 returns 2 refused 0 differences
+box-product-4 862 returns 2 refused 0 differences
+sphere-binding-1 888 returns 3 refused 0 differences
+sphere-binding-2 915 returns 3 refused 0 differences
+sphere-binding-3 942 returns 3 refused 0 differences
+sphere-binding-4 969 returns 3 refused 0 differences
+sphere-conversion-1 995 returns 4 refused 0 differences
+sphere-conversion-2 1022 returns 4 refused 0 differences
+sphere-conversion-3 1049 returns 4 refused 0 differences
+sphere-conversion-4 1076 returns 4 refused 0 differences
+sphere-single-1 1103 returns 4 refused 0 differences
+sphere-single-2 1130 returns 4 refused 0 differences
+sphere-single-3 1157 returns 4 refused 0 differences
+sphere-single-4 1184 returns 4 refused 0 differences
+sphere-zero-1 1211 returns 4 refused 0 differences
+sphere-zero-2 1238 returns 4 refused 0 differences
+sphere-zero-3 1265 returns 4 refused 0 differences
+sphere-zero-4 1292 returns 4 refused 0 differences
+sphere-between-1 1319 returns 4 refused 0 differences
+sphere-between-2 1346 returns 4 refused 0 differences
+sphere-between-3 1373 returns 4 refused 0 differences
+sphere-between-4 1400 returns 4 refused 0 differences
+sphere-partner-1 1427 returns 4 refused 0 differences
+sphere-partner-2 1454 returns 4 refused 0 differences
+sphere-partner-3 1481 returns 4 refused 0 differences
+sphere-partner-4 1508 returns 4 refused 0 differences
+sphere-reactant-1 1535 returns 4 refused 0 differences
+sphere-reactant-2 1562 returns 4 refused 0 differences
+sphere-reactant-3 1589 returns 4 refused 0 differences
+sphere-reactant-4 1616 returns 4 refused 0 differences
+sphere-product-1 1643 returns 4 refused 0 differences
+sphere-product-2 1668 returns 6 refused 0 differences
+sphere-product-3 1695 returns 6 refused 0 differences
+sphere-product-4 1722 returns 6 refused 0 differences
+exit=0

@@ -1,0 +1,7 @@
+case	step	left	right	distance_nm	sigma_nm
+box-between-2	7	A	B~P	1.899465115554	2
+box-reactant-3	4	A	B~P	1.485209196851	2
+sphere-binding-1	2	A	B~P	1.022325206723	2
+sphere-conversion-1	2	A	B~P	1.022325206723	2
+sphere-product-2	2	A	B~P	1.884700797689	2
+sphere-product-2	3	A	B~P	1.722352608149	2

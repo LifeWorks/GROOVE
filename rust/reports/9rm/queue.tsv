@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+350091	cuts	zeke	rust/pbs/point_mixed_exchange.pbs	REVISION=a6551356336c44fb49fcc049649e68b1140c5edb
+350097	space	capybara	rust/pbs/space.pbs	REVISION=a6551356336c44fb49fcc049649e68b1140c5edb
+350112	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=a6551356336c44fb49fcc049649e68b1140c5edb
+350120	functional	maggard	rust/pbs/functional.pbs	REVISION=a6551356336c44fb49fcc049649e68b1140c5edb
