@@ -1,0 +1,13 @@
+case	cut	edit	transfers	releases	formations	format_differences
+cross	1	stop	0	0	0	domains
+cross	1	stop+open+release	4	0	0	domains
+cross	4	stop	0	0	0	domains
+cross	4	stop+open+release	3	0	0	domains
+close	1	stop	0	0	0	domains,complexes
+close	1	stop+open+release	2	2	0	domains
+close	4	stop	0	0	0	domains,complexes
+close	4	stop+open+release	1	2	0	domains
+seam	1	stop	0	0	0	domains,complexes
+seam	1	stop+open+release	2	2	0	domains
+seam	4	stop	0	0	0	domains,complexes
+seam	4	stop+open+release	1	2	0	domains

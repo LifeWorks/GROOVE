@@ -646,6 +646,12 @@ apply pending rate changes and batches on the new rigid owners.
 Keep the original #399 test failures and the 66-test retest.
 Continue with retired IDs, signed counters and compartment passages.
 
+[9qs](reports/9qs/README.md) retains 20 population cuts with
+native and RX1 handoff, including four empty cuts and the #400
+reader failure. [9qt](reports/9qt/README.md) checks TX1 across
+two resident transfer channels. Keep these in the next common
+revision, including repeated rate changes on the new owners.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -7841,3 +7841,12 @@ Recreate [9qr](reports/9qr/README.md) using the [recorded solver and driver](rep
 with `REGION_ORIGINS=1,ORIGIN_EDITS=1` in `domain_assemblies.pbs`.
 Run `python3 -B rust/reports/9qr/check.py | diff -u rust/reports/9qr/summary.tsv -`
 to verify the imported writer, bond balances and component comparisons.
+
+### Retired rigid IDs and compartment channels
+
+Repeat [9qs](reports/9qs/queue.tsv) using its second row and
+[9qt](reports/9qt/queue.tsv) using its sole row. Both use
+`REGION_ORIGINS=1`. Choose `ORIGIN_TURNOVER=1` for v44 and RX1 or
+`ORIGIN_PASSAGES=1` for native and TX1. Verify the archived tables
+with `python3 -B rust/reports/9qs/check.py` and
+`python3 -B rust/reports/9qt/check.py` against each `summary.tsv`.

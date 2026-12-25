@@ -1,0 +1,30 @@
+Testing bddea2cbaa8879056c9e34d4db8da0911fb84499
+Driver 774b5117c2f46b63c8c8e51b028d09f9d39a1bcd
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.09s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.86s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.96s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust/pbs/domain_origin_turnover.py", line 87, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust/pbs/domain_origin_turnover.py", line 78, in main
+    initial = read_origin(path, cut, modes[mode], labels)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349275.bcm11/source/rust/pbs/domain_origin_turnover.py", line 14, in read_origin
+    _, version, step, n, _, issued, edges = map(int, lines[1].split())
+ValueError: too many values to unpack (expected 7)
+exit=1

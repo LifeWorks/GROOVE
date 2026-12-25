@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349279	passages	capybara	rust/pbs/domain_assemblies.pbs	REVISION=bddea2cbaa8879056c9e34d4db8da0911fb84499,DRIVER=7819e46c3574645f3af935060864472a6c8aa0a5,REGION_ORIGINS=1,ORIGIN_PASSAGES=1

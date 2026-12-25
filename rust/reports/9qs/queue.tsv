@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+349275	turnover	capybara	rust/pbs/domain_assemblies.pbs	REVISION=bddea2cbaa8879056c9e34d4db8da0911fb84499,DRIVER=774b5117c2f46b63c8c8e51b028d09f9d39a1bcd,REGION_ORIGINS=1,ORIGIN_TURNOVER=1
+349278	retest	capybara	rust/pbs/domain_assemblies.pbs	REVISION=bddea2cbaa8879056c9e34d4db8da0911fb84499,DRIVER=9e8ae075dec1cfbc053e6ce1dad19757beb7c21d,REGION_ORIGINS=1,ORIGIN_TURNOVER=1

@@ -704,6 +704,10 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 
 [9qo](reports/9qo/README.md) 至 [9qr](reports/9qr/README.md) 已归档。提交 `bddea2cbaa8879056c9e34d4db8da0911fb84499` 修正 #399，驱动 `3ecf92ed2b99c3a3799914d356317edd1bb7302b` 的 349266 成功。原始失败与复测分别见 `rust/reports/9qq/receipts.tsv` 和 `rust/reports/9qq/retest/receipts.tsv`。用 `python3 -B rust/reports/9qr/check.py | diff -u rust/reports/9qr/summary.tsv -` 核对，9qp 同理。接续刚体增减及隔室起点，再按同版计划执行下一轮。
 
+### 12 月 25 日 09:27 CST
+
+[349278](reports/9qs/README.md) 和 [349279](reports/9qt/README.md) 都通过，保留 349275 及 #400。`for s in 9qs 9qt; do python3 -B rust/reports/$s/check.py | diff -u rust/reports/$s/summary.tsv -; done`。新一轮候选 `7819e46c3574645f3af935060864472a6c8aa0a5` 已提交清单作业 349280、349281，见 `rust/reports/9qa/inventory/`。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

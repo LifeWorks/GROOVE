@@ -1074,3 +1074,9 @@ files do not count. New owners place the pending members after
 distribution. [9qr](../reports/9qr/README.md) compares that path
 with edits at a manifest. Point imports continue to require a
 single source without edits or a stage selector.
+
+[9qs](../reports/9qs/README.md) also covers the empty population,
+persistent IDs and signed cumulative counters from a native or RX1
+origin. For resident partners supply the original compartment file.
+[9qt](../reports/9qt/README.md) checks native and TX1 inputs with
+both channels paused or reopened on the receiving domains.
