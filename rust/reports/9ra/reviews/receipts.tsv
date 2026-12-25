@@ -4,3 +4,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 354097	first	F	capybara	0	00:20:00	00:00:12	1	Fri Dec 25 12:24:48 2026	Fri Dec 25 12:25:05 2026
 354304	second	F	capybara	0	00:20:00	00:00:09	1	Fri Dec 25 12:29:11 2026	Fri Dec 25 12:29:24 2026
 354501	third	F	capybara	0	00:20:00	00:00:12	1	Fri Dec 25 12:33:02 2026	Fri Dec 25 12:33:19 2026
+354787	fourth	F	capybara	0	00:20:00	00:00:17	1	Fri Dec 25 12:39:44 2026	Fri Dec 25 12:40:06 2026

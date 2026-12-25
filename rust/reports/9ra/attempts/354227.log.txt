@@ -1,0 +1,36 @@
+Testing fb8cc61cd59f6414a753d693b56b6892c4dbd545
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/354227.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354227.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 19s
+sphere all 3 0 birth 17 retune
+sphere all 3 0 birth 17 reopen
+sphere all 3 0 birth 17 release
+sphere all 3 0 birth 17 released
+sphere all 3 0 birth 123 retune
+sphere all 3 0 birth 123 reopen
+sphere all 3 0 birth 123 release
+sphere all 3 0 birth 123 released
+sphere all 3 0 loss 17 retune
+sphere all 3 0 loss 17 reopen
+sphere all 3 0 loss 17 release
+sphere all 3 0 loss 17 released
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354227.bcm11/source/rust/pbs/population_rates.py", line 152, in <module>
+    writer.writerow([geometry, labelled or "none", *key, *run(*key)])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354227.bcm11/source/rust/pbs/population_rates.py", line 107, in run
+    final = invoke("full", updates, *native("first"))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354227.bcm11/source/rust/pbs/population_rates.py", line 81, in invoke
+    subprocess.run([*cmd, *args, "--until", str(until), "--out", name],
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/354227.bcm11/cargo/debug/nerdss-rs'), '-f', 'model.inp', '--serial-neighbors', '-a', 'stop', '-a', 'fast', '-r', 'first/restart.rsdat', '--until', '10', '--out', 'full']' timed out after 44.99996208999073 seconds
+exit=1
