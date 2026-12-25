@@ -1,0 +1,11 @@
+job	test	queue	script	variables
+338997	bodies	zeke	rust/pbs/rigid_regions.pbs	REVISION=d37cb23d3ff18fd66a3481e67a9ffcba67a03e01,BODY_TESTS=1
+339005	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=d37cb23d3ff18fd66a3481e67a9ffcba67a03e01
+339013	regions	zeke	rust/pbs/rigid_regions.pbs	REVISION=d37cb23d3ff18fd66a3481e67a9ffcba67a03e01
+339113	pools	zeke	rust/pbs/rigid_regions.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe,BODY_TESTS=1
+339114	full	zeke	rust/pbs/serial_ci.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe
+339115	functional	zeke	rust/pbs/functional.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe
+339117	controls	craven	rust/pbs/domain_assemblies.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,SEPARATE_RATES=1
+339118	cuts	craven	rust/pbs/domain_assemblies.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe,REGION_TURNOVER=1,TURNOVER_MIXED=1,MIXED_RATES=1,SEPARATE_RATES=1,SEPARATE_REPLAY=1
+339250	merge_ci	maggard	rust/pbs/serial_ci.pbs	REVISION=2bdeb9e075bb7329e7d548606f7b1461ef1635c8
+339264	merge_functional	zeke	rust/pbs/functional.pbs	REVISION=2bdeb9e075bb7329e7d548606f7b1461ef1635c8

@@ -1,0 +1,11 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+338997	bodies	F	zeke	101	00:12:00	00:00:41	4	Thu Dec 24 22:04:08 2026	Thu Dec 24 22:04:53 2026
+339005	serial	F	zeke	101	00:25:00	00:01:33	4	Thu Dec 24 22:04:15 2026	Thu Dec 24 22:05:53 2026
+339013	regions	F	zeke	0	00:12:00	00:00:38	4	Thu Dec 24 22:04:22 2026	Thu Dec 24 22:05:05 2026
+339113	pools	F	zeke	0	00:12:00	00:00:59	4	Thu Dec 24 22:06:09 2026	Thu Dec 24 22:07:11 2026
+339114	full	F	zeke	101	00:25:00	00:01:39	4	Thu Dec 24 22:06:12 2026	Thu Dec 24 22:07:56 2026
+339115	functional	F	zeke	101	00:25:00	00:02:30	4	Thu Dec 24 22:06:17 2026	Thu Dec 24 22:08:52 2026
+339117	controls	F	craven	0	00:25:00	00:06:17	4	Thu Dec 24 22:06:21 2026	Thu Dec 24 22:12:42 2026
+339118	cuts	F	craven	0	00:25:00	00:03:40	4	Thu Dec 24 22:06:27 2026	Thu Dec 24 22:10:09 2026
+339250	merge_ci	F	maggard	0	00:25:00	00:02:13	4	Thu Dec 24 22:09:45 2026	Thu Dec 24 22:12:02 2026
+339264	merge_functional	F	zeke	0	00:25:00	00:02:46	4	Thu Dec 24 22:09:59 2026	Thu Dec 24 22:12:49 2026

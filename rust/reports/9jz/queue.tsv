@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+339178	box	zeke	rust/pbs/site_switch.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe,DRIVER=e9f65da6b8fac425740290dd4dffe97bdac26d0b,SUITE=mixed_bodies,MANY_SINKS=1,REFERENCE_JOB=316507.bcm11
+339184	sphere	zeke	rust/pbs/site_switch.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe,DRIVER=e9f65da6b8fac425740290dd4dffe97bdac26d0b,SUITE=mixed_bodies,MANY_SINKS=1,REFERENCE_JOB=316507.bcm11,BODY_VOLUME=sphere,SPHERE_JOB=311745.bcm11
+339194	diagnostic	zeke	rust/pbs/site_switch.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe,DRIVER=e9f65da6b8fac425740290dd4dffe97bdac26d0b,SUITE=mixed_bodies,MANY_SINKS=1,REFERENCE_JOB=317429.bcm11
+339201	tracked	zeke	rust/pbs/site_switch.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe,DRIVER=e9f65da6b8fac425740290dd4dffe97bdac26d0b,SUITE=mixed_bodies,MANY_SINKS=1,REFERENCE_JOB=316507.bcm11,BRIDGE_REFERENCE=338709.bcm11
+339206	tracked_diagnostic	craven	rust/pbs/site_switch.pbs	REVISION=2c3ab1bf6a987a6e21ddcfee40dde9cb4d0588fe,DRIVER=e9f65da6b8fac425740290dd4dffe97bdac26d0b,SUITE=mixed_bodies,MANY_SINKS=1,REFERENCE_JOB=316507.bcm11,BRIDGE_REFERENCE=338709.bcm11,BRIDGE_VARIANT=diagnostic

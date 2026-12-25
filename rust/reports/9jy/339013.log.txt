@@ -1,0 +1,34 @@
+Testing d37cb23d3ff18fd66a3481e67a9ffcba67a03e01
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/339013.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.78s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/339013.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.04s
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/339013.bcm11/cargo/debug/build/nerdss-rs/ef2440f7a8848f6a/out/space-ef2440f7a8848f6a)
+
+running 8 tests
+test assembly_domains::rigid_disjoint_groups_keep_nonconsecutive_site_ids ... ok
+test assembly_domains::rigid_rate_prefixes_match_a_serial_parent_through_immediate_resharding ... ok
+test assembly_domains::rigid_region_binding_release_and_history ... ok
+test assembly_domains::rigid_shards_resume_on_empty_and_rebalanced_owners ... ok
+test assembly_domains::rigid_template_batches_preserve_parent_and_pending_rate_order_across_grids ... ok
+test assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts ... ok
+test assembly_domains::rigid_turnover_restarts_with_id_gaps_and_empty_owners ... ok
+test transitive_rigid_contact_regions ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.31s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/339013.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.46s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/339013.bcm11/cargo/debug/build/nerdss-rs/6ba57240c723222e/out/nerdss_rs-6ba57240c723222e)
+
+running 4 tests
+test distributed::space::assemblies::additions::tests::conflicting_added_sites_redraw_the_later_member_once_and_preserve_both_old_poses ... ok
+test distributed::space::assemblies::tests::reversed_worker_ranges_commit_only_the_final_region_proposals ... ok
+test distributed::space::assemblies::tests::rigid_connected_region_matches_serial_kernel_after_exact_pose_import ... ok
+test distributed::space::assemblies::tests::rigid_trial_with_a_new_neighbor_replays_only_committed_events ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 0.07s
+
+exit=0

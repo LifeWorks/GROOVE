@@ -1,0 +1,6 @@
+control	cases	native	fresh	imported	missing_rx1	refused	different	returned	gained	lost
+box	48	96	16	11	81	4	0	38	0	0
+sphere	48	96	na	na	na	na	na	na	na	na
+diagnostic	48	96	16	19	77	0	0	48	0	0
+tracked	48	96	16	11	81	4	0	48	10	0
+tracked_diagnostic	48	96	16	19	77	0	0	96	48	0

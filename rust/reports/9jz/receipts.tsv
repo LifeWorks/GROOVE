@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+339178	box	F	zeke	0	00:10:00	00:01:18	2	Thu Dec 24 22:08:36 2026	Thu Dec 24 22:10:00 2026
+339184	sphere	F	zeke	0	00:10:00	00:00:53	2	Thu Dec 24 22:08:42 2026	Thu Dec 24 22:09:41 2026
+339194	diagnostic	F	zeke	0	00:10:00	00:01:12	2	Thu Dec 24 22:08:52 2026	Thu Dec 24 22:10:07 2026
+339201	tracked	F	zeke	0	00:10:00	00:01:14	2	Thu Dec 24 22:08:58 2026	Thu Dec 24 22:10:17 2026
+339206	tracked_diagnostic	F	craven	0	00:10:00	00:01:21	2	Thu Dec 24 22:09:03 2026	Thu Dec 24 22:10:29 2026
