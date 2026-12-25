@@ -96,8 +96,14 @@ def returned(folder, source, step, seed):
         return f"exit-{status}"
     ref = folder / "direct"
     for key in outputs[:2]:
-        cpp_rows = rows(back/"DATA", key)
         saved = rows(ref, key)
+        if not (back/"DATA"/key).is_file():
+            # C++ skips the entire file on an unlabeled continuation.
+            if (key == "observables_time.dat" and not saved and
+                    "observelabel" not in (folder/"model.inp").read_text().lower()):
+                continue
+            return "missing-" + key
+        cpp_rows = rows(back/"DATA", key)
         if key == "copy_numbers_time.dat":
             if cpp_rows[:1] != saved[:1]:
                 return "header"
