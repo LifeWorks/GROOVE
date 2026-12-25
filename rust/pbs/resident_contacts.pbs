@@ -29,6 +29,12 @@ git archive "$driver" rust/pbs/{resident_contacts.py,resident_contacts.pbs,rank_
     rust/reports/9vq/protocol.md rust/tests/fixtures/gui/state/{A.mol,B.mol,reverse.inp} |tar -xf - -C "$run/source"
 [[ ${PLANE:?} =~ ^[01]$ ]]
 echo "PLANE=$PLANE"
+export MARKED=${MARKED:-0}
+[[ $MARKED =~ ^[01]$ ]]
+if [[ $MARKED == 1 ]]; then
+    echo "MARKED=$MARKED"
+    git archive "$driver" rust/reports/9vz/protocol.md |tar -xf - -C "$run/source"
+fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 for crate in mpi hybrid;do

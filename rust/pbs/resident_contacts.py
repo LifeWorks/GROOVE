@@ -8,6 +8,7 @@ from pathlib import Path
 from rank_regions import ROOT, digest, invoke, merged, table
 
 plane = os.environ["PLANE"] == "1"
+marked = os.environ.get("MARKED") == "1"
 fixture = Path("rust/tests/fixtures/gui/state")
 seeds = (1, 7, 19, 123)
 keys = ("restart.rsdat", "restart.dat", "rng_state", "copy_numbers_time.dat",
@@ -129,15 +130,45 @@ def serial(folder, seed):
     return digest((current/keys[0]).read_text().splitlines())
 
 
-def trial(seed, rev, order, writer):
-    folder = ROOT/f"{seed}-{rev}-{order}"
-    prepare(folder, rev, order)
-    trace = serial(folder,seed)
+def marked_cases(folder, seed):
+    # A schedule between activations does not advance the writer index.
+    (folder/"schedule.inp").write_text("start parameters\nnItr=15\nend parameters\n")
+    schedule = ["-a","schedule.inp"]
+    edits = first + schedule + active[len(first):]
+    # Reinitialize distributed streams at every serial cut. Compare only
+    # paths with the same cut and new seed.
+    stream = ["-s",str(seed+1000)]
+    for parent, stage, start, end in (
+            ("source",0,0,4), ("first",1,0,4), ("both",2,0,4),
+            ("active",2,4,6), ("pause",3,4,6), ("recovery",3,6,10),
+            ("again",4,10,11)):
+        upto = edits[:6] if end == 4 else edits[:8] if end == 6 else edits
+        native = ["--import-native",parent+"/restart.rsdat",*stream]
+        text = ["--import-cpp",parent+"/restart.dat",*stream]
+        explicit = text + ["--cpp-stage",str(stage)]
+        ref = parent+"-native"
+        yield ref,native,upto,start,end,1,1,None
+        yield parent+"-auto",text,upto,start,end,4,1,ref
+        yield parent+"-explicit",explicit,upto,start,end,2,2,ref
+        if parent in ("source","first"):
+            old = (folder/parent/"restart.dat").read_bytes().splitlines(keepends=True)
+            assert sum(b" PC1 " in line for line in old) == 1
+            path = folder/(parent+"-old.dat")
+            path.write_bytes(b"".join(line.split(b" PC1 ")[0]+b"\n" if b" PC1 " in line else line for line in old))
+            legacy = ["--import-cpp",path.name,*stream]
+            if stage:
+                legacy += ["--cpp-stage",str(stage)]
+            yield parent+"-legacy",legacy,upto,start,end,2,1,ref
+        if parent == "first" or parent == "pause":
+            invoke(folder,parent+"-wrong",text+["--cpp-stage",str(stage-1)]+upto,end,2,
+                   expected_error="--cpp-stage disagrees with PC1 writer")
+
+
+def original_cases(seed):
     native = ["--import-native","source/restart.rsdat","-s",str(seed)]
     cpp = ["--import-cpp","source/restart.dat","-s",str(seed)]
     one = ["--import-cpp","first/restart.dat","--cpp-stage","1","-s",str(seed)]
-    previous = {}
-    for tag, source, edits, start, end, n, threads, control in (
+    return (
             ("cut", native,first,0,0,4,1,None),
             ("solo",native,both,0,4,1,1,None),
             ("double","cut",both,0,4,2,2,"solo"),
@@ -148,10 +179,19 @@ def trial(seed, rev, order, writer):
             ("hybrid","solo",paused,4,6,2,2,"off"),
             ("tail","hybrid",active,6,10,1,1,None),
             ("last","off",active,6,10,2,2,"tail"),
-            ("parallel","many",active,6,10,4,1,"tail")):
+            ("parallel","many",active,6,10,4,1,"tail"))
+
+
+def trial(seed, rev, order, writer):
+    folder = ROOT/f"{seed}-{rev}-{order}"
+    prepare(folder, rev, order)
+    trace = serial(folder,seed)
+    previous = {}
+    cases = marked_cases(folder,seed) if marked else original_cases(seed)
+    for tag, source, edits, start, end, n, threads, control in cases:
         if isinstance(source,str):
             source = ["-r",f"mpi-{source}/restart-{start}/manifest"]
-        dest = invoke(folder,"mpi-"+tag,source+edits,end,n,threads,tag in ("four","hybrid","parallel"))
+        dest = invoke(folder,"mpi-"+tag,source+edits,end,n,threads,tag.endswith("-auto") or tag in ("four","hybrid","parallel"))
         poses = merged("domains","--ranks",n,dest)
         points = {(int(r["step"]),int(r["id"])):r for r in csv.DictReader(poses,delimiter="\t")}
         assert len(poses)-1 == len(points) == 7*(end-start+1)
