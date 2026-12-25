@@ -1,0 +1,10 @@
+start molecules
+    F : 2
+    E : 0
+end molecules
+start reactions
+    E(x) + compartment() <-> F(x) + compartment()
+    onRate3Dka = 1e7
+    offRatekb = 1e7
+    sigma = 0.9
+end reactions

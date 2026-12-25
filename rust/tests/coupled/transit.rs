@@ -586,3 +586,98 @@ fn serial_order_retains_two_directed_records_per_passage_and_excludes_residents(
         }
     }
 }
+
+#[test]
+fn add_two_residents_and_a_third_passage_at_the_same_compartment_cut() {
+    let path = Path::new(PARTNERS);
+    let source = path.join("model.inp");
+    let input = Model::load(&source).unwrap();
+    let edits = [
+        "stop.add",
+        "residents.add",
+        "passage.add",
+        "third_stop.add",
+        "open.add",
+    ]
+    .map(|name| path.join(name));
+    let intermediate = Model::load_with_additions(&source, &edits[..2]).unwrap();
+    let changed = Model::load_with_additions(&source, &edits).unwrap();
+    for seed in [1, 123] {
+        let tmp = Temp::new();
+        let mut parent =
+            Simulation::with_coordinates(&input, seed, path.join("close.txt")).unwrap();
+        parent.run_to_with_cpp(1, tmp.0.join("prior")).unwrap();
+        let cut = tmp.0.join("prior/restart.rsdat");
+        let mut first = Simulation::restore(&intermediate, &cut).unwrap();
+        assert_eq!(first.population(), 8);
+        first.run_to_with_cpp(1, tmp.0.join("partial")).unwrap();
+        let mut direct = Simulation::restore(&changed, &cut).unwrap();
+        let mut split = Simulation::restore(&changed, tmp.0.join("partial/restart.rsdat")).unwrap();
+        assert_eq!(direct.population(), 10);
+        assert_eq!(direct.links().count(), parent.links().count());
+        assert!(direct.typed_centers().take(6).eq(parent.typed_centers()));
+        let mut serial = Simulation::import_cpp_with_rng(
+            &changed,
+            tmp.0.join("partial/restart.dat"),
+            tmp.0.join("partial/rng_state"),
+        )
+        .unwrap();
+        for step in 1..=10 {
+            assert!(direct.snapshot() == split.snapshot(), "step {step}");
+            assert_eq!(direct.links().count(), serial.links().count());
+            for (id, kind, center) in direct.typed_centers().skip(6) {
+                assert_eq!(kind, [6, 7, 8, 8][id.0 as usize - 6]);
+                let r = center.into_iter().map(|x| x * x).sum::<f64>().sqrt();
+                assert_eq!(r < 24., kind != 7);
+            }
+            if step < 10 {
+                direct.step().unwrap();
+                split.step().unwrap();
+                serial.step().unwrap();
+            }
+        }
+        direct.run_to_with_cpp(10, tmp.0.join("last")).unwrap();
+        let again = Simulation::import_cpp_with_rng(
+            &changed,
+            tmp.0.join("last/restart.dat"),
+            tmp.0.join("last/rng_state"),
+        )
+        .unwrap();
+        assert_eq!(again.population(), 10);
+        assert!(again
+            .typed_centers()
+            .map(|(_, k, _)| k)
+            .eq(direct.typed_centers().map(|(_, k, _)| k)));
+    }
+}
+
+#[test]
+fn compartment_additions_retain_side_and_transfer_constraints() {
+    let path = Path::new(PARTNERS);
+    let source = path.join("model.inp");
+    let tmp = Temp::new();
+    for name in ["E.mol", "F.mol", "T.mol", "J.mol"] {
+        fs::copy(path.join(name), tmp.0.join(name)).unwrap();
+    }
+    let residents = fs::read_to_string(path.join("residents.add")).unwrap();
+    let passage = fs::read_to_string(path.join("passage.add")).unwrap();
+    for (raw, reason) in [
+        (residents.replace("C(z", "D(z"), "same side"),
+        (passage.replace("E(x)", "F(x)"), "exterior to interior"),
+        (passage.replace("F(x)", "F(y)"), "matching sites"),
+    ] {
+        fs::write(tmp.input(), raw).unwrap();
+        let error = Model::load_with_add(&source, tmp.input()).unwrap_err();
+        assert!(error.contains(reason), "{error}");
+    }
+    let template = fs::read_to_string(path.join("J.mol")).unwrap();
+    fs::write(
+        tmp.0.join("J.mol"),
+        template.replace("insideCompartment = true", ""),
+    )
+    .unwrap();
+    fs::write(tmp.input(), residents).unwrap();
+    assert!(Model::load_with_add(&source, tmp.input())
+        .unwrap_err()
+        .contains("exactly one compartment side"));
+}

@@ -181,6 +181,17 @@ impl Boundary {
 }
 
 impl Compartment {
+    /// An addition extends this list in template order. The original
+    /// wall and the sides of all existing templates stay fixed.
+    pub(crate) fn boundary(&self) -> Boundary {
+        Boundary {
+            radius: self.radius,
+            inside: self.inside.clone(),
+            diffusion: self.diffusion,
+            density: self.density,
+        }
+    }
+
     /// Keep the boundary geometry while rebuilding both transfer kernels
     /// from the edited rows and recovering the transfer's declaration order.
     pub(crate) fn recompile(
@@ -189,13 +200,19 @@ impl Compartment {
         templates: &[Template],
         dt: f64,
     ) -> Result<Self> {
-        Boundary {
-            radius: self.radius,
-            inside: self.inside.clone(),
-            diffusion: self.diffusion,
-            density: self.density,
+        self.boundary().compile(rows, templates, dt)
+    }
+
+    pub(crate) fn check_bonds(&self, assembly: &crate::site_rules::Assembly) -> Result<()> {
+        if assembly.radius >= self.radius * 2.
+            || assembly
+                .products
+                .iter()
+                .any(|p| self.interior(p.kinds[0]) != self.interior(p.kinds[1]))
+        {
+            return Err("compartment bonds must remain on the same side of the boundary".into());
         }
-        .compile(rows, templates, dt)
+        Ok(())
     }
 
     pub(crate) fn interior(&self, kind: usize) -> bool {

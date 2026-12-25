@@ -1198,7 +1198,7 @@ impl Model {
             model = if !extra.molecules.is_empty() {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
-                } else if model.spatial_bulk_assembly() || model.state_plane() {
+                } else if model.editable_bulk_assembly() || model.state_plane() {
                     Self::extend_bodies(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else {
                     Self::extend_surface(model, file.as_ref(), &mut rows, extra, &raw)?
@@ -1215,7 +1215,8 @@ impl Model {
     }
 
     /// Apply a schedule, replace reversible point or rigid-body rates
-    /// or add centered points, soluble bodies, explicit plane catalysts or surface rods.
+    /// or add centered points, soluble bodies, compartment residents or transfer
+    /// pairs, explicit plane catalysts or surface rods.
     /// Only a schedule by itself keeps the original model identity.
     /// Molecule templates are resolved beside the file declaring their type.
     pub fn load_with_add(path: impl AsRef<Path>, addition: impl AsRef<Path>) -> Result<Self> {
@@ -1431,6 +1432,7 @@ impl Model {
         raw: &str,
     ) -> Result<Self> {
         let prior = base.assembly.as_ref().unwrap();
+        let mut boundary = base.compartment.as_ref().map(|c| c.boundary());
         let mut templates = base.templates.clone();
         let mut bytes = b"nerdss-add-bodies-v1".to_vec();
         bytes.extend_from_slice(&base.fingerprint.to_le_bytes());
@@ -1446,10 +1448,9 @@ impl Model {
             let file = addition.with_file_name(format!("{name}.mol"));
             let text = read(&file)?;
             identify(&text);
-            let t = Template::parse(name, &count, &text, true, false, None)
+            let t = Template::parse(name, &count, &text, true, false, boundary.as_mut())
                 .map_err(|e| format!("{}: {e}", file.display()))?;
-            if t.copies == 0
-                || !(2..=64).contains(&t.sites.len())
+            if (boundary.is_none() && (t.copies == 0 || !(2..=64).contains(&t.sites.len())))
                 || t.fiber
                 || t.planar
                 || t.d
@@ -1503,7 +1504,7 @@ impl Model {
                 prior.separation,
                 prior.max_move,
                 labels,
-                false,
+                base.compartment.is_some(),
             )
         };
         let volume = match base.radius {
@@ -1511,6 +1512,11 @@ impl Model {
             None => base.size.iter().product(),
         };
         let mut additions = extra.reactions.clone();
+        if boundary.is_some() {
+            // Transfer rows have their own indices. Compile them once in
+            // the full declaration order, independently of binding rows.
+            additions.retain(|r| !r.expression.contains("compartment()"));
+        }
         let mut labels = BTreeMap::new();
         // A new switch can use a state already declared on a parent.
         // Compile all switches together below to reject competing changes
@@ -1542,14 +1548,35 @@ impl Model {
         }
         rows.extend(extra.reactions);
         let mut products = Self::ordered_rows(rows);
+        let compartment = if let (Some(boundary), Some(parent)) = (boundary, &base.compartment) {
+            let c = boundary.compile(&mut products, &templates, base.dt)?;
+            let first = base.templates.len();
+            if c.transfers
+                .iter()
+                .skip(parent.transfers.len())
+                .any(|p| p.kinds.iter().any(|&k| k < first))
+            {
+                return Err("a new compartment passage requires two new types".into());
+            }
+            Some(c)
+        } else {
+            None
+        };
         let mut labels = BTreeMap::new();
         let rules = Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
         let assembly = compile(products, labels)?;
+        if let Some(c) = &compartment {
+            if !rules.body_births.is_empty() || !rules.body_sinks.is_empty() {
+                return Err("mixed body population changes cannot transfer compartments".into());
+            }
+            c.check_bonds(&assembly)?;
+        }
         if base.radius.is_some() {
             Self::check_sphere_assembly(&assembly, &templates, base.size[0])?;
         }
         let n = base.n;
-        let model = Self::extended(base, n, templates, rules, Some(assembly), checksum(&bytes));
+        let mut model = Self::extended(base, n, templates, rules, Some(assembly), checksum(&bytes));
+        model.compartment = compartment;
         if extra.parameters.is_empty() {
             Ok(model)
         } else {
@@ -2058,16 +2085,7 @@ impl Model {
             Self::check_sphere_assembly(rule, &templates, size[0])?;
         }
         if let Some(c) = &compartment {
-            if assembly.as_ref().is_none_or(|a| {
-                a.radius >= c.radius * 2.
-                    || a.products
-                        .iter()
-                        .any(|p| c.interior(p.kinds[0]) != c.interior(p.kinds[1]))
-            }) {
-                return Err(
-                    "compartment bonds must remain on the same side of the boundary".into(),
-                );
-            }
+            c.check_bonds(assembly.as_ref().ok_or("missing compartment assembly")?)?;
         }
         if flat_free && planar {
             templates

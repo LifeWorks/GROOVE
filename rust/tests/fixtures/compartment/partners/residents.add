@@ -1,0 +1,26 @@
+start molecules
+    J : 1
+    T : 1
+end molecules
+start reactions
+    C(z) + T(x) <-> C(z!1).T(x!1)
+    onRate3Dka = 1e7
+    offRatekb = 0
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1
+    assocAngles = [1.5707963267948966,1.5707963267948966,nan,nan,0]
+    bindRadSameCom = 1.5
+    loopCoopFactor = 1
+    observeLabel = CT
+    D(z) + J(x) <-> D(z!1).J(x!1)
+    onRate3Dka = 1e7
+    offRatekb = 0
+    norm1 = [0,0,1]
+    norm2 = [0,0,1]
+    sigma = 1
+    assocAngles = [1.5707963267948966,1.5707963267948966,nan,nan,0]
+    bindRadSameCom = 1.5
+    loopCoopFactor = 1
+    observeLabel = DJ
+end reactions

@@ -1,0 +1,5 @@
+start reactions
+    E(x) + compartment() <-> F(x) + compartment()
+    onRate3Dka = 0
+    offRatekb = 0
+end reactions
