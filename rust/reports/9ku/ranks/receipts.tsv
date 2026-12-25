@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+345046	ranks	F	zeke	0	00:10:00	00:00:01	1	Fri Dec 25 00:07:50 2026	Fri Dec 25 00:07:55 2026

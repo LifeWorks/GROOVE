@@ -9662,6 +9662,66 @@ mod bulk_population {
     }
 
     #[test]
+    fn reverse_contact_survives_a_two_site_join_with_births() {
+        // The old encounter belongs to the pre-join mobile pair, even though
+        // the two remaining free sites are now on the same dimer (#320).
+        for (sphere, seed, free, distance) in [
+            (false, 2, 0, 1.3027023806514222),
+            (false, 83, 1, 1.120015577799933),
+            (false, 123, 1, 0.922179910906847),
+            (true, 7, 0, 1.4159525318970816),
+            (true, 17, 0, 2.066117653754201),
+            (true, 123, 0, 0.7315582810975767),
+        ] {
+            let (before, after, volume) = if sphere {
+                (
+                    "sphereR = 160",
+                    "sphereR = 60",
+                    4. * std::f64::consts::PI * 60_f64.powi(3) / 3.,
+                )
+            } else {
+                ("[321.47, 321.47, 321.47]", "[96, 96, 96]", 96_f64.powi(3))
+            };
+            let rate = 2.5 / (0.6022 * volume * 3e-7);
+            let tmp = stateless_two_site(&format!("0 -> A(c,q)\n rate = {rate}"), sphere);
+            let input = fs::read_to_string(tmp.input()).unwrap();
+            assert!(input.contains(before));
+            fs::write(tmp.input(), input.replace(before, after)).unwrap();
+            let model = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let mut run = Simulation::with_coordinates(
+                &model,
+                seed,
+                "tests/fixtures/sites/homoTrimer-cycle.txt",
+            )
+            .unwrap();
+            run.step().unwrap();
+            assert_eq!(run.links().count(), 1);
+            let saved = run.snapshot();
+            let prefix = format!("0 {free} 1 {} ", 1 - free);
+            let record = saved.lines().find_map(|s| s.strip_prefix(&prefix)).unwrap();
+            let values: Vec<_> = record
+                .split_whitespace()
+                .map(|v| v.parse::<f64>().unwrap())
+                .collect();
+            assert_eq!(values.len(), 3);
+            assert!((values[0] - 40.71141889820825).abs() < 1e-11);
+            assert!((values[1] - distance).abs() < 1e-11);
+            assert_eq!(values[2], 1.);
+            let cut = tmp.0.join("join.rsdat");
+            fs::write(&cut, &saved).unwrap();
+            let mut restored = Simulation::restore(&model, &cut).unwrap();
+            assert_eq!(restored.snapshot(), saved);
+            exchange(&mut run, &model, &tmp.0.join("joined"));
+            run.step().unwrap();
+            restored.step().unwrap();
+            assert_eq!(restored.snapshot(), run.snapshot());
+        }
+    }
+
+    #[test]
     fn stateless_two_site_birth_follows_release() {
         let tmp = stateless_two_site("0 -> A(q,c)\n rate = 0.2", false);
         let model = Model::load(tmp.input())

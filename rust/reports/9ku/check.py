@@ -161,6 +161,7 @@ def examine(run, archive):
             added = b.keys() - a.keys()
             lost = a.keys() - b.keys()
             changed = sum(a[k] != b[k] for k in a.keys() & b.keys())
+            assert not lost and not changed
             pose, groups, bound, _ = new
             prior, prior_groups, prior_bound, _ = original[case,t-1]
             internal = 0
@@ -173,13 +174,32 @@ def examine(run, archive):
                 same = groups[i] == groups[j]
                 internal += same
                 earlier = not prior_bound.intersection(((i,s),(j,h)))
+                assert earlier and max(i,j) < len(prior)
+                assert math.isclose(d, expected, rel_tol=1e-12)
+                assert math.isclose(r, span, rel_tol=1e-12)
+                assert not math.isclose(d, final, rel_tol=1e-10)
                 if tag == "one":
                     contacts.writerow([case,t,*key,int(same),d,expected,final,r,span,w,p,int(earlier),
                                        int(max(i,j)>=len(prior))])
             steps.writerow([case, tag, t, len(a), len(b), len(added), len(lost), changed,
                             internal, len(added)-internal])
     assert changes == {"birth_box":19,"birth_sphere":28}
+    contacts = table(run/"contacts.tsv")
+    assert len(contacts) == 414 and sum(int(r["internal"]) for r in contacts) == 28
     print("Isolated changes", dict(changes))
+
+
+def serial_outcomes(run):
+    rows = table(run/"serial.tsv")
+    rejected = [(r["case"],r["seed"]) for r in rows if r["comparison"] == "rejected"]
+    assert rejected == [("birth_box","7")]
+    for version in ("before", "after", "cpp", "current"):
+        data = [r for r in rows if r["source"] == version]
+        assert len(data) == 24 and sum(int(r["bound"]) for r in data) == 6
+        for row in data:
+            missing = version == "before" and row["bound"] == "1"
+            assert row["comparison"] == ("missing" if missing else "match")
+    print("Verified six post-join channels and 18 free controls across three Rust versions")
 
 
 if __name__ == "__main__":
@@ -191,4 +211,5 @@ if __name__ == "__main__":
         archive = run/"ranks.zip"
     else:
         archive = here/"ranks/ranks.zip"
+        serial_outcomes(run)
     examine(run, archive)

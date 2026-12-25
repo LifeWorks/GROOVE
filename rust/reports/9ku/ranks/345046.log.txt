@@ -1,0 +1,11 @@
+Testing 89e6531678bad8c5ddd11571d682187776607518
+gpu015
+Python 3.9.25
+Isolated changes {'birth_box': 19, 'birth_sphere': 28}
+f2a604dfe567c1259a98920f465169257891dd72e95e90274a9e75510b07c624  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345046.bcm11/ranks.zip
+  415 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345046.bcm11/contacts.tsv
+   63 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345046.bcm11/steps.tsv
+  478 total
+48a2159619258aba8de32e047890cbbc9362ac080cfa527defedbf7667a4fe64  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345046.bcm11/contacts.tsv
+5c3eded328dff1e4a277599b0138be68ff11f5885fd6a984eca8186774a85ebc  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345046.bcm11/steps.tsv
+exit=0

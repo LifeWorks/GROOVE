@@ -1,0 +1,85 @@
+Testing 89e6531678bad8c5ddd11571d682187776607518
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+before 7e9a2cedd9d148f708941d5244996dabfd67ed0f
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/src-before/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.99s
+after 3822f901672272ba80b310f2129b07de9c40e0df
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/src-after/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.59s
+current 0e94f674bb970bbbe1104bd624882addc7907991
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/src-current/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.43s
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/sphere
+350586dc4ab69a83caa569a419476d65fc672c329e5869f314c3f9aea71640d6  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/before
+51d581738628acaa557591f120bf9217c57f7353a85dd5d08db5bef10026859d  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/after
+f3b771383d4c4eaf482e89ef3ab6559a899e566ddbab78ca40ad66e71b01b8ab  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/current
+birth_box-1 cpp
+birth_box-1 before
+birth_box-1 after
+birth_box-1 current
+birth_box-2 cpp
+birth_box-2 before
+birth_box-2 after
+birth_box-2 current
+birth_box-7 cpp
+birth_box-7 before
+birth_box-7 after
+birth_box-7 current
+birth_box-17 cpp
+birth_box-17 before
+birth_box-17 after
+birth_box-17 current
+birth_box-29 cpp
+birth_box-29 before
+birth_box-29 after
+birth_box-29 current
+birth_box-83 cpp
+birth_box-83 before
+birth_box-83 after
+birth_box-83 current
+birth_box-123 cpp
+birth_box-123 before
+birth_box-123 after
+birth_box-123 current
+birth_box-832 cpp
+birth_box-832 before
+birth_box-832 after
+birth_box-832 current
+birth_sphere-1 cpp
+birth_sphere-1 before
+birth_sphere-1 after
+birth_sphere-1 current
+birth_sphere-2 cpp
+birth_sphere-2 before
+birth_sphere-2 after
+birth_sphere-2 current
+birth_sphere-7 cpp
+birth_sphere-7 before
+birth_sphere-7 after
+birth_sphere-7 current
+birth_sphere-17 cpp
+birth_sphere-17 before
+birth_sphere-17 after
+birth_sphere-17 current
+birth_sphere-29 cpp
+birth_sphere-29 before
+birth_sphere-29 after
+birth_sphere-29 current
+birth_sphere-83 cpp
+birth_sphere-83 before
+birth_sphere-83 after
+birth_sphere-83 current
+birth_sphere-123 cpp
+birth_sphere-123 before
+birth_sphere-123 after
+birth_sphere-123 current
+birth_sphere-832 cpp
+birth_sphere-832 before
+birth_sphere-832 after
+birth_sphere-832 current
+af1e0693dcf71cbf31e1dc72938725a61c8e1b63003d31bfb42e824e17ea0724  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/serial.tsv
+83b4fe0c9df465b1d6579fdbe8ea92ae23bd4efbe6f930b0224a864bb8f9c775  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/345038.bcm11/serial.zip
+exit=0
