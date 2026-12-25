@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N groove-branch
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{fiber_branch.pbs,fiber_crowd.py,fiber_tracks.py,fiber_seams.py,fiber_seams.rs,site_switch.py} \
+    rust/reports/9kr/{check/first.tsv,crowd_steps.tsv,343971.log.txt} \
+    rust/reports/9kt/{protocol.md,check.py} |tar -xf - -C "$run/source"
+args=()
+if [[ ${BRANCH_REPLAY:-0} == 1 ]]; then
+    git archive "$driver" rust/reports/9kt/{cuts.zip,cuts.tsv,branches.tsv,frames.tsv} |tar -xf - -C "$run/source"
+else
+    original="$PWD/target/pbs/343971.bcm11"
+    cmp "$original/job.log" "$run/source/rust/reports/9kr/343971.log.txt"
+    cmp "$original/crowd_steps.tsv" "$run/source/rust/reports/9kr/crowd_steps.tsv"
+    args+=("$original")
+fi
+cd "$run/source"
+mkdir -p rust/examples
+cp rust/pbs/fiber_seams.rs rust/examples/
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build --locked --offline -j2 --example fiber_seams
+python3 -B rust/reports/9kt/check.py "$run" "${args[@]}"
+for file in cuts branches frames;do
+    if [[ ${BRANCH_REPLAY:-0} == 1 ]];then cmp "$run/$file.tsv" "rust/reports/9kt/$file.tsv";fi
+    wc -l "$run/$file.tsv"
+    sha256sum "$run/$file.tsv"
+done
+if [[ ${BRANCH_REPLAY:-0} != 1 ]];then sha256sum "$run/cuts.zip";fi
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
