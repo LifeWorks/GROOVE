@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N groove-rhist
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+git archive "$driver" rust/pbs/{rate_history.pbs,rate_history.py,population_rates.py,site_switch.py,wide_states.py} \
+    rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} \
+    sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol |tar -xf - -C "$run/source"
+for entry in \
+    initial:7ede0da9a6c04a3acfddb77bbc3a3ac39002b012 \
+    shifted:f58cdff27e9ccffc219afcb499da9d8d55dcc843 \
+    prior:7e9a2cedd9d148f708941d5244996dabfd67ed0f \
+    history:3822f901672272ba80b310f2129b07de9c40e0df \
+    candidate:"$rev";do
+    name=${entry%%:*}
+    solver=${entry#*:}
+    echo "Solver $name $solver"
+    mkdir -p "$run/$name/source"
+    git archive "$solver" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/$name/source"
+    (cd "$run/$name/source"
+     find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/$name/manifest.sha256"
+     CARGO_TARGET_DIR="$run/$name/cargo" cargo build --locked --offline -j2 --bin nerdss-rs
+     sha256sum --check --quiet "$run/$name/manifest.sha256")
+    sha256sum "$run/$name/manifest.sha256" "$run/$name/cargo/debug/nerdss-rs"
+done
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/pbs/rate_history.py
+wc -l "$run"/rate_history.tsv
+sha256sum "$run"/{rate_history.tsv,states.zip}
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
