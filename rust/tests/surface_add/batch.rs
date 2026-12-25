@@ -262,3 +262,162 @@ fn cli_serial_placement_modes_are_distinct_across_files() {
         fs::read_to_string(tmp.0.join("now/restart.rsdat")).unwrap()
     );
 }
+
+#[test]
+fn finish_serial_placement_preserves_state_and_changes_the_next_writer() {
+    for sphere in [false, true] {
+        let (tmp, files) = prepare(sphere);
+        let parent = start(&tmp);
+        let batch = [combine(&tmp, &files)];
+        let plain = prefix(&tmp, &batch, false, true);
+        let split = prefix(&tmp, &files, false, true);
+        let old = prefix(&tmp, &batch, true, true);
+        let current = prefix(&tmp, &batch, false, true)
+            .with_current_serial_add()
+            .unwrap();
+        for (label, active) in [("old", &old), ("current", &current)] {
+            let mut sim = Simulation::restore(active, &parent).unwrap();
+            advance(&mut sim, 12);
+            let before = sim.snapshot();
+            assert!(sim.finish_serial_add(&split).is_err());
+            assert!(sim.finish_serial_add(active).is_err());
+            assert_eq!(sim.snapshot(), before);
+            sim.finish_serial_add(&plain).unwrap();
+            assert!(sim.finish_serial_add(&plain).is_err());
+            let after = sim.snapshot();
+            assert_ne!(before, after);
+            assert!(before
+                .split_whitespace()
+                .skip(4)
+                .eq(after.split_whitespace().skip(4)));
+            let dir = tmp.0.join(label);
+            sim.run_to_with_cpp(12, &dir).unwrap();
+            let file = dir.join("restart.rsdat");
+            assert!(Simulation::restore(active, &file).is_err());
+            let mut native = Simulation::restore(&plain, file).unwrap();
+            let mut imported = Simulation::import_cpp_with_rng(
+                &plain,
+                dir.join("restart.dat"),
+                dir.join("rng_state"),
+            )
+            .unwrap();
+            advance(&mut sim, 18);
+            advance(&mut native, 18);
+            advance(&mut imported, 18);
+            assert_eq!(sim.snapshot(), native.snapshot());
+            compare_serial(&imported.snapshot(), &sim.snapshot(), 7);
+        }
+    }
+}
+
+#[test]
+fn finish_serial_placement_translates_rates_on_both_sides_of_an_addition() {
+    let (tmp, files) = prepare(true);
+    merge(&tmp, &files[..1]);
+    let coords = tmp.0.join("close");
+    fs::write(&coords, CLOSE).unwrap();
+    let base = prefix(&tmp, &[], false, true);
+    let mut initial = Simulation::with_coordinates(&base, 123, coords).unwrap();
+    advance(&mut initial, 1);
+    let first = tmp.0.join("before");
+    fs::write(&first, initial.snapshot()).unwrap();
+    let change = rate_file(&tmp, "edit", AB, "100", "2");
+    let batch = combine(&tmp, &files[1..]);
+    for (label, edits) in [
+        ("before-edit", [batch.clone(), change.clone()]),
+        ("after-edit", [change, batch]),
+    ] {
+        let plain = prefix(&tmp, &edits, false, true);
+        let current = prefix(&tmp, &edits, false, true)
+            .with_current_serial_add()
+            .unwrap();
+        let mut sim = Simulation::restore(&current, &first).unwrap();
+        assert_eq!(sim.snapshot().split_whitespace().nth(4), Some("40"));
+        sim.finish_serial_add(&plain).unwrap();
+        let dir = tmp.0.join(label);
+        sim.run_to_with_cpp(1, &dir).unwrap();
+        let mut restored = Simulation::restore(&plain, dir.join("restart.rsdat")).unwrap();
+        let mut imported =
+            Simulation::import_cpp_with_rng(&plain, dir.join("restart.dat"), dir.join("rng_state"))
+                .unwrap();
+        assert_eq!(sim.snapshot(), restored.snapshot());
+        advance(&mut sim, 6);
+        advance(&mut restored, 6);
+        advance(&mut imported, 6);
+        assert_eq!(sim.snapshot(), restored.snapshot());
+        compare_serial(&imported.snapshot(), &sim.snapshot(), 7);
+    }
+}
+
+#[test]
+fn cli_finish_runs_once_at_the_start_of_the_segment() {
+    let (tmp, files) = prepare(false);
+    start(&tmp);
+    let batch = [combine(&tmp, &files)];
+    let plain = prefix(&tmp, &batch, false, true);
+    let active = prefix(&tmp, &batch, false, true)
+        .with_current_serial_add()
+        .unwrap();
+    let mut sim = Simulation::restore(&active, tmp.0.join("parent")).unwrap();
+    let saved = tmp.0.join("active");
+    sim.run_to_with_cpp(12, &saved).unwrap();
+    sim.finish_serial_add(&plain).unwrap();
+    advance(&mut sim, 15);
+    for (label, args) in [
+        ("native", vec!["-r", "active/restart.rsdat"]),
+        (
+            "import",
+            vec![
+                "--import-cpp",
+                "active/restart.dat",
+                "--cpp-rng",
+                "active/rng_state",
+            ],
+        ),
+    ] {
+        let result = tmp
+            .cmd()
+            .args([
+                "-f",
+                "short.inp",
+                "-a",
+                "batch.inp",
+                "--serial-neighbors",
+                "--serial-add-current",
+                "--finish-serial-add",
+                "--until",
+                "15",
+                "--out",
+                label,
+            ])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(
+            result.status.success(),
+            "{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        let file = tmp.0.join(label).join("restart.rsdat");
+        let out = Simulation::restore(&plain, &file).unwrap();
+        compare_serial(&out.snapshot(), &sim.snapshot(), 7);
+        assert!(Simulation::restore(&active, file).is_err());
+    }
+    assert!(!tmp
+        .cmd()
+        .args([
+            "-f",
+            "short.inp",
+            "-a",
+            "batch.inp",
+            "-r",
+            "parent",
+            "--finish-serial-add",
+            "--out",
+            "wrong"
+        ])
+        .output()
+        .unwrap()
+        .status
+        .success());
+}

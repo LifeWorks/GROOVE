@@ -18,6 +18,7 @@ const HELP: &str =
   -a, --add       Repeat for schedules, reversible rates, bulk types or surface rods
   --serial-add  Historical rod placement comparison, reuse draws, x=0 in boxes
   --serial-add-current  Current rod placement comparison, reuse draws with full box width
+  --finish-serial-add  Read with the specified placement mode, then resume ordinary motion
   --import-cpp    Import supported C++ points, bodies, assemblies, surfaces or compartments
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --cpp-stage N   Rigid serial writer, 0 for the base model, count species and rate files only
@@ -68,6 +69,7 @@ pub fn run_with_workers(
     let mut additions = Vec::new();
     let mut resolution = None;
     let mut serial_add = None;
+    let mut finish_serial_add = false;
     let mut coords = None;
     let mut links = None;
     let mut cpp = None;
@@ -139,6 +141,7 @@ pub fn run_with_workers(
             }
             "--import-cpp" if cpp.is_none() => cpp = Some(value()?),
             "-a" | "--add" => additions.push(value()?),
+            "--finish-serial-add" if !finish_serial_add => finish_serial_add = true,
             "--serial-add" if serial_add.is_none() => serial_add = Some(SerialAdd::Legacy),
             "--serial-add-current" if serial_add.is_none() => serial_add = Some(SerialAdd::Current),
             "-r" | "--restart" if restart.is_none() => restart = Some(value()?),
@@ -231,6 +234,9 @@ pub fn run_with_workers(
     if !additions.is_empty() && (inspect || (!check && restart.is_none() && cpp.is_none())) {
         return Err("-a requires -r, --import-cpp or --check".into());
     }
+    if finish_serial_add && serial_add.is_none() {
+        return Err("--finish-serial-add requires --serial-add or --serial-add-current".into());
+    }
     if serial_add.is_some() && (additions.is_empty() || (restart.is_none() && cpp.is_none())) {
         return Err("serial placement requires -a with -r or --import-cpp".into());
     }
@@ -315,8 +321,22 @@ pub fn run_with_workers(
             eprintln!("Diagnostic simulation with forced events. Repeat these flags on restart. Forced dissociation affects implicit surfaces only.");
         }
     }
+    let mut placement_source = None;
     if let Some(mode) = serial_add {
-        model = model.with_rod_placement(mode)?;
+        if finish_serial_add {
+            // Use the diagnostic identity only for reading the source and
+            // applying any remaining declarations. All ranks then use the
+            // ordinary model for motion, checkpoints and subsequent imports.
+            let mut source =
+                Model::load_with_additions(&path, &additions)?.with_rod_placement(mode)?;
+            source.force_events(force_assoc, force_dissoc);
+            if serial_neighbors {
+                source = source.with_serial_neighbors()?;
+            }
+            placement_source = Some(source);
+        } else {
+            model = model.with_rod_placement(mode)?;
+        }
         if writer {
             match mode {
                 SerialAdd::Legacy => eprintln!(
@@ -424,13 +444,14 @@ pub fn run_with_workers(
         )?;
         return Ok(());
     }
+    let reader = placement_source.as_ref().unwrap_or(&model);
     let mut sim = if let Some(file) = cpp {
         if restart.is_some() || coords.is_some() {
             return Err("conflicting state inputs".into());
         }
         if let Some(rng) = cpp_rng {
             let sim = Simulation::import_with_rng(
-                &model,
+                reader,
                 file.as_ref(),
                 crate::math::Rng::read_gsl(rng.as_ref())?,
                 cpp_stage,
@@ -442,7 +463,7 @@ pub fn run_with_workers(
         } else {
             let seed = seed.ok_or("--import-cpp requires --cpp-rng FILE or -s SEED")?;
             let sim = Simulation::import_with_rng(
-                &model,
+                reader,
                 file.as_ref(),
                 crate::math::Rng::new(seed),
                 cpp_stage,
@@ -460,13 +481,19 @@ pub fn run_with_workers(
             Some(_) if coords.is_some() => {
                 return Err("restart already includes coordinates".into())
             }
-            Some(file) => Simulation::restore(&model, file)?,
+            Some(file) => Simulation::restore(reader, file)?,
             None => match coords {
                 Some(file) => Simulation::with_coordinates(&model, seed.unwrap_or(1), file)?,
                 None => Simulation::new(&model, seed.unwrap_or(1))?,
             },
         }
     };
+    if finish_serial_add {
+        sim.finish_serial_add(&model)?;
+        if writer {
+            eprintln!("Continuing with ordinary motion. Omit both serial placement flags on subsequent restarts.");
+        }
+    }
     if let Some(file) = links {
         sim.load_links(file)?;
     }

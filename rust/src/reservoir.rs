@@ -379,6 +379,33 @@ impl<'a> Simulation<'a> {
         Ok(())
     }
 
+    /// Continue a serial placement comparison as a plain restart. The
+    /// ordinary model must have the same input, ordered changes and
+    /// neighbor policy. Existing placements and generator state are kept.
+    pub fn finish_serial_add(&mut self, ordinary: &'a crate::Model) -> Result<()> {
+        let mode = self.model.serial_add.ok_or("no active serial addition")?;
+        if ordinary.serial_add.is_some()
+            || ordinary.last_rod_parent().is_none()
+            || self.model.fingerprint ^ mode.mask() != ordinary.fingerprint
+            || self.iteration > ordinary.last_iteration()
+        {
+            return Err("expected the same rod history without serial placement".into());
+        }
+        // Source records can refer to an edit before or after the first
+        // addition. Only stages after that first insertion have a mode.
+        if let Some(source) = self.sites.prior_rates {
+            let identity = self
+                .model
+                .body_rate_sources()
+                .zip(ordinary.body_rate_sources())
+                .find_map(|(a, b)| (a.fingerprint == source).then_some(b.fingerprint))
+                .ok_or("missing prior rod rate table")?;
+            self.sites.prior_rates = Some(identity);
+        }
+        self.model = ordinary;
+        Ok(())
+    }
+
     // The first addition upgrades single-rod flags to a full assembly.
     // Further additions append slots without replaying past events.
     pub(crate) fn extend_surface(mut self, model: &'a crate::Model) -> Result<Self> {
