@@ -27,7 +27,15 @@ impl Exchange for Team {
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>, String> {
         assert!(
             local.starts_with(b"NRSA\x01")
-                || local.starts_with(b"NRGI\x02")
+                || local.strip_prefix(b"NRGI\x03").is_some_and(|fields| {
+                    // Model, seed and grid on each rank. Only the root
+                    // appends writer, step, next ID and optional clocks.
+                    if self.rank == 0 {
+                        fields.len() >= 8 * 8 && fields.len().is_multiple_of(8)
+                    } else {
+                        fields.len() == 5 * 8
+                    }
+                })
                 || local
                     .strip_prefix(b"NRAC\x04")
                     .is_some_and(|v| v.len() == 16)
