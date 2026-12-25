@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N groove-pose
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+ref="$root/316507.bcm11"
+grep -qx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/plane_pose.{pbs,py} rust/reports/9mr/protocol.md rust/reports/9mp/reference/slow.zip |tar -xf - -C "$run/source"
+base=perform_bimolecular_state_change_box
+cp "$ref/reference/src/reactions/$base.cpp" "$run/source/original.cpp"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/original.sha256"
+python3 -B rust/pbs/plane_pose.py instrument
+objs=()
+for obj in "$ref"/reference/obj/*/*.o; do
+    if [[ $obj != */"$base.o" ]]; then objs+=("$obj"); fi
+done
+g++ -O2 -ffp-contract=off -std=c++0x -I"$ref/reference/include" "$ref/reference/EXEs/nerdss.cpp" original.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/cpp"
+cargo build --offline --locked -j2 --bin nerdss-rs
+python3 -Bu rust/pbs/plane_pose.py measure
+trap - EXIT
+echo exit=0
