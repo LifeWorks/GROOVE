@@ -109,7 +109,7 @@ def verify(saved, name, target, mode, sphere, runs, pieces, tmp):
         labels["changed"] = "changed"
     snapshots = history(saved, name, mix, pieces)
     if replay:
-        folder, rebuilt, other = test.mixed_setup(mode, sphere, target)
+        folder, other, rebuilt = test.mixed_setup(mode, sphere, target)
         assert other == labels and rebuilt.kind == target and rebuilt.width == mix.width
         for path in inputs:
             assert (folder/path).read_bytes() == saved.read(name+"/"+path)
