@@ -111,6 +111,11 @@ case "${SUITE:-sites}" in
             rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
         if [[ ${SERIES_TRACE:-0} == 1 ]]; then inputs+=(rust/reports/9ng/protocol.md); fi;;
+    series_motion)
+        driver=series_motion
+        inputs=(rust/pbs/{explicit_rates,plane_series,series_motion}.py rust/reports/9nj/{protocol.md,prepare.py}
+            rust/reports/9nl/modes.tsv rust/reports/9no/protocol.md rust/tests/fixtures/state_plane
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
     series_modes)
         driver=series_modes
         inputs=(rust/pbs/{explicit_rates,plane_series,series_control,series_trace,series_modes}.py
@@ -339,6 +344,9 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} | tar -xf - -C "$
 git archive "$driver_rev" "${inputs[@]}" rust/pbs/site_switch.{pbs,py} |
     tar -xf - -C "$run/source"
 cd "$run/source"
+if [[ $driver == series_motion ]]; then
+    python3 -B rust/pbs/series_motion.py instrument
+fi
 if [[ $driver == series_modes ]]; then
     python3 -B rust/pbs/series_trace.py
 fi
