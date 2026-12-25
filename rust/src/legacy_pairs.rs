@@ -1209,7 +1209,7 @@ pub(super) fn import<'a>(
         .filter(|name| contacts.contains_key(*name))
         .count();
     let mut split = origin.shared.as_deref().unwrap_or_default().iter();
-    if split.len() != shared && (iteration != 0 || origin.shared.is_some()) {
+    if split.len() != shared && origin.channels.is_some() {
         return Err("shared free and contact labels require PS1 counters".into());
     }
     let mut budget = u128::from(iteration) * u128::from(next_id / 2);
@@ -1225,10 +1225,18 @@ pub(super) fn import<'a>(
                 .map_err(|_| "invalid contact observable")?;
             let mut net = combined.checked_sub(bonds);
             if let Some(free) = switches.get_mut(name) {
+                let total = net.ok_or("invalid contact observable")?;
+                let inferred = sim.shared_free_count(written, name, *free, total)?;
                 if let Some(saved) = split.next() {
+                    if inferred.is_some_and(|n| n != *saved) {
+                        return Err("PS1 disagrees with the shared point count".into());
+                    }
                     *free = *saved;
+                } else if iteration != 0 {
+                    *free =
+                        inferred.ok_or("shared free and contact labels require PS1 counters")?;
                 }
-                net = net.and_then(|v| v.checked_sub(i128::from(*free)));
+                net = total.checked_sub(i128::from(*free));
             }
             *value = net
                 .and_then(|v| v.try_into().ok())

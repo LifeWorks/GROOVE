@@ -1762,3 +1762,37 @@ fn shared_free_and_contact_labels_keep_the_total_and_both_counters() {
         }
     }
 }
+
+#[test]
+fn only_opposite_free_changes_have_a_unique_split_in_unmarked_contact_text() {
+    for (source, target) in [("P", "U"), ("U", "P")] {
+        let dir = points("state/reverse");
+        dir.replace("short.inp","end reactions",&format!(
+            "observeLabel=net\nB(s~{source}) -> B(s~{target})\nrate=1e7\nobserveLabel=net\nend reactions"));
+        let model = Model::load(dir.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 1, Path::new(GUI).join("state/contact.txt"))
+                .unwrap();
+        let path = dir.0.join("out");
+        sim.run_to_with_cpp(1, &path).unwrap();
+        let file = path.join("restart.dat");
+        let rng = path.join("rng_state");
+        let text = fs::read_to_string(&file).unwrap();
+        let (head, meta) = text.split_once(" PC1 ").unwrap();
+        assert!(meta.lines().next().unwrap().contains(" PS1 "));
+        let unmarked = format!("{head}\n{}", meta.split_once('\n').unwrap().1);
+        fs::write(&file, &unmarked).unwrap();
+        let loaded = Simulation::import_cpp_with_rng(&model, &file, &rng);
+        if source == "P" {
+            assert_eq!(sim.snapshot(), loaded.unwrap().snapshot());
+            assert!(unmarked.contains("\nnet 1\n"));
+            fs::write(&file, unmarked.replace("\nnet 1\n", "\nnet 2\n")).unwrap();
+            assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
+            fs::write(&file, text.replace(" PS1 1 0\n", " PS1 1 1\n")).unwrap();
+            assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
+        } else {
+            let error = loaded.err().unwrap();
+            assert!(error.contains("require PS1"), "{error}");
+        }
+    }
+}

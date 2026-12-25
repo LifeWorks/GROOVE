@@ -459,6 +459,92 @@ impl Origin {
 }
 
 impl crate::Simulation<'_> {
+    // If the only free reaction opposes every forward contact on this
+    // substrate, its count is observable even in an unmarked file.
+    // The label increment is contacts + free. The change in the number
+    // of points in the free reaction's source state is contacts - free.
+    pub(super) fn shared_free_count(
+        &self,
+        rules: &PairRules,
+        label: &str,
+        initial: i64,
+        combined: i128,
+    ) -> Result<Option<i64>> {
+        if self.model.before_add.is_some() || rules.population.active() {
+            return Ok(None);
+        }
+        let mut free = rules
+            .free_changes
+            .values()
+            .filter(|c| c.observable.as_deref() == Some(label));
+        let Some(change) = free.next() else {
+            return Ok(None);
+        };
+        let kind = change.source.kind;
+        if free.next().is_some()
+            || rules
+                .free_changes
+                .values()
+                .any(|c| c.source.kind == kind && c.source != change.source)
+        {
+            return Ok(None);
+        }
+        let ReleaseAction::Change(to) = change.action else {
+            return Ok(None);
+        };
+        let input = Pattern {
+            state: Some(to),
+            ..change.source
+        };
+        for r in &rules.entries {
+            let Some(out) = r.state_product else { continue };
+            let same_label = r.observable.as_deref() == Some(label);
+            if out.kind != kind {
+                if same_label {
+                    return Ok(None);
+                }
+                continue;
+            }
+            let (from, target) = if r.reverse_switch {
+                (change.source, input)
+            } else {
+                (input, change.source)
+            };
+            if !same_label || out != target || !r.reactants.contains(&from) {
+                return Ok(None);
+            }
+        }
+        let template = &self.model.templates[kind];
+        let starting = template
+            .groups
+            .iter()
+            .filter(|(_, states)| Some(states[0]) == change.source.state)
+            .map(|(n, _)| *n)
+            .sum::<usize>();
+        let now = self
+            .particles
+            .iter()
+            .filter(|p| p.matches(change.source))
+            .count();
+        let delta = now as i128 - starting as i128;
+        let bad = "inconsistent shared point counts";
+        let twice = combined
+            .checked_sub(i128::from(initial))
+            .and_then(|n| n.checked_sub(delta))
+            .ok_or(bad)?;
+        if twice < 0
+            || twice % 2 != 0
+            || twice / 2 > i128::from(self.iteration.saturating_mul(template.copies as u64))
+        {
+            return Err(bad.into());
+        }
+        let count = i64::try_from(twice / 2)
+            .ok()
+            .and_then(|n| initial.checked_add(n))
+            .ok_or(bad)?;
+        Ok(Some(count))
+    }
+
     pub(crate) fn write_contact_source(
         &self,
         out: &mut impl std::io::Write,
