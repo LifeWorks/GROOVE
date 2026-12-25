@@ -553,12 +553,17 @@ fn catalyst_addition_preserves_anchors_and_pending_rate_sources() {
         let first = tmp.0.join("changed");
         let second = tmp.0.join("added");
         let third = tmp.0.join("active");
-        resume(&changed, &base, &first, 1);
+        let initial = resume(&changed, &base, &first, 1);
         let middle = resume(&added, &first, &second, 1);
         assert_eq!(middle.links().count(), usize::from(case == "plane"));
+        let before = initial.snapshot();
+        let layout = before.split_whitespace().nth(1).unwrap();
+        assert_eq!(layout, if case == "survive" { "49" } else { "19" });
+        let after = middle.snapshot();
+        assert!(after.starts_with("NERDSS-RS 44 "));
         assert_eq!(
-            middle.snapshot().starts_with("NERDSS-RS 49 "),
-            case == "survive"
+            after.lines().nth(1).unwrap().split_whitespace().nth(1),
+            Some(layout)
         );
         let cut = resume(&final_model, &second, &third, 1);
         let once = Simulation::restore(&final_model, base.join("restart.rsdat")).unwrap();
