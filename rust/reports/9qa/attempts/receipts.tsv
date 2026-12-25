@@ -40,3 +40,9 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 349755	point_workers_rigid_rates_unary_switch_pair	F	capybara	1	00:35:00	00:04:22	4	Fri Dec 25 10:43:20 2026	Fri Dec 25 10:47:46 2026
 349829	domain_rates_box_free	F	maggard	1	00:25:00	00:02:44	4	Fri Dec 25 10:44:56 2026	Fri Dec 25 10:47:42 2026
 349845	point_workers_population_box	F	capybara	1	00:35:00	00:03:58	4	Fri Dec 25 10:45:35 2026	Fri Dec 25 10:49:39 2026
+349744	gui_parallel_dynamic	F	maggard	1	00:30:00	00:08:29	4	Fri Dec 25 10:43:07 2026	Fri Dec 25 10:51:41 2026
+349903	point_workers_rigid_rates_catalytic_point	F	capybara	1	00:35:00	00:04:07	4	Fri Dec 25 10:47:28 2026	Fri Dec 25 10:51:39 2026
+349998	point_workers_plane	F	craven	1	00:35:00	00:02:20	4	Fri Dec 25 10:49:15 2026	Fri Dec 25 10:51:38 2026
+350003	point_workers_rigid_transit	F	craven	1	00:30:00	00:02:46	4	Fri Dec 25 10:49:21 2026	Fri Dec 25 10:52:12 2026
+350009	point_workers_rigid_rates_unary_switch_pair	F	craven	1	00:35:00	00:02:08	4	Fri Dec 25 10:49:27 2026	Fri Dec 25 10:51:38 2026
+350046	point_workers_population_box	F	craven	1	00:35:00	00:01:51	4	Fri Dec 25 10:50:16 2026	Fri Dec 25 10:52:12 2026
