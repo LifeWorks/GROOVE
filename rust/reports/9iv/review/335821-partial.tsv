@@ -1,0 +1,3 @@
+case	segments	cuts	equivalent_pairs	direct_new_bonds	later_new_bonds	total_at_step_10
+box	16	56	5	39	27	31
+sphere	16	56	5	36	14	31

@@ -76,7 +76,7 @@ def setup(name):
     return folder
 
 
-def inspect(dest, t, n, prefix, identities, introduced):
+def inspect(case, dest, t, n, prefix, identities, introduced):
     """Read the saved clocks, visits and per-edge weights before hashing each component."""
     folder = dest/f"restart-{t}"
     lines = (folder/"manifest").read_text().splitlines()
@@ -91,7 +91,8 @@ def inspect(dest, t, n, prefix, identities, introduced):
     assert len(extra) == int(bool(prefix))
     history = extra[0] if extra else writer
     assert history in identities.values()
-    wide = dest.parent.name.startswith("wide")
+    assert case in cases
+    wide = case.startswith("wide")
     pieces, ids, histories, edges = {}, {}, 0, 0
     for rank in range(n):
         data = (folder/f"rank-{rank}.bin").read_bytes()
@@ -186,7 +187,7 @@ def compare(name, out, records, file, detail):
                     assert data[field] == expected[field], (label, field)
         results[label] = data
         for t in range(min(start+1,end), end+1):
-            observed = inspect(dest, t, n, prefix, seen, inserted)
+            observed = inspect(name, dest, t, n, prefix, seen, inserted)
             w, h, retained, bonds, sha = observed
             assert h == w or (retained > 0 and t == start)
             if reference:

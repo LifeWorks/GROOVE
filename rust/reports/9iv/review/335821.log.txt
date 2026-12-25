@@ -1,0 +1,28 @@
+Testing e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+Driver b2c1f10b34b17c18fde3d98e7b77801f8da59b88
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335821.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335821.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.38s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335821.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335821.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.60s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335821.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.00s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335821.bcm11/source/rust/reports/9iv/check.py", line 103, in <module>
+    check()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335821.bcm11/source/rust/reports/9iv/check.py", line 73, in check
+    result = test.inspect(here/case,4,3,4,seen,(0,0,0,1,4))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335821.bcm11/source/rust/pbs/domain_assembly_additions.py", line 114, in inspect
+    assert get() == clock
+AssertionError
+exit=1

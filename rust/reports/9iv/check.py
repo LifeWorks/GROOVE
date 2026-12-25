@@ -70,13 +70,13 @@ def check():
             for label in ("slow","first","both","ready"):
                 assert int(pieces[label,1]["history"]) == seen[0]
                 assert pieces[label,1]["retained"] == pieces["one",1]["retained"]
-        result = test.inspect(here/case,4,3,4,seen,(0,0,0,1,4))
+        result = test.inspect(case,here/case,4,3,4,seen,(0,0,0,1,4))
         assert tuple(map(str,result)) == tuple(pieces["again",4][k] for k in
                                                ("writer","history","retained","bonds","components"))
         if case == "box":
             trace = here/"335818"
             assert "ITR:5,BOND,A,0,0,D,7,1" in (trace/"events.dat.txt").read_text().splitlines()
-            assert test.inspect(trace,5,1,4,seen,(0,0,0,1,1))[-1] == pieces["direct",5]["components"]
+            assert test.inspect(case,trace,5,1,4,seen,(0,0,0,1,1))[-1] == pieces["direct",5]["components"]
             assert "[0, 0, 0, 1, 1]" in (here/"335818.log.txt").read_text()
         print(case,len(old),len(pieces),pairs,old["direct"]["new_bonds"],
               old["final"]["new_bonds"],old["final"]["population"],sep="\t")
@@ -91,7 +91,7 @@ def check():
                 got = test.validate(dest,n,4,10,"ABCDE")
                 assert all(test.digest(got[k]) == old["final"][k] for k in test.fields)
                 for t in range(5,11):
-                    data = test.inspect(dest,t,n,4,seen,(0,0,0,1,4))
+                    data = test.inspect(case,dest,t,n,4,seen,(0,0,0,1,4))
                     assert data[-1] == pieces["final",t]["components"]
     if replay:
         print("Verified twelve saved continuations and 72 component digests")
