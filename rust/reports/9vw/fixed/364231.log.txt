@@ -1,0 +1,10 @@
+Testing 2061b2aa4f36b7463369f2e790d402d93639dc15
+Driver 7188660fc7b6ceb625973d24ecf2f05f340e21c0
+n049
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+1-1-0-on 8 variants
+1-1-0-late 8 variants
+1-1-1-on 8 variants
+1-1-1-late 8 variants
+exit=0

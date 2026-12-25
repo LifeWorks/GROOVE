@@ -10,6 +10,8 @@ from zipfile import ZipFile
 from point_mixed_exchange import frame, compare, RUN
 
 app = Path(sys.argv[2])
+assert sys.argv[3:] in ([],["--diagnostic"])
+diagnostic = bool(sys.argv[3:])
 base = Path("rust/reports/9vs")
 
 
@@ -57,7 +59,7 @@ def evidence(output, case, z):
         for ref in controls:
             bits,err = compare(state,ref)
             record.extend(["".join(map(str,bits)),err])
-        if not partners and not rate:
+        if not diagnostic and not partners and not rate:
             assert record[-2] == "11111"
         output.writerow(record)
     print(case,"8 variants")
