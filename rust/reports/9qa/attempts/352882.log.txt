@@ -1,0 +1,43 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/352882.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352882.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.10s
+1 UP up 123 2
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 UP east 123 2
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 UP west 123 2
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 UP north 123 2
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 UP south 123 2
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU up 123 2
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU east 123 2
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU west 123 2
+ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+1 PU north 123 2
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352882.bcm11/source/rust/pbs/anchor_release.py", line 111, in <module>
+    result = measure(key, track)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352882.bcm11/source/rust/pbs/anchor_release.py", line 81, in measure
+    status = solve(tag, source, count, end, stage)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352882.bcm11/source/rust/pbs/anchor_release.py", line 57, in solve
+    rc = invoke(folder, tag, cmd)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352882.bcm11/source/rust/pbs/explicit_rates.py", line 78, in invoke
+    return subprocess.run(args, cwd=where, stdout=log, stderr=log, timeout=45).returncode
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352882.bcm11/cargo/debug/nerdss-rs'), '-f', 'model.inp', '--serial-neighbors', '--export-cpp', '--until', '10', '--out', 'nmoved', '-a', 'release_u', '-a', 'freeze_p', '-a', 'release_p', '-r', 'moved/restart.rsdat']' timed out after 44.999978080013534 seconds
+exit=1

@@ -1,0 +1,45 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/352888.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352888.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.79s
+BCDA residents 1
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 4 5 1 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 2
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 3 3 1 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 7
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 17
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 4 4 0 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 123
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 4 4 1 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA residents 832
+BCDA BCDAJTFF 0 0 0 0 0 0 0 0 2 2 0 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 1
+BCDA BCDAFFJT 0 0 0 0 0 0 0 0 4 3 1 0 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 2
+BCDA BCDAFFJT 0 0 0 0 0 1 1 1 5 5 1 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 7
+BCDA BCDAFFJT 0 0 0 0 0 0 0 0 1 1 1 1 0 1 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 17
+BCDA BCDAFFJT 0 0 0 0 0 0 0 0 1 1 2 1 0 0 ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok
+BCDA passage 123
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352888.bcm11/source/rust/pbs/compartment_add.py", line 157, in <module>
+    data = run(params, steps)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352888.bcm11/source/rust/pbs/compartment_add.py", line 134, in run
+    rc = invoke(folder, "cpp", [cpp, *model, *args])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352888.bcm11/source/rust/pbs/compartment_partners.py", line 50, in invoke
+    return subprocess.run(cmd, cwd=folder, stdout=log, stderr=log, timeout=45).returncode
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352888.bcm11/cpp'), '-f', 'model.inp', '-s', '123', '-c', 'coords']' timed out after 44.99998317001155 seconds
+exit=1

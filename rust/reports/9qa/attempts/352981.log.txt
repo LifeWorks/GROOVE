@@ -1,0 +1,205 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/352981.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352981.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.11s
+75001
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75002
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75003
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75004
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75005
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75006
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75007
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75008
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75009
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75010
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75011
+ok ok ok ok 1111122222 ok ok ok 10 1 1111122222
+75012
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75013
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75014
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75015
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75016
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75017
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75018
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75019
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75020
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75021
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75022
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75023
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75024
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75025
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75026
+ok ok ok ok 0011111111 ok ok ok 10 1 0011111111
+75027
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75028
+ok ok ok ok 1111111122 ok ok ok 10 1 1111111122
+75029
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75030
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75031
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75032
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75033
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75034
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75035
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75036
+ok ok ok ok 0011111111 ok ok ok 10 1 0011111111
+75037
+ok ok ok ok 0222222222 ok ok ok 10 1 0222222222
+75038
+ok ok ok ok 0022222222 ok ok ok 10 1 0022222222
+75039
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75040
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75041
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75042
+ok ok ok ok 1222222222 ok ok ok 10 1 1222222222
+75043
+ok ok ok ok 1222222222 ok ok ok 10 1 1222222222
+75044
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75045
+ok ok ok ok 1112222222 ok ok ok 10 1 1112222222
+75046
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75047
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75048
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75049
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75050
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75051
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75052
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75053
+ok ok ok ok 0011111111 ok ok ok 10 1 0011111111
+75054
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75055
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75056
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75057
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75058
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75059
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75060
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75061
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75062
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75063
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75064
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75065
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75066
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75067
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75068
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75069
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75070
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75071
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75072
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75073
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75074
+ok ok ok ok 1222222222 ok ok ok 10 1 1222222222
+75075
+ok ok ok ok 0222222222 ok ok ok 10 1 0222222222
+75076
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75077
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75078
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75079
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75080
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75081
+ok ok ok ok 0022222222 ok ok ok 10 1 0022222222
+75082
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75083
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75084
+ok ok ok ok 1122222222 ok ok ok 10 1 1122222222
+75085
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75086
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75087
+ok ok ok ok 2222222222 ok ok ok 10 1 2222222222
+75088
+ok ok ok ok 1111111111 ok ok ok 10 1 1111111111
+75089
+ok ok ok ok 0000000000 ok ok ok 10 1 0000000000
+75090
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352981.bcm11/source/rust/pbs/series_control.py", line 90, in <module>
+    result = measure(seed)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352981.bcm11/source/rust/pbs/series_control.py", line 41, in measure
+    assert not solve("full", start)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352981.bcm11/source/rust/pbs/series_control.py", line 39, in solve
+    return invoke(folder, dest, cmd+args+["--out", dest, "--until", str(step)])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352981.bcm11/source/rust/pbs/explicit_rates.py", line 78, in invoke
+    return subprocess.run(args, cwd=where, stdout=log, stderr=log, timeout=45).returncode
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352981.bcm11/cargo/debug/nerdss-rs'), '-f', 'model.inp', '--serial-neighbors', '--export-cpp', '-s', '75090', '-c', 'coords.txt', '--out', 'full', '--until', '10']' timed out after 44.999955128878355 seconds
+exit=1

@@ -1,0 +1,157 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/352929.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352929.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.58s
+UPQ distinct 1 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 1 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 1 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 1 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 1 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 1 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 17 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 17 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 17 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 17 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 17 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 17 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 123 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 123 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 123 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 123 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 123 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ distinct 123 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 1 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 1 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 1 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 1 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 1 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 1 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 17 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 17 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 17 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 17 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 17 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 17 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 123 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 123 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 123 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 123 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 123 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ shared 123 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 1 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 1 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 1 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 1 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 1 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 1 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 17 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 17 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 17 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 17 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 17 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 17 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 123 stop UPQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 123 stop UQP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 123 stop PUQ
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 123 stop PQU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 123 stop QUP
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+UPQ silent 123 stop QPU
+PPQ PPQ PPQ 1 0 ok ok ok ok 4 4 ok ok ok
+PQU distinct 1 stop UPQ
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 1 stop UQP
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 1 stop PUQ
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 1 stop PQU
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 1 stop QUP
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 1 stop QPU
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 17 stop UPQ
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 17 stop UQP
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 17 stop PUQ
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 17 stop PQU
+QQU QQU QQU 0 1 ok ok ok ok 4 4 ok ok ok
+PQU distinct 17 stop QUP
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352929.bcm11/source/rust/pbs/plane_initial.py", line 143, in <module>
+    result = measure(*case, history, declaration, join)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352929.bcm11/source/rust/pbs/plane_initial.py", line 89, in measure
+    result = run(44, folder.name, seed, (folder, lift))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352929.bcm11/source/rust/pbs/explicit_rates.py", line 238, in run
+    solve("s"+stage, stage, 2, 10, True)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352929.bcm11/source/rust/pbs/explicit_rates.py", line 223, in solve
+    rc = invoke(folder, tag, cmd)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352929.bcm11/source/rust/pbs/explicit_rates.py", line 78, in invoke
+    return subprocess.run(args, cwd=where, stdout=log, stderr=log, timeout=45).returncode
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/352929.bcm11/cargo/debug/nerdss-rs'), '-f', 'model.inp', '--serial-neighbors', '--until', '10', '--export-cpp', '--out', 'sone', '-a', 'middle', '-a', 'active', '--import-cpp', 'one/restart.dat', '--cpp-rng', 'one/rng_state']' timed out after 44.9999642999901 seconds
+exit=1
