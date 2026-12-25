@@ -1,0 +1,6 @@
+stage	origin	rows	ambiguous	overlap	different_before	rejected	unchanged	different_after	passed	history	frames
+9rq	cpp	256	0	6	163	156	87	18	250	207	1634
+9rq	rust	256	0	0	166	160	90	19	256	248	1664
+9rw	cpp	256	96	4	97	94	59	9	156	140	1020
+9rw	rust	256	0	0	166	160	90	19	256	248	1664
+all	all	1024	96	10	592	570	326	65	918	843	5982

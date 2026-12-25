@@ -1,0 +1,131 @@
+Testing a434f77b2f7a84b6526cc4157a971f51eb4874db
+Driver d078ec5bfdc8d06873b84892965df038c0eba1fe
+n098
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353231.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.82s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353231.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.73s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353231.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353231.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.97s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353231.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353231.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.71s
+plain 1 native 17 home ok
+plain 1 native 17 one ok
+plain 1 native 17 four ok
+plain 1 native 17 staged ok
+plain 1 native 17 tail ok
+plain 1 native 832 home ok
+plain 1 native 832 one ok
+plain 1 native 832 four ok
+plain 1 native 832 staged ok
+plain 1 native 832 tail ok
+plain 1 text 17 home ok
+plain 1 text 17 one ok
+plain 1 text 17 four ok
+plain 1 text 17 staged ok
+plain 1 text 17 tail ok
+plain 1 text 832 home ok
+plain 1 text 832 one ok
+plain 1 text 832 four ok
+plain 1 text 832 staged ok
+plain 1 text 832 tail ok
+plain 4 native 17 home ok
+plain 4 native 17 one ok
+plain 4 native 17 four ok
+plain 4 native 17 staged ok
+plain 4 native 17 tail ok
+plain 4 native 832 home ok
+plain 4 native 832 one ok
+plain 4 native 832 four ok
+plain 4 native 832 staged ok
+plain 4 native 832 tail ok
+contact 1 native 17 home ok
+contact 1 native 17 one ok
+contact 1 native 17 four ok
+contact 1 native 17 staged ok
+contact 1 native 17 tail ok
+contact 1 native 832 home ok
+contact 1 native 832 one ok
+contact 1 native 832 four ok
+contact 1 native 832 staged ok
+contact 1 native 832 tail ok
+contact 4 native 17 home ok
+contact 4 native 17 one ok
+contact 4 native 17 four ok
+contact 4 native 17 staged ok
+contact 4 native 17 tail ok
+contact 4 native 832 home ok
+contact 4 native 832 one ok
+contact 4 native 832 four ok
+contact 4 native 832 staged ok
+contact 4 native 832 tail ok
+disabled 1 native 17 home ok
+disabled 1 native 17 one ok
+disabled 1 native 17 four ok
+disabled 1 native 17 staged ok
+disabled 1 native 17 tail ok
+disabled 1 native 832 home ok
+disabled 1 native 832 one ok
+disabled 1 native 832 four ok
+disabled 1 native 832 staged ok
+disabled 1 native 832 tail ok
+disabled 4 native 17 home ok
+disabled 4 native 17 one ok
+disabled 4 native 17 four ok
+disabled 4 native 17 staged ok
+disabled 4 native 17 tail ok
+disabled 4 native 832 home ok
+disabled 4 native 832 one ok
+disabled 4 native 832 four ok
+disabled 4 native 832 staged ok
+disabled 4 native 832 tail ok
+dynamic 1 native 17 home ok
+dynamic 1 native 17 one ok
+dynamic 1 native 17 four ok
+dynamic 1 native 17 staged ok
+dynamic 1 native 17 tail ok
+dynamic 1 native 832 home ok
+dynamic 1 native 832 one ok
+dynamic 1 native 832 four ok
+dynamic 1 native 832 staged ok
+dynamic 1 native 832 tail ok
+dynamic 1 text 17 home ok
+dynamic 1 text 17 one ok
+dynamic 1 text 17 four ok
+dynamic 1 text 17 staged ok
+dynamic 1 text 17 tail ok
+dynamic 1 text 832 home ok
+dynamic 1 text 832 one ok
+dynamic 1 text 832 four ok
+dynamic 1 text 832 staged ok
+dynamic 1 text 832 tail ok
+dynamic 4 native 17 home ok
+dynamic 4 native 17 one ok
+dynamic 4 native 17 four ok
+dynamic 4 native 17 staged ok
+dynamic 4 native 17 tail ok
+dynamic 4 native 832 home ok
+dynamic 4 native 832 one ok
+dynamic 4 native 832 four ok
+dynamic 4 native 832 staged ok
+dynamic 4 native 832 tail ok
+dynamic 4 text 17 home ok
+dynamic 4 text 17 one ok
+dynamic 4 text 17 four ok
+dynamic 4 text 17 staged ok
+dynamic 4 text 17 tail ok
+dynamic 4 text 832 home ok
+dynamic 4 text 832 one ok
+dynamic 4 text 832 four ok
+dynamic 4 text 832 staged ok
+dynamic 4 text 832 tail ok
+exit=0

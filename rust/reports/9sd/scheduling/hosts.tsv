@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+353222	box	maggard	n100	186	select=1:ncpus=4:mpiprocs=4:mem=8gb
+353231	sphere	maggard	n098	182	select=1:ncpus=4:mpiprocs=4:mem=8gb

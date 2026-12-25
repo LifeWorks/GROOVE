@@ -1,0 +1,49 @@
+Testing fb8cc61cd59f6414a753d693b56b6892c4dbd545
+Driver 2815910b7115e31a8951c8b6596ae6057c4c373d
+n100
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353040.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.04s
+9rq 32 rows 0 failed
+{'stage': '9rq', 'case': 'box-before-1', 'origin': 'cpp', 'step': 1, 'delay': 0, 'reads': 1, 'first_order': 'ad414f43df35645833907faaba60f7a37e09f65a634e3155f170e8a52de9f9a3', 'histories': 1, 'restored_order': '22f2ea7236ab286fee65fe10bf12e4b19fc3ea814bd37de90a954dcd5a74afe9', 'order': 0, 'reason': 'nerdss-rs: C++ site partner or rule index mismatch'}
+9rq 64 rows 30 failed
+9rq 96 rows 60 failed
+{'stage': '9rq', 'case': 'box-last-2', 'origin': 'cpp', 'step': 4, 'delay': 2, 'reads': 1, 'first_order': 'fc977e17134b6f7fffe82f3cac457a8bd062810c2279ff7b59d2fad198dc756d', 'histories': 1, 'restored_order': '8168741961518e1fff26164732c82a649329316bef4d5b1efdd8429757cb2c7b', 'order': 0, 'same_first': 1, 'same_second': 1, 'same_end': 1, 'final_sha256': '972e22bd67a0f587f78cdec851fb0c4f26701a8788c56287760985697ff6ce88', 'rng_sha256': '5c9d9a336af6376a928a52d2fb2a6fce7612109f46e4ff135d7fda7fcba3315c'}
+9rq 128 rows 65 failed
+9rq 160 rows 97 failed
+{'stage': '9rq', 'case': 'box-middle-1', 'origin': 'cpp', 'step': 1, 'delay': 0, 'reads': 1, 'first_order': 'd5f19657315ee1650f10319501170049926cdf0c649065af1f0e52481c75a40a', 'histories': 0, 'restored_order': '86d00c46911f4409cd3f8b83b7475c4c054b0c75e3facc6584f7f5839be6c5ba', 'order': 0, 'reason': 'nerdss-rs: expected 2 0 0 2 -1, found 2 0 0 1 -1'}
+9rq 192 rows 129 failed
+{'stage': '9rq', 'case': 'box-oneway-1', 'origin': 'cpp', 'step': 1, 'delay': 0, 'reads': 1, 'first_order': '28bc2bad82501067fb8b9b5d727abc280ba2f7a91446bba16a9f0cce4254bdc6', 'histories': 1, 'restored_order': 'a1e48afb3f09841153e0f55c75d210871400952773747e5c4e3211e292598474', 'order': 0, 'reason': 'nerdss-rs: expected 1 2 -1, found 1 1 -1'}
+9rq 224 rows 161 failed
+9rq 256 rows 163 failed
+9rq 288 rows 163 failed
+9rq 320 rows 195 failed
+9rq 352 rows 227 failed
+9rq 384 rows 228 failed
+9rq 416 rows 260 failed
+9rq 448 rows 292 failed
+9rq 480 rows 324 failed
+9rq 512 rows 329 failed
+9rw 544 rows 329 failed
+9rw 576 rows 359 failed
+9rw 608 rows 375 failed
+9rw 640 rows 377 failed
+9rw 672 rows 409 failed
+9rw 704 rows 425 failed
+9rw 736 rows 457 failed
+9rw 768 rows 459 failed
+9rw 800 rows 459 failed
+9rw 832 rows 491 failed
+9rw 864 rows 507 failed
+9rw 896 rows 507 failed
+9rw 928 rows 539 failed
+9rw 960 rows 555 failed
+9rw 992 rows 587 failed
+9rw 1024 rows 592 failed
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353040.bcm11/source/rust/pbs/point_mixed_stages.py", line 128, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353040.bcm11/source/rust/pbs/point_mixed_stages.py", line 124, in main
+    assert n==1024 and not failed, (n,failed)
+AssertionError: (1024, Counter({'nerdss-rs: C++ site partner or rule index mismatch': 346, 'nerdss-rs: expected 1 2 -1, found 1 1 -1': 128, 'nerdss-rs: expected 2 0 0 2 -1, found 2 0 0 1 -1': 96, 'records differ': 22}))
+exit=1

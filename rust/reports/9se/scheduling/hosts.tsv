@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+353335	fields	capybara	n049	124	select=1:ncpus=2:mem=5gb
+353396	slots	maggard	n100	184	select=1:ncpus=2:mem=5gb

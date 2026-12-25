@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+353222	box	maggard	rust/pbs/rank_edits.pbs	REVISION=a434f77b2f7a84b6526cc4157a971f51eb4874db,DRIVER=d078ec5bfdc8d06873b84892965df038c0eba1fe,SPHERE=0
+353231	sphere	maggard	rust/pbs/rank_edits.pbs	REVISION=a434f77b2f7a84b6526cc4157a971f51eb4874db,DRIVER=d078ec5bfdc8d06873b84892965df038c0eba1fe,SPHERE=1

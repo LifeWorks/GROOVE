@@ -1,0 +1,39 @@
+Testing a434f77b2f7a84b6526cc4157a971f51eb4874db
+Driver 894521053007f1041d14580cc21c0d32c1427ce5
+gpu015
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/353421.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.13s
+9rq 32 rows 0 failed
+9rq 64 rows 0 failed
+9rq 96 rows 0 failed
+9rq 128 rows 0 failed
+9rq 160 rows 0 failed
+9rq 192 rows 0 failed
+9rq 224 rows 0 failed
+9rq 256 rows 0 failed
+9rq 288 rows 0 failed
+9rq 320 rows 0 failed
+9rq 352 rows 0 failed
+9rq 384 rows 0 failed
+9rq 416 rows 0 failed
+9rq 448 rows 0 failed
+9rq 480 rows 0 failed
+9rq 512 rows 0 failed
+9rw 544 rows 0 failed
+9rw 576 rows 0 failed
+9rw 608 rows 0 failed
+9rw 640 rows 0 failed
+9rw 672 rows 0 failed
+9rw 704 rows 0 failed
+9rw 736 rows 0 failed
+9rw 768 rows 0 failed
+9rw 800 rows 0 failed
+9rw 832 rows 0 failed
+9rw 864 rows 0 failed
+9rw 896 rows 0 failed
+9rw 928 rows 0 failed
+9rw 960 rows 0 failed
+9rw 992 rows 0 failed
+9rw 1024 rows 0 failed
+exit=0

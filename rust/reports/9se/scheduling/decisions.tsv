@@ -1,0 +1,11 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+353335	fields	capybara	1	capybara	4	500	512	0	6	resource-match
+353335	fields	capybara	1	zeke	1	186	192	0	2	resource-match
+353335	fields	capybara	1	maggard	4	742	768	0	8	resource-match
+353335	fields	capybara	1	craven	3	320	384	0	1	resource-match
+353335	fields	capybara	1	kevlishvili	0	0	96	9	12	insufficient
+353396	slots	maggard	1	maggard	4	750	768	0	6	resource-match
+353396	slots	maggard	1	capybara	4	500	512	0	6	resource-match
+353396	slots	maggard	1	zeke	1	186	192	0	2	resource-match
+353396	slots	maggard	1	craven	3	320	384	0	1	resource-match
+353396	slots	maggard	1	kevlishvili	0	0	96	10	12	insufficient

@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+353040	before	maggard	rust/pbs/point_mixed_stages.pbs	REVISION=fb8cc61cd59f6414a753d693b56b6892c4dbd545,DRIVER=2815910b7115e31a8951c8b6596ae6057c4c373d
+353199	after	zeke	rust/pbs/point_mixed_stages.pbs	REVISION=a434f77b2f7a84b6526cc4157a971f51eb4874db,DRIVER=2815910b7115e31a8951c8b6596ae6057c4c373d
+353200	space	capybara	rust/pbs/space.pbs	REVISION=a434f77b2f7a84b6526cc4157a971f51eb4874db
+353201	serial	maggard	rust/pbs/serial_ci.pbs	REVISION=a434f77b2f7a84b6526cc4157a971f51eb4874db
+353202	functional	zeke	rust/pbs/functional.pbs	REVISION=a434f77b2f7a84b6526cc4157a971f51eb4874db
