@@ -288,7 +288,7 @@ impl<'a> Dynamics<'a> {
         team: &mut dyn Exchange,
         first: Option<origin::Prepared>,
     ) -> Result<Self> {
-        if model.before_rates.is_some() || model.before_add.is_some() {
+        if first.is_none() && (model.before_rates.is_some() || model.before_add.is_some()) {
             return Err("distributed rate and population edits require a restart".into());
         }
         let rules = Self::validate(model)?;

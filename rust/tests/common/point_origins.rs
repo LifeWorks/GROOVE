@@ -256,19 +256,128 @@ fn point_origin_requires_an_explicit_new_seed_and_one_source() {
     }
 }
 
-#[test]
-fn point_import_keeps_its_own_option_rules() {
-    let dir = Temp::case("pair");
-    let schedule = dir.0.join("schedule");
-    fs::write(&schedule, "start parameters\nnItr = 21\nend parameters\n").unwrap();
-    for extra in [
-        ["-a".into(), schedule.display().to_string()],
-        ["--cpp-stage".into(), "0".into()],
-    ] {
-        for result in run_import_with(&dir, "unused", 2, "--import-cpp", "absent", &extra) {
-            assert!(result.unwrap_err().contains("point origins"));
+fn point_origin_edits(
+    dir: &Temp,
+    option: &str,
+    saved: &str,
+    count: usize,
+    files: &[&str],
+    cut: u64,
+) {
+    let run = |label: &str, ranks, option: &str, path: &str, edits: &[&str], end: u64| {
+        let name = format!("{}-{count}-{label}", saved.replace('/', "-"));
+        let mut args = vec!["--until".into(), end.to_string()];
+        if option == "--import-cpp" && count > 0 {
+            args.extend(["--cpp-stage".into(), count.to_string()]);
+        }
+        for file in edits {
+            args.extend(["-a".into(), dir.0.join(file).display().to_string()]);
+        }
+        for result in run_import_with(dir, &name, ranks, option, path, &args) {
+            result.unwrap();
+        }
+        format!("{name}/restart-{end}")
+    };
+    let home = run("home", 1, option, saved, &files[..count], cut);
+    let staged = run("staged", 4, "-r", &format!("{home}/manifest"), files, cut);
+    let direct = run("direct", 4, option, saved, files, cut);
+    let full = run("full", 2, option, saved, files, 5);
+    let tail = run("tail", 2, "-r", &format!("{direct}/manifest"), files, 5);
+    for (a, b) in [(staged, direct), (full, tail)] {
+        for entry in fs::read_dir(dir.0.join(&a)).unwrap() {
+            let file = entry.unwrap().file_name();
+            assert_eq!(
+                fs::read(dir.0.join(&a).join(&file)).unwrap(),
+                fs::read(dir.0.join(&b).join(&file)).unwrap(),
+                "{a} {b} {file:?}"
+            );
         }
     }
+}
+
+#[test]
+fn point_rates_and_additions_can_start_from_each_serial_prefix() {
+    let dir = Temp::case("pair");
+    fs::copy("tests/fixtures/rate_restart/pair-history.inp", dir.input()).unwrap();
+    fs::copy(
+        "tests/fixtures/rate_restart/pair-history.add",
+        dir.0.join("rate"),
+    )
+    .unwrap();
+    let template = fs::read_to_string(dir.0.join("R.mol")).unwrap();
+    let rule = fs::read_to_string(dir.input()).unwrap();
+    for kind in ["C", "D"] {
+        fs::write(
+            dir.0.join(format!("{kind}.mol")),
+            template.replace("Name    = R", &format!("Name    = {kind}")),
+        )
+        .unwrap();
+        let row = rule
+            .split_once("start reactions")
+            .unwrap()
+            .1
+            .replace("R(", &format!("{kind}("));
+        fs::write(
+            dir.0.join(kind),
+            format!("start molecules\n{kind} : 3\nend molecules\nstart reactions{row}"),
+        )
+        .unwrap();
+    }
+    let files = ["rate", "C", "D"];
+    let paths = files.map(|s| dir.0.join(s));
+    let base = Model::load(dir.input()).unwrap();
+    let mut original =
+        Simulation::with_coordinates(&base, 123, "tests/fixtures/pair/contact.txt").unwrap();
+    original.run_to_with_cpp(1, dir.0.join("start")).unwrap();
+    for count in 0..=files.len() {
+        let model = Model::load_with_additions(dir.input(), &paths[..count]).unwrap();
+        let mut state = Simulation::restore(&model, dir.0.join("start/restart.rsdat")).unwrap();
+        let name = format!("prefix-{count}");
+        state.run_to_with_cpp(1, dir.0.join(&name)).unwrap();
+        for (mode, file) in [
+            ("--import-native", "restart.rsdat"),
+            ("--import-cpp", "restart.dat"),
+        ] {
+            point_origin_edits(&dir, mode, &format!("{name}/{file}"), count, &files, 1);
+        }
+    }
+    let errors = run_import_with(
+        &dir,
+        "invalid",
+        2,
+        "--import-cpp",
+        "start/restart.dat",
+        &["--cpp-stage".into(), "1".into()],
+    );
+    assert!(errors.iter().all(Result::is_err));
+    assert!(errors[0].as_ref().unwrap_err().contains("--cpp-stage"));
+}
+
+#[test]
+fn point_import_retains_fixed_batch_ids_between_parent_driven_births() {
+    let dir = super::population_case("B:1\nD:1\nE:1","B(x) + D(x) <-> B(x!1).D(x!1)\nonRate3Dka=1e7\noffRatekb=0\nsigma=1\nobserveLabel=pairs\nB(x!*).D(x!*) -> B(x!*).D(x!*) + E(x)\nrate=1e10\ncreationRadius=1.75\nE(x) -> NULL\nrate=1e10");
+    for name in ["D", "E", "F", "G"] {
+        super::added_template(&dir, name);
+    }
+    for (name, n) in [("F", 3), ("G", 2)] {
+        fs::write(dir.0.join(name),format!("start molecules\n{name}:{n}\nend molecules\nstart reactions\n{name}(x) + E(x) <-> {name}(x!1).E(x!1)\nonRate3Dka=100\noffRatekb=1e6\nsigma=1.4\nend reactions\n")).unwrap();
+    }
+    let coords = dir.0.join("positions");
+    fs::write(&coords,"ATOM      1 COM    B     1      -0.500   0.000   0.000\nATOM      2 COM    D     2       0.500   0.000   0.000\nATOM      3 COM    E     3       7.000   0.000   0.000\n").unwrap();
+    let base = Model::load(dir.input()).unwrap();
+    let mut parent = Simulation::with_coordinates(&base, 123, coords).unwrap();
+    parent.run_to(2, dir.0.join("parent")).unwrap();
+    let first = Model::load_with_add(dir.input(), dir.0.join("F")).unwrap();
+    let mut mid = Simulation::restore(&first, dir.0.join("parent/restart.rsdat")).unwrap();
+    mid.run_to(4, dir.0.join("mid")).unwrap();
+    point_origin_edits(
+        &dir,
+        "--import-native",
+        "mid/restart.rsdat",
+        1,
+        &["F", "G"],
+        4,
+    );
 }
 
 pub(super) fn run_import(

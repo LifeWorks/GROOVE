@@ -44,7 +44,7 @@ impl<'a> Simulation<'a> {
     // Every encounter was computed in the same iteration. Axial and
     // planar encounters have no stored 3D kernel, so use their probability
     // to identify the rates needed to reconstruct the next survival weight.
-    fn history_matches(&self, rules: &crate::reaction::PairRules) -> bool {
+    pub(crate) fn history_matches(&self, rules: &crate::reaction::PairRules) -> bool {
         let switches = rules.contact_switches();
         self.history.iter().all(|(&(a, b), event)| {
             let (p, q) = (&self.particles[self.slot(a)], &self.particles[self.slot(b)]);
@@ -682,10 +682,13 @@ impl<'a> Simulation<'a> {
     // placement stream, so the serial decoder must not append them here.
     pub(crate) fn restore_rigid_origin(model: &'a Model, path: &Path) -> Result<Self> {
         let text = read(path)?;
-        let (_, body) = text.split_once('\n').ok_or("missing checkpoint header")?;
-        let saved = Tokens(body.split_whitespace()).get::<u64>()?;
-        let (writer, _) = model.rigid_prefix(saved)?;
+        let (writer, _) = model.rigid_prefix(Self::native_writer(&text)?)?;
         Self::decode(writer, &text)
+    }
+
+    pub(crate) fn native_writer(text: &str) -> Result<u64> {
+        let (_, body) = text.split_once('\n').ok_or("missing checkpoint header")?;
+        Tokens(body.split_whitespace()).get()
     }
 
     pub(crate) fn decode(model: &'a Model, text: &str) -> Result<Self> {

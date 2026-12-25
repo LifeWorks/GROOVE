@@ -8,6 +8,9 @@ use crate::simulation::population::{apply_observations, Observations};
 pub(super) struct Prepared {
     pub(super) packets: Vec<Vec<u8>>,
     pub(super) switches: Observations,
+    writer: u64,
+    history: u64,
+    additions: Vec<u64>,
 }
 
 impl Prepared {
@@ -17,13 +20,43 @@ impl Prepared {
         ranks: usize,
         source: &Simulation<'_>,
     ) -> Result<Self> {
+        let writer = source.model.fingerprint;
+        let (model, pending) = Dynamics::point_stages(model, writer)
+            .map_err(|_| "incompatible distributed point origin")?;
         let rules = Dynamics::validate(model)?;
+        let saved = Rates::current(model).prefix(writer, false)?;
+        let history = if saved.rules.is_some_and(|r| !source.history_matches(r.0)) {
+            let prior = saved
+                .previous
+                .into_iter()
+                .flat_map(crate::input::PreviousRates::iter)
+                .find(|p| source.history_matches(&p.rules))
+                .ok_or("unknown point origin rate history")?;
+            saved.prefix(prior.fingerprint, true)?
+        } else {
+            saved
+        };
         let grid = Grid::new(model.size, shape)?;
-        let ranges = continuation::Ranges::read(model, &[], false)?;
+        // Every added kind has fixed members. Births between additions
+        // can leave gaps, so recover the actual first ID of each batch.
+        let mut additions = Vec::new();
+        for parent in
+            std::iter::successors(model.before_add.as_deref(), |p| p.before_add.as_deref())
+        {
+            let first = source
+                .particles
+                .iter()
+                .find(|p| p.kind == parent.templates.len())
+                .ok_or("missing added point kind at origin")?;
+            additions.push(first.id.0);
+        }
+        additions.reverse();
+        let gaps =
+            rules.is_some_and(|r| !r.0.population.births.is_empty()) && source.iteration != 0;
+        let ranges = continuation::Ranges::read(model, &additions, gaps)?;
         let variable = Population::start(model).is_some();
         let live = source.population() as u64;
         if grid.ranks != ranks
-            || source.model.fingerprint != model.fingerprint
             || source.iteration > model.last_iteration()
             || source.next_id < ranges.end()
             || live > source.next_id
@@ -36,8 +69,8 @@ impl Prepared {
         {
             return Err("incompatible distributed point origin".into());
         }
-        if let Some(rules) = rules {
-            source.validate_point_history(rules.0)?;
+        if let Some(saved) = saved.rules {
+            source.validate_point_history(saved.0)?;
         } else if !source.complexes.groups.is_empty() || !source.history.is_empty() {
             return Err("a fixed link cannot become a dynamic point bond".into());
         }
@@ -88,7 +121,7 @@ impl Prepared {
                     .collect();
             }
             group.validate_dimer(rules)?;
-            if let Some(rules) = rules {
+            if let Some(rules) = history.rules {
                 let keys = (p.id, ParticleId(0))..=(p.id, ParticleId(u64::MAX));
                 for (&(_, peer), &event) in source.history.range(keys) {
                     let q = &source.particles[source.slot(peer)];
@@ -105,20 +138,29 @@ impl Prepared {
                     };
                     // A successful switch can change the active rate. Use
                     // the old channel for this survival, as in a shard.
-                    if Rates::current(model).encounter(
-                        group.key(0),
-                        (q.kind, prior.peer_state),
-                        prior,
-                    )? != event
-                    {
+                    let a = group.key(0);
+                    let b = (q.kind, prior.peer_state);
+                    if history.encounter(a, b, prior)? != event {
                         return Err("incompatible serial encounter at point origin".into());
                     }
-                    group.history.insert(peer.0, prior);
+                    if model.retained_channel(Some(writer), a, b)
+                        && pending
+                            .iter()
+                            .all(|stage| stage.retained_channel(None, a, b))
+                    {
+                        group.history.insert(peer.0, prior);
+                    }
                 }
             }
             group.pack(&mut packets[grid.owner(group.anchor())]);
         }
-        Ok(Self { packets, switches })
+        Ok(Self {
+            packets,
+            switches,
+            writer,
+            history: history.fingerprint,
+            additions,
+        })
     }
 }
 
@@ -127,7 +169,9 @@ impl<'a> Dynamics<'a> {
     /// the only source. The seed starts new streams keyed by absolute
     /// iteration and particle ID. Preserve the live count and next unused
     /// ID even when removals left holes. The serial MT cursor and removal
-    /// pool order do not drive the new streams. Use resume for a manifest.
+    /// pool order do not drive the new streams. A declared earlier
+    /// writer can supply the origin. As with a manifest, remaining
+    /// additions run on the receiving domains.
     pub fn from_simulation(
         model: &'a Model,
         shape: [usize; 3],
@@ -147,7 +191,8 @@ impl<'a> Dynamics<'a> {
             _ => Ok(Prepared::default()),
         };
         let signature = crate::checksum(&settings);
-        let mut local = Vec::new();
+        let edited = model.before_add.is_some() || model.before_rates.is_some();
+        let mut local = if edited { b"NRPO\x01".to_vec() } else { vec![] };
         put(&mut local, signature);
         put(
             &mut local,
@@ -159,6 +204,15 @@ impl<'a> Dynamics<'a> {
         );
         put(&mut local, first.map_or(0, |s| s.next_id));
         put(&mut local, first.map_or(0, |s| s.population() as u64));
+        if edited && team.rank() == 0 {
+            if let Ok(origin) = &prepared {
+                put(&mut local, origin.writer);
+                put(&mut local, origin.history);
+                for &id in &origin.additions {
+                    put(&mut local, id);
+                }
+            }
+        }
         let all = team.gather(&local)?;
         if all.is_empty() || all.len() != team.size() {
             return Err("missing distributed point origin".into());
@@ -166,9 +220,19 @@ impl<'a> Dynamics<'a> {
         let mut step = 0;
         let mut next = 0;
         let mut live = 0;
+        let mut metadata = &[][..];
         for (rank, packet) in all.iter().enumerate() {
-            let mut bytes = &packet[..];
-            if packet.len() != local.len() || take(&mut bytes)? != signature {
+            let mut bytes = if edited {
+                packet
+                    .strip_prefix(b"NRPO\x01")
+                    .ok_or("inconsistent distributed point origin")?
+            } else {
+                packet.as_slice()
+            };
+            if bytes.len() < 32
+                || (bytes.len() != 32 && (!edited || rank != 0))
+                || take(&mut bytes)? != signature
+            {
                 return Err("inconsistent distributed point origin settings".into());
             }
             let time = take(&mut bytes)?;
@@ -181,14 +245,38 @@ impl<'a> Dynamics<'a> {
                 step = time;
                 next = take(&mut bytes)?;
                 live = take(&mut bytes)?;
+                metadata = bytes;
             }
         }
-        let mut result = Self::initialize(model, seed, None, shape, team, Some(prepared?))?;
+        let writer = if edited {
+            take(&mut metadata)?
+        } else {
+            model.fingerprint
+        };
+        let (base, pending) = Self::point_stages(model, writer)?;
+        let saved = Rates::current(base).prefix(writer, false)?;
+        let history_rates = if edited {
+            saved.prefix(take(&mut metadata)?, true)?
+        } else {
+            saved
+        };
+        let mut additions = Vec::new();
+        let mut prefix = base.before_add.as_deref();
+        while let Some(parent) = prefix {
+            additions.push(take(&mut metadata)?);
+            prefix = parent.before_add.as_deref();
+        }
+        if !metadata.is_empty() {
+            return Err("unexpected distributed point origin metadata".into());
+        }
+        let mut result = Self::initialize(base, seed, None, shape, team, Some(prepared?))?;
+        result.history_rates = history_rates;
+        result.additions = additions;
         result.step = step;
         if let Some(pop) = &mut result.population {
             pop.next = next;
             pop.live = live;
         }
-        Ok(result)
+        result.apply_stages(team, pending)
     }
 }

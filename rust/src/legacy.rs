@@ -403,14 +403,8 @@ impl<'a> Simulation<'a> {
         Self::read_serial(model, &read(path)?, rng, writer, mode)
     }
 
-    pub(crate) fn import_point_origin(model: &'a Model, path: &Path, seed: u32) -> Result<Self> {
-        Self::read_serial(
-            model,
-            &read(path)?,
-            Rng::new(seed),
-            None,
-            ImportMode::PointOrigin,
-        )
+    pub(crate) fn import_point_origin(model: &'a Model, text: &str, seed: u32) -> Result<Self> {
+        Self::read_serial(model, text, Rng::new(seed), None, ImportMode::PointOrigin)
     }
 
     fn read_bulk_parent(
@@ -482,6 +476,9 @@ impl<'a> Simulation<'a> {
             return Err("--cpp-stage disagrees with BR1 writer".into());
         }
         let writer = requested.or(marked);
+        if mode == ImportMode::PointOrigin && types != model.templates.len() {
+            return Err("serial point types disagree with --cpp-stage".into());
+        }
         let earlier = writer.map_or(types < model.templates.len(), |id| id != model.fingerprint);
         if (model.rod_assembly() || model.implicit.is_some()) && earlier {
             let parent = model

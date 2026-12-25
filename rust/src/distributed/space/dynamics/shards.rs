@@ -163,6 +163,15 @@ impl<'a> Dynamics<'a> {
             .nth(1)
             .and_then(|s| s.parse::<u64>().ok())
             .ok_or("expected distributed checkpoint manifest")?;
+        let (base, stages) = Self::point_stages(model, fingerprint)?;
+        let run = Self::read_shards(base, &stages, path, &text, shape, team)?;
+        run.apply_stages(team, stages)
+    }
+
+    pub(super) fn point_stages(
+        model: &'a Model,
+        fingerprint: u64,
+    ) -> Result<(&'a Model, Vec<&'a Model>)> {
         // The writer may have fewer templates, columns and site states.
         // Decode that stage first. Then place the requested blocks in order.
         let mut stages = Vec::new();
@@ -174,14 +183,22 @@ impl<'a> Dynamics<'a> {
             stages.push(base);
             base = parent;
         }
-        let mut run = Self::read_shards(base, &stages, path, &text, shape, team)?;
+        Rates::current(base).prefix(fingerprint, false)?;
+        Ok((base, stages))
+    }
+
+    pub(super) fn apply_stages(
+        mut self,
+        team: &mut dyn Exchange,
+        stages: Vec<&'a Model>,
+    ) -> Result<Self> {
         for stage in stages.into_iter().rev() {
-            if run.step > stage.last_iteration() {
+            if self.step > stage.last_iteration() {
                 return Err("add duration precedes checkpoint".into());
             }
-            run = run.extend(stage, team)?;
+            self = self.extend(stage, team)?;
         }
-        Ok(run)
+        Ok(self)
     }
 
     fn read_shards(

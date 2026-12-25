@@ -1229,6 +1229,68 @@ impl Model {
         Ok(model)
     }
 
+    // Point rate changes store only their earlier rule tables. Recompile
+    // the writer on rank zero when a serial origin precedes later edits.
+    // Reconstructed history tables never identify a saved model.
+    pub(crate) fn point_writer(
+        &self,
+        path: &Path,
+        additions: &[impl AsRef<Path>],
+        native: Option<u64>,
+        stage: Option<usize>,
+    ) -> Result<Option<Self>> {
+        let mut versions = Vec::new();
+        for model in std::iter::successors(Some(self), |m| m.before_add.as_deref()) {
+            versions.push(model.fingerprint);
+            versions.extend(
+                model
+                    .before_rates
+                    .as_deref()
+                    .into_iter()
+                    .flat_map(PreviousRates::iter)
+                    .filter(|r| !r.history_only)
+                    .map(|r| r.fingerprint),
+            );
+        }
+        versions.reverse();
+        let last = versions.len() - 1;
+        let position = if let Some(writer) = native {
+            versions
+                .iter()
+                .position(|&v| v == writer)
+                .ok_or("checkpoint input mismatch")?
+        } else {
+            stage.unwrap_or(0)
+        };
+        if position > last {
+            return Err(format!("--cpp-stage must be in 0..={last}"));
+        }
+        if position == last {
+            return Ok(None);
+        }
+        // Include schedule-only files until the first unconsumed edit.
+        let mut count = 0;
+        let mut files = 0;
+        for file in additions {
+            let doc = Document::parse_add(&read(file.as_ref())?)?;
+            if !doc.molecules.is_empty() || !doc.reactions.is_empty() {
+                if count == position {
+                    break;
+                }
+                count += 1;
+            }
+            files += 1;
+        }
+        let mut writer = Self::load_with_additions(path, &additions[..files])?;
+        if self.independent_fibers && writer.has_axial_rule() {
+            writer = writer.with_independent_fibers()?;
+        }
+        if writer.fingerprint != versions[position] {
+            return Err("point origin declaration mismatch".into());
+        }
+        Ok(Some(writer))
+    }
+
     /// Apply a schedule, replace reversible point or rigid-body rates
     /// or add centered points, soluble bodies, compartment residents or transfer
     /// pairs, explicit plane catalysts or surface rods.
