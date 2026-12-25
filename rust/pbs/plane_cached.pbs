@@ -31,11 +31,23 @@ git archive "$driver" rust/pbs/plane_cached.{pbs,py} rust/pbs/plane_lookup.cpp \
     rust/pbs/{point_inputs,site_switch,plane_sample,plane_replay}.py rust/tests/fixtures/{pair,rate_restart} \
     rust/reports/9fp/{rate_988,prefixes,timeouts,comparison}.tsv rust/reports/9hb/high.tsv \
     rust/reports/9hs/335805-rows.tsv rust/reports/9jo/protocol.md |tar -xf - -C "$run/source"
+case ${FULL_RETURNS:-0} in
+    0) ;;
+    1)
+        git archive "$driver" rust/pbs/plane_full_returns.py rust/reports/9tr/protocol.md \
+            rust/reports/9sh/{rows,parents,requests}.tsv \
+            rust/reports/9jq/terminal/{integrals.tsv,returns.tsv,completed.zip} |tar -xf - -C "$run/source"
+        ;;
+    *) exit 2 ;;
+esac
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 echo "a86d140b8261667bd1ee89ed72402481780befdbba1725419e3413687981bf82  rust/reports/9fp/rate_988.tsv" |sha256sum -c -
 echo "8e592fcb9555dfe4a1f579102b3f7d04205e020a83d622e3a36bac8d49498d3e  rust/reports/9hs/335805-rows.tsv" |sha256sum -c -
 python3 -B rust/pbs/plane_cached.py build
+if [[ ${FULL_RETURNS:-0} == 1 ]]; then
+    python3 -B rust/pbs/plane_full_returns.py extend
+fi
 (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
 for obj in integrator survival_function calc_pirr; do
     cmp "$ref/reference/obj/reactions/$obj.o" "$run/reference/obj/reactions/$obj.o"
@@ -44,6 +56,9 @@ cp "$run/reference/bin/nerdss" "$run/lookup"
 sha256sum "$run/reference/src/reactions/"{create_survMatrix,get_prevSurv}.cpp "$run/lookup" "$run/rows.tsv"
 cargo build -j2 --offline --locked --bin nerdss-rs
 python3 -Bu rust/pbs/plane_cached.py test
+if [[ ${FULL_RETURNS:-0} == 1 ]]; then
+    python3 -B rust/pbs/plane_full_returns.py check
+fi
 sha256sum --check --quiet "$run/manifest.sha256"
 trap - EXIT
 echo "exit=0"
