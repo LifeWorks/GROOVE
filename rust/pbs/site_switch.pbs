@@ -111,6 +111,12 @@ case "${SUITE:-sites}" in
             rust/tests/fixtures/state_plane
             sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol})
         if [[ ${SERIES_TRACE:-0} == 1 ]]; then inputs+=(rust/reports/9ng/protocol.md); fi;;
+    series_reopen)
+        [[ $PLANE_EDIT == stop ]]
+        driver=series_reopen
+        inputs=(rust/pbs/{explicit_rates,plane_series,series_reopen}.py rust/reports/9ni/protocol.md
+            rust/tests/fixtures/state_plane
+            sample_inputs/enzyme/{parms_clat_enzyme.inp,pip2.mol,ap2.mol,clat.mol,syn.mol});;
     plane_series)
         driver=plane_series
         inputs=(rust/pbs/{explicit_rates,plane_series}.py rust/reports/9mz/protocol.md

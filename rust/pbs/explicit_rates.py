@@ -152,7 +152,10 @@ def compare(a, b, keys=outputs):
     return next((k for k in keys if (a/k).read_bytes() != (b/k).read_bytes()), "ok")
 
 
-def returned(folder, source, step, seed):
+def returned(folder, source, step, seed, begin=1):
+    """Compare the original program with a direct continuation starting at begin."""
+    assert 1 <= begin <= step <= 10
+    offset = step-begin+1
     back = folder / ("back" + str(step))
     back.mkdir()
     for file in ("restart.dat", "rng_state"):
@@ -173,17 +176,17 @@ def returned(folder, source, step, seed):
         if key == "copy_numbers_time.dat":
             if cpp_rows[:1] != saved[:1]:
                 return "header"
-            expected = saved[step:]
+            expected = saved[offset:]
             cpp_rows = cpp_rows[1:]
         else:
-            expected = saved[step+1:]
+            expected = saved[offset+1:]
         if cpp_rows not in (expected, expected + expected[-1:]):
             return key
     actual = (back/"DATA/trajectory.xyz").read_bytes().splitlines()
     series = (ref/"trajectory.xyz").read_bytes().splitlines()
     frame = int(series[0]) + 2
-    assert len(series) == frame * 10
-    expected = series[step*frame:]
+    assert len(series) == frame * (11-begin)
+    expected = series[offset*frame:]
     if actual not in (expected, expected + expected[-frame:]):
         return "trajectory"
     if (back/"DATA/final_coords.xyz").read_bytes() != (ref/"final_coords.xyz").read_bytes():
