@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349689	held	zeke	rust/pbs/regression_round.pbs	REVISION=75239556dfe547fdd66cfab013405fc993f8932e,STAGE=9qa,MODE=prepare

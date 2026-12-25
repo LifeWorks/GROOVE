@@ -1,0 +1,15 @@
+Testing 13c615e0fef8ec823041b3e134b0d48c033e1572
+Driver 13c615e0fef8ec823041b3e134b0d48c033e1572
+gpu015
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349898.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 31.82s
+mixed 10 box 40 cumulative differences 0
+mixed 10 sphere 80 cumulative differences 0
+mixed 40 box 120 cumulative differences 0
+mixed 40 sphere 160 cumulative differences 0
+plain 10 box 200 cumulative differences 0
+plain 10 sphere 240 cumulative differences 0
+plain 40 box 280 cumulative differences 0
+plain 40 sphere 320 cumulative differences 0
+exit=0

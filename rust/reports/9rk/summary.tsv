@@ -1,0 +1,5 @@
+variant	end	rows	order	coordinate	tail	restored
+mixed	10	80	9	1	8	80
+mixed	40	80	9	1	0	80
+plain	10	80	0	0	0	80
+plain	40	80	0	0	0	80

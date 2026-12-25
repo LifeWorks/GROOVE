@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+349898	order	zeke	rust/pbs/point_binding_order.pbs	REVISION=13c615e0fef8ec823041b3e134b0d48c033e1572
+349908	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=13c615e0fef8ec823041b3e134b0d48c033e1572
+349916	functional	capybara	rust/pbs/functional.pbs	REVISION=13c615e0fef8ec823041b3e134b0d48c033e1572

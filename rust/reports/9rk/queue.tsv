@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349760	order	zeke	rust/pbs/point_binding_order.pbs	REVISION=4be62d05d1962eb5b1d4d4ba314781b28ed8af45,DRIVER=cb7f0d2b36dc2afa74789eaa4bed1356ba72f712
