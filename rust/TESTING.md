@@ -7129,3 +7129,22 @@ The first job runs [three checks](reports/9lj/README.md). Compare
 directory against [9lk](reports/9lk/README.md). Keep #339 with the
 failed run. The sparse run changes the sampling interval, so compare
 its selected poses and complete transfer history to the dense run.
+
+## Spherical compartment ensemble
+
+Use a four-core node after [choosing a queue](#queue-selection).
+The solver includes the paired runner. [The protocol](reports/9ll/protocol.md)
+fixes all 22 tests and 8,192 paired seeds. PBS 347010 matches the
+three layouts and archives one copy of the shared sample.
+
+```bash
+solver=5fae5c6b4c931932abd32dad889c8b6a897ca489
+qsub -q "$Q" -v REVISION=$solver rust/pbs/domain_transfer.pbs
+```
+
+To recompute only the intervals from Git, run this command on a
+compute node from the repository root.
+
+```bash
+python3 -B rust/reports/9ll/compare.py rust/reports/9ll/metrics.tsv.gz | diff -u rust/reports/9ll/intervals.tsv -
+```

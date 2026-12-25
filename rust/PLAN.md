@@ -300,6 +300,12 @@ Use driver `f99b7c39` for #339. Include both tables and the sparse
 postprocessing checks. Extend P11 with a separate prespecified
 comparison against serial Rust. The 9lf solver stays pinned.
 
+[9ll](reports/9ll/README.md) fixes 8,192 paired seeds at
+`a252a9e0`. PBS 347010 on `5fae5c6b` passes all 22 compartment
+residence, passage and displacement intervals. Include both the
+unchanged per-seed data and the interval table in the next round.
+Retain the historical P11 protocols and their decisions independently.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

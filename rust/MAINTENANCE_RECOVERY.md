@@ -442,6 +442,13 @@ python3 -B rust/tools/round_review.py 9lf --ledger --partial
 包含修正驱动和离线核对命令。346964 已审查 9lf 首批 63 个终态，
 接续时以最新台账为准，继续补齐 408 项。另行预登记 P11 隔室比较。
 
+[9ll 隔室统计](reports/9ll/README.md) 由 347010 在
+`5fae5c6b4c931932abd32dad889c8b6a897ca489` 完成。三个布局各
+8,192 个种子，22 项通过。[复核命令](TESTING.md#spherical-compartment-ensemble)
+使用同一份压缩样本。下一轮保留 metrics-1.tsv、metrics-2.tsv、
+metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
+接续 P02 实时归属，继续 I04、R07 组合反应。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
