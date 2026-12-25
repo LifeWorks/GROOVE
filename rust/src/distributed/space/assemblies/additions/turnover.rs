@@ -8,7 +8,7 @@ use crate::simulation::population::apply_delta;
 impl Assemblies<'_> {
     fn retire_free(&mut self) -> u64 {
         let rules = &self.model.rules;
-        let Some(&(_, probability)) = rules.removal.first() else {
+        let Some(&(sink, probability)) = rules.removal.first() else {
             return 0;
         };
         let before = self.local.len();
@@ -17,6 +17,9 @@ impl Assemblies<'_> {
                 return true;
             }
             let body = &part.particles[0];
+            if body.kind != sink.kind {
+                return true;
+            }
             let matches = rules.body_sink.as_ref().is_none_or(|states| {
                 states
                     .iter()
@@ -34,18 +37,18 @@ impl Assemblies<'_> {
     }
 
     fn birth_trials(&self, ranks: usize, first: u64, end: u64) -> Result<Vec<Piece>> {
+        let kind = self.model.rules.sources[0].0.kind;
         let states = self
             .model
             .rules
             .body_birth
             .clone()
-            .unwrap_or_else(|| vec![0; self.model.templates[0].sites.len()]);
+            .unwrap_or_else(|| vec![0; self.model.templates[kind].sites.len()]);
         let offset = (self.rank as u64 + ranks as u64 - first % ranks as u64) % ranks as u64;
         (first.saturating_add(offset)..end)
             .step_by(ranks)
             .map(|id| {
-                // Single-type turnover has no transition matrices.
-                let body = self.draw(id, 0, &states, 0)?;
+                let body = self.draw(id, kind, &states, 0)?;
                 Ok(Piece::added(body, 0, self.step))
             })
             .collect()

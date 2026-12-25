@@ -332,18 +332,35 @@ impl<'a> Assemblies<'a> {
                 }
             }
         }
-        if self.model.bulk_population() {
-            let invalid = index
-                .iter()
-                .any(|(&id, &kind)| id >= self.next_id || kind != 0);
-            let counts = team.gather(&(index.len() as u64).to_le_bytes())?;
+        if let Some(edited) = self.model.bulk_edit_kind() {
+            let invalid = index.iter().any(|(&id, &kind)| {
+                id >= self.next_id || self.model.bulk_kind_for_id(id) != Some(kind)
+            });
+            let fixed = index.values().filter(|&&kind| kind != edited).count();
+            let mut sizes = Vec::new();
+            put(&mut sizes, index.len() as u64);
+            put(&mut sizes, fixed as u64);
+            let counts = team.gather(&sizes)?;
             let mut total = 0u64;
+            let mut partners = 0u64;
             for bytes in counts {
+                let mut row = bytes.as_slice();
                 total = total
-                    .checked_add(take(&mut bytes.as_slice())?)
+                    .checked_add(take(&mut row)?)
+                    .ok_or("rigid population too large")?;
+                partners = partners
+                    .checked_add(take(&mut row)?)
                     .ok_or("rigid population too large")?;
             }
-            if total != live || any(team, invalid)? {
+            let expected = self
+                .model
+                .templates
+                .iter()
+                .enumerate()
+                .filter(|(kind, _)| *kind != edited)
+                .map(|(_, t)| t.copies as u64)
+                .sum::<u64>();
+            if total != live || partners != expected || any(team, invalid)? {
                 return Err("incorrect live rigid population".into());
             }
             return Ok(());

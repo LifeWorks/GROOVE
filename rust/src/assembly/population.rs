@@ -113,7 +113,12 @@ impl Simulation<'_> {
         if let Some(&(pattern, probability)) = self.model.rules.removal.first() {
             let pool: Vec<_> = if let Some(states) = &self.model.rules.body_sink {
                 if self.iteration == 0 {
-                    self.sites.monomers = self.particles.iter().map(|p| p.id).collect();
+                    self.sites.monomers = self
+                        .particles
+                        .iter()
+                        .filter(|p| p.kind == pattern.kind)
+                        .map(|p| p.id)
+                        .collect();
                 }
                 self.sites
                     .monomers
@@ -121,7 +126,8 @@ impl Simulation<'_> {
                     .map(|&id| self.slot(id))
                     .filter(|&i| {
                         let p = &self.particles[i];
-                        !self.complexes.linked(p.id)
+                        p.kind == pattern.kind
+                            && !self.complexes.linked(p.id)
                             && states.iter().zip(&p.states).all(|(expected, actual)| {
                                 expected.is_none_or(|value| value == *actual)
                             })
@@ -132,7 +138,9 @@ impl Simulation<'_> {
                     .iter()
                     .enumerate()
                     .filter(|(i, p)| {
-                        (!surface || !self.sites.attached[*i]) && !self.complexes.linked(p.id)
+                        p.kind == pattern.kind
+                            && (!surface || !self.sites.attached[*i])
+                            && !self.complexes.linked(p.id)
                     })
                     .map(|(i, _)| i)
                     .collect()

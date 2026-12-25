@@ -195,7 +195,7 @@ impl Simulation<'_> {
         let count = if m.two_sources() {
             m.templates[1].copies + m.templates[2].copies
         } else if m.bulk_population() {
-            m.templates[0].copies
+            m.templates.iter().map(|t| t.copies).sum()
         } else if m.multi_anchor() {
             m.templates[1].copies
         } else {
@@ -393,7 +393,7 @@ impl Simulation<'_> {
             }
         }
         if m.rules.body_sink.is_some() && self.iteration > 0 {
-            pools[0] = self
+            pools[m.rules.removal[0].0.kind] = self
                 .sites
                 .monomers
                 .iter()

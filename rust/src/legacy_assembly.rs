@@ -361,7 +361,10 @@ fn template(
         .indices()?
         .into_iter()
         .ne(model.templates.iter().enumerate().map(|(kind, t)| {
-            if model.compartment.is_some() || (model.two_sources() && !t.implicit) {
+            if model.compartment.is_some()
+                || model.bulk_population()
+                || (model.two_sources() && !t.implicit)
+            {
                 slots.iter().filter(|s| s.kind == kind).count()
             } else if t.implicit {
                 1
@@ -424,7 +427,9 @@ fn template(
             start = 1;
             continue;
         }
-        let live = if model.changing_assembly() {
+        let live = if model.bulk_population() {
+            slots.iter().filter(|s| s.kind == kind).count()
+        } else if model.changing_assembly() {
             slots.len()
         } else {
             t.copies
@@ -438,18 +443,20 @@ fn template(
         let pool = rows.indices()?;
         let matches = if model.two_sources() {
             pool.is_empty()
-        } else if model.rules.body_sink.is_some() {
+        } else if model.rules.body_sink.is_some() && model.bulk_edit_kind() == Some(kind) {
             // Released members need not follow slot order. Validate membership
             // separately and recover the saved sampling order after RX1.
             let mut sorted = pool.clone();
             sorted.sort_unstable();
             monomers = pool;
-            sorted
-                .into_iter()
-                .eq((0..slots.len()).filter(|&i| slots[i].peers.iter().all(Option::is_none)))
+            sorted.into_iter().eq((0..slots.len())
+                .filter(|&i| slots[i].kind == kind && slots[i].peers.iter().all(Option::is_none)))
         } else if model.bulk_population() {
             pool.into_iter().eq((0..slots.len()).filter(|&i| {
-                !model.rules.removal.is_empty() && slots[i].peers.iter().all(Option::is_none)
+                !model.rules.removal.is_empty()
+                    && slots[i].kind == kind
+                    && model.bulk_edit_kind() == Some(kind)
+                    && slots[i].peers.iter().all(Option::is_none)
             }))
         } else if model.compartment.is_some() {
             initial_pools &= pool.iter().copied().eq(start..end);
@@ -563,7 +570,7 @@ fn particle(
 ) -> Result<(Particle, Slot)> {
     let [slot, empty, group, kind, cell] = rows.fields()?;
     // Transmission changes a slot's live type without changing its ID.
-    let ty = if model.compartment.is_some() || model.two_sources() {
+    let ty = if model.compartment.is_some() || model.two_sources() || model.bulk_population() {
         index(kind)?
     } else {
         initial_type
@@ -1301,8 +1308,18 @@ pub(super) fn import<'a, 'b>(
         }
         counts[1] + counts[2]
     } else if model.changing_assembly() {
-        let width = 1 + model.templates[usize::from(surface)].sites.len();
-        let n = units / width;
+        // Fixed partners can have different site counts. Only the
+        // selected body's contribution changes with the population.
+        let edited = &model.templates[model.bulk_edit_kind().unwrap_or(usize::from(surface))];
+        let width = 1 + edited.sites.len();
+        let fixed = initial - edited.copies;
+        let fixed_units = initial_units - width * edited.copies;
+        let changing_units = units
+            .checked_sub(fixed_units)
+            .ok_or("missing fixed assembly partners")?;
+        let n = fixed
+            .checked_add(changing_units / width)
+            .ok_or("invalid live assembly population")?;
         // An earlier rate stage can have grown the population even when
         // creation is off at the cut. Removal and creation need not be
         // active at the same time to hide retired IDs (#239).
@@ -1313,12 +1330,12 @@ pub(super) fn import<'a, 'b>(
             losses |= prior.rules.removal.iter().any(|(_, chance)| *chance > 0.);
         }
         // An initially empty system has no candidates until step two.
-        let replacements = iteration > u64::from(initial == 0) && births && losses;
+        let replacements = iteration > u64::from(edited.copies == 0) && births && losses;
         if model.bulk_population() && metadata.is_none() && (n < initial || replacements) {
             return Err("body removal requires RX1 to recover retired particle IDs".into());
         }
         if units > i32::MAX as usize
-            || !units.is_multiple_of(width)
+            || !changing_units.is_multiple_of(width)
             || (n == 0 && metadata.is_none())
             || (n != initial && (iteration == 0 || (n > initial && !births)))
         {
@@ -1404,7 +1421,7 @@ pub(super) fn import<'a, 'b>(
         .enumerate()
         .skip(usize::from(surface))
     {
-        let live = if model.two_sources() && ty != 1 {
+        let live = if (model.two_sources() && ty != 1) || (model.bulk_population() && ty != 0) {
             0
         } else if model.changing_assembly() {
             n
@@ -1580,8 +1597,15 @@ pub(super) fn import<'a, 'b>(
     }
     if iteration > 0 {
         sim.sites.monomers = monomers.into_iter().map(|i| sim.particles[i].id).collect();
-    } else if !monomers.iter().copied().eq(0..monomers.len()) {
-        return Err("unexpected initial sampling order".into());
+    } else if let Some(&(pattern, _)) = model.rules.removal.first() {
+        if model.rules.body_sink.is_some()
+            && !monomers
+                .iter()
+                .copied()
+                .eq((0..n).filter(|&i| sim.particles[i].kind == pattern.kind))
+        {
+            return Err("unexpected initial sampling order".into());
+        }
     }
     if !sim.sites.switches.is_empty() {
         model.validate_observations(&sim.sites.switches, iteration, n, sim.next_id)?;
@@ -1768,8 +1792,12 @@ pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
     }
     for _ in 0..count {
         let (a, x, b, y) = (next()?, next()?, next()?, next()?);
-        if x >= sim.model.templates[0].sites.len() as u64
-            || y >= sim.model.templates[0].sites.len() as u64
+        let has_site = |id, site| {
+            crate::turnover::point_slot(&sim.particles, ParticleId(id))
+                .is_some_and(|i| site < sim.particles[i].states.len() as u64)
+        };
+        if !has_site(a, x)
+            || !has_site(b, y)
             || sim
                 .sites
                 .released

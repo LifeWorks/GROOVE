@@ -110,7 +110,9 @@ impl Assemblies<'_> {
             .map_err(error)?;
             if changing {
                 use super::super::dynamics::id_list;
-                let width = self.model.templates[0].sites.len();
+                let width = self.model.templates[self.model.bulk_edit_kind().unwrap()]
+                    .sites
+                    .len();
                 let edits = |ids: &[u64]| id_list(if t == first { &[] } else { ids });
                 write!(
                     events,

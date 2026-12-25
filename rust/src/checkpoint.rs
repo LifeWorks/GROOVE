@@ -1336,10 +1336,11 @@ impl<'a> Simulation<'a> {
                 }
             }
             if model.rules.body_sink.is_some() {
+                let kind = model.rules.removal[0].0.kind;
                 let mut expected: std::collections::BTreeSet<_> = sim
                     .particles
                     .iter()
-                    .filter(|p| iteration > 0 && !sim.complexes.linked(p.id))
+                    .filter(|p| iteration > 0 && p.kind == kind && !sim.complexes.linked(p.id))
                     .map(|p| p.id)
                     .collect();
                 if ordered_sink {

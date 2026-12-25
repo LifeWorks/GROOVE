@@ -1085,6 +1085,7 @@ impl Model {
         };
         let mut labels = BTreeMap::new();
         let rules = if self.bulk_population()
+            && self.templates.len() == 1
             && self.templates[0].sites.iter().all(|s| s.states.is_empty())
         {
             // Preserve the sampling order chosen at the original
@@ -1355,18 +1356,29 @@ impl Model {
         }
         let mut birth = None;
         let mut sink = None;
+        let mut edited = None;
         for row in &mut switches {
             let Some((create, body)) = population_body(&row.expression) else {
                 continue;
             };
-            if templates.len() != 1 || templates[0].transitions.is_some() {
+            if templates
+                .iter()
+                .any(|t| t.transitions.is_some() || t.implicit || t.planar)
+            {
                 return Err(
-                    "stateful body population changes require one type without transition tables"
+                    "body population changes require soluble types without transition tables"
                         .into(),
                 );
             }
-            let t = &templates[0];
-            let states = population_sites(body, templates, 0)?;
+            let kind = body
+                .split_once('(')
+                .and_then(|(name, _)| templates.iter().position(|t| t.name == name))
+                .ok_or("expected a known whole-body template")?;
+            if edited.replace(kind).is_some_and(|prior| prior != kind) {
+                return Err("body creation and removal must select the same template".into());
+            }
+            let t = &templates[kind];
+            let states = population_sites(body, templates, kind)?;
             // Delegate rate parsing and volume conversion to the existing
             // population compiler after resolving the site patterns.
             let point = format!("{}({})", t.name, t.sites[0].name);
@@ -1450,6 +1462,9 @@ impl Model {
         let mut labels = BTreeMap::new();
         let added_rules =
             Self::body_switches(&mut additions, &templates, base.dt, volume, &mut labels)?;
+        if !added_rules.population_rows.is_empty() {
+            return Err("a rigid template addition cannot introduce population rules".into());
+        }
         if added_rules
             .changes
             .iter()
@@ -1931,9 +1946,18 @@ impl Model {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
         } else if let Some((limit, scale)) = geometry {
             let mut labels = BTreeMap::new();
+            let mixed_edits = templates.len() > 1
+                && doc
+                    .reactions
+                    .iter()
+                    .any(|r| population_body(&r.expression).is_some());
+            if mixed_edits && compartment.is_some() {
+                return Err("mixed body population changes cannot transfer compartments".into());
+            }
             let population = if templates
                 .iter()
                 .any(|t| t.sites.iter().any(|s| !s.states.is_empty()))
+                || mixed_edits
             {
                 Self::body_switches(&mut doc.reactions, &templates, dt, volume, &mut labels)?
             } else if templates.len() == 1
@@ -2038,9 +2062,29 @@ impl Model {
         self.reservoir().is_some_and(|p| p.side_anchor)
     }
     pub(crate) fn bulk_population(&self) -> bool {
-        self.uses_assembly()
-            && self.templates.len() == 1
-            && (!self.rules.sources.is_empty() || !self.rules.removal.is_empty())
+        self.bulk_edit_kind().is_some()
+    }
+    // A soluble source and sink select one template. The other body
+    // types retain their original IDs, even when the edited type is
+    // declared between two fixed populations.
+    pub(crate) fn bulk_edit_kind(&self) -> Option<usize> {
+        if !self.uses_assembly() || self.templates[0].implicit {
+            return None;
+        }
+        self.rules
+            .sources
+            .first()
+            .or_else(|| self.rules.removal.first())
+            .map(|(pat, _)| pat.kind)
+    }
+    pub(crate) fn bulk_kind_for_id(&self, mut id: u64) -> Option<usize> {
+        for (kind, t) in self.templates.iter().enumerate() {
+            if id < t.copies as u64 {
+                return Some(kind);
+            }
+            id -= t.copies as u64;
+        }
+        self.rules.sources.first().map(|(pat, _)| pat.kind)
     }
     pub(crate) fn two_sources(&self) -> bool {
         self.uses_assembly() && self.rules.sources.len() == 2
