@@ -1,0 +1,4 @@
+job	test	replacement	file	lines	comparison
+359678	gui_parallel_contacts	359854	parallel.tsv	279	prefix
+359706	gui_parallel_population	359855	parallel.tsv	183	prefix
+359730	gui_parallel_coupled	359857	parallel.tsv	144	prefix
