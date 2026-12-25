@@ -415,6 +415,16 @@ Keep 9mg unchanged. For the following round use the two updated
 [9nf prefix references](reports/9nf/README.md) after #367. Preserve
 the two exact 9mg comparison deltas for independent replay.
 
+[9mg](reports/9mg/README.md) completed all 433 producers and the
+archive replay. Keep 230/231 intervals and the three changed decisions.
+For #370 increase the selected compartment count to 13 if the list
+still agrees with [348000](reports/9mg/selection.tsv). Recheck all
+other test counts against the candidate. Keep the [review selection
+tests](tools/test_round_priorities.py) for #371. Include the four
+[9nh](reports/9nh/README.md) and two [9ni](reports/9ni/README.md)
+tables in the next round. Pre-register a P11 comparison of successive
+site conversions and diffusion across three rank and worker layouts.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -7484,3 +7484,26 @@ only with all six original run directories available. The saved ZIP
 supports the offline check from a Git checkout. Use the resulting
 stock.tsv and after.tsv for future prefix comparisons. Keep the
 original 9mg decisions attached to its original manifest.
+
+## Consecutive edits across two cuts
+
+Use a queue selected from the current capacity and backlog for each
+job. The MPI jobs require four slots. Reuse the original archived
+316507 executable for the serial return. The [9mg replay](reports/9mg/README.md#reproduction)
+runs separately and retains the two changes under #367 and the count
+under #370. Check the review selector with `python3 -B rust/tools/test_round_priorities.py`.
+
+```bash
+rev=d2ab6ba962e3393f74c69d790e062623077eb847
+driver=a3a8d35b54b0b52c9240a222d308d415e4e08d8f
+qsub -q "$Q" -v REVISION=$rev,DRIVER=$driver,REGION_PLANE=1,PLANE_SERIES=1,PLANE_EDIT=slow rust/pbs/domain_assemblies.pbs
+qsub -q "$Q" -v REVISION=$rev,DRIVER=$driver,REGION_PLANE=1,PLANE_SERIES=1,PLANE_EDIT=stop rust/pbs/domain_assemblies.pbs
+driver=b576df952d896d7baa881c294e7fc6538684fa8b
+qsub -q "$Q" -v REVISION=$rev,DRIVER=$driver,SUITE=series_reopen,PLANE_EDIT=stop,REFERENCE_JOB=316507.bcm11 rust/pbs/site_switch.pbs
+python3 -B rust/reports/9nh/check.py | diff -u rust/reports/9nh/summary.tsv -
+python3 -B rust/reports/9ni/check.py | diff -u rust/reports/9ni/summary.tsv -
+```
+
+[9nh](reports/9nh/README.md) compares regional decompositions within
+the same seed. [9ni](reports/9ni/README.md) compares serial histories
+after stopping and reopening the third reaction at step two.

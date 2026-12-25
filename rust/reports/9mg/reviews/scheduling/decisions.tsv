@@ -49,3 +49,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 348010	final	capybara	1	zeke	1	190	192	0	1	resource-match
 348010	final	capybara	1	maggard	4	682	768	0	4	resource-match
 348010	final	capybara	1	kevlishvili	1	64	96	0	4	resource-match
+348011	replay	capybara	1	capybara	4	512	512	0	0	resource-match
+348011	replay	capybara	1	craven	3	384	384	0	0	resource-match
+348011	replay	capybara	1	zeke	1	192	192	0	0	resource-match
+348011	replay	capybara	1	maggard	4	682	768	0	4	resource-match
+348011	replay	capybara	1	kevlishvili	1	64	96	0	4	resource-match

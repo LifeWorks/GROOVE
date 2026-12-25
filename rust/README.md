@@ -2,8 +2,9 @@
 
 Start with the [feature matrix](FEATURE_MATRIX.md) and
 [checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and
-known differences. The [P0–P11 index](PRIORITIES.tsv) links tests to the
-actual solver and PBS jobs. See the [review](reports/9gc/README.md)
+known differences. The [current P0–P11 index](reports/9mg/priorities.tsv) links tests to
+the actual solver and PBS jobs, including the [three differences](reports/9mg/README.md).
+See the [original index](PRIORITIES.tsv) and [review](reports/9gc/README.md)
 for the limits of the 64-worker, hybrid and distributed comparisons. The [execution plan](PLAN.md#current-execution-order)
 keeps the serial build dependency-free. The [Rayon adapter](rayon/README.md)
 uses a private pool. The [hybrid runner](hybrid/README.md) combines the
@@ -2199,6 +2200,11 @@ previous survival and the current reaction's density. Setting the
 next rate to zero retires the contact. If the original and restored
 rates are identical, select the original serial writer with
 `--cpp-stage 0` or resume from the [stopped prefix](reports/9nb/README.md).
+For [two stop and resume sequences](reports/9ni/README.md), count
+all preceding edit files even when they share an iteration. In the
+step-two save just after the third edit use `--cpp-stage 3`. The
+[distributed case](reports/9nh/README.md) also allows a change of grid
+at that point.
 The [stock comparison](reports/9ng/README.md) explains a difference
 when an earlier threshold exceeds one.
 

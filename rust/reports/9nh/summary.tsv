@@ -1,0 +1,9 @@
+rate	second	order	starts	segments	frames	fresh_R	held_R	full_Q	through_R
+slow	10	forward	3	48	270	3	3	0	0
+slow	10	reverse	3	48	270	3	3	0	0
+slow	10000	forward	3	48	270	0	3	0	0
+slow	10000	reverse	3	48	270	0	3	0	0
+stop	10	forward	3	48	270	3	0	3	3
+stop	10	reverse	3	48	270	3	0	3	3
+stop	10000	forward	3	48	270	0	0	3	3
+stop	10000	reverse	3	48	270	0	0	3	3
