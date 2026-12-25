@@ -1501,3 +1501,43 @@ fn a_disjoint_plane_path_requires_a_populated_substrate() {
     let end = tmp.0.join("end");
     resume(&model, &initial, &end, 10);
 }
+
+#[test]
+fn the_first_declared_state_can_be_a_conversion_product() {
+    for (states, p, q) in [("P~U~Q", 0, 2), ("Q~P~U", 1, 0)] {
+        let tmp = one_catalyst_path(Some("otherQ"), false);
+        tmp.replace("pip2.mol", "head~U~P~Q", &format!("head~{states}"));
+        tmp.replace("short.inp", "pip2 : 1", "pip2 : 1(head~U)");
+        let change = "syn(pi) + pip2(head~P) -> syn(pi) + pip2(head~Q)";
+        let hold = write(&tmp, "pause", &format!("{change}\nonRate3Dka = 0"));
+        let go = write(&tmp, "go", &format!("{change}\nonRate3Dka = 1e7"));
+        let cut = start(&tmp, 1);
+        let paused = load(&tmp, &[&hold]);
+        let stopped = tmp.0.join("stopped");
+        let mid = resume(&paused, &cut, &stopped, 1);
+        assert_eq!(mid.particle_states().next().unwrap().1, [p]);
+        assert_eq!(last_label(&stopped, "pip2P"), 1);
+        assert_eq!(last_label(&stopped, "otherQ"), 0);
+        let model = load(&tmp, &[&hold, &go]);
+        let second = tmp.0.join("second");
+        let converted = resume(&model, &stopped, &second, 2);
+        assert_eq!(converted.particle_states().next().unwrap().1, [q]);
+        let end = tmp.0.join("done");
+        resume(&model, &second, &end, 10);
+        assert_eq!(last_label(&end, "pip2P"), 1);
+        assert_eq!(last_label(&end, "otherQ"), 1);
+    }
+}
+
+#[test]
+fn the_first_state_cannot_hide_a_conversion_cycle() {
+    let tmp = one_catalyst_path(Some("otherQ"), false);
+    tmp.replace(
+        "short.inp",
+        "-> syn(pi) + pip2(head~Q)",
+        "-> syn(pi) + pip2(head~U)",
+    );
+    assert!(
+        matches!(Model::load(tmp.input()), Err(e) if e.contains("cyclic plane conversion history"))
+    );
+}

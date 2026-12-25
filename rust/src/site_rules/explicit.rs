@@ -17,7 +17,7 @@ fn conversion(row: &mut Reaction, t: &[Template]) -> Result<usize> {
     } else {
         (x, y, Pattern::parse(d, t)?, a == c)
     };
-    let target = after.state.filter(|&s| s != 0).ok_or(bad)?;
+    let target = after.state.ok_or(bad)?;
     if !unchanged
         || catalyst.kind < 3
         || before.kind != 0
@@ -210,7 +210,9 @@ impl Assembly {
             }
         }
         let mut reachable = vec![false; states];
-        reachable[0] = true;
+        // The first state is the implicit origin only if it has no
+        // incoming conversion. It may itself be an intermediate or sink.
+        reachable[0] = parents[0].is_none();
         // A separately populated substrate can start a disjoint chain.
         // A populated intermediate still needs its parent for other IDs.
         for (copies, state) in &plane.groups {
@@ -218,7 +220,7 @@ impl Assembly {
                 reachable[state[0]] = true;
             }
         }
-        for start in 1..states {
+        for start in 0..states {
             if parents[start].is_none() || reachable[start] {
                 continue;
             }
