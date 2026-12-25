@@ -14,3 +14,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 362479	first	capybara	1	craven	3	316	384	0	2	resource-match
 362479	first	capybara	1	maggard	4	616	768	0	7	resource-match
 362479	first	capybara	1	kevlishvili	0	0	96	6	12	insufficient
+362661	second	capybara	1	capybara	4	496	512	0	4	resource-match
+362661	second	capybara	1	zeke	1	184	192	0	2	resource-match
+362661	second	capybara	1	maggard	4	686	768	0	9	resource-match
+362661	second	capybara	1	craven	3	320	384	0	1	resource-match
+362661	second	capybara	1	kevlishvili	0	0	96	6	12	insufficient

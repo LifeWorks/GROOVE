@@ -1,0 +1,26 @@
+Review cb9e1066bd20eaafa419f958e75bda5881c52634 9ua partial
+n050
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.264s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+0bc23b82beb0c0b3503b929dc3890e03498441cf 594 planned jobs
+21 test counts verified from candidate test names
+62 finished, 95 tables, 0 changed outcomes, 4 nonzero receipts
+89 new or updated tables, 8 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+362339 rigid profile verified, 4 raw tables, 12 series
+362557 balance profile verified, 3 raw tables, 10 series
+exit=0
