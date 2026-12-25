@@ -16,7 +16,7 @@ base = Path("rust/reports/9vs")
 def proposal(raw, index, partners, rate):
     rows = raw.splitlines(keepends=True)
     pos = next(i for i,x in enumerate(rows) if x.strip() == b"2 C")
-    assert rows[pos+13].split() == [b"3"]
+    assert rows[pos+13].split() == [b"3",b"\x00"]
     assert rows[pos+14].split() == [b"1",b"1"]
     if partners:
         rows[pos+14] = b"2 1 2\n"

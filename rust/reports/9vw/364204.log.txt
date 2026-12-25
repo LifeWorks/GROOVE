@@ -1,0 +1,14 @@
+Testing 2061b2aa4f36b7463369f2e790d402d93639dc15
+Driver 9a018bd68437c90705494c41b44ddcb4ab300d8a
+n051
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364204.bcm11/source/rust/pbs/resident_contact_index.py", line 73, in <module>
+    evidence(w,name,z)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364204.bcm11/source/rust/pbs/resident_contact_index.py", line 49, in evidence
+    changed = proposal(original,index,partners,rate)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364204.bcm11/source/rust/pbs/resident_contact_index.py", line 19, in proposal
+    assert rows[pos+13].split() == [b"3"]
+AssertionError
+exit=1

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+364204	partner	capybara	rust/pbs/resident_contact_index.pbs	REVISION=2061b2aa4f36b7463369f2e790d402d93639dc15,DRIVER=9a018bd68437c90705494c41b44ddcb4ab300d8a

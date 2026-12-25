@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+364204	partner	capybara	n051	128	select=1:ncpus=1:mem=2gb
