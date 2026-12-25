@@ -1,5 +1,6 @@
 """Run pure and alternating motion cases, including fresh-process cuts."""
 import csv
+import os
 from hashlib import sha256
 from pathlib import Path
 import socket
@@ -8,6 +9,7 @@ import sys
 
 root = Path(sys.argv[1])
 exe = Path(sys.argv[2])
+population = [2, 1] if os.environ.get("SLAB_PAIR_ONLY") == "1" else [63, 62]
 cases = (
     ("rust", "rust", 0, 16, "-"),
     ("cpp", "cpp", 0, 16, "-"),
@@ -46,7 +48,7 @@ def launch(n, label, mode, start, stop, parent, writer):
                 assert payload == (base/name).read_bytes(), (n, label, name)
                 hashes.append(sha256(payload).hexdigest())
             writer.writerow([label, *row, *hashes])
-        assert values[:2] == [63, 62] and values[-1] == 1
+        assert values[:2] == population and values[-1] == 1
 
 
 if __name__ == "__main__":

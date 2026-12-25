@@ -33,6 +33,9 @@ if [[ ${DIFFUSION:-0} == 1 ]]; then
     git archive "$driver" rust/mpi/examples/{legacy_domains.rs,wire_common/diffusion.rs} \
         rust/tests/legacy_diffusion.cpp rust/reports/9oj/protocol.md rust/pbs/legacy_diffusion.py |
         tar -xf - -C "$run/source"
+    if [[ ${SLAB_PAIR_ONLY:-0} == 1 ]]; then
+        git archive "$driver" rust/reports/9ok/protocol.md |tar -xf - -C "$run/source"
+    fi
     git archive 8159fc9 src/classes/{class_Molecule_Complex,class_Vector}.cpp src/math/rand_gsl.cpp |
         tar -xf - -C "$run/source"
 fi

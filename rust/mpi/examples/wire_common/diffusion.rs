@@ -9,7 +9,10 @@ use std::{collections::HashSet, fs, path::Path};
 const DT: f64 = 0.125;
 
 fn contacts(n: usize) -> Result<Neighborhood> {
-    let initial = fixture(SLAB)?;
+    let mut initial = fixture(SLAB)?;
+    if std::env::var("SLAB_PAIR_ONLY").as_deref() == Ok("1") {
+        initial.retain_complexes(|g| g.id == 0)?;
+    }
     let mut data = initial.records().clone();
     let mut groups: Vec<_> = (0..data.complexes.len()).collect();
     groups.sort_unstable_by_key(|&k| data.complexes[k].id);
