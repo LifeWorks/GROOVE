@@ -829,6 +829,33 @@ for suite in 9tc 9td; do
 done
 ```
 
+### 12 月 25 日 14:15　同版复核、追加与变速
+
+保留 `rust-rewrite` 的 `cea171a` 及已有独立文件。9ra 复核提交
+`04a9ff4a`、Git 回放输入 `d3d63bbb`、结果 `fc1727a9`，9tf、9tg、
+9tj 的证据在 `bbb2d224`，9tk、9tm 在 `b64e67f1`。
+[9ta](reports/9ta/protocol.md) 方案 `af5fc241689b9df19593bee7b9d9d4af702b9ad2`，
+解算器与生产驱动 `22a1bed58ace805c205d9b6ddaf94f7d0d4adeb7`。
+按 `rust/reports/9ta/plan.tsv` 对照 `queue.tsv` 和 `receipts.tsv`，
+只补尚未提交或有独立中断记录的作业。队列按五个队列实时负载选择。
+保留 #415、#426–#431 的失败证据。#208、#222、#101 尚未完成。
+9tm 的新验证驱动晚于本轮候选，纳入下一轮。继续检查 9tn 的 P11
+首步等待。按下列命令从仓库根目录核对。
+
+```sh
+git branch --show-current
+git log -1 --oneline
+git status --short -- rust
+qstat -u fengs
+python3 -B rust/tools/round_priorities.py 9ra --check
+python3 -B rust/tools/round_review.py 9ta --check
+python3 -B rust/tools/round_review.py 9ta --ledger --partial
+python3 -B rust/reports/9td/verify.py
+python3 -B rust/reports/9tf/verify.py
+python3 -B rust/reports/9tm/verify.py
+tail -n 8 rust/reports/9ta/queue.tsv
+```
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

@@ -1182,3 +1182,15 @@ swapped participant order. For stock step-one cuts, use only the 32
 completed mixed parents. The direct four-rank reader agrees with a
 native one-rank start using the same new distributed seed. All 424
 segments also check planar height and contact histories.
+
+### Independent rates and new stateful types
+
+Use the original input and supply all `-a` files in declaration order.
+A one-way contact accepts its own on-rate. See [9tf](../reports/9tf/README.md)
+for two-rank hybrid cuts continued on four ranks. A fixed-population
+addition can declare free changes on its new type. The original owner
+of the shared baseline contributes it once, including when a label
+begins at the added copy count. Transition clocks for new types start
+at the addition. To retain that frame as a checkpoint run to the
+addition step before continuing. See [9tm](../reports/9tm/README.md)
+for examples with changed layouts.

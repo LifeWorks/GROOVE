@@ -784,6 +784,24 @@ Next exercise independent edits to explicit arrows, including a
 reversible conversion interleaved with an independent free change.
 Add those checks and both planar directions to the next frozen suite.
 
+**Eleventh frozen run and new candidate, Dec 25.** The
+[9ra review](reports/9ra/README.md) and Git replay retain all seven
+changed decisions. See [9sh](reports/9sh/README.md) for parent returns,
+[9tj](reports/9tj/README.md) for worker order and [9tg](reports/9tg/README.md)
+for the missing mixed reader control. The [9ta plan](reports/9ta/protocol.md)
+pins 555 jobs and 879 comparisons on `22a1bed5` including both
+independent contact arrows. Keep #208 and #222 open. Investigate
+first-step synchronization of the rigid and reactive P11 workloads
+with [9tn](reports/9tn/protocol.md), preserving every published timing.
+
+[9tk](reports/9tk/README.md) covers a contact partner on the same
+face or in solution next to a mixed rule. [9tm](reports/9tm/README.md)
+tests additions with a free state change and 384 rank segments on
+that solver with a later comparison script. Include its three output
+tables in the next freeze. Continue the remaining I04, I05 and R07
+combinations, dynamic ownership, restart interoperability and P11
+profiles under #101. Keep #98 and #102 deferred.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

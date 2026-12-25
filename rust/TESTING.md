@@ -8038,3 +8038,24 @@ python3 -B rust/reports/9sw/check.py | diff -u rust/reports/9sw/summary.tsv -
 python3 -B rust/reports/9sx/check.py
 python3 -B rust/reports/9tb/verify.py
 ```
+
+### Independent contact rates and added free changes
+
+Use the [9td](reports/9td/README.md) controls for independent on-rate
+replacements. [9tf](reports/9tf/README.md) verifies manifest restarts
+through two rate files. [9tm](reports/9tm/README.md) adds stateful
+C points to three planar configurations. Original diagnostic failures
+remain in 9te, 9ti and 9tl.
+
+```sh
+python3 -B rust/reports/9tc/verify.py
+python3 -B rust/reports/9td/verify.py
+python3 -B rust/reports/9tf/verify.py
+python3 -B rust/reports/9tm/verify.py
+python3 -B rust/tools/round_priorities.py 9ra --check
+python3 -B rust/tools/round_review.py 9ta --check
+```
+
+[9ra](reports/9ra/README.md) includes all seven changed decisions
+and a complete Git replay. [9ta](reports/9ta/protocol.md) keeps them
+as historical evidence and freezes the reviewed worker files.

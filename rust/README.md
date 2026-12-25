@@ -137,7 +137,8 @@ Use `-r parent/restart.rsdat` followed by one `-a FILE` per edit, in the
 original order. Subsequent resumes need the same prefix of edit files.
 For a supported C++ parent, `--import-cpp restart.dat --cpp-rng rng_state`
 can precede the same edits. The parent must qualify for serial exchange.
-Once a contact switch is active, preserve the native checkpoint.
+Keep the native checkpoint or export the complete PC1 record and matching
+random stream for contact changes.
 
 An addition can introduce new centered point types and contact rules involving
 a new type. Put the template beside the file that adds it. Existing
@@ -147,6 +148,40 @@ a schedule supplies `transitionWrite`. For an uncoupled reversible rule,
 repeat the exact expression with a new on/off rate pair. A zero reverse
 rate disables the channel and retires its pending encounters. See the
 [136 sequences](reports/9dc/README.md) for ordering and numerical limits.
+
+A fixed population addition may declare a free state change on a new
+type alongside its contact rule. For example, this creates three C
+particles in P with a free return to U and a contact with A.
+
+```text
+start molecules
+C : 3 (s~P)
+end molecules
+start reactions
+C(s~P) -> C(s~U)
+rate = 1e6
+observeLabel = returned
+A(s) + C(s~U) -> A(s) + C(s~P)
+onRate3Dka = 988.19
+sigma = 2
+length3Dto2D = 10
+observeLabel = extra
+end reactions
+```
+
+Use `C.mol` with a centered site s and state list `s~U~P`. For this
+order, the return observable starts at three because it produces the
+first listed state. A shared name uses the first declaration's initial
+count. To change the contact rate later, copy just the reaction
+expression and `onRate3Dka` into a separate reactions block. Soluble
+three-dimensional pairs can also use `onRate3Dmacro`. Each explicit
+arrow has its own rate. Verify [both directions](reports/9td/README.md)
+and [changed layouts](reports/9tf/README.md) separately.
+
+When both planar and soluble types are present, each free conversion
+uses its own pair of diffusion coefficients. Bonding rules in a mixed
+model still require exactly one planar participant. See the
+[addition tests](reports/9tk/README.md) and [rank continuations](reports/9tm/README.md).
 
 ## Experimental reversible point pairs
 
