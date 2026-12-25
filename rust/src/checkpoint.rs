@@ -577,7 +577,7 @@ impl<'a> Simulation<'a> {
         let writer = parent.fingerprint;
         self.model = model;
         if first == model.templates.len() && model.editable_assembly() {
-            // Rate updates and new passages between resident species
+            // Rate updates and new binding or passage rules for residents
             // neither place particles nor advance clocks.
             // Retire a disabled channel now, even if another file enables it.
             let rule = model.assembly.as_ref().unwrap();

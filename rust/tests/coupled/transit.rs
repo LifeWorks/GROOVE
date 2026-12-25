@@ -813,3 +813,106 @@ fn a_new_resident_passage_does_not_move_a_bound_parent() {
     }
     assert!(seen > 0);
 }
+
+fn resident_binding_rows() -> String {
+    let path = Path::new(PARTNERS).join("residents.add");
+    let text = fs::read_to_string(path).unwrap();
+    let (_, rows) = text.split_once("start reactions\n").unwrap();
+    format!("start reactions\n{rows}")
+        .replace("T(x", "O(x")
+        .replace("J(x", "I(x")
+        .replace("= CT", "= CO")
+        .replace("= DJ", "= DI")
+}
+
+#[test]
+fn added_resident_bonds_keep_existing_links_and_serial_channels() {
+    let path = Path::new(PARTNERS);
+    let source = path.join("model.inp");
+    let base = Model::load(&source).unwrap();
+    let tmp = Temp::new();
+    let add = tmp.0.join("binding.add");
+    let passage =
+        "O(x)+compartment()<->I(x)+compartment()\nonRate3Dka=1e7\noffRatekb=1e7\nsigma=0.8\n";
+    for row in [
+        resident_binding_rows(),
+        resident_binding_rows().replace("end reactions", &format!("{passage}end reactions")),
+    ] {
+        fs::write(&add, &row).unwrap();
+        let model = Model::load_with_add(&source, &add).unwrap();
+        for seed in [1, 123] {
+            let work = Temp::new();
+            let mut parent =
+                Simulation::with_coordinates(&base, seed, path.join("close.txt")).unwrap();
+            parent.run_to_with_cpp(1, work.0.join("base")).unwrap();
+            assert_eq!(parent.links().count(), 2);
+            let mut fresh = Simulation::restore(&model, work.0.join("base/restart.rsdat")).unwrap();
+            assert!(fresh.typed_centers().eq(parent.typed_centers()));
+            assert!(fresh.links().eq(parent.links()));
+            fresh.run_to_with_cpp(1, work.0.join("edit")).unwrap();
+            let mut native =
+                Simulation::restore(&model, work.0.join("edit/restart.rsdat")).unwrap();
+            let mut text = Simulation::import_cpp_with_rng(
+                &model,
+                work.0.join("edit/restart.dat"),
+                work.0.join("edit/rng_state"),
+            )
+            .unwrap();
+            for _ in 2..=5 {
+                fresh.step().unwrap();
+                native.step().unwrap();
+                text.step().unwrap();
+                assert!(fresh.snapshot() == native.snapshot());
+                assert!(fresh.links().eq(text.links()));
+                assert_eq!(fresh.links().count(), 2);
+            }
+        }
+        assert!(Model::load_with_additions(&source, &[&add, &add]).is_err());
+    }
+    fs::write(&add, resident_binding_rows().replace("C(z", "D(z")).unwrap();
+    assert!(Model::load_with_add(&source, &add)
+        .unwrap_err()
+        .contains("same side"));
+}
+
+#[test]
+fn adding_a_binding_at_the_initial_cut_enables_it_on_the_next_step() {
+    let path = Path::new(PARTNERS);
+    let tmp = Temp::new();
+    for name in ["I", "B", "C", "O", "D", "A"] {
+        let file = format!("{name}.mol");
+        fs::copy(path.join(&file), tmp.0.join(&file)).unwrap();
+    }
+    let text = fs::read_to_string(path.join("model.inp")).unwrap();
+    let start = text.find("    B(y)").unwrap();
+    let end = text.find("    A(x)").unwrap();
+    let add = tmp.0.join("bi.add");
+    fs::write(tmp.input(), format!("{}{}", &text[..start], &text[end..])).unwrap();
+    fs::write(
+        &add,
+        format!("start reactions\n{}end reactions\n", &text[start..end]),
+    )
+    .unwrap();
+    let original = Model::load(tmp.input()).unwrap();
+    let added = Model::load_with_add(tmp.input(), &add).unwrap();
+    let disabled = tmp.0.join("off.add");
+    fs::write(
+        &disabled,
+        "start reactions\nB(y)+I(x)<->B(y!1).I(x!1)\nonRate3Dka=0\noffRatekb=0\nend reactions\n",
+    )
+    .unwrap();
+    let stopped = Model::load_with_additions(tmp.input(), &[&add, &disabled]).unwrap();
+    for seed in [1, 123] {
+        let work = Temp::new();
+        let mut parent =
+            Simulation::with_coordinates(&original, seed, path.join("close.txt")).unwrap();
+        parent.run_to_with_cpp(0, work.0.join("initial")).unwrap();
+        let saved = work.0.join("initial/restart.rsdat");
+        for (model, expected) in [(&original, 1), (&added, 2), (&stopped, 1)] {
+            let mut next = Simulation::restore(model, &saved).unwrap();
+            assert_eq!(next.links().count(), 0);
+            next.step().unwrap();
+            assert_eq!(next.links().count(), expected);
+        }
+    }
+}

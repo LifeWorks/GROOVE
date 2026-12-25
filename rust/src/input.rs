@@ -1205,8 +1205,8 @@ impl Model {
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
     /// declared parent states. These begin on the next simulation step.
-    /// A compartment passage can connect residents or introduce a new
-    /// matching opposite-side type. Supply its contact distance on addition.
+    /// Compartment residents can gain new same-side bonds or a matching
+    /// opposite-side passage. Supply the contact distance on addition.
     /// An implicit surface batch can link rods declared in the same file.
     /// On an explicit plane, a conversion takes only onRate3Dka.
     /// A rate file only replaces the reactions it names. Native snapshots
@@ -1226,16 +1226,16 @@ impl Model {
         for file in additions {
             let raw = read(file.as_ref())?;
             let extra = Document::parse_add(&raw)?;
-            // A full compartment passage can join two previously resident
-            // templates. A rate-only overlay still needs its original rule.
-            let new_passages = model.compartment.is_some()
+            // A complete compartment rule can join two existing templates.
+            // Rate-only overlays must still refer to a declared reaction.
+            let new_resident_rules = model.compartment.is_some()
                 && !extra.reactions.is_empty()
                 && extra.reactions.iter().all(|r| {
-                    r.expression.contains("compartment()")
+                    r.expression.contains("<->")
                         && r.fields.contains_key("sigma")
                         && !rows.iter().any(|old| old.expression == r.expression)
                 });
-            model = if !extra.molecules.is_empty() || new_passages {
+            model = if !extra.molecules.is_empty() || new_resident_rules {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else if model.editable_bulk_assembly() || model.state_plane() {
@@ -1660,10 +1660,11 @@ impl Model {
             }
         }
         let new = compile(additions, labels)?;
-        if new
-            .products
-            .iter()
-            .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
+        if boundary.is_none()
+            && new
+                .products
+                .iter()
+                .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
         {
             return Err("added reactions must involve a new type".into());
         }
@@ -1681,6 +1682,12 @@ impl Model {
         let rules = Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
         let assembly = compile(products, labels)?;
         if let Some(c) = &compartment {
+            // A different expression (including reversed partners or a
+            // new condition) may still address a parent's product. Do not
+            // merge rates into a contact with an existing encounter table.
+            if assembly.products.len() != prior.products.len() + new.products.len() {
+                return Err("compartment addition changes an existing binding product".into());
+            }
             if !rules.body_births.is_empty() || !rules.body_sinks.is_empty() {
                 return Err("mixed body population changes cannot transfer compartments".into());
             }
