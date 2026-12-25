@@ -1,0 +1,37 @@
+Testing 109232ac02e05b13e65cf5704ed34524f7109e48
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347365.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.68s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347365.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.73s
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347365.bcm11/cargo/debug/build/nerdss-rs/ef2440f7a8848f6a/out/space-ef2440f7a8848f6a)
+
+running 10 tests
+test assembly_domains::rigid_compartment_channels_resume_on_different_owners ... ok
+test assembly_domains::rigid_disjoint_groups_keep_nonconsecutive_site_ids ... ok
+test assembly_domains::rigid_explicit_plane_matches_three_rank_layouts ... ok
+test assembly_domains::rigid_rate_prefixes_match_a_serial_parent_through_immediate_resharding ... ok
+test assembly_domains::rigid_region_binding_release_and_history ... ok
+test assembly_domains::rigid_shards_resume_on_empty_and_rebalanced_owners ... ok
+test assembly_domains::rigid_template_batches_preserve_parent_and_pending_rate_order_across_grids ... ok
+test assembly_domains::rigid_transitions_include_an_isolated_owner_across_restarts ... ok
+test assembly_domains::rigid_turnover_restarts_with_id_gaps_and_empty_owners ... ok
+test transitive_rigid_contact_regions ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 1.01s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347365.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.68s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347365.bcm11/cargo/debug/build/nerdss-rs/6ba57240c723222e/out/nerdss_rs-6ba57240c723222e)
+
+running 5 tests
+test distributed::space::assemblies::additions::tests::conflicting_added_sites_redraw_the_later_member_once_and_preserve_both_old_poses ... ok
+test distributed::space::assemblies::tests::reversed_worker_ranges_commit_only_the_final_region_proposals ... ok
+test distributed::space::assemblies::tests::rigid_compartment_piece_rejects_a_label_on_the_other_side ... ok
+test distributed::space::assemblies::tests::rigid_connected_region_matches_serial_kernel_after_exact_pose_import ... ok
+test distributed::space::assemblies::tests::rigid_trial_with_a_new_neighbor_replays_only_committed_events ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 170 filtered out; finished in 0.08s
+
+exit=0

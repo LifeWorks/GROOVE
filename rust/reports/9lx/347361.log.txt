@@ -1,0 +1,43 @@
+Testing 43ea63445bd534c4b7763c5b687fae43fec82efe
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347361.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.93s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347361.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.45s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347361.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 14 tests
+test plane_rates::a_later_bond_label_keeps_converted_plane_counts ... ok
+test plane_rates::catalyst_addition_needs_a_new_type_and_both_of_its_products ... ok
+test plane_rates::catalyst_addition_preserves_anchors_and_pending_rate_sources ... FAILED
+test plane_rates::competing_plane_catalysts_use_the_original_sweep_and_only_convert_once ... ok
+test plane_rates::disabling_an_explicit_conversion_does_not_undo_an_existing_terminal_state ... ok
+test plane_rates::distinct_catalysts_convert_the_same_free_plane_state ... ok
+test plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it ... ok
+test plane_rates::extra_plane_catalysts_require_a_distinct_binding_site_and_consistent_labels ... ok
+test plane_rates::missing_plane_catalyst_bond_identifies_the_incomplete_template ... ok
+test plane_rates::new_catalysts_keep_the_original_point_count_across_batches ... ok
+test plane_rates::original_conversion_validates_previous_contact_but_keeps_terminal_state ... ok
+test plane_rates::original_multi_catalyst_records_keep_all_change_indices_in_order ... ok
+test plane_rates::pending_explicit_encounters_retain_the_original_writer_across_two_updates ... ok
+test plane_rates::plane_catalyst_rates_are_independent_after_immediate_saves ... ok
+
+failures:
+
+---- plane_rates::catalyst_addition_preserves_anchors_and_pending_rate_sources stdout ----
+
+thread 'plane_rates::catalyst_addition_preserves_anchors_and_pending_rate_sources' (3713678) panicked at rust/tests/coupled/plane_rates.rs:559:9:
+assertion `left == right` failed
+  left: false
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    plane_rates::catalyst_addition_preserves_anchors_and_pending_rate_sources
+
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 328 filtered out; finished in 6.27s
+
+error: test failed, to rerun pass `--test coupled`
+exit=101

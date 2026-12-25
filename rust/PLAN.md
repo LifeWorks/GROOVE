@@ -351,6 +351,12 @@ The next candidate must include the 9lg and later controls, including
 the explicit membrane and compartment rate histories. Keep the
 9gc stage map as the historical December 22 baseline.
 
+[9lx](reports/9lx/README.md) supports repeated plane catalyst additions.
+[9ly](reports/9ly/README.md) verifies 120 original imports, 240 returns
+and 660 continuations of each format. Retain the first #346 test result.
+[9lz](reports/9lz/README.md) records the missing output after the first
+spatial insertion under #347. Recheck both schedules with the same driver.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

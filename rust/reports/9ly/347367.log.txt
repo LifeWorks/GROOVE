@@ -1,0 +1,127 @@
+Testing 109232ac02e05b13e65cf5704ed34524f7109e48
+Driver 3a90210cc39012eef2104f29428896da8c8c8d44
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347367.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347367.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.36s
+switch 123 together distinct
+19,19,44-19,44-19 5 5 1 1 ok ok ok
+switch 123 together shared
+19,19,44-19,44-19 5 5 1 1 ok ok ok
+switch 123 together silent
+19,19,44-19,44-19 5 5 1 1 ok ok ok
+switch 123 split distinct
+19,19,44-19,44-19,44-19 6 6 1 1 ok ok ok
+switch 123 split shared
+19,19,44-19,44-19,44-19 6 6 1 1 ok ok ok
+switch 123 split silent
+19,19,44-19,44-19,44-19 6 6 1 1 ok ok ok
+switch 17 together distinct
+19,19,44-19,44-19 5 5 1 1 ok ok ok
+switch 17 together shared
+19,19,44-19,44-19 5 5 1 1 ok ok ok
+switch 17 together silent
+19,19,44-19,44-19 5 5 1 1 ok ok ok
+switch 17 split distinct
+19,19,44-19,44-19,44-19 6 6 1 1 ok ok ok
+switch 17 split shared
+19,19,44-19,44-19,44-19 6 6 1 1 ok ok ok
+switch 17 split silent
+19,19,44-19,44-19,44-19 6 6 1 1 ok ok ok
+plane 123 together distinct
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+plane 123 together shared
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+plane 123 together silent
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+plane 123 split distinct
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+plane 123 split shared
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+plane 123 split silent
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+plane 17 together distinct
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+plane 17 together shared
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+plane 17 together silent
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+plane 17 split distinct
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+plane 17 split shared
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+plane 17 split silent
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+survive 123 together distinct
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+survive 123 together shared
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+survive 123 together silent
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+survive 123 split distinct
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+survive 123 split shared
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+survive 123 split silent
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+survive 17 together distinct
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+survive 17 together shared
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+survive 17 together silent
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+survive 17 split distinct
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+survive 17 split shared
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+survive 17 split silent
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+side 123 together distinct
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+side 123 together shared
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+side 123 together silent
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+side 123 split distinct
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+side 123 split shared
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+side 123 split silent
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+side 17 together distinct
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+side 17 together shared
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+side 17 together silent
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+side 17 split distinct
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+side 17 split shared
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+side 17 split silent
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+release 123 together distinct
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+release 123 together shared
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+release 123 together silent
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+release 123 split distinct
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+release 123 split shared
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+release 123 split silent
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+release 17 together distinct
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+release 17 together shared
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+release 17 together silent
+19,19,44-19,44-19 5 5 0 0 ok ok ok
+release 17 split distinct
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+release 17 split shared
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+release 17 split silent
+19,19,44-19,44-19,44-19 6 6 0 0 ok ok ok
+exit=0

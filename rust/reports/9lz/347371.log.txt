@@ -1,0 +1,42 @@
+Testing 109232ac02e05b13e65cf5704ed34524f7109e48
+Driver 7c6e5379f207e77df80c051fef28f05f47572e9f
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.12s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.02s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.81s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.53s
+switch-together-distinct one 1x1x1 1 0 1
+switch-together-distinct four 2x2x1 1 0 1
+switch-together-distinct hold 1x1x2 2 1 1
+switch-together-distinct batch1 1x3x1 1 1 1
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust/pbs/domain_plane_add.py", line 103, in <module>
+    compare(*params, out, trace)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust/pbs/domain_plane_add.py", line 50, in compare
+    data = validate(dest, ranks, start, end)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust/pbs/domain_assemblies.py", line 175, in validate
+    merged["transitions"] = transition_samples(dest, start, stop, kinds)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/source/rust/pbs/domain_assemblies.py", line 136, in transition_samples
+    tables = (dest / "transition_matrix_time.dat").read_text().split("time: ")
+  File "/usr/lib64/python3.9/pathlib.py", line 1194, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib64/python3.9/pathlib.py", line 1180, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/usr/lib64/python3.9/pathlib.py", line 1038, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347371.bcm11/switch-together-distinct/batch1/transition_matrix_time.dat'
+exit=1

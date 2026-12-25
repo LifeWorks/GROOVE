@@ -7283,3 +7283,22 @@ with specific controls. After the final review and replay use
 `python3 -B rust/tools/round_priorities.py "$STAGE" > "rust/reports/$STAGE/priorities.tsv"`.
 Change `LATEST` in the matrix generator and regenerate the matrix.
 Leave the `ROUND` constant on the historical 9gc handoff.
+
+## Adding explicit plane catalysts
+
+Choose the current queue for each job. Use the original 316507 binary
+identified by the driver. Keep the [9lx](reports/9lx/README.md) suite
+and [9ly](reports/9ly/README.md) histories separate from the later
+transition schedule correction.
+
+```bash
+solver=109232ac02e05b13e65cf5704ed34524f7109e48
+driver=3a90210cc39012eef2104f29428896da8c8c8d44
+qsub -q "$Q" -v REVISION=$solver,PLANE_RATES=1 rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/serial_ci.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/functional.pbs
+qsub -q "$Q" -v REVISION=$solver rust/pbs/rigid_regions.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_add,REFERENCE_JOB=316507.bcm11,PLANE_EDIT=slow rust/pbs/site_switch.pbs
+qsub -q "$Q" -v REVISION=$solver,DRIVER=$driver,SUITE=plane_add,REFERENCE_JOB=316507.bcm11,PLANE_EDIT=stop rust/pbs/site_switch.pbs
+python3 -B rust/reports/9ly/check.py | diff -u rust/reports/9ly/summary.tsv -
+```

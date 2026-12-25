@@ -486,6 +486,12 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 #208 及两节点计时。运行[复核命令](TESTING.md#sixth-post-maintenance-regression)。
 第七轮按 01:44 CST 的首项时间向后推 2–3 小时另行固定。
 
+[9lx 与 9ly](TESTING.md#adding-explicit-plane-catalysts) 的版本为
+`109232ac02e05b13e65cf5704ed34524f7109e48`，保留 #346 的首次断言。
+#347 对应 [9lz](reports/9lz/README.md)。同一驱动 `7c6e5379`
+用修正版本 `bccb329dc0de6a2f56976e3cf859b47e8b464694` 复跑 347374、
+347376。先检查这两份回执及 347372、347373、347375 的测试结果。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

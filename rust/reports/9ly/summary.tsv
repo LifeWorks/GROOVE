@@ -1,0 +1,11 @@
+edit	case	starts	native	serial	pending	incoming	returns	identical_batches
+slow	switch	12	66	66	0	12	24	6
+slow	plane	12	66	66	0	12	24	6
+slow	survive	12	66	66	12	12	24	6
+slow	side	12	66	66	0	12	24	6
+slow	release	12	66	66	0	12	24	6
+stop	switch	12	66	66	0	12	24	6
+stop	plane	12	66	66	0	12	24	6
+stop	survive	12	66	66	0	12	24	6
+stop	side	12	66	66	0	12	24	6
+stop	release	12	66	66	0	12	24	6

@@ -1,0 +1,6 @@
+edit	case	batch	label	part	step	converted	anchored	bonds	adapter	pip2P	altP	thirdP
+slow	switch	together	distinct	one	0	0	0	0	0	-	-	-
+slow	switch	together	distinct	one	1	1	0	0	0	1	-	-
+slow	switch	together	distinct	four	0	0	0	0	0	-	-	-
+slow	switch	together	distinct	four	1	1	0	0	0	1	-	-
+slow	switch	together	distinct	hold	1	1	0	0	0	1	-	-

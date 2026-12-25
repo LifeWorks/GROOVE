@@ -2149,6 +2149,17 @@ The serial template stores all applicable conversion indices in
 declaration order. See [the ordered-index checks](reports/9lp/README.md)
 and [the combined-label case](reports/9lq/README.md).
 
+A stateful plane can also acquire [new catalysts at restart](reports/9ly/README.md).
+Put the new species and copy counts in the addition's molecules block.
+Provide a matching .mol file beside that addition. Include one complete
+irreversible conversion and one reversible adapter bond per new type,
+using the two opposed sites. Multiple new types may share an addition.
+Keep the original input and repeat the ordered list of `-a` files on
+each restart. The first addition credits existing converted sites to
+their original label. Each later addition preserves those counts.
+A rate change can precede or follow a batch. A disabled reaction
+discards its pending contact before a later edit reopens the channel.
+
 To change a rate at a restart on [an explicit plane](reports/9lc/README.md),
 repeat the original expression. For a reversible reaction supply
 the complete on and off rates. For the one-way state conversion use
