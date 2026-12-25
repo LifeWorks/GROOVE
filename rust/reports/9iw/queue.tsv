@@ -1,3 +1,8 @@
 job	test	queue	script	variables
 335824	turnover	maggard	rust/pbs/rigid_regions.pbs	REVISION=5ba2554cf053ce8505647643cdac306463156741
 335826	receipt	maggard	rust/pbs/rigid_regions.pbs	REVISION=facbd71aba5756412e08bef53032a2e970eabea8
+335828	serial_ci	maggard	rust/pbs/serial_ci.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10
+335829	functional	zeke	rust/pbs/functional.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10
+335830	space	maggard	rust/pbs/space.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10
+335831	component_clocks	maggard	rust/pbs/domain_assemblies.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10,REGION_ADDITIONS=1
+335832	rates	maggard	rust/pbs/domain_assemblies.pbs	REVISION=1de75e3a1a9d288b8fcb0af1013a0abb836e4d10,REGION_RATES=1

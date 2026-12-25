@@ -97,7 +97,7 @@ def digest(rows):
     return sha256("".join(line + "\n" for line in rows).encode()).hexdigest()
 
 
-def canonical_cif(lines):
+def canonical_cif(lines, expected=None):
     """Rank order can change. Keep all site fields in their original entity order (#268)."""
     header = []
     entities = {}
@@ -119,7 +119,9 @@ def canonical_cif(lines):
             current = entity
         assert current == entity
         entities[entity].append(" ".join(fields[2:]))
-    assert sorted(entities) == list(range(len(entities)))
+    if expected is None:
+        expected = list(range(len(entities)))
+    assert sorted(entities) == expected
     return header + [row for entity in sorted(entities) for row in entities[entity]] + ["#"]
 
 
@@ -156,7 +158,7 @@ def transition_samples(dest, start, stop, kinds=None):
     return tables[1:]
 
 
-def validate(dest, n, start, stop, kinds=None):
+def validate(dest, n, start, stop, kinds=None, live=None):
     merged = {}
     for mode in ("domains", "changes"):
         values = merge(mode, "--ranks", n, dest)
@@ -168,11 +170,13 @@ def validate(dest, n, start, stop, kinds=None):
             assert mode == "observables"
             continue
         merged[mode] = merge(mode, *files)
-    merged["cif"] = canonical_cif(merge("merge-cif", "--ranks", n, "--step", stop, dest / "PDB"))
+    merged["cif"] = canonical_cif(merge("merge-cif", "--ranks", n, "--step", stop, dest / "PDB"),
+                                  live[stop] if live is not None else None)
     merged["transitions"] = transition_samples(dest, start, stop, kinds)
     # The samples are in physical ID order after merging. Check the
     # reciprocal partner on each endpoint independently of the output merger.
-    poses = {}
+    expected = list(range(start, stop + 1)) if live is None else list(live)
+    poses = {} if live is None else {t: {} for t in live}
     for row in merged["domains"]:
         t, idx, kind, x, y, z, owner, sites = row.split("\t")
         poses.setdefault(int(t), {})[int(idx)] = (kind, owner, sites)
@@ -180,9 +184,9 @@ def validate(dest, n, start, stop, kinds=None):
             dx, dy, dz, state, partner, index = site.split(",")
             if partner != "-":
                 assert int(partner) != int(idx) and int(index) >= 0
-    assert list(poses) == list(range(start, stop + 1))
-    for frame in poses.values():
-        assert list(frame) == list(range(len(frame)))
+    assert list(poses) == expected
+    for t, frame in poses.items():
+        assert list(frame) == (list(range(len(frame))) if live is None else live[t])
         for i, (_, owner, sites) in frame.items():
             for j, site in enumerate(sites.split("|")):
                 peer, target = site.split(",")[-2:]

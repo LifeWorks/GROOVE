@@ -31,6 +31,11 @@ git archive "$driver" rust/pbs/{domain_assemblies.pbs,domain_assemblies.py,share
     ':(glob)sample_inputs/VALIDATE_SUITE/hexamer/*.mol' \
     ':(glob)sample_inputs/VALIDATE_SUITE/clathrin/*.mol' |tar -xf - -C "$run/source"
 suite=domain_assemblies
+if [[ ${REGION_TURNOVER:-0} == 1 ]]; then
+    [[ ${REGION_REPLAY:-0} == 0 && ${REGION_ADDITIONS:-0} == 0 && ${REGION_RATES:-0} == 0 ]]
+    suite=domain_assembly_turnover
+    git archive "$driver" "rust/pbs/$suite.py" rust/pbs/domain_states.py rust/reports/9iw/protocol.md |tar -xf - -C "$run/source"
+fi
 if [[ ${REGION_ADDITIONS:-0} == 1 ]]; then
     [[ ${REGION_REPLAY:-0} == 0 && ${REGION_RATES:-0} == 0 ]]
     suite=domain_assembly_additions

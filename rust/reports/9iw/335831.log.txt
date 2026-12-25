@@ -1,0 +1,89 @@
+Testing 1de75e3a1a9d288b8fcb0af1013a0abb836e4d10
+Driver 1de75e3a1a9d288b8fcb0af1013a0abb836e4d10
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335831.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335831.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.59s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335831.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335831.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.84s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335831.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.61s
+box one 1x1x1 1 0 1
+box four 2x2x1 1 0 1
+box slow 1x2x1 2 1 1
+box first 2x1x2 1 1 1
+box both 1x3x1 1 1 1
+box ready 1x1x2 2 1 1
+box direct 1x1x1 1 1 10
+box hybrid 1x2x1 2 1 10
+box staged 2x2x1 1 1 10
+box partial 1x1x1 1 1 4
+box advanced 2x1x2 1 1 4
+box add_later 1x2x1 2 4 4
+box again 1x3x1 1 4 4
+box final 1x1x1 1 4 10
+box final_many 2x2x1 1 4 10
+box tail 1x1x2 2 7 10
+Verified box 16 segments and 56 checkpoints
+sphere one 1x1x1 1 0 1
+sphere four 2x2x1 1 0 1
+sphere slow 1x2x1 2 1 1
+sphere first 2x1x2 1 1 1
+sphere both 1x3x1 1 1 1
+sphere ready 1x1x2 2 1 1
+sphere direct 1x1x1 1 1 10
+sphere hybrid 1x2x1 2 1 10
+sphere staged 2x2x1 1 1 10
+sphere partial 1x1x1 1 1 4
+sphere advanced 2x1x2 1 1 4
+sphere add_later 1x2x1 2 4 4
+sphere again 1x3x1 1 4 4
+sphere final 1x1x1 1 4 10
+sphere final_many 2x2x1 1 4 10
+sphere tail 1x1x2 2 7 10
+Verified sphere 16 segments and 56 checkpoints
+wide_box one 1x1x1 1 0 1
+wide_box four 2x2x1 1 0 1
+wide_box slow 1x2x1 2 1 1
+wide_box first 2x1x2 1 1 1
+wide_box both 1x3x1 1 1 1
+wide_box ready 1x1x2 2 1 1
+wide_box direct 1x1x1 1 1 10
+wide_box hybrid 1x2x1 2 1 10
+wide_box staged 2x2x1 1 1 10
+wide_box partial 1x1x1 1 1 4
+wide_box advanced 2x1x2 1 1 4
+wide_box add_later 1x2x1 2 4 4
+wide_box again 1x3x1 1 4 4
+wide_box final 1x1x1 1 4 10
+wide_box final_many 2x2x1 1 4 10
+wide_box tail 1x1x2 2 7 10
+Verified wide_box 16 segments and 56 checkpoints
+wide_sphere one 1x1x1 1 0 1
+wide_sphere four 2x2x1 1 0 1
+wide_sphere slow 1x2x1 2 1 1
+wide_sphere first 2x1x2 1 1 1
+wide_sphere both 1x3x1 1 1 1
+wide_sphere ready 1x1x2 2 1 1
+wide_sphere direct 1x1x1 1 1 10
+wide_sphere hybrid 1x2x1 2 1 10
+wide_sphere staged 2x2x1 1 1 10
+wide_sphere partial 1x1x1 1 1 4
+wide_sphere advanced 2x1x2 1 1 4
+wide_sphere add_later 1x2x1 2 4 4
+wide_sphere again 1x3x1 1 4 4
+wide_sphere final 1x1x1 1 4 10
+wide_sphere final_many 2x2x1 1 4 10
+wide_sphere tail 1x1x2 2 7 10
+Verified wide_sphere 16 segments and 56 checkpoints
+64 matched continuation segments
+exit=0
