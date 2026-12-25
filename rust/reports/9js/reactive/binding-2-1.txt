@@ -1,0 +1,2 @@
+[n045:1412191] MCW rank 0 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n045:1412191] MCW rank 1 bound to socket 1[core 1[hwt 0]]: [][./B/./.]

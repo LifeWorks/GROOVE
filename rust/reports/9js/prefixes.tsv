@@ -1,0 +1,7 @@
+job	test	replacement	file	lines	comparison
+338011	9jb_from_git	338302	summary.tsv	13	same
+338037	9jp_mixed_rates	338303	combined.tsv	13	prefix
+338037	9jp_mixed_rates	338303	combined_components.tsv	27	prefix
+338005	9jb_conditions	338432	conditional_domains.tsv	74	prefix
+339344	point_workers_axial	339627	workers.tsv	45	prefix
+339359	point_workers_sphere	339635	workers.tsv	1	prefix
