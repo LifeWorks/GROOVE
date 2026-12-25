@@ -1,0 +1,53 @@
+Testing cebd5f9f143f97ea2451cb513e806599d8d17d11
+gpu015
+Python 3.9.25
+origin	histories	frames	both_bound	both_free	free_B_steps	free_pairs	breaks	both_break	partner_changes	track_changes	bad_frames	bad_pairs	deep_frames	max_error
+cpp	192	6144	1648	3190	7686	36886	800	94	249	177	48	49	48	1.3322676295501878e-15
+direct	192	6144	1654	3190	7680	36898	770	90	233	175	0	0	0	1.5543122344752192e-15
+import	190	5230	1369	2874	6735	32457	449	20	123	85	0	0	0	1.5543122344752192e-15
+return	192	5088	1311	2870	6647	32121	407	18	121	74	42	43	42	1.3322676295501878e-15
+mode	group	exact	conflict	other	rejected
+fresh	all	163	29	0	0
+fresh	0	64	0	0	0
+fresh	4	72	24	0	0
+fresh	ARB	42	6	0	0
+import	all	186	0	4	2
+import	0	64	0	0	0
+import	4	90	0	4	2
+import	ARB	47	0	1	0
+return	all	165	27	0	0
+return	0	64	0	0	0
+return	4	74	22	0	0
+return	ARB	43	5	0	0
+parent	all	165	25	0	2
+parent	0	64	0	0	0
+parent	4	74	20	0	2
+parent	ARB	43	5	0	0
+fresh	1e7	45	19	0	0
+import	1e7	61	0	2	1
+return	1e7	46	18	0	0
+parent	1e7	47	16	0	1
+fresh	1e9	54	10	0	0
+import	1e9	61	0	2	1
+return	1e9	55	9	0	0
+parent	1e9	54	9	0	1
+fresh	16	91	5	0	0
+import	16	96	0	0	0
+return	16	91	5	0	0
+parent	16	91	5	0	0
+fresh	RAB	39	9	0	0
+import	RAB	47	0	1	0
+return	RAB	40	8	0	0
+parent	RAB	39	9	0	0
+fresh	BRAS	42	6	0	0
+import	BRAS	45	0	2	1
+return	BRAS	42	6	0	0
+parent	BRAS	43	4	0	1
+fresh	BSRA	40	8	0	0
+import	BSRA	47	0	0	1
+return	BSRA	40	8	0	0
+parent	BSRA	40	7	0	1
+b64a3d488a0a4b35061582fbc105073adf45e1976cd9abdc7b852c49419d166a  first.tsv
+ca85afba86be2a3bec3da97961320612862263f586962ad545ca1b091d79fd2f  history.tsv
+2ae0c22e98646a6670759ef2174ed1d5d582850b69bba70e3d3a8550b2851918  matches.tsv
+exit=0

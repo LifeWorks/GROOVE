@@ -17,9 +17,35 @@ hostname
 python3 --version
 git archive "$rev" rust/pbs/{fiber_crowd_review.pbs,fiber_seams.py} \
     rust/reports/9kr/{protocol.md,check.py,343971.log.txt,crowd.tsv,crowd_steps.tsv} \
+    rust/reports/9kr/review/{first,matches,history}.tsv \
     | tar -xf - -C "$run/source"
 cd "$run/source"
 python3 -B rust/reports/9kr/check.py "$run"
+for table in history matches; do
+    cmp "rust/reports/9kr/review/$table.tsv" "$run/$table.tsv"
+done
+python3 -B - "$run" <<'PY'
+import csv
+from pathlib import Path
+import sys
+
+def rows(path):
+    with path.open() as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+old = rows(Path("rust/reports/9kr/review/first.tsv"))
+new = rows(Path(sys.argv[1])/"first.tsv")
+assert len(old) == len(new)
+changes = 0
+for a, b in zip(old, new):
+    if a != b:
+        assert b["mode"] == "import" and b["first"] == b["cut"]
+        assert a["same_rng"] == "0" and b["same_rng"] == "na"
+        assert {k for k in a if a[k] != b[k]} <= {"prior", "same_rng", "released"}
+        changes += 1
+assert changes == 4
+print("Corrected cut records", changes)
+PY
 cd "$run"
 cat history.tsv matches.tsv
 sha256sum first.tsv history.tsv matches.tsv

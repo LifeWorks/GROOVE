@@ -89,16 +89,25 @@ def compare(row, mode, streams, results):
         return "exact"
     t = min(int(x) for x in differences if x != "-")
     left, right = streams[src][t], streams[ref][t]
-    old = streams[src].get(t-1, streams[ref].get(t-1))
+    old = streams[src].get(t-1)
+    if src == "import" and t == cut:
+        old = streams["cpp"][cut-1]
     if mode == "return" and t == cut+1:
         old = streams["direct"][cut]
-    prior = pairs(old["bonds"]) if old else set()
+    assert old is not None
+    prior = pairs(old["bonds"])
+    sampled = "-" not in (left["rng"], right["rng"])
+    assert sampled == (src != "import" or t > cut)
+    same_rng = int(left["rng"] == right["rng"]) if sampled else "na"
+    if t == cut and src == "import":
+        assert left["bonds"] == streams["cpp"][cut]["bonds"]
+        assert differences[3] == "-" or int(differences[3]) > t
     exposed = pairs(left["conflicts"]) | pairs(right["conflicts"])
     released = prior - pairs((right if mode == "parent" else left)["bonds"])
     assert mode not in ("fresh", "return", "parent") or t > 1
     results.writerow([row["case"], mode, cut, t, *differences, keys(prior), left["bonds"],
                       right["bonds"], left["nearest"], right["nearest"], keys(exposed),
-                      keys(released), int(left["rng"] == right["rng"]),
+                      keys(released), same_rng,
                       sum(any(a == i for i, _ in released) for a, _ in exposed),
                       sum(any(b == j for _, j in released) for _, b in exposed)])
     return "conflict" if exposed else "other"
@@ -108,7 +117,8 @@ def main(folder):
     log = (here/"343971.log.txt").read_text()
     assert log.endswith("exit=0\n")
     for path in (here/"crowd.tsv", here/"crowd_steps.tsv"):
-        assert any(line.startswith(sha256(path.read_bytes()).hexdigest()+"  ")
+        digest = sha256(path.read_bytes()).hexdigest()
+        assert any(line.startswith(digest+"  ")
                    and line.endswith("/"+path.name) for line in log.splitlines()[-3:])
     cases = table(here/"crowd.tsv")
     frames = defaultdict(lambda: defaultdict(dict))
