@@ -1,11 +1,14 @@
 """Two successive explicit planar conversions with a checkpoint between them."""
 import csv
+import os
 from itertools import product
 from math import ceil
 
 from explicit_rates import align, compare, invoke, outputs, root, rows, run, rust, stop
 from plane_catalysts import setup
 from plane_multi import split_targets
+
+cycle = os.environ.get("PLANE_CYCLE", "0") == "1"
 
 
 def setup_cascade(folder, first, label, seed):
@@ -17,7 +20,12 @@ def setup_cascade(folder, first, label, seed):
         text = path.read_text()
         pair = catalyst+"(pi) + pip2(head~"
         assert text.count(pair+"U)") == 1
-        path.write_text(text.replace(pair+"U)", pair+source+")"))
+        text = text.replace(pair+"U)", pair+source+")")
+        if cycle:
+            final = "Q" if first == "syn" else "P"
+            assert text.count(pair+final+")") == 1
+            text = text.replace(pair+final+")", pair+"U)")
+        path.write_text(text)
     if seed != "123":
         align(folder, 19, "switch", seed)
 
@@ -68,10 +76,35 @@ def measure(first, label, seed, gap, steps):
     return [*history, ref, previous]
 
 
+def record_cycle(first, label, seed, gap, steps, copies, observed):
+    # The inactive third state must never acquire a point. Infer every
+    # conversion from the single point at consecutive output steps.
+    previous = opened = closed = 0
+    for t, (row, obs) in enumerate(zip(copies[1:], observed[1:]), 1):
+        u, p, q = map(int, row[1:4])
+        assert (q if first == "syn" else p) == 0
+        assert u+p+q == 1 and min(u, p, q) == 0
+        state = p+q
+        assert t != 1 or state == 1
+        opened += state > previous
+        closed += state < previous
+        assert opened-closed == state
+        previous = state
+        syn, alt = (opened, closed) if first == "syn" else (closed, opened)
+        values = dict(zip(observed[0], obs))
+        a, b = int(values["pip2P"]), int(values.get("otherP", 0))
+        assert ("otherP" in values) == (label == "distinct")
+        assert a == syn+alt*(label == "shared") and b == alt*(label == "distinct")
+        steps.writerow([first, label, seed, gap, stop, t, u, p, q, opened, closed, a, b])
+    return closed
+
+
 def record_steps(folder, first, label, seed, gap, steps):
     copies, observed = [rows(folder/"direct", file) for file in outputs[:2]]
     assert len(copies) == len(observed) == 11
     assert copies[0][1:4] == ["pip2(head~U)", "pip2(head~P)", "pip2(head~Q)"]
+    if cycle:
+        return record_cycle(first, label, seed, gap, steps, copies, observed)
     previous = 0
     for t, (row, obs) in enumerate(zip(copies[1:], observed[1:]), 1):
         u, p, q = map(int, row[1:4])
@@ -95,8 +128,9 @@ if __name__ == "__main__":
         steps = csv.writer(g, delimiter="\t", lineterminator="\n")
         key = "first label seed gap edit "
         out.writerow((key+"parent middle active cut final native serial incoming return1 return4 counts "
-                      "observables xyz last rng centers floor_lift_nm incoming2 second").split())
-        steps.writerow((key+"step P Q second pip2P otherP").split())
+                      "observables xyz last rng centers floor_lift_nm incoming2 " + ("closed" if cycle else "second")).split())
+        fields = "step U P Q opened closed pip2P otherP" if cycle else "step P Q second pip2P otherP"
+        steps.writerow((key+fields).split())
         for params in product(("syn", "alt"), ("distinct", "shared", "silent"),
                               ("123", "17", "832"), ("1.005", "1.5")):
             print(*params, stop, flush=True)
