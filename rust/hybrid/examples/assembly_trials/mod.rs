@@ -118,7 +118,11 @@ pub fn experiment<const K: usize, T: Trial<K>>(
     let scratch = Path::new(&args[2]);
     let input = dir.join("model.inp");
     let coords = dir.join("coords.txt");
-    let control = Model::load(&input)?;
+    let control = match args.get(3).map(String::as_str) {
+        None => Model::load(&input)?,
+        Some("--serial-neighbors") => Model::load(&input)?.with_serial_neighbors()?,
+        _ => return Err("unknown serial comparison mode".into()),
+    };
     let mut parallel = Model::load(&input)?;
     if team.size() == 2 {
         parallel = parallel.with_workers(nerdss_rs_rayon::Pool::configured()?);

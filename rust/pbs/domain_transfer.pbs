@@ -25,6 +25,13 @@ rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |
     tar -xf - -C "$run/source"
+mode=()
+if [[ ${SERIES_REFERENCE:-0} == 1 ]]; then
+    [[ ${REGION_SERIES:-0} == 1 ]]
+    mode=(--serial-neighbors)
+    git archive "$driver" rust/reports/9nl/{protocol.md,modes.py} rust/reports/9nj/metrics.tsv.gz \
+        rust/reports/9nk/review/control.tsv |tar -xf - -C "$run/source"
+fi
 if [[ ${REGION_SERIES:-0} == 1 ]]; then
     [[ ${REGION_LOCALIZATION:-0} == 0 ]]
     example=domain_series
@@ -68,7 +75,7 @@ for n in 1 2 4;do
     if [[ $n == 2 ]];then export RAYON_NUM_THREADS=2;fi
     timeout --kill-after=5s 1000s mpiexec --host "$(hostname):4" --bind-to core --map-by "slot:PE=$RAYON_NUM_THREADS" \
         --mca pml ob1 --mca btl self,vader -np "$n" -x RAYON_NUM_THREADS \
-        "$CARGO_TARGET_DIR/release/examples/$example" "$run/input" "$scratch" >"$run/metrics-$n.tsv"
+        "$CARGO_TARGET_DIR/release/examples/$example" "$run/input" "$scratch" "${mode[@]}" >"$run/metrics-$n.tsv"
     sha256sum "$run/metrics-$n.tsv"
     cmp "$run/metrics-1.tsv" "$run/metrics-$n.tsv"
 done
@@ -76,6 +83,9 @@ rmdir "$scratch"
 gzip -n -c "$run/metrics-1.tsv" >"$run/metrics.tsv.gz"
 sha256sum --check --quiet "$run/manifest.sha256"
 sha256sum --check --quiet "$run/inputs.sha256"
+if [[ ${SERIES_REFERENCE:-0} == 1 ]]; then
+    python3 -B rust/reports/9nl/modes.py "$run/metrics.tsv.gz" "$run/modes.tsv"
+fi
 python3 -B "rust/reports/$study/compare.py" "$run/metrics.tsv.gz" |tee "$run/intervals.tsv"
 trap - EXIT
 echo "exit=0"
