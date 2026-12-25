@@ -152,3 +152,15 @@ job	test	queue	host	idle_cpus	selection
 355789	point_workers_rigid_rates_pair	craven	n045	56	select=1:ncpus=4:mpiprocs=4:mem=9gb
 355803	point_workers_rigid_rates_transfer	craven	n045	56	select=1:ncpus=4:mpiprocs=4:mem=9gb
 355816	point_workers_rigid_rates_unary_box	craven	n045	52	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355879	point_workers_rigid_rates_unary_sphere	craven	n045	48	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355892	point_workers_rigid_rates_unary_switch_pair	craven	n045	44	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355900	point_workers_rigid_rates_unary_switch_reverse	craven	n045	40	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355912	domain_rates_box_bound	capybara	n050	124	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355923	domain_rates_box_free	capybara	n050	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355931	domain_rates_sphere_bound	capybara	n051	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355936	domain_rates_sphere_free	capybara	n049	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355941	point_workers_population_box	craven	n045	40	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355963	point_workers_population_sphere	craven	n045	44	select=1:ncpus=4:mpiprocs=4:mem=9gb
+355965	domain_catalytic_box	capybara	n050	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
+355966	site_switch_compartment_switch_overlap_pair_1	capybara	n049	116	select=1:ncpus=2:mem=5gb
+355968	domain_catalytic_sphere	capybara	n051	116	select=1:ncpus=4:mpiprocs=4:mem=8gb
