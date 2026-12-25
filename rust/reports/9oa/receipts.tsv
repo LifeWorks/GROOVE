@@ -57,7 +57,7 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 348137	domain_coupled_resume_sphere	F	capybara	0	00:25:00	00:03:17	4	Fri Dec 25 05:53:25 2026	Fri Dec 25 05:56:47 2026
 348138	9iu_correlated	F	capybara	0	00:25:00	00:01:04	8	Fri Dec 25 05:53:34 2026	Fri Dec 25 05:54:41 2026
 348139	9iz_current	F	zeke	0	00:25:00	00:01:29	8	Fri Dec 25 05:53:43 2026	Fri Dec 25 05:55:17 2026
-348140	9kg_review_replay	R	craven	-	00:25:00	00:04:36	4	Fri Dec 25 05:53:49 2026	-
+348140	9kg_review_replay	F	craven	0	00:25:00	00:06:14	4	Fri Dec 25 05:53:49 2026	Fri Dec 25 06:00:08 2026
 348141	9ki_review_replay	F	craven	0	00:25:00	00:02:08	4	Fri Dec 25 05:53:54 2026	Fri Dec 25 05:56:06 2026
 348142	9kh_metadata	F	craven	0	00:12:00	00:00:35	4	Fri Dec 25 05:54:00 2026	Fri Dec 25 05:54:40 2026
 348143	9jr_bodies	F	craven	0	00:12:00	00:00:38	4	Fri Dec 25 05:54:06 2026	Fri Dec 25 05:54:46 2026
@@ -86,12 +86,65 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 348168	body_bulk_shared	F	zeke	0	00:10:00	00:00:21	2	Fri Dec 25 05:57:22 2026	Fri Dec 25 05:57:49 2026
 348170	domains	F	capybara	0	00:15:00	00:00:26	4	Fri Dec 25 05:57:29 2026	Fri Dec 25 05:58:00 2026
 348171	body_anchor_shared	F	capybara	0	00:10:00	00:01:16	2	Fri Dec 25 05:57:35 2026	Fri Dec 25 05:58:55 2026
-348172	contests	E	capybara	0	00:15:00	00:01:18	4	Fri Dec 25 05:57:44 2026	-
+348172	contests	F	capybara	0	00:15:00	00:01:18	4	Fri Dec 25 05:57:44 2026	Fri Dec 25 05:59:06 2026
 348173	body_dual_plain	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 05:57:49 2026	Fri Dec 25 05:58:14 2026
 348174	shards	F	craven	0	00:15:00	00:00:43	4	Fri Dec 25 05:57:57 2026	Fri Dec 25 05:58:46 2026
 348175	body_bulk_plain	F	zeke	0	00:10:00	00:00:23	2	Fri Dec 25 05:58:03 2026	Fri Dec 25 05:58:30 2026
-348176	edits	R	capybara	-	00:15:00	00:00:41	4	Fri Dec 25 05:58:12 2026	-
+348176	edits	F	capybara	0	00:15:00	00:01:07	4	Fri Dec 25 05:58:12 2026	Fri Dec 25 05:59:24 2026
 348177	body_anchor_plain	F	zeke	0	00:10:00	00:00:41	2	Fri Dec 25 05:58:18 2026	Fri Dec 25 05:59:03 2026
-348178	thread_package	R	capybara	-	00:15:00	00:00:27	2	Fri Dec 25 05:58:26 2026	-
+348178	thread_package	F	capybara	0	00:15:00	00:02:54	2	Fri Dec 25 05:58:26 2026	Fri Dec 25 06:01:25 2026
 348179	crowded_plane	F	zeke	0	00:10:00	00:00:11	2	Fri Dec 25 05:58:37 2026	Fri Dec 25 05:58:53 2026
-348180	fiber_lines	R	craven	-	00:15:00	00:00:00	4	Fri Dec 25 05:58:46 2026	-
+348180	fiber_lines	F	craven	0	00:15:00	00:01:02	4	Fri Dec 25 05:58:46 2026	Fri Dec 25 05:59:52 2026
+348183	suite	F	capybara	0	00:25:00	00:03:08	4	Fri Dec 25 05:59:33 2026	Fri Dec 25 06:02:46 2026
+348184	serial_offline	F	zeke	0	00:10:00	00:00:14	1	Fri Dec 25 05:59:44 2026	Fri Dec 25 06:00:03 2026
+348185	wire_migration	F	capybara	0	00:15:00	00:00:17	4	Fri Dec 25 05:59:54 2026	Fri Dec 25 06:00:16 2026
+348187	dense_plane	F	zeke	0	00:10:00	00:00:17	2	Fri Dec 25 06:00:02 2026	Fri Dec 25 06:00:23 2026
+348188	legacy_peer	F	craven	0	00:15:00	00:00:18	4	Fri Dec 25 06:00:08 2026	Fri Dec 25 06:00:31 2026
+348189	secondary	F	craven	0	00:35:00	00:01:20	1	Fri Dec 25 06:00:14 2026	Fri Dec 25 06:01:39 2026
+348190	switch_modes	F	craven	0	00:15:00	00:00:58	4	Fri Dec 25 06:00:20 2026	Fri Dec 25 06:01:23 2026
+348191	explicit_cluster	F	capybara	0	00:30:00	00:00:28	2	Fri Dec 25 06:00:26 2026	Fri Dec 25 06:00:59 2026
+348192	domain_rules	F	capybara	0	00:25:00	00:01:19	4	Fri Dec 25 06:00:33 2026	Fri Dec 25 06:01:57 2026
+348193	state_release	F	zeke	0	00:10:00	00:00:15	2	Fri Dec 25 06:00:39 2026	Fri Dec 25 06:00:59 2026
+348194	domain_coupled	F	craven	0	00:25:00	00:02:10	4	Fri Dec 25 06:00:45 2026	Fri Dec 25 06:03:00 2026
+348195	transfer	F	zeke	0	00:10:00	00:00:45	2	Fri Dec 25 06:00:52 2026	Fri Dec 25 06:01:42 2026
+348196	domain_competition	F	capybara	0	01:00:00	00:00:57	4	Fri Dec 25 06:01:00 2026	Fri Dec 25 06:02:01 2026
+348197	body_add	F	zeke	0	00:10:00	00:00:17	2	Fri Dec 25 06:01:06 2026	Fri Dec 25 06:01:28 2026
+348198	domain_coupled_pop1	F	craven	0	00:25:00	00:02:23	4	Fri Dec 25 06:01:12 2026	Fri Dec 25 06:03:40 2026
+348199	state_competition	F	zeke	0	00:10:00	00:00:38	2	Fri Dec 25 06:01:22 2026	Fri Dec 25 06:02:03 2026
+348200	domain_rotation	F	capybara	0	01:00:00	00:00:46	4	Fri Dec 25 06:01:31 2026	Fri Dec 25 06:02:22 2026
+348201	sphere_add	F	zeke	0	00:10:00	00:00:18	2	Fri Dec 25 06:01:43 2026	Fri Dec 25 06:02:04 2026
+348202	domain_coupled_pop2	F	craven	0	00:25:00	00:02:38	4	Fri Dec 25 06:01:49 2026	Fri Dec 25 06:04:32 2026
+348203	state_binding	F	zeke	0	00:10:00	00:00:16	2	Fri Dec 25 06:01:56 2026	Fri Dec 25 06:02:17 2026
+348204	domain_planes	F	capybara	1	01:00:00	00:01:24	4	Fri Dec 25 06:02:04 2026	Fri Dec 25 06:03:33 2026
+348205	dynamic_add	F	zeke	0	00:10:00	00:00:13	2	Fri Dec 25 06:02:11 2026	Fri Dec 25 06:02:29 2026
+348206	domain_coupled_pop3	F	capybara	0	00:25:00	00:02:31	4	Fri Dec 25 06:02:17 2026	Fri Dec 25 06:04:53 2026
+348207	concurrent	F	zeke	0	00:10:00	00:00:19	2	Fri Dec 25 06:02:24 2026	Fri Dec 25 06:02:47 2026
+348208	domain_lateral	F	capybara	0	01:15:00	00:02:20	4	Fri Dec 25 06:02:33 2026	Fri Dec 25 06:05:00 2026
+348209	competition	F	zeke	0	00:10:00	00:00:16	2	Fri Dec 25 06:02:40 2026	Fri Dec 25 06:03:01 2026
+348211	domain_coupled_sphere1	F	craven	0	00:25:00	00:02:20	4	Fri Dec 25 06:02:49 2026	Fri Dec 25 06:05:14 2026
+348212	domain_fiber	R	capybara	-	01:30:00	00:03:13	4	Fri Dec 25 06:03:20 2026	-
+348213	crossing	F	zeke	0	00:10:00	00:00:17	2	Fri Dec 25 06:03:27 2026	Fri Dec 25 06:03:48 2026
+348214	domain_coupled_sphere3	F	capybara	0	00:25:00	00:02:25	4	Fri Dec 25 06:03:36 2026	Fri Dec 25 06:06:06 2026
+348215	point_observables	F	zeke	0	00:10:00	00:00:13	2	Fri Dec 25 06:03:43 2026	Fri Dec 25 06:04:02 2026
+348216	domain_coupled_resume1	R	craven	-	00:25:00	00:02:36	4	Fri Dec 25 06:03:53 2026	-
+348217	state_population	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 06:04:01 2026	Fri Dec 25 06:04:25 2026
+348218	domain_fibers	R	capybara	-	00:30:00	00:02:25	4	Fri Dec 25 06:04:08 2026	-
+348219	state_control	F	zeke	0	00:10:00	00:00:24	2	Fri Dec 25 06:04:14 2026	Fri Dec 25 06:04:42 2026
+348220	domain_output	F	craven	0	00:25:00	00:01:08	4	Fri Dec 25 06:04:24 2026	Fri Dec 25 06:05:37 2026
+348221	macro_rates	F	zeke	0	00:10:00	00:00:20	2	Fri Dec 25 06:04:32 2026	Fri Dec 25 06:04:57 2026
+348223	domain_output_events	F	craven	0	00:25:00	00:01:17	4	Fri Dec 25 06:04:42 2026	Fri Dec 25 06:06:01 2026
+348225	switch_observables	F	zeke	0	00:10:00	00:00:14	2	Fri Dec 25 06:04:50 2026	Fri Dec 25 06:05:09 2026
+348227	domain_sphere	F	capybara	0	01:00:00	00:01:34	4	Fri Dec 25 06:04:56 2026	Fri Dec 25 06:06:34 2026
+348228	physics_controls	F	zeke	0	00:20:00	00:00:39	2	Fri Dec 25 06:05:04 2026	Fri Dec 25 06:05:47 2026
+348229	domain_output_snapshots	E	capybara	0	00:25:00	00:01:31	4	Fri Dec 25 06:05:12 2026	-
+348230	mixed_placement	F	zeke	0	00:10:00	00:00:15	2	Fri Dec 25 06:05:18 2026	Fri Dec 25 06:05:38 2026
+348231	domain_contact	F	craven	0	01:00:00	00:01:16	4	Fri Dec 25 06:05:24 2026	Fri Dec 25 06:06:45 2026
+348232	gui_reactions_forms	F	zeke	0	00:10:00	00:00:16	2	Fri Dec 25 06:05:31 2026	Fri Dec 25 06:05:51 2026
+348233	domain_coupled_resume_flat	R	capybara	-	00:25:00	00:00:57	4	Fri Dec 25 06:05:36 2026	-
+348234	contact_states_forms	F	craven	0	00:12:00	00:00:52	2	Fri Dec 25 06:05:44 2026	Fri Dec 25 06:06:40 2026
+348235	domain_output_sparse	R	craven	-	00:25:00	00:00:40	4	Fri Dec 25 06:05:49 2026	-
+348236	anchor_replay_reference	F	zeke	0	00:30:00	00:00:11	2	Fri Dec 25 06:05:57 2026	Fri Dec 25 06:06:12 2026
+348237	domain_contact_dynamic	R	capybara	-	01:00:00	00:00:27	4	Fri Dec 25 06:06:05 2026	-
+348238	site_switch_wide_add	F	zeke	0	00:30:00	00:00:22	2	Fri Dec 25 06:06:11 2026	Fri Dec 25 06:06:38 2026
+348239	domain_coupled_resume_combined	R	craven	-	00:25:00	00:00:10	4	Fri Dec 25 06:06:19 2026	-
+348240	contact_observables	R	zeke	-	00:12:00	00:00:10	2	Fri Dec 25 06:06:27 2026	-
