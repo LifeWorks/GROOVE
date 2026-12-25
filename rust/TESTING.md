@@ -7259,3 +7259,27 @@ qsub -q "$Q" -v REVISION=$solver,REGION_LOCALIZATION=1 rust/pbs/domain_transfer.
 Compare the job's `metrics.tsv.gz` and `intervals.tsv` against
 [9lw](reports/9lw/README.md). The default transfer study uses
 the independent [9ll](reports/9ll/README.md) protocol.
+
+## Sixth post-maintenance regression
+
+The [9lf report](reports/9lf/README.md) contains the full ledger and
+[stage mapping](reports/9lf/priorities.tsv). Read the mapping beside
+the separate [historical baseline](PRIORITIES.tsv). Each row names
+the solver and the driver or review commit. The two consumers of
+the serial package inherit their producer revision. Verify the archive
+on PBS with a queue chosen at submission time.
+
+```bash
+python3 -B rust/tools/round_review.py 9lf --check
+python3 -B rust/tools/round_review.py 9lf --ledger
+python3 -B rust/tools/round_priorities.py 9lf --check
+python3 -B rust/tools/feature_matrix.py --check
+qsub -q "$Q" -v REVISION=a208941ba58ede67d9ca75e8b492fe49e8cfb278,STAGE=9lf,MODE=replay rust/pbs/regression_round.pbs
+```
+
+For a new round copy the stage selectors and extend
+[additional_priorities.tsv](reports/9lf/additional_priorities.tsv)
+with specific controls. After the final review and replay use
+`python3 -B rust/tools/round_priorities.py "$STAGE" > "rust/reports/$STAGE/priorities.tsv"`.
+Change `LATEST` in the matrix generator and regenerate the matrix.
+Leave the `ROUND` constant on the historical 9gc handoff.

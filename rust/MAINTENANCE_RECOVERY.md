@@ -477,6 +477,15 @@ metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 [复跑](TESTING.md#paired-membrane-ensemble)固定
 `9c0b188bb32d418d3803235898175b475b7801fc`。后续继续 I05 的显式膜催化模板追加。
 
+### 9lf 最终账本和独立重放
+
+第六轮已结束。此前标记为进行中的批次均已核对，无需再次提交。
+347368 的汇总版本为 `d99ba44fe6223b2996f981786298cfbcada52c30`。
+347369 的重放版本为 `a208941ba58ede67d9ca75e8b492fe49e8cfb278`。
+[主报告](reports/9lf/README.md)包括 408 项作业、593 张表、P0–P11、
+#208 及两节点计时。运行[复核命令](TESTING.md#sixth-post-maintenance-regression)。
+第七轮按 01:44 CST 的首项时间向后推 2–3 小时另行固定。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

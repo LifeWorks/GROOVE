@@ -342,6 +342,15 @@ paired seeds and retains exact samples across three layouts. Next
 extend the explicit plane restart path to newly declared catalysts,
 including a parent with a converted site and a pending survival.
 
+[Sixth regression results](reports/9lf/README.md) and
+[stage assignments](reports/9lf/priorities.tsv) are complete. Retain
+392 zero and 16 nonzero exits, 576 direct and 17 normalized table
+matches, and 198/199 statistical intervals. Recheck the archive and
+two-node timings with the [replay](TESTING.md#sixth-post-maintenance-regression).
+The next candidate must include the 9lg and later controls, including
+the explicit membrane and compartment rate histories. Keep the
+9gc stage map as the historical December 22 baseline.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

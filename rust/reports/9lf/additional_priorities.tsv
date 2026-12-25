@@ -1,0 +1,17 @@
+priority	test
+P0	9le_converted
+P0	9le_review_slow
+P0	9le_review_stop
+P0	9la_replay_compact
+P0	9la_replay_full
+P8	9iq_rigid_regions
+P9	9kz_compact
+P9	9kz_full
+P9	9lb_replay_compact
+P9	9lb_replay_full
+P10	9ki_batches
+P10	9ki_review_replay
+P10	9iu_correlated
+P11	9il_immediate
+P11	9is_fixed_workers_retry
+P11	9if_reactions

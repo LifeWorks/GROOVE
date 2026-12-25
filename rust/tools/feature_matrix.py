@@ -7,10 +7,12 @@ from collections import Counter
 from pathlib import Path
 
 import priority_evidence
+import round_priorities
 
 RUST = Path(__file__).resolve().parents[1]
 BASE = "8159fc9"
 ROUND = "9gc"
+LATEST = "9lf"
 LABELS = {"ready": "✅ 指定范围通过", "verify": "🟢 待扩大验证", "partial": "🟡 部分支持",
           "missing": "🔴 未实现", "excluded": "⚪ 无需复制实现"}
 ADDED = {"EXEs/serial_ids.hpp": "O01", "src/io/compartment_restart.hpp": "O01"}
@@ -79,9 +81,26 @@ def render():
     if len(entries) != 36 or set(counts) != entries.keys():
         raise ValueError("expected 36 reference groups")
     priority_md, priority_tsv = priority_evidence.render(RUST, ROUND)
+    latest = RUST / "reports" / LATEST
+    assignments = round_priorities.render(latest)
+    if assignments != (latest / "priorities.tsv").read_text():
+        raise ValueError(f"stale P0–P11 evidence for {LATEST}")
+    current = round_priorities.read(latest / "decisions.tsv")
+    comparisons = round_priorities.read(latest / "comparison.tsv")
+    stats = round_priorities.read(latest / "statistics.tsv")
+    changes = sum(row["changes"] != "-" for row in current)
+    tested = sum(int(row["rows"]) for row in stats)
+    passed = sum(int(row["pass"]) for row in stats)
     groups = Counter(v[0] for v in entries.values())
     md = ["# GROOVE 功能迁移矩阵", "",
-          f"2026-12-22 · 同版验收 {ROUND}。下方功能组另列专项结果，版本见对应记录。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
+          f"维护后最近一轮同版回归 [{LATEST}](reports/{LATEST}/README.md) 覆盖 "
+          f"[{len(current)} 项作业](reports/{LATEST}/decisions.tsv)和 "
+          f"[{len(comparisons)} 张表](reports/{LATEST}/comparison.tsv)，"
+          f"相对本轮方案有 {changes} 项判定变化。"
+          f"[统计区间](reports/{LATEST}/statistics.tsv)通过 {passed}/{tested}。"
+          f"[P0–P11 作业索引](reports/{LATEST}/priorities.tsv)列出每项的版本、队列和退出状态。"
+          f"下方原始验收表保留 2026-12-22 的 {ROUND} 基线。", "",
+          "下方功能组另列专项结果，版本见对应记录。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。"
           "同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。", "",
           f"共 {len(entries)} 个功能组。" + "，".join(f"{label} {groups[k]} 组" for k,label in LABELS.items()) + "。"
           "各组工作量差异很大，不按行数或文件数计算完成百分比。", "",
@@ -128,4 +147,4 @@ if __name__ == "__main__":
                 raise SystemExit(f"stale matrix: {name}")
         else:
             target.write_text(data)
-    print(f"278 reference files, 2 bridge headers and P0–P11 on {ROUND} accounted for")
+    print(f"278 reference files, 2 bridge headers and P0–P11 on {ROUND} and {LATEST} accounted for")
