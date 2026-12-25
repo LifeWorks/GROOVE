@@ -1205,6 +1205,8 @@ impl Model {
     /// The new binding supplies its own ordinary and catalytic rates.
     /// A rigid addition may also introduce transitions on previously
     /// declared parent states. These begin on the next simulation step.
+    /// A compartment passage can connect residents or introduce a new
+    /// matching opposite-side type. Supply its contact distance on addition.
     /// An implicit surface batch can link rods declared in the same file.
     /// On an explicit plane, a conversion takes only onRate3Dka.
     /// A rate file only replaces the reactions it names. Native snapshots
@@ -1224,7 +1226,16 @@ impl Model {
         for file in additions {
             let raw = read(file.as_ref())?;
             let extra = Document::parse_add(&raw)?;
-            model = if !extra.molecules.is_empty() {
+            // A full compartment passage can join two previously resident
+            // templates. A rate-only overlay still needs its original rule.
+            let new_passages = model.compartment.is_some()
+                && !extra.reactions.is_empty()
+                && extra.reactions.iter().all(|r| {
+                    r.expression.contains("compartment()")
+                        && r.fields.contains_key("sigma")
+                        && !rows.iter().any(|old| old.expression == r.expression)
+                });
+            model = if !extra.molecules.is_empty() || new_passages {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
                 } else if model.editable_bulk_assembly() || model.state_plane() {
@@ -1658,17 +1669,11 @@ impl Model {
         }
         rows.extend(extra.reactions);
         let mut products = Self::ordered_rows(rows);
-        let compartment = if let (Some(boundary), Some(parent)) = (boundary, &base.compartment) {
-            let c = boundary.compile(&mut products, &templates, base.dt)?;
-            let first = base.templates.len();
-            if c.transfers
-                .iter()
-                .skip(parent.transfers.len())
-                .any(|p| p.kinds.iter().any(|&k| k < first))
-            {
-                return Err("a new compartment passage requires two new types".into());
-            }
-            Some(c)
+        let compartment = if let Some(boundary) = boundary {
+            // Keep the original passages first. Full compilation checks
+            // matching geometry, opposite sides and one partner per type,
+            // including a resident gaining a newly declared counterpart.
+            Some(boundary.compile(&mut products, &templates, base.dt)?)
         } else {
             None
         };

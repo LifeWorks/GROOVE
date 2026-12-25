@@ -681,3 +681,135 @@ fn compartment_additions_retain_side_and_transfer_constraints() {
         .unwrap_err()
         .contains("exactly one compartment side"));
 }
+
+#[test]
+fn residents_gain_a_passage_with_or_without_a_new_template() {
+    let path = Path::new(PARTNERS);
+    let source = path.join("model.inp");
+    let base = Model::load(&source).unwrap();
+    let tmp = Temp::new();
+    for (old, new) in [("I", "Z"), ("O", "Y")] {
+        let mol = fs::read_to_string(path.join(format!("{old}.mol"))).unwrap();
+        fs::write(
+            tmp.0.join(format!("{new}.mol")),
+            mol.replace(&format!("Name = {old}"), &format!("Name = {new}")),
+        )
+        .unwrap();
+    }
+    for (types, from, to, expected) in [
+        ("", "O", "I", [3, 0]),
+        ("Z", "O", "Z", [0, 6]),
+        ("Y", "Y", "I", [6, 3]),
+    ] {
+        let add = tmp.0.join("new.add");
+        let off = tmp.0.join("off.add");
+        let on = tmp.0.join("on.add");
+        let header = if types.is_empty() {
+            String::new()
+        } else {
+            format!("start molecules\n{types} : 0\nend molecules\n")
+        };
+        let expr = format!("{from}(x) + compartment() <-> {to}(x) + compartment()");
+        let row = |rate: &str, sigma: &str| {
+            format!(
+            "start reactions\n{expr}\nonRate3Dka = {rate}\noffRatekb = {rate}\n{sigma}end reactions\n"
+        )
+        };
+        fs::write(&add, header + &row("1e7", "sigma = 0.8\n")).unwrap();
+        fs::write(&off, row("0", "")).unwrap();
+        fs::write(&on, row("1e7", "")).unwrap();
+        let linked = Model::load_with_add(&source, &add).unwrap();
+        let stopped = Model::load_with_additions(&source, &[&add, &off]).unwrap();
+        let resumed = Model::load_with_additions(&source, &[&add, &off, &on]).unwrap();
+        let mut crossed = [false; 2];
+        for seed in [1, 2, 7, 17, 19, 123, 832] {
+            let work = Temp::new();
+            let mut parent =
+                Simulation::with_coordinates(&base, seed, path.join("cross.txt")).unwrap();
+            parent.run_to_with_cpp(1, work.0.join("base")).unwrap();
+            let mut first =
+                Simulation::restore(&linked, work.0.join("base/restart.rsdat")).unwrap();
+            assert!(first.typed_centers().eq(parent.typed_centers()));
+            first.run_to_with_cpp(1, work.0.join("added")).unwrap();
+            let serial = fs::read_to_string(work.0.join("added/restart.dat")).unwrap();
+            let records = serial
+                .split_once(" TX1 ")
+                .unwrap()
+                .1
+                .lines()
+                .next()
+                .unwrap();
+            assert_eq!(records.split_whitespace().nth(2), Some("6"));
+            let mut paused = Simulation::import_cpp_with_rng(
+                &stopped,
+                work.0.join("added/restart.dat"),
+                work.0.join("added/rng_state"),
+            )
+            .unwrap();
+            paused.run_to_with_cpp(2, work.0.join("paused")).unwrap();
+            let kinds = |s: &Simulation| {
+                s.typed_centers()
+                    .map(|(_, kind, _)| kind)
+                    .collect::<Vec<_>>()
+            };
+            let k = kinds(&paused);
+            assert_eq!([k[0], k[3]], [0, 3]);
+            let mut direct =
+                Simulation::restore(&resumed, work.0.join("paused/restart.rsdat")).unwrap();
+            let mut text = Simulation::import_cpp_with_rng(
+                &resumed,
+                work.0.join("paused/restart.dat"),
+                work.0.join("paused/rng_state"),
+            )
+            .unwrap();
+            for _ in 3..=10 {
+                direct.step().unwrap();
+                text.step().unwrap();
+                let k = kinds(&direct);
+                assert_eq!(k, kinds(&text));
+                assert_eq!(k.len(), 6);
+                for (i, id) in [0, 3].into_iter().enumerate() {
+                    assert!(k[id] == id || k[id] == expected[i]);
+                    crossed[i] |= k[id] != id;
+                }
+            }
+        }
+        assert_eq!(crossed, [expected[0] != 0, expected[1] != 3]);
+        // A type cannot acquire a second partner or change sides by itself.
+        assert!(Model::load_with_additions(&source, &[&add, &add]).is_err());
+    }
+}
+
+#[test]
+fn a_new_resident_passage_does_not_move_a_bound_parent() {
+    let path = Path::new(PARTNERS);
+    let source = path.join("model.inp");
+    let base = Model::load(&source).unwrap();
+    let tmp = Temp::new();
+    fs::write(tmp.input(), "start reactions\nO(x)+compartment()<->I(x)+compartment()\nonRate3Dka=1e7\noffRatekb=1e7\nsigma=1\nend reactions\n").unwrap();
+    let linked = Model::load_with_add(&source, tmp.input()).unwrap();
+    let mut seen = 0;
+    for seed in [1, 2, 7, 123] {
+        let work = Temp::new();
+        let mut parent = Simulation::with_coordinates(&base, seed, path.join("close.txt")).unwrap();
+        parent.run_to_with_cpp(1, work.0.join("parent")).unwrap();
+        let bonds = parent.links().count();
+        seen += bonds;
+        let mut fresh = Simulation::restore(&linked, work.0.join("parent/restart.rsdat")).unwrap();
+        let mut serial = Simulation::import_cpp_with_rng(
+            &linked,
+            work.0.join("parent/restart.dat"),
+            work.0.join("parent/rng_state"),
+        )
+        .unwrap();
+        assert!(fresh.typed_centers().eq(parent.typed_centers()));
+        assert_eq!(fresh.links().count(), bonds);
+        for _ in 2..=10 {
+            fresh.step().unwrap();
+            serial.step().unwrap();
+            assert!(fresh.links().count() >= bonds);
+            assert_eq!(fresh.links().count(), serial.links().count());
+        }
+    }
+    assert!(seen > 0);
+}

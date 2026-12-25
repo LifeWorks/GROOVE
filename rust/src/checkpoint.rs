@@ -577,7 +577,8 @@ impl<'a> Simulation<'a> {
         let writer = parent.fingerprint;
         self.model = model;
         if first == model.templates.len() && model.editable_assembly() {
-            // A rate update neither places particles nor advances clocks.
+            // Rate updates and new passages between resident species
+            // neither place particles nor advance clocks.
             // Retire a disabled channel now, even if another file enables it.
             let rule = model.assembly.as_ref().unwrap();
             for (key, (d, event)) in std::mem::take(&mut self.sites.history) {
