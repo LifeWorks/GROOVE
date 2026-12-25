@@ -14,7 +14,7 @@ pub(super) fn run(args: &[String], out: &mut impl Write) -> Result<()> {
     }
     let mut header = None;
     let mut previous = String::new();
-    for (index, mut file) in inputs(paths)?.into_iter().enumerate() {
+    for mut file in inputs(paths)? {
         let mut columns = 0;
         if mode == "counts" || mode == "observables" {
             let row = file.next()?.ok_or("empty count table")?;
@@ -31,7 +31,7 @@ pub(super) fn run(args: &[String], out: &mut impl Write) -> Result<()> {
         let mut segment = Segment::default();
         let mut first = true;
         while let Some(frame) = segment.frame(&mut file, mode, columns)? {
-            if index > 0 && first {
+            if first && !previous.is_empty() {
                 if frame != previous {
                     return Err(file
                         .error("restart boundary does not match the preceding segment")
@@ -43,7 +43,9 @@ pub(super) fn run(args: &[String], out: &mut impl Write) -> Result<()> {
             first = false;
             previous = frame;
         }
-        if first {
+        // Before the first observable sample, consecutive step-zero
+        // restarts contribute only the common column names.
+        if first && (mode != "observables" || !previous.is_empty()) {
             return Err(file.error("empty segment").into());
         }
     }

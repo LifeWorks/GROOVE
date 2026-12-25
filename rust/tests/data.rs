@@ -1278,6 +1278,45 @@ fn merge_spatial_changes_across_sparse_restarted_frames() {
 }
 
 #[test]
+fn observations_before_the_first_sample_keep_the_header_without_inventing_a_row() {
+    let dir = Temp::new();
+    let header = "Time (s),CT,DJ\n";
+    for path in ["left", "right"] {
+        fs::write(dir.0.join(path), header).unwrap();
+    }
+    let initial = format!("{header}1e-07,1,1\n2e-07,1,0\n");
+    fs::write(dir.0.join("sample"), &initial).unwrap();
+    fs::write(
+        dir.0.join("tail"),
+        format!("{header}2e-07,1,0\n3e-07,0,0\n"),
+    )
+    .unwrap();
+    fs::write(dir.0.join("other"), "Time (s),DJ,CT\n").unwrap();
+    fs::write(dir.0.join("blank"), "").unwrap();
+    assert_eq!(ok(&dir, &["observables", "left", "right"]), header);
+    assert_eq!(
+        ok(&dir, &["observables", "--column", "DJ", "left", "right"]),
+        "Time (s),DJ\n"
+    );
+    assert_eq!(ok(&dir, &["join", "observables", "left", "right"]), header);
+    assert_eq!(
+        ok(
+            &dir,
+            &["join", "observables", "left", "right", "sample", "tail"]
+        ),
+        format!("{initial}3e-07,0,0\n")
+    );
+    for other in ["sample", "other", "blank"] {
+        bad(&dir, &["observables", "left", other]);
+    }
+    bad(&dir, &["observables", "--column", "missing", "left"]);
+    bad(&dir, &["counts", "left", "right"]);
+    bad(&dir, &["join", "counts", "left", "sample"]);
+    bad(&dir, &["join", "observables", "sample", "left"]);
+    bad(&dir, &["join", "observables", "left", "other"]);
+}
+
+#[test]
 fn observations_allow_negative_rank_contributions_and_signed_restart_rows() {
     let dir = Temp::new();
     let left = "Time (s),net,edits\n0,0,1\n1,-2,3\n1,-1,4\n";

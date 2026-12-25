@@ -105,14 +105,21 @@ impl Clock {
 // Copy counts and XYZ validation use unsigned integers. A rank can
 // contribute negative observations even when the merged sum is positive.
 pub(super) trait Count: std::str::FromStr + std::fmt::Display + Default + Copy {
+    // Initial copy counts include time zero. Observable sampling may
+    // start at the first completed step, after a zero-duration cut.
+    const REQUIRE_SAMPLE: bool;
     fn accumulate(&mut self, n: Self) -> Result<()>;
 }
 impl Count for u64 {
+    const REQUIRE_SAMPLE: bool = true;
+
     fn accumulate(&mut self, n: Self) -> Result<()> {
         add(self, n)
     }
 }
 impl Count for i128 {
+    const REQUIRE_SAMPLE: bool = false;
+
     fn accumulate(&mut self, n: Self) -> Result<()> {
         *self = self.checked_add(n).ok_or("observable total out of range")?;
         Ok(())
@@ -193,7 +200,10 @@ fn counts<T: Count>(mut files: Vec<Input>, columns: &[&str], out: &mut impl Writ
         }
         writeln!(out)?;
     }
-    clock.finish()
+    if T::REQUIRE_SAMPLE {
+        clock.finish()?;
+    }
+    Ok(())
 }
 
 enum View<'a> {
