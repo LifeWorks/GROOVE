@@ -1,0 +1,43 @@
+Testing e3c3b9493bd799289412573ca7ca04bd707dd0b1
+Driver 7a1bbe54badf27f6fe7897f11574dad65f6cd3f4
+n049
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360420.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.61s
+back-bcf-bind-1 files 1 1 1 1 1 1 cumulative failures 0
+back-bcf-bind-123 files 1 1 1 1 1 1 cumulative failures 0
+back-bcf-switch-1 files 1 1 0 0 0 1 cumulative failures 17
+back-bcf-switch-123 files 1 1 0 0 0 1 cumulative failures 32
+back-bcf-both-1 files 0 0 0 0 0 0 cumulative failures 50
+back-bcf-both-123 files 1 1 1 0 0 1 cumulative failures 69
+back-bfc-bind-1 files 1 1 1 1 1 1 cumulative failures 69
+back-bfc-bind-123 files 1 1 1 1 1 1 cumulative failures 69
+back-bfc-switch-1 files 1 1 0 0 0 1 cumulative failures 86
+back-bfc-switch-123 files 1 1 0 0 0 1 cumulative failures 101
+back-bfc-both-1 files 0 0 0 0 0 0 cumulative failures 119
+back-bfc-both-123 files 1 1 1 0 0 1 cumulative failures 138
+back-cbf-bind-1 files 1 1 1 1 1 1 cumulative failures 138
+back-cbf-bind-123 files 1 1 1 1 1 1 cumulative failures 138
+back-cbf-switch-1 files 1 1 0 0 0 1 cumulative failures 155
+back-cbf-switch-123 files 1 1 0 0 0 1 cumulative failures 170
+back-cbf-both-1 files 0 0 0 0 0 0 cumulative failures 188
+back-cbf-both-123 files 1 1 1 0 0 1 cumulative failures 207
+back-cfb-bind-1 files 1 1 1 1 1 1 cumulative failures 207
+back-cfb-bind-123 files 1 1 1 1 1 1 cumulative failures 207
+back-cfb-switch-1 files 1 1 0 0 0 1 cumulative failures 224
+back-cfb-switch-123 files 1 1 0 0 0 1 cumulative failures 239
+back-cfb-both-1 files 0 0 0 0 0 0 cumulative failures 257
+back-cfb-both-123 files 1 1 1 0 0 1 cumulative failures 276
+back-fbc-bind-1 files 1 1 1 1 1 1 cumulative failures 276
+back-fbc-bind-123 files 1 1 1 1 1 1 cumulative failures 276
+back-fbc-switch-1 files 1 1 0 0 0 1 cumulative failures 293
+back-fbc-switch-123 files 1 1 0 0 0 1 cumulative failures 308
+back-fbc-both-1 files 0 0 0 0 0 0 cumulative failures 326
+back-fbc-both-123 files 1 1 1 0 0 1 cumulative failures 345
+back-fcb-bind-1 files 1 1 1 1 1 1 cumulative failures 345
+back-fcb-bind-123 files 1 1 1 1 1 1 cumulative failures 345
+back-fcb-switch-1 files 1 1 0 0 0 1 cumulative failures 362
+back-fcb-switch-123 files 1 1 0 0 0 1 cumulative failures 377
+back-fcb-both-1 files 0 0 0 0 0 0 cumulative failures 395
+back-fcb-both-123 files 1 1 1 0 0 1 cumulative failures 414
+exit=1

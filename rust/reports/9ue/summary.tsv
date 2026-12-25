@@ -1,0 +1,10 @@
+direction	comparison	frames	state	pose	labels	associations	rng	bins	pairs	events	copies	trajectory	final	observables
+one	fresh	360	360	360	360	360	360	360	36	36	24	36	36	36
+one	read	360	360	360	360	360	360	360	-	-	-	-	-	-
+one	tail	1620	1620	1620	1620	1620	1620	1620	-	-	-	-	-	-
+zero	fresh	360	360	360	360	360	360	360	36	36	24	36	36	36
+zero	read	360	360	360	360	360	360	360	-	-	-	-	-	-
+zero	tail	1620	1620	1620	1620	1620	1620	1620	-	-	-	-	-	-
+back	fresh	360	306	132	300	348	132	348	30	30	18	12	12	30
+back	read	354	354	354	354	354	354	354	-	-	-	-	-	-
+back	tail	1566	1494	642	1494	1494	642	1494	-	-	-	-	-	-

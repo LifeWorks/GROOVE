@@ -1,0 +1,43 @@
+Testing e3c3b9493bd799289412573ca7ca04bd707dd0b1
+Driver 7a1bbe54badf27f6fe7897f11574dad65f6cd3f4
+n051
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360415.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.87s
+one-bcf-bind-1 files 1 1 1 1 1 1 cumulative failures 0
+one-bcf-bind-123 files 1 1 1 1 1 1 cumulative failures 0
+one-bcf-switch-1 files 1 1 0 1 1 1 cumulative failures 1
+one-bcf-switch-123 files 1 1 0 1 1 1 cumulative failures 2
+one-bcf-both-1 files 1 1 1 1 1 1 cumulative failures 2
+one-bcf-both-123 files 1 1 1 1 1 1 cumulative failures 2
+one-bfc-bind-1 files 1 1 1 1 1 1 cumulative failures 2
+one-bfc-bind-123 files 1 1 1 1 1 1 cumulative failures 2
+one-bfc-switch-1 files 1 1 0 1 1 1 cumulative failures 3
+one-bfc-switch-123 files 1 1 0 1 1 1 cumulative failures 4
+one-bfc-both-1 files 1 1 1 1 1 1 cumulative failures 4
+one-bfc-both-123 files 1 1 1 1 1 1 cumulative failures 4
+one-cbf-bind-1 files 1 1 1 1 1 1 cumulative failures 4
+one-cbf-bind-123 files 1 1 1 1 1 1 cumulative failures 4
+one-cbf-switch-1 files 1 1 0 1 1 1 cumulative failures 5
+one-cbf-switch-123 files 1 1 0 1 1 1 cumulative failures 6
+one-cbf-both-1 files 1 1 1 1 1 1 cumulative failures 6
+one-cbf-both-123 files 1 1 1 1 1 1 cumulative failures 6
+one-cfb-bind-1 files 1 1 1 1 1 1 cumulative failures 6
+one-cfb-bind-123 files 1 1 1 1 1 1 cumulative failures 6
+one-cfb-switch-1 files 1 1 0 1 1 1 cumulative failures 7
+one-cfb-switch-123 files 1 1 0 1 1 1 cumulative failures 8
+one-cfb-both-1 files 1 1 1 1 1 1 cumulative failures 8
+one-cfb-both-123 files 1 1 1 1 1 1 cumulative failures 8
+one-fbc-bind-1 files 1 1 1 1 1 1 cumulative failures 8
+one-fbc-bind-123 files 1 1 1 1 1 1 cumulative failures 8
+one-fbc-switch-1 files 1 1 0 1 1 1 cumulative failures 9
+one-fbc-switch-123 files 1 1 0 1 1 1 cumulative failures 10
+one-fbc-both-1 files 1 1 1 1 1 1 cumulative failures 10
+one-fbc-both-123 files 1 1 1 1 1 1 cumulative failures 10
+one-fcb-bind-1 files 1 1 1 1 1 1 cumulative failures 10
+one-fcb-bind-123 files 1 1 1 1 1 1 cumulative failures 10
+one-fcb-switch-1 files 1 1 0 1 1 1 cumulative failures 11
+one-fcb-switch-123 files 1 1 0 1 1 1 cumulative failures 12
+one-fcb-both-1 files 1 1 1 1 1 1 cumulative failures 12
+one-fcb-both-123 files 1 1 1 1 1 1 cumulative failures 12
+exit=1
