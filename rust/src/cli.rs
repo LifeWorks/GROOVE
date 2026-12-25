@@ -362,7 +362,7 @@ pub fn run_with_workers(
         if writer {
             eprintln!("Experimental distributed trajectory with independent random streams and rank-local output.");
         }
-        if model.editable_bulk_assembly() {
+        if model.distributed_assembly() {
             use crate::distributed::space::Assemblies;
             let mut regions = if let Some(path) = restart {
                 Assemblies::resume(&model, std::path::Path::new(&path), shape, team)?

@@ -266,6 +266,9 @@ impl<'a> RankOutput<'a> {
                 for (name, n) in &mut self.labels {
                     *n = sim.sites.switches.get(*name).copied().unwrap_or(0).into();
                 }
+                if let Some((name, n)) = sim.plane_state_observation() {
+                    *self.labels.get_mut(name).expect("compiled plane product") += i128::from(n);
+                }
                 let rule = model.assembly.as_ref().unwrap();
                 for &(a, b) in &sim.complexes.dynamic_bonds {
                     if let Some(label) = rule

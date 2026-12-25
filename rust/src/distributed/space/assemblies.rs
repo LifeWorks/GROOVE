@@ -1,4 +1,4 @@
-//! Rank-local bulk assemblies. Spatially disjoint contact regions run
+//! Rank-local bulk, compartment and explicit membrane assemblies. Spatially disjoint contact regions run
 //! the serial reaction and rigid-motion kernel independently. A proposed
 //! long jump can join two regions, in which case both are replayed from
 //! their original poses before either result is published.
@@ -72,10 +72,10 @@ type Regions = BTreeMap<u64, Vec<Piece>>;
 impl<'a> Assemblies<'a> {
     fn validate_model(model: &Model) -> Result<()> {
         if std::iter::successors(Some(model), |m| m.before_add.as_deref())
-            .any(|m| !m.editable_bulk_assembly())
+            .any(|m| !m.distributed_assembly())
         {
             return Err(
-                "distributed rigid steps require soluble bulk or compartment templates".into(),
+                "distributed rigid steps require soluble bulk, compartment or explicit membrane templates".into(),
             );
         }
         Ok(())

@@ -186,6 +186,29 @@ pub(crate) struct Associations {
 }
 
 impl Simulation<'_> {
+    /// With a single catalyst every terminal point identifies its channel.
+    /// With several, the committing region keeps the individual counters.
+    pub(crate) fn plane_state_observation(&self) -> Option<(&str, i64)> {
+        if !self.model.state_plane() || self.model.tracks_plane_conversions() {
+            return None;
+        }
+        let label = self
+            .model
+            .assembly
+            .as_ref()?
+            .products
+            .iter()
+            .find(|p| p.converts)?
+            .observable
+            .as_deref()?;
+        let changed = self
+            .particles
+            .iter()
+            .filter(|p| p.kind == 0 && p.states[0] == 1)
+            .count();
+        Some((label, changed as i64))
+    }
+
     /// Number of successful dynamic associations since the counter origin.
     /// Dissociation does not decrement the cumulative total.
     pub fn association_count(&self) -> u64 {
@@ -299,24 +322,8 @@ impl EventTables {
         for (name, value) in &sim.sites.switches {
             *self.labels.get_mut(name).expect("known switch observable") = *value;
         }
-        if sim.model.state_plane() && !sim.model.tracks_plane_conversions() {
-            if let Some(label) = sim
-                .model
-                .assembly
-                .as_ref()
-                .unwrap()
-                .products
-                .iter()
-                .find(|p| p.converts)
-                .and_then(|p| p.observable.as_ref())
-            {
-                let changed = sim
-                    .particles
-                    .iter()
-                    .filter(|p| p.kind == 0 && p.states[0] == 1)
-                    .count();
-                *self.labels.get_mut(label).expect("state observable") += changed as i64;
-            }
+        if let Some((label, changed)) = sim.plane_state_observation() {
+            *self.labels.get_mut(label).expect("state observable") += changed;
         }
         if let Some(plane) = sim.model.reservoir() {
             let products = &sim.model.assembly.as_ref().unwrap().products;

@@ -102,6 +102,7 @@ impl Piece {
         let mut part = Self::default();
         for _ in 0..n {
             let mut p = read_member(model, bytes)?;
+            p.validate_plane_anchor(model)?;
             if model
                 .compartment
                 .as_ref()

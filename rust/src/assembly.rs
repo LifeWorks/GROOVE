@@ -13,6 +13,20 @@ use crate::{
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) type Key = [Endpoint; 2];
+
+impl crate::simulation::Particle {
+    pub(crate) fn validate_plane_anchor(&self, model: &crate::Model) -> Result<()> {
+        let template = &model.templates[self.kind];
+        if template.planar
+            && (distance(self.offsets[0], template.sites[0].offset) > 1e-8
+                || (self.center[2] + model.size[2] / 2.).abs() > 1e-8)
+        {
+            return Err("invalid anchored site".into());
+        }
+        Ok(())
+    }
+}
+
 pub(crate) enum Association<'a> {
     Pair(Key),
     Surface(
@@ -1939,11 +1953,7 @@ impl Simulation<'_> {
                 if self.model.state_plane() && self.iteration == 0 && p.states[0] != 0 {
                     return Err("invalid initial plane state".into());
                 }
-                if distance(p.offsets[0], template.sites[0].offset) > 1e-8
-                    || (p.center[2] + self.model.size[2] / 2.).abs() > 1e-8
-                {
-                    return Err("invalid anchored site".into());
-                }
+                p.validate_plane_anchor(self.model)?;
                 continue;
             }
             if self.model.surface_network() && crate::angles::principal_axis(template) {

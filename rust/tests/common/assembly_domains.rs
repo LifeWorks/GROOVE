@@ -686,3 +686,55 @@ fn rigid_compartment_channels_resume_on_different_owners() {
         }
     }
 }
+
+#[test]
+fn rigid_explicit_plane_matches_three_rank_layouts() {
+    use std::fs;
+
+    for case in [
+        "fast-mem",
+        "small_plane_held",
+        "small_survive",
+        "switch",
+        "plane",
+        "survive",
+    ] {
+        let tmp = if case == "fast-mem" {
+            let tmp = Temp::case("mem_localization/SmallBox/FastDsol");
+            fs::copy("tests/fixtures/localization/fast-mem.inp", tmp.input()).unwrap();
+            fs::copy(
+                "tests/fixtures/localization/fast-mem.txt",
+                tmp.0.join("coords"),
+            )
+            .unwrap();
+            tmp
+        } else if case.starts_with("small") {
+            super::line_edit::line_edit_case(
+                "tests/fixtures/explicit_plane",
+                case,
+                "../sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir/parms_clath_ap_pip.inp",
+                &["pip2.mol", "ap2.mol", "clat.mol"],
+            )
+        } else {
+            super::line_edit::line_edit_case(
+                "tests/fixtures/state_plane",
+                case,
+                "../sample_inputs/enzyme/parms_clat_enzyme.inp",
+                &["pip2.mol", "ap2.mol", "clat.mol", "syn.mol"],
+            )
+        };
+        let model = Model::load(tmp.input()).unwrap();
+        let initial = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        let (one, _) = frames(&model, &initial, [1; 3], 123);
+        assert_eq!(one.len(), 11);
+        if case == "switch" {
+            assert!(one.iter().all(|f| f.bonds == 0));
+        } else if !case.ends_with("survive") {
+            assert_eq!(one[1].bonds, 1, "{case}");
+        }
+        for shape in [[2, 1, 1], [2, 1, 2]] {
+            let (other, _) = frames(&model, &initial, shape, 123);
+            assert!(one == other, "{case} {shape:?}");
+        }
+    }
+}

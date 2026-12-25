@@ -2130,6 +2130,11 @@ impl Model {
     pub(crate) fn editable_assembly(&self) -> bool {
         self.editable_bulk_assembly() || self.rod_assembly() || self.explicit_plane()
     }
+    /// A spatial region owns complete connected bodies. Explicit membrane
+    /// points travel with the same bodies as their soluble partners.
+    pub(crate) fn distributed_assembly(&self) -> bool {
+        self.editable_bulk_assembly() || self.explicit_plane()
+    }
     pub(crate) fn editable_bulk_assembly(&self) -> bool {
         self.templates.iter().all(|t| !t.planar && !t.implicit)
             && self
