@@ -1,0 +1,44 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/351142.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/351142.bcm11/sphere
+Spherical wide_population from /data/fengs/workspace/BioJazz/GROOVE/target/pbs/311745.bcm11
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351142.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.60s
+3 birthU 1 0 7 5 0 0 0 na na na na 1 na na 1 na na
+3 birthU 1 1e6 10 8 0 8 0 na na na na 1 na na 1 na na
+3 birthU 17 0 11 9 0 0 0 na na na na 1 na na 1 na na
+3 birthU 17 1e6 8 6 0 7 0 na na na na 1 na na 1 na na
+3 birthU 123 0 4 2 0 0 5 na na na na 1 na na 1 na na
+3 birthU 123 1e6 4 2 0 3 5 na na na na 1 na na 1 na na
+3 birthU 832 0 11 9 0 0 5 na na na na 1 na na 1 na na
+3 birthU 832 1e6 7 5 0 5 5 na na na na 1 na na 1 na na
+3 birthP 1 0 4 2 0 2 0 na na na na 1 na na 1 na na
+3 birthP 1 1e6 9 7 0 9 0 na na na na 1 na na 1 na na
+3 birthP 17 0 10 8 0 8 0 na na na na 1 na na 1 na na
+3 birthP 17 1e6 14 12 0 14 0 na na na na 1 na na 1 na na
+3 birthP 123 0 5 3 0 3 5 na na na na 1 na na 1 na na
+3 birthP 123 1e6 7 5 0 7 5 na na na na 1 na na 1 na na
+3 birthP 832 0 6 4 0 4 5 na na na na 1 na na 1 na na
+3 birthP 832 1e6 10 8 0 10 5 na na na na 1 na na 1 na na
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351142.bcm11/source/rust/pbs/wide_population.py", line 146, in <module>
+    result=run(*item)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351142.bcm11/source/rust/pbs/wide_population.py", line 131, in run
+    invoke(path,"reimport",[rust,"-f","model.inp",*options,"--import-cpp","split/restart.dat",
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351142.bcm11/source/rust/pbs/wide_population.py", line 51, in invoke
+    subprocess.run(cmd,cwd=d,stdout=log,stderr=log,check=True,timeout=45)
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/351142.bcm11/cargo/debug/nerdss-rs'), '-f', 'model.inp', '--serial-neighbors', '--import-cpp', 'split/restart.dat', '--cpp-rng', 'split/rng_state', '--out', 'reimport']' timed out after 44.99998285100446 seconds
+exit=1

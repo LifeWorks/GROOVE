@@ -69,3 +69,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 350829	twelfth	capybara	1	maggard	4	654	768	0	5	resource-match
 350829	twelfth	capybara	1	craven	3	312	384	0	3	resource-match
 350829	twelfth	capybara	1	kevlishvili	0	0	96	6	12	insufficient
+351010	thirteenth	capybara	1	capybara	4	494	512	0	9	resource-match
+351010	thirteenth	capybara	1	zeke	1	184	192	0	4	resource-match
+351010	thirteenth	capybara	1	maggard	4	706	768	0	3	resource-match
+351010	thirteenth	capybara	1	craven	3	280	384	0	11	resource-match
+351010	thirteenth	capybara	1	kevlishvili	0	0	96	6	12	insufficient

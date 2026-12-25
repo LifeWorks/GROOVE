@@ -1,0 +1,241 @@
+Testing 7819e46c3574645f3af935060864472a6c8aa0a5
+Driver 7819e46c3574645f3af935060864472a6c8aa0a5
+n044
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.48s
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.80s
+    Blocking waiting for file lock on package cache
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.67s
+A_empty_box one 1x1x1 1 0 1
+A_empty_box four 2x2x1 1 0 1
+A_empty_box now 1x2x1 2 1 1
+A_empty_box immediate 1x1x3 1 1 1
+A_empty_box direct 1x1x1 1 1 5
+A_empty_box staged 2x1x2 1 1 5
+A_empty_box hold 1x1x1 1 1 4
+A_empty_box held_many 1x1x2 2 1 4
+A_empty_box go 1x3x1 1 4 4
+A_empty_box active 1x1x1 1 4 7
+A_empty_box advanced 2x2x1 1 4 7
+A_empty_box off 1x1x2 2 7 7
+A_empty_box paused 1x1x1 1 7 10
+A_empty_box cold 1x3x1 1 7 10
+A_empty_box again 1x1x3 1 7 7
+A_empty_box final 1x1x1 1 7 10
+A_empty_box final_many 2x1x2 1 7 10
+A_empty_box tail 1x2x1 2 9 10
+A_replace_box one 1x1x1 1 0 1
+A_replace_box four 2x2x1 1 0 1
+A_replace_box now 1x2x1 2 1 1
+A_replace_box immediate 1x1x3 1 1 1
+A_replace_box direct 1x1x1 1 1 5
+A_replace_box staged 2x1x2 1 1 5
+A_replace_box hold 1x1x1 1 1 4
+A_replace_box held_many 1x1x2 2 1 4
+A_replace_box go 1x3x1 1 4 4
+A_replace_box active 1x1x1 1 4 7
+A_replace_box advanced 2x2x1 1 4 7
+A_replace_box off 1x1x2 2 7 7
+A_replace_box paused 1x1x1 1 7 10
+A_replace_box cold 1x3x1 1 7 10
+A_replace_box again 1x1x3 1 7 7
+A_replace_box final 1x1x1 1 7 10
+A_replace_box final_many 2x1x2 1 7 10
+A_replace_box tail 1x2x1 2 9 10
+A_state_box one 1x1x1 1 0 1
+A_state_box four 2x2x1 1 0 1
+A_state_box now 1x2x1 2 1 1
+A_state_box immediate 1x1x3 1 1 1
+A_state_box direct 1x1x1 1 1 5
+A_state_box staged 2x1x2 1 1 5
+A_state_box hold 1x1x1 1 1 4
+A_state_box held_many 1x1x2 2 1 4
+A_state_box go 1x3x1 1 4 4
+A_state_box active 1x1x1 1 4 7
+A_state_box advanced 2x2x1 1 4 7
+A_state_box off 1x1x2 2 7 7
+A_state_box paused 1x1x1 1 7 10
+A_state_box cold 1x3x1 1 7 10
+A_state_box again 1x1x3 1 7 7
+A_state_box final 1x1x1 1 7 10
+A_state_box final_many 2x1x2 1 7 10
+A_state_box tail 1x2x1 2 9 10
+A_overlap_box one 1x1x1 1 0 1
+A_overlap_box four 2x2x1 1 0 1
+A_overlap_box now 1x2x1 2 1 1
+A_overlap_box immediate 1x1x3 1 1 1
+A_overlap_box direct 1x1x1 1 1 5
+A_overlap_box staged 2x1x2 1 1 5
+A_overlap_box hold 1x1x1 1 1 4
+A_overlap_box held_many 1x1x2 2 1 4
+A_overlap_box go 1x3x1 1 4 4
+A_overlap_box active 1x1x1 1 4 7
+A_overlap_box advanced 2x2x1 1 4 7
+A_overlap_box off 1x1x2 2 7 7
+A_overlap_box paused 1x1x1 1 7 10
+A_overlap_box cold 1x3x1 1 7 10
+A_overlap_box again 1x1x3 1 7 7
+A_overlap_box final 1x1x1 1 7 10
+A_overlap_box final_many 2x1x2 1 7 10
+A_overlap_box tail 1x2x1 2 9 10
+B_empty_box one 1x1x1 1 0 1
+B_empty_box four 2x2x1 1 0 1
+B_empty_box now 1x2x1 2 1 1
+B_empty_box immediate 1x1x3 1 1 1
+B_empty_box direct 1x1x1 1 1 5
+B_empty_box staged 2x1x2 1 1 5
+B_empty_box hold 1x1x1 1 1 4
+B_empty_box held_many 1x1x2 2 1 4
+B_empty_box go 1x3x1 1 4 4
+B_empty_box active 1x1x1 1 4 7
+B_empty_box advanced 2x2x1 1 4 7
+B_empty_box off 1x1x2 2 7 7
+B_empty_box paused 1x1x1 1 7 10
+B_empty_box cold 1x3x1 1 7 10
+B_empty_box again 1x1x3 1 7 7
+B_empty_box final 1x1x1 1 7 10
+B_empty_box final_many 2x1x2 1 7 10
+B_empty_box tail 1x2x1 2 9 10
+B_replace_box one 1x1x1 1 0 1
+B_replace_box four 2x2x1 1 0 1
+B_replace_box now 1x2x1 2 1 1
+B_replace_box immediate 1x1x3 1 1 1
+B_replace_box direct 1x1x1 1 1 5
+B_replace_box staged 2x1x2 1 1 5
+B_replace_box hold 1x1x1 1 1 4
+B_replace_box held_many 1x1x2 2 1 4
+B_replace_box go 1x3x1 1 4 4
+B_replace_box active 1x1x1 1 4 7
+B_replace_box advanced 2x2x1 1 4 7
+B_replace_box off 1x1x2 2 7 7
+B_replace_box paused 1x1x1 1 7 10
+B_replace_box cold 1x3x1 1 7 10
+B_replace_box again 1x1x3 1 7 7
+B_replace_box final 1x1x1 1 7 10
+B_replace_box final_many 2x1x2 1 7 10
+B_replace_box tail 1x2x1 2 9 10
+B_state_box one 1x1x1 1 0 1
+B_state_box four 2x2x1 1 0 1
+B_state_box now 1x2x1 2 1 1
+B_state_box immediate 1x1x3 1 1 1
+B_state_box direct 1x1x1 1 1 5
+B_state_box staged 2x1x2 1 1 5
+B_state_box hold 1x1x1 1 1 4
+B_state_box held_many 1x1x2 2 1 4
+B_state_box go 1x3x1 1 4 4
+B_state_box active 1x1x1 1 4 7
+B_state_box advanced 2x2x1 1 4 7
+B_state_box off 1x1x2 2 7 7
+B_state_box paused 1x1x1 1 7 10
+B_state_box cold 1x3x1 1 7 10
+B_state_box again 1x1x3 1 7 7
+B_state_box final 1x1x1 1 7 10
+B_state_box final_many 2x1x2 1 7 10
+B_state_box tail 1x2x1 2 9 10
+B_overlap_box one 1x1x1 1 0 1
+B_overlap_box four 2x2x1 1 0 1
+B_overlap_box now 1x2x1 2 1 1
+B_overlap_box immediate 1x1x3 1 1 1
+B_overlap_box direct 1x1x1 1 1 5
+B_overlap_box staged 2x1x2 1 1 5
+B_overlap_box hold 1x1x1 1 1 4
+B_overlap_box held_many 1x1x2 2 1 4
+B_overlap_box go 1x3x1 1 4 4
+B_overlap_box active 1x1x1 1 4 7
+B_overlap_box advanced 2x2x1 1 4 7
+B_overlap_box off 1x1x2 2 7 7
+B_overlap_box paused 1x1x1 1 7 10
+B_overlap_box cold 1x3x1 1 7 10
+B_overlap_box again 1x1x3 1 7 7
+B_overlap_box final 1x1x1 1 7 10
+B_overlap_box final_many 2x1x2 1 7 10
+B_overlap_box tail 1x2x1 2 9 10
+C_empty_box one 1x1x1 1 0 1
+C_empty_box four 2x2x1 1 0 1
+C_empty_box now 1x2x1 2 1 1
+C_empty_box immediate 1x1x3 1 1 1
+C_empty_box direct 1x1x1 1 1 5
+C_empty_box staged 2x1x2 1 1 5
+C_empty_box hold 1x1x1 1 1 4
+C_empty_box held_many 1x1x2 2 1 4
+C_empty_box go 1x3x1 1 4 4
+C_empty_box active 1x1x1 1 4 7
+C_empty_box advanced 2x2x1 1 4 7
+C_empty_box off 1x1x2 2 7 7
+C_empty_box paused 1x1x1 1 7 10
+C_empty_box cold 1x3x1 1 7 10
+C_empty_box again 1x1x3 1 7 7
+C_empty_box final 1x1x1 1 7 10
+C_empty_box final_many 2x1x2 1 7 10
+C_empty_box tail 1x2x1 2 9 10
+C_replace_box one 1x1x1 1 0 1
+C_replace_box four 2x2x1 1 0 1
+C_replace_box now 1x2x1 2 1 1
+C_replace_box immediate 1x1x3 1 1 1
+C_replace_box direct 1x1x1 1 1 5
+C_replace_box staged 2x1x2 1 1 5
+C_replace_box hold 1x1x1 1 1 4
+C_replace_box held_many 1x1x2 2 1 4
+C_replace_box go 1x3x1 1 4 4
+C_replace_box active 1x1x1 1 4 7
+C_replace_box advanced 2x2x1 1 4 7
+C_replace_box off 1x1x2 2 7 7
+C_replace_box paused 1x1x1 1 7 10
+C_replace_box cold 1x3x1 1 7 10
+C_replace_box again 1x1x3 1 7 7
+C_replace_box final 1x1x1 1 7 10
+C_replace_box final_many 2x1x2 1 7 10
+C_replace_box tail 1x2x1 2 9 10
+C_state_box one 1x1x1 1 0 1
+C_state_box four 2x2x1 1 0 1
+C_state_box now 1x2x1 2 1 1
+C_state_box immediate 1x1x3 1 1 1
+C_state_box direct 1x1x1 1 1 5
+C_state_box staged 2x1x2 1 1 5
+C_state_box hold 1x1x1 1 1 4
+C_state_box held_many 1x1x2 2 1 4
+C_state_box go 1x3x1 1 4 4
+C_state_box active 1x1x1 1 4 7
+C_state_box advanced 2x2x1 1 4 7
+C_state_box off 1x1x2 2 7 7
+C_state_box paused 1x1x1 1 7 10
+C_state_box cold 1x3x1 1 7 10
+C_state_box again 1x1x3 1 7 7
+C_state_box final 1x1x1 1 7 10
+C_state_box final_many 2x1x2 1 7 10
+C_state_box tail 1x2x1 2 9 10
+C_overlap_box one 1x1x1 1 0 1
+C_overlap_box four 2x2x1 1 0 1
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/source/rust/pbs/domain_many_sinks.py", line 176, in <module>
+    compare(target,scenario,sphere,report,history)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/source/rust/pbs/domain_many_sinks.py", line 107, in compare
+    dest,n = base.run(folder, first, last, tag, grid, workers, source, changes,
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/source/rust/pbs/domain_assemblies.py", line 87, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 507, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1134, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 2021, in _communicate
+    self.wait(timeout=self._remaining_time(endtime))
+  File "/usr/lib64/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/usr/lib64/python3.9/subprocess.py", line 1925, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['mpiexec', '--host', 'n044:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '4', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/C_overlap_box/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '2x2x1', '--until', '1', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/C_overlap_box/four'), '-s', '123', '-c', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/350925.bcm11/C_overlap_box/coords'), '--rebalance', '2']' timed out after 119.99998126999708 seconds
+exit=1

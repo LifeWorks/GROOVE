@@ -60,3 +60,13 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 350359	9ic_planar_ab	F	craven	1	00:25:00	00:01:54	4	Fri Dec 25 10:57:31 2026	Fri Dec 25 10:59:30 2026
 350448	9ia_box	F	maggard	1	00:35:00	00:04:03	4	Fri Dec 25 11:00:10 2026	Fri Dec 25 11:04:15 2026
 350568	point_workers_rigid_rates_unary_switch_pair	F	maggard	1	00:35:00	00:03:09	4	Fri Dec 25 11:02:48 2026	Fri Dec 25 11:06:00 2026
+351019	9kz_compact	F	craven	1	00:25:00	00:02:31	4	Fri Dec 25 11:13:16 2026	Fri Dec 25 11:15:52 2026
+351030	9kz_full	F	craven	1	00:25:00	00:01:44	4	Fri Dec 25 11:13:27 2026	Fri Dec 25 11:15:16 2026
+350911	9jr_review_replay	F	craven	1	00:25:00	00:06:44	4	Fri Dec 25 11:11:06 2026	Fri Dec 25 11:18:12 2026
+350925	9ka_many	F	craven	1	00:25:00	00:06:32	4	Fri Dec 25 11:11:18 2026	Fri Dec 25 11:18:15 2026
+350931	9kd_sources	F	craven	1	00:25:00	00:06:18	4	Fri Dec 25 11:11:32 2026	Fri Dec 25 11:18:12 2026
+351055	9lb_replay_full	F	craven	1	00:25:00	00:04:00	4	Fri Dec 25 11:13:50 2026	Fri Dec 25 11:18:12 2026
+351122	9lt_plane_multi	F	craven	1	00:35:00	00:03:16	4	Fri Dec 25 11:14:54 2026	Fri Dec 25 11:18:15 2026
+351142	sphere_population_shared	F	capybara	1	00:20:00	00:02:20	2	Fri Dec 25 11:15:12 2026	Fri Dec 25 11:17:35 2026
+351151	sphere_population_overlap	F	capybara	1	00:20:00	00:02:08	2	Fri Dec 25 11:15:25 2026	Fri Dec 25 11:17:36 2026
+351135	9lt_passages	F	craven	1	00:35:00	00:03:38	4	Fri Dec 25 11:15:06 2026	Fri Dec 25 11:18:49 2026
