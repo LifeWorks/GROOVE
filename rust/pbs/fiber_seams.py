@@ -9,9 +9,7 @@ import subprocess
 import sys
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
-root, original = map(Path,sys.argv[1:])
 fixture = Path("rust/reports/dbaf1815b0f3")
-program = root/"cargo/debug/examples/fiber_seams"
 files = ("A.mol","R.mol","coords","model.inp")
 radius = 2*(1-1e-10)
 
@@ -154,6 +152,8 @@ def run(row, geo, summary, geometry, witnesses, archive):
 
 
 if __name__ == "__main__":
+    root, original = map(Path,sys.argv[1:])
+    program = root/"cargo/debug/examples/fiber_seams"
     if not __debug__:
         raise SystemExit("enable assertions")
     runs, geometry = (table(fixture/(k+".tsv")) for k in ("mixed","geometry"))

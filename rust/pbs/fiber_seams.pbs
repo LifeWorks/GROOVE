@@ -23,14 +23,35 @@ previous="$PWD/target/pbs/316454.bcm11"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/fiber_seams.{pbs,py,rs} rust/reports/9jf/protocol.md \
     rust/reports/dbaf1815b0f3/{mixed,geometry}.tsv |tar -xf - -C "$run/source"
+if [[ ${VERIFY_SEAMS:-0} == 1 ]]; then
+    git archive "$driver" rust/reports/9jf/{check.py,cuts.zip,first.tsv,seams.tsv} |tar -xf - -C "$run/source"
+    if [[ ${GIT_ONLY:-0} == 1 ]]; then
+        git archive "$driver" rust/reports/9jf/{free.tsv.gz,branches.tsv,summary.tsv} |tar -xf - -C "$run/source"
+    else
+        base="$PWD/target/pbs/335918.bcm11"
+        grep -qx 'exit=0' "$base/job.log"
+        for f in cuts.zip first.tsv seams.tsv; do cmp "$base/$f" "$run/source/rust/reports/9jf/$f"; done
+        gzip -n -9 -c "$base/free.tsv" >"$run/free.tsv.gz"
+        cp "$run/free.tsv.gz" "$run/source/rust/reports/9jf/"
+    fi
+else
+    [[ ${GIT_ONLY:-0} == 0 ]]
+    cmp "$previous/many.tsv" "$run/source/rust/reports/dbaf1815b0f3/mixed.tsv"
+    grep -qx 'exit=1' "$previous/job.log"
+fi
 cd "$run/source"
-cmp "$previous/many.tsv" rust/reports/dbaf1815b0f3/mixed.tsv
-grep -qx 'exit=1' "$previous/job.log"
 mkdir -p rust/examples
 cp rust/pbs/fiber_seams.rs rust/examples/
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --locked --offline -j2 --example fiber_seams
-python3 -Bu rust/pbs/fiber_seams.py "$run" "$previous"
+if [[ ${VERIFY_SEAMS:-0} == 1 ]]; then
+    python3 -Bu rust/reports/9jf/check.py "$run"
+    if [[ ${GIT_ONLY:-0} == 1 ]]; then
+        for f in branches.tsv summary.tsv; do cmp "$run/$f" "rust/reports/9jf/$f"; done
+    fi
+else
+    python3 -Bu rust/pbs/fiber_seams.py "$run" "$previous"
+fi
 sha256sum --quiet -c "$run/manifest.sha256"
 trap - EXIT
 echo exit=0

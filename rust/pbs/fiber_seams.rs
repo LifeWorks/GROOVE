@@ -41,7 +41,11 @@ fn main() {
         record(&mut out, &sim, "direct");
         if t == cut {
             let text = sim.snapshot();
-            fs::write("before.rsdat", &text).unwrap();
+            if args.get(3).is_some_and(|s| s == "restore") {
+                assert_eq!(fs::read_to_string("before.rsdat").unwrap(), text);
+            } else {
+                fs::write("before.rsdat", &text).unwrap();
+            }
             let mut restored = Simulation::restore(&m, "before.rsdat").unwrap();
             assert_eq!(restored.snapshot(), text);
             let mut original = sim.clone();
