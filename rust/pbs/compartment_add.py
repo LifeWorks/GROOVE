@@ -3,6 +3,7 @@ import csv
 from hashlib import sha256
 from itertools import product
 from math import hypot
+import os
 import shutil
 
 from compartment_partners import root, rust, cpp, fixture, outputs, prepare, compare, invoke, returned
@@ -52,11 +53,17 @@ def run(key, out):
     order = prepare(folder, setup)
     for k in "JTEF":
         shutil.copy(fixture/(k+".mol"), folder)
-    types = {"residents": "JT", "passage": "FF"}
+    exterior = os.environ.get("PASSAGE_EXTERIOR", "0") == "1"
+    types = {"residents": "JT", "passage": "EE" if exterior else "FF"}
     second = next(k for k in types if k != first)
     edits = ("stop", first, second, "open", "third_stop")
     for name in (*types, "third_stop"):
         shutil.copy(fixture/(name+".add"), folder)
+    if exterior:
+        passage = folder/"passage.add"
+        text = passage.read_text()
+        assert text.count("F : 2") == text.count("E : 0") == 1
+        passage.write_text(text.replace("F : 2", "F : 0").replace("E : 0", "E : 2"))
     model = ["-f", "model.inp"]
     args = ["-s", seed, "-c", "coords"]
 
