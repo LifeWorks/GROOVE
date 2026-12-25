@@ -146,6 +146,7 @@ case "${SUITE:-sites}" in
     wide_population) driver=wide_population; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,wide_population}.py);;
     coupled_turnover) driver=coupled_turnover; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover}.py rust/reports/9iy/protocol.md);;
     stateless_turnover) driver=stateless_turnover; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover,stateless_turnover}.py rust/reports/9jh/protocol.md);;
+    mixed_bodies) driver=mixed_bodies; inputs=(rust/tests/fixtures/trimers/shared-{cycle.inp,both.txt} sample_inputs/VALIDATE_SUITE/hetTrimer/{A,B,C}.mol rust/pbs/{mixed_body_inputs,mixed_bodies}.py rust/reports/9jj/protocol.md);;
     turnover_order) driver=turnover_order; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,coupled_turnover,stateless_turnover,turnover_order,turnover_bridge}.py rust/reports/9jh/order/{bridge.tsv,protocol.md});;
     population_rates) driver=population_rates; inputs=(rust/tests/fixtures/sites/homoTrimer-cycle.{inp,txt} sample_inputs/VALIDATE_SUITE/homoTrimer/A.mol rust/pbs/{wide_states,population_rates}.py);;
     catalytic_rates)
@@ -188,7 +189,7 @@ case "${SUITE:-sites}" in
     *) exit 2;;
 esac
 if [[ (${SPHERE:-0} == 1 && $driver == point_add) ||
-      (${BODY_VOLUME:-box} == sphere && ( $driver == wide_population || $driver == coupled_turnover || $driver == stateless_turnover )) ]]; then
+      (${BODY_VOLUME:-box} == sphere && ( $driver == wide_population || $driver == coupled_turnover || $driver == stateless_turnover || $driver == mixed_bodies )) ]]; then
     [[ ${STATE_REFERENCE:-0} == 0 ]]
     sphere="$PWD/target/pbs/${SPHERE_JOB:-311745.bcm11}"
     grep -qx 'exit=0' "$sphere/job.log"
