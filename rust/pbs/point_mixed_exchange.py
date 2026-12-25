@@ -98,7 +98,7 @@ def origin(root,src,case,t,full,frames):
 
 
 def load(root, stage="9rg"):
-    assert stage in ("9rg","9rq")
+    assert stage in ("9rg","9rq","9rw")
     base = REPORTS/stage
     with (base/"archive.tsv").open() as f:
         rows = list(csv.DictReader(f,delimiter="\t"))
@@ -109,6 +109,33 @@ def load(root, stage="9rg"):
             path.parent.mkdir(exist_ok=True)
             path.write_bytes(tar.extractfile(entry).read())
     return rows
+
+
+def shared_counts(root, inputs):
+    separate = root/"separate"
+    load(separate,"9rq")
+    with (RUN/"shared.tsv").open("x") as f:
+        out = csv.writer(f,delimiter="\t",lineterminator="\n")
+        out.writerow("case step initial up down net bonds free total".split())
+        for case,(_,_,full,_) in inputs.items():
+            src = separate/case
+            control = run(src,src/"full",10,["-s",case[-1],"-c","initial.txt"])/"RESTARTS"
+            kind = case.split("-")[1]
+            initial = int(kind in ("before","lead"))
+            for t in range(1,11):
+                a = frame(control,t)
+                b = frame(full/"RESTARTS",t)
+                assert a[:2]==b[:2] and a[3:]==b[3:]
+                up = a[2].get("up",0)
+                down = a[2].get("down",1)-1
+                bonds = a[2].get("bonds",0)
+                free = initial+up+down
+                net = a[2]["net"]
+                total = net+bonds+free
+                assert b[2]=={"net":total}, (case,t,a[2],b[2])
+                raw = (full/f"RESTARTS/restart{t}.dat").read_text()
+                assert raw.count(f" PS1 1 {free}\n")==1
+                out.writerow((case,t,initial,up,down,net,bonds,free,total))
 
 
 def main():
@@ -125,6 +152,8 @@ def main():
             full = run(src,src/"full",10,["-s",case[-1],"-c","initial.txt"])
             refs = {int(r["step"]):frame(src,r["step"]) for r in records}
             inputs[case] = src,case,full,refs
+        if stage=="9rw":
+            shared_counts(root,inputs)
         n = 0
         for occupied in (True,False):
             for src,case,full,refs in inputs.values():
@@ -140,7 +169,7 @@ def main():
                             print(case,t,reason)
                         failures[reason]+=1
                 f.flush()
-            occupied_count = 183 if stage=="9rq" else 163
+            occupied_count = 163 if stage=="9rg" else 183
             assert n == (occupied_count if occupied else 640)
             print(n,"cuts",dict(failures))
     assert not failures, failures

@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+351811	reference	maggard	n098	184	select=1:ncpus=2:mem=5gb

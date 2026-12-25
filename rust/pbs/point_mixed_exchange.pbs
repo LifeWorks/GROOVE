@@ -22,11 +22,15 @@ python3 -V
 case "${MIXED_CHANGES:-0}" in
     0) source_stage=9rg; protocol=9ri ;;
     1) source_stage=9rq; protocol=9rr ;;
+    2) source_stage=9rw; protocol=9rx ;;
     *) exit 2 ;;
 esac
 echo "Protocol $protocol"
 git archive "$driver" rust/pbs/point_mixed_exchange.{py,pbs} rust/pbs/point_contact_exchange.py rust/reports/"$protocol"/protocol.md \
     rust/reports/"$source_stage"/{archive.tsv,mixed.tar.gz,check.py,summary.tsv} |tar -xf - -C "$run/source"
+if [[ "$source_stage" == 9rw ]]; then
+    git archive "$driver" rust/reports/9rq/{archive.tsv,mixed.tar.gz} |tar -xf - -C "$run/source"
+fi
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon} |tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"

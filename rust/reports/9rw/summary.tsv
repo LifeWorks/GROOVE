@@ -1,0 +1,9 @@
+case	rows	bound	initial	decrease	total
+after	80	0	0	80	112
+before	80	0	80	0	192
+double	80	37	0	80	140
+last	80	52	0	0	129
+lead	80	14	80	0	155
+middle	80	52	0	0	129
+oneway	80	14	0	80	75
+trail	80	14	0	80	75

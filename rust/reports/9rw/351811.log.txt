@@ -1,0 +1,24 @@
+Testing 15cb293e0fdd92756b331b4b4fb11379d683f529
+Driver 15cb293e0fdd92756b331b4b4fb11379d683f529
+n098
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/sphere-cpp: OK
+Protocol 9rw
+box before
+box after
+box middle
+box last
+box lead
+box trail
+box double
+box oneway
+sphere before
+sphere after
+sphere middle
+sphere last
+sphere lead
+sphere trail
+sphere double
+sphere oneway
+exit=0

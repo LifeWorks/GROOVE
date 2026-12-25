@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+351811	reference	maggard	rust/pbs/point_mixed_reference.pbs	REVISION=15cb293e0fdd92756b331b4b4fb11379d683f529,MIXED_CHANGES=2
