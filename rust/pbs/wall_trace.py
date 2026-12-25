@@ -39,7 +39,12 @@ def instrument():
            '        eprintln!("WALL trial {} {} {} {}",i,a.site,j,b.site);')
     insert(assembly, "        // The reference checks external sites only inside the sum",
            '        eprintln!("WALL temporary {} {} {} {} {:?} {:?}",i,a.site,j,b.site,trial.particles[i].center,trial.particles[j].center);')
-    insert(assembly, "                    self.sites.rejected[3] += 1;",
+    # v51 splits the rejection count by dimension. Keep the observer
+    # usable with the archived serial sources as well.
+    source = assembly.read_text()
+    move, = [marker for field in ("3", "3 + dimension")
+             if (marker := f"                    self.sites.rejected[{field}] += 1;") in source]
+    insert(assembly, move,
            '                    eprintln!("WALL move {} {} {}",idx, distance(self.particles[idx].center,p.center),limit);')
     insert(assembly, "                        self.sites.rejected[usize::from(!partner)] += 1;",
            '                        eprintln!("WALL overlap {} {} {} {} {}",idx,q_index,separation,rule.separation,overlap);')

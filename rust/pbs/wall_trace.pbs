@@ -30,6 +30,7 @@ cp -a "$ref/reference" "$run/reference"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} | tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/wall_trace.{py,pbs} | tar -xf - -C "$run/source"
 cd "$run/source"
+sha256sum ./rust/pbs/wall_trace.{py,pbs} >"$run/manifest.sha256"
 python3 -B rust/pbs/wall_trace.py instrument
 sha256sum ../reference/src/reactions/associate_box.cpp rust/src/{assembly,angles}.rs
 (cd ../reference; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
