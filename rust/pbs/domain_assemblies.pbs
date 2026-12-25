@@ -161,7 +161,7 @@ if git cat-file -e "$driver:rust/pbs/archive_history.py" 2>/dev/null; then
     git archive "$driver" rust/pbs/archive_history.py |tar -xf - -C "$run/source"
     if [[ -n $history_case ]]; then
         export HISTORY_REPLAY=${HISTORY_REPLAY:-checked}
-        export HISTORY_TABLE="rust/reports/9ky/expected/$history_case.tsv"
+        export HISTORY_TABLE="rust/reports/9ky/capture/steps/$history_case.tsv"
         case $HISTORY_REPLAY in
             checked) git archive "$driver" "$HISTORY_TABLE" |tar -xf - -C "$run/source";;
             original|capture) ;;
