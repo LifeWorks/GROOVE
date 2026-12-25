@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+349095	plane	zeke	rust/pbs/rigid_regions.pbs	REVISION=7f318bd48ab68f2284afa925229b83dbf8b57d1e,PLANE_RATES=1
+349097	serial	craven	rust/pbs/serial_ci.pbs	REVISION=7f318bd48ab68f2284afa925229b83dbf8b57d1e
+349099	functional	zeke	rust/pbs/functional.pbs	REVISION=7f318bd48ab68f2284afa925229b83dbf8b57d1e

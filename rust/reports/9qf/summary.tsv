@@ -1,0 +1,7 @@
+edit	seed	starts	frames	direct	two_step	pending	lifted	native	serial	incoming	returns
+stop	123	24	240	12	12	0	0	96	96	48	48
+stop	17	24	240	12	0	12	12	96	96	48	48
+stop	832	24	240	12	0	12	12	96	96	48	48
+slow	123	24	240	12	12	0	0	96	96	48	48
+slow	17	24	240	12	0	12	12	96	96	48	48
+slow	832	24	240	12	0	12	12	96	96	48	48
