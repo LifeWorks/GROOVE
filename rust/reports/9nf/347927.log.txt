@@ -1,0 +1,41 @@
+Testing 380b13b783f66cbfbac91344063fff59b3a21ee2
+Driver d42e60319858fe862514b603d11011e2bf38fb80
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+41d4c0d0a8bdcedef8b57d1ba6cb3daa36433e7b9bc4fb4ecf1fc415af4f4c86  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347927.bcm11/reference/src/reactions/functions_implicitlipid.cpp
+fc1a25f0dfd9698c3ebca4218e4e4702469e22558ffa1bc6c17cd1f7494aa0a0  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347927.bcm11/cpp
+c089ecc250bc2f00c0351c821a3812022d115031e61c8ee542798af1347faa1b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347927.bcm11/sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347927.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.52s
+box held 1 123 1 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box held 1 17 1 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box held 1 1 1 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box held 1 832 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box held 1 23 1 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box held 1 61 1 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box held 1 99 1 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box held 1 314 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box free 8 123 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box free 8 17 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box free 8 1 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box free 8 832 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box free 8 23 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box free 8 61 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box free 8 99 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+box free 8 314 0 43,43,43,43,41,41,41 9 12 ok ok ok ok ok
+sphere held 1 123 1 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere held 1 17 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere held 1 1 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere held 1 832 1 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere held 1 23 1 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere held 1 61 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere held 1 99 1 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere held 1 314 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere free 8 123 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere free 8 17 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere free 8 1 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere free 8 832 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere free 8 23 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere free 8 61 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere free 8 99 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+sphere free 8 314 0 22,22,22,22,41,41,41 9 12 ok ok ok ok ok
+exit=0

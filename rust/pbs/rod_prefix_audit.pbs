@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N groove-prefix
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+git archive "$rev" rust/reports/9nf/{check.py,protocol.md,before.tsv,after.tsv} rust/reports/9lf/comparison.tsv |
+    tar -xf - -C "$run/source"
+python3 -B "$run/source/rust/reports/9nf/check.py" --collect "$PWD/target/pbs" \
+    --archive "$run/changes.zip" >"$run/changes.tsv"
+sha256sum "$run"/{changes.zip,changes.tsv,stock.tsv}
+trap - EXIT
+echo "exit=0"
