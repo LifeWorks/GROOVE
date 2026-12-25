@@ -2169,7 +2169,11 @@ The plane site can declare several terminal states, for example
 `state = head~U~P~Q`. One catalyst may specify
 `syn(pi) + pip2(head~U) -> syn(pi) + pip2(head~P)` and a second
 `alt(pi) + pip2(head~U) -> alt(pi) + pip2(head~Q)`.
-Use the same target in an edit to that reaction. Only the initial state
+[Either participant](reports/9mk/README.md) may come first. Keep the
+same order on both sides and use that exact declaration for rate edits.
+The default exchange reader understands the original writer's two
+endpoint orders. See [9mm](reports/9mm/README.md) for the remaining
+original-input limitations. Only the initial state
 can bind or convert. A point in P or Q stays there. Both products appear
 in the [copy table](reports/9mi/README.md) even with shared observables.
 

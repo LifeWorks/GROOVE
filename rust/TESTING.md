@@ -7398,3 +7398,21 @@ failures for #355 and #354. Serial CI includes the independent enumeration
 of the two-target assignment problem. The directed test creates two real
 contacts, checks a valid round trip, then moves a saved conversion onto
 a different label and requires the restart reader to reject the total.
+
+### Plane-first reaction declarations
+
+Use the [9mk corrected checks](reports/9mk/ci/queue.tsv) for #356
+and [9mm directed checks](reports/9mm/ci/queue.tsv) for #358.
+The [9ml records](reports/9ml/README.md) separate missing originals
+from complete records rejected on import. The
+[9mm replay](reports/9mm/replay/queue.tsv) uses PLANE_RECORDED=1,
+PLANE_FIRST=alt or both and PLANE_EDIT=slow or stop with
+PLANE_TARGETS=1. Select the queue at submission time. The
+driver reads the committed inputs and available original checkpoints.
+The two returns per case use the unmodified 316507 executable.
+Leave PLANE_SOURCE unset for regular replay.
+
+```sh
+python3 -B rust/reports/9ml/check.py | diff -u rust/reports/9ml/summary.tsv -
+python3 -B rust/reports/9mm/check.py | diff -u rust/reports/9mm/summary.tsv -
+```

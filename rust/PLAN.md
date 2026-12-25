@@ -383,6 +383,13 @@ tables under both edits in the following common regression. The
 fixture correction #355. Track #356 with a separate comparison of
 [plane-first input](reports/9ml/protocol.md). Keep 9mg pinned.
 
+[9mk](reports/9mk/README.md) accepts a plane-first conversion.
+[9ml](reports/9ml/README.md) keeps 240 missing originals under #357
+separate from the 48 rejected imports. [9mm](reports/9mm/README.md)
+resolves #358 on all 48 inputs. Use the four 9mm/replay records in
+the next regression. Continue through intermediate states and preserve
+the original single-step controls and both declaration orders.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a
