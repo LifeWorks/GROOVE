@@ -1,0 +1,13 @@
+case	width	held	active	stopped	reopened	before_edits	after_edits
+A_replace_box	3	2	9	2	16	2	0
+A_state_box	3	3	10	2	17	2	0
+B_replace_box	4	2	9	2	16	0	0
+B_state_box	4	3	10	2	17	0	0
+C_replace_box	5	2	9	2	16	0	0
+C_state_box	5	3	9	2	16	0	0
+A_replace_sphere	3	2	9	2	16	2	0
+A_state_sphere	3	3	10	2	17	2	0
+B_replace_sphere	4	2	9	2	16	0	0
+B_state_sphere	4	3	10	2	17	0	0
+C_replace_sphere	5	2	9	2	16	0	0
+C_state_sphere	5	3	9	2	16	0	0
