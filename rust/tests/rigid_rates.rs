@@ -1283,5 +1283,42 @@ end reactions\n"
         let out = tmp.0.join("continued");
         let end = continue_batches(&new, &fresh, &out, 5);
         assert!(end.particle_ids().map(|id| id.0).eq(2..7));
+
+        // The declared copies start at ID 2 even though no A remains.
+        // Exercise the range checks independently of the file digests.
+        let digest = |data: &str| {
+            data.bytes().fold(0xcbf29ce484222325u64, |h, b| {
+                (h ^ u64::from(b)).wrapping_mul(0x100000001b3)
+            })
+        };
+        let snapshot = end.snapshot();
+        let (_, body) = snapshot.split_once('\n').unwrap();
+        let prefix = body.split(' ').take(2).collect::<Vec<_>>().join(" ");
+        let rest = body.strip_prefix(&format!("{prefix} 2 ")).unwrap();
+        let wrong = tmp.0.join("wrong.rsdat");
+        for start in [1, 3] {
+            let changed = format!("{prefix} {start} {rest}");
+            fs::write(
+                &wrong,
+                format!("NERDSS-RS 48 {:016x}\n{changed}", digest(&changed)),
+            )
+            .unwrap();
+            assert!(Simulation::restore(&new, &wrong).is_err());
+        }
+        let serial = fs::read_to_string(out.join("restart.dat")).unwrap();
+        let (header, record) = serial.split_once(" RX1 ").unwrap();
+        let (line, tail) = record.split_once('\n').unwrap();
+        let (_, original) = line.split_once(' ').unwrap();
+        let ids = original.strip_suffix(" RA1 2").unwrap();
+        let broken = tmp.0.join("wrong.dat");
+        for extra in ["", " RA1 1", " RA1 3", " RA1 2 7"] {
+            let changed = format!("{ids}{extra}");
+            fs::write(
+                &broken,
+                format!("{header} RX1 {} {changed}\n{tail}", digest(&changed)),
+            )
+            .unwrap();
+            assert!(Simulation::import_cpp_with_rng(&new, &broken, out.join("rng_state")).is_err());
+        }
     }
 }
