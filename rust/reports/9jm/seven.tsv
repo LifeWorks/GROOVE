@@ -1,0 +1,3 @@
+run	rs_bound	rs_loops	rs_partner	rs_system	rs_span	rs_planar	rs_bulk	rs_mixed	rs_joined	cpp_bound	cpp_loops	cpp_partner	cpp_system	cpp_span	cpp_planar	cpp_bulk	cpp_mixed	cpp_joined	xyz	counts	pairs	changes	rng
+seven_default	0	0	0	0	2	0	0	0	0	1	0	0	0	0	0	0	0	1	1	1	1	1	1
+seven_serial	1	0	0	0	0	0	0	0	1	1	0	0	0	0	0	0	0	1	-	-	-	-	-

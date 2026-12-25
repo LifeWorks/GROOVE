@@ -1,0 +1,129 @@
+Testing 2a85d184eebeeb2d57ce7b683512ed1e58b2896b
+Driver 2a85d184eebeeb2d57ce7b683512ed1e58b2896b
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336348.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336348.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.45s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336348.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336348.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.60s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336348.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.09s
+replace_box one 1x1x1 1 0 1
+replace_box four 2x2x1 1 0 1
+replace_box now 1x2x1 2 1 1
+replace_box immediate 1x1x3 1 1 1
+replace_box direct 1x1x1 1 1 5
+replace_box staged 2x1x2 1 1 5
+replace_box hold 1x1x1 1 1 4
+replace_box held_many 1x1x2 2 1 4
+replace_box go 1x3x1 1 4 4
+replace_box active 1x1x1 1 4 7
+replace_box advanced 2x2x1 1 4 7
+replace_box off 1x1x2 2 7 7
+replace_box paused 1x1x1 1 7 10
+replace_box cold 1x3x1 1 7 10
+replace_box again 1x1x3 1 7 7
+replace_box final 1x1x1 1 7 10
+replace_box final_many 2x1x2 1 7 10
+replace_box tail 1x2x1 2 9 10
+state_box one 1x1x1 1 0 1
+state_box four 2x2x1 1 0 1
+state_box now 1x2x1 2 1 1
+state_box immediate 1x1x3 1 1 1
+state_box direct 1x1x1 1 1 5
+state_box staged 2x1x2 1 1 5
+state_box hold 1x1x1 1 1 4
+state_box held_many 1x1x2 2 1 4
+state_box go 1x3x1 1 4 4
+state_box active 1x1x1 1 4 7
+state_box advanced 2x2x1 1 4 7
+state_box off 1x1x2 2 7 7
+state_box paused 1x1x1 1 7 10
+state_box cold 1x3x1 1 7 10
+state_box again 1x1x3 1 7 7
+state_box final 1x1x1 1 7 10
+state_box final_many 2x1x2 1 7 10
+state_box tail 1x2x1 2 9 10
+shared_box one 1x1x1 1 0 1
+shared_box four 2x2x1 1 0 1
+shared_box now 1x2x1 2 1 1
+shared_box immediate 1x1x3 1 1 1
+shared_box direct 1x1x1 1 1 5
+shared_box staged 2x1x2 1 1 5
+shared_box hold 1x1x1 1 1 4
+shared_box held_many 1x1x2 2 1 4
+shared_box go 1x3x1 1 4 4
+shared_box active 1x1x1 1 4 7
+shared_box advanced 2x2x1 1 4 7
+shared_box off 1x1x2 2 7 7
+shared_box paused 1x1x1 1 7 10
+shared_box cold 1x3x1 1 7 10
+shared_box again 1x1x3 1 7 7
+shared_box final 1x1x1 1 7 10
+shared_box final_many 2x1x2 1 7 10
+shared_box tail 1x2x1 2 9 10
+replace_sphere one 1x1x1 1 0 1
+replace_sphere four 2x2x1 1 0 1
+replace_sphere now 1x2x1 2 1 1
+replace_sphere immediate 1x1x3 1 1 1
+replace_sphere direct 1x1x1 1 1 5
+replace_sphere staged 2x1x2 1 1 5
+replace_sphere hold 1x1x1 1 1 4
+replace_sphere held_many 1x1x2 2 1 4
+replace_sphere go 1x3x1 1 4 4
+replace_sphere active 1x1x1 1 4 7
+replace_sphere advanced 2x2x1 1 4 7
+replace_sphere off 1x1x2 2 7 7
+replace_sphere paused 1x1x1 1 7 10
+replace_sphere cold 1x3x1 1 7 10
+replace_sphere again 1x1x3 1 7 7
+replace_sphere final 1x1x1 1 7 10
+replace_sphere final_many 2x1x2 1 7 10
+replace_sphere tail 1x2x1 2 9 10
+state_sphere one 1x1x1 1 0 1
+state_sphere four 2x2x1 1 0 1
+state_sphere now 1x2x1 2 1 1
+state_sphere immediate 1x1x3 1 1 1
+state_sphere direct 1x1x1 1 1 5
+state_sphere staged 2x1x2 1 1 5
+state_sphere hold 1x1x1 1 1 4
+state_sphere held_many 1x1x2 2 1 4
+state_sphere go 1x3x1 1 4 4
+state_sphere active 1x1x1 1 4 7
+state_sphere advanced 2x2x1 1 4 7
+state_sphere off 1x1x2 2 7 7
+state_sphere paused 1x1x1 1 7 10
+state_sphere cold 1x3x1 1 7 10
+state_sphere again 1x1x3 1 7 7
+state_sphere final 1x1x1 1 7 10
+state_sphere final_many 2x1x2 1 7 10
+state_sphere tail 1x2x1 2 9 10
+shared_sphere one 1x1x1 1 0 1
+shared_sphere four 2x2x1 1 0 1
+shared_sphere now 1x2x1 2 1 1
+shared_sphere immediate 1x1x3 1 1 1
+shared_sphere direct 1x1x1 1 1 5
+shared_sphere staged 2x1x2 1 1 5
+shared_sphere hold 1x1x1 1 1 4
+shared_sphere held_many 1x1x2 2 1 4
+shared_sphere go 1x3x1 1 4 4
+shared_sphere active 1x1x1 1 4 7
+shared_sphere advanced 2x2x1 1 4 7
+shared_sphere off 1x1x2 2 7 7
+shared_sphere paused 1x1x1 1 7 10
+shared_sphere cold 1x3x1 1 7 10
+shared_sphere again 1x1x3 1 7 7
+shared_sphere final 1x1x1 1 7 10
+shared_sphere final_many 2x1x2 1 7 10
+shared_sphere tail 1x2x1 2 9 10
+108 matched turnover and rate segments
+exit=0

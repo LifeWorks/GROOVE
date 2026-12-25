@@ -1,0 +1,81 @@
+Testing 2a85d184eebeeb2d57ce7b683512ed1e58b2896b
+Driver 2a85d184eebeeb2d57ce7b683512ed1e58b2896b
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336347.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336347.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.09s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336347.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336347.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.78s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336347.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.54s
+empty_box one 1x1x1 1 0 10
+empty_box four 2x2x1 1 0 10
+empty_box split 2x1x2 1 0 3
+empty_box still 1x2x1 2 3 3
+empty_box thirds 1x1x3 1 3 7
+empty_box rest 2x1x1 2 7 10
+birth_box one 1x1x1 1 0 10
+birth_box four 2x2x1 1 0 10
+birth_box split 2x1x2 1 0 3
+birth_box still 1x2x1 2 3 3
+birth_box thirds 1x1x3 1 3 7
+birth_box rest 2x1x1 2 7 10
+replace_box one 1x1x1 1 0 10
+replace_box four 2x2x1 1 0 10
+replace_box split 2x1x2 1 0 3
+replace_box still 1x2x1 2 3 3
+replace_box thirds 1x1x3 1 3 7
+replace_box rest 2x1x1 2 7 10
+state_box one 1x1x1 1 0 10
+state_box four 2x2x1 1 0 10
+state_box split 2x1x2 1 0 3
+state_box still 1x2x1 2 3 3
+state_box thirds 1x1x3 1 3 7
+state_box rest 2x1x1 2 7 10
+shared_box one 1x1x1 1 0 10
+shared_box four 2x2x1 1 0 10
+shared_box split 2x1x2 1 0 3
+shared_box still 1x2x1 2 3 3
+shared_box thirds 1x1x3 1 3 7
+shared_box rest 2x1x1 2 7 10
+empty_sphere one 1x1x1 1 0 10
+empty_sphere four 2x2x1 1 0 10
+empty_sphere split 2x1x2 1 0 3
+empty_sphere still 1x2x1 2 3 3
+empty_sphere thirds 1x1x3 1 3 7
+empty_sphere rest 2x1x1 2 7 10
+birth_sphere one 1x1x1 1 0 10
+birth_sphere four 2x2x1 1 0 10
+birth_sphere split 2x1x2 1 0 3
+birth_sphere still 1x2x1 2 3 3
+birth_sphere thirds 1x1x3 1 3 7
+birth_sphere rest 2x1x1 2 7 10
+replace_sphere one 1x1x1 1 0 10
+replace_sphere four 2x2x1 1 0 10
+replace_sphere split 2x1x2 1 0 3
+replace_sphere still 1x2x1 2 3 3
+replace_sphere thirds 1x1x3 1 3 7
+replace_sphere rest 2x1x1 2 7 10
+state_sphere one 1x1x1 1 0 10
+state_sphere four 2x2x1 1 0 10
+state_sphere split 2x1x2 1 0 3
+state_sphere still 1x2x1 2 3 3
+state_sphere thirds 1x1x3 1 3 7
+state_sphere rest 2x1x1 2 7 10
+shared_sphere one 1x1x1 1 0 10
+shared_sphere four 2x2x1 1 0 10
+shared_sphere split 2x1x2 1 0 3
+shared_sphere still 1x2x1 2 3 3
+shared_sphere thirds 1x1x3 1 3 7
+shared_sphere rest 2x1x1 2 7 10
+60 matched turnover segments
+exit=0

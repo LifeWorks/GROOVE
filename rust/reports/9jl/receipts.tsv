@@ -1,0 +1,18 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+336338	before	F	zeke	101	00:12:00	00:00:19	4	Thu Dec 24 20:44:44 2026	Thu Dec 24 20:45:08 2026
+336339	external	F	zeke	101	00:12:00	00:00:20	4	Thu Dec 24 20:45:25 2026	Thu Dec 24 20:45:50 2026
+336340	both	F	zeke	0	00:12:00	00:00:19	4	Thu Dec 24 20:46:00 2026	Thu Dec 24 20:46:26 2026
+336341	sphere	F	zeke	0	00:10:00	00:00:32	2	Thu Dec 24 20:46:07 2026	Thu Dec 24 20:46:44 2026
+336342	box	F	zeke	0	00:10:00	00:00:41	2	Thu Dec 24 20:46:13 2026	Thu Dec 24 20:46:58 2026
+336343	serial	F	zeke	101	00:25:00	00:00:38	4	Thu Dec 24 20:46:20 2026	Thu Dec 24 20:47:01 2026
+336344	functional	F	zeke	101	00:25:00	00:01:42	4	Thu Dec 24 20:46:26 2026	Thu Dec 24 20:48:12 2026
+336345	space	F	zeke	0	00:15:00	00:00:30	16	Thu Dec 24 20:46:32 2026	Thu Dec 24 20:47:08 2026
+336346	mixture	F	maggard	0	00:25:00	00:02:01	4	Thu Dec 24 20:46:50 2026	Thu Dec 24 20:48:55 2026
+336347	single	F	maggard	0	00:25:00	00:01:06	4	Thu Dec 24 20:46:58 2026	Thu Dec 24 20:48:07 2026
+336348	rates	F	maggard	0	00:25:00	00:01:37	4	Thu Dec 24 20:47:04 2026	Thu Dec 24 20:48:46 2026
+336349	diagnostic	F	maggard	0	00:10:00	00:00:52	2	Thu Dec 24 20:47:13 2026	Thu Dec 24 20:48:07 2026
+336350	catalytic	F	craven	0	00:25:00	00:02:24	4	Thu Dec 24 20:47:13 2026	Thu Dec 24 20:49:42 2026
+336351	serial_mode	F	zeke	0	00:25:00	00:01:05	4	Thu Dec 24 20:48:08 2026	Thu Dec 24 20:49:18 2026
+336352	functional_mode	F	zeke	0	00:25:00	00:01:57	4	Thu Dec 24 20:48:15 2026	Thu Dec 24 20:50:18 2026
+336353	bodies_mode	F	zeke	0	00:12:00	00:00:21	4	Thu Dec 24 20:48:26 2026	Thu Dec 24 20:48:50 2026
+336354	space_mode	F	zeke	0	00:15:00	00:00:28	16	Thu Dec 24 20:48:32 2026	Thu Dec 24 20:49:04 2026

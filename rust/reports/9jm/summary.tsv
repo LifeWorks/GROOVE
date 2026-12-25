@@ -1,0 +1,5 @@
+volume	cohort	starts	before	after	joined	released	bonded	system	span
+sphere	original	12	12	12	28	28	28	1	0
+sphere	new	48	48	48	95	86	95	5	0
+box	original	12	12	12	23	21	23	2	0
+box	new	48	45	48	60	50	60	8	0

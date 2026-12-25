@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N groove-joinrev
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/{join_review.pbs,mixed_join.py,mixed_bodies.py,mixed_body_inputs.py,site_switch.py} \
+    rust/reports/9jj/{box,diagnostic,sphere}.tsv rust/reports/9jk/{standard,diagnostic}_cuts.tsv \
+    rust/reports/{9jl,9jm} |tar -xf - -C "$run/source"
+cd "$run/source"
+python3 -B rust/reports/9jl/check.py >"$run/serial.tsv"
+cmp "$run/serial.tsv" rust/reports/9jl/summary.tsv
+python3 -B rust/reports/9jm/check.py --archive >"$run/joins.tsv"
+cmp "$run/joins.tsv" rust/reports/9jm/summary.tsv
+cat "$run/serial.tsv" "$run/joins.tsv"
+echo "Verified four archived frame, event, count, pair and generator histories"
+trap - EXIT
+echo "exit=0"
