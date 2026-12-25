@@ -1,7 +1,7 @@
 // Replaces the sampling function in the isolated 9hb diagnostic.
 #include <cstdlib>
 
-void sample_plane(const gsl_matrix* table, int index, double, double, double)
+void sample_plane(const gsl_matrix* table, int index, double bindRadius, double Dtot, double dt)
 {
     const auto entry = sample_rates.at(table);
     const double k = entry.first;
@@ -21,6 +21,12 @@ void sample_plane(const gsl_matrix* table, int index, double, double, double)
     bool missing = false;
     for (int i = index; i <= index + 1; ++i) {
         const double radius = gsl_matrix_get(table, 0, i);
+#ifdef GROOVE_DEMAND
+        if (!rows.count({k, i})) {
+            const double p = demand(table, i, bindRadius, Dtot, dt);
+            rows.emplace(std::make_pair(k, i), std::make_pair(radius, p));
+        }
+#endif
         const auto value = rows.find(std::make_pair(k, i));
         log << std::setprecision(17) << k << '\t' << i << '\t' << radius << '\t';
         if (value == rows.end()) {

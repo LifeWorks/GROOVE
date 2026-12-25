@@ -1,0 +1,53 @@
+#!/bin/bash
+#PBS -N groove-flatonreq
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=04:00:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+base="$PWD/target/pbs"
+run="$base/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp" OMP_NUM_THREADS=1
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+g++ -dumpversion
+ref="$base/316507.bcm11"
+grep -Fx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+cp "$ref/cpp" "$run/cpp"
+cp -a "$ref/reference" "$run/reference"
+git archive "$rev" rust/pbs/plane_demand.{pbs,py,cpp} rust/pbs/plane_lookup.cpp \
+    rust/pbs/{plane_cached,point_inputs,site_switch,plane_sample,plane_replay}.py \
+    rust/reports/9fp/{rate_988,prefixes,timeouts}.tsv rust/reports/9hb/high.tsv \
+    rust/reports/9hs/335805-rows.tsv rust/reports/9jq/protocol.md \
+    rust/reports/9jo/{check.py,returns.zip,parents.tsv,requests.tsv,summary.tsv} |tar -xf - -C "$run/source"
+if [[ -n ${PRIOR_JOB:-} ]]; then
+    [[ "$PRIOR_JOB" =~ ^[0-9]+\.bcm11$ ]]
+    export RECOVER="$base/$PRIOR_JOB"
+    echo "Prior $PRIOR_JOB"
+fi
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+echo "a86d140b8261667bd1ee89ed72402481780befdbba1725419e3413687981bf82  rust/reports/9fp/rate_988.tsv" |sha256sum -c -
+echo "8e592fcb9555dfe4a1f579102b3f7d04205e020a83d622e3a36bac8d49498d3e  rust/reports/9hs/335805-rows.tsv" |sha256sum -c -
+python3 -B rust/reports/9jo/check.py >"$run/parents.tsv"
+cmp "$run/parents.tsv" rust/reports/9jo/summary.tsv
+python3 -B rust/pbs/plane_demand.py prepare
+(cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
+for obj in integrator survival_function calc_pirr; do
+    cmp "$ref/reference/obj/reactions/$obj.o" "$run/reference/obj/reactions/$obj.o"
+done
+cp "$run/reference/bin/nerdss" "$run/lookup"
+sha256sum "$run/reference/src/reactions/"{create_survMatrix,get_prevSurv}.cpp "$run/lookup" "$run/rows.tsv"
+python3 -Bu rust/pbs/plane_demand.py test
+sha256sum --check --quiet "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"

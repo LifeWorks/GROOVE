@@ -14,12 +14,17 @@ base = Path("rust/reports")
 lookup = root/"lookup"
 
 
-def build():
+def build(demand=False):
     ref = root/"reference"
     plane_sample.prepare(ref)
     path = ref/"src/reactions/create_survMatrix.cpp"
-    start, sep, _ = path.read_text().partition("static std::map<std::pair<double,double>, double> samples;")
+    start, sep, sample = path.read_text().partition("static std::map<std::pair<double,double>, double> samples;")
     assert sep
+    if demand:
+        assert sample.count("void sample_plane(") == sample.count("ctr<=index+1") == 1
+        sample = sample.replace("void sample_plane(", "void integrate_one(")
+        start += sep + sample.replace("ctr<=index+1", "ctr<=index")
+        start += Path("rust/pbs/plane_demand.cpp").read_text()
     path.write_text(start+Path("rust/pbs/plane_lookup.cpp").read_text())
     sources = [(988.19/4, base/"9fp/rate_988.tsv"), (2500000, base/"9hs/335805-rows.tsv")]
     rows = {}
