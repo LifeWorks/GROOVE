@@ -1,0 +1,16 @@
+Review bd37fc4509007d3da93a81115f8cafc0f2fb1876 9lf partial
+gpu015
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.155s
+
+OK
+ac9582b3aca4bbe04e06b0c8233dbac3249c355c 408 planned jobs
+112 finished, 186 tables, 0 changed outcomes, 1 nonzero receipts
+74 new or updated tables, 7 different from 9ig
+0 interrupted launches, 0 artifacts, 0 partial tables
+346910 reactive scaling, 420 profile rows
+346890 rigid profile verified, 4 raw tables, 12 series
+346901 balance profile verified, 3 raw tables, 10 series
+exit=0
