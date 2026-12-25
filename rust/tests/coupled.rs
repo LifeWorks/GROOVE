@@ -8967,16 +8967,26 @@ mod bulk_population {
                     )
                     .unwrap();
                     let mut peak = 0;
+                    let mut issued = 3;
                     for step in 1..=10 {
                         run.step().unwrap();
                         let ids = run.particle_ids().map(|id| id.0).collect::<Vec<_>>();
                         for fixed in 0..3 {
                             assert_eq!(ids.contains(&fixed), !remove || fixed != kind as u64);
                         }
+                        for &id in &ids {
+                            if id >= issued {
+                                assert_eq!(id, issued);
+                                issued += 1;
+                            }
+                        }
                         peak = peak.max(run.population());
                         if matches!(step, 2 | 6) {
                             let out = tmp.0.join(format!("cut-{step}"));
                             run.run_to(step, &out).unwrap();
+                            let obs = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+                            let net = obs.lines().last().unwrap().split(',').nth(1).unwrap();
+                            assert_eq!(net.parse::<usize>().unwrap(), ids.len() - 2);
                             let mut restored =
                                 Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
                             assert_eq!(restored.snapshot(), run.snapshot());
@@ -8984,9 +8994,10 @@ mod bulk_population {
                             run = restored;
                         }
                     }
-                    if create {
+                    assert_eq!(issued > 3, create, "{sphere} {pattern} {create} {remove}");
+                    if create && !remove {
                         assert!(peak > 3);
-                    } else {
+                    } else if !create {
                         assert_eq!(peak, 2);
                     }
                 }
