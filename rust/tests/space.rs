@@ -806,7 +806,7 @@ fn state_table(dir: &common::Temp, name: &str, n: usize, table: &str) -> String 
     use std::process::Command;
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_nerdss-data"));
     cmd.current_dir(&dir.0);
-    if matches!(table, "domains" | "changes") {
+    if matches!(table, "domains" | "changes" | "dimer-events") {
         cmd.args([table, "--ranks", &n.to_string(), name]);
     } else {
         cmd.arg(if table == "observables" {
@@ -2585,4 +2585,53 @@ fn shared_point_switch_baseline_is_hidden_only_in_the_initial_row() {
     assert_eq!(state_table(&dir, "one", 1, "observables"), obs);
     let resumed = state_table(&dir, "last", 2, "observables");
     assert!(resumed.lines().skip(1).eq(obs.lines().skip(2)));
+}
+
+#[test]
+fn rejected_release_does_not_increment_the_bond_class() {
+    use std::fs;
+    for blocked in [false, true] {
+        let dir = spatial_state_pair();
+        let membrane = fs::read_to_string("tests/fixtures/point_types/B.mol")
+            .unwrap()
+            .replace("D = [5.0,5.0,5.0]", "isLipid=true\nD = [5.0,5.0,0]");
+        fs::write(dir.0.join("B.mol"), membrane).unwrap();
+        dir.replace("short.inp", "end molecules", "B:1\nend molecules");
+        dir.replace(
+            "start.txt",
+            "   0.500   0.000   0.000\n",
+            "   0.500   0.000   0.000\nATOM      3 COM    B     3       8.000   0.000 -10.000\n",
+        );
+        dir.replace(
+            "short.inp",
+            "offRatekb=1e10",
+            "offRatekb=0\nkcat=1e10\ncoupledRxnLabel=flip",
+        );
+        let block = if blocked {
+            "A(x~H) + A(x~H) <-> A(x~H!1).A(x~H!1)\nonRate3Dka=1e7\noffRatekb=0\nsigma=8\n"
+        } else {
+            ""
+        };
+        dir.replace("short.inp", "end reactions", &format!(
+            "A(x~L) -> A(x~H)\nrate=0\nrxnLabel=flip\n{block}A(x~L)+B(x)<->A(x~L!1).B(x!1)\nonRate3Dka=100\noffRatekb=0\nsigma=1\nend reactions"));
+        run_states(&dir, 4, "four", None);
+        run_states(&dir, 2, "two", Some("four/restart-1/manifest"));
+        for (name, ranks) in [("four", 4), ("two", 2)] {
+            let report = state_table(&dir, name, ranks, "dimer-events");
+            let rows: Vec<_> = report.lines().skip(1).collect();
+            assert_eq!(rows.len(), if ranks == 4 { 6 } else { 5 });
+            let release = u64::from(!blocked);
+            for (i, row) in rows.iter().rev().take(4).rev().enumerate() {
+                let count = if i == 0 { release } else { 0 };
+                assert_eq!(
+                    *row,
+                    format!(
+                        "{}\t{}\t0\t{count}\t0\t0\t0\t{count}\t0\t0",
+                        i + 2,
+                        1 - release
+                    )
+                );
+            }
+        }
+    }
 }

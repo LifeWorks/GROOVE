@@ -735,8 +735,6 @@ impl<'a> Dynamics<'a> {
                         continue;
                     }
                     switches.release(rules, g, rule, self.seed, self.step)?;
-                    let class = rules.0.entries[rule.index].dimer_class(&self.model.templates);
-                    events.broken[class] += 1;
                     for (i, &p) in g.members.iter().enumerate() {
                         splits.insert(p.id, id);
                         if switches.removals.contains_key(&p.id) {
@@ -803,20 +801,33 @@ impl<'a> Dynamics<'a> {
             }
             // After conflict resolution only committed splits remain. The lower
             // endpoint owns each new dimer until the next migration.
-            if let Some(log) = log {
+            let mut log = log;
+            if let Some(log) = log.as_deref_mut() {
                 for (&id, &peer) in &votes {
                     if id < peer && self.domain.owned[&id].members.len() == 2 {
                         log.push(rules.change(Action::Bond, &self.domain.owned[&id])?);
                     }
                 }
-                for (&id, &anchor) in &splits {
-                    if id == anchor {
-                        log.push(rules.change(Action::Break, &original[&id])?);
-                    }
+            }
+            // Classify each surviving split from the original endpoints.
+            // A canceled release must leave both the log and all bins unchanged.
+            for (&id, &anchor) in &splits {
+                if id != anchor {
+                    continue;
+                }
+                let group = &original[&id];
+                let class = group
+                    .members
+                    .iter()
+                    .filter(|p| self.model.templates[p.kind].planar)
+                    .count();
+                events.broken[class] += 1;
+                events.releases += 1;
+                if let Some(log) = log.as_deref_mut() {
+                    log.push(rules.change(Action::Break, group)?);
                 }
             }
         }
-        events.releases = (splits.len() / 2) as u64;
         let d = &mut self.domain;
         events.migrated_dimers = d
             .owned()

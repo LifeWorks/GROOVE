@@ -1,0 +1,116 @@
+Testing 71b5788788f8003276492e3529aa1e24d1b7c812
+Driver 5e1319c3c40922e60b3b08af9731c1e5513875e1
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.65s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.69s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.30s
+FAST_RELEASE=1
+1 now 0
+1 one 0
+1 four 0
+1 two 0
+1 extra 0
+1 more 0
+1 all 0
+1 new 0
+1 tail 1
+1 direct 1
+1 many 1
+1 end 0
+2 now 0
+2 one 0
+2 four 0
+2 two 0
+2 extra 0
+2 more 0
+2 all 0
+2 new 0
+2 tail 4
+2 direct 4
+2 many 4
+2 end 0
+3 now 0
+3 one 0
+3 four 0
+3 two 0
+3 extra 0
+3 more 0
+3 all 0
+3 new 0
+3 tail 13
+3 direct 13
+3 many 13
+3 end 0
+4 now 0
+4 one 0
+4 four 0
+4 two 0
+4 extra 1
+4 more 1
+4 all 1
+4 new 0
+4 tail 26
+4 direct 26
+4 many 26
+4 end 0
+7 now 0
+7 one 0
+7 four 0
+7 two 0
+7 extra 0
+7 more 0
+7 all 0
+7 new 0
+7 tail 1
+7 direct 1
+7 many 1
+7 end 0
+11 now 0
+11 one 0
+11 four 0
+11 two 0
+11 extra 0
+11 more 0
+11 all 0
+11 new 0
+11 tail 5
+11 direct 5
+11 many 5
+11 end 0
+19 now 0
+19 one 1
+19 four 1
+19 two 1
+19 extra 0
+19 more 0
+19 all 0
+19 new 0
+nerdss-data: bond class totals disagree with local events
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust/pbs/domain_dimer_add.py", line 184, in <module>
+    trial(seed, writer)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust/pbs/domain_dimer_add.py", line 160, in trial
+    results, totals, hashes = observe(dest, n, start, end, size)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust/pbs/domain_dimer_add.py", line 75, in observe
+    poses = merged("domains", "--ranks", n, path)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/source/rust/pbs/rank_regions.py", line 27, in merged
+    return subprocess.check_output([BIN/"nerdss-data", *map(str, args)], timeout=40, text=True).splitlines()
+  File "/usr/lib64/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/cargo/debug/nerdss-data'), 'domains', '--ranks', '2', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/360114.bcm11/19/tail']' returned non-zero exit status 1.
+exit=1
