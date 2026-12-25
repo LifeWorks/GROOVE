@@ -288,6 +288,23 @@ impl Simulation<'_> {
             .filter(|&(_, on)| on > 0.)
     }
 
+    /// The writer's probability distinguishes the last conversion from
+    /// an encounter with the current substrate. Both can have the same
+    /// free endpoints, diffusion, distance and accumulated weight.
+    pub(crate) fn plane_step_event(
+        &self,
+        rule: &Assembly,
+        current: &Product,
+        key: Key,
+        d: f64,
+        [r, w, probability]: [f64; 3],
+    ) -> Option<Encounter> {
+        let prior = rule.preceding_plane_step(current)?;
+        let kernel = self.history_kernel(prior, key, d, prior.base_rate()).ok()?;
+        let event = kernel.weighted(r, w).ok()?;
+        ((event.probability() - probability).abs() <= 1e-10).then_some(event)
+    }
+
     pub(crate) fn history_on(&self, product: &Product, key: Key, d: f64) -> Result<Option<f64>> {
         // A competing join can have changed both mobility and auxiliary
         // occupancy. Use the product from the step that computed the contact.
@@ -1395,8 +1412,9 @@ impl Simulation<'_> {
                     .map(|(_, v)| {
                         // For a planar rate change the old event carries
                         // the measured survival of this very encounter.
-                        if self.sites.prior_rates.is_some()
-                            && matches!(k, crate::pair::Kernel::Surface(_))
+                        if product.plane_target.is_some()
+                            || (self.sites.prior_rates.is_some()
+                                && matches!(k, crate::pair::Kernel::Surface(_)))
                         {
                             Ok(*v)
                         } else {
@@ -1408,6 +1426,9 @@ impl Simulation<'_> {
                 // The retention pass below drops certain encounters even
                 // if a competing join wins or the pose is rejected.
                 let next = match &k {
+                    // Use the new channel density and the generating
+                    // channel survival even without a rate-file edit.
+                    _ if product.plane_target.is_some() => k.selection_encounter(r, prior),
                     crate::pair::Kernel::Surface(plane)
                         if self.model.multi_anchor() || self.model.explicit_network() =>
                     {

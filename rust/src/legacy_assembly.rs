@@ -1356,7 +1356,19 @@ fn recover_contacts(
             // The consumed plane contact may be absent on re-export.
             // Require the old bulk kernel to reproduce the stored survival.
             .or_else(|| recover((prior.prior_plane_mobility(key)?, rate?.on)))
+            .or_else(|| {
+                if !(0. ..=1.).contains(&survival) {
+                    return None;
+                }
+                let rule = source.assembly.as_ref()?;
+                prior
+                    .plane_step_event(rule, p, key, d, [r, w, 1. - survival])
+                    .map(|e| (d, e))
+            })
             .ok_or("invalid assembly encounter survival")?;
+        if p.plane_target.is_some() && !p.can_bind() {
+            continue;
+        }
         if key.iter().any(|e| {
             let i = sim.slot(e.particle);
             prior.particles[i].kind != slots[i].kind

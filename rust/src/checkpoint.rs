@@ -164,6 +164,14 @@ impl<'a> Simulation<'a> {
     pub fn snapshot(&self) -> String {
         let mut body = self.model.fingerprint.to_string();
         let assembly_carrier = self.sites.carrier.filter(|_| self.model.uses_assembly());
+        let plane_probabilities = self.model.state_plane()
+            && self.model.assembly.as_ref().is_some_and(|rule| {
+                self.sites.history.keys().any(|&key| {
+                    rule.lookup(self, key)
+                        .and_then(|p| rule.preceding_plane_step(p))
+                        .is_some()
+                })
+            });
         if assembly_carrier.is_some() {
             // v41 wraps the original rod layout and preserves the carrier.
             let layout = if self.sites.prior_rates.is_some() {
@@ -349,6 +357,9 @@ impl<'a> Simulation<'a> {
                 body.push('\n');
             }
             for ([a, b], (d, event)) in &self.sites.history {
+                if plane_probabilities {
+                    write!(body, "{} ", event.probability()).unwrap();
+                }
                 writeln!(
                     body,
                     "{} {} {} {} {} {} {}",
@@ -464,6 +475,16 @@ impl<'a> Simulation<'a> {
                 (false, false) if !self.sites.switches.is_empty() => 25,
                 _ => 2,
             }
+        };
+        // v50 wraps v19 or v49 only while the same catalyst site can
+        // consume the next substrate. Prefix each contact with the
+        // probability evaluated by the writer, before the state change.
+        let version = if plane_probabilities {
+            let end = body.find(' ').expect("checkpoint fingerprint");
+            body.insert_str(end, &format!(" {version}"));
+            50
+        } else {
+            version
         };
         // v44 retains the underlying rigid layout and appends cumulative
         // counts by label. Bonds can be reconstructed independently.
@@ -682,6 +703,7 @@ impl<'a> Simulation<'a> {
                         | "NERDSS-RS 19"
                         | "NERDSS-RS 44"
                         | "NERDSS-RS 49"
+                        | "NERDSS-RS 50"
                 ))
             || (model.editable_bulk_assembly()
                 && matches!(
@@ -758,11 +780,21 @@ impl<'a> Simulation<'a> {
         let rigid_layout;
         let version = if assembly_counts {
             let layout = tokens.get::<u8>()?;
-            if !matches!(layout, 5..=7 | 15 | 17..=20 | 23 | 24 | 39 | 45 | 46 | 49) {
+            if !matches!(layout, 5..=7 | 15 | 17..=20 | 23 | 24 | 39 | 45 | 46 | 49 | 50) {
                 return Err("unsupported observed assembly layout".into());
             }
             rigid_layout = format!("NERDSS-RS {layout}");
             rigid_layout.as_str()
+        } else {
+            version
+        };
+        let plane_probabilities = version == "NERDSS-RS 50";
+        let version = if plane_probabilities {
+            match tokens.get::<u8>()? {
+                19 if model.state_plane() => "NERDSS-RS 19",
+                49 if model.state_plane() => "NERDSS-RS 49",
+                _ => return Err("unexpected plane probability layout".into()),
+            }
         } else {
             version
         };
@@ -1381,7 +1413,11 @@ impl<'a> Simulation<'a> {
                     .map(|c| if c == b'1' { vec![1, 0] } else { vec![0, 1] })
                     .collect();
             }
+            let mut repeated = false;
             for _ in 0..histories {
+                let probability = plane_probabilities
+                    .then(|| tokens.get::<f64>())
+                    .transpose()?;
                 let key = [
                     Endpoint::new(tokens.get()?, tokens.get()?),
                     Endpoint::new(tokens.get()?, tokens.get()?),
@@ -1397,10 +1433,27 @@ impl<'a> Simulation<'a> {
                     sim.check_rigid_channel(source, key, d)?;
                 }
                 let k = sim.history_kernel(product, key, d, on)?;
-                let event = k.weighted(tokens.get()?, tokens.get()?)?;
+                let r = tokens.get()?;
+                let w = tokens.get()?;
+                let event = if let Some(value) = probability {
+                    repeated |= history_rules.preceding_plane_step(product).is_some();
+                    k.weighted(r, w)
+                        .ok()
+                        .filter(|e| e.probability() == value)
+                        .or_else(|| {
+                            sim.plane_step_event(history_rules, product, key, d, [r, w, value])
+                                .filter(|e| e.probability() == value)
+                        })
+                        .ok_or("unmatched plane contact probability")?
+                } else {
+                    k.weighted(r, w)?
+                };
                 if sim.sites.history.insert(key, (d, event)).is_some() {
                     return Err("duplicate site history".into());
                 }
+            }
+            if plane_probabilities && !repeated {
+                return Err("missing repeated plane contact".into());
             }
             sim.read_transition_state(&mut tokens, body.len())?;
             if opened {

@@ -325,7 +325,17 @@ pub(super) fn simulation<'a>(
             .history_on(product, key, h.diffusion)?
             .ok_or("missing rigid history channel")?;
         let kernel = sim.history_kernel(product, key, h.diffusion, on)?;
-        let event = crate::Encounter::transferred(&kernel, h.distance, h.probability, h.weight)?;
+        let event = if rule.preceding_plane_step(product).is_some() {
+            let data = [h.distance, h.weight, h.probability];
+            kernel
+                .weighted(h.distance, h.weight)
+                .ok()
+                .filter(|e| e.probability() == h.probability)
+                .or_else(|| sim.plane_step_event(rule, product, key, h.diffusion, data))
+                .ok_or("unmatched distributed plane contact probability")?
+        } else {
+            crate::Encounter::transferred(&kernel, h.distance, h.probability, h.weight)?
+        };
         if sim
             .sites
             .history

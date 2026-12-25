@@ -1201,3 +1201,26 @@ fn one_catalyst_site_requires_distinct_sources_even_in_reverse_order() {
         );
     }
 }
+
+#[test]
+fn changing_substrate_keeps_the_probability_from_the_previous_reaction() {
+    for (rate, state) in [(10, 2), (10000, 1)] {
+        let tmp = one_catalyst_path(Some("another"), false);
+        let original = fs::read_to_string(tmp.input()).unwrap();
+        let expr = "syn(pi) + pip2(head~P) -> syn(pi) + pip2(head~Q)";
+        let (before, rule) = original.split_once(expr).unwrap();
+        let rule = rule.replacen("10000000", &rate.to_string(), 1);
+        fs::write(tmp.input(), format!("{before}{expr}{rule}")).unwrap();
+        let model = load(&tmp, &[]);
+        let cut = start(&tmp, 1);
+        let text = fs::read_to_string(cut.join("restart.rsdat")).unwrap();
+        let words: Vec<_> = text.split_whitespace().collect();
+        assert_eq!(words[1], "44");
+        assert_eq!(words[4..6], ["50", "19"]);
+        let tail = resume(&model, &cut, &tmp.0.join("tail"), 10);
+        assert_eq!(tail.particle_states().next().unwrap().1, [state]);
+        let mut direct = Simulation::with_coordinates(&model, 123, tmp.0.join("coords")).unwrap();
+        direct.run_to_with_cpp(10, tmp.0.join("full")).unwrap();
+        assert!(tail.snapshot() == direct.snapshot());
+    }
+}

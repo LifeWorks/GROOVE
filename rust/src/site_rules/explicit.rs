@@ -164,6 +164,19 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
 }
 
 impl Assembly {
+    /// The same catalyst can still be opposite the site after a change.
+    /// Its last encounter was evaluated on the edge into the current state.
+    pub(crate) fn preceding_plane_step(&self, current: &Product) -> Option<&Product> {
+        current.plane_target?;
+        let side = usize::from(current.kinds[0] != 0);
+        let source = current.states[side]?;
+        self.products.iter().find(|p| {
+            p.plane_target == Some(source)
+                && p.matches(current.kinds, current.sites)
+                && p.can_bind()
+        })
+    }
+
     /// A point can leave an intermediate state by any of several paths.
     /// Its current state must determine which earlier states it visited,
     /// including where the earlier conversion had no observed label.
