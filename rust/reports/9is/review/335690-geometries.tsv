@@ -1,0 +1,3 @@
+geometry	original	before	after	segments	changed_segments	changes	history_difference	new_peer_difference	before_sha256	after_sha256
+box	332108	335542	335550	288	30	history=30,new_peer=28	32	29	39f0e314f90ea9532d06f1ead2fd26b13aaadd3d35698bc1237c6032ff8b81dc	3e015d6c66db7cf28448aaeb19064b9084c3bc99b5988a015c508829657a27ed
+sphere	332208	335558	335616	288	22	bonds=4,breaks=4,changes_sha256=4,counts_sha256=4,frames_sha256=4,history=22,new_peer=22,observations_sha256=4	-21	-19	27558cf96ba0ed566ed0d69ece500b80ce2520f40ac7c9e4fdd3bf053453c23d	c50e6576af4d53c1ab3a5927299d0960488222c4d435e3717ffbca73eeae4745
