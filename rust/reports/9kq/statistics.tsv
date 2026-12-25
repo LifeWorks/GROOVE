@@ -1,0 +1,11 @@
+job	test	file	rows	pass	fail	other
+344279	domain_physics	intervals.tsv	7	7	0	0
+344537	domain_competition	intervals.tsv	13	13	0	0
+344553	domain_rotation	intervals.tsv	17	17	0	0
+344574	domain_planes	intervals.tsv	28	27	1	0
+344601	domain_lateral	intervals.tsv	21	21	0	0
+344636	domain_fiber	intervals.tsv	28	28	0	0
+344749	domain_sphere	intervals.tsv	20	20	0	0
+344783	domain_contact	intervals.tsv	20	20	0	0
+344810	domain_contact_dynamic	intervals.tsv	32	32	0	0
+346111	9il_immediate	intervals.tsv	13	13	0	0
