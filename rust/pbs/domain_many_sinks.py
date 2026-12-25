@@ -80,27 +80,47 @@ def verify_state(mix,record):
         assert counters["lost"] == 1-first and counters["other"] == 1-other
 
 
-def compare(target,scenario,sphere,report,history):
-    folder = base.root/("ABC"[target]+"_"+scenario+("_sphere" if sphere else "_box"))
+def compare(target,scenario,sphere,report,history,*,bound=None,parents=None):
+    adding = bound is not None
+    suffix = ("_bound" if bound else "_free") if adding else ""
+    folder = base.root/("ABC"[target]+"_"+scenario+suffix+("_sphere" if sphere else "_box"))
     mix,labels = setup(folder,target,scenario,sphere)
+    if adding:
+        import domain_new_population as addition
+        assert several and target == 1
+        addition.split(folder, bound)
+        poses = addition.parent_runs(folder, bound, parents)
     saved,outputs,writers = {},{},{}
     issued = {None:[0,1,2]}
     for tag,grid,workers,first,last,parent,length,ref in runs:
-        dest,n = base.run(folder, first, last, tag, grid, workers, parent, edits[:length],
+        source, changes = parent, edits[:length]
+        if adding:
+            changes = addition.prefix + changes
+            if parent is None:
+                first = 1
+                source = "fixed" if tag == "one" else "prior"
+            if tag == "direct":
+                source = "fixed"
+        dest,n = base.run(folder, first, last, tag, grid, workers, source, changes,
                           hierarchical=tag in ("staged","cold","final_many"))
         trace = {first:saved[parent][first] if parent else start(labels)}
+        if adding and parent is None and bound:
+            initial,_,_ = trace[first]
+            trace[first] = ((initial[0], {0,1}, 3, 1, initial[4]), 0, "")
         if several:
             mix.issued = issued[parent][:trace[first][0][2]]
         updated = rates[length-1][2:4] if length else (0,0)
         merged,frames = base.physical(mix.mode,labels,dest,n,first,last,trace,history,
                                      rates=updated,prior=writers.values(),width=mix.width,mixture=mix)
+        if adding and first == 1:
+            addition.verify_placement(merged,poses)
         if several:
             issued[tag] = mix.issued.copy()
             if ref:
                 assert issued[tag] == issued[ref]
         if ref:
             assert merged == outputs[ref],(folder,tag,ref)
-            assert all(trace[t] == saved[ref][t] for t in range(first+1,last+1))
+            assert all(trace[t] == saved[ref][t] for t in range(min(first+1,last),last+1))
         if tag == "tail":
             assert trace == {t:saved["final"][t] for t in (9,10)}
             assert merged["cif"] == outputs["final"]["cif"]
@@ -134,6 +154,19 @@ if __name__ == "__main__":
         report.writerow("case run ranks threads start end prefix reference writer history allocated live retained".split()
                         + list(base.outputs))
         history.writerow("case run step writer allocated live created removed bonds bound active retained components".split())
+        if os.getenv("ADDED_SOURCES") == "1":
+            with (base.root/"parents.tsv").open("w") as record:
+                parents = csv.writer(record,delimiter="\t",lineterminator="\n")
+                parents.writerow("case run ranks threads start end version writer bonds".split() + list(base.outputs))
+                for sphere in (False, True):
+                    for bound in (False, True):
+                        for scenario in scenarios:
+                            compare(1,scenario,sphere,report,history,bound=bound,parents=parents)
+                            record.flush()
+                            out.flush()
+                            detail.flush()
+            print(4*len(scenarios)*(3+len(runs)),"fixed-to-changing segments verified")
+            raise SystemExit(0)
         for sphere in (False,True):
             for target in range(3):
                 for scenario in scenarios:

@@ -116,6 +116,12 @@ if [[ ${REGION_RATES:-0} == 1 ]]; then
     suite=domain_assembly_rates
     git archive "$driver" "rust/pbs/$suite.py" |tar -xf - -C "$run/source"
 fi
+if [[ ${ADDED_SOURCES:-0} == 1 ]]; then
+    [[ $suite == domain_many_sinks && ${MANY_SOURCES:-0} == 1 ]]
+    git archive "$driver" rust/pbs/domain_new_population.py rust/reports/9kg/protocol.md |tar -xf - -C "$run/source"
+    many_stage=9kg
+    many_mode=--introduced
+fi
 if [[ ${MANY_REPLAY:-0} == 1 || -n ${MANY_CAPTURE:-} ]]; then
     [[ $suite == domain_many_sinks ]]
     git archive "$driver" rust/reports/9jp/check.py "rust/reports/$many_stage" |tar -xf - -C "$run/source"
