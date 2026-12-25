@@ -1395,12 +1395,21 @@ impl Simulation<'_> {
                     let changed_mobility = (old / d - 1.).abs() >= 1e-10;
                     if r < kernel.cutoff()
                         && (self.sites.prior_rates.is_some()
+                            || product.plane_target.is_some()
                             || (changed_mobility && (bulk || self.before_capture(key, old))))
                     {
                         let r = r.max(kernel.radius());
                         let w = prev.weight()
                             * kernel.density_ratio(prev.distance(), r, prev.survival())?;
-                        trial.sites.history.insert(key, (d, kernel.weighted(r, w)?));
+                        // Rotating a catalyst can round its lever arm
+                        // differently. Do not require the length in the
+                        // prior kernel to equal the new length bit-for-bit.
+                        let event = if product.plane_target.is_some() {
+                            kernel.weighted_selection(r, w)?
+                        } else {
+                            kernel.weighted(r, w)?
+                        };
+                        trial.sites.history.insert(key, (d, event));
                         continue;
                     }
                 }
@@ -1426,9 +1435,6 @@ impl Simulation<'_> {
                 // The retention pass below drops certain encounters even
                 // if a competing join wins or the pose is rejected.
                 let next = match &k {
-                    // Use the new channel density and the generating
-                    // channel survival even without a rate-file edit.
-                    _ if product.plane_target.is_some() => k.selection_encounter(r, prior),
                     crate::pair::Kernel::Surface(plane)
                         if self.model.multi_anchor() || self.model.explicit_network() =>
                     {

@@ -281,6 +281,12 @@ impl PairKernel3D {
         self.evaluate(distance, weight, false)
     }
 
+    /// Evaluate a live contact after applying the previous substrate's
+    /// survival correction. A value above one means certain selection.
+    pub(crate) fn weighted_selection(self, distance: f64, weight: f64) -> Result<Encounter> {
+        self.evaluate(distance, weight, true)
+    }
+
     // In a live point scan the reference compares U directly with the
     // reweighted threshold. A finite threshold above one is certain.
     // Stored survivors and the public probability API remain strict.
