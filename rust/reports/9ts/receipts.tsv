@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+359029	rigid	F	capybara	0	00:40:00	00:00:00	8	Fri Dec 25 14:30:45 2026	Fri Dec 25 14:33:26 2026
+359039	cuts	F	capybara	0	00:25:00	00:00:48	4	Fri Dec 25 14:30:54 2026	Fri Dec 25 14:31:46 2026
+359056	space	F	maggard	0	00:15:00	00:00:42	16	Fri Dec 25 14:31:08 2026	Fri Dec 25 14:31:53 2026
+359058	serial	F	zeke	0	00:25:00	00:01:14	4	Fri Dec 25 14:31:16 2026	Fri Dec 25 14:32:36 2026
+359061	functional	F	maggard	0	00:25:00	00:02:38	4	Fri Dec 25 14:31:21 2026	Fri Dec 25 14:34:03 2026

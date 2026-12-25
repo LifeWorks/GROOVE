@@ -1,0 +1,56 @@
+Testing f7390bfe7545f008271bd7ea0e643c82736c3f17
+Driver 5e0f42f567e441067c1bd199a2c9dd133a975cae
+n051
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359039.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359039.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.06s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359039.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359039.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.99s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/359039.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.99s
+pair base prefix
+pair base pause
+pair base advance
+pair base last
+pair observe prefix
+pair observe pause
+pair observe advance
+pair observe last
+pair sync prefix
+pair sync pause
+pair sync advance
+pair sync last
+box base prefix
+box base pause
+box base advance
+box base last
+box observe prefix
+box observe pause
+box observe advance
+box observe last
+box sync prefix
+box sync pause
+box sync advance
+box sync last
+sphere base prefix
+sphere base pause
+sphere base advance
+sphere base last
+sphere observe prefix
+sphere observe pause
+sphere observe advance
+sphere observe last
+sphere sync prefix
+sphere sync pause
+sphere sync advance
+sphere sync last
+exit=0

@@ -1,0 +1,2 @@
+n048 Model name:                              AMD EPYC 7662 64-Core Processor
+n049 Model name:                              AMD EPYC 7662 64-Core Processor
