@@ -1,0 +1,19 @@
+Review d0917ecd7bcd2bd6892a46594ee02e57ffae347a 9js replay
+n100
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.323s
+
+OK
+57a03f8b7993091074a7b47917f00f1c3f0ea8a1 355 planned jobs
+Delta archive 4601923 bytes
+tmpeahm6mqn 1209 files, 916 unique, 506 tables, 125675108 table bytes, 20083978 archive bytes
+355 finished, 506 tables, 0 changed outcomes, 16 nonzero receipts
+103 new or updated tables, 11 different from 9ig
+7 interrupted launches, 20 artifacts, 6 partial tables
+Reactive profiles reproduced
+337920 rigid profile verified, 4 raw tables, 12 series
+337985 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+exit=0
