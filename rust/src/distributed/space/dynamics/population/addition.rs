@@ -77,8 +77,10 @@ impl<'a> Dynamics<'a> {
         }
         self.model = model;
         self.rules = Some(rules);
-        for label in Self::initial_counts(model).into_keys() {
-            self.switches.entry(label).or_default();
+        for (label, initial) in Self::initial_counts(model) {
+            // Only one owner contributes a new label's copy baseline.
+            let count = if team.rank() == 0 { initial } else { 0 };
+            self.switches.entry(label).or_insert(count);
         }
         let domain = &mut self.domain;
         domain.radius = rules.0.cutoff;

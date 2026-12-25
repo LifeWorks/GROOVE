@@ -107,15 +107,10 @@ impl Model {
     }
 
     pub(crate) fn initial_switches(&self) -> std::collections::BTreeMap<String, i64> {
-        // Point additions introduce only pair rules. Their serial records
-        // precede population edits, but they cannot change which declaration
-        // initialized an existing counter.
-        if self.rules.pair.is_some() {
-            if let Some(parent) = &self.before_add {
-                return parent.initial_switches();
-            }
-        }
-        let mut counts = std::collections::BTreeMap::new();
+        // Preserve each old counter's first declaration. A new free
+        // change can introduce a label on an appended point type.
+        let parent = self.rules.pair.as_ref().and(self.before_add.as_deref());
+        let mut counts = parent.map(Self::initial_switches).unwrap_or_default();
         if self.tracks_plane_conversions() {
             let products = &self.assembly.as_ref().unwrap().products;
             for product in products.iter().filter(|p| p.plane_target.is_some()) {
@@ -133,6 +128,9 @@ impl Model {
             .collect::<Vec<_>>();
         observations.sort_by_key(|r| r.0);
         for (line, name, kind, initial_copies) in observations {
+            if parent.is_some_and(|p| kind < p.templates.len()) {
+                continue;
+            }
             // A bond or contact rule may have declared the label first.
             // Its contribution is accumulated separately from the edits.
             let pair_first = self.rules.pair.as_ref().is_some_and(|p| {

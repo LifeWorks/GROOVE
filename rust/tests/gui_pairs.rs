@@ -875,6 +875,100 @@ fn contact_addition_decodes_the_parent_before_adding_labels_and_clocks() {
 }
 
 #[test]
+fn point_additions_keep_free_change_baselines_and_clocks_through_a_rate_edit() {
+    for planar in [false, true] {
+        for free_first in [false, true] {
+            let dir = points("state/reverse");
+            extra_point(&dir, true);
+            if planar {
+                for name in ["A.mol", "C.mol"] {
+                    dir.replace(name, "D = [10,10,10]", "isLipid = true\nD = [2,2,0]");
+                    dir.replace(name, "Dr = [0.1,0.1,0.1]", "Dr = [0,0,0]");
+                }
+            }
+            let add = dir.0.join("add.inp");
+            let free = "C(s~P)->C(s~U)\nrate=1e10\nobserveLabel=total\n";
+            let pair = "A(s)+C(s~U)<->A(s)+C(s~P)\nonRate3Dka=988.19\noffRatekb=99.15\nsigma=2\nobserveLabel=total\n";
+            let body = if free_first {
+                format!("{free}{pair}")
+            } else {
+                format!("{pair}{free}")
+            };
+            fs::write(&add, format!("start molecules\nC : 1 (s~P)\nend molecules\nstart reactions\n{body}end reactions\n")).unwrap();
+            let edit = dir.0.join("rate.inp");
+            fs::write(
+                &edit,
+                "start reactions\nC(s~P)->C(s~U)\nrate=5e6\nend reactions\n",
+            )
+            .unwrap();
+            let base = Model::load(dir.input()).unwrap();
+            let added = Model::load_with_add(dir.input(), &add).unwrap();
+            let final_model = Model::load_with_additions(dir.input(), &[&add, &edit]).unwrap();
+            let mut source = Simulation::new(&base, 207).unwrap();
+            let start = dir.0.join("parent");
+            source.run_to_with_cpp(2, &start).unwrap();
+            let mut child = Simulation::restore(&added, start.join("restart.rsdat")).unwrap();
+            let import = Simulation::import_cpp_with_rng(
+                &added,
+                start.join("restart.dat"),
+                start.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(child.snapshot(), import.snapshot());
+            assert!(child
+                .particle_centers()
+                .take(2)
+                .eq(source.particle_centers()));
+            if planar {
+                assert_eq!(child.particle_centers().last().unwrap().1[2], -50.);
+            }
+            let expanded = dir.0.join("expanded");
+            child.run_to_with_cpp(4, &expanded).unwrap();
+            let table = fs::read_to_string(expanded.join("observables_time.dat")).unwrap();
+            let values: Vec<u64> = table
+                .lines()
+                .skip(1)
+                .map(|s| s.split_once(',').unwrap().1.parse().unwrap())
+                .collect();
+            let initial = u64::from(free_first);
+            assert_eq!(values, [initial, initial + 1, initial + 1]);
+            let stats = fs::read_to_string(expanded.join("transition_matrix_time.dat")).unwrap();
+            assert!(stats.contains("\nC\n"));
+            let mut native =
+                Simulation::restore(&final_model, expanded.join("restart.rsdat")).unwrap();
+            let mut text = Simulation::import_cpp_with_rng(
+                &final_model,
+                expanded.join("restart.dat"),
+                expanded.join("rng_state"),
+            )
+            .unwrap();
+            assert_eq!(native.snapshot(), text.snapshot());
+            native.run_to_with_cpp(10, dir.0.join("native")).unwrap();
+            text.run_to_with_cpp(10, dir.0.join("text")).unwrap();
+            assert_eq!(native.snapshot(), text.snapshot());
+            assert_eq!(
+                fs::read(dir.0.join("native/observables_time.dat")).unwrap(),
+                fs::read(dir.0.join("text/observables_time.dat")).unwrap()
+            );
+        }
+    }
+}
+
+#[test]
+fn point_additions_cannot_introduce_free_changes_on_old_types_or_turnover() {
+    let dir = points("state/reverse");
+    extra_point(&dir, true);
+    let add = dir.0.join("add.inp");
+    for conversion in ["B(s~P)->B(s~U)", "C(s~P)->NULL", "C(s~P)->C(s~P)+A(s)"] {
+        fs::write(&add, format!("start molecules\nC : 1 (s~P)\nend molecules\nstart reactions\n{conversion}\nrate=1e6\nend reactions\n")).unwrap();
+        assert!(
+            Model::load_with_add(dir.input(), &add).is_err(),
+            "{conversion}"
+        );
+    }
+}
+
+#[test]
 fn one_way_contact_rates_restore_each_explicit_channel_across_text_and_native_cuts() {
     let up = "A(s)+B(s~U)->A(s)+B(s~P)";
     let down = "A(s)+B(s~P)->A(s)+B(s~U)";

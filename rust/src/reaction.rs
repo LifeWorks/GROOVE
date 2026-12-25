@@ -196,6 +196,10 @@ fn check_labels<'a>(rows: impl IntoIterator<Item = &'a Reaction>) -> Result<()> 
 }
 
 impl Reaction {
+    pub(crate) fn is_free_change(&self) -> bool {
+        !self.expression.contains('+') && !self.expression.to_ascii_lowercase().ends_with("->null")
+    }
+
     pub(crate) fn is_pair(&self) -> bool {
         self.expression
             .split_once("->")
@@ -687,9 +691,7 @@ impl PairRules {
             } else {
                 row.fields.get("rxnlabel").cloned()
             };
-            let is_change = !row.expression.contains('+')
-                && !row.expression.to_ascii_lowercase().ends_with("->null");
-            if !is_change {
+            if !row.is_free_change() {
                 if planar {
                     return Err("planar point pairs require fixed populations".into());
                 }

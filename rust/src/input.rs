@@ -1328,10 +1328,17 @@ impl Model {
         extra: Document,
         raw: &str,
     ) -> Result<Self> {
-        if !base.editable_points(rows) || extra.reactions.iter().any(|row| !row.is_pair()) {
-            return Err("point additions require supported point pairs and pair reactions".into());
+        if !base.editable_points(rows) {
+            return Err("point additions require supported point pairs".into());
         }
         let parent = base.rules.pair.as_ref().unwrap();
+        if extra
+            .reactions
+            .iter()
+            .any(|row| !row.is_pair() && (!row.is_free_change() || parent.population.active()))
+        {
+            return Err("expected point pairs or free changes on new fixed types".into());
+        }
         let has_plane = base.templates.iter().any(|t| t.planar);
         let has_tracks = base.templates.iter().any(|t| t.fiber);
         let mut templates = base.templates.clone();
@@ -1356,7 +1363,7 @@ impl Model {
                 || (t.fiber && !has_tracks)
                 || (has_tracks && !t.valid_track_point())
                 || (t.planar && !has_plane)
-                || ((has_plane || has_tracks) && (t.check_overlap || t.transitions.is_some()))
+                || (has_tracks && (t.check_overlap || t.transitions.is_some()))
                 || t.d
                     .iter()
                     .chain(&t.dr)
@@ -1377,6 +1384,10 @@ impl Model {
         if pair.entries[parent.entries.len()..]
             .iter()
             .any(|rule| rule.reactants.iter().all(|p| p.kind < base.templates.len()))
+            || pair
+                .free_changes
+                .keys()
+                .any(|key| key.0 < base.templates.len() && !parent.free_changes.contains_key(key))
         {
             return Err("added reactions must involve a new type".into());
         }
