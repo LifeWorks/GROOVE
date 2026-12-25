@@ -2191,15 +2191,30 @@ grid while a point is in an intermediate state. You can also
 state in the original template and include the new types and reactions
 in the additions.
 
-With multiple catalysts, native checkpoints use the existing v44
-counter table around v19 or v49 whenever conversions have labels.
+A [single catalyst](reports/9my/README.md) can also perform successive
+conversions. Specify one destination per catalyst site and source
+state. Each reaction can have its own rate. After a conversion the
+same free sites can still have an encounter history. Rust uses the
+previous survival and the current reaction's density. Setting the
+next rate to zero retires the contact. If the original and restored
+rates are identical, select the original serial writer with
+`--cpp-stage 0` or resume from the [stopped prefix](reports/9nb/README.md).
+The [stock comparison](reports/9ng/README.md) explains a difference
+when an earlier threshold exceeds one.
+
+When an encounter can come from two successive reactions on the
+same pair, [v50](reports/9ne/README.md) wraps v19 or v49 and records
+each pending probability before its endpoint data. The reader checks
+the probability against the current or preceding reaction. With
+multiple conversions and named observations, v44 wraps the underlying
+layout and stores the counters.
 The serial template stores all applicable conversion indices in
 declaration order. See [the ordered-index checks](reports/9lp/README.md)
 and [the combined-label case](reports/9lq/README.md).
 
 A stateful plane can also acquire [new catalysts at restart](reports/9ly/README.md).
 Put the new species and copy counts in the addition's molecules block.
-Provide a matching .mol file beside that addition. Include one complete
+Provide a matching .mol file beside that addition. Include at least one
 irreversible conversion and one reversible adapter bond per new type,
 using the two opposed sites. Multiple new types may share an addition.
 Keep the original input and repeat the ordered list of `-a` files on

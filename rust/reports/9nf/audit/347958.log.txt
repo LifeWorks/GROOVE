@@ -1,0 +1,6 @@
+Testing 9323f39d759e9ebb9d87b7132b41325580122c2c
+n048
+ae4e2f91b9322059a80ca28cc9366f529d83ddc4640985a840205171b0ccb42c  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347958.bcm11/changes.zip
+0d160bddc8457c350ab3ef766345a7a450c6444353f45b4b93e51af3e05219d3  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347958.bcm11/changes.tsv
+9ad2d26c9b42e2627952864d632c002fbf9a5436a4be2c64b62b6ed7d2f4e776  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347958.bcm11/stock.tsv
+exit=0

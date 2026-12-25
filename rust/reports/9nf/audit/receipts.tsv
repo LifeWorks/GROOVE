@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+347958	replay	F	capybara	0	00:04:00	00:00:01	1	Fri Dec 25 04:40:38 2026	Fri Dec 25 04:40:44 2026

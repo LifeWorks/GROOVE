@@ -1,0 +1,56 @@
+Testing d2ab6ba962e3393f74c69d790e062623077eb847
+Driver f746c35c176a32f738510b373222d59b1a86fc8f
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+872f0ee9f2cc4b0e861ba0cd1c5f34f47674feb11fd58ae76721ebe1323e9618  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347942.bcm11/reference/src/reactions/determine_3D_bimolecular_reaction_probability.cpp
+764ad552a5d68e9d9935a10f9fba90d63aa17c53b5e0334a97e172641ccf14b6  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347942.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347942.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.50s
+10 2 forward distinct 123
+ok ok ok ok 1 1 1 10 2 2
+10 2 forward distinct 17
+ok ok ok ok 1 1 1 10 2 2
+10 2 forward distinct 832
+ok ok ok ok 1 1 1 10 2 2
+10 2 forward shared 123
+ok ok ok ok 1 1 1 10 2 2
+10 2 forward shared 17
+ok ok ok ok 1 1 1 10 2 2
+10 2 forward shared 832
+ok ok ok ok 1 1 1 10 2 2
+10 2 reverse distinct 123
+ok ok ok ok 1 1 1 10 2 2
+10 2 reverse distinct 17
+ok ok ok ok 1 1 1 10 2 2
+10 2 reverse distinct 832
+ok ok ok ok 1 1 1 10 2 2
+10 2 reverse shared 123
+ok ok ok ok 1 1 1 10 2 2
+10 2 reverse shared 17
+ok ok ok ok 1 1 1 10 2 2
+10 2 reverse shared 832
+ok ok ok ok 1 1 1 10 2 2
+10 3 forward distinct 123
+ok ok ok ok 1 1 1 10 3 3
+10 3 forward distinct 17
+ok ok ok ok 1 1 1 10 3 3
+10 3 forward distinct 832
+ok ok ok ok 1 1 1 10 3 3
+10 3 forward shared 123
+ok ok ok ok 1 1 1 10 3 3
+10 3 forward shared 17
+ok ok ok ok 1 1 1 10 3 3
+10 3 forward shared 832
+ok ok ok ok 1 1 1 10 3 3
+10 3 reverse distinct 123
+ok ok ok ok 1 1 1 10 3 3
+10 3 reverse distinct 17
+ok ok ok ok 1 1 1 10 3 3
+10 3 reverse distinct 832
+ok ok ok ok 1 1 1 10 3 3
+10 3 reverse shared 123
+ok ok ok ok 1 1 1 10 3 3
+10 3 reverse shared 17
+ok ok ok ok 1 1 1 10 3 3
+10 3 reverse shared 832
+ok ok ok ok 1 1 1 10 3 3
+exit=0

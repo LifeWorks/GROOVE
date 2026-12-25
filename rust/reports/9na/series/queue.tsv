@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+347847	slow	craven	rust/pbs/site_switch.pbs	REVISION=8bcc34e7fe0adbaf6d4e785e6da7d63579530f97,DRIVER=d0acc4b9e1c1aa3391765ce4d599e59380486b8f,SUITE=plane_series,REFERENCE_JOB=316507.bcm11,PLANE_EDIT=slow
+347849	stop	craven	rust/pbs/site_switch.pbs	REVISION=8bcc34e7fe0adbaf6d4e785e6da7d63579530f97,DRIVER=d0acc4b9e1c1aa3391765ce4d599e59380486b8f,SUITE=plane_series,REFERENCE_JOB=316507.bcm11,PLANE_EDIT=stop

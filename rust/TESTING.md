@@ -7453,3 +7453,34 @@ for stage in 9mu 9mv 9mw 9mx; do
     python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
 done
 ```
+
+### Repeated catalyst sites and unequal rates
+
+Use the solver and driver revisions in the individual PBS queue
+tables. The [9mz](reports/9mz/protocol.md) original and
+[9na](reports/9na/series/queue.tsv) revised histories use
+SUITE=plane_series, each with slow and stop. [9nb](reports/9nb/README.md)
+keeps the ambiguous initial writer check. [9nc](reports/9nc/protocol.md)
+introduces SECOND_RATE on a single unedited path. Keep the first
+[9nd](reports/9nd/README.md) incomplete run. Replay both rates and
+the original 72 starts using [9ne/rates](reports/9ne/rates/queue.tsv)
+and [9ne/series](reports/9ne/series/queue.tsv). [9ng](reports/9ng/queue.tsv)
+uses SERIES_TRACE=1 for both writers. Only the diagnostic changes
+SATURATED_REFERENCE. Both checks save the results of 316507 separately.
+The comparisons read positive-time observations, the step-zero copies
+and the first eleven XYZ frames (0 to 10). The original may include
+one additional step. Verify each comparison using
+
+```bash
+for stage in 9mz 9na 9nc 9nd 9ne 9ng; do
+    python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
+done
+python3 -B rust/reports/9nf/check.py | diff -u rust/reports/9nf/audit/changes.tsv -
+```
+
+[9nf](reports/9nf/README.md) uses the two adjacent versions listed
+in [queue.tsv](reports/9nf/queue.tsv). Run the [PBS collection](reports/9nf/audit/queue.tsv)
+only with all six original run directories available. The saved ZIP
+supports the offline check from a Git checkout. Use the resulting
+stock.tsv and after.tsv for future prefix comparisons. Keep the
+original 9mg decisions attached to its original manifest.

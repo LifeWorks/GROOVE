@@ -1,0 +1,14 @@
+Testing 49da201ced909f27988d6a57391273f6fa86427b
+Driver 6046dfd43eaa9e658eab9f6ad86651a2b895f496
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347902.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347902.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.25s
+10000 2 forward distinct 123
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347902.bcm11/source/rust/pbs/series_rates.py", line 76, in <module>
+    result = measure(params)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347902.bcm11/source/rust/pbs/series_rates.py", line 46, in measure
+    assert not invoke(folder, dest, cmd+args+["--until", str(end), "--out", dest])
+AssertionError
+exit=1

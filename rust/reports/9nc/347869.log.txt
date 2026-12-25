@@ -1,0 +1,103 @@
+Testing 9ed49c773ac04a00fc081bdabd66be9b9212192f
+Driver 6046dfd43eaa9e658eab9f6ad86651a2b895f496
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347869.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347869.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.03s
+10 2 forward distinct 123
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 forward distinct 17
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 forward distinct 832
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 forward shared 123
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 forward shared 17
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 forward shared 832
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 reverse distinct 123
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 reverse distinct 17
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 reverse distinct 832
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 reverse shared 123
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 reverse shared 17
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 2 reverse shared 832
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 forward distinct 123
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 forward distinct 17
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 forward distinct 832
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 forward shared 123
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 forward shared 17
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 forward shared 832
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 reverse distinct 123
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 reverse distinct 17
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 reverse distinct 832
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 reverse shared 123
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 reverse shared 17
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+10 3 reverse shared 832
+serial nerdss-rs: invalid assembly encounter survival
+incoming nerdss-rs: invalid assembly encounter survival
+ok exit-1 exit-1 copy_numbers_time.dat 0 0 0 1 2 1
+exit=0

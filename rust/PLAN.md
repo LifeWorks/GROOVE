@@ -405,6 +405,16 @@ addition tables. Keep the original 9ly controls. Test a single
 catalyst acting on successive substrates. Distinguish adding a branch
 from observing its first conversion.
 
+[9my](reports/9my/README.md) through [9ne](reports/9ne/README.md)
+support several substrate states on one catalyst. Keep the 9ne/series
+tables, both rates in 9ne/rates and both [9ng measurements](reports/9ng/README.md)
+in the next round. Keep all 12 original #369 differences apart from
+the diagnostic. Continue with a third conversion after separate
+reactivations and distributed transfers of the generating probability.
+Keep 9mg unchanged. For the following round use the two updated
+[9nf prefix references](reports/9nf/README.md) after #367. Preserve
+the two exact 9mg comparison deltas for independent replay.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

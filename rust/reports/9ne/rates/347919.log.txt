@@ -1,0 +1,55 @@
+Testing d2ab6ba962e3393f74c69d790e062623077eb847
+Driver 6046dfd43eaa9e658eab9f6ad86651a2b895f496
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/347919.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347919.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.48s
+10000 2 forward distinct 123
+ok ok ok ok 1 1 1 10 1 1
+10000 2 forward distinct 17
+ok ok ok ok 1 1 1 10 1 1
+10000 2 forward distinct 832
+ok ok ok ok 1 1 1 10 1 1
+10000 2 forward shared 123
+ok ok ok ok 1 1 1 10 1 1
+10000 2 forward shared 17
+ok ok ok ok 1 1 1 10 1 1
+10000 2 forward shared 832
+ok ok ok ok 1 1 1 10 1 1
+10000 2 reverse distinct 123
+ok ok ok ok 1 1 1 10 1 1
+10000 2 reverse distinct 17
+ok ok ok ok 1 1 1 10 1 1
+10000 2 reverse distinct 832
+ok ok ok ok 1 1 1 10 1 1
+10000 2 reverse shared 123
+ok ok ok ok 1 1 1 10 1 1
+10000 2 reverse shared 17
+ok ok ok ok 1 1 1 10 1 1
+10000 2 reverse shared 832
+ok ok ok ok 1 1 1 10 1 1
+10000 3 forward distinct 123
+ok ok ok ok 1 1 1 10 1 1
+10000 3 forward distinct 17
+ok ok ok ok 1 1 1 10 1 1
+10000 3 forward distinct 832
+ok ok ok ok 1 1 1 10 1 1
+10000 3 forward shared 123
+ok ok ok ok 1 1 1 10 1 1
+10000 3 forward shared 17
+ok ok ok ok 1 1 1 10 1 1
+10000 3 forward shared 832
+ok ok ok ok 1 1 1 10 1 1
+10000 3 reverse distinct 123
+ok ok ok ok 1 1 1 10 1 1
+10000 3 reverse distinct 17
+ok ok ok ok 1 1 1 10 1 1
+10000 3 reverse distinct 832
+ok ok ok ok 1 1 1 10 1 1
+10000 3 reverse shared 123
+ok ok ok ok 1 1 1 10 1 1
+10000 3 reverse shared 17
+ok ok ok ok 1 1 1 10 1 1
+10000 3 reverse shared 832
+ok ok ok ok 1 1 1 10 1 1
+exit=0

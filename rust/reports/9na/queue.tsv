@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+347845	plane	capybara	rust/pbs/rigid_regions.pbs	REVISION=8bcc34e7fe0adbaf6d4e785e6da7d63579530f97,PLANE_RATES=1
