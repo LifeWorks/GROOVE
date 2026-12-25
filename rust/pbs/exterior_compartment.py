@@ -68,10 +68,12 @@ def verify_crossing(folder, row):
     return [*row,f"{delta:.9g}",*radii]
 
 
-def compare(case, both, x, crossing=None, seed=123, scene=None):
+def compare(case, both, x, crossing=None, seed=123, scene=None, *, label=None):
     folder = root/f"{case}-{seed if scene else crossing or both}-{x}"
     if crossing and scene:
         folder = root/f"{case}-{seed}-{x}-{crossing}"
+    if label is not None:
+        folder = root/label
     folder.mkdir()
     shutil.copy(templates/"clat.mol", folder)
     second = (templates/"clatComp.mol").read_text().replace("clatComp","inr")
@@ -273,6 +275,11 @@ def concurrent():
                         w.writerow([case,seed,distance,direction,*row])
                         f.flush()
 
+
+if os.getenv("SUITE") == "wall_crossing":
+    from compartment_wall import check
+    check(root, compare, competing)
+    raise SystemExit
 
 if os.getenv("SUITE") == "multi_crossing":
     from compartment_groups import check
