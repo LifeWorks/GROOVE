@@ -743,7 +743,15 @@ fn body_population(
     if require_both && !(create && remove) {
         return Err("expected free body source and removal".into());
     }
-    Rules::compile(changes, templates, dt, volume)
+    let mut rules = Rules::compile(changes, templates, dt, volume)?;
+    // Two-site bodies, even without state labels, release before birth
+    // and rejoin the monomer list in release order (#107, #108).
+    // Preserve the placement stream of older wide and surface runs.
+    if templates.len() == 1 && t.sites.len() == 2 {
+        rules.body_birth = create.then(|| vec![0; 2]);
+        rules.body_sink = remove.then(|| vec![None; 2]);
+    }
+    Ok(rules)
 }
 
 impl Model {
@@ -1079,8 +1087,8 @@ impl Model {
         let rules = if self.bulk_population()
             && self.templates[0].sites.iter().all(|s| s.states.is_empty())
         {
-            // A stateless sink samples live slots. A stateful one retains
-            // its monomer order, even when it matches every state.
+            // Preserve the sampling order chosen at the original
+            // compilation, including two-site ordered removals.
             let (changes, pairs) = split_population(products);
             products = pairs;
             body_population(changes, &self.templates, 0, self.dt, volume, false)?

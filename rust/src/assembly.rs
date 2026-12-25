@@ -1167,7 +1167,7 @@ impl Simulation<'_> {
         self.propagate_sites(rule, existing, Self::assembly_contacts, false)
     }
 
-    // Stateful source placement sees sites exposed by this step's releases.
+    // Post-release source placement sees sites exposed by this step's releases.
     // The provisional simulation is discarded after testing the new sites.
     pub(crate) fn preview_body_releases(&mut self) -> Result<()> {
         let rule = self.model.assembly.as_ref().unwrap();
@@ -1199,7 +1199,7 @@ impl Simulation<'_> {
         // zeroth-order creation. Keep births in the fallback pose as well.
         if create_after_release {
             trial.create_bodies(rule)?;
-            // Stateful whole-body sources use the sole explicit type.
+            // Post-release sources use the sole explicit type.
             self.count_body_edits(0, (trial.population() - existing) as i64)?;
             frozen.resize(trial.population(), true);
             self.next_id = trial.next_id;
