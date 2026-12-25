@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+363645	serial	zeke	rust/pbs/serial_ci.pbs	REVISION=2cd6812b8fd1dea53a44422ab52699c94189c8b6
+363647	functional	maggard	rust/pbs/functional.pbs	REVISION=2cd6812b8fd1dea53a44422ab52699c94189c8b6

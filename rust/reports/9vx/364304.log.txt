@@ -1,0 +1,36 @@
+Testing 2061b2aa4f36b7463369f2e790d402d93639dc15
+Driver 511e53731bc2953a2e51096ce70fac6cba5086e1
+gpu015
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+index
+Compiling src/reactions/find_which_reaction.cpp to obj/reactions/find_which_reaction.o
+759cb55f1b8f9dda7fe62f57b7cac879160ba2f5253ded70f28304d1a5038ab9  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/reference/src/reactions/find_which_reaction.cpp
+16757e48b5616053a3ea67b824fd9be768ebde1b1ac8784a6b794d4745694b70  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/index/cpp
+1-1-0-on 8 variants
+1-1-0-late 8 variants
+1-1-1-on 8 variants
+1-1-1-late 8 variants
+rate
+Compiling src/reactions/find_which_reaction.cpp to obj/reactions/find_which_reaction.o
+ab22c68d494f5015c27da0c568e91f22993adecae3c1bd216e655ffab6a3d7c7  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/reference/src/reactions/find_which_reaction.cpp
+90d103a36b013352b68a3b57ce63b4076a8fe41fc6166e96e3db8a75794736d6  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/rate/cpp
+1-1-0-on 8 variants
+1-1-0-late 8 variants
+1-1-1-on 8 variants
+1-1-1-late 8 variants
+both
+Compiling src/reactions/find_which_reaction.cpp to obj/reactions/find_which_reaction.o
+8ee7c11e580735bbda39d98283db103b654af8f95e1899e9ae6e454092e8aa75  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/reference/src/reactions/find_which_reaction.cpp
+26358d3ca68d809a25fa2a8260516d3c37e4b82672a4d6e3fe7acfbdc471edcf  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/both/cpp
+1-1-0-on 8 variants
+1-1-0-late 8 variants
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/source/rust/pbs/resident_contact_index.py", line 75, in <module>
+    evidence(w,name,z)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/source/rust/pbs/resident_contact_index.py", line 56, in evidence
+    subprocess.run([app,"-r","restart.dat","-s","1"],cwd=path,stdout=f,stderr=f,check=True,timeout=40)
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/364304.bcm11/both/cpp'), '-r', 'restart.dat', '-s', '1']' died with <Signals.SIGSEGV: 11>.
+exit=1

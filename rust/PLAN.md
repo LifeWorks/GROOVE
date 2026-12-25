@@ -927,6 +927,18 @@ free pair under #442 and #443. [9vo](reports/9vo/README.md) replays
 the evidence from Git alone. Keep #80 separate. Continue R07 and I04
 on combinations of state changes, multiple partners and additions.
 
+[9vp](reports/9vp/README.md) adds point contacts and free changes
+on existing types. Keep [multiple owners](reports/9vq/README.md)
+and the original [seven-cut comparison](reports/9vr/README.md).
+[9vs](reports/9vs/README.md) isolates #448. The [recovery fix](reports/9vt/README.md)
+restores all 44 paused frames in [9vu](reports/9vu/README.md)
+and preserves [all owner segments](reports/9vv/README.md).
+Keep #449's four planar frames, the [stock controls](reports/9vw/README.md)
+and [diagnostics](reports/9vx/README.md) distinct. Do not count
+the partial combined copy as completed. Continue I05 and P01 on
+marked text origins at intermediate edits, including schedules,
+and retain the full 9ua outcomes before comparing the next solver.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

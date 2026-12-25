@@ -8239,3 +8239,26 @@ qsub -o target/pbs-logs/ -q "${QUEUE:?choose an available queue}" -v "REVISION=$
 The new job must match all input digests, frames and one-step
 controls in [9vn](reports/9vn/README.md). Retain the strict
 six return differences when evaluating the parent runs.
+
+### Resident point conversions and recovery
+
+Run `python3 -B rust/reports/9vv/check.py` for both the initial
+and corrected comparisons. The small tables check 32 histories
+in two geometries, 352 segments and 224 serial cuts with 1,536
+suffix frames per revision. Use [9vq/stage](reports/9vq/stage/queue.tsv)
+and [9vv](reports/9vv/queue.tsv) for the two owner jobs, and
+[9vr](reports/9vr/queue.tsv) and [9vu](reports/9vu/queue.tsv) for
+the original reader. Reproduce the corrected bulk return on PBS
+from the repository root with
+
+```sh
+mkdir -p target/pbs-logs
+rev=$(git rev-parse 5137d8e6^{commit})
+driver=$(git rev-parse 7d9bda97^{commit})
+qsub -o target/pbs-logs/ -q "${QUEUE:?choose an available queue}" -v "REVISION=$rev,DRIVER=$driver,PLANE=0" rust/pbs/resident_contact_return.pbs
+```
+
+Use `PLANE=1` for the other geometry. Preserve exit 1 if exactly the
+four known #449 differences recur. The original reader comes from
+job 317103. [9vs](reports/9vs/README.md) saves all first differences,
+including the unmodified inputs before each step.

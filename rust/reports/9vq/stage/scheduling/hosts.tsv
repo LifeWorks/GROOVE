@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+363903	bulk	capybara	n051	126	select=1:ncpus=4:mpiprocs=4:mem=8gb
+363911	plane	capybara	n049	124	select=1:ncpus=4:mpiprocs=4:mem=8gb

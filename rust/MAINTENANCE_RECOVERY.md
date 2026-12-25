@@ -953,6 +953,15 @@ cmp rust/reports/9us/changes.tsv rust/reports/9ut/changes.tsv
 建好 `target/pbs-logs/` 并在 qsub 显式传 `-o target/pbs-logs/`。
 后续继续 I04、R07、多伙伴与追加，保持全量回归独立锁版。
 
+17:22 CST，最新功能 `5137d8e6e6cf8c5b39b814d1a8773278997cd506`。
+执行 `python3 -B rust/reports/9vv/check.py` 核对
+[9vp 至 9vx](STATUS.md#9vp-至-9vx-多催化剂自由恢复及文本续跑)，
+另读 [9vw](reports/9vw/README.md) 及 [9vx](reports/9vx/README.md)。
+#448 已修复，原版 #449 仍差四帧。#451 至 #453 为独立选择和诊断记录，
+364304 退出 1，部分结果不能当作原版。9ua 按最新队列和回执继续，
+先核对 364179 后的新增项。下一步为 I05、P01 中间阶段 PC1 写入者的识别。
+保留独立 PBS 目录调整，原版结果、诊断结果和后续锁版各自存放。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

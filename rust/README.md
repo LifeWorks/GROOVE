@@ -1157,9 +1157,33 @@ uses the projected distance from a mobile planar point to that
 newly bound partner, matching [#212](https://github.com/LifeWorks/GROOVE/issues/212).
 Ordinary runs keep the full three-dimensional distance.
 
-For single-site bulk point pairs in a reflecting box or [sphere](reports/9fm/README.md), put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts reversible point rules involving at least one new type. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
+For single-site bulk point pairs in a reflecting box or [sphere](reports/9fm/README.md), put one or more new species in the add file's molecules block. Supply their .mol files beside that file. The optional reactions block accepts new binding and contact rules. A fixed population may also gain free state changes on an existing or new site. The parameters block can change the output schedule and end iteration. Keep rate replacements in separate files.
 
 Repeat `-a` in chronological order, including earlier changes. A native checkpoint can start at the original model or a saved prefix. No species is added twice. Existing coordinates, IDs, links and pending contacts survive. New particles draw from the resumed Rust stream. The serial bridge also accepts a matching C++ parent with fewer types and its paired RNG file. See [9br](reports/9br/README.md) for the comparison and limitations. The `--serial-add` placement diagnostic applies to surface additions only.
+
+To add [a contact conversion on existing types](reports/9vp/README.md),
+include its geometry in a reactions block. For example, to let C
+convert B from U to P and let a free B recover, supply
+
+```text
+start reactions
+    C(s) + B(s~U) -> C(s) + B(s~P)
+    onRate3Dka = 988.19
+    sigma = 2
+    observeLabel = byC
+    B(s~P) -> B(s~U)
+    rate = 1e6
+    observeLabel = recovered
+end reactions
+```
+
+B must already declare both states. Each free state can have only
+one outgoing free change. A free return to U before the next serial
+encounter can reuse the previous U contact's survival for that step.
+A return to a third state cannot. Save the native or paired serial
+checkpoint to [carry the history across restarts](reports/9vt/README.md).
+The [stock comparison](reports/9vu/README.md) retains differences
+after reactivating a reversible contact on the lower plane.
 
 To add [a binding between two existing point types](reports/9vf/README.md),
 use a reactions-only file. Supply the partner sites, any state selectors,

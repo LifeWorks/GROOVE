@@ -1281,3 +1281,16 @@ Keep a native or sharded checkpoint for these runs. After activation
 the usual halo and ownership rules apply. [9vk](../reports/9vk/README.md)
 checks 560 frames through capture, suspension, release and resumption
 on one, two and four owners including hybrid transitions.
+
+### Conversions on resident points
+
+A new catalyst can convert an existing point. Add the geometry
+and both states to the reaction declaration. Free recovery is a
+separate declaration. Keep at most one free change per input
+state, and apply a later rate edit in its own file. All owners
+take part in the edit, including empty ones. The copy baseline
+for recovery is counted once. In an owner step a free change
+can lead to a bond, with one state conversion per participant.
+A serial history requiring two conversions within the same step
+is consumed when the independent streams take over. Compare
+[9vq](../reports/9vq/README.md) and [9vv](../reports/9vv/README.md).
