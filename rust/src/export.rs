@@ -687,9 +687,15 @@ impl crate::Model {
         let flag = u8::from(observation.is_some());
         let name = observation.unwrap_or("");
         writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n{flag} {name} oneStates")?;
-        // The assembly bridge uses the decimal point to distinguish
-        // physical quantities from structural integer fields (#90).
-        if self.uses_assembly() {
+        // The binary record comparison distinguishes geometry from IDs
+        // by its decimal point, including mixed point conversions.
+        if self.uses_assembly()
+            || self
+                .rules
+                .pair
+                .as_ref()
+                .is_some_and(|p| p.contact_switches())
+        {
             writeln!(out, "0 -1 0 1.1 1.0\n-1.0\n-1.0\n1.0 nan nan nan nan nan\n0.0 0.0 1.0\n0.0 0.0 1.0\n0\n0")?;
         } else {
             writeln!(

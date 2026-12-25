@@ -1664,6 +1664,23 @@ fn free_and_contact_changes_share_forward_numbers_but_reverse_the_product_list()
             assert_eq!(resumed.snapshot(), direct.snapshot());
             assert_eq!(native.snapshot(), direct.snapshot());
             if first && step == 1 {
+                // The stock program uses fixed decimals for free reaction
+                // geometry. Its identifiers remain integers.
+                let fixed = text.replacen(
+                    "\n-1.0\n-1.0\n1.0 nan nan nan nan nan\n0.0 0.0 1.0\n",
+                    "\n-1.00000000000000000000\n-1.00000000000000000000\n1.00000000000000000000 nan nan nan nan nan\n0.00000000000000000000 0.00000000000000000000 1.00000000000000000000\n", 1);
+                assert_ne!(text, fixed);
+                fs::write(&record, &fixed).unwrap();
+                let from_fixed = Simulation::import_cpp_with_rng(&model, &record, &rng).unwrap();
+                assert_eq!(from_fixed.snapshot(), direct.snapshot());
+                for bad in [
+                    fixed.replacen("\n0 0 nonspecified\n", "\n0 0.0 nonspecified\n", 1),
+                    fixed.replacen("\n-1.00000000000000000000\n", "\n-0.5\n", 1),
+                ] {
+                    assert_ne!(fixed, bad);
+                    fs::write(&record, bad).unwrap();
+                    assert!(Simulation::import_cpp_with_rng(&model, &record, &rng).is_err());
+                }
                 let wrong = text.replacen("\n2 0 -1 0 1\n", "\n2 0 -1 1 0\n", 1);
                 assert_ne!(text, wrong);
                 fs::write(&record, wrong).unwrap();
