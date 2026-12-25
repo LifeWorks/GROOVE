@@ -1,0 +1,27 @@
+#!/bin/bash
+#PBS -N groove-tracklog
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+python3 --version
+git archive "$rev" rust/pbs/{fiber_crowd_review.pbs,fiber_seams.py} \
+    rust/reports/9kr/{protocol.md,check.py,343971.log.txt,crowd.tsv,crowd_steps.tsv} \
+    | tar -xf - -C "$run/source"
+cd "$run/source"
+python3 -B rust/reports/9kr/check.py "$run"
+cd "$run"
+cat history.tsv matches.tsv
+sha256sum first.tsv history.tsv matches.tsv
+trap - EXIT
+echo "exit=0"
