@@ -754,6 +754,17 @@ migration, imported states, output and changing rank counts.
   remaining 24 unchanged files, all RNG and trajectory controls and the
   16 original missing-radius outcomes. Retain the 9ra strict failures.
 
+**Point transition clocks and edits, Dec 25.** Keep the single-byte
+agreement test in [9si](reports/9si/README.md) and the original observer
+and initial-row failures in [9sj](reports/9sj/README.md),
+[9sk](reports/9sk/README.md) and [9sm](reports/9sm/README.md).
+[9sn](reports/9sn/README.md) passed all ten PBS jobs on `31d8bb82`.
+[9sp](reports/9sp/README.md) adds both clock probes to the next
+candidate alongside the mixed and competing cases. Keep the original
+placement refusal [9so](reports/9so/README.md) separate. Preserve
+9ra at `fb8cc61c` with the #415 outcomes. Continue I04 and R07 with
+unmarked shared counters and extend P01 to the remaining combinations.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

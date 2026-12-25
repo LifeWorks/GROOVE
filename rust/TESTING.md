@@ -7982,13 +7982,28 @@ python3 -B rust/tools/round_selections.py 9ra rust/reports/9ra/inventory/352731.
 The [9sg protocol](reports/9sg/protocol.md) uses the original box and
 sphere decks, separate and shared declarations, the native and serial
 writers, two workers on each of two ranks, and a restart onto four
-ranks. At step zero a single observable label emits a literal zero.
-With multiple labels sampling begins at the first nonzero observation.
-Matrices always include the initial frame. Submit `rust/pbs/rank_mixed.pbs` with
-`REVISION=b51bae399af09741c9c5c4ef064bc776eff86683`, `DRIVER=bcc455dc389915725aa2e7058947c597942dd66d`
+ranks. The initial printed row for one shared contact and free label
+is zero. Independent population changes retain the initial count.
+The multi-label mixed examples first print after step zero. Matrices
+include the initial frame. Submit `rust/pbs/rank_mixed.pbs` with
+`REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9`, `DRIVER=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9`
 and `MIXED_SHAPE=box` or `MIXED_SHAPE=sphere`. Keep the first two
 measured runs and the observer correction separate.
 
 Run `python3 -B rust/reports/9sh/check.py` for the independent header
 comparison. It reads only Git evidence. PBS 354632 generated the
 archive from the original and new return files.
+
+## Point clocks on both sides of an addition
+
+Use [9sn](reports/9sn/queue.tsv) and [9sp](reports/9sp/queue.tsv) for
+the submissions on `31d8bb82`. For 9sp, submit
+`rust/pbs/rank_clock_edits.pbs` with `REVISION=31d8bb8200e509cb2358fa64d3ee66d922b4bdc9`,
+`DRIVER=005277d86036b5e433291d2a89d3a5f9d8cd9328` and `CLOCK_CASE=fixed`
+or `CLOCK_CASE=child`. The latter specifies 3.5 nm. Keep the default-radius
+failure in [9so](reports/9so/README.md).
+
+```bash
+python3 -B rust/reports/9sn/check.py
+python3 -B rust/reports/9sp/check.py
+```

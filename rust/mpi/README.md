@@ -1154,3 +1154,15 @@ shard holds local matrix and lifetime contributions followed by the
 groups and their clocks. On repartition each previous shard is read
 once. An imported serial origin contributes its accumulated tables
 on rank zero only. Untracked pairs retain the earlier formats.
+
+### Point transition statistics during additions
+
+In distributed point runs the owner records sizes, last transition steps
+and lifetime samples. Shards retain clocks for moved groups and the
+output merge sums integer matrices and sorts samples. A new type starts
+its clocks at the addition step for existing groups. New singletons
+start at their birth step. Enabling tracking leaves poses and counts
+unchanged in [9sp](../reports/9sp/README.md). For a single shared
+contact and free observable the first printed row is zero. Independent
+population-only runs keep their original initial value
+([9sn](../reports/9sn/README.md)).
