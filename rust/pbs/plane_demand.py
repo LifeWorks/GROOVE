@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from threading import Lock
 from zipfile import ZipFile
 
 import plane_cached as cache
@@ -16,6 +17,12 @@ from plane_replay import sha
 
 archive = Path("rust/reports/9jo")
 saved = root/"cache"
+report_lock = Lock()
+
+
+def progress(*fields):
+    with report_lock:
+        print(*fields, flush=True)
 
 
 def table(path):
@@ -57,7 +64,7 @@ def simulate(row):
             raw = inputs.read(name+"/"+key)
             assert sha256(raw).hexdigest() == row[column]
             (folder/key).write_bytes(raw)
-    print("Begin", name, row["missing"], flush=True)
+    progress("Begin", name, row["missing"])
     with (folder/"return.log").open("w") as output:
         code = subprocess.run([cache.lookup, "-r", "restart.dat", "-s", seed], cwd=folder,
                               stdout=output, stderr=output).returncode
@@ -74,7 +81,7 @@ def simulate(row):
     lines = [line.split() for line in (folder/"requests.tsv").read_text().splitlines()]
     assert lines and len(lines) % 2 == 0 and all(item[3] != "missing" for item in lines)
     report = [name, len(lines), int(matched), int(xyz == row["xyz"]), *streams, xyz]
-    print("End", *report[:-1], flush=True)
+    progress("End", *report[:-1])
     return report
 
 
@@ -97,7 +104,7 @@ def test():
             try:
                 report = future.result()
             except Exception as exc:
-                print("Failed", name, repr(exc), flush=True)
+                progress("Failed", name, repr(exc))
                 errors.append(name)
                 continue
             writer.writerow(report)

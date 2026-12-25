@@ -18,16 +18,10 @@ rev=${REVISION:?}
 echo "Testing $rev"
 hostname
 g++ -dumpversion
-ref="$base/316507.bcm11"
-grep -Fx 'exit=0' "$ref/job.log"
-grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
-cmp "$ref/cpp" "$ref/reference/bin/nerdss"
-cp "$ref/cpp" "$run/cpp"
-cp -a "$ref/reference" "$run/reference"
 git archive "$rev" rust/pbs/plane_demand.{pbs,py,cpp} rust/pbs/plane_lookup.cpp \
     rust/pbs/{plane_cached,point_inputs,site_switch,plane_sample,plane_replay}.py \
     rust/reports/9fp/{rate_988,prefixes,timeouts}.tsv rust/reports/9hb/high.tsv \
-    rust/reports/9hs/335805-rows.tsv rust/reports/9jq/protocol.md \
+    rust/reports/9hs/335805-rows.tsv rust/reports/9jq/{protocol.md,progress.py} \
     rust/reports/9jo/{check.py,returns.zip,parents.tsv,requests.tsv,summary.tsv} |tar -xf - -C "$run/source"
 if [[ -n ${PRIOR_JOB:-} ]]; then
     [[ "$PRIOR_JOB" =~ ^[0-9]+\.bcm11$ ]]
@@ -40,6 +34,19 @@ echo "a86d140b8261667bd1ee89ed72402481780befdbba1725419e3413687981bf82  rust/rep
 echo "8e592fcb9555dfe4a1f579102b3f7d04205e020a83d622e3a36bac8d49498d3e  rust/reports/9hs/335805-rows.tsv" |sha256sum -c -
 python3 -B rust/reports/9jo/check.py >"$run/parents.tsv"
 cmp "$run/parents.tsv" rust/reports/9jo/summary.tsv
+python3 -Bu rust/reports/9jq/progress.py
+if [[ ${REVIEW_ONLY:-0} == 1 ]]; then
+    sha256sum --check --quiet "$run/manifest.sha256"
+    trap - EXIT
+    echo "exit=0"
+    exit 0
+fi
+ref="$base/316507.bcm11"
+grep -Fx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+cmp "$ref/cpp" "$ref/reference/bin/nerdss"
+cp "$ref/cpp" "$run/cpp"
+cp -a "$ref/reference" "$run/reference"
 python3 -B rust/pbs/plane_demand.py prepare
 (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
 for obj in integrator survival_function calc_pirr; do
