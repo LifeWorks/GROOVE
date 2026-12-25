@@ -4,3 +4,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 335821	stored	maggard	1	craven	3	352	384	0	1	resource-match
 335821	stored	maggard	1	kevlishvili	1	80	96	0	2	resource-match
 335821	stored	maggard	1	capybara	1	128	512	0	3	resource-match
+335822	named	maggard	1	zeke	1	192	192	0	0	prior-start-failures
+335822	named	maggard	1	maggard	4	752	768	0	1	resource-match
+335822	named	maggard	1	craven	3	352	384	0	1	resource-match
+335822	named	maggard	1	kevlishvili	1	80	96	0	2	resource-match
+335822	named	maggard	1	capybara	1	128	512	0	3	resource-match

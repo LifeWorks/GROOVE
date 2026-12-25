@@ -16,8 +16,9 @@ for per-step costs on each rank. Use the deterministic runners for exact
 comparisons with serial MT19937 trajectories.
 
 The [rigid spatial solver](reports/9iq/README.md) supports successive
-rate changes, ordered worker proposals and cross-rank restarts on
-supported fixed populations. See the [two-node timings](reports/9is/README.md).
+rate changes, [added soluble templates](mpi/README.md#adding-soluble-rigid-templates),
+ordered worker proposals and cross-rank restarts on supported models.
+See the [two-node timings](reports/9is/README.md).
 For spatial point and rigid runs, `--rebalance-hierarchical N`
 [adapts cuts within each slab](mpi/README.md#conditional-cuts).
 The [512-particle test](reports/9iu/README.md) includes restoring

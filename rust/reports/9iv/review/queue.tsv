@@ -1,2 +1,3 @@
 job	test	queue	script	variables
 335821	stored	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66,DRIVER=b2c1f10b34b17c18fde3d98e7b77801f8da59b88,REGION_ADDITIONS=1,ADD_REPLAY=1
+335822	named	maggard	rust/pbs/domain_assemblies.pbs	REVISION=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66,DRIVER=02a90264f13bac03c7ee92dde129c36c2197534d,REGION_ADDITIONS=1,ADD_REPLAY=1

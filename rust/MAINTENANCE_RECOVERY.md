@@ -115,6 +115,12 @@ wc -l target/pbs/330296.bcm11/progress.tsv
 `qstat -xf 335805.bcm11` 和[320 行接续命令](TESTING.md#continuing-the-320-row-prefix)。
 新作业于 18:30:48 CST 开始，四小时时限。先等终态再归档新增行。
 
+18:46 CST，[9iv](reports/9iv/README.md) 的求解器为
+`e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66`，重放驱动为
+`02a90264f13bac03c7ee92dde129c36c2197534d`。
+按[重放命令](TESTING.md#spatial-rigid-template-additions)核对 224 个存档，
+保留 #283、#284 原记录。接续 9iw 单模板刚体增减、活跃编号与变速续跑。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

@@ -387,8 +387,28 @@ produced pending encounters. Saving again before a physical step
 preserves that distinction. Disabling a contact removes its previous
 probability even if a later file enables it again. Changing only the
 release rate leaves each existing bond in place until its next visit.
-The fixed-template mode excludes additions, turnover and compartments.
 One dense contact region can still concentrate work on one process.
+
+#### Adding soluble rigid templates
+
+Resume the same original model with all previously applied files,
+followed by the new files in order. For example, pass
+`-r parent/restart-1/manifest -a hold.inp -a D.inp -a E.inp -a fast.inp`.
+Each addition declares fresh types with two to 64 sites and at least
+one member each. The corresponding .mol files belong beside that
+addition. Added binding rules must include a new type. State changes
+must target an added type. Use fixed-count soluble assemblies in a
+reflecting box or sphere. Compartments and time-dependent sources
+and sinks are excluded from template additions.
+
+New IDs follow input order. The random placement stream uses the saved
+seed, absolute step, particle ID and trial number. If sites clash the
+later new ID moves. Old bodies keep their poses, site order and bonds.
+Only new transition tables start at the insertion step. Use the same
+ordered input prefix even after an immediate save. The NRAM3 manifest
+identifies the writer and any earlier rates used for pending encounters.
+The [four continuation cases](../reports/9iv/README.md) also show how
+to add E several steps after D.
 
 ### Opt-in distributed point runs
 

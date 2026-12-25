@@ -112,7 +112,9 @@ changes of rates and [9ip](reports/9ip/README.md) exercises two rigid
 region replays with exactly one committed bond per replayed step.
 [9iq](reports/9iq/README.md) extends spatial rigid checkpoints through
 three changes of rates. Preserve the first-step survival controls and
-NRAM1–3. Next cover new templates and population edits.
+NRAM1–3. [9iv](reports/9iv/README.md) extends this chain through
+two new templates in a box and sphere. Keep the prior rate-only
+controls. Next cover whole-body production and removal during a step.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.

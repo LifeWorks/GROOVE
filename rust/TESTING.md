@@ -6380,3 +6380,19 @@ qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver" rust/pbs/rigid_balance.pbs
 qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REPLAY=1 rust/pbs/rigid_balance.pbs
 python3 -B rust/reports/9iu/check.py | diff -u rust/reports/9iu/summary.tsv -
 ```
+
+### Spatial rigid template additions
+
+For [9iv](reports/9iv/README.md), refresh the queue choice at every
+submission. The original 64 segments used the first driver. The second
+driver accepts both PBS and archived paths when reading the checkpoints.
+
+```bash
+rev=e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+driver=aecfc2f66ffdbe2b0296affede6fb306f47c23b1
+replay=02a90264f13bac03c7ee92dde129c36c2197534d
+qsub -q "$QUEUE" -v REVISION="$rev" rust/pbs/rigid_regions.pbs
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$driver",REGION_ADDITIONS=1 rust/pbs/domain_assemblies.pbs
+qsub -q "$QUEUE" -v REVISION="$rev",DRIVER="$replay",REGION_ADDITIONS=1,ADD_REPLAY=1 rust/pbs/domain_assemblies.pbs
+python3 -B rust/reports/9iv/check.py | diff -u rust/reports/9iv/summary.tsv -
+```

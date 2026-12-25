@@ -1,0 +1,38 @@
+Testing e04894b5f5827ca59b58251b6ac5b3ea3f4e4f66
+Driver 02a90264f13bac03c7ee92dde129c36c2197534d
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335822.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335822.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.49s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335822.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335822.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.70s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335822.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.98s
+case	segments	cuts	equivalent_pairs	direct_new_bonds	later_new_bonds	total_at_step_10
+box	16	56	5	39	27	31
+box single 1x1x1 1 4 10
+box hybrid 1x2x1 2 4 10
+box many 2x2x1 1 4 10
+sphere	16	56	5	36	14	31
+sphere single 1x1x1 1 4 10
+sphere hybrid 1x2x1 2 4 10
+sphere many 2x2x1 1 4 10
+wide_box	16	56	5	27	20	31
+wide_box single 1x1x1 1 4 10
+wide_box hybrid 1x2x1 2 4 10
+wide_box many 2x2x1 1 4 10
+wide_sphere	16	56	5	24	19	31
+wide_sphere single 1x1x1 1 4 10
+wide_sphere hybrid 1x2x1 2 4 10
+wide_sphere many 2x2x1 1 4 10
+Verified twelve saved continuations and 72 component digests
+exit=0
