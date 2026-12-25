@@ -58,7 +58,7 @@ def compare(a,b):
     return [int(a[i]==b[i] if i!=1 else error<=1e-10) for i in range(5)],error
 
 
-def origin(root,src,case,t,full,frames):
+def origin(root,src,case,t,full,frames,*,options=(),audit=None):
     left = frames[t]
     result = dict(case=case,step=t,bound=len(left[0][1])//2,own=0,read=0,cut=0,native=0,recut=0,reason="-")
     with TemporaryDirectory(dir=root) as tmp:
@@ -66,7 +66,7 @@ def origin(root,src,case,t,full,frames):
         try:
             own = run(src,dest/"own",10,incoming(full/"RESTARTS",t))
             result["own"] = int(digest(own/"restart.rsdat")==digest(full/"restart.rsdat"))
-            instant = run(src,dest/"cut",t,incoming(src,t))
+            instant = run(src,dest/"cut",t,incoming(src,t)+list(options))
             now = frame(instant)
             result["read"] = 1
             result["cut"] = int(left==now)
@@ -74,10 +74,12 @@ def origin(root,src,case,t,full,frames):
                 result["reason"] = ",".join(k for i,k in enumerate(MATCH) if left[i]!=now[i])
             result["live"] = next(int(s.split(" PC1 ")[1].split()[2])
                                   for s in (instant/"restart.dat").read_text().splitlines() if " PC1 " in s)
-            resumed = run(src,dest/"resumed",10,incoming(src,t))
+            resumed = run(src,dest/"resumed",10,incoming(src,t)+list(options))
             native = run(src,dest/"native",10,["-r",instant/"restart.rsdat"])
             recut = run(src,dest/"recut",10,["--import-cpp",instant/"restart.dat",
                                             "--cpp-rng",instant/"rng_state"])
+            if audit is not None:
+                audit(instant,resumed)
             final = digest(resumed/"restart.rsdat")
             result["final_sha256"] = final
             result["native"] = int(digest(native/"restart.rsdat")==final)
