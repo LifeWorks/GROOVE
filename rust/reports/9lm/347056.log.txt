@@ -1,0 +1,31 @@
+Driver a6d5e6036a7b36a1aec61d95c9597e22e1d8ee6f
+Testing a6d5e6036a7b36a1aec61d95c9597e22e1d8ee6f
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347056.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.21s
+     Running tests/data.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347056.bcm11/cargo/debug/build/nerdss-rs/ed7e8c3c44959597/out/data-ed7e8c3c44959597)
+
+running 7 tests
+test mpi_wire_captures_distinguish_local_and_external_bonds ... ok
+test mpi_wire_paired_slabs_refresh_primary_only_and_keep_transport_roles ... ok
+test mpi_wire_reactions_consume_whole_inputs_once ... ok
+test mpi_wire_receiver_handles_join_split_and_slot_reuse ... ok
+test mpi_wire_receiver_reconciles_partial_dimers_atomically ... ok
+test mpi_wire_resolves_sites_in_message_order ... ok
+test mpi_wire_routing_keeps_complete_groups_and_rejects_duplicate_producers ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.04s
+
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347056.bcm11/source/rust/mpi)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347056.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.19s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347056.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/347056.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.41s
+slabs	steps	replies	empty	arrivals	ghosts	splits	joins
+2	4	8	2	124	124	2	2
+3	8	24	12	248	248	4	4
+4	12	48	30	372	372	6	6
+exit=0

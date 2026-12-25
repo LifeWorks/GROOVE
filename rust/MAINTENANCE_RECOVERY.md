@@ -449,6 +449,13 @@ python3 -B rust/tools/round_review.py 9lf --ledger --partial
 metrics-4.tsv 和 intervals.tsv。9lf 第二批 347019 已复核 112 项。
 接续 P02 实时归属，继续 I04、R07 组合反应。
 
+[9lm](reports/9lm/README.md) 以
+`a6d5e6036a7b36a1aec61d95c9597e22e1d8ee6f` 验证 P02 实时交换。
+347056、347067、347069 退出 0。按[复跑步骤](TESTING.md#live-legacy-slab-peers)
+保留 80 个响应和 40 条分区事件。仍需独立验证跨语言求解。
+当前显式膜多催化实现为 `4b79270d295052112ab2bdf9c96cca4dbc7ad5e4`，
+347092 的 7 项定向测试通过，查看 9ln 回执并继续原版导入和返回。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

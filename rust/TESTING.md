@@ -7148,3 +7148,17 @@ compute node from the repository root.
 ```bash
 python3 -B rust/reports/9ll/compare.py rust/reports/9ll/metrics.tsv.gz | diff -u rust/reports/9ll/intervals.tsv -
 ```
+
+## Live legacy slab peers
+
+Select an eight-core node using [queue selection](#queue-selection).
+The [paired MPI script](pbs/legacy_domains.pbs) builds the C++ class
+methods from 8159fc9 and runs the new controls and the prior layouts.
+Use both executables supplied by the script. Check the three new tables
+in [9lm](reports/9lm/README.md) and their final job receipt.
+
+```bash
+solver=a6d5e6036a7b36a1aec61d95c9597e22e1d8ee6f
+qsub -q "$Q" -v REVISION=$solver rust/pbs/legacy_domains.pbs
+python3 -B rust/reports/9lm/check.py | diff -u rust/reports/9lm/summary.tsv -
+```

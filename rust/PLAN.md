@@ -306,6 +306,12 @@ residence, passage and displacement intervals. Include both the
 unchanged per-seed data and the interval table in the next round.
 Retain the historical P11 protocols and their decisions independently.
 
+[9lm](reports/9lm/README.md) pairs Rust owners with C++ pose
+peers on `a6d5e603`. Retain 80 replies, 12 cross-owner splits
+and 12 joins alongside 9bp, 9bu and 9co. Preserve the distinction
+between controlled motion with original class methods and a complete
+cross-language stochastic simulation.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

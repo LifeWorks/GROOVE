@@ -818,6 +818,27 @@ application retains the sender fields. The test uses the Rust transport
 schedule on both sides. It does not provide a shared time loop with the
 C++ executable. See [the 24 replies](../reports/9co/README.md).
 
+### One motion peer per slab
+
+[PairedSlabs](../src/legacy_wire/peers.rs) uses the first n ranks as
+owners and the next n ranks as C++ pose peers. Construct it only on
+the Rust owners. The same view implements `Exchange` for
+`Neighborhood::redistribute` and `RankNeighborhood::react_and_redistribute`.
+Each route or gather on this view requires one team route with idle
+contributions from the C++ ranks. A call to `exchange_poses` dispatches
+the primary records and receives the replies in two further routes.
+Keep this schedule synchronized on both sides.
+
+Only the local primary records go to a motion peer. An empty slab sends
+an encoded empty record set. A pose reply carries the sender tag and
+class-wide counters. The Rust owner checks membership and reaction
+fields, then redistributes the returned records and builds new halos.
+Commit joins and splits separately on the affected owners. The
+[mixed MPI example](examples/legacy_domains.rs) and [9lm](../reports/9lm/README.md)
+demonstrate this sequence for a controlled path. A C++ motion peer
+requires the paired test protocol. The stock executable cannot join
+this communication group directly.
+
 ### Original rank restart files
 
 At `8159fc9`, src/io_mpi/write_output.cpp disables periodic rank
