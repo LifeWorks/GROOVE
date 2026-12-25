@@ -453,7 +453,13 @@ impl<'a> Simulation<'a> {
     }
     /// Current centers in nm, keyed by persistent particle ID.
     pub fn particle_centers(&self) -> impl Iterator<Item = (ParticleId, [f64; 3])> + '_ {
-        self.particles.iter().map(|p| (p.id, p.center))
+        self.typed_centers().map(|(id, _, point)| (id, point))
+    }
+
+    /// Live particle ID, current template index and center in nm.
+    /// A compartment transfer changes the template while preserving the ID.
+    pub fn typed_centers(&self) -> impl Iterator<Item = (ParticleId, usize, [f64; 3])> + '_ {
+        self.particles.iter().map(|p| (p.id, p.kind, p.center))
     }
 
     /// State indices in template site order, keyed by persistent particle ID.

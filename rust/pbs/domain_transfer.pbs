@@ -1,0 +1,52 @@
+#!/bin/bash
+#PBS -N groove-p11transfer
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,input}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+mpicc --showme:version
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/domain_transfer.pbs rust/reports/9ll/{protocol.md,compare.py} \
+    rust/tests/fixtures/compartment/partners |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cp rust/tests/fixtures/compartment/partners/{*.mol,model.inp,cross.txt} "$run/input"
+sha256sum "$run/input/"* >"$run/inputs.sha256"
+cargo clippy --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_transfer --no-deps -- -D warnings
+cargo build --offline --release -j4 --locked --manifest-path rust/hybrid/Cargo.toml --example domain_transfer
+scratch=$(mktemp -d /tmp/groove-p11transfer.XXXXXXXX)
+for n in 1 2 4;do
+    export RAYON_NUM_THREADS=1
+    if [[ $n == 2 ]];then export RAYON_NUM_THREADS=2;fi
+    timeout --kill-after=5s 1000s mpiexec --host "$(hostname):4" --bind-to core --map-by "slot:PE=$RAYON_NUM_THREADS" \
+        --mca pml ob1 --mca btl self,vader -np "$n" -x RAYON_NUM_THREADS \
+        "$CARGO_TARGET_DIR/release/examples/domain_transfer" "$run/input" "$scratch" >"$run/metrics-$n.tsv"
+    sha256sum "$run/metrics-$n.tsv"
+    cmp "$run/metrics-1.tsv" "$run/metrics-$n.tsv"
+done
+rmdir "$scratch"
+gzip -n -c "$run/metrics-1.tsv" >"$run/metrics.tsv.gz"
+sha256sum --check --quiet "$run/manifest.sha256"
+sha256sum --check --quiet "$run/inputs.sha256"
+python3 -B rust/reports/9ll/compare.py "$run/metrics.tsv.gz" |tee "$run/intervals.tsv"
+trap - EXIT
+echo "exit=0"

@@ -201,10 +201,16 @@ impl<'a> Assemblies<'a> {
     }
 
     pub fn centers(&self) -> impl Iterator<Item = (ParticleId, Vec3)> + '_ {
+        self.typed_centers().map(|(id, _, point)| (id, point))
+    }
+
+    /// Current IDs, template indices and centers in nm on this owner.
+    /// A committed transfer can be reported by a different rank.
+    pub fn typed_centers(&self) -> impl Iterator<Item = (ParticleId, usize, Vec3)> + '_ {
         self.local
             .iter()
             .flat_map(|p| &p.particles)
-            .map(|p| (p.id, p.center))
+            .map(|p| (p.id, p.kind, p.center))
     }
 
     /// Transfers committed on this rank in the last step, with source
