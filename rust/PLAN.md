@@ -584,6 +584,15 @@ in the next common round with [9pu](reports/9pu/README.md).
 Next extend I04 and R07 to explicit plane states that can return to
 their initial substrate, including a rate change at a conversion step.
 
+[9pw](reports/9pw/README.md) admits one isolated conversion cycle.
+[9px](reports/9px/README.md), [9py](reports/9py/README.md) and
+[9pz](reports/9pz/README.md) cover two stock serial imports, returns,
+independent distributed and deterministic workers. Preserve the
+unambiguous acyclic cases and these new cycle controls. Next allow
+a single starting state to reach one terminal by two routes. Check
+step budgets, shared and silent labels and the specific catalyst that
+generated an encounter. Keep #101 and P0–P11 on the common rounds.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

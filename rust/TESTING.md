@@ -7775,3 +7775,17 @@ Compare the [nine tables](reports/9pt/README.md) and [stock origins](reports/9pu
 with the old results. [9pv](reports/9pv/README.md) archives counts
 and timings separately. The full reader requires the original rank
 directories. The paired recount in Git needs only the archived tables.
+
+### Explicit plane cycles
+
+Use solver `38b0d8aa5d751d37ea0938037992a4d51d69765d` with the PBS
+settings in [9pw](reports/9pw/queue.tsv), [9px](reports/9px/queue.tsv),
+[9py](reports/9py/queue.tsv) and [9pz](reports/9pz/queue.tsv).
+The serial and spatial placement probes are specific to their own
+streams. The offline checks use the saved tables only.
+
+```bash
+for stage in 9px 9py 9pz; do
+    python3 -B "rust/reports/$stage/check.py" | diff -u "rust/reports/$stage/summary.tsv" - || exit 1
+done
+```

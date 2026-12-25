@@ -687,6 +687,11 @@ P02 分区刚体自由运动为 `2f4567e4`，检查 348464、348466、
 12 月 25 日 08:13 CST，`6501b5fdbcf87f62a450895cd7e920b57e577ef1` 已归档 #396 的 [9ps](reports/9ps/README.md)、[9pt](reports/9pt/README.md) 和 [9pu](reports/9pu/README.md)。
 `python3 -B rust/reports/9pv/check.py | diff -u rust/reports/9pv/summary.tsv -` 重算 348892 归档。348899 已完成 9pa 第五次部分复核。继续检查 9pa，另按 I04、R07 推进显式膜状态循环。
 
+12 月 25 日 08:23 CST，`38b0d8aa5d751d37ea0938037992a4d51d69765d`
+通过 [9pw](reports/9pw/README.md) 至 [9pz](reports/9pz/README.md)。
+驱动 `3d273c98` 和 `6ee87aa5`，归档重算见 [TESTING](TESTING.md#explicit-plane-cycles)。
+348989 为 9pa 第七次复核，仅 #394 与原计划不同。继续按 9pa 清单查缺，再为新候选准备测试清单。I04 和 R07 继续处理同一起点经不同路径到达同一终态的计数和接触。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和

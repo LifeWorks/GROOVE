@@ -1011,3 +1011,9 @@ steps. A selected endpoint is reported to its former neighbors in the
 first trial halo. The final conflict decision precedes pruning, so a
 retry cannot reintroduce the old records. A contact change may retain
 the history with its own selected peer.
+
+[9py](../reports/9py/README.md) verifies a return to a plane point's
+starting state before a change of worker count. The cumulative
+observations survive even when the initial and final populations
+are identical. See [9pz](../reports/9pz/README.md) for the separate
+deterministic worker comparisons.

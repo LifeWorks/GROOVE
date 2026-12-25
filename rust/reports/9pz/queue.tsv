@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348966	workers	capybara	rust/pbs/point_workers.pbs	REVISION=38b0d8aa5d751d37ea0938037992a4d51d69765d,DRIVER=6ee87aa5397c2135d009dc37a850f5c5aefebbf0,POINT_SET=plane_cycle,PLANE_CYCLE=1

@@ -1,0 +1,59 @@
+Testing 38b0d8aa5d751d37ea0938037992a4d51d69765d
+Driver 6ee87aa5397c2135d009dc37a850f5c5aefebbf0
+Set plane_cycle
+n048
+mpicc: Open MPI 4.1.8 (Language: C)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348966.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.73s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348966.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348966.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.75s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348966.bcm11/source/rust/mpi)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.01s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348966.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348966.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.15s
+syn 1.005 distinct 123 slow
+syn 1.005 distinct 17 stop
+syn 1.005 distinct 832 stop
+syn 1.005 shared 123 slow
+syn 1.005 shared 17 stop
+syn 1.005 shared 832 stop
+syn 1.005 silent 123 slow
+syn 1.005 silent 17 stop
+syn 1.005 silent 832 stop
+syn 1.5 distinct 123 slow
+syn 1.5 distinct 17 stop
+syn 1.5 distinct 832 stop
+syn 1.5 shared 123 slow
+syn 1.5 shared 17 stop
+syn 1.5 shared 832 stop
+syn 1.5 silent 123 slow
+syn 1.5 silent 17 stop
+syn 1.5 silent 832 stop
+alt 1.005 distinct 123 slow
+alt 1.005 distinct 17 stop
+alt 1.005 distinct 832 stop
+alt 1.005 shared 123 slow
+alt 1.005 shared 17 stop
+alt 1.005 shared 832 stop
+alt 1.005 silent 123 slow
+alt 1.005 silent 17 stop
+alt 1.005 silent 832 stop
+alt 1.5 distinct 123 slow
+alt 1.5 distinct 17 stop
+alt 1.5 distinct 832 stop
+alt 1.5 shared 123 slow
+alt 1.5 shared 17 stop
+alt 1.5 shared 832 stop
+alt 1.5 silent 123 slow
+alt 1.5 silent 17 stop
+alt 1.5 silent 832 stop
+exit=0
