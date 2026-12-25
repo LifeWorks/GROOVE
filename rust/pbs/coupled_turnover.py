@@ -100,12 +100,16 @@ def run(width, site, mode, schedule, seed):
     d.mkdir()
     shared = seed == 17
     prepare(d, width, site, mode, schedule, shared)
+    return compare(d, seed, mode, lambda folder, rows: validate(folder, width, site, mode, shared, rows))
+
+
+def compare(d, seed, mode, check):
     start = ["-c", "coords"]
     options = ["--serial-neighbors"]
     arguments = ["-f", "model.inp", "-s", str(seed), *start]
     invoke(d, "rust", [rust, *arguments, *options, "--out", "rs"])
     header, observations = counts(d/"rs")
-    totals = validate(d/"rs", width, site, mode, shared, observations)
+    totals = check(d/"rs", observations)
     reference = not sphere or mode == "birth"
     comparisons = ["na"]*4
     if reference:

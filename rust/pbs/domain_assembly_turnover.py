@@ -3,6 +3,7 @@ from collections import Counter
 import csv
 from hashlib import sha256
 import math
+import os
 import struct
 
 from domain_states import stream
@@ -307,6 +308,8 @@ def compare(mode, sphere, out, detail, result, history):
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("enable assertions")
+    if os.getenv("STATELESS_TWO", "0") == "1":
+        modes = dict.fromkeys(("empty", "birth", "replace"), 2)
     with (root/"turnover.tsv").open("w") as result, (root/"turnover_components.tsv").open("w") as history:
         out = csv.writer(result, delimiter="\t", lineterminator="\n")
         detail = csv.writer(history, delimiter="\t", lineterminator="\n")
