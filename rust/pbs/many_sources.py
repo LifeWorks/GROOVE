@@ -37,15 +37,18 @@ class Sources(Mixture):
     def retirable(self,i):
         return self.issued[i] in self.sinks
 
+    def mean(self,kind,value):
+        return value / (1 if kind == self.kind else 2 if kind == self.sink else 4)
+
     def schema(self):
         def pairs(types):
             return ",".join(f"{kind}:{self.member(kind)[1]}" for kind in types) or "-"
         return pairs(self.sources),pairs(self.sinks)
 
-    def expected(self,counts):
+    def expected(self,counts,end=None):
         counters = dict.fromkeys(self.removal.values(),1)
         for kind in range(3):
-            missing = self.issued.count(kind)-counts[kind]
+            missing = self.issued[:end].count(kind)-counts[kind]
             assert missing >= 0
             if kind in self.sinks:
                 counters[self.removal[kind]] -= missing

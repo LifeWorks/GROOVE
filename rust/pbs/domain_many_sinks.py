@@ -1,9 +1,14 @@
 """Reconcile multiple rigid loss types and changing MPI grids."""
 import csv
 import math
+import os
 import re
 
-from many_sinks import prepare, scenarios
+several = os.getenv("MANY_SOURCES") == "1"
+if several:
+    from many_sources import prepare, scenarios
+else:
+    from many_sinks import prepare, scenarios
 from domain_assembly_turnover_rates import base, edits, rates, runs
 
 
@@ -15,7 +20,8 @@ def setup(folder, target, scenario, sphere):
     text = re.sub(r"offRatekb = \S+","offRatekb = 0",text)
     assert text.count("offRatekb = 0") == 2 and "trajWrite = 2" in text
     lines = [line.strip() for line in text.splitlines() if "->" in line]
-    assert len(lines) == 4+int(mix.source is not None)+int(mix.mode == "state")
+    source_count = len(mix.sources) if several else int(mix.source is not None)
+    assert len(lines) == 2+len(mix.sinks)+source_count+int(mix.mode == "state")
     path.write_text(text)
     for name,(on,off,mean,loss,switch) in zip(edits,rates):
         file = ["start reactions"]
@@ -25,11 +31,16 @@ def setup(folder, target, scenario, sphere):
                 file.extend([f"onRate3Dka = {on}",f"offRatekb = {off}"])
             else:
                 if line.startswith("0 ->"):
-                    value = mean/(0.6022*volume*3e-7)
+                    if several:
+                        kind = "ABC".index(line.split("-> ")[1][0])
+                        assert kind in mix.sources
+                        value = mix.mean(kind,mean)/(0.6022*volume*3e-7)
+                    else:
+                        value = mean/(0.6022*volume*3e-7)
                 elif line.endswith("-> 0"):
                     kind = "ABC".index(line[0])
                     assert kind in mix.sinks
-                    value = loss if kind == mix.sink else loss/2
+                    value = loss/2**mix.sinks.index(kind)
                 else:
                     value = switch
                 file.append(f"rate = {value}")
@@ -45,14 +56,22 @@ def start(labels):
 def verify_state(mix,record):
     states,bound,allocated,edges,counters = record
     assert len(bound) <= 2*edges
-    if mix.source is None:
-        assert allocated == 3
-    else:
-        assert counters["added"] == allocated-2
     if mix.mode == "state":
         assert states[mix.kind] == 0
         assert all(value == 1 for i,value in states.items() if i >= 3)
         assert counters["changed"] == states.get(mix.sink,1)
+    if several:
+        assert allocated <= len(mix.issued)
+        counts = [sum(mix.issued[i]==k for i in states) for k in range(3)]
+        for kind,label in mix.creation.items():
+            assert counters[label] == mix.issued[:allocated].count(kind)
+        for label,value in mix.expected(counts,allocated).items():
+            assert counters[label] == value
+        return
+    if mix.source is None:
+        assert allocated == 3
+    else:
+        assert counters["added"] == allocated-2
     retired = set(range(allocated))-states.keys()
     first, other = mix.losses(retired)
     if mix.shared:
@@ -65,13 +84,20 @@ def compare(target,scenario,sphere,report,history):
     folder = base.root/("ABC"[target]+"_"+scenario+("_sphere" if sphere else "_box"))
     mix,labels = setup(folder,target,scenario,sphere)
     saved,outputs,writers = {},{},{}
+    issued = {None:[0,1,2]}
     for tag,grid,workers,first,last,parent,length,ref in runs:
         dest,n = base.run(folder, first, last, tag, grid, workers, parent, edits[:length],
                           hierarchical=tag in ("staged","cold","final_many"))
         trace = {first:saved[parent][first] if parent else start(labels)}
+        if several:
+            mix.issued = issued[parent][:trace[first][0][2]]
         updated = rates[length-1][2:4] if length else (0,0)
         merged,frames = base.physical(mix.mode,labels,dest,n,first,last,trace,history,
                                      rates=updated,prior=writers.values(),width=mix.width,mixture=mix)
+        if several:
+            issued[tag] = mix.issued.copy()
+            if ref:
+                assert issued[tag] == issued[ref]
         if ref:
             assert merged == outputs[ref],(folder,tag,ref)
             assert all(trace[t] == saved[ref][t] for t in range(first+1,last+1))
@@ -114,4 +140,4 @@ if __name__ == "__main__":
                     compare(target,scenario,sphere,report,history)
                     out.flush()
                     detail.flush()
-    print(6*len(scenarios)*len(runs),"multi-sink segments verified")
+    print(6*len(scenarios)*len(runs),"multi-source segments verified" if several else "multi-sink segments verified")

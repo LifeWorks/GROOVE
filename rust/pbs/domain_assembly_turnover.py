@@ -81,8 +81,8 @@ def setup(mode, sphere, *, width=None, case=None, release=None):
     return folder, labels
 
 
-def births(t, mean=2.5):
-    u = next(stream(123, t, 0, 0x6269727468))
+def births(t, mean=2.5, order=0):
+    u = next(stream(123, t, order, 0x6269727468))
     k = 0
     p = cdf = math.exp(-mean)
     while u > cdf:
@@ -167,7 +167,14 @@ def edits(rows, key):
 def derive(mode, before, t, rows, rates=None, mixture=None):
     states, bound, allocated, edges, switches = before
     mean, loss = rates if rates is not None else (2.5, 1.5e6 if mode in stateful else 1e12)
-    born = births(t-1, mean) if mode != "empty" else 0
+    if hasattr(mixture,"sources"):
+        assert allocated == len(mixture.issued)
+        for order,kind in enumerate(mixture.sources):
+            count = births(t-1,mixture.mean(kind,mean),order)
+            mixture.issued.extend([kind]*count)
+        born = len(mixture.issued)-allocated
+    else:
+        born = births(t-1, mean) if mode != "empty" else 0
     issued = set(range(allocated, allocated+born))
     if mode == "birth":
         retired = set()
@@ -177,7 +184,7 @@ def derive(mode, before, t, rows, rates=None, mixture=None):
             kind = mixture.member(i)[0]
             if i in bound or kind not in mixture.sinks or (kind in mixture.selective and not state):
                 continue
-            rate = loss if kind == mixture.sink else loss/2
+            rate = loss/2**mixture.sinks.index(kind)
             if next(stream(123, t-1, i, 0x73696e6b)) < 1-math.exp(-rate*3e-7):
                 retired.add(i)
     else:
@@ -204,6 +211,14 @@ def observe(mode, labels, states, issued, retired, previous, newborn=None, mixtu
     if mode not in stateful:
         assert not changed and not any(states.values())
     expected = previous_totals.copy()
+    if hasattr(mixture,"sources"):
+        for i in issued:
+            expected[mixture.creation[mixture.issued[i]]] += 1
+        for i in retired:
+            expected[mixture.removal[mixture.issued[i]]] -= 1
+        if changed:
+            expected["changed"] += changed
+        return expected
     first, other = mixture.losses(retired) if hasattr(mixture, "sinks") else (len(retired), 0)
     for key, value in (("added", len(issued)), ("lost", -first), ("other", -other), ("changed", changed)):
         if key in labels:
@@ -228,7 +243,13 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
         else:
             previous = checkpoints[t-1][0]
             live, issued, bonds, created, removed = derive(mode, previous, t, rows, rates, mixture)
-        if hasattr(mixture, "sinks"):
+        if hasattr(mixture,"sources"):
+            assert {(r["sources"],r["sinks"]) for r in rows} == {mixture.schema()}
+            counts = Counter(mixture.issued[i] for i in created)
+            expected = tuple(counts[k] for k in mixture.sources)
+            assert {tuple(map(int,r["birth_counts"].split(","))) for r in rows} == {expected}
+            assert all(mixture.retirable(i) for i in set(range(issued))-live)
+        elif hasattr(mixture, "sinks"):
             assert {(r["source_kind"],r["source_sites"],r["sinks"]) for r in rows} == {mixture.schema()}
             assert all(mixture.retirable(i) for i in set(range(issued))-live)
         elif mixture is not None and mixture.kind != mixture.sink:
