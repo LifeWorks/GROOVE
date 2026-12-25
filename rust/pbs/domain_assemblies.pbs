@@ -65,6 +65,11 @@ if [[ ${REGION_PLANE:-0} == 1 ]]; then
         [[ ${PLANE_TARGETS:-0} == 0 && ${PLANE_ADDITIONS:-0} == 0 ]]
         suite=domain_cascade
         git archive "$driver" rust/pbs/{plane_cascade,domain_cascade}.py rust/reports/9mu/protocol.md |tar -xf - -C "$run/source"
+        if [[ ${PLANE_ROUTES:-0} == 1 ]]; then
+            [[ ${PLANE_CYCLE:-0} == 0 && ${CASCADE_CALIBRATED:-0} == 1 ]]
+            suite=domain_routes
+            git archive "$driver" rust/pbs/{plane_routes,domain_routes}.py rust/reports/9qg/protocol.md |tar -xf - -C "$run/source"
+        fi
         if [[ ${PLANE_CYCLE:-0} == 1 ]]; then
             git archive "$driver" rust/reports/9py/protocol.md |tar -xf - -C "$run/source"
         fi
@@ -273,7 +278,7 @@ for crate in mpi hybrid;do
     cargo build -j4 --offline --locked --manifest-path "rust/$crate/Cargo.toml"
 done
 cargo build -j4 --offline --locked --bin nerdss-data
-if [[ $suite == domain_plane || $suite == domain_plane_add || $suite == domain_cascade || $suite == domain_series || $suite == domain_anchors || $suite == domain_plane_initial ]]; then
+if [[ $suite == domain_plane || $suite == domain_plane_add || $suite == domain_cascade || $suite == domain_routes || $suite == domain_series || $suite == domain_anchors || $suite == domain_plane_initial ]]; then
     cargo build -j4 --offline --locked --bin nerdss-rs
 fi
 if [[ ${MANY_REPLAY:-0} == 1 ]]; then

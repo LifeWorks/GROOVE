@@ -25,6 +25,11 @@ def cases(group):
         for order, label, seed, alignment in itertools.product(
                 joined if converge else orders, ("distinct", "shared", "silent"), ("123", "17"), alignments):
             yield alignment, order, label, seed, "slow" if seed == "123" else "stop"
+    elif group == "plane_routes":
+        for name, branch, order, label, seed in itertools.product(
+                ("syn", "alt"), ("via", "shortcut"), ("first", "last"),
+                ("distinct", "shared", "silent"), ("123", "17", "832")):
+            yield name, branch+"-"+order, label, seed, "slow" if seed == "123" else "stop"
     elif group == "plane_cycle":
         for name, gap, label, seed in itertools.product(
                 ("syn", "alt"), ("1.005", "1.5"), ("distinct", "shared", "silent"), ("123", "17", "832")):
@@ -54,6 +59,10 @@ def prepare(folder, params):
         from plane_cascade import cycle, prepare_cascade
         assert cycle
         prepare_cascade(folder, name, label, seed, case)
+    elif os.environ["POINT_SET"] == "plane_routes":
+        from plane_routes_runs import prepare as prepare_route
+        branch, order = case.split("-")
+        prepare_route(folder, name, label, branch, order, seed)
     elif name in ("initial", "first", "both"):
         from plane_initial import setup
         setup(folder, case, label, seed, join=None if name == "initial" else name)
@@ -91,7 +100,7 @@ def compare(work, params):
     for key in ("rng_state", "final_coords.xyz", "trajectory.xyz",
                 "copy_numbers_time.dat", "observables_time.dat"):
         assert files["direct"][key] == files["imported"][key], (folder, key)
-    if os.environ["POINT_SET"] == "plane_cycle":
+    if os.environ["POINT_SET"] in ("plane_cycle", "plane_routes"):
         for row in records:
             row.extend(files[row[5]].get(name, "-") for name in CYCLE_OUTPUTS)
     return records
@@ -105,7 +114,7 @@ if __name__ == "__main__":
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
         out.writerow(("first case label seed mode part engine ranks threads local step changes "
                       "reference files full_sha256 restart_sha256 contests population_edits").split() +
-                     (CYCLE_OUTPUTS if os.environ["POINT_SET"] == "plane_cycle" else []))
+                     (CYCLE_OUTPUTS if os.environ["POINT_SET"] in ("plane_cycle", "plane_routes") else []))
         for case in cases(os.environ["POINT_SET"]):
             print(*case, flush=True)
             out.writerows(compare(root, case))

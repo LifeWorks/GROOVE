@@ -22,6 +22,10 @@ def position(row, index):
 def setup(version, gap, first, label):
     folder = root / f"{first}-{label}-{gap}"
     setup_cascade(folder, first, label, "123")
+    return position_second(folder, version, first, gap)
+
+
+def position_second(folder, version, first, gap):
     if measured:
         path = folder/("alt.mol" if first == "syn" else "syn.mol")
         text = path.read_text()
