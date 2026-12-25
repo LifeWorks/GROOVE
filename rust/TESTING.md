@@ -6568,3 +6568,41 @@ python3 -B rust/reports/9je/check.py | diff -u rust/reports/9je/summary.tsv -
 
 Compare `groups.tsv`, `group_steps.tsv` and `concurrent.tsv` to 9je.
 Preserve all exact flags and the earlier rounded results of 9cc.
+
+### Mixed fiber release seams
+
+[9jf](reports/9jf/README.md) retains all distances and the last common
+cuts for #80. The first command below needs only Git and the normal
+offline toolchain. The second and third reproduce the initial producer
+and its analysis on the cluster. Select a free queue for each job.
+
+```bash
+REVISION=42c7d464e3bd40890cd892277f0cedc67c61342f
+DRIVER=bc121aabf925cac87358257e4289cac65823cfb4
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",VERIFY_SEAMS=1,GIT_ONLY=1 rust/pbs/fiber_seams.pbs
+DRIVER=29a4adda8fdc7c9fe5753023d7b287bdab6a107f
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER" rust/pbs/fiber_seams.pbs
+DRIVER=d1100aa99ebbabff36f1925059bd56f3d938ba0e
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",VERIFY_SEAMS=1 rust/pbs/fiber_seams.pbs
+```
+
+The original producer reads 316454, including its preserved nonzero
+exit. The verification job reads 335918 and checks the three saved
+inputs before compressing the fourth. Git-only mode reconstructs 15
+paired directories, verifies original distances for 45 frames, restores
+both formats and compares the whole archived table. Exit 0 of this
+diagnostic confirms the recorded differences. The strict comparison
+still has 15 divergent starts.
+
+## Recapture on three tracks
+
+Run [9jg](reports/9jg/README.md) with the input-coordinate correction.
+Select the current queue as above. Compare the new file to `tracks.tsv`,
+including the original 128-row prefix.
+
+```sh
+REVISION=42c7d464e3bd40890cd892277f0cedc67c61342f
+DRIVER=751c8b72899db4fe463d9999f79d257d222f47e2
+qsub -q "$QUEUE" -v REVISION="$REVISION",DRIVER="$DRIVER",REFERENCE_JOB=316507.bcm11,SUITE=tracks rust/pbs/site_switch.pbs
+python3 -B rust/reports/9jg/check.py | diff -u rust/reports/9jg/summary.tsv -
+```

@@ -1,0 +1,5 @@
+order	runs	histories	multiple	AR	RA	AS	SA	RS	SR
+ARB	48	12	2	12	2	0	0	0	0
+RAB	48	13	2	2	13	0	0	0	0
+BRAS	48	20	6	10	5	4	4	7	2
+BSRA	48	15	8	7	3	3	5	5	2

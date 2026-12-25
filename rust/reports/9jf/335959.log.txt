@@ -1,0 +1,12 @@
+Testing 42c7d464e3bd40890cd892277f0cedc67c61342f
+Driver bc121aabf925cac87358257e4289cac65823cfb4
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/335959.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.28s
+origin	steps	pairs	bonds	conflicts	deep	matching_direct_bonds_rng
+cpp	4160	18112	1412	36	34	-
+direct	4160	17666	1500	0	0	-
+import	918	6124	228	0	0	918
+120 histories reviewed, 15 paired checkpoints replayed
+exit=0

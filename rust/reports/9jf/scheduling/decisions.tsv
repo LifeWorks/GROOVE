@@ -9,3 +9,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 335949	review	zeke	1	maggard	4	672	768	0	5	resource-match
 335949	review	zeke	1	capybara	3	384	512	0	1	resource-match
 335949	review	zeke	1	kevlishvili	1	64	96	0	4	resource-match
+335959	from_git	zeke	1	zeke	1	186	192	0	3	resource-match
+335959	from_git	zeke	1	craven	3	340	384	0	5	resource-match
+335959	from_git	zeke	1	maggard	4	668	768	0	5	resource-match
+335959	from_git	zeke	1	capybara	3	384	512	0	1	resource-match
+335959	from_git	zeke	1	kevlishvili	1	64	96	0	4	resource-match

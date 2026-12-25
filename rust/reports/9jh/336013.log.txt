@@ -1,0 +1,43 @@
+Testing cef17ef5f3a785ba78fe8b3d63bd75203bf2c293
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336013.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.41s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336013.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.45s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336013.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 10 tests
+test bulk_population::initial_empty_population_and_strict_patterns ... ok
+test bulk_population::observed_body_edits_count_freely_moving_bodies ... ok
+test bulk_population::released_pairs_require_valid_endpoints_and_release_distance ... ok
+test bulk_population::remove_free_particles_and_restore_with_id_gaps ... ok
+test bulk_population::serial_bound_release_and_recapture ... ok
+test bulk_population::serial_pre_binding_growth ... ok
+test bulk_population::serial_retirement_to_zero_and_repopulation ... ok
+test bulk_population::serial_turnover_and_binding ... ok
+test bulk_population::stateless_two_site_population_requires_complete_distinct_free_sites ... FAILED
+test bulk_population::stateless_two_site_turnover_preserves_native_and_serial_continuations ... FAILED
+
+failures:
+
+---- bulk_population::stateless_two_site_population_requires_complete_distinct_free_sites stdout ----
+
+thread 'bulk_population::stateless_two_site_population_requires_complete_distinct_free_sites' (1015643) panicked at rust/tests/coupled.rs:8994:14:
+called `Result::unwrap()` on an `Err` value: "reaction line 50: expected reversible binding"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- bulk_population::stateless_two_site_turnover_preserves_native_and_serial_continuations stdout ----
+
+thread 'bulk_population::stateless_two_site_turnover_preserves_native_and_serial_continuations' (1015646) panicked at rust/tests/coupled.rs:8955:26:
+called `Result::unwrap()` on an `Err` value: "reaction line 50: expected reversible binding"
+
+
+failures:
+    bulk_population::stateless_two_site_population_requires_complete_distinct_free_sites
+    bulk_population::stateless_two_site_turnover_preserves_native_and_serial_continuations
+
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 294 filtered out; finished in 1.55s
+
+error: test failed, to rerun pass `--test coupled`
+exit=101

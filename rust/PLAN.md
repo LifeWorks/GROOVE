@@ -128,9 +128,14 @@ bond, then changes the release rate and the spatial grid.
 [9jd](reports/9jd/README.md) verifies the single-template turnover
 check with both catalytic endpoints on spatial owners.
 [9je](reports/9je/README.md) verifies multiple concurrent transfers
-and same-side competition in M09. Retain #87 and #167. Revisit the
-15 mixed-fiber divergences in [9jf](reports/9jf/protocol.md) using
-the last matching saved states. Keep all 120 unmodified comparisons.
+and same-side competition in M09. Retain #87 and #167.
+[9jf](reports/9jf/README.md) keeps all 120 mixed-fiber comparisons
+and classifies 15 rapid-release divergences (#80). Keep the physical
+release rule and the 105/120 strict result. [9jg](reports/9jg/README.md)
+checks six directions of recapture and three tracks (#288).
+Check [stateless two-site population edits](reports/9jh/protocol.md)
+in serial, spatial and exchange mode (#289), then extend turnover
+to a selected template in a mixed rigid system.
 The [second post-maintenance common revision](reports/9ir/protocol.md)
 pins 305 jobs and 424 reference tables at `32fab54`. Retain the old
 9ig controls alongside the 11 independently corrected tables.

@@ -176,6 +176,14 @@ R01 的 [9jf](reports/9jf/protocol.md) 用驱动
 `29a4adda8fdc7c9fe5753023d7b287bdab6a107f`，已完成 335918，
 接续归档与分叉重放。保留 335805 的在途结果。
 
+20:04 CST，[9jf](reports/9jf/README.md) 在 335959 从 Git 重放通过，
+[9jg](reports/9jg/README.md) 在 335998 完成。保留 #80、#288 的原始结果。
+9jc 首次核对 [335964](reports/9jc/reviews/335964.log.txt) 的 64 项和
+113 张表。已提交 145 项，先查回执再继续。335805 仍运行，未达时限。
+按 [9jh](reports/9jh/queue.tsv) 继续 #289。修正版
+`c3f5e9381b1dc9dbcea4ec5893260a6383c9c63b`，对照驱动
+`423edb3d37a0a0d1817bf12d2e4b498f1d519593`。
+
 ## 维护前记录
 
 **2026-12-22 的维护暂停已结束。** 重写目标、P0–P11 和
