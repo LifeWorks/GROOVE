@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N groove-axr
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/resident_track_review.{py,pbs} rust/reports/9vn/protocol.md |
+    tar -xf - -C "$run/source"
+if [[ ${REPLAY:-0} == 1 ]]; then
+    git archive "$driver" rust/reports/9vn/{sources.zip,frames.tsv,replay.tsv,inputs.tsv} |
+        tar -xf - -C "$run/source"
+else
+    [[ ${C_TRACK_JOB:?} =~ ^[0-9]+\.bcm11$ && ${D_TRACK_JOB:?} =~ ^[0-9]+\.bcm11$ ]]
+    echo "Track C $C_TRACK_JOB and track D $D_TRACK_JOB"
+fi
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j2 --locked --offline --bin nerdss-rs
+python3 -Bu rust/pbs/resident_track_review.py "$run"
+sha256sum --quiet -c "$run/manifest.sha256"
+trap - EXIT
+echo "exit=0"
