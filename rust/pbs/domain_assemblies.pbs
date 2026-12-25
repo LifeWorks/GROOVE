@@ -120,6 +120,11 @@ if [[ ${REGION_PASSAGES:-0} == 1 ]]; then
         suite=domain_resident_routes
         git archive "$driver" rust/pbs/{domain_resident_routes,compartment_residents,compartment_partners}.py \
             rust/reports/9ul/protocol.md |tar -xf - -C "$run/source"
+        if [[ ${RESIDENT_BINDINGS:-0} == 1 ]]; then
+            [[ ${EXTRA_RESIDENT_SEEDS:-0} == 0 ]]
+            git archive "$driver" rust/pbs/compartment_bindings.py rust/reports/9up/protocol.md |
+                tar -xf - -C "$run/source"
+        fi
     elif [[ ${PASSAGE_CONTACTS:-0} == 1 ]]; then
         [[ ${PASSAGE_ADDITIONS:-0} == 0 && ${PASSAGE_MIXED:-0} == 0 ]]
         suite=domain_resident_contacts

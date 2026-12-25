@@ -12,18 +12,18 @@ from domain_passages import setup, subset, fields
 original = "IBCODA"
 
 
-def layouts(batch):
+def layouts(batch, cut=1, bindings=False):
     half = batch[:1]
-    closed = batch+["inactive"]
-    active = closed+["active","release"]
+    closed = batch+(["unbind"] if bindings else ["inactive"])
+    active = closed+(["enable"] if bindings else ["active","release"])
     # One-rank uninterrupted sections and a changed-grid sequence.
     return [
-        ("one", "1x1x1", 1, 0, 1, None, []),
-        ("four", "2x2x1", 1, 0, 1, None, []),
-        ("half", "1x1x2", 2, 1, 1, "four", half),
-        ("both", "1x3x1", 1, 1, 1, "half", batch),
-        ("begin", "1x1x1", 1, 1, 3, "one", batch),
-        ("split", "2x2x1", 1, 1, 3, "both", batch),
+        ("one", "1x1x1", 1, 0, cut, None, []),
+        ("four", "2x2x1", 1, 0, cut, None, []),
+        ("half", "1x1x2", 2, cut, cut, "four", half),
+        ("both", "1x3x1", 1, cut, cut, "half", batch),
+        ("begin", "1x1x1", 1, cut, 3, "one", batch),
+        ("split", "2x2x1", 1, cut, 3, "both", batch),
         ("stop", "2x1x1", 2, 3, 3, "split", closed),
         ("quiet", "1x1x1", 1, 3, 6, "begin", closed),
         ("held_many", "1x1x3", 1, 3, 6, "stop", closed),
@@ -81,20 +81,30 @@ def verify(dest, ranks, start, end, kinds, pairs, active, data):
 
 def experiment(name, mode, writer, log, seed=123):
     scene = name.split("-")[0]
-    folder = setup(scene).rename(root/f"{name}-{mode}")
-    source = folder/"edits"
-    batch, added = resident_edits(source, "cross", mode)
-    for edit in batch+["inactive","active"]:
-        shutil.copy(source/(edit+".add"), folder/(edit+".inp"))
-    for k in "YZ":
-        shutil.copy(source/(k+".mol"), folder)
+    bindings = os.environ.get("RESIDENT_BINDINGS") == "1"
+    initial = {"old":"close", "new":"close", "across":"seam"}.get(scene, scene)
+    folder = setup(initial).rename(root/f"{name}-{mode}")
+    cut = 1
+    if bindings:
+        from compartment_bindings import edits as binding_edits
+        cut = int(scene in ("old","seam"))
+        batch = binding_edits(folder, "new" if scene == "across" else scene, mode, ".inp")
+        added = ["OI"] if mode == "linked" else []
+    else:
+        source = folder/"edits"
+        batch, added = resident_edits(source, "cross", mode)
+        for edit in batch+["inactive","active"]:
+            shutil.copy(source/(edit+".add"), folder/(edit+".inp"))
+        for k in "YZ":
+            shutil.copy(source/(k+".mol"), folder)
     saved = {}
-    for part, shape, workers, start, end, parent, edits in layouts(batch):
+    for part, shape, workers, start, end, parent, edits in layouts(batch, cut, bindings):
         count = len(added) if len(edits) >= len(batch) else len(edits)
         extra = added[:count]
         pairs = ["AB","CD",*extra]
         kinds = original+"".join(k for k in "".join(extra) if k in "YZ")
-        active = "inactive" not in edits or "active" in edits
+        active = ("unbind" not in edits or "enable" in edits) if bindings else (
+            "inactive" not in edits or "active" in edits)
         dest, n = run(folder, start, end, part, shape, workers, parent, edits,
                       hierarchical=part == "advanced", seed=seed)
         totals = metrics(dest, n, start, end, 6)
@@ -118,10 +128,18 @@ def experiment(name, mode, writer, log, seed=123):
                 assert data[key][0] == full[key][0] and data[key][1:] == full[key][start-5:]
             for key in ("transfers","complexes"):
                 assert data[key] == subset(full[key], lambda t: t > start)
-        if scene != "cross" and part in ("one","four"):
-            assert totals[1] == 2
-        if scene != "cross" and part in ("direct","advanced"):
-            assert totals[3] == 2
+        if bindings:
+            if scene in ("old", "seam") and part in ("one","four"):
+                assert totals[1] == 2
+            if part in ("quiet","held_many"):
+                assert totals[3] == metrics_before and totals[1] == 0
+            if part == "begin":
+                metrics_before = totals[-1]
+        elif scene != "cross":
+            if part in ("one","four"):
+                assert totals[1] == 2
+            if part in ("direct","advanced"):
+                assert totals[3] == 2
         saved[part] = data
         for row in data["transfers"]:
             log.writerow([name, mode, part, *row.split("\t")])
@@ -139,7 +157,10 @@ if __name__ == "__main__":
         out.writerow(keys+("ranks threads start end edits kinds regions associations cross releases "
                            "migrated migrated_linked replays rounds bytes bonds changes_wall").split()+list(fields))
         log.writerow(keys+"step id before after".split())
-        if os.environ.get("EXTRA_RESIDENT_SEEDS") == "1":
+        if os.environ.get("RESIDENT_BINDINGS") == "1":
+            from compartment_bindings import modes as binding_modes
+            cases = [(n,m,123) for n,m in product(("old","seam","new","across","cross"), binding_modes)]
+        elif os.environ.get("EXTRA_RESIDENT_SEEDS") == "1":
             cases = [(f"cross-{s}", m, s)
                      for s,m in product((1, 2, 7, 17, 832), ("residents", "inside", "joint"))]
         else:
