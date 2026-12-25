@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+349249	stock	capybara	rust/pbs/domain_assemblies.pbs	REVISION=5ab12e5bc721076d1a6bb86850c400c03e7adffd,DRIVER=08f860c8ea95f38d4112c73b9ae3076e92c3168c,REGION_ORIGINS=1,ORIGIN_PLANE=1

@@ -1,0 +1,164 @@
+Testing 5ab12e5bc721076d1a6bb86850c400c03e7adffd
+Driver 08f860c8ea95f38d4112c73b9ae3076e92c3168c
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349249.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349249.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.10s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349249.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349249.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.29s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/349249.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.91s
+75001 stock-1-one 1x1x1 1 1 10
+75001 stock-1-four 2x2x1 1 1 10
+75001 stock-1-tail 1x2x1 2 5 10
+75001 stock-4-one 1x1x1 1 4 10
+75001 stock-4-four 2x2x1 1 4 10
+75001 stock-4-tail 1x2x1 2 5 10
+75002 stock-1-one 1x1x1 1 1 10
+75002 stock-1-four 2x2x1 1 1 10
+75002 stock-1-tail 1x2x1 2 5 10
+75002 stock-4-one 1x1x1 1 4 10
+75002 stock-4-four 2x2x1 1 4 10
+75002 stock-4-tail 1x2x1 2 5 10
+75003 stock-1-one 1x1x1 1 1 10
+75003 stock-1-four 2x2x1 1 1 10
+75003 stock-1-tail 1x2x1 2 5 10
+75003 stock-4-one 1x1x1 1 4 10
+75003 stock-4-four 2x2x1 1 4 10
+75003 stock-4-tail 1x2x1 2 5 10
+75004 stock-1-one 1x1x1 1 1 10
+75004 stock-1-four 2x2x1 1 1 10
+75004 stock-1-tail 1x2x1 2 5 10
+75004 stock-4-one 1x1x1 1 4 10
+75004 stock-4-four 2x2x1 1 4 10
+75004 stock-4-tail 1x2x1 2 5 10
+75005 stock-1-one 1x1x1 1 1 10
+75005 stock-1-four 2x2x1 1 1 10
+75005 stock-1-tail 1x2x1 2 5 10
+75005 stock-4-one 1x1x1 1 4 10
+75005 stock-4-four 2x2x1 1 4 10
+75005 stock-4-tail 1x2x1 2 5 10
+75006 stock-1-one 1x1x1 1 1 10
+75006 stock-1-four 2x2x1 1 1 10
+75006 stock-1-tail 1x2x1 2 5 10
+75006 stock-4-one 1x1x1 1 4 10
+75006 stock-4-four 2x2x1 1 4 10
+75006 stock-4-tail 1x2x1 2 5 10
+75007 stock-1-one 1x1x1 1 1 10
+75007 stock-1-four 2x2x1 1 1 10
+75007 stock-1-tail 1x2x1 2 5 10
+75007 stock-4-one 1x1x1 1 4 10
+75007 stock-4-four 2x2x1 1 4 10
+75007 stock-4-tail 1x2x1 2 5 10
+75008 stock-1-one 1x1x1 1 1 10
+75008 stock-1-four 2x2x1 1 1 10
+75008 stock-1-tail 1x2x1 2 5 10
+75008 stock-4-one 1x1x1 1 4 10
+75008 stock-4-four 2x2x1 1 4 10
+75008 stock-4-tail 1x2x1 2 5 10
+75009 stock-1-one 1x1x1 1 1 10
+75009 stock-1-four 2x2x1 1 1 10
+75009 stock-1-tail 1x2x1 2 5 10
+75009 stock-4-one 1x1x1 1 4 10
+75009 stock-4-four 2x2x1 1 4 10
+75009 stock-4-tail 1x2x1 2 5 10
+75010 stock-1-one 1x1x1 1 1 10
+75010 stock-1-four 2x2x1 1 1 10
+75010 stock-1-tail 1x2x1 2 5 10
+75010 stock-4-one 1x1x1 1 4 10
+75010 stock-4-four 2x2x1 1 4 10
+75010 stock-4-tail 1x2x1 2 5 10
+75011 stock-1-one 1x1x1 1 1 10
+75011 stock-1-four 2x2x1 1 1 10
+75011 stock-1-tail 1x2x1 2 5 10
+75011 stock-4-one 1x1x1 1 4 10
+75011 stock-4-four 2x2x1 1 4 10
+75011 stock-4-tail 1x2x1 2 5 10
+75014 stock-1-one 1x1x1 1 1 10
+75014 stock-1-four 2x2x1 1 1 10
+75014 stock-1-tail 1x2x1 2 5 10
+75014 stock-4-one 1x1x1 1 4 10
+75014 stock-4-four 2x2x1 1 4 10
+75014 stock-4-tail 1x2x1 2 5 10
+75015 stock-1-one 1x1x1 1 1 10
+75015 stock-1-four 2x2x1 1 1 10
+75015 stock-1-tail 1x2x1 2 5 10
+75015 stock-4-one 1x1x1 1 4 10
+75015 stock-4-four 2x2x1 1 4 10
+75015 stock-4-tail 1x2x1 2 5 10
+75016 stock-1-one 1x1x1 1 1 10
+75016 stock-1-four 2x2x1 1 1 10
+75016 stock-1-tail 1x2x1 2 5 10
+75016 stock-4-one 1x1x1 1 4 10
+75016 stock-4-four 2x2x1 1 4 10
+75016 stock-4-tail 1x2x1 2 5 10
+75017 stock-1-one 1x1x1 1 1 10
+75017 stock-1-four 2x2x1 1 1 10
+75017 stock-1-tail 1x2x1 2 5 10
+75017 stock-4-one 1x1x1 1 4 10
+75017 stock-4-four 2x2x1 1 4 10
+75017 stock-4-tail 1x2x1 2 5 10
+75019 stock-1-one 1x1x1 1 1 10
+75019 stock-1-four 2x2x1 1 1 10
+75019 stock-1-tail 1x2x1 2 5 10
+75019 stock-4-one 1x1x1 1 4 10
+75019 stock-4-four 2x2x1 1 4 10
+75019 stock-4-tail 1x2x1 2 5 10
+75023 stock-1-one 1x1x1 1 1 10
+75023 stock-1-four 2x2x1 1 1 10
+75023 stock-1-tail 1x2x1 2 5 10
+75023 stock-4-one 1x1x1 1 4 10
+75023 stock-4-four 2x2x1 1 4 10
+75023 stock-4-tail 1x2x1 2 5 10
+75035 stock-1-one 1x1x1 1 1 10
+75035 stock-1-four 2x2x1 1 1 10
+75035 stock-1-tail 1x2x1 2 5 10
+75035 stock-4-one 1x1x1 1 4 10
+75035 stock-4-four 2x2x1 1 4 10
+75035 stock-4-tail 1x2x1 2 5 10
+75042 stock-1-one 1x1x1 1 1 10
+75042 stock-1-four 2x2x1 1 1 10
+75042 stock-1-tail 1x2x1 2 5 10
+75042 stock-4-one 1x1x1 1 4 10
+75042 stock-4-four 2x2x1 1 4 10
+75042 stock-4-tail 1x2x1 2 5 10
+75043 stock-1-one 1x1x1 1 1 10
+75043 stock-1-four 2x2x1 1 1 10
+75043 stock-1-tail 1x2x1 2 5 10
+75043 stock-4-one 1x1x1 1 4 10
+75043 stock-4-four 2x2x1 1 4 10
+75043 stock-4-tail 1x2x1 2 5 10
+75045 stock-1-one 1x1x1 1 1 10
+75045 stock-1-four 2x2x1 1 1 10
+75045 stock-1-tail 1x2x1 2 5 10
+75045 stock-4-one 1x1x1 1 4 10
+75045 stock-4-four 2x2x1 1 4 10
+75045 stock-4-tail 1x2x1 2 5 10
+75074 stock-1-one 1x1x1 1 1 10
+75074 stock-1-four 2x2x1 1 1 10
+75074 stock-1-tail 1x2x1 2 5 10
+75074 stock-4-one 1x1x1 1 4 10
+75074 stock-4-four 2x2x1 1 4 10
+75074 stock-4-tail 1x2x1 2 5 10
+75084 stock-1-one 1x1x1 1 1 10
+75084 stock-1-four 2x2x1 1 1 10
+75084 stock-1-tail 1x2x1 2 5 10
+75084 stock-4-one 1x1x1 1 4 10
+75084 stock-4-four 2x2x1 1 4 10
+75084 stock-4-tail 1x2x1 2 5 10
+75092 stock-1-one 1x1x1 1 1 10
+75092 stock-1-four 2x2x1 1 1 10
+75092 stock-1-tail 1x2x1 2 5 10
+75092 stock-4-one 1x1x1 1 4 10
+75092 stock-4-four 2x2x1 1 4 10
+75092 stock-4-tail 1x2x1 2 5 10
+exit=0
