@@ -93,7 +93,7 @@ def births(t, mean=2.5):
     return k
 
 
-def inspect(dest, t, n, width, labels, allocated, live, links, prior=None, active=-1):
+def inspect(dest, t, n, width, labels, allocated, live, links, prior=None, active=-1, mixture=None):
     directory = dest/f"restart-{t}"
     rows = (directory/"manifest").read_text().splitlines()
     tag, *meta = rows[0].split()
@@ -128,17 +128,27 @@ def inspect(dest, t, n, width, labels, allocated, live, links, prior=None, activ
             ids = []
             for _ in range(members):
                 i, kind, sites = read(3)
-                assert kind == 0 and sites == width and i not in seen
+                assert i not in seen
+                if mixture is None:
+                    assert kind == 0 and sites == width
+                else:
+                    assert (kind, sites) == mixture.member(i)
                 ids.append(i)
                 read(3+sites*3)
                 states = read(sites)
                 assert sum(states) == states[active] and states[active] in (0, 1)
+                if mixture is not None and not mixture.editable(i):
+                    assert not any(states)
                 seen[i] = states[active]
                 assert sorted(read(sites)) == list(range(sites))
             assert ids == sorted(ids)
             for _ in range(bonds):
                 i, a, j, b = read(4)
-                assert i in ids and j in ids and i != j and {a, b} == {0, 1}
+                assert i in ids and j in ids and i != j
+                if mixture is None:
+                    assert {a, b} == {0, 1}
+                else:
+                    assert mixture.bond(i, a, j, b)
                 bound.update((i, j))
             read(retained*8)
             pieces[ids[0]] = sha256(data[start:at]).hexdigest()
@@ -154,7 +164,7 @@ def edits(rows, key):
     return set(items)
 
 
-def derive(mode, before, t, rows, rates=None):
+def derive(mode, before, t, rows, rates=None, mixture=None):
     states, bound, allocated, edges, switches = before
     mean, loss = rates if rates is not None else (2.5, 1.5e6 if mode in stateful else 1e12)
     born = births(t-1, mean) if mode != "empty" else 0
@@ -164,6 +174,7 @@ def derive(mode, before, t, rows, rates=None):
     else:
         p = 1-math.exp(-loss*3e-7)
         retired = {i for i, state in states.items() if (state or mode not in stateful)
+                   and (mixture is None or mixture.editable(i))
                    and i not in bound and next(stream(123, t-1, i, 0x73696e6b)) < p}
     created, removed = edits(rows, "created_ids"), edits(rows, "removed_ids")
     assert (created, removed) == (issued, retired), (mode, t, created, removed, issued, retired)
@@ -191,7 +202,7 @@ def observe(mode, labels, states, issued, retired, previous, newborn=None):
 
 
 def physical(mode, labels, dest, n, start, end, checkpoints, detail,
-             rates=None, prior=None, period=2, *, width=None, active=-1, newborn=None):
+             rates=None, prior=None, period=2, *, width=None, active=-1, newborn=None, mixture=None):
     width = width or modes[mode]
     events = [table(dest/f"events-{r}.tsv") for r in range(n)]
     for rows in events:
@@ -206,14 +217,14 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
             live, created, removed = set(states), set(), set()
         else:
             previous = checkpoints[t-1][0]
-            live, issued, bonds, created, removed = derive(mode, previous, t, rows, rates)
+            live, issued, bonds, created, removed = derive(mode, previous, t, rows, rates, mixture)
         assert {int(r["sites"]) for r in rows} == {width}
         assert {int(r["allocated"]) for r in rows} == {issued}
         assert sum(int(r["particles"]) for r in rows) == len(live)
         assert sum(int(r["bonds"]) for r in rows) == bonds
         if offset or start == end:
             writer, states, bound, counters, kept, checksum = inspect(
-                dest, t, n, width, labels, issued, live, bonds, prior if not offset else None, active)
+                dest, t, n, width, labels, issued, live, bonds, prior if not offset else None, active, mixture)
             if offset:
                 totals = observe(mode, labels, states, created, removed, previous, newborn)
             assert counters == totals, (dest, t, counters, totals)
@@ -257,8 +268,8 @@ def physical(mode, labels, dest, n, start, end, checkpoints, detail,
     for row in merged["domains"]:
         t, i, kind, _, _, _, _, endpoints = row.split("\t")
         states = [int(s.split(",")[3]) for s in endpoints.split("|")]
-        assert kind == "0" and len(states) == width
-        expected = [0]*width
+        assert (int(kind), len(states)) == ((0, width) if mixture is None else mixture.member(int(i)))
+        expected = [0]*len(states)
         expected[active] = checkpoints[int(t)][0][0][int(i)]
         assert states == expected
     return merged, frames
