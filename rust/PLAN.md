@@ -463,6 +463,12 @@ and the distributed [9nz](reports/9nz/README.md) and [9oc](reports/9oc/README.md
 in the next regression. Exercise actual binding and release of the
 new same-side partners separately. Keep #335 on fresh stock starts.
 
+[9of](reports/9of/README.md) covers the new CT and DJ contacts
+through 72 returns. [9oh](reports/9oh/README.md) covers 12 actual
+bonds, one formed across ranks, with the first observable sample
+after the initial restart. Keep #384 and #385 in the next common
+suite. Preserve the two failed jobs under 9oe and 9og.
+
 **Regression coverage to retain.** Use the [first-round record](STATUS.md#9ga-维护前首轮同版回归)
 for #224–#227 and the historical checkpoint comparisons.
 [9ha](STATUS.md#9ha-球内刚体增减) extends single-template turnover to a

@@ -1,0 +1,15 @@
+Testing 06c6a6773fbb34ab40c861d86a23827fefa1911f
+Driver 7b65351fb626ad45dde66a522e7affd93ca9d756
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/348181.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348181.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.16s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348181.bcm11/source/rust/pbs/compartment_contacts.py", line 137, in <module>
+    experiment(*params, runs, trials)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348181.bcm11/source/rust/pbs/compartment_contacts.py", line 87, in experiment
+    assert products(folder/"added") == (0, 0)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348181.bcm11/source/rust/pbs/compartment_contacts.py", line 40, in products
+    labels = list(csv.DictReader(f))[-1]
+IndexError: list index out of range
+exit=1

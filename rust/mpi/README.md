@@ -435,7 +435,10 @@ input as the [serial examples](../reports/9li/README.md). For
 and rate files in order. Both templates of a new passage must be
 declared together. Place new particles on their declared sides and
 use their appended IDs to follow [entry and exit](../reports/9oc/README.md)
-after a [grid change](../reports/9nz/README.md). A transfer preserves the particle ID. It changes the type and
+after a [grid change](../reports/9nz/README.md). Check [new partners](../reports/9oh/README.md)
+on both ranks before merging bonds. For a cut before observation sampling,
+the [merged table](../DOWNSTREAM.md) contains just the labels.
+A transfer preserves the particle ID. It changes the type and
 moves the center to the other side of the compartment before migration.
 
 The last two fields of the per-rank events table are specific to

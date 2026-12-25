@@ -7583,3 +7583,21 @@ The first two use the stage-specific convention from the stock
 continuation files. The distributed tests compare the event IDs and
 directions to the labels in every rank-merged frame. See [9oc](reports/9oc/README.md)
 for actual transitions on the third channel.
+
+### Resident contacts from time zero
+
+[9of](reports/9of/README.md) uses `SUITE=compartment_contacts` in
+`site_switch.pbs`, two cores and reference 316507. [9oh](reports/9oh/README.md)
+uses `REGION_PASSAGES=1,PASSAGE_CONTACTS=1` in `domain_assemblies.pbs`
+with four slots. The successful reader needs the #385 fix.
+Preserve [9oe](reports/9oe/README.md) and [9og](reports/9og/README.md).
+
+```bash
+for stage in 9of 9oh; do
+    python3 -B rust/reports/$stage/check.py | diff -u rust/reports/$stage/summary.tsv - || break
+done
+```
+
+The reader test `observations_before_the_first_sample_keep_the_header_without_inventing_a_row`
+also checks selected observation columns and the first sampled join.
+Run the serial and functional PBS controls for this case.

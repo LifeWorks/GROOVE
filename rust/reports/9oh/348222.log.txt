@@ -1,0 +1,104 @@
+Testing f80e0e5eff6e610bd1fad9cc594c00a74c5fcadf
+Driver f80e0e5eff6e610bd1fad9cc594c00a74c5fcadf
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348222.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348222.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.42s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348222.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348222.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.17s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348222.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.08s
+residents-1 probe 1x1x1 1 0 0
+residents-1 positions 1x1x1 1 0 0
+residents-1 base 1x1x1 1 0 0
+residents-1 before 2x1x1 2 0 0
+residents-1 added 1x3x1 1 0 0
+residents-1 one 1x1x1 1 0 1
+residents-1 four 2x2x1 1 0 1
+residents-1 held 1x1x1 1 1 3
+residents-1 hybrid 1x1x2 2 1 3
+residents-1 reset 3x1x1 1 3 3
+residents-1 loose 1x1x1 1 3 4
+residents-1 split 2x2x1 1 3 4
+residents-1 direct 1x1x1 1 4 10
+residents-1 advanced 2x1x2 1 4 10
+passage-1 probe 1x1x1 1 0 0
+passage-1 positions 1x1x1 1 0 0
+passage-1 base 1x1x1 1 0 0
+passage-1 before 2x1x1 2 0 0
+passage-1 added 1x3x1 1 0 0
+passage-1 one 1x1x1 1 0 1
+passage-1 four 2x2x1 1 0 1
+passage-1 held 1x1x1 1 1 3
+passage-1 hybrid 1x1x2 2 1 3
+passage-1 reset 3x1x1 1 3 3
+passage-1 loose 1x1x1 1 3 4
+passage-1 split 2x2x1 1 3 4
+passage-1 direct 1x1x1 1 4 10
+passage-1 advanced 2x1x2 1 4 10
+residents-7 probe 1x1x1 1 0 0
+residents-7 positions 1x1x1 1 0 0
+residents-7 base 1x1x1 1 0 0
+residents-7 before 2x1x1 2 0 0
+residents-7 added 1x3x1 1 0 0
+residents-7 one 1x1x1 1 0 1
+residents-7 four 2x2x1 1 0 1
+residents-7 held 1x1x1 1 1 3
+residents-7 hybrid 1x1x2 2 1 3
+residents-7 reset 3x1x1 1 3 3
+residents-7 loose 1x1x1 1 3 4
+residents-7 split 2x2x1 1 3 4
+residents-7 direct 1x1x1 1 4 10
+residents-7 advanced 2x1x2 1 4 10
+passage-7 probe 1x1x1 1 0 0
+passage-7 positions 1x1x1 1 0 0
+passage-7 base 1x1x1 1 0 0
+passage-7 before 2x1x1 2 0 0
+passage-7 added 1x3x1 1 0 0
+passage-7 one 1x1x1 1 0 1
+passage-7 four 2x2x1 1 0 1
+passage-7 held 1x1x1 1 1 3
+passage-7 hybrid 1x1x2 2 1 3
+passage-7 reset 3x1x1 1 3 3
+passage-7 loose 1x1x1 1 3 4
+passage-7 split 2x2x1 1 3 4
+passage-7 direct 1x1x1 1 4 10
+passage-7 advanced 2x1x2 1 4 10
+residents-123 probe 1x1x1 1 0 0
+residents-123 positions 1x1x1 1 0 0
+residents-123 base 1x1x1 1 0 0
+residents-123 before 2x1x1 2 0 0
+residents-123 added 1x3x1 1 0 0
+residents-123 one 1x1x1 1 0 1
+residents-123 four 2x2x1 1 0 1
+residents-123 held 1x1x1 1 1 3
+residents-123 hybrid 1x1x2 2 1 3
+residents-123 reset 3x1x1 1 3 3
+residents-123 loose 1x1x1 1 3 4
+residents-123 split 2x2x1 1 3 4
+residents-123 direct 1x1x1 1 4 10
+residents-123 advanced 2x1x2 1 4 10
+passage-123 probe 1x1x1 1 0 0
+passage-123 positions 1x1x1 1 0 0
+passage-123 base 1x1x1 1 0 0
+passage-123 before 2x1x1 2 0 0
+passage-123 added 1x3x1 1 0 0
+passage-123 one 1x1x1 1 0 1
+passage-123 four 2x2x1 1 0 1
+passage-123 held 1x1x1 1 1 3
+passage-123 hybrid 1x1x2 2 1 3
+passage-123 reset 3x1x1 1 3 3
+passage-123 loose 1x1x1 1 3 4
+passage-123 split 2x2x1 1 3 4
+passage-123 direct 1x1x1 1 4 10
+passage-123 advanced 2x1x2 1 4 10
+exit=0

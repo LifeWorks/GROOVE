@@ -1,0 +1,38 @@
+Testing 06c6a6773fbb34ab40c861d86a23827fefa1911f
+Driver dd66d4d738c4618d4a5701e3155a4ccda0f62ca7
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.07s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.96s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.91s
+residents-1 probe 1x1x1 1 0 0
+residents-1 positions 1x1x1 1 0 0
+residents-1 base 1x1x1 1 0 0
+nerdss-data: empty time series
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust/pbs/domain_resident_contacts.py", line 120, in <module>
+    experiment(seed, first, write, markers)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust/pbs/domain_resident_contacts.py", line 82, in experiment
+    results = validate(path, n, start, end)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust/pbs/domain_assemblies.py", line 172, in validate
+    merged[mode] = merge(mode, *files)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/source/rust/pbs/domain_assemblies.py", line 88, in merge
+    return subprocess.check_output([data, *map(str, args)], timeout=60).decode().splitlines()
+  File "/usr/lib64/python3.9/subprocess.py", line 424, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/cargo/debug/nerdss-data'), 'observables', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348210.bcm11/residents-1/base/DATA/observables_time_0.dat']' returned non-zero exit status 1.
+exit=1

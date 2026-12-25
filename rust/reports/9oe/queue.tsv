@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348181	contacts	craven	rust/pbs/site_switch.pbs	REVISION=06c6a6773fbb34ab40c861d86a23827fefa1911f,DRIVER=7b65351fb626ad45dde66a522e7affd93ca9d756,SUITE=compartment_contacts,REFERENCE_JOB=316507.bcm11

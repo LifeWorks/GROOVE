@@ -2032,6 +2032,8 @@ to TX1 in reaction order. Keep the same sequence on later restarts,
 including rate files between additions. To pause only the new route,
 append `-a third_stop.add` on the next restart. See [9ny](reports/9ny/README.md)
 and [9ob](reports/9ob/README.md) for tests in both directions.
+The [contact cases](reports/9of/README.md) show both new residents
+binding and releasing after the addition.
 
 At a native restart, supply one `-a` file per [rate change](reports/9hf/README.md).
 Keep the original reaction expressions. Set both rates on the

@@ -4,3 +4,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 348104	first	F	zeke	0	00:20:00	00:00:02	1	Fri Dec 25 05:47:38 2026	Fri Dec 25 05:47:46 2026
 348156	observer	F	zeke	0	00:20:00	00:00:02	1	Fri Dec 25 05:55:45 2026	Fri Dec 25 05:55:51 2026
 348182	second	F	zeke	0	00:20:00	00:00:03	1	Fri Dec 25 05:59:18 2026	Fri Dec 25 05:59:26 2026
+348241	third	F	zeke	0	00:20:00	00:00:03	1	Fri Dec 25 06:07:03 2026	Fri Dec 25 06:07:11 2026

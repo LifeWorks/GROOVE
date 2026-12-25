@@ -263,8 +263,15 @@ done
 
 A single distinct label includes the initial sample.
 Several labels omit step zero. A segment containing only that omitted
-step has a header but no observation to join. The rank owning a given
-particle may change. Always combine all ranks before joining segments.
+step has a header but no observation to join. If all rank headers
+match and none has samples, `observables` emits only the header,
+including for selected columns. `join observables` accepts any number
+of these leading segments and keeps the first actual sample. Once
+sampling starts, each new segment must repeat the preceding endpoint.
+An empty file, unequal rank lengths or a change in labels is an error.
+Use separate histories across label changes. See [9oh](reports/9oh/README.md).
+The rank owning a given particle may change. Always combine all ranks
+before joining segments.
 
 For [variable populations](reports/9du/README.md) the event table adds
 `allocated`, `created_ids` and `removed_ids`. The first is the common

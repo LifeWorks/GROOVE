@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+348222	partners	craven	rust/pbs/domain_assemblies.pbs	REVISION=f80e0e5eff6e610bd1fad9cc594c00a74c5fcadf,DRIVER=f80e0e5eff6e610bd1fad9cc594c00a74c5fcadf,REGION_PASSAGES=1,PASSAGE_CONTACTS=1
