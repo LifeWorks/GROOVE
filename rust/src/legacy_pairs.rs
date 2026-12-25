@@ -776,13 +776,16 @@ pub(super) fn counters(
     // The serial text places the span counter after all displacement
     // counters. The native event table lists span before displacement.
     let is_assembly = assembly.is_some();
+    let plane_displacements = assembly
+        .as_ref()
+        .is_some_and(|(_, _, m)| m.explicit_plane());
     if let Some((state, loops, model)) = assembly {
         let stride = model.event_stride();
         if index(a)? != loops {
             return Err("assembly loop count mismatch".into());
         }
         let values = &mut state.rejected;
-        for (v, token) in values.iter_mut().zip([b, c, g, e]) {
+        for (v, token) in values.iter_mut().zip([b, c, g, e, f, d]) {
             *v = token.parse().map_err(|_| "invalid C++ rejection count")?;
             if *v > i32::MAX as u64 {
                 return Err("C++ rejection counter overflow".into());
@@ -813,7 +816,7 @@ pub(super) fn counters(
     } else if [a, b, c, e, g] != ["0"; 5] {
         return Err("unexpected C++ rejection count".into());
     }
-    if [d, f] != ["0"; 2]
+    if (!plane_displacements && [d, f] != ["0"; 2])
         || width != "20"
         || total < bonds
         || total > iteration.saturating_mul(max_per_step)

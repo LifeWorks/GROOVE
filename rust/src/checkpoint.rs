@@ -164,6 +164,7 @@ impl<'a> Simulation<'a> {
     pub fn snapshot(&self) -> String {
         let mut body = self.model.fingerprint.to_string();
         let assembly_carrier = self.sites.carrier.filter(|_| self.model.uses_assembly());
+        let plane_displacements = self.sites.rejected[4..] != [0; 2];
         let plane_probabilities = self.model.state_plane()
             && self.model.assembly.as_ref().is_some_and(|rule| {
                 self.sites.history.keys().any(|&key| {
@@ -335,7 +336,8 @@ impl<'a> Simulation<'a> {
                 }
                 body.push('\n');
             }
-            for v in self.sites.sizes.iter().copied().chain(self.sites.rejected) {
+            let bins = if plane_displacements { 6 } else { 4 };
+            for v in self.sites.sizes.iter().chain(&self.sites.rejected[..bins]) {
                 write!(body, "{v} ").unwrap();
             }
             writeln!(body, "{}", self.sites.history.len()).unwrap();
@@ -483,6 +485,15 @@ impl<'a> Simulation<'a> {
             let end = body.find(' ').expect("checkpoint fingerprint");
             body.insert_str(end, &format!(" {version}"));
             50
+        } else {
+            version
+        };
+        // v51 appends two displacement bins after the old four rejection
+        // counters. Continue writing the earlier layout while both are zero.
+        let version = if plane_displacements {
+            let end = body.find(' ').expect("checkpoint fingerprint");
+            body.insert_str(end, &format!(" {version}"));
+            51
         } else {
             version
         };
@@ -704,6 +715,7 @@ impl<'a> Simulation<'a> {
                         | "NERDSS-RS 44"
                         | "NERDSS-RS 49"
                         | "NERDSS-RS 50"
+                        | "NERDSS-RS 51"
                 ))
             || (model.editable_bulk_assembly()
                 && matches!(
@@ -780,11 +792,23 @@ impl<'a> Simulation<'a> {
         let rigid_layout;
         let version = if assembly_counts {
             let layout = tokens.get::<u8>()?;
-            if !matches!(layout, 5..=7 | 15 | 17..=20 | 23 | 24 | 39 | 45 | 46 | 49 | 50) {
+            if !matches!(layout, 5..=7 | 15 | 17..=20 | 23 | 24 | 39 | 45 | 46 | 49..=51) {
                 return Err("unsupported observed assembly layout".into());
             }
             rigid_layout = format!("NERDSS-RS {layout}");
             rigid_layout.as_str()
+        } else {
+            version
+        };
+        let plane_displacements = version == "NERDSS-RS 51";
+        let plane_layout;
+        let version = if plane_displacements {
+            let layout = tokens.get::<u8>()?;
+            if !model.explicit_plane() || !matches!(layout, 9 | 16 | 19 | 49 | 50) {
+                return Err("unexpected plane displacement layout".into());
+            }
+            plane_layout = format!("NERDSS-RS {layout}");
+            plane_layout.as_str()
         } else {
             version
         };
@@ -1369,8 +1393,17 @@ impl<'a> Simulation<'a> {
                 sim.sites.attached = flags.bytes().map(|b| b == b'1').collect();
             }
             sim.sites.sizes.resize(model.event_bins(), 0);
-            for value in sim.sites.sizes.iter_mut().chain(&mut sim.sites.rejected) {
+            let bins = if plane_displacements { 6 } else { 4 };
+            for value in sim
+                .sites
+                .sizes
+                .iter_mut()
+                .chain(&mut sim.sites.rejected[..bins])
+            {
                 *value = tokens.get()?;
+            }
+            if plane_displacements && sim.sites.rejected[4..] == [0; 2] {
+                return Err("empty plane displacement extension".into());
             }
             let histories = tokens.get::<usize>()?;
             if histories > body.len() / 14 {

@@ -325,13 +325,13 @@ impl Simulation<'_> {
         }
         let total = self.associations.total;
         let loops = self.complexes.len() + count - slots;
-        let [partner, system, span, displace] = self.sites.rejected;
+        let [partner, system, span, bulk, mixed, plane] = self.sites.rejected;
         let observed = self.serial_assembly_observables();
         writeln!(out, "0\n#Observables\n{}", observed.len())?;
         for (name, value) in observed {
             writeln!(out, "{name} {value}")?;
         }
-        writeln!(out, "#counterArrays.NLoops .nCancels\n{loops} {partner} {system} 0 {displace} 0 {span} {total} 20")?;
+        writeln!(out, "#counterArrays.NLoops .nCancels\n{loops} {partner} {system} {plane} {bulk} {mixed} {span} {total} 20")?;
         let width = self.model.event_stride();
         for row in 0..3 {
             let bins = self

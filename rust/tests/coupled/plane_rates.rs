@@ -1300,3 +1300,59 @@ fn anchor_variants_need_distinct_plane_states_and_a_common_attachment_site() {
     fs::write(tmp.input(), text.replacen("m2muh", "sy", 2)).unwrap();
     assert!(Model::load(tmp.input()).is_err());
 }
+
+#[test]
+fn explicit_displacement_bins_keep_serial_order_through_native_and_rate_cuts() {
+    // The restart lists 2D, 3D, mixed, span. Pair output starts with span.
+    for (tmp, observed) in [
+        (state_plane::prepare("switch"), false),
+        (one_catalyst_path(Some("second"), false), true),
+    ] {
+        let parent = start(&tmp, 1);
+        let model = load(&tmp, &[]);
+        let file = parent.join("restart.dat");
+        let rng = parent.join("rng_state");
+        let raw = fs::read_to_string(&file).unwrap();
+        let (header, rest) = raw.split_once("#counterArrays.NLoops .nCancels\n").unwrap();
+        let (_, rest) = rest.split_once('\n').unwrap();
+        let rewrite = |fields: &str| {
+            fs::write(
+                &file,
+                format!("{header}#counterArrays.NLoops .nCancels\n{fields}\n{rest}"),
+            )
+            .unwrap();
+        };
+        for bad in [
+            "0 0 0 -1 0 0 0 0 20",
+            "0 0 0 0 0 5 0 0 20",
+            "0 0 0 0 0 2147483648 0 0 20",
+        ] {
+            rewrite(bad);
+            assert!(Simulation::import_cpp_with_rng(&model, &file, &rng).is_err());
+        }
+        rewrite("0 0 0 1 2 3 0 0 20");
+        let mut sim = Simulation::import_cpp_with_rng(&model, &file, &rng).unwrap();
+        let text = sim.snapshot();
+        if observed {
+            assert!(text.starts_with("NERDSS-RS 44 "));
+            assert_eq!(text.split_whitespace().nth(4), Some("51"));
+        } else {
+            assert!(text.starts_with("NERDSS-RS 51 "));
+        }
+        let saved = tmp.0.join("converted");
+        sim.run_to_with_cpp(1, &saved).unwrap();
+        let serialized = fs::read_to_string(saved.join("restart.dat")).unwrap();
+        assert!(serialized.contains("#counterArrays.NLoops .nCancels\n0 0 0 1 2 3 0 0 20\n"));
+        let restored = Simulation::restore(&model, saved.join("restart.rsdat")).unwrap();
+        assert!(restored.snapshot() == text);
+        let off = write(&tmp, "off", &format!("{CHANGE}\nonRate3Dka = 0"));
+        let changed = load(&tmp, &[&off]);
+        let tail = tmp.0.join("tail");
+        resume(&changed, &saved, &tail, 2);
+        let counts = fs::read_to_string(tail.join("bound_pair_time.dat")).unwrap();
+        assert!(
+            counts.lines().last().unwrap().ends_with("\t0\t1\t2\t3\t0"),
+            "{counts}"
+        );
+    }
+}

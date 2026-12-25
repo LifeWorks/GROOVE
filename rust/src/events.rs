@@ -401,10 +401,10 @@ impl EventTables {
         } else {
             0
         };
-        let [partner, system, span, displace] = sim.sites.rejected;
+        let [partner, system, span, bulk, mixed, plane] = sim.sites.rejected;
         writeln!(
             self.pairs,
-            "{loops}\t{partner}\t{system}\t{span}\t0\t{displace}\t0\t{hits}"
+            "{loops}\t{partner}\t{system}\t{span}\t{plane}\t{bulk}\t{mixed}\t{hits}"
         )?;
         writeln!(self.events, "time (s): {time}")?;
         if sim.model.uses_assembly() {

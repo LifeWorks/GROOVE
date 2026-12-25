@@ -66,7 +66,9 @@ pub(crate) struct SiteState {
     pub prior_rates: Option<u64>,
     pub order: Vec<Vec<usize>>,
     pub sizes: Vec<u64>,
-    pub rejected: [u64; 4],
+    // Partner, system, span, then displacement in the same dimension
+    // order as successful events (bulk, mixed, plane).
+    pub rejected: [u64; 6],
 }
 
 #[derive(Clone, Copy)]
@@ -1094,7 +1096,12 @@ impl Simulation<'_> {
             for &idx in group {
                 let p = &trial.particles[idx];
                 if distance(self.particles[idx].center, p.center) > limit + 1e-12 {
-                    self.sites.rejected[3] += 1;
+                    let dimension = if self.model.explicit_plane() {
+                        self.surface_count(key)
+                    } else {
+                        0
+                    };
+                    self.sites.rejected[3 + dimension] += 1;
                     return Ok(());
                 }
                 if !self.model.templates[p.kind].check_overlap {
