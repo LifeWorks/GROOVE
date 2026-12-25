@@ -1,0 +1,49 @@
+Testing 76799f4d1cae2bc3f6c0c09ba636f9bcf3d33cf0
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336077.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.34s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336077.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.31s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/336077.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 12 tests
+test bulk_population::initial_empty_population_and_strict_patterns ... ok
+test bulk_population::observed_body_edits_count_freely_moving_bodies ... ok
+test bulk_population::released_pairs_require_valid_endpoints_and_release_distance ... ok
+test bulk_population::remove_free_particles_and_restore_with_id_gaps ... ok
+test bulk_population::serial_bound_release_and_recapture ... ok
+test bulk_population::serial_pre_binding_growth ... ok
+test bulk_population::serial_retirement_to_zero_and_repopulation ... ok
+test bulk_population::serial_turnover_and_binding ... ok
+test bulk_population::stateless_two_site_birth_follows_release ... FAILED
+test bulk_population::stateless_two_site_population_requires_complete_distinct_free_sites ... ok
+test bulk_population::stateless_two_site_removal_uses_the_released_monomer_order ... FAILED
+test bulk_population::stateless_two_site_turnover_preserves_native_and_serial_continuations ... ok
+
+failures:
+
+---- bulk_population::stateless_two_site_birth_follows_release stdout ----
+
+thread 'bulk_population::stateless_two_site_birth_follows_release' (1069238) panicked at rust/tests/coupled.rs:8998:9:
+assertion `left == right` failed
+  left: (4, 0)
+ right: (6, 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- bulk_population::stateless_two_site_removal_uses_the_released_monomer_order stdout ----
+
+thread 'bulk_population::stateless_two_site_removal_uses_the_released_monomer_order' (1069241) panicked at rust/tests/coupled.rs:9023:9:
+assertion `left == right` failed
+  left: ["A", "1.171574", "4.230032", "3.923705"]
+ right: ["A", "-1.698798", "6.228740", "4.310384"]
+
+
+failures:
+    bulk_population::stateless_two_site_birth_follows_release
+    bulk_population::stateless_two_site_removal_uses_the_released_monomer_order
+
+test result: FAILED. 10 passed; 2 failed; 0 ignored; 0 measured; 294 filtered out; finished in 2.64s
+
+error: test failed, to rerun pass `--test coupled`
+exit=101

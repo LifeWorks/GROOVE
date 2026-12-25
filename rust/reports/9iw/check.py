@@ -9,10 +9,16 @@ import sys
 
 here = Path(__file__).resolve().parent
 sys.path.insert(0, str(here.parents[1]/"pbs"))
+two_sites = sys.argv[1:2] == ["--two-sites"]
+if two_sites:
+    sys.argv.pop(1)
+    here = here.parent/"9jh/order"
 replay = len(sys.argv) == 2
 if not replay:
     sys.argv.append(".")
 import domain_assembly_turnover as case
+if two_sites:
+    case.modes = dict.fromkeys(("empty", "birth", "replace"), 2)
 
 
 def verify_jobs():
@@ -70,10 +76,12 @@ def verify_cut(name, mode, labels, cuts):
 
 
 def review():
-    verify_jobs()
+    if not two_sites:
+        verify_jobs()
     segments = case.table(here/"turnover.tsv")
     components = case.table(here/"turnover_components.tsv")
-    assert len(segments) == 60 and len(components) == 310
+    cases = 2*len(case.modes)
+    assert len(segments) == 6*cases and len(components) == 31*cases
     print("case\tcreated\tremoved\tpeak\tfinal\tformed\treleased\tretained_at_7")
     for sphere in (False, True):
         for mode in case.modes:
@@ -116,7 +124,7 @@ def review():
                 for t in range(8, 11):
                     assert actual[t][-1] == cuts["one", t]["components"]
     if replay:
-        print("Verified 30 continuations and 90 saved component digests")
+        print(f"Verified {3*cases} continuations and {9*cases} saved component digests")
 
 
 if __name__ == "__main__":
