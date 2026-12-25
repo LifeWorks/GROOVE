@@ -7984,16 +7984,20 @@ mod compartment {
         sim.snapshot()
     }
 
+    fn entry_with_competition() -> Temp {
+        let tmp = competing_groups();
+        let input = fs::read_to_string(tmp.input())
+            .unwrap()
+            .replace("compartmentSiteRho = 0.02", "compartmentSiteRho = 0.09")
+            .replacen("onRate3Dka = 0.0", "onRate3Dka = 10000000", 1)
+            .replacen("offRatekb = 50.0", "offRatekb = 0", 1);
+        fs::write(tmp.input(), input).unwrap();
+        tmp
+    }
+
     #[test]
     fn compartment_reflects_an_interior_join_before_testing_the_third_partner() {
-        let tmp = competing_groups();
-        tmp.replace(
-            "short.inp",
-            "compartmentSiteRho = 0.02",
-            "compartmentSiteRho = 0.09",
-        );
-        tmp.replace("short.inp", "onRate3Dka = 0.0", "onRate3Dka = 10000000");
-        tmp.replace("short.inp", "offRatekb = 50.0", "offRatekb = 0");
+        let tmp = entry_with_competition();
         let model = Model::load(tmp.input()).unwrap();
         let mut sim =
             Simulation::with_coordinates(&model, 1, Path::new(DIR).join("inner_join.txt")).unwrap();
