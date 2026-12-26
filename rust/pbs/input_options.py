@@ -105,8 +105,9 @@ def exercise(case, table):
 
 keys = "timeWrite trajWrite restartWrite checkPoint transitionWrite implicitLipidsParams".split()
 files = "copy_numbers_time.dat trajectory.xyz transition_matrix_time.dat".split()
-with (root / "options.tsv").open("w") as out:
-    writer = csv.writer(out, delimiter="\t", lineterminator="\n")
-    writer.writerow(["case", "solver", "exit", *keys, *files])
-    for case in ("defaults", "aligned", "sphere", "transit", "metadata", "pair", "free", "overlap"):
-        exercise(case, writer)
+if __name__ == "__main__":
+    with (root / "options.tsv").open("w") as out:
+        writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+        writer.writerow(["case", "solver", "exit", *keys, *files])
+        for case in ("defaults", "aligned", "sphere", "transit", "metadata", "pair", "free", "overlap"):
+            exercise(case, writer)
