@@ -397,3 +397,109 @@ fn point_population_edits_share_the_archive_with_contact_and_release_rules() {
         }
     }
 }
+
+#[test]
+fn inclusive_mpi_cut_preserves_the_declared_period_and_default_serial_prefix() {
+    let dir = Temp::case("unimolecular_reverse");
+    let raw = include_str!("fixtures/rng/108-short.inp")
+        .replace("nItr = 40", "nItr = 19")
+        .replace("checkPoint = 17", "checkPoint = -1");
+    fs::write(dir.input(), raw).unwrap();
+    run(
+        &dir,
+        &[
+            "-f",
+            "short.inp",
+            "-s",
+            "123",
+            "--export-cpp",
+            "--out",
+            "serial",
+        ],
+    );
+    run(
+        &dir,
+        &[
+            "-f",
+            "short.inp",
+            "-s",
+            "123",
+            "--export-cpp",
+            "--mpi-inclusive",
+            "--out",
+            "inclusive",
+        ],
+    );
+    let get = |file: &str| fs::read(dir.0.join(file)).unwrap();
+    let header = fs::read_to_string(dir.0.join("inclusive/restart.dat")).unwrap();
+    assert!(header.contains("numItr = 19\ncurrItr = 19\n"));
+    assert!(header.contains("checkPoint = 1\n"));
+    assert!(dir.0.join("inclusive/RESTARTS/restart17.dat").is_file());
+    assert_eq!(
+        get("serial/restart.dat"),
+        get("inclusive/RESTARTS/restart18.dat")
+    );
+    run(
+        &dir,
+        &[
+            "-f",
+            "short.inp",
+            "-r",
+            "serial/restart.rsdat",
+            "--mpi-inclusive",
+            "--out",
+            "next",
+        ],
+    );
+    run(
+        &dir,
+        &[
+            "-f",
+            "short.inp",
+            "-r",
+            "next/restart.rsdat",
+            "--mpi-inclusive",
+            "--out",
+            "final",
+        ],
+    );
+    run(
+        &dir,
+        &[
+            "-r",
+            "inclusive/restart.dat",
+            "--cpp-rng",
+            "inclusive/rng_state",
+            "--mpi-inclusive",
+            "--export-cpp",
+            "--out",
+            "archive",
+        ],
+    );
+    for file in ["next", "final"] {
+        assert_eq!(
+            get("inclusive/restart.rsdat"),
+            get(&format!("{file}/restart.rsdat"))
+        );
+    }
+    for file in ["final_coords.xyz", "rng_state"] {
+        assert_eq!(
+            get(&format!("archive/{file}")),
+            get(&format!("inclusive/{file}"))
+        );
+    }
+    for args in [
+        &["--until", "19"][..],
+        &["--mpi-inclusive", "--until", "20"][..],
+        &["-r", "next/restart.rsdat"][..],
+    ] {
+        let err = dir
+            .cmd()
+            .args(["-f", "short.inp", "--out", "blocked"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(!err.status.success(), "{args:?}");
+        assert!(!dir.0.join("blocked").exists());
+    }
+}

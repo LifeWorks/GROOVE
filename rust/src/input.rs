@@ -50,6 +50,8 @@ impl SerialAdd {
 #[derive(Debug)]
 pub struct Model {
     pub(crate) n: u64,
+    // The original MPI main includes nItr. This changes only the run horizon.
+    mpi_inclusive: bool,
     pub(crate) dt: f64,
     pub(crate) time_write: u64,
     pub(crate) traj_write: u64,
@@ -1453,6 +1455,9 @@ impl Model {
         } else {
             Self::load_with_additions(path, &additions[..files])?
         };
+        if self.mpi_inclusive {
+            writer = writer.with_mpi_endpoint();
+        }
         if self.independent_fibers && writer.has_axial_rule() {
             writer = writer.with_independent_fibers()?;
         }
@@ -1921,6 +1926,7 @@ impl Model {
     ) -> Self {
         Self {
             n,
+            mpi_inclusive: base.mpi_inclusive,
             dt: base.dt,
             size: base.size,
             radius: base.radius,
@@ -2403,6 +2409,7 @@ impl Model {
         }
         Ok(Self {
             n,
+            mpi_inclusive: false,
             dt,
             time_write,
             traj_write,
@@ -2767,9 +2774,26 @@ impl Model {
         self.rules.pair.is_some() || self.uses_assembly() || self.uses_implicit_surface()
     }
 
-    /// Iteration zero is the initial state, as in the C++ serial loop.
+    /// Use the original MPI loop's inclusive endpoint for this model and
+    /// all earlier edit stages. Output intervals and the checkpoint identity
+    /// still use the original declarations. No reaction or RNG rule changes.
+    pub fn with_mpi_endpoint(mut self) -> Self {
+        let mut stage = Some(&mut self);
+        while let Some(m) = stage {
+            m.mpi_inclusive = true;
+            stage = m.before_add.as_deref_mut();
+        }
+        self
+    }
+
+    /// The initial state is step zero. The default follows the C++ serial
+    /// loop. Use [Self::with_mpi_endpoint] to include the final MPI step.
     pub fn last_iteration(&self) -> u64 {
-        self.n - 1
+        if self.mpi_inclusive {
+            self.n
+        } else {
+            self.n - 1
+        }
     }
 }
 

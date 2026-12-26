@@ -34,6 +34,7 @@ nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DI
   --print-system-info  Write particle and complex reports alongside count tables
   --contacts NM   List nearby sites across components at the starting iteration and exit
   --until         Absolute final iteration, inclusive (default nItr - 1)
+  --mpi-inclusive Use the original MPI endpoint nItr, including on restart
   --out           New output directory (default DATA)
   -h, --help      Print help
 Experimental serial engine. Use PBS for large runs.";
@@ -89,6 +90,7 @@ pub fn run_with_workers(
     let mut cpp_free_counts = None;
     let mut out = None;
     let mut until = None;
+    let mut mpi_inclusive = false;
     let mut contacts = None;
     let mut serial_neighbors = false;
     let mut independent_fibers = false;
@@ -167,6 +169,7 @@ pub fn run_with_workers(
             "--contacts" if contacts.is_none() => {
                 contacts = Some(value()?.parse::<f64>().map_err(|_| "invalid site cutoff")?)
             }
+            "--mpi-inclusive" if !mpi_inclusive => mpi_inclusive = true,
             "--until" if until.is_none() => {
                 until = Some(value()?.parse::<u64>().map_err(|_| "invalid iteration")?)
             }
@@ -325,7 +328,12 @@ pub fn run_with_workers(
         return Err("serial placement requires -a with -r or --import-cpp".into());
     }
     if (inspect || check)
-        && (inspect && (check || serial_neighbors || independent_fibers || resolution.is_some())
+        && (inspect
+            && (check
+                || mpi_inclusive
+                || serial_neighbors
+                || independent_fibers
+                || resolution.is_some())
             || seed.is_some()
             || export
             || cpp.is_some()
@@ -392,6 +400,9 @@ pub fn run_with_workers(
     } else {
         load()?
     };
+    if mpi_inclusive {
+        model = model.with_mpi_endpoint();
+    }
     let interacting = model.rules.pair.is_some() || model.assembly.is_some();
     if resident && (interacting || model.implicit.is_some()) {
         return Err("--resident-motion requires independent particles or fixed links".into());
@@ -419,6 +430,9 @@ pub fn run_with_workers(
             // applying any remaining declarations. All ranks then use the
             // ordinary model for motion, checkpoints and subsequent imports.
             let mut source = load()?.with_rod_placement(mode)?;
+            if mpi_inclusive {
+                source = source.with_mpi_endpoint();
+            }
             source.force_events(force_assoc, force_dissoc);
             if serial_neighbors {
                 source = source.with_serial_neighbors()?;
@@ -472,7 +486,12 @@ pub fn run_with_workers(
     }
     let end = until.unwrap_or(model.last_iteration());
     if end > model.last_iteration() {
-        return Err("target iteration exceeds nItr - 1".into());
+        return Err(if mpi_inclusive {
+            "target iteration exceeds the inclusive MPI endpoint nItr"
+        } else {
+            "target iteration exceeds nItr - 1"
+        }
+        .into());
     }
     if links.is_some() && (cpp.is_some() || restart.is_some()) {
         return Err("--links is only for new runs".into());
