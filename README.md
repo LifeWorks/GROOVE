@@ -29,15 +29,21 @@
 
 Structure-Resolved Reaction-Diffusion Simulation Software by Johnson Lab, JHU
 
-### Experimental Rust port
+### Rust rewrite candidate
 
-Check [compatibility and release evidence](rust/COMPATIBILITY.md) before choosing a solver or restart format.
+The [Rust guide](rust/README.md) covers installation, serial simulation,
+native restarts and [C++ checkpoint exchange](rust/SERIAL_EXCHANGE.md).
+Use [Rayon](rust/rayon/README.md), [Open MPI](rust/mpi/README.md) or
+[hybrid execution](rust/hybrid/README.md) for parallel runs. The opt-in
+distributed mode has a separate random-stream and checkpoint contract.
+The [data tools](rust/DOWNSTREAM.md) merge rank tables, join restart
+segments and extract series for analysis.
 
-The [Rust guide](rust/README.md) covers the serial subset for independent particles, fixed rigid groups and reversible 3D, planar and mixed-dimensional point pairs, rigid multi-site assembly, spatial queries, offline tests, PBS jobs and restart formats. See the [migration plan](rust/PLAN.md) and [current handoff](rust/STATUS.md) before continuing development. The C++ builds below remain available for the full simulation feature set.
-
-The separate [Rust Open MPI runner](rust/mpi/README.md) supports independent particles, fixed groups, contact searches for interacting particles and native restart across different rank counts.
-
-The [Rust data reader](rust/DOWNSTREAM.md) combines rank tables, joins restart segments and extracts plot-ready series from count, histogram, XYZ and CIF files. The [local archive guide](rust/README.md#local-release-archives) covers offline builds with and without Open MPI.
+Read the [acceptance report](rust/FINAL_ACCEPTANCE_REPORT.md),
+[compatibility notes](rust/COMPATIBILITY.md) and
+[model-specific evidence](rust/FEATURE_PARITY_AUDIT.md) before choosing
+a runner. The candidate is available on `rust-rewrite`. The default
+branch, release and C++ commands below remain unchanged.
 
 ### Serial compartment restarts
 

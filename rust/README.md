@@ -2,17 +2,17 @@
 
 For the original MPI loop's final iteration, pass `--mpi-inclusive` on the initial run and on restart. The default last iteration on every runner is `nItr - 1`. The [MPI entry point guide](mpi/LEGACY_ENTRY.md) explains rank files and the [downstream guide](DOWNSTREAM.md#serial-checkpoint-fragments) covers serial fragment editing.
 
-Start with the [source audit](FEATURE_PARITY_AUDIT.md),
-[release checklist](REMAINING_WORK.md), [feature matrix](FEATURE_MATRIX.md) and
-[checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and
-known differences. The [complete P0–P11 index](reports/9ta/priorities.tsv) links tests to
-the actual solver and PBS jobs, including [the remaining differences](reports/9ta/README.md).
-The next [partial regression](reports/9ua/README.md) stopped at the audit.
-See the [original index](PRIORITIES.tsv) and [review](reports/9gc/README.md)
-for the limits of the 64-worker, hybrid and distributed comparisons. The [execution plan](PLAN.md#current-execution-order)
-keeps the serial build dependency-free. The [Rayon adapter](rayon/README.md)
-uses a private pool. The [hybrid runner](hybrid/README.md) combines the
-same pool with Open MPI 4. Use PBS for all parallel runs and measurements.
+Start with the [acceptance report](FINAL_ACCEPTANCE_REPORT.md),
+[source audit](FEATURE_PARITY_AUDIT.md), [compatibility notes](COMPATIBILITY.md)
+and [checkpoint versions](CHECKPOINT_MATRIX.md). The [frozen candidate](reports/9va/README.md)
+has an [input register](reports/9va/inputs.tsv), [P0–P11 index](reports/9va/priorities.tsv)
+and [parallel results](reports/9aca/README.md). For specific regressions,
+see the [verification guide](TESTING.md) and [issue ledger](ISSUE_RESOLUTION_AUDIT.md).
+
+Choose the [serial runner](#quick-start) for a dependency-free reference.
+The [Rayon adapter](rayon/README.md) uses a private thread pool.
+The [hybrid runner](hybrid/README.md) combines that pool with Open MPI 4.
+Use PBS for parallel runs and measurements on Kodiak.
 
 For supported point models in boxes and spheres, [distributed MPI](mpi/README.md#opt-in-distributed-point-runs)
 is a separate opt-in mode with independent random streams, rank-local
@@ -24,7 +24,7 @@ The [rigid spatial solver](reports/9iq/README.md) supports successive
 rate changes, [added soluble templates](mpi/README.md#adding-soluble-rigid-templates),
 [turnover of a selected rigid type](mpi/README.md#sources-and-removal-of-soluble-rigid-bodies),
 ordered worker proposals and cross-rank restarts on supported models.
-See the [two-node timings](reports/9is/README.md).
+See the [two-node timings](reports/9va/rigid/summary.tsv).
 For spatial point and rigid runs, `--rebalance-hierarchical N`
 [adapts cuts within each slab](mpi/README.md#conditional-cuts).
 The [512-particle test](reports/9iu/README.md) includes restoring
@@ -40,7 +40,8 @@ The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executab
 
 ## Local release archives
 
-See the [current package results](reports/9cv/README.md) and the earlier
+See the [candidate archive digests](reports/9aca/selected/packages.sha256),
+[package checks](reports/9aca/README.md) and the earlier
 [upgrade test](reports/8c938223ce1d/README.md). Compare the [five PBS queues](TESTING.md#queue-selection) and set Q to
 the least busy eligible one before each submission.
 

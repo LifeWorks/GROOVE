@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 · 候选全量结果复核
+
+分支 `rust-rewrite`，候选 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`。读取 [9va](reports/9va/README.md)、[9aca](reports/9aca/README.md)、[9acb](reports/9acb/README.md) 及 [GitHub 对账](reports/9abu/README.md)。执行 `python3 -B rust/reports/9aca/verify.py`、`python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite`。先读回 #101 的状态和评论，避免重复发表。未触发新的求解器修改。
+
 ## 2026-12-26 · 594 项归档、回放与 GitHub 对账
 
 分支 `rust-rewrite`。求解器 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`，归档 `a865a827`，专项证据 `4de6570f`。[9va](reports/9va/protocol.md) 已完成。先读 [交付条件](DEFINITION_OF_DONE.md)、[剩余工作](REMAINING_WORK.md)、[GitHub 台账](ISSUE_RESOLUTION_AUDIT.md)，执行 `python3 -B rust/tools/round_review.py 9va --ledger` 和 `python3 -B rust/tools/round_priorities.py 9va --check`。不要再次提交 594 项。374460 和 374461 均报告 35 个变化作业。核完 43 张差异表、26 个预定非零、P0–P11 和 #101 的条件及 GitHub 远端状态后再交付。后文为历史记录。

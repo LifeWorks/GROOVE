@@ -1,18 +1,22 @@
 # Rust compatibility and release evidence
 
-The Rust binaries are experimental. Keep the original NERDSS commands
-available for production runs. The reference revision is `8159fc9`.
-The two implementations can run side by side in separate output directories.
-To resume an interrupted migration, use the checkout's `rust/STATUS.md`
-and `rust/PLAN.md`.
+The candidate is on `rust-rewrite`. No default branch change or production
+release has been made. The [final evidence](reports/9va/README.md) uses
+Rust `7a1c86ea` and the original C++ reference `8159fc90`. Keep separate
+output directories. Check the [input register](reports/9va/inputs.tsv),
+[functional audit](FEATURE_PARITY_AUDIT.md) and
+[known upstream issues](ISSUE_RESOLUTION_AUDIT.md) for model-specific
+limits and intentional differences.
 
-The [13921dc regression](reports/9cv/README.md) covers 472 tests and
-41 table comparisons, the primary and secondary input suites, both
-offline packages and a two-node scaling run. [P7–P11](PLAN.md#distributed-mpi-acceptance-criteria)
-apply to a defined point-model scope. The distributed option uses
-statistical comparisons and sharded restart files. [Exchange profiling](reports/9cv/EXCHANGE.md)
-can be enabled for individual runs. Deterministic MPI
-continues to use the serial decision order.
+For a serial-order trajectory use serial, Rayon, deterministic MPI or
+the deterministic hybrid runner with the same input, seed and options.
+[Distributed execution](mpi/README.md) uses separate keyed streams,
+rank-local output and sharded checkpoints on supported point and rigid
+models. Use the [P7–P11 results](reports/9aca/README.md) to interpret
+the statistical comparisons, rank changes and scaling. Check
+[serial text exchange](SERIAL_EXCHANGE.md) and [original MPI entry
+points](mpi/LEGACY_ENTRY.md) before recovering historical output.
+The older comparisons below describe specific formats and revisions.
 
 The [PSF writer](src/topology.rs) now declares all three title rows.
 The original C++ writer declares two. In the [segment comparisons](reports/9cv/psf.tsv)

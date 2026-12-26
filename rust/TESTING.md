@@ -2,6 +2,37 @@
 
 Run commands from the repository root. The default suite needs Rust, the repository's sample inputs and the small reference text files under rust/tests/fixtures. It runs without GSL, Python, network access, a C++ build or retained PBS output.
 
+## Frozen 7a1c86ea candidate
+
+See the [registered plan and results](reports/9va/README.md),
+[distributed stage evidence](reports/9aca/README.md) and
+[serial measurements](reports/9abm/README.md). The links include the
+exact Git-only replay commands, original PBS commands and the required
+exit codes. Use the following lightweight checks from a clone with
+the candidate history.
+
+```bash
+python3 -B rust/reports/9va/inputs.py | diff -u rust/reports/9va/inputs.tsv -
+python3 -B rust/tools/round_review.py 9va --check
+python3 -B rust/tools/round_review.py 9va --ledger
+python3 -B rust/tools/round_priorities.py 9va --check
+python3 -B rust/reports/9aca/verify.py
+python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
+```
+
+The strict replay 374461 exits 1 with 43 changed tables in 35 slots.
+The [second review](reports/9acb/README.md) compares the explanations
+against original and observed data and must return zero. Retain all
+[26 nonzero results](reports/9va/nonzero.tsv), including the original
+P11 interval. Consult [the independent analysis](reports/9ww/README.md)
+before interpreting that result.
+
+Run the affected tests after changes and targeted regressions at module
+completion. Schedule another common round only after material changes
+across modules or a new acceptance milestone. Use [queue selection](#queue-selection)
+and keep job output under `target/pbs-logs/` and `target/pbs/`.
+Earlier candidate sections retain their original revisions and verdicts.
+
 ## Focused restart checks
 
 [9abg](reports/9abg/README.md) checks current serial fragments with `rust/pbs/restart_fragments.pbs` and the archived executable from 316507. [9abh](reports/9abh/README.md) covers the historical MPI endpoint with `rust/pbs/mpi_entry.pbs`, 348523 and the two rates in the 9ou archive. Set `REVISION` to the tested commit, `DRIVER` to the recorded driver and select a free queue before submission. For the standalone MPI endpoint test use `FOCUS=standalone,MODULE=1,CASE=inclusive_mpi_cut_preserves_the_declared_period_and_default_serial_prefix` with `rust/pbs/parity_focus.pbs`. The [MPI commands](mpi/LEGACY_ENTRY.md) show the paired file names and release scope.
@@ -3721,6 +3752,8 @@ qsub -q "$Q" -v LONG_JOB=316874.bcm11,BEFORE_JOB=316853.bcm11 rust/pbs/downstrea
 ```
 
 ## Issue 101 review
+
+For the final candidate use [P7–P11 on 7a1c86ea](reports/9aca/README.md) and the [Git-only checks](#frozen-7a1c86ea-candidate). The following is the earlier protocol and evidence.
 
 Use the [P7–P11 work list](PLAN.md#issue-101-work-list) and the
 [9cu job list](reports/9cu/jobs.tsv). These commands recheck the

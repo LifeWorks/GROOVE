@@ -8,6 +8,17 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+**Candidate evidence on December 26.** [9va](reports/9va/README.md)
+accounts for 594 completed slots, 26 planned nonzero results, nine
+separate initial failures and 43 changes in 35 slots. The [Git-only
+check](reports/9acb/README.md) reproduced each explanation on 374486.
+[374483](reports/9aca/README.md) verified P0–P11 at `7a1c86ea`,
+including the P7–P11 checklist, kinetics, recovery, two-node timings
+and the original statistical exception. Preserve 374480 and the
+pre-registered #396 deltas under #572. Record the five stage decisions
+in #101 and finish the branch handoff. The entries below are chronological
+evidence and do not schedule another common run.
+
 All 594 [9va](reports/9va/plan.tsv) producers at `7a1c86ea` have their registered exit status. Capture 374460 and replay 374461 both exit 1, preserving 43 changed tables in 35 slots. The [P0–P11 index](reports/9va/priorities.tsv) lists 359 assignments. [9abv](reports/9abv/README.md), [9abw](reports/9abw/README.md), [9abx](reports/9abx/README.md) and [9aby](reports/9aby/README.md) isolate PC1 recovery, owner decisions, transition sections and rate histories. Complete the disposition of each changed table and nonzero exit, reconcile the [issue ledger](ISSUE_RESOLUTION_AUDIT.md) against GitHub and verify #101 before release. Keep #98 and #102 deferred. The subsequent paragraphs are historical checkpoints.
 
 The [9va ledger](reports/9va/receipts.tsv) has 468 submissions and 459 completed as of this checkpoint. Keep all 594 original slots. The [slab and GUI driver corrections](reports/9abr/README.md) preserve the actual solver, failed attempts and historical hashes. Reconcile #101 and the remaining issues after the frozen review.
@@ -1199,6 +1210,10 @@ efficiency, communication cost and load imbalance. Publish the evidence
 alongside exact deterministic regressions on the same revision.
 
 ### Issue 101 work list
+
+The [same-solver checklist](reports/9aca/README.md) and
+[full job index](reports/9va/priorities.tsv) supersede the planning
+status below. The table retains the 2026-12-22 baseline and exceptions.
 
 The [GitHub checklist](https://github.com/LifeWorks/GROOVE/issues/101)
 tracks five required stages in order. It was open with all five boxes
