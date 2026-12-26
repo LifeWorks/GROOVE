@@ -70,7 +70,6 @@ struct Sample {
 #[derive(Clone, Copy, PartialEq)]
 enum Schema {
     Fixed,
-    Compartment,
     Single,
     Mixed,
     Separate,
@@ -82,9 +81,6 @@ impl Schema {
     fn read(header: &str) -> Result<Self> {
         if header == EVENTS {
             return Ok(Self::Fixed);
-        }
-        if header.strip_prefix(EVENTS) == Some("\tpassages\ttransfers") {
-            return Ok(Self::Compartment);
         }
         match header
             .strip_prefix(EVENTS)
@@ -133,7 +129,7 @@ impl EditKinds {
         births: &mut Option<Vec<usize>>,
     ) -> Result<(&'a str, Self)> {
         let fields = match schema {
-            Schema::Fixed | Schema::Compartment => return Err("unexpected rigid edits".into()),
+            Schema::Fixed => return Err("unexpected rigid edits".into()),
             Schema::Single => 1,
             Schema::Mixed => 2,
             Schema::Separate => 4,
@@ -316,23 +312,27 @@ fn read_step(
     schema: Schema,
     births: &mut Option<Vec<usize>>,
     target: &mut Option<EditKinds>,
-    passages: &mut Passages,
+    passages: &mut Option<Passages>,
 ) -> Result<Option<(u64, Vec<Sample>)>> {
     let mut samples = vec![];
     let mut step = None;
     for file in files.iter_mut() {
         if let Some(row) = file.next()? {
+            // Passage information follows any population columns. Read
+            // both records before checking the remaining counters.
+            let row = match passages {
+                Some(wall) => wall.read(&row)?,
+                None => row.as_str(),
+            };
             let row = if let Some(delta) = edits.as_deref_mut() {
-                let (counters, kinds) = EditKinds::read(delta.read(&row)?, schema, births)?;
+                let (counters, kinds) = EditKinds::read(delta.read(row)?, schema, births)?;
                 if target.as_ref().is_some_and(|old| old != &kinds) {
                     return Err("inconsistent editable rigid type or site count".into());
                 }
                 *target = Some(kinds);
                 counters
-            } else if schema == Schema::Compartment {
-                passages.read(&row)?
             } else {
-                &row
+                row
             };
             let v = row
                 .split('\t')
@@ -486,14 +486,15 @@ pub(super) fn run(
     let mut common = None;
     for file in &mut events {
         let line = file.next()?.ok_or("missing rigid events header")?;
-        let schema = Schema::read(&line)?;
+        let base = line.strip_suffix("\tpassages\ttransfers");
+        let schema = (Schema::read(base.unwrap_or(&line))?, base.is_some());
         if common.replace(schema).is_some_and(|old| old != schema) {
             return Err("wrong rigid events header".into());
         }
     }
-    let schema = common.ok_or("missing rigid events")?;
-    let mut live = (!matches!(schema, Schema::Fixed | Schema::Compartment)).then(Live::default);
-    let mut passages = Passages::default();
+    let (schema, wall) = common.ok_or("missing rigid events")?;
+    let mut live = (schema != Schema::Fixed).then(Live::default);
+    let mut passages = wall.then(Passages::default);
     let mut target = None;
     let mut pending = poses
         .iter_mut()
@@ -615,8 +616,8 @@ pub(super) fn run(
                 log.labels.retain(|id, _| current.ids.contains(id));
             }
         }
-        if schema == Schema::Compartment {
-            passages.apply(previous.is_none(), &mut identity, changes.as_mut(), &frame)?;
+        if let Some(wall) = &mut passages {
+            wall.apply(previous.is_none(), &mut identity, changes.as_mut(), &frame)?;
         }
         if population != identity.len() as u64 {
             return Err("unexpected rigid population change".into());

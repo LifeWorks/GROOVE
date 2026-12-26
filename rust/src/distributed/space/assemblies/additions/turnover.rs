@@ -2,11 +2,62 @@
 //! Every rank obtains the same Poisson count. Exactly one rank places
 //! each new ID. The count and the poses survive any regional replay.
 use super::*;
-use crate::distributed::space::dynamics::{body_births, remove_body};
+use crate::distributed::space::dynamics::{body_births, removal_priority, remove_body};
 use crate::simulation::population::apply_delta;
 
 impl Assemblies<'_> {
-    fn retire_free(&mut self) -> Vec<u64> {
+    fn eligible(rules: &crate::reaction::Rules, piece: &Piece, kind: usize) -> bool {
+        let body = &piece.particles[0];
+        piece.edges.is_empty()
+            && body.kind == kind
+            && rules.body_sinks.get(&kind).is_none_or(|states| {
+                states
+                    .iter()
+                    .zip(&body.states)
+                    .all(|(expected, actual)| expected.is_none_or(|v| v == *actual))
+            })
+    }
+
+    // A target belongs to the entire model. Choose excess free IDs in a
+    // stable random order shared by all owners, before changing any shard.
+    fn excess<E: Exchange + ?Sized>(&self, team: &mut E) -> Result<BTreeSet<u64>> {
+        let mut retired = BTreeSet::new();
+        for &kind in &self.model.rules.target_sinks {
+            let mut local = Vec::new();
+            for piece in &self.local {
+                if Self::eligible(&self.model.rules, piece, kind) {
+                    put(&mut local, piece.id());
+                }
+            }
+            let mut pool = Vec::new();
+            for batch in team.gather(&local)? {
+                let mut ids = batch.as_slice();
+                while !ids.is_empty() {
+                    let id = take(&mut ids)?;
+                    pool.push((removal_priority(self.seed, self.step, id), id));
+                }
+            }
+            pool.sort_unstable();
+            let excess = pool.len().saturating_sub(self.model.templates[kind].copies);
+            retired.extend(pool.into_iter().take(excess).map(|(_, id)| id));
+        }
+        Ok(retired)
+    }
+
+    fn deficit<E: Exchange + ?Sized>(&self, team: &mut E, kind: usize) -> Result<u64> {
+        let local = self
+            .local
+            .iter()
+            .filter(|p| p.edges.is_empty() && p.particles[0].kind == kind)
+            .count() as u64;
+        let mut needed = self.model.templates[kind].copies as u64;
+        for count in team.gather(&local.to_le_bytes())? {
+            needed = needed.saturating_sub(take(&mut count.as_slice())?);
+        }
+        Ok(needed)
+    }
+
+    fn retire_free(&mut self, excess: &BTreeSet<u64>) -> Vec<u64> {
         let rules = &self.model.rules;
         if rules.removal.is_empty() {
             return Vec::new();
@@ -22,13 +73,13 @@ impl Assemblies<'_> {
             else {
                 return true;
             };
-            let matches = rules.body_sinks.get(&body.kind).is_none_or(|states| {
-                states
-                    .iter()
-                    .zip(&body.states)
-                    .all(|(expected, actual)| expected.is_none_or(|value| value == *actual))
-            });
-            if matches && remove_body(self.seed, self.step, part.id(), probability) {
+            let retire = if rules.target_sinks.contains(&body.kind) {
+                excess.contains(&part.id())
+            } else {
+                Self::eligible(rules, part, body.kind)
+                    && remove_body(self.seed, self.step, part.id(), probability)
+            };
+            if retire {
                 self.removed_ids.push(part.id());
                 retired[body.kind] += 1;
                 false
@@ -63,14 +114,19 @@ impl Assemblies<'_> {
     ) -> Result<(u64, u64)> {
         self.created_ids.clear();
         self.removed_ids.clear();
-        let removed = self.retire_free();
+        let excess = self.excess(team)?;
+        let removed = self.retire_free(&excess);
         let first = self.next_id;
         let mut end = first;
         let mut added = Vec::new();
         let mut local_counts = vec![0; self.model.templates.len()];
         self.source_counts.clear();
         for (order, &(pattern, mean)) in self.model.rules.sources.iter().enumerate() {
-            let count = body_births(self.seed, self.step, order, mean);
+            let count = if self.model.rules.target_sources.contains(&pattern.kind) {
+                self.deficit(team, pattern.kind)?
+            } else {
+                body_births(self.seed, self.step, order, mean)
+            };
             self.source_counts.push(count);
             if count == 0 {
                 continue;

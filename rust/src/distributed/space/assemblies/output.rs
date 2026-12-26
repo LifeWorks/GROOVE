@@ -115,15 +115,15 @@ impl Assemblies<'_> {
                 .collect::<Vec<_>>()
                 .join(",")
         });
-        let compartment_header = format!("{EVENTS}\tpassages\ttransfers");
-        let event_header = if passages.is_some() {
-            &compartment_header
-        } else if edited.is_some() {
-            &variable
+        let mut event_header = if edited.is_some() {
+            variable
         } else {
-            EVENTS
+            EVENTS.to_string()
         };
-        let mut events = open("events", event_header).map_err(error)?;
+        if passages.is_some() {
+            event_header.push_str("\tpassages\ttransfers");
+        }
+        let mut events = open("events", &event_header).map_err(error)?;
         let mut traffic=open("traffic","step\trounds\tmessages\tbytes\tflags\tcommunication_ns\tstep_ns\tbefore\tafter\tpartition_ns").map_err(error)?;
         let mut profile=profile_exchange.then(||open("exchange","step\talltoall_calls\tallgather_calls\tidle_routes\tpack_ns\tpost_ns\twait_ns\tunpack_ns")).transpose().map_err(error)?;
         let mut output =

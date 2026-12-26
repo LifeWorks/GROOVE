@@ -85,6 +85,10 @@ pub(super) fn body_births(seed: u32, step: u64, order: usize, mean: f64) -> u64 
     Rng::poisson_with(mean, || source.uniform()) as u64
 }
 
+pub(super) fn removal_priority(seed: u32, step: u64, id: u64) -> u64 {
+    Stream::new(seed, step, id, 0, 0x73696e6b).word()
+}
+
 pub(super) fn remove_body(seed: u32, step: u64, id: u64, probability: f64) -> bool {
     Stream::new(seed, step, id, 0, 0x73696e6b).uniform() < probability
 }
