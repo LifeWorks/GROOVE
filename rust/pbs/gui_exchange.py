@@ -30,14 +30,46 @@ def compare(a, b):
     return 'same' if a.read_bytes() == b.read_bytes() else 'diff'
 
 
-def native_delta(original, resumed):
+def clock_header(path):
+    with path.open('rb') as f:
+        header = [next(f).decode('ascii') for _ in range(10)]
+    fields = dict(line.strip().split(' = ', 1) for line in header if ' = ' in line)
+    return int(fields['currItr']), float(fields['currSimTime (s)']), float(fields['timestep'])
+
+
+def return_clock(folder, split):
+    # Reproduce the two C++ arithmetic segments exactly. A return at step
+    # ten need not have the same floating representation as a fresh run.
+    start, elapsed, dt = clock_header(folder/f'first-{split}/restart.dat')
+    stop, seconds, current = clock_header(folder/f'outgoing-{split}/RESTARTS/restart10.dat')
+    assert (start, stop) == (split, 10) and dt == current
+    assert elapsed == start * dt * 1e-6
+    assert seconds == (stop - start) * dt * 1e-6 + elapsed
+    if seconds != stop * dt * 1e-6:
+        return stop, seconds
+    return None
+
+
+def native_delta(original, resumed, clock=None):
     # Fields after the particle coordinates include site states, complex
     # clocks, transition records and the removal permutation.
     if not (original.exists() and resumed.exists()):
         return ['missing', '-', '-']
     a, b = [p.read_bytes().splitlines() for p in (original, resumed)]
+    if clock is not None:
+        assert b[0].split()[:2] == [b'NERDSS-RS', b'53']
+        writer, layout, step, seconds = b[1].split()
+        assert writer == a[1].split()[0] == b[2].split()[0]
+        assert [b'NERDSS-RS', layout] == a[0].split()[:2]
+        assert (int(step), float(seconds)) == clock
+        assert int(b[2].split()[1]) == clock[0]
+        print('Verified v53 origin', resumed.parent.parent.name, resumed.parent.name,
+              layout.decode(), *clock)
+        # Keep the actual byte comparison in the native column. Compare
+        # the enclosed records below under the original field rules.
+        b = [a[0], *b[2:]]
     if a == b:
-        return ['exact', 0, '0']
+        return ['time-origin' if clock is not None else 'exact', 0, '0']
     assert len(a) == len(b) and a[0].split()[:2] == b[0].split()[:2]
     left, right = a[1].split(), b[1].split()
     count = int(left[2])
@@ -80,7 +112,8 @@ def record(case, split, tag, status, reference, result, rng, native=True):
             values[i] = 'missing' if a is None or b is None else 'same' if a == b else 'diff'
         if native:
             values[4] = compare(reference/'restart.rsdat', result/'restart.rsdat')
-    details = native_delta(reference/'restart.rsdat', result/'restart.rsdat') if native and not status else ['-']*3
+    clock = return_clock(result.parent, split) if tag == 'back' and not status else None
+    details = native_delta(reference/'restart.rsdat', result/'restart.rsdat', clock) if native and not status else ['-']*3
     rows.append([case, split, tag, status, *values, *details])
     writer.writerow(rows[-1])
     output.flush()
