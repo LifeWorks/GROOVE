@@ -1,0 +1,5 @@
+# An axial binding site displaced from the center
+
+[369306](369306.log.txt) at [30386623](queue.tsv) passed the [lever-arm case](../../tests/fiber.rs) and all 14 fiber tests. Two centers at a distance of 2 nm are too close with a 0.25 nm positive A arm. With initial site separation 2.001 nm the bond brings the centers to 2.25 nm. A subsequent release after serial restore agrees with the direct snapshot and leaves at least 2 nm clearance.
+
+[369307](369307.log.txt) matched the [original displaced-site case](../9zj/reference.zip) in all five [paths](axial.tsv), including original paired and standalone imports and return to 316507. All 25 label and count rows, 24 ordered poses and 20 active generator comparisons match. Site and center are written separately. For a nonzero fixed offset the reader checks agreement within 32 machine epsilons scaled by the largest of one nm and the two x coordinates because the stock implementation translates each coordinate separately. A zero offset still requires exact equality. This allowance does not enter the trajectory comparison.

@@ -2701,8 +2701,7 @@ therefore keeps its normal dissociation law even with both switches.
 
 ## Reversible axial points
 
-Use two populated point types with one centered stateless site each in
-a reflecting WaterBox. Each template declares `isPromoter = true`,
+Use populated, single-site types in a reflecting WaterBox. A promoter site can be centered or have a fixed offset along x. Place the center with `-c`. For example, with an A offset of +0.25 nm and R centered, the centers at -1.25 and 1 nm put their sites 2 nm apart. See [9zn](reports/9zn/README.md). If the site has internal states, specify the required state on both sides of the binding declaration, for example `A(a~P) + R(r) <-> A(a~P!1).R(r!1)`. Each promoter template declares `isPromoter = true`,
 `D = [Dx,0,0]` with positive Dx and `Dr = [0,0,0]`. Random placement uses
 one line at y = z = 0. Explicit coordinates may place promoters on
 [separate parallel lines](tests/fixtures/fiber/parallel.txt). For each
@@ -2724,8 +2723,7 @@ distributed resume when supplied at launch. See the [track controls](reports/9fg
 scan treats a finite axial threshold above one as a certain proposal.
 A stored survivor must retain a valid probability.
 
-Specify a reversible rule with
-positive sigma, intrinsic onRate3Dka and nonnegative offRatekb. The axial
+For reversible binding, specify positive `sigma`, intrinsic `onRate3Dka` and nonnegative `offRatekb`. For permanent binding use `A(a) + R(r) -> A(a!1).R(r!1)` and omit the off rate. The permanent product has a distinct serial representation and no release draw. See the [original returns](reports/9zm/README.md). The axial
 rate is the intrinsic on-rate divided by area3Dto1D, defaulting to 4πσ².
 
 [One dimer](tests/fixtures/fiber/release.inp) and

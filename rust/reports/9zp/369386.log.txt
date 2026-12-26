@@ -1,0 +1,32 @@
+Testing c528b2fc6f265114224293538e5539f9d48dcc86
+Driver c528b2fc6f265114224293538e5539f9d48dcc86
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369386.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369386.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.25s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369386.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369386.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.04s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369386.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.21s
+forward identical restart.rsdat trajectory.xyz copy_numbers_time.dat final_coords.xyz
+forward one 10 2.0
+forward split 6 2.0
+forward rest 6 2.0
+state identical restart.rsdat trajectory.xyz copy_numbers_time.dat final_coords.xyz
+state one 10 2.0
+state split 6 2.0
+state rest 6 2.0
+arm identical restart.rsdat trajectory.xyz copy_numbers_time.dat final_coords.xyz
+arm one 10 2.25
+arm split 6 2.25
+arm rest 6 2.25
+exit=0

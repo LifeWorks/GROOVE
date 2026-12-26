@@ -618,6 +618,10 @@ independent lines with axial pair rules. The distributed owner checks
 both fixed coordinates for axial partners. A soluble point can bind on
 another line after release. A bound pair keeps both transverse coordinates.
 Distributed release leaves the points at contact.
+[One-way bonds, explicit state guards and fixed x offsets](../reports/9zp/README.md)
+use the same point inputs. Ownership follows the center. An axial offset
+is read from the template on every owner, including after a rank change.
+The particle table reports centers. Use the template offsets for sites.
 The [axial comparison](../reports/9fh/README.md) passed all 28
 intervals for free and bound motion and reaction counts with 32,768
 seeds per model. The [sparse trajectory checks](../reports/9fi/README.md)
