@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N groove-returns
+#PBS -l select=1:ncpus=4:mem=7gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+solver=7a1c86ea24b90a72f7442249af3c839e76d18c6e
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Observer $rev"
+echo "C++ branch solver $solver"
+hostname
+g++ --version | head -1
+gsl-config --version
+git archive "$solver" src include EXEs Makefile | tar -xf - -C "$run/source"
+git archive "$rev" rust/pbs/restart_issues.{py,pbs} | tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+make -j4 serial CFLAGS="-O0 -ffp-contract=off" >"$run/build.log" 2>&1
+sha256sum bin/nerdss
+python3 -B -u rust/pbs/restart_issues.py "$run" "$root"
+sha256sum --quiet -c "$run/manifest.sha256"
