@@ -1,0 +1,44 @@
+job	test	file	rows	changed_rows	fields	issues	evidence	disposition
+373939	surface_workers	workers.tsv	95	95	files=95	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+373941	surface_workers_frames	workers.tsv	95	95	files=95	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+373943	gui_reactions_forms	frames.tsv	17	2	reordered=2	497 567	9abp/README.md	Both GUI sink trajectories now follow the original scheduled order.
+373944	domain_output	output.tsv	60	10	checksums=10	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373945	domain_output_events	output.tsv	72	12	checksums=12	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373946	domain_output_snapshots	output.tsv	96	12	checksums=12	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373946	domain_output_snapshots	snapshots.tsv	96	72	archives=72 files_sha256=72	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373947	domain_output_sparse	output.tsv	96	12	checksums=12	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373947	domain_output_sparse	snapshots.tsv	96	72	archives=72 files_sha256=72	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373948	domain_output_rotation	output.tsv	80	10	checksums=10	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373948	domain_output_rotation	snapshots.tsv	80	60	archives=60 files_sha256=60	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373949	domain_output_flat	output.tsv	80	10	checksums=10	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373949	domain_output_flat	snapshots.tsv	80	60	archives=60 files_sha256=60	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373950	domain_output_combined	output.tsv	48	6	checksums=6	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373950	domain_output_combined	snapshots.tsv	48	36	archives=36 files_sha256=36	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373951	domain_output_axial	output.tsv	32	4	checksums=4	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373951	domain_output_axial	snapshots.tsv	32	24	archives=24 files_sha256=24	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373952	domain_output_axial_bulk	output.tsv	32	4	checksums=4	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373952	domain_output_axial_bulk	snapshots.tsv	32	24	archives=24 files_sha256=24	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373953	domain_output_sphere	output.tsv	80	10	checksums=10	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373953	domain_output_sphere	snapshots.tsv	80	60	archives=60 files_sha256=60	522 566	9abp/README.md	Requested restart period 8 aligns to 6 for observations every three steps.
+373954	point_workers_plane	workers.tsv	704	64	files=64 full_sha256=64	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+373956	point_workers_axial	workers.tsv	1056	96	files=96 full_sha256=96	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+373958	point_workers_sphere	workers.tsv	704	64	files=64 full_sha256=64	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+373961	point_workers_offset	workers.tsv	704	64	files=64 full_sha256=64	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374012	point_workers_population_box	workers.tsv	632	272	files=272 full_sha256=272	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374014	point_workers_population_sphere	workers.tsv	632	272	files=272 full_sha256=272	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374020	point_workers_rigid_rates_catalytic_point	rate_workers.tsv	640	64	files=64 full_sha256=64	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374036	9hx_shared_box	workers.tsv	294	252	files=252 full_sha256=252	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374038	9hx_shared_sphere	workers.tsv	294	252	files=252 full_sha256=252	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374048	9ia_box	workers.tsv	832	832	files=832 full_sha256=832	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374050	9ia_sphere	workers.tsv	832	832	files=832 full_sha256=832	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374212	gui_exchange_forms	exchange.tsv	221	1	native=1 variation=1	458 569	9abr/README.md	The split release return preserves the original accumulated seconds in v53.
+374250	9oy_workers	rank_workers.tsv	308	308	files=308 tree=308	528	9abx/README.md	One additional transition_matrix_time.dat with both empty sections.
+374312	9sx_catalyst	catalyst.tsv	152	8	counts=8 labels=8 pose=8 switches=8	448 101	9abw/README.md	A free recovery can participate in the same owner contact decision at step 5.
+374316	9tf_catalyst	catalyst.tsv	352	24	counts=24 labels=24 pose=24 switches=18	448 101	9abw/README.md	A free recovery can participate in the same owner contact decision at step 5.
+374421	9rs_changes	exchange.tsv	640	5	live=5	448 570	9abv/README.md	Each recoverable P cut retains channel zero. All other fields are identical.
+374423	9ry_shared	exchange.tsv	640	5	live=5	448 570	9abv/README.md	Each recoverable P cut retains channel zero. All other fields are identical.
+374425	9sf_after	edits.tsv	1024	20	histories=20	448 570	9abv/README.md	Each recoverable P cut retains channel zero. All other fields are identical.
+374440	9ug_one	stages.tsv	432	72	native=72 text=72	448 571	9aby/README.md	Preserve the B-C encounter and the schedule that supplied its original channel.
+374442	9ug_zero	stages.tsv	432	48	native=48 text=48	448 571	9aby/README.md	Preserve the B-C encounter and the schedule that supplied its original channel.
+374444	9ug_back	stages.tsv	432	36	native=36 text=36	448 571	9aby/README.md	Preserve the B-C encounter and the schedule that supplied its original channel.
+374458	9sr_witness	exchange.tsv	640	5	live=5	448 570	9abv/README.md	Each recoverable P cut retains channel zero. All other fields are identical.

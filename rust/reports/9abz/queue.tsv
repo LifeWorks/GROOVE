@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+374477	tables	capybara	rust/pbs/review_candidate_tables.pbs	REVISION=30f3c4791d120d21b363114ff4762dddc885d424

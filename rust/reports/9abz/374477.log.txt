@@ -1,0 +1,26 @@
+Review 30f3c4791d120d21b363114ff4762dddc885d424
+n049
+Python 3.9.25
+11 observers, 48 frozen comparisons, 676 outputs and 2 ordered sink traces verified
+400 matching unambiguous cuts, 240 PS1 refusals, 5 PC1 changes per route, 2 exact prefixes
+9sx 152 rows with 8 changed segments and 8 switch counts
+9tf 352 rows with 24 changed segments and 18 switch counts
+373939 surface_workers 95 95 3043 855
+373941 surface_workers_frames 95 95 4142 855
+373954 point_workers_plane 704 64 1152 192
+373956 point_workers_axial 1056 96 1728 288
+373958 point_workers_sphere 704 64 1216 192
+373961 point_workers_offset 704 64 1152 192
+374012 point_workers_population_box 632 272 4896 608
+374014 point_workers_population_sphere 632 272 4896 608
+374020 point_workers_rigid_rates_catalytic_point 640 64 912 64
+374036 9hx_shared_box 294 252 7392 2184
+374038 9hx_shared_sphere 294 252 7392 2184
+374048 9ia_box 832 832 16128 3072
+374050 9ia_sphere 832 832 16128 3072
+374250 9oy_workers 308 308 4312 1528
+one 72 changed pairs out of 432
+zero 48 changed pairs out of 432
+back 36 changed pairs out of 432
+594 scheduled outcomes, 26 planned nonzero, 9 earlier attempts, 43 changed tables in 35 jobs
+exit=0
