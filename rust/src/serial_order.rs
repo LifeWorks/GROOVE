@@ -92,7 +92,7 @@ pub(crate) fn order_sites(
     // interface list determines which contact gets the first draw.
     // Within that site parse_input sorts rxnPartners by absolute site
     // index. A release reorders only the outer free list here.
-    contacts.sort_by_key(|c| {
+    contacts.sort_by_cached_key(|c| {
         let key = |end: crate::Endpoint| {
             let i = crate::turnover::point_slot(particles, end.particle).expect("live site");
             let [x, y, z] = cell(particles[i].center, size, dims);
@@ -148,7 +148,7 @@ pub(crate) fn order_points(
             (0..3).all(|i| (a[i] - b[i]).abs() <= 1)
         });
     }
-    contacts.sort_by_key(|c| {
+    contacts.sort_by_cached_key(|c| {
         let a = index(c.a);
         let b = index(c.b);
         let (([z, y, x], i), ([v, u, t], j)) = if a < b { (a, b) } else { (b, a) };

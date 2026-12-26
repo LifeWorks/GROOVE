@@ -19,9 +19,11 @@ parent=$PWD/target/pbs/373062.bcm11
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev"
 hostname
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests} \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' |tar -xf - -C "$run/source"
 cp -r "$parent/inputs" "$run/"
 cd "$run"
+cargo test --manifest-path source/Cargo.toml --locked --offline --lib -j4 -- spatial:: serial_order:: workers::
 # Inclusive monotonic times concentrate on coarse step phases. Nested
 # durations must not be summed. Instrument only the disposable source tree.
 python3 -B - <<'PY'
@@ -31,7 +33,7 @@ phases = {
     "binding": "move_pairs candidates sweep conflicts release_groups",
     "assembly": "propagate_sites release_sites find_candidates bind_sites resolve_overlaps overlap_except",
     "assembly/cluster": "sweep_clusters sweep_plane",
-    "spatial": "visit_region assembly_region nearby_region",
+    "spatial": "collect_region assembly_region nearby_region",
 }
 timer = """
         struct Phase(std::time::Instant);

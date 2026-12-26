@@ -115,7 +115,9 @@ fn probe<I: Iterator<Item = Point>>(
         for j in y - 1..=y + 1 {
             for k in z - 1..=z + 1 {
                 for other in earlier([i, j, k]) {
-                    if point.owner == other.owner {
+                    if point.owner == other.owner
+                        || (0..3).any(|d| (point.position[d] - other.position[d]).abs() > radius)
+                    {
                         continue;
                     }
                     let r = distance(point.position, other.position);
@@ -135,6 +137,62 @@ fn probe<I: Iterator<Item = Point>>(
     true
 }
 
+// A compact index for repeated neighbor queries. Each bucket stores a
+// chain of input indices in increasing order. Several lattice cells can
+// share a bucket, so only matching cell coordinates count as neighbors.
+// The streaming implementation above remains useful for early exits.
+struct CellList {
+    keys: Vec<[i64; 3]>,
+    heads: Vec<usize>,
+    next: Vec<usize>,
+}
+
+impl CellList {
+    fn new(points: &[Point], width: f64) -> Self {
+        let n = points.len();
+        let mut cells = Self {
+            keys: points
+                .iter()
+                .map(|p| cell_index(p.position, width))
+                .collect(),
+            heads: vec![n; (4 * n).next_power_of_two()],
+            next: vec![n; n],
+        };
+        for i in (0..n).rev() {
+            let bucket = cells.bucket(cells.keys[i]);
+            cells.next[i] = std::mem::replace(&mut cells.heads[bucket], i);
+        }
+        cells
+    }
+
+    fn bucket(&self, [x, y, z]: [i64; 3]) -> usize {
+        // Odd lattice strides spread rows and planes across a power-of-two table.
+        let offset = (x as usize)
+            .wrapping_add((y as usize).wrapping_mul(19_349_663))
+            .wrapping_add((z as usize).wrapping_mul(83_492_791));
+        offset & (self.heads.len() - 1)
+    }
+
+    fn earlier<'a>(
+        &'a self,
+        key: [i64; 3],
+        points: &'a [Point],
+        end: usize,
+    ) -> impl Iterator<Item = Point> + 'a {
+        let mut at = self.heads[self.bucket(key)];
+        std::iter::from_fn(move || {
+            while at < end {
+                let j = at;
+                at = self.next[j];
+                if self.keys[j] == key {
+                    return Some(points[j]);
+                }
+            }
+            None
+        })
+    }
+}
+
 pub(crate) fn collect_region(
     points: impl Iterator<Item = Point>,
     radius: f64,
@@ -143,16 +201,6 @@ pub(crate) fn collect_region(
     workers: Option<&dyn crate::workers::Workers>,
     accept: impl Fn(Contact) -> bool + Sync,
 ) -> Result<Vec<Contact>> {
-    let Some(pool) = workers else {
-        let mut hits = Vec::new();
-        visit_region(points, radius, prefix, region, |hit| {
-            if accept(hit) {
-                hits.push(hit);
-            }
-            true
-        })?;
-        return Ok(hits);
-    };
     if !radius.is_finite() || radius <= 0. {
         return Err("site cutoff must be positive and finite".into());
     }
@@ -163,43 +211,38 @@ pub(crate) fn collect_region(
     if points.is_empty() {
         return Ok(Vec::new());
     }
-    let mut cells: HashMap<_, Vec<usize>> = HashMap::new();
-    for (i, p) in points.iter().enumerate() {
-        cells
-            .entry(cell_index(p.position, width))
-            .or_default()
-            .push(i);
-    }
+    let cells = CellList::new(&points, width);
+    let scan = |begin: usize, end: usize, hits: &mut Vec<Contact>| {
+        for i in begin..end {
+            let p = points[i];
+            if p.key.particle.0 < prefix || region.is_some_and(|r| !r.owns(p.position[0])) {
+                continue;
+            }
+            probe(
+                p,
+                cells.keys[i],
+                radius,
+                |key| cells.earlier(key, &points, i),
+                &mut |hit| {
+                    if accept(hit) {
+                        hits.push(hit);
+                    }
+                    true
+                },
+            );
+        }
+    };
+    let Some(pool) = workers else {
+        let mut hits = Vec::new();
+        scan(0, points.len(), &mut hits);
+        return Ok(hits);
+    };
     let size = points.len().div_ceil(pool.width().max(1));
     let mut buffers = vec![Vec::new(); points.len().div_ceil(size)];
     crate::workers::chunks(pool, &mut buffers, |start, buffers| {
         for (chunk, hits) in buffers.iter_mut().enumerate() {
             let begin = (start + chunk) * size;
-            for i in begin..(begin + size).min(points.len()) {
-                let p = points[i];
-                if p.key.particle.0 < prefix || region.is_some_and(|r| !r.owns(p.position[0])) {
-                    continue;
-                }
-                probe(
-                    p,
-                    cell_index(p.position, width),
-                    radius,
-                    |key| {
-                        cells
-                            .get(&key)
-                            .into_iter()
-                            .flatten()
-                            .take_while(move |&&j| j < i)
-                            .map(|&j| points[j])
-                    },
-                    &mut |hit| {
-                        if accept(hit) {
-                            hits.push(hit);
-                        }
-                        true
-                    },
-                );
-            }
+            scan(begin, (begin + size).min(points.len()), hits);
         }
         Ok(())
     })?;
@@ -380,6 +423,13 @@ mod tests {
             collect_region(input.iter().copied(), radius, 0, None, pool, |_| true).unwrap()
         };
         let serial = ordered(None);
+        let mut streamed = vec![];
+        visit(input.iter().copied(), radius, |c| {
+            streamed.push(c);
+            true
+        })
+        .unwrap();
+        assert_eq!(serial, streamed);
         for width in [1, 3, 64] {
             assert_eq!(serial, ordered(Some(&crate::workers::Reverse(width))));
         }
@@ -422,6 +472,32 @@ mod tests {
             assert_eq!(contacts, expected);
         }
     }
+    #[test]
+    fn shared_buckets_keep_lattice_order_and_prefix_filter() {
+        let data = points(vec![
+            [0., 0., 0.],
+            [-0.25, 0., 0.],
+            [64., 0., 0.],
+            [0.5, 0., 0.],
+            [64.25, 0., 0.],
+            [0.25, 0., 0.],
+        ]);
+        let list = CellList::new(&data, cell_width(1.));
+        assert_eq!(list.bucket(list.keys[0]), list.bucket(list.keys[2]));
+        let mut expected = vec![];
+        visit_after(data.iter().copied(), 1., 2, |c| {
+            expected.push(c);
+            true
+        })
+        .unwrap();
+        assert_eq!(expected.len(), 6);
+        let query = |workers: Option<&dyn crate::workers::Workers>| {
+            collect_region(data.iter().copied(), 1., 2, None, workers, |_| true).unwrap()
+        };
+        assert_eq!(query(None), expected);
+        assert_eq!(query(Some(&crate::workers::Reverse(3))), expected);
+    }
+
     #[test]
     fn grid_agrees_with_all_pairs() {
         let mut rng = Rng::new(7);
