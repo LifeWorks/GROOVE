@@ -48,10 +48,12 @@ def verify(folder, writer):
         observed = merge("observables", *[dest / f"DATA/observables_time_{r}.dat" for r in range(n)])
         print(label, observed)
         keys, *rows = csv.reader(observed)
-        assert len(rows) == stop - max(1, start) + 1
-        for step, row in enumerate(rows, max(1, start)):
+        # The unedited single label has an explicit zero header sample.
+        # Its live baseline first appears at the next scheduled step.
+        assert len(rows) == stop - start + 1
+        for step, row in enumerate(rows, start):
             assert abs(float(row[0]) / 3e-7 - step) < 1e-6
-            expected = {"prior": 2}
+            expected = {"prior": 2 if step else 0}
             if edits:
                 expected.update(returning=2, changed=2 * int(edits == active and step > 1))
             assert len(keys) == len(row) == len(expected) + 1
