@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+367367	rank	capybara	rust/pbs/domain_grouped.pbs	REVISION=6345d5b3b6efab090548a86395315a4ad2466fb3,DRIVER=878a7ea641360f8c4ba05624a1a5345443118d3f

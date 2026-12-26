@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+367368	rank	maggard	n100	192	select=1:ncpus=4:mpiprocs=4:mem=8gb

@@ -1,0 +1,4 @@
+start reactions
+A(x~U,y~U) -> A(x~P,y~U)
+rate=1e10
+end reactions

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+367368	rank	maggard	rust/pbs/domain_grouped.pbs	REVISION=c3e8bb0dc9363247793fcce6fdc2ba51df6c7e2f,DRIVER=878a7ea641360f8c4ba05624a1a5345443118d3f

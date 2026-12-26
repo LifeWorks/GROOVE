@@ -1,0 +1,8 @@
+start reactions
+A(x~U,y~U) -> A(x~P,y~U)
+rate=0
+observeLabel=changed
+A(x~P) -> A(x~U)
+rate=0
+observeLabel=returning
+end reactions
