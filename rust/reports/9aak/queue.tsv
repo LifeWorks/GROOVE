@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+370289	globe	capybara	rust/pbs/surface_replay.pbs	REVISION=2bbb76f6b5053d01ebab8719df7ce9b7db6d4940,SURFACE_SET=actions,CASES=globe

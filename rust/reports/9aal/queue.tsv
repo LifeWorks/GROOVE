@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+370328	reader	capybara	rust/pbs/parity_focus.pbs	REVISION=b836984f546d7b73cb36ee5bb3bc259595f5d96d,FOCUS=coupled,CASE=implicit::free_lipid_changes_keep_the_catalyst_mobile_and_the_xyz_layout_unbound
+370334	serial	craven	rust/pbs/serial_ci.pbs	REVISION=b836984f546d7b73cb36ee5bb3bc259595f5d96d
