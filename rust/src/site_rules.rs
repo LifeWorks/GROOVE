@@ -204,6 +204,12 @@ fn parse_geometry(fields: &mut Fields) -> Result<(AssociationAngles, f64, f64)> 
     Ok((angles, radius, surface_length))
 }
 
+// Special surface layouts validate their inactive fallback separately.
+enum RateTable {
+    Bulk,
+    Surface { allow_fallback: bool },
+}
+
 impl Product {
     fn compile(
         row: Reaction,
@@ -298,7 +304,7 @@ impl Product {
         // wider bodies. Surface layouts still require their own geometry.
         let inherited = if !at_center
             && (!local || wide)
-            && (conditional || local && kinds == [2, 2])
+            && (!local || conditional || kinds == [2, 2])
             && fields.keys().all(|k| {
                 matches!(
                     k.as_str(),
@@ -526,7 +532,7 @@ impl Product {
         })
     }
 
-    fn merge(&mut self, mut next: Product, reverse: bool, allow_fallback: bool) -> Result<()> {
+    fn merge(&mut self, mut next: Product, reverse: bool, table: RateTable) -> Result<()> {
         let mut rate = next.rates.pop().unwrap();
         if reverse {
             rate.required.reverse();
@@ -550,7 +556,13 @@ impl Product {
             || (self.off > 0. && (self.off - next.off).abs() / self.off <= 0.01);
         // The serial product keeps the first geometry. A final zero-rate
         // default can never select an orientation of its own.
-        let fallback = allow_fallback && rate.on == 0. && rate.unconditional();
+        let fallback = matches!(
+            table,
+            RateTable::Surface {
+                allow_fallback: true
+            }
+        ) && rate.on == 0.
+            && rate.unconditional();
         let inactive_adapter = fallback
             && self.kinds == [1, 2]
             && self.rates.len() == 1
@@ -581,7 +593,10 @@ impl Product {
             let duplicate =
                 prev.required == rate.required || (symmetric && prev.required.each_ref() == [b, a]);
             if duplicate
-                || (!fallback && overlap && (prev.on != rate.on || prev.close != rate.close))
+                || (matches!(table, RateTable::Surface { .. })
+                    && !fallback
+                    && overlap
+                    && (prev.on != rate.on || prev.close != rate.close))
             {
                 return Err("ambiguous site conditions".into());
             }
@@ -641,15 +656,10 @@ impl Product {
         if ordered != key {
             occupied.reverse();
         }
-        self.rates.iter().find_map(|rate| {
-            let matches = |i: usize, side: usize| {
-                let c = &rate.required[i];
-                c.state_matches(sim, ordered[side]) && occupied[side] & c.checked == c.occupied
-            };
-            ((matches(0, 0) && matches(1, 1))
-                || (self.symmetric() && matches(0, 1) && matches(1, 0)))
-            .then_some(rate.on)
+        self.select_rate(|c, side| {
+            c.state_matches(sim, ordered[side]) && occupied[side] & c.checked == c.occupied
         })
+        .map(|rate| rate.on)
     }
 
     pub fn base_rate(&self) -> f64 {
@@ -663,14 +673,22 @@ impl Product {
         self.sites[0] == self.sites[1] && self.kinds[0] == self.kinds[1]
     }
 
+    // find_which_reaction tries the opposite orientation only when no
+    // row matched in the original order. Prefer the most ancillary sites,
+    // retaining the first declaration for a tie. Keep wire order unchanged.
+    fn select_rate(&self, matches: impl Fn(&Condition, usize) -> bool) -> Option<&Rate> {
+        let select = |first: usize| {
+            self.rates
+                .iter()
+                .filter(|r| matches(&r.required[0], first) && matches(&r.required[1], 1 - first))
+                .min_by_key(|r| std::cmp::Reverse(r.site_order[0].len() + r.site_order[1].len()))
+        };
+        select(0).or_else(|| if self.symmetric() { select(1) } else { None })
+    }
+
     pub fn rate(&self, sim: &Simulation<'_>, key: Key) -> Option<&Rate> {
-        let [a, b] = self.order(sim, key);
-        let symmetric = self.symmetric();
-        self.rates.iter().find(|r| {
-            let [x, y] = &r.required;
-            (x.matches(sim, a) && y.matches(sim, b))
-                || (symmetric && x.matches(sim, b) && y.matches(sim, a))
-        })
+        let ordered = self.order(sim, key);
+        self.select_rate(|c, side| c.matches(sim, ordered[side]))
     }
     fn matches_states(
         &self,
@@ -861,7 +879,13 @@ impl Assembly {
                 }
                 let reverse = prior.sites != p.sites;
                 prior
-                    .merge(p, reverse, fallback)
+                    .merge(
+                        p,
+                        reverse,
+                        RateTable::Surface {
+                            allow_fallback: fallback,
+                        },
+                    )
                     .map_err(|e| format!("reaction line {line}: {e}"))?;
             } else {
                 products.push(p);
@@ -1458,7 +1482,7 @@ impl Assembly {
                 .find(|p| p.matches_states(product.kinds, product.sites, product.states))
             {
                 let reverse = p.sites != product.sites || p.kinds != product.kinds;
-                p.merge(product, reverse, false)?;
+                p.merge(product, reverse, RateTable::Bulk)?;
             } else {
                 products.push(product);
             }

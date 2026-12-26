@@ -265,6 +265,45 @@ fn compact_conditions() -> String {
 }
 
 #[test]
+fn specific_contact_beats_default_before_and_after_a_rate_edit() {
+    let tmp = case(true, false, "0");
+    let specific = "A(c,x) + A(q,y) <-> A(c!1,x).A(q!1,y)";
+    let text = fs::read_to_string(tmp.input())
+        .unwrap()
+        .replace("offRatekb = 0", "offRatekb = 1e9")
+        .replace(
+            "end reactions",
+            &format!("{specific}\n    onRate3Dka = 1e7\n    offRatekb = 1e9\nend reactions"),
+        );
+    fs::write(tmp.input(), &text).unwrap();
+    let base = load(&tmp, &[]);
+    let mut sim = Simulation::with_coordinates(&base, 17, COORDS).unwrap();
+    let cut = tmp.0.join("cut");
+    sim.run_to_with_cpp(1, &cut).unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let stop = rate(&tmp, "off", specific, "0", "1e9");
+    let edited = load(&tmp, &[&stop]);
+    let mut native = Simulation::restore(&edited, cut.join("restart.rsdat")).unwrap();
+    let mut imported =
+        Simulation::import_cpp_with_rng(&edited, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    for _ in 2..=3 {
+        sim.step().unwrap();
+        native.step().unwrap();
+        imported.step().unwrap();
+        assert_eq!(native.links().count(), 0);
+        assert!(native.snapshot() == imported.snapshot());
+    }
+    assert_eq!(sim.links().count(), 1);
+
+    // Exact duplicates still do not define two separate rate channels.
+    fs::write(tmp.input(), text.replace(specific, CONTACT)).unwrap();
+    assert!(Model::load(tmp.input())
+        .unwrap_err()
+        .contains("ambiguous site conditions"));
+}
+
+#[test]
 fn rate_only_conditions_share_the_product_across_partner_order_and_edits() {
     for wide in [false, true] {
         let full = competing(wide);
