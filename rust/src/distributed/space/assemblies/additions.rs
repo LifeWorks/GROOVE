@@ -86,6 +86,18 @@ impl<'a> Assemblies<'a> {
         Ok(changed)
     }
 
+    // A new free transition can introduce a label even if there are no
+    // new templates. Each shard stores a contribution to the global
+    // total. Apply a label's initial value once and retain older counts.
+    pub(super) fn install_child(&mut self, child: &'a Model) {
+        self.model = child;
+        for (label, value) in child.initial_switches() {
+            self.switches
+                .entry(label)
+                .or_insert(if self.rank == 0 { value } else { 0 });
+        }
+    }
+
     pub(super) fn append_templates<E: Exchange + ?Sized>(
         &mut self,
         team: &mut E,
@@ -110,12 +122,7 @@ impl<'a> Assemblies<'a> {
         {
             self.switches.insert(label.to_owned(), count);
         }
-        self.model = child;
-        for (label, value) in child.initial_switches() {
-            self.switches
-                .entry(label)
-                .or_insert(if self.rank == 0 { value } else { 0 });
-        }
+        self.install_child(child);
         for mut entry in Transitions::new(child, 0).0.into_iter().skip(first_kind) {
             if let Some(table) = &mut entry {
                 table.last = self.step;

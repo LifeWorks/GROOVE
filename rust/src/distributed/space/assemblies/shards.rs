@@ -296,7 +296,7 @@ impl<'a> Assemblies<'a> {
             if child.templates.len() > self.model.templates.len() {
                 self.append_templates(team, child)?;
             } else {
-                self.model = child;
+                self.install_child(child);
                 changed_rates = true;
             }
         }
