@@ -532,7 +532,8 @@ fn declarations(mut rows: Rows<'_>, types: &[Template<'_>], tx: &[&str]) -> Resu
             writeln!(out, "{lhs}{arrow}{rhs}").unwrap();
             // Variant rows inherit the first declaration's geometry and
             // observation. Repeating the label makes them full declarations.
-            let inherited = i > 0 && rule.class == 1;
+            let inherited =
+                i > 0 && rule.class == 1 && rate.guards.iter().any(|sites| !sites.is_empty());
             if !inherited {
                 if let Some(name) = rule.label {
                     writeln!(out, "rxnLabel={}", symbol(name)?).unwrap();
@@ -569,7 +570,13 @@ fn declarations(mut rows: Rows<'_>, types: &[Template<'_>], tx: &[&str]) -> Resu
     ))
 }
 
-pub(crate) fn reconstruct(text: &str) -> Result<(String, BTreeMap<String, String>)> {
+pub(crate) struct Archive {
+    pub step: u64,
+    pub input: String,
+    pub templates: BTreeMap<String, String>,
+}
+
+pub(crate) fn reconstruct(text: &str) -> Result<Archive> {
     let mut sections = text.split('#');
     if sections.next() != Some("") {
         return Err(
@@ -688,5 +695,9 @@ pub(crate) fn reconstruct(text: &str) -> Result<(String, BTreeMap<String, String
     text.push_str("end molecules\nstart reactions\n");
     text.push_str(&rules);
     text.push_str("end reactions\n");
-    Ok((text, files))
+    Ok(Archive {
+        step: field("currItr")?.parse().map_err(|_| "invalid C++ step")?,
+        input: text,
+        templates: files,
+    })
 }

@@ -1369,14 +1369,40 @@ fn zero_capture_can_hold_then_release_then_reopen_four_sites() {
                     "{}",
                     String::from_utf8_lossy(&output.stderr)
                 );
+                // The same four live anchors also explain the archive's
+                // event count without reconstructing the missing old rates.
+                let standalone = tmp
+                    .cmd()
+                    .args([
+                        "-r",
+                        "park4.bin",
+                        "--serial-neighbors",
+                        "--cpp-rng",
+                        "park4-mt.bin",
+                        "-a",
+                        "drain",
+                        "--until",
+                        "7",
+                        "--out",
+                        "standalone",
+                    ])
+                    .output()
+                    .unwrap();
+                assert!(
+                    standalone.status.success(),
+                    "{}",
+                    String::from_utf8_lossy(&standalone.stderr)
+                );
                 for file in [
                     "trajectory.xyz",
                     "copy_numbers_time.dat",
                     "assoc_dissoc_time.dat",
                 ] {
+                    let reference = fs::read_to_string(part.join(file)).unwrap();
+                    assert_eq!(fs::read_to_string(raw.join(file)).unwrap(), reference);
                     assert_eq!(
-                        fs::read_to_string(raw.join(file)).unwrap(),
-                        fs::read_to_string(part.join(file)).unwrap()
+                        fs::read_to_string(tmp.0.join("standalone").join(file)).unwrap(),
+                        reference
                     );
                 }
             }

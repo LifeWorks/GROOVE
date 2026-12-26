@@ -69,6 +69,8 @@ pub struct Model {
     pub(crate) assembly: Option<crate::site_rules::Assembly>,
     pub(crate) workers: Option<std::sync::Arc<dyn crate::workers::Workers>>,
     pub(crate) serial_neighbors: bool,
+    // The first known rate table in an inputless serial continuation.
+    pub(crate) archive_step: Option<u64>,
     // Output only. Deliberately excluded from the restart fingerprint.
     pub(crate) system_info: bool,
     pub(crate) force_assoc: bool,
@@ -1240,16 +1242,18 @@ impl Model {
     ) -> Result<Self> {
         let path = path.as_ref();
         let content = read(path)?;
-        let (text, mut templates) = crate::legacy::model::reconstruct(&content)
+        let mut archive = crate::legacy::model::reconstruct(&content)
             .map_err(|e| format!("{}: {e}", path.display()))?;
-        let doc = Document::parse(&text)?;
+        let doc = Document::parse(&archive.input)?;
         let rows = doc.reactions.clone();
-        let model = Self::compile_with_templates(text, doc, |name| {
-            let raw = templates
+        let mut model = Self::compile_with_templates(archive.input, doc, |name| {
+            let raw = archive
+                .templates
                 .remove(name)
                 .ok_or_else(|| format!("missing archived template {name}"))?;
             Ok((format!("{} template {name}", path.display()), raw))
         })?;
+        model.archive_step = Some(archive.step);
         model.apply_additions(rows, additions)
     }
 
@@ -1892,6 +1896,7 @@ impl Model {
             force_dissoc: false,
             workers: None,
             serial_neighbors: false,
+            archive_step: None,
             cluster_overlap: base.cluster_overlap,
             fingerprint,
             serial_add: None,
@@ -2327,6 +2332,7 @@ impl Model {
             force_dissoc: false,
             workers: None,
             serial_neighbors: false,
+            archive_step: None,
             cluster_overlap,
             fingerprint: checksum(&bytes),
             serial_add: None,

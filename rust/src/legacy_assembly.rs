@@ -1858,9 +1858,18 @@ pub(super) fn import<'a, 'b>(
                 })
         })
     };
+    // An inputless cut can start *after* a rate change. For example,
+    // park4 contains four real anchors and four prior associations with
+    // every current on-rate zero. Require each such event to be accounted
+    // for by a validated live bond at that cut. Never infer earlier rates.
+    let saved_bonds = iteration > 0
+        && associations.total == (joins + anchors) as u64
+        && stages
+            .clone()
+            .any(|stage| stage.archive_step == Some(iteration));
     if associations.total > i32::MAX as u64
         || (associations.total != (joins + anchors) as u64 && !allowed(true))
-        || (associations.total > 0 && !allowed(false))
+        || (associations.total > 0 && !allowed(false) && !saved_bonds)
     {
         return Err("impossible cumulative assembly count".into());
     }
