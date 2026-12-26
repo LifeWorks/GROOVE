@@ -1,5 +1,27 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 当前恢复入口（12 月 25 日 18:10 CST）
+
+源代码截点 `a50688d8` 的首轮审计已完成。按 [清单](REMAINING_WORK.md)
+从 W04 继续，原始失败见 [9wg](reports/9wg/README.md)。下一轮先复核
+`rust/tests/gui_pairs.rs` 的 `add_free_recovery_by_itself_then_edit_the_rate_on_resident_points`。
+在 PBS 运行定向测试，按首声明和实际增量核实独立与共享标签，保留原失败。
+后续以 [状态](STATUS.md) 最近一条为准。最终候选尚未冻结。
+
+先读 [功能审计](FEATURE_PARITY_AUDIT.md)、[剩余任务](REMAINING_WORK.md)
+和[完成条件](DEFINITION_OF_DONE.md)。12 月 25 日用户取消定时综合回归。
+下方维护计划和历次补测建议只作历史记录。已按实际 C++ 和 Rust 路径做审计，
+按清单继续。所有未决的关键验证、P0–P11 与 #101 保留。
+#98 和 #102 延后。已证实的原版错误保留原数据与 Issue，保留 Rust 正确行为。
+
+在仓库根目录执行 `git status --short --branch`、`git log -5 --oneline`、
+`qstat -u fengs`。只在 `rust-rewrite` 工作。保留 `cea171a` 和已有独立文件，
+包括 PBS 日志目录配置和三个本地 mpi_wire 脚本。重计算均走 PBS，根据实时
+空闲节点和积压在五个指定队列择空，指定 `-o target/pbs-logs/`。
+9ua 已提交作业全部结束，不续提其余 56 项。365112 复核 538 个作业和
+850 张表。分开保留 9wg 的 365005、365011 失败与 #456。当前求解器
+`6679ec99`。恢复前从 STATUS.md 顶部确认审计进度和后续版本。
+
 ## 维护后接续
 
 2026-12-24 14:29 CST 已恢复。最新开发和作业见 [STATUS.md](STATUS.md)。
@@ -1175,8 +1197,8 @@ git log -1 --format=%H -- rust/src rust/mpi/src rust/rayon/src rust/hybrid/src
    保留 #80 首帧几何差异、#87 和 #167 隔室差异及 #185 表面簇对照。
    继续从点模型扩大 P9 的多位点刚体和组合规则覆盖。P11 保留预定阈值，
    #208 原始 27/28 和独立诊断 21/21 分开记录。
-   每项修改先做针对性对照，每个阶段做专项回归。开发中每隔 2–3 小时或完成主要模块后
-   做同版综合回归，复用同版本、同参数、同依赖的已有结果。
+   每项修改先做针对性对照，每个主要模块做专项回归。达到重要里程碑或最终候选
+   时做同版综合回归，复用同版本、同参数、同依赖的已有结果。
 
 ### 核对 GitHub 备份内容
 

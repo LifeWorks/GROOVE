@@ -1,0 +1,26 @@
+# GROOVE Rust 最终验收报告
+
+**尚未达到正式交付条件。** 此处先记录审计基线。最终候选尚未冻结，禁止据此切换默认版本或合并。版本与判定随 [剩余任务](REMAINING_WORK.md)、[审计](FEATURE_PARITY_AUDIT.md) 和 [完成条件](DEFINITION_OF_DONE.md) 更新。
+
+## 能否完成原版模拟
+
+截至首轮审计 `a50688d8`，常规串行、受支持的并行模式和下游工具已有可追溯的实现。原版单档入口、部分状态反应、模型可达性及 P11 的必要判定仍待解决。首轮工作量估计约 79%，不构成发布批准。
+
+| 最终检查 | 现有历史证据 | 交付判定 |
+|---|---|---|
+| 原版功能和样例 | [9gc](reports/9gc/README.md) 主输入 23/23，次级 66/68，运行规模、选项和时长分列 | 待同版及两份例外结论 |
+| 数值、物理和统计 | [9ta](reports/9ta/README.md) 261/262 个独立区间。#208 另有 [9ff](reports/9ff/README.md) | 原判保留，待 W14 |
+| 续跑与互换 | [历史矩阵](CHECKPOINT_MATRIX.md)、[9uf](reports/9uf/README.md)、[9vu](reports/9vu/README.md) | 待 W01、W08、W11、W13 |
+| 格式与下游 | [消费者](DOWNSTREAM.md) 及 [368 段](reports/9gc/README.md) | 待 W12 及同版复核 |
+| 串行、Rayon、MPI、混合和分布式 | [阶段作业表](reports/9ta/priorities.tsv) 及 [9ua](reports/9ua/README.md) | 待 P0–P11 同版验收和 [#101](https://github.com/LifeWorks/GROOVE/issues/101) |
+| 综合回归 | 9ta 的 555 项全部终止。9ua 已提交 538 项、20 个预期非零、56 项未运行，365153 归档 | 旧批次不代替最终候选 |
+| 实际模拟速度 | [9ua 反应点](reports/9ua/reactive/summary.tsv) 及 [刚体扩展](reports/9ua/rigid/summary.tsv) | 尚无最终同机 C++ 与 Rust 配对数据，不能推断端到端提升 |
+| 构建、安装、用户文档和恢复 | [入口](README.md)、[并行](mpi/README.md)、[测试](TESTING.md)、[恢复](MAINTENANCE_RECOVERY.md) | 最终检查待执行 |
+
+## 最终性能表
+
+同机串行配对按 [W16](REMAINING_WORK.md) 执行。正式记录须包含模型、步数、数量、输出频率、编译器、优化选项、硬件与绑核、原始计时范围及中位数、C++/Rust 比和输出核对。多节点强弱扩展另报布局、通信、等待与不均衡。性能退化与限制要与提升一同列出。
+
+## 限制、问题和交接
+
+保留 [原始差异索引](FEATURE_PARITY_AUDIT.md#历史差异留档)、[9wg](reports/9wg/README.md) 的 #456 和单档问题 [#457](https://github.com/LifeWorks/GROOVE/issues/457)。所有新 Issue 独立记录。#98、#102 留待交付后。候选提交、最终归档提交、GitHub 远端核对和 PBS 终态仍待填写。最终建议由候选实测结果决定。

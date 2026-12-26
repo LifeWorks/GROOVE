@@ -1294,8 +1294,9 @@ and both states to the reaction declaration. Free recovery is a
 separate declaration. Keep at most one free change per input
 state, and apply a later rate edit in its own file. All owners
 take part in the edit, including empty ones. The copy baseline
-for recovery is counted once. In an owner step a free change
-can lead to a bond, with one state conversion per participant.
-A serial history requiring two conversions within the same step
-is consumed when the independent streams take over. Compare
-[9vq](../reports/9vq/README.md) and [9vv](../reports/9vv/README.md).
+for recovery is counted once. A free change can precede a bond
+or a contact conversion on the same site during one owner step.
+When motion cancels that proposal the two changes roll back together.
+The previous contact kernel can supply the survival factor after a rate
+edit. See [the owner restart comparison](../reports/9wd/README.md)
+and [the decision replay](../reports/9wf/README.md).

@@ -6,7 +6,33 @@ Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets ar
 
 Keep Make/CMake and the original executables usable throughout. Put an independent Cargo package under rust/ and expose it from a root workspace. Keep parsing, model validation, math, mutable simulation state, checkpoint encoding, output and CLI separate. Use f64, integer iteration counters, explicit RNG ownership and stable indices into an immutable model. Avoid a second implicit global simulation. Parse before allocating populations or opening output. Resolve templates beside the input. Fail on unimplemented semantics and spell out behavioral differences. Never silently switch engines. Do not replace production binaries until the corresponding differential and statistical gates pass.
 
-## Current execution order
+## Delivery scope from December 25, 2026
+
+Follow the current [parity audit](FEATURE_PARITY_AUDIT.md),
+[remaining work](REMAINING_WORK.md) and [release criteria](DEFINITION_OF_DONE.md)
+before the historical execution notes below. Source paths and supported
+inputs determine coverage. Close only verified exact behavior, bounded
+scientific equivalence or independently demonstrated reference defects.
+Keep the original reference observations and issue links. Retain correct
+Rust behavior for confirmed C++ defects. Unexplained deviations remain open.
+All P0–P11 gates and #101 are required. Defer #98 and #102.
+
+The first task is the source and evidence audit. Freeze a finite list
+of missing behavior and critical verification before extending models.
+Run focused tests for changes, module checks for major work and a
+common regression for milestones and the final candidate. The 9ua
+ledger stops at 538 submissions. Its remaining 56 entries and a new
+clock-based campaign are unscheduled. Keep the dated lists and old
+job recipes below as historical evidence.
+
+The first source audit at `a50688d8` defines 16 release work packages.
+Resolve W04, W01, W08 and W14 first. Complete the remaining mapped
+reachability and compatibility checks before W15 and W16. Keep
+[the acceptance report](FINAL_ACCEPTANCE_REPORT.md) provisional until
+a single candidate passes. The dated lists below preserve earlier
+evidence and do not add more release gates.
+
+## Historical execution order
 
 **Resumed on December 24, 2026.** The [handoff](MAINTENANCE_RECOVERY.md#停机前交接表)
 was verified at `cea171a` on `rust-rewrite`. Preserve the intervening C++
@@ -1290,10 +1316,10 @@ C++ timeouts remain open under #222. [9ha](reports/9ha/README.md) checks
 declaration order for draws and identify enabled sources by their products.
 Retain the earlier rotating-owner checks for deterministic MPI.
 Track remaining inputs in the [feature matrix](FEATURE_MATRIX.md).
-Run focused tests for each change and stage. During active development,
-repeat the full common-revision controls every 2–3 hours or after a major
-module change. Pin one commit per run and compare it against the
-[9cv suite](TESTING.md#candidate-13921dc) plus subsequent model checks.
+Run relevant tests per change and a targeted regression per major
+module. Reserve common-revision controls for substantive milestones
+and the release candidate. Pin one commit and check the required
+[9cv coverage](TESTING.md#candidate-13921dc) with its affected successors.
 Keep the December 22 04:00 CST regression as a historical result. After
 maintenance, pin the next solver revision separately and reuse completed
 jobs only if the revisions, parameters and input dependencies match.

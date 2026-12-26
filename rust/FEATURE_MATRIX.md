@@ -1,5 +1,8 @@
 # GROOVE 功能迁移矩阵
 
+本表用于定位历史证据和逐文件实现。当前判定以 [功能对等性审计](FEATURE_PARITY_AUDIT.md)
+及 [交付清单](REMAINING_WORK.md) 为准。下文旧的扩大覆盖建议不自动进入本次范围。
+
 维护后最近一轮同版回归 [9ta](reports/9ta/README.md) 覆盖 [555 项作业](reports/9ta/decisions.tsv)和 [879 张预期表](reports/9ta/comparison.tsv)，实际产出 879 张，相对本轮方案有 3 项判定变化。[统计区间](reports/9ta/statistics.tsv)通过 275/276。[P0–P11 作业索引](reports/9ta/priorities.tsv)列出每项的版本、队列和退出状态。下方原始验收表保留 2026-12-22 的 9gc 基线。
 
 下方功能组另列专项结果，版本见对应记录。基线 `8159fc9` 的 278 个文件各有一个主要审查入口，另列两份新增的 C++ 兼容头文件。同一文件可参与多个功能，文件归类仅用于定位。[逐文件清单](FEATURE_MATRIX.tsv)标明来源、Rust 入口和证据。
