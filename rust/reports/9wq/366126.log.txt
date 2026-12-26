@@ -1,0 +1,10 @@
+Indexing b5e5b48a7248f8bab12c347b146572dd4ea0438d
+n049
+  1861 commits.tsv
+  2068 mentions.txt
+  3635 candidates.tsv
+  7564 total
+7570dd3ec1a57f48c668c0913ec4eccfe0946e12d4d6cf141b4d9838c9ac133d  commits.tsv
+7e514a412a2ef46cbd6d06f094f5e42cb29220a1c399daee9db295c33b0d4da5  mentions.txt
+221cd99c4fbd46fe484d86d76cb44a72f5297b527065c08689e399a99f267b96  candidates.tsv
+exit=0

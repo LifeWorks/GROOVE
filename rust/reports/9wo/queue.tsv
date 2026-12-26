@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366123	free_owner	capybara	rust/pbs/parity_focus.pbs	REVISION=47eddba7bacff06fd8d342e21db874725bc9c173,FOCUS=space,CASE=point_origins::free_return_addition_before_a_rate_edit_survives_redistribution
