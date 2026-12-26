@@ -2078,15 +2078,12 @@ impl Model {
             .transpose()?;
         // The localizing membrane is a real particle. Its group stays
         // anchored for both the two-site rods and wider assemblies.
-        let explicit_clusters = !spherical
-            && geometry.is_none()
-            && templates.len() == 3
-            && templates
-                .iter()
-                .any(|t| t.planar && t.sites[0].offset[2] > 0.);
+        let localization = templates
+            .iter()
+            .any(|t| t.planar && t.sites[0].offset[2] > 0.);
         let implicit_rods = templates.len() >= 3 && templates[0].implicit && geometry.is_none();
         if cluster_overlap
-            && !explicit_clusters
+            && !localization
             // Implicit assemblies already dispatch to the connected
             // sweep. A soluble carrier-only rule has no explicit pair
             // to separate. Surface::compile checks that distinction.
@@ -2101,9 +2098,6 @@ impl Model {
         if spherical && !templates.iter().any(|t| t.implicit) && planar {
             return Err("spherical confinement requires bulk particles".into());
         }
-        let localization = templates
-            .iter()
-            .any(|t| t.planar && t.sites[0].offset[2] > 0.);
         let mut implicit = None;
         // The GUI writes contact parameters for every form. A centered
         // single site uses either independent rules or point contacts.

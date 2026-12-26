@@ -357,7 +357,14 @@ impl Simulation<'_> {
                         if visited.insert(other) {
                             queue.push_back(other);
                         }
-                        let product = rule.lookup(self, key).ok_or("unknown cluster product")?;
+                        // The conversion winner may have consumed the active
+                        // state of another candidate in this connected set.
+                        let source: &Self = if self.model.state_plane() {
+                            before
+                        } else {
+                            self
+                        };
+                        let product = rule.lookup(source, key).ok_or("unknown cluster product")?;
                         pairs.push(Pair {
                             key,
                             owners: [k, other],
