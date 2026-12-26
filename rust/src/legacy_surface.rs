@@ -186,13 +186,13 @@ fn particle(
         return Err("invalid implicit site lists".into());
     }
     let mut offsets = Vec::new();
-    for j in 0..t.sites.len() {
+    for (j, site) in t.sites.iter().enumerate() {
         let abs = if bound(j) {
             model.serial_species_count()
         } else {
             model.assembly_offset(kind) + j
         };
-        let label = t.sites[j].states.first().map_or("\0", String::as_str);
+        let label = site.states.first().map_or("\0", String::as_str);
         rows.expect(&format!(
             "{abs} {j} {kind} 0 {label} {}",
             u8::from(bound(j))
