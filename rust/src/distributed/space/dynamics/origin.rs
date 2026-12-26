@@ -142,7 +142,7 @@ impl Prepared {
                     .map(|&i| source.particles[i].states[0])
                     .collect();
             }
-            group.validate_dimer(rules)?;
+            group.validate_dimer(model, rules)?;
             if model.point_transitions() {
                 for t in source.sites.transitions.0.iter().flatten() {
                     let time = t.clocks[slot];

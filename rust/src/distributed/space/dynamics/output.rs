@@ -116,14 +116,18 @@ impl<'a> RankOutput<'a> {
             points.sort_unstable_by_key(|p| p.id);
             let mut out =
                 BufWriter::new(File::create_new(dir.join(format!("PDB/{rank}_{t}.cif")))?);
-            let offsets = [[0.; 3]];
             m.rank_cif(
                 &mut out,
                 rank,
                 t,
-                points
-                    .into_iter()
-                    .map(|p| (p.id, p.kind, p.position, offsets.as_slice())),
+                points.into_iter().map(|p| {
+                    (
+                        p.id,
+                        p.kind,
+                        p.position,
+                        std::slice::from_ref(&m.templates[p.kind].sites[0].offset),
+                    )
+                }),
             )?;
             out.flush()?;
         }
@@ -346,7 +350,7 @@ impl Dynamics<'_> {
             let [first, second] = rule.order;
             let site = |i: usize| templates[points[i].kind].sites[0].name.as_str();
             let edges = vec![(first, second, site(first), site(second), label.clone())];
-            // All sites in this solver coincide with their point centers.
+            // An axial lever arm is fixed in the template frame.
             let rotations = [[1., 0., 0., 0.]; 2];
             crate::bonded::write_component(&mut out, types, edges, &coords, &names, &rotations)?;
         }

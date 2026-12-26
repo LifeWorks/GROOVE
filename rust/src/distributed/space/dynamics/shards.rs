@@ -375,7 +375,7 @@ impl<'a> Dynamics<'a> {
                 if stateful == g.states.is_empty() {
                     return Err("inconsistent site state protocol".into());
                 }
-                g.validate_dimer(rules)?;
+                g.validate_dimer(model, rules)?;
                 for (i, p) in g.members.iter().enumerate() {
                     if !ranges.accepts(model, p.id, p.kind, active.as_ref().map(|pop| pop.next)) {
                         return Err("unknown particle in shard".into());
@@ -385,6 +385,11 @@ impl<'a> Dynamics<'a> {
                         .is_some_and(|r| crate::sphere::length(p.position) > r)
                     {
                         return Err("checkpoint point outside the sphere".into());
+                    }
+                    if model.templates[p.kind].fiber
+                        && p.site(model)[0].abs() > 0.5 * model.size[0] + 1e-12
+                    {
+                        return Err("checkpoint axial site outside the box".into());
                     }
                     if model.templates[p.kind].planar && p.position[2] != -0.5 * model.size[2] {
                         return Err("checkpoint particle outside the lower membrane plane".into());
@@ -500,7 +505,12 @@ impl<'a> Dynamics<'a> {
                 groups.push(Group::unpack(&mut data)?)
             }
         }
-        let mut domain = Domain::new(grid, team.rank(), rules.map_or(1., |r| r.0.cutoff), groups)?;
+        let mut domain = Domain::new(
+            grid,
+            team.rank(),
+            rules.map_or(1., |r| model.point_search_width(r.0.cutoff)),
+            groups,
+        )?;
         domain.refresh(team)?;
         Ok(Self {
             model,

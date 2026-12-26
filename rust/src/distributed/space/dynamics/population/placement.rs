@@ -27,7 +27,7 @@ impl Placement<'_, '_> {
         d.halo(team)?;
         let mut retry = BTreeSet::new();
         let mut mail = Mail::new();
-        for c in d.contacts(self.model.workers.as_deref())? {
+        for c in d.point_contacts(self.model)? {
             let a = d.sites[&c.a.particle.0];
             let b = d.sites[&c.b.particle.0];
             // Every newborn ID follows every pre-existing ID. For two

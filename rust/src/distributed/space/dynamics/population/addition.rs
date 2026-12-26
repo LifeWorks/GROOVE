@@ -149,7 +149,7 @@ impl<'a> Dynamics<'a> {
             self.switches.entry(label).or_insert(count);
         }
         let domain = &mut self.domain;
-        domain.radius = rules.0.cutoff;
+        domain.radius = model.point_search_width(rules.0.cutoff);
         if !self.stateful && Self::tracks_states(model) {
             self.stateful = true;
             for g in domain.owned.values_mut() {
@@ -162,18 +162,15 @@ impl<'a> Dynamics<'a> {
             // or moved. Like the serial reader, reject an already
             // overlapping pair of free sites under the new rules.
             domain.refresh(team)?;
-            let conflict = domain
-                .contacts(model.workers.as_deref())?
-                .into_iter()
-                .any(|c| {
-                    let a = domain.sites[&c.a.particle.0];
-                    let b = domain.sites[&c.b.particle.0];
-                    a.free
-                        && b.free
-                        && rules
-                            .contact(a, b)
-                            .is_some_and(|r| r.kernel.overlaps(c.distance))
-                });
+            let conflict = domain.point_contacts(model)?.into_iter().any(|c| {
+                let a = domain.sites[&c.a.particle.0];
+                let b = domain.sites[&c.b.particle.0];
+                a.free
+                    && b.free
+                    && rules
+                        .contact(a, b)
+                        .is_some_and(|r| r.kernel.overlaps(c.distance))
+            });
             if team
                 .gather(&[u8::from(conflict)])?
                 .iter()

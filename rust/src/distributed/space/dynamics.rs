@@ -93,15 +93,28 @@ pub(super) fn remove_body(seed: u32, step: u64, id: u64, probability: f64) -> bo
     Stream::new(seed, step, id, 0, 0x73696e6b).uniform() < probability
 }
 
+impl Member {
+    fn site(self, model: &Model) -> Vec3 {
+        let offset = model.templates[self.kind].sites[0].offset;
+        std::array::from_fn(|k| self.position[k] + offset[k])
+    }
+}
+impl Domain {
+    fn point_contacts(&self, model: &Model) -> Result<Vec<Contact>> {
+        self.contacts_at(model.workers.as_deref(), |p| p.site(model))
+    }
+}
+
 impl Group {
-    fn validate_dimer(&self, rules: Option<Reactions<'_>>) -> Result<()> {
+    fn validate_dimer(&self, model: &Model, rules: Option<Reactions<'_>>) -> Result<()> {
         if self.members.len() == 1 {
             return Ok(());
         }
         if !self.history.is_empty()
             || !rules.and_then(|rules| rules.dimer(self)).is_some_and(|r| {
-                (spatial::distance(self.anchor(), self.members[1].position) - r.kernel.radius())
-                    .abs()
+                (spatial::distance(self.members[0].site(model), self.members[1].site(model))
+                    - r.kernel.radius())
+                .abs()
                     < 1e-8
             })
         {
@@ -278,10 +291,11 @@ impl<'a> Dynamics<'a> {
             || model.implicit.is_some()
             || model.assembly.is_some()
             || model.cluster_overlap
-            || model
-                .templates
-                .iter()
-                .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3] || t.implicit)
+            || model.templates.iter().any(|t| {
+                t.sites.len() != 1
+                    || (t.sites[0].offset != [0.; 3] && !(t.fiber && model.rules.pair.is_some()))
+                    || t.implicit
+            })
         {
             return Err(
                 "distributed mode requires centered single-site points in a box or sphere".into(),
@@ -376,7 +390,12 @@ impl<'a> Dynamics<'a> {
             }
             groups.push(group);
         }
-        let mut domain = Domain::new(grid, team.rank(), rules.map_or(1., |r| r.0.cutoff), groups)?;
+        let mut domain = Domain::new(
+            grid,
+            team.rank(),
+            rules.map_or(1., |r| model.point_search_width(r.0.cutoff)),
+            groups,
+        )?;
         domain.refresh(team)?;
         Ok(Self {
             model,
@@ -414,7 +433,7 @@ impl<'a> Dynamics<'a> {
         changes: &mut Changes,
     ) -> Result<BTreeMap<u64, u64>> {
         let d = &mut self.domain;
-        let contacts = d.contacts(self.model.workers.as_deref())?;
+        let contacts = d.point_contacts(self.model)?;
         let mut next = BTreeMap::new();
         let mut choices = Choice::new();
         let mut offers = Mail::new();
@@ -540,7 +559,8 @@ impl<'a> Dynamics<'a> {
     }
 
     fn bind(model: &Model, mut a: Member, mut b: Member, sigma: f64) -> Result<Group> {
-        let r = spatial::distance(a.position, b.position);
+        let (x, y) = (a.site(model), b.site(model));
+        let r = spatial::distance(x, y);
         if r < sigma * (1. - 1e-10) {
             return Err("overlap before capture".into());
         }
@@ -550,7 +570,7 @@ impl<'a> Dynamics<'a> {
             if da + db == 0. {
                 continue;
             }
-            let delta = (b.position[i] - a.position[i]) * (1. - sigma / r);
+            let delta = (y[i] - x[i]) * (1. - sigma / r);
             a.position[i] += delta * (da / (da + db));
             b.position[i] -= delta * (db / (da + db));
         }
@@ -585,13 +605,7 @@ impl<'a> Dynamics<'a> {
         }
         let delta = stream.displacement(body.d, model.dt);
         let angles = stream.displacement(body.dr, model.dt);
-        group.transform_in(
-            model.size,
-            model.sphere_radius(),
-            body.center,
-            delta,
-            angles,
-        )
+        group.transform_in(model.size, Some(model), body.center, delta, angles)
     }
 
     /// Keep trial poses on their original owners until all free pairs
@@ -619,7 +633,7 @@ impl<'a> Dynamics<'a> {
             }
             let mut conflicts = BTreeSet::new();
             let mut mail = Mail::new();
-            for c in d.contacts(self.model.workers.as_deref())? {
+            for c in d.point_contacts(self.model)? {
                 let a = d.sites[&c.a.particle.0];
                 let b = d.sites[&c.b.particle.0];
                 if !a.free || !b.free {

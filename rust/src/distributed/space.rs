@@ -203,7 +203,7 @@ impl Group {
     fn transform_in(
         &mut self,
         size: Vec3,
-        radius: Option<f64>,
+        model: Option<&crate::Model>,
         pivot: Vec3,
         translation: Vec3,
         angles: Vec3,
@@ -215,11 +215,15 @@ impl Group {
                 id: ParticleId(p.id),
                 kind: p.kind,
                 center: p.position,
-                offsets: vec![],
+                offsets: model
+                    .filter(|m| {
+                        m.templates[p.kind].fiber && m.templates[p.kind].sites[0].offset[0] != 0.
+                    })
+                    .map_or_else(Vec::new, |m| vec![m.templates[p.kind].sites[0].offset]),
                 states: vec![],
             })
             .collect();
-        if let Some(r) = radius {
+        if let Some(r) = model.and_then(crate::Model::sphere_radius) {
             crate::sphere::rotate_group(&mut points, pivot, angles);
             crate::sphere::reflect_group(&mut points, translation, r)?;
         } else {
@@ -539,13 +543,21 @@ impl Domain {
         Ok(occupied)
     }
     pub fn contacts(&self, pool: Option<&dyn Workers>) -> Result<Vec<Contact>> {
+        self.contacts_at(pool, |point| point.position)
+    }
+    // Ownership follows centers, even if the interface is across a slab.
+    fn contacts_at(
+        &self,
+        pool: Option<&dyn Workers>,
+        position: impl Fn(Member) -> Vec3,
+    ) -> Result<Vec<Contact>> {
         if !self.current {
             return Err("contact search requires fresh ghosts".into());
         }
         let sites = self.sites.values().map(|s| spatial::Point {
             key: Endpoint::new(s.point.id, 0),
             owner: ComplexId(ParticleId(s.body)),
-            position: s.point.position,
+            position: position(s.point),
         });
         let mut hits = spatial::collect_region(sites, self.radius, 0, None, pool, |c| {
             self.grid.owner(self.sites[&c.a.particle.0].point.position) == self.rank

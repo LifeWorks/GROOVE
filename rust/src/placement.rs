@@ -11,21 +11,23 @@ use std::collections::{BTreeSet, HashMap};
 
 type Cells = HashMap<[i64; 3], BTreeSet<usize>>;
 
-impl Simulation<'_> {
+impl crate::Model {
     // Search bins contain centers. The final exclusion still tests sites.
-    fn point_placement_width(&self, radius: f64) -> f64 {
+    pub(crate) fn point_search_width(&self, radius: f64) -> f64 {
         let lever = self
-            .model
             .templates
             .iter()
             .map(|t| t.sites[0].offset[0].abs())
             .fold(0., f64::max);
         radius + 2. * lever
     }
+}
+
+impl Simulation<'_> {
     pub(crate) fn place_points(&mut self, rule: &PairRules, supplied: &[usize]) -> Result<()> {
         self.place_ordered(
             supplied,
-            self.point_placement_width(rule.max_radius),
+            self.model.point_search_width(rule.max_radius),
             None,
             |a, b, fixed| {
                 rule.lookup(a, b).is_some_and(|p| {
@@ -47,7 +49,7 @@ impl Simulation<'_> {
         let first_new = self.particles[old].id;
         self.place_ordered(
             &(0..old).collect::<Vec<_>>(),
-            self.point_placement_width(rule.max_radius),
+            self.model.point_search_width(rule.max_radius),
             None,
             |a, b, _| {
                 (a.id >= first_new || b.id >= first_new)
