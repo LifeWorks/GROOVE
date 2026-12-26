@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+371293	death_base	F	capybara	1	00:08:00	00:00:17	2	Fri Dec 25 23:23:33 2026	Fri Dec 25 23:23:55 2026
+371331	clock_cut	F	capybara	0	00:20:00	00:00:20	4	Fri Dec 25 23:25:40 2026	Fri Dec 25 23:26:05 2026
+371342	clock_serial	F	capybara	1	00:08:00	00:00:17	2	Fri Dec 25 23:26:13 2026	Fri Dec 25 23:26:35 2026
+371371	clock_review	F	capybara	0	00:08:00	00:00:01	2	Fri Dec 25 23:27:45 2026	Fri Dec 25 23:27:51 2026

@@ -1,0 +1,35 @@
+
+running 31 tests
+test all_removed_and_empty_snapshot ... ok
+test additions_between_births_preserve_live_ids_and_rate_history ... ok
+test bound_parent_trace ... ok
+test coupled_removal_retires_exactly_one_id ... ok
+test free_parent_trace ... ok
+test free_targets_without_a_wall_count_actual_survivors_before_each_source ... ok
+test binding_accepts_a_free_source_and_replenishes_only_unbound_copies ... ok
+test impossible_child_placement_is_atomic ... ok
+test longer_clock_samples ... ignored, PBS only, four 2000-step references with native restart
+test invalid_population_rules ... ok
+test observed_addition_preserves_the_first_declaration_across_serial_rule_order ... ok
+test observed_bound_parent_counts_new_type_and_tracks_separate_removals ... ok
+test observed_coupled_release_subtracts_one_bond_and_one_point ... ok
+test original_clock_trace ... ok
+test point_population_replacements_require_one_original_rate ... ok
+test point_coupled_removal_edits_keep_release_and_free_sink_separate ... ok
+test population_ensemble ... ignored, PBS only, ensemble for parent-dependent growth and removal
+test recorded_pair_history_outlives_the_last_released_partner ... ok
+test released_monomer_counts_towards_the_free_source_target ... ok
+test remove_lower_slot_then_bind_and_restart ... ok
+test point_removal_and_free_switch_keep_their_absolute_serial_ids ... ok
+test serial_pair_deletion_preserves_tail_visits_and_stable_ids_across_reloads ... ok
+test spherical_child_rejection_and_transactional_failure ... ok
+test resident_point_products_do_not_reserve_ids_between_template_batches ... ok
+test stock_deletion_requires_metadata_for_ambiguous_survivors ... ok
+test stock_deletion_rebuilds_singletons_bonds_and_encounter_ids ... ok
+test stock_first_point_deletion_keeps_the_moved_partners_encounter ... ok
+test stock_deletion_uses_separate_birth_records_for_a_replaced_product ... ok
+test surviving_encounter_uses_ids_after_removal ... ok
+test unmodified_model_cli_restart ... ok
+test successive_point_rates_clear_then_restore_free_and_bound_parent_births ... ok
+
+test result: ok. 29 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.64s

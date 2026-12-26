@@ -1,0 +1,5 @@
+job	test	queue	host	idle_cpus	selection
+371293	death_base	capybara	n049	128	select=1:ncpus=2:mem=5gb
+371331	clock_cut	capybara	n049	128	select=1:ncpus=4:mem=10gb
+371342	clock_serial	capybara	n049	128	select=1:ncpus=2:mem=5gb
+371371	clock_review	capybara	n049	128	select=1:ncpus=2:mem=5gb

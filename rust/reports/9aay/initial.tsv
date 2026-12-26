@@ -1,0 +1,9 @@
+input	step	exit	restart.rsdat	final_coords.xyz	rng_state	transition_matrix_time.dat	copy_numbers_time.dat	observables_time.dat	cpp_stream
+original	0	0	-	1	1	1	1	1	1
+fresh	0	0	1	1	1	1	1	1	1
+stock	1	0	1	1	1	1	1	0	1
+tagged	1	0	1	1	1	1	1	0	1
+return	1	0	-	1	1	0	1	0	1
+stock	5	0	1	1	1	1	1	0	1
+tagged	5	0	1	1	1	1	1	0	1
+return	5	0	-	1	1	0	1	0	1

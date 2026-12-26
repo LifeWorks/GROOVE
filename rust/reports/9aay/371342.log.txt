@@ -1,0 +1,17 @@
+Testing 7dfa1a212cccd1d93e87686f54e2c8bf524676af driver 7dfa1a212cccd1d93e87686f54e2c8bf524676af
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/371342.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371342.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.99s
+('native', 0, ['iteration 10, 3 particles, output native'])
+('export', 0, ['iteration 10, 3 particles, output export'])
+('stock1', 0, ['iteration 10, 3 particles, output stock1'])
+('tagged1', 0, ['iteration 10, 3 particles, output tagged1'])
+('stock5', 0, ['iteration 10, 3 particles, output stock5'])
+('tagged5', 0, ['iteration 10, 3 particles, output tagged5'])
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371342.bcm11/source/rust/pbs/death_times.py", line 96, in <module>
+    assert len(checks) == 8 and all(all(v == 1 for v in row) for row in checks), checks
+AssertionError: [[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 0, 1], [1, 1, 1, 1, 1, 0, 1], [1, 1, 0, 1, 0, 1], [1, 1, 1, 1, 1, 0, 1], [1, 1, 1, 1, 1, 0, 1], [1, 1, 0, 1, 0, 1]]
+exit=1

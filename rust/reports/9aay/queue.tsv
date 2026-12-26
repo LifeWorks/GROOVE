@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+371293	death_base	capybara	rust/pbs/death_times.pbs	REVISION=814f3023c95e88d691f8bbc6d2000d2ce7f37a45,DRIVER=bbada4bbd46c9729ef9ce97b43ca5be5100847f0
+371331	clock_cut	capybara	rust/pbs/parity_focus.pbs	REVISION=f7de4087411dd0084665cc2bdcbc9c93138ffb5a,FOCUS=turnover,CASE=recorded_pair_history_outlives_the_last_released_partner,MODULE=1
+371342	clock_serial	capybara	rust/pbs/death_times.pbs	REVISION=7dfa1a212cccd1d93e87686f54e2c8bf524676af,STOCK_JOB=371293
+371371	clock_review	capybara	rust/pbs/death_times.pbs	REVISION=7dfa1a212cccd1d93e87686f54e2c8bf524676af,DRIVER=30a6b9373f85d06f343d2cc1b93b2d1077541534,STOCK_JOB=371293,REVIEW_JOB=371342

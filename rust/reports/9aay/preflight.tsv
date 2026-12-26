@@ -1,0 +1,3 @@
+input	step	exit	restart.rsdat	final_coords.xyz	rng_state	transition_matrix_time.dat	copy_numbers_time.dat	observables_time.dat	cpp_stream
+stock	1	1	-	-	-	-	-	-	-
+stock	5	1	-	-	-	-	-	-	-
