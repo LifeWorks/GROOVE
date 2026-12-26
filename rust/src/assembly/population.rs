@@ -146,7 +146,14 @@ impl Simulation<'_> {
                     .map(|(i, _)| i)
                     .collect()
             };
-            let n = self.rng.binomial(pool.len(), probability);
+            // Preserve the ordinary population draw at the target cut.
+            let sampled = self.rng.binomial(pool.len(), probability);
+            let n = if self.model.rules.target_sinks.contains(&pattern.kind) {
+                pool.len()
+                    .saturating_sub(self.model.templates[pattern.kind].copies)
+            } else {
+                sampled
+            };
             let target = remove.len() + n;
             while remove.len() < target {
                 let slot = pool[(self.rng.uniform() * pool.len() as f64) as usize];
@@ -188,7 +195,19 @@ impl Simulation<'_> {
         let surface = self.model.multi_anchor();
         for &(pattern, mean) in &self.model.rules.sources {
             let kind = pattern.kind;
-            let births = self.rng.poisson(mean);
+            let sampled = self.rng.poisson(mean);
+            let births = if self.model.rules.target_sources.contains(&kind) {
+                // A source can be present without a sink. Count live free
+                // monomers directly, independently of the sink list (#483).
+                let free = self
+                    .particles
+                    .iter()
+                    .filter(|p| p.kind == kind && !self.complexes.linked(p.id))
+                    .count();
+                self.model.templates[kind].copies.saturating_sub(free)
+            } else {
+                sampled
+            };
             for _ in 0..births {
                 let id = ParticleId(self.next_id);
                 self.next_id = self

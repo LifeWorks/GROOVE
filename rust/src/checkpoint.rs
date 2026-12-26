@@ -947,7 +947,8 @@ impl<'a> Simulation<'a> {
             if model.body_rate_sources().next().is_none()
                 || (version == "NERDSS-RS 40") != model.rod_assembly()
                 || (version == "NERDSS-RS 45") != model.bulk_population()
-                || (version == "NERDSS-RS 46") != model.compartment.is_some()
+                || (version == "NERDSS-RS 46")
+                    != (model.compartment.is_some() && !model.bulk_population())
                 || (version == "NERDSS-RS 49") != model.explicit_plane()
             {
                 return Err("missing or incompatible rigid rate updates".into());
@@ -964,7 +965,7 @@ impl<'a> Simulation<'a> {
                 "NERDSS-RS 16"
             } else if model.explicit_plane() {
                 "NERDSS-RS 9"
-            } else if model.compartment.is_some() {
+            } else if model.compartment.is_some() && !model.bulk_population() {
                 "NERDSS-RS 17"
             } else if model.bulk_population() {
                 if !model.rules.body_sinks.is_empty() {
@@ -1064,7 +1065,11 @@ impl<'a> Simulation<'a> {
             return Err("incompatible bulk population checkpoint".into());
         }
         let version = if model.bulk_population() {
-            if model.wide_sites() {
+            // Variable populations use the usual v18/v24 ID payload,
+            // followed by the full site ordering of a wall model.
+            if model.compartment.is_some() {
+                "NERDSS-RS 17"
+            } else if model.wide_sites() {
                 "NERDSS-RS 7"
             } else {
                 "NERDSS-RS 5"

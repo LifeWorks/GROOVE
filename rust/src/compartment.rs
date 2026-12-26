@@ -239,6 +239,15 @@ impl Compartment {
         (path.rates[side ^ 1] > 0.).then_some((path.site, path.states[side]?))
     }
 
+    pub(crate) fn volume(&self, kind: usize, water_box: f64) -> f64 {
+        let inner = 4. / 3. * std::f64::consts::PI * self.radius.powi(3);
+        if self.interior(kind) {
+            inner
+        } else {
+            water_box - inner
+        }
+    }
+
     pub fn accepts(&self, kind: usize, center: Vec3) -> bool {
         let r = length(center);
         if self.interior(kind) {
@@ -348,6 +357,14 @@ impl Simulation<'_> {
             .collect();
         if !next.inside(self.model.size) || !c.accepts(next.kind, center) {
             return Ok(false);
+        }
+        // A transfer removes the old free monomer and appends a newly
+        // eligible one. A later sink samples the resulting order.
+        if self.model.ordered_body_sink(p.kind) {
+            self.sites.monomers.retain(|&id| id != p.id);
+        }
+        if self.model.ordered_body_sink(next.kind) {
+            self.sites.monomers.push(next.id);
         }
         self.particles[i] = next;
         Ok(true)

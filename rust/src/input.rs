@@ -1160,7 +1160,14 @@ impl Model {
             products = pairs;
             body_population(changes, &self.templates, 0, self.dt, volume, false)?
         } else {
-            Self::body_switches(&mut products, &self.templates, self.dt, volume, &mut labels)?
+            Self::body_switches(
+                &mut products,
+                &self.templates,
+                self.dt,
+                volume,
+                &mut labels,
+                self.compartment.as_ref(),
+            )?
         };
         let assembly = crate::site_rules::Assembly::compile(
             products,
@@ -1576,6 +1583,7 @@ impl Model {
         dt: f64,
         volume: f64,
         labels: &mut BTreeMap<String, Reaction>,
+        wall: Option<&crate::compartment::Compartment>,
     ) -> Result<Rules> {
         let (mut switches, products): (Vec<_>, Vec<_>) = std::mem::take(rows)
             .into_iter()
@@ -1626,7 +1634,7 @@ impl Model {
                 row.expression = format!("{point}->NULL");
             }
         }
-        let mut rules = Rules::compile(switches, templates, dt, volume)?;
+        let mut rules = Rules::compile_with_wall(switches, templates, dt, volume, wall)?;
         rules.body_births = births;
         rules.body_sinks = sinks;
         Ok(rules)
@@ -1730,14 +1738,17 @@ impl Model {
             base.updated_bulk_bodies(products)?
         } else {
             let mut labels = BTreeMap::new();
-            let rules =
-                Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
+            let rules = Self::body_switches(
+                &mut products,
+                &templates,
+                base.dt,
+                volume,
+                &mut labels,
+                compartment.as_ref(),
+            )?;
             (rules, compile(products, labels)?)
         };
         if let Some(c) = &compartment {
-            if !rules.body_births.is_empty() || !rules.body_sinks.is_empty() {
-                return Err("mixed body population changes cannot transfer compartments".into());
-            }
             c.check_bonds(&assembly)?;
         }
         if base.radius.is_some() {
@@ -2213,15 +2224,19 @@ impl Model {
                     .reactions
                     .iter()
                     .any(|r| population_body(&r.expression).is_some());
-            if mixed_edits && compartment.is_some() {
-                return Err("mixed body population changes cannot transfer compartments".into());
-            }
             let population = if templates
                 .iter()
                 .any(|t| t.sites.iter().any(|s| !s.states.is_empty()))
                 || mixed_edits
             {
-                Self::body_switches(&mut doc.reactions, &templates, dt, volume, &mut labels)?
+                Self::body_switches(
+                    &mut doc.reactions,
+                    &templates,
+                    dt,
+                    volume,
+                    &mut labels,
+                    compartment.as_ref(),
+                )?
             } else if templates.len() == 1
                 && templates[0].sites.len() >= 2
                 && templates[0].transitions.is_none()

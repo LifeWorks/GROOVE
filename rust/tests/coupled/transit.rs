@@ -985,3 +985,90 @@ fn passage_matches_the_active_site_and_installs_the_destination_state() {
         }
     }
 }
+
+#[test]
+fn compartment_sources_and_losses_continue_across_passages() {
+    let tmp = model("x 0 0 0");
+    let base = fs::read_to_string(tmp.input()).unwrap();
+    let rates = "NULL -> A(x)\n rate = 20\nNULL -> B(x)\n rate = 290\nB(x) -> NULL\n rate = 2e6\n";
+    let target = "NULL -> A(x)\n rate = -1\nB(x) -> NULL\n rate = -1\n";
+    let source = |mode: &str| base.replace("end reactions", &format!("{mode}end reactions"));
+    for (name, declarations) in [("rates", rates), ("target", target)] {
+        fs::write(tmp.input(), source(declarations)).unwrap();
+        let m = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&m, 123, Path::new(BASE).join("initial.txt")).unwrap();
+        let dir = tmp.0.join(name);
+        let mut grew = false;
+        let mut switched = false;
+        for step in 1..=10 {
+            sim.step().unwrap();
+            let snap = sim.snapshot();
+            let mut counts = [0, 0];
+            for line in snap.lines().skip(3).take(sim.population()) {
+                let row: Vec<_> = line.split_whitespace().collect();
+                let kind = row[1].parse::<usize>().unwrap();
+                let r2: f64 = row[2..5]
+                    .iter()
+                    .map(|x| x.parse::<f64>().unwrap().powi(2))
+                    .sum();
+                assert!(if kind == 0 {
+                    r2 >= 24. * 24.
+                } else {
+                    r2 <= 24. * 24.
+                });
+                counts[kind] += 1;
+                switched |= (row[0..2] == ["0", "1"]) || (row[0..2] == ["1", "0"]);
+            }
+            assert_eq!(counts.iter().sum::<usize>(), sim.population());
+            grew |= sim.population() > 2;
+            if name == "target" && step == 1 {
+                // No deficit or excess exists before the first passage.
+                assert_eq!(sim.population(), 2);
+            }
+            let cut = dir.join(step.to_string());
+            sim.run_to_with_cpp(step, &cut).unwrap();
+            let mut native = Simulation::restore(&m, cut.join("restart.rsdat")).unwrap();
+            let mut paired =
+                Simulation::import_cpp_with_rng(&m, cut.join("restart.dat"), cut.join("rng_state"))
+                    .unwrap();
+            assert_eq!(native.snapshot(), sim.snapshot());
+            if step < 10 {
+                let mut next = sim.clone();
+                next.step().unwrap();
+                native.step().unwrap();
+                paired.step().unwrap();
+                assert_eq!(next.snapshot(), native.snapshot());
+                assert_eq!(next.snapshot(), paired.snapshot());
+            }
+        }
+        assert!(grew || switched);
+        let pause = tmp.0.join("pause.add");
+        fs::write(
+            &pause,
+            format!(
+                "start reactions\n{}end reactions\n",
+                declarations
+                    .lines()
+                    .map(|line| if line.starts_with(" rate") {
+                        " rate = 0"
+                    } else {
+                        line
+                    })
+                    .collect::<Vec<_>>()
+                    .join("\n")
+                    + "\n"
+            ),
+        )
+        .unwrap();
+        let paused = Model::load_with_add(tmp.input(), &pause).unwrap();
+        let mut sim = Simulation::restore(&paused, dir.join("3/restart.rsdat")).unwrap();
+        let n = sim.population();
+        for _ in 3..10 {
+            sim.step().unwrap();
+            assert_eq!(n, sim.population());
+        }
+    }
+    fs::write(tmp.input(), source(&target.replace("-1", "-2"))).unwrap();
+    assert!(Model::load(tmp.input()).is_err());
+}

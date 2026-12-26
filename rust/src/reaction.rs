@@ -52,6 +52,10 @@ pub(crate) struct Rules {
     // Removal rules draw in declaration order. Index the site mask by
     // template so it cannot be applied to a different body width.
     pub body_sinks: std::collections::BTreeMap<usize, Vec<Option<usize>>>,
+    // Strong titration uses the initial number of copies as a free-monomer
+    // target. Keep these declarations distinct from physical rates of zero.
+    pub target_sources: std::collections::BTreeSet<usize>,
+    pub target_sinks: std::collections::BTreeSet<usize>,
     pub pair: Option<PairRules>,
     // Parent-dependent births do not require a contact channel. Their
     // positions depend on the parent's pre-motion center.
@@ -226,6 +230,16 @@ impl Rules {
         dt: f64,
         volume: f64,
     ) -> Result<Self> {
+        Self::compile_with_wall(rows, templates, dt, volume, None)
+    }
+
+    pub(crate) fn compile_with_wall(
+        rows: Vec<Reaction>,
+        templates: &[Template],
+        dt: f64,
+        volume: f64,
+        wall: Option<&crate::compartment::Compartment>,
+    ) -> Result<Self> {
         let mut rules = Self::default();
         if rows.iter().any(Reaction::is_pair) {
             let (pairs, others): (Vec<_>, Vec<_>) = rows.into_iter().partition(Reaction::is_pair);
@@ -236,7 +250,7 @@ impl Rules {
         for row in rows {
             let line = row.line;
             rules
-                .add(row, templates, dt, volume)
+                .add(row, templates, dt, volume, wall)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
         }
         Ok(rules)
@@ -310,6 +324,7 @@ impl Rules {
         templates: &[Template],
         dt: f64,
         volume: f64,
+        wall: Option<&crate::compartment::Compartment>,
     ) -> Result<()> {
         let observable = take_observable(&mut row.fields, "state")?;
         if let Some((left, right)) = row.expression.split_once("->") {
@@ -336,13 +351,19 @@ impl Rules {
             .ok_or_else(|| format!("unsupported reaction {expr}"))?;
         let mut fields = row.fields;
         let label = fields.remove("rxnlabel");
-        let rate = nonnegative(
-            &fields
-                .remove("rate")
-                .or_else(|| fields.remove("onrate3dka"))
-                .ok_or("missing rate")?,
-        )?;
-        let p = probability(rate, dt);
+        let value = fields
+            .remove("rate")
+            .or_else(|| fields.remove("onrate3dka"))
+            .ok_or("missing rate")?;
+        let rate = crate::input::finite(&value)?;
+        let target = rate == -1.
+            && wall.is_some()
+            && (left.eq_ignore_ascii_case("NULL") || right.eq_ignore_ascii_case("NULL"));
+        if rate < 0. && !target {
+            return Err(format!("negative value {value}"));
+        }
+        let physical_rate = if target { 0. } else { rate };
+        let p = probability(physical_rate, dt);
         if left.eq_ignore_ascii_case("NULL") {
             let to = Pattern::parse(right, templates)?;
             let radius = fields
@@ -358,13 +379,20 @@ impl Rules {
                 rate,
                 source_radius: Some(radius),
             });
-            let mean = 0.6022 * volume * rate * dt * 1e-6;
+            if target {
+                self.target_sources.insert(to.kind);
+            }
+            let volume = wall.map_or(volume, |c| c.volume(to.kind, volume));
+            let mean = 0.6022 * volume * physical_rate * dt * 1e-6;
             if !mean.is_finite() || mean > 1e7 {
                 return Err("excessive source intensity per step".into());
             }
             self.sources.push((to, mean));
         } else if right.eq_ignore_ascii_case("NULL") {
             let from = Pattern::parse(left, templates)?;
+            if target {
+                self.target_sinks.insert(from.kind);
+            }
             self.removal.push((from, p));
             self.population_rows.push(PopulationRow {
                 line: row.line,

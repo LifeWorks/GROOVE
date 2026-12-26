@@ -30,6 +30,9 @@ impl Model {
     ) -> bool {
         let owned = |end: u64| end.saturating_sub(rank as u64).div_ceil(ranks as u64);
         let mut sinks = BTreeSet::new();
+        // A live ID can have changed sides after allocation. Follow only
+        // its declared partner and directions enabled since that stage.
+        let mut destinations = BTreeSet::new();
         let mut stages = Vec::<(usize, BTreeSet<usize>)>::new();
         for model in std::iter::successors(Some(self), |m| m.before_add.as_deref())
             .take_while(|m| m.bulk_population())
@@ -39,14 +42,31 @@ impl Model {
                 stages.push((count, BTreeSet::new()));
             }
             let sources = &mut stages.last_mut().unwrap().1;
+            if let Some(wall) = &model.compartment {
+                for transfer in &wall.transfers {
+                    for kind in transfer.kinds {
+                        if wall.active(kind) && wall.density > 0. {
+                            destinations.insert((kind, wall.destination(kind).unwrap()));
+                        }
+                    }
+                }
+            }
             for &(pat, mean) in &model.rules.sources {
-                if mean > 0. {
+                if mean > 0. || model.rules.target_sources.contains(&pat.kind) {
                     sources.insert(pat.kind);
                 }
             }
             for &(pat, chance) in &model.rules.removal {
-                if chance > 0. {
+                if chance > 0. || model.rules.target_sinks.contains(&pat.kind) {
                     sinks.insert(pat.kind);
+                }
+            }
+            for &(from, to) in &destinations {
+                if from < count && to < count && sources.contains(&from) {
+                    sources.insert(to);
+                }
+                if sinks.contains(&to) {
+                    sinks.insert(from);
                 }
             }
         }
@@ -67,7 +87,7 @@ impl Model {
                 };
                 let mut seen = 0;
                 while let Some((_, actual)) = ids.next_if(|&(id, _)| id < end) {
-                    if actual != kind {
+                    if actual != kind && !destinations.contains(&(kind, actual)) {
                         return false;
                     }
                     seen += 1;
