@@ -183,16 +183,21 @@ impl Model {
         for site in 0..states.len() {
             for change in &self.rules.changes {
                 let from = change.from;
-                if kind == from.kind
-                    && site == from.site
-                    && free(site)
-                    && from.state == Some(states[site])
-                    && change
-                        .conditions
+                if kind != from.kind
+                    || site != from.site
+                    || !free(site)
+                    || from.state != Some(states[site])
+                {
+                    continue;
+                }
+                // find_which_state_change_reaction retains the last matching
+                // row. Even a zero rate consumes this site's single draw.
+                let selected = change.rates.iter().rev().find(|rate| {
+                    rate.conditions
                         .iter()
                         .all(|p| free(p.site) && p.state == Some(states[p.site]))
-                    && uniform() < change.probability
-                {
+                });
+                if selected.is_some_and(|rate| uniform() < rate.probability) {
                     states[site] = change.to;
                     return Some(change);
                 }

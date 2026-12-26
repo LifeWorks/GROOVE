@@ -225,6 +225,18 @@ impl Model {
             .sum()
     }
 
+    // #464: a legacy free switch reuses a state ID, but the original
+    // conditional merger subtracts one species per additional rate.
+    // The template and the actual product IDs are still checked in full.
+    fn serial_total_matches(&self, saved: usize) -> bool {
+        let total = self.serial_species_count() + self.serial_product_count();
+        if saved == total {
+            return true;
+        }
+        let extra: usize = self.rules.changes.iter().map(|c| c.rates.len() - 1).sum();
+        total.checked_sub(extra) == Some(saved)
+    }
+
     pub(crate) fn serial_change_observable(&self, relative: usize) -> Option<&str> {
         match &self.rules.pair {
             Some(rules) => match rules.serial_forwards().get(relative)? {
@@ -795,7 +807,7 @@ impl<'a> Simulation<'a> {
                 .iter()
                 .zip(&model.templates)
                 .any(|(&n, t)| n != t.copies)
-                || index(parameter("numTotalSpecies")?)? != model.serial_species_count()
+                || !model.serial_total_matches(index(parameter("numTotalSpecies")?)?)
                 || index(parameter("numTotalUnits")?)?
                     != model
                         .templates
@@ -982,7 +994,8 @@ impl<'a> Simulation<'a> {
             || (!model.rules.population_rows.is_empty() && !model.rules.changes.is_empty())
         {
             if index(total)? != model.rules.changes.len() + index(source)?
-                || index(species)? != model.serial_species_count()
+                || !model.serial_total_matches(index(species)?)
+                || (bodies && index(species)? != index(parameter("numTotalSpecies")?)?)
             {
                 return Err("C++ independent reaction counts mismatch".into());
             }
@@ -999,7 +1012,7 @@ impl<'a> Simulation<'a> {
                     offsets[change.from.kind],
                     change.from,
                     change.to,
-                    change.rate,
+                    change.rates[0].rate,
                 )?;
             }
             binary::check(reactions, &records)?;

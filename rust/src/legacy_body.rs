@@ -14,37 +14,47 @@ impl Model {
 
     // The absolute state indices start at the molecule type's first
     // interface. Coupled pair transitions carry no ancillary conditions.
-    pub(crate) fn serial_conditions(&self, reaction: usize, base: usize) -> Vec<String> {
+    pub(crate) fn serial_switch_rates(
+        &self,
+        reaction: usize,
+        base: usize,
+        pair_rate: f64,
+    ) -> Vec<(f64, Vec<String>)> {
         if self.rules.pair.is_some() {
-            return Vec::new();
+            return vec![(pair_rate, Vec::new())];
         }
         self.rules.changes[reaction]
-            .conditions
+            .rates
             .iter()
-            .map(|p| {
-                let template = &self.templates[p.kind];
-                let site = &template.sites[p.site];
-                let state = p.state.expect("explicit state condition");
-                let index = template.serial_site_base(base, p.site) + state;
-                format!(
-                    "{} {} {} {} {} 0",
-                    p.kind, site.name, index, p.site, site.states[state]
-                )
+            .map(|rate| {
+                let conditions = rate
+                    .conditions
+                    .iter()
+                    .map(|p| {
+                        let template = &self.templates[p.kind];
+                        let site = &template.sites[p.site];
+                        let state = p.state.expect("explicit state condition");
+                        let index = template.serial_site_base(base, p.site) + state;
+                        format!(
+                            "{} {} {} {} {} 0",
+                            p.kind, site.name, index, p.site, site.states[state]
+                        )
+                    })
+                    .collect();
+                (rate.rate, conditions)
             })
             .collect()
     }
 
     pub(crate) fn check_serial_bodies(&self) -> Result<()> {
-        // Multiple rates with the same active state are grouped into a
-        // single C++ reaction. Only native files support that case so far.
+        // Distinct targets or labels sharing a source cannot be represented
+        // by one serial forward reaction. Grouped rates already share an ID.
         for (i, change) in self.rules.changes.iter().enumerate() {
             if self.rules.changes[..i]
                 .iter()
                 .any(|other| other.from == change.from)
             {
-                return Err(
-                    "alternative conditions on one state require native checkpoints".into(),
-                );
+                return Err("different actions on one state require native checkpoints".into());
             }
         }
         if self.uses_dynamic_pairs()

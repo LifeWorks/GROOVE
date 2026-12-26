@@ -926,8 +926,8 @@ mod tests {
                 .unwrap();
         let targets = switch_targets(&m, 0).unwrap();
         // Exercise both outcomes without requiring a rare stochastic hit.
-        m.rules.changes[0].probability = 0.37;
-        m.rules.changes[1].probability = 0.61;
+        m.rules.changes[0].rates[0].probability = 0.37;
+        m.rules.changes[1].rates[0].probability = 0.61;
         let original: Vec<_> = (0..5003).map(|i| i % 2).collect();
         let mut serial = Rng::new(42);
         let mut expected = original.clone();
@@ -1016,10 +1016,12 @@ mod tests {
             label: None,
             observable: None,
             from,
-            conditions: vec![],
             to: 0,
-            rate: 1.,
-            probability: 0.5,
+            rates: vec![crate::reaction::StateRate {
+                conditions: vec![],
+                rate: 1.,
+                probability: 0.5,
+            }],
         });
         m.templates[0].sites[0].states.push("X".into());
         let targets = switch_targets(&m, 0).unwrap();

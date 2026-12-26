@@ -149,7 +149,7 @@ impl Rule<'_> {
                     model.assembly_offset(change.from.kind),
                     change.from,
                     change.to,
-                    change.rate,
+                    change.rates[0].rate,
                 )
                 .expect("write state records");
             entries[rel] = String::from_utf8(records).expect("text records");

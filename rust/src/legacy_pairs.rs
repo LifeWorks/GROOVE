@@ -307,7 +307,7 @@ pub(super) fn read_transition(
     let kind = source.kind;
     let t = &model.templates[kind];
     let site = &t.sites[source.site];
-    let mut conditions = model.serial_conditions(rel, base);
+    let rates = model.serial_switch_rates(rel, base, rate);
     let base = t.serial_site_base(base, source.site);
     let from = source.state.ok_or("missing transition state")?;
     rows.expect(&format!("{abs} {rel} {label}"))?;
@@ -343,19 +343,21 @@ pub(super) fn read_transition(
         rows.expect(&format!("{} {} {}", site.name, base + state, source.site))?;
         rows.expect(&format!("{} 0", site.states[state]))?;
     }
-    rows.expect("1")?;
-    if (nonnegative(rows.row()?)? - rate).abs() > 1e-12 * rate {
-        return Err("C++ state change rate mismatch".into());
-    }
-    rows.expect("1")?;
-    rows.expect(&conditions.len().to_string())?;
-    while !conditions.is_empty() {
-        let line = rows.row()?;
-        let matched = conditions
-            .iter()
-            .position(|s| s == line)
-            .ok_or("C++ transition condition mismatch")?;
-        conditions.swap_remove(matched);
+    rows.expect(&rates.len().to_string())?;
+    for (value, mut conditions) in rates {
+        if (nonnegative(rows.row()?)? - value).abs() > 1e-12 * value {
+            return Err("C++ state change rate mismatch".into());
+        }
+        rows.expect("1")?;
+        rows.expect(&conditions.len().to_string())?;
+        while !conditions.is_empty() {
+            let line = rows.row()?;
+            let matched = conditions
+                .iter()
+                .position(|s| s == line)
+                .ok_or("C++ transition condition mismatch")?;
+            conditions.swap_remove(matched);
+        }
     }
     Ok(())
 }

@@ -66,8 +66,14 @@ pub(crate) struct StateChange {
     pub label: Option<String>,
     pub observable: Option<String>,
     pub from: Pattern,
-    pub conditions: Vec<Pattern>,
     pub to: usize,
+    // The first declaration owns the serial reaction and observable IDs.
+    pub rates: Vec<StateRate>,
+}
+
+#[derive(Debug)]
+pub(crate) struct StateRate {
+    pub conditions: Vec<Pattern>,
     pub rate: f64,
     pub probability: f64,
 }
@@ -128,21 +134,24 @@ impl StateChange {
             line: 0,
             label: None,
             observable: None,
-            conditions,
             to: products[index].state.unwrap(),
-            rate,
-            probability: probability(rate, dt),
+            rates: vec![StateRate {
+                conditions,
+                rate,
+                probability: probability(rate, dt),
+            }],
         })
     }
+}
 
+impl StateRate {
     fn overlaps(&self, other: &Self) -> bool {
-        self.from == other.from
-            && !self.conditions.iter().any(|a| {
-                other
-                    .conditions
-                    .iter()
-                    .any(|b| a.site == b.site && a.state != b.state)
-            })
+        !self.conditions.iter().any(|a| {
+            other
+                .conditions
+                .iter()
+                .any(|b| a.site == b.site && a.state != b.state)
+        })
     }
 }
 
@@ -370,10 +379,35 @@ impl Rules {
             change.line = row.line;
             change.label = label;
             change.observable = observable;
-            if self.changes.iter().any(|c| c.overlaps(&change)) {
-                return Err(format!("competing state changes for {left}"));
+            let rate = &change.rates[0];
+            let mut group = None;
+            for (i, prev) in self
+                .changes
+                .iter()
+                .enumerate()
+                .filter(|(_, c)| c.from == change.from)
+            {
+                // Preserve disjoint native-only target choices. A C++ group
+                // has one product, label and observation, even after edits.
+                let compatible = prev.to == change.to
+                    && (change.observable.is_none() || prev.observable == change.observable)
+                    && (change.label.is_none() || prev.label == change.label);
+                if prev
+                    .rates
+                    .iter()
+                    .any(|r| r.conditions == rate.conditions || !compatible && r.overlaps(rate))
+                {
+                    return Err(format!("competing state changes for {left}"));
+                }
+                if compatible {
+                    group = Some(i);
+                }
             }
-            self.changes.push(change);
+            if let Some(i) = group {
+                self.changes[i].rates.extend(change.rates);
+            } else {
+                self.changes.push(change);
+            }
         }
         remaining(&fields)
     }

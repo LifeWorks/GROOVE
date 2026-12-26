@@ -79,7 +79,7 @@ fn conditions_filter_without_a_draw_and_survive_native_restart() {
 }
 
 #[test]
-fn require_one_changed_site_and_disjoint_conditions() {
+fn require_one_changed_site_and_distinct_conditions() {
     let tmp = Temp::new();
     let base = Path::new(DIR);
     fs::copy(base.join("A.mol"), tmp.0.join("A.mol")).unwrap();
@@ -100,7 +100,12 @@ fn require_one_changed_site_and_disjoint_conditions() {
     };
     assert!(check(with(",x~U")));
     assert!(!check(with(",x~P")));
-    assert!(!check(with("")));
+    // Distinct conditions can match at once. The last eligible rate wins.
+    assert!(check(with("")));
+    assert!(!check(with("").replace(
+        "end reactions",
+        "A(y~U) -> A(y~P)\n    rate = 1\nend reactions"
+    )));
 }
 
 #[test]
@@ -120,11 +125,86 @@ fn alternative_conditions_use_only_matching_rate() {
     .unwrap();
     let model = Model::load(tmp.input()).unwrap();
     let mut sim = Simulation::new(&model, 123).unwrap();
-    assert!(sim.run_to_with_cpp(1, tmp.0.join("cpp")).is_err());
+    let cpp = tmp.0.join("cpp");
+    sim.run_to_with_cpp(1, &cpp).unwrap();
+    let mut original =
+        Simulation::import_cpp_with_rng(&model, cpp.join("restart.dat"), cpp.join("rng_state"))
+            .unwrap();
+    let text = fs::read_to_string(cpp.join("restart.dat")).unwrap();
+    assert!(text.contains("#Reactions\n2 2 0 0 0 4\n"));
+    assert!(text.contains("numTotalSpecies = 4\n"));
+    for bad in [
+        text.replacen("numTotalSpecies = 4", "numTotalSpecies = 3", 1),
+        text.replacen("2 2 0 0 0 4\n", "2 2 0 0 0 3\n", 1),
+        text.replacen("0 y 3 1 P 0", "0 y 2 1 U 0", 1),
+    ] {
+        assert_ne!(bad, text);
+        fs::write(cpp.join("bad.dat"), bad).unwrap();
+        assert!(Simulation::import_cpp_with_rng(
+            &model,
+            cpp.join("bad.dat"),
+            cpp.join("rng_state")
+        )
+        .is_err());
+    }
     sim.run_to(1, tmp.0.join("first")).unwrap();
     let mut split = Simulation::restore(&model, tmp.0.join("first/restart.rsdat")).unwrap();
     split.run_to(2, tmp.0.join("second")).unwrap();
+    original.run_to(2, tmp.0.join("from-cpp")).unwrap();
     let counts = fs::read_to_string(tmp.0.join("second/copy_numbers_time.dat")).unwrap();
+    assert_eq!(
+        counts,
+        fs::read_to_string(tmp.0.join("from-cpp/copy_numbers_time.dat")).unwrap()
+    );
     assert!(counts.lines().nth(1).unwrap().ends_with(",1,0,0,1"));
     assert!(counts.lines().nth(2).unwrap().ends_with(",0,1,0,1"));
+}
+
+#[test]
+fn last_matching_rate_supplies_exactly_one_trial_per_site() {
+    let tmp = Temp::new();
+    let dir = Path::new(DIR);
+    fs::copy(dir.join("A.mol"), tmp.0.join("A.mol")).unwrap();
+    let raw = fs::read_to_string(dir.join("conditional.inp")).unwrap();
+    let head = raw.split_once("start reactions").unwrap().0;
+    let guard = "A(x~U,y~U) -> A(x~P,y~U)\nrate = 1e10\n";
+    let default = "A(x~U) -> A(x~P)\nrate = 0\n";
+    let y = "A(y~U) -> A(y~P)\nrate = 1e10\n";
+    for (first, last, expected, name) in [
+        (guard, default, ",1,0,0,1", "default"),
+        (default, guard, ",0,1,1,0", "guard"),
+    ] {
+        fs::write(
+            tmp.input(),
+            format!("{head}start reactions\n{first}{y}{last}end reactions\n"),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let out = tmp.0.join(name);
+        let mut sim = Simulation::new(&model, 17).unwrap();
+        sim.run_to_with_cpp(1, &out).unwrap();
+        let records = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+        assert!(
+            records.lines().last().unwrap().ends_with(expected),
+            "{records}"
+        );
+        // The corresponding single matching rate gives the same draw stream.
+        fs::write(
+            tmp.input(),
+            format!("{head}start reactions\n{last}{y}end reactions\n"),
+        )
+        .unwrap();
+        let control = Model::load(tmp.input()).unwrap();
+        let single = tmp.0.join(format!("{name}-single"));
+        Simulation::new(&control, 17)
+            .unwrap()
+            .run_to_with_cpp(1, &single)
+            .unwrap();
+        for file in ["rng_state", "copy_numbers_time.dat", "trajectory.xyz"] {
+            assert!(
+                fs::read(out.join(file)).unwrap() == fs::read(single.join(file)).unwrap(),
+                "{name} {file}"
+            );
+        }
+    }
 }

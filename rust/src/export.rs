@@ -566,7 +566,7 @@ impl Simulation<'_> {
                 offsets[change.from.kind],
                 change.from,
                 change.to,
-                change.rate,
+                change.rates[0].rate,
             )?;
         }
         out.write_all(records.as_bytes())
@@ -669,7 +669,7 @@ impl crate::Model {
         let template = &self.templates[kind];
         let site = &template.sites[source.site];
         // The relative forward ID can include earlier binding rules.
-        // Resolve the unique switch in the unmerged list for its guards.
+        // Resolve the grouped switch for its full rate table.
         let change = if self.assembly.is_some() {
             self.rules
                 .changes
@@ -679,7 +679,7 @@ impl crate::Model {
         } else {
             rel
         };
-        let conditions = self.serial_conditions(change, base);
+        let rates = self.serial_switch_rates(change, base, rate);
         let base = template.serial_site_base(base, source.site);
         let from = source.state.expect("compiled state change");
         // One-way unimolecular change, no binding geometry or coupling.
@@ -714,9 +714,12 @@ impl crate::Model {
                 site.states[state]
             )?;
         }
-        writeln!(out, "1\n{:.20e}\n1\n{}", rate, conditions.len())?;
-        for condition in conditions {
-            writeln!(out, "{condition}")?;
+        writeln!(out, "{}", rates.len())?;
+        for (value, conditions) in rates {
+            writeln!(out, "{value:.20e}\n1\n{}", conditions.len())?;
+            for condition in conditions {
+                writeln!(out, "{condition}")?;
+            }
         }
         Ok(())
     }

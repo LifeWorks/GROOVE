@@ -174,6 +174,22 @@ impl Model {
     pub(super) fn check_assembly_records(&self, rows: Rows<'_>, expected: &str) -> Result<()> {
         // Compare complete reaction tables. Never switch between writers
         // within a table or accept a permutation of individual fields.
+        // Match the original grouped-switch count only in the total field.
+        // Compare every other field, including the real binding species IDs.
+        let adjusted;
+        let [_, _, _, _, _, saved] = Rows(rows.0.clone()).fields()?;
+        let expected = if self.serial_total_matches(index(saved)?)
+            && index(saved)? != self.serial_species_count() + self.serial_product_count()
+        {
+            let (header, rest) = expected
+                .split_once('\n')
+                .ok_or("missing serial reactions")?;
+            let (prefix, _) = header.rsplit_once(' ').ok_or("missing serial species")?;
+            adjusted = format!("{prefix} {saved}\n{rest}");
+            &adjusted
+        } else {
+            expected
+        };
         let first = binary::check(Rows(rows.0.clone()), expected);
         if first.is_err()
             && self.state_plane()
@@ -287,7 +303,7 @@ impl Model {
                 .iter()
                 .any(|other| other.from == c.from)
         }) {
-            return Err("alternative conditions on one state require native checkpoints".into());
+            return Err("different actions on one state require native checkpoints".into());
         }
         let mut rules = Vec::new();
         for p in &a.products {
@@ -1733,8 +1749,8 @@ pub(super) fn import<'a, 'b>(
             finite(cr)?,
             model.compartment.as_ref().map_or(0., |c| c.radius),
         )
-        || index(parameter("numTotalSpecies")?)?
-            != model.serial_species_count() + model.serial_product_count()
+        || !model.serial_total_matches(index(parameter("numTotalSpecies")?)?)
+        || index(parameter("numTotalSpecies")?)? != index(Rows(rules.0.clone()).fields::<6>()?[5])?
         || index(parameter("numComplexs")?)? != initial
         || parameter("clusterOverlapCheck")? != if model.cluster_overlap { "1" } else { "0" }
         || !close(
