@@ -1,0 +1,32 @@
+#!/bin/bash
+#PBS -N gr-point-chk
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev driver $driver"
+hostname
+ref="$PWD/target/pbs/316507.bcm11"
+grep -qx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+cp "$ref/cpp" "$run/cpp"
+sha256sum "$run/cpp"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{transfer_site,point_replay}.py rust/reports/9yw/reference.zip |tar -xf - -C "$run/source"
+cd "$run/source"
+cargo build --offline --locked -j2 --bin nerdss-rs
+python3 -Bu rust/pbs/point_replay.py
+trap - EXIT
+echo "exit=0"
