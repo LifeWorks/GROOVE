@@ -20,7 +20,12 @@ The four `run_code_tests` entries also ran. Of the five backups, four
 are byte-identical to the primary inputs and one changes only
 `trajWrite` from 100 to 1,000,000. None is counted as a separate run.
 The 89 successful entries include short smoke runs and explicit
-configurations. See [P0](../9aca/README.md) for the actual durations,
+configurations. The register lists the absolute start, split and end
+iterations, advances during the checked segment, and base input or
+special loading options. The 65 two-step secondary checks include
+five additions at step 1. The cooperative flat case with `nItr = 2`
+checks its only advance after a split at step zero (#573). A blocked
+entry has zero advances and no split. A backup has no run. See [P0](../9aca/README.md) for the actual durations,
 two blockers and the distinct 92 multi-seed returns.
 
 | Record | Outcome |

@@ -11,6 +11,8 @@ ROUND = BASE / "9va"
 REV = "7a1c86ea24b90a72f7442249af3c839e76d18c6e"
 sys.path.insert(0, str(BASE / "9cu"))
 import affinity
+sys.path.insert(0, str(ROUND))
+from inputs import secondary_windows
 
 # These are unchanged subsets of the full raw evidence, with the original
 # digests in 9va/tables.tsv. The two large profile families stay in 9va.
@@ -73,6 +75,7 @@ def acceptance(d):
     blocked = {r["mode"] for r in secondary if r["result"].startswith("blocked")}
     assert len(secondary) == 68 and blocked == {"conflicting-rates", "rates"}
     assert sum(r["result"].startswith("passed") for r in secondary) == 66
+    secondary_windows(secondary)
     keys = {(name, seed) for name in inputs for seed in ("1","17","123","4096")}
     assert {(r["input"],r["seed"]) for r in d["continuation"] if r["exit"] == "0"} == keys
     assert {(r["input"],r["seed"]) for r in d["downstream"]} == keys
@@ -88,7 +91,7 @@ def acceptance(d):
         assert r["baseline"] == r["parent"] and r["changed"] == r["candidate"]
         assert r["direct400"] == r["old400"] == r["new400"]
     assert all(r["identical_before_repeat"] == "1" for r in d["comparison"])
-    print("P0 passed 23 primary inputs, 66 valid secondary runs, 92 returns and 368 downstream segments")
+    print("P0 passed 23 primary inputs, 65 two-step and 1 one-step secondary runs, 92 returns and 368 downstream segments")
     for name, key, n in [("rayon","input",25), ("hybrid","case",7)]:
         groups = {}
         for r in d[name]:

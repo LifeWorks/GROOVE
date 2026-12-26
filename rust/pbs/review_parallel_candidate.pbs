@@ -19,11 +19,12 @@ echo "Review $rev"
 hostname
 python3 -V
 git archive "$rev" rust/pbs/review_parallel_candidate.pbs \
-    rust/reports/{9va/{tables,queue,statistics,updates}.tsv,9aca/{verify,traffic_history}.py,9rd/{bytes,sources}.tsv,9sb/checked/shards/traffic.tsv,9ch/neighbors.tsv,9cl/scaling.py,9cu/{traffic.tsv,affinity.py},9cv/exchange.py,{9cl,9fd,9ff}/intervals.tsv} |
+    rust/reports/{9va/{tables,queue,statistics,updates}.tsv,9va/inputs.py,9acd/check.py,9aca/{verify,traffic_history}.py,9rd/{bytes,sources}.tsv,9sb/checked/shards/traffic.tsv,9ch/neighbors.tsv,9cl/scaling.py,9cu/{traffic.tsv,affinity.py},9cv/exchange.py,{9cl,9fd,9ff}/intervals.tsv} |
     tar -xf - -C "$run/source"
 cd "$run/source"
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 python3 -Bu rust/reports/9aca/verify.py "$pbs" "$run/selected"
 ln -s "$run/selected" rust/reports/9aca/selected
 python3 -Bu rust/reports/9aca/verify.py
+python3 -Bu rust/reports/9acd/check.py "$pbs/373683.bcm11" "$run/windows.tsv"
 sha256sum --quiet -c "$run/manifest.sha256"
