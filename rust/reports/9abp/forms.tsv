@@ -1,0 +1,51 @@
+case	field	actual	expected	pass
+selectors	A0	X Y	X Y	1
+selectors	clear0			1
+selectors	B0	U P	U P	1
+selectors	A2	X Y	X Y	1
+selectors	clear2			1
+selectors	B2	U P	U P	1
+selectors	A4	X Y	X Y	1
+selectors	clear4			1
+selectors	B4	U P	U P	1
+selectors	A6	X Y	X Y	1
+selectors	clear6			1
+selectors	B6	U P	U P	1
+selectors	empty	1	1	1
+selectors	unknown	1	1	1
+selectors	negative	1	1	1
+selectors	missing	1	1	1
+selectors	bad	1	1	1
+selectors	counts	B : 2 (s~U),1 (s~P)	B : 2 (s~U),1 (s~P)	1
+all	count	18	18	1
+bind	label0	rxnLabel = bind	rxnLabel = bind	1
+bind	arrow0	<->	<->	1
+bind	label1			1
+bind	arrow1	<->	<->	1
+source	label0	rxnLabel = source	rxnLabel = source	1
+source	arrow0	->	->	1
+source	label1			1
+source	arrow1	->	->	1
+sink	label0	rxnLabel = sink	rxnLabel = sink	1
+sink	arrow0	->	->	1
+sink	label1			1
+sink	arrow1	->	->	1
+coupled	label0	rxnLabel = coupled	rxnLabel = coupled	1
+coupled	arrow0	<->	<->	1
+coupled	label1			1
+coupled	arrow1	<->	<->	1
+child	label0	rxnLabel = child	rxnLabel = child	1
+child	arrow0	->	->	1
+child	label1			1
+child	arrow1	->	->	1
+convert	label0	rxnLabel = convert	rxnLabel = convert	1
+convert	arrow0	->	->	1
+convert	label1			1
+convert	arrow1	->	->	1
+switch	label0	rxnLabel = switch	rxnLabel = switch	1
+switch	arrow0	->	->	1
+switch	label1			1
+switch	arrow1	->	->	1
+all	phi0	1 0	1 0	1
+all	phi1	0 1	0 1	1
+all	phi2	1 1	1 1	1

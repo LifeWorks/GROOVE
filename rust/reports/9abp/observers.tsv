@@ -1,0 +1,12 @@
+test	before	candidate	tables	changed_tables	outputs	disabled	group_archives	ordered_sinks
+domain_output	359271	373944	2	1	60	10	0	0
+domain_output_axial	359455	373951	5	2	32	4	24	0
+domain_output_axial_bulk	359503	373952	5	2	32	4	24	0
+domain_output_combined	359446	373950	5	2	48	6	36	0
+domain_output_events	359273	373945	3	1	72	12	0	0
+domain_output_flat	359420	373949	5	2	80	10	60	0
+domain_output_rotation	359376	373948	5	2	80	10	60	0
+domain_output_snapshots	359297	373946	4	2	96	12	72	0
+domain_output_sparse	359347	373947	5	2	96	12	72	0
+domain_output_sphere	359529	373953	5	2	80	10	60	0
+gui_reactions_forms	359294	373943	4	1	0	0	0	2

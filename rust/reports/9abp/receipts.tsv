@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+374000	observers	F	capybara	0	00:10:00	00:01:02	1	Sat Dec 26 01:51:09 2026	Sat Dec 26 01:52:16 2026

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+374000	observers	capybara	rust/pbs/review_observers.pbs	REVISION=063ddb4335479a29d004475dcdc329efd2134578

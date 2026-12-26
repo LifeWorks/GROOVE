@@ -1,0 +1,40 @@
+start parameters
+    nItr = 11
+    timeStep = 0.1
+    timeWrite = 1
+    trajWrite = 1
+    pdbWrite = 100
+    transitionWrite = 5
+    restartWrite = 100
+    checkPoint = 100
+    scaleMaxDisplace = 100
+    overlapSepLimit = 0.1
+    clusterOverlapCheck = False
+end parameters
+
+start boundaries
+    WaterBox = [100,100,100]
+    xBCtype = reflect
+    yBCtype = reflect
+    zBCtype = reflect
+end boundaries
+
+start molecules
+    A : 12
+    B : 4
+end molecules
+
+start reactions
+    A(s) + B(s) <-> A(s!1).B(s!1)
+    onRate3Dka = 988.19
+    offRatekb = 99.15
+    sigma = 2.0
+    bindRadSameCom = 1.1
+    loopCoopFactor = 1
+    length3Dto2D = 10
+    norm1 = [0.0, 0.0, 1.0]
+    norm2 = [0.0, 0.0, 1.0]
+    assocAngles = [nan, nan, nan, nan, nan]
+    excludeVolumeBound = False
+
+end reactions
