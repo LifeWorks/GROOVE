@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+371023	describe	capybara	n049	128	select=1:ncpus=4:mem=10gb
+371052	implicit	capybara	n049	128	select=1:ncpus=4:mem=10gb

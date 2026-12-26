@@ -1,0 +1,14 @@
+Testing 18bda2f6b354424d4039cb3acff8921d426d150f target=serial case=affirmative_boundary_flag_needs_the_implicit_template_and_preserves_motion module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371052.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.24s
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371052.bcm11/cargo/debug/build/nerdss-rs/15f38348bddc7804/out/serial-15f38348bddc7804)
+
+running 1 test
+test affirmative_boundary_flag_needs_the_implicit_template_and_preserves_motion ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.17s
+
+exit=0

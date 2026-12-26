@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+371091	prior	capybara	rust/pbs/initial_stream.pbs	REVISION=18bda2f6b354424d4039cb3acff8921d426d150f,DRIVER=269b6def8a114d27c9d6ff21cb0a1c305113a57e,BASE_JOB=370629
+371111	replay	capybara	rust/pbs/initial_stream.pbs	REVISION=bae7f27ed86955f144227520f84849b813bd5796,BASE_JOB=370629,ORIGINAL_JOB=371091
+371112	serial	craven	rust/pbs/parity_focus.pbs	REVISION=bae7f27ed86955f144227520f84849b813bd5796,FOCUS=serial
+371120	rotate	zeke	rust/pbs/parity_focus.pbs	REVISION=bae7f27ed86955f144227520f84849b813bd5796,FOCUS=coupled,CASE=rotate_sphere::require_spherical_carrier_and_complete_site_rules

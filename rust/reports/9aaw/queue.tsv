@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+371023	describe	capybara	rust/pbs/parity_focus.pbs	REVISION=7184711a32921b4a819e41edb2b4ec75caa590a2,FOCUS=serial
+371052	implicit	capybara	rust/pbs/parity_focus.pbs	REVISION=18bda2f6b354424d4039cb3acff8921d426d150f,FOCUS=serial,CASE=affirmative_boundary_flag_needs_the_implicit_template_and_preserves_motion

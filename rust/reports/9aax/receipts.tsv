@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+371091	prior	F	capybara	0	00:08:00	00:00:17	2	Fri Dec 25 23:12:05 2026	Fri Dec 25 23:12:27 2026
+371111	replay	F	capybara	0	00:08:00	00:00:22	2	Fri Dec 25 23:13:05 2026	Fri Dec 25 23:13:32 2026
+371112	serial	F	craven	0	00:20:00	00:00:26	4	Fri Dec 25 23:13:12 2026	Fri Dec 25 23:13:43 2026
+371120	rotate	F	zeke	0	00:20:00	00:00:15	4	Fri Dec 25 23:13:22 2026	Fri Dec 25 23:13:41 2026

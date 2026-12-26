@@ -1,0 +1,52 @@
+Testing 7184711a32921b4a819e41edb2b4ec75caa590a2 target=serial case=all module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371023.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.76s
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371023.bcm11/cargo/debug/build/nerdss-rs/15f38348bddc7804/out/serial-15f38348bddc7804)
+
+running 39 tests
+test bad_declarations ... ok
+test checkpoint_rejects_truncation_foreign_model_and_legacy_format ... ok
+test cli_invalid_options_leave_no_outputs ... ok
+test cli_split_and_overwrite_protection ... ok
+test coordinate_input_and_output_conventions ... ok
+test cpp_creation_and_removal ... ok
+test cpp_import_reseeds_and_can_resume_natively ... ok
+test cpp_unimolecular ... ok
+test describe_lists_compiled_types_sites_rates_and_conditions_without_placement ... ok
+test describe_uses_the_applied_schedule_and_excludes_run_options ... ok
+test empty_population_can_restart ... ok
+test ensemble ... ignored, submit rust/pbs/validation.pbs for multi-seed statistics
+test explicit_initial_states ... ok
+test free_gui_models_keep_empty_transition_tables_across_native_restarts ... ok
+test independent::failed_birth_keeps_the_stream_ids_and_population ... ok
+test independent::independent_empty_exchange_does_not_reissue_the_last_retired_id ... ok
+test independent::independent_exchange_checks_order_against_the_removable_type_list ... ok
+test cluster_switch_only_selects_a_surface_sweep ... ok
+test independent::independent_observables_preserve_signed_counts_and_vacancy_order ... ok
+test independent::reject_corrupt_removal_orders_with_valid_checksums ... ok
+test independent::repeated_compaction_and_empty_tail ... ok
+test independent::serial_removal_pool_corruption_is_rejected ... ok
+test independent::independent_serial_exchange_preserves_retired_ids_and_future_births ... ok
+test independent::serial_removal_pools_resume_through_a_second_native_split ... ok
+test independent_gui_rules_use_the_supplied_schedule_and_population ... ok
+test initial_count_group_separators_are_not_empty_counts ... ok
+test independent::source_sink_trace_and_restart_at_every_step ... ok
+test invalid_models ... ok
+test mixed_case_crlf_and_scientific_counts ... ok
+test malformed_serial_arrays_fail_before_output ... ok
+test restart_matches_continuous_for_both_cases ... ok
+test rigid_motion_stays_in_box ... ok
+test reversed_rigid_sources_keep_the_active_body_across_both_formats ... ok
+test serial_array_spellings_preserve_the_simulated_state ... ok
+test state_transitions_and_conservation ... ok
+test structural_inspection_is_not_native_support ... ok
+test validation_inventory ... ok
+test zero_step_segment_has_one_frame ... ok
+test serial_multisite_and_rod_membrane_exchange ... ok
+
+test result: ok. 38 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 5.62s
+
+exit=0

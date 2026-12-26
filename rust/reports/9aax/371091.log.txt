@@ -1,0 +1,19 @@
+Testing 18bda2f6b354424d4039cb3acff8921d426d150f driver 269b6def8a114d27c9d6ff21cb0a1c305113a57e
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/371091.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371091.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.17s
+absent cpp 0 96a44a9bd48bb780171e74406dc58670cd8ae86e6bf7ed8aa4c004e68bcfee8b 13c298965d21263d15d8af229cea51df41e7f9ca26155da081e0002d1915ca32 320a81d172d8ee5aae9a2c15c0a3dd792db7999fa5bbb46e67224aa540978fca
+absent rust 1 - - -
+nerdss-rs: unsupported fromrestart=true
+
+present cpp 0 96a44a9bd48bb780171e74406dc58670cd8ae86e6bf7ed8aa4c004e68bcfee8b 08c1650f4990f4b1db33beea9913dd41bfa3f2f19ad795d2ffc9274413d3f258 f72092419e61f5e058c0a78da82840aae32b14d6c26009865da1eea2cace7e05
+present rust 1 - - -
+nerdss-rs: unsupported fromrestart=true
+
+notes cpp 0 96a44a9bd48bb780171e74406dc58670cd8ae86e6bf7ed8aa4c004e68bcfee8b 13c298965d21263d15d8af229cea51df41e7f9ca26155da081e0002d1915ca32 320a81d172d8ee5aae9a2c15c0a3dd792db7999fa5bbb46e67224aa540978fca
+notes rust 1 - - -
+nerdss-rs: unsupported fields: archivednote
+
+exit=0
