@@ -255,3 +255,75 @@ fn molecules_block_aligns_restart_period_but_does_not_change_table_interval() {
     );
     assert!(added.contains("restartWrite = 4\n"));
 }
+
+#[test]
+fn canceled_point_join_keeps_both_visits_and_resumes_on_both_formats() {
+    for (threshold, line) in [
+        ("overlapSepLimit=2.1", "0 2 0 0 0 0 0 0 20"),
+        ("scaleMaxDisplace=0.000001", "0 0 0 0 2 0 0 0 20"),
+    ] {
+        let tmp = Temp::case("pair");
+        tmp.replace("short.inp", "988.19", "1e9");
+        tmp.replace(
+            "short.inp",
+            "end parameters",
+            &format!("{threshold}\nend parameters"),
+        );
+        for k in ["A", "R"] {
+            tmp.replace(
+                &format!("{k}.mol"),
+                &format!("Name    = {k}"),
+                &format!(
+                    "Name = {k}\ncheckOverlap=true\ncountTransition=1\ntransitionMatrixSize=4"
+                ),
+            );
+        }
+        let coords = tmp.0.join("coords");
+        fs::write(
+            &coords,
+            fs::read_to_string("tests/fixtures/pair/contact.txt")
+                .unwrap()
+                .replace(" 1.000", " 1.002"),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 1, &coords).unwrap();
+        let dir = tmp.0.join("first");
+        sim.run_to_with_cpp(1, &dir).unwrap();
+        assert_eq!(sim.links().count(), 0);
+        let native = dir.join("restart.rsdat");
+        let cpp = dir.join("restart.dat");
+        assert!(fs::read_to_string(&native)
+            .unwrap()
+            .starts_with("NERDSS-RS 55 "));
+        assert!(fs::read_to_string(&cpp).unwrap().lines().any(|v| v == line));
+        let extracted = Model::from_cpp_restart(&cpp, &[] as &[&str]).unwrap();
+        let direct = tmp.0.join("direct");
+        sim.run_to_with_cpp(10, &direct).unwrap();
+        for (name, mut resumed) in [
+            ("native", Simulation::restore(&model, &native).unwrap()),
+            (
+                "serial",
+                Simulation::import_cpp_with_rng(&extracted, &cpp, dir.join("rng_state")).unwrap(),
+            ),
+        ] {
+            let output = tmp.0.join(name);
+            resumed.run_to_with_cpp(10, &output).unwrap();
+            for file in [
+                "rng_state",
+                "final_coords.xyz",
+                "bound_pair_time.dat",
+                "transition_matrix_time.dat",
+            ] {
+                assert!(
+                    fs::read(direct.join(file)).unwrap() == fs::read(output.join(file)).unwrap(),
+                    "{threshold} {name} {file}"
+                );
+            }
+            assert!(fs::read_to_string(output.join("restart.dat"))
+                .unwrap()
+                .lines()
+                .any(|v| v == line));
+        }
+    }
+}

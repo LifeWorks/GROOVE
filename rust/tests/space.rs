@@ -2671,3 +2671,35 @@ fn rejected_release_does_not_increment_the_bond_class() {
         }
     }
 }
+
+#[test]
+fn point_owner_considers_the_blocker_beside_its_remote_partner() {
+    use common::Temp;
+    use std::fs;
+    let dir = Temp::case("pair");
+    dir.replace("short.inp", "988.19", "1e9");
+    dir.replace("short.inp", "R : 1", "R : 2");
+    dir.replace(
+        "short.inp",
+        "end parameters",
+        "overlapSepLimit=1.5\nend parameters",
+    );
+    for k in ["A", "R"] {
+        dir.replace(
+            &format!("{k}.mol"),
+            &format!("Name    = {k}"),
+            &format!("Name = {k}\ncheckOverlap=true"),
+        );
+    }
+    let model = nerdss_rs::Model::load(dir.input()).unwrap();
+    let path = dir.0.join("coords");
+    // Mirror the serial system control so the first A owns the proposal
+    // and a second R is on the other side of the split.
+    for (x, groups) in [("-2.000", 3), ("-50.00", 2)] {
+        fs::write(&path,format!("ATOM      1 COM    A     1       1.002   0.000   0.000\nATOM      2 COM    R     2      {x}   0.000   0.000\nATOM      3 COM    R     3      -1.000   0.000   0.000\n")).unwrap();
+        let one = point_frames_file(1, &model, &path, 1, 3);
+        let two = point_frames_file(2, &model, &path, 1, 3);
+        assert_eq!(one, two);
+        assert_eq!(one[1].len(), groups);
+    }
+}
