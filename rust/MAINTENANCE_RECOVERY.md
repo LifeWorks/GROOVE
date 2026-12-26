@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W09 已关闭，转入 W02
+
+证据截至 `ef55ae85`，求解器 `d1728481`。`cat rust/reports/9aa{m,n,o,p}/README.md` 核对 996 个串行测试、两份原版短输入和单档修复。9aap 已完成。W02 先核对 `src/classes/class_Parameters.cpp`、`src/parser/parse_input.cpp` 的 setter 和原版调用点，再处理样例与摘要。Issue 审计从 #300 继续，先看 `rust/ISSUE_RESOLUTION_AUDIT.tsv`。保留 9aah、9aal、9aao 的原始失败，无需重投。
+
 ## W09 接触转化与多通道
 
 `git log -1 --oneline`，证据截至 `d5feffdf`。`cat rust/reports/9aa{d,e,f,g}/README.md` 复核，9aae 的 reference.zip 是 #512 bulk、#514 globe 的原始对照，保留 #126 对照和 lipid 无完整轨迹的事实。9aag 已结束。用 `rust/pbs/surface_replay.pbs` 逐案验证，Issue 从 #316 继续，先检查台账和最新英文标记。
