@@ -1050,14 +1050,17 @@ impl Simulation<'_> {
                 anchored = [false; 2];
             }
         }
-        let state_change = self.model.state_plane()
-            && self
-                .model
-                .assembly
-                .as_ref()
-                .and_then(|r| r.lookup(self, ends))
-                .is_some_and(|p| p.contact_change.is_some());
-        if state_change && self.model.serial_neighbors && plane_change::applicable(&groups) {
+        let state_change = self
+            .model
+            .assembly
+            .as_ref()
+            .and_then(|r| r.lookup(self, ends))
+            .is_some_and(|p| p.contact_change.is_some());
+        if state_change
+            && self.model.state_plane()
+            && self.model.serial_neighbors
+            && plane_change::applicable(&groups)
+        {
             plane_change::project(&mut groups, radius, angles, self.model)?;
         } else {
             let mut projected = radius;
@@ -1112,9 +1115,11 @@ impl Simulation<'_> {
                 _ => orient_on_surface(&mut groups, angles, usize::from(anchored[1]))?,
             }
             if state_change {
-                // A catalytic collision restores the in-plane center of mass
-                // after rotation, unlike formation of a persistent planar bond.
-                let mut delta = [0.; 2];
+                // A catalytic collision restores the original center of mass.
+                // A transition to the membrane keeps its projected z.
+                let mut translation = [0.; 3];
+                let dims = if self.model.state_plane() { 2 } else { 3 };
+                let delta = &mut translation[..dims];
                 let mut total = 0.;
                 for (i, p) in groups.iter().flat_map(|g| &g.members) {
                     let mass = self.model.templates[p.kind].mass;

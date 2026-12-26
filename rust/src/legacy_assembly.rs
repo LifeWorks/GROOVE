@@ -1367,6 +1367,58 @@ fn prior_plane_conversions(
     Ok(())
 }
 
+// Stock serial encounter lists describe the free species before the
+// selected contact. A soluble conversion can leave the old pair in this
+// list even though the saved site now carries the product state. Require
+// the declared endpoints, target and accepted contact pose. Survival is
+// checked below against the source channel before the record is retired.
+fn prior_bulk_conversions(prior: &mut Simulation<'_>, old: &History, source: &Model) -> Result<()> {
+    let Some(rules) = source.assembly.as_ref().filter(|a| !a.local) else {
+        return Ok(());
+    };
+    if !rules.products.iter().any(|p| p.contact_change.is_some()) {
+        return Ok(());
+    }
+    let mut changes = BTreeMap::new();
+    for &key in old.keys() {
+        if rules.lookup(prior, key).is_some() {
+            continue;
+        }
+        for product in &rules.products {
+            let Some(change) = product.contact_change else {
+                continue;
+            };
+            let ends = product.order(prior, key);
+            let i = change.side;
+            let states = ends.map(|e| &prior.particles[prior.slot(e.particle)]);
+            if ends.map(|e| e.site) != product.sites
+                || states.map(|p| p.kind) != product.kinds
+                || states[i].states[ends[i].site] != change.target
+                || states[1 - i].states[ends[1 - i].site] != product.states[1 - i].unwrap_or(0)
+                || !product.can_bind()
+            {
+                continue;
+            }
+            let [a, b] = ends.map(|e| prior.position(e));
+            if (distance(a, b) / product.radius - 1.).abs() > 1e-7 {
+                continue;
+            }
+            let origin = product.states[i].ok_or("missing contact source state")?;
+            if changes
+                .insert(ends[i], origin)
+                .is_some_and(|old| old != origin)
+            {
+                return Err("ambiguous soluble conversion origin".into());
+            }
+        }
+    }
+    for (end, state) in changes {
+        let slot = prior.slot(end.particle);
+        prior.particles[slot].states[end.site] = state;
+    }
+    Ok(())
+}
+
 fn recover_contacts(
     sim: &mut Simulation<'_>,
     old: &History,
@@ -1397,6 +1449,7 @@ fn recover_contacts(
     prior_compartment_types(&mut prior, old, slots, source)?;
     prior.complexes = Complexes::build(sim.model, &prior.particles, keep)?;
     prior_plane_conversions(sim, &mut prior, old, source, &mut frozen)?;
+    prior_bulk_conversions(&mut prior, old, source)?;
     for (&key @ [a, b], &[r, w, survival]) in old {
         if sim.iteration == 0
             || r < 0.
@@ -1472,7 +1525,11 @@ fn recover_contacts(
                     .map(|e| (d, e))
             })
             .ok_or("invalid assembly encounter survival")?;
-        if p.contact_change.is_some() && !p.can_bind() {
+        if p.contact_change.is_some()
+            && (!p.can_bind()
+                || (!source.state_plane()
+                    && source.assembly.as_ref().unwrap().lookup(sim, key).is_none()))
+        {
             continue;
         }
         if key.iter().any(|e| {
