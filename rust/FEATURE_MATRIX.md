@@ -1,5 +1,7 @@
 # GROOVE 功能迁移矩阵
 
+I02、I03、R10、O05 的 [W02](REMAINING_WORK.md) 证据包括[有效输出期和存档](reports/9aau/README.md)、[点结合和分区](reports/9aav/README.md)、[编译后模型摘要及父目录样例](reports/9aaw/README.md)与[可选流](reports/9aax/README.md)。保留原始 66/68、#459、#529、#530。
+
 R07、R08、R11 当前判据见 [W09](REMAINING_WORK.md)。[原版接触](reports/9aae/README.md)、[可溶转换](reports/9aai/README.md)、[球面游离脂质](reports/9aak/README.md)、[通道子集和出生后恢复](reports/9aap/README.md) 补足首轮分派查证。原版 #126 仍开放。
 
 I01、I03、O01 单档续跑见 [9wv](reports/9wv/README.md)。当前有效格式可不提供原始输入，

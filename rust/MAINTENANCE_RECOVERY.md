@@ -1,5 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-25 23:16 CST — W02 已关闭，继续 W11
+
+在 `rust-rewrite` 上从 `git log -1 --oneline` 取得最新文档提交，`git show 0a8324f5 --stat` 核实本批报告。运行代码 `bae7f27e`。W02 证据 [9aaq](reports/9aaq/README.md) 至 [9aax](reports/9aax/README.md) 已备份。所有这批作业已获得终态。保留 370629 原版球面未完成、原始 #8 末帧及 #529、#530。`--describe` 仅列出编译结果，原生 v55 只保存非零点结合取消计数。参数中的 `fromRestart=true` 仅在新建放置完成后读取当前目录的 `rng_state`。
+
+下步 `cat rust/reports/{9ee,9jv,9jw,9jx,9yo}/README.md`，`gh issue view 164 --repo LifeWorks/GROOVE --comments`，`cat rust/CHECKPOINT_MATRIX.md`。按 [W11](REMAINING_WORK.md) 核实可恢复档，继而 W12、W13、W15、W16。审计按 [台账](ISSUE_RESOLUTION_AUDIT.md) 从 #292 继续，已复核批次包含 #293–#300、#520–#534。禁止重发历史评论，先读取远端状态和标记。#101 仍属交付门槛。
+
 ## W09 已关闭，转入 W02
 
 证据截至 `ef55ae85`，求解器 `d1728481`。`cat rust/reports/9aa{m,n,o,p}/README.md` 核对 996 个串行测试、两份原版短输入和单档修复。9aap 已完成。W02 先核对 `src/classes/class_Parameters.cpp`、`src/parser/parse_input.cpp` 的 setter 和原版调用点，再处理样例与摘要。Issue 审计从 #300 继续，先看 `rust/ISSUE_RESOLUTION_AUDIT.tsv`。保留 9aah、9aal、9aao 的原始失败，无需重投。
