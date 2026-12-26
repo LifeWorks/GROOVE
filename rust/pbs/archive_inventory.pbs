@@ -26,3 +26,7 @@ git archive "$driver" rust/pbs/archive_inventory.{pbs,py} |tar -xf - -C "$run/so
 cd "$run/source"
 cargo build --locked --offline --bin nerdss-rs
 python3 -B rust/pbs/archive_inventory.py "$run" "$run/cargo/debug/nerdss-rs"
+if [[ ${VERIFY:-0} == 1 ]]; then
+    cargo test --locked --offline --test standalone
+    cargo clippy --locked --offline --lib --bins --test standalone --test surface_add -- -D warnings
+fi

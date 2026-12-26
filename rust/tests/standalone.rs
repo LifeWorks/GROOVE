@@ -189,3 +189,82 @@ fn incomplete_legacy_geometry_requires_a_matching_format_before_output() {
     assert!(String::from_utf8_lossy(&result.stderr).contains("seven geometry fields"));
     assert!(!dir.0.join("absent").exists());
 }
+
+#[test]
+fn archived_transfer_and_conditional_geometry_reproduce_the_next_stock_step() {
+    // These are the same checkpoint pairs used by the explicit model
+    // reader in coupled.rs. Only the archive and its stream are copied.
+    for (prefix, state, stream, expected, cells) in [
+        (
+            "serial_network",
+            "arm1gated_2-1.txt",
+            "arm1gated_2-1.bin",
+            "arm1gated_2-2",
+            true,
+        ),
+        (
+            "serial_cross",
+            "bridge_join-1.txt",
+            "bridge_join-1.bin",
+            "bridge_join-2",
+            true,
+        ),
+        (
+            "serial_compartment",
+            "swap.txt",
+            "swap-1.bin",
+            "swap-2",
+            false,
+        ),
+    ] {
+        let dir = Temp::new();
+        let base = Path::new("tests/fixtures").join(prefix);
+        fs::copy(base.join(state), dir.0.join("restart.dat")).unwrap();
+        fs::copy(base.join(stream), dir.0.join("rng_state")).unwrap();
+        let mut args = vec![
+            "-r",
+            "restart.dat",
+            "--until",
+            "2",
+            "--out",
+            "continued",
+            "--export-cpp",
+        ];
+        if cells {
+            args.push("--serial-neighbors");
+        }
+        run(&dir, &args);
+        let path = dir.0.join("continued");
+        assert!(
+            fs::read(path.join("rng_state")).unwrap()
+                == fs::read(base.join(format!("{expected}.bin"))).unwrap(),
+            "{prefix}"
+        );
+        if cells {
+            let xyz = fs::read_to_string(path.join("final_coords.xyz")).unwrap();
+            assert_eq!(
+                xyz.splitn(3, '\n').nth(2).unwrap(),
+                fs::read_to_string(base.join(format!("{expected}.xyz.txt"))).unwrap(),
+                "{prefix}"
+            );
+        }
+    }
+}
+
+#[test]
+fn compartment_without_a_tx1_record_identifies_the_required_input() {
+    let dir = Temp::new();
+    fs::copy(
+        "tests/fixtures/serial_compartment/inside.txt",
+        dir.0.join("old.dat"),
+    )
+    .unwrap();
+    let result = dir
+        .cmd()
+        .args(["-r", "old.dat", "-s", "123", "--out", "absent"])
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("Supply -f and --import-cpp"));
+    assert!(!dir.0.join("absent").exists());
+}
