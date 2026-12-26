@@ -2318,3 +2318,54 @@ end reactions",
         compare_added_outputs(&edited_path, &full_path);
     }
 }
+
+#[test]
+fn fixed_two_site_archives_preserve_symmetry_cluster_mode_and_unused_types() {
+    for name in ["symmetric", "cluster", "vacant"] {
+        let tmp = Temp::case("homoTrimer");
+        let mut input = include_str!("fixtures/sites/homoTrimer-cycle.inp").to_owned();
+        let coords = tmp.0.join("coords");
+        fs::copy(COORDS, &coords).unwrap();
+        let (key, wrong) = match name {
+            "symmetric" => {
+                input = input.replace("A(q", "A(c");
+                // Put the rotated c sites 0.732 nm apart (seed 123).
+                tmp.replace("coords", "-1.363   1.496   0.791", "-1.105   2.472   0.451");
+                ("1 1 0 0\n0  A(c!1).A(c!1)", "1 0 0 0\n0  A(c!1).A(c!1)")
+            }
+            "cluster" => {
+                input = input.replace("end parameters", "clusterOverlapCheck=true\nend parameters");
+                ("clusterOverlapCheck = 1", "clusterOverlapCheck = 0")
+            }
+            _ => {
+                input = input.replace("A : 2", "A : 2\n    B : 0");
+                let a = fs::read_to_string(tmp.0.join("A.mol")).unwrap();
+                fs::write(tmp.0.join("B.mol"), a.replace("Name  = A", "Name  = B")).unwrap();
+                ("#MolTemplates\n2 2 0\n", "#MolTemplates\n2 1 1\n")
+            }
+        };
+        fs::write(tmp.input(), input).unwrap();
+        let model = load(&tmp, &[]);
+        let mut direct = Simulation::with_coordinates(&model, 123, &coords).unwrap();
+        for step in [1, 2] {
+            let out = tmp.0.join(format!("cut{step}"));
+            direct.run_to_with_cpp(step, &out).unwrap();
+            assert_eq!(direct.links().count(), usize::from(step == 1), "{name}");
+            let archived = out.join("restart.dat");
+            let rng = out.join("rng_state");
+            let mut loaded = Simulation::import_cpp_with_rng(&model, &archived, &rng).unwrap();
+            assert_eq!(loaded.snapshot(), direct.snapshot());
+            let mut next = direct.clone();
+            next.step().unwrap();
+            loaded.step().unwrap();
+            assert_eq!(next.snapshot(), loaded.snapshot());
+            let text = fs::read_to_string(&archived).unwrap();
+            assert!(text.contains(key));
+            fs::write(&archived, text.replacen(key, wrong, 1)).unwrap();
+            assert!(
+                Simulation::import_cpp_with_rng(&model, &archived, &rng).is_err(),
+                "{name}"
+            );
+        }
+    }
+}
