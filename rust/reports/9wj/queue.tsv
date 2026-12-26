@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+365997	clock_owners	capybara	rust/pbs/parity_focus.pbs	REVISION=53424838195d20f799b84d047ed4f3514c2cb432,FOCUS=space,CASE=assembly_origins::elapsed_seconds_follow_point_and_rigid_shards_across_rank_counts,MODULE=1

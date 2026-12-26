@@ -4,6 +4,8 @@
 
 ## 当前进度
 
+- O01、O02、O03、O04 和 P03 受 [#458](https://github.com/LifeWorks/GROOVE/issues/458) 影响。原版 [read_restart](../src/io/read_restart.cpp) 恢复独立的累计秒数。之前 [输出](src/output.rs) 一律由当前步长回推。修正后见 [365909](reports/9wi/README.md) 的 v53 续跑、[365997](reports/9wj/README.md) 的变进程数恢复和 [366022](reports/9wk/README.md) 的旧轨迹读取。普通档案继续使用原布局。
+
 [9wh](reports/9wh/README.md) 关闭 W04。现有证据覆盖 178/225 单位，仍有 3 项 D 和 21 项待验证。下方首轮数字保留原判。
 
 ## 首轮结论

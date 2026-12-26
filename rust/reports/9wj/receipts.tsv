@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+365997	clock_owners	F	capybara	0	00:20:00	00:00:25	4	Fri Dec 25 18:20:23 2026	Fri Dec 25 18:20:53 2026

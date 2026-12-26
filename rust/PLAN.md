@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+W01 includes the elapsed-time correction in [9wi](reports/9wi/README.md), [9wj](reports/9wj/README.md) and [9wk](reports/9wk/README.md). Continue the self-contained serial entry in #457.
+
 [W04](reports/9wh/README.md) passed on `68a8b430` in 365772. Keep the earlier failure and the corrected label controls. W01 is next.
 
 Follow the current [parity audit](FEATURE_PARITY_AUDIT.md),
@@ -34,7 +36,11 @@ reachability and compatibility checks before W15 and W16. Keep
 a single candidate passes. The dated lists below preserve earlier
 evidence and do not add more release gates.
 
-## Historical execution order
+## Current execution order
+
+Use [the finite work packages](REMAINING_WORK.md) for current work.
+
+### Historical execution order
 
 **Resumed on December 24, 2026.** The [handoff](MAINTENANCE_RECOVERY.md#停机前交接表)
 was verified at `cea171a` on `rust-rewrite`. Preserve the intervening C++

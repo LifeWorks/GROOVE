@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+365909	clock	capybara	rust/pbs/parity_focus.pbs	REVISION=2187b8f46aa7e7cfdc6c5561ac025b5dacc9ddf9,FOCUS=gsl,CASE=elapsed_time_from_cpp_survives_native_and_serial_returns,MODULE=1

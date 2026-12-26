@@ -61,7 +61,12 @@ reader=target/debug/nerdss-data
 
 If the first counts row represents a checkpoint and the trajectory starts
 later, insert `--restart-step N` before the filename, with the checkpoint
-iteration as N. Every trajectory step needs a matching row. Intermediate
+iteration as N. When earlier steps had a different duration, use
+`--restart-step N --restart-time SECONDS` with the exact `currSimTime (s)`
+from the starting checkpoint. Use this only with a time column in seconds.
+Integer iteration columns already use the absolute step. See the
+[time origin check](reports/9wk/README.md).
+Every trajectory step needs a matching row. Intermediate
 counts on the configured schedule are checked too. Use the original
 `Time (s)` or `Itr` header with the complete model column order.
 

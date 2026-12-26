@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366022	clock_reader	capybara	rust/pbs/parity_focus.pbs	REVISION=a9ea54ce310463b5a165f75a11a09d7ed23a4809,FOCUS=data,CASE=legacy_xyz_restart_requires_an_explicit_count_at_the_split,MODULE=1

@@ -1,9 +1,11 @@
 # Native NERDSS in Rust
 
-Start with the [feature matrix](FEATURE_MATRIX.md) and
+Start with the [source audit](FEATURE_PARITY_AUDIT.md),
+[release checklist](REMAINING_WORK.md), [feature matrix](FEATURE_MATRIX.md) and
 [checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and
-known differences. The [current P0–P11 index](reports/9mg/priorities.tsv) links tests to
-the actual solver and PBS jobs, including the [three differences](reports/9mg/README.md).
+known differences. The [complete P0–P11 index](reports/9ta/priorities.tsv) links tests to
+the actual solver and PBS jobs, including [the remaining differences](reports/9ta/README.md).
+The next [partial regression](reports/9ua/README.md) stopped at the audit.
 See the [original index](PRIORITIES.tsv) and [review](reports/9gc/README.md)
 for the limits of the 64-worker, hybrid and distributed comparisons. The [execution plan](PLAN.md#current-execution-order)
 keeps the serial build dependency-free. The [Rayon adapter](rayon/README.md)

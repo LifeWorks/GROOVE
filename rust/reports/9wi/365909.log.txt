@@ -1,0 +1,40 @@
+Testing 2187b8f46aa7e7cfdc6c5561ac025b5dacc9ddf9 target=gsl case=elapsed_time_from_cpp_survives_native_and_serial_returns module=1
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/365909.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.15s
+     Running tests/gsl.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/365909.bcm11/cargo/debug/build/nerdss-rs/b484ea58441eb448/out/gsl-b484ea58441eb448)
+
+running 1 test
+test elapsed_time_from_cpp_survives_native_and_serial_returns ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.05s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running tests/gsl.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/365909.bcm11/cargo/debug/build/nerdss-rs/b484ea58441eb448/out/gsl-b484ea58441eb448)
+
+running 19 tests
+test elapsed_time_from_cpp_survives_native_and_serial_returns ... ok
+test cli_rng_pairing_and_invalid_streams ... ok
+test explicit_export_includes_gsl_when_regular_rng_output_is_off ... ok
+test export_matches_serial_schema_and_restores_in_rust ... ok
+test explicit_export_uses_default_interval_and_skips_start ... ok
+test independent_transition_schedule_is_preserved_on_export ... ok
+test labeled_pair_keeps_the_first_reactant_and_its_state_on_release ... ok
+test independent_types_use_global_species_and_local_labels ... ok
+test output_requires_explicit_enablement ... ok
+test numbered_pairs_can_resume_at_every_checkpoint ... ok
+test population_export_uses_input_rates_even_after_probability_saturates ... ok
+test reject_labeled_rule_corruption_and_wrong_dissociation_endpoint ... ok
+test reject_multi_character_state_source_exports_before_starting ... ok
+test schedule_extension_matches_serial_suffix_and_checkpoint_stream ... ok
+test population_export_preserves_live_slots_sampling_and_serial_rows ... ok
+test state_and_trajectory_across_serial_and_native_restarts ... ok
+test typed_assembly_export_includes_transition_state ... ok
+test unsupported_exports_fail_before_creating_output ... ok
+test spherical_source_and_removal_resume_after_every_update ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+
+exit=0

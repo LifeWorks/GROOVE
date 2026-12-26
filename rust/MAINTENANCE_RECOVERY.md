@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 12 月 25 日 18:22 CST　W01 旧档累计时间
+
+W01 时间原点已归档。当前代码 `a9ea54ce`。从 [9wi](reports/9wi/README.md)、[9wj](reports/9wj/README.md)、[9wk](reports/9wk/README.md) 核对作业，均已结束。接续 #457，模型声明需从 C++ 参数、模板及反应记录重建。原文件格式短于当前读取器的例外单列。
+
 ## 12 月 25 日 18:13 CST　W04 已关闭
 
 [9wh](reports/9wh/README.md) 已归档。`68a8b430` 的 365772 已完成。转入 [W01](REMAINING_WORK.md) 和 #457，对照 `EXEs/nerdss.cpp`、`src/io/read_restart.cpp` 与 `rust/src/cli.rs` 的单档入口。以下较早记录按日期保留。
