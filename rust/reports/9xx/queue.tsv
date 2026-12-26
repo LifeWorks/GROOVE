@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+367817	coupled	capybara	rust/pbs/parity_focus.pbs	REVISION=680a50a04921d650ef0bc54f40513f1067aa78c9,FOCUS=coupled,CASE=wide_states::independent_rates_distinguish_each_site_and_reject_ambiguous_guards,MODULE=1

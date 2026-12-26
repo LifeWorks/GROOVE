@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+367712	plane	capybara	rust/pbs/parity_focus.pbs	REVISION=7298649520d1b0a5706d4cb5edf501ec227996be,FOCUS=coupled,CASE=plane_rates::a_resident_catalyst_can_gain_a_second_conversion
+367718	rods	zeke	rust/pbs/parity_focus.pbs	REVISION=7298649520d1b0a5706d4cb5edf501ec227996be,FOCUS=surface_add,CASE=add_an_independent_soluble_pair_to_three_resident_rods

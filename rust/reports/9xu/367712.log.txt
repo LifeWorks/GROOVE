@@ -1,0 +1,27 @@
+Testing 7298649520d1b0a5706d4cb5edf501ec227996be target=coupled case=plane_rates::a_resident_catalyst_can_gain_a_second_conversion module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367712.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 04s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367712.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 1 test
+test plane_rates::a_resident_catalyst_can_gain_a_second_conversion ... FAILED
+
+failures:
+
+---- plane_rates::a_resident_catalyst_can_gain_a_second_conversion stdout ----
+
+thread 'plane_rates::a_resident_catalyst_can_gain_a_second_conversion' (1469651) panicked at rust/tests/coupled/plane_rates.rs:17:10:
+called `Result::unwrap()` on an `Err` value: "line 3: expected the original reaction expression"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    plane_rates::a_resident_catalyst_can_gain_a_second_conversion
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 387 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--test coupled`
+exit=101

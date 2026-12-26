@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+367736	rods	maggard	n100	192	select=1:ncpus=4:mem=10gb

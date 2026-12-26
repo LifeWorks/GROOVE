@@ -1,0 +1,422 @@
+Testing acbff6b4fd384985a440a2ddb2693e7c69816c95 target=coupled case=plane_rates::a_resident_catalyst_can_gain_a_second_conversion module=1
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367735.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 54.36s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367735.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 1 test
+test plane_rates::a_resident_catalyst_can_gain_a_second_conversion ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 387 filtered out; finished in 0.17s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367735.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 388 tests
+test adapter::adapter_occupancy_replay ... ok
+test adapter::invalid_auxiliary_conditions_are_rejected ... ok
+test add::free_and_occupied_serial_boundary ... ok
+test add::incompatible_additions_are_rejected ... ok
+test add::native_cli_add_exact_resume_and_reject_mismatches ... ok
+test add::original_population ... ignored, population on PBS
+test add::sphere_add_free_and_occupied ... ok
+test add::sphere_add_populations ... ignored, population on PBS
+test assembly::add_two_site_competitors_to_a_bound_parent ... ok
+test assembly::assembly_cancellation_order_is_preserved ... ok
+test assembly::conditional_restart_recovers_pre_join_rate_and_mobility ... ok
+test assembly::conditional_restart_rejects_corrupt_rates_and_auxiliary_sites ... ok
+test assembly::hex_population ... ignored, population on PBS
+test assembly::homo_population ... ignored, population on PBS
+test assembly::reject_damaged_serial_assembly ... ok
+test assembly::reject_damaged_serial_products_and_transitions ... ok
+test assembly::serial_chain_and_ring_keep_bond_order_and_loop_counts ... ok
+test adapter::each_conditional_pair_replays_both_directions ... ok
+test assembly::serial_dimer_retains_another_sites_survival_probability ... ok
+test assembly::serial_distinct_products_keep_clocks_and_release_order ... ok
+test assembly::serial_ring_accepts_independently_ordered_partner_lists ... ok
+test assembly::serial_ring_rejects_topology_and_event_corruption ... ok
+test assembly::serial_growth_survives_native_and_serial_reload ... ok
+test assembly::shared_site_rejects_swapped_partners_and_inconsistent_product_ids ... ok
+test assembly::small_oriented_cases ... ok
+test assembly::stateful_competition_tracks_the_correct_partner_in_a_sphere ... ok
+test assembly_counts::body_edits_resolve_named_sites_and_both_null_spellings ... ok
+test assembly_counts::each_release_must_refer_to_a_unique_compatible_declaration ... ok
+test assembly_counts::free_and_release_switch_counts_survive_each_restart ... ok
+test assembly_counts::point_products_share_one_free_change_and_keep_their_serial_ids ... ok
+test assembly_counts::refuse_inconsistent_switch_counts_and_layouts ... ok
+test assembly::serial_two_site_capture_release_and_sampling_order ... ok
+test assembly_counts::shared_catalytic_switch_uses_the_bound_partner_rate_and_side ... ok
+test assembly_counts::source_position_changes_only_absolute_serial_reaction_numbers ... ok
+test axial_surface::invalid_roll_anchor_and_axial_offsets ... ok
+test axial_surface::axial_capture_release_and_population ... ok
+test axial_surface::transfer_from_solution_across_directions_and_time_steps ... ok
+test binders::competing_sites_and_polar_roll ... ok
+test binders::dual_binder_exchange_uses_its_own_site_order ... ok
+test binders::reject_reused_sites_and_bent_partner ... ok
+test binders::serial_population_placement ... ignored, PBS
+test binders::capture_escape_and_bridge ... ok
+test bound_point_is_not_eligible_for_an_uncoupled_change ... ok
+test bound_volume_visits_and_releases ... ok
+test branches::clathrin_populations ... ignored, population on PBS
+test branches::cooperative_three_site_contacts ... ok
+test branches::cooperative_three_site_population ... ignored, population on PBS
+test branches::default_cooperation_populations ... ignored, population on PBS
+test branches::default_cooperation_six_and_seven_sites ... ok
+test branches::macroscopic_same_and_distinct_sites ... ok
+test branches::original_clathrin_continuations ... ignored, population on PBS
+test binders::symmetric_contacts ... ok
+test branches::symmetric_distinct_and_spectator_sites ... ok
+test bulk_population::growing_sphere_reflects_both_soluble_partners_together ... ok
+test bulk_population::growing_sphere_tests_external_sites_before_committing_a_pair ... ok
+test bulk_population::growing_box_preserves_the_join_after_wall_reflection ... ok
+test bulk_population::initial_empty_population_and_strict_patterns ... ok
+test bulk_population::inactive_rigid_source_does_not_redirect_births ... ok
+test bulk_population::mixed_body_selective_loss_respects_site_and_template ... ok
+test bulk_population::mixed_population_does_not_redirect_another_templates_edits ... ok
+test bulk_population::observed_body_edits_count_freely_moving_bodies ... ok
+test bulk_population::released_pairs_require_valid_endpoints_and_release_distance ... ok
+test bulk_population::remove_free_particles_and_restore_with_id_gaps ... ok
+test bulk_population::reverse_contact_survives_a_two_site_join_with_births ... ok
+test bulk_population::separate_body_removal_does_not_sample_the_new_source ... ok
+test bulk_population::mixed_body_edits_leave_other_templates_intact_after_restart ... ok
+test bulk_population::serial_bound_release_and_recapture ... ok
+test bulk_population::serial_pre_binding_growth ... ok
+test bulk_population::serial_retirement_to_zero_and_repopulation ... ok
+test bulk_population::separate_body_source_and_sink_keep_ids_states_and_counts ... ok
+test bulk_population::serial_turnover_and_binding ... ok
+test bulk_population::several_body_sinks_without_birth_keep_fixed_ids_and_allow_empty_runs ... ok
+test bulk_population::stateless_two_site_birth_follows_release ... ok
+test bulk_population::stateless_two_site_population_requires_complete_distinct_free_sites ... ok
+test bulk_population::stateless_two_site_removal_uses_the_released_monomer_order ... ok
+test bulk_population::stateless_two_site_turnover_preserves_native_and_serial_continuations ... ok
+test bulk_population::three_sources_with_losses_preserve_one_signed_counter ... ok
+test bulk_population::several_body_sinks_keep_their_own_states_and_sampling_order ... ok
+test bulk_population::two_sinks_and_an_independent_wide_source_keep_new_ids ... ok
+test cli_label_mismatch_creates_no_output ... ok
+test cluster::cluster_flag_is_part_of_checkpoint_identity ... ok
+test cluster::collinear_populations ... ignored, PBS only, 251 particles with 500 transition bins
+test cluster::native_sweep_counts_unique_contacts_and_resumes ... ok
+test cluster::ordered_cluster_prefix ... ok
+test cluster::two_body_retries_and_conditional_links ... ok
+test compartment::closed_exterior_and_wrong_side ... ok
+test compartment::compartment_capture_checks_third_party_sites ... ok
+test compartment::compartment_capture_preserves_nearly_collinear_theta ... ok
+test compartment::compartment_losing_partner_retries_after_capture ... ok
+test compartment::compartment_reflects_an_interior_join_before_testing_the_third_partner ... ok
+test compartment::compartment_reinitializes_spectators_only_at_transmission ... ok
+test compartment::compartment_serial_archives_resume_and_reexport ... ok
+test compartment::compartment_serial_rejects_mismatched_geometry_and_transmission ... ok
+test compartment::compartment_swap_expires_verified_contacts_from_the_other_side ... ok
+test compartment::compartment_transfer_order_preserves_other_site_rules ... ok
+test compartment::compartment_tx1_checks_selected_site_and_transport_fields ... ok
+test compartment::compartment_without_site_products_keeps_both_transfer_directions ... ok
+test compartment::destination_switch_follows_both_transfer_directions_in_the_serial_order ... ok
+test compartment::exterior_pairs_bind_and_recover_on_their_own_side ... ok
+test compartment::interior_span_is_resolved_after_selecting_the_join ... ok
+test compartment::interleaved_switches_preserve_serial_forward_reverse_and_transfer_ids ... ok
+test compartment::observed_destination_switches_resume_between_the_two_changes ... ok
+test compartment::reject_inconsistent_boundary_and_templates ... ok
+test compartment::serial_compartment_population ... ignored, full serial population and checkpoint comparison on PBS
+test compartment::serial_interior_pairs ... ok
+test bulk_population::two_body_sources_keep_independent_states_widths_and_order ... ok
+test compartment::transfer_and_restore_both_directions ... ok
+test competing_rules_use_spatial_order ... ok
+test converted_state_loses_eligibility ... ok
+test compartment::serial_singletons ... ok
+test cpp_association_tables_and_resume_suffix ... ok
+test coupled_state_changes_round_trip_all_numbered_serial_restarts ... ok
+test cross::explicit_directory_reproduces_the_colocated_control ... ignored, PBS only, compare two ten-step 292-particle runs
+test cross::five_type_population ... ignored, PBS only, 292 particles with 500 transition bins
+test cross::diagnose_missing_site_and_inconsistent_rates ... ok
+test cross::serial_cross_import_preserves_conditional_rates_and_transition_state ... ok
+test cross::serial_cross_rejects_collapsed_rates_bad_tables_clocks_and_products ... ok
+test cross::partner_cycles_and_axial_contacts ... ok
+test damaged_serial_pair_records_are_rejected ... ok
+test dimer_release_orders_the_two_site_removal_pool ... ok
+test duplicate_unordered_pair_fails_before_output ... ok
+test explicit_plane::crowded_plane_falls_back_to_directed_partner_checks ... ok
+test cross::shared_surface_and_indirect_partners ... ok
+test explicit_plane::placements_and_survival_at_changed_mobility ... ok
+test explicit_plane::explicit_cluster_exchange_and_splits ... ok
+test explicit_plane::reject_bad_targets_and_checkpoint_mobility ... ok
+test explicit_plane::serial_explicit_plane_checks_real_point_and_history ... ok
+test explicit_plane::serial_explicit_plane_preserves_prior_bulk_survival ... ok
+test explicit_plane::planar_and_soluble_encounters ... ok
+test fallback::reject_active_conflict_and_changed_capture_radius ... ok
+test flat_free::every_serial_frame_and_native_restart ... ok
+test fallback::geometry_of_first_active_rule_survives_inactive_default ... ok
+test flat_free::independent_plane_rejects_fixed_links ... ok
+test flat_free::import_original_and_replay_every_serial_checkpoint ... ok
+test flat_free::rejects_incompatible_mobility_offset_and_sources ... ok
+test flat_free::rejects_invalid_heights_and_offsets ... ok
+test flat_free::mixed_free_particles_keep_distinct_constraints_during_continuation ... ok
+test free_encounters_with_state ... ok
+test free_sphere::corners_do_not_belong_to_the_sphere ... ok
+test flat_free::three_planar_types_keep_distinct_counts_mobilities_and_states ... ok
+test free_sphere::repeated_replacement_never_escapes_the_wall ... ok
+test free_sphere::serial_checkpoint_and_equal_sized_box_are_distinct ... ok
+test free_sphere::spherical_population_ensemble ... ignored, spherical placement and turnover statistics on PBS
+test free_switch_does_not_cancel_another_members_rigid_proposal ... ok
+test free_sphere::guarded_serial_controls ... ok
+test implicit::implicit_population ... ignored, population on PBS
+test implicit::original_implicit_continuation ... ignored, population on PBS
+test implicit::original_sphere_continuation ... ignored, population on PBS
+test full_initial_population ... ok
+test implicit::reject_inconsistent_serial_surface_records ... ok
+test implicit::plane_attachment_release_and_surface_motion ... ok
+test implicit::spherical_attachment_and_motion ... ok
+test implicit::spherical_population ... ignored, population on PBS
+test impossible_association_counters_fail_even_with_updated_checksum ... ok
+test independent_point_activation_can_bind_in_the_same_step_in_both_visit_orders ... ok
+test independent_point_return_changes_once_per_step_and_survives_both_formats ... ok
+test initial_count_groups_match_serial_order_and_replay ... ok
+test initially_mixed_states ... ok
+test invalid_coupling_is_rejected_before_simulation ... ok
+test legacy_counts::explicit_count_and_exact_legacy_identity ... ok
+test implicit::serial_capture_and_release_resume_on_both_surfaces ... ok
+test legacy_counts::legacy_cli_check_schedule_and_native_resume ... ok
+test localization::explicit_population ... ignored, population on PBS
+test localization::free_and_reactive_contacts ... ok
+test legacy_counts::historical_inputs_replay_modern_serial_traces ... ok
+test localization::implicit_population ... ignored, population on PBS
+test localization::invalid_surface_and_angles ... ok
+test localization::original_explicit_continuation ... ignored, population on PBS
+test localization::original_implicit_continuation ... ignored, population on PBS
+test localization::reservoir_flags_and_pose_are_validated_even_after_rehashing ... ok
+test mapped::cli_uses_working_directory_and_rejects_ambiguous_mapping ... ok
+test localization::implicit_contacts_and_repeated_release ... ok
+test mapped::file_contents_and_declared_name_are_checked ... ok
+test mixed_body::compact_template_can_come_second_and_both_widths_are_checked ... ok
+test mixed_body::repeated_capture_uses_swap_removal_order_after_restart ... ok
+test mixed_body::serial_population ... ignored, 664-particle serial trace on PBS
+test mapped::explicit_file_matches_conventional_serial_lookup ... ok
+test multi_anchor::captures_and_last_release ... ignored, planar quadrature on PBS
+test multi_anchor::changing_population_keeps_ids_through_compaction ... ok
+test multi_anchor::corrupted_occupancy_even_with_valid_checksum ... ignored, planar quadrature on PBS
+test multi_anchor::growth_and_variable_width_frames ... ok
+test multi_anchor::missing_or_duplicate_population_rows_fail_after_geometry_validation ... ok
+test mixed_body::unequal_widths_preserve_pose_and_stream_across_rebinding ... ok
+test multi_anchor::observed_body_edits_exclude_the_implicit_carrier ... ok
+test multi_anchor::population_rows_can_precede_or_interrupt_binding_rules ... ok
+test multi_anchor::reject_incomplete_source_and_nonplanar_targets ... ok
+test multi_anchor::remove_last_free_body_and_restore ... ok
+test multi_anchor::reversible_turnover_preserves_trimer_and_releases_last_anchor ... ok
+test multi_anchor::second_third_and_partial_release ... ignored, planar quadrature on PBS
+test multi_anchor::original_random_wall_and_far ... ok
+test multi_anchor::serial_anchor_capture_and_last_release ... ok
+test multi_anchor::serial_anchor_cluster_flag_must_match_model ... ok
+test multi_anchor::serial_anchor_refuses_empty_population ... ok
+test multi_anchor::serial_anchor_rejects_invalid_occupancy_history_and_population_rules ... ok
+test multi_anchor::serial_anchor_same_count_after_retirement_requires_native_ids ... ok
+test multi_anchor::serial_anchor_simultaneous_capture_creation_and_deletion ... ok
+test multi_anchor::serial_anchor_triple_and_partial_release ... ignored, PBS planar quadrature
+test multiple_surviving_kernels ... ok
+test ordinary_release_retains_eligibility ... ok
+test plane::a_membrane_spectator_does_not_reclassify_a_bulk_homodimer ... ok
+test plane::certain_contact_across_a_planar_restart ... ignored, original planar population, seed 1, on PBS
+test plane::malformed_surface_pair_restart_is_rejected ... ok
+test multi_anchor::serial_anchor_growth_matches_live_counts_and_ids ... ok
+test plane::mixed_input_guards ... ok
+test plane::mixed_population ... ignored, full population on PBS
+test plane::only_captured_planar_contacts_can_have_negative_serial_survival ... ok
+test plane::planar_contact_and_bound_motion ... ok
+test plane::planar_conversion_length_and_live_encounter_survive_export ... ok
+test plane::planar_population ... ignored, full population on PBS
+test plane::mixed_contact_and_motion ... ok
+test plane::planar_release_and_rebinding ... ok
+test plane::reject_wrong_plane_and_invalid_rates ... ok
+test plane_rates::a_converted_site_anchor_cannot_capture_an_initial_point ... ok
+test plane_rates::a_cycle_with_an_exit_still_requires_a_distinct_history ... ok
+test plane_rates::a_disjoint_plane_path_requires_a_populated_substrate ... ok
+test plane::serial_surface_pairs_restore_bound_and_free_states ... ok
+test plane_rates::a_rate_edit_can_hold_just_the_second_conversion_on_one_catalyst ... ok
+test plane_rates::a_later_bond_label_keeps_converted_plane_counts ... ok
+test plane_rates::a_resident_catalyst_can_gain_a_second_conversion ... ok
+test plane_rates::a_third_plane_route_requires_another_independent_count ... ok
+test plane_rates::added_channel_credits_an_earlier_nonadjacent_terminal_state ... ok
+test plane_rates::a_return_to_the_initial_plane_state_credits_both_changes ... ok
+test plane_rates::anchor_variants_need_distinct_plane_states_and_a_common_attachment_site ... ok
+test plane_rates::catalyst_addition_needs_a_new_type_and_both_of_its_products ... ok
+test plane_rates::added_plane_labels_keep_the_requested_transition_schedule ... ok
+test plane_rates::changing_substrate_keeps_the_probability_from_the_previous_reaction ... ok
+test plane_rates::catalyst_addition_preserves_anchors_and_pending_rate_sources ... ok
+test plane_rates::converging_labels_reject_credit_for_another_start_with_the_same_product ... ok
+test plane_rates::competing_plane_catalysts_use_the_original_sweep_and_only_convert_once ... ok
+test plane_rates::disabling_an_explicit_conversion_does_not_undo_an_existing_terminal_state ... ok
+test plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it ... ok
+test plane_rates::explicit_displacement_bins_keep_serial_order_through_native_and_rate_cuts ... ok
+test plane_rates::extra_plane_catalysts_require_a_distinct_binding_site_and_consistent_labels ... ok
+test plane_rates::distinct_catalysts_convert_the_same_free_plane_state ... ok
+test plane_rates::independent_plane_targets_survive_native_and_serial_round_trips ... ok
+test plane_rates::initially_active_anchors_dont_count_a_conversion ... ok
+test plane_rates::missing_plane_catalyst_bond_identifies_the_incomplete_template ... ok
+test plane_rates::mixed_plane_origins_keep_the_declared_id_order_through_both_writers ... ok
+test plane_rates::multiple_terminal_changes_can_be_suspended_independently ... ok
+test plane_rates::new_catalysts_keep_the_original_point_count_across_batches ... ok
+test plane_rates::independent_substrates_can_converge_with_distinct_shared_or_silent_channels ... ok
+test plane_rates::one_catalyst_can_resume_a_cycle_after_an_inactive_return_step ... ok
+test plane_rates::one_catalyst_recovers_the_incoming_edge_before_a_common_next_conversion ... ok
+test plane_rates::one_catalyst_site_requires_distinct_sources_even_in_reverse_order ... ok
+test plane_rates::one_step_is_too_early_to_report_both_legs_of_the_plane_detour ... ok
+test plane_rates::original_conversion_validates_previous_contact_but_keeps_terminal_state ... ok
+test plane_rates::original_multi_catalyst_records_keep_all_change_indices_in_order ... ok
+test plane_rates::original_plane_first_table_uses_two_consistent_endpoint_orders ... ok
+test plane_rates::pending_explicit_encounters_retain_the_original_writer_across_two_updates ... ok
+test plane_rates::plane_catalyst_rates_are_independent_after_immediate_saves ... ok
+test plane_rates::plane_conversion_paths_must_be_reachable_and_unambiguous ... ok
+test plane_rates::one_catalyst_can_convert_two_successive_substrates ... ok
+test plane_rates::plane_paths_can_branch_and_rejoin_after_an_addition ... ok
+test plane_rates::plane_first_conversions_keep_the_declared_partner_and_state_order ... ok
+test plane_rates::serial_plane_pose_keeps_the_absolute_sites_at_both_encounters ... ok
+test plane_rates::releasing_the_converted_anchor_restores_the_product_without_recounting_it ... ok
+test plane_rates::starting_on_an_intermediate_state_credits_only_the_later_step ... ok
+test plane_rates::state_specific_anchors_keep_their_own_reverse_rate_and_label ... ok
+test plane_rates::terminal_counts_cannot_move_to_a_label_for_another_target ... ok
+test plane_rates::the_cycle_count_is_limited_by_elapsed_steps_and_label_eligibility ... ok
+test plane_rates::terminal_observables_need_a_joint_assignment_to_converted_points ... ok
+test plane_rates::the_first_declared_state_can_be_a_conversion_product ... ok
+test plane_rates::the_uncalibrated_shortcut_agrees_with_the_stock_intermediate_state ... ok
+test plane_rates::the_same_plane_substrate_can_reach_one_product_directly_or_through_a_second_state ... ok
+test plane_rates::two_catalysts_act_on_consecutive_steps_and_both_counts_survive ... ok
+test plane_rates::two_populated_roots_and_an_initial_sink_do_not_credit_unvisited_edges ... ok
+test propagation::malformed_single_site_constraints ... ok
+test reject_corrupt_coupled_transition_indices_labels_rates_and_probability ... ok
+test reject_ineligible_bound_or_surviving_state ... ok
+test rotate_sphere::capture_release_and_transport ... ignored, 200 rotating bodies with full restart checks on PBS
+test rotate_sphere::reject_box_header_and_distorted_pose ... ok
+test rotate_sphere::require_spherical_carrier_and_complete_site_rules ... ok
+test rotate_sphere::serial_external_carrier_has_physical_radius_and_inward_site ... ok
+test propagation::equal_mobility_and_isotropic_rotation ... ok
+test rotate_sphere::sphere_cluster_exchange_and_splits ... ok
+test same_types_select_different_kernels_by_state ... ok
+test serial_network::reject_bad_conditions_carrier_bins_and_sampling_lists ... ok
+test rotate_sphere::wall_rotation_and_two_body_contacts ... ok
+test serial_network::serial_adapter_keeps_disabled_width_without_allocating_a_table ... ok
+test serial_network::serial_adapter_rejects_wrong_width_gate_order_and_occupancy ... ok
+test serial_network::stock_frames_survive_capture_loop_and_indirect_contacts ... ok
+test serial_network::serial_adapter_capture_gating_release_and_shared_labels ... ok
+test serial_pair_export_needs_complete_history_and_supported_model ... ok
+test serial_pair_checkpoints_continue_the_original_trace ... ok
+test serial_pair_seed_replaces_only_the_stream_and_mismatched_models_fail ... ok
+test serial_pair_export_resumes_every_numbered_and_final_file ... ok
+test serial_rigid_overlap_masks_and_cancelled_pose_history ... ok
+test simultaneous_distinct_products ... ok
+test simultaneous_releases_and_partial_conversion ... ok
+test shared_state_labels_count_repeated_transitions_across_both_restarts ... ok
+test slab::reject_unsupported_axis_rates_and_clearance ... ok
+test slab::serial_slab_links_release_capture_and_attached_motion ... ok
+test slab::serial_slab_rejects_misplaced_anchor_and_counts ... ok
+test slab::thin_box_populations ... ignored, PBS only, full populations and 500-bin transition tables
+test spectator_and_symmetric_competition ... ok
+test sphere_assembly::long_rigid_reflection_and_restart ... ignored, long rigid reflections on PBS
+test slab::axial_roll_wall_and_pair_cycles ... ok
+test sphere_pair::contact_statistics_at_wall ... ignored, 8192 spherical contact and release trials on PBS
+test sphere_pair::packed_points_restart_after_relocation ... ok
+test sphere_pair::release_precision_shift_cannot_leave_the_wall ... ok
+test sphere_assembly::rotating_bulk_assembly_traces ... ok
+test sphere_pair::serial_neighbor_comparison_changes_only_the_requested_run ... ok
+test sphere_pair::serial_sphere_pair_rejects_cube_and_radial_escapes ... ok
+test sphere_pair::repeated_release ... ok
+test sphere_pair::survival_and_free_motion ... ok
+test sphere_pair::wall_and_bulk_dimers ... ok
+test sphere_rod::additional_spherical_replay ... ignored, additional spherical seeds on PBS
+test sphere_rod::attachment_and_release ... ok
+test sphere_rod::free_and_near ... ok
+test sphere_rod::long_spherical_replay ... ignored, multi-seed 1000-step probes on PBS
+test sphere_rod::population ... ignored, population regression runs under PBS
+test sphere_rod::reject_unvalidated_mobility_and_shapes ... ok
+test sphere_rod::spherical_carrier_checkpoint_and_legacy_replay ... ok
+test state_pair::distinct_states_select_one_endpoint_and_replay ... ok
+test state_pair::identical_states_cannot_select_a_unique_target ... ok
+test state_pair::original_grouped_population ... ignored, original 117-particle serial trace on PBS
+test state_pair::two_labels_cannot_schedule_the_same_free_site_twice ... ok
+test state_plane::changed_state_cannot_keep_or_create_a_bond ... ok
+test sphere_pair::serial_sphere_pair_restarts_cover_all_six_controls ... ok
+test state_plane::incomplete_plane_still_checks_explicit_product_roles ... ok
+test state_plane::original_population ... ignored, 6410 particle serial comparison on PBS
+test state_plane::reject_ambiguous_conversion ... ok
+test surface_body::inconsistent_anchor_or_body_is_rejected_before_motion ... ok
+test surface_body::mirror_or_stretch_of_spectators_fails_even_with_valid_checksum ... ok
+test state_plane::explicit_encounters_and_state_changes ... ok
+test surface_network::invalid_indirect_anchor_and_counter_layout ... ok
+test surface_network::reject_ambiguous_default_and_reused_sites ... ok
+test surface_body::surface_pose_and_occupancy_restore_after_every_step ... ok
+test surface_order::reject_missing_duplicate_and_shared_anchor_roles ... ok
+test surface_order::reordered_roles_restore_and_log_the_declared_endpoint ... ok
+test surface_pair::both_original_inputs_resume_in_default_neighbor_mode ... ok
+test surface_pair::extra_or_missing_products_still_use_the_surface_validator ... ok
+test surface_pair::reject_unsupported_surface_topologies_and_motion ... ok
+test surface_pair::reversed_products_and_shared_observable_survive_a_split ... ok
+test surface_network::serial_mixed_surface_and_loop_replay ... ok
+test surface_pair::rotated_link_with_intact_sites_and_valid_checksum_is_rejected ... ok
+test surface_pair::rigid_surface_pair_replays_serial_frames_and_tables ... ok
+test surface_pair::serial_implicit_dimers_reject_inconsistent_carrier_bonds_and_history ... ok
+test surface_pair::serial_implicit_dimers_preserve_short_arm_precision_before_a_planar_join ... ok
+test surface_pair::two_anchored_bodies_join_and_resume_at_each_step ... ok
+test template_directory::cli_selects_only_one_resolution_mode ... ok
+test template_directory::incomplete_or_changed_directory_does_not_reuse_siblings ... ok
+test transit::a_new_resident_passage_does_not_move_a_bound_parent ... ok
+test transit::a_pending_compartment_contact_keeps_the_pre_edit_rates ... ok
+test transit::add_two_residents_and_a_third_passage_at_the_same_compartment_cut ... ok
+test surface_pair::serial_implicit_dimers_resume_at_capture_encounter_and_dissociation ... ok
+test transit::adding_a_binding_at_the_initial_cut_enables_it_on_the_next_step ... ok
+test transit::compartment_additions_retain_side_and_transfer_constraints ... ok
+test transit::consecutive_compartment_releases_keep_the_serial_separation ... ok
+test transit::added_resident_bonds_keep_existing_links_and_serial_channels ... ok
+test transit::resident_partners_bind_and_release_on_each_side_of_the_wall ... ok
+test transit::different_passages_and_residents_keep_their_identity_across_rate_edits ... ok
+test transit::serial_order_retains_two_directed_records_per_passage_and_excludes_residents ... ok
+test transit::transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall ... ok
+test transit::residents_gain_a_passage_with_or_without_a_new_template ... ok
+test transit::transit_point_uses_template_radius_and_reads_earlier_geometric_values ... ok
+test transit::transit_requires_matching_positions_and_retains_the_selected_site ... ok
+test transit::transit_of_points_arms_and_rods_through_both_sides ... ok
+test transit::transmission_rates_change_without_moving_the_existing_population ... ok
+test trimers::trimer_reference_populations ... ignored, population on PBS
+test trimers::unmodified_trimers_resume_with_complete_search ... ignored, population on PBS
+test two_site_catalytic_release_switches_only_the_reacting_endpoint ... ok
+test two_site_sources_and_state_selective_free_removal ... ok
+test two_site_states_select_products_and_guard_binding ... ok
+test two_sources::interleaved_sources_preserve_draw_order ... ok
+test trimers::three_species_and_conditional_rules ... ok
+test two_sources::observed_body_sources_are_counted_per_explicit_type ... ok
+test two_sources::reject_incompatible_source_or_surface ... ok
+test two_sources::ordered_births_and_cross_type_pairs ... ok
+test two_sources::snapshots_require_original_types_and_active_sources ... ok
+test v3_counter_origin_survives_v4_restart ... ok
+test unmodified_example_resumes ... ok
+test wide_states::all_coordinates_belong_to_the_com_block_before_bonds_and_states ... ok
+test wide_states::a_catalytic_split_precedes_state_selected_removal_and_survives_a_rate_edit ... ok
+test wide_states::both_endpoints_match_each_auxiliary_state_in_any_order ... ok
+test wide_states::append_wide_competitors_across_two_native_and_serial_restarts ... ok
+test wide_states::conditional_encounters_share_a_release_action_in_both_orders ... ok
+test wide_states::conditional_joins_preserve_the_earlier_encounter_in_mixed_groups_and_spheres ... ok
+test wide_states::different_release_branches_cannot_share_a_conditional_bond_pool ... ok
+test wide_states::free_switch_can_enable_multi_site_binding_in_the_same_step ... ok
+test wide_states::independent_rates_distinguish_each_site_and_reject_ambiguous_guards ... FAILED
+test wide_states::replacement_births_cannot_reconstruct_survivor_ids_from_the_population ... ok
+test wide_states::conditional_release_uses_first_rate_and_keeps_each_reverse_record ... ok
+test wide_states::stateful_auxiliaries_and_catalytic_release_round_trip ... ok
+test wide_states::spherical_sources_and_removals_preserve_states_and_ids_across_restarts ... ok
+test wide_states::unconditional_joins_retain_the_other_encounter_at_its_old_mobility ... ok
+test wide_states::whole_body_population_conditions_follow_declared_site_names ... ok
+test wide_states::whole_body_observables_restore_gains_losses_and_shared_labels ... ok
+
+failures:
+
+---- wide_states::independent_rates_distinguish_each_site_and_reject_ambiguous_guards stdout ----
+
+thread 'wide_states::independent_rates_distinguish_each_site_and_reject_ambiguous_guards' (184558) panicked at rust/tests/coupled/wide_states.rs:79:9:
+,y~U
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    wide_states::independent_rates_distinguish_each_site_and_reject_ambiguous_guards
+
+test result: FAILED. 346 passed; 1 failed; 41 ignored; 0 measured; 0 filtered out; finished in 53.13s
+
+error: test failed, to rerun pass `--test coupled`
+exit=101

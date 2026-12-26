@@ -2571,6 +2571,16 @@ See [changing partitions between additions](reports/9ma/README.md).
 A rate change can precede or follow a batch. A disabled reaction
 discards its pending contact before a later edit reopens the channel.
 
+A restart can also add a [new reaction between existing types](reports/9xv/README.md)
+in a reactions block, without a molecules block. Give the new channel
+its own parameters. On a stateful plane a resident catalyst may acquire
+a second conversion, for example P to Q after U to P. The first label
+retains earlier conversions. Give the second label a distinct name
+to count it from zero. [Changing ranks](reports/9xw/README.md) preserves
+both values. On an implicit plane, existing rod types can also gain
+a soluble pair with its own contact geometry. To pause or resume an
+added channel, repeat its expression in the next rate file.
+
 To change a rate at a restart on [an explicit plane](reports/9lc/README.md),
 repeat the original expression. For a reversible reaction supply
 the complete on and off rates. For the one-way state conversion use

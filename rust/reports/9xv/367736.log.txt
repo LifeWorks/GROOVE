@@ -1,0 +1,64 @@
+Testing acbff6b4fd384985a440a2ddb2693e7c69816c95 target=surface_add case=add_an_independent_soluble_pair_to_three_resident_rods module=1
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367736.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.89s
+     Running tests/surface_add.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367736.bcm11/cargo/debug/build/nerdss-rs/f1cdcb09278ef8c6/out/surface_add-f1cdcb09278ef8c6)
+
+running 1 test
+test add_an_independent_soluble_pair_to_three_resident_rods ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.07s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/surface_add.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367736.bcm11/cargo/debug/build/nerdss-rs/f1cdcb09278ef8c6/out/surface_add-f1cdcb09278ef8c6)
+
+running 43 tests
+test add_an_independent_soluble_pair_to_three_resident_rods ... ok
+test added_rods_keep_parent_transition_period_until_overridden ... ok
+test batch::cli_finish_runs_once_at_the_start_of_the_segment ... ok
+test batch::cli_serial_placement_modes_are_distinct_across_files ... ok
+test batch::batch_import_restores_the_same_placement_stream_once_per_file ... ok
+test batch::every_batch_member_requires_its_own_attachment_and_compatible_template ... ok
+test batch::current_serial_placement_uses_the_whole_box_and_the_original_stream ... ok
+test batch::finish_serial_placement_translates_rates_on_both_sides_of_an_addition ... ok
+test batch::rate_changes_can_surround_a_batch_with_internal_pairs ... ok
+test batch::several_types_in_one_file_preserve_order_and_restore_the_occupied_parent ... ok
+test batch::the_first_batch_never_repositions_the_existing_surface_carrier ... ok
+test box_and_sphere_restore_every_occupied_prefix_once ... ok
+test batch::finish_serial_placement_preserves_state_and_changes_the_next_writer ... ok
+test capacity::old_and_rounded_carrier_mobility_restore_the_same_occupied_site ... ok
+test capacity::initial_order_last_site_and_release_follow_the_serial_carrier ... ok
+test cli_repeated_surface_flags_conserve_both_tips_and_reservoir ... ok
+test changing_an_occupied_anchor_preserves_height_then_releases_once ... ok
+test fresh_multi_rod_parent_can_add_another_competitor ... ok
+test edit_before_first_addition_keeps_the_carrier_and_old_anchor ... ok
+test held_v8_bodies_resume_at_their_original_height_after_a_rate_change ... ok
+test independently_attached_rods_form_a_right_angle_and_keep_both_anchors ... ok
+test mixed_release_reuses_the_reflected_spherical_component_center ... ok
+test new_competitors_preserve_an_existing_soluble_pair ... ok
+test original_planar_join_restores_exact_sigma_without_translating_the_pair ... ok
+test implicit_cluster_switch_and_resume_use_the_same_surface_policy ... ok
+test reject_missing_anchor_incompatible_rod_and_wrong_prefix ... ok
+test planar_recapture_keeps_the_printed_binding_site_after_three_cuts ... ok
+test serial_import_keeps_earlier_releases_when_the_final_table_is_irreversible ... ok
+test serial_sphere_uses_an_arc_for_the_contact_search_only ... ok
+test single::occupied_planar_surface_reads_legacy_native_and_unmarked_serial_files ... ok
+test single::planar_and_radial_single_rule_layouts_are_distinct ... ok
+test single::planar_carrier_moves_once_then_relocates_on_capture_and_survives_exchange ... ok
+test serial_surface_prefixes_retain_addition_step_and_mode ... ok
+test spherical_cluster_keeps_pair_count_and_soluble_draw_order ... ok
+test spherical_cluster_reverts_capture_after_failed_pair_fallback ... ok
+test spherical_dummy_can_retain_its_pre_projection_center_after_capture ... ok
+test spherical_retry_draws_one_rotation_per_bound_body ... ok
+test staggered_surface_additions_preserve_pose_history_and_schedule ... ok
+test single::single_rule_placement_capture_and_exhaustion_follow_the_serial_stream ... ok
+test surface_contact_carries_its_old_kernel_across_an_edit_and_addition ... ok
+test unmarked_initial_surface_uses_the_full_rate_table_and_marked_files_require_their_writer ... ok
+test surface_density_and_substep_threshold_use_the_selected_policy ... ok
+test zero_capture_can_hold_then_release_then_reopen_four_sites ... ok
+
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.42s
+
+exit=0
