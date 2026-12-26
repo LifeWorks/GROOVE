@@ -426,6 +426,82 @@ fn a_two_site_shorthand_requires_the_same_active_pair_and_complete_rate_fields()
 }
 
 #[test]
+fn append_a_condition_to_an_existing_product_at_a_competing_join() {
+    let tmp = competing(false);
+    let condition = "A(a1!*,a2) + C(c1) <-> A(a1!*,a2!1).C(c1!1)";
+    let compact = compact_conditions();
+    let (base, _) = compact.split_once("#AB + C").unwrap();
+    let base = base.replacen("offRatekb = 0", "offRatekb = 0\n    observeLabel = old", 1);
+    fs::write(tmp.input(), format!("{base}end reactions\n")).unwrap();
+    let parent = load(&tmp, &[]);
+    let mut sim = Simulation::with_coordinates(&parent, 123, JOIN).unwrap();
+    let start = tmp.0.join("before");
+    sim.run_to_with_cpp(1, &start).unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let add = rate(&tmp, "branch", condition, "1e7", "0");
+    let stop = rate(&tmp, "stop", condition, "0", "0");
+    let model = load(&tmp, &[&add]);
+    let cut = tmp.0.join("cut");
+    let held = continue_batches(&model, &start, &cut, 1);
+    assert!(held.links().eq(sim.links()));
+    assert!(held.typed_centers().eq(sim.typed_centers()));
+    assert_eq!(
+        fs::read(start.join("rng_state")).unwrap(),
+        fs::read(cut.join("rng_state")).unwrap()
+    );
+    let off = load(&tmp, &[&add, &stop]);
+    let paused = continue_batches(&off, &cut, &tmp.0.join("paused"), 3);
+    assert_eq!(paused.links().count(), 1);
+    let resumed = load(&tmp, &[&add, &stop, &add]);
+    let active = tmp.0.join("active");
+    let direct = continue_batches(&model, &start, &active, 3);
+    let after = tmp.0.join("after");
+    let staged = continue_batches(&resumed, &cut, &after, 3);
+    assert_eq!(direct.links().count(), 2);
+    assert!(staged.links().eq(direct.links()));
+    compare_added_outputs(&active, &after);
+
+    // The original free A-C rate is the only eligible one before A-B
+    // binds. The extra condition can be present from the start here.
+    let full = tmp.0.join("full.inp");
+    let branch = fs::read_to_string(&add).unwrap();
+    fs::write(
+        &full,
+        format!("{base}{}", branch.strip_prefix("start reactions").unwrap()),
+    )
+    .unwrap();
+    let original = Model::load(full).unwrap().with_serial_neighbors().unwrap();
+    let mut reference = Simulation::with_coordinates(&original, 123, JOIN).unwrap();
+    reference
+        .run_to_with_cpp(1, tmp.0.join("original"))
+        .unwrap();
+    let unchanged = tmp.0.join("unchanged");
+    reference.run_to_with_cpp(3, &unchanged).unwrap();
+    assert!(reference.links().eq(direct.links()));
+    compare_added_outputs(&active, &unchanged);
+
+    for invalid in [
+        rate(&tmp, "inconsistent", condition, "1e7", "3"),
+        rate(
+            &tmp,
+            "other",
+            "A(a1) + C(c2) <-> A(a1!1).C(c2!1)",
+            "1e7",
+            "0",
+        ),
+        rate(
+            &tmp,
+            "duplicate",
+            "C(c1,c2) + A(a1,a2) <-> C(c1!1,c2).A(a1,a2!1)",
+            "1",
+            "0",
+        ),
+    ] {
+        assert!(Model::load_with_add(tmp.input(), invalid).is_err());
+    }
+}
+
+#[test]
 fn stop_uses_the_conditions_that_made_the_survivor_before_the_competing_join() {
     for wide in [false, true] {
         let tmp = competing(wide);
