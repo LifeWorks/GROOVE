@@ -166,3 +166,26 @@ fn encounter_history_and_unlinked_rigid_poses_resume_without_the_input() {
         same(&dir, "direct", "control");
     }
 }
+
+#[test]
+fn incomplete_legacy_geometry_requires_a_matching_format_before_output() {
+    let dir = Temp::new();
+    fs::copy(
+        "tests/fixtures/labeled_pair/bound.txt",
+        dir.0.join("old.dat"),
+    )
+    .unwrap();
+    dir.replace(
+        "old.dat",
+        "implicitLipidsParams = 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000",
+        "implicitLipidsParams = 0 0 1 0 0.00000000000000000000",
+    );
+    let result = dir
+        .cmd()
+        .args(["-r", "old.dat", "-s", "123", "--out", "absent"])
+        .output()
+        .unwrap();
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("seven geometry fields"));
+    assert!(!dir.0.join("absent").exists());
+}

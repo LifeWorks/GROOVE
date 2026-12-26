@@ -1,0 +1,42 @@
+#!/bin/bash
+#PBS -N groove-oldsave
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C TMPDIR="$run/tmp"
+export CARGO_TARGET_DIR="$run/cargo" CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=2
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests} \
+    ':(glob)sample_inputs/**/*.mol' ':(glob)sample_inputs/**/*.inp' |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/standalone.{pbs,py} ':(glob)sample_inputs/*/4-runRemodelingSim/restart*.dat' \
+    |tar -xf - -C "$run/source"
+ref="$PWD/target/pbs/311146.bcm11/bin/nerdss"
+if [[ -x $ref ]]; then
+    grep -Fx 8159fc90acb159941f596a2b47c04492925f24e6 "$PWD/target/pbs/311146.bcm11/job.log"
+else
+    mkdir "$run/baseline"
+    git archive 8159fc9 src include EXEs Makefile |tar -xf - -C "$run/baseline"
+    make -C "$run/baseline" -j4 serial CFLAGS=-O0 >"$run/build.log" 2>&1
+    ref="$run/baseline/bin/nerdss"
+fi
+sha256sum "$ref"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo test --offline --locked --test standalone
+python3 -B rust/pbs/standalone.py "$run" "$ref" "$run/cargo/debug/nerdss-rs"
+sha256sum --quiet -c "$run/manifest.sha256"
+cargo clippy --offline --locked --lib --bins --test standalone -- -D warnings
