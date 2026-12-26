@@ -19,8 +19,8 @@ def patch():
     # slots become vacant in destruction order. The original solver
     # fills vacancies last-in-first-out, then moves the tail into holes.
     change("assembly.rs", "pub(crate) struct SiteState {", """pub(crate) struct SiteState {
-    slots: Vec<u64>,
-    vacant: Vec<usize>,""")
+    pub(crate) slots: Vec<u64>,
+    pub(crate) vacant: Vec<usize>,""")
     change("assembly/population.rs", "let mut remove = BTreeSet::new();", """
         if self.iteration == 0 {
             self.sites.slots = self.particles.iter().map(|p| p.id.0).collect();
