@@ -285,6 +285,22 @@ fn comparison_neighborhood_is_explicit_and_part_of_restart_identity() {
 
 #[test]
 fn reject_ambiguous_conditions_and_invalid_transition_sizes() {
+    let tmp = Temp::case("trimer");
+    fs::copy("tests/fixtures/trimers/conditional-free.inp", tmp.input()).unwrap();
+    // Free a1 overlaps the first A + C row. Only that first row requires
+    // free c2, so the two guards have distinct specificity (#460).
+    tmp.replace("short.inp", "a1!*", "a1");
+    let model = Model::load(tmp.input()).unwrap();
+    Simulation::new(&model, 123).unwrap().step().unwrap();
+    // Giving both rows the same C condition really does duplicate a guard.
+    tmp.replace(
+        "short.inp",
+        "A(a1,a2) + C(c1) <-> A(a1,a2!1).C(c1!1)",
+        "A(a1,a2) + C(c1,c2) <-> A(a1,a2!1).C(c1!1,c2)",
+    );
+    assert!(Model::load(tmp.input())
+        .unwrap_err()
+        .contains("ambiguous site conditions"));
     for (file, old, new) in [
         (
             "A.mol",
@@ -296,7 +312,6 @@ fn reject_ambiguous_conditions_and_invalid_transition_sizes() {
             "transitionMatrixSize = 20",
             "transitionMatrixSize = 1025",
         ),
-        ("short.inp", "a1!*", "a1"),
         ("short.inp", "A(a1,a2)", "A(a1,a1)"),
         ("short.inp", "onRate3DMacro = 1.0", "onRate3DMacro = 10000"),
         ("short.inp", "transitionWrite = 1", "transitionWrite = 0"),
@@ -505,14 +520,21 @@ fn cooperative_variants_reject_ambiguity_and_missing_geometry() {
     assert_ne!(close, variants);
     fs::write(tmp.input(), format!("{base}{close}")).unwrap();
     Model::load(tmp.input()).unwrap();
+    // A leg with cd2 occupied has a different condition from one with cd3
+    // occupied, including the state where either guard could apply.
+    let fast = variants.replacen("onRate3Dka = 0.00332", "onRate3Dka = 0.008", 1);
+    assert_ne!(fast, variants);
+    fs::write(tmp.input(), format!("{base}{fast}")).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    Simulation::new(&model, 123).unwrap().step().unwrap();
     for changed in [
-        variants.replacen("onRate3Dka = 0.00332", "onRate3Dka = 0.008", 1),
         variants.replacen("offRatekb = 1.00022", "offRatekb = 1.01023", 1),
         variants.replacen("offRatekb = 1.00022", "offRatekb = 1.00022\n sigma = 1", 1),
         variants
             .replacen("clat(cd1,cd2!*)", "clat(cd1,cd3!*)", 1)
             .replacen("clat(cd1!1,cd2!*)", "clat(cd1!1,cd3!*)", 1),
     ] {
+        assert_ne!(changed, variants);
         fs::write(tmp.input(), format!("{base}{changed}")).unwrap();
         assert!(Model::load(tmp.input()).is_err());
     }
