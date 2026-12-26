@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-25 23:52 CST — W11 旧档与刚体，审计 291 项
+
+先运行 `git branch --show-current`、`git log -1 --oneline`、`git show cc2b3ae3 --stat` 和 `cat rust/reports/{9aay,9aaz,9aba}/README.md`。当前运行代码 `94a79baf`，测试 `35c73ddb`。本段 371293 至 371714 的三批任务均结束，各报告的 `receipts.tsv` 保留中间失败。`cat rust/REMAINING_WORK.md` 定位 W11。先核对 `rust/src/{export,legacy_pairs,legacy_assembly}.rs` 中的空种群和拓扑条件，填写历史档案矩阵后转 W12、W13、W15、W16。不要重放已关闭的 #535–#544 或 #269–#276。`rust/ISSUE_RESOLUTION_AUDIT.tsv` 保留逐项状态和链接，继续 #268 起未核实项。
+
 ## 2026-12-25 23:16 CST — W02 已关闭，继续 W11
 
 在 `rust-rewrite` 上从 `git log -1 --oneline` 取得最新文档提交，`git show 0a8324f5 --stat` 核实本批报告。运行代码 `bae7f27e`。W02 证据 [9aaq](reports/9aaq/README.md) 至 [9aax](reports/9aax/README.md) 已备份。所有这批作业已获得终态。保留 370629 原版球面未完成、原始 #8 末帧及 #529、#530。`--describe` 仅列出编译结果，原生 v55 只保存非零点结合取消计数。参数中的 `fromRestart=true` 仅在新建放置完成后读取当前目录的 `rng_state`。

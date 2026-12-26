@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+W11 closes R09b under C with #164 and the original/diagnostic evidence kept separate. The upstream report remains open. O01c tracks the residual historical exchange review. [9aay](reports/9aay/README.md) covers transition records after deletion, [9aaz](reports/9aaz/README.md) covers observable reconstruction, PC1 and pair population metadata, and [9aba](reports/9aba/README.md) covers symmetric binding, cluster mode and zero-copy declarations. Audit complete for 291 items, including 254 confirmed closed on GitHub. Check empty pair continuations and map the remaining guard conditions before W12.
+
 W02 passed on December 25 (CST). The delivery ledger now has 210/225 units, including [scheduled writes and core decisions](reports/9aau/README.md), [point checks and native v55](reports/9aav/README.md), [compiled inspection](reports/9aaw/README.md) and [fresh input streams](reports/9aax/README.md). Preserve the two stock input diagnostics and independent issues #529 and #530. Continue W11 with the existing tagged and untagged evidence in 9ee, 9jv–9jx and 9yo, then W12, W13, W15 and W16. [The audit](ISSUE_RESOLUTION_AUDIT.md) has verified 255 of 533 tracked tickets and closed 219 on the branch. No new periodic comprehensive runs.
 
 The [W09 source and carrier checks](reports/9aap/README.md) complete R07d, R08d and R11c, retaining #126 as an original count defect. Preserve the 370426 import failure and the successful 370455 and 370456 checks. The next finite gate is W02, covering actual parameter use, parent inputs, non-rigid flags and preflight diagnostics. Follow W11–W13 before the final W15 and W16 freeze.
