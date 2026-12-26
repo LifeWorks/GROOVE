@@ -4347,6 +4347,54 @@ mod mixed_body {
     }
 
     #[test]
+    fn soluble_contact_changes_only_the_declared_free_site() {
+        let tmp = prepare("cycle");
+        let molecule = tmp.0.join("clat.mol");
+        let body = fs::read_to_string(&molecule).unwrap();
+        fs::write(&molecule, format!("{body}\nstate = td1~U~P\n")).unwrap();
+        let original = fs::read_to_string(tmp.input()).unwrap();
+        let (header, _) = original.split_once("###unbound CLAT").unwrap();
+        let text = header
+            .replace(
+                "ap2(b2clat) + clat(td1) <-> ap2(b2clat!1).clat(td1!1)",
+                "ap2(b2clat) + clat(td1~U) -> ap2(b2clat) + clat(td1~P)",
+            )
+            .replacen("offRatekb = 1e9", "observeLabel = converted", 1);
+        fs::write(tmp.input(), format!("{text}end reactions\n")).unwrap();
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, Path::new(BASE).join("cycle.txt")).unwrap();
+        sim.run_to(1, tmp.0.join("out")).unwrap();
+        assert_eq!(
+            sim.particle_states().nth(1).unwrap().1,
+            &[0, 0, 0, 1, 0, 0, 0]
+        );
+        assert_eq!(sim.links().count(), 0);
+        assert_eq!(sim.association_count(), 0);
+        assert_eq!(sim.complex_count(), 2);
+        let counts = fs::read_to_string(tmp.0.join("out/copy_numbers_time.dat")).unwrap();
+        assert!(counts
+            .lines()
+            .last()
+            .unwrap()
+            .ends_with(",1,1,1,1,1,0,1,1,1,1,0,0"));
+        let mut res = Simulation::restore(&model, tmp.0.join("out/restart.rsdat")).unwrap();
+        sim.step().unwrap();
+        res.step().unwrap();
+        assert_eq!(res.snapshot(), sim.snapshot());
+        // A contact cannot silently substitute a different catalyst site.
+        tmp.replace(
+            "short.inp",
+            "-> ap2(b2clat) + clat(td1~P)",
+            "-> ap2(m2muh) + clat(td1~P)",
+        );
+        assert!(Model::load(tmp.input()).is_err());
+    }
+
+    #[test]
     fn unequal_widths_preserve_pose_and_stream_across_rebinding() {
         for name in ["far", "near", "contact", "cycle"] {
             compare(name, false);

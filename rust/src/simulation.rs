@@ -269,9 +269,7 @@ impl Particle {
             {
                 continue;
             }
-            let offsets = if model.initial_rod_carrier()
-                || (model.serial_neighbors && model.state_plane() && kind >= 3)
-            {
+            let offsets = if model.serial_rod_pose(kind) {
                 // The serial catalyst is rotated about its sampled center,
                 // before translation to any supplied contact coordinates.
                 crate::angles::rod::initial_offsets(center, t, rng)

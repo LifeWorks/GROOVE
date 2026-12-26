@@ -2414,6 +2414,12 @@ impl Model {
     pub(crate) fn multi_anchor(&self) -> bool {
         self.reservoir().is_some_and(|r| r.multi())
     }
+    pub(crate) fn serial_rod_pose(&self, kind: usize) -> bool {
+        self.initial_rod_carrier()
+            || (self.serial_neighbors
+                && self.state_plane()
+                && self.templates[kind].sites.len() == 2)
+    }
     pub(crate) fn state_plane(&self) -> bool {
         self.explicit_network() && !self.templates[0].sites[0].states.is_empty()
     }
