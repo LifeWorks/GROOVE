@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+All 594 [9va](reports/9va/plan.tsv) producers at `7a1c86ea` have their registered exit status. Capture 374460 and replay 374461 both exit 1, preserving 43 changed tables in 35 slots. The [P0–P11 index](reports/9va/priorities.tsv) lists 359 assignments. [9abv](reports/9abv/README.md), [9abw](reports/9abw/README.md), [9abx](reports/9abx/README.md) and [9aby](reports/9aby/README.md) isolate PC1 recovery, owner decisions, transition sections and rate histories. Complete the disposition of each changed table and nonzero exit, reconcile the [issue ledger](ISSUE_RESOLUTION_AUDIT.md) against GitHub and verify #101 before release. Keep #98 and #102 deferred. The subsequent paragraphs are historical checkpoints.
+
 The [9va ledger](reports/9va/receipts.tsv) has 468 submissions and 459 completed as of this checkpoint. Keep all 594 original slots. The [slab and GUI driver corrections](reports/9abr/README.md) preserve the actual solver, failed attempts and historical hashes. Reconcile #101 and the remaining issues after the frozen review.
 
 At 01:49 CST on Dec 26, [9va](reports/9va/protocol.md) has 212 of 594 slots submitted, 200 terminal and 12 in flight. Keep the solver at `7a1c86ea`. Retain all [six attempts](reports/9va/attempts/issues.tsv) for #566 and #567. The [11 observer pins](reports/9va/driver_corrections.tsv) at `336c1a86` only change validation of aligned restart directories and strictly ordered GUI sink frames. PBS 373943–373953 passed. Confirm the observer differences at full review against the original hashes. The [Issue ledger](ISSUE_RESOLUTION_AUDIT.md) covers 446 decisions and 391 confirmed closures to date.
