@@ -16,6 +16,10 @@ std::vector<int> Complex::obs{};
 
 using Packet = std::vector<unsigned char>;
 
+#ifdef GROOVE_TEST_LOCAL_HISTORY
+#include "legacy_history.hpp"
+#endif
+
 // Translate whole groups and assign their new owner. The original
 // serializer writes the same record layout after this change of pose.
 static void translate(Packet& bytes, int owner, double dx) {
@@ -38,6 +42,9 @@ static void translate(Packet& bytes, int owner, double dx) {
         g.tmpComCoord.x += dx;
         g.ownerRank = owner;
     }
+#ifdef GROOVE_TEST_LOCAL_HISTORY
+    if (count == 2 && groups == 1) check_local_history(molecules, complexes[0], owner);
+#endif
     nArrayRank = 0;
     PUSH(count);
     for (auto& m : molecules) m.serialize(arrayRank, nArrayRank);

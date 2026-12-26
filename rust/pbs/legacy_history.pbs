@@ -1,0 +1,61 @@
+#!/bin/bash
+#PBS -N groove-history
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+solver=7a1c86ea24b90a72f7442249af3c839e76d18c6e
+before=0d9c0a97d4feaa2807fe5fdc812f0eb5e23fbdbb
+fixed=cea171a474f46b402e65c918dc40d2bdde60d7c7
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Test driver $rev"
+echo "Candidate $solver"
+hostname
+mpicc --showme:version
+rustc -V
+git archive "$solver" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/fixtures/mpi_wire include src/classes/class_Coord.cpp |
+    tar -xf - -C "$run/source"
+git archive "$rev" rust/tests/{legacy_history.hpp,legacy_peer.cpp} rust/pbs/legacy_history.pbs |
+    tar -xf - -C "$run/source"
+git diff --exit-code "$fixed" "$solver" -- src/mpi/id_index.cpp
+git show "$before:src/mpi/id_index.cpp" >"$run/source/before.cpp"
+git show "$solver:src/mpi/id_index.cpp" >"$run/source/fixed.cpp"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j2 --offline --locked --manifest-path rust/mpi/Cargo.toml --example legacy_peer
+printf 'version\tranks\tpeer\tfirst_send\tsecond_send\treceive\n' >"$run/history.tsv"
+for name in before fixed; do
+    flags=(-DGROOVE_TEST_LOCAL_HISTORY)
+    if [[ $name == before ]]; then flags+=(-DGROOVE_PRIOR_HISTORY); fi
+    mpic++ -std=c++17 -O2 -Dmpi_ "${flags[@]}" -Iinclude $(gsl-config --cflags) rust/tests/legacy_peer.cpp \
+        "$name.cpp" src/classes/class_Coord.cpp -o "$run/$name"
+    printf 'ranks\tpeer\tstep\tmolecules\tcomplexes\tbytes\n' >"$run/$name.tsv"
+    for n in 1 2 3; do
+        mkdir "$run/$name-$n"
+        (
+            cd "$run/$name-$n"
+            timeout 45s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader \
+                -np 1 "$CARGO_TARGET_DIR/debug/examples/legacy_peer" : -np "$n" "$run/$name" >>"$run/$name.tsv"
+            for ((rank=1; rank<=n; ++rank)); do
+                printf '%s\t' "$name" >>"$run/history.tsv"
+                cat "history-$rank.tsv" >>"$run/history.tsv"
+            done
+        )
+    done
+    test "$(wc -l <"$run/$name.tsv")" -eq 25
+done
+cmp "$run/before.tsv" "$run/fixed.tsv"
+test "$(wc -l <"$run/history.tsv")" -eq 13
+sha256sum --check --quiet "$run/manifest.sha256"
