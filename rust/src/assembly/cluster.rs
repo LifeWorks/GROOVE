@@ -103,7 +103,7 @@ impl Sweep<'_> {
                     // The box fallback checks whether the partner is
                     // on the plane. The reverse visit can therefore use
                     // a different metric for a soluble adapter.
-                    let xy = if sim.model.serial_neighbors && sim.model.explicit_network() {
+                    let xy = if sim.model.serial_neighbors && sim.model.explicit_plane() {
                         sim.anchors(&self.groups[other]) > 0
                     } else {
                         planar && p.planar

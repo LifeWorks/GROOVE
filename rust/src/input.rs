@@ -2076,13 +2076,14 @@ impl Model {
         let compartment = boundary
             .map(|b| b.compile(&mut doc.reactions, &templates, dt))
             .transpose()?;
-        // The three-type explicit assembly has real planar molecules.
-        // Its bound components use the same connected sweep as anchors.
-        let explicit_clusters = explicit
-            && !spherical
+        // The localizing membrane is a real particle. Its group stays
+        // anchored for both the two-site rods and wider assemblies.
+        let explicit_clusters = !spherical
             && geometry.is_none()
             && templates.len() == 3
-            && templates.iter().any(|t| t.sites.len() > 2);
+            && templates
+                .iter()
+                .any(|t| t.planar && t.sites[0].offset[2] > 0.);
         let implicit_rods = templates.len() >= 3 && templates[0].implicit && geometry.is_none();
         if cluster_overlap
             && !explicit_clusters
