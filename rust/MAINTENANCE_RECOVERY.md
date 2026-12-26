@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W03 独立模板与分区计数
+
+在 `rust-rewrite` 核实 `git status --short --branch`、`git log -4 --oneline` 和 `qstat -u fengs`。已归档 [9xj–9xm](reports/9xm/README.md) 与 [9xn–9xo](reports/9xo/README.md)。从 `gh issue view 473 --repo LifeWorks/GROOVE --comments` 及 [I05c](FEATURE_PARITY_AUDIT.md) 接续，核对 `rust/src/input.rs` 与 `rust/tests/rigid_rates.rs`。按[审计台账](ISSUE_RESOLUTION_AUDIT.tsv) 回读状态，继续 #410 及更早尚未审核的条目。保留外部作业脚本修改。
+
 ## W03 分组速率与同模板新增声明
 
 核实 [9xe–9xg](reports/9xf/README.md) 和 [9xh–9xi](reports/9xi/README.md) 已推送。I04b 结束，W03 余 I05c。优先检查分布式追加后新计数和历史接力，再核实膜与隔室。原版 #464 保持开放。重新开始前查看 `git status --short --branch`、`qstat -u fengs` 和台账状态，按 GitHub 评论去重。

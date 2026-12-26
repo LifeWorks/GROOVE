@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+The [resident-only observer](reports/9xm/README.md) and the [independent template controls](reports/9xo/README.md) now pass. W03 retains #473. Confirm how an existing binding gains a new conditional rate at a cut, then check effective surface and compartment additions. Preserve all earlier nonzero results. [Issue triage](ISSUE_RESOLUTION_AUDIT.md) proceeds independently of the candidate regression.
+
 The [stock tests](reports/9xe/README.md) and [two-way returns](reports/9xf/README.md)
 conclude I04b. Retain the original species issue #464. The [rigid addition
 module](reports/9xi/README.md) passes after the new-label fix. Finish

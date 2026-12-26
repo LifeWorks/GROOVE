@@ -5,9 +5,9 @@
 <!-- ISSUE-GATES-BEGIN -->
 ## GitHub 交付门槛
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 3 个开放交付门槛，另有 410 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 2 个开放交付门槛，另有 389 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
 
-- W03 [#461](https://github.com/LifeWorks/GROOVE/issues/461)、 [#462](https://github.com/LifeWorks/GROOVE/issues/462)
+- W03 [#473](https://github.com/LifeWorks/GROOVE/issues/473)
 - W15 [#101](https://github.com/LifeWorks/GROOVE/issues/101)
 
 <!-- ISSUE-GATES-END -->
@@ -44,7 +44,7 @@
 
 ## 进度记录
 
-- I05c 的 #466、#467、#468 已有串行证据。[367117](reports/9xh/README.md) 失败 2 项，[367161](reports/9xi/README.md) 修正后通过 31/31。还需在有实际归属变化的分布式路径核对新增条件，核清膜与隔室的独立声明。
+- I05c 的 #466、#467、#468 已有串行证据。[367117](reports/9xh/README.md) 失败 2 项，[367161](reports/9xi/README.md) 修正后通过 31/31。#469 在 [367367](reports/9xl/README.md) 复现、[367368](reports/9xm/README.md) 通过六段分区接力。#470 的两次初始退出保留。#471、#472 的 [367505](reports/9xn/README.md) 和 [367520](reports/9xo/README.md) 记录 31/33 到 33/33。#473 对应 `ParsedRxn::check_for_conditional_rates`，独立追加已有产物的条件仍被误拒绝。需保留原产物编号和未完接触、复核后续改速和存档，还需核清膜与隔室的独立声明。
 
 - W03 已核实 I04b。原版 [366942](reports/9xe/README.md) 为合法速率表提供直接依据，保留四项修复前拒绝和 #464 原版计数差异。9409decc 的 [367011、367017](reports/9xf/README.md) 通过 5 项、4 组互换。#465 保留 367024 的 29/30，38df6384 的 [367094](reports/9xg/README.md) 通过 30/30。剩余 I05c 同模板独立追加、改速与原始档兼容性。
 
