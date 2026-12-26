@@ -375,6 +375,63 @@ fn compare_serial(actual: &str, expected: &str, population: usize) {
 }
 
 #[test]
+fn add_an_independent_soluble_pair_to_three_resident_rods() {
+    let (tmp, mut files) = prepare(false);
+    let parent = start(&tmp);
+    files.truncate(2);
+    let base = prefix(&tmp, &files, false, true);
+    let mut initial = Simulation::restore(&base, parent).unwrap();
+    let before = tmp.0.join("before");
+    initial.run_to_with_cpp(10, &before).unwrap();
+    assert_eq!((initial.population(), initial.surface_bound()), (4, 1));
+    let pair = include_str!("fixtures/add/occupied-after.inp")
+        .split_once("### A+B")
+        .unwrap()
+        .1
+        .split_once("### B+M")
+        .unwrap()
+        .0
+        .replace("B(", "C(");
+    let ac = tmp.0.join("ac.inp");
+    fs::write(&ac, format!("start reactions\n{pair}end reactions\n")).unwrap();
+    files.push(ac.clone());
+    let edited = prefix(&tmp, &files, false, true);
+    let mut immediate = Simulation::restore(&edited, before.join("restart.rsdat")).unwrap();
+    assert!(immediate.typed_centers().eq(initial.typed_centers()));
+    assert!(immediate.links().eq(initial.links()));
+    assert_eq!(immediate.surface_bound(), initial.surface_bound());
+    assert_eq!(immediate.surface_free(), initial.surface_free());
+    let cut = tmp.0.join("after");
+    immediate.run_to_with_cpp(10, &cut).unwrap();
+    assert_eq!(
+        fs::read(before.join("rng_state")).unwrap(),
+        fs::read(cut.join("rng_state")).unwrap()
+    );
+    let restore = Simulation::restore(&edited, cut.join("restart.rsdat")).unwrap();
+    assert!(restore.snapshot() == immediate.snapshot());
+    let stop = rate_file(&tmp, "stop", "A(a) + C(b) <-> A(a!1).C(b!1)", "0", "0");
+    files.push(stop);
+    let model = prefix(&tmp, &files, false, true);
+    let mut direct = Simulation::restore(&model, before.join("restart.rsdat")).unwrap();
+    advance(&mut direct, 14);
+    for path in [&before, &cut] {
+        let mut native = Simulation::restore(&model, path.join("restart.rsdat")).unwrap();
+        let mut serial = Simulation::import_cpp_with_rng(
+            &model,
+            path.join("restart.dat"),
+            path.join("rng_state"),
+        )
+        .unwrap();
+        advance(&mut native, 14);
+        advance(&mut serial, 14);
+        assert!(native.snapshot() == direct.snapshot());
+        compare_serial(&serial.snapshot(), &direct.snapshot(), 4);
+    }
+    files.push(ac);
+    assert!(Model::load_with_additions(tmp.input(), &files).is_err());
+}
+
+#[test]
 fn serial_surface_prefixes_retain_addition_step_and_mode() {
     for sphere in [false, true] {
         let (tmp, additions) = prepare(sphere);

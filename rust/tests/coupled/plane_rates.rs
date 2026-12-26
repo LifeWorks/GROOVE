@@ -1127,6 +1127,50 @@ fn one_catalyst_path(label: Option<&str>, plane_first: bool) -> Temp {
 }
 
 #[test]
+fn a_resident_catalyst_can_gain_a_second_conversion() {
+    let tmp = state_plane::prepare("switch");
+    tmp.replace("pip2.mol", "head~U~P", "head~U~P~Q");
+    let text = fs::read_to_string(tmp.input()).unwrap();
+    let (_, tail) = text.split_once("### SYN - PIP2 ###").unwrap();
+    let (first, _) = tail.split_once("### SYN - AP2 ###").unwrap();
+    let second = "syn(pi) + pip2(head~P) -> syn(pi) + pip2(head~Q)";
+    let branch = first
+        .replace(CHANGE, second)
+        .replace("observeLabel = pip2P", "observeLabel = next");
+    let add = write(&tmp, "next.add", &branch);
+    let hold = write(&tmp, "hold", &format!("{second}\nonRate3Dka = 0"));
+    let go = write(&tmp, "go", &format!("{second}\nonRate3Dka = 1e7"));
+    let cut = start(&tmp, 1);
+    assert_eq!(last_label(&cut, "pip2P"), 1);
+    let added = load(&tmp, &[&add]);
+    let immediate = tmp.0.join("immediate");
+    let held = resume(&added, &cut, &immediate, 1);
+    assert_eq!(held.population(), 4);
+    assert_eq!(held.particle_states().next().unwrap().1, [1]);
+    assert_eq!(last_label(&immediate, "pip2P"), 1);
+    assert_eq!(last_label(&immediate, "next"), 0);
+    assert_eq!(
+        fs::read(cut.join("rng_state")).unwrap(),
+        fs::read(immediate.join("rng_state")).unwrap()
+    );
+    let stopped = tmp.0.join("stopped");
+    let paused = load(&tmp, &[&add, &hold]);
+    resume(&paused, &immediate, &stopped, 1);
+    let inactive = resume(&paused, &stopped, &tmp.0.join("inactive"), 2);
+    assert_eq!(inactive.particle_states().next().unwrap().1, [1]);
+    let model = load(&tmp, &[&add, &hold, &go]);
+    let end = tmp.0.join("end");
+    let active = resume(&model, &stopped, &end, 2);
+    assert_eq!(active.particle_states().next().unwrap().1, [2]);
+    assert_eq!(last_label(&end, "pip2P"), 1);
+    assert_eq!(last_label(&end, "next"), 1);
+    let mut direct = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+    direct.step().unwrap();
+    assert!(direct.snapshot() == active.snapshot());
+    assert!(Model::load_with_additions(tmp.input(), &[&add, &add]).is_err());
+}
+
+#[test]
 fn one_catalyst_can_convert_two_successive_substrates() {
     for (label, plane_first) in [
         (Some("another"), false),
