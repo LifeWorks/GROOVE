@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+371960	surface_base	F	capybara	1	00:08:00	00:00:19	2	Sat Dec 26 00:01:11 2026	Sat Dec 26 00:01:35 2026
+371998	flags_again	F	capybara	0	00:08:00	00:00:18	2	Sat Dec 26 00:03:26 2026	Sat Dec 26 00:03:49 2026
+372012	declared	F	capybara	0	00:08:00	00:00:17	2	Sat Dec 26 00:04:53 2026	Sat Dec 26 00:05:15 2026
+372019	assembly	F	craven	0	00:20:00	00:00:56	4	Sat Dec 26 00:04:58 2026	Sat Dec 26 00:05:59 2026

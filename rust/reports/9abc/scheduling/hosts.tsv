@@ -1,0 +1,5 @@
+job	test	queue	host	idle_cpus	selection
+371960	surface_base	capybara	n049	128	select=1:ncpus=2:mem=5gb
+371998	flags_again	capybara	n049	128	select=1:ncpus=2:mem=5gb
+372012	declared	capybara	n049	128	select=1:ncpus=2:mem=5gb
+372019	assembly	craven	n045	128	select=1:ncpus=4:mem=10gb

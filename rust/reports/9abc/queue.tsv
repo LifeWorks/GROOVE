@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+371960	surface_base	capybara	rust/pbs/surface_flags.pbs	REVISION=e07419562c3f8226b7e13c53966aa09030d7fea3
+371998	flags_again	capybara	rust/pbs/surface_flags.pbs	REVISION=b8981d77174f69d3c65ca2649ec5d34efeb104cd,STOCK_JOB=371960,CASES=many.slab.transit.vacant
+372012	declared	capybara	rust/pbs/surface_flags.pbs	REVISION=22cb071dbf8a3df3e26ea2a8860ab9538bd4adcb,STOCK_JOB=371960,VERIFY_JOB=371998
+372019	assembly	craven	rust/pbs/parity_focus.pbs	REVISION=22cb071dbf8a3df3e26ea2a8860ab9538bd4adcb,FOCUS=coupled

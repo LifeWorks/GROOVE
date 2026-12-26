@@ -1,0 +1,5 @@
+case	header	control	changed	exit	diagnostic
+many	1	0	numComplexs	1	nerdss-rs: inconsistent C++ assembly parameters
+slab	1	0	clusterOverlapCheck	1	nerdss-rs: inconsistent C++ assembly parameters
+transit	1	0	clusterOverlapCheck	1	nerdss-rs: inconsistent C++ assembly parameters
+vacant	1	0	#MolTemplates	1	nerdss-rs: C++ assembly template counts
