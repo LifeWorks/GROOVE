@@ -160,6 +160,7 @@ impl<'a> Dynamics<'a> {
                 let sum = take(&mut &hash[..])?;
                 manifest.push_str(&format!("{rank} {sum}\n"));
             }
+            super::super::clock::save(&mut manifest, self.time_origin);
             publish(dir, "manifest", manifest.as_bytes())?;
         }
         team.gather(&[])?;
@@ -413,9 +414,7 @@ impl<'a> Dynamics<'a> {
                 groups.push(g);
             }
         }
-        if fields.next().is_some() {
-            return Err("unexpected manifest entries".into());
-        }
+        let time_origin = super::super::clock::restore(model, step, fields)?;
         for (_, packet) in team.neighbors(checks.into_iter().collect())? {
             let mut data = &packet[..];
             while !data.is_empty() {
@@ -509,6 +508,7 @@ impl<'a> Dynamics<'a> {
             rules,
             seed,
             step,
+            time_origin,
             history_rates,
             additions,
             stateful,

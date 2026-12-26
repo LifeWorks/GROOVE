@@ -255,6 +255,9 @@ impl<'a> Dynamics<'a> {
                 put(&mut local, t.last);
             }
         }
+        if let Some(source) = first {
+            super::super::clock::append(&mut local, source.time_origin);
+        }
         let all = team.gather(&local)?;
         if all.is_empty() || all.len() != team.size() {
             return Err("missing distributed point origin".into());
@@ -272,7 +275,7 @@ impl<'a> Dynamics<'a> {
                 packet.as_slice()
             };
             if bytes.len() < 32
-                || (bytes.len() != 32 && (!edited || rank != 0))
+                || (bytes.len() != 32 && rank != 0)
                 || take(&mut bytes)? != signature
             {
                 return Err("inconsistent distributed point origin settings".into());
@@ -316,13 +319,12 @@ impl<'a> Dynamics<'a> {
                 return Err("invalid point origin transition time".into());
             }
         }
-        if !metadata.is_empty() {
-            return Err("unexpected distributed point origin metadata".into());
-        }
+        let time_origin = super::super::clock::decode(model, step, metadata)?;
         let mut result = Self::initialize(base, seed, None, shape, team, Some(prepared))?;
         result.history_rates = history_rates;
         result.additions = additions;
         result.step = step;
+        result.time_origin = time_origin;
         if let Some(pop) = &mut result.population {
             pop.next = next;
             pop.live = live;

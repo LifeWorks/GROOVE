@@ -43,6 +43,7 @@ impl Exchange for Team {
                 || local
                     .strip_prefix(b"NRAC\x04")
                     .is_some_and(|v| v.len() == 16)
+                || (self.rank == 0 && local.len() == 56 && local[32..].starts_with(b"NRTIME01"))
                 || matches!(local.len(), 0 | 1 | 8 | 32 | 12288)
         );
         self.route(vec![local.to_vec(); self.size()])

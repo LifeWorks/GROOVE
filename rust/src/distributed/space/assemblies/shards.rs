@@ -150,6 +150,7 @@ impl<'a> Assemblies<'a> {
             for (rank, sum) in hashes.into_iter().enumerate() {
                 text.push_str(&format!("{rank} {sum}\n"));
             }
+            super::super::clock::save(&mut text, self.time_origin);
             if let Err(message) = publish(dir, "manifest", text.as_bytes()) {
                 failure = message.into_bytes();
             }
@@ -224,6 +225,7 @@ impl<'a> Assemblies<'a> {
             grid,
             seed,
             step,
+            time_origin: None,
             next_id,
             batch_starts,
             local: vec![],
@@ -277,9 +279,7 @@ impl<'a> Assemblies<'a> {
                 parts.push(part);
             }
         }
-        if fields.next().is_some() {
-            return Err("unexpected rigid manifest entry".into());
-        }
+        state.time_origin = super::super::clock::restore(model, step, fields)?;
         state.verify_ids(team, &parts, live)?;
         state.local = state.redistribute(team, parts, step)?;
         state.apply_edits(team, pending)?;

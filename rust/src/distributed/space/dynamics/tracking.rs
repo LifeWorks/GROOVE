@@ -15,7 +15,7 @@ impl Dynamics<'_> {
 
     /// Combine scheduled statistics on rank zero, sorting each lifetime bin.
     pub fn transition_report(&self, team: &mut dyn Exchange) -> Result<Option<Vec<u8>>> {
-        statistics::report(self.model, self.step, &self.transitions, team)
+        statistics::report(self.model, self.time_seconds(), &self.transitions, team)
     }
 }
 

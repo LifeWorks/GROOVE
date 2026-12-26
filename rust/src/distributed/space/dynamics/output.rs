@@ -132,7 +132,7 @@ impl<'a> RankOutput<'a> {
         {
             return Ok(());
         }
-        let time = decimal(t as f64 * m.dt * 1e-6);
+        let time = decimal(run.time_seconds());
         let mut free = m
             .templates
             .iter()
@@ -285,7 +285,7 @@ impl<'a> RankOutput<'a> {
                         *self.labels.get_mut(label).expect("compiled rigid product") += 1;
                     }
                 }
-                write!(out, "{}", decimal(t as f64 * model.dt * 1e-6))?;
+                write!(out, "{}", decimal(sim.time_seconds()))?;
                 for &n in self.labels.values() {
                     let value = if t == 0 && !sim.sites.switches.is_empty() {
                         0

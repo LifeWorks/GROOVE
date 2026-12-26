@@ -162,3 +162,59 @@ fn added_rigid_templates_enter_once_on_the_new_owners() {
         }
     }
 }
+
+#[test]
+fn elapsed_seconds_follow_point_and_rigid_shards_across_rank_counts() {
+    let (rigid, model) = setup();
+    let mut serial =
+        Simulation::with_coordinates(&model, 123, "tests/fixtures/sites/homoTrimer-cycle.txt")
+            .unwrap();
+    serial.run_to_with_cpp(1, rigid.0.join("cut")).unwrap();
+    let point = Temp::new();
+    let base = std::path::Path::new("tests/fixtures/labeled_pair");
+    fs::copy(base.join("short.inp"), point.input()).unwrap();
+    fs::copy(base.join("A.mol"), point.0.join("A.mol")).unwrap();
+    point.replace("short.inp", "restartWrite = 10", "restartWrite = 5");
+    for (dir, file, start, end) in [
+        (&point, base.join("bound.txt"), "2.4e-05", "2.9e-05"),
+        (
+            &rigid,
+            rigid.0.join("cut/restart.dat"),
+            "2.12e-05",
+            "2.27e-05",
+        ),
+    ] {
+        let old = fs::read_to_string(file).unwrap();
+        let line = old
+            .lines()
+            .find(|s| s.starts_with("currSimTime (s)"))
+            .unwrap();
+        fs::write(
+            dir.0.join("clock.txt"),
+            old.replacen(line, "currSimTime (s) = 2e-5", 1),
+        )
+        .unwrap();
+        for result in run_import(dir, "direct", 4, "--import-cpp", "clock.txt") {
+            result.unwrap();
+        }
+        for result in run_import(dir, "split", 2, "-r", "direct/restart-5/manifest") {
+            result.unwrap();
+        }
+        for (name, ranks, first) in [("direct", 4, "2e-05"), ("split", 2, start)] {
+            for rank in 0..ranks {
+                let table = fs::read_to_string(
+                    dir.0
+                        .join(format!("{name}/DATA/copy_numbers_time_{rank}.dat")),
+                )
+                .unwrap();
+                let times: Vec<_> = table
+                    .lines()
+                    .skip(1)
+                    .map(|s| s.split_once(',').unwrap().0)
+                    .collect();
+                assert_eq!(times[0], first);
+                assert_eq!(times.last(), Some(&end));
+            }
+        }
+    }
+}

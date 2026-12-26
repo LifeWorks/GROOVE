@@ -2,6 +2,7 @@
 //! Motion follows the lowest ID. Contact work follows the spatial cell of
 //! the smaller endpoint, even when a distant member belongs to a long body.
 mod assemblies;
+mod clock;
 mod dynamics;
 mod regions;
 mod statistics;

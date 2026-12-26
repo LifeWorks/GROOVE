@@ -365,7 +365,7 @@ pub struct Simulation<'a> {
     pub(crate) iteration: u64,
     // A serial restart can specify a new timestep without changing
     // the elapsed seconds of the already completed iterations.
-    pub(crate) time_origin: Option<(u64, f64)>,
+    pub(crate) time_origin: TimeOrigin,
     pub(crate) particles: Vec<Particle>,
     pub(crate) rng: Rng,
     pub(crate) next_id: u64,
@@ -379,6 +379,29 @@ pub struct Simulation<'a> {
     pub(crate) removal_order: Vec<usize>,
     pub(crate) history: crate::binding::History,
 }
+pub(crate) type TimeOrigin = Option<(u64, f64)>;
+
+pub(crate) fn elapsed_seconds(model: &Model, step: u64, origin: TimeOrigin) -> f64 {
+    let (start, elapsed) = origin.unwrap_or((0, 0.));
+    (step - start) as f64 * model.dt * 1e-6 + elapsed
+}
+
+pub(crate) fn check_origin(
+    model: &Model,
+    current: u64,
+    step: u64,
+    seconds: f64,
+) -> Result<TimeOrigin> {
+    if step > current
+        || current > model.last_iteration()
+        || seconds < 0.
+        || !(seconds + (model.last_iteration() - step) as f64 * model.dt * 1e-6).is_finite()
+    {
+        return Err("invalid restart time origin".into());
+    }
+    Ok((seconds != step as f64 * model.dt * 1e-6).then_some((step, seconds)))
+}
+
 impl<'a> Simulation<'a> {
     /// Initialize a new simulation at iteration 0.
     pub fn new(model: &'a Model, seed: u32) -> Result<Self> {
@@ -465,20 +488,11 @@ impl<'a> Simulation<'a> {
     }
     /// Elapsed seconds at the current iteration, including prior run segments.
     pub fn time_seconds(&self) -> f64 {
-        let (start, elapsed) = self.time_origin.unwrap_or((0, 0.));
-        (self.iteration - start) as f64 * self.model.dt * 1e-6 + elapsed
+        elapsed_seconds(self.model, self.iteration, self.time_origin)
     }
 
     pub(crate) fn set_time_origin(&mut self, step: u64, seconds: f64) -> Result<()> {
-        if step > self.iteration
-            || seconds < 0.
-            || !(seconds + (self.model.last_iteration() - step) as f64 * self.model.dt * 1e-6)
-                .is_finite()
-        {
-            return Err("invalid restart time origin".into());
-        }
-        self.time_origin =
-            (seconds != step as f64 * self.model.dt * 1e-6).then_some((step, seconds));
+        self.time_origin = check_origin(self.model, self.iteration, step, seconds)?;
         Ok(())
     }
 

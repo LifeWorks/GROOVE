@@ -224,6 +224,7 @@ pub struct Dynamics<'a> {
     transitions: Transitions,
     seed: u32,
     step: u64,
+    time_origin: crate::simulation::TimeOrigin,
 }
 
 type Choice = BTreeMap<u64, (u64, u64)>;
@@ -368,6 +369,7 @@ impl<'a> Dynamics<'a> {
             rules,
             seed,
             step: 0,
+            time_origin: None,
             history_rates: Rates::current(model),
             additions: Vec::new(),
             population: Population::start(model),
@@ -381,6 +383,11 @@ impl<'a> Dynamics<'a> {
     }
     pub fn iteration(&self) -> u64 {
         self.step
+    }
+
+    /// Elapsed seconds, including periods before a serial-to-domain handoff.
+    pub fn time_seconds(&self) -> f64 {
+        crate::simulation::elapsed_seconds(self.model, self.step, self.time_origin)
     }
 
     fn matches(

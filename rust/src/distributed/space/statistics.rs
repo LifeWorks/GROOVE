@@ -52,7 +52,7 @@ pub(super) fn absorb(total: &mut Transitions, data: &mut &[u8]) -> Result<()> {
 /// Workers participate in the collective and return no report.
 pub(super) fn report(
     model: &Model,
-    step: u64,
+    time: f64,
     local: &Transitions,
     team: &mut dyn Exchange,
 ) -> Result<Option<Vec<u8>>> {
@@ -85,7 +85,7 @@ pub(super) fn report(
     }
     let mut report = vec![];
     totals
-        .write(model, step as f64 * model.dt * 1e-6, &mut report)
+        .write(model, time, &mut report)
         .map_err(|e| e.to_string())?;
     Ok(Some(report))
 }

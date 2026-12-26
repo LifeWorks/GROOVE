@@ -52,6 +52,7 @@ pub struct Assemblies<'a> {
     grid: Grid,
     seed: u32,
     step: u64,
+    time_origin: crate::simulation::TimeOrigin,
     next_id: u64,
     batch_starts: Vec<u64>,
     local: Vec<Piece>,
@@ -169,6 +170,7 @@ impl<'a> Assemblies<'a> {
             for table in s.sites.transitions.0.iter().flatten() {
                 put(&mut initial, table.last);
             }
+            super::clock::append(&mut initial, s.time_origin);
         }
         let all = team.gather(&initial)?;
         let grid = grid?;
@@ -199,15 +201,14 @@ impl<'a> Assemblies<'a> {
             table.last = take(&mut bytes)?;
             table.clocks = vec![];
         }
-        if !bytes.is_empty() {
-            return Err("unexpected distributed rigid settings".into());
-        }
+        let time_origin = super::clock::decode(model, step, bytes)?;
         let mut state = Self {
             model,
             history_model,
             grid,
             seed,
             step,
+            time_origin,
             next_id,
             batch_starts,
             rank: team.rank(),
@@ -229,6 +230,11 @@ impl<'a> Assemblies<'a> {
 
     pub fn iteration(&self) -> u64 {
         self.step
+    }
+
+    /// Elapsed seconds, including periods before a serial-to-domain handoff.
+    pub fn time_seconds(&self) -> f64 {
+        crate::simulation::elapsed_seconds(self.model, self.step, self.time_origin)
     }
 
     pub fn centers(&self) -> impl Iterator<Item = (ParticleId, Vec3)> + '_ {
@@ -365,14 +371,16 @@ impl<'a> Assemblies<'a> {
     }
 
     fn simulation(&self, seed: u32, parts: &[Piece]) -> Result<Simulation<'a>> {
-        simulation(
+        let mut sim = simulation(
             self.model,
             self.history_model,
             self.step,
             self.next_id,
             seed,
             parts,
-        )
+        )?;
+        sim.time_origin = self.time_origin;
+        Ok(sim)
     }
 
     fn collect_regions<E: Exchange + ?Sized>(&self, team: &mut E) -> Result<Regions> {

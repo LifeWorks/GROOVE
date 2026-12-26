@@ -108,6 +108,6 @@ impl Delta {
 impl Assemblies<'_> {
     /// Gather only the scheduled statistics on rank zero.
     pub fn transition_report(&self, team: &mut dyn Exchange) -> Result<Option<Vec<u8>>> {
-        super::super::statistics::report(self.model, self.step, &self.transitions, team)
+        super::super::statistics::report(self.model, self.time_seconds(), &self.transitions, team)
     }
 }
