@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N groove-account
+#PBS -l select=1:ncpus=1:mem=4gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Review $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/review_candidate_tables.pbs \
+    rust/reports/{9va,9abp,9abr,9abv,9abw,9abx,9aby,9ig/raw.zip,9ta/{comparison,queue}.tsv} \
+    rust/reports/{9tb,9ue,9ww,9gc,9hy,9ie,9re,9rf,9rm,9rs,9ry,9sw}/README.md \
+    rust/reports/9sb/checked/domain_output_{snapshots,sparse,rotation,axial_bulk,sphere}/snapshots.tsv \
+    rust/reports/{9tj/{plane,axial,offset},9us/{sphere,population_box,population_sphere},9oy/rank_workers,9sx/catalyst,9tf/catalyst}.tsv \
+    rust/reports/{9rs/exchange,9ry/exchange,9sf/after,9ug/{one,zero,back}/stages,9sr/{exchange,free}}.tsv |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+for file in 9abp/check 9abv/compare 9abw/compare 9abx/check 9aby/check; do
+    python3 -Bu "rust/reports/$file.py"
+done
+d=rust/reports/9va
+python3 -B "$d/account.py" --render >"$run/differences.tsv"
+if [[ -s "$d/differences.tsv" ]]; then
+    cmp "$d/differences.tsv" "$run/differences.tsv"
+else
+    cp "$run/differences.tsv" "$d/differences.tsv"
+fi
+python3 -B "$d/account.py"
+sha256sum --quiet -c "$run/manifest.sha256"

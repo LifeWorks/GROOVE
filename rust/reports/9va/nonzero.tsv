@@ -1,0 +1,27 @@
+job	test	exit	issues	report	disposition
+373367	9tb_sheet	1	402	9tb/README.md	160 Rust cuts exact. 141 original imports accepted. 19 pairs are closer than the contact radius in the C++ archive.
+373376	9ue_fixed_back	1	126 130 402 436	9ue/README.md	Active reverse. 354/360 original cuts valid. Six initial pairs overlap. Original reverse selection and copy counts differ. All 360 Rust split paths agree.
+373381	9ue_fixed_one	1	126	9ue/README.md	One-way. 360 fresh and 1620 subsequent frames match in all six fields. Twelve stock copy files report the wrong species count.
+373382	9ue_fixed_zero	1	126	9ue/README.md	Zero reverse. 360 fresh and 1620 subsequent frames match in all six fields. Twelve stock copy files report the wrong species count.
+373590	domain_planes	1	208	9ww/README.md	27/28 intervals. Retain the failed paired free-R interval. Independent 373734 passes 21/21 under the separate predeclared protocol.
+374041	site_switch_compartment_switch_distinct_pair_2_stock	1	167	9gc/README.md	22/32 with stock C++ spectator labels. The corrected transfer control 374019 passes 32/32.
+374057	site_switch_surface_rates	1	179 194	9gc/README.md	50/64 with original implicit release and sphere centers. The paired diagnostic 374059 passes 64/64.
+374080	site_switch_surface_contacts_group	1	183	9gc/README.md	7/8 in a box at 1.35 nm. Seed 1 returns different coordinates at step 4 as the C++ join rotates its vertical offset into the full span.
+374084	site_switch_surface_contacts_both	1	183	9gc/README.md	7/8 in a box at 1.35 nm. Seed 1 returns different coordinates at step 4 as the C++ join rotates its vertical offset into the full span.
+374095	site_switch_surface_contacts_g4	1	181	9gc/README.md	6/8 on the sphere at 1.8 nm. Seeds 832 and 23 return different coordinates at steps 9 and 3. The original second anchor does not remain on the sphere.
+374108	site_switch_surface_prefix	1	179	9gc/README.md	22/32 with a zero capture rate during a prefix. Original bound molecules can fail to release. 374110 reproduces 32/32 with independent release.
+374115	site_switch_surface_cluster_plain	1	185	9gc/README.md	0/24 stock sphere clusters. A partner can move beyond the wall. Paired partner-reflection control 374119 passes 24/24.
+374137	site_switch_surface_cycles_threshold	1	194	9gc/README.md	47/48 sphere cycles. Stock reconstruction of the center changes a threshold decision, keeping counts and generator equal.
+374143	site_switch_surface_timeline	1	179 194	9gc/README.md	46/64 original timelines. Disabling capture can block release. Reading centers also changes the motion. Both corrections give 64/64 in 374149.
+374145	site_switch_surface_timeline_surface	1	194	9gc/README.md	62/64 with only the release correction. Two original center reconstructions still differ. See 374149.
+374147	site_switch_surface_timeline_center	1	179	9gc/README.md	48/64 with only the center correction. Sixteen stock release outcomes still differ. See 374149.
+374257	9hy_partners_box	1	214 255	9hy/README.md	7 nm box. 64/64 Rust sequences, no complete short-domain C++ parent. All 64 returns in the wider control are available.
+374259	9hy_partners_sphere	1	214 255	9hy/README.md	4.5 nm sphere. 64/64 Rust sequences, no complete short-domain C++ parent. All 64 returns in the wider control are available.
+374268	9hy_slow_sphere	1	255	9hy/README.md	Lower mobility, small sphere. 64 Rust and 64 C++ parents, only 54 complete C++ returns. Ten original suffixes are missing.
+374270	9ie_tail_replay	1	7	9ie/README.md	72 stock XYZ headers disagree with the surviving row count. All 72 trajectories agree on particle records, state, observables, final coordinates and random state.
+374416	9re_cuts	1	402	9re/README.md	All 1600 Rust returns match. Three original source pairs have separation 1.9635090941188706 nm with a 2 nm contact radius.
+374418	9rf_both	1	404	9rf/README.md	1150/1152. Two stopped original cuts are valid before the edit. Reactivation would put a free pair at less than 2 nm, so both readers reject the edit.
+374420	9rm_cuts	1	402	9rm/README.md	640 Rust returns and 634 valid original imports. Six unbound A and B source pairs overlap in product state P.
+374421	9rs_changes	1	402 448	9rs/README.md	640 Rust returns, 623 valid original imports and 17 original overlaps. Only five history counts changed, independently identified in 9abv.
+374423	9ry_shared	1	402 448 570	9ry/README.md	392 valid, eight overlapping and 240 ambiguous stock records. With independently supplied PS1 totals 374458 accepts 623 and refuses 17. No missing counter was guessed.
+374428	9tb_mixed	1	402 422 424	9sw/README.md	400 Rust returns agree. 311/320 completed stock cuts are valid. Nine overlap. A further 80 came from incomplete original partner or rule records.
