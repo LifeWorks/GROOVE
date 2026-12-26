@@ -5,45 +5,84 @@ use crate::{
     Model, Result,
 };
 
-// Independent serial slots use tail compaction. Unchanged particles
-// in their original range retain their IDs. A single displaced member
-// has just one possible origin. Other histories need the RX1 record.
+// The caller has checked the initial and live counts. A removal may
+// move the tail into the gap. Without RX1, only assign IDs that are
+// determined by the surviving types and the independent update order.
 pub(super) fn restore_unmarked_ids(
     sim: &mut crate::Simulation<'_>,
     counts: &[usize],
 ) -> Result<()> {
     let model = sim.model;
     let bad = "ambiguous independent body history requires RX1";
-    if sim.iteration > 0 && !model.rules.sources.is_empty() {
-        return Err(bad.into());
-    }
-    let mut first = 0;
+    let mut ranges = Vec::with_capacity(counts.len());
+    let mut initial = 0;
+    let mut retired = 0;
     for (kind, (t, &live)) in model.templates.iter().zip(counts).enumerate() {
-        let end = first + t.copies;
-        if live > 0 {
-            if live != t.copies {
-                return Err(bad.into());
-            }
-            let mut moved = None;
-            for (i, p) in sim.particles.iter().enumerate() {
-                if p.kind == kind && !(first..end).contains(&i) && moved.replace(i).is_some() {
-                    return Err(bad.into());
-                }
-            }
-            if let Some(slot) = moved {
-                let origin = (first..end)
-                    .find(|&i| sim.particles.get(i).is_none_or(|p| p.kind != kind))
-                    .ok_or(bad)?;
-                sim.particles[slot].id = crate::ParticleId(origin as u64);
+        let (creates, removes) = model.body_edits(kind, sim.iteration);
+        // Newborns skip the rest of their creation step. Even an empty
+        // type can hide earlier replacements after the first step.
+        if creates && removes && (sim.iteration > 1 || (t.copies > 0 && live > 0)) {
+            return Err(bad.into());
+        }
+        if live > 0 && live < t.copies {
+            return Err(bad.into());
+        }
+        retired += t.copies.saturating_sub(live);
+        ranges.push(initial..initial + t.copies);
+        initial += t.copies;
+    }
+    let survivors = initial - retired;
+    let born = sim.population().checked_sub(survivors).ok_or(bad)?;
+    if born != 0 {
+        // Without retirement births are appended. A single known
+        // vacancy on step one receives the first birth, then the rest
+        // are appended. Multiple gaps do not encode their visit order.
+        if retired > 0 && (sim.iteration > 1 || retired > 1) {
+            return Err(bad.into());
+        }
+        let mut next = initial as u64;
+        for (i, p) in sim.particles.iter_mut().enumerate() {
+            if !ranges[p.kind].contains(&i) {
+                p.id = crate::ParticleId(next);
+                next = next.checked_add(1).ok_or(bad)?;
             }
         }
-        first = end;
+        if next - initial as u64 != born as u64 {
+            return Err(bad.into());
+        }
+        sim.next_id = next;
+        return Ok(());
     }
-    sim.next_id = first as u64;
+    let mut displaced = vec![None; counts.len()];
+    for (i, p) in sim.particles.iter().enumerate() {
+        if !ranges[p.kind].contains(&i) && displaced[p.kind].replace(i).is_some() {
+            return Err(bad.into());
+        }
+    }
+    for (kind, slot) in displaced.into_iter().enumerate() {
+        if let Some(slot) = slot {
+            let origin = ranges[kind]
+                .clone()
+                .find(|&i| sim.particles.get(i).is_none_or(|p| p.kind != kind))
+                .ok_or(bad)?;
+            sim.particles[slot].id = crate::ParticleId(origin as u64);
+        }
+    }
+    sim.next_id = initial as u64;
     Ok(())
 }
 
 impl Model {
+    fn body_edits(&self, kind: usize, step: u64) -> (bool, bool) {
+        let active = |rows: &[(crate::reaction::Pattern, f64)]| {
+            rows.iter().any(|(p, rate)| p.kind == kind && *rate > 0.)
+        };
+        (
+            step > 0 && (self.rules.target_sources.contains(&kind) || active(&self.rules.sources)),
+            step > 0 && (self.rules.target_sinks.contains(&kind) || active(&self.rules.removal)),
+        )
+    }
+
     pub(crate) fn serial_bodies(&self) -> bool {
         self.templates
             .iter()
@@ -90,12 +129,8 @@ impl Model {
         let mut initial = 0usize;
         let mut units = 0usize;
         for (kind, (t, &live)) in self.templates.iter().zip(counts).enumerate() {
-            let can_change = |rows: &[(crate::reaction::Pattern, f64)]| {
-                step > 0 && rows.iter().any(|(p, _)| p.kind == kind)
-            };
-            if (live > t.copies && !can_change(&self.rules.sources))
-                || (live < t.copies && !can_change(&self.rules.removal))
-            {
+            let (creates, removes) = self.body_edits(kind, step);
+            if (live > t.copies && !creates) || (live < t.copies && !removes) {
                 return Err("unreachable C++ independent body population".into());
             }
             initial = initial
