@@ -1960,3 +1960,93 @@ fn dimer_classes_merge_after_migration_and_an_unsampled_release() {
         bad(&dir, &input);
     }
 }
+
+#[test]
+fn restart_edit_selects_only_free_states_and_remaps_both_tables() {
+    let dir = Temp::new();
+    let original = include_str!("fixtures/flat_free/states-5.txt");
+    fs::write(dir.0.join("restart.dat"), original).unwrap();
+    let args = [
+        "restart-edit",
+        "--remove-free",
+        "A:U",
+        "--out",
+        "edit",
+        "restart.dat",
+    ];
+    assert_eq!(ok(&dir, &args), "108\n");
+    let get = |name: &str| fs::read_to_string(dir.0.join("edit").join(name)).unwrap();
+    let molecules = original
+        .split_once("#All Molecules and coordinates\n12 12\n")
+        .unwrap()
+        .1;
+    let (particles, complexes) = molecules
+        .split_once("#All Complexes and their components\n12 12\n")
+        .unwrap();
+    assert_eq!(get("crds.inp"), particles);
+    assert_eq!(
+        get("complex1.inp"),
+        complexes.split_once("#Observables").unwrap().0
+    );
+    assert_eq!(get("complex.inp").lines().count(), 108);
+    for path in [
+        "Original_ReducedMolecule.dat",
+        "Original_thenReducedComplex.dat",
+    ] {
+        assert_eq!(get(path), "1 0\n5 1\n8 2\n");
+    }
+    let edited = get("new_restart.inp");
+    assert!(edited.contains("numComplexs = 3\nnumTotalUnits = 6\nnumLipids = 3\n"));
+    assert!(edited.contains("#MolTemplates\n1 3\n2 0 0\n2\n0 A\n3 "));
+    assert_eq!(edited.matches(" P 0\n").count(), 3);
+    assert!(!edited.contains(" U 0\n"));
+    assert!(edited.contains(&get("UPDATED_RENUM_cleancrds.dat")));
+    assert_eq!(
+        edited.split_once("#Observables").unwrap().1,
+        original.split_once("#Observables").unwrap().1
+    );
+    bad(&dir, &args);
+    assert_eq!(
+        fs::read_to_string(dir.0.join("restart.dat")).unwrap(),
+        original
+    );
+    assert_eq!(get("new_restart.inp"), edited);
+    bad(
+        &dir,
+        &[
+            "restart-edit",
+            "--remove-free",
+            "Unknown:U",
+            "--out",
+            "bad",
+            "restart.dat",
+        ],
+    );
+    assert!(!dir.0.join("bad").exists());
+}
+
+#[test]
+fn restart_edit_keeps_bound_labels_contacts_and_reverse_order() {
+    let dir = Temp::new();
+    let original = include_str!("fixtures/labeled_pair/bound.txt");
+    fs::write(dir.0.join("pair.dat"), original).unwrap();
+    assert_eq!(
+        ok(
+            &dir,
+            &[
+                "restart-edit",
+                "--remove-free",
+                "U",
+                "--out",
+                "edit",
+                "pair.dat"
+            ]
+        ),
+        "9\n"
+    );
+    let get = |name: &str| fs::read_to_string(dir.0.join("edit").join(name)).unwrap();
+    assert_eq!(get("Original_ReducedMolecule.dat"), "0 0\n1 1\n");
+    assert_eq!(get("Original_thenReducedComplex.dat"), "0 0\n");
+    let edited = get("new_restart.inp");
+    assert!(edited.split_whitespace().eq(original.split_whitespace()));
+}

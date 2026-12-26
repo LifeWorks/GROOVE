@@ -2,6 +2,7 @@
 mod coordinates;
 mod domains;
 mod join;
+mod restart;
 mod tables;
 use std::{
     collections::HashSet,
@@ -20,6 +21,7 @@ nerdss-data domains --ranks N DIR
 nerdss-data changes --ranks N DIR
 nerdss-data dimer-events --ranks N DIR
 nerdss-data mpi-wire [--topology|--merge] CAPTURE.bin [MORE...]
+nerdss-data restart-edit [--remove-free [TYPE:]STATE] --out DIR SERIAL_FILE
 nerdss-data xyz TRAJECTORY
 nerdss-data legacy-xyz --model INPUT --counts TABLE [--restart-step ITER [--restart-time SECONDS]] TRAJECTORY
 nerdss-data xyz-pdb --model INPUT --step ITER TRAJECTORY
@@ -29,7 +31,8 @@ nerdss-data join counts|observables|histogram|xyz FIRST NEXT [MORE...]
 Label each composition when selecting several in the same table.
 Use join for consecutive segments with a shared endpoint.
 Other table commands combine simultaneous observations from different ranks.
-Results go to stdout.";
+restart-edit writes new files under DIR and prints the complex fragment line count.
+Other results go to stdout.";
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
@@ -81,6 +84,7 @@ fn run() -> Result<()> {
         "counts" | "observables" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
         "domains" | "changes" | "dimer-events" => domains::run(mode, args, &mut out)?,
         "mpi-wire" => mpi_wire(args, &mut out)?,
+        "restart-edit" => restart::run(args, &mut out)?,
         "join" => join::run(args, &mut out)?,
         "xyz" | "legacy-xyz" | "xyz-pdb" | "centers" | "merge-cif" => {
             coordinates::run(mode, args, &mut out)?
