@@ -2189,7 +2189,7 @@ pub(super) fn restore_ids(sim: &mut Simulation<'_>, tail: &str) -> Result<()> {
             && (sim.iteration == 0
                 || (sim.model.rules.sources.is_empty()
                     && !sim.model.rules.parents.active()
-                    && pop.is_none_or(|p| p.births.is_empty()))))
+                    && pop.is_none_or(|p| !p.has_births()))))
     {
         return Err(bad.into());
     }
