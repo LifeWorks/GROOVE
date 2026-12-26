@@ -39,6 +39,7 @@ def main(root, results, evidence):
     single.mkdir()
     load(single, "9rq")
     failures, totals = Counter(), Counter()
+    recoveries = set()
     out = csv.DictWriter(results, delimiter="\t", lineterminator="\n", fieldnames=COLS, restval="-")
     out.writeheader()
     proof = csv.writer(evidence, delimiter="\t", lineterminator="\n")
@@ -65,7 +66,17 @@ def main(root, results, evidence):
                     raise AssertionError(("accepted unmarked", key))
                 totals["ambiguous"] += 1
 
+            # #448 preserves the A-B encounter if B can return from P to U.
+            # See 9abv for the independent pre/post check on these C++ cuts.
+            recovery = kind == "oneway" and t == 1 and left[0][0][1][4] == "P"
+
             def audit(instant, resumed):
+                if recovery:
+                    fields = (instant/"restart.dat").read_text().split(" PC1 ")[1].splitlines()[0].split()
+                    prior = {"0": [], "1": [1]}[old[key]["live"]]
+                    n = int(fields[2])
+                    assert list(map(int, fields[3:3+n])) == [0] + prior, key
+                    assert fields[3+n] == "PS1", key
                 assert recorded(instant) == free
                 control = run(other, other/f"end{t}", 10, incoming(other, t))
                 last = compare(frame(control), frame(resumed), initial)
@@ -76,7 +87,14 @@ def main(root, results, evidence):
             out.writerow(row)
             proof.writerow([case, t, total, free, *(saved or ["-", "-"]), old[key]["reason"]])
             if not ambiguous:
-                assert {field: str(row.get(field, "-")) for field in COLS} == old[key], key
+                current = {field: str(row.get(field, "-")) for field in COLS}
+                if recovery:
+                    assert current["live"] == str(int(old[key]["live"]) + 1), key
+                    assert {k for k in COLS if current[k] != old[key][k]} == {"live"}, key
+                    assert origin(root, src, case, t, full, refs) == row, key
+                    recoveries.add(case)
+                else:
+                    assert current == old[key], key
             if key in refused:
                 assert row["own"] == 1 and row["read"] == 0
                 assert row["reason"] == "nerdss-rs: overlapping free pair" and not saved
@@ -88,6 +106,8 @@ def main(root, results, evidence):
         results.flush()
         evidence.flush()
     print(dict(totals), dict(failures))
+    assert recoveries == {"box-oneway-1", "box-oneway-2", "box-oneway-4",
+                          "sphere-oneway-1", "sphere-oneway-2"}
     assert not failures and totals == dict(old=392, new=231, overlap=17, ambiguous=240)
 
 

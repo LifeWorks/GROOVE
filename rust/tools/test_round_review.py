@@ -112,6 +112,38 @@ def aligned_output_correction(tmp):
     print("Checked shared output check against its exact failed driver, model and flags")
 
 
+def free_counts_correction(tmp):
+    folder = tmp / "counts"
+    source = folder / "attempts"
+    source.mkdir(parents=True)
+    name, rev = "9sr_witness", "a"*40
+    script = "rust/pbs/point_free_counts.pbs"
+    args = "REVISION=@candidate,DRIVER=@candidate"
+    (source/"issues.tsv").write_bytes(review.tsv("job issue", [[1, 570]]))
+    for test, driver, flags, digest, valid in (
+        (name, script, args, "d"*64, True),
+        ("9ry_shared", script, args, "d"*64, False),
+        (name, "rust/pbs/point_mixed_exchange.pbs", args, "d"*64, False),
+        (name, script, args.replace("DRIVER=@candidate", "DRIVER="+"b"*40), "d"*64, False),
+        (name, script, args, "-", False),
+    ):
+        plan = review.tsv("test script variables", [[test, driver, args]])
+        (folder/"plan.tsv").write_bytes(plan)
+        campaign = review.Round(folder, rev, plan.decode, None)
+        fix = [test, 1, 570, "b"*40, "c"*64, digest]
+        (folder/"driver_corrections.tsv").write_bytes(review.tsv(
+            "test original issue driver sha256 python_sha256", [fix]))
+        attempt = [1, test, flags.replace("@candidate", rev)]
+        (source/"queue.tsv").write_bytes(review.tsv("job test variables", [attempt]))
+        try:
+            correction = campaign.corrections()
+        except AssertionError:
+            assert not valid
+        else:
+            assert valid and correction[name]["original"] == "1"
+    print("Checked the shared-label witness correction and rejected unrelated changes")
+
+
 def trace_correction(tmp):
     folder = tmp / "trace"
     source = folder / "attempts"
@@ -248,6 +280,7 @@ if __name__ == "__main__":
         prior_launches(Path(tmp))
         trace_correction(Path(tmp))
         aligned_output_correction(Path(tmp))
+        free_counts_correction(Path(tmp))
         failed_launch(Path(tmp))
         held_launch(Path(tmp))
         exercise(Path(tmp))

@@ -156,7 +156,12 @@ class Round:
             # runs_in also checks every resolved argument, including the
             # parent job, against the same plan for all attempts.
             args = {failed[job]["variables"] for job in jobs}
-            if item["issue"] == "569":
+            if item["issue"] == "570":
+                assert name == "9sr_witness"
+                assert self.specs()[name]["script"] == "rust/pbs/point_free_counts.pbs"
+                assert args == {f"REVISION={self.revision},DRIVER={self.revision}"}
+                assert re.fullmatch("[a-f0-9]{64}", item["python_sha256"])
+            elif item["issue"] == "569":
                 assert name == "gui_exchange_forms" and len(args) == 1
                 assert re.fullmatch("REVISION=" + self.revision + r",SOURCE_JOB=[0-9]+\.bcm11,"
                                     r"REFERENCE_JOB=316507\.bcm11,EXTENDED=1,MODE=check", args.pop())
@@ -264,7 +269,7 @@ def runs_in(folder, ids, specs, partial=False, corrections=None):
         variables = re.sub(r"@(\w+)", lambda m: ids[m[1]], spec["variables"])
         fix = (corrections or {}).get(name)
         if fix and run["job"] not in fix["original"].split(","):
-            if fix["issue"] == "401" or (fix["issue"] == "568" and name != "9lm_paired"):
+            if fix["issue"] in ("401", "570") or (fix["issue"] == "568" and name != "9lm_paired"):
                 old = "DRIVER=" + ids["candidate"]
                 assert variables.count(old) == 1
                 variables = variables.replace(old, "DRIVER=" + fix["driver"])
@@ -366,6 +371,12 @@ def inputs(partial, campaign=original):
             assert "exiting improperly" in text or "MPI_ABORT" in text
         elif causes[job] == "263":
             assert r["test"] == "domain_scale" and "n100" in text
+        elif causes[job] == "570":
+            fix = fixes[r["test"]]
+            assert job in fix["original"].split(",") and fix["issue"] == "570"
+            assert r["test"] == "9sr_witness" and status["exit"] == "1"
+            assert "point_free_counts.py" in text and "== old[key], key" in text
+            assert text.splitlines()[-2:] == ["AssertionError: ('box-oneway-1', 1)", "exit=1"]
         elif causes[job] in ("568", "569"):
             fix = fixes[r["test"]]
             assert job in fix["original"].split(",") and fix["issue"] == causes[job]
@@ -484,7 +495,7 @@ def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=origina
                 }
                 for path, sha in required.items():
                     assert f"{sha}  ./{path}".encode() in manifest.splitlines(), (job, name, path)
-            if fix["issue"] in ("566", "567", "569"):
+            if fix["issue"] in ("566", "567", "569", "570"):
                 script = Path(run["script"]).with_suffix(".py")
                 line = fix["python_sha256"] + "  " + prefix + str(script)
                 assert line.encode() in manifest.splitlines(), (job, name, "observer digest")
