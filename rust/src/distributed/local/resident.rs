@@ -821,6 +821,7 @@ pub(super) fn run(
                     if let Some(pool) = &state.pool {
                         writer.next_id = pool.next_id;
                         writer.removal_order.clone_from(&pool.order);
+                        writer.sites.point_slots.frame.clone_from(&pool.frame_order);
                     }
                 }
                 Ok(())

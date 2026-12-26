@@ -238,8 +238,13 @@ impl Update {
         mut moved: impl FnMut(&T, usize),
         mut vacant: Vec<usize>,
         order: &mut Vec<usize>,
-    ) {
+    ) -> Vec<usize> {
+        let mut frame = Vec::new();
         if !vacant.is_empty() {
+            // Scheduled XYZ visits the live slots before the stock tail moves.
+            // Follow each move so the writer can visit those same bodies after
+            // compaction. The next step uses the compacted slots directly.
+            let mut origin = (0..particles.len()).collect::<Vec<_>>();
             // Remove empty tails before filling the most recently vacated
             // slot. Inverse positions allow constant-time tail removal.
             let mut position = vec![usize::MAX; particles.len()];
@@ -251,6 +256,7 @@ impl Update {
                 let n = position[tail];
                 if n != usize::MAX {
                     particles.pop();
+                    origin.pop();
                     vacant.swap_remove(n);
                     if let Some(&slot) = vacant.get(n) {
                         position[slot] = n;
@@ -258,6 +264,7 @@ impl Update {
                 } else {
                     let slot = vacant.pop().unwrap();
                     particles.swap_remove(slot);
+                    origin.swap_remove(slot);
                     position[slot] = usize::MAX;
                     moved(&particles[slot], slot);
                     // C++ re-appends a relocated monomer to its type list.
@@ -265,10 +272,19 @@ impl Update {
                 }
             }
             order.retain(|&slot| slot < particles.len());
+            if !origin.is_sorted() {
+                position.fill(usize::MAX);
+                for (current, original) in origin.into_iter().enumerate() {
+                    position[original] = current;
+                }
+                position.retain(|&i| i != usize::MAX);
+                frame = position;
+            }
         }
         if order.is_sorted() {
             order.clear();
         }
+        frame
     }
 
     pub fn sample<T>(
@@ -405,7 +421,7 @@ impl Update {
         order: &mut Vec<usize>,
         mut insert: impl FnMut(Particle) -> T,
         moved: impl FnMut(&T, usize),
-    ) {
+    ) -> Vec<usize> {
         let Self {
             mut skip,
             mut vacant,
@@ -441,8 +457,9 @@ impl Update {
                 }
             }
             if reordered {
-                Self::compact_independent(particles, moved, vacant, order);
+                return Self::compact_independent(particles, moved, vacant, order);
             }
         }
+        Vec::new()
     }
 }

@@ -21,7 +21,7 @@ pub(crate) struct PointSlots {
     // Only needed between removal and the end of the current step.
     pub retired: Vec<usize>,
     // C++ writes scheduled XYZ before tail compaction and final XYZ after it.
-    frame: Vec<usize>,
+    pub(crate) frame: Vec<usize>,
 }
 
 impl PointSlots {

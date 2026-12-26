@@ -17,6 +17,7 @@ pub(super) struct Pool {
     owners: Option<HashMap<ParticleId, usize>>,
     pub next_id: u64,
     pub order: Vec<usize>,
+    pub frame_order: Vec<usize>,
 }
 
 pub(super) fn variable(m: &Model) -> bool {
@@ -130,6 +131,7 @@ impl Pool {
         }
         Ok(Self {
             owners: None,
+            frame_order: Vec::new(),
             slots,
             next_id,
             order,
@@ -388,7 +390,7 @@ impl Pool {
             }
         }
         let observations = std::mem::take(&mut update.observations);
-        update.commit(
+        self.frame_order = update.commit(
             &mut self.slots,
             &mut self.next_id,
             &mut self.order,
@@ -473,6 +475,7 @@ mod tests {
                     assert_eq!(rng.words, serial.rng.words);
                     assert_eq!(pool.next_id, serial.next_id);
                     assert_eq!(pool.order, serial.removal_order);
+                    assert_eq!(pool.frame_order, serial.sites.point_slots.frame);
                     reordered |= !pool.order.is_empty();
                     poses.extend(owned);
                     updated = Some(pool);

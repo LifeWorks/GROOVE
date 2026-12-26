@@ -611,7 +611,7 @@ impl<'a> Simulation<'a> {
 
         motion(self, skip)?;
         population::apply_observations(&mut self.sites.switches, &update.observations)?;
-        update.commit(
+        self.sites.point_slots.frame = update.commit(
             &mut self.particles,
             &mut self.next_id,
             &mut self.removal_order,
