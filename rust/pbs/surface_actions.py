@@ -1,9 +1,41 @@
 """Check the actual C++ state and carrier dispatch left in W09."""
 import csv
+import os
 from pathlib import Path
 import shutil
 from subprocess import TimeoutExpired
 from transfer_site import root, run, cpp, rust
+
+
+def reduced(case, d, inputs, fixtures):
+    # Reuse the ordered-birth and symmetric-contact controls. Remove
+    # unrelated products without changing rates, geometry or initial data.
+    if case=="sources":
+        template=inputs/"gagLatticeRemodeling/1-initialAssemblyInSolution/parm.inp"
+        params=fixtures/"two_sources/both.case"
+        stop="gag(hx1) + gag(hx2)"
+    else:
+        template=inputs/"gagsphere/parms.inp"
+        params=fixtures/"rotate_sphere/equal.case"
+        stop="gag(het2) + gag(het1)"
+    for path in template.parent.glob("*.mol"):
+        shutil.copy(path,d)
+    lines=template.read_text().splitlines()
+    edits,coords,_=params.read_text().split("---\n")
+    for edit in edits.splitlines():
+        i,row=edit.split(" ",1)
+        if i.startswith("+"):
+            lines.insert(int(i),row)
+        else:
+            lines[int(i)]=row
+    model="\n".join(lines)
+    assert model.count(stop)==1
+    model=model.split(stop)[0]+"end reactions\n"
+    if "rngwrite" not in model.lower():
+        model=model.replace("start parameters","start parameters\n    RNGwrite = 1")
+    (d/"model.inp").write_text(model)
+    (d/"coords").write_text(coords)
+    return d
 
 
 def configure(case):
@@ -12,6 +44,8 @@ def configure(case):
     inputs=Path("sample_inputs")
     source=inputs/"VALIDATE_SUITE"
     fixtures=Path("rust/tests/fixtures")
+    if case in ("sources","rotating"):
+        return reduced(case,d,inputs,fixtures)
     if case=="bulk":
         # The earlier td1 edge converts a site. The other adapter
         # contacts remain reversible, with their own geometries.
@@ -62,12 +96,15 @@ def configure(case):
 
 
 if __name__ == "__main__":
-    args=["-f","model.inp","-s","123","-c","coords"]
+    cases=("sources","rotating") if os.environ.get("REDUCED")=="1" else ("bulk","dual","lipid","globe")
     with (root/"scope.tsv").open("w",buffering=1) as f:
         table=csv.writer(f,delimiter="\t",lineterminator="\n")
         table.writerow("case solver exit row time counts".split())
-        for case in ("bulk","dual","lipid","globe"):
+        for case in cases:
             d=configure(case)
+            args=["-f","model.inp","-s","123"]
+            if (d/"coords").stat().st_size:
+                args.extend(["-c","coords"])
             for solver,cmd,out in [("cpp",[cpp,*args],"DATA"),("rust",[rust,*args,"--out","rs"],"rs")]:
                 try:
                     code=run(d,solver,cmd)

@@ -25,6 +25,9 @@ cp "$ref/cpp" "$run/cpp"
 sha256sum "$run/cpp"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/{transfer_site,surface_actions}.py \
+    rust/tests/fixtures/{two_sources/both,rotate_sphere/equal}.case \
+    sample_inputs/gagsphere/{parms.inp,*.mol} \
+    sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/{parm.inp,*.mol} \
     rust/tests/fixtures/{sphere/cycle,implicit/cycle,mixed_body/cycle,localization/implicit-capture}.{inp,txt} \
     sample_inputs/VALIDATE_SUITE/{sphere,implicit_lipid,mem_localization/SmallBox/FastDsol/IL}/*.mol \
     sample_inputs/clathrin_invitro_invivo/curved_clathrin_solution/*.mol |tar -xf - -C "$run/source"
