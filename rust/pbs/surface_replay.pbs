@@ -24,7 +24,7 @@ grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
 cp "$ref/cpp" "$run/cpp"
 sha256sum "$run/cpp"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/{transfer_site,surface_replay}.py rust/reports/{9zr,9zv}/reference.zip |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{transfer_site,surface_replay}.py rust/reports/{9zr,9zv,9aaa}/reference.zip |tar -xf - -C "$run/source"
 cd "$run/source"
 cargo build --offline --locked -j2 --bin nerdss-rs
 python3 -Bu rust/pbs/surface_replay.py

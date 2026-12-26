@@ -30,6 +30,19 @@ def frames(directory, first, dt, resumed=False):
     return header,values,poses
 
 
+def observables(directory,dt,start):
+    with (directory/"observables_time.dat").open() as f:
+        labels,*rows=csv.reader(f)
+    values={}
+    for row in rows:
+        step=round(float(row[0])/dt)
+        assert abs(float(row[0])-step*dt)<1.e-17
+        state=tuple(map(int,row[1:]))
+        assert values.setdefault(step,state)==state
+    assert sorted(k for k in values if k>start)==list(range(start+1,11))
+    return labels,values
+
+
 def compare(table, case):
     d = root / case
     dt, = [float(line.split("=",1)[1].split()[0])*1.e-6
@@ -38,7 +51,7 @@ def compare(table, case):
     assert dt>0
     labels, expected, positions = frames(d/"DATA",0,dt)
     start=["-f","model.inp","-s","123","-c","coords"]
-    flags=["--serial-neighbors"] if case in ("localized","contest","plane") else []
+    flags=["--serial-neighbors"] if case in ("localized","contest","plane","switch","single") else []
     passes=[]
     for tag,first,args in [
         ("fresh",0,start),
@@ -76,6 +89,12 @@ def compare(table, case):
             passes.append(False)
             continue
         found,counts,actual=frames(dest/"DATA" if returning else dest,first,dt,returning)
+        if network and case in ("switch","plane"):
+            ref,observed=observables(d/"DATA",dt,0)
+            head,values=observables(dest/"DATA" if returning else dest,dt,first)
+            assert ref==head
+            assert all(values[k]==observed[k] for k in values)
+            print("observables",case,tag,len(values),"match")
         for step in range(first,11):
             pose="-" if step not in actual else int(actual[step]==positions[step])
             same="-"
@@ -96,10 +115,13 @@ def compare(table, case):
 with (root/"surface.tsv").open("w",buffering=1) as f:
     table=csv.writer(f,delimiter="\t",lineterminator="\n")
     table.writerow("case mode exit step labels counts live_pose rng".split())
-    cases=os.environ.get("CASES","implicit+sphere+localized+contest").split("+")
-    assert all(c in ("implicit","sphere","localized","contest","plane") for c in cases)
+    network=os.environ.get("SURFACE_SET","cluster")=="network"
+    default="switch+plane+single" if network else "implicit+sphere+localized+contest"
+    cases=os.environ.get("CASES",default).split("+")
+    allowed=("switch","plane","single") if network else ("implicit","sphere","localized","contest","plane")
+    assert all(c in allowed for c in cases)
     for case in cases:
-        report="9zv" if case=="plane" else "9zr"
+        report="9aaa" if network else "9zv" if case=="plane" else "9zr"
         with ZipFile(f"rust/reports/{report}/reference.zip") as archive:
             archive.extractall(root,[p for p in archive.namelist() if p.startswith(case+"/")])
     results=[compare(table,case) for case in cases]

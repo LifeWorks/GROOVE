@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+369720	ci	capybara	rust/pbs/serial_ci.pbs	REVISION=3a02fe14caad8f382d097ed9b2a93975984b9557
