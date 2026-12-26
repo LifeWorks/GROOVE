@@ -1226,8 +1226,39 @@ impl Model {
         }
         let text = read(path)?;
         let doc = Document::parse(&text)?;
-        let mut rows = doc.reactions.clone();
-        let mut model = Self::compile(path, text, doc)?;
+        let rows = doc.reactions.clone();
+        Self::compile(path, text, doc)?.apply_additions(rows, additions)
+    }
+
+    /// Reconstruct declarations from a self-contained C++ serial restart.
+    /// Import its dynamic state separately with Simulation::import_cpp or
+    /// Simulation::import_cpp_with_rng. The archive also identifies this
+    /// model for subsequent native restarts.
+    pub fn from_cpp_restart(
+        path: impl AsRef<Path>,
+        additions: &[impl AsRef<Path>],
+    ) -> Result<Self> {
+        let path = path.as_ref();
+        let content = read(path)?;
+        let (text, mut templates) = crate::legacy::model::reconstruct(&content)
+            .map_err(|e| format!("{}: {e}", path.display()))?;
+        let doc = Document::parse(&text)?;
+        let rows = doc.reactions.clone();
+        let model = Self::compile_with_templates(text, doc, |name| {
+            let raw = templates
+                .remove(name)
+                .ok_or_else(|| format!("missing archived template {name}"))?;
+            Ok((format!("{} template {name}", path.display()), raw))
+        })?;
+        model.apply_additions(rows, additions)
+    }
+
+    fn apply_additions(
+        self,
+        mut rows: Vec<Reaction>,
+        additions: &[impl AsRef<Path>],
+    ) -> Result<Self> {
+        let mut model = self;
         for file in additions {
             let raw = read(file.as_ref())?;
             let extra = Document::parse_add(&raw)?;
@@ -1307,6 +1338,7 @@ impl Model {
         additions: &[impl AsRef<Path>],
         saved: Option<u64>,
         stage: Option<usize>,
+        archived: bool,
     ) -> Result<Option<Self>> {
         let versions = self.point_writer_ids();
         let last = versions.len() - 1;
@@ -1341,7 +1373,11 @@ impl Model {
             }
             files += 1;
         }
-        let mut writer = Self::load_with_additions(path, &additions[..files])?;
+        let mut writer = if archived {
+            Self::from_cpp_restart(path, &additions[..files])?
+        } else {
+            Self::load_with_additions(path, &additions[..files])?
+        };
         if self.independent_fibers && writer.has_axial_rule() {
             writer = writer.with_independent_fibers()?;
         }
@@ -1871,8 +1907,22 @@ impl Model {
     fn compile_resolved(
         directory: &Path,
         text: String,
-        mut doc: Document,
+        doc: Document,
         mapped: Option<(&str, &Path)>,
+    ) -> Result<Self> {
+        Self::compile_with_templates(text, doc, |name| {
+            let file = match mapped {
+                Some((target, file)) if target == name => file.to_owned(),
+                _ => directory.join(format!("{name}.mol")),
+            };
+            Ok((file.display().to_string(), read(&file)?))
+        })
+    }
+
+    fn compile_with_templates(
+        text: String,
+        mut doc: Document,
+        mut template: impl FnMut(&str) -> Result<(String, String)>,
     ) -> Result<Self> {
         let mut bytes = text.into_bytes();
         let mut p = doc.parameters;
@@ -1982,11 +2032,7 @@ impl Model {
             && !spherical
             && doc.reactions.iter().all(|r| !r.expression.contains('<'));
         for (name, num) in doc.molecules {
-            let file = match mapped {
-                Some((target, file)) if target == name => file.to_owned(),
-                _ => directory.join(format!("{name}.mol")),
-            };
-            let raw = read(&file)?;
+            let (source, raw) = template(&name)?;
             bytes.push(0);
             bytes.extend_from_slice(raw.as_bytes());
             let t = Template::parse(
@@ -1997,7 +2043,7 @@ impl Model {
                 allow_implicit && templates.is_empty(),
                 boundary.as_mut(),
             )
-            .map_err(|e| format!("{}: {e}", file.display()))?;
+            .map_err(|e| format!("{source}: {e}"))?;
             if t.d.iter().chain(&t.dr).any(|d| !(2. * dt * d).is_finite()) {
                 return Err("diffusion variance overflow".into());
             }

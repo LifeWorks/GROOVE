@@ -15,6 +15,8 @@ mod assembly;
 mod binary;
 #[path = "legacy_body.rs"]
 mod body;
+#[path = "legacy_model.rs"]
+pub(crate) mod model;
 
 #[path = "legacy_contact.rs"]
 mod contact;

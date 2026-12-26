@@ -4,6 +4,8 @@ use std::{fs, path::PathBuf};
 
 const HELP: &str =
     "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+nerdss-rs -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
+nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
@@ -14,7 +16,8 @@ const HELP: &str =
   -s, --seed      Unsigned 32-bit seed for a new run (default 1)
   -c, --coordinate  Set initial COM positions from centered PDB records
   --links         Fixed links for a new run, one pair of endpoints per row
-  -r, --restart   Native restart.rsdat from the same input
+  -r, --restart   Native snapshot with -f, or a self-contained C++ restart without -f
+  --cpp-model     Use declarations from a serial archive for a later native restart
   -a, --add       Repeat for schedules, reversible rates, bulk types or surface rods
   --serial-add  Historical rod placement comparison, reuse draws, x=0 in boxes
   --serial-add-current  Current rod placement comparison, reuse draws with full box width
@@ -65,6 +68,7 @@ pub fn run_with_workers(
     }
 
     let mut input = None;
+    let mut archived = false;
     let mut seed = None;
     let mut restart = None;
     let mut additions = Vec::new();
@@ -122,6 +126,10 @@ pub fn run_with_workers(
             }
             "-v" | "-vv" => {}
             "-f" if input.is_none() => input = Some(value()?),
+            "--cpp-model" if input.is_none() => {
+                archived = true;
+                input = Some(value()?);
+            }
             "-s" | "--seed" if seed.is_none() => {
                 seed = Some(value()?.parse::<u32>().map_err(|_| "invalid seed")?)
             }
@@ -203,6 +211,37 @@ pub fn run_with_workers(
             "--check" if !check => check = true,
             _ => return Err(format!("unknown or repeated argument {flag}")),
         }
+    }
+    if input.is_none() && (restart.is_some() || cpp.is_some()) {
+        if cpp.is_none() {
+            cpp = restart.take();
+        }
+        archived = true;
+        input.clone_from(&cpp);
+        if cpp_rng.is_none() && seed.is_none() && distributed.is_none() {
+            let file = std::path::Path::new(cpp.as_deref().unwrap());
+            let suffix = file
+                .file_stem()
+                .and_then(|s| s.to_str())
+                .and_then(|s| s.strip_prefix("restart"))
+                .filter(|s| s.bytes().all(|c| c.is_ascii_digit()))
+                .unwrap_or("");
+            let companion = file.with_file_name(format!("rng_state{suffix}"));
+            if companion.try_exists().map_err(|e| e.to_string())? {
+                cpp_rng = Some(companion.to_str().ok_or("invalid RNG path")?.to_owned());
+            } else {
+                // As in read_rng_state(), absence of a companion means a
+                // new stream. The normal Rust seed is deterministic.
+                seed = Some(1);
+            }
+        }
+    }
+    if archived
+        && (resolution.is_some()
+            || inspect
+            || (!check && restart.is_none() && cpp.is_none() && native_origin.is_none()))
+    {
+        return Err("use --cpp-model with a restart and without template overrides".into());
     }
     let path = input.ok_or("missing -f FILE, see --help")?;
     if (force_assoc || force_dissoc) && (inspect || check || contacts.is_some() || export) {
@@ -316,6 +355,13 @@ pub fn run_with_workers(
             "--contacts only reads the starting state, omit --out, --until and --export-cpp".into(),
         );
     }
+    let load = || {
+        if archived {
+            Model::from_cpp_restart(&path, &additions)
+        } else {
+            Model::load_with_additions(&path, &additions)
+        }
+    };
     let mut model = if let Some((flag, spec)) = resolution {
         let model = match flag.as_str() {
             "--template-dir" => Model::load_with_template_dir(&path, spec)?,
@@ -338,7 +384,7 @@ pub fn run_with_workers(
             .iter()
             .try_fold(model, |base, extra| base.with_schedule(extra))?
     } else {
-        Model::load_with_additions(&path, &additions)?
+        load()?
     };
     let interacting = model.rules.pair.is_some() || model.assembly.is_some();
     if resident && (interacting || model.implicit.is_some()) {
@@ -366,8 +412,7 @@ pub fn run_with_workers(
             // Use the diagnostic identity only for reading the source and
             // applying any remaining declarations. All ranks then use the
             // ordinary model for motion, checkpoints and subsequent imports.
-            let mut source =
-                Model::load_with_additions(&path, &additions)?.with_rod_placement(mode)?;
+            let mut source = load()?.with_rod_placement(mode)?;
             source.force_events(force_assoc, force_dissoc);
             if serial_neighbors {
                 source = source.with_serial_neighbors()?;
@@ -464,7 +509,8 @@ pub fn run_with_workers(
                 } else {
                     Simulation::point_text_writer(&text)?
                 };
-                let prefix = model.point_writer(path.as_ref(), &additions, saved, cpp_stage)?;
+                let prefix =
+                    model.point_writer(path.as_ref(), &additions, saved, cpp_stage, archived)?;
                 Ok((prefix, text))
             });
             let first = input
