@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+370455	sources	capybara	n049	128	select=1:ncpus=2:mem=5gb
+370456	coupled	craven	n045	128	select=1:ncpus=4:mem=10gb

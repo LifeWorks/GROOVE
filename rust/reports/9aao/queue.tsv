@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+370426	reduced	capybara	rust/pbs/surface_replay.pbs	REVISION=ca193fd4c1092877ba5f532ffb49747ecb6f5223,SURFACE_SET=reduced

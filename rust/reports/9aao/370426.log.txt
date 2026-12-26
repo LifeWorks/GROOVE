@@ -1,0 +1,23 @@
+Testing ca193fd4c1092877ba5f532ffb49747ecb6f5223 driver ca193fd4c1092877ba5f532ffb49747ecb6f5223
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/370426.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/370426.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.80s
+sources fresh 0
+sources paired 0
+sources alone 1
+nerdss-rs: expected 0, found 3 0 3 1 147
+
+sources native 0
+sources return 0
+rotating fresh 0
+rotating paired 0
+rotating alone 0
+rotating native 0
+rotating return 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/370426.bcm11/source/rust/pbs/surface_replay.py", line 166, in <module>
+    assert all(results)
+AssertionError
+exit=1
