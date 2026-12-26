@@ -1038,11 +1038,34 @@ fn changing_a_free_site_rate_preserves_labels_and_does_not_advance_time() {
         format!("{switch}\n    rate = 1\n    observeLabel = other"),
         format!("{switch}\n    rate = 1\n    {switch}\n    rate = 2"),
         format!("{switch}\n    onRate3Dka = 1\n    offRatekb = 1"),
-        "A(y~P) -> A(y~U)\n    rate = 1".into(),
+        "A(y~P) -> A(y~U)\n    rate = -1".into(),
     ] {
         let bad = edit("bad", &rows);
-        assert!(Model::load_with_add(tmp.input(), bad).is_err());
+        assert!(Model::load_with_add(tmp.input(), bad).is_err(), "{rows}");
     }
+    // An unseen reverse expression is a new transition, not a request
+    // to replace the forward rate. Its own next declaration is an edit.
+    let back = edit("back", "A(y~P) -> A(y~U)\n    rate = 1");
+    let fast = edit("fast", "A(y~P) -> A(y~U)\n    rate = 1e10");
+    let added = load(&tmp, &[&on, &back]);
+    let cut = tmp.0.join("back-cut");
+    let held = continue_batches(&added, &out, &cut, 2);
+    assert!(held.particle_states().all(|(_, s)| s[3] == 1));
+    assert_eq!(
+        fs::read(cut.join("rng_state")).unwrap(),
+        fs::read(out.join("rng_state")).unwrap()
+    );
+    let later = load(&tmp, &[&on, &back, &fast]);
+    let dir = tmp.0.join("returned");
+    let returned = continue_batches(&later, &cut, &dir, 3);
+    assert!(returned.particle_states().all(|(_, s)| s[3] == 0));
+    assert!(fs::read_to_string(dir.join("observables_time.dat"))
+        .unwrap()
+        .lines()
+        .last()
+        .unwrap()
+        .trim_end()
+        .ends_with(",2"));
 }
 
 #[test]

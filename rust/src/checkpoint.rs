@@ -588,6 +588,13 @@ impl<'a> Simulation<'a> {
         let parent = self.model;
         let writer = parent.fingerprint;
         self.model = model;
+        // An addition can introduce the first observed transition without
+        // placing a single body. Preserve the existing signed subtotals.
+        if model.assembly.is_some() {
+            for (label, initial) in model.initial_switches() {
+                self.sites.switches.entry(label).or_insert(initial);
+            }
+        }
         if first == model.templates.len() && model.editable_assembly() {
             // Rate updates and new binding or passage rules for residents
             // neither place particles nor advance clocks.
@@ -648,9 +655,6 @@ impl<'a> Simulation<'a> {
             self.sites.transitions = tables;
         }
         if let Some(rule) = &model.assembly {
-            for (label, initial) in model.initial_switches() {
-                self.sites.switches.entry(label).or_insert(initial);
-            }
             self.sites.order.extend(
                 self.particles[old..]
                     .iter()
