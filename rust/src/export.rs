@@ -434,7 +434,9 @@ impl Simulation<'_> {
                 pools[kind].push(self.sites.point_slots.rank(slot) + carrier_slots);
             }
         }
-        if !m.rules.body_sinks.is_empty() && self.iteration > 0 {
+        // Independent bodies already use the per-type order above.
+        // Only assemblies maintain a separate pool of unlinked members.
+        if m.uses_assembly() && !m.rules.body_sinks.is_empty() && self.iteration > 0 {
             for &kind in m.rules.body_sinks.keys() {
                 pools[kind].clear();
             }
