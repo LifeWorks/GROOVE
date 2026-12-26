@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+371446	edits_base	F	capybara	1	00:08:00	00:00:18	2	Fri Dec 25 23:32:02 2026	Fri Dec 25 23:32:24 2026
+371489	edit_returns	F	capybara	0	00:08:00	00:00:18	2	Fri Dec 25 23:34:25 2026	Fri Dec 25 23:34:48 2026
+371509	edit_standalone	F	capybara	101	00:20:00	00:00:19	4	Fri Dec 25 23:35:41 2026	Fri Dec 25 23:36:05 2026
+371547	pc1_standalone	F	capybara	0	00:20:00	00:00:20	4	Fri Dec 25 23:38:01 2026	Fri Dec 25 23:38:26 2026
+371567	point_ci	F	capybara	0	00:25:00	00:02:19	4	Fri Dec 25 23:38:46 2026	Fri Dec 25 23:41:10 2026

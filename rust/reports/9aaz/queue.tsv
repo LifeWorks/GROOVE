@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+371446	edits_base	capybara	rust/pbs/edit_records.pbs	REVISION=9dbe52bca44d57e9587a70ef1ec132217a355ad1
+371489	edit_returns	capybara	rust/pbs/edit_records.pbs	REVISION=cd7d1b47ce17bd725daa6d413e72d8cd2235781d,STOCK_JOB=371446
+371509	edit_standalone	capybara	rust/pbs/parity_focus.pbs	REVISION=71add1e4f4a22ecab5839680898f9c5ff977f068,FOCUS=standalone,CASE=point_population_edits_share_the_archive_with_contact_and_release_rules,MODULE=1
+371547	pc1_standalone	capybara	rust/pbs/parity_focus.pbs	REVISION=977a156e290a60960d7e6e23260817dacc1d4c0c,FOCUS=standalone,CASE=point_population_edits_share_the_archive_with_contact_and_release_rules,MODULE=1
+371567	point_ci	capybara	rust/pbs/serial_ci.pbs	REVISION=977a156e290a60960d7e6e23260817dacc1d4c0c

@@ -1,0 +1,23 @@
+Testing cd7d1b47ce17bd725daa6d413e72d8cd2235781d driver cd7d1b47ce17bd725daa6d413e72d8cd2235781d
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/371489.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371489.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.11s
+coupled native 0 ['iteration 10, 3 particles, output native']
+coupled export 0 ['iteration 10, 3 particles, output export']
+coupled original count [0, 1, 0, 1] recount [0, 0, 1, 1] native [0, 0, 1, 1]
+coupled stock1 0 ['iteration 10, 3 particles, output stock1']
+coupled tagged1 0 ['iteration 10, 3 particles, output tagged1']
+coupled stock5 0 ['iteration 10, 3 particles, output stock5']
+coupled tagged5 0 ['iteration 10, 3 particles, output tagged5']
+coupled stock9 0 ['iteration 10, 3 particles, output stock9']
+coupled tagged9 0 ['iteration 10, 3 particles, output tagged9']
+convert native 0 ['iteration 10, 2 particles, output native']
+convert export 0 ['iteration 10, 2 particles, output export']
+convert original count [0, 2, 0] recount [1, 0, 1] native [1, 0, 1]
+convert stock1 0 ['iteration 10, 2 particles, output stock1']
+convert tagged1 0 ['iteration 10, 2 particles, output tagged1']
+convert stock5 0 ['iteration 10, 2 particles, output stock5']
+convert tagged5 0 ['iteration 10, 2 particles, output tagged5']
+exit=0

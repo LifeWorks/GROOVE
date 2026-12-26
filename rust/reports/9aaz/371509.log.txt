@@ -1,0 +1,30 @@
+Testing 71add1e4f4a22ecab5839680898f9c5ff977f068 target=standalone case=point_population_edits_share_the_archive_with_contact_and_release_rules module=1
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371509.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.66s
+     Running tests/standalone.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371509.bcm11/cargo/debug/build/nerdss-rs/0d03212559a7b51b/out/standalone-0d03212559a7b51b)
+
+running 1 test
+test point_population_edits_share_the_archive_with_contact_and_release_rules ... FAILED
+
+failures:
+
+---- point_population_edits_share_the_archive_with_contact_and_release_rules stdout ----
+
+thread 'point_population_edits_share_the_archive_with_contact_and_release_rules' (1593310) panicked at rust/tests/standalone.rs:10:5:
+["-r", "restart.dat", "--serial-neighbors", "--out", "direct", "--export-cpp"]: C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+nerdss-rs: C++ contact writer or reaction mismatch
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    point_population_edits_share_the_archive_with_contact_and_release_rules
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.09s
+
+error: test failed, to rerun pass `--test standalone`
+exit=101

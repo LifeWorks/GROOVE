@@ -1,0 +1,28 @@
+Testing 977a156e290a60960d7e6e23260817dacc1d4c0c target=standalone case=point_population_edits_share_the_archive_with_contact_and_release_rules module=1
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371547.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.71s
+     Running tests/standalone.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371547.bcm11/cargo/debug/build/nerdss-rs/0d03212559a7b51b/out/standalone-0d03212559a7b51b)
+
+running 1 test
+test point_population_edits_share_the_archive_with_contact_and_release_rules ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.15s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/standalone.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/371547.bcm11/cargo/debug/build/nerdss-rs/0d03212559a7b51b/out/standalone-0d03212559a7b51b)
+
+running 7 tests
+test archived_transfer_and_conditional_geometry_reproduce_the_next_stock_step ... ok
+test compartment_without_a_tx1_record_identifies_the_required_input ... ok
+test bound_archive_resolves_the_release_rate_and_an_edit_without_templates ... ok
+test incomplete_legacy_geometry_requires_a_matching_format_before_output ... ok
+test encounter_history_and_unlinked_rigid_poses_resume_without_the_input ... ok
+test point_population_edits_share_the_archive_with_contact_and_release_rules ... ok
+test standalone_archive_replays_the_original_state_and_schedule ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+exit=0

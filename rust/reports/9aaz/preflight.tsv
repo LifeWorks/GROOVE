@@ -1,0 +1,9 @@
+model	path	exit	final_coords.xyz	rng_state	copy_numbers_time.dat	transition_matrix_time.dat	observables_time.dat	restart.rsdat
+coupled	native	0	1	1	0	1	1	-
+coupled	export	1	-	-	-	-	-	-
+coupled	stock1	1	-	-	-	-	-	-
+coupled	stock5	1	-	-	-	-	-	-
+convert	native	0	1	1	0	1	1	-
+convert	export	1	-	-	-	-	-	-
+convert	stock1	1	-	-	-	-	-	-
+convert	stock5	1	-	-	-	-	-	-
