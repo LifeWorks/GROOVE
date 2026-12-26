@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-26 · P0 实际推进步数更正及 GitHub 回读
+
+[374504](reports/9acd/README.md) 核对 373683 的原始作业，66 份成功输入中 65 份推进两步，1 份从第 0 步恢复并推进到原定终点第 1 步。另两份未运行。原摘要误将单步算作两步。[#573](https://github.com/LifeWorks/GROOVE/issues/573#issuecomment-8090106998) 的修正、复核和英文说明已推送并关闭。原 96 份输入摘要、七列原字段和所有候选输出不变。求解器仍为 `7a1c86ea`。技术工作包完成 225/225。最新[回读](reports/9acd/github.log.txt)为 572 项、关闭 495、开放 77。#101 已有[五项证据](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)，关闭仍待审批。
+
 ## 2026-12-26 · 技术验收及远端归档已核实
 
 [交付报告](FINAL_ACCEPTANCE_REPORT.md)、[功能审计](FEATURE_PARITY_AUDIT.md)和[GitHub 台账](ISSUE_RESOLUTION_AUDIT.md)已完成。候选 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`。报告提交 `b977f364e3c2c9f53ce79b8830517ce871f90899` 已在 GitHub 回读，[生产树及验收证据](reports/9acc/README.md)核实。W16 完成，17 个技术工作包共 225/225 单位，A 52、B 18、C 18、D 0、待验证 0、E 4。严格比较退出 1 和 43 项说明均保留。不要按时钟重复综合作业。

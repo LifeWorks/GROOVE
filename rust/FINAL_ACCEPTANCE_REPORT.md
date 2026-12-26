@@ -14,6 +14,7 @@
 | 最终求解器 | [7a1c86ea24b90a72f7442249af3c839e76d18c6e](https://github.com/LifeWorks/GROOVE/commit/7a1c86ea24b90a72f7442249af3c839e76d18c6e)，包含 #564、#565 的性能修正。 |
 | 验收计划 | [a3a8edb6706524109468f6f84d71ad26d3f6af08](https://github.com/LifeWorks/GROOVE/commit/a3a8edb6706524109468f6f84d71ad26d3f6af08) 固定 [594 项](reports/9va/plan.tsv)及[登记协议](reports/9va/protocol.md)。 |
 | 报告归档 | [b977f364e3c2c9f53ce79b8830517ce871f90899](https://github.com/LifeWorks/GROOVE/commit/b977f364e3c2c9f53ce79b8830517ce871f90899) 已推送到 `rust-rewrite` 并确认远端一致。[四个生产源码树](reports/9acc/production.tsv)均与候选相同。后续文档记录远端核对结果。 |
+| P0 核对 | [11090cda](https://github.com/LifeWorks/GROOVE/commit/11090cda427679666a7d42023dd9932082ca16b6) 归档 [374504](reports/9acd/README.md) 的原始切点核对，修正 [#573](https://github.com/LifeWorks/GROOVE/issues/573#issuecomment-8090106998) 的单步统计。生产代码未变。 |
 | 同版证据 | [bd20fc8d03338ae71291796734df9146b593e7ce](https://github.com/LifeWorks/GROOVE/commit/bd20fc8d03338ae71291796734df9146b593e7ce) 含[回归与差异](reports/9va/README.md)、[P0–P11 核对](reports/9aca/README.md)、[复核命令](TESTING.md#frozen-7a1c86ea-candidate)和[输入清单](reports/9va/inputs.tsv)。 |
 
 候选后有测试观察器、归档工具和文档提交。#76 的 C++ 变动在测试用 `legacy_peer.cpp` 和 `legacy_history.hpp`。求解器、四个运行入口及其依赖清单与上述候选保持一致。归档提交与实测代码分开核对。
@@ -96,7 +97,7 @@ P4 在 gpu015 的 64 个核上测得 65,536 粒子的[搜索加速](reports/9aca
 
 ## GitHub、限制和交接
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md)覆盖初始 458 项和新增 113 项，560 项经逐项审查，11 项按原范围保留。GitHub CLI 已核实 571 项状态和 560 组标签与评论。已关闭 494 项，包括 309 项实现修复、185 项验证修复。77 项保持开放，包括 60 个上游缺陷、4 个验证问题、3 个计划项和 10 个证据不足或保留项。未发现未解决的关键 Rust 缺陷。#101 的[五项说明](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已回读。其关闭审批尚未完成，不计入已关闭数。
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md)覆盖初始 458 项和新增 114 项，561 项经逐项审查，11 项按原范围保留。GitHub CLI 已核实 572 项状态和 561 组标签与评论。已关闭 495 项，包括 309 项实现修复、186 项验证修复。77 项保持开放，包括 60 个上游缺陷、4 个验证问题、3 个计划项和 10 个证据不足或保留项。未发现未解决的关键 Rust 缺陷。#101 的[五项说明](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已回读。其关闭审批尚未完成，不计入已关闭数。
 
 - [构建和安装](README.md)、[模式及兼容性](COMPATIBILITY.md)、[串行档](SERIAL_EXCHANGE.md)、[并行](mpi/README.md)、[下游](DOWNSTREAM.md)、[测试复现](TESTING.md#frozen-7a1c86ea-candidate)、[恢复](MAINTENANCE_RECOVERY.md)均可从仓库直接进入。
 - 仅在 `rust-rewrite` 交付。保留独立 PBS 工作与历史日志。保留 #98、#102 和与原版无关的增强到重写之后。没有启动周期性综合回归。

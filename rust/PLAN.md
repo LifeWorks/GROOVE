@@ -8,6 +8,16 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+**P0 duration correction on December 26.** The [373683 secondary
+records](reports/9aca/selected/secondary.tsv) have 65 two-step runs,
+one single-step return and two blocked cases. The earlier summary
+overstated one duration. [374504](reports/9acd/README.md) checked the
+retained logs, 66 split headers and five base cuts. [#573](https://github.com/LifeWorks/GROOVE/issues/573#issuecomment-8090106998)
+is closed. The [input register](reports/9va/inputs.tsv) now specifies
+each checked segment and the explicit loading choices. The solver and
+the 594 original producer results are unchanged. [GitHub](reports/9acd/github.log.txt)
+confirms 572 records, 495 closed, 77 open, with #101 pending closure.
+
 **Delivery record, December 26, 2026.** All 17 technical work packages
 are complete, including [P0–P11](reports/9aca/README.md). The
 [functional audit](FEATURE_PARITY_AUDIT.md) counts 52 A, 18 B, 18 C,

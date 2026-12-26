@@ -1,11 +1,11 @@
 # GitHub issue resolution audit
 
 **26 December 2026 UTC · rust-rewrite.** The [ledger](ISSUE_RESOLUTION_AUDIT.tsv)
-covers all **458** issues open at the first snapshot and all **113**
+covers all **458** issues open at the first snapshot and all **114**
 issues opened during the review. Of the opening set, 389 closed and
-69 remain open. The later set has 105 closures and eight open
-records. GitHub confirms **494 actual closures** and **77 open
-records** from 571 tracked issues. No issue was deleted.
+69 remain open. The later set has 106 closures and eight open
+records. GitHub confirms **495 actual closures** and **77 open
+records** from 572 tracked issues. No issue was deleted.
 
 | Class | Basis | Total | Reviewed | Closed here | Open |
 |---|---|---:|---:|---:|---:|
@@ -13,19 +13,19 @@ records** from 571 tracked issues. No issue was deleted.
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 |
 | D | Confirmed C++ upstream bug | 60 | 60 | 0 | 60 |
-| E | Test infrastructure or validation | 189 | 189 | 185 | 4 |
+| E | Test infrastructure or validation | 190 | 190 | 186 | 4 |
 | F | Enhancement or scheduled work | 3 | 1 | 0 | 3 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 10 |
 
 ## Delivery impact
 
-- **494 verified fixes** comprise 309 implementation fixes and 185
+- **495 verified fixes** comprise 309 implementation fixes and 186
   verified test or infrastructure corrections. The E count includes
   four open records. No B or C issue remains. No closure relied solely
   on a commit reference, a successful aggregate test or an unverified
   duplicate claim.
-- Of 571 records, 560 have an individual source and evidence review
+- Of 572 records, 561 have an individual source and evidence review
   with the resulting audit label and a comment. The other 11 are held
   under existing scope decisions. They have inventory and state checks
   only. Two are the deferred [#98](https://github.com/LifeWorks/GROOVE/issues/98)

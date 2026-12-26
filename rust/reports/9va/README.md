@@ -24,7 +24,7 @@ configurations. The register lists the absolute start, split and end
 iterations, advances during the checked segment, and base input or
 special loading options. The 65 two-step secondary checks include
 five additions at step 1. The cooperative flat case with `nItr = 2`
-checks its only advance after a split at step zero (#573). A blocked
+checks its only advance after a split at step zero ([#573 and the 374504 replay](../9acd/README.md)). A blocked
 entry has zero advances and no split. A backup has no run. See [P0](../9aca/README.md) for the actual durations,
 two blockers and the distinct 92 multi-seed returns.
 
@@ -91,6 +91,7 @@ python3 -B rust/tools/round_review.py 9va --ledger
 python3 -B rust/tools/round_priorities.py 9va --check
 python3 -B rust/reports/9va/account.py
 python3 -B rust/reports/9aca/verify.py
+python3 -B rust/reports/9acd/check.py
 ```
 
 For full Git-only strict replay on a compute node, use the [recorded

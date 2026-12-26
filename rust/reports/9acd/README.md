@@ -44,6 +44,8 @@ python3 -B rust/reports/9va/inputs.py | diff -u rust/reports/9va/inputs.tsv -
 git show d401640b:rust/reports/9va/inputs.tsv | diff -u - <(cut -f1-7 rust/reports/9va/inputs.tsv)
 ```
 
+The [new GitHub readback](github.log.txt) includes #573, with 495 closures and #101 still open as of the check. The previous [571-issue snapshot](../9acc/github.log.txt) predates this correction.
+
 The [PBS arguments](queue.tsv), [accounting](receipts.tsv),
 [scheduling](scheduling/decisions.tsv) and [source manifest](source.sha256)
 identify the exact capture.

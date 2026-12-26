@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 · P0 实际推进步数更正及 GitHub 回读
+
+最新证据见 [374504](reports/9acd/README.md)、[输入逐行记录](reports/9va/inputs.tsv)、[GitHub 复核](reports/9acd/github.log.txt)。原记录 `d401640b` 的次级输入时长汇总有误，`482b013e` 修正，`11090cda` 归档验证结果。求解器和生产作业不变。已完成 #573，使用 `python3 -B rust/reports/9acd/check.py` 验证已归档的 66 个切点、5 个基础步骤和两份受阻输入。无需重跑模拟。最新 GitHub 为 572 项、开放 77 项、已关闭 495 项。#101 仍为 Open，保留[已有验收说明](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)，待关闭批准。以下的版本和状态以各自记录的时间为准。
+
 ## 2026-12-26 · 技术验收及远端归档已核实
 
 **当前停点。** 所有技术工作包通过。[报告归档](reports/9acc/README.md)核实了 `b977f364e3c2c9f53ce79b8830517ce871f90899` 与 GitHub 的一致性，求解器 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`，原版 `8159fc90acb159941f596a2b47c04492925f24e6`。本文之后的记录按历史时间保留。先读[最终报告](FINAL_ACCEPTANCE_REPORT.md)、[完成条件](DEFINITION_OF_DONE.md)、[审计表](FEATURE_PARITY_AUDIT.md)、[剩余工作](REMAINING_WORK.md)及 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md)。
