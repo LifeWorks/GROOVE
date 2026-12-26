@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N groove-outputs
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+pbs="$PWD/target/pbs"
+run="$pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+echo "Review $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/review_observers.pbs rust/reports/{9ta/{queue,comparison}.tsv,9va/{queue,receipts,driver_corrections}.tsv,9abp/check.py} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+python3 -B rust/reports/9abp/check.py "$pbs" "$run"
