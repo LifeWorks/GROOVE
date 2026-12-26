@@ -8,6 +8,15 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+W03 now passes [conditional additions](reports/9xs/README.md),
+[owner changes](reports/9xw/README.md) and the [coupled regression](reports/9xx/README.md).
+W05 accepts explicit state selection and TX1 continuation under #478.
+Preserve #479 and #480 as [original defects](reports/9xy/README.md).
+Track #481 against the original creation and monomer removal loops.
+The [issue audit](ISSUE_RESOLUTION_AUDIT.md) has reviewed 115 rows
+and verified 88 closures. Continue from #379 and the remaining ledger,
+with #101 open until the final candidate passes.
+
 The [resident-only observer](reports/9xm/README.md) and the [independent template controls](reports/9xo/README.md) now pass. W03 retains #473. Confirm how an existing binding gains a new conditional rate at a cut, then check effective surface and compartment additions. Preserve all earlier nonzero results. [Issue triage](ISSUE_RESOLUTION_AUDIT.md) proceeds independently of the candidate regression.
 
 The [stock tests](reports/9xe/README.md) and [two-way returns](reports/9xf/README.md)

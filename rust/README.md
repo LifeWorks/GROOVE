@@ -2346,6 +2346,15 @@ the input. [Serial reaction indices](reports/9ft/README.md) preserve this
 order. During a step the solver attempts free switches in site order
 until one succeeds on that particle.
 
+The crossing site can itself have a required state. For example,
+`A(x~P) + compartment() <-> B(x~P) + compartment()` uses the P index of
+each template separately. Only P can pass. Rust sets the destination
+state before counting the new species. For the original source check
+and product counter discrepancies see [#479 and #480](reports/9xy/README.md).
+The [original-file replay](reports/9ya/README.md) includes entry, return
+and the inactive U control. Preserve your original TX1 file and its
+GSL state when continuing from an affected C++ run.
+
 When a transfer changes the template, the spectator sites start in the
 first states of the destination type. A destination switch can run on
 the following step. The [transfer controls](reports/9ef/README.md)

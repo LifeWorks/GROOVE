@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W03 验收与 W05 穿越状态
+
+当前分支 `rust-rewrite`。隔室状态代码 `72554024`，旧档回放 `025c13d0`，验证证据 `eb6dd744`。下一步检查 #481 的 `b87778b5` 和 PBS 368053。先读 `rust/reports/9yb/queue.tsv` 并检查 `target/pbs/368053.bcm11/job.log`，不重复提交。`git log -1 --format=%H`、`git status --short --branch` 和 `git ls-remote origin refs/heads/rust-rewrite` 可核对分支及最新文档提交。已核实 115 项、关闭 88 项，按 [台账](ISSUE_RESOLUTION_AUDIT.tsv) 从 #379 和待审项继续，先读最新远端状态与说明避免重复。其余独立作业头保留在工作树。见 [剩余工作](REMAINING_WORK.md)。
+
 ## W03 独立模板与分区计数
 
 在 `rust-rewrite` 核实 `git status --short --branch`、`git log -4 --oneline` 和 `qstat -u fengs`。已归档 [9xj–9xm](reports/9xm/README.md) 与 [9xn–9xo](reports/9xo/README.md)。从 `gh issue view 473 --repo LifeWorks/GROOVE --comments` 及 [I05c](FEATURE_PARITY_AUDIT.md) 接续，核对 `rust/src/input.rs` 与 `rust/tests/rigid_rates.rs`。按[审计台账](ISSUE_RESOLUTION_AUDIT.tsv) 回读状态，继续 #410 及更早尚未审核的条目。保留外部作业脚本修改。
