@@ -618,3 +618,43 @@ fn fiber_reacts_only_in_the_requested_state() {
         }
     }
 }
+
+#[test]
+fn axial_site_separation_controls_placement_join_and_release() {
+    let dir = Temp::new();
+    let root = Path::new("tests/fixtures/fiber");
+    fs::copy(root.join("R.mol"), dir.0.join("R.mol")).unwrap();
+    let a = fs::read_to_string(root.join("A.mol"))
+        .unwrap()
+        .replace("a       0.0000", "a       0.2500");
+    fs::write(dir.0.join("A.mol"), a).unwrap();
+    let raw = fs::read_to_string(root.join("988.19.inp")).unwrap();
+    fs::write(
+        dir.input(),
+        raw.replace("offRatekb = 0.0", "offRatekb = 1e9"),
+    )
+    .unwrap();
+    let m = Model::load(dir.input()).unwrap();
+    let coords = root.join("contact.txt");
+    // Centers two nm apart put the displaced site inside the radius.
+    assert!(Simulation::with_coordinates(&m, 17, &coords).is_err());
+    let text = fs::read_to_string(coords).unwrap();
+    let path = dir.0.join("approach.txt");
+    fs::write(&path, text.replace("-1.000", "-1.251")).unwrap();
+    let mut s = Simulation::with_coordinates(&m, 17, path).unwrap();
+    assert!((s.nearby_sites(3.).unwrap()[0].distance - 2.001).abs() < 1e-14);
+    s.step().unwrap();
+    assert_eq!(s.links().count(), 1);
+    let centers: Vec<_> = s.particle_centers().map(|(_, p)| p[0]).collect();
+    assert!((centers[1] - centers[0] - 2.25).abs() < 1e-13);
+    let cut = dir.0.join("cut");
+    s.run_to_with_cpp(1, &cut).unwrap();
+    let mut back =
+        Simulation::import_cpp_with_rng(&m, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    s.step().unwrap();
+    back.step().unwrap();
+    assert_eq!(s.links().count(), 0);
+    assert!(s.nearby_sites(3.).unwrap()[0].distance >= 2.);
+    assert_eq!(s.snapshot(), back.snapshot());
+}

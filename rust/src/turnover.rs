@@ -135,7 +135,10 @@ impl Simulation<'_> {
             return Err("unexpected dynamic particle type".into());
         }
         if self.particles.windows(2).any(|w| w[0].id >= w[1].id)
-            || self.particles.iter().any(|p| p.offsets != [[0.; 3]])
+            || self
+                .particles
+                .iter()
+                .any(|p| p.offsets != [self.model.templates[p.kind].sites[0].offset])
         {
             return Err("invalid dynamic particle identity or offset".into());
         }

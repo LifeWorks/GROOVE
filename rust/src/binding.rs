@@ -158,7 +158,10 @@ impl Simulation<'_> {
             let (p, q) = (&self.particles[i], &self.particles[j]);
             let bond = rule.lookup(p, q).ok_or("invalid dynamic bond geometry")?;
             if bond.state_product.is_some()
-                || (distance(p.center, q.center) / bond.kernel.radius() - 1.).abs() > 1e-10
+                || (distance(p.contact_position(), q.contact_position()) / bond.kernel.radius()
+                    - 1.)
+                    .abs()
+                    > 1e-10
             {
                 return Err("invalid dynamic bond geometry".into());
             }
@@ -201,8 +204,8 @@ impl Simulation<'_> {
     // Share the contraction along each mobile axis in proportion to its
     // diffusivities. The membrane endpoint never moves along z.
     fn join(&mut self, i: usize, j: usize, r: f64, radius: f64) {
-        let a = self.particles[i].center;
-        let b = self.particles[j].center;
+        let a = self.particles[i].contact_position();
+        let b = self.particles[j].contact_position();
         let d = |k: usize| self.model.templates[self.particles[k].kind].d;
         let (da, db) = (d(i), d(j));
         let shift = 1. - radius / r;
@@ -302,7 +305,7 @@ impl Simulation<'_> {
                         let dy = a.center[1] - b.center[1];
                         dx * dx + dy * dy < radius * radius
                     } else {
-                        distance(a.center, b.center) < radius
+                        distance(a.contact_position(), b.contact_position()) < radius
                     };
                     if collision {
                         overlaps.push(j);
@@ -402,7 +405,10 @@ impl Simulation<'_> {
                 }
             };
             let close = |i: usize, j: usize| {
-                let (a, b) = (self.particles[i].center, self.particles[j].center);
+                let (a, b) = (
+                    self.particles[i].contact_position(),
+                    self.particles[j].contact_position(),
+                );
                 a[1..] == b[1..] && (a[0] - b[0]).abs() < rule.kernel.radius() * (1. - 1e-10)
             };
             for _ in 0..n {
@@ -441,7 +447,8 @@ impl Simulation<'_> {
                 [a, b].map(|k| Endpoint::new(self.particles[k].id.0, 0)),
             );
             let x = self.particles[a].center[0];
-            let dx = if x > self.particles[b].center[0] {
+            let site = self.particles[a].contact_position();
+            let dx = if site[0] > self.particles[b].contact_position()[0] {
                 1e-9
             } else {
                 -1e-9
@@ -450,8 +457,7 @@ impl Simulation<'_> {
             // A neighboring dimer may release later in the same step.
             // If the numerical nudge creates an overlap, leave this point
             // at contact. The sweep still rejects any genuine conflict.
-            let center = self.particles[a].center;
-            let shifted = [x + dx, center[1], center[2]];
+            let shifted = [site[0] + dx, site[1], site[2]];
             let axial = [a, b]
                 .iter()
                 .any(|&k| self.model.templates[self.particles[k].kind].fiber);
@@ -464,12 +470,13 @@ impl Simulation<'_> {
                     let rules = self.model.rules.pair.as_ref().expect("pair model");
                     rules.lookup(&self.particles[a], p).is_some_and(|neighbor| {
                         let sigma = neighbor.kernel.radius();
-                        distance(center, p.center) >= sigma * (1. - 1e-10)
-                            && distance(shifted, p.center) < sigma
+                        distance(site, p.contact_position()) >= sigma * (1. - 1e-10)
+                            && distance(shifted, p.contact_position()) < sigma
                     })
                 });
             let point = &mut trial.particles[a];
-            point.center[0] = if blocked {
+            point.center[0] = if blocked || (site[0] + dx).abs() > half && point.offsets[0][0] != 0.
+            {
                 x
             } else {
                 (x + dx).clamp(-half, half)
@@ -860,7 +867,10 @@ impl Simulation<'_> {
                             a != b
                                 && (!occupied[b] || contact_sites[b])
                                 && rules.lookup(p, q).is_some_and(|r| {
-                                    r.kernel.overlaps(distance(p.center, q.center))
+                                    r.kernel.overlaps(distance(
+                                        p.contact_position(),
+                                        q.contact_position(),
+                                    ))
                                 })
                         })
                     });

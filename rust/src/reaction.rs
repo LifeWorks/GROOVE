@@ -807,7 +807,8 @@ impl PairRules {
         check_labels(rows.iter().chain(&others))?;
         if templates.iter().any(|t| {
             t.sites.len() != 1
-                || t.sites[0].offset != [0.; 3]
+                || t.sites[0].offset[1..] != [0.; 2]
+                || (!t.fiber && t.sites[0].offset[0] != 0.)
                 || t.d[0] <= 0.
                 || (!t.planar && !t.fiber && t.d != [t.d[0]; 3])
                 || t.dr != [t.dr[0]; 3]
@@ -815,7 +816,7 @@ impl PairRules {
                 || t.mass <= 0.
         }) {
             return Err(
-                "expected centered isotropic point types with rotation only in bulk".into(),
+                "expected single sites centered or fixed along the promoter axis, with rotation only in bulk".into(),
             );
         }
         // A state change at release or on a free site keeps a centered

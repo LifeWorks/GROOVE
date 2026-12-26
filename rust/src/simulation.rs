@@ -208,6 +208,12 @@ impl Model {
 }
 
 impl Particle {
+    // Single-site contact rules use the interface. An axial promoter can
+    // have a fixed lever arm even though its rotational diffusion is zero.
+    pub(crate) fn contact_position(&self) -> Vec3 {
+        std::array::from_fn(|axis| self.center[axis] + self.offsets[0][axis])
+    }
+
     // A motion retry starts at the old pose, after any free site changes
     // and their observable increments have already been accepted.
     pub(crate) fn restore_pose(&mut self, start: &Self) {
@@ -218,14 +224,20 @@ impl Particle {
     pub(crate) fn place(id: ParticleId, kind: usize, model: &Model, rng: &mut Rng) -> Result<Self> {
         for _ in 0..1024 {
             let p = Self::create(id, kind, model, rng)?;
-            if model
-                .sphere_radius()
-                .is_none_or(|r| crate::sphere::inside(&p, r))
+            if (!model.templates[kind].fiber || p.inside(model.size))
+                && model
+                    .sphere_radius()
+                    .is_none_or(|r| crate::sphere::inside(&p, r))
             {
                 return Ok(p);
             }
         }
-        Err("spherical placement failed".into())
+        Err(if model.templates[kind].fiber {
+            "axial placement failed"
+        } else {
+            "spherical placement failed"
+        }
+        .into())
     }
 
     pub(crate) fn create(

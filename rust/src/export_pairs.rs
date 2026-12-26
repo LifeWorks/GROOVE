@@ -301,8 +301,8 @@ impl Simulation<'_> {
                 u8::from(t.planar),
                 u8::from(t.fiber)
             )?;
-            let center = point_center(p.center);
-            writeln!(out, "{center}")?;
+            writeln!(out, "{}", point_center(p.center))?;
+            let site = point_center(p.contact_position());
             let state = p.states[0];
             let label = t.sites[0].states.get(state).map_or("\0", String::as_str);
             if let Some((j, rule)) = bonds[i] {
@@ -313,7 +313,7 @@ impl Simulation<'_> {
                     "0\n1 0\n1 {j}\n1\n{} 0 {k} {state} {label} 1",
                     species + product
                 )?;
-                writeln!(out, "{center}")?;
+                writeln!(out, "{site}")?;
                 match reverse {
                     Some(id) => writeln!(out, "{j} 0 {id}")?,
                     None => writeln!(out, "{j} 0 -1")?,
@@ -324,7 +324,7 @@ impl Simulation<'_> {
                     "1 0\n0\n0\n1\n{} 0 {k} {state} {label} 0",
                     offsets[k] + state
                 )?;
-                writeln!(out, "{center}")?;
+                writeln!(out, "{site}")?;
             }
             self.cpp_encounters(out, i)?;
         }

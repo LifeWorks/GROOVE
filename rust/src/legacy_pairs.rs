@@ -531,11 +531,22 @@ impl Points {
             let [abs, rel, ty, state, label, linked] = rows.fields()?;
             let state = index(state)?;
             let labels = &t.sites[0].states;
+            let position = rows.vector()?;
+            let offset = t.sites[0].offset;
+            // Original text stores both absolute coordinates. Repeated
+            // translations can round the two x values independently.
+            let agrees = (0..3).all(|axis| {
+                let expected = center[axis] + offset[axis];
+                position[axis] == expected
+                    || (offset[axis] != 0.
+                        && (position[axis] - expected).abs()
+                            <= 32. * f64::EPSILON * expected.abs().max(center[axis].abs()).max(1.))
+            });
             if rel != "0"
                 || index(ty)? != kind
                 || state >= labels.len().max(1)
                 || label != labels.get(state).map_or("\0", String::as_str)
-                || rows.vector()? != center
+                || !agrees
             {
                 return Err("invalid C++ point site".into());
             }
@@ -572,7 +583,7 @@ impl Points {
                 id: ParticleId(i as u64),
                 kind,
                 center,
-                offsets: vec![[0.; 3]],
+                offsets: vec![offset],
                 states: vec![state],
             };
             if model
