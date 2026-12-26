@@ -1,0 +1,37 @@
+b977f364e3c2c9f53ce79b8830517ce871f90899 Archive the acceptance report, technical checklist and 571 verified issue states (#101)
+7a1c86ea24b90a72f7442249af3c839e76d18c6e 594 planned jobs
+21 test counts verified from candidate test names
+594 submissions verified
+9va verified P0–P11 and 359 assignments
+P10 21 rank totals agree with 349397 and the exact 349502 byte changes from the old control
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+33 extracted tables match 9va
+P0 passed 23 primary inputs, 66 valid secondary runs, 92 returns and 368 downstream segments
+P1-P6 packages, complete worker schedules, ownership and hybrid records checked
+P7-P10 sparse routing, 65 unique contacts, 12 complete cross-owner cycles and balanced loads checked
+P11 original 27/28, independent 21/21 and physics 7/7 unchanged
+36 MPI launches with distinct assigned cores within each launch
+Free-motion strong and weak timing retained across 36 launches
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+Class   total   closed   open
+A         309      309      0
+B           0        0      0
+C           0        0      0
+D          60        0     60
+E         189      185      4
+F           3        0      3
+G           0        0      0
+H          10        0     10
+571 records, 494 closures, 1 open delivery gates 101
+Checked 2217 distinct source and evidence paths at their pinned revisions on origin/rust-rewrite
+FEATURE_PARITY_AUDIT 65559 missing set()
+DEFINITION_OF_DONE 2997 missing set()
+REMAINING_WORK 10537 missing set()
+FINAL_ACCEPTANCE_REPORT 9112 missing set()
+ISSUE_RESOLUTION_AUDIT 7674 missing set()
+rows 92 total 225 packages 17 remaining 3
+docs 24 links 6326 files with missing paths 0

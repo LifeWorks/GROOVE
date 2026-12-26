@@ -1,5 +1,38 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 · 技术验收及远端归档已核实
+
+**当前停点。** 所有技术工作包通过。[报告归档](reports/9acc/README.md)核实了 `b977f364e3c2c9f53ce79b8830517ce871f90899` 与 GitHub 的一致性，求解器 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`，原版 `8159fc90acb159941f596a2b47c04492925f24e6`。本文之后的记录按历史时间保留。先读[最终报告](FINAL_ACCEPTANCE_REPORT.md)、[完成条件](DEFINITION_OF_DONE.md)、[审计表](FEATURE_PARITY_AUDIT.md)、[剩余工作](REMAINING_WORK.md)及 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md)。
+
+唯一开放的交付手续是 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。[分阶段验收说明](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已在远端回读一次。GitHub 仍为 Open，关闭操作待确认。不得重复评论。先读取线程状态和审批结果。只在获准后执行尚未完成的状态变更。完成后核对远端，更新两张台账、Issue 报告、剩余工作和交付记录。#98、#102 继续延后。默认分支、合并、发布均留给维护者决定。
+
+在仓库根目录执行以下只读检查。`git fetch` 仅更新远端跟踪引用。既有本地独立工作不应被覆盖。
+
+```bash
+git branch --show-current
+git status --short --branch
+git fetch origin rust-rewrite
+git log -1 --format='%H %s' origin/rust-rewrite
+git ls-remote origin refs/heads/rust-rewrite
+git merge-base --is-ancestor b977f364e3c2c9f53ce79b8830517ce871f90899 origin/rust-rewrite
+git diff --exit-code 7a1c86ea24b90a72f7442249af3c839e76d18c6e origin/rust-rewrite -- Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/rayon/src rust/mpi/src rust/mpi/build.rs rust/hybrid/src rust/mpi/Cargo.toml rust/mpi/Cargo.lock rust/rayon/Cargo.toml rust/rayon/Cargo.lock rust/hybrid/Cargo.toml rust/hybrid/Cargo.lock
+python3 -B rust/reports/9va/inputs.py | diff -u rust/reports/9va/inputs.tsv -
+python3 -B rust/tools/round_review.py 9va --check
+python3 -B rust/tools/round_review.py 9va --ledger
+python3 -B rust/tools/round_priorities.py 9va --check
+python3 -B rust/reports/9aca/verify.py
+python3 -B rust/tools/test_issue_resolution.py
+python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
+gh issue view 101 --repo LifeWorks/GROOVE --json state,updatedAt,comments,labels
+gh api rate_limit
+python3 -B rust/tools/issue_resolution.py --live
+qstat -u fengs
+```
+
+本次 GROOVE 无待接管的 PBS 作业。[9va](reports/9va/README.md) 有 594 个已完成项目和 9 次单列的原始失败。严格采集 374460 和 Git 回放 374461 均按原比较退出 1，35 项的 43 张变化表由 374477 归因并由 374486 复算一致。374480 与此前 9cu 通信记录不同，374483 核对旧值、已登记的 21 行差值与当前结果。需要从原件重放时按 9va 的命令选择实时可用的五个队列之一，输出用 `target/pbs-logs/` 和 `target/pbs/`。无须重跑全部模拟。
+
+保留独立的 `rust/pbs/README.md`、361 份 PBS 头部调整、三份未跟踪的 `mpi_wire*.pbs` 和 17 份历史调度日志。`site_switch.pbs` 的独立输出头曾随 `49a07438` 提交，`8c3cde9c` 将它还原为本地待提交状态。不得将其混入交付提交。
+
 ## 2026-12-26 · 同版阶段验收和交付记录
 
 只在 `rust-rewrite` 工作。版本 `bd20fc8d03338ae71291796734df9146b593e7ce` 已上传同版 P0–P11、输入清单和复核脚本，求解器 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`。当前所有 GROOVE 验收作业均已终止，未修改无关作业。下一步核实报告和分支远端版本，回读 #101 的[已有结论](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)及状态。记录仍为 Open。禁止重复发布解决说明。保留独立 PBS 文件和历史日志。

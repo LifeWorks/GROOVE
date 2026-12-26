@@ -8,6 +8,21 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+**Delivery record, December 26, 2026.** All 17 technical work packages
+are complete, including [P0–P11](reports/9aca/README.md). The
+[functional audit](FEATURE_PARITY_AUDIT.md) counts 52 A, 18 B, 18 C,
+zero D, zero pending and four E. The [archive check](reports/9acc/README.md)
+confirmed the final solver and production trees on GitHub. [The report](FINAL_ACCEPTANCE_REPORT.md)
+retains both strict comparison exits, all original failures, statistical
+limits and the performance regressions. GitHub [#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)
+has all five technical results. Its state remains OPEN pending the
+administrative closure. Preserve that comment. No new simulations are
+required. Keep #98 and #102 deferred and leave the default branch and
+release unchanged.
+
+### Historical delivery milestones
+
+
 **Technical results, December 26.** The [candidate report](FINAL_ACCEPTANCE_REPORT.md)
 and [GitHub readback](ISSUE_RESOLUTION_AUDIT.md) record all five
 [distributed stages](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530).

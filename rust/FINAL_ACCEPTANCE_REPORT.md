@@ -13,11 +13,14 @@
 | 原版 | [8159fc90acb159941f596a2b47c04492925f24e6](https://github.com/LifeWorks/GROOVE/commit/8159fc90acb159941f596a2b47c04492925f24e6) 的串行和 MPI 入口。原版与分支上后续的 C++ 修正分别记录。 |
 | 最终求解器 | [7a1c86ea24b90a72f7442249af3c839e76d18c6e](https://github.com/LifeWorks/GROOVE/commit/7a1c86ea24b90a72f7442249af3c839e76d18c6e)，包含 #564、#565 的性能修正。 |
 | 验收计划 | [a3a8edb6706524109468f6f84d71ad26d3f6af08](https://github.com/LifeWorks/GROOVE/commit/a3a8edb6706524109468f6f84d71ad26d3f6af08) 固定 [594 项](reports/9va/plan.tsv)及[登记协议](reports/9va/protocol.md)。 |
+| 报告归档 | [b977f364e3c2c9f53ce79b8830517ce871f90899](https://github.com/LifeWorks/GROOVE/commit/b977f364e3c2c9f53ce79b8830517ce871f90899) 已推送到 `rust-rewrite` 并确认远端一致。[四个生产源码树](reports/9acc/production.tsv)均与候选相同。后续文档记录远端核对结果。 |
 | 同版证据 | [bd20fc8d03338ae71291796734df9146b593e7ce](https://github.com/LifeWorks/GROOVE/commit/bd20fc8d03338ae71291796734df9146b593e7ce) 含[回归与差异](reports/9va/README.md)、[P0–P11 核对](reports/9aca/README.md)、[复核命令](TESTING.md#frozen-7a1c86ea-candidate)和[输入清单](reports/9va/inputs.tsv)。 |
 
 候选后有测试观察器、归档工具和文档提交。#76 的 C++ 变动在测试用 `legacy_peer.cpp` 和 `legacy_history.hpp`。求解器、四个运行入口及其依赖清单与上述候选保持一致。归档提交与实测代码分开核对。
 
 ## 功能与证据
+
+[92 项功能审计](FEATURE_PARITY_AUDIT.md)的最终分类为 A 52、B 18、C 18、D 0、待验证 0、E 4。冻结工程量 A 151、B 60、C 14，合计 225/225。四项额外增强未列入分母。该比例衡量已定义工作包的完成情况，不是对所有可能输入的覆盖率。W16 的最后 3 单位在[远端核实](reports/9acc/README.md)后计入。
 
 | 范围 | 已核查的内容 | 边界和判据 |
 |---|---|---|

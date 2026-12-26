@@ -6,6 +6,8 @@
 
 [源代码审计](FEATURE_PARITY_AUDIT.md)、[逐输入清单](reports/9va/inputs.tsv)、[功能及统计回放](reports/9va/README.md)、[P0–P11](reports/9aca/README.md)、[串行性能](reports/9abm/README.md)、[GitHub 状态](ISSUE_RESOLUTION_AUDIT.md)和[交付报告](FINAL_ACCEPTANCE_REPORT.md)对应下方九项。按最新远端状态判断交付手续。GitHub 上发表验收结论和关闭 Issue 分别回读，已发表的结论不得重复添加。
 
+[远端归档证据](reports/9acc/README.md)通过后，17 个技术工作包全部通过。#101 已逐项记录五阶段验收结论。Issue 的关闭状态以[实际回读](reports/9abu/remote.tsv)为准。分支切换与合并均须另行决定。
+
 ## 功能边界与判定
 
 以 `8159fc9` 的两条可构建入口为原始范围，同时审查当前分支已保留的 C++ 修正、原有样例、外部消费者、[P0–P11](PLAN.md) 与 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。把同一源文件中的不同能力分开判定。每个结论至少能定位到 C++ 调用路径、Rust 分派或拒绝条件、输入、证据、版本和 PBS 作业号。可独立使用的原版命令需要有可操作的 Rust 等价工作流。内部表示和选项名称可以不同。
