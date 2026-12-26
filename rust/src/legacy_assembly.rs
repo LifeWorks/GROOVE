@@ -1599,7 +1599,14 @@ pub(super) fn import<'a, 'b>(
     } else {
         (raw, 0)
     };
-    let (raw, metadata) = if let Some((geometry, tail)) = raw.split_once(" RX1 ") {
+    let variable = if model.compartment.is_some() {
+        let cutoff = parameter("rMaxLimit").unwrap_or_default();
+        let ids = cutoff.split_once(" BR1 ").map_or(cutoff, |(ids, _)| ids);
+        ids.split_once(" RX1 ").map(|(_, tail)| (raw, tail))
+    } else {
+        raw.split_once(" RX1 ")
+    };
+    let (raw, metadata) = if let Some((geometry, tail)) = variable {
         if !model.bulk_population() {
             return Err("unexpected RX1 extension".into());
         }
@@ -1624,7 +1631,10 @@ pub(super) fn import<'a, 'b>(
         }
         counts[1] + counts[2]
     } else if model.bulk_edit_kinds().is_some_and(|(a, b)| {
-        a != b || model.rules.removal.len() > 1 || model.rules.sources.len() > 1
+        model.compartment.is_some()
+            || a != b
+            || model.rules.removal.len() > 1
+            || model.rules.sources.len() > 1
     }) {
         // The number of units alone cannot distinguish replacement of
         // a longer molecule from several births of a shorter template.
@@ -1644,16 +1654,22 @@ pub(super) fn import<'a, 'b>(
         let history = || std::iter::once(model).chain(model.body_rate_sources());
         for (kind, (&live, t)) in counts.iter().zip(&model.templates).enumerate() {
             let may_grow = history().any(|m| {
-                m.rules
-                    .sources
-                    .iter()
-                    .any(|(pat, mean)| pat.kind == kind && *mean > 0.)
+                m.rules.target_sources.contains(&kind)
+                    || m.compartment
+                        .as_ref()
+                        .is_some_and(|c| c.destination(kind).is_some_and(|other| c.active(other)))
+                    || m.rules
+                        .sources
+                        .iter()
+                        .any(|(pat, mean)| pat.kind == kind && *mean > 0.)
             });
             let may_shrink = history().any(|m| {
-                m.rules
-                    .removal
-                    .iter()
-                    .any(|(pat, p)| pat.kind == kind && *p > 0.)
+                m.rules.target_sinks.contains(&kind)
+                    || m.compartment.as_ref().is_some_and(|c| c.active(kind))
+                    || m.rules
+                        .removal
+                        .iter()
+                        .any(|(pat, p)| pat.kind == kind && *p > 0.)
             });
             if (iteration == 0 && live != t.copies)
                 || (live > t.copies && !may_grow)

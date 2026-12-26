@@ -192,6 +192,9 @@ impl Simulation<'_> {
 
     fn cpp_parameters(&self, out: &mut impl Write) -> io::Result<()> {
         let m = self.model;
+        // Keep the TX1 record last on the geometry line. Compartment
+        // populations carry the stable IDs on the cutoff line with BR1.
+        let mut compartment_ids = None;
         // C++ leaves numComplexs at the original count even after births.
         let count = if m.two_sources() {
             m.templates[1].copies + m.templates[2].copies
@@ -295,7 +298,11 @@ impl Simulation<'_> {
                         row.push_str(&format!(" {slot}"));
                     }
                 }
-                write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
+                if m.compartment.is_some() {
+                    compartment_ids = Some(row);
+                } else {
+                    write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
+                }
             }
             if let Some(c) = &m.compartment {
                 write!(
@@ -331,6 +338,9 @@ impl Simulation<'_> {
         // The C++ reader requires TX1 to finish its line. The encounter
         // cutoff row accepts a trailing writer and contact source (#236).
         if m.compartment.is_some() {
+            if let Some(row) = compartment_ids {
+                write!(out, " RX1 {} {row}", crate::checksum(row.as_bytes()))?;
+            }
             self.write_rate_source(out)?;
         } else if let Some(rules) = &m.rules.pair {
             if rules.contact_switches() {

@@ -1033,12 +1033,26 @@ fn compartment_sources_and_losses_continue_across_passages() {
             let mut paired =
                 Simulation::import_cpp_with_rng(&m, cut.join("restart.dat"), cut.join("rng_state"))
                     .unwrap();
+            let rebuilt =
+                Model::from_cpp_restart(cut.join("restart.dat"), &[] as &[&Path]).unwrap();
+            let mut alone = Simulation::import_cpp_with_rng(
+                &rebuilt,
+                cut.join("restart.dat"),
+                cut.join("rng_state"),
+            )
+            .unwrap();
             assert_eq!(native.snapshot(), sim.snapshot());
             if step < 10 {
                 let mut next = sim.clone();
                 next.step().unwrap();
                 native.step().unwrap();
                 paired.step().unwrap();
+                alone.step().unwrap();
+                assert!(next
+                    .snapshot()
+                    .lines()
+                    .skip(1)
+                    .eq(alone.snapshot().lines().skip(1)));
                 assert_eq!(next.snapshot(), native.snapshot());
                 assert_eq!(next.snapshot(), paired.snapshot());
             }
