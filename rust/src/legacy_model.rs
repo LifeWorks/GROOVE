@@ -423,10 +423,60 @@ fn population<'a>(rows: &mut Rows<'a>, expected: usize) -> Result<Rule<'a>> {
     })
 }
 
-fn declarations(mut rows: Rows<'_>, types: &[Template<'_>]) -> Result<(String, bool)> {
+// Each TX1 pair records the selected sites and radius. The legacy
+// transfer lists enumerate *all* sites and cannot identify the active site.
+fn transfer(rows: &mut Rows<'_>, types: &[Template<'_>], tx: &[&str]) -> Result<(usize, String)> {
+    let mut sides = Vec::new();
+    let mut coefficients = Vec::new();
+    let mut first = 0;
+    for (i, direction) in tx.chunks_exact(3).enumerate() {
+        let [absolute, _] = rows.fields()?;
+        if i == 0 {
+            first = index(absolute)?;
+        }
+        if index(absolute)? != first + i
+            || rows.fields::<2>()? != ["7", "0"]
+            || observation(rows)?.is_some()
+        {
+            return Err("invalid transmission declaration".into());
+        }
+        rows.indices()?;
+        rows.indices()?;
+        for &site in &direction[..2] {
+            let groups = participants(rows, true)?;
+            let [group] = groups.as_slice() else {
+                return Err("expected one transmission molecule".into());
+            };
+            let active = group
+                .iter()
+                .find(|s| s.site == site)
+                .ok_or("unknown TX1 site")?;
+            let name = types.get(active.kind).ok_or("unknown TX1 template")?.name;
+            sides.push(format!("{name}({})+compartment()", active.name(false)));
+        }
+        let list = rates(rows)?;
+        if list.len() != 1 || list[0].guards.iter().any(|g| !g.is_empty()) {
+            return Err("expected one unconditional transfer rate".into());
+        }
+        coefficients.push(list[0].value);
+    }
+    let sigma = finite(tx[2])?;
+    if sides[0] != sides[3] || sides[1] != sides[2] || sigma != finite(tx[5])? {
+        return Err("inconsistent TX1 transfer directions".into());
+    }
+    Ok((
+        first,
+        format!(
+            "{}<->{}\nonRate3Dka={}\noffRatekb={}\nsigma={sigma}\n",
+            sides[0], sides[1], coefficients[0], coefficients[1]
+        ),
+    ))
+}
+
+fn declarations(mut rows: Rows<'_>, types: &[Template<'_>], tx: &[&str]) -> Result<(String, bool)> {
     let [_, f, b, p, t, _] = rows.fields()?;
-    if index(t)? != 0 {
-        return Err("transmission archives require -f with the compartment model".into());
+    if index(t)? != tx.len() / 3 || !tx.len().is_multiple_of(6) {
+        return Err("transmission count disagrees with TX1".into());
     }
     let mut rules = vec![];
     for i in 0..index(f)? {
@@ -460,11 +510,14 @@ fn declarations(mut rows: Rows<'_>, types: &[Template<'_>]) -> Result<(String, b
     for i in 0..index(p)? {
         rules.push(population(&mut rows, i)?);
     }
+    let mut ordered = Vec::new();
+    for pair in tx.chunks_exact(6) {
+        ordered.push(transfer(&mut rows, types, pair)?);
+    }
     rows.finish()?;
-    rules.sort_by_key(|rule| rule.absolute);
-    let mut out = String::new();
     let mut contacts = false;
     for rule in rules {
+        let mut out = String::new();
         let pair = matches!(rule.class, 1 | 2);
         contacts |= pair;
         for (i, rate) in rule.forward.iter().enumerate() {
@@ -477,11 +530,16 @@ fn declarations(mut rows: Rows<'_>, types: &[Template<'_>]) -> Result<(String, b
             )?;
             let arrow = if rule.reverse.is_some() { "<->" } else { "->" };
             writeln!(out, "{lhs}{arrow}{rhs}").unwrap();
-            if let Some(name) = rule.label {
-                writeln!(out, "rxnLabel={}", symbol(name)?).unwrap();
-            }
-            if let Some(name) = rule.observed {
-                writeln!(out, "observeLabel={name}").unwrap();
+            // Variant rows inherit the first declaration's geometry and
+            // observation. Repeating the label makes them full declarations.
+            let inherited = i > 0 && rule.class == 1;
+            if !inherited {
+                if let Some(name) = rule.label {
+                    writeln!(out, "rxnLabel={}", symbol(name)?).unwrap();
+                }
+                if let Some(name) = rule.observed {
+                    writeln!(out, "observeLabel={name}").unwrap();
+                }
             }
             let key = if pair { "onRate3Dka" } else { "rate" };
             writeln!(out, "{key}={}", rate.value).unwrap();
@@ -498,12 +556,17 @@ fn declarations(mut rows: Rows<'_>, types: &[Template<'_>]) -> Result<(String, b
                 }
                 writeln!(out, "offRatekb={off}").unwrap();
             }
-            if i == 0 || rule.class != 1 {
+            if !inherited {
                 out.push_str(&rule.properties);
             }
         }
+        ordered.push((rule.absolute, out));
     }
-    Ok((out, contacts))
+    ordered.sort_by_key(|row| row.0);
+    Ok((
+        ordered.into_iter().map(|(_, text)| text).collect(),
+        contacts,
+    ))
 }
 
 pub(crate) fn reconstruct(text: &str) -> Result<(String, BTreeMap<String, String>)> {
@@ -532,18 +595,35 @@ pub(crate) fn reconstruct(text: &str) -> Result<(String, BTreeMap<String, String
     let geom = field("implicitLipidsParams")?
         .split_whitespace()
         .collect::<Vec<_>>();
-    let [_, _, _, sphere, radius, compartment, _, ..] = geom.as_slice() else {
+    let [_, _, _, sphere, radius, compartment, cr, trailer @ ..] = geom.as_slice() else {
         return Err(
             "pre-compartment C++ archive lacks the seven geometry fields required by read_restart"
                 .into(),
         );
     };
-    if flag(compartment)? {
-        return Err("use -f and --import-cpp with the matching compartment input".into());
-    }
+    let mut layer = String::new();
+    let tx = if flag(compartment)? {
+        let ["TX1", diffusion, density, n, records @ ..] = trailer else {
+            return Err("archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input".into());
+        };
+        if !records.len().is_multiple_of(6) || records.len() / 3 != index(n)? {
+            return Err("incomplete TX1 transfer data".into());
+        }
+        writeln!(
+            layer,
+            "hasCompartment=true\ncompartmentR={}\ncompartmentSiteD={}\ncompartmentSiteRho={}",
+            finite(cr)?,
+            finite(diffusion)?,
+            finite(density)?
+        )
+        .unwrap();
+        records
+    } else {
+        &[][..]
+    };
     let kinds = index(field("numMolTypes")?)?;
     let types = templates(section("MolTemplates")?, kinds)?;
-    let (rules, contacts) = declarations(section("Reactions")?, &types)?;
+    let (rules, contacts) = declarations(section("Reactions")?, &types, tx)?;
     section("All Molecules and coordinates")?;
     let mut text = String::from("start parameters\n");
     for (saved, key) in [
@@ -598,6 +678,7 @@ pub(crate) fn reconstruct(text: &str) -> Result<(String, BTreeMap<String, String
         let size = Rows(field("simulDimensions")?.lines()).vector()?;
         writeln!(text, "waterBox={size:?}").unwrap();
     }
+    text.push_str(&layer);
     text.push_str("end boundaries\nstart molecules\n");
     let mut files = BTreeMap::new();
     for t in types {

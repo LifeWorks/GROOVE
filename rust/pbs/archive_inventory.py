@@ -14,7 +14,10 @@ def check(binary, stream, name):
         return None
     cut = re.search(rb"^currItr\s*=\s*(\d+)", header, re.M)[1].decode()
     with TemporaryDirectory() as tmp:
-        replay = subprocess.run([binary, "-r", name.resolve(), "-s", "1", "--until",
+        # This archived deletion carries the pre-compaction index (#261).
+        # Use its documented serial visitation mode from tests/turnover.rs.
+        mode = ["--serial-neighbors"] if name.name == "first.stock" else []
+        replay = subprocess.run([binary, *mode, "-r", name.resolve(), "-s", "1", "--until",
                                  cut, "--out", "cut"], cwd=tmp, capture_output=True,
                                 text=True, timeout=30)
         record = Path(tmp) / "cut/restart.rsdat"
