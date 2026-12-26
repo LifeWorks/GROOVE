@@ -363,6 +363,9 @@ impl Particle {
 pub struct Simulation<'a> {
     pub(crate) model: &'a Model,
     pub(crate) iteration: u64,
+    // A serial restart can specify a new timestep without changing
+    // the elapsed seconds of the already completed iterations.
+    pub(crate) time_origin: Option<(u64, f64)>,
     pub(crate) particles: Vec<Particle>,
     pub(crate) rng: Rng,
     pub(crate) next_id: u64,
@@ -430,6 +433,7 @@ impl<'a> Simulation<'a> {
                 ..Default::default()
             },
             removal_order: Vec::new(),
+            time_origin: None,
             bond_changes: Vec::new(),
             history: Default::default(),
             associations: Default::default(),
@@ -459,6 +463,25 @@ impl<'a> Simulation<'a> {
     pub fn iteration(&self) -> u64 {
         self.iteration
     }
+    /// Elapsed seconds at the current iteration, including prior run segments.
+    pub fn time_seconds(&self) -> f64 {
+        let (start, elapsed) = self.time_origin.unwrap_or((0, 0.));
+        (self.iteration - start) as f64 * self.model.dt * 1e-6 + elapsed
+    }
+
+    pub(crate) fn set_time_origin(&mut self, step: u64, seconds: f64) -> Result<()> {
+        if step > self.iteration
+            || seconds < 0.
+            || !(seconds + (self.model.last_iteration() - step) as f64 * self.model.dt * 1e-6)
+                .is_finite()
+        {
+            return Err("invalid restart time origin".into());
+        }
+        self.time_origin =
+            (seconds != step as f64 * self.model.dt * 1e-6).then_some((step, seconds));
+        Ok(())
+    }
+
     /// Current centers in nm, keyed by persistent particle ID.
     pub fn particle_centers(&self) -> impl Iterator<Item = (ParticleId, [f64; 3])> + '_ {
         self.typed_centers().map(|(id, _, point)| (id, point))

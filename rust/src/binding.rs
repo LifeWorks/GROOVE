@@ -611,6 +611,7 @@ impl Simulation<'_> {
                 ..Default::default()
             },
             removal_order: Vec::new(),
+            time_origin: self.time_origin,
             bond_changes: Vec::new(),
             history: History::new(),
             associations: self.associations,

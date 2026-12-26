@@ -1176,6 +1176,7 @@ pub(super) fn import<'a>(
             transitions,
             ..Default::default()
         },
+        time_origin: None,
         bond_changes: Vec::new(),
         removal_order: Vec::new(),
     };

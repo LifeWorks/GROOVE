@@ -492,6 +492,24 @@ impl<'a> Simulation<'a> {
         requested: Option<u64>,
         mode: ImportMode<'_>,
     ) -> Result<Self> {
+        let mut sim = Self::read_serial_state(model, text, rng, requested, mode)?;
+        let params = Rows(text.split('#').nth(1).ok_or("invalid C++ restart")?.lines());
+        let seconds = finite(
+            params
+                .parameter("currSimTime (s)")
+                .ok_or("missing currSimTime (s)")?,
+        )?;
+        sim.set_time_origin(sim.iteration, seconds)?;
+        Ok(sim)
+    }
+
+    fn read_serial_state(
+        model: &'a Model,
+        text: &str,
+        rng: Rng,
+        requested: Option<u64>,
+        mode: ImportMode<'_>,
+    ) -> Result<Self> {
         let counts_file = match mode {
             ImportMode::Serial(file) | ImportMode::PointOrigin(file) => file,
             ImportMode::RigidOrigin => None,
@@ -1110,6 +1128,7 @@ impl<'a> Simulation<'a> {
                 ..Default::default()
             },
             removal_order,
+            time_origin: None,
             bond_changes: Vec::new(),
             history: Default::default(),
             associations: Default::default(),

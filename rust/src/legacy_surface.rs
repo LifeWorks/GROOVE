@@ -378,6 +378,7 @@ pub(super) fn import<'a, 'b>(
         removal_order: Vec::new(),
         complexes: Default::default(),
         history: Default::default(),
+        time_origin: None,
         bond_changes: Vec::new(),
     };
     sim.validate_implicit(plane)?;

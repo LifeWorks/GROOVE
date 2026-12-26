@@ -665,3 +665,65 @@ fn reject_labeled_rule_corruption_and_wrong_dissociation_endpoint() {
         assert!(Simulation::import_cpp(&m, &bad, 1).is_err(), "{from}");
     }
 }
+
+#[test]
+fn elapsed_time_from_cpp_survives_native_and_serial_returns() {
+    let dir = Temp::new();
+    let base = Path::new("tests/fixtures/labeled_pair");
+    let model = Model::load(base.join("short.inp")).unwrap();
+    let archive = fs::read_to_string(base.join("bound.txt")).unwrap();
+    let origin = dir.0.join("clock.txt");
+    // The first interval lasted 20 microseconds. Future steps are 1 us.
+    let line = archive
+        .lines()
+        .find(|l| l.starts_with("currSimTime (s)"))
+        .unwrap();
+    fs::write(&origin, archive.replacen(line, "currSimTime (s) = 2e-5", 1)).unwrap();
+    let mut sim = Simulation::import_cpp_with_rng(&model, &origin, base.join("bound.bin")).unwrap();
+    assert_eq!(sim.iteration(), 1);
+    assert_eq!(sim.time_seconds(), 2e-5);
+    let cut = dir.0.join("cut");
+    sim.run_to_with_cpp(2, &cut).unwrap();
+    assert!(sim.snapshot().starts_with("NERDSS-RS 53 "));
+    let mut resumed = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+    assert_eq!(resumed.snapshot(), sim.snapshot());
+    let mut returned =
+        Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    assert_eq!(returned.time_seconds(), 2e-5 + 1e-6);
+    let native = dir.0.join("native");
+    let serial = dir.0.join("serial");
+    resumed.run_to(3, &native).unwrap();
+    returned.run_to(3, &serial).unwrap();
+    sim.step().unwrap();
+    assert_eq!(sim.snapshot(), resumed.snapshot());
+    for name in [
+        "copy_numbers_time.dat",
+        "histogram_complexes_time.dat",
+        "mono_dimer_time.dat",
+        "bound_pair_time.dat",
+        "event_counters_time.dat",
+        "trajectory.xyz",
+    ] {
+        assert_eq!(
+            fs::read(native.join(name)).unwrap(),
+            fs::read(serial.join(name)).unwrap(),
+            "{name}"
+        );
+    }
+    let counts = fs::read_to_string(native.join("copy_numbers_time.dat")).unwrap();
+    let times: Vec<_> = counts
+        .lines()
+        .skip(1)
+        .map(|s| s.split_once(',').unwrap().0)
+        .collect();
+    assert_eq!(times, ["2.1e-05", "2.2e-05"]);
+    let events = fs::read_to_string(native.join("event_counters_time.dat")).unwrap();
+    assert!(events.contains("time (s): 2.2e-05"));
+    // An unmodified origin retains its ordinary native layout.
+    let ordinary =
+        Simulation::import_cpp_with_rng(&model, base.join("bound.txt"), base.join("bound.bin"))
+            .unwrap();
+    assert_eq!(ordinary.time_seconds(), 1e-6);
+    assert!(!ordinary.snapshot().starts_with("NERDSS-RS 53 "));
+}

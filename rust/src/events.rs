@@ -353,7 +353,7 @@ impl EventTables {
     }
 
     pub fn record(&mut self, sim: &Simulation<'_>) -> io::Result<()> {
-        let time = decimal(sim.iteration as f64 * sim.model.dt * 1e-6);
+        let time = decimal(sim.time_seconds());
         write!(self.pairs, "{time}\t")?;
         for n in self.columns.values_mut() {
             *n = 0;

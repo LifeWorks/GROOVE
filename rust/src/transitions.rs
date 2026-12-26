@@ -187,14 +187,14 @@ impl Simulation<'_> {
 
     pub(crate) fn write_transitions(&self, out: &mut impl Write) -> io::Result<()> {
         self.transition_tables()
-            .write(self.model, self.iteration, out)
+            .write(self.model, self.time_seconds(), out)
     }
 }
 
 impl Transitions {
-    pub(crate) fn write(&self, model: &Model, step: u64, out: &mut impl Write) -> io::Result<()> {
+    pub(crate) fn write(&self, model: &Model, time: f64, out: &mut impl Write) -> io::Result<()> {
         let seconds = |steps: u64| decimal(steps as f64 * model.dt * 1e-6);
-        writeln!(out, "time: {}", seconds(step))?;
+        writeln!(out, "time: {}", decimal(time))?;
         writeln!(out, "transition matrix for each mol type: ")?;
         for (template, table) in model.templates.iter().zip(&self.0) {
             if let Some(table) = table {

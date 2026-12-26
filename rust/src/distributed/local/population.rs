@@ -143,6 +143,7 @@ fn staged<'a>(model: &'a Model, step: u64, packet: &[u8]) -> Result<Simulation<'
         associations: Default::default(),
         sites,
         history: Default::default(),
+        time_origin: None,
         bond_changes: vec![],
         removal_order: vec![],
     })

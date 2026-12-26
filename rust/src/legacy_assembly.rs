@@ -1875,6 +1875,7 @@ pub(super) fn import<'a, 'b>(
         removal_order: vec![],
         complexes,
         history: Default::default(),
+        time_origin: None,
         bond_changes: vec![],
     };
     let observed = sim.serial_assembly_observables();

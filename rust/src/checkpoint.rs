@@ -551,6 +551,18 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
+        let (version, body) = match self.time_origin {
+            // v53 retains the complete original layout and writer identity.
+            // Ordinary snapshots are unchanged, including their checksums.
+            Some((step, seconds)) => (
+                53,
+                format!(
+                    "{} {version} {step} {seconds}\n{body}",
+                    self.model.fingerprint
+                ),
+            ),
+            None => (version, body),
+        };
         format!(
             "NERDSS-RS {version} {:016x}\n{body}",
             checksum(body.as_bytes())
@@ -715,6 +727,30 @@ impl<'a> Simulation<'a> {
         let (version, digest) = header
             .rsplit_once(' ')
             .ok_or("missing checkpoint checksum")?;
+        if version == "NERDSS-RS 53" {
+            if digest != format!("{:016x}", checksum(body.as_bytes())) {
+                return Err("checkpoint checksum mismatch".into());
+            }
+            let (clock, state) = body.split_once('\n').ok_or("missing checkpoint clock")?;
+            let mut fields = Tokens(clock.split_whitespace());
+            let writer = fields.get::<u64>()?;
+            let layout = fields.get::<u32>()?;
+            let step = fields.get()?;
+            let seconds = fields.get()?;
+            if fields.0.next().is_some()
+                || !(1..=52).contains(&layout)
+                || Tokens(state.split_whitespace()).get::<u64>()? != writer
+            {
+                return Err("invalid checkpoint clock".into());
+            }
+            let original = format!(
+                "NERDSS-RS {layout} {:016x}\n{state}",
+                checksum(state.as_bytes())
+            );
+            let mut sim = Self::decode(model, &original)?;
+            sim.set_time_origin(step, seconds)?;
+            return Ok(sim);
+        }
         if let Some(parent) = &model.before_add {
             if model.uses_implicit_surface()
                 && matches!(
@@ -1295,6 +1331,7 @@ impl<'a> Simulation<'a> {
                 ..Default::default()
             },
             removal_order: Vec::new(),
+            time_origin: None,
             bond_changes: Vec::new(),
             history: Default::default(),
             associations,

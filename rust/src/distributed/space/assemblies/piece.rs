@@ -281,6 +281,7 @@ pub(super) fn configuration<'a>(
         history: Default::default(),
         associations: Default::default(),
         removal_order: vec![],
+        time_origin: None,
         bond_changes: vec![],
     };
     if model.records_transitions() {

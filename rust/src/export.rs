@@ -209,7 +209,7 @@ impl Simulation<'_> {
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
         let transition = m.transition_write.unwrap_or(period);
-        let time = self.iteration as f64 * m.dt * 1e-6;
+        let time = self.time_seconds();
         writeln!(out, "#Parameters--update these for restart")?;
         writeln!(
             out,

@@ -85,7 +85,7 @@ pub(super) fn report(
     }
     let mut report = vec![];
     totals
-        .write(model, step, &mut report)
+        .write(model, step as f64 * model.dt * 1e-6, &mut report)
         .map_err(|e| e.to_string())?;
     Ok(Some(report))
 }

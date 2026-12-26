@@ -98,7 +98,7 @@ impl Simulation<'_> {
                 0
             }
         };
-        let time = decimal(self.iteration as f64 * self.model.dt * 1e-6);
+        let time = decimal(self.time_seconds());
         write!(out, "{time}")?;
         writeln!(histogram, "Time (s): {time}")?;
         write!(dimers, "{time}\t")?;
