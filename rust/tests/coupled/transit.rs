@@ -1048,11 +1048,26 @@ fn compartment_sources_and_losses_continue_across_passages() {
                 native.step().unwrap();
                 paired.step().unwrap();
                 alone.step().unwrap();
-                assert!(next
-                    .snapshot()
-                    .lines()
-                    .skip(1)
-                    .eq(alone.snapshot().lines().skip(1)));
+                // The reconstructed model has its own source fingerprint.
+                // Compare the version and every field of the simulation.
+                let full = next.snapshot();
+                let replay = alone.snapshot();
+                let payload = |state: &str| {
+                    let (layout, body) = state.split_once('\n').unwrap();
+                    let (writer, data) = body.split_once(' ').unwrap();
+                    let version = layout.rsplit_once(' ').unwrap().0;
+                    (
+                        version.to_owned(),
+                        writer.parse::<u64>().unwrap(),
+                        data.to_owned(),
+                    )
+                };
+                let (version, writer, data) = payload(&full);
+                let (other_version, other_writer, other_data) = payload(&replay);
+                assert_eq!(version, other_version);
+                assert_eq!(writer, payload(&sim.snapshot()).1);
+                assert_ne!(writer, other_writer);
+                assert_eq!(data, other_data, "{name} after cut {step}");
                 assert_eq!(next.snapshot(), native.snapshot());
                 assert_eq!(next.snapshot(), paired.snapshot());
             }
