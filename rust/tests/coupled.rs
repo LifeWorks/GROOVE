@@ -10520,6 +10520,38 @@ mod two_sources {
     }
 
     #[test]
+    fn standalone_two_sources_use_the_population_after_birth() {
+        let tmp = prepare("both");
+        let model = Model::load(tmp.input()).unwrap();
+        let mut direct = Simulation::new(&model, 123).unwrap();
+        let cut = tmp.0.join("cut");
+        direct.run_to_with_cpp(2, &cut).unwrap();
+        assert_eq!(direct.population(), 3);
+        let saved = cut.join("restart.dat");
+        let archive = Model::from_cpp_restart(&saved, &[] as &[&Path]).unwrap();
+        let mut resumed =
+            Simulation::import_cpp_with_rng(&archive, &saved, cut.join("rng_state")).unwrap();
+        for _ in 2..10 {
+            assert!(direct.particle_ids().eq(resumed.particle_ids()));
+            assert_eq!(direct.links().count(), resumed.links().count());
+            direct.step().unwrap();
+            resumed.step().unwrap();
+        }
+        assert_eq!(resumed.population(), 12);
+        let output = tmp.0.join("full");
+        let replay = tmp.0.join("replay");
+        direct.run_to_with_cpp(10, &output).unwrap();
+        resumed.run_to_with_cpp(10, &replay).unwrap();
+        for name in ["rng_state", "copy_numbers_time.dat", "final_coords.xyz"] {
+            assert_eq!(
+                fs::read(output.join(name)).unwrap(),
+                fs::read(replay.join(name)).unwrap(),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn ordered_births_and_cross_type_pairs() {
         for case in [
             "random", "far", "wall", "first", "second", "both", "equal", "distinct",

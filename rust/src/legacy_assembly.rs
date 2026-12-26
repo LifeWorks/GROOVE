@@ -1562,7 +1562,14 @@ pub(crate) fn archived_anchors(
     iteration: u64,
 ) -> Result<BTreeMap<(u64, usize), f64>> {
     let mut saved = BTreeMap::new();
-    if iteration == 0 || !model.reservoir().is_some_and(|p| p.has_parked_contacts()) {
+    // The two-source geometry has permanently inactive membrane
+    // channels. No earlier capture pose is possible and the input copy
+    // counts do not include later births. The full import below reads
+    // every live slot using the archived population and reaction order.
+    if iteration == 0
+        || model.two_sources()
+        || !model.reservoir().is_some_and(|p| p.has_parked_contacts())
+    {
         return Ok(saved);
     }
     let section = text.split('#').nth(4).ok_or("missing serial positions")?;
