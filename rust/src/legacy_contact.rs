@@ -169,7 +169,7 @@ impl PairRules {
                     products += 1;
                     index
                 });
-                let back = (product.is_some() || rule.reversible_switch).then(|| {
+                let back = rule.reversible.then(|| {
                     let relative = reverse;
                     reverse += 1;
                     relative
@@ -195,11 +195,10 @@ impl PairRules {
     }
 
     // Indexed by product ID relative to the first bound species.
-    pub(crate) fn serial_bindings(&self) -> impl Iterator<Item = (usize, usize)> + '_ {
+    pub(crate) fn serial_bindings(&self) -> impl Iterator<Item = (usize, Option<usize>)> + '_ {
         self.declarations().filter_map(|record| {
             let Record::Pair(d) = record else { return None };
-            d.product
-                .map(|_| (d.channel, d.reverse.expect("reversible binding")))
+            d.product.map(|_| (d.channel, d.reverse))
         })
     }
 

@@ -540,7 +540,7 @@ impl Simulation<'_> {
             groups[index].push((a, b));
         }
         for (rule, group) in rules.entries.iter().zip(groups) {
-            if !group.is_empty() {
+            if rule.reversible && !group.is_empty() {
                 self.release(trial, rule, &group, occupied, frozen, removed)?;
             }
         }

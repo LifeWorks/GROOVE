@@ -1,4 +1,4 @@
-//! Serial 8159fc9 checkpoints for reversible point pairs in a box, on a plane or in a sphere.
+//! Serial 8159fc9 checkpoints for point pairs in a box, on a plane or in a sphere.
 use super::{finite, index, Model, Particle, Result, Rng, Rows, Simulation};
 use crate::{
     binding::History,
@@ -98,9 +98,18 @@ impl PairRules {
         entries
     }
 
+    // Forward IDs count every declaration. Only a reversible product
+    // contributes to the separate reverse table and the release pool.
+    pub(crate) fn reverse_count_before(&self, product: usize) -> usize {
+        self.entries[..product]
+            .iter()
+            .filter(|p| p.reversible)
+            .count()
+    }
+
     pub(crate) fn serial_binding_absolute(&self, product: usize, forward: usize) -> usize {
         let line = self.entries[product].line;
-        product
+        self.reverse_count_before(product)
             + forward
             + self
                 .population
@@ -110,13 +119,16 @@ impl PairRules {
 
     fn serial_edit_absolute(&self, edit: usize) -> usize {
         let line = self.population.serial[edit].line;
-        edit + 2 * self.entries.partition_point(|p| p.line < line)
+        let before = self.entries.partition_point(|p| p.line < line);
+        edit + before
+            + self.reverse_count_before(before)
             + self.serial_changes().partition_point(|c| c.line < line)
     }
 }
 
 fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()> {
     let n = rules.entries.len();
+    let backs = rules.reverse_count_before(n);
     let forwards = rules.serial_forwards();
     let types = model.serial_species_count();
     let edits = rules.population.serial.len();
@@ -127,9 +139,9 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
         .into_iter()
         .collect::<Result<Vec<_>>>()?
         != [
-            n + forwards.len() + edits,
+            backs + forwards.len() + edits,
             forwards.len(),
-            n,
+            backs,
             edits,
             0,
             types + n,
@@ -149,6 +161,10 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 }
             };
             let rule = &rules.entries[i];
+            if back && !rule.reversible {
+                continue;
+            }
+            let reverse_id = rules.reverse_count_before(i);
             let absolute = rules.serial_binding_absolute(i, rel);
             let product = types + i;
             let kinds = rule
@@ -156,7 +172,7 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 .map(|p| offsets[p.kind] + p.state.unwrap_or(0));
             let symmetric = if kinds[0] == kinds[1] { "1" } else { "0" };
             if back {
-                rows.expect(&format!("{} {i}", absolute + 1))?;
+                rows.expect(&format!("{} {reverse_id}", absolute + 1))?;
             } else {
                 let [abs, saved_rel, name] = rows.fields()?;
                 if rule.label.as_ref().is_some_and(|l| l != name) {
@@ -187,8 +203,11 @@ fn reactions(mut rows: Rows<'_>, model: &Model, rules: &PairRules) -> Result<()>
                 let [reversible, reverse, coupled, _, _] = rows.fields()?;
                 if !observed
                     || label != rule.product
-                    || reversible != "1"
-                    || index(reverse)? != i
+                    || if rule.reversible {
+                        reversible != "1" || index(reverse)? != reverse_id
+                    } else {
+                        reversible != "0" || reverse != "-1"
+                    }
                     || coupled != "0"
                 {
                     return Err("C++ pair product mismatch".into());
@@ -538,7 +557,10 @@ impl Points {
                         || j == i
                         || index(partner)? != j
                         || site != "0"
-                        || index(reverse)? != expected
+                        || match expected {
+                            Some(id) => index(reverse)? != id,
+                            None => reverse != "-1",
+                        }
                     {
                         return Err("invalid C++ bond partner or rule".into());
                     }
@@ -688,6 +710,21 @@ impl Points {
         }
         let mut edges = Vec::new();
         let mut pools = Vec::new();
+        // C++ stores an irreversible bond on its two endpoints only.
+        // Group the first reactants once, then validate reciprocity and
+        // eligibility in the same pass used by the reversible pools.
+        let mut permanent = vec![Vec::new(); rules.entries.len()];
+        for (i, slot) in self.slots.iter().enumerate() {
+            if let Some((j, channel)) = slot.bond {
+                let rule = &rules.entries[channel];
+                if !rule.reversible
+                    && self.particles[i].matches(rule.reactants[0])
+                    && (i < j || !self.particles[j].matches(rule.reactants[0]))
+                {
+                    permanent[channel].push(i);
+                }
+            }
+        }
         let mut seen = vec![false; self.slots.len()];
         for species in 0..n {
             let size = index(rows.row()?)?;
@@ -699,8 +736,16 @@ impl Points {
             if members.len() != size || (species < types && size != 0) {
                 return Err("invalid C++ bond list size".into());
             }
+            let members = if species >= types && bindings[species - types].1.is_none() {
+                if size != 0 {
+                    return Err("irreversible C++ product has a release pool".into());
+                }
+                std::mem::take(&mut permanent[bindings[species - types].0])
+            } else {
+                members
+            };
             if species >= types && order.is_some() {
-                pools.push(edges.len()..edges.len() + size);
+                pools.push(edges.len()..edges.len() + members.len());
             }
             for i in members {
                 let (j, rule) = self
@@ -1310,7 +1355,11 @@ impl PairRules {
                 .ok_or("missing coupled transition")?;
             let before = self.entries.partition_point(|p| p.line < c.line);
             let edits = self.population.serial.partition_point(|r| r.line < c.line);
-            Ok((2 * before + k + edits, before + k, 0))
+            Ok((
+                before + self.reverse_count_before(before) + k + edits,
+                before + k,
+                0,
+            ))
         }
     }
 }

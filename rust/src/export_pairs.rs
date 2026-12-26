@@ -1,4 +1,4 @@
-//! Serial checkpoint sections specific to reversible point pairs.
+//! Serial checkpoint sections specific to point pairs.
 use super::{vector, Simulation};
 use crate::{legacy::PointForward, reaction::PairRules, spatial::distance, Encounter, ParticleId};
 use std::io::{self, Write};
@@ -34,14 +34,15 @@ impl Simulation<'_> {
             return out.write_all(rules.contact_records(self.model).as_bytes());
         }
         let n = rules.entries.len();
+        let backs = rules.reverse_count_before(n);
         let species = self.model.serial_species_count();
         let offsets = self.model.serial_state_offsets();
         let forwards = rules.serial_forwards();
         let edits = rules.population.serial.len();
         writeln!(
             out,
-            "#Reactions\n{} {} {n} {edits} 0 {}",
-            n + forwards.len() + edits,
+            "#Reactions\n{} {} {backs} {edits} 0 {}",
+            backs + forwards.len() + edits,
             forwards.len(),
             species + n
         )?;
@@ -68,6 +69,10 @@ impl Simulation<'_> {
                     }
                 };
                 let rule = &rules.entries[i];
+                if back && !rule.reversible {
+                    continue;
+                }
+                let reverse_id = rules.reverse_count_before(i);
                 let id = rules.serial_binding_absolute(i, rel) + usize::from(back);
                 let [a, b] = rule
                     .reactants
@@ -77,7 +82,10 @@ impl Simulation<'_> {
                 let observed = u8::from(rule.observable.is_some());
                 let label = rule.observable.as_deref().unwrap_or("");
                 if back {
-                    writeln!(out, "{id} {i}\n1 {sym} 0 0\n{observed} {label}\n{rel}")?;
+                    writeln!(
+                        out,
+                        "{id} {reverse_id}\n1 {sym} 0 0\n{observed} {label}\n{rel}"
+                    )?;
                 } else {
                     let r = rule.kernel.radius();
                     writeln!(
@@ -86,7 +94,11 @@ impl Simulation<'_> {
                         rule.label.as_deref().unwrap_or("nonspecified"),
                         rule.product
                     )?;
-                    writeln!(out, "1 {i} 0 {} 1", rule.same_complex_radius)?;
+                    if rule.reversible {
+                        writeln!(out, "1 {reverse_id} 0 {} 1", rule.same_complex_radius)?;
+                    } else {
+                        writeln!(out, "0 -1 0 {} 1", rule.same_complex_radius)?;
+                    }
                     writeln!(
                         out,
                         "{}\n{}\n{r} nan nan nan nan nan",
@@ -170,7 +182,7 @@ impl Simulation<'_> {
     }
 }
 
-fn serial_bond_ids(rules: &PairRules) -> Vec<Option<(usize, usize)>> {
+fn serial_bond_ids(rules: &PairRules) -> Vec<Option<(usize, Option<usize>)>> {
     let mut ids = vec![None; rules.entries.len()];
     for (product, (channel, reverse)) in rules.serial_bindings().enumerate() {
         ids[channel] = Some((product, reverse));
@@ -249,8 +261,10 @@ impl Simulation<'_> {
             } else {
                 j
             };
-            let (product, _) = ids[rule].expect("binding product");
-            pools[species + product].push(self.sites.point_slots.rank(first));
+            let (product, reverse) = ids[rule].expect("binding product");
+            if reverse.is_some() {
+                pools[species + product].push(self.sites.point_slots.rank(first));
+            }
             bonds[i] = Some((j, rule));
             bonds[j] = Some((i, rule));
         }
@@ -300,7 +314,10 @@ impl Simulation<'_> {
                     species + product
                 )?;
                 writeln!(out, "{center}")?;
-                writeln!(out, "{j} 0 {reverse}")?;
+                match reverse {
+                    Some(id) => writeln!(out, "{j} 0 {id}")?,
+                    None => writeln!(out, "{j} 0 -1")?,
+                }
             } else {
                 writeln!(
                     out,

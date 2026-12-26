@@ -548,3 +548,40 @@ fn activating_a_resident_axial_rule_checks_lines_without_moving_points() {
         }
     }
 }
+
+#[test]
+fn forward_track_contact_has_no_release_draw_or_reverse_pool() {
+    let dir = Temp::new();
+    let root = Path::new("tests/fixtures/fiber");
+    for name in ["A.mol", "R.mol"] {
+        fs::copy(root.join(name), dir.0.join(name)).unwrap();
+    }
+    let text = fs::read_to_string(root.join("988.19.inp"))
+        .unwrap()
+        .replace("<->", "->")
+        .replace("    offRatekb = 0.0\n", "");
+    fs::write(dir.input(), &text).unwrap();
+    let m = Model::load(dir.input()).unwrap();
+    let mut sim = Simulation::with_coordinates(&m, 17, root.join("contact.txt")).unwrap();
+    let cut = dir.0.join("bound");
+    sim.run_to_with_cpp(1, &cut).unwrap();
+    assert_eq!(sim.links().count(), 1);
+    let serial = fs::read_to_string(cut.join("restart.dat")).unwrap();
+    assert!(serial.contains("#Reactions\n1 1 0 0 0 3\n"));
+    assert!(serial.contains("\n1 0 -1\n") && serial.contains("\n0 0 -1\n"));
+    let mut paired =
+        Simulation::import_cpp_with_rng(&m, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    let mut native = Simulation::restore(&m, cut.join("restart.rsdat")).unwrap();
+    for _ in 1..5 {
+        sim.step().unwrap();
+        paired.step().unwrap();
+        native.step().unwrap();
+        assert_eq!(sim.links().count(), 1);
+        assert_eq!(sim.snapshot(), paired.snapshot());
+        assert_eq!(sim.snapshot(), native.snapshot());
+    }
+    let wrong = dir.0.join("wrong.dat");
+    fs::write(&wrong, serial.replacen("\n1 0 -1\n", "\n1 0 0\n", 1)).unwrap();
+    assert!(Simulation::import_cpp_with_rng(&m, wrong, cut.join("rng_state")).is_err());
+}

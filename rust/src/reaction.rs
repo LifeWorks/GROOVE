@@ -228,7 +228,8 @@ impl Reaction {
         self.expression
             .split_once("->")
             .is_some_and(|(left, right)| {
-                left.ends_with('<') || (left.contains('+') && right.contains('+'))
+                left.ends_with('<')
+                    || (left.contains('+') && (right.contains('+') || right.contains("!1)")))
             })
             && (self.fields.contains_key("onrate3dka") || self.fields.contains_key("onrate3dmacro"))
     }
@@ -990,7 +991,7 @@ pub(crate) struct PairRule {
     pub reverse_switch: bool,
     // Preserve a declared reverse record even if its rate is zero
     // and the point solver therefore creates no second channel.
-    pub reversible_switch: bool,
+    pub reversible: bool,
     pub label: Option<String>,
     pub observable: Option<String>,
     pub reactants: [Pattern; 2],
@@ -1085,7 +1086,7 @@ impl PairRule {
             }
             Some(target)
         } else {
-            if !row.expression.contains("<->") || product != format!("{}.{}", bound(a), bound(b)) {
+            if product != format!("{}.{}", bound(a), bound(b)) {
                 return Err(invalid());
             }
             None
@@ -1110,6 +1111,10 @@ impl PairRule {
             .map(nonnegative)
             .transpose()?
             .unwrap_or(1.1);
+        let reversible = row.expression.contains("<->");
+        if !reversible && change.is_some() {
+            return Err("a release action requires a reverse reaction".into());
+        }
         let macro_rates = fields.contains_key("onrate3dmacro");
         let mut number =
             |key: &str| nonnegative(&fields.remove(key).ok_or_else(|| format!("missing {key}"))?);
@@ -1122,7 +1127,7 @@ impl PairRule {
         let (rate, mut release) = if macro_rates {
             let on = number("onrate3dmacro")?;
             let effective = if on <= 1e-15 { 0. } else { on * factor };
-            let off = if state_product.is_some() {
+            let off = if state_product.is_some() || !reversible {
                 0.
             } else {
                 number("offratemacro")?
@@ -1130,7 +1135,7 @@ impl PairRule {
             intrinsic_rates(effective, off, sigma, diffusion)?
         } else {
             let rate = factor * number("onrate3dka")?;
-            let off = if state_product.is_some() {
+            let off = if state_product.is_some() || !reversible {
                 0.
             } else {
                 number("offratekb")?
@@ -1226,7 +1231,7 @@ impl PairRule {
         Ok(Self {
             line: row.line,
             state_product,
-            reversible_switch: state_product.is_some() && row.expression.contains("<->"),
+            reversible,
             reverse_switch,
             label,
             observable,
