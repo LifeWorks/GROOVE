@@ -205,8 +205,13 @@ def compare_trajectory(case, original, rust):
     assert atoms == actual[-1][0]
     fmt = lambda rows: ",".join(map(str, rows)) or "-"
     frames.append([case, len(actual), fmt(header), fmt(reordered), fmt(different), atoms])
-    if case in ("sink", "labeled-sink") and header == [(5, 2), (8, 2)] and reordered == [8] and not different:
-        return "legacy-7"
+    if case in ("sink", "labeled-sink"):
+        # #497 preserves the original scheduled order, including step 8.
+        # Only the two incorrect C++ lengths (#7) and the final repeat (#8)
+        # are expected for this fixture. Keep every coordinate row ordered.
+        if header == [(5, 2), (8, 2)] and not reordered and not different:
+            return "legacy-7"
+        return "different"
     if original == rust+actual[-1][-1]:
         return "repeat"
     return "different"

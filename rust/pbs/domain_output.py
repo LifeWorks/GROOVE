@@ -321,11 +321,24 @@ def groups(poses):
     return result
 
 
-def snapshots(folder, n, frames, variant, seed, label):
+def archive_steps(parameters, start, end, variant):
+    # The original parser aligns restartWrite when it reads the molecules
+    # block (#522). Derive the expectation independently of observed files.
+    period, requested = (int(parameters[key]) for key in ('timeWrite', 'restartWrite'))
+    assert (period, requested) == (3, 8)
+    intervals = {max(1, requested // period) * period}
+    if save_groups:
+        assert parameters['RNGwrite'] == 'true'
+        stream = int(parameters.get('checkPoint', period))
+        assert stream == (6 if variant in explicit else 3)
+        intervals.add(stream)
+    return sorted({end} | {t for t in range(start + 1, end + 1)
+                           if any(t % interval == 0 for interval in intervals)})
+
+
+def snapshots(folder, n, frames, variant, seed, label, archives):
     start, end = min(frames), max(frames)
     interval = 6 if variant in explicit else 3
-    archives = sorted({t for t in frames if t > start and (t % 8 == 0 or t % interval == 0)} | {end})
-    assert set(folder.glob('restart-*')) == {folder/f'restart-{t}' for t in archives}
     files = []
     for t in archives:
         base = folder/f'restart-{t}'
@@ -373,6 +386,9 @@ def check(root, reader):
     groups_table = ['variant\tseed\tcase\tranks\tperiod\tarchives\tjson\tempty\tgroups\tbonds\tfiles_sha256']
     joins = ['variant\tseed\ttable\tobservations\tsha256']
     for variant in variants:
+        content = (root/'input'/f'dense-{variant}.inp').read_text()
+        parameters = dict(tuple(part.strip() for part in line.split('=', 1))
+                          for line in content.split('end parameters')[0].splitlines() if '=' in line)
         for seed in seeds:
             parent = root/variant/str(seed)
             for label, _, n, _, _, first, last, _ in layouts:
@@ -433,8 +449,10 @@ def check(root, reader):
                         for path in changes:
                             assert path.read_bytes() == (parent/'four/DATA'/path.name).read_bytes()
                 assert cifs == set((folder/'PDB').glob('*'))
+                archives = archive_steps(parameters, first, last, variant)
+                assert set(folder.glob('restart-*')) == {folder/f'restart-{t}' for t in archives}
                 if save_groups:
-                    groups_table.append(snapshots(folder, n, frames, variant, seed, label))
+                    groups_table.append(snapshots(folder, n, frames, variant, seed, label, archives))
                 empty = 0
                 for r in range(n):
                     check_tables({name: group[r].read_text() for name, group in paths.items()},
@@ -476,8 +494,7 @@ def check(root, reader):
                 if label == 'disabled':
                     files = list(folder.glob('events-*'))+list(folder.glob('particles-*'))
                     files += list(folder.glob('restart-*/*'))+list(tables)
-                    checkpoints = len(list(folder.glob('restart-*'))) if save_groups else 4
-                    assert len(files) == 2*n+checkpoints*(n+1)+len(tables)
+                    assert len(files) == 2*n+len(archives)*(n+1)+len(tables)
                     for path in files:
                         assert path.read_bytes() == (parent/'four'/path.relative_to(folder)).read_bytes()
                         checksums += 1
