@@ -20,7 +20,7 @@ fn conversion(row: &mut Reaction, t: &[Template]) -> Result<usize> {
     };
     let target = after.state.ok_or(bad)?;
     if !unchanged
-        || catalyst.kind < 3
+        || catalyst.kind < 2
         || before.kind != 0
         || after.kind != 0
         || before.state.is_none_or(|s| s == target)
@@ -38,15 +38,20 @@ fn conversion(row: &mut Reaction, t: &[Template]) -> Result<usize> {
 }
 
 pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<Assembly> {
-    let [plane, rod, body, extra @ ..] = t else {
+    let [plane, rod, partners @ ..] = t else {
         return Err("missing explicit surface type".into());
     };
+    // The six-site scaffold and its contacts are independent of the
+    // catalyst's conversion and adapter bond. Its absence shifts the
+    // enzyme declarations, not their site roles or reaction indices.
+    let scaffold = partners.first().filter(|body| body.sites.len() == 6);
+    let first_enzyme = 2 + usize::from(scaffold.is_some());
+    let extra = &t[first_enzyme..];
     let stateful = !extra.is_empty();
     if !plane.planar
         || (stateful && plane.sites[0].states.len() < 2)
         || (!stateful && !plane.sites[0].states.is_empty())
         || rod.sites.len() != 2 + usize::from(stateful)
-        || body.sites.len() != 6
         || t.iter().any(|t| {
             t.mass <= 0.
                 || t.transitions.is_some()
@@ -59,8 +64,10 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     {
         return Err("expected a planar point, rotating rod and six-site partner".into());
     }
-    let offsets: Vec<_> = body.sites.iter().map(|s| s.offset).collect();
-    crate::angles::validate_pose(body, &offsets)?;
+    if let Some(body) = scaffold {
+        let offsets: Vec<_> = body.sites.iter().map(|s| s.offset).collect();
+        crate::angles::validate_pose(body, &offsets)?;
+    }
     let mut products: Vec<Product> = Vec::new();
     let mut arm = None;
     let mut anchor = None;
@@ -98,20 +105,28 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
         let [a, b] = p.sites;
         match p.kinds {
             [0, 1] if anchor.is_none_or(|site| site == b) => anchor = Some(b),
-            [1, 2] if arm.is_none_or(|s| s == a) => {
+            [1, 2] if scaffold.is_some() && arm.is_none_or(|s| s == a) => {
                 arm = Some(a);
                 tips |= 1 << b;
             }
-            [k, 0] if k >= 3 && switch && catalysts[k - 3].0.is_none_or(|s| s == a) => {
-                catalysts[k - 3].0 = Some(a);
+            [k, 0]
+                if k >= first_enzyme
+                    && switch
+                    && catalysts[k - first_enzyme].0.is_none_or(|s| s == a) =>
+            {
+                catalysts[k - first_enzyme].0 = Some(a);
             }
-            [0, k] if k >= 3 && switch && catalysts[k - 3].0.is_none_or(|s| s == b) => {
-                catalysts[k - 3].0 = Some(b);
+            [0, k]
+                if k >= first_enzyme
+                    && switch
+                    && catalysts[k - first_enzyme].0.is_none_or(|s| s == b) =>
+            {
+                catalysts[k - first_enzyme].0 = Some(b);
             }
-            [k, 1] if k >= 3 && catalysts[k - 3].1.is_none() => {
-                catalysts[k - 3].1 = Some([a, b]);
+            [k, 1] if k >= first_enzyme && catalysts[k - first_enzyme].1.is_none() => {
+                catalysts[k - first_enzyme].1 = Some([a, b]);
             }
-            [2, 2] => legs |= (1 << a) | (1 << b),
+            [2, 2] if scaffold.is_some() => legs |= (1 << a) | (1 << b),
             _ => return Err("invalid explicit surface network".into()),
         }
         products.push(p);
@@ -132,22 +147,17 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
             return Err("switch and bond sites must be separate".into());
         }
     }
-    // Count the soluble contacts separately. Each state of the free
-    // point may have its own attachment to the same adapter site.
-    // The soluble network has three tips, six leg pairs and one bond
-    // per catalyst. An anchor remains required below.
-    if products.iter().filter(|p| !p.kinds.contains(&0)).count() != 9 + extra.len() {
-        return Err("incomplete explicit surface network".into());
-    }
+    // Check the participating sites, including any subset of the
+    // original scaffold contacts. An unused template has no edges.
     let base = rod.sites[anchor.ok_or("missing planar anchor")?].offset;
     if base[2] >= 0.
         || base != [0., 0., base[2]]
-        || rod.sites[arm.ok_or("missing rod contacts")?].offset != base.map(|x| -x)
-        || tips.count_ones() != 3
-        || legs.count_ones() != 3
+        || arm.is_some_and(|i| rod.sites[i].offset != base.map(|x| -x))
+        || tips.count_ones() > 3
+        || legs.count_ones() > 3
         || tips & legs != 0
     {
-        return Err("expected opposed rod sites and distinct sets of three partner sites".into());
+        return Err("expected opposed rod sites and disjoint scaffold contacts".into());
     }
     let assembly = Assembly {
         local: true,

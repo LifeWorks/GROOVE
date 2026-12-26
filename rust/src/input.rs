@@ -2066,7 +2066,7 @@ impl Model {
             });
         if !flat_free
             && !centered_points
-            && !(explicit && templates.len() >= 4)
+            && !explicit
             && templates
                 .iter()
                 .any(|t| t.planar && !t.sites[0].states.is_empty())
@@ -2415,7 +2415,7 @@ impl Model {
         self.reservoir().is_some_and(|r| r.multi())
     }
     pub(crate) fn state_plane(&self) -> bool {
-        self.explicit_network() && self.templates.len() >= 4
+        self.explicit_network() && !self.templates[0].sites[0].states.is_empty()
     }
     /// Only a single conversion with all points initially in state zero
     /// can recover its observable directly from the product population.

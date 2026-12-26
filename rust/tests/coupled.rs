@@ -10271,6 +10271,49 @@ mod state_plane {
         }
     }
     #[test]
+    fn switch_and_adapter_do_not_require_scaffold_reactions() {
+        for case in ["plane", "switch"] {
+            let tmp = prepare(case);
+            let original = fs::read_to_string(tmp.input()).unwrap();
+            let (head, rest) = original.split_once("#### AP2 - CLAT").unwrap();
+            let tail = rest.split_once("### SYN - PIP2 ###").unwrap().1;
+            let mut input = format!("{head}\n{tail}");
+            let path = tmp.0.join("coords");
+            if case == "plane" {
+                input = input.replace("clat : 1", "");
+                let coords = fs::read_to_string(&path).unwrap();
+                let rows = coords
+                    .lines()
+                    .filter(|s| !s.contains("clat"))
+                    .map(|s| s.replace(" 4 ", " 3 "))
+                    .collect::<Vec<_>>();
+                fs::write(&path, format!("{}\n", rows.join("\n"))).unwrap();
+            }
+            fs::write(tmp.input(), input).unwrap();
+            let m = Model::load(tmp.input())
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let mut sim = Simulation::with_coordinates(&m, 123, path).unwrap();
+            let out = tmp.0.join("first");
+            sim.run_to_with_cpp(1, &out).unwrap();
+            let bound = case == "plane";
+            assert_eq!(sim.links().count(), usize::from(bound));
+            let obs = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+            assert_eq!(
+                obs.lines().last().unwrap().split_once(',').unwrap().1,
+                if bound { "1,0" } else { "0,1" }
+            );
+            let mut restored = Simulation::restore(&m, out.join("restart.rsdat")).unwrap();
+            for _ in 1..10 {
+                sim.step().unwrap();
+                restored.step().unwrap();
+                assert_eq!(sim.snapshot(), restored.snapshot());
+            }
+        }
+    }
+
+    #[test]
     fn incomplete_plane_still_checks_explicit_product_roles() {
         let tmp = prepare("random");
         edit_rules(&tmp, |rows| {

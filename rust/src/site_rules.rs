@@ -231,8 +231,8 @@ impl Product {
         let plane_state_rule = local
             && templates[0].planar
             && !templates[0].implicit
-            && templates.len() >= 4
-            && matches!((x.kind, y.kind), (0, 1 | 3..) | (3.., 0));
+            && !templates[0].sites[0].states.is_empty()
+            && (x.kind == 0 || y.kind == 0);
         for (pat, condition) in [(x, &req1), (y, &req2)] {
             let t = &templates[pat.kind];
             if local
@@ -362,7 +362,7 @@ impl Product {
             parse_geometry(&mut fields)?
         };
         let planar_first = local && templates[0].planar && kinds == [0, 1];
-        let conversion_first = plane_state_rule && kinds[0] == 0 && kinds[1] >= 3;
+        let conversion_first = plane_state_rule && kinds[0] == 0 && kinds[1] >= 2;
         let surface =
             conversion_first || templates[kinds[1]].planar || templates[kinds[1]].implicit;
         if planar_first {
