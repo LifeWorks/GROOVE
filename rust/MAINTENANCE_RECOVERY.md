@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 00:27 CST — W11 已关闭，转 W12
+
+分支严格为 `rust-rewrite`。用 `git log -1 --oneline` 获取最新文档提交，`git show 49a0fbf6 --stat` 确认证据备份。求解器 `f4f115a4`。`cat rust/SERIAL_EXCHANGE.md rust/reports/{9abb,9abc,9abd,9abe}/README.md` 恢复 W11，四批均终止，失败与复验各自保留，不重提。`cat rust/REMAINING_WORK.md` 从 W12 开始。读 `helper_scripts/remove_empty2.py`、`helper_scripts/remove_molecules_4inputs.py` 和 `sample_inputs/gagLatticeRemodeling/2-findSystemWithSpecifiedMoleculeCopies/script.py`，核对 `rust/pbs/downstream.pbs`、9ua 363974、9gc 319242，确认原版字段选择和编辑后恢复的真实入口。再处理 W13 和 W15–16。按 `rust/ISSUE_RESOLUTION_AUDIT.tsv` 继续 #244 起未核实项，保留本轮已审及远端评论。
+
 ## 2026-12-25 23:52 CST — W11 旧档与刚体，审计 291 项
 
 先运行 `git branch --show-current`、`git log -1 --oneline`、`git show cc2b3ae3 --stat` 和 `cat rust/reports/{9aay,9aaz,9aba}/README.md`。当前运行代码 `94a79baf`，测试 `35c73ddb`。本段 371293 至 371714 的三批任务均结束，各报告的 `receipts.tsv` 保留中间失败。`cat rust/REMAINING_WORK.md` 定位 W11。先核对 `rust/src/{export,legacy_pairs,legacy_assembly}.rs` 中的空种群和拓扑条件，填写历史档案矩阵后转 W12、W13、W15、W16。不要重放已关闭的 #535–#544 或 #269–#276。`rust/ISSUE_RESOLUTION_AUDIT.tsv` 保留逐项状态和链接，继续 #268 起未核实项。

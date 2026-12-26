@@ -1,5 +1,7 @@
 # GROOVE 功能迁移矩阵
 
+W11 已关闭。I04、R09 没有结合产物时也可解析整分子创建和移除。[独立刚体](reports/9abd/README.md)、[空种群](reports/9abb/README.md)与[旧档判定](SERIAL_EXCHANGE.md)同时涵盖输入、当前存活数、原始编号及续跑。
+
 O01、R09 的 W11 增量见[历史格式审查](CHECKPOINT_MATRIX.md)、[删除与转换](reports/9aay/README.md)、[状态和种群](reports/9aaz/README.md)及[双位点组装](reports/9aba/README.md)。#164 的上游问题单独保留。
 
 I02、I03、R10、O05 的 [W02](REMAINING_WORK.md) 证据包括[有效输出期和存档](reports/9aau/README.md)、[点结合和分区](reports/9aav/README.md)、[编译后模型摘要及父目录样例](reports/9aaw/README.md)与[可选流](reports/9aax/README.md)。保留原始 66/68、#459、#529、#530。

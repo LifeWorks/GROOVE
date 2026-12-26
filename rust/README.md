@@ -1522,7 +1522,7 @@ Independent particles and fixed groups normally write v2. Its first payload line
 
 An independent removal rule samples its count from a binomial distribution. It then draws from the original eligible list, retrying duplicates. Births take the last vacant slots first. When unfilled slots remain, particles from the tail move into them. The moved particles join the end of the sampling list. Neither reusing a slot nor relocating a particle reuses a retired ID. An impossible birth aborts before committing the proposed removals and random draws. A zero-intensity source consumes one uniform draw per step.
 
-A v12 checkpoint adds one row to v2 when the sampling order differs from the physical row order. The row is a permutation of all zero-based live slots. The reader checks the full permutation. Ordinary v1 and v2 snapshots load in storage order. These older formats cannot recover a different historical selection order. Exact continuation across sampler changes is not guaranteed. Use the same revision for comparisons. Serial state-change export remains limited to models without sources and sinks.
+A v12 checkpoint adds one row to v2 when the sampling order differs from the physical row order. The row is a permutation of all zero-based live slots. The reader checks the full permutation. Ordinary v1 and v2 snapshots load in storage order. These older formats cannot recover a different historical selection order. Exact continuation across sampler changes is not guaranteed. Use the same revision for comparisons. For combined population and state declarations see the [independent records](reports/9dh/README.md) and [rigid population paths](reports/9abd/README.md).
 
 ```bash
 exe=target/debug/nerdss-rs
@@ -1562,9 +1562,9 @@ populations it can also appear alongside a contact conversion, as in
 its reverse record identify the same change. Keep the free rate
 on the change, and the independent release and catalytic rates on the
 binding rule. The contact and release actions use separate channels.
-For rate changes keep all earlier files in the same order. Contact
-conversion with a population edit is outside this serial exchange
-path. See [the stock comparison](reports/9ue/README.md) for original
+For rate changes keep all earlier files in the same order. For contact conversion with a population edit use the
+[combined records](reports/9aaz/README.md), retaining PC1 and RX1
+when present. See [the stock comparison](reports/9ue/README.md) for original
 copy-number and reverse-direction differences.
 
 To resume a two-particle labeled example from a serial C++ bond, use
@@ -1654,6 +1654,20 @@ cmp "$work/out/rng_state" "$d/1-rng39.bin"
 Only the little-endian LP64 MT19937 format used on the reference cluster is supported. Each file has 624 unsigned 64-bit words carrying 32 bits each, a 32-bit cursor and four bytes of padding. Set RNGwrite = true to write `rng_state` at segment endpoints and restartWrite intervals, and `RESTARTS/rng_stateN` at checkPoint intervals after the segment start. Both locations are inside the requested output directory. When checkPoint is absent, the numbered interval is max(1, floor(nItr / 10)). Padding is zeroed on export. GSL files are independent of the native checkpoint. For Rust continuation use restart.rsdat alone.
 
 ### Independent rigid restarts
+
+The [exchange matrix](SERIAL_EXCHANGE.md) lists the required files and
+the reasons to retain an original input or a native checkpoint.
+Independent bodies can also have [whole-body sources and sinks](reports/9abd/README.md)
+without a binding reaction. List each site exactly once. Site order
+in the declaration is independent of the template order. All specified
+sink states must match. Newly created bodies start with the declared
+states and skip the rest of that step. Preserve RX1 after removals.
+The serial header keeps the initial number of bodies while the live
+count table and total units change with births and removals. An
+[unmarked archive](reports/9abe/README.md) supports unique initial
+and displaced identities. Hidden replacement needs the original RX1
+record or the native checkpoint.
+
 
 The independent rigid path supports unlinked 3D bodies with offset sites,
 including axial and multi-site templates. Each site can have one-character
@@ -1956,8 +1970,8 @@ templates together with the matching text and binary checkpoint
 pair. Prefer `restart.rsdat` for exact Rust continuation.
 The [adapter checks](reports/09c49ae179c4/README.md) use the serial
 neighbor order, a reflecting box, fixed counts and stateless sites.
-For this three-type adapter, active transition tables and cluster
-checks still require a native snapshot.
+When the model enables a supported transition table or cluster checks,
+the saved options must agree with the input. See the [coupled checks](reports/9abc/module.txt).
 
 ### Five-type serial restarts
 
@@ -2040,9 +2054,10 @@ C++ runs. The short controls do not establish long-run agreement.
 
 ### Multi-anchor serial restarts
 
-The tested `#pucadyil#`, `pucadyil` and `clathrin_invitro_invivo/invitro`
-families start with one seven-site body and one
-implicit carrier type in a reflecting box. Up to three different sites
+The original `#pucadyil#`, `pucadyil` and `clathrin_invitro_invivo/invitro`
+controls use one seven-site body and one implicit carrier type in a
+reflecting box. [Multiple initial bodies](reports/9abc/README.md)
+can grow without losing the initial count. Up to three different sites
 can use the same carrier slot. Preserve attachment order when preparing
 a restart. The release loop draws in that order, including for sites
 whose release rate is zero. The body is eligible for removal only
@@ -2139,8 +2154,9 @@ encounter from solution. Rust reconstructs the earlier bulk mobility
 and checks the stored survival probability before resuming. The
 [38 controls](reports/6120304655de/README.md) use one planar point,
 one adapter and one or two soluble bodies. They disable cluster
-checking. The four-type state-switching model remains outside this
-exchange path. Use native checkpoints for that model.
+checking. The [four-type state-switching controls](reports/9wu/archives.tsv)
+include both the catalyst and converted archives. The fixed three-type
+model retains [zero-copy declarations](reports/9abc/README.md).
 
 The [5,400-particle exchange](reports/df3662f93c71/README.md) uses
 5,000 plane points, 300 adapters and 100 soluble bodies. The serial
@@ -2197,11 +2213,11 @@ Use `--export-cpp` for any of these models.
 
 - [Single-rule implicit surfaces](#single-rule-implicit-surface-restarts), [fixed implicit dimers](#implicit-dimer-restarts) and selected v14 networks with complete association counters, including [indirect and axial partners](#indirect-and-axial-restarts), [conditional adapters](#conditional-adapter-restarts), [five-type assemblies](#five-type-serial-restarts) and [six-site side anchors](#six-site-serial-restarts).
 - [Spherical v17 compartments](#spherical-compartment-inside-a-box) with separate same-side products. The legacy reader needs additional model data as explained below.
-- [Stateless v16 explicit planar assemblies](#explicit-plane-serial-restarts) in a box.
-- [Multi-anchor v15 models](#multi-anchor-serial-restarts) starting with one body, with matching cluster settings and no retired IDs.
+- [Explicit planar assemblies](#explicit-plane-serial-restarts) in a box, including supported state changes.
+- [Multi-anchor v15 models](#multi-anchor-serial-restarts) with matching cluster settings, no retired IDs and no unresolved ring-opening history.
 - [Two-site assemblies](#two-site-assembly-restarts) with a fixed population and two sites per type in a box, including competing partners and conditional association rates.
 - A nonempty fixed population of unlinked single-site points in a box or sphere. Multiple types can have one-character state labels and independent state changes, or no reactions at all. A site without states still occupies one species number. The planar case allows multiple types with distinct in-plane diffusion constants and may include independent points in solution.
-- [Independent rigid bodies](#independent-rigid-restarts) with fixed populations in a box or sphere.
+- [Independent rigid bodies](#independent-rigid-restarts) with fixed populations or supported whole-body edits.
 - Independent centered point sources and sinks in a box or sphere, including one-character states.
 - [Reversible 3D point pairs](#importing-reversible-3d-point-pairs) and [planar or mixed pairs](#planar-and-mixed-pair-checkpoints) with a complete counter history. A v3 restart lacks earlier association counts. The C++ counter is a signed 32-bit integer. Each product keeps its own bond sampling order. Interleaving between distinct products is lost, so native snapshot bytes can differ even with identical trajectories.
 
