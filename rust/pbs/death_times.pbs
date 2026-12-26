@@ -26,7 +26,15 @@ sha256sum "$run/cpp"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/{transfer_site,death_times}.py rust/tests/fixtures/point_types/removed |tar -xf - -C "$run/source"
 cd "$run/source"
-cargo build --offline --locked -j2 --bin nerdss-rs
+if [[ -n ${REVIEW_JOB:-} ]]; then
+    [[ $REVIEW_JOB =~ ^[0-9]+$ && ${STOCK_JOB:?} =~ ^[0-9]+$ ]]
+    old="$run/../$REVIEW_JOB.bcm11"
+    grep -q "^Testing $rev driver " "$old/job.log"
+    cmp "$old/cpp" "$run/cpp"
+    echo "Reviewing $REVIEW_JOB against $STOCK_JOB"
+else
+    cargo build --offline --locked -j2 --bin nerdss-rs
+fi
 python3 -Bu rust/pbs/death_times.py
 trap - EXIT
 echo "exit=0"
