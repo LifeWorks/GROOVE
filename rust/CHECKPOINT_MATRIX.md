@@ -1,5 +1,19 @@
 # 历史检查点及条件格式审查
 
+## 无原始输入的串行存档
+
+[W01](reports/9wv/README.md) 把当前 C++ 文本档作为模型声明源。输入只有
+`-r FILE` 时读取配套随机流，缺失时明确警告并以种子 1 开新流。
+有 `-f` 时保留原来的原生 `-r` 和串行 `--import-cpp`。后续原生档用
+`--cpp-model FILE -r next/restart.rsdat` 并重复全部追加文件。时间原点
+仍用下述 v53 规则。命令见 [README](README.md#continue-from-a-c-archive-without-the-input)。
+
+[366133](reports/9wu/README.md) 用已有 127 份存档逐一保存同一步原生档，
+其中 123 份读入。4 份原版无 TX1 的隔室记录缺所选位点、接触半径和墙面参数，
+须用匹配的 `-f`。#25 的配套导入仍有效。早期三份样例缺字段见
+[#459](reports/9wm/historical.tsv)。保留用户的原始文件，不能从增量文件推测
+遗漏值。带 PC1、BR1 的多阶段身份、未记录的自由数等继续按 W11 处理。
+
 ## 额外的累计时间记录
 
 #458 从 C++ 文本读入 `currItr` 和 `currSimTime (s)`。若累计秒数不等于旧步号

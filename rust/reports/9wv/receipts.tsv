@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+366134	transfer_fields	F	capybara	0	00:20:00	00:00:23	4	Fri Dec 25 18:49:20 2026	Fri Dec 25 18:49:47 2026

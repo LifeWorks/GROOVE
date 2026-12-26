@@ -2,6 +2,27 @@
 
 Run commands from the repository root. The default suite needs Rust, the repository's sample inputs and the small reference text files under rust/tests/fixtures. It runs without GSL, Python, network access, a C++ build or retained PBS output.
 
+## Focused restart checks
+
+[9wm](reports/9wm/README.md) compares inputless restart and rate editing
+against serial C++ on a shared node. [9wt](reports/9wt/README.md)
+covers the held surface and [9wu](reports/9wu/README.md) inventories
+existing archives at their saved iteration. A successful inventory
+command only means every outcome was recorded. The TSV gives each
+actual exit and diagnostic. [9wv](reports/9wv/README.md) runs the
+standalone tests and clippy without generating a new inventory.
+
+With `Q` selected below and `REV` fixed to a committed solver, choose
+the affected job only. `VERIFY=2` skips the inventory. The local
+[issue reference index](reports/9wq/README.md) is for documentation
+review and does not run simulations or close issues.
+
+```bash
+mkdir -p target/pbs-logs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$REV",VERIFY=2 rust/pbs/archive_inventory.pbs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$REV",FOCUS=surface_add,CASE=zero_capture_can_hold_then_release_then_reopen_four_sites,MODULE=1 rust/pbs/parity_focus.pbs
+```
+
 ## Queue selection
 
 For each new submission check all five preferred queues, including when

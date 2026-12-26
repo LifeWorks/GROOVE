@@ -1,6 +1,18 @@
 # 剩余交付工作
 
-本清单按 [功能对等性审计](FEATURE_PARITY_AUDIT.md) 在 2026-12-25 冻结。结论必须同时满足 [完成条件](DEFINITION_OF_DONE.md)。初始为 16 个工作包、48 单位，含 9 单位已知 D、33 单位功能查证和 6 单位正式验收与交付。W04 已关闭，当前剩余 15 包、47 单位。优先级 1 先解决实际失败和无法替代的入口，2 核实其他原版可用路径，3 冻结候选后执行。所有未关闭工作包均阻止交付。
+本清单按 [功能对等性审计](FEATURE_PARITY_AUDIT.md) 在 2026-12-25 冻结。结论必须同时满足 [完成条件](DEFINITION_OF_DONE.md)。初始为 16 个工作包、48 单位，含 9 单位已知 D、33 单位功能查证和 6 单位正式验收与交付。W04、W01 已关闭，当前剩余 14 包、43 单位。优先级 1 先解决实际失败和无法替代的入口，2 核实其他原版可用路径，3 冻结候选后执行。所有未关闭工作包均阻止交付。
+
+<!-- ISSUE-GATES-BEGIN -->
+## GitHub 交付门槛
+
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 4 个开放交付门槛，另有 435 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
+
+- W01 [#457](https://github.com/LifeWorks/GROOVE/issues/457)
+- W08 [#449](https://github.com/LifeWorks/GROOVE/issues/449)
+- W14 [#208](https://github.com/LifeWorks/GROOVE/issues/208)
+- W15 [#101](https://github.com/LifeWorks/GROOVE/issues/101)
+
+<!-- ISSUE-GATES-END -->
 
 ## 冻结清单
 
@@ -33,6 +45,8 @@
 - 增补工作包须带原版函数、可执行依据、用户影响、独立 Issue 及可验证终点。以实际资源和积压在 maggard、craven、capybara、kevlishvili、zeke 择空。所有重计算经 PBS，输出到 `target/pbs-logs/` 和各作业目录。现有独立工作分开保存。
 
 ## 进度记录
+
+- W01 已关闭。`31423e7b` 的 [366134](reports/9wv/README.md) 通过 6 项单档和编译规范检查。原版 `-r` 与 `-a` 对照 366120，停用锚点及既有模块 366132，现有 127 份断点中 123 份读入。4 份无 TX1 需匹配输入，与旧样例 #459 分开。补充 [9wo](reports/9wo/README.md) 的 366123 核对 #455 的分片迁移。其余历史映射和格式标记仍在 W11。继续 W08 和 W14。
 
 - W01 新发现并已修复 [#458](https://github.com/LifeWorks/GROOVE/issues/458)。原版 `read_restart` 独立读取当前步与累计秒数，旧 Rust 时间列忽略历史步长。以 365909、365997、366022 核对两种续跑、四改二分片与下游时间。属于既有恢复路径，W01 仍需实现单档入口。
 

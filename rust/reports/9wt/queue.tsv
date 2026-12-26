@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366132	hold_again	capybara	rust/pbs/parity_focus.pbs	REVISION=fc037a21946008fa5fb8530be6846c93c26d42be,FOCUS=surface_add,CASE=zero_capture_can_hold_then_release_then_reopen_four_sites,MODULE=1

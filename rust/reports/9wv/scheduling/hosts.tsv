@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+366134	transfer_fields	capybara	n049	128	select=1:ncpus=4:mem=10gb

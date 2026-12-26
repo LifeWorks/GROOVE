@@ -120,6 +120,46 @@ A successful comparison prints nothing. The default output is a new directory na
 | `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
 | `--out DIR` | Create a new directory for this segment. |
 
+## Continue from a C++ archive without the input
+
+For a self-contained current serial archive, `-r` without `-f` reads the
+parameters, template definitions and reaction lists before importing
+particles, bonds, counters, encounter history and elapsed time. Use the
+matching GSL generator. With the existing pair from the repository root
+the following commands continue to step five and then step ten.
+
+```bash
+case_dir=rust/tests/fixtures/labeled_pair
+target/debug/nerdss-rs -r "$case_dir/bound.txt" --cpp-rng "$case_dir/bound.bin" --until 5 --out first
+target/debug/nerdss-rs --cpp-model "$case_dir/bound.txt" -r first/restart.rsdat --until 10 --out second
+```
+
+Keep the original archive as the declaration source for future native
+segments. Repeat any `-a FILE` edits in their original order on each
+segment. A native cut includes its own stream. For a serial input the
+default companion of `restart.dat` is the adjacent `rng_state` and that
+of `restart17.dat` is `rng_state17`. Without a companion the standalone
+command warns and starts a new stream with seed one. Use `--cpp-rng`
+explicitly for reproducible continuation or `-s` for a new stream.
+The stream file itself does not identify its step.
+
+The file must include all information needed by the physical model.
+The [inventory](reports/9wu/README.md) includes TX1 transfers, conditions,
+parked surface contacts and subsequent edits. Four unmarked compartment
+cuts lack the selected site and wall data. For those files use
+`nerdss-rs -f MODEL.inp --import-cpp CUT --cpp-rng STATE --out next`.
+Supply the original model and edits for a marked history that references
+earlier schedules. Use the same neighbor mode, and supply
+`--cpp-free-counts` when a separate free-count table is required.
+
+The older three archives bundled alongside `newRates.inp` in the fourth
+sample stage omit schedule and geometry fields required by the current
+C++ reader ([#459](https://github.com/LifeWorks/GROOVE/issues/459)).
+Keep the originals. To apply this edit first obtain a compatible complete
+cut and its generator from the same model, then run
+`nerdss-rs -r CUT --cpp-rng STATE -a newRates.inp --out next`.
+The edit does not supply missing template or trajectory information.
+
 ## Input and computation
 
 Arrays accept matched square brackets or parentheses, including waterBox, D, Dr, norm1, norm2 and assocAngles. Use three entries for vectors and five for angles. `pi` and `M_PI` are case insensitive and denote π. Use `nan` only for an unconstrained angle where the model allows one. The Rust angle parser also retains `-M_PI`. The stock serial reader does not recognize this negative literal. Use a decimal value when sharing negative angles. Array constants do not apply to scalars or coordinate rows.

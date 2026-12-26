@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366134	transfer_fields	capybara	rust/pbs/archive_inventory.pbs	REVISION=31423e7b1295e9f9a8941529dde16d59cfe600aa,VERIFY=2

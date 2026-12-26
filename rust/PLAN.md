@@ -8,6 +8,16 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+W01 is complete for the self-contained entry and historical sample disposition.
+Continue W08 and W14 with the [remaining work](REMAINING_WORK.md).
+Keep the [issue ledger](ISSUE_RESOLUTION_AUDIT.md) and its TSV aligned
+with the feature audit through delivery. Check each original request
+against source and direct evidence. Reference the issue in new fix
+commits, push to `rust-rewrite` and post an English resolution before
+closing a verified fix. Keep confirmed original defects open until the
+reported upstream problem is fixed. Retain #101 through all five gates.
+The issue count is not a release target.
+
 W01 includes the elapsed-time correction in [9wi](reports/9wi/README.md), [9wj](reports/9wj/README.md) and [9wk](reports/9wk/README.md). Continue the self-contained serial entry in #457.
 
 [W04](reports/9wh/README.md) passed on `68a8b430` in 365772. Keep the earlier failure and the corrected label controls. W01 is next.

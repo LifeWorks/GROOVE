@@ -1,5 +1,9 @@
 # GROOVE 功能迁移矩阵
 
+I01、I03、O01 单档续跑见 [9wv](reports/9wv/README.md)。当前有效格式可不提供原始输入，
+缺 TX1 须配对。I05 独立恢复反应已核对 [串行](reports/9wh/README.md) 和
+[分片](reports/9wo/README.md)。Issue 实际状态见 [审计台账](ISSUE_RESOLUTION_AUDIT.md)。
+
 本表用于定位历史证据和逐文件实现。当前判定以 [功能对等性审计](FEATURE_PARITY_AUDIT.md)
 及 [交付清单](REMAINING_WORK.md) 为准。下文旧的扩大覆盖建议不自动进入本次范围。
 

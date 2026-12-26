@@ -1,5 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 12 月 25 日 18:52 CST　单档续跑与 Issue 审计
+
+代码 `31423e7b`。先读 [交付清单](REMAINING_WORK.md) 和 [问题审计](ISSUE_RESOLUTION_AUDIT.md)。W01 和 W04 已验收，W08 从 [9vu](reports/9vu/README.md)、[9vx](reports/9vx/README.md)、[9uf](reports/9uf/README.md) 接续，W14 只重建原流。9wl–9wv 已结束。不能将 366133 的读档成功当成全作业零退出。
+
+`target/issue-audit/20261226/` 为本地只读快照与复核缓存。按 `rust/ISSUE_RESOLUTION_AUDIT.tsv` 的状态、英文评论链接和标识恢复。`target/pbs/366126.bcm11/candidates.tsv` 是本地源码引用索引。若已清理，按 [9wq](reports/9wq/queue.tsv) 经 PBS 重建。每条操作前先用 `gh issue view NUMBER --repo LifeWorks/GROOVE --json state,comments,labels,body` 对照已记录的评论，已关闭的不重复处理。先验证修正提交在远端分支，严禁合并。
+
 ## 12 月 25 日 18:22 CST　W01 旧档累计时间
 
 W01 时间原点已归档。当前代码 `a9ea54ce`。从 [9wi](reports/9wi/README.md)、[9wj](reports/9wj/README.md)、[9wk](reports/9wk/README.md) 核对作业，均已结束。接续 #457，模型声明需从 C++ 参数、模板及反应记录重建。原文件格式短于当前读取器的例外单列。

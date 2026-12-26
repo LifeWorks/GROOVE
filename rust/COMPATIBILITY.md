@@ -115,6 +115,14 @@ for package checksums, inventory rows and a checkpoint upgrade test.
 
 ## Choosing a workflow
 
+A current self-contained C++ serial file can supply the original declarations
+with `nerdss-rs -r restart.dat --cpp-rng rng_state --out next`. For a later
+native segment, retain the serial file and pass `--cpp-model restart.dat`
+with `-r next/restart.rsdat`. See the [commands and limits](README.md#continue-from-a-c-archive-without-the-input),
+[paired C++ comparison](reports/9wm/README.md) and [remaining cases](reports/9wu/README.md).
+Use the original model for incomplete histories. Always distinguish a new
+stream from exact continuation.
+
 | Task | Rust entry point | Scope |
 | --- | --- | --- |
 | Inspect an input | `nerdss-rs -f FILE --inspect` | Reads blocks without loading templates. |
