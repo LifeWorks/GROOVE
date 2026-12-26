@@ -1,21 +1,21 @@
 # GitHub issue resolution audit
 
-**In progress** on `rust-rewrite`. The opening snapshot contained **458 open issues** on 26 December 2026 UTC. The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains one row per original issue and identifies later additions. It currently contains 480 rows. This audit has closed **88** with individual explanations and verified the resulting state on GitHub. The recorded open count is **392**. Reconcile external activity before final delivery.
+**In progress** on `rust-rewrite`. The opening snapshot contained **458 open issues** on 26 December 2026 UTC. The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains one row per original issue and identifies later additions. It currently contains 491 rows. This audit has closed **103** with individual explanations and verified the resulting state on GitHub. The recorded open count is **388**. Reconcile external activity before final delivery.
 
 | Class | Basis | Total | Reviewed | Closed here | Open |
 |---|---|---:|---:|---:|---:|
-| A | Fixed and verified | 39 | 39 | 39 | 0 |
+| A | Fixed and verified | 46 | 46 | 46 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 |
-| C | Unresolved Rust bug | 1 | 1 | 0 | 1 |
-| D | Confirmed C++ upstream bug | 23 | 23 | 0 | 23 |
-| E | Test infrastructure or validation | 51 | 51 | 49 | 2 |
+| C | Unresolved Rust bug | 2 | 2 | 0 | 2 |
+| D | Confirmed C++ upstream bug | 26 | 26 | 0 | 26 |
+| E | Test infrastructure or validation | 59 | 59 | 57 | 2 |
 | F | Enhancement or scheduled work | 3 | 1 | 0 | 3 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 |
-| H | Insufficient evidence | 363 | 0 | 0 | 363 |
+| H | Insufficient evidence | 355 | 0 | 0 | 355 |
 
-- 115 individual determinations, 359 awaiting source review, 6 reserved under existing scope decisions. Only the reviewed column represents completed evidence review. H includes unreviewed records provisionally until a decision is supported. No pending row is grounds for closure.
-- 39 verified and fixed implementation issues and 49 verified infrastructure fixes. 115 issues have a confirmed audit label. E retains its own category after closing. Confirmed C++ defects stay open while the C++ problem remains.
-- 2 open issues are currently confirmed delivery gates. Impact remains undetermined for 359. These are not final totals. Review the [remaining work](REMAINING_WORK.md), [feature dispositions](FEATURE_PARITY_AUDIT.md) and [release criteria](DEFINITION_OF_DONE.md) together. An issue class and a feature class answer different questions.
+- 134 individual determinations, 351 awaiting source review, 6 reserved under existing scope decisions. Only the reviewed column represents completed evidence review. H includes unreviewed records provisionally until a decision is supported. No pending row is grounds for closure.
+- 46 verified and fixed implementation issues and 57 verified infrastructure fixes. 134 issues have a confirmed audit label. E retains its own category after closing. Confirmed C++ defects stay open while the C++ problem remains.
+- 3 open issues are currently confirmed delivery gates. Impact remains undetermined for 351. These are not final totals. Review the [remaining work](REMAINING_WORK.md), [feature dispositions](FEATURE_PARITY_AUDIT.md) and [release criteria](DEFINITION_OF_DONE.md) together. An issue class and a feature class answer different questions.
 - #101 is required development under F and stays open through all five checks. #98 and #102 remain reserved for after delivery. A closed Rust issue does not mean that a change has been released or merged into the default branch.
 
 ## Open delivery gates with reviewed evidence
@@ -23,7 +23,8 @@
 | Issue | Work | Class | Outstanding acceptance condition |
 |---|---|---|---|
 | [#101](https://github.com/LifeWorks/GROOVE/issues/101) | W15 | F | Keep open through W13, W15 and W16. Record all five stage results on the same code including live ownership, restarts, performance, statistics and the exact deterministic paths. |
-| [#481](https://github.com/LifeWorks/GROOVE/issues/481) | W05 | C | Check actual C++ combinations. Support declared side, creation and removal rates, transfer identity and continuation with matching counts. Targeted reproduction is pending. |
+| [#482](https://github.com/LifeWorks/GROOVE/issues/482) | W05 | C | Verify and support the original non-compartment use before closing the general target issue. Preserve the rejection of unrelated negative values. |
+| [#492](https://github.com/LifeWorks/GROOVE/issues/492) | W05 | C | Support direction-specific trials, product layout and mobility, output widths, native and serial cuts and distributed continuation on this case. |
 
 ## Evidence and recovery
 

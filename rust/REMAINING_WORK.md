@@ -5,12 +5,14 @@
 <!-- ISSUE-GATES-BEGIN -->
 ## GitHub 交付门槛
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 2 个开放交付门槛，另有 359 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 3 个开放交付门槛，另有 351 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
 
-- W05 [#481](https://github.com/LifeWorks/GROOVE/issues/481)
+- W05 [#482](https://github.com/LifeWorks/GROOVE/issues/482)、 [#492](https://github.com/LifeWorks/GROOVE/issues/492)
 - W15 [#101](https://github.com/LifeWorks/GROOVE/issues/101)
 
 <!-- ISSUE-GATES-END -->
+
+W05 的 #481 已闭环。[368053](reports/9yb/README.md) 是原版和旧拒绝，[368231](reports/9yh/README.md) 为两组各 11 帧。[368446](reports/9yo/README.md) 只变更临时副本访问顺序，复现全部位置、数量及 10 次随机流。保留正式版本的稳定编号。#483 的原版源单独声明时错误增加粒子，Rust 每步满足目标守恒式。[368255](reports/9yi/README.md) 的 20 个切点、[368349](reports/9yl/README.md) 的 6 段 236 条记录、[368372](reports/9ym/README.md) 的 74 项和 [368454](reports/9yp/README.md) 的 349 项通过。#482 尚须核实无隔室原版目标语义。#492 对应 `TransmissionRxn` 和 `check_compartment_reaction` 的独立端点，[368470](reports/9yq/README.md) 原版可执行，Rust 拒绝。需恢复两侧的位点、移动率、方向、行数和续跑，旧同宽格式必须保持可用。两项均属于原有 W05。
 
 ## 冻结清单
 

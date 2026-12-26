@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W05 可变种群与双向穿越
+
+在 `rust-rewrite` 上读取 [剩余清单](REMAINING_WORK.md)。24122c37 已推送 9yc–9yq。c3ffce5e 专项为 `cat target/pbs/368574.bcm11/job.log`，核实 #492 的异构模板，再处理 #482。原版输入与 10 个切点在 `rust/reports/9yq/reference.zip`。查阅 [审计表](ISSUE_RESOLUTION_AUDIT.tsv) 的评论地址和最新标签后从 #371 继续。仅审核后执行逐项操作，先核对远端和评论，保留 #101、#98、#102。
+
 ## W03 验收与 W05 穿越状态
 
 当前分支 `rust-rewrite`。隔室状态代码 `72554024`，旧档回放 `025c13d0`，验证证据 `eb6dd744`。下一步检查 #481 的 `b87778b5` 和 PBS 368053。先读 `rust/reports/9yb/queue.tsv` 并检查 `target/pbs/368053.bcm11/job.log`，不重复提交。`git log -1 --format=%H`、`git status --short --branch` 和 `git ls-remote origin refs/heads/rust-rewrite` 可核对分支及最新文档提交。已核实 115 项、关闭 88 项，按 [台账](ISSUE_RESOLUTION_AUDIT.tsv) 从 #379 和待审项继续，先读最新远端状态与说明避免重复。其余独立作业头保留在工作树。见 [剩余工作](REMAINING_WORK.md)。
