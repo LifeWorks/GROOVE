@@ -17,6 +17,7 @@ python3 -B rust/tools/round_review.py 9va --check
 python3 -B rust/tools/round_review.py 9va --ledger
 python3 -B rust/tools/round_priorities.py 9va --check
 python3 -B rust/reports/9aca/verify.py
+python3 -B rust/reports/9acd/check.py
 python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
 ```
 
@@ -1692,6 +1693,8 @@ The 120-row planar quadrature sample misses some larger discrepancies. Job 31236
 Both package variants include `example/plane`, with the explicit pair input, both templates and the original step-one text and RNG. The job re-exports after step four and compares all remaining files after continuing from the native and serial formats. It compares final native state against the unsplit run. For the MPI variant, the same import runs on two local contact workers with partitioned output. Compare the global checksums and merge the first frame. Require both particles and compare the center table to the two original rank files. Repeat the archive's inner integrity check after running the examples.
 
 ### Secondary inventory execution
+
+The [candidate input register](reports/9va/inputs.tsv) gives the actual checked steps and loading choices. [374504](reports/9acd/README.md) verified the 66 split headers from 373683, including the single step starting at zero. Preserve the two blocked entries and the historical results.
 
 Use `qsub rust/pbs/secondary.pbs`. Each of the 68 rows of `other.tsv` has a private directory, a 150-second timeout and an entry in `results.tsv`. The Rust example uses seed 123 and the input's own population and schedule. It saves a native checkpoint and compares the exact next snapshot after restoration with uninterrupted execution. A model scheduled for one update is saved at iteration zero. Otherwise the split is after the first update. For an addition, execute one base step before applying the add file, then perform the split check on the expanded state. The example skips trajectory files to bound disk usage.
 

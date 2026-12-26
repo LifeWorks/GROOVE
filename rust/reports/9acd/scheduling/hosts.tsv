@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+374504	secondary_windows	capybara	n049	128	select=1:ncpus=1:mem=4gb
