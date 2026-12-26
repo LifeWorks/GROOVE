@@ -1,0 +1,17 @@
+
+running 1 test
+test unmarked_body_ids_use_possible_edits_and_reject_hidden_replacements ... FAILED
+
+failures:
+
+---- unmarked_body_ids_use_possible_edits_and_reject_hidden_replacements stdout ----
+
+thread 'unmarked_body_ids_use_possible_edits_and_reject_hidden_replacements' (1627402) panicked at rust/tests/serial.rs:1596:37:
+called `Result::unwrap()` on an `Err` value: "ambiguous independent body history requires RX1"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    unmarked_body_ids_use_possible_edits_and_reject_hidden_replacements
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.02s

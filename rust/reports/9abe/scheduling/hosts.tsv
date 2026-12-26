@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+372294	body_origin	capybara	n049	128	select=1:ncpus=4:mem=10gb
+372317	body_ids	capybara	n049	128	select=1:ncpus=4:mem=10gb
