@@ -186,6 +186,16 @@ impl Reservoir {
                 .collect::<Result<_>>()?,
         })
     }
+    pub(crate) fn has_parked_contacts(&self) -> bool {
+        !self.multi()
+            && !self.side_anchor
+            && self
+                .contacts
+                .iter()
+                .flatten()
+                .any(|c| c.rate == 0. && c.sphere.is_none())
+    }
+
     pub(crate) fn multi(&self) -> bool {
         self.contacts.first().is_some_and(|v| v.len() > 1)
     }
@@ -1073,7 +1083,29 @@ impl Simulation<'_> {
                 .flatten()
                 .any(|c| c.rate > 0. && valid_height(height, c.shift, offset))
         };
+        // For an inputless cut the original rate is unknown. A disabled
+        // contact can retain only its own recorded height. A physical
+        // shift s is between the surface offset and the radius. After
+        // reflection h = 2*s - offset - jitter, so the upper endpoint
+        // of the admissible h interval is achieved at s = (h+offset)/2.
+        // Intersect this interval with the original geometry checks.
+        let parked = |source: &Model| {
+            let Some(&z) = source.archive_anchors.get(&(p.id.0, site)) else {
+                return false;
+            };
+            let Some(old) = source.reservoir().and_then(|r| r.optional(p.kind)) else {
+                return false;
+            };
+            let shift = (0.5 * (height + offset)).max(offset).min(old.radius);
+            old.rate == 0.
+                && old.site == site
+                && shift >= offset
+                && (height - (z - plane.floor)).abs() <= 1e-7
+                && valid_height(height, shift, offset)
+        };
         (valid(plane)
+            || parked(self.model)
+            || self.model.body_rate_sources().any(parked)
             || (p.kind == 1 && self.model.matches_surface_height(p))
             || self
                 .model

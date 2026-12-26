@@ -1470,6 +1470,40 @@ fn recover_contacts(
     Ok(())
 }
 
+// A paused on-rate does not encode the earlier reflecting offset. Recover
+// the actual bound coordinate for this particle and site, never a rate.
+// Use the same slot and carrier readers as the subsequent full import.
+pub(crate) fn archived_anchors(
+    model: &Model,
+    text: &str,
+    iteration: u64,
+) -> Result<BTreeMap<(u64, usize), f64>> {
+    let mut saved = BTreeMap::new();
+    if iteration == 0 || !model.reservoir().is_some_and(|p| p.has_parked_contacts()) {
+        return Ok(saved);
+    }
+    let section = text.split('#').nth(4).ok_or("missing serial positions")?;
+    let mut rows = Rows(section.lines());
+    rows.expect("All Molecules and coordinates")?;
+    let [n, _] = rows.fields()?;
+    let n = index(n)?.checked_sub(1).ok_or("missing carrier")?;
+    carrier(&mut rows, model)?;
+    let mut history = History::new();
+    let mut i = 0;
+    for (kind, t) in model.templates.iter().enumerate().skip(1) {
+        for _ in 0..t.copies {
+            let (p, slot) = particle(&mut rows, model, i, kind, n, iteration, &mut history)?;
+            for site in slot.anchors {
+                saved.insert((p.id.0, site), p.center[2] + p.offsets[site][2]);
+            }
+            i += 1;
+        }
+    }
+    rows.expect("0")?;
+    rows.finish()?;
+    Ok(saved)
+}
+
 pub(super) fn import<'a, 'b>(
     model: &'a Model,
     iteration: u64,

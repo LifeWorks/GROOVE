@@ -11,6 +11,7 @@ use std::{path::Path, str::Lines};
 
 #[path = "legacy_assembly.rs"]
 mod assembly;
+pub(crate) use assembly::archived_anchors;
 #[path = "legacy_binary.rs"]
 mod binary;
 #[path = "legacy_body.rs"]
