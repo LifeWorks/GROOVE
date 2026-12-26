@@ -1066,13 +1066,23 @@ impl Model {
         Ok((writer, pending))
     }
 
-    // The parent chain is shared with additions. A rate-only stage keeps the
-    // same number of templates. A contact can survive several edits and adds.
+    // A contact can survive several edits and additions. A template batch
+    // can also extend the conditions of an existing binding product.
+    pub(crate) fn extends_body_rates(&self) -> bool {
+        self.before_add.as_deref().is_some_and(|parent| {
+            self.assembly
+                .as_ref()
+                .zip(parent.assembly.as_ref())
+                .is_some_and(|(current, prior)| current.extends_rates(prior))
+        })
+    }
+
     pub(crate) fn body_rate_sources(&self) -> impl Iterator<Item = &Self> {
         std::iter::successors(Some(self), |m| m.before_add.as_deref()).filter_map(|m| {
-            m.before_add
-                .as_deref()
-                .filter(|p| p.templates.len() == m.templates.len() && m.editable_assembly())
+            m.before_add.as_deref().filter(|p| {
+                m.editable_assembly()
+                    && (p.templates.len() == m.templates.len() || m.extends_body_rates())
+            })
         })
     }
 
@@ -1268,30 +1278,22 @@ impl Model {
         for file in additions {
             let raw = read(file.as_ref())?;
             let extra = Document::parse_add(&raw)?;
-            // The first declaration of a new product needs its geometry.
-            // Later conditions may reuse it within this batch. A batch
-            // of new free changes has no contact distance. Existing
-            // expressions must still go through the rate editor.
+            // A new binding condition can inherit the resident product's
+            // geometry. An exact expression still selects the rate editor.
             let rigid_switch = |r: &Reaction| {
                 r.is_free_change()
                     && r.expression
                         .split_once("->")
                         .is_some_and(|(left, right)| left.contains('~') && right.contains('~'))
             };
-            let free_only = !extra.reactions.is_empty()
-                && extra.reactions.iter().all(|r| {
-                    if model.rules.pair.is_some() {
-                        r.is_free_change()
-                    } else {
-                        rigid_switch(r)
-                    }
-                });
-            let new_resident_rules = (model.editable_bulk_assembly() || model.rules.pair.is_some())
-                && (free_only
+            let point_addition = model.rules.pair.is_some()
+                && (extra.reactions.iter().all(Reaction::is_free_change)
                     || extra
                         .reactions
                         .iter()
-                        .any(|r| r.fields.contains_key("sigma")))
+                        .any(|r| r.fields.contains_key("sigma")));
+            let new_resident_rules = !extra.reactions.is_empty()
+                && (point_addition || model.editable_bulk_assembly())
                 && extra.reactions.iter().all(|r| {
                     (if model.rules.pair.is_some() {
                         r.is_pair() || r.is_free_change()
@@ -1697,8 +1699,9 @@ impl Model {
             }
             return Ok(model);
         }
-        // Compile the new rows separately first. Merging an extra rate
-        // into an existing product would invalidate the saved encounters.
+        // Compile the complete ordered declarations once. The original
+        // products remain first, with any additional guards merged into
+        // their rate lists. A new product still needs its own geometry.
         let compile = |products, labels| {
             crate::site_rules::Assembly::compile(
                 products,
@@ -1713,42 +1716,6 @@ impl Model {
         let volume = match base.radius {
             Some(r) => 4. * std::f64::consts::PI * r.powi(3) / 3.,
             None => base.size.iter().product(),
-        };
-        let mut additions = extra.reactions.clone();
-        if boundary.is_some() {
-            // Transfer rows have their own indices. Compile them once in
-            // the full declaration order, independently of binding rows.
-            additions.retain(|r| !r.expression.contains("compartment()"));
-        }
-        let mut labels = BTreeMap::new();
-        // A new switch can use a state already declared on a parent.
-        // Compile all switches together below to reject competing changes
-        // across files. No state or rule in the parent itself is changed.
-        Self::body_switches(&mut additions, &templates, base.dt, volume, &mut labels)?;
-        // Validate new products in isolation, but let a new partner use
-        // the current declaration of a parent's catalytic state change.
-        // Only referenced labels belong in this pass. The combined pass
-        // below retains each free transition at its original position.
-        let requested: std::collections::BTreeSet<_> = additions
-            .iter()
-            .filter_map(|row| row.fields.get("coupledrxnlabel"))
-            .collect();
-        for row in rows.iter().filter(|row| !row.expression.contains("<->")) {
-            if let Some(label) = row.fields.get("rxnlabel") {
-                if requested.contains(label) && labels.insert(label.clone(), row.clone()).is_some()
-                {
-                    return Err("ambiguous state change label".into());
-                }
-            }
-        }
-        // Templates and binding products are independent declarations.
-        // A batch may add only copies, or declare a binding between two
-        // residents alongside new copies. Validate all templates and
-        // switches in the complete model even for an empty product list.
-        let added_products = if additions.is_empty() {
-            0
-        } else {
-            compile(additions, labels)?.products.len()
         };
         rows.extend(extra.reactions);
         let mut products = Self::ordered_rows(rows);
@@ -1770,11 +1737,6 @@ impl Model {
                 Self::body_switches(&mut products, &templates, base.dt, volume, &mut labels)?;
             (rules, compile(products, labels)?)
         };
-        // A reversed expression or a new condition can still address a
-        // parent's product. Do not merge rates into an existing encounter.
-        if assembly.products.len() != prior.products.len() + added_products {
-            return Err("addition changes an existing binding product".into());
-        }
         if let Some(c) = &compartment {
             if !rules.body_births.is_empty() || !rules.body_sinks.is_empty() {
                 return Err("mixed body population changes cannot transfer compartments".into());

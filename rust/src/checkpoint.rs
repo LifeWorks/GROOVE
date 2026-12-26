@@ -595,9 +595,10 @@ impl<'a> Simulation<'a> {
                 self.sites.switches.entry(label).or_insert(initial);
             }
         }
-        if first == model.templates.len() && model.editable_assembly() {
-            // Rate updates and new binding or passage rules for residents
-            // neither place particles nor advance clocks.
+        let same_templates = first == model.templates.len();
+        if model.editable_assembly() && (same_templates || model.extends_body_rates()) {
+            // Keep the writer's probabilities for pending encounters even
+            // if the batch places copies as well as adding a condition.
             // Retire a disabled channel now, even if another file enables it.
             let rule = model.assembly.as_ref().unwrap();
             for (key, (d, event)) in std::mem::take(&mut self.sites.history) {
@@ -610,8 +611,10 @@ impl<'a> Simulation<'a> {
             }
             self.sites.prior_rates = (!self.sites.history.is_empty())
                 .then_some(self.sites.prior_rates.unwrap_or(writer));
-            self.validate_sites(rule)?;
-            return Ok(self);
+            if same_templates {
+                self.validate_sites(rule)?;
+                return Ok(self);
+            }
         }
         // On the first catalyst addition, credit all existing terminal
         // points to the original label before initializing any new labels.

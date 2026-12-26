@@ -109,9 +109,9 @@ impl<'a> Assemblies<'a> {
             self.batch_starts.push(first_id);
         }
         let old_clocks = self.transitions.0.iter().flatten().count();
-        // Adding products never changes old rates. A pending rate edit
-        // must still refer to the earlier model until its first step.
-        if self.history_model.fingerprint == self.model.fingerprint {
+        // New conditions on a resident product can change the selected
+        // rate. Keep the original writer until after the first step.
+        if !child.extends_body_rates() && self.history_model.fingerprint == self.model.fingerprint {
             self.history_model = child;
         }
         // The current owners partition the original converted points.

@@ -294,6 +294,7 @@ impl<'a> Assemblies<'a> {
         let mut changed_rates = false;
         for child in pending.into_iter().rev() {
             if child.templates.len() > self.model.templates.len() {
+                changed_rates |= child.extends_body_rates();
                 self.append_templates(team, child)?;
             } else {
                 self.install_child(child);

@@ -1386,6 +1386,13 @@ impl Assembly {
         })
     }
 
+    pub(crate) fn extends_rates(&self, prior: &Self) -> bool {
+        self.products
+            .iter()
+            .zip(&prior.products)
+            .any(|(product, old)| product.rates.len() > old.rates.len())
+    }
+
     pub fn compile(
         rows: Vec<Reaction>,
         templates: &[Template],
