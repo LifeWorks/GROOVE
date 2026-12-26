@@ -1,0 +1,8 @@
+job	test	replacement	file	lines	comparison
+373815	gui_reactions_forms	373943	compare.tsv	18	changed
+373815	gui_reactions_forms	373943	forms.tsv	51	same
+373815	gui_reactions_forms	373943	frames.tsv	18	same
+373815	gui_reactions_forms	373943	models.tsv	18	same
+374168	gui_exchange_forms	374212	exchange.tsv	9	prefix
+374427	9sr_witness	374458	exchange.tsv	282	prefix
+374427	9sr_witness	374458	free.tsv	282	prefix

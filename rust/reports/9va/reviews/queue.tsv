@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+374460	complete	capybara	rust/pbs/regression_round.pbs	REVISION=232ffde24642049317889618b792153427cdc6e8,STAGE=9va,MODE=complete
