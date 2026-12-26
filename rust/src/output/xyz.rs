@@ -11,6 +11,7 @@ pub struct XyzLayout<'a> {
     types: BTreeMap<&'a str, (usize, usize)>,
     sites: usize,
     iterations: bool,
+    time_origin: crate::simulation::TimeOrigin,
     removal_widths: Vec<usize>,
 }
 
@@ -85,12 +86,23 @@ impl Model {
             types,
             sites,
             iterations,
+            time_origin: None,
             removal_widths,
         })
     }
 }
 
 impl<'a> XyzLayout<'a> {
+    /// Match a serial time column to a restart with elapsed seconds
+    /// accumulated under a previous timestep.
+    pub fn with_time_origin(mut self, step: u64, seconds: f64) -> Result<Self> {
+        if self.iterations {
+            return Err("--restart-time requires a time column in seconds".into());
+        }
+        self.time_origin = crate::simulation::check_origin(self.model, step, step, seconds)?;
+        Ok(self)
+    }
+
     /// Absolute step of the next regular copy-number observation.
     pub fn next_observation(&self, step: u64) -> Option<u64> {
         let period = self.model.time_write;
@@ -105,10 +117,17 @@ impl<'a> XyzLayout<'a> {
         stamp: &str,
         counts: &[u64],
     ) -> Result<BTreeMap<&'a str, (usize, usize)>> {
+        if self.time_origin.is_some_and(|(start, _)| step < start) {
+            return Err("XYZ frame precedes restart time origin".into());
+        }
         let expected = if self.iterations {
             step.to_string()
         } else {
-            decimal(step as f64 * self.model.dt * 1e-6)
+            decimal(crate::simulation::elapsed_seconds(
+                self.model,
+                step,
+                self.time_origin,
+            ))
         };
         if step > self.model.last_iteration() || stamp != expected {
             return Err(format!(

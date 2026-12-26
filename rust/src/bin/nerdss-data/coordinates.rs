@@ -12,7 +12,12 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<(
             let (restart, file) = match rest {
                 [file] => (None, file),
                 [flag, iteration, file] if flag == "--restart-step" => {
-                    (Some(iteration.parse()?), file)
+                    (Some((iteration.parse()?, None)), file)
+                }
+                [flag, iteration, time_flag, seconds, file]
+                    if flag == "--restart-step" && time_flag == "--restart-time" =>
+                {
+                    (Some((iteration.parse()?, Some(seconds.parse()?))), file)
                 }
                 _ => return Err(HELP.into()),
             };
@@ -186,11 +191,15 @@ fn legacy_xyz(
     mut trajectory: Input,
     mut counts: Input,
     model: &nerdss_rs::Model,
-    restart: Option<u64>,
+    restart: Option<(u64, Option<f64>)>,
     out: &mut impl Write,
 ) -> Result<()> {
     let labels = counts.next()?.ok_or("empty copy-number file")?;
-    let layout = model.xyz_layout(&labels)?;
+    let mut layout = model.xyz_layout(&labels)?;
+    if let Some((step, Some(seconds))) = restart {
+        layout = layout.with_time_origin(step, seconds)?;
+    }
+    let restart = restart.map(|(step, _)| step);
     let columns = labels.split(',').count() - 1;
     if let Some(start) = restart {
         let row = count_row(&mut counts)?;

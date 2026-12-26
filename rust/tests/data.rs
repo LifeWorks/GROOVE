@@ -1161,6 +1161,16 @@ fn legacy_xyz_restart_requires_an_explicit_count_at_the_split() {
     fs::write(dir.0.join("raw"), format!("4{}{frame}", &frame[1..])).unwrap();
     bad(&dir, LEGACY);
     assert_eq!(ok(&dir, &args), frame);
+    let mut shifted = args[..7].to_vec();
+    shifted.extend(["--restart-time", "2e-5", "raw"]);
+    bad(&dir, &shifted);
+    fs::write(
+        dir.0.join("counts"),
+        "Time (s),A(s)\n2e-05,2\n2.01e-05,1\n2.01e-05,1\n",
+    )
+    .unwrap();
+    bad(&dir, &args);
+    assert_eq!(ok(&dir, &shifted), frame);
     fs::write(dir.0.join("counts"), "Itr,A(s)\n5,1\n5,1\n").unwrap();
     bad(&dir, &args);
     fs::write(dir.0.join("counts"), "Itr,A(s)\n4,2\n5,1\n").unwrap();

@@ -21,7 +21,7 @@ nerdss-data changes --ranks N DIR
 nerdss-data dimer-events --ranks N DIR
 nerdss-data mpi-wire [--topology|--merge] CAPTURE.bin [MORE...]
 nerdss-data xyz TRAJECTORY
-nerdss-data legacy-xyz --model INPUT --counts TABLE [--restart-step ITER] TRAJECTORY
+nerdss-data legacy-xyz --model INPUT --counts TABLE [--restart-step ITER [--restart-time SECONDS]] TRAJECTORY
 nerdss-data xyz-pdb --model INPUT --step ITER TRAJECTORY
 nerdss-data centers --ranks N [--id ID] PDB_DIR
 nerdss-data merge-cif --ranks N --step ITER PDB_DIR
