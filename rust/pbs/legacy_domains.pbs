@@ -23,7 +23,9 @@ echo "Testing $rev"
 hostname
 rustc -V
 mpicc --showme:version
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/{data.rs,common,legacy_peer.cpp,fixtures/mpi_wire} |
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} \
+    rust/tests/{data.rs,common,legacy_peer.cpp,fixtures/mpi_wire} \
+    rust/tests/fixtures/{flat_free/states-5.txt,labeled_pair/bound.txt} |
     tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/legacy_domains.pbs rust/reports/9lm/{protocol.md,check.py} \
     rust/reports/9co/peer.tsv rust/reports/9bu/events.tsv rust/reports/9bp/migration.tsv |
