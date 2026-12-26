@@ -631,6 +631,15 @@ impl Simulation<'_> {
         for (busy, dead) in occupied.iter_mut().zip(&removed) {
             *busy |= *dead;
         }
+        if !rules.population.sources.is_empty() {
+            let first = trial.population();
+            trial.create_free_points(rules, &mut occupied)?;
+            // New points are stationary in their creation step. Keep their
+            // initial positions on the staged pre-motion side of the sweep.
+            self.particles.extend_from_slice(&trial.particles[first..]);
+            frozen.resize(trial.population(), true);
+            removed.resize(trial.population(), false);
+        }
         // At most one transition per free particle, in slot order. Even
         // a zero independent rate consumes a draw. Newly released sites
         // have already had their chance to change during dissociation.

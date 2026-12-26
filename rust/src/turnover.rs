@@ -275,6 +275,24 @@ impl Simulation<'_> {
                 }
             }
         }
+        // The serial motion pass still translates the intact pair after
+        // a birth from its lower-ID member. Free parents stay stationary.
+        for (i, p) in self.particles.iter().enumerate() {
+            if self.complexes.linked(p.id) {
+                used[i] = false;
+            }
+        }
+        Ok(used)
+    }
+
+    // The stock population phase releases existing bonds before the
+    // zeroth-order draw. The trial graph is rebuilt only after selection,
+    // so use the current occupied mask to exclude retained bonds and losses.
+    pub(crate) fn create_free_points(
+        &mut self,
+        rules: &PairRules,
+        occupied: &mut Vec<bool>,
+    ) -> Result<()> {
         // An independent source follows all parent decisions. Its target
         // counts free points, including earlier births, without a sink list.
         let records = rules
@@ -288,7 +306,8 @@ impl Simulation<'_> {
                 let free = self
                     .particles
                     .iter()
-                    .filter(|p| p.kind == pat.kind && !self.complexes.linked(p.id))
+                    .enumerate()
+                    .filter(|(i, p)| p.kind == pat.kind && !occupied[*i])
                     .count();
                 self.model.templates[pat.kind].copies.saturating_sub(free)
             } else {
@@ -304,8 +323,8 @@ impl Simulation<'_> {
                 for _ in 0..1024 {
                     let mut point = Particle::place(id, pat.kind, self.model, &mut self.rng)?;
                     point.states[pat.site] = pat.state.unwrap_or(0);
-                    if self.particles.iter().any(|p| {
-                        !self.complexes.linked(p.id)
+                    if self.particles.iter().enumerate().any(|(i, p)| {
+                        !occupied[i]
                             && rules.lookup(&point, p).is_some_and(|rule| {
                                 distance(point.center, p.center) < rule.kernel.radius()
                             })
@@ -321,17 +340,10 @@ impl Simulation<'_> {
                     .next_id
                     .checked_add(1)
                     .ok_or("particle ID exhaustion")?;
-                used.push(true);
+                occupied.push(false);
             }
         }
-        // The serial motion pass still translates the intact pair after
-        // a birth from its lower-ID member. Free parents stay stationary.
-        for (i, p) in self.particles.iter().enumerate() {
-            if self.complexes.linked(p.id) {
-                used[i] = false;
-            }
-        }
-        Ok(used)
+        Ok(())
     }
 
     // Run only on a staged copy. Free removals precede child placement

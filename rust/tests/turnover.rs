@@ -1189,3 +1189,25 @@ fn binding_accepts_a_free_source_and_replenishes_only_unbound_copies() {
         }
     }
 }
+
+#[test]
+fn released_monomer_counts_towards_the_free_source_target() {
+    let d = box_population("    NULL -> A(a)\n    rate = -1", true);
+    let text = fs::read_to_string(d.input()).unwrap();
+    fs::write(d.input(), text.replace("offRatekb = 0", "offRatekb = 1e9")).unwrap();
+    let m = Model::load(d.input()).unwrap();
+    let mut s =
+        Simulation::with_coordinates(&m, 123, Path::new(BASE).join("bound_parent.txt")).unwrap();
+    s.step().unwrap();
+    assert_eq!(s.links().count(), 1);
+    let out = d.0.join("bound");
+    s.run_to_with_cpp(1, &out).unwrap();
+    let mut back =
+        Simulation::import_cpp_with_rng(&m, out.join("restart.dat"), out.join("rng_state"))
+            .unwrap();
+    s.step().unwrap();
+    back.step().unwrap();
+    assert_eq!(s.links().count(), 0);
+    assert_eq!(s.population(), 2);
+    assert_eq!(s.snapshot(), back.snapshot());
+}
