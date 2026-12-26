@@ -1,0 +1,69 @@
+#!/bin/bash
+#PBS -N gr-contact-cost
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "$PBS_O_WORKDIR"
+run="$PWD/target/pbs/$PBS_JOBID"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+export CARGO_PROFILE_RELEASE_OPT_LEVEL=3
+rev=$REVISION
+parent=$PWD/target/pbs/373062.bcm11
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
+cp -r "$parent/inputs" "$run/"
+cd "$run"
+# Inclusive monotonic times concentrate on coarse step phases. Nested
+# durations must not be summed. Instrument only the disposable source tree.
+python3 -B - <<'PY'
+from pathlib import Path
+import difflib
+phases = {
+    "binding": "move_pairs candidates sweep conflicts release_groups",
+    "assembly": "propagate_sites release_sites find_candidates bind_sites resolve_overlaps overlap_except",
+    "assembly/cluster": "sweep_clusters sweep_plane",
+    "spatial": "visit_region assembly_region nearby_region",
+}
+timer = """
+        struct Phase(std::time::Instant);
+        impl Drop for Phase {
+            fn drop(&mut self) {
+                eprintln!("PHASE NAME {}", self.0.elapsed().as_nanos());
+            }
+        }
+        let _phase = Phase(std::time::Instant::now());
+"""
+with Path("timers.diff").open("w") as diff:
+    for module, names in phases.items():
+        path = Path("source/rust/src") / (module + ".rs")
+        original = src = path.read_text()
+        for name in names.split():
+            header = "fn " + name + "("
+            assert src.count(header) == 1, header
+            at = src.index("{", src.index(header)) + 1
+            src = src[:at] + timer.replace("NAME", name) + src[at:]
+        diff.writelines(difflib.unified_diff(original.splitlines(True), src.splitlines(True),
+                                             str(path), str(path) + ".timed"))
+        path.write_text(src)
+PY
+cargo build --manifest-path source/Cargo.toml --locked --offline --release --bin nerdss-rs -j4
+printf 'case\tphase\tcalls\tinclusive_ms\n' > phases.tsv
+for case in pair rigid; do
+    (cd "inputs/$case"; "$run/cargo/release/nerdss-rs" -f model.inp -s 123 >solver.log 2>&1)
+    diff -rq "$parent/runs/$case/rust-1/DATA" "inputs/$case/DATA"
+    (cd "inputs/$case"; find DATA -type f -print0 |sort -z |xargs -0 sha256sum) >"$case.sha256"
+    awk -v c="$case" '$1=="PHASE"{n[$2]++;s[$2]+=$3} END {for(p in n) printf "%s\t%s\t%d\t%.6f\n", c,p,n[p],s[p]/1e6}' \
+        "inputs/$case/solver.log" |sort >>phases.tsv
+done
+cat phases.tsv
+trap - EXIT
+echo exit=0
