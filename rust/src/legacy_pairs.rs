@@ -21,33 +21,25 @@ impl Model {
     }
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
-            (!rules.contact_switches() || rules.population.serial.is_empty())
-                && (!rules.population.has_births()
-                    || (rules.serial_changes().is_empty()
-                        && self
-                            .templates
+            rules.entries.iter().all(|r| {
+                r.coupling.as_ref().is_none_or(|c| {
+                    (matches!(c.action, crate::reaction::ReleaseAction::Change(_))
+                        || rules
+                            .population
+                            .serial
                             .iter()
-                            .all(|t| !t.planar && t.sites[0].states.is_empty())))
-                && rules.entries.iter().all(|r| {
-                    r.coupling.as_ref().is_none_or(|c| {
-                        (matches!(c.action, crate::reaction::ReleaseAction::Change(_))
-                            || rules
-                                .population
-                                .serial
-                                .iter()
-                                .any(|r| r.line == c.line && r.child.is_none()))
-                            && !c.label.is_empty()
-                            && !c.label.contains('#')
-                            && !c.label.contains(char::is_whitespace)
-                    })
+                            .any(|r| r.line == c.line && r.child.is_none()))
+                        && !c.label.is_empty()
+                        && !c.label.contains('#')
+                        && !c.label.contains(char::is_whitespace)
                 })
-                && self.templates.iter().all(|t| {
-                    !t.implicit
-                        && t.sites[0]
-                            .states
-                            .iter()
-                            .all(|v| v.len() == 1 && v.is_ascii())
-                })
+            }) && self.templates.iter().all(|t| {
+                !t.implicit
+                    && t.sites[0]
+                        .states
+                        .iter()
+                        .all(|v| v.len() == 1 && v.is_ascii())
+            })
         })
     }
 }
@@ -117,11 +109,16 @@ impl PairRules {
                 .partition_point(|row| row.line < line)
     }
 
-    fn serial_edit_absolute(&self, edit: usize) -> usize {
+    pub(super) fn serial_edit_absolute(&self, edit: usize) -> usize {
         let line = self.population.serial[edit].line;
-        let before = self.entries.partition_point(|p| p.line < line);
-        edit + before
-            + self.reverse_count_before(before)
+        // The reverse of a conversion is a second active channel in
+        // Rust, but only one back record in the serial declaration.
+        edit + self
+            .entries
+            .iter()
+            .filter(|p| !p.reverse_switch && p.line < line)
+            .map(|p| 1 + usize::from(p.reversible))
+            .sum::<usize>()
             + self.serial_changes().partition_point(|c| c.line < line)
     }
 }
@@ -491,7 +488,7 @@ impl Points {
         mut rows: Rows<'_>,
         model: &Model,
         counts: &[usize],
-        first_stock_step: bool,
+        stock_step: Option<u64>,
     ) -> Result<Self> {
         let [slots, active] = rows.fields()?;
         let count = index(slots)?;
@@ -501,13 +498,9 @@ impl Points {
         let mut points = Self::default();
         let offsets = model.serial_state_offsets();
         let species = model.serial_species_count();
-        let bindings: Vec<_> = model
-            .rules
-            .pair
-            .as_ref()
-            .expect("point model")
-            .serial_bindings()
-            .collect();
+        let rules = model.rules.pair.as_ref().expect("point model");
+        let bindings: Vec<_> = rules.serial_bindings().collect();
+        let original = model.templates.iter().map(|t| t.copies).sum::<usize>();
         let mut actual = vec![0; counts.len()];
         for i in 0..count {
             let [id, empty, group, kind, _] = rows.fields()?;
@@ -556,7 +549,27 @@ impl Points {
                 bound.as_slice(),
                 partners.as_slice(),
             ) {
-                ("0", [0], [], []) if index(abs)? == offsets[kind] + state => None,
+                ("0", [0], [], []) => {
+                    let saved = index(abs)?;
+                    // #105 leaves the template's default species index
+                    // on a newly created site. Only accept an untagged
+                    // append with an explicit matching product and both
+                    // the correct state number and label (checked above).
+                    if saved != offsets[kind] + state
+                        && !(stock_step.is_some_and(|t| t > 0)
+                            && saved == offsets[kind]
+                            && i >= original
+                            && model.before_add.is_none()
+                            && rules.population.deaths.is_empty()
+                            && rules.population.serial.iter().any(|row| {
+                                row.child
+                                    .is_some_and(|p| p.kind == kind && p.state == Some(state))
+                            }))
+                    {
+                        return Err("invalid C++ site occupancy".into());
+                    }
+                    None
+                }
                 ("1", [], [0], &[j]) => {
                     let [partner, site, reverse] = rows.fields()?;
                     let (rule, expected) = index(abs)?
@@ -605,7 +618,7 @@ impl Points {
         if actual != counts {
             return Err("C++ point count mismatch".into());
         }
-        points.restore_encounter_tail(model, first_stock_step)?;
+        points.restore_encounter_tail(model, stock_step == Some(1))?;
         Ok(points)
     }
 
@@ -1212,7 +1225,7 @@ pub(super) fn import<'a>(
         molecules,
         model,
         counts,
-        iteration == 1 && metadata.is_none(),
+        metadata.is_none().then_some(iteration),
     )?;
     points.groups(groups, model, iteration, &mut transitions)?;
     let complexes = points.bonds(lists, model, rules, origin.products.as_deref())?;

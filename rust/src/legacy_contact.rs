@@ -47,7 +47,7 @@ impl Declaration<'_> {
         out: &mut String,
         model: &Model,
         offsets: &[usize],
-        changes: &BTreeMap<usize, (usize, usize)>,
+        changes: &BTreeMap<usize, (usize, usize, usize)>,
         back: bool,
     ) {
         let r = self.rule;
@@ -94,8 +94,13 @@ impl Declaration<'_> {
             .unwrap();
         }
         if let Some(c) = &r.coupling {
-            let (abs, forward) = changes[&c.line];
-            writeln!(out, "1 {abs} {forward} 0 {} {:.20e}", c.label, c.chance).unwrap();
+            let (abs, relative, class) = changes[&c.line];
+            writeln!(
+                out,
+                "1 {abs} {relative} {class} {} {:.20e}",
+                c.label, c.chance
+            )
+            .unwrap();
         } else {
             out.push_str("0\n");
         }
@@ -152,7 +157,12 @@ impl PairRules {
             .into_iter()
             .enumerate()
             .map(move |(forward, record)| {
-                let absolute = forward + reverse;
+                let line = match record {
+                    PointForward::Change(c) => c.line,
+                    PointForward::Pair(i) => self.entries[i].line,
+                };
+                let absolute =
+                    forward + reverse + self.population.serial.partition_point(|r| r.line < line);
                 let i = match record {
                     PointForward::Change(change) => {
                         return Record::Free {
@@ -217,9 +227,17 @@ impl PairRules {
                     change,
                     absolute,
                     forward,
-                } => Some((change.line, (*absolute, *forward))),
+                } => Some((change.line, (*absolute, *forward, 0))),
                 Record::Pair(_) => None,
             })
+            .chain(
+                self.population
+                    .serial
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, r)| r.child.is_none())
+                    .map(|(i, r)| (r.line, (self.serial_edit_absolute(i), i, 4))),
+            )
             .collect();
         for record in records {
             n += 1;
@@ -252,10 +270,12 @@ impl PairRules {
                 }
             }
         }
+        let edits = self.population.serial.len();
         format!(
-            "{} {n} {back} 0 0 {}\n{front}{rear}",
-            n + back,
-            model.serial_species_count() + self.serial_products()
+            "{} {n} {back} {edits} 0 {}\n{front}{rear}{}",
+            n + back + edits,
+            model.serial_species_count() + self.serial_products(),
+            model.pair_edits(self)
         )
     }
 
