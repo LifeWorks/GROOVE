@@ -654,9 +654,9 @@ pub(crate) fn reconstruct(text: &str) -> Result<Archive> {
         writeln!(text, "{key}={}", field(saved)?).unwrap();
     }
     let surface = types.first().is_some_and(|t| t.surface);
-    let explicit = types
-        .first()
-        .is_some_and(|t| t.lipid && !t.surface && !t.centered);
+    // Rod localization declares A, B, M. The membrane is often the
+    // last template, unlike the first-position implicit reservoir.
+    let explicit = types.iter().any(|t| t.lipid && !t.surface && !t.centered);
     // C++ stores the overlap defaults even for point models. The Rust
     // compiler selects rigid joins from the actual archived templates.
     let geometry = if surface {

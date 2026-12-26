@@ -84,6 +84,13 @@ fn explicit_anchor_stays_bound_until_a_new_off_rate_releases_it() {
         let imported = Simulation::import_cpp_with_rng(&original, &file, &rng).unwrap();
         assert_eq!(imported.association_count(), 1);
         if version == 9 {
+            let archived = Model::from_cpp_restart(&file, &[] as &[&Path])
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let alone = Simulation::import_cpp_with_rng(&archived, &file, &rng).unwrap();
+            assert_eq!(alone.association_count(), imported.association_count());
+            assert_eq!(alone.population(), imported.population());
             let text = fs::read_to_string(&file).unwrap();
             let (head, rows) = text
                 .split_once("#counterArrays.NLoops .nCancels\n")
