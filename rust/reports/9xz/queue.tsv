@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+367957	passage	capybara	rust/pbs/parity_focus.pbs	REVISION=725540246b781c15bf54bb73f36007e53edf5f19,FOCUS=coupled,CASE=transit::passage_matches_the_active_site_and_installs_the_destination_state,MODULE=1
