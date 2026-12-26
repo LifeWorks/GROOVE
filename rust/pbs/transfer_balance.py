@@ -17,7 +17,8 @@ def read(path):
     assert len(markers) in (11, 12) and markers[0] == 1
     stops = [i-1 for i in markers[1:]] + [len(data)]
     frames = []
-    for frame, (start, end) in enumerate(zip(markers, stops, strict=True)):
+    assert len(markers) == len(stops)
+    for frame, (start, end) in enumerate(zip(markers, stops)):
         t = min(frame, 10)
         clock, a, b = rows[t]
         assert abs(float(clock)-t*1e-7) < 1e-17
@@ -49,7 +50,8 @@ def replay(name, table):
     assert status == 0
     original = read(d / "DATA")
     current = read(d / "rs")
-    for i, ((old, poses, printed), (counts, actual, live)) in enumerate(zip(original, current, strict=True)):
+    assert len(original) == len(current) == 11
+    for i, ((old, poses, printed), (counts, actual, live)) in enumerate(zip(original, current)):
         rng = f"RESTARTS/rng_state{i}"
         same = "-" if i == 0 else int((d / rng).read_bytes()[:4996] ==
                                       (d / "rs" / rng).read_bytes()[:4996])
