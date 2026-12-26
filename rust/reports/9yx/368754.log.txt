@@ -1,0 +1,14 @@
+Testing 193e6d1e577e781c408111bb41e04155ee93481d target=turnover case=free_targets_without_a_wall_count_actual_survivors_before_each_source module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368754.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.48s
+     Running tests/turnover.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368754.bcm11/cargo/debug/build/nerdss-rs/6437905909a1d9d1/out/turnover-6437905909a1d9d1)
+
+running 1 test
+test free_targets_without_a_wall_count_actual_survivors_before_each_source ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.33s
+
+exit=0

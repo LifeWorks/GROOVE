@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W05 关闭，R09a 按原版实例重开
+
+从 `rust-rewrite` 的 193e6d1e 和 [368754](reports/9yx/README.md) 继续 W17。从 `rust/reports/9yw/reference.zip` 读取 126 份原版文件，无需重复原版模拟。先看 `rust/src/reaction.rs` 的 `PairRules::compile` 和 `rust/src/turnover.rs` 的 `edit_points`。核对 `git log -4 --oneline`、`qstat -u fengs` 和 [Issue 表](ISSUE_RESOLUTION_AUDIT.tsv)，下一项 #363。
+
 ## W05 可变种群与双向穿越
 
 在 `rust-rewrite` 上读取 [剩余清单](REMAINING_WORK.md)。24122c37 已推送 9yc–9yq。c3ffce5e 专项为 `cat target/pbs/368574.bcm11/job.log`，核实 #492 的异构模板，再处理 #482。原版输入与 10 个切点在 `rust/reports/9yq/reference.zip`。查阅 [审计表](ISSUE_RESOLUTION_AUDIT.tsv) 的评论地址和最新标签后从 #371 继续。仅审核后执行逐项操作，先核对远端和评论，保留 #101、#98、#102。

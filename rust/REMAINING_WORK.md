@@ -1,18 +1,18 @@
 # 剩余交付工作
 
-本清单按 [功能对等性审计](FEATURE_PARITY_AUDIT.md) 在 2026-12-25 冻结。结论必须同时满足 [完成条件](DEFINITION_OF_DONE.md)。初始为 16 个工作包、48 单位，含 9 单位已知 D、33 单位功能查证和 6 单位正式验收与交付。W04、W01、W14、W08、W07、W10、W03 已关闭，当前剩余 9 包、31 单位。优先级 1 先解决实际失败和无法替代的入口，2 核实其他原版可用路径，3 冻结候选后执行。所有未关闭工作包均阻止交付。
+本清单按 [功能对等性审计](FEATURE_PARITY_AUDIT.md) 在 2026-12-25 冻结。结论必须同时满足 [完成条件](DEFINITION_OF_DONE.md)。初始为 16 个工作包、48 单位，含 9 单位已知 D、33 单位功能查证和 6 单位正式验收与交付。W04、W01、W14、W08、W07、W10、W03、W05 已关闭。原有 R09a 因 368683 的直接反例重开为 W17，沿用原有 4 单位。当前剩余 9 包、33 单位。优先级 1 先解决实际失败和无法替代的入口，2 核实其他原版可用路径，3 冻结候选后执行。所有未关闭工作包均阻止交付。
 
 <!-- ISSUE-GATES-BEGIN -->
 ## GitHub 交付门槛
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 3 个开放交付门槛，另有 351 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 3 个开放交付门槛，另有 343 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
 
-- W05 [#482](https://github.com/LifeWorks/GROOVE/issues/482)、 [#492](https://github.com/LifeWorks/GROOVE/issues/492)
 - W15 [#101](https://github.com/LifeWorks/GROOVE/issues/101)
+- W17 [#482](https://github.com/LifeWorks/GROOVE/issues/482)、 [#494](https://github.com/LifeWorks/GROOVE/issues/494)
 
 <!-- ISSUE-GATES-END -->
 
-W05 的 #481 已闭环。[368053](reports/9yb/README.md) 是原版和旧拒绝，[368231](reports/9yh/README.md) 为两组各 11 帧。[368446](reports/9yo/README.md) 只变更临时副本访问顺序，复现全部位置、数量及 10 次随机流。保留正式版本的稳定编号。#483 的原版源单独声明时错误增加粒子，Rust 每步满足目标守恒式。[368255](reports/9yi/README.md) 的 20 个切点、[368349](reports/9yl/README.md) 的 6 段 236 条记录、[368372](reports/9ym/README.md) 的 74 项和 [368454](reports/9yp/README.md) 的 349 项通过。#482 尚须核实无隔室原版目标语义。#492 对应 `TransmissionRxn` 和 `check_compartment_reaction` 的独立端点，[368470](reports/9yq/README.md) 原版可执行，Rust 拒绝。需恢复两侧的位点、移动率、方向、行数和续跑，旧同宽格式必须保持可用。两项均属于原有 W05。
+W05 的 #481 已闭环。[368053](reports/9yb/README.md) 是原版和旧拒绝，[368231](reports/9yh/README.md) 为两组各 11 帧。[368446](reports/9yo/README.md) 只变更临时副本访问顺序，复现全部位置、数量及 10 次随机流。保留正式版本的稳定编号。#483 的原版源单独声明时错误增加粒子，Rust 每步满足目标守恒式。[368255](reports/9yi/README.md) 的 20 个切点、[368349](reports/9yl/README.md) 的 6 段 236 条记录、[368372](reports/9ym/README.md) 的 74 项和 [368454](reports/9yp/README.md) 的 349 项通过。#482 尚须核实无隔室原版目标语义。#492 对应 `TransmissionRxn` 和 `check_compartment_reaction` 的独立端点，[368470](reports/9yq/README.md) 原版可执行，Rust 拒绝。需恢复两侧的位点、移动率、方向、行数和续跑，旧同宽格式必须保持可用。两项最初在 W05 查证。异构模板在 9yt、9yu 和 9yv 通过，无隔室目标移入 W17。
 
 ## 冻结清单
 
@@ -36,6 +36,7 @@ W05 的 #481 已闭环。[368053](reports/9yb/README.md) 是原版和旧拒绝�
 | W13 | 2 | 3 | P01c、P02d | 待验证。旧 MPI 功能与 #386、#388。 | 追原 main、分区准备、输出、时钟及读取文件名。用现有证据核定真正可恢复的档和确定性等价入口。保留 #389 的独立证据。区分旧程序无输出与 Rust 不能完成的任务。 |
 | W15 | 3 | 3 | G11d | 待验证。尚无全部功能完成后的同一版。 | 固定代码与驱动，完成 P0–P11 和 #101 五项，执行统一候选计划，保存退出、未运行、差异和复验依据。确认最终功能、同版本统计与强弱扩展全部有效。在 #101 逐项记录作业、结论和限制。 |
 | W16 | 3 | 3 | G11e | 待验证。缺真实模拟的同机比较和最终记录。 | 按下方性能计划记录同一硬件、两种编译器和实际参数，报告快慢和限制。完成安装、用法、归档、恢复与最终报告，推送并核验 rust-rewrite 的远端提交。禁止合并默认分支。 |
+| W17 | 1 | 4 | R09a | D。368683 的三个无墙模型在原版成功，覆盖 #482 自由单体目标和 #494 点结合与独立生成。 | 复用同一输入，验证源、汇、初次结合、实际补足、输出与随机流，以及原生、串行格式和分区续跑。保留普通速率和原版差异，完成受影响模块回归。 |
 
 ## 验收顺序和上限
 
@@ -45,6 +46,8 @@ W05 的 #481 已闭环。[368053](reports/9yb/README.md) 是原版和旧拒绝�
 - 增补工作包须带原版函数、可执行依据、用户影响、独立 Issue 及可验证终点。以实际资源和积压在 maggard、craven、capybara、kevlishvili、zeke 择空。所有重计算经 PBS，输出到 `target/pbs-logs/` 和各作业目录。现有独立工作分开保存。
 
 ## 进度记录
+
+- W05 已关闭。#492 和 #493 的 [368574](reports/9yr/README.md)、[368598](reports/9yt/README.md)、[368611](reports/9yu/README.md)、[368622](reports/9yv/README.md) 验证独立位点、扩散率、10 个切点、30 个姿态帧、27 个生成器状态、46 条分区记录和 350 项耦合测试。保留 [368587](reports/9ys/README.md) 的旧错误限制。W17 的 [368754](reports/9yx/README.md) 已通过无墙独立源汇的 10 个切点。
 
 - W05 的 #478 已关闭。[367898](reports/9xy/README.md) 保留原版漏筛 #479 和编号 #480。[367957](reports/9xz/README.md) 通过异序状态、即时切换和两种恢复。[367991](reports/9ya/README.md) 通过 30 个可比姿态帧、27 份随机数状态和 11 个不满足条件帧。#481 对应 `check_for_zeroth_order_creation` 的分侧体积和单体处理。
 

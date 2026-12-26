@@ -1,0 +1,3 @@
+# Free targets without a compartment
+
+[368754](368754.log.txt) passed the [independent case](../../tests/turnover.rs) at [193e6d1e](queue.tsv). The A sink retires the old A, the target replaces it and only one old R remains after any excess is removed. The ordinary R source can then create another excess. For all ten steps the test checks current types and surviving IDs. It verifies continuation from the first nine cuts against both native and input-paired serial snapshots. A source or sink at -2 still fails. [9yw](../9yw/README.md) preserves both original and pre-change behavior. Binding combined with a free source requires separate work (#482 and #494).

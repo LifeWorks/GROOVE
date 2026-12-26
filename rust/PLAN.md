@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+[W05](reports/9yt/README.md) passes both directions, 30 original pose frames, 27 generator checks and [three MPI segments](reports/9yu/README.md). Reopen R09a under W17 for #482 and #494. [368683](reports/9yw/README.md) runs all three original box inputs that Rust rejected. [368754](reports/9yx/README.md) covers independent free targets. Continue with pair creation and recovery.
+
 [W05 turnover](reports/9yi/README.md) now passes combined RX1 and TX1, [owner changes](reports/9yl/README.md) and [349 coupled tests](reports/9yp/README.md). Keep stable ID order after the [controlled replay](reports/9yo/README.md) and the original source-only error #483. Resolve the remaining general target #482 and [asymmetric passage #492](reports/9yq/README.md) before closing W05. The [issue ledger](ISSUE_RESOLUTION_AUDIT.md) includes 134 individual reviews and 103 confirmed closures.
 
 W03 now passes [conditional additions](reports/9xs/README.md),

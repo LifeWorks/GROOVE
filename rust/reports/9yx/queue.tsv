@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368754	free	capybara	rust/pbs/parity_focus.pbs	REVISION=193e6d1e577e781c408111bb41e04155ee93481d,FOCUS=turnover,CASE=free_targets_without_a_wall_count_actual_survivors_before_each_source
