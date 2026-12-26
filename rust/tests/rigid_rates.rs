@@ -1682,9 +1682,11 @@ fn added_rigid_references_must_resolve_the_declared_source_exactly_once() {
             ),
             "unreferenced assembly state change label",
         ),
+        // The new declaration now addresses the parent's A-B product
+        // with a different catalytic rate in the same release pool.
         (
             source.replace("D(b2", "B(b2"),
-            "added reactions must involve a new type",
+            "inconsistent release rates for one product",
         ),
     ] {
         fs::write(&d, model).unwrap();

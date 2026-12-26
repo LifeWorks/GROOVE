@@ -1741,22 +1741,14 @@ impl Model {
                 }
             }
         }
-        // A new free reaction on a resident body does not introduce a
-        // binding product. Validate it with all existing switches below.
-        let added_products = if additions.is_empty() && templates.len() == base.templates.len() {
+        // Templates and binding products are independent declarations.
+        // A batch may add only copies, or declare a binding between two
+        // residents alongside new copies. Validate all templates and
+        // switches in the complete model even for an empty product list.
+        let added_products = if additions.is_empty() {
             0
         } else {
-            let new = compile(additions, labels)?;
-            if boundary.is_none()
-                && templates.len() != base.templates.len()
-                && new
-                    .products
-                    .iter()
-                    .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
-            {
-                return Err("added reactions must involve a new type".into());
-            }
-            new.products.len()
+            compile(additions, labels)?.products.len()
         };
         rows.extend(extra.reactions);
         let mut products = Self::ordered_rows(rows);
