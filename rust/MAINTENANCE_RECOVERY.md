@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 · 同版阶段验收和交付记录
+
+只在 `rust-rewrite` 工作。版本 `bd20fc8d03338ae71291796734df9146b593e7ce` 已上传同版 P0–P11、输入清单和复核脚本，求解器 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`。当前所有 GROOVE 验收作业均已终止，未修改无关作业。下一步核实报告和分支远端版本，回读 #101 的[已有结论](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)及状态。记录仍为 Open。禁止重复发布解决说明。保留独立 PBS 文件和历史日志。
+
 ## 2026-12-26 · 候选全量结果复核
 
 分支 `rust-rewrite`，候选 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`。读取 [9va](reports/9va/README.md)、[9aca](reports/9aca/README.md)、[9acb](reports/9acb/README.md) 及 [GitHub 对账](reports/9abu/README.md)。执行 `python3 -B rust/reports/9aca/verify.py`、`python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite`。先读回 #101 的状态和评论，避免重复发表。未触发新的求解器修改。

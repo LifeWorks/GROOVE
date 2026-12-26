@@ -94,13 +94,32 @@ def github(rows, checked):
             markers = [c for c in comments if f"<!-- groove-review-{n}-" in c["body"]]
             assert len(markers) == int(obs["resolution_markers"]), n
             note, = [c for c in comments if c["url"] == r["resolution_url"]]
-            if r["current_status"] == "CLOSED":
+            if r["resolution_stage"] in ("closed", "resolution-posted"):
                 assert markers == [note], n
                 if r["classification"] != "G":
                     assert "rust-rewrite" in note["body"] and "production release" in note["body"]
                     for commit in r["fix_commit"].split():
                         assert LINK+"/commit/"+commit in note["body"], n
     print(f"Reconciled {len(rows)} GitHub states and {len(ids)} sets of reviewed labels and comments")
+
+
+def verify_resolution(record, readback):
+    """Keep comment publication and issue closure as distinct GitHub events."""
+    stage = record["resolution_stage"]
+    status = record["current_status"]
+    assert status == readback["state"]
+    assert stage in ("closed", "resolution-posted", "review-note")
+    assert (stage == "closed") == (status == "CLOSED")
+    published = stage in ("closed", "resolution-posted")
+    assert int(readback["resolution_markers"]) == int(published)
+    if stage == "resolution-posted":
+        assert status == "OPEN" and record["blocks_delivery"] == "yes"
+        assert record["work_package"] != "-"
+    if published:
+        assert record["correction"] != "-"
+        if record["classification"] != "G":
+            assert record["fix_commit"] != "-" and record["pbs_jobs"] != "-"
+            assert all(re.fullmatch("[0-9a-f]{40}", c) for c in record["fix_commit"].split())
 
 
 def validate(rows, checked):
@@ -113,6 +132,7 @@ def validate(rows, checked):
         assert (c, s) == (proof["classification"], proof["state"]), n
         if r["review_stage"] == "reserved":
             assert proof["metadata"] == "reserved" and s == "OPEN"
+            assert r["resolution_stage"] == "reserved"
             assert c == ("F" if n in (98,102) else "H")
             assert r["label_applied"] == "no" and r["resolution_url"] == "-"
             continue
@@ -126,13 +146,10 @@ def validate(rows, checked):
         assert re.fullmatch("[0-9a-f]{40}",r["evidence_revision"])
         assert all(r[k] != "-" for k in ("component","root_cause","verification_evidence",
                                           "source_paths","reports","remaining_work")), n
-        assert int(proof["resolution_markers"]) == int(s == "CLOSED"), n
+        verify_resolution(r, proof)
         if s == "CLOSED":
             assert c in ("A","E","G") or (n == 101 and c == "F")
-            assert r["blocks_delivery"] == "no" and r["correction"] != "-"
-            if c != "G":
-                assert all(re.fullmatch("[0-9a-f]{40}", x) for x in r["fix_commit"].split())
-                assert r["pbs_jobs"] != "-"
+            assert r["blocks_delivery"] == "no"
         else:
             assert c != "A" and r["blocks_delivery"] in ("yes","no")
     counts = Counter((r["classification"],r["current_status"]) for r in rows.values())

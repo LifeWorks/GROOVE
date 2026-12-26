@@ -98,7 +98,7 @@ number	state	classification	verified_label	comment_url	comments	resolution_marke
 98	OPEN	F	-	-	-	-	2026-12-21T04:48:31Z	-	reserved
 99	CLOSED	E	audit: validation	https://github.com/LifeWorks/GROOVE/issues/99#issuecomment-8088121455	1	1	2026-12-26T07:57:38Z	0	verified
 100	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/100#issuecomment-8088121327	1	1	2026-12-26T07:57:38Z	0	verified
-101	OPEN	F	audit: enhancement	https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8081014721	1	0	2026-12-26T01:13:07Z	0	verified
+101	OPEN	F	audit: enhancement	https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530	2	1	2026-12-26T09:32:55Z	0	verified
 102	OPEN	F	-	-	-	-	2026-12-21T05:14:33Z	-	reserved
 103	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/103#issuecomment-8088121195	1	1	2026-12-26T07:57:38Z	0	verified
 104	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/104#issuecomment-8088121063	1	1	2026-12-26T07:57:37Z	0	verified

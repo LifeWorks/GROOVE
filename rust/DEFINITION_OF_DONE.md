@@ -2,6 +2,10 @@
 
 本文件按 2026-12-25 的交付要求执行，覆盖旧的定时回归安排。核心问题是原版 NERDSS 能执行的必要模拟，Rust 能否正确、可靠地完成。交付停在 `rust-rewrite` 分支。是否取代默认版本、合并或发布由用户决定。
 
+## 2026-12-26 验收索引
+
+[源代码审计](FEATURE_PARITY_AUDIT.md)、[逐输入清单](reports/9va/inputs.tsv)、[功能及统计回放](reports/9va/README.md)、[P0–P11](reports/9aca/README.md)、[串行性能](reports/9abm/README.md)、[GitHub 状态](ISSUE_RESOLUTION_AUDIT.md)和[交付报告](FINAL_ACCEPTANCE_REPORT.md)对应下方九项。按最新远端状态判断交付手续。GitHub 上发表验收结论和关闭 Issue 分别回读，已发表的结论不得重复添加。
+
 ## 功能边界与判定
 
 以 `8159fc9` 的两条可构建入口为原始范围，同时审查当前分支已保留的 C++ 修正、原有样例、外部消费者、[P0–P11](PLAN.md) 与 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。把同一源文件中的不同能力分开判定。每个结论至少能定位到 C++ 调用路径、Rust 分派或拒绝条件、输入、证据、版本和 PBS 作业号。可独立使用的原版命令需要有可操作的 Rust 等价工作流。内部表示和选项名称可以不同。

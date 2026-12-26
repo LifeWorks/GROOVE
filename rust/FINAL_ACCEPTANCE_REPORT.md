@@ -1,27 +1,58 @@
-# GROOVE Rust 最终验收报告
+# GROOVE Rust 重写验收报告
 
-**尚未达到正式交付条件。** 候选 `7a1c86ea24b90a72f7442249af3c839e76d18c6e` 已冻结，[9va](reports/9va/protocol.md) 统一验收进行中。暂不切换默认版本或合并。版本与判定随 [剩余任务](REMAINING_WORK.md)、[审计](FEATURE_PARITY_AUDIT.md) 和 [完成条件](DEFINITION_OF_DONE.md) 更新。
+**2026-12-26 · 分支 `rust-rewrite` · 候选求解器 `7a1c86ea`**
 
-## 当前变更
+## 交付判断
 
-已完成 W04、W01、W14、W08、W07、W10、W03、[W05](reports/9yt/README.md)。[368683](reports/9yw/README.md) 确认原版可执行的两个缺口，曾重新开放 R09a。[W17 原版重放](reports/9zd/README.md)、[变分区](reports/9zf/README.md) 和[串行检查](reports/9zi/README.md) 已关闭该项，W06 的三个[纤维输入](reports/9zj/README.md) 已通过[原版及双向交换](reports/9zm/README.md)、[固定偏移](reports/9zn/README.md) 和[分区及变分区](reports/9zp/README.md)。[R11c 的膜簇扫掠](reports/9zy/README.md) 和 [991 项串行检查](reports/9zz/README.md) 已通过。[W02](reports/9aax/README.md) 的选项、[点结合](reports/9aav/README.md) 和[模型摘要](reports/9aaw/README.md) 已通过。[W11 的历史槽位核对](reports/9jx/README.md) 关闭 R09b。[W11 恢复矩阵](SERIAL_EXCHANGE.md) 确认 O01c 的可恢复语义。[W12](reports/9abg/README.md) 关闭当前格式的片段编辑和双向读回。[W13](mpi/LEGACY_ENTRY.md) 补齐历史 MPI 终点。累计 219/225 单位，剩余 6 单位，含 6 单位最终验收和交付。[单杆](reports/9aab/README.md) 已修复，[无支架转换](reports/9aad/README.md)、[独立多通道](reports/9aag/README.md) 通过。[可溶位点](reports/9aai/README.md)、[膜脂状态](reports/9aak/README.md)、[下游读取](reports/9aal/README.md) 和[首次出生后的单档恢复](reports/9aap/README.md) 已通过。#126 的原版局部计数错误保留，Rust 使用实际绝对位点。原版的 [逆向通道](reports/9wy/README.md)、[平面积分与锚点](reports/9wz/README.md) 局限已逐项说明。单档和变速两组对照见 [366120](reports/9wm/README.md)，条件反应、隔室和停用锚点见 [366134](reports/9wv/README.md)。[刚体条件优先级](reports/9xb/README.md) 及[改速复核](reports/9xd/README.md) 已通过。[单分子多条件与原版交换](reports/9xf/README.md) 已确认，[分区计数](reports/9xm/README.md) 与[独立新增模板](reports/9xo/README.md) 已通过。[已有产物追加条件](reports/9xs/README.md)、[膜反应的延迟启用](reports/9xw/README.md) 和[耦合模块](reports/9xx/README.md) 已通过。历史输入保留 66/68。尚未达到可交付条件。[Issue 审计](ISSUE_RESOLUTION_AUDIT.md) 逐项记录分支修正和原版仍开放的问题。
+**在[逐项审计](FEATURE_PARITY_AUDIT.md)界定的原版必要功能和可恢复数据范围内，Rust 已有证据可以正确完成相应模拟任务。** P0–P11 的同版证据已齐，[#101 的五项记录](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已写入并回读。GitHub 仍显示该跟踪项为 Open。交付手续尚未全部结束，未合并、未发布，也未切换默认程序。
 
-## 能否完成原版模拟
+对不能从旧文件重建的状态、原版错误和未支持的分布式组合保留明确限制。两份原始输入仍不能直接运行。两种串行负载比 C++ 慢。两次严格摘要比较都保留退出 1。下文给出其结果和依据。
 
-当前 92 个子项中 A 50、B 18、C 18、D 0、E 4，剩 G11d 和 G11e 待验证。已完成 219/225 个冻结工作单位。批准交付仍需逐一核对同版结果、#101、Issue 结论和打包文档。
+| 基准 | 固定版本与范围 |
+|---|---|
+| 原版 | [8159fc90acb159941f596a2b47c04492925f24e6](https://github.com/LifeWorks/GROOVE/commit/8159fc90acb159941f596a2b47c04492925f24e6) 的串行和 MPI 入口。原版与分支上后续的 C++ 修正分别记录。 |
+| 最终求解器 | [7a1c86ea24b90a72f7442249af3c839e76d18c6e](https://github.com/LifeWorks/GROOVE/commit/7a1c86ea24b90a72f7442249af3c839e76d18c6e)，包含 #564、#565 的性能修正。 |
+| 验收计划 | [a3a8edb6706524109468f6f84d71ad26d3f6af08](https://github.com/LifeWorks/GROOVE/commit/a3a8edb6706524109468f6f84d71ad26d3f6af08) 固定 [594 项](reports/9va/plan.tsv)及[登记协议](reports/9va/protocol.md)。 |
+| 同版证据 | [bd20fc8d03338ae71291796734df9146b593e7ce](https://github.com/LifeWorks/GROOVE/commit/bd20fc8d03338ae71291796734df9146b593e7ce) 含[回归与差异](reports/9va/README.md)、[P0–P11 核对](reports/9aca/README.md)、[复核命令](TESTING.md#frozen-7a1c86ea-candidate)和[输入清单](reports/9va/inputs.tsv)。 |
 
-截至首轮审计 `a50688d8`，常规串行、受支持的并行模式和下游工具已有可追溯的实现。原版单档入口、部分状态反应、模型可达性及 P11 的必要判定仍待解决。首轮工作量估计约 79%，不构成发布批准。[9wh](reports/9wh/README.md) 的 365772 已关闭 W04。
+候选后有测试观察器、归档工具和文档提交。#76 的 C++ 变动在测试用 `legacy_peer.cpp` 和 `legacy_history.hpp`。求解器、四个运行入口及其依赖清单与上述候选保持一致。归档提交与实测代码分开核对。
 
-| 最终检查 | 现有历史证据 | 交付判定 |
+## 功能与证据
+
+| 范围 | 已核查的内容 | 边界和判据 |
 |---|---|---|
-| 原版功能和样例 | [9gc](reports/9gc/README.md) 主输入 23/23，次级 66/68，运行规模、选项和时长分列 | 待同版及两份例外结论 |
-| 数值、物理和统计 | [9ta](reports/9ta/README.md) 261/262 个独立区间。#208 另有 [9ff](reports/9ff/README.md) | [W14 独立重建与统计结论](reports/9ww/README.md) 已验收。保留 27/28 和 21/21，待候选复核 |
-| 续跑与互换 | [历史矩阵](CHECKPOINT_MATRIX.md)、[串行](SERIAL_EXCHANGE.md)、[9uf](reports/9uf/README.md)、[9vu](reports/9vu/README.md)、[9abd](reports/9abd/README.md)、[MPI 文件](mpi/LEGACY_ENTRY.md) | W11、W13 完成。原版无完整多进程周期档。24 个单进程观察起点可读，待同版最终验收 |
-| 格式与下游 | [命令](DOWNSTREAM.md)、[368 段](reports/9gc/README.md)、[历史片段](reports/9abf/README.md)、[编辑后重启](reports/9abg/README.md) | [373263](reports/9abn/README.md) 同版复核 46 项和两路编辑返回通过 |
-| 串行、Rayon、MPI、混合和分布式 | [阶段作业表](reports/9ta/priorities.tsv) 及 [9ua](reports/9ua/README.md) | 待 P0–P11 同版验收和 [#101](https://github.com/LifeWorks/GROOVE/issues/101) |
-| 综合回归 | 9ta 的 555 项全部终止。9ua 已提交 538 项、20 个预期非零、56 项未运行，365153 归档 | 旧批次不代替最终候选 |
-| 实际模拟速度 | [9ua 反应点](reports/9ua/reactive/summary.tsv) 及 [刚体扩展](reports/9ua/rigid/summary.tsv) | [373255 同机串行实测](reports/9abm/README.md)，两项退化见下表 |
-| 构建、安装、用户文档和恢复 | [入口](README.md)、[并行](mpi/README.md)、[测试](TESTING.md)、[恢复](MAINTENANCE_RECOVERY.md) | 最终检查待执行 |
+| 输入、反应和调度 | [命令行、选项和样例](reports/9aax/README.md)，[条件及追加](reports/9xx/README.md)，[共享通道及基线](reports/9wh/README.md) | 支持声明顺序、首声明计数、多个条件、同产物、分次追加、改速和恢复，保留已停用规则所需历史。 |
+| 运动与几何 | [纤维](reports/9zp/README.md)、[平面与锚点](reports/9wz/README.md)、[膜簇](reports/9zy/README.md)、[隔室](reports/9yt/README.md) | 核对点和刚体的位移、姿态、跨面通道、同侧结合、成环和回退。对越墙或重叠的原版结果采用独立几何判定。 |
+| 结合、解离、状态与种群 | [R07 活性逆向](reports/9wy/README.md)、[多位点](reports/9aai/README.md)、[球面转换](reports/9aak/README.md)、[目标种群](reports/9zd/README.md) | 核对双向键、状态、标签、创建和销毁、速率与下一随机状态。#126 的原版计数按实际位点独立判定。 |
+| 原生续跑、C++ 存档 | [格式矩阵](CHECKPOINT_MATRIX.md)、[单档入口](reports/9wm/README.md)、[串行交换](SERIAL_EXCHANGE.md)、[MPI 入口](mpi/LEGACY_ENTRY.md) | 完整自包含档可由 `-r` 与对应随机状态恢复。缺少模型声明时须提供匹配输入。无完整全局状态的旧进程文件无法当作全局周期档。 |
+| 输出、下游工具及文件编辑 | [消费与拼接](DOWNSTREAM.md)、[原版旧片段](reports/9abf/README.md)、[373263、373265 同版读回](reports/9abn/README.md) | 46 项数据测试和两组编辑续跑通过。区分原版尾帧重复、XYZ 行数和 PSF 标题。保留原始文件。 |
+| 现有 MPI 模型与新增分布式功能 | [原版实时消息](reports/9lm/README.md)、[374213–374217 五组核对](reports/9abr/README.md)、[通信和布局](reports/9aca/README.md) | 确定性模式保持串行顺序。独立随机流仅在显式分布式模式使用。逐模型支持范围见 [MPI 指南](mpi/README.md)。 |
+
+[审计表](FEATURE_PARITY_AUDIT.md)列出每项 C++ 函数、Rust 路径、证据和判定。已确认的原版错误包括 #2 的跨层漏检、#7、#8 的输出问题、#126 的特定位点计数以及 #402 的自由粒子重叠。原始反例和独立依据保留在[问题台账](ISSUE_RESOLUTION_AUDIT.tsv)和[历史差异](FEATURE_PARITY_AUDIT.md#历史差异留档)。不要求错误轨迹逐字相同。未有完整参考的 #232 保持证据不足。
+
+## 最终回归如何判定
+
+- [373251 和 373252](reports/9va/inventory/receipts.tsv) 固定 21 项测试选择。373355 的 1,016 项和 373356 的 893 项均通过，二者有重叠。373645 验证离线串行构建，373466 和 373631 复核[安装包摘要](reports/9aca/selected/packages.sha256)。
+- [96 份原始输入](reports/9va/inputs.tsv)中，373644 运行 23 份主输入，原始粒子数、10 步、串行和四进程、第三步从两进程改变布局。373683 的 68 份次级输入有 55 份普通启动、5 份追加和 6 份显式配置通过两步检查。2 份被明确阻止。另有 5 份笔记本备份未单独运行，其中 4 份完全相同，1 份仅更改 `trajWrite`。共 89 份有成功执行记录，其中 `sample_inputs` 85 份、`run_code_tests` 4 份。短程执行不代表所有示例均跑完原始长时长。
+- [两份输入的阻因](reports/9aca/selected/secondary.tsv)分别为 clathrin 的 `parmsMacroRate.inp` 缺少本地 pip2 且补齐后同一产物的两个解离率 10.001708 与 11.018050 不相容（#529、#530），以及 gagLatticeRemodeling 的 `newRates.inp` 仅含改速指令，邻近的历史档缺字段（#459）。这两条均未计入成功。
+- 374164 使用 1、17、123、4096 四个种子，对 23 个主模型核对[第 97 步到 200 步](reports/9aca/selected/continuation.tsv)，92 条直接与续跑结果一致。374191 的下游读取覆盖 253,028 个原子。374193 的 368 个历史片段有 3,456 份相同文件。18 条历史摘要变化对应 #172 的 45 条接触权重。[10 个受影响案例](reports/9aca/selected/pivots.tsv)直接运行、读旧档、读新档到 400 步均一致。
+- #222 的未缓存原版高结合率运行超时。373327 按[独立参考](reports/9tr/README.md)核查 994 个积分值、3,720 次查询、224/224 帧，以及后续生成器状态。保留原始超时。
+- [594 项作业](reports/9va/receipts.tsv)全部终止。568 项退出 0，[26 项](reports/9va/nonzero.tsv)按预登记退出 1。保留[9 次单独初始失败](reports/9va/attempts/issues.tsv)、[18 项驱动版本](reports/9va/driver_corrections.tsv)以及各自原始结果。374184 的退出 101 来自测试夹具未随驱动准备齐全。补齐后 36 张表逐一匹配。
+- **374460 和 374461 两次严格检查均退出 1。** [944 张表](reports/9va/comparison.tsv)中 884 张字节相同，17 张按预先登记的列规则相同，35 个作业中的 43 张表发生变化。374477 逐一归因，[374486](reports/9acb/README.md) 从 Git 原件重新生成[43 条解释](reports/9va/differences.tsv)并逐字节匹配。变化分为输出调度及排序 19、时间原点 1、共享历史 4、同一步接触 2、过渡矩阵文件 14、分段速率历史 3。详见[逐组独立对照](reports/9va/README.md)。没有更改基准或阈值。
+
+## P0–P11 和 #101
+
+[阶段与作业对应表](reports/9va/priorities.tsv)含 359 项映射，详见[分阶段复核](reports/9aca/README.md)。P0–P1 见上方输入和构建。P2–P6 覆盖搜索、决策顺序、线程和 MPI 迁移。373483 的 25 组共 75 次运行组内摘要一致。373592 有 14 次跨线程数续跑，373675 复核 48 段链。373591 的 21 次混合续跑和 7 次返回纯 MPI 通过。374030 的固定四核三种布局共 9 次摘要一致。
+
+| 阶段 | 同版结论 |
+|---|---|
+| P7 | 373579 的模拟传输和 Open MPI 测试通过。1、2、4 进程共 42 条进程轮次，包含空分区、有向收发及消息排序。稀疏负载仍承担集体路由开销。 |
+| P8 | 373366 通过 75 项，按独立几何参考复核 93 条进程帧、15 张预设快照、29 条空分区记录、65 个唯一接触。373484 复核刚体区域。 |
+| P9 | 373604 检查 16 条轨迹的 528 帧。12 条多进程轨迹全部跨区成键、迁移及释放。所有者协调端点，随机流随编号、步和通道，常规步骤无需集中持有全图。 |
+| P10 | 373618 及 374483 逐步核对 395 个进程步、105 条集体通信记录、79 对文件，覆盖刚迁移的第 3 步、空分区和变进程数恢复。374480 旧参照失败保留，#572 复核 #396 的 7 行、144 字节历史差值。373499 使相关负载峰值与理想值之比从 4 降到 1。 |
+| P11 | 373566 的 7 项基础物理量通过。15 个协议原始结果为 [275/276](reports/9va/statistics.tsv)，扣除 14 个共用区间后为 261/262。技术判定见下。 |
+
+373590 的混合平面自由 R 区间为 [−0.084770368, 0.013702615]，未落在原 ±0.08 门槛内，保留 **27/28**。373734 独立样本为 [−0.015609208, 0.018580379]，**21/21**。按[预登记方法与逐种子复算](reports/9ww/README.md)核查了两种随机流、尺度、方向分量和续跑。支持科学验收的依据为独立复算与独立样本。原失败仍计入表中，没有追加种子或扩大容差。
 
 ## 串行实际模拟性能
 
@@ -35,8 +66,43 @@
 
 自由运动快 2.52 倍。后两组比 C++ 多耗时 26.6% 和 81.7%。相对 [373062 初测](reports/9abi/README.md) 的 Rust 墙钟时间分别下降 73.4% 和 37.3%，[373222](reports/9abk/README.md) 确认 25 份输出逐字节一致。原版与 Rust 的前两组计数分别为 101/101 和 21/21，端点和随机状态均一致。多位点为 2/11。独立 [373174](reports/9abl/README.md) 在第 2 步识别原版跨层漏检，`--serial-neighbors` 匹配 1,000/1,000 个计数帧及末态随机流，第 474 步一处帧最大坐标差为末位一单位。保留 [#2](https://github.com/LifeWorks/GROOVE/issues/2) 和默认完整搜索。两种轨迹工作量有别，单种子耗时不代表统计等价。
 
-多节点强弱扩展、布局、通信、等待和不均衡待 9va 终态。
+### 波动范围和并行测量
 
-## 限制、问题和交接
+三次计时的墙钟最小到最大值如下。完整循环时间、原始样本和编译产物摘要见[同机基准](reports/9abm/README.md)。
 
-保留 [原始差异索引](FEATURE_PARITY_AUDIT.md#历史差异留档)、[9wg](reports/9wg/README.md) 的 #456 和单档问题 [#457](https://github.com/LifeWorks/GROOVE/issues/457)。所有新 Issue 独立记录。#98、#102 留待交付后。候选提交、最终归档提交、GitHub 远端核对和 PBS 终态仍待填写。最终建议由候选实测结果决定。
+| 模型 | C++ 秒 | Rust 秒 |
+|---|---:|---:|
+| 自由状态切换 | 0.414344–0.414660 | 0.164192–0.164382 |
+| 可逆点结合 | 1.315489–1.315681 | 1.665803–1.665908 |
+| 多位点刚体 | 1.715887–1.716131 | 3.117336–3.117582 |
+
+P4 在 gpu015 的 64 个核上测得 65,536 粒子的[搜索加速](reports/9aca/selected/threads.tsv)为 3.669 倍，效率 5.73%，运动为 0.993 倍。高线程数对运动帮助有限。固定四核的 1×4、2×2、4×1 混合布局墙钟中位数分别为 1.29、1.28、1.19 秒。
+
+373564、373353、373527 用 n048、n049 两台 AMD EPYC 7662，四进程各机两个，每进程 1 或 2 线程。每组 36 次启动，记录 1、2、4 进程，每种重复 3 次。以下是四进程的步计时结果。强扩展加速以相同线程数的单进程为基线。弱扩展固定每进程负载。通信占比包括进程等待。不可直接与串行可执行文件总墙钟比较。
+
+| 模型 | 线程/进程 | 强扩展毫秒 | 加速比 | 强效率 | 弱效率 | 强通信占比 | 峰值/理想负载 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [自由](reports/9aca/selected/scaling.tsv) | 1 | 42.597 | 3.3393 | 83.48% | 86.76% | 14.75% | 1.0115 |
+| 自由 | 2 | 38.075 | 3.0681 | 76.70% | 83.40% | 20.69% | 1.0115 |
+| [刚体](reports/9va/rigid/summary.tsv) | 1 | 119.060 | 2.0517 | 51.29% | 67.09% | 79.139% | 1.2734 |
+| 刚体 | 2 | 92.929 | 1.7552 | 43.88% | 60.92% | 47.361% | 1.2734 |
+| [反应点](reports/9va/reactive/summary.tsv) | 1 | 325.967 | 2.4289 | 60.72% | 60.96% | 22.259% | 1.0430 |
+| 反应点 | 2 | 278.370 | 2.4553 | 61.38% | 59.98% | 24.180% | 1.0430 |
+
+刚体 4×1 范围 115.254–717.214 毫秒，等待占比 77.638%。保留全部重复与[核绑定](reports/9aca/selected/affinity.tsv)。小模型和强相关负载需按预期的算例、硬件选择运行方式。
+
+## GitHub、限制和交接
+
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md)覆盖初始 458 项和新增 113 项，560 项经逐项审查，11 项按原范围保留。GitHub CLI 已核实 571 项状态和 560 组标签与评论。已关闭 494 项，包括 309 项实现修复、185 项验证修复。77 项保持开放，包括 60 个上游缺陷、4 个验证问题、3 个计划项和 10 个证据不足或保留项。未发现未解决的关键 Rust 缺陷。#101 的[五项说明](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已回读。其关闭审批尚未完成，不计入已关闭数。
+
+- [构建和安装](README.md)、[模式及兼容性](COMPATIBILITY.md)、[串行档](SERIAL_EXCHANGE.md)、[并行](mpi/README.md)、[下游](DOWNSTREAM.md)、[测试复现](TESTING.md#frozen-7a1c86ea-candidate)、[恢复](MAINTENANCE_RECOVERY.md)均可从仓库直接进入。
+- 仅在 `rust-rewrite` 交付。保留独立 PBS 工作与历史日志。保留 #98、#102 和与原版无关的增强到重写之后。没有启动周期性综合回归。
+- 建议在决定是否替换默认版本前，按实际工作负载评估刚体和点结合耗时，并确认历史档所需的模型与随机状态是否齐备。保留 C++ 命令和回退路径。默认分支切换、合并和发布由维护者另行决定。
+
+用下列命令核实报告归档提交、远端分支及候选与归档的生产代码。最后一条命令在本次交付树上应无差异。
+
+```bash
+git log -1 --format='%H %s' -- rust/FINAL_ACCEPTANCE_REPORT.md
+git ls-remote origin refs/heads/rust-rewrite
+git diff --exit-code 7a1c86ea24b90a72f7442249af3c839e76d18c6e HEAD -- Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/rayon/src rust/mpi/src rust/mpi/build.rs rust/hybrid/src rust/mpi/Cargo.toml rust/mpi/Cargo.lock rust/rayon/Cargo.toml rust/rayon/Cargo.lock rust/hybrid/Cargo.toml rust/hybrid/Cargo.lock
+```

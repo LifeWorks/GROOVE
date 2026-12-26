@@ -8,6 +8,14 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+**Technical results, December 26.** The [candidate report](FINAL_ACCEPTANCE_REPORT.md)
+and [GitHub readback](ISSUE_RESOLUTION_AUDIT.md) record all five
+[distributed stages](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530).
+W15 has met the technical requirements. The issue is still open.
+W16 needs the final report archive and the remote hash check. Retain
+the original comparisons and all prior review attempts. No further
+simulation round is scheduled.
+
 **Candidate evidence on December 26.** [9va](reports/9va/README.md)
 accounts for 594 completed slots, 26 planned nonzero results, nine
 separate initial failures and 43 changes in 35 slots. The [Git-only
