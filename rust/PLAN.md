@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+The W17 [serial](reports/9zd/README.md), [owner](reports/9zf/README.md) and [module](reports/9zi/README.md) evidence closes #482 and #494–#499 on the branch. W06 has three original [working inputs](reports/9zj/README.md) rejected by Rust. Address #500–#502 from the 54-file archive. Retain actual site distance and the #80 contact criterion. The 29 remaining units include W06 and the full #101 gate.
+
 [W05](reports/9yt/README.md) passes both directions, 30 original pose frames, 27 generator checks and [three MPI segments](reports/9yu/README.md). Reopen R09a under W17 for #482 and #494. [368683](reports/9yw/README.md) runs all three original box inputs that Rust rejected. [368754](reports/9yx/README.md) covers independent free targets. Continue with pair creation and recovery.
 
 [W05 turnover](reports/9yi/README.md) now passes combined RX1 and TX1, [owner changes](reports/9yl/README.md) and [349 coupled tests](reports/9yp/README.md). Keep stable ID order after the [controlled replay](reports/9yo/README.md) and the original source-only error #483. Resolve the remaining general target #482 and [asymmetric passage #492](reports/9yq/README.md) before closing W05. The [issue ledger](ISSUE_RESOLUTION_AUDIT.md) includes 134 individual reviews and 103 confirmed closures.

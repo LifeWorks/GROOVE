@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 自由源和目标数验收，转入 W06
+
+从 `git log -1 --oneline` 和 [剩余工作](REMAINING_WORK.md) 继续。`932567bb` 归档 9yy–9zj，作业均已结束。`unzip -l rust/reports/9zj/reference.zip` 和 `cat rust/reports/9zj/scope.tsv` 可查看 W06 原版依据。单向结合、状态、非中心位点对应 #500–#502。审计到 #348，下一组 #347 起。保留 #101 和最终同版验收，沿用五队列现场选择及现有独立 PBS 修改。
+
 ## W05 关闭，R09a 按原版实例重开
 
 从 `rust-rewrite` 的 193e6d1e 和 [368754](reports/9yx/README.md) 继续 W17。从 `rust/reports/9yw/reference.zip` 读取 126 份原版文件，无需重复原版模拟。先看 `rust/src/reaction.rs` 的 `PairRules::compile` 和 `rust/src/turnover.rs` 的 `edit_points`。核对 `git log -4 --oneline`、`qstat -u fengs` 和 [Issue 表](ISSUE_RESOLUTION_AUDIT.tsv)，下一项 #363。

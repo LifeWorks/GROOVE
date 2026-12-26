@@ -1,18 +1,24 @@
 # 剩余交付工作
 
-本清单按 [功能对等性审计](FEATURE_PARITY_AUDIT.md) 在 2026-12-25 冻结。结论必须同时满足 [完成条件](DEFINITION_OF_DONE.md)。初始为 16 个工作包、48 单位，含 9 单位已知 D、33 单位功能查证和 6 单位正式验收与交付。W04、W01、W14、W08、W07、W10、W03、W05 已关闭。原有 R09a 因 368683 的直接反例重开为 W17，沿用原有 4 单位。当前剩余 9 包、33 单位。优先级 1 先解决实际失败和无法替代的入口，2 核实其他原版可用路径，3 冻结候选后执行。所有未关闭工作包均阻止交付。
+本清单按 [功能对等性审计](FEATURE_PARITY_AUDIT.md) 在 2026-12-25 冻结。结论必须同时满足 [完成条件](DEFINITION_OF_DONE.md)。初始为 16 个工作包、48 单位，含 9 单位已知 D、33 单位功能查证和 6 单位正式验收与交付。W04、W01、W14、W08、W07、W10、W03、W05 已关闭。原有 R09a 因 368683 的直接反例重开为 W17，沿用原有 4 单位。W17 经 9zd、9zf、9zi 关闭。当前剩余 8 包、29 单位。优先级 1 先解决实际失败和无法替代的入口，2 核实其他原版可用路径，3 冻结候选后执行。所有未关闭工作包均阻止交付。
 
 <!-- ISSUE-GATES-BEGIN -->
 ## GitHub 交付门槛
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 3 个开放交付门槛，另有 343 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 4 个开放交付门槛，另有 327 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
 
+- W06 [#500](https://github.com/LifeWorks/GROOVE/issues/500)、 [#501](https://github.com/LifeWorks/GROOVE/issues/501)、 [#502](https://github.com/LifeWorks/GROOVE/issues/502)
 - W15 [#101](https://github.com/LifeWorks/GROOVE/issues/101)
-- W17 [#482](https://github.com/LifeWorks/GROOVE/issues/482)、 [#494](https://github.com/LifeWorks/GROOVE/issues/494)
 
 <!-- ISSUE-GATES-END -->
 
 W05 的 #481 已闭环。[368053](reports/9yb/README.md) 是原版和旧拒绝，[368231](reports/9yh/README.md) 为两组各 11 帧。[368446](reports/9yo/README.md) 只变更临时副本访问顺序，复现全部位置、数量及 10 次随机流。保留正式版本的稳定编号。#483 的原版源单独声明时错误增加粒子，Rust 每步满足目标守恒式。[368255](reports/9yi/README.md) 的 20 个切点、[368349](reports/9yl/README.md) 的 6 段 236 条记录、[368372](reports/9ym/README.md) 的 74 项和 [368454](reports/9yp/README.md) 的 349 项通过。#482 尚须核实无隔室原版目标语义。#492 对应 `TransmissionRxn` 和 `check_compartment_reaction` 的独立端点，[368470](reports/9yq/README.md) 原版可执行，Rust 拒绝。需恢复两侧的位点、移动率、方向、行数和续跑，旧同宽格式必须保持可用。两项最初在 W05 查证。异构模板在 9yt、9yu 和 9yv 通过，无隔室目标移入 W17。
+
+## W17 结论和 W06 当前缺口
+
+[368953](reports/9zd/README.md) 对照 [368683](reports/9yw/README.md) 的七条轨迹，原版和 Rust 的 71 帧数量、逐行位置及 64 个后续随机状态完全相同。[369014](reports/9zf/README.md) 的四个模型通过 16 个确定性文件比较、12 段分布式续跑对照和 337 条记录。#482、#494–#498 已在分支修复并关闭。#499 为条件反应旧断言，[369077](reports/9zi/README.md) 已通过 987 项。保留 9yy、9yz、9za、9zc、9ze、9zg 原始失败。W17 关闭。
+
+[369113](reports/9zj/README.md) 确认 W06 三个原版可达缺口。分别处理无反向表的成键、仅选 P 状态的成键和中心偏移 0.25 nm 的接触。按原存档逐帧核对位置、计数、活动随机流和原生及旧档恢复。保留 #80 判据。R01c 仍计 2 单位。
 
 ## 冻结清单
 
