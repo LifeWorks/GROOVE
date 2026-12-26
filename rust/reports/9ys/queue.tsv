@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+368587	coupled	capybara	rust/pbs/parity_focus.pbs	REVISION=c3ffce5e4b758763d4acf2a24b471d11d6e8d8f0,FOCUS=coupled,MODULE=1
+368592	data	zeke	rust/pbs/parity_focus.pbs	REVISION=c3ffce5e4b758763d4acf2a24b471d11d6e8d8f0,FOCUS=data,MODULE=1

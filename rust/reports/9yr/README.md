@@ -1,0 +1,3 @@
+# Directional site and restart regression
+
+[368574](368574.log.txt) at [c3ffce5e](queue.tsv) passed the new [asymmetric passage case](../../tests/coupled/transit.rs). The exterior trial uses x and D=13. The interior trial uses y at index 1 and D=5. The body count stays at two while the XYZ width changes from five to six and back. All ten cuts preserve TX1 names in both directions and current site counts. Native and paired continuations reproduce snapshots. Standalone import reproduces sides and generator state. Invalid forward and reverse site names and a wrong live height are rejected. See [9yt](../9yt/README.md) for the original files.

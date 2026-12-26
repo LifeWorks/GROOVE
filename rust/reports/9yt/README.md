@@ -1,0 +1,3 @@
+# Fresh and imported asymmetric trajectories
+
+[368598](368598.log.txt) at [4ba2c371](queue.tsv) used the untouched [9yq archive](../9yq/reference.zip). The [reader](../../pbs/transfer_direction.py) checks exact species columns, time, declared XYZ widths, site records, label order and generator bytes. The [30 rows](direction.tsv) cover 11 fresh frames, 10 from the original step-1 paired cut, and 9 from the step-2 standalone cut. All positions and counts as printed agree, as do all 27 post-cut generator states. The input contains both directions and two distinct site indices and mobilities (#492).

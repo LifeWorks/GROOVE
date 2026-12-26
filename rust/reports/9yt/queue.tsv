@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368598	direction	capybara	rust/pbs/transfer_direction.pbs	REVISION=4ba2c3716ad7e2693462e9397cd73e8a96baad2c

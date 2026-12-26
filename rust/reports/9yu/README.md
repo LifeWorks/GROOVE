@@ -1,0 +1,3 @@
+# Passage across layouts with unequal site counts
+
+[368611](368611.log.txt) at [acb2c2bf](queue.tsv) passed all [three segments](combined.tsv) of the [domain test](../../pbs/domain_turnover.py) with `SHAPE=1`. A passage descriptor keeps the old five fields for equal widths. Distinct widths use `exterior:interior:exterior_sites:interior_sites:enter:exit`. The merger switches the expected width only for a declared direction and a free body. It processed 46 records with the restart frame repeated. Six crossings on one owner equal three on four owners before step 4 and three more on two owners with two workers each. All sampled poses, counts and changes agree (#492).

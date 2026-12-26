@@ -2265,9 +2265,13 @@ template second. Specify exactly one of `outsideCompartment = true`
 or `insideCompartment = true` on each template. Declaration order
 does not determine the side. Each reversible transfer connects an
 exterior template on the left to an interior template on the right.
-The two forms must have matching rigid geometry and mobility. A
-template may belong to only one such pair or stay on its side as a
-resident. Transfer rules can appear anywhere in the reaction block.
+The two templates can have different site names, lengths, masses
+and mobilities. For example, `A(x) + compartment() <-> B(y) + compartment()`
+can connect a single site x to the second site on B. Each direction uses
+the source site and its template's mobility. After passage the particle
+takes the destination geometry and free sites. See the [original cuts](reports/9yt/README.md)
+and [MPI trajectory](reports/9yu/README.md). A template may belong to
+only one such pair or stay on its side as a resident. Transfer rules can appear anywhere in the reaction block.
 The [six-type input](tests/fixtures/compartment/partners/model.inp)
 uses A and B at x, C and D at q and resident partners I and O. It
 binds BI inside and AO outside. For fresh inputs with residents use
