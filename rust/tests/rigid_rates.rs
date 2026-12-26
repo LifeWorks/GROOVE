@@ -2354,11 +2354,55 @@ fn fixed_two_site_archives_preserve_symmetry_cluster_mode_and_unused_types() {
             let archived = out.join("restart.dat");
             let rng = out.join("rng_state");
             let mut loaded = Simulation::import_cpp_with_rng(&model, &archived, &rng).unwrap();
-            assert_eq!(loaded.snapshot(), direct.snapshot());
+            let native = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+            let reference = direct.snapshot();
+            assert_eq!(native.snapshot(), reference);
+            let serial = loaded.snapshot();
+            let mut a = reference.lines();
+            let mut b = serial.lines();
+            // The checksum covers the payload, including any reconstructed offsets.
+            assert_eq!(
+                a.next().unwrap().rsplit_once(' ').unwrap().0,
+                b.next().unwrap().rsplit_once(' ').unwrap().0
+            );
+            assert_eq!(a.next(), b.next());
+            assert_eq!(a.next(), b.next());
+            for _ in 0..2 {
+                let left: Vec<_> = a.next().unwrap().split_whitespace().collect();
+                let right: Vec<_> = b.next().unwrap().split_whitespace().collect();
+                assert_eq!(left[..5], right[..5]);
+                assert_eq!(left[11..], right[11..]);
+                for j in 5..11 {
+                    let center: f64 = left[2 + (j - 5) % 3].parse().unwrap();
+                    let offset: f64 = left[j].parse().unwrap();
+                    let absolute: f64 = format!("{:.20}", center + offset).parse().unwrap();
+                    assert_eq!(
+                        absolute - center,
+                        right[j].parse::<f64>().unwrap(),
+                        "{name} {step} {j}"
+                    );
+                }
+            }
+            assert!(a.eq(b));
             let mut next = direct.clone();
-            next.step().unwrap();
-            loaded.step().unwrap();
-            assert_eq!(next.snapshot(), loaded.snapshot());
+            let expected = out.join("from-native");
+            let resumed = out.join("from-text");
+            next.run_to_with_cpp(step + 1, &expected).unwrap();
+            loaded.run_to_with_cpp(step + 1, &resumed).unwrap();
+            for file in [
+                "copy_numbers_time.dat",
+                "trajectory.xyz",
+                "final_coords.xyz",
+                "rng_state",
+                "event_counters_time.dat",
+            ] {
+                assert!(
+                    fs::read(expected.join(file)).unwrap() == fs::read(resumed.join(file)).unwrap(),
+                    "{name} {step} {file}"
+                );
+            }
+            let recovered = Simulation::restore(&model, resumed.join("restart.rsdat")).unwrap();
+            assert_eq!(recovered.snapshot(), loaded.snapshot());
             let text = fs::read_to_string(&archived).unwrap();
             assert!(text.contains(key));
             fs::write(&archived, text.replacen(key, wrong, 1)).unwrap();
