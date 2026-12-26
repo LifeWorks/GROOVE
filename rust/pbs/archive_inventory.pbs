@@ -24,9 +24,11 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests} \
     ':(glob)sample_inputs/**/*.mol' ':(glob)sample_inputs/**/*.inp' |tar -xf - -C "$run/source"
 git archive "$driver" rust/pbs/archive_inventory.{pbs,py} |tar -xf - -C "$run/source"
 cd "$run/source"
-cargo build --locked --offline --bin nerdss-rs
-python3 -B rust/pbs/archive_inventory.py "$run" "$run/cargo/debug/nerdss-rs"
-if [[ ${VERIFY:-0} == 1 ]]; then
+if [[ ${VERIFY:-0} != 2 ]]; then
+    cargo build --locked --offline --bin nerdss-rs
+    python3 -B rust/pbs/archive_inventory.py "$run" "$run/cargo/debug/nerdss-rs"
+fi
+if [[ ${VERIFY:-0} == 1 || ${VERIFY:-0} == 2 ]]; then
     cargo test --locked --offline --test standalone
     cargo clippy --locked --offline --lib --bins --test standalone --test surface_add -- -D warnings
 fi

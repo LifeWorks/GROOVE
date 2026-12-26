@@ -425,11 +425,15 @@ fn population<'a>(rows: &mut Rows<'a>, expected: usize) -> Result<Rule<'a>> {
 
 // Each TX1 pair records the selected sites and radius. The legacy
 // transfer lists enumerate *all* sites and cannot identify the active site.
-fn transfer(rows: &mut Rows<'_>, types: &[Template<'_>], tx: &[&str]) -> Result<(usize, String)> {
+fn transfer(
+    rows: &mut Rows<'_>,
+    types: &[Template<'_>],
+    tx: &[&str; 6],
+) -> Result<(usize, String)> {
     let mut sides = Vec::new();
     let mut coefficients = Vec::new();
     let mut first = 0;
-    for (i, direction) in tx.chunks_exact(3).enumerate() {
+    for (i, direction) in tx.as_chunks::<3>().0.iter().enumerate() {
         let [absolute, _] = rows.fields()?;
         if i == 0 {
             first = index(absolute)?;
@@ -511,7 +515,7 @@ fn declarations(mut rows: Rows<'_>, types: &[Template<'_>], tx: &[&str]) -> Resu
         rules.push(population(&mut rows, i)?);
     }
     let mut ordered = Vec::new();
-    for pair in tx.chunks_exact(6) {
+    for pair in tx.as_chunks::<6>().0 {
         ordered.push(transfer(&mut rows, types, pair)?);
     }
     rows.finish()?;
