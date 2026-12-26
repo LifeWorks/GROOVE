@@ -62,13 +62,7 @@ impl Model {
         }
         if !self.uses_assembly()
             && self.records_transitions()
-            && (self.serial_bodies()
-                || self.implicit.is_some()
-                || self
-                    .rules
-                    .pair
-                    .as_ref()
-                    .is_some_and(|p| !p.population.deaths.is_empty()))
+            && (self.serial_bodies() || self.implicit.is_some())
         {
             return Err("these transition tables require a native restart".into());
         }
@@ -924,7 +918,12 @@ impl<'a> Simulation<'a> {
             }
             pools.push(slots);
             if let Some(table) = &mut transitions.0[i] {
-                assembly::read_table(&mut templates, table, model.dt, counts[i + 1], population)?;
+                assembly::read_table(&mut templates, table, model.dt)?;
+                // Pair histories can include members retired before this cut.
+                // Validate them after restoring the original ID domain.
+                if model.rules.pair.is_none() {
+                    table.check_serial_history(counts[i + 1] as u64, population as u64)?;
+                }
             }
         }
         if templates.0.any(|s| !s.trim().is_empty()) {

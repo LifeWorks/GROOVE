@@ -356,39 +356,45 @@ impl Model {
     }
 }
 
-pub(super) fn read_table(
-    rows: &mut Rows<'_>,
-    table: &mut Table,
-    dt: f64,
-    copies: usize,
-    population: usize,
-) -> Result<()> {
-    let limit = table.last.saturating_mul(population as u64);
-    for (size, times) in table.lifetimes.iter_mut().enumerate() {
+pub(super) fn read_table(rows: &mut Rows<'_>, table: &mut Table, dt: f64) -> Result<()> {
+    for times in &mut table.lifetimes {
         let values = rows.list()?;
-        if values.len() as u64 > limit || (size >= copies && !values.is_empty()) {
-            return Err("unreachable assembly lifetime count".into());
-        }
         for value in values {
             times.push(Table::serial_steps(finite(value)?, dt, table.last)?);
         }
     }
     rows.expect("")?;
-    for (to, row) in table.matrix.iter_mut().enumerate() {
+    for row in &mut table.matrix {
         let mut values = rows.row()?.split_whitespace();
-        for (from, cell) in row.iter_mut().enumerate() {
+        for cell in row {
             *cell = index(values.next().ok_or("short assembly transition row")?)? as u64;
-            if *cell > limit.saturating_mul(3).min(i64::MAX as u64)
-                || (*cell != 0 && to.max(from) >= copies)
-            {
-                return Err("unreachable assembly transition count".into());
-            }
         }
         if values.next().is_some() {
             return Err("long assembly transition row".into());
         }
     }
     rows.expect("")
+}
+
+impl Table {
+    pub(super) fn check_serial_history(&self, copies: u64, issued: u64) -> Result<()> {
+        let limit = self.last.saturating_mul(issued);
+        for (size, times) in self.lifetimes.iter().enumerate() {
+            if times.len() as u64 > limit || (size as u64 >= copies && !times.is_empty()) {
+                return Err("unreachable assembly lifetime count".into());
+            }
+        }
+        for (to, row) in self.matrix.iter().enumerate() {
+            for (from, &cell) in row.iter().enumerate() {
+                if cell > limit.saturating_mul(3).min(i64::MAX as u64)
+                    || (cell != 0 && to.max(from) as u64 >= copies)
+                {
+                    return Err("unreachable assembly transition count".into());
+                }
+            }
+        }
+        Ok(())
+    }
 }
 
 fn template(
@@ -516,7 +522,8 @@ fn template(
             return Err("C++ assembly sampling list".into());
         }
         if let Some(table) = &mut transitions.0[kind] {
-            read_table(&mut rows, table, model.dt, t.copies, table.clocks.len())?;
+            read_table(&mut rows, table, model.dt)?;
+            table.check_serial_history(t.copies as u64, table.clocks.len() as u64)?;
         }
         start = end;
     }

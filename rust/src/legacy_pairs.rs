@@ -1363,6 +1363,28 @@ pub(super) fn import<'a>(
         }
     }
     sim.validate_pairs()?;
+    // A recorded join or split can outlive the last particle of its
+    // type. Bound the prior population by the original inventory plus
+    // IDs issued for births. Only a product type can use those extra IDs.
+    if model.point_transitions() {
+        let initial: u64 = model.templates.iter().map(|t| t.copies as u64).sum();
+        let births = sim.next_id.saturating_sub(initial);
+        for (kind, entry) in sim.sites.transitions.0.iter().enumerate() {
+            if let Some(table) = entry {
+                let copies = if rules.population.deaths.iter().any(|(p, _)| p.kind == kind) {
+                    model.templates[kind].copies as u64
+                        + if rules.population.can_create(kind) {
+                            births
+                        } else {
+                            0
+                        }
+                } else {
+                    counts[kind] as u64
+                };
+                table.check_serial_history(copies.min(2), sim.next_id)?;
+            }
+        }
+    }
     Ok(sim)
 }
 

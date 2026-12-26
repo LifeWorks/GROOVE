@@ -1211,3 +1211,60 @@ fn released_monomer_counts_towards_the_free_source_target() {
     assert_eq!(s.population(), 2);
     assert_eq!(s.snapshot(), back.snapshot());
 }
+
+#[test]
+fn recorded_pair_history_outlives_the_last_released_partner() {
+    let dir = case("bound_parent");
+    let text = fs::read_to_string(dir.input()).unwrap();
+    let prefix = text.split_once("    A(a!*)").unwrap().0;
+    fs::write(dir.input(), format!("{prefix}    coupledRxnLabel = gone\n    kcat = 1e9\n    R(r) -> NULL\n    rate = 0\n    rxnLabel = gone\nend reactions\n")).unwrap();
+    let file = dir.0.join("R.mol");
+    let mut template = fs::read_to_string(&file).unwrap();
+    template.push_str("\ncountTransition=true\ntransitionMatrixSize=4\n");
+    fs::write(file, template).unwrap();
+    let model = Model::load(dir.input()).unwrap();
+    let mut direct =
+        Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
+            .unwrap();
+    for step in 0..=2 {
+        let out = dir.0.join(format!("cut{step}"));
+        direct.run_to_with_cpp(step, &out).unwrap();
+        assert_eq!(direct.links().count(), usize::from(step == 1));
+        assert_eq!(direct.population(), if step == 2 { 1 } else { 2 });
+        let expected = direct.snapshot();
+        for path in [out.join("restart.dat"), strip_rx1(&out)] {
+            let mut recovered =
+                Simulation::import_cpp_with_rng(&model, path, out.join("rng_state")).unwrap();
+            assert_eq!(recovered.snapshot(), expected);
+            let mut tail = direct.clone();
+            recovered.step().unwrap();
+            tail.step().unwrap();
+            assert_eq!(tail.snapshot(), recovered.snapshot());
+        }
+    }
+    let cut = dir.0.join("cut2");
+    let text = fs::read_to_string(cut.join("restart.dat")).unwrap();
+    let r = text
+        .split_once("\n1 R\n")
+        .unwrap()
+        .1
+        .split_once("\n2 RNA\n")
+        .unwrap()
+        .0;
+    let (times, matrix) = r.rsplit_once("\n\n ").unwrap();
+    assert!(!times.ends_with("\n0\n0\n0\n0"));
+    assert_ne!(matrix.split_whitespace().next(), Some("0"));
+    for cell in ["99999 0 0 0", "0 1 0 0"] {
+        let (_, rest) = matrix.split_once('\n').unwrap();
+        let bad = text.replace(r, &format!("{times}\n\n {cell}\n{rest}"));
+        fs::write(cut.join("bad.dat"), bad).unwrap();
+        let error =
+            Simulation::import_cpp_with_rng(&model, cut.join("bad.dat"), cut.join("rng_state"))
+                .err()
+                .unwrap();
+        assert!(
+            error.contains("unreachable assembly transition count"),
+            "{error}"
+        );
+    }
+}
