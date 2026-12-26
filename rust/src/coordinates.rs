@@ -69,7 +69,9 @@ impl<'a> Simulation<'a> {
                 }
                 // The serial initializer translates an already randomized body.
                 if model.initial_rod_carrier()
-                    || (model.serial_neighbors && model.state_plane() && x.kind >= 3)
+                    || (model.serial_neighbors
+                        && model.state_plane()
+                        && model.templates[x.kind].sites.len() == 2)
                 {
                     crate::angles::rod::translate(x, center);
                 } else if (model.independent_plane()

@@ -1323,9 +1323,6 @@ impl Assembly {
             || m.d != [m.d[0], m.d[0], 0.]
             || m.dr != [0.; 3]
             || m.mass <= 0.
-            || reference.d != [reference.d[0]; 3]
-            || reference.d[0] < m.d[0]
-            || (m.implicit && reference.d[0] == m.d[0])
             || leg <= 0.
             || rods.clone().any(|kind| {
                 let t = &templates[kind];
@@ -1375,13 +1372,15 @@ impl Assembly {
                 } else {
                     leg
                 };
-                if length <= 0. || offset(0) != [0., 0., -length] {
+                if length <= 0.
+                    || offset(0) != [0., 0., -length]
+                    || (independent
+                        && templates[x].sites[1 - p.sites[0]].offset != [0., 0., length])
+                {
                     return Err("expected a downward rod attachment".into());
                 }
-            } else {
-                if offset(0) != [0., 0., leg] || offset(1) != [0., 0., leg] {
-                    return Err("expected opposed soluble and surface sites on equal rods".into());
-                }
+            } else if offset(0) != [0., 0., leg] || offset(1) != [0., 0., leg] {
+                return Err("expected opposed soluble and surface sites on equal rods".into());
             }
         }
         if rods.clone().any(|k| !attachments[k]) {

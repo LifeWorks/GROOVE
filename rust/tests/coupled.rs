@@ -2620,6 +2620,45 @@ mod localization {
         }
     }
     #[test]
+    fn independent_rods_share_lipids_but_have_their_own_motion() {
+        let tmp = Temp::case(template("implicit"));
+        let file = Path::new(BASE).join("implicit-capture.inp");
+        let source = fs::read_to_string(file).unwrap();
+        let (head, contacts) = source.split_once("### A+B").unwrap();
+        let (_, captures) = contacts.split_once("### A+M").unwrap();
+        fs::write(tmp.input(), format!("{head}\n{captures}")).unwrap();
+        fs::copy(
+            "../sample_inputs/VALIDATE_SUITE/implicit_lipid/B.mol",
+            tmp.0.join("B.mol"),
+        )
+        .unwrap();
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let input = tmp.0.join("coords");
+        let source = fs::read_to_string(Path::new(BASE).join("implicit-capture.txt")).unwrap();
+        fs::write(
+            &input,
+            source.replace("  50.000   0.000", "  50.000-374.972"),
+        )
+        .unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, input).unwrap();
+        let out = tmp.0.join("capture");
+        sim.run_to_with_cpp(1, &out).unwrap();
+        let table = fs::read_to_string(out.join("copy_numbers_time.dat")).unwrap();
+        assert!(table
+            .lines()
+            .last()
+            .unwrap()
+            .ends_with(",11898,1,0,1,0,1,1"));
+        let mut again = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        sim.step().unwrap();
+        again.step().unwrap();
+        assert_eq!(sim.snapshot(), again.snapshot());
+    }
+
+    #[test]
     fn one_rod_attaches_without_a_soluble_pair() {
         let tmp = Temp::case(template("fast"));
         let source = Path::new(BASE).join("fast-memcycle.inp");
