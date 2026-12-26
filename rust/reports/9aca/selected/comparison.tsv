@@ -1,0 +1,4 @@
+case	file	rust_lines	cpp_lines	duplicate_rows	identical_before_repeat
+box	transition_matrix_time.dat	159	212	53	1
+box	copy_numbers_time.dat	12	13	1	1
+box	trajectory.xyz	286	312	26	1

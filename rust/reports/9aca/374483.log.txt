@@ -1,0 +1,24 @@
+Review 6ac9aae2a91a12fe9a4d4fd7c4c0a203faf171a4
+n049
+Python 3.9.25
+33 extracted tables match 9va
+P0 passed 23 primary inputs, 66 valid secondary runs, 92 returns and 368 downstream segments
+P1-P6 packages, complete worker schedules, ownership and hybrid records checked
+P7-P10 sparse routing, 65 unique contacts, 12 complete cross-owner cycles and balanced loads checked
+P11 original 27/28, independent 21/21 and physics 7/7 unchanged
+P10 21 rank totals agree with 349397 and the exact 349502 byte changes from the old control
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+P10 21 rank totals agree with 349397 and the exact 349502 byte changes from the old control
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+36 MPI launches with distinct assigned cores within each launch
+Free-motion strong and weak timing retained across 36 launches
+33 extracted tables match 9va
+P0 passed 23 primary inputs, 66 valid secondary runs, 92 returns and 368 downstream segments
+P1-P6 packages, complete worker schedules, ownership and hybrid records checked
+P7-P10 sparse routing, 65 unique contacts, 12 complete cross-owner cycles and balanced loads checked
+P11 original 27/28, independent 21/21 and physics 7/7 unchanged
+P10 21 rank totals agree with 349397 and the exact 349502 byte changes from the old control
+P10 verified 42 neighbor rounds, 395 rank steps, 105 collective summaries and 79 file pairs
+36 MPI launches with distinct assigned cores within each launch
+Free-motion strong and weak timing retained across 36 launches
+exit=0

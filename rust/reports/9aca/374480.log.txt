@@ -1,0 +1,21 @@
+Review 1d8f40fcd3ff386fb91f0ceb96112b645fffa46d
+n049
+Python 3.9.25
+33 extracted tables match 9va
+P0 passed 23 primary inputs, 66 valid secondary runs, 92 returns and 368 downstream segments
+P1-P6 packages, complete worker schedules, ownership and hybrid records checked
+P7-P10 sparse routing, 65 unique contacts, 12 complete cross-owner cycles and balanced loads checked
+P11 original 27/28, independent 21/21 and physics 7/7 unchanged
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374480.bcm11/source/rust/reports/9cv/exchange.py", line 96, in <module>
+    assert all(t[k] == baseline[k] for k in t if not k.endswith("_ns"))
+AssertionError
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374480.bcm11/source/rust/reports/9aca/verify.py", line 146, in <module>
+    main(Path(sys.argv[1]), Path(sys.argv[2]))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374480.bcm11/source/rust/reports/9aca/verify.py", line 133, in main
+    subprocess.run([*args, "--capture", str(pbs)], check=True)
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/bin/python3', '-B', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374480.bcm11/source/rust/reports/9cv/exchange.py', '--report', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374480.bcm11/selected', '--capture', '/data/fengs/workspace/BioJazz/GROOVE/target/pbs']' returned non-zero exit status 1.
+exit=1
