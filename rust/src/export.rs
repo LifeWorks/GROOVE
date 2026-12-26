@@ -54,14 +54,10 @@ impl Simulation<'_> {
                     "C++ export requires supported point rules and single-character states".into(),
                 );
             }
-            if self.associations.since != 0
-                || self.population() == 0
-                || self.associations.total > i32::MAX as u64
-            {
-                return Err(
-                    "C++ export requires live particles and complete serial association counters"
-                        .into(),
-                );
+            // A free sink can exhaust the pair population. RX1 still
+            // carries the next identity on a later export of that cut.
+            if self.associations.since != 0 || self.associations.total > i32::MAX as u64 {
+                return Err("C++ export requires complete serial association counters".into());
             }
             self.check_serial_tables()?;
             return self.validate_pairs();

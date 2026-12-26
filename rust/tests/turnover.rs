@@ -1268,3 +1268,48 @@ fn recorded_pair_history_outlives_the_last_released_partner() {
         );
     }
 }
+
+#[test]
+fn depleted_pair_cuts_can_be_exported_again() {
+    let d = box_population(
+        "    A(a) -> NULL\n    rate = 1e12\n    R(r) -> NULL\n    rate = 1e12",
+        true,
+    );
+    let model = Model::load(d.input()).unwrap();
+    let mut direct = Simulation::new(&model, 1).unwrap();
+    let cut = d.0.join("cut");
+    direct.run_to_with_cpp(1, &cut).unwrap();
+    assert_eq!(direct.population(), 0);
+    let native = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+    let tagged =
+        Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+            .unwrap();
+    let reference = d.0.join("reference");
+    let start = direct.snapshot();
+    direct.run_to(3, &reference).unwrap();
+    for (name, mut sim) in [("native", native), ("tagged", tagged)] {
+        assert_eq!(sim.snapshot(), start);
+        let path = d.0.join(name);
+        sim.run_to_with_cpp(3, &path).unwrap();
+        assert_eq!(direct.snapshot(), sim.snapshot());
+        for file in [
+            "copy_numbers_time.dat",
+            "rng_state",
+            "final_coords.xyz",
+            "restart.rsdat",
+        ] {
+            assert_eq!(
+                fs::read(reference.join(file)).unwrap(),
+                fs::read(path.join(file)).unwrap(),
+                "{name} {file}"
+            );
+        }
+        let again = Simulation::import_cpp_with_rng(
+            &model,
+            path.join("restart.dat"),
+            path.join("rng_state"),
+        )
+        .unwrap();
+        assert_eq!(again.snapshot(), direct.snapshot());
+    }
+}

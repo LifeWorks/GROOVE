@@ -84,4 +84,15 @@ with (root / "empty.tsv").open("w") as out:
         opts = ["-f", "model.inp", "--import-cpp", cut / "restart1.dat", "--cpp-rng", cut / "rng_state1"]
         for export in (False, True):
             attempt(label + ("_export" if export else "_native"), opts, 1, export)
+    back = d / "back"
+    back.mkdir()
+    for name, suffix in [("restart", ".dat"), ("rng_state", "")]:
+        shutil.copy(d / "full/RESTARTS" / (name + "1" + suffix), back / (name + suffix))
+    rc = run(back, "cpp", [cpp, "-r", "restart.dat", "-s", "1"])
+    result = back / "DATA"
+    checks = [not rc and rows(result) == (hdr, data[1:]),
+              not rc and (result / "final_coords.xyz").read_bytes() == (original / "DATA/final_coords.xyz").read_bytes(),
+              not rc and (result / "rng_state").read_bytes() == (original / "DATA/rng_state").read_bytes()]
+    table.writerow(["back", 1, rc] + [int(i) for i in checks] + ["-", "-"])
+    passes.append(all(checks))
 assert all(passes)
