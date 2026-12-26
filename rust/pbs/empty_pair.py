@@ -1,6 +1,7 @@
 """Repeat a serial export after the two point sinks exhaust all live slots."""
 import csv
 import os
+from decimal import Decimal
 from pathlib import Path
 import shutil
 from transfer_site import root, run, rust, cpp
@@ -51,7 +52,9 @@ def rows(path):
 
 
 hdr, data = rows(original / "DATA")
-assert len(data) == 12 and all(all(int(i) == 0 for i in row[1:]) for row in data[1:])
+assert [Decimal(row[0]) for row in data] == [Decimal(k) / 1000000 for k in range(11)]
+assert data[0][1:] == ["1", "1", "0"]
+assert all(row[1:] == ["0", "0", "0"] for row in data[1:])
 passes = []
 with (root / "empty.tsv").open("w") as out:
     table = csv.writer(out, delimiter="\t", lineterminator="\n")
