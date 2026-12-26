@@ -172,7 +172,13 @@ end reactions
 Use `C.mol` with a centered site s and state list `s~U~P`. For this
 order, the return observable starts at three because it produces the
 first listed state. A shared name uses the first declaration's initial
-count. To change the contact rate later, copy just the reaction
+count. You can also add just a free return to already declared points
+in a separate file, then set its rate in a later file. When its label
+was first declared by a contact, its initial count stays zero. With a
+separate label for the return to the first state, the initial count is
+the number of copies. See [the two schedules](reports/9wh/README.md).
+
+To change the contact rate later, copy just the reaction
 expression and `onRate3Dka` into a separate reactions block. Soluble
 three-dimensional pairs can also use `onRate3Dmacro`. Each explicit
 arrow has its own rate. Verify [both directions](reports/9td/README.md)

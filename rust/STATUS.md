@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 12 月 25 日 18:13 CST　W04 已关闭
+
+[365772](reports/9wh/README.md) 在 capybara 通过定向及 52 项 gui_pairs。共享 touch 从 0 到 1，独立 back 从 1 到 2。#455、#456 的判定随测试归档，9wg 仍保留。下一项 W01。
+
 ## 12 月 25 日 18:10 CST　确认首轮范围
 
 [功能审计](FEATURE_PARITY_AUDIT.md) 按 92 项能力对应 36 组源文件、下游及 P0–P11。

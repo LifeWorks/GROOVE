@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 12 月 25 日 18:13 CST　W04 已关闭
+
+[9wh](reports/9wh/README.md) 已归档。`68a8b430` 的 365772 已完成。转入 [W01](REMAINING_WORK.md) 和 #457，对照 `EXEs/nerdss.cpp`、`src/io/read_restart.cpp` 与 `rust/src/cli.rs` 的单档入口。以下较早记录按日期保留。
+
 ## 当前恢复入口（12 月 25 日 18:10 CST）
 
 源代码截点 `a50688d8` 的首轮审计已完成。按 [清单](REMAINING_WORK.md)

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+365772	resident_free	capybara	rust/pbs/parity_focus.pbs	REVISION=68a8b4300b8cfa96b1496e1d8ea7df73356bd5a3,FOCUS=gui_pairs,CASE=add_free_recovery_by_itself_then_edit_the_rate_on_resident_points,MODULE=1

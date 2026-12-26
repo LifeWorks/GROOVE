@@ -1,0 +1,82 @@
+Testing 68a8b4300b8cfa96b1496e1d8ea7df73356bd5a3 target=gui_pairs case=add_free_recovery_by_itself_then_edit_the_rate_on_resident_points module=1
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/365772.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.07s
+     Running tests/gui_pairs.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/365772.bcm11/cargo/debug/build/nerdss-rs/97c68ad5cebf6452/out/gui_pairs-97c68ad5cebf6452)
+
+running 1 test
+test add_free_recovery_by_itself_then_edit_the_rate_on_resident_points ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 0.25s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/gui_pairs.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/365772.bcm11/cargo/debug/build/nerdss-rs/97c68ad5cebf6452/out/gui_pairs-97c68ad5cebf6452)
+
+running 52 tests
+test a_rotating_pair_keeps_clocks_through_a_rate_change_and_release ... ok
+test a_planar_contact_and_a_mixed_rule_choose_the_dimension_of_the_actual_bond ... ok
+test added_templates_and_disabled_contact_directions_compose_in_native_restarts ... ok
+test add_free_recovery_by_itself_then_edit_the_rate_on_resident_points ... ok
+test additional_points_inherit_or_replace_the_transition_interval ... ok
+test binding_after_a_conversion_uses_separate_product_and_reverse_ids ... ok
+test all_dimer_classes_keep_cumulative_counts_after_release_and_across_both_writers ... ok
+test contact_changes_preserve_the_participants_and_select_a_single_site ... ok
+test contact_changes_state_without_adding_bonds_and_recovers_between_directions ... ok
+test contact_addition_decodes_the_parent_before_adding_labels_and_clocks ... ok
+test contact_only_edits_distinguish_multiple_writers_with_the_same_species_count ... ok
+test contact_switches_conserve_mass_center_with_unequal_mobilities ... ok
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 1, 2 particles, output selected
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 1, 2 particles, output selected
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 1, 2 particles, output selected
+test contact_text_carries_the_writer_previous_rates_and_exact_source_channel ... ok
+test crowded_contact_origins_are_valid_at_every_serial_restart ... ok
+test declaration_labels_survive_serial_exchange_without_an_observable ... ok
+test disabling_the_reverse_channel_retires_its_history ... ok
+test disabling_then_reenabling_does_not_revive_a_retired_contact ... ok
+test distant_planar_survivor_does_not_come_from_a_committed_conversion ... ok
+test duplicate_and_unresolved_labels_remain_errors ... ok
+test contact_records_reference_the_free_change_on_both_binding_directions ... ok
+test explicit_contact_arrows_increment_independently_and_can_share_a_label ... ok
+test first_membrane_addition_carries_the_bulk_histogram_into_two_new_classes ... ok
+test exported_point_models_recover_their_exact_state ... ok
+test independent_free_subtotals_resolve_only_matching_unmarked_cuts ... ok
+test free_and_contact_changes_share_forward_numbers_but_reverse_the_product_list ... ok
+test independent_switches_keep_counts_when_their_particles_are_removed ... ok
+test interleaved_dimer_pools_retain_the_original_point_bond_sequence ... ok
+test mixed_independent_rules_keep_absolute_ids_and_state_labels ... ok
+test observed_coupled_state_declared_before_its_pair_keeps_initial_copies ... ok
+test observed_contact_switches_resume_before_and_after_the_first_reverse ... ok
+test one_way_contact_edits_only_replace_an_on_rate ... ok
+test observed_coupled_states_separate_release_free_and_bond_terms ... ok
+test one_way_contact_rates_restore_each_explicit_channel_across_text_and_native_cuts ... ok
+test only_opposite_free_changes_have_a_unique_split_in_unmarked_contact_text ... ok
+test one_way_contact_survives_only_for_the_next_free_return_to_its_input ... ok
+test ordinary_and_recorded_point_versions_are_distinct ... ok
+test parent_creation_exchanges_the_rule_and_empty_transition_tables ... ok
+test planar_and_mixed_changes_move_only_mobile_axes_and_retain_the_input_channel ... ok
+test point_additions_still_reject_new_population_rules ... ok
+test point_defaults_do_not_enable_unsupported_geometry ... ok
+test population_labels_start_with_the_created_or_removed_type ... ok
+test repeated_contact_rate_edits_preserve_the_pending_direction_and_signed_count ... ok
+test point_additions_keep_free_change_baselines_and_clocks_through_a_rate_edit ... ok
+test restoring_point_rates_preserves_free_reaction_order_and_shared_counts ... ok
+test serial_clocks_survive_a_bound_pair_rate_change_and_the_next_release ... ok
+test resident_changes_start_at_the_cut_and_keep_their_own_observable ... ok
+test shared_free_and_contact_labels_keep_the_total_and_both_counters ... ok
+test shared_free_subtotal_cannot_use_another_kinds_visits ... ok
+test standalone_creation_skips_used_parents_and_rejects_impossible_placement ... ok
+test standalone_parent_creation_follows_the_observed_birth_sequence ... ok
+test stock_binding_history_requires_a_proven_conversion_on_the_other_pair ... ok
+test serial_conversion_recovers_the_source_channel_counter_and_stream ... ok
+
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.49s
+
+exit=0

@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+[W04](reports/9wh/README.md) passed on `68a8b430` in 365772. Keep the earlier failure and the corrected label controls. W01 is next.
+
 Follow the current [parity audit](FEATURE_PARITY_AUDIT.md),
 [remaining work](REMAINING_WORK.md) and [release criteria](DEFINITION_OF_DONE.md)
 before the historical execution notes below. Source paths and supported
