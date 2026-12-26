@@ -8,6 +8,11 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+Accept the free R implementation under [W14](reports/9ww/README.md)
+using the archived per-seed reconstruction and independent registered
+experiment. Preserve 9fd at 27/28 and 9ff at 21/21. Reconcile both on
+the candidate. Continue the active reverse investigation in [9wx](reports/9wx/protocol.md).
+
 W01 is complete for the self-contained entry and historical sample disposition.
 Continue W08 and W14 with the [remaining work](REMAINING_WORK.md).
 Keep the [issue ledger](ISSUE_RESOLUTION_AUDIT.md) and its TSV aligned

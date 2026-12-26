@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 12 月 25 日 18:58 CST　W14 科学判定
+
+W14 已按 [9ww](reports/9ww/README.md) 得出统计结论，无须重算原始样本。最终候选保留两套判定。W08 针对 9uf 活性逆向原有分叉帧，按 [协议](reports/9wx/protocol.md) 对照只停用逆向的一份副本。作业 366329，驱动 `bd720bf7`。
+
 ## 12 月 25 日 18:52 CST　单档续跑与 Issue 审计
 
 代码 `31423e7b`。先读 [交付清单](REMAINING_WORK.md) 和 [问题审计](ISSUE_RESOLUTION_AUDIT.md)。W01 和 W04 已验收，W08 从 [9vu](reports/9vu/README.md)、[9vx](reports/9vx/README.md)、[9uf](reports/9uf/README.md) 接续，W14 只重建原流。9wl–9wv 已结束。不能将 366133 的读档成功当成全作业零退出。
