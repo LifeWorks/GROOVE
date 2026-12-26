@@ -1,0 +1,15 @@
+Testing dea1b2074359fcd52a0ca99916a5be2b3682cab4 driver dea1b2074359fcd52a0ca99916a5be2b3682cab4
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/368154.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368154.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 36.41s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368154.bcm11/source/rust/pbs/transfer_balance.py", line 61, in <module>
+    replay(case, table)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368154.bcm11/source/rust/pbs/transfer_balance.py", line 39, in replay
+    original = read(d / "DATA")
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368154.bcm11/source/rust/pbs/transfer_balance.py", line 21, in read
+    assert len(particles) == (int(a)+int(b))*2
+AssertionError
+exit=1

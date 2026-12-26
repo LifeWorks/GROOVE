@@ -1,0 +1,3 @@
+# Different sites on opposite sides of a wall
+
+[368470](368470.log.txt) at [fc5931b2](queue.tsv) ran the [two-particle control](../../pbs/transfer_shape.py). The exterior has one site x at the origin and D=13. The interior has z at 0.25 nm and y at the origin with D=5. The transfer connects x and y. The original executable in job 316507 completed the input, converting A to B on step 1 and a B to A on step 2. The [table](shape.tsv) keeps the repeated endpoint and the Rust parse rejection (#492). The [41 archived files](reference.zip) include the input, trajectories, numbered restarts, generator states and both logs.

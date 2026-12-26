@@ -1,0 +1,31 @@
+Testing 1720d47c7849a012ba9b70a3f1d246f1abc6b5ad driver 1720d47c7849a012ba9b70a3f1d246f1abc6b5ad
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/368446.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368446.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.17s
+rates 0 (1, 1) (1, 1) 1 -
+rates 1 (3, 1) (3, 1) 1 1
+rates 2 (3, 2) (3, 2) 1 1
+rates 3 (4, 4) (4, 4) 1 1
+rates 4 (5, 3) (5, 3) 1 1
+rates 5 (7, 4) (7, 4) 1 1
+rates 6 (10, 2) (10, 2) 1 1
+rates 7 (11, 1) (11, 1) 1 1
+rates 8 (15, 3) (15, 3) 1 1
+rates 9 (15, 4) (15, 4) 1 1
+rates 10 (15, 5) (15, 5) 1 1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+visit 1 [0, 1, 2, 3]
+visit 2 [0, 1, 2, 3, 4]
+visit 3 [0, 1, 2, 3, 4, 5, 6, 7]
+visit 4 [0, 1, 2, 9, 8, 5, 6, 7]
+visit 5 [0, 1, 2, 9, 8, 5, 6, 7, 10, 11, 12]
+visit 6 [0, 1, 2, 9, 8, 5, 6, 7, 10, 11, 12, 13]
+visit 7 [0, 1, 2, 9, 8, 5, 6, 7, 10, 11, 12, 13]
+visit 8 [0, 1, 2, 9, 8, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+visit 9 [0, 1, 2, 9, 8, 5, 6, 20, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21]
+visit 10 [0, 1, 2, 9, 8, 5, 6, 20, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22]
+iteration 10, 20 particles, output rs
+
+exit=0

@@ -2276,6 +2276,23 @@ the original reader's handling of the side flags. The [serial IDs](reports/9fr/R
 
 Initialization rejects centers on the wrong side before sampling an orientation. A site can extend across the boundary. The transfer calculation uses the site's distance to the boundary, including rotational diffusion, and the side of the center. Both transfer rates are intrinsic in nm³/µs, including the reverse field named `offRatekb`. Only a free monomer can change label. The new center mirrors the previous radial distance through the boundary. Rust keeps the particle ID, resets the orientation to the destination template and skips further movement on that step. Native v17 snapshots validate each slot against its original type or its own transfer partner, together with the center, total population and pose.
 
+For an active state, specify both endpoints, for example
+`A(x~P) + compartment() <-> B(x~P) + compartment()`. The source
+must match before a trial. State indices belong to each template.
+
+A soluble source samples the volume of the declared side in nm³.
+A sink removes eligible free monomers. On these compartment inputs,
+`rate = -1` on a source fills a free deficit relative to its input
+count. On a sink it removes excess free copies. A rate of zero
+disables the channel. A passage conserves the total and can create
+a deficit or excess for the next step. See the [balance check](reports/9yh/README.md),
+the [one- and four-owner example](reports/9yl/README.md) and the
+[stable ID comparison](reports/9yo/README.md). The original source-only
+case can overproduce when the template has no sink (#483).
+Keep both TX1 and RX1 in a serial return from a changing population.
+Use the original input and any ordered rate edits with the archive
+to recover the same writer identity.
+
 [Multiple free monomers](reports/9je/README.md) can enter or leave
 in one step, including simultaneous transfers in opposite directions.
 Each keeps its own ID. Other molecules on the same side can form bonds

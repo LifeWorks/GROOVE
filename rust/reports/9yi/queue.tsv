@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368255	state	capybara	rust/pbs/parity_focus.pbs	REVISION=cfc9e64722727a44ddd48a27d57a33b75cb1ec69,FOCUS=coupled,CASE=transit::compartment_sources_and_losses_continue_across_passages

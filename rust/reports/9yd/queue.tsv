@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368154	rates	capybara	rust/pbs/transfer_balance.pbs	REVISION=dea1b2074359fcd52a0ca99916a5be2b3682cab4

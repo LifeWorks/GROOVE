@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368372	space	capybara	rust/pbs/parity_focus.pbs	REVISION=ef70a92b17501da80f9da36c6e404fb89ff1aaf4,FOCUS=space,MODULE=1

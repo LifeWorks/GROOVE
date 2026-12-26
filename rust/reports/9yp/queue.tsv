@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368454	coupled	zeke	rust/pbs/parity_focus.pbs	REVISION=1720d47c7849a012ba9b70a3f1d246f1abc6b5ad,FOCUS=coupled,MODULE=1

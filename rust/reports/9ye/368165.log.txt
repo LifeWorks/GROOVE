@@ -1,0 +1,27 @@
+Testing 3ca4fef5770e45885e2494969e46cb6aef141454 target=coupled case=transit::compartment_sources_and_losses_continue_across_passages module=0
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368165.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 34.86s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368165.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 1 test
+test transit::compartment_sources_and_losses_continue_across_passages ... FAILED
+
+failures:
+
+---- transit::compartment_sources_and_losses_continue_across_passages stdout ----
+
+thread 'transit::compartment_sources_and_losses_continue_across_passages' (188543) panicked at rust/tests/coupled/transit.rs:1035:22:
+called `Result::unwrap()` on an `Err` value: "invalid RX1 live ID or release metadata"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transit::compartment_sources_and_losses_continue_across_passages
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 389 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test coupled`
+exit=101

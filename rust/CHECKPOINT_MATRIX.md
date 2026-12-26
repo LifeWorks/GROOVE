@@ -39,6 +39,7 @@
 | v12 | 独立源汇保留删除抽样顺序。顺序可以省略时仍可能写 v2 | 用 C++ monomer list 恢复抽样顺序，验证连续两次原生拆分。原始退休编号历史另行保留 | [independent 模块](tests/serial.rs) |
 | v13 | 点对变速后保存旧模型指纹及当前历史所属核 | 接触转换另由 [PC1](reports/9rb/README.md) 在串行文本中记录写入版本、接触版本及逐条来源。旧文本多解时用 `--cpp-stage N`。混合声明的 [PB1](reports/9rl/README.md) 按需记录跨产物成键顺序。该文本标记也可用于[固定速率](reports/9rm/README.md)，不改变原生版本。仅接受匹配的父模型和速率覆盖。短程比较串行后缀、每步 GSL 和错误输入拒绝 | [four_serial_suffixes_every_rng_and_intermediate_checkpoint](tests/rate_restart.rs) |
 | v23 | 多锚点开环后保留仍有效但未投影的端点。再次闭环或端点解离后可返回 v15 | 旧串行记录缺少这一集合。存在历史时保留原生文件，跟踪 [#65](https://github.com/LifeWorks/GROOVE/issues/65) | [restore_after_opening_each_ring_edge](src/assembly/cluster.rs) |
+| v24、v45 隔室与种群增减 | 通过存活编号逐项恢复类型、侧别及自由粒子的次序。目标数取输入中的原始拷贝数 | 导出的 TX1 位于几何行末尾，RX1 位于 rMaxLimit 行，在可能的 BR1 之前。保留配套生成器记录和变速文件。独立读取时模型来源标识会不同，续跑状态逐项相同 | [9yi](reports/9yi/README.md)、[9yl](reports/9yl/README.md)、[9yp](reports/9yp/README.md) |
 | v24 | 双位点刚体移除，按原抽样顺序保存自由单体 ID | 旧串行文件缺少退休编号时不能还原删减后的原始身份。Rust 导出 RX1 和按顺序排列的槽号 | [9cp](reports/9cp/README.md) |
 | v25 | 固定种群独立状态反应，按标签顺序保存累计值 | 需配对的反应标签、计数和随机流。相同起点多条条件转换仍保留原生文件 | [9cq](reports/9cq/README.md) |
 | v26 | 单位点可逆反应启用转移表，在 v4 的图、历史和计数后追加每类矩阵、寿命及计时起点 | 无移除的点对支持 C++ 表格、寿命和计时交换，见 [9cy](reports/9cy/README.md)。未开启转移表时继续用 v4 | [GUI 点反应及恢复](tests/gui_pairs.rs) |

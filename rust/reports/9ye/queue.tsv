@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368165	state	zeke	rust/pbs/parity_focus.pbs	REVISION=3ca4fef5770e45885e2494969e46cb6aef141454,FOCUS=coupled,CASE=transit::compartment_sources_and_losses_continue_across_passages

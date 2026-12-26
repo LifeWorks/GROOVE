@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368446	slots	capybara	rust/pbs/transfer_order.pbs	REVISION=1720d47c7849a012ba9b70a3f1d246f1abc6b5ad

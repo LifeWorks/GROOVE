@@ -1,0 +1,5 @@
+# Why the original rates trajectory diverges
+
+[368446](368446.log.txt) at [1720d47c](queue.tsv) compiled and ran the [worker-only control](../../pbs/transfer_order.py) after exposing two injected fields within the temporary crate (#491). It uses the original [archive](../9yb/reference.zip), generator seed and [comparison](../../pbs/transfer_balance.py). It substitutes the original vacancy traversal for stable ID order in the visit loop. No production code or archived outputs were changed.
+
+At step 4 IDs 9 and 8 occupy positions 3 and 4. Step 5 assigns different draws to their neighbors in the ordinary [production run](../9yh/balance.tsv). With the historical traversal the [replay](order.tsv) agrees on both counts and all sorted poses for 11 frames, and on the active 4,996 generator bytes for all 10 saved steps. The header discrepancy is still visible. This separates draw assignment (#164) from the physical source and passage laws (#481). Production retains stable IDs and the [continuation checks](../9yi/README.md). No claim of pointwise agreement after a change of traversal is required.

@@ -1,0 +1,14 @@
+Testing cfc9e64722727a44ddd48a27d57a33b75cb1ec69 target=coupled case=transit::compartment_sources_and_losses_continue_across_passages module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368255.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 50.47s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368255.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 1 test
+test transit::compartment_sources_and_losses_continue_across_passages ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 389 filtered out; finished in 0.42s
+
+exit=0

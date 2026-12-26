@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368276	data	capybara	rust/pbs/parity_focus.pbs	REVISION=1bb13aee2baccff5b39d6025756d62c16c74d7d4,FOCUS=data,MODULE=1

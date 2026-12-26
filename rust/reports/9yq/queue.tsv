@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368470	shape	capybara	rust/pbs/transfer_shape.pbs	REVISION=fc5931b271ae6919fac85fd081cb8b9b8597f06d

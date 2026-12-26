@@ -1,0 +1,37 @@
+Testing 93a6824059110e1dc3016a64634c00231537763d
+Driver 93a6824059110e1dc3016a64634c00231537763d
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 22.16s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.03s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 26.78s
+rates one 1x1x1 1 0 10
+rates one 91 18 4 11
+rates split 2x2x1 1 0 4
+rates split 21 7 1 4
+rates rest 1x2x1 2 4 10
+rates rest 78 11 3 7
+target one 1x1x1 1 0 10
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/source/rust/pbs/domain_turnover.py", line 70, in <module>
+    check(out, case)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/source/rust/pbs/domain_turnover.py", line 22, in check
+    dest, ranks = run(folder, start, end, label, grid, threads, parent)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/source/rust/pbs/domain_assemblies.py", line 87, in run
+    subprocess.run(command, check=True, timeout=120, stdout=log, stderr=log,
+  File "/usr/lib64/python3.9/subprocess.py", line 528, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['mpiexec', '--host', 'n049:4', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader', '-np', '1', '-x', 'RAYON_NUM_THREADS', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/cargo/debug/nerdss-rs-mpi'), '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/target/model.inp'), '--rank-output', '--profile-exchange', '--distributed', '1x1x1', '--until', '10', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/target/one'), '-s', '123', '-c', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368298.bcm11/target/coords')]' returned non-zero exit status 1.
+exit=1
