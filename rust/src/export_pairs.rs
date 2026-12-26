@@ -378,7 +378,11 @@ impl Simulation<'_> {
             writeln!(out, "{name} {count}")?;
         }
         writeln!(out, "#counterArrays.NLoops .nCancels")?;
-        writeln!(out, "0 0 0 0 0 0 0 {total} 20")?;
+        let [partner, system, _, bulk, mixed, plane] = self.sites.rejected;
+        writeln!(
+            out,
+            "0 {partner} {system} {plane} {bulk} {mixed} 0 {total} 20"
+        )?;
         for first in self.associations.dimers {
             writeln!(out, "{first}{}", " 0".repeat(19))?;
         }

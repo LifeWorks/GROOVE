@@ -1973,7 +1973,7 @@ pub(super) fn import<'a, 'b>(
         },
         joins as u64,
         [false; 3],
-        Some((&mut sites, loops, model)),
+        pairs::Counters::Assembly(&mut sites, loops, model),
     )?;
     if !surface || model.surface_network() {
         // Bin one joins a monomer to a larger component. Subsequent

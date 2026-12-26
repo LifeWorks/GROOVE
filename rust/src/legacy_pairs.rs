@@ -971,13 +971,19 @@ pub(super) fn compatible_survival(planar: bool, probability: f64, stored: f64) -
     (0. ..=maximum).contains(&stored) && (1. - probability - stored).abs() <= tolerance
 }
 
+pub(super) enum Counters<'a> {
+    Surface,
+    Points(&'a mut [u64; 6]),
+    Assembly(&'a mut crate::assembly::SiteState, usize, &'a Model),
+}
+
 pub(super) fn counters(
     mut rows: Rows<'_>,
     iteration: u64,
     max_per_step: u64,
     bonds: u64,
     classes: [bool; 3],
-    assembly: Option<(&mut crate::assembly::SiteState, usize, &Model)>,
+    target: Counters<'_>,
 ) -> Result<Associations> {
     let [a, b, c, d, e, f, g, count, width] = rows.fields()?;
     let total = count
@@ -985,11 +991,13 @@ pub(super) fn counters(
         .map_err(|_| "invalid C++ association count")?;
     // The serial text places the span counter after all displacement
     // counters. The native event table lists span before displacement.
-    let is_assembly = assembly.is_some();
-    let plane_displacements = assembly
-        .as_ref()
-        .is_some_and(|(_, _, m)| m.explicit_plane());
-    if let Some((state, loops, model)) = assembly {
+    let is_assembly = matches!(target, Counters::Assembly(..));
+    let plane_displacements = match &target {
+        Counters::Points(_) => true,
+        Counters::Assembly(_, _, m) => m.explicit_plane(),
+        Counters::Surface => false,
+    };
+    if let Counters::Assembly(state, loops, model) = target {
         let stride = model.event_stride();
         if index(a)? != loops {
             return Err("assembly loop count mismatch".into());
@@ -1022,6 +1030,16 @@ pub(super) fn counters(
         }
         if sum != total || (!surface && total > 0 && state.sizes[0] == 0) {
             return Err("inconsistent assembly event bins".into());
+        }
+    } else if let Counters::Points(rejected) = target {
+        if [a, g] != ["0"; 2] {
+            return Err("unexpected C++ point loop or span count".into());
+        }
+        for (v, token) in rejected.iter_mut().zip([b, c, g, e, f, d]) {
+            *v = token.parse().map_err(|_| "invalid C++ rejection count")?;
+            if *v > i32::MAX as u64 {
+                return Err("C++ rejection counter overflow".into());
+            }
         }
     } else if [a, b, c, e, g] != ["0"; 5] {
         return Err("unexpected C++ rejection count".into());
@@ -1211,6 +1229,7 @@ pub(super) fn import<'a>(
     }
     let history = history?;
     let next_id = points.particles.len() as u64;
+    let mut rejected = [0; 6];
     let associations = counters(
         events,
         iteration,
@@ -1221,7 +1240,7 @@ pub(super) fn import<'a>(
         },
         complexes.len() as u64,
         rules.dimer_classes,
-        None,
+        Counters::Points(&mut rejected),
     )?;
     let mut sim = Simulation {
         model,
@@ -1233,6 +1252,7 @@ pub(super) fn import<'a>(
         history,
         associations,
         sites: crate::assembly::SiteState {
+            rejected,
             transitions,
             ..Default::default()
         },

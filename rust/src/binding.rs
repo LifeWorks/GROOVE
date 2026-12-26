@@ -3,7 +3,7 @@
 use crate::events::Action;
 use crate::{
     complex::Complexes,
-    input::Template,
+    input::{Template, Vec3},
     reaction::{PairRule, PairRules, ReleaseAction},
     spatial::distance,
     Contact, Encounter, Endpoint, ParticleId, Result, Simulation,
@@ -97,6 +97,52 @@ pub(crate) fn check_tracks(
         }
     }
     Ok(())
+}
+
+impl crate::Model {
+    // Post-association checks use the proposed centers. Free-site sweeps
+    // run later and cannot undo a bond that was already accepted.
+    pub(crate) fn point_rejection(
+        &self,
+        kinds: [usize; 2],
+        before: [Vec3; 2],
+        joined: [Vec3; 2],
+        others: impl Iterator<Item = (usize, Vec3)>,
+    ) -> Option<usize> {
+        let t = kinds.map(|k| &self.templates[k]);
+        let (limit, scale) = self.point_limits;
+        if limit > 0. && (t[0].check_overlap || t[1].check_overlap) {
+            if t[0].check_overlap && t[1].check_overlap && distance(joined[0], joined[1]) < limit {
+                return Some(0);
+            }
+            for (kind, position) in others {
+                if self.templates[kind].check_overlap
+                    && (0..2).any(|i| t[i].check_overlap && distance(joined[i], position) < limit)
+                {
+                    return Some(1);
+                }
+            }
+        }
+        // measure_complex_displacement uses the x diffusion, axial spin
+        // and the radius of each unbound partner, including planar sites.
+        for (i, template) in t.iter().enumerate() {
+            let dimensions = if template.fiber {
+                1.
+            } else if template.planar {
+                2.
+            } else {
+                3.
+            };
+            let angle = (2. * (dimensions - 1.) * template.dr[2] * self.dt).sqrt();
+            let rotation = 2. * template.serial_radius().powi(2) * (1. - angle.cos());
+            let mean_square = 2. * dimensions * template.d[0] * self.dt + rotation;
+            if distance(before[i], joined[i]).powi(2) > (scale * mean_square.sqrt()).powi(2) + 1e-12
+            {
+                return Some(3 + usize::from(t[0].planar) + usize::from(t[1].planar));
+            }
+        }
+        None
+    }
 }
 
 impl Simulation<'_> {
@@ -628,6 +674,7 @@ impl Simulation<'_> {
             rng: self.rng.clone(),
             complexes: Complexes::default(),
             sites: crate::assembly::SiteState {
+                rejected: self.sites.rejected,
                 point_slots: self.sites.point_slots.clone(),
                 switches: self.sites.switches.clone(),
                 contact_counts: self.sites.contact_counts.clone(),
@@ -751,6 +798,9 @@ impl Simulation<'_> {
             }
         }
 
+        // A selected but canceled association consumes this visit without
+        // clearing the peer's probability or proposing a Brownian move.
+        let mut declined = std::collections::BTreeSet::new();
         // EXEs/nerdss.cpp visits particles in slot order after discovering
         // candidates in cell order. The first member moves an existing dimer.
         for rank in 0..candidates.len() {
@@ -762,6 +812,7 @@ impl Simulation<'_> {
                     .rank(i)
                     .min(self.sites.point_slots.rank(j))
                     == rank
+                    || declined.contains(&if i == slot { j } else { i })
             };
             if occupied[slot] {
                 if !frozen[slot] {
@@ -921,7 +972,40 @@ impl Simulation<'_> {
                     }
                     continue;
                 }
+                let before = [trial.particles[i].center, trial.particles[j].center];
                 trial.join(i, j, c.distance, radius);
+                let others = self
+                    .particles
+                    .iter()
+                    .enumerate()
+                    .filter(|(k, _)| *k != i && *k != j && !removed[*k])
+                    .map(|(k, p)| {
+                        // Earlier successful captures are committed. Brownian
+                        // proposals are still staged until the free sweep.
+                        let center = if occupied[k] && frozen[k] && !self.complexes.linked(p.id) {
+                            trial.particles[k].center
+                        } else {
+                            p.center
+                        };
+                        (p.kind, center)
+                    });
+                if let Some(bin) = self.model.point_rejection(
+                    [trial.particles[i].kind, trial.particles[j].kind],
+                    before,
+                    [trial.particles[i].center, trial.particles[j].center],
+                    others,
+                ) {
+                    trial.particles[i].center = before[0];
+                    trial.particles[j].center = before[1];
+                    trial.sites.rejected[bin] = trial.sites.rejected[bin]
+                        .checked_add(1)
+                        .ok_or("point rejection count overflow")?;
+                    if event.probability() < 1. {
+                        trial.history.insert((c.a.particle, c.b.particle), event);
+                    }
+                    declined.insert(slot);
+                    continue;
+                }
                 trial.associations.total = trial
                     .associations
                     .total
@@ -951,6 +1035,9 @@ impl Simulation<'_> {
             .history
             .retain(|(a, b), _| !occupied[self.slot(*a)] && !occupied[self.slot(*b)]);
         trial.history.extend(switched);
+        for slot in declined {
+            frozen[slot] = true;
+        }
         trial.complexes = Complexes::build(self.model, &trial.particles, retained)?;
         trial.sweep(self, &candidates, &frozen, &mut removed)?;
         let tables = self.model.point_transitions();

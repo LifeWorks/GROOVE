@@ -668,7 +668,10 @@ pub(crate) fn reconstruct(text: &str) -> Result<Archive> {
         !explicit
             && !types.iter().any(|t| t.track)
             && (types.iter().any(|t| t.needs_geometry)
-                || (contacts && types.iter().any(|t| !t.centered)))
+                || (contacts
+                    && (types.iter().any(|t| !t.centered)
+                        || finite(field("ifaceOverlapSepLimit")?)? != 0.1
+                        || finite(field("scaleMaxDisplace")?)? != 100.)))
     };
     if geometry {
         writeln!(

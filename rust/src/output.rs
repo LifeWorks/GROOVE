@@ -407,12 +407,9 @@ impl Simulation<'_> {
         let mut transitions = self
             .model
             .transition_write
-            // C++ still emits the scheduled time and section headers
-            // for this model when all transition tables are disabled.
-            .or_else(|| {
-                (export_cpp && (self.model.explicit_network() || self.model.compartment.is_some()))
-                    .then(|| (self.model.n / 10).max(1))
-            })
+            // C++ emits time and section headers even for inputs without
+            // recorded types. Native-only output keeps its existing default.
+            .or_else(|| export_cpp.then(|| (self.model.n / 10).max(1)))
             .map(|period| {
                 File::create(dir.join("transition_matrix_time.dat"))
                     .map(|file| (period, BufWriter::new(file)))

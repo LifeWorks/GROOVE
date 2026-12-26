@@ -141,7 +141,9 @@ impl Simulation<'_> {
 
     pub(crate) fn publish_cpp(&self, dir: &Path, numbered: bool) -> io::Result<()> {
         // A segment can cross the signed counter limit after preflight.
-        if self.associations.total > i32::MAX as u64 {
+        if self.associations.total > i32::MAX as u64
+            || self.sites.rejected.iter().any(|&n| n > i32::MAX as u64)
+        {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
                 "association count exceeds the C++ integer range",
@@ -337,13 +339,16 @@ impl Simulation<'_> {
                 |r| r.serial_width,
             )
         };
-        let (sep, scale, limit) = m.assembly.as_ref().map_or((0.1, 100., limit), |a| {
-            (
-                m.serial_assembly_separation(),
-                a.max_move,
-                self.assembly_cell_width(a),
-            )
-        });
+        let (sep, scale, limit) =
+            m.assembly
+                .as_ref()
+                .map_or((m.point_limits.0, m.point_limits.1, limit), |a| {
+                    (
+                        m.serial_assembly_separation(),
+                        a.max_move,
+                        self.assembly_cell_width(a),
+                    )
+                });
         write!(out, "ifaceOverlapSepLimit = {sep}\nrMaxLimit = {limit}")?;
         // The C++ reader requires TX1 to finish its line. The encounter
         // cutoff row accepts a trailing writer and contact source (#236).

@@ -408,7 +408,7 @@ pub(super) fn import<'a, 'b>(
         n.min(plane.capacity) as u64,
         occupied as u64,
         [false, true, false],
-        None,
+        pairs::Counters::Surface,
     )?;
     let sim = Simulation {
         model,

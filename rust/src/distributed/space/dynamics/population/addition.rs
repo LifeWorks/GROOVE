@@ -149,7 +149,7 @@ impl<'a> Dynamics<'a> {
             self.switches.entry(label).or_insert(count);
         }
         let domain = &mut self.domain;
-        domain.radius = model.point_search_width(rules.0.cutoff);
+        domain.radius = model.point_halo(rules.0.cutoff);
         if !self.stateful && Self::tracks_states(model) {
             self.stateful = true;
             for g in domain.owned.values_mut() {

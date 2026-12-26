@@ -77,6 +77,7 @@ pub struct Model {
     pub(crate) force_assoc: bool,
     pub(crate) force_dissoc: bool,
     pub(crate) cluster_overlap: bool,
+    pub(crate) point_limits: (f64, f64),
     pub(crate) fingerprint: u64,
     pub(crate) serial_add: Option<SerialAdd>,
     pub(crate) independent_fibers: bool,
@@ -547,10 +548,8 @@ impl Template {
         }
         let d = array(&take(&mut fields, "d")?)?;
         let dr = array(&take(&mut fields, "dr")?)?;
-        // MolTemplate defaults to false. Only the rigid join algorithm
-        // has a center separation test. Keep rejecting an enabled option
-        // in engines that cannot enforce it.
-        let check_overlap = assembly
+        // A centered template also participates in post-join center checks.
+        let check_overlap = (assembly || (sites.len() == 1 && sites[0].offset == [0.; 3]))
             && output_flag(
                 "checkOverlap",
                 fields.remove("checkoverlap").as_deref().unwrap_or("false"),
@@ -1850,7 +1849,11 @@ impl Model {
             let template = read(&file)?;
             let new = Template::parse(name, &count, &template, false, false, None)
                 .map_err(|e| format!("{}: {e}", file.display()))?;
-            if new.copies == 0 || new.transitions.is_some() || !(n as f64 * base.dt).is_finite() {
+            if new.copies == 0
+                || new.transitions.is_some()
+                || new.check_overlap
+                || !(n as f64 * base.dt).is_finite()
+            {
                 return Err("invalid add population or duration".into());
             }
             if batch {
@@ -1919,6 +1922,7 @@ impl Model {
             archive_step: None,
             archive_anchors: BTreeMap::new(),
             cluster_overlap: base.cluster_overlap,
+            point_limits: base.point_limits,
             fingerprint,
             serial_add: None,
             independent_fibers: false,
@@ -1995,7 +1999,10 @@ impl Model {
             .map(|v| output_flag("hascompartment", &v))
             .transpose()?
             .unwrap_or_else(|| b.contains_key("compartmentr"));
-        let geometry = if has_compartment || p.contains_key("overlapseplimit") {
+        let geometry = if has_compartment
+            || p.contains_key("overlapseplimit")
+            || p.contains_key("scalemaxdisplace")
+        {
             let limit = p
                 .remove("overlapseplimit")
                 .map(|v| nonnegative(&v))
@@ -2109,7 +2116,11 @@ impl Model {
             }
             transition_write.get_or_insert((n / 10).max(1));
         }
-        if geometry.is_none() && !explicit && templates.iter().any(|t| t.check_overlap) {
+        if geometry.is_none()
+            && !explicit
+            && !centered_points
+            && templates.iter().any(|t| t.check_overlap)
+        {
             return Err("overlap settings require rigid assembly".into());
         }
         if !flat_free
@@ -2138,7 +2149,7 @@ impl Model {
         // The GUI writes contact parameters for every form. A centered
         // single site uses either independent rules or point contacts.
         // Keep all rule and template validation on the selected path.
-        let gui_points = centered_points && geometry.is_some_and(|(_, scale)| scale > 0.);
+        let gui_points = centered_points && geometry.is_some();
         let (rules, assembly) = if implicit_rods {
             if planar {
                 return Err("expected one implicit surface and soluble rods".into());
@@ -2355,6 +2366,7 @@ impl Model {
             archive_step: None,
             archive_anchors: BTreeMap::new(),
             cluster_overlap,
+            point_limits: geometry.unwrap_or((0.1, 100.)),
             fingerprint: checksum(&bytes),
             serial_add: None,
             independent_fibers: false,

@@ -508,7 +508,7 @@ impl<'a> Dynamics<'a> {
         let mut domain = Domain::new(
             grid,
             team.rank(),
-            rules.map_or(1., |r| model.point_search_width(r.0.cutoff)),
+            rules.map_or(1., |r| model.point_halo(r.0.cutoff)),
             groups,
         )?;
         domain.refresh(team)?;

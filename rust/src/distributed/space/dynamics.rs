@@ -99,6 +99,19 @@ impl Member {
         std::array::from_fn(|k| self.position[k] + offset[k])
     }
 }
+impl Model {
+    // The lower-ID owner needs blockers beside the other endpoint too.
+    // The kernel still chooses contacts using its original cutoff.
+    fn point_halo(&self, cutoff: f64) -> f64 {
+        self.point_search_width(cutoff)
+            + if self.templates.iter().any(|t| t.check_overlap) {
+                self.point_limits.0
+            } else {
+                0.
+            }
+    }
+}
+
 impl Domain {
     fn point_contacts(&self, model: &Model) -> Result<Vec<Contact>> {
         self.contacts_at(model.workers.as_deref(), |p| p.site(model))
@@ -393,7 +406,7 @@ impl<'a> Dynamics<'a> {
         let mut domain = Domain::new(
             grid,
             team.rank(),
-            rules.map_or(1., |r| model.point_search_width(r.0.cutoff)),
+            rules.map_or(1., |r| model.point_halo(r.0.cutoff)),
             groups,
         )?;
         domain.refresh(team)?;
@@ -499,6 +512,27 @@ impl<'a> Dynamics<'a> {
             if stream.uniform() >= event.probability() {
                 continue;
             }
+            if rules.0.entries[rule.index].state_product.is_none() {
+                let pair =
+                    Self::contract(self.model, left.point, right.point, rule.kernel.radius())?;
+                let others = d
+                    .sites
+                    .values()
+                    .filter(|s| ![a, b].contains(&s.point.id))
+                    .map(|s| (s.point.kind, s.point.position));
+                if self
+                    .model
+                    .point_rejection(
+                        [left.point.kind, right.point.kind],
+                        [left.point.position, right.point.position],
+                        pair.map(|v| v.position),
+                        others,
+                    )
+                    .is_some()
+                {
+                    continue;
+                }
+            }
             let priority = stream.word();
             events.proposals += 1;
             offer(&mut choices, a, b, priority);
@@ -558,7 +592,7 @@ impl<'a> Dynamics<'a> {
         Ok(accepted)
     }
 
-    fn bind(model: &Model, mut a: Member, mut b: Member, sigma: f64) -> Result<Group> {
+    fn contract(model: &Model, mut a: Member, mut b: Member, sigma: f64) -> Result<[Member; 2]> {
         let (x, y) = (a.site(model), b.site(model));
         let r = spatial::distance(x, y);
         if r < sigma * (1. - 1e-10) {
@@ -574,7 +608,11 @@ impl<'a> Dynamics<'a> {
             a.position[i] += delta * (da / (da + db));
             b.position[i] -= delta * (db / (da + db));
         }
-        Group::new(vec![a, b])
+        Ok([a, b])
+    }
+
+    fn bind(model: &Model, a: Member, b: Member, sigma: f64) -> Result<Group> {
+        Group::new(Self::contract(model, a, b, sigma)?.to_vec())
     }
 
     fn diffuse(model: &Model, seed: u32, step: u64, group: &mut Group, retry: u64) -> Result<()> {

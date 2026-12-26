@@ -164,7 +164,7 @@ impl<'a> Simulation<'a> {
     pub fn snapshot(&self) -> String {
         let mut body = self.model.fingerprint.to_string();
         let assembly_carrier = self.sites.carrier.filter(|_| self.model.uses_assembly());
-        let plane_displacements = self.sites.rejected[4..] != [0; 2];
+        let plane_displacements = self.model.uses_assembly() && self.sites.rejected[4..] != [0; 2];
         let plane_probabilities = self.model.state_plane()
             && self.model.assembly.as_ref().is_some_and(|rule| {
                 self.sites.history.keys().any(|&key| {
@@ -554,6 +554,19 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
+        // v55 wraps only point checkpoints that actually have canceled
+        // association counts, retaining the complete underlying layout.
+        let version = if self.model.rules.pair.is_some() && self.sites.rejected != [0; 6] {
+            let [partner, system, _, bulk, mixed, plane] = self.sites.rejected;
+            let end = body.find(' ').expect("checkpoint fingerprint");
+            body.insert_str(
+                end,
+                &format!(" {version} {partner} {system} {bulk} {mixed} {plane}"),
+            );
+            55
+        } else {
+            version
+        };
         let (version, body) = match self.time_origin {
             // v53 retains the complete original layout and writer identity.
             // Ordinary snapshots are unchanged, including their checksums.
@@ -751,7 +764,7 @@ impl<'a> Simulation<'a> {
             let step = fields.get()?;
             let seconds = fields.get()?;
             if fields.0.next().is_some()
-                || !matches!(layout, 1..=52 | 54)
+                || !matches!(layout, 1..=52 | 54 | 55)
                 || Tokens(state.split_whitespace()).get::<u64>()? != writer
             {
                 return Err("invalid checkpoint clock".into());
@@ -831,6 +844,24 @@ impl<'a> Simulation<'a> {
         }
         let mut tokens = Tokens(body.split_whitespace());
         let saved = tokens.get::<u64>()?;
+        let mut rejected = [0u64; 6];
+        let point_layout;
+        let version = if version == "NERDSS-RS 55" {
+            let layout = tokens.get::<u8>()?;
+            if model.rules.pair.is_none() || !matches!(layout, 4 | 13 | 26..=35 | 38 | 47 | 52) {
+                return Err("unexpected point rejection layout".into());
+            }
+            for i in [0, 1, 3, 4, 5] {
+                rejected[i] = tokens.get()?;
+            }
+            if rejected == [0; 6] {
+                return Err("empty point rejection counts".into());
+            }
+            point_layout = format!("NERDSS-RS {layout}");
+            point_layout.as_str()
+        } else {
+            version
+        };
         let multiple = model
             .rules
             .pair
@@ -1352,6 +1383,7 @@ impl<'a> Simulation<'a> {
             complexes: Default::default(),
             sites: crate::assembly::SiteState {
                 batch_starts,
+                rejected,
                 ..Default::default()
             },
             removal_order: Vec::new(),
