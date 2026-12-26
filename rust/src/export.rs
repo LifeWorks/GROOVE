@@ -196,7 +196,9 @@ impl Simulation<'_> {
         // C++ leaves numComplexs at the original count even after births.
         let count = if m.two_sources() {
             m.templates[1].copies + m.templates[2].copies
-        } else if m.bulk_population() {
+        } else if m.bulk_population()
+            || (!m.uses_dynamic_pairs() && m.serial_bodies() && !m.rules.population_rows.is_empty())
+        {
             m.templates.iter().map(|t| t.copies).sum()
         } else if m.multi_anchor() {
             m.templates[1].copies

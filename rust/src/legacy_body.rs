@@ -5,6 +5,44 @@ use crate::{
     Model, Result,
 };
 
+// Independent serial slots use tail compaction. Unchanged particles
+// in their original range retain their IDs. A single displaced member
+// has just one possible origin. Other histories need the RX1 record.
+pub(super) fn restore_unmarked_ids(
+    sim: &mut crate::Simulation<'_>,
+    counts: &[usize],
+) -> Result<()> {
+    let model = sim.model;
+    let bad = "ambiguous independent body history requires RX1";
+    if sim.iteration > 0 && !model.rules.sources.is_empty() {
+        return Err(bad.into());
+    }
+    let mut first = 0;
+    for (kind, (t, &live)) in model.templates.iter().zip(counts).enumerate() {
+        let end = first + t.copies;
+        if live > 0 {
+            if live != t.copies {
+                return Err(bad.into());
+            }
+            let mut moved = None;
+            for (i, p) in sim.particles.iter().enumerate() {
+                if p.kind == kind && !(first..end).contains(&i) && moved.replace(i).is_some() {
+                    return Err(bad.into());
+                }
+            }
+            if let Some(slot) = moved {
+                let origin = (first..end)
+                    .find(|&i| sim.particles.get(i).is_none_or(|p| p.kind != kind))
+                    .ok_or(bad)?;
+                sim.particles[slot].id = crate::ParticleId(origin as u64);
+            }
+        }
+        first = end;
+    }
+    sim.next_id = first as u64;
+    Ok(())
+}
+
 impl Model {
     pub(crate) fn serial_bodies(&self) -> bool {
         self.templates
@@ -46,6 +84,31 @@ impl Model {
             .collect()
     }
 
+    // The template rows hold the declaration, but the leading count
+    // table and total units describe the live bodies at the cut.
+    pub(super) fn serial_body_counts(&self, counts: &[usize], step: u64) -> Result<(usize, usize)> {
+        let mut initial = 0usize;
+        let mut units = 0usize;
+        for (kind, (t, &live)) in self.templates.iter().zip(counts).enumerate() {
+            let can_change = |rows: &[(crate::reaction::Pattern, f64)]| {
+                step > 0 && rows.iter().any(|(p, _)| p.kind == kind)
+            };
+            if (live > t.copies && !can_change(&self.rules.sources))
+                || (live < t.copies && !can_change(&self.rules.removal))
+            {
+                return Err("unreachable C++ independent body population".into());
+            }
+            initial = initial
+                .checked_add(t.copies)
+                .ok_or("invalid initial rigid count")?;
+            units = live
+                .checked_mul(1 + t.sites.len())
+                .and_then(|n| units.checked_add(n))
+                .ok_or("C++ rigid unit count overflow")?;
+        }
+        Ok((initial, units))
+    }
+
     pub(crate) fn check_serial_bodies(&self) -> Result<()> {
         // Distinct targets or labels sharing a source cannot be represented
         // by one serial forward reaction. Grouped rates already share an ID.
@@ -58,7 +121,7 @@ impl Model {
             }
         }
         if self.uses_dynamic_pairs()
-            || !self.rules.population_rows.is_empty()
+            || self.rules.parents.active()
             || self.templates.iter().any(|t| {
                 t.planar
                     || t.implicit
@@ -70,7 +133,7 @@ impl Model {
             })
         {
             return Err(
-                "C++ rigid exchange requires independent bodies with fixed population and single-character labels"
+                "C++ rigid exchange requires independent bodies with single-character labels"
                     .into(),
             );
         }

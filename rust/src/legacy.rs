@@ -37,28 +37,21 @@ enum ImportMode<'f> {
 
 impl Model {
     pub(crate) fn independent_serial_ids(&self) -> bool {
-        self.rules.pair.is_none()
-            && !self.uses_assembly()
-            && !self.serial_bodies()
-            && !self.rules.removal.is_empty()
+        self.rules.pair.is_none() && !self.uses_assembly() && !self.rules.removal.is_empty()
     }
 
     pub(crate) fn check_serial_points(&self) -> Result<()> {
         if !self.uses_assembly()
             && self.implicit.is_none()
             && (self.rules.parents.active() || !self.rules.population_rows.is_empty())
-            && (self.serial_bodies()
-                || self.templates.iter().any(|t| {
-                    t.sites[0]
-                        .states
-                        .iter()
-                        .any(|v| v.len() != 1 || !v.is_ascii())
-                }))
+            && self.templates.iter().any(|t| {
+                t.sites
+                    .iter()
+                    .flat_map(|s| &s.states)
+                    .any(|v| v.len() != 1 || !v.is_ascii())
+            })
         {
-            return Err(
-                "C++ population exchange requires centered points with single-character states"
-                    .into(),
-            );
+            return Err("C++ population exchange requires single-character states".into());
         }
         if !self.uses_assembly()
             && self.records_transitions()
@@ -801,19 +794,10 @@ impl<'a> Simulation<'a> {
             }
         }
         if bodies {
-            if counts[1..]
-                .iter()
-                .zip(&model.templates)
-                .any(|(&n, t)| n != t.copies)
+            let (initial, live_units) = model.serial_body_counts(&counts[1..], iteration)?;
+            if index(parameter("numComplexs")?)? != initial
                 || !model.serial_total_matches(index(parameter("numTotalSpecies")?)?)
-                || index(parameter("numTotalUnits")?)?
-                    != model
-                        .templates
-                        .iter()
-                        .try_fold(0usize, |n, t| {
-                            n.checked_add(t.copies.checked_mul(1 + t.sites.len())?)
-                        })
-                        .ok_or("C++ rigid unit count overflow")?
+                || index(parameter("numTotalUnits")?)? != live_units
                 || templates
                     .indices()?
                     .into_iter()
@@ -1167,6 +1151,8 @@ impl<'a> Simulation<'a> {
         };
         if let Some(tail) = metadata {
             assembly::restore_ids(&mut sim, tail)?;
+        } else if bodies && removals {
+            body::restore_unmarked_ids(&mut sim, &counts[1..])?;
         }
         model
             .validate_observations(&sim.sites.switches, iteration, count, sim.next_id)

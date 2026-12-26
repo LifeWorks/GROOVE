@@ -1643,6 +1643,17 @@ impl Model {
                 row.fields.remove("rxnlabel");
             }
         }
+        Self::compile_body_edits(switches, templates, dt, volume, wall, false)
+    }
+
+    fn compile_body_edits(
+        mut switches: Vec<Reaction>,
+        templates: &[Template],
+        dt: f64,
+        volume: f64,
+        wall: Option<&crate::compartment::Compartment>,
+        independent: bool,
+    ) -> Result<Rules> {
         let mut births = BTreeMap::new();
         let mut sinks = BTreeMap::new();
         for row in &mut switches {
@@ -1663,6 +1674,15 @@ impl Model {
                 .and_then(|(name, _)| templates.iter().position(|t| t.name == name))
                 .ok_or("expected a known whole-body template")?;
             let t = &templates[kind];
+            if independent && t.sites.len() == 1 {
+                // Preserve single-site labels and per-state rates.
+                row.expression = if create {
+                    format!("NULL->{body}")
+                } else {
+                    format!("{body}->NULL")
+                };
+                continue;
+            }
             let states = population_sites(body, templates, kind)?;
             // Delegate rate parsing and volume conversion to the existing
             // population compiler after resolving the site patterns.
@@ -2336,6 +2356,19 @@ impl Model {
                     labels,
                     compartment.is_some(),
                 )?),
+            )
+        } else if !centered_points
+            && !doc.reactions.iter().any(Reaction::is_pair)
+            && doc
+                .reactions
+                .iter()
+                .any(|row| population_body(&row.expression).is_some())
+        {
+            // Independent rigid bodies can have whole-molecule source
+            // and sink rows without declaring an association geometry.
+            (
+                Self::compile_body_edits(doc.reactions, &templates, dt, volume, None, true)?,
+                None,
             )
         } else {
             (Rules::compile(doc.reactions, &templates, dt, volume)?, None)

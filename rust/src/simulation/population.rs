@@ -323,7 +323,15 @@ impl Update {
                 let before = vacant.len();
                 Self::select_removals(
                     order,
-                    |i, pat| matches(&particles[i], pat),
+                    |i, pat| {
+                        matches(&particles[i], pat)
+                            && rules.body_sinks.get(&pat.kind).is_none_or(|states| {
+                                states.iter().enumerate().all(|(site, &state)| {
+                                    state.is_none()
+                                        || matches(&particles[i], Pattern { site, state, ..pat })
+                                })
+                            })
+                    },
                     &mut rng,
                     pattern,
                     |rng, available| {
@@ -398,7 +406,11 @@ impl Update {
                 for _ in 0..n {
                     let mut x = Particle::place(ParticleId(id), pattern.kind, model, &mut rng)?;
                     id = id.checked_add(1).ok_or("particle ID exhaustion")?;
-                    x.states[pattern.site] = pattern.state.unwrap_or(0);
+                    if let Some(states) = rules.body_births.get(&pattern.kind) {
+                        x.states.clone_from(states);
+                    } else {
+                        x.states[pattern.site] = pattern.state.unwrap_or(0);
+                    }
                     births.push(x);
                 }
             }
