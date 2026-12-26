@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366749	before	capybara	rust/pbs/condition_priority.pbs	REVISION=f621c8d53337ee568b36e90c479bbda984e64b99,DRIVER=634f21f490858689dab299adeb526957e23703f7,BASELINE=1

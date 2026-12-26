@@ -1,0 +1,4 @@
+case	bonds	status	labels	counts	xyz	rng	native	from_cpp	to_cpp
+specific	01010101010	1	nerdss-rs: ambiguous site conditions	-	-	-	-	-	-
+tie	01010101010	1	nerdss-rs: ambiguous site conditions	-	-	-	-	-	-
+default	00000000000	1	nerdss-rs: ambiguous site conditions	-	-	-	-	-	-

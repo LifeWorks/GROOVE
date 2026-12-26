@@ -1,0 +1,17 @@
+
+running 1 test
+test specific_contact_beats_default_before_and_after_a_rate_edit ... FAILED
+
+failures:
+
+---- specific_contact_beats_default_before_and_after_a_rate_edit stdout ----
+
+thread 'specific_contact_beats_default_before_and_after_a_rate_edit' (176524) panicked at rust/tests/rigid_rates.rs:295:9:
+assertion failed: native.snapshot() == imported.snapshot()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    specific_contact_beats_default_before_and_after_a_rate_edit
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.02s

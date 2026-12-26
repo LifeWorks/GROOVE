@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+[Rigid rate priority](reports/9xb/README.md) and [the edited restart](reports/9xd/README.md) pass #460 and #463. Keep W03 open for #461 and #462. A free site's last matching rate supplies its only draw. A grouped serial reaction must retain all its rate rows and one relative ID.
+
 [Reverse event controls](reports/9wy/README.md) and [retained planar and
 dual-anchor measurements](reports/9wz/README.md) conclude W08, W07 and W10.
 Keep all original exits. Continue W03 with the actual declaration table,

@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W03 刚体速率优先级与自由转换
+
+W03 的 [9xa–9xd](reports/9xd/README.md) 已归档。接续 #461、#462，核对单分子一条声明的多个条件、读写速率表和相对序号，并查独立追加。按 [台账](ISSUE_RESOLUTION_AUDIT.md) 回读 GitHub 后继续。
+
 ## W08、W07、W10 证据已核实
 
 [9wx](reports/9wx/README.md) 的 bd720bf7、[9wy](reports/9wy/README.md) 的 306df8a1 和 [9wz](reports/9wz/README.md) 的 c645685d 已完成 366329、366409、366565。恢复时先执行 `git status --short --branch` 和 `qstat -u fengs`，再按 [剩余工作](REMAINING_WORK.md) 的 W03 对照条件分支、速率顺序与追加。按 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md) 检查已提交状态和远端评论，保留已关闭项的链接。无需重跑这三项或联合诊断 #452。

@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+366783	compare	capybara	rust/pbs/condition_priority.pbs	REVISION=ce718109aa70915f58014ce52d2f6b3da42d43b4,DRIVER=634f21f490858689dab299adeb526957e23703f7
+366786	edit	zeke	rust/pbs/parity_focus.pbs	REVISION=ce718109aa70915f58014ce52d2f6b3da42d43b4,FOCUS=rigid_rates,CASE=specific_contact_beats_default_before_and_after_a_rate_edit,MODULE=1

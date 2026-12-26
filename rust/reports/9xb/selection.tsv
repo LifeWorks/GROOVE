@@ -1,0 +1,4 @@
+case	bonds	status	labels	counts	xyz	rng	native	from_cpp	to_cpp
+specific	01010101010	0	1	-	-	1	1	1	1
+tie	01010101010	0	1	-	-	1	1	1	1
+default	00000000000	0	1	-	-	1	1	1	1

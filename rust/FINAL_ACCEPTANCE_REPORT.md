@@ -4,7 +4,7 @@
 
 ## 当前变更
 
-已完成 W04、W01、W14、W08、W07、W10，共 189/225 单位。原版的 [逆向通道](reports/9wy/README.md)、[平面积分与锚点](reports/9wz/README.md) 局限已逐项说明。单档和变速两组对照见 [366120](reports/9wm/README.md)，条件反应、隔室和停用锚点见 [366134](reports/9wv/README.md)。历史输入保留 66/68。尚未达到可交付条件。[Issue 审计](ISSUE_RESOLUTION_AUDIT.md) 逐项记录分支修正和原版仍开放的问题。
+已完成 W04、W01、W14、W08、W07、W10，共 189/225 单位。原版的 [逆向通道](reports/9wy/README.md)、[平面积分与锚点](reports/9wz/README.md) 局限已逐项说明。单档和变速两组对照见 [366120](reports/9wm/README.md)，条件反应、隔室和停用锚点见 [366134](reports/9wv/README.md)。[刚体条件优先级](reports/9xb/README.md) 及[改速复核](reports/9xd/README.md) 已通过。单分子多条件选择与原版交换为当前阻断项。历史输入保留 66/68。尚未达到可交付条件。[Issue 审计](ISSUE_RESOLUTION_AUDIT.md) 逐项记录分支修正和原版仍开放的问题。
 
 ## 能否完成原版模拟
 
