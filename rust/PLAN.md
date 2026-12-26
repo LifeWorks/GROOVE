@@ -8,6 +8,12 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+The [stock tests](reports/9xe/README.md) and [two-way returns](reports/9xf/README.md)
+conclude I04b. Retain the original species issue #464. The [rigid addition
+module](reports/9xi/README.md) passes after the new-label fix. Finish
+I05c by checking owner imports and effective surface and compartment
+declarations before closing W03.
+
 [Rigid rate priority](reports/9xb/README.md) and [the edited restart](reports/9xd/README.md) pass #460 and #463. Keep W03 open for #461 and #462. A free site's last matching rate supplies its only draw. A grouped serial reaction must retain all its rate rows and one relative ID.
 
 [Reverse event controls](reports/9wy/README.md) and [retained planar and

@@ -1051,8 +1051,11 @@ and copy each complete reversible expression including conditions and
 endpoint order. This works for fixed soluble assemblies and for a single
 soluble template with whole-body creation or removal in a reflecting box
 or sphere. Keep coordinates, angles, reaction geometry, labels and sphere
-parameters in the original files. When two occupied
-alternatives overlap, change both together so their rates still agree.
+parameters in the original files. For a bulk association with more
+than one matching rate, the row with the most required ancillary
+sites takes precedence. Ties use the first eligible row. The
+[three recorded decisions](reports/9xb/README.md) include a zero
+default. Keep a common reverse pool for the product.
 
 For a free state change, a whole-body source or a sink, repeat the
 existing one-way reaction expression and supply only `rate`. Use M/s
@@ -2435,10 +2438,17 @@ must name the same sites and change exactly one state. Only matching
 rules draw a random number. Sites are tried in template order and the
 first success ends the molecule's attempts for that step.
 
-Separate rows for the same starting site and state must have mutually
-exclusive conditions. This case requires a native checkpoint. With one
-rate per starting state, the serial rigid-body format also preserves
-the conditions. See the [exchange results](reports/9bl/README.md).
+Distinct ancillary lists on the same free transition share one reaction
+ID and retain their declaration order. The last matching rate supplies
+one trial, including a matched rate of zero. An earlier fallback can
+therefore be overridden by a later guard. Exact repeated conditions
+are rejected in a fresh file. The two sides must describe the same
+unchanged auxiliary sites and one target state. Independent and rigid
+models can exchange multiple rates with the serial reader, including
+standalone recovery from a C++ file. See [9xf](reports/9xf/README.md)
+for both orders and the historical species count in #464. Different
+actions sharing an active source still require disjoint conditions
+and native checkpoints.
 
 ### State changes at an explicit plane
 

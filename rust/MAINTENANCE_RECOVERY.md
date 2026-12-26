@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W03 分组速率与同模板新增声明
+
+核实 [9xe–9xg](reports/9xf/README.md) 和 [9xh–9xi](reports/9xi/README.md) 已推送。I04b 结束，W03 余 I05c。优先检查分布式追加后新计数和历史接力，再核实膜与隔室。原版 #464 保持开放。重新开始前查看 `git status --short --branch`、`qstat -u fengs` 和台账状态，按 GitHub 评论去重。
+
 ## W03 刚体速率优先级与自由转换
 
 W03 的 [9xa–9xd](reports/9xd/README.md) 已归档。接续 #461、#462，核对单分子一条声明的多个条件、读写速率表和相对序号，并查独立追加。按 [台账](ISSUE_RESOLUTION_AUDIT.md) 回读 GitHub 后继续。

@@ -177,6 +177,14 @@ decimal reference within 5.26e-16.
 
 ## Differences that affect interpretation
 
+* A grouped free-state transition uses the last eligible rate. A rigid
+  association uses the most required ancillary sites and the first tie.
+  See the [free-switch exchange](reports/9xf/README.md) and [association
+  selection](reports/9xb/README.md). Older C++ writers can undercount
+  species by one per extra free rate (#464). Rust writes the physical total.
+  For a historical file the two declared totals must agree, and the
+  templates, product identifiers and all rate rows must match.
+
 * On the documented reversible two-body state changes, Rust executes the
   enabled reverse rate and decrements its own observable. The original
   selector skips the index-zero or single-rate cases. See [the independent

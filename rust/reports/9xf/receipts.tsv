@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+367011	switches	F	capybara	0	00:20:00	00:00:19	4	Fri Dec 25 19:27:20 2026	Fri Dec 25 19:27:44 2026
+367017	original	F	zeke	0	00:08:00	00:00:11	2	Fri Dec 25 19:27:27 2026	Fri Dec 25 19:27:43 2026
+367024	rigid	F	maggard	101	00:20:00	00:00:21	4	Fri Dec 25 19:27:33 2026	Fri Dec 25 19:27:59 2026

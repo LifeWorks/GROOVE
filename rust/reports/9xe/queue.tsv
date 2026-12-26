@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366942	old	capybara	rust/pbs/free_rate_rows.pbs	REVISION=218b553dc9240a02bf8a7b3498fda59a7acdcab1,DRIVER=d97152672043a0d729990987cf7393cfc468243e,BASELINE=1

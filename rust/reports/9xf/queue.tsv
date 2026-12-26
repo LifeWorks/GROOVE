@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+367011	switches	capybara	rust/pbs/parity_focus.pbs	REVISION=9409deccd22e9879f85b14b776aa98021928d364,FOCUS=site_switch
+367017	original	zeke	rust/pbs/free_rate_rows.pbs	REVISION=9409deccd22e9879f85b14b776aa98021928d364,DRIVER=d97152672043a0d729990987cf7393cfc468243e
+367024	rigid	maggard	rust/pbs/parity_focus.pbs	REVISION=9409deccd22e9879f85b14b776aa98021928d364,FOCUS=rigid_rates

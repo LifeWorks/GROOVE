@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+367011	switches	capybara	n049	128	select=1:ncpus=4:mem=10gb
+367024	rigid	maggard	n100	192	select=1:ncpus=4:mem=10gb

@@ -1,0 +1,9 @@
+
+running 5 tests
+test alternative_conditions_use_only_matching_rate ... ok
+test conditions_filter_without_a_draw_and_survive_native_restart ... ok
+test last_matching_rate_supplies_exactly_one_trial_per_site ... ok
+test require_one_changed_site_and_distinct_conditions ... ok
+test first_success_uses_site_order_and_retains_serial_ids ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s

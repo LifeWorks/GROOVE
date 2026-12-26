@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+367094	rigid	capybara	rust/pbs/parity_focus.pbs	REVISION=38df6384d23769652c844c10eac55540db00b2ff,FOCUS=rigid_rates
