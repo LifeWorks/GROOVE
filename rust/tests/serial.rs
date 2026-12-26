@@ -574,9 +574,13 @@ fn cluster_switch_only_selects_a_surface_sweep() {
         "start parameters",
         "start parameters\n    clusterOverlapCheck = true",
     );
-    assert!(Model::load(tmp.input())
-        .unwrap_err()
-        .contains("surface cluster sweep"));
+    let model = Model::load(tmp.input()).unwrap();
+    let mut clustered = Simulation::new(&model, 123).unwrap();
+    clustered.run_to(1, tmp.0.join("cluster")).unwrap();
+    let mut restored = Simulation::restore(&model, tmp.0.join("cluster/restart.rsdat")).unwrap();
+    clustered.step().unwrap();
+    restored.step().unwrap();
+    assert_eq!(clustered.snapshot(), restored.snapshot());
 }
 
 mod independent {

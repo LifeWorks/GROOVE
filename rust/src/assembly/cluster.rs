@@ -52,6 +52,15 @@ impl Sweep<'_> {
             if self.fixed[group] || !moved.insert(group) {
                 continue;
             }
+            if self.groups.is_empty() {
+                let p = &mut sim.particles[group];
+                p.restore_pose(&self.start[&group]);
+                let t = &sim.model.templates[p.kind];
+                let delta = sim.rng.cluster_displacement(t.d, dt);
+                let angle = sim.rng.cluster_displacement(t.dr, dt);
+                p.apply_bulk(sim.model, (delta, angle))?;
+                continue;
+            }
             let members = &self.groups[group];
             for &i in members {
                 sim.particles[i].restore_pose(&self.start[&i]);
@@ -131,7 +140,8 @@ impl Sweep<'_> {
     // partner draw order. Count the unordered tip pair once for the
     // threshold, plus any independent virtual surface visits.
     fn contact_count(&self, sim: &Simulation<'_>) -> usize {
-        if sim.model.serial_neighbors && (sim.model.explicit_network() || sim.model.rod_assembly())
+        if sim.model.serial_neighbors
+            && (sim.model.explicit_plane() || sim.model.rod_assembly() || self.groups.is_empty())
         {
             self.pairs
                 .iter()
@@ -181,11 +191,9 @@ impl Sweep<'_> {
                 }
                 self.redraw(sim, i + 1, dt)?;
                 #[cfg(test)]
-                if self.pairs[i]
-                    .owners
-                    .iter()
-                    .any(|&g| !self.fixed[g] && self.groups[g].len() == 3)
-                {
+                if self.pairs[i].owners.iter().any(|&g| {
+                    !self.fixed[g] && self.groups.get(g).is_some_and(|group| group.len() == 3)
+                }) {
                     tests::TRIMER.with(|log| {
                         log.borrow_mut().push([
                             self.pairs.len(),
@@ -218,6 +226,77 @@ impl Sweep<'_> {
 }
 
 impl Simulation<'_> {
+    // Free single-site reactants are singleton groups. Binding and
+    // conversion consume both visits, but a surviving encounter can
+    // still see a stationary partner at its new position.
+    pub(crate) fn sweep_point_cluster(
+        &mut self,
+        before: &Self,
+        lists: &[Vec<crate::Contact>],
+        committed: &mut [bool],
+        first: usize,
+    ) -> Result<()> {
+        let mut queue = VecDeque::from([first]);
+        let mut visited = BTreeSet::from([first]);
+        let mut seen = BTreeSet::new();
+        let mut pairs = Vec::new();
+        let mut start = BTreeMap::new();
+        let rules = self.model.rules.pair.as_ref().expect("point contacts");
+        let anchored = |i: usize| {
+            let p = &self.particles[i];
+            self.model.templates[p.kind].planar
+                || self
+                    .complexes
+                    .members(p.id)
+                    .is_some_and(|group| self.anchors(group) > 0)
+        };
+        while let Some(i) = queue.pop_front() {
+            if committed[i] {
+                continue;
+            }
+            start.insert(i, before.particles[i].clone());
+            for c in &lists[i] {
+                let key = [c.a, c.b];
+                let [a, b] = key.map(|e| self.slot(e.particle));
+                let j = if a == i { b } else { a };
+                let Some(rule) = rules.lookup(&self.particles[i], &self.particles[j]) else {
+                    continue;
+                };
+                if !self.model.serial_neighbors && !seen.insert(key) {
+                    continue;
+                }
+                if visited.insert(j) {
+                    queue.push_back(j);
+                }
+                pairs.push(Pair {
+                    key,
+                    owners: [i, j],
+                    radius: rule.kernel.radius(),
+                    planar: anchored(i) && anchored(j),
+                });
+            }
+        }
+        let mut sweep = Sweep {
+            groups: &[],
+            fixed: committed,
+            pairs,
+            carrier_visits: 0,
+            start,
+            shift: 0.,
+        };
+        if !sweep.run(self)? {
+            // A failed redraw rejects the connected mobile proposals.
+            // The point solver still checks all free contacts afterwards.
+            for &i in sweep.start.keys() {
+                self.particles[i].restore_pose(&before.particles[i]);
+            }
+        }
+        for i in visited {
+            committed[i] = true;
+        }
+        Ok(())
+    }
+
     // Stock visits components in slot order. A contact can become occupied
     // during selection, so the sweep needs the original candidate list.
     // Previously propagated groups stay fixed while later partners retry.

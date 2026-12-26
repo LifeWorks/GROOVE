@@ -258,6 +258,9 @@ impl Simulation<'_> {
         removed: &mut [bool],
     ) -> Result<()> {
         let rules = self.model.rules.pair.as_ref().expect("pair model");
+        let mut committed = (self.model.cluster_overlap
+            && self.model.templates.iter().any(|t| t.planar))
+        .then(|| frozen.to_vec());
         // Visit one mobile endpoint at a time. Only later mobile partners
         // can be redrawn. A newly bound endpoint is a stationary obstacle
         // for its former candidates during this sweep.
@@ -266,6 +269,17 @@ impl Simulation<'_> {
             let contacts = &candidates[i];
             if frozen[i] || contacts.is_empty() {
                 continue;
+            }
+            if let Some(fixed) = &mut committed {
+                if fixed[i] {
+                    continue;
+                }
+                if self.model.templates[self.particles[i].kind].planar {
+                    self.sweep_point_cluster(before, candidates, fixed, i)?;
+                    continue;
+                }
+                // A bulk sweep can precede the first planar member.
+                fixed[i] = true;
             }
             let attempts = if self.model.templates[self.particles[i].kind].fiber {
                 50
@@ -316,7 +330,9 @@ impl Simulation<'_> {
                 }
                 self.retry_point(before, i)?;
                 for j in overlaps {
-                    if self.sites.point_slots.rank(j) > rank && !frozen[j] {
+                    if self.sites.point_slots.rank(j) > rank
+                        && !committed.as_deref().unwrap_or(frozen)[j]
+                    {
                         self.retry_point(before, j)?;
                     }
                 }
@@ -1133,6 +1149,59 @@ mod tests {
                 .candidates(&[false; 2], rules.cutoff, Simulation::nearby_sites)
                 .unwrap();
             assert!(lists.iter().all(|list| list.len() == usize::from(!serial)));
+        }
+    }
+
+    #[test]
+    fn planar_cluster_redraws_the_prefix_once_and_keeps_committed_points_fixed() {
+        let mut model = Model::load(
+            "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp",
+        )
+        .unwrap()
+        .with_serial_neighbors()
+        .unwrap();
+        model.cluster_overlap = true;
+        for (template, count) in model.templates.iter_mut().zip([1, 2]) {
+            template.copies = count;
+            template.groups[0].0 = count;
+        }
+        let mut before = Simulation::new(&model, 123).unwrap();
+        for (particle, x) in before.particles.iter_mut().zip([0., -5., 5.]) {
+            particle.center = [x, 0., -5.];
+        }
+        let cutoff = model.rules.pair.as_ref().unwrap().cutoff;
+        let lists = before
+            .candidates(&[false; 3], cutoff, Simulation::nearby_sites)
+            .unwrap();
+        assert_eq!(lists[0].len(), 2);
+        let peer = |c: &Contact| {
+            let (i, j) = before.slots(c.a, c.b);
+            i.max(j)
+        };
+        let (first, second) = (peer(&lists[0][0]), peer(&lists[0][1]));
+        for fixed in [false, true] {
+            let mut trial = before.clone();
+            let mut frozen = [false; 3];
+            frozen[first] = fixed;
+            // Only the second edge collides. Its prefix includes the
+            // first neighbor, even though that proposal was clear.
+            trial.particles[second].center[0] = 0.5;
+            let mut expected = before.clone();
+            for i in [0, first, second] {
+                if !frozen[i] {
+                    expected.retry_point(&before, i).unwrap();
+                }
+            }
+            expected.validate_pairs().unwrap();
+            trial
+                .sweep(&before, &lists, &frozen, &mut [false; 3])
+                .unwrap();
+            for (a, b) in trial.particles.iter().zip(expected.particles.iter()) {
+                assert_eq!(a.center, b.center);
+            }
+            assert_eq!(trial.rng.next, expected.rng.next);
+            assert_eq!(trial.rng.words, expected.rng.words);
+            trial.validate_pairs().unwrap();
         }
     }
 
