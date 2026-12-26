@@ -8844,7 +8844,7 @@ mod compartment {
             ("compartmentSiteRho = 0.02", "compartmentSiteRho = -1"),
             (
                 "<-> clatComp(cd1) + compartment()",
-                "<-> clatComp(cd2) + compartment()",
+                "<-> clatComp(missing) + compartment()",
             ),
             ("offRatekb = 50.0", "unsupported = 1\n    offRatekb = 50.0"),
             (
@@ -8856,13 +8856,28 @@ mod compartment {
             fs::write(tmp.input(), original.replace(from, to)).unwrap();
             assert!(Model::load(tmp.input()).is_err(), "{to}");
         }
+        // A transfer can select a different site on the destination.
+        fs::write(
+            tmp.input(),
+            original.replace(
+                "<-> clatComp(cd1) + compartment()",
+                "<-> clatComp(cd2) + compartment()",
+            ),
+        )
+        .unwrap();
+        Model::load(tmp.input()).unwrap();
         fs::write(tmp.input(), original).unwrap();
         let path = tmp.0.join("clat.mol");
         let mol = fs::read_to_string(&path).unwrap();
+        for (a, b) in [("13.0", "14.0"), ("6.3965140", "6.4965140")] {
+            assert!(mol.contains(a));
+            fs::write(&path, mol.replace(a, b)).unwrap();
+            Model::load(tmp.input()).unwrap();
+        }
         for (a, b) in [
             ("outsideCompartment", "insideCompartment"),
-            ("13.0", "14.0"),
-            ("6.3965140", "6.4965140"),
+            ("13.0", "-1.0"),
+            ("6.3965140", "401.0"),
         ] {
             fs::write(&path, mol.replace(a, b)).unwrap();
             assert!(Model::load(tmp.input()).is_err(), "{b}");
