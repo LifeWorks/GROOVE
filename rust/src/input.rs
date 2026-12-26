@@ -1272,9 +1272,20 @@ impl Model {
             // Later conditions may reuse it within this batch. A batch
             // of new free changes has no contact distance. Existing
             // expressions must still go through the rate editor.
-            let free_only = model.rules.pair.is_some()
-                && !extra.reactions.is_empty()
-                && extra.reactions.iter().all(Reaction::is_free_change);
+            let rigid_switch = |r: &Reaction| {
+                r.is_free_change()
+                    && r.expression
+                        .split_once("->")
+                        .is_some_and(|(left, right)| left.contains('~') && right.contains('~'))
+            };
+            let free_only = !extra.reactions.is_empty()
+                && extra.reactions.iter().all(|r| {
+                    if model.rules.pair.is_some() {
+                        r.is_free_change()
+                    } else {
+                        rigid_switch(r)
+                    }
+                });
             let new_resident_rules = (model.editable_bulk_assembly() || model.rules.pair.is_some())
                 && (free_only
                     || extra
@@ -1285,7 +1296,7 @@ impl Model {
                     (if model.rules.pair.is_some() {
                         r.is_pair() || r.is_free_change()
                     } else {
-                        r.expression.contains("<->")
+                        r.expression.contains("<->") || rigid_switch(r)
                     }) && !rows.iter().any(|old| old.expression == r.expression)
                 });
             model = if !extra.molecules.is_empty() || new_resident_rules {
@@ -1730,16 +1741,23 @@ impl Model {
                 }
             }
         }
-        let new = compile(additions, labels)?;
-        if boundary.is_none()
-            && templates.len() != base.templates.len()
-            && new
-                .products
-                .iter()
-                .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
-        {
-            return Err("added reactions must involve a new type".into());
-        }
+        // A new free reaction on a resident body does not introduce a
+        // binding product. Validate it with all existing switches below.
+        let added_products = if additions.is_empty() && templates.len() == base.templates.len() {
+            0
+        } else {
+            let new = compile(additions, labels)?;
+            if boundary.is_none()
+                && templates.len() != base.templates.len()
+                && new
+                    .products
+                    .iter()
+                    .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
+            {
+                return Err("added reactions must involve a new type".into());
+            }
+            new.products.len()
+        };
         rows.extend(extra.reactions);
         let mut products = Self::ordered_rows(rows);
         let compartment = if let Some(boundary) = boundary {
@@ -1762,7 +1780,7 @@ impl Model {
         };
         // A reversed expression or a new condition can still address a
         // parent's product. Do not merge rates into an existing encounter.
-        if assembly.products.len() != prior.products.len() + new.products.len() {
+        if assembly.products.len() != prior.products.len() + added_products {
             return Err("addition changes an existing binding product".into());
         }
         if let Some(c) = &compartment {

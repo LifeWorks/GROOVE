@@ -1731,6 +1731,59 @@ fn new_switches_on_a_bound_parent_start_only_after_their_own_addition() {
 }
 
 #[test]
+fn add_a_rigid_switch_without_a_new_template_or_binding_then_edit_it() {
+    let tmp = case(true, false, "1");
+    let mol = tmp.0.join("A.mol");
+    fs::write(
+        &mol,
+        fs::read_to_string(&mol).unwrap() + "\nstate = x~U~P\nstate = y~U~P\n",
+    )
+    .unwrap();
+    let parent = load(&tmp, &[]);
+    let mut sim = Simulation::with_coordinates(&parent, 123, COORDS).unwrap();
+    let cut = tmp.0.join("one");
+    sim.run_to_with_cpp(1, &cut).unwrap();
+    assert_eq!(sim.links().count(), 0);
+    let rule = "A(x~U,y~U) -> A(x~P,y~U)";
+    let add = tmp.0.join("new.inp");
+    fs::write(
+        &add,
+        format!("start reactions\n{rule}\nrate=0\nobserveLabel=changed\nend reactions\n"),
+    )
+    .unwrap();
+    let change = tmp.0.join("active.inp");
+    fs::write(
+        &change,
+        format!("start reactions\n{rule}\nrate=1e10\nend reactions\n"),
+    )
+    .unwrap();
+    let zero = load(&tmp, &[&add]);
+    let staged_cut = tmp.0.join("added");
+    let mut held = continue_batches(&zero, &cut, &staged_cut, 1);
+    assert_eq!(
+        fs::read(cut.join("rng_state")).unwrap(),
+        fs::read(staged_cut.join("rng_state")).unwrap()
+    );
+    held.step().unwrap();
+    assert!(held.particle_states().all(|(_, s)| s[2] == 0));
+    let active = load(&tmp, &[&add, &change]);
+    let out = tmp.0.join("two");
+    let direct = continue_batches(&active, &cut, &out, 2);
+    let after = continue_batches(&active, &staged_cut, &tmp.0.join("edited"), 2);
+    assert!(direct.snapshot() == after.snapshot());
+    assert!(after.particle_states().all(|(_, s)| s[2] == 1));
+    let observed = fs::read_to_string(out.join("observables_time.dat")).unwrap();
+    assert!(
+        observed.lines().nth(1).unwrap().ends_with(",0"),
+        "{observed}"
+    );
+    assert!(
+        observed.lines().last().unwrap().ends_with(",2"),
+        "{observed}"
+    );
+}
+
+#[test]
 fn rigid_additions_reject_competing_parent_switches_across_batches() {
     let tmp = shared_catalyst(false);
     let d = add_catalyst(&tmp, "D");
