@@ -2086,10 +2086,11 @@ impl Model {
         let implicit_rods = templates.len() >= 3 && templates[0].implicit && geometry.is_none();
         if cluster_overlap
             && !explicit_clusters
-            && !implicit_rods
-            && !rotating
-            && templates.iter().any(|t| t.planar || t.implicit)
-            && !(geometry.is_some() && !spherical && templates[0].implicit)
+            // Implicit assemblies already dispatch to the connected
+            // sweep. A soluble carrier-only rule has no explicit pair
+            // to separate. Surface::compile checks that distinction.
+            && !templates[0].implicit
+            && templates.iter().any(|t| t.planar)
         {
             return Err(
                 "clusterOverlapCheck requires the unsupported surface cluster sweep".into(),

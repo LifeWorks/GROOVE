@@ -541,17 +541,42 @@ fn cluster_switch_only_selects_a_surface_sweep() {
             assert!(parsed.is_err());
         }
     }
-    for case in ["bimolecular_reversible/rev_2D", "implicit_lipid", "sphere"] {
+    for case in ["implicit_lipid", "sphere"] {
         let tmp = Temp::case(case);
+        let off = Model::load(tmp.input()).unwrap();
         tmp.replace(
             "short.inp",
             "start parameters",
             "start parameters\n    clusterOverlapCheck = true",
         );
-        assert!(Model::load(tmp.input())
-            .unwrap_err()
-            .contains("surface cluster sweep"));
+        let on = Model::load(tmp.input()).unwrap();
+        let run = |model: &Model, dest: &str| {
+            let mut sim = Simulation::new(model, 123).unwrap();
+            let out = tmp.0.join(dest);
+            sim.run_to(7, &out).unwrap();
+            let mut restored = Simulation::restore(model, out.join("restart.rsdat")).unwrap();
+            sim.step().unwrap();
+            restored.step().unwrap();
+            assert_eq!(sim.snapshot(), restored.snapshot());
+        };
+        run(&off, "off");
+        run(&on, "on");
+        for file in ["trajectory.xyz", "copy_numbers_time.dat"] {
+            assert_eq!(
+                fs::read(tmp.0.join("on").join(file)).unwrap(),
+                fs::read(tmp.0.join("off").join(file)).unwrap()
+            );
+        }
     }
+    let tmp = Temp::case("bimolecular_reversible/rev_2D");
+    tmp.replace(
+        "short.inp",
+        "start parameters",
+        "start parameters\n    clusterOverlapCheck = true",
+    );
+    assert!(Model::load(tmp.input())
+        .unwrap_err()
+        .contains("surface cluster sweep"));
 }
 
 mod independent {
