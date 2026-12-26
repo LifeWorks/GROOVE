@@ -4,7 +4,7 @@
 
 ## 当前变更
 
-已完成 W04、W01、W14、W08、W07、W10、W03、[W05](reports/9yt/README.md)。[368683](reports/9yw/README.md) 确认原版可执行的两个缺口，曾重新开放 R09a。[W17 原版重放](reports/9zd/README.md)、[变分区](reports/9zf/README.md) 和[串行检查](reports/9zi/README.md) 已关闭该项，累计 196/225 单位。W06 的三个[纤维输入](reports/9zj/README.md) 已确认需开发。原版的 [逆向通道](reports/9wy/README.md)、[平面积分与锚点](reports/9wz/README.md) 局限已逐项说明。单档和变速两组对照见 [366120](reports/9wm/README.md)，条件反应、隔室和停用锚点见 [366134](reports/9wv/README.md)。[刚体条件优先级](reports/9xb/README.md) 及[改速复核](reports/9xd/README.md) 已通过。[单分子多条件与原版交换](reports/9xf/README.md) 已确认，[分区计数](reports/9xm/README.md) 与[独立新增模板](reports/9xo/README.md) 已通过。[已有产物追加条件](reports/9xs/README.md)、[膜反应的延迟启用](reports/9xw/README.md) 和[耦合模块](reports/9xx/README.md) 已通过。历史输入保留 66/68。尚未达到可交付条件。[Issue 审计](ISSUE_RESOLUTION_AUDIT.md) 逐项记录分支修正和原版仍开放的问题。
+已完成 W04、W01、W14、W08、W07、W10、W03、[W05](reports/9yt/README.md)。[368683](reports/9yw/README.md) 确认原版可执行的两个缺口，曾重新开放 R09a。[W17 原版重放](reports/9zd/README.md)、[变分区](reports/9zf/README.md) 和[串行检查](reports/9zi/README.md) 已关闭该项，W06 的三个[纤维输入](reports/9zj/README.md) 已通过[原版及双向交换](reports/9zm/README.md)、[固定偏移](reports/9zn/README.md) 和[分区及变分区](reports/9zp/README.md)。累计 198/225 单位。原版的 [逆向通道](reports/9wy/README.md)、[平面积分与锚点](reports/9wz/README.md) 局限已逐项说明。单档和变速两组对照见 [366120](reports/9wm/README.md)，条件反应、隔室和停用锚点见 [366134](reports/9wv/README.md)。[刚体条件优先级](reports/9xb/README.md) 及[改速复核](reports/9xd/README.md) 已通过。[单分子多条件与原版交换](reports/9xf/README.md) 已确认，[分区计数](reports/9xm/README.md) 与[独立新增模板](reports/9xo/README.md) 已通过。[已有产物追加条件](reports/9xs/README.md)、[膜反应的延迟启用](reports/9xw/README.md) 和[耦合模块](reports/9xx/README.md) 已通过。历史输入保留 66/68。尚未达到可交付条件。[Issue 审计](ISSUE_RESOLUTION_AUDIT.md) 逐项记录分支修正和原版仍开放的问题。
 
 ## 能否完成原版模拟
 

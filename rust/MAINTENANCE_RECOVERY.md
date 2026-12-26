@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W06 纤维接触闭环，转入 W09
+
+`git log -1 --oneline` 后查 [W09](REMAINING_WORK.md)。W06 功能提交 `95e63041`、`78764b26`、`30386623`、`c528b2fc`，证据提交 `fe541064`。`cat rust/reports/9z{m,n}/axial.tsv rust/reports/9zp/owners.tsv` 可重查 15 条往返路径和分区结果。9zp 结束，勿重投。下一步核查 `clusterOverlapCheck` 对显式表面和状态转化的有效分派，Issue 从 #332 继续。
+
 ## 自由源和目标数验收，转入 W06
 
 从 `git log -1 --oneline` 和 [剩余工作](REMAINING_WORK.md) 继续。`932567bb` 归档 9yy–9zj，作业均已结束。`unzip -l rust/reports/9zj/reference.zip` 和 `cat rust/reports/9zj/scope.tsv` 可查看 W06 原版依据。单向结合、状态、非中心位点对应 #500–#502。审计到 #348，下一组 #347 起。保留 #101 和最终同版验收，沿用五队列现场选择及现有独立 PBS 修改。
