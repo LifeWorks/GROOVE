@@ -173,7 +173,7 @@ impl Rule<'_> {
                         // TransmissionMol stores the base species of each site
                         // and the required label separately in both directions.
                         let label = transfer.states[side]
-                            .filter(|_| rel == transfer.site)
+                            .filter(|_| rel == transfer.sites[side])
                             .map_or("\0", |state| s.states[state].as_str());
                         writeln!(
                             out,

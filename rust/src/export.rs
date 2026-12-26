@@ -313,9 +313,9 @@ impl Simulation<'_> {
                     2 * c.transfers.len()
                 )?;
                 for transfer in &c.transfers {
-                    let site = &m.templates[transfer.kinds[0]].sites[transfer.site].name;
-                    for _ in 0..2 {
-                        write!(out, " {site} {site} {:.20e}", transfer.contact)?;
+                    let names = transfer.site_names(&m.templates);
+                    for [from, to] in [names, [names[1], names[0]]] {
+                        write!(out, " {from} {to} {:.20e}", transfer.contact)?;
                     }
                 }
             } else {

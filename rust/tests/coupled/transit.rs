@@ -116,7 +116,7 @@ fn transit_point_uses_template_radius_and_reads_earlier_geometric_values() {
 }
 
 #[test]
-fn transit_requires_matching_positions_and_retains_the_selected_site() {
+fn transit_accepts_distinct_geometry_and_retains_the_selected_site() {
     let tmp = model("x 0 0 0\ny 2 0 0");
     let raw = fs::read_to_string(tmp.input()).unwrap();
     fs::write(tmp.input(), raw.replace("(x)", "(y)")).unwrap();
@@ -132,7 +132,83 @@ fn transit_requires_matching_positions_and_retains_the_selected_site() {
     assert!(Simulation::import_cpp(&other, &saved, 1).is_err());
     let b = tmp.0.join("B.mol");
     fs::write(&b, fs::read_to_string(&b).unwrap().replace("y 2", "y 3")).unwrap();
+    let changed = Model::load(tmp.input()).unwrap();
+    assert!(Simulation::import_cpp(&changed, &saved, 1).is_err());
+    fs::write(&b, fs::read_to_string(&b).unwrap().replace("y 3", "y 24")).unwrap();
     assert!(Model::load(tmp.input()).is_err());
+}
+
+// The original transit input with a distinct interior template is archived
+// in reports/9yq. Changes in site count must also survive a numbered cut.
+#[test]
+fn asymmetric_passage_keeps_directed_sites_mobility_and_live_widths() {
+    let tmp = model("x 0 0 0");
+    let inside = tmp.0.join("B.mol");
+    fs::write(
+        &inside,
+        fs::read_to_string(&inside)
+            .unwrap()
+            .replace("13,13,13", "5,5,5")
+            .replace("x 0 0 0", "z 0.25 0 0\ny 0 0 0"),
+    )
+    .unwrap();
+    fs::write(
+        tmp.input(),
+        fs::read_to_string(tmp.input())
+            .unwrap()
+            .replace("B(x)", "B(y)"),
+    )
+    .unwrap();
+    let m = Model::load(tmp.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&m, 123, Path::new(BASE).join("initial.txt")).unwrap();
+    for step in 1..=10 {
+        sim.step().unwrap();
+        let kinds = check_sides(&sim);
+        let interior = kinds.iter().sum::<usize>();
+        assert_eq!(
+            interior,
+            if step == 1 || step == 9 { 2 } else { 1 },
+            "step {step}"
+        );
+        let cut = tmp.0.join(format!("asymmetric-{step}"));
+        sim.run_to_with_cpp(step, &cut).unwrap();
+        let path = cut.join("restart.dat");
+        let rng = cut.join("rng_state");
+        let text = fs::read_to_string(&path).unwrap();
+        let tx = text.lines().find(|s| s.contains(" TX1 ")).unwrap();
+        assert!(tx.contains(" 2 x y ") && tx.contains(" y x "));
+        assert!(text.contains(&format!("numTotalUnits = {}\n", 4 + interior)));
+        let mut native = Simulation::restore(&m, cut.join("restart.rsdat")).unwrap();
+        let mut paired = Simulation::import_cpp_with_rng(&m, &path, &rng).unwrap();
+        let rebuilt = Model::from_cpp_restart(&path, &[] as &[&Path]).unwrap();
+        let mut alone = Simulation::import_cpp_with_rng(&rebuilt, &path, &rng).unwrap();
+        if step < 10 {
+            let mut next = sim.clone();
+            next.step().unwrap();
+            for replay in [&mut native, &mut paired, &mut alone] {
+                replay.step().unwrap();
+                assert_eq!(check_sides(replay), check_sides(&next));
+                assert_eq!(
+                    replay.snapshot().lines().nth(2),
+                    next.snapshot().lines().nth(2)
+                );
+            }
+            assert_eq!(native.snapshot(), next.snapshot());
+            assert_eq!(paired.snapshot(), next.snapshot());
+        }
+        if step == 1 {
+            for wrong in [
+                text.replace(" 2 x y ", " 2 x z "),
+                text.replace(" y x ", " z x "),
+                text.replace("numTotalUnits = 6", "numTotalUnits = 5"),
+            ] {
+                assert_ne!(text, wrong);
+                fs::write(&path, wrong).unwrap();
+                assert!(Simulation::import_cpp_with_rng(&m, &path, &rng).is_err());
+            }
+        }
+    }
 }
 
 #[test]
@@ -473,7 +549,7 @@ fn transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall() {
                 "C(q) + compartment() <-> D(q)",
                 "A(x) + compartment() <-> I(x)",
             ),
-            "geometry and mobility",
+            "ambiguous",
         ),
         (
             src.replace(
@@ -482,7 +558,7 @@ fn transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall() {
             ),
             "ambiguous",
         ),
-        (src.replace("D(q)", "D(z)"), "matching sites"),
+        (src.replace("D(q)", "D(missing)"), "unknown site"),
         (
             src.replace("B(x) + compartment()", "O(x) + compartment()"),
             "exterior to interior",
@@ -492,6 +568,8 @@ fn transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall() {
         let reason = Model::load(tmp.input()).unwrap_err();
         assert!(reason.contains(error), "{reason}");
     }
+    fs::write(tmp.input(), src.replace("D(q)", "D(z)")).unwrap();
+    Model::load(tmp.input()).unwrap();
     fs::write(tmp.input(), src).unwrap();
     for flags in ["", "outsideCompartment = true\ninsideCompartment = true"] {
         let mol = fs::read_to_string(path.join("O.mol")).unwrap();
@@ -661,10 +739,12 @@ fn compartment_additions_retain_side_and_transfer_constraints() {
     }
     let residents = fs::read_to_string(path.join("residents.add")).unwrap();
     let passage = fs::read_to_string(path.join("passage.add")).unwrap();
+    fs::write(tmp.input(), passage.replace("F(x)", "F(y)")).unwrap();
+    Model::load_with_add(&source, tmp.input()).unwrap();
     for (raw, reason) in [
         (residents.replace("C(z", "D(z"), "same side"),
         (passage.replace("E(x)", "F(x)"), "exterior to interior"),
-        (passage.replace("F(x)", "F(y)"), "matching sites"),
+        (passage.replace("F(x)", "F(missing)"), "unknown site"),
     ] {
         fs::write(tmp.input(), raw).unwrap();
         let error = Model::load_with_add(&source, tmp.input()).unwrap_err();

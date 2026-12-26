@@ -232,14 +232,17 @@ impl Passages {
                     .split(':')
                     .map(str::parse::<usize>)
                     .collect::<std::result::Result<Vec<_>, _>>()?;
-                let [a, b, width, enter, exit] = fields[..] else {
-                    return Err("invalid compartment passage".into());
+                let (a, b, left, right, enter, exit) = match fields[..] {
+                    [a, b, n, enter, exit] => (a, b, n, n, enter, exit),
+                    [a, b, n, m, enter, exit] => (a, b, n, m, enter, exit),
+                    _ => return Err("invalid compartment passage".into()),
                 };
-                if width == 0
+                if left == 0
+                    || right == 0
                     || enter > 1
                     || exit > 1
-                    || self.directions.insert(a, (b, width, enter == 1)).is_some()
-                    || self.directions.insert(b, (a, width, exit == 1)).is_some()
+                    || self.directions.insert(a, (b, left, enter == 1)).is_some()
+                    || self.directions.insert(b, (a, right, exit == 1)).is_some()
                 {
                     return Err("ambiguous compartment passage".into());
                 }
@@ -301,6 +304,7 @@ impl Passages {
                 history.labels.remove(&id);
             }
             *kind = to;
+            *width = self.directions[&to].1;
         }
         Ok(())
     }

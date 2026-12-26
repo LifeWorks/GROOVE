@@ -1721,7 +1721,23 @@ pub(super) fn import<'a, 'b>(
         }
         n
     } else {
-        if units != initial_units {
+        // A passage conserves the body count but can change the site count.
+        // template() checks these live counts again against the actual slots.
+        let expected = if model.compartment.is_some() {
+            let counts = Rows(templates.0.clone()).indices()?;
+            if counts.len() != model.templates.len() || counts.iter().any(|&live| live > initial) {
+                return Err("inconsistent C++ compartment counts".into());
+            }
+            counts
+                .iter()
+                .zip(&model.templates)
+                .try_fold(0usize, |sum, (&live, t)| {
+                    sum.checked_add(live.checked_mul(1 + t.sites.len())?)
+                })
+        } else {
+            Some(initial_units)
+        };
+        if expected != Some(units) {
             return Err("inconsistent C++ assembly unit count".into());
         }
         initial
@@ -1744,11 +1760,11 @@ pub(super) fn import<'a, 'b>(
             return Err("mismatched TX1 compartment metadata".into());
         }
         for (fields, transfer) in records.as_chunks::<6>().0.iter().zip(&c.transfers) {
-            let name = model.templates[transfer.kinds[0]].sites[transfer.site]
-                .name
-                .as_str();
-            for direction in fields.as_chunks::<3>().0 {
-                if direction[..2] != [name; 2] || finite(direction[2])? != transfer.contact {
+            let names = transfer.site_names(&model.templates);
+            for (side, direction) in fields.as_chunks::<3>().0.iter().enumerate() {
+                if direction[..2] != [names[side], names[side ^ 1]]
+                    || finite(direction[2])? != transfer.contact
+                {
                     return Err("mismatched TX1 compartment metadata".into());
                 }
             }

@@ -31,14 +31,20 @@ pub(crate) struct Transfer {
     pub(crate) line: usize,
     // Exterior then interior, independent of molecule declaration order.
     pub(crate) kinds: [usize; 2],
-    pub(crate) site: usize,
+    pub(crate) sites: [usize; 2],
     // Each endpoint is both a source condition and a destination state
     // in the opposite direction. State numbers are template-local.
     pub(crate) states: [Option<usize>; 2],
-    cutoff: f64,
+    cutoffs: [f64; 2],
     pub(crate) rates: [f64; 2],
     kernels: [Option<SurfaceKernel3D>; 2],
     pub(crate) contact: f64,
+}
+
+impl Transfer {
+    pub(crate) fn site_names<'a>(&self, templates: &'a [Template]) -> [&'a str; 2] {
+        [0, 1].map(|i| templates[self.kinds[i]].sites[self.sites[i]].name.as_str())
+    }
 }
 
 impl Boundary {
@@ -130,48 +136,42 @@ impl Boundary {
         let from = endpoint(left)?;
         let to = endpoint(right)?;
         let kinds = [from.kind, to.kind];
-        let [a, b] = kinds.map(|k| &templates[k]);
-        if self.inside[from.kind] || !self.inside[to.kind] || from.site != to.site {
-            return Err("expected exterior to interior transfer through matching sites".into());
+        if self.inside[from.kind] || !self.inside[to.kind] {
+            return Err("expected exterior to interior compartment transfer".into());
         }
-        if a.sites.len() != b.sites.len()
-            || a.sites
-                .iter()
-                .zip(&b.sites)
-                .any(|(x, y)| x.name != y.name || x.offset != y.offset)
-            || a.mass != b.mass
-            || a.dr != b.dr
-            || a.d != b.d
-            || a.bonds != b.bonds
-        {
-            return Err("expected matching rigid compartment geometry and mobility".into());
-        }
-        let site = from.site;
+        let sites = [from.site, to.site];
         let contact = nonnegative(&take(&mut row.fields, "sigma")?)?;
         if contact <= 0. || contact >= self.radius {
             return Err("invalid compartment contact distance".into());
         }
-        let d = a.d[0]
-            + rotational_diffusion(length(a.sites[site].offset), a.dr[0], dt, false)
-            + self.diffusion;
+        // Both trials use the source site's lever arm and mobility.
+        let mobility = [0, 1].map(|side| {
+            let t = &templates[kinds[side]];
+            t.d[0]
+                + rotational_diffusion(length(t.sites[sites[side]].offset), t.dr[0], dt, false)
+                + self.diffusion
+        });
         // The reverse rate in a transmission record is also an intrinsic rate.
         let mut rate = |key| nonnegative(&take(&mut row.fields, key)?);
         let rates = [rate("onrate3dka")?, rate("offratekb")?];
-        let kernel = |k| -> Result<_> {
+        let kernel = |d, k| -> Result<_> {
             if k == 0. {
                 Ok(None)
             } else {
                 Ok(Some(SurfaceKernel3D::new(d, dt, contact, k)?))
             }
         };
-        let kernels = [kernel(rates[0])?, kernel(rates[1])?];
+        let kernels = [
+            kernel(mobility[0], rates[0])?,
+            kernel(mobility[1], rates[1])?,
+        ];
         remaining(&row.fields)?;
         Ok(Transfer {
             line: row.line,
             kinds,
-            site,
+            sites,
             states: [from.state, to.state],
-            cutoff: contact + 3. * (6. * d * dt).sqrt(),
+            cutoffs: mobility.map(|d| contact + 3. * (6. * d * dt).sqrt()),
             rates,
             kernels,
             contact,
@@ -236,7 +236,7 @@ impl Compartment {
     pub(crate) fn incoming_state(&self, kind: usize) -> Option<(usize, usize)> {
         let path = &self.transfers[self.by_kind[kind]?];
         let side = usize::from(self.interior(kind));
-        (path.rates[side ^ 1] > 0.).then_some((path.site, path.states[side]?))
+        (path.rates[side ^ 1] > 0.).then_some((path.sites[side], path.states[side]?))
     }
 
     pub(crate) fn volume(&self, kind: usize, water_box: f64) -> f64 {
@@ -264,8 +264,8 @@ impl Compartment {
 
     pub(crate) fn site_position(&self, p: &Particle) -> Option<Vec3> {
         let path = &self.transfers[self.by_kind[p.kind]?];
-        let site = path.site;
         let source = usize::from(self.interior(p.kind));
+        let site = path.sites[source];
         if path.states[source].is_some_and(|state| p.states[site] != state) {
             return None;
         }
@@ -277,14 +277,15 @@ impl Compartment {
             return Ok(0.);
         };
         let path = &self.transfers[index];
-        let Some(kernel) = path.kernels[usize::from(self.interior(kind))] else {
+        let source = usize::from(self.interior(kind));
+        let Some(kernel) = path.kernels[source] else {
             return Ok(0.);
         };
         // A site may extend through the interface while its center stays on
         // the original side. Clamp the signed gap before choosing the kernel.
         let sign = if self.interior(kind) { -1. } else { 1. };
         let gap = sign * (length(site) - self.radius);
-        if gap >= path.cutoff {
+        if gap >= path.cutoffs[source] {
             return Ok(0.);
         }
         kernel.compartment(
@@ -345,7 +346,7 @@ impl Simulation<'_> {
         next.kind = destination;
         // Transfer creates the destination species. An unqualified
         // destination site starts at the first state of its own template.
-        next.states.fill(0);
+        next.states = vec![0; self.model.templates[destination].sites.len()];
         if let Some((site, state)) = c.incoming_state(destination) {
             next.states[site] = state;
         }
@@ -366,6 +367,7 @@ impl Simulation<'_> {
         if self.model.ordered_body_sink(next.kind) {
             self.sites.monomers.push(next.id);
         }
+        self.sites.order[i] = (0..next.offsets.len()).collect();
         self.particles[i] = next;
         Ok(true)
     }

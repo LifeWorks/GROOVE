@@ -110,7 +110,12 @@ impl Assemblies<'_> {
                     let sites = self.model.templates[a].sites.len();
                     let enter = u8::from(c.active(a) && c.density > 0.);
                     let exit = u8::from(c.active(b) && c.density > 0.);
-                    format!("{a}:{b}:{sites}:{enter}:{exit}")
+                    let destination = self.model.templates[b].sites.len();
+                    if sites == destination {
+                        format!("{a}:{b}:{sites}:{enter}:{exit}")
+                    } else {
+                        format!("{a}:{b}:{sites}:{destination}:{enter}:{exit}")
+                    }
                 })
                 .collect::<Vec<_>>()
                 .join(",")
