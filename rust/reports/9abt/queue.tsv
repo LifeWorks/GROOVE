@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+374394	reader	capybara	rust/pbs/restart_issues.pbs	REVISION=7a610eabb928e7387da6af11d0fe934f00666a46

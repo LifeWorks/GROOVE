@@ -1,0 +1,74 @@
+Observer 7a610eabb928e7387da6af11d0fe934f00666a46
+C++ branch solver 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+n049
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17)
+2.6
+c64787fcc642473cda5c9749cf02423d6f73f77f2f91858f46be8dbcd1bf8a67  bin/nerdss
+carrier box-free-1 1 9 9 9 9 9 1
+carrier box-free-2 2 8 8 8 8 8 1
+carrier box-free-5 5 5 5 5 5 5 1
+carrier box-near-1 1 9 9 9 9 9 1
+carrier box-near-2 2 8 8 8 8 8 1
+carrier box-near-5 5 5 5 5 5 5 1
+carrier box-contact-1 1 9 9 9 9 9 1
+carrier box-contact-2 2 8 8 8 8 8 1
+carrier box-contact-5 5 5 5 5 5 5 1
+carrier box-cycle-1 1 9 9 9 9 9 1
+carrier box-cycle-2 2 8 8 8 8 8 1
+carrier box-cycle-5 5 5 5 5 5 5 1
+carrier box-population-1 1 9 9 9 9 9 1
+carrier box-population-2 2 8 8 8 8 8 1
+carrier box-population-5 5 5 5 5 5 5 1
+carrier sphere-free-1 1 9 9 9 9 9 1
+carrier sphere-free-2 2 8 8 8 8 8 1
+carrier sphere-free-5 5 5 5 5 5 5 1
+carrier sphere-near-1 1 9 9 9 9 9 1
+carrier sphere-near-2 2 8 8 8 8 8 1
+carrier sphere-near-5 5 5 5 5 5 5 1
+carrier sphere-contact-1 1 9 9 9 9 9 1
+carrier sphere-contact-2 2 8 8 8 8 8 1
+carrier sphere-contact-5 5 5 5 5 5 5 1
+carrier sphere-cycle-1 1 9 9 9 9 9 1
+carrier sphere-cycle-2 2 8 8 8 8 8 1
+carrier sphere-cycle-5 5 5 5 5 5 5 1
+carrier sphere-population-1 1 9 9 9 9 9 1
+carrier sphere-population-2 2 8 8 8 8 8 1
+carrier sphere-population-5 5 5 5 5 5 5 1
+carrier rod-small-free-1 1 9 9 9 9 9 1
+carrier rod-small-free-2 2 8 8 8 8 8 1
+carrier rod-small-free-5 5 5 5 5 5 5 1
+carrier rod-small-near-1 1 9 9 9 9 9 1
+carrier rod-small-near-2 2 8 8 8 8 8 1
+carrier rod-small-near-5 5 5 5 5 5 5 1
+carrier rod-small-capture-1 1 9 9 9 9 9 1
+carrier rod-small-capture-2 2 8 8 8 8 8 1
+carrier rod-small-capture-5 5 5 5 5 5 5 1
+carrier rod-small-cycle-1 1 9 9 9 9 9 1
+carrier rod-small-cycle-2 2 8 8 8 8 8 1
+carrier rod-small-cycle-5 5 5 5 5 5 5 1
+carrier rod-small-population-1 1 9 9 9 9 9 1
+carrier rod-small-population-2 2 8 8 8 8 8 1
+carrier rod-small-population-5 5 5 5 5 5 5 1
+carrier rod-large-free-1 1 9 9 9 9 9 1
+carrier rod-large-free-2 2 8 8 8 8 8 1
+carrier rod-large-free-5 5 5 5 5 5 5 1
+carrier rod-large-near-1 1 9 9 9 9 9 1
+carrier rod-large-near-2 2 8 8 8 8 8 1
+carrier rod-large-near-5 5 5 5 5 5 5 1
+carrier rod-large-capture-1 1 9 9 9 9 9 1
+carrier rod-large-capture-2 2 8 8 8 8 8 1
+carrier rod-large-capture-5 5 5 5 5 5 5 1
+carrier rod-large-cycle-1 1 9 9 9 9 9 1
+carrier rod-large-cycle-2 2 8 8 8 8 8 1
+carrier rod-large-cycle-5 5 5 5 5 5 5 1
+carrier rod-large-population-1 1 9 9 9 9 9 1
+carrier rod-large-population-2 2 8 8 8 8 8 1
+carrier rod-large-population-5 5 5 5 5 5 5 1
+initial step0 0 10 10 10 10 10 1
+repeated again 2 8 8 8 8 8 1
+source growth-1 1 9 9 9 9 9 1
+source growth-2 2 8 8 8 8 8 1
+source growth-3 3 7 7 7 7 7 1
+reuse noncube-17 3 4 4 4 4 4 1
+reuse noncube-123 3 4 4 4 4 4 1
+exit=0

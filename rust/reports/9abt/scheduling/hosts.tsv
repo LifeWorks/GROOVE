@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+374394	reader	capybara	n049	126	select=1:ncpus=4:mem=7gb
