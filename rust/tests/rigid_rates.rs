@@ -292,7 +292,16 @@ fn specific_contact_beats_default_before_and_after_a_rate_edit() {
         native.step().unwrap();
         imported.step().unwrap();
         assert_eq!(native.links().count(), 0);
-        assert!(native.snapshot() == imported.snapshot());
+        let expected = native.snapshot();
+        let actual = imported.snapshot();
+        let differences: Vec<_> = expected
+            .split_whitespace()
+            .zip(actual.split_whitespace())
+            .enumerate()
+            .filter(|(_, (a, b))| a != b)
+            .take(20)
+            .collect();
+        assert!(expected == actual, "first differences {differences:?}");
     }
     assert_eq!(sim.links().count(), 1);
 
