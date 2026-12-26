@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+369552	flag	capybara	rust/pbs/parity_focus.pbs	REVISION=ab9c96dff7ab56b62b675284984aa412594b265c,FOCUS=serial,CASE=cluster_switch_only_selects_a_surface_sweep

@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+369476	scope	F	capybara	1	00:08:00	00:01:03	2	Fri Dec 25 21:43:20 2026	Fri Dec 25 21:44:27 2026

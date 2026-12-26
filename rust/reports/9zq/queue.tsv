@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+369476	scope	capybara	rust/pbs/surface_scope.pbs	REVISION=33f1e18b672c81099d1cf0e86878bb957aa6a5a8

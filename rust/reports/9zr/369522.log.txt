@@ -1,0 +1,58 @@
+Testing 1c7dcf506a62c3905c715eeaa0f16c32ed65d694 driver 1c7dcf506a62c3905c715eeaa0f16c32ed65d694
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/369522.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369522.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.89s
+implicit cpp 0
+rows 12
+product count ['0', '1', '0', '1', '0', '1', '0', '0', '0', '1', '0', '0']
+implicit rust 1
+nerdss-rs: clusterOverlapCheck requires the unsupported surface cluster sweep
+
+sphere cpp 0
+rows 12
+product count ['0', '1', '0', '1', '0', '0', '0', '0', '0', '0', '0', '0']
+sphere rust 1
+nerdss-rs: clusterOverlapCheck requires the unsupported surface cluster sweep
+
+localized cpp 0
+rows 12
+product count ['0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0']
+localized rust 1
+nerdss-rs: clusterOverlapCheck requires the unsupported surface cluster sweep
+
+contest cpp 0
+rows 12
+product count ['0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0']
+contest rust 1
+nerdss-rs: clusterOverlapCheck requires the unsupported surface cluster sweep
+
+plane cpp 124
+o2D 4
+area3Dto1D 50.2655
+isCoupled? false
+
+Back Rxn: 0
+Absolute index: 1
+Type: Bimolecular association
+Reactants:
+ [iface name: a, iface index: 2, requires interaction]
+ [iface name: r, iface index: 2, requires interaction]
+
+Products:
+ [iface name: a, iface index: 0, required Free]
+ [iface name: r, iface index: 1, required Free]
+
+
+Rate(s):
+Rate 0: 1e+09
+Reactant 1 requires interfaces:
+Reactant 2 requires interfaces:
+On Membrane? false
+*************** BEGIN SIMULATION ****************
+
+plane rust 1
+nerdss-rs: clusterOverlapCheck requires the unsupported surface cluster sweep
+
+exit=0

@@ -1,0 +1,202 @@
+Command: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/369476.bcm11/cpp -f model.inp -s 123
+ -c coords
+Start date: 2026-12-25 21:43:38
+RNG Seed: 123
+
+Parsing Input:
+This is a new simulation with input file: model.inp
+Parsing simulation parameters...
+Read in clusterOverlapCheck: true
+Read in RNGwrite: true
+Read in checkPoint: 1 timeSteps
+Read in nItr: 11 timeSteps
+Read in timeStep: 0.1 us
+Read in timeWrite: 1 timeSteps
+Read in trajWrite: 1 timeSteps
+Read in restartWrite: 10 timeSteps
+Parsing simulation boundary conditions...
+Read in waterBox: [1000 nm, 1000 nm, 10 nm]
+Parsing mol file information...
+A.mol
+Read in isLipid: true
+Read in D: [2um^2s^-1, 2um^2s^-1, 0um^2s^-1]
+Read in Dr: [0rad^2s^-1, 0rad^2s^-1, 0rad^2s^-1]
+Coordinates:
+COM: [0nm, 0nm, 0nm]
+a: [0nm, 0nm, 0nm]
+radius calculated from the ifacesCoord: 0.0001 nm
+mass auto calculated from the radius: 0.0001
+
+R.mol
+Read in isLipid: true
+Read in D: [2um^2s^-1, 2um^2s^-1, 0um^2s^-1]
+Read in Dr: [0rad^2s^-1, 0rad^2s^-1, 0rad^2s^-1]
+Coordinates:
+COM: [0nm, 0nm, 0nm]
+r: [0nm, 0nm, 0nm]
+radius calculated from the ifacesCoord: 0.0001 nm
+mass auto calculated from the radius: 0.0001
+
+Parsing reactions...
+Parsing new reaction with form:
+    A(a) + R(r) <-> A(a!1).R(r!1)
+Reversible reaction.
+Bimolecular reaction detected.
+Parsing reactants...
+Parsing products...
+Read in value of onRate3Dka: 400nm^3us^-1
+Read in value of offRatekb: 1e+09s^-1
+Read in value of norm1: [0i + 0j + 1k]
+Read in value of norm2: [0i + 0j + 1k]
+Read in value of sigma: 2nm
+Read in value of assocAngles: [theta1: nan, theta2: nan, phi1: nan, phi2: nan, omega: nan]
+Read in value of bindRadSameCom: 1.1
+Checking for valid states for reactant A
+Checking for valid states for reactant R
+Found corresponding interfaces: React: A(a) -- Prod: A(a)
+Found corresponding interfaces: React: R(r) -- Prod: R(r)
+Parameter set complete for reaction [A(a)+R(r)<->A(a!1).R(r!1)].
+
+
+Input file parsing complete
+NUMBER OF MOLECULE TYPES: 2NUMBER OF INTERFACES PLUS STATES, including PRODUCTS: 3
+NUMBER OF MOLECULES IN GEN COORDS: 2
+Finding and fixing overlapping proteins.
+Iteration: 1
+Overlapping Proteins (false): 0
+No overlapping proteins found.
+
+coordinate file: coords
+Parsing given coordinates...
+|-Finding and fixing overlapping proteins.
+|-Iteration: 1
+|-Overlapping Proteins (false): 0
+|-No overlapping proteins found.
+
+Partitioning simulation box into sub-boxes...
+Rmaxlimit: 5.79473
+Simulation volume parameters:
+Total sub-volumes: 3600
+	Dimensions: [30, 30, 4]
+	Maximum sub-volume neighbors: 13
+	Sub-volume size: [33.3333, 33.3333, 2.5]
+ Total species calculated from init_speciesFile.cpp: 3
+Initialized copyNumSpecies. Printing all values. total species: 3
+ absolute index: 0 Copy nums: 1
+ absolute index: 1 Copy nums: 1
+ absolute index: 2 Copy nums: 0
+Pro pair:  p1: 0 p2: 1 index: 1 A,R'	size of proPairlist: 1 Number of pairs: 4 numMolTypes: 2
+
+Simulation Parameters
+Number of iterations: 11 timesteps
+Timestep: 0.1 us
+Timestep log interval (timeWrite): 1 timesteps
+Restart file write interval: 10 timesteps
+Coordinate write interval (trajWrite): 1 timesteps
+PDB Coordinate write interval: -1 timesteps
+Checkpoint write interval: 1 timesteps
+overlapSepLimit: 0.1 nm
+Transition matrix write interval: 1 timesteps
+ClusterOverlapCheck: true
+RNGwrite: true
+bondedComplexWrite: -1
+Molecule specific parameters:
+Number of unique molecule types: 2
+Total number of unique interfaces and states, including product states: 3
+Total number of complexes in system at start: 2
+Total number of units (molecules + interfaces) in system at start: 4
+Maximum allowed number of unique 2D reactions: 10000
+ isSphere? false
+ sphere Radius 0
+ hasCompartment? false
+ compartment Radius 0
+ BOX geometry, dimensions:
+1000 1000 10
+ hasImplicitLipid? false
+
+Molecule Information
+Molecule template 0
+Name: A
+Copy number:1
+ Diffusion trans: 2 2 0
+ Diffusion Rot: 0 0 0
+Is a lipid: true
+Is a promoter: false
+Is a rod: false
+Is a point: true
+Radius: 0.0001
+
+Interfaces:
+Name: a
+Relative index: 0
+Absolute index: 0
+Forward Reactions:  (0)
+
+Molecule template 1
+Name: R
+Copy number:1
+ Diffusion trans: 2 2 0
+ Diffusion Rot: 0 0 0
+Is a lipid: true
+Is a promoter: false
+Is a rod: false
+Is a point: true
+Radius: 0.0001
+
+Interfaces:
+Name: r
+Relative index: 0
+Absolute index: 1
+Forward Reactions:  (0)
+
+
+Reactions
+Forward Rxn: 0
+Absolute index: 0
+Type: Bimolecular association
+Reactants:
+ [iface name: a, iface index: 0, required Free]
+ [iface name: r, iface index: 1, required Free]
+
+Products:
+ [iface name: a, iface index: 2, requires interaction]
+ [iface name: r, iface index: 2, requires interaction]
+
+Rate(s):
+Rate 0: 400
+Reactant 1 requires interfaces:
+Reactant 2 requires interfaces:
+Sigma: 2
+Association angles:
+Theta 1       nan
+Theta 2       nan
+Phi 1         nan
+Phi 2         nan
+Omega         nan
+
+label: nonspecified
+Is On Membrane: false
+bindRadSameCom 1.1
+loopCoopFactor 1
+length3Dto2D 4
+area3Dto1D 50.2655
+isCoupled? false
+
+Back Rxn: 0
+Absolute index: 1
+Type: Bimolecular association
+Reactants:
+ [iface name: a, iface index: 2, requires interaction]
+ [iface name: r, iface index: 2, requires interaction]
+
+Products:
+ [iface name: a, iface index: 0, required Free]
+ [iface name: r, iface index: 1, required Free]
+
+
+Rate(s):
+Rate 0: 1e+09
+Reactant 1 requires interfaces:
+Reactant 2 requires interfaces:
+On Membrane? false
+*************** BEGIN SIMULATION ****************
