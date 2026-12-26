@@ -77,7 +77,9 @@ def exercise(case, table):
     d = root / case
     args = model(case, d)
     original = os.environ.get("ORIGINAL_JOB")
-    if original and case != "aligned":
+    if case == "aligned":
+        original = os.environ.get("ALIGNED_JOB")
+    if original:
         old = root.parent / (original + ".bcm11")
         assert digest(old / "cpp") == digest(cpp)
         for path in d.iterdir():
