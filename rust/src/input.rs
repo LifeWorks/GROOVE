@@ -402,7 +402,6 @@ impl Template {
         self.copies > 0
             && !self.implicit
             && !self.planar
-            && self.sites[0].states.is_empty()
             && (!self.fiber || self.d == [self.d[0], 0., 0.])
     }
 
@@ -2046,8 +2045,7 @@ impl Model {
                 || templates.iter().any(|t| !t.valid_track_point()))
         {
             return Err(
-                "fiber support requires populated stateless point types and pair rules in a box"
-                    .into(),
+                "fiber support requires populated point types and pair rules in a box".into(),
             );
         }
         let explicit =

@@ -585,3 +585,36 @@ fn forward_track_contact_has_no_release_draw_or_reverse_pool() {
     fs::write(&wrong, serial.replacen("\n1 0 -1\n", "\n1 0 0\n", 1)).unwrap();
     assert!(Simulation::import_cpp_with_rng(&m, wrong, cut.join("rng_state")).is_err());
 }
+
+#[test]
+fn fiber_reacts_only_in_the_requested_state() {
+    let dir = Temp::new();
+    let root = Path::new("tests/fixtures/fiber");
+    fs::copy(root.join("R.mol"), dir.0.join("R.mol")).unwrap();
+    let a = fs::read_to_string(root.join("A.mol")).unwrap();
+    fs::write(dir.0.join("A.mol"), format!("{a}\nstate = a~U~P\n")).unwrap();
+    let original = fs::read_to_string(root.join("988.19.inp")).unwrap();
+    fs::write(dir.input(), &original).unwrap();
+    assert!(Model::load(dir.input())
+        .unwrap_err()
+        .contains("explicit state"));
+    for state in ["U", "P"] {
+        let text = original
+            .replace("A : 1", &format!("A : 1(a~{state})"))
+            .replace("A(a", "A(a~P");
+        fs::write(dir.input(), text).unwrap();
+        let m = Model::load(dir.input()).unwrap();
+        let mut sim = Simulation::with_coordinates(&m, 17, root.join("contact.txt")).unwrap();
+        let cut = dir.0.join(state);
+        sim.run_to_with_cpp(1, &cut).unwrap();
+        let mut back =
+            Simulation::import_cpp_with_rng(&m, cut.join("restart.dat"), cut.join("rng_state"))
+                .unwrap();
+        for _ in 1..5 {
+            assert_eq!(sim.links().count(), usize::from(state == "P"));
+            assert_eq!(sim.snapshot(), back.snapshot());
+            back.step().unwrap();
+            sim.step().unwrap();
+        }
+    }
+}
