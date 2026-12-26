@@ -1741,7 +1741,7 @@ fn rigid_additions_reject_competing_parent_switches_across_batches() {
         "A(a2~U) -> A(a2~P)\nrate = 1e8\nend reactions",
     );
     let source = fs::read_to_string(&e).unwrap();
-    for expr in ["A(a1~U) -> A(a1~P)", "A(a2~U,a1~U) -> A(a1~U,a2~P)"] {
+    for expr in ["A(a1~U) -> A(a1~P)", "A(a2~U) -> A(a2~P)"] {
         fs::write(
             &e,
             source.replace("end reactions", &format!("{expr}\nrate = 1\nend reactions")),
@@ -1752,6 +1752,33 @@ fn rigid_additions_reject_competing_parent_switches_across_batches() {
             .unwrap();
         assert!(err.contains("competing state changes"), "{err}");
     }
+
+    // #465. A different ancillary list adds a rate to the existing
+    // switch. The matching final rate replaces the unconditional trial.
+    fs::write(
+        &e,
+        source.replace(
+            "end reactions",
+            "A(a2~U,a1~U) -> A(a1~U,a2~P)\nrate = 1\nend reactions",
+        ),
+    )
+    .unwrap();
+    let parent = load(&tmp, &[]);
+    let first = load(&tmp, &[&d]);
+    let both = load(&tmp, &[&d, &e]);
+    let mut sim =
+        Simulation::with_coordinates(&parent, 123, "tests/fixtures/trimers/shared-both.txt")
+            .unwrap();
+    let start = tmp.0.join("before");
+    sim.run_to_with_cpp(0, &start).unwrap();
+    let cut = tmp.0.join("after-d");
+    let mut only_d = continue_batches(&first, &start, &cut, 0);
+    only_d.step().unwrap();
+    assert_eq!(only_d.particle_states().next().unwrap().1[1], 1);
+    let staged = continue_batches(&both, &cut, &tmp.0.join("after-e"), 1);
+    assert_eq!(staged.particle_states().next().unwrap().1[1], 0);
+    let direct = continue_batches(&both, &start, &tmp.0.join("direct"), 1);
+    assert!(staged.snapshot() == direct.snapshot());
 }
 
 #[test]
