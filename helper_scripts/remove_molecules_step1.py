@@ -62,7 +62,7 @@ with open(filepath) as fp:
                 reduce_to_orig[keepnum]=molnum
                 keepnum+=1 #this tracks only printed molecules.
                 firstline=inum[linestart].split(' ');
-                print "first element ",firstline[0]
+                print("first element ",firstline[0])
                 newpro=int(firstline[0])
                 newcomplex=int(firstline[2])
                 outfile.write("{} {} {} {} {}\n".format(newpro, firstline[1], newcomplex, firstline[3], firstline[4]))
@@ -77,7 +77,7 @@ with open(filepath) as fp:
                     d=d+1
             molnum+=1
             if(molnum==6409):
-                print "Last molecule at line ", i
+                print("Last molecule at line ", i)
       
             delete = 'false' #reset this for each new molecule.
             linestart=i-1
@@ -143,7 +143,7 @@ for t, vals in enumerate(reduce_to_orig):
 
         
 #now loop over all complexes.
-print "read in file: ", filepath2
+print("read in file: ", filepath2)
 old_to_reduce={}
 reduce_to_old={}
 
@@ -167,13 +167,13 @@ with open(filepath2) as fp2:
             #this is the number of members and their indices
             arr=line.split(' ');
             num=int(arr[0])
-            print "complex number ",complexNum
-            print "Nmembers ",num
+            print("complex number ",complexNum)
+            print("Nmembers ",num)
             if(num >0 ):
-                print "member 1 ",arr[1]
+                print("member 1 ",arr[1])
             
                 pro=int(arr[1])
-                print "protein index ",pro
+                print("protein index ",pro)
                 #print "total delete ",totdel
                 for dp in range(0, totdel):
                     #   print "deleted proteins ",delnum[dp]
@@ -247,7 +247,7 @@ if(remove=='false'):
     keepnum+=1
     comlabel=inum[0].split(' ')
     prolabels=inum[4].split(' ')
-    print "last line",inum[0], comlabel[0]
+    print("last line",inum[0], comlabel[0])
     newcomplex=int(comlabel[0])
     outfile.write("{} {} {} {} \n".format(newcomplex, comlabel[1], comlabel[2], comlabel[3]))
     for j in range(1, 4):
@@ -266,7 +266,7 @@ else:
 
 
     
-print "total complexes kept ", keepnum
+print("total complexes kept ", keepnum)
 fname4="Original_thenReducedComplex.dat"
 rfile2=open(fname4,"w")
 for t, vals in enumerate(reduce_to_old):

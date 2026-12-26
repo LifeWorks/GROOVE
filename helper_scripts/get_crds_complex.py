@@ -45,20 +45,20 @@ with open(filepath) as fp:
     nline=0
     for line in fp:
 
-        if(line.find('Molecules') != -1):
+        if line.strip().startswith("#All Molecules"):
             #start writing after next line
             start=0
         else:
             start +=1
             
-        if(line.find('Complexes') != -1):
+        if line.strip().startswith("#All Complexes"):
             #start writing after next line to other file
             start=3 #stop writing to outfile
             cstart=0
         else:
             cstart +=1
 
-        if(line.find('Observables') != -1):
+        if line.strip() == "#Observables":
             cstart=3 #stop writing to outfile
             
 
@@ -72,10 +72,12 @@ with open(filepath) as fp:
             cstart = 1 #keep coming back to this loop from now on.
 
     keepline=nline-1
-    print 'n lines with complexes to keep: ', keepline
+    print('n lines with complexes to keep: ', keepline)
     print(keepline)
 
     
+outfile1.close()
+outfile2.close()
 newfilepath="complex1.inp"
 with open(newfilepath) as fp2:
 
@@ -84,3 +86,4 @@ with open(newfilepath) as fp2:
         if(nline<keepline):
             outfile3.write("{}".format(line))
             nline +=1
+outfile3.close()

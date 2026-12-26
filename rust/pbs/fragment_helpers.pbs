@@ -1,0 +1,26 @@
+#!/bin/bash
+#PBS -N gr-fragments
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev driver $driver"
+hostname
+git archive "$rev" helper_scripts rust/tests/fixtures/flat_free/states-5.txt rust/pbs/fragment_helpers.py |tar -xf - -C "$run/source"
+git archive 986f62a5f94108cd3ed08d2e4dcbd9cd550918ab helper_scripts |tar -xf - -C "$run"
+cd "$run/source"
+python3 -Bu rust/pbs/fragment_helpers.py
+trap - EXIT
+echo "exit=0"

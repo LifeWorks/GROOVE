@@ -60,7 +60,7 @@ with open(filepath4) as fp4:
         origcomplex[int(proindices[0])]=int(proindices[1])
 
 
-print "Length ",n
+print("Length ",n)
 totMol=n
 totComplex=c
 
@@ -93,7 +93,7 @@ with open(filepath) as fp:
                 reduce_to_orig[keepnum]=molnum
                 keepnum+=1 #this tracks only printed molecules.
                 firstline=inum[linestart].split(' ');
-                print "first element ",firstline[0]
+                print("first element ",firstline[0])
                 newpro=origpro[int(firstline[0])]
                 newcomplex=origcomplex[int(firstline[2])]
                 outfile.write("{} {} {} {} {}\n".format(newpro, firstline[1], newcomplex, firstline[3], firstline[4]))
@@ -137,7 +137,7 @@ with open(filepath) as fp:
                     d=d+1
             molnum+=1
             if(molnum==6409):
-                print "Last molecule at line ", i
+                print("Last molecule at line ", i)
       
             delete = 'false' #reset this for each new molecule.
             linestart=i-1
@@ -168,7 +168,7 @@ if(delete == 'false'):
     reduce_to_orig[keepnum]=molnum
     keepnum+=1 #this tracks only printed molecules.
     firstline=inum[linestart].split(' ');
-    print "first element ",firstline[0]
+    print("first element ",firstline[0])
     newpro=origpro[int(firstline[0])]
     newcomplex=origcomplex[int(firstline[2])]
     outfile.write("{} {} {} {} {}\n".format(newpro, firstline[1], newcomplex, firstline[3], firstline[4]))
@@ -215,8 +215,8 @@ molnum+=1
 
 ########
 #Before printing complex, there is another element: N empty Molecules
-#inum.reverse()
-outfile.write("{}\n".format(inum[j])) #last element
+# Renumbering leaves no vacant molecule slots.
+outfile.write("0\n")
 
 print('Total molecules read in') 
 print(molnum)
@@ -244,7 +244,7 @@ for t, vals in enumerate(reduce_to_orig):
 
         
 #now loop over all complexes.
-print "read in file: ", filepath2
+print("read in file: ", filepath2)
 old_to_reduce={}
 reduce_to_old={}
 outfile.write("#All Complexes and components\n")
@@ -269,13 +269,13 @@ with open(filepath2) as fp2:
             #this is the number of members and their indices
             arr=line.split(' ');
             num=int(arr[0])
-            print "complex number ",complexNum
-            print "Nmembers ",num
+            print("complex number ",complexNum)
+            print("Nmembers ",num)
             if(num >0 ):
-                print "member 1 ",arr[1]
+                print("member 1 ",arr[1])
             
                 pro=int(arr[1])
-                print "protein index ",pro
+                print("protein index ",pro)
                 #print "total delete ",totdel
                 for dp in range(0, totdel):
                     #   print "deleted proteins ",delnum[dp]
@@ -343,7 +343,7 @@ if(remove =='false'):
     keepnum+=1
     comlabel=inum[0].split(' ')
     prolabels=inum[4].split(' ')
-    print "last line",inum[0], comlabel[0]
+    print("last line",inum[0], comlabel[0])
     newcomplex=origcomplex[int(comlabel[0])]
     outfile.write("{} {} {} {} \n".format(newcomplex, comlabel[1], comlabel[2], comlabel[3]))
     for j in range(1, 4):
@@ -361,22 +361,22 @@ else:
 #inum.reverse()
 outfile.write("0 \n")
 
-print "Total molecules read in ",molnumsave
+print("Total molecules read in ",molnumsave)
 
-print "total lipids found ",nlipidsave
+print("total lipids found ",nlipidsave)
 
-print "total deleted ",totdel
-print "total deleted: (should be same repeate) ", (molnumsave-totKept)
+print("total deleted ",totdel)
+print("total deleted: (should be same repeate) ", (molnumsave-totKept))
 
-print "total molecules kept ",totKept
+print("total molecules kept ",totKept)
 lipidLeft=nlipidsave-totdel
-print " Total lipids remaining (should be same repeated)", lipidLeft
-print "total complexes kept ", keepnum
+print(" Total lipids remaining (should be same repeated)", lipidLeft)
+print("total complexes kept ", keepnum)
 
 totAtomClApSy=1930 #300*4+100*7+10*3
 
 totAtomSys=totAtomClApSy+lipidLeft*2
-print "n total site units ",totAtomSys
+print("n total site units ",totAtomSys)
 
 fname4="Original_thenReducedComplex.dat"
 rfile2=open(fname4,"w")
