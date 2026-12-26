@@ -1291,10 +1291,13 @@ ordered list of files on later restarts.
 
 For a soluble bulk assembly in a reflecting box or [sphere](reports/9cd/README.md), supply one or more
 `-a` files in chronological order. Put each new template beside the file
-declaring it. Provide a positive count and reversible binding rules
-involving at least one new type. Keep existing switches and rates in the
-original model. A restart can use the parent or an already expanded
-prefix. Rust draws new positions from the resumed random stream.
+declaring it. Give each new type a positive count. A [molecules-only
+batch](reports/9xo/README.md) can place the copies before you introduce
+their binding partners. A batch can also combine new copies with a new
+reversible product between two existing types. Keep previous declarations
+in their original files and supply each later rate edit in order. A restart
+can use the parent or an already expanded prefix. Rust draws new positions
+from the resumed random stream.
 Each new template can have two to 64 sites under the usual bulk geometry
 rules. Free changes introduced by the addition may also act on a
 [previously declared site](reports/9la/README.md) of an existing

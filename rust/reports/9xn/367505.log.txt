@@ -1,0 +1,65 @@
+Testing dbabc0f57427f2a5b9e43c0c2f6aa7942cb122cc target=rigid_rates case=all module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367505.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.30s
+     Running tests/rigid_rates.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367505.bcm11/cargo/debug/build/nerdss-rs/691a77178e4d1fb7/out/rigid_rates-691a77178e4d1fb7)
+
+running 33 tests
+test a_two_site_shorthand_requires_the_same_active_pair_and_complete_rate_fields ... ok
+test add_a_template_before_declaring_its_partner ... FAILED
+test add_a_template_together_with_a_resident_binding ... FAILED
+test add_a_rigid_switch_without_a_new_template_or_binding_then_edit_it ... ok
+test add_bindings_between_residents_after_births_and_removals ... ok
+test added_rigid_references_must_resolve_the_declared_source_exactly_once ... ok
+test an_empty_rigid_parent_accepts_two_new_types_in_one_batch ... ok
+test births_before_two_template_batches_keep_their_ids_after_stops_and_losses ... ok
+test changing_a_free_site_rate_preserves_labels_and_does_not_advance_time ... ok
+test disable_then_enable_drops_the_old_encounter_even_without_a_step ... ok
+test disabling_a_product_keeps_old_bonds_until_the_new_reverse_rate_releases_them ... ok
+test added_rigid_partners_share_one_existing_catalytic_action_across_all_prefixes ... ok
+test existing_rigid_partners_keep_bonds_across_new_products_and_rate_edits ... ok
+test macro_and_intrinsic_edits_preserve_geometry_and_reject_unknown_or_duplicate_rows ... ok
+test mixed_width_dimer_is_reflected_at_the_upper_wall ... ok
+test mixed_width_sphere_rejects_external_overlap_and_allows_next_clean_pose ... ok
+test new_binding_preserves_single_template_turnover_sequence ... ok
+test new_population_rules_reject_duplicate_templates_and_transition_tables ... ok
+test new_rigid_bindings_on_existing_templates_match_the_initial_declarations ... ok
+test new_switches_on_a_bound_parent_start_only_after_their_own_addition ... ok
+test pending_survival_survives_multiple_updates_without_an_intervening_step ... ok
+test population_edits_keep_prior_encounters_and_the_removal_order ... ok
+test edited_encounter_survives_new_wide_templates_and_rate_edits_at_every_prefix ... ok
+test rate_only_conditions_share_the_product_across_partner_order_and_edits ... ok
+test retrying_motion_preserves_the_switch_that_was_counted_on_a_free_site ... ok
+test rigid_additions_reject_competing_parent_switches_across_batches ... ok
+test rigid_catalytic_rate_edits_retain_the_site_and_observation_label ... ok
+test rigid_source_and_sink_restart_through_an_empty_population ... ok
+test serial_parent_must_not_revive_a_stopped_condition_when_the_rate_returns_to_its_old_value ... ok
+test specific_contact_beats_default_before_and_after_a_rate_edit ... ok
+test spectator_can_bind_while_its_neighbor_releases_a_different_partner ... ok
+test stop_uses_the_conditions_that_made_the_survivor_before_the_competing_join ... ok
+test population_rules_enter_at_a_rigid_addition_and_survive_prefixes_and_rate_stops ... ok
+
+failures:
+
+---- add_a_template_before_declaring_its_partner stdout ----
+
+thread 'add_a_template_before_declaring_its_partner' (1462939) panicked at rust/tests/rigid_rates.rs:21:10:
+called `Result::unwrap()` on an `Err` value: "expected a reversible site rule and positive displacement scale"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- add_a_template_together_with_a_resident_binding stdout ----
+
+thread 'add_a_template_together_with_a_resident_binding' (1462940) panicked at rust/tests/rigid_rates.rs:21:10:
+called `Result::unwrap()` on an `Err` value: "added reactions must involve a new type"
+
+
+failures:
+    add_a_template_before_declaring_its_partner
+    add_a_template_together_with_a_resident_binding
+
+test result: FAILED. 31 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.98s
+
+error: test failed, to rerun pass `--test rigid_rates`
+exit=101
