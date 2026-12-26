@@ -1,0 +1,14 @@
+Testing f468e1d9aa6c46d52744969c037bd98cf45c084e target=coupled case=localization::one_rod_attaches_without_a_soluble_pair module=0
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369804.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.57s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369804.bcm11/cargo/debug/build/nerdss-rs/f63e3069a59882e1/out/coupled-f63e3069a59882e1)
+
+running 1 test
+test localization::one_rod_attaches_without_a_soluble_pair ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 391 filtered out; finished in 0.03s
+
+exit=0

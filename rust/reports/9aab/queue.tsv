@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+369803	single	capybara	rust/pbs/surface_replay.pbs	REVISION=f468e1d9aa6c46d52744969c037bd98cf45c084e,SURFACE_SET=network,CASES=single
+369804	rod	craven	rust/pbs/parity_focus.pbs	REVISION=f468e1d9aa6c46d52744969c037bd98cf45c084e,FOCUS=coupled,CASE=localization::one_rod_attaches_without_a_soluble_pair
