@@ -335,6 +335,50 @@ fn point_population_edits_share_the_archive_with_contact_and_release_rules() {
                 fs::read(dir.0.join("direct").join(file)).unwrap()
             );
         }
+        if name == "convert" {
+            let source = Model::from_cpp_restart(&serial, &[] as &[&Path])
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            let mut start = Simulation::import_cpp_with_rng(&source, &serial, &rng).unwrap();
+            let native = dir.0.join("native");
+            start.run_to_with_cpp(5, &native).unwrap();
+            let mut second = Simulation::restore(&source, native.join("restart.rsdat")).unwrap();
+            assert_eq!(start.snapshot(), second.snapshot());
+            second.run_to_with_cpp(10, dir.0.join("resumed")).unwrap();
+            assert_eq!(
+                second.snapshot(),
+                fs::read_to_string(dir.0.join("direct/restart.rsdat")).unwrap()
+            );
+
+            let id = saved
+                .split_once(" PC1 ")
+                .unwrap()
+                .1
+                .split_whitespace()
+                .next()
+                .unwrap();
+            let other = id.parse::<u64>().unwrap() ^ 1;
+            let prior = saved.replace(&format!(" PC1 {id} {id} "), &format!(" PC1 {id} {other} "));
+            assert_ne!(prior, saved);
+            fs::write(&serial, prior).unwrap();
+            let missing = Model::from_cpp_restart(&serial, &[] as &[&Path])
+                .unwrap()
+                .with_serial_neighbors()
+                .unwrap();
+            assert!(Simulation::import_cpp_with_rng(&missing, &serial, &rng)
+                .err()
+                .unwrap()
+                .contains("earlier contact rates"));
+            let unrelated = saved.replace(
+                &format!(" PC1 {id} {id} "),
+                &format!(" PC1 {other} {other} "),
+            );
+            fs::write(&serial, unrelated).unwrap();
+            for m in [&model, &source] {
+                assert!(Simulation::import_cpp_with_rng(m, &serial, &rng).is_err());
+            }
+        }
         if name == "coupled" {
             assert_eq!(recovered.population(), 3);
             let incorrect = saved.replace("2 0 1 1 P 0\n", "1 0 1 1 P 0\n");

@@ -479,6 +479,20 @@ impl Origin {
         })
     }
 
+    // A standalone input is compiled from the archive, so its fingerprint
+    // need not equal the hash of the original input files. Bind the two
+    // names only for the same source and history. tables() still compares
+    // the complete reaction section, and history() checks every channel.
+    pub(super) fn reconstruct(row: &str, base: u64) -> Result<Self> {
+        let mut origin = Self::read(row, None, true)?;
+        if origin.history != origin.writer {
+            return Err("PC1 refers to earlier contact rates. Supply the original model and ordered rate edits".into());
+        }
+        origin.writer = Some(base);
+        origin.history = Some(base);
+        Ok(origin)
+    }
+
     // The stock writer has one sum per label. An independent observation
     // from the same cut can provide the missing free contribution. Require
     // both the iteration and the displayed total to prevent pairing it

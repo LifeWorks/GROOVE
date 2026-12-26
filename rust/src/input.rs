@@ -72,6 +72,8 @@ pub struct Model {
     pub(crate) serial_neighbors: bool,
     // The first known rate table in an inputless serial continuation.
     pub(crate) archive_step: Option<u64>,
+    // Only this exact text can identify its own reconstructed rate table.
+    pub(crate) archive_text: Option<u64>,
     pub(crate) archive_anchors: BTreeMap<(u64, usize), f64>,
     // Output only. Deliberately excluded from the restart fingerprint.
     pub(crate) system_info: bool,
@@ -1311,6 +1313,7 @@ impl Model {
             Ok((format!("{} template {name}", path.display()), raw))
         })?;
         model.archive_step = Some(archive.step);
+        model.archive_text = Some(checksum(content.as_bytes()));
         model.archive_anchors = crate::legacy::archived_anchors(&model, &content, archive.step)?;
         model.apply_additions(rows, additions)
     }
@@ -1922,6 +1925,7 @@ impl Model {
             workers: None,
             serial_neighbors: false,
             archive_step: None,
+            archive_text: None,
             archive_anchors: BTreeMap::new(),
             cluster_overlap: base.cluster_overlap,
             point_limits: base.point_limits,
@@ -2390,6 +2394,7 @@ impl Model {
             workers: None,
             serial_neighbors: false,
             archive_step: None,
+            archive_text: None,
             archive_anchors: BTreeMap::new(),
             cluster_overlap,
             point_limits: geometry.unwrap_or((0.1, 100.)),

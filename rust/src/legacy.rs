@@ -958,11 +958,22 @@ impl<'a> Simulation<'a> {
             } else {
                 requested
             };
-            let mut origin = contact::Origin::read(
-                parameter("rMaxLimit").unwrap_or_default(),
-                selection,
-                rules.contact_switches(),
-            )?;
+            let cutoff = parameter("rMaxLimit").unwrap_or_default();
+            let mut origin = if rules.contact_switches()
+                && matches!(mode, ImportMode::Serial(_))
+                && cutoff.contains(" PC1 ")
+                && model
+                    .archive_text
+                    .is_some_and(|id| id == crate::checksum(text.as_bytes()))
+            {
+                let base = model.point_writer_ids()[0];
+                if selection.is_some_and(|id| id != base) {
+                    return Err("--cpp-stage disagrees with reconstructed PC1 writer".into());
+                }
+                contact::Origin::reconstruct(cutoff, base)?
+            } else {
+                contact::Origin::read(cutoff, selection, rules.contact_switches())?
+            };
             if let Some(path) = counts_file {
                 origin.read_subtotals(&read(path)?, iteration)?;
             }
