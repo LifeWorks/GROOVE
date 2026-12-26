@@ -6,13 +6,13 @@ from zipfile import ZipFile
 from transfer_site import root, run, rust, cpp
 
 
-def frames(directory, first, resumed=False):
+def frames(directory, first, dt, resumed=False):
     with (directory / "copy_numbers_time.dat").open() as f:
         header, *rows = csv.reader(f)
     values = {}
     for row in rows:
-        step = round(float(row[0])*1.e7)
-        assert abs(float(row[0])-step*1.e-7)<1.e-17
+        step = round(float(row[0])/dt)
+        assert abs(float(row[0])-step*dt)<1.e-17
         entry = tuple(map(int,row[1:]))
         assert values.setdefault(step,entry)==entry
     assert sorted(values)==list(range(first,11))
@@ -31,7 +31,11 @@ def frames(directory, first, resumed=False):
 
 def compare(table, case):
     d = root / case
-    labels, expected, positions = frames(d/"DATA",0)
+    dt, = [float(line.split("=",1)[1].split()[0])*1.e-6
+           for line in (d/"model.inp").read_text().splitlines()
+           if line.partition("=")[0].strip().lower()=="timestep"]
+    assert dt>0
+    labels, expected, positions = frames(d/"DATA",0,dt)
     start=["-f","model.inp","-s","123","-c","coords"]
     flags=["--serial-neighbors"] if case in ("localized","contest","plane") else []
     passes=[]
@@ -65,7 +69,7 @@ def compare(table, case):
             table.writerow([case,tag,code,first,"-","-","-","-"])
             passes.append(False)
             continue
-        found,counts,actual=frames(dest/"DATA" if returning else dest,first,returning)
+        found,counts,actual=frames(dest/"DATA" if returning else dest,first,dt,returning)
         for step in range(first,11):
             pose="-" if step not in actual else int(actual[step]==positions[step])
             same="-"
