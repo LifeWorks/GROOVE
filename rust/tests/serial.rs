@@ -1448,3 +1448,116 @@ fn top_level_annotations_warn_but_invalid_physics_still_fails() {
     );
     assert!(!tmp.0.join("DATA").exists());
 }
+
+#[test]
+fn independent_body_edits_preserve_declarations_and_live_ids() {
+    for (name, reaction, step, live) in [
+        ("sink", "B(z) -> NULL\nrate=1e9", 1, 4),
+        ("source", "NULL -> B(z)\nonRate3Dka=0.4", 2, 7),
+        ("whole", "A(y,x) -> NULL\nrate=1e9", 1, 1),
+    ] {
+        let tmp = Temp::new();
+        let root = Path::new("tests/fixtures/rigid");
+        for file in ["A.mol", "B.mol", "short.inp"] {
+            fs::copy(root.join(file), tmp.0.join(file)).unwrap();
+        }
+        tmp.replace(
+            "short.inp",
+            "end reactions",
+            &format!("{reaction}\nend reactions"),
+        );
+        let model = Model::load(tmp.input()).unwrap();
+        let out = tmp.0.join("cut");
+        let mut full = Simulation::new(&model, 123).unwrap();
+        full.run_to_with_cpp(step, &out).unwrap();
+        assert_eq!(full.population(), live, "{name}");
+        let text = out.join("restart.dat");
+        let stream = out.join("rng_state");
+        let payload = fs::read_to_string(&text).unwrap();
+        assert!(payload.contains("numComplexs = 5\n"));
+        let extracted = Model::from_cpp_restart(&text, &[] as &[&Path]).unwrap();
+        let restored = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        assert_eq!(restored.snapshot(), full.snapshot());
+        for (label, target) in [("paired", &model), ("standalone", &extracted)] {
+            let mut sim = Simulation::import_cpp_with_rng(target, &text, &stream).unwrap();
+            assert!(sim.particle_ids().eq(full.particle_ids()));
+            assert!(sim.particle_states().eq(full.particle_states()));
+            assert!(sim.particle_centers().eq(full.particle_centers()));
+            let returned = tmp.0.join(label);
+            sim.run_to_with_cpp(step + 1, &returned).unwrap();
+            let mut direct = full.clone();
+            let expected = returned.join("direct");
+            direct.run_to(step + 1, &expected).unwrap();
+            for field in ["rng_state", "copy_numbers_time.dat", "final_coords.xyz"] {
+                assert!(
+                    fs::read(expected.join(field)).unwrap()
+                        == fs::read(returned.join(field)).unwrap(),
+                    "{name} {label} {field}"
+                );
+            }
+        }
+        let wrong = tmp.0.join("wrong.dat");
+        for bad in [
+            payload.replace("numComplexs = 5\n", "numComplexs = 4\n"),
+            payload.replace("numTotalUnits = ", "numTotalUnits = 1"),
+        ] {
+            assert_ne!(bad, payload);
+            fs::write(&wrong, bad).unwrap();
+            assert!(Simulation::import_cpp_with_rng(&model, &wrong, &stream).is_err());
+        }
+    }
+}
+
+#[test]
+fn independent_whole_body_state_filters_use_every_site() {
+    let tmp = Temp::new();
+    let root = Path::new("tests/fixtures/rigid");
+    for file in ["A.mol", "B.mol", "short.inp"] {
+        fs::copy(root.join(file), tmp.0.join(file)).unwrap();
+    }
+    let mol = tmp.0.join("A.mol");
+    let mut template = fs::read_to_string(&mol).unwrap();
+    template.push_str("\nstate = y~U~P\n");
+    fs::write(mol, template).unwrap();
+    let input = fs::read_to_string(tmp.input()).unwrap();
+    for invalid in ["A(x)", "A(x,x)", "A(y~P,z)", "A(x,y~P,x)"] {
+        fs::write(
+            tmp.input(),
+            input.replace(
+                "end reactions",
+                &format!("{invalid} -> NULL\nrate=1e9\nend reactions"),
+            ),
+        )
+        .unwrap();
+        assert!(Model::load(tmp.input()).is_err(), "{invalid}");
+    }
+    let actions = "NULL -> A(y~P,x)\nrate=0.4\nA(x,y~P) -> NULL\nrate=1e9\nend reactions";
+    fs::write(tmp.input(), input.replace("end reactions", actions)).unwrap();
+    let model = Model::load(tmp.input()).unwrap();
+    let mut continuous = Simulation::new(&model, 123).unwrap();
+    let mut produced = false;
+    let mut prior = vec![];
+    for step in 1..=5 {
+        let cut = tmp.0.join(format!("cut-{step}"));
+        continuous.run_to_with_cpp(step, &cut).unwrap();
+        assert!(continuous.particle_ids().all(|id| !prior.contains(&id)));
+        prior.clear();
+        for (id, states) in continuous.particle_states() {
+            if id.0 < 4 {
+                assert_eq!(states, [0, 0]);
+            } else if id.0 > 4 {
+                assert_eq!(states, [0, 1]);
+                produced = true;
+                prior.push(id);
+            }
+        }
+        assert_eq!(continuous.population(), 5 + prior.len());
+        let resumed =
+            Simulation::import_cpp_with_rng(&model, cut.join("restart.dat"), cut.join("rng_state"))
+                .unwrap();
+        assert!(resumed.particle_states().eq(continuous.particle_states()));
+        let native = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+        assert_eq!(native.snapshot(), continuous.snapshot());
+    }
+    assert!(produced);
+}
