@@ -341,22 +341,32 @@ fn rewrite_particle(p: &Molecule<'_>, slots: &Map, groups: &Map) -> Result<Strin
 
 fn rewrite_pools(lines: &[&str], slots: &Map) -> Result<String> {
     let mut rows = Rows { rest: lines };
-    let mut out = String::new();
-    let n = rows.count()?;
-    out += &format!("{n}\n");
-    for _ in 0..n {
-        let count = rows.count()?;
-        let ids = rows
-            .row()?
+    let mut out = rows.row()?.to_owned();
+    let n = number(&out)?;
+    for i in 0..n {
+        let size = rows.row()?;
+        out += size;
+        let count = number(size)?;
+        // Some archived cuts end on the last zero count (#559).
+        if i + 1 == n && count == 0 && rows.rest.is_empty() {
+            break;
+        }
+        let old = rows.row()?;
+        let ids = old
             .split_whitespace()
             .map(|s| slots.required(s))
             .collect::<Result<Vec<_>>>()?;
         if ids.len() != count {
             return Err("bind-pair list count mismatch".into());
         }
-        out += &format!("{count}\n{}\n", ids.join(" "));
+        if old.split_whitespace().eq(ids.iter()) {
+            out += old;
+        } else {
+            out += &format!(" {}\n", ids.join(" "));
+        }
     }
     rows.finish()?;
+    out += &rows.rest.concat();
     Ok(out)
 }
 
