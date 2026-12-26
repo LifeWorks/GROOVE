@@ -1,0 +1,9 @@
+program	test	original	corrected	expected
+get_crds_complex.py	python3	75	accepted	accepted
+remove_empty1.py	python3	62	accepted	accepted
+remove_empty2.py	python3	64	accepted	accepted
+remove_molecules_4inputs.py	python3	63	accepted	accepted
+remove_molecules_step1.py	python3	65	accepted	accepted
+get_crds_complex	complex-lines	0	108	108
+remove_empty2	vacant-slots	1 2.5	0	0
+remove_molecules_4inputs	vacant-slots	1 2.5	0	0

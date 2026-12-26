@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+372536	fragments	capybara	rust/pbs/fragment_helpers.pbs	REVISION=b35aff8caaca3794c3e04ce9f6a8ef1facd8cfe4
