@@ -1,0 +1,14 @@
+Testing 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+Driver 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+n050
+Python 3.9.25
+Protocol 9sr
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374427.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.31s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374427.bcm11/source/rust/pbs/point_free_counts.py", line 96, in <module>
+    main(Path(tmp), f, g)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374427.bcm11/source/rust/pbs/point_free_counts.py", line 79, in main
+    assert {field: str(row.get(field, "-")) for field in COLS} == old[key], key
+AssertionError: ('box-oneway-1', 1)
+exit=1

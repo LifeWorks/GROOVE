@@ -39,3 +39,8 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 374168	gui_exchange_forms	zeke	1	craven	3	372	384	0	3	resource-match
 374168	gui_exchange_forms	zeke	1	maggard	4	740	768	0	8	resource-match
 374168	gui_exchange_forms	zeke	1	kevlishvili	1	32	96	13	8	resource-match
+374427	9sr_witness	capybara	1	capybara	4	504	512	0	3	resource-match
+374427	9sr_witness	capybara	1	maggard	4	754	768	0	5	resource-match
+374427	9sr_witness	capybara	1	craven	3	376	384	0	4	resource-match
+374427	9sr_witness	capybara	1	zeke	1	188	192	0	2	resource-match
+374427	9sr_witness	capybara	1	kevlishvili	1	32	96	12	8	resource-match
