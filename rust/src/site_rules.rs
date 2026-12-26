@@ -1329,8 +1329,10 @@ impl Assembly {
             || leg <= 0.
             || rods.clone().any(|kind| {
                 let t = &templates[kind];
-                t.d != reference.d
-                    || t.dr != [0.; 3]
+                t.d != [t.d[0]; 3]
+                    || t.dr != [t.dr[0]; 3]
+                    || t.d[0] < m.d[0]
+                    || (m.implicit && t.d[0] == m.d[0])
                     || t.planar
                     || t.implicit
                     || t.mass <= 0.
@@ -1338,15 +1340,24 @@ impl Assembly {
                     || t.sites.iter().any(|s| !s.states.is_empty())
             })
         {
-            return Err(
-                "expected identical nonrotating rods and compatible surface mobility".into(),
-            );
+            return Err("expected isotropic rods and compatible surface mobility".into());
         }
         let products = rows
             .into_iter()
             .map(|row| Product::compile(row, templates, dt, true, &[]))
             .collect::<Result<Vec<_>>>()?;
         let radius = products.first().ok_or("missing membrane reactions")?.radius;
+        // Independent planar captures have per-template diffusion,
+        // rotation and reaction kernels. A soluble join or shared
+        // spherical carrier still uses the common nonrotating geometry.
+        let independent = m.implicit && !spherical && products.iter().all(|p| p.kinds[1] == plane);
+        if !independent
+            && rods
+                .clone()
+                .any(|k| templates[k].d != reference.d || templates[k].dr != [0.; 3])
+        {
+            return Err("expected identical nonrotating rods for shared motion".into());
+        }
         // Keep input column order, with a single lower anchor per kind
         // and a shared upper tip for any number of competing partners.
         let mut pairs = std::collections::BTreeSet::new();
@@ -1359,7 +1370,12 @@ impl Assembly {
             let offset = |side: usize| templates[p.kinds[side]].sites[p.sites[side]].offset;
             if y == plane {
                 attachments[x] = true;
-                if offset(0) != [0., 0., -leg] {
+                let length = if independent {
+                    templates[x].sites[1 - p.sites[0]].offset[2]
+                } else {
+                    leg
+                };
+                if length <= 0. || offset(0) != [0., 0., -length] {
                     return Err("expected a downward rod attachment".into());
                 }
             } else {

@@ -59,7 +59,7 @@ def compare(table, case):
     assert dt>0
     labels, expected, positions = frames(d/"DATA",0,dt)
     start=["-f","model.inp","-s","123","-c","coords"]
-    flags=["--serial-neighbors"] if case in ("localized","contest","plane","switch","single") else []
+    flags=["--serial-neighbors"] if case in ("localized","contest","plane","switch","single","dual","bulk") else []
     passes=[]
     for tag,first,args in [
         ("fresh",0,start),
@@ -131,11 +131,14 @@ with (root/"surface.tsv").open("w",buffering=1) as f:
     table.writerow("case mode exit step labels counts live_pose rng".split())
     network=os.environ.get("SURFACE_SET","cluster")=="network"
     default="switch+plane+single" if network else "implicit+sphere+localized+contest"
-    cases=os.environ.get("CASES",default).split("+")
+    actions=os.environ.get("SURFACE_SET")=="actions"
+    cases=os.environ.get("CASES","dual" if actions else default).split("+")
     allowed=("switch","plane","single") if network else ("implicit","sphere","localized","contest","plane")
+    if actions:
+        allowed=("dual",)
     assert all(c in allowed for c in cases)
     for case in cases:
-        report="9aaa" if network else "9zv" if case=="plane" else "9zr"
+        report="9aae" if actions else "9aaa" if network else "9zv" if case=="plane" else "9zr"
         with ZipFile(f"rust/reports/{report}/reference.zip") as archive:
             archive.extractall(root,[p for p in archive.namelist() if p.startswith(case+"/")])
     results=[compare(table,case) for case in cases]
