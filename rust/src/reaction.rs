@@ -218,7 +218,10 @@ fn check_labels<'a>(rows: impl IntoIterator<Item = &'a Reaction>) -> Result<()> 
 
 impl Reaction {
     pub(crate) fn is_free_change(&self) -> bool {
-        !self.expression.contains('+') && !self.expression.to_ascii_lowercase().ends_with("->null")
+        !self.expression.contains('+')
+            && self.expression.split_once("->").is_some_and(|(from, to)| {
+                !from.eq_ignore_ascii_case("NULL") && !to.eq_ignore_ascii_case("NULL")
+            })
     }
 
     pub(crate) fn is_pair(&self) -> bool {
