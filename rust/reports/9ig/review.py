@@ -133,12 +133,30 @@ class Round:
             name = item["test"]
             jobs = item["original"].split(",")
             assert len(jobs) == len(set(jobs))
+            witness = name
+            if item["issue"] == "566" and name in {
+                "domain_output_flat", "domain_output_combined", "domain_output_axial",
+                "domain_output_axial_bulk", "domain_output_sphere"
+            }:
+                # The same Python assertion failed on the sparse fixture before
+                # these five layouts launched. Require the exact common driver
+                # and flags and allow only the layout selector to differ.
+                witness = "domain_output_sparse"
+                specs = self.specs()
+                assert specs[name]["script"] == specs[witness]["script"] == "rust/pbs/domain_output.pbs"
+                assert specs[name]["variables"] == specs[witness]["variables"] + ",POINTS=" + name[14:]
             for job in jobs:
-                assert failed[job]["test"] == name and issues[job] == item["issue"]
+                assert failed[job]["test"] == witness and issues[job] == item["issue"]
             # runs_in also checks every resolved argument, including the
             # parent job, against the same plan for all attempts.
             args = {failed[job]["variables"] for job in jobs}
-            if item["issue"] == "401":
+            if item["issue"] in ("566", "567"):
+                script = "domain_output" if item["issue"] == "566" else "gui_reactions"
+                spec = self.specs()[witness]
+                assert spec["script"] == f"rust/pbs/{script}.pbs"
+                assert args == {spec["variables"].replace("@candidate", self.revision)}
+                assert re.fullmatch("[a-f0-9]{64}", item["python_sha256"])
+            elif item["issue"] == "401":
                 suffix = {"9is_fixed_workers_retry": ",SCALE_RIGID=1", "9iu_correlated": ""}[name]
                 assert args == {f"REVISION={self.revision},DRIVER={self.revision}" + suffix}
                 assert re.fullmatch("[a-f0-9]{64}", item["python_sha256"])
@@ -334,6 +352,17 @@ def inputs(partial, campaign=original):
             assert "exiting improperly" in text or "MPI_ABORT" in text
         elif causes[job] == "263":
             assert r["test"] == "domain_scale" and "n100" in text
+        elif causes[job] in ("566", "567"):
+            fix = fixes[r["test"]]
+            assert job in fix["original"].split(",") and fix["issue"] == causes[job]
+            assert status["exit"] == "1" and text.splitlines()[-1] == "exit=1"
+            if causes[job] == "566":
+                condition = ("assert set(folder.glob('restart-*'))" if "SNAPSHOTS=1" in r["variables"]
+                             else "assert len(files) == 2*n+checkpoints*(n+1)+len(tables)")
+                assert "domain_output.py" in text and condition in text and "AssertionError" in text
+            else:
+                assert "gui_reactions.py" in text and "AssertionError: ('sink'," in text
+                assert "[0, 'same', 'repeat', 'different', 'repeat', 'same']" in text
         elif causes[job] == "401":
             script = {"9is_fixed_workers_retry": "9is/check.py", "9iu_correlated": "rigid_balance.py"}[r["test"]]
             assert job in fixes[r["test"]]["original"].split(",") and status["exit"] == "1"
@@ -418,6 +447,10 @@ def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=origina
             assert ("Driver " + fix["driver"]).encode() in log.splitlines()[:5]
             line = fix["sha256"] + "  ./" + run["script"]
             assert line.encode() in manifest.splitlines(), (job, name, "driver digest")
+            if fix["issue"] in ("566", "567"):
+                script = Path(run["script"]).with_suffix(".py")
+                line = fix["python_sha256"] + "  ./" + str(script)
+                assert line.encode() in manifest.splitlines(), (job, name, "observer digest")
             if fix["issue"] == "401":
                 observer = {"9is_fixed_workers_retry": "reports/9is/check.py",
                             "9iu_correlated": "pbs/rigid_balance.py"}[name]

@@ -1,1 +1,7 @@
 job	test	queue	script	variables
+373784	domain_output	maggard	rust/pbs/domain_output.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e
+373786	domain_output_events	maggard	rust/pbs/domain_output.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,EVENT_LOG=1
+373801	domain_output_snapshots	craven	rust/pbs/domain_output.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,EVENT_LOG=1,SNAPSHOTS=1
+373816	domain_output_sparse	craven	rust/pbs/domain_output.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1
+373859	domain_output_rotation	maggard	rust/pbs/domain_output.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1,POINTS=rotation
+373815	gui_reactions_forms	zeke	rust/pbs/gui_reactions.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,REFERENCE_JOB=316507.bcm11,MODE=check

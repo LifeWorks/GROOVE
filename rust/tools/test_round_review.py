@@ -80,6 +80,38 @@ def prior_launches(tmp):
     print("Checked prior launch receipts and rejected unrelated interruptions")
 
 
+def aligned_output_correction(tmp):
+    folder = tmp / "output"
+    source = folder / "attempts"
+    source.mkdir(parents=True)
+    shared, model = "domain_output_sparse", "domain_output_flat"
+    rev = "a"*40
+    script = "rust/pbs/domain_output.pbs"
+    args = "REVISION=@candidate,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1"
+    rows = [[shared, script, args], [model, script, args+",POINTS=flat"]]
+    plan = review.tsv("test script variables", rows)
+    (folder/"plan.tsv").write_bytes(plan)
+    campaign = review.Round(folder, rev, plan.decode, None)
+    (source/"issues.tsv").write_bytes(review.tsv("job issue", [[1, 566]]))
+    fix = [model, 1, 566, "b"*40, "c"*64, "d"*64]
+    (folder/"driver_corrections.tsv").write_bytes(review.tsv(
+        "test original issue driver sha256 python_sha256", [fix]))
+    for witness, flags, valid in (
+        (shared, args, True), (model, args, False),
+        (shared, args.replace("SPARSE=1", "SPARSE=0"), False),
+        (shared, args.replace("@candidate", "d"*40), False),
+    ):
+        attempt = [1, witness, flags.replace("@candidate", rev)]
+        (source/"queue.tsv").write_bytes(review.tsv("job test variables", [attempt]))
+        try:
+            correction = campaign.corrections()
+        except AssertionError:
+            assert not valid
+        else:
+            assert valid and correction[model]["original"] == "1"
+    print("Checked shared output check against its exact failed driver, model and flags")
+
+
 def trace_correction(tmp):
     folder = tmp / "trace"
     source = folder / "attempts"
@@ -215,6 +247,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as tmp:
         prior_launches(Path(tmp))
         trace_correction(Path(tmp))
+        aligned_output_correction(Path(tmp))
         failed_launch(Path(tmp))
         held_launch(Path(tmp))
         exercise(Path(tmp))
