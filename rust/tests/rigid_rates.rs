@@ -287,21 +287,63 @@ fn specific_contact_beats_default_before_and_after_a_rate_edit() {
     let mut imported =
         Simulation::import_cpp_with_rng(&edited, cut.join("restart.dat"), cut.join("rng_state"))
             .unwrap();
-    for _ in 2..=3 {
-        sim.step().unwrap();
-        native.step().unwrap();
-        imported.step().unwrap();
-        assert_eq!(native.links().count(), 0);
+    // The C++ writer emits absolute site coordinates. Check that exact
+    // operation at the cut, then compare only the reconstructed offsets
+    // numerically. All other payload fields, including MT, must agree.
+    for step in 1..=3 {
         let expected = native.snapshot();
         let actual = imported.snapshot();
-        let differences: Vec<_> = expected
-            .split_whitespace()
-            .zip(actual.split_whitespace())
-            .enumerate()
-            .filter(|(_, (a, b))| a != b)
-            .take(20)
-            .collect();
-        assert!(expected == actual, "first differences {differences:?}");
+        let mut a = expected.lines();
+        let mut b = actual.lines();
+        let layout = |h: &str| h.rsplit_once(' ').unwrap().0.to_owned();
+        assert_eq!(layout(a.next().unwrap()), layout(b.next().unwrap()));
+        assert_eq!(a.next(), b.next());
+        assert_eq!(a.next(), b.next());
+        for _ in 0..2 {
+            let fields = |line: &str| {
+                line.split_whitespace()
+                    .map(String::from)
+                    .collect::<Vec<_>>()
+            };
+            let left = fields(a.next().unwrap());
+            let right = fields(b.next().unwrap());
+            assert_eq!(left[..5], right[..5]);
+            assert_eq!(left[17..], right[17..]);
+            for j in 5..17 {
+                let x: f64 = left[j].parse().unwrap();
+                let y: f64 = right[j].parse().unwrap();
+                if step == 1 {
+                    let center: f64 = left[2 + (j - 5) % 3].parse().unwrap();
+                    assert_eq!(y, (center + x) - center);
+                }
+                assert!((x - y).abs() <= 1e-14, "offset {x} vs {y}");
+            }
+        }
+        assert!(a.eq(b));
+        if step == 3 {
+            break;
+        }
+        sim.step().unwrap();
+        let n = tmp.0.join(format!("native-{step}"));
+        let i = tmp.0.join(format!("import-{step}"));
+        native.run_to_with_cpp(step + 1, &n).unwrap();
+        imported.run_to_with_cpp(step + 1, &i).unwrap();
+        for file in [
+            "copy_numbers_time.dat",
+            "trajectory.xyz",
+            "final_coords.xyz",
+            "rng_state",
+        ] {
+            assert!(
+                fs::read(n.join(file)).unwrap() == fs::read(i.join(file)).unwrap(),
+                "{file}"
+            );
+        }
+        for (current, dir) in [(&native, n), (&imported, i)] {
+            let split = Simulation::restore(&edited, dir.join("restart.rsdat")).unwrap();
+            assert!(split.snapshot() == current.snapshot());
+            assert_eq!(current.links().count(), 0);
+        }
     }
     assert_eq!(sim.links().count(), 1);
 
