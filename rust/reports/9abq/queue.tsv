@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+374182	local_history	capybara	rust/pbs/legacy_history.pbs	REVISION=8b9788e456d026159d69b842a1ba324a3ae9df98

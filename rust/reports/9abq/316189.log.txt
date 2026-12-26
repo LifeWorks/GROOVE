@@ -1,0 +1,15 @@
+c6ab91930809eab05c076d483d3efe31b0a5d187
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316189.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.13s
+320 6587376 16752 16752
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316189.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.15s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316189.bcm11/cargo/debug/build/nerdss-rs/6ba57240c723222e/out/nerdss_rs-6ba57240c723222e)
+
+running 2 tests
+test legacy_wire::tests::legacy_wire_empty_neighbor ... ok
+test legacy_wire::tests::legacy_wire_round_trip ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 143 filtered out; finished in 0.00s
+
+exit=0

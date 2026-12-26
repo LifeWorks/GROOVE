@@ -1,0 +1,13 @@
+# Local encounter history on a mixed MPI exchange
+
+[Job 374182](374182.log.txt) ran the [peer check](../../tests/legacy_history.hpp) with Open MPI 4.1.8 on n051. It combined the frozen Rust peer `7a1c86ea` with two versions of the C++ ID conversions. All remaining C++ inputs, the molecular records and the three layouts were held constant.
+
+* The parent `0d9c0a97` before [#76](https://github.com/LifeWorks/GROOVE/issues/76) changed a local contact slot to its global ID on the first send. The second conversion happened to map it back in this permutation. An incoming update independently changed a local contact. All six peers reproduced this pattern.
+* The [corrected C++ mapping](../../../src/mpi/id_index.cpp) from `cea171a4` is unchanged at the solver revision. All six peer checks preserved the contact and its reweighting data on the first send, second send and incoming update. [History](history.tsv) uses one for an unchanged local partner. It tests a local contact omitted from the message, plus a dimer transferred as two records with reciprocal links.
+* The [before](before.tsv) and [after](fixed.tsv) 24-row reply tables are identical to [9co](../9co/peer.tsv). The Rust rank checks every response byte and independently reconstructs each received neighborhood in full, reversed, partial and restored order. The [main receipts](../9va/receipts.tsv) also cover candidate reaction controls 373527, ownership transfer 373647 and the unmodified peer 373678. The local history test makes no claim about transferring omitted histories across owners or resolving [#78](https://github.com/LifeWorks/GROOVE/issues/78).
+
+Repeat with `qsub -o target/pbs-logs/ -q "$Q" -v REVISION=8b9788e456d026159d69b842a1ba324a3ae9df98 rust/pbs/legacy_history.pbs` on a suitable four-core queue.
+
+## Original codec build and test evidence
+
+[316189](316189.log.txt) recorded the base revision `c6ab9193` with a local prototype. The complete test module and codec in the PBS copy match commit `dbaf1815` after excluding only its four added receiver and topology module lines. The prototype source SHA-256 is `9d2e1ff940bf8c083149ba108fd5b81c8d39df7f2d684de8ce7be6d48c662367`. The [320 records](records.tsv) for 316182 have identical tables in 316186 and 316189. They carry 16,752 molecule records and 6,587,376 serialized bytes. Both focused tests pass in 316189 and in [373251](../9va/inventory/373251.log.txt). The historical compiler issue [#73](https://github.com/LifeWorks/GROOVE/issues/73) and field-selection fixture issue [#74](https://github.com/LifeWorks/GROOVE/issues/74) are distinct from local encounter retention.

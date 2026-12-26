@@ -1,0 +1,9 @@
+Test driver 8b9788e456d026159d69b842a1ba324a3ae9df98
+Candidate 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+n051
+mpicc: Open MPI 4.1.8 (Language: C)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374182.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374182.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.46s
+exit=0

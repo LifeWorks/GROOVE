@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+374182	local_history	capybara	n051	126	select=1:ncpus=4:mpiprocs=4:mem=8gb
