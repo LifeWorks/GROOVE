@@ -1,0 +1,37 @@
+Testing 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+n049
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/373222.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.27s
+     Running unittests src/lib.rs (cargo/debug/build/nerdss-rs/6ba57240c723222e/out/nerdss_rs-6ba57240c723222e)
+
+running 9 tests
+test serial_order::tests::forward_neighbors_cover_every_direction_once ... ok
+test serial_order::tests::dimensions_and_axis_conventions ... ok
+test spatial::tests::shared_buckets_keep_lattice_order_and_prefix_filter ... ok
+test spatial::tests::nonreacting_prefix_keeps_every_mixed_pair ... ok
+test workers::tests::reversed_chunks_return_the_first_error_in_input_order ... ok
+test spatial::tests::signed_cells_duplicates_extremes_and_exact_cutoff ... ok
+test workers::tests::reversed_motion_preserves_draws_geometry_and_checkpoint_bytes ... ok
+test spatial::tests::grid_agrees_with_all_pairs ... ok
+test spatial::tests::direct_and_grid_return_the_same_order_across_the_population_threshold ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 178 filtered out; finished in 0.19s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/373222.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 29.50s
+case	phase	calls	inclusive_ms
+pair	candidates	1999	821.281034
+pair	collect_region	3998	1369.998624
+pair	conflicts	1999	633.282487
+pair	move_pairs	1999	2923.238630
+pair	nearby_region	3998	1410.483076
+pair	release_groups	1999	5.877378
+pair	sweep	1999	665.159104
+rigid	assembly_region	2067	1658.478572
+rigid	bind_sites	4	0.843660
+rigid	collect_region	2067	1639.622886
+rigid	find_candidates	999	2251.219748
+rigid	propagate_sites	999	5258.800232
+rigid	release_sites	999	0.785399
+rigid	resolve_overlaps	999	128.636713
+exit=0

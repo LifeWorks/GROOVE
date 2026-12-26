@@ -1,0 +1,11 @@
+Testing ee7c9557666642a4380725dcfac4baf0e8a85930
+Driver ee7c9557666642a4380725dcfac4baf0e8a85930
+n050
+mpicxx: Open MPI 4.1.8 (Language: C++)
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348523.bcm11/source/bin/nerdss_mpi: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/373101.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.33s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/373101.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/373101.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.52s
+exit=0

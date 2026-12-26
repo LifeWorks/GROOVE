@@ -1,0 +1,5 @@
+mode	cut	rows	start	end	origin	unchanged_rng	counts	trajectory	final	rng	native	resume
+stock	11	2	1.1e-06	1.2e-06	1	0	1	1	1	1	1	1
+stock	12	1	1.2e-06	1.2e-06	1	1	1	1	1	1	1	1
+fast	11	2	1.1e-06	1.2e-06	1	0	1	1	1	1	1	1
+fast	12	1	1.2e-06	1.2e-06	1	1	1	1	1	1	1	1

@@ -1,0 +1,12 @@
+Testing ee7c9557666642a4380725dcfac4baf0e8a85930 driver ee7c9557666642a4380725dcfac4baf0e8a85930
+n100
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/373096.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/373096.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.91s
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/373096.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.46s
+exit=0

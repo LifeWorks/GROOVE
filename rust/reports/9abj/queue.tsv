@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+373096	edited	maggard	rust/pbs/restart_fragments.pbs	REVISION=ee7c9557666642a4380725dcfac4baf0e8a85930
+373101	legacy_mpi	capybara	rust/pbs/mpi_entry.pbs	REVISION=ee7c9557666642a4380725dcfac4baf0e8a85930

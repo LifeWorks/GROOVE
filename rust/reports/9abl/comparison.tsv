@@ -1,0 +1,3 @@
+mode	first_gt_1e-5_nm	counts_equal	rng_equal	last_error_nm
+rust	2	130	0	110.763803
+neighbor	None	1000	1	0.0

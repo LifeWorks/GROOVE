@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+373153	profile	capybara	n049	128	select=1:ncpus=4:mem=10gb
+373222	indexed	capybara	n049	128	select=1:ncpus=4:mem=10gb

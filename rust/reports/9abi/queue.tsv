@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+373062	serial_speed	zeke	rust/pbs/acceptance_speed.pbs	REVISION=ee7c9557666642a4380725dcfac4baf0e8a85930

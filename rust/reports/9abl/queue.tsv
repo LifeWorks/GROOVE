@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+373174	onset	capybara	rust/pbs/rigid_first.pbs	REVISION=ee7c9557666642a4380725dcfac4baf0e8a85930,DRIVER=fd9172e77b863b34f2555f2c2c21a06c79284b5d,PARENT=373062.bcm11

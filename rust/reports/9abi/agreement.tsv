@@ -1,0 +1,13 @@
+case	repeat	equal_samples	samples	initial_max_nm	final_max_nm	rng_equal	final_counts_equal
+free	0	101	101	0.0	0.0	1	1
+free	1	101	101	0.0	0.0	1	1
+free	2	101	101	0.0	0.0	1	1
+free	3	101	101	0.0	0.0	1	1
+pair	0	21	21	0.0	0.0	1	1
+pair	1	21	21	0.0	0.0	1	1
+pair	2	21	21	0.0	0.0	1	1
+pair	3	21	21	0.0	0.0	1	1
+rigid	0	2	11	0.0	110.763803	0	0
+rigid	1	2	11	0.0	110.763803	0	0
+rigid	2	2	11	0.0	110.763803	0	0
+rigid	3	2	11	0.0	110.763803	0	0

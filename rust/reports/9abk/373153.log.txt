@@ -1,0 +1,20 @@
+Testing ee7c9557666642a4380725dcfac4baf0e8a85930
+n049
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/373153.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 29.76s
+case	phase	calls	inclusive_ms
+pair	candidates	1999	4579.062112
+pair	conflicts	1999	4285.542400
+pair	move_pairs	1999	10337.635616
+pair	nearby_region	3998	8807.131046
+pair	release_groups	1999	6.201482
+pair	sweep	1999	4317.248596
+pair	visit_region	3998	8759.240704
+rigid	assembly_region	2067	3613.887426
+rigid	bind_sites	4	0.749159
+rigid	find_candidates	999	4799.894936
+rigid	propagate_sites	999	8316.152083
+rigid	release_sites	999	0.744130
+rigid	resolve_overlaps	999	666.935230
+rigid	visit_region	2067	3591.900701
+exit=0
