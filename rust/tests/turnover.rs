@@ -1146,3 +1146,46 @@ fn free_targets_without_a_wall_count_actual_survivors_before_each_source() {
     fs::write(tmp.input(), original.replace("rate = -1", "rate = -2")).unwrap();
     assert!(Model::load(tmp.input()).is_err());
 }
+
+#[test]
+fn binding_accepts_a_free_source_and_replenishes_only_unbound_copies() {
+    for (name, rows) in [
+        ("ordinary", "    NULL -> A(a)\n    rate = 20"),
+        (
+            "bound",
+            "    A(a) -> NULL\n    rate = 0\n    NULL -> A(a)\n    rate = -1",
+        ),
+    ] {
+        let d = box_population(rows, true);
+        let model = Model::load(d.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, Path::new(BASE).join("bound_parent.txt"))
+                .unwrap();
+        for step in 1..=10 {
+            sim.step().unwrap();
+            assert_eq!(sim.links().count(), 1);
+            if name == "bound" {
+                assert_eq!(sim.population(), if step == 1 { 2 } else { 3 });
+            } else {
+                assert!(sim.population() > 2);
+            }
+            let cut = d.0.join(format!("{name}-{step}"));
+            sim.run_to_with_cpp(step, &cut).unwrap();
+            let mut native = Simulation::restore(&model, cut.join("restart.rsdat")).unwrap();
+            let mut serial = Simulation::import_cpp_with_rng(
+                &model,
+                cut.join("restart.dat"),
+                cut.join("rng_state"),
+            )
+            .unwrap();
+            if step < 10 {
+                let mut direct = sim.clone();
+                direct.step().unwrap();
+                native.step().unwrap();
+                serial.step().unwrap();
+                assert_eq!(native.snapshot(), direct.snapshot());
+                assert_eq!(serial.snapshot(), direct.snapshot());
+            }
+        }
+    }
+}

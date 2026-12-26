@@ -9,7 +9,7 @@ impl Model {
                 .rules
                 .pair
                 .as_ref()
-                .is_some_and(|r| !r.population.deaths.is_empty() && r.population.births.is_empty())
+                .is_some_and(|r| !r.population.deaths.is_empty() && !r.population.has_births())
     }
 }
 

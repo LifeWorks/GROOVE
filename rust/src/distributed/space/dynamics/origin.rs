@@ -50,8 +50,7 @@ impl Prepared {
             additions.push(first.id.0);
         }
         additions.reverse();
-        let gaps =
-            rules.is_some_and(|r| !r.0.population.births.is_empty()) && source.iteration != 0;
+        let gaps = rules.is_some_and(|r| r.0.population.has_births()) && source.iteration != 0;
         let ranges = continuation::Ranges::read(model, &additions, gaps)?;
         let variable = Population::start(model).is_some();
         let live = source.population() as u64;

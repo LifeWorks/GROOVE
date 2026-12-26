@@ -22,7 +22,7 @@ impl Model {
     pub(crate) fn supports_serial_pairs(&self) -> bool {
         self.rules.pair.as_ref().is_some_and(|rules| {
             (!rules.contact_switches() || rules.population.serial.is_empty())
-                && (rules.population.births.is_empty()
+                && (!rules.population.has_births()
                     || (rules.serial_changes().is_empty()
                         && self
                             .templates
@@ -1012,6 +1012,7 @@ fn restore_counted_product(sim: &mut Simulation<'_>, rules: &PairRules) -> Resul
     let child = sink.kind;
     if sim.iteration == 0
         || sim.model.before_add.is_some()
+        || !pop.sources.is_empty()
         || pop.births.is_empty()
         || pop.births.iter().any(|b| b.child.kind != child)
         || rules
@@ -1087,13 +1088,14 @@ fn restore_initial_ids(sim: &mut Simulation<'_>, rules: &PairRules) -> Result<()
     if sim.next_id >= next {
         return Ok(());
     }
-    if !rules.population.births.is_empty()
-        && (sim.iteration != 1
-            || rules
-                .population
-                .births
-                .iter()
-                .any(|b| sim.particles.iter().any(|p| p.kind == b.child.kind)))
+    if !rules.population.sources.is_empty()
+        || !rules.population.births.is_empty()
+            && (sim.iteration != 1
+                || rules
+                    .population
+                    .births
+                    .iter()
+                    .any(|b| sim.particles.iter().any(|p| p.kind == b.child.kind)))
     {
         return Err("dynamic point birth history requires RX1".into());
     }
@@ -1270,7 +1272,7 @@ pub(super) fn import<'a>(
         // older, unmarked file identify its last surviving product.
         let pop = &rules.population;
         if iteration > 1
-            && !pop.births.is_empty()
+            && pop.has_births()
             && !pop.deaths.is_empty()
             && model
                 .before_rates
@@ -1334,7 +1336,13 @@ impl Model {
     ) {
         use std::fmt::Write;
         let bound = row.parents.len() == 2;
-        let class = if row.child.is_some() { 5 } else { 4 };
+        let class = if row.parents.is_empty() {
+            3
+        } else if row.child.is_some() {
+            5
+        } else {
+            4
+        };
         let observed = row
             .observable
             .as_ref()

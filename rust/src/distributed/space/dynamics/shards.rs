@@ -278,7 +278,7 @@ impl<'a> Dynamics<'a> {
                 additions.push(field()?);
             }
         }
-        let has_children = rules.is_some_and(|r| !r.0.population.births.is_empty());
+        let has_children = rules.is_some_and(|r| r.0.population.has_births());
         let ranges = continuation::Ranges::read(model, &additions, has_children && step != 0)?;
         if let Some(pop) = &mut active {
             let initial = pop.live;

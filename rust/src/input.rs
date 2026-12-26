@@ -910,9 +910,9 @@ impl Model {
     // when an added partner also refers to it. Historical uncoupled edits
     // keep their pair-first layout.
     fn updated_pairs(
+        &self,
         rows: &[Reaction],
         templates: &[Template],
-        dt: f64,
     ) -> Result<crate::reaction::PairRules> {
         // Rate files supply their own line numbers. Restore declaration
         // positions before splitting the lists so a free change can still
@@ -920,7 +920,11 @@ impl Model {
         let (pairs, changes) = Self::ordered_rows(rows)
             .into_iter()
             .partition(Reaction::is_pair);
-        crate::reaction::PairRules::compile(pairs, changes, templates, dt)
+        let volume = self.radius.map_or_else(
+            || self.size.iter().product(),
+            |r| 4. * std::f64::consts::PI * r.powi(3) / 3.,
+        );
+        crate::reaction::PairRules::compile(pairs, changes, templates, self.dt, volume)
     }
 
     fn editable_points(&self, rows: &[Reaction]) -> bool {
@@ -1194,7 +1198,7 @@ impl Model {
         let pair = self.rules.pair.as_ref().unwrap();
         let independent = pair.population.active() || !pair.free_changes.is_empty();
         self.replace_rates(rows, extra.reactions, independent)?;
-        let next = Self::updated_pairs(rows, &self.templates, self.dt)?;
+        let next = self.updated_pairs(rows, &self.templates)?;
         let old = self.rules.pair.replace(next).unwrap();
         self.before_rates = Some(Box::new(PreviousRates {
             rows: previous_rows,
@@ -1486,7 +1490,7 @@ impl Model {
         }
         let first_new = rows.len();
         rows.extend(extra.reactions);
-        let pair = Self::updated_pairs(rows, &templates, base.dt)?;
+        let pair = base.updated_pairs(rows, &templates)?;
         if base.sphere_radius().is_some() {
             Self::check_sphere_pairs(&pair, base.size[0])?;
         }
@@ -1511,7 +1515,7 @@ impl Model {
                 id.extend_from_slice(&fingerprint.to_le_bytes());
                 id.extend_from_slice(&old.fingerprint.to_le_bytes());
                 history = Some(Box::new(PreviousRates {
-                    rules: Self::updated_pairs(&historical, &templates, base.dt)?,
+                    rules: base.updated_pairs(&historical, &templates)?,
                     rows: historical,
                     fingerprint: checksum(&id),
                     history_only: true,

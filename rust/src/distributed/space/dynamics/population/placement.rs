@@ -9,7 +9,7 @@ pub(super) struct Trial {
 }
 
 pub(super) enum Trials {
-    Birth(BTreeMap<u64, Trial>),
+    Birth(BTreeMap<u64, Trial>, BTreeMap<u64, Stream>),
     Addition(BTreeMap<u64, Stream>),
 }
 
@@ -34,7 +34,7 @@ impl Placement<'_, '_> {
             // concurrent trials the lower ID keeps this draw.
             // Appended templates must also clear existing bound sites.
             if b.point.id < self.first
-                || (matches!(self.trials, Trials::Birth(_)) && (!a.free || !b.free))
+                || (matches!(self.trials, Trials::Birth(..)) && (!a.free || !b.free))
             {
                 continue;
             }
@@ -66,7 +66,11 @@ impl Placement<'_, '_> {
                 let kind = self.domain.owned[&id].members[0].kind;
                 Ok(sample_position(self.model, kind, rng))
             }
-            Trials::Birth(trials) => {
+            Trials::Birth(trials, free) => {
+                if let Some(rng) = free.get_mut(&id) {
+                    let kind = self.domain.owned[&id].members[0].kind;
+                    return Ok(sample_position(self.model, kind, rng));
+                }
                 let trial = trials.get_mut(&id).ok_or("missing child trial")?;
                 let rule = &self.rules.0.population.births[trial.index];
                 let center = self.domain.owned[&trial.parent].anchor();
@@ -109,7 +113,7 @@ impl Placement<'_, '_> {
             let flags = team.gather(&[flag])?;
             if flags.iter().any(|v| v == &[2]) {
                 return Err(match self.trials {
-                    Trials::Birth(_) => "failed to place a distributed child after retries",
+                    Trials::Birth(..) => "failed to place a distributed child after retries",
                     Trials::Addition(_) => "failed to place added points after retries",
                 }
                 .into());

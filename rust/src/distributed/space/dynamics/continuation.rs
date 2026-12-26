@@ -148,8 +148,12 @@ impl Ranges {
                     .parents
                     .births
                     .iter()
-                    .chain(model.rules.pair.iter().flat_map(|r| &r.population.births))
-                    .any(|b| b.child.kind == kind))
+                    .any(|b| b.child.kind == kind)
+                || model
+                    .rules
+                    .pair
+                    .as_ref()
+                    .is_some_and(|r| r.population.can_create(kind)))
     }
 
     pub(super) fn end(&self) -> u64 {

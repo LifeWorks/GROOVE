@@ -342,7 +342,7 @@ impl Dynamics<'_> {
         let labels = edits
             .serial
             .iter()
-            .filter(|r| r.child.is_some())
+            .filter(|r| r.child.is_some() && !r.parents.is_empty())
             .map(|r| &r.observable)
             .collect::<Vec<_>>();
         let mut retired = BTreeSet::new();
@@ -447,13 +447,24 @@ impl Dynamics<'_> {
 
         // All ranks reproduce the same source count. Only one rank
         // generates each point. The normal refresh routes it by position.
-        let sources = rules
-            .population_rows
-            .iter()
-            .filter(|r| r.source_radius.is_some());
-        for (index, (&(pattern, mean), row)) in rules.sources.iter().zip(sources).enumerate() {
+        let sources = rules.sources.iter().zip(
+            rules
+                .population_rows
+                .iter()
+                .filter(|r| r.source_radius.is_some())
+                .map(|r| (r.rate, &r.observable)),
+        );
+        let pair_sources = edits.sources.iter().zip(
+            edits
+                .serial
+                .iter()
+                .filter(|r| r.parents.is_empty())
+                .map(|r| (r.rate, &r.observable)),
+        );
+        let mut free_trials = BTreeMap::new();
+        for (index, (&(pattern, mean), (rate, label))) in sources.chain(pair_sources).enumerate() {
             let mut rng = stream(0, index, 7);
-            let n = if row.rate == -1. {
+            let n = if rate == -1. {
                 let free = self
                     .domain
                     .owned
@@ -480,6 +491,9 @@ impl Dynamics<'_> {
                 let id = first + i as u64;
                 let mut rng = stream(id, index, 8);
                 let position = sample_position(model, pattern.kind, &mut rng);
+                if self.rules.is_some() {
+                    free_trials.insert(id, rng);
+                }
                 children.push((
                     Member {
                         id,
@@ -488,7 +502,7 @@ impl Dynamics<'_> {
                     },
                     pattern.state.unwrap_or(0),
                 ));
-                count(&mut observations, &row.observable, 1)?;
+                count(&mut observations, label, 1)?;
             }
         }
 
@@ -520,7 +534,7 @@ impl Dynamics<'_> {
                     domain: &mut self.domain,
                     rules: reactions,
                     first: pop.next,
-                    trials: Trials::Birth(trials),
+                    trials: Trials::Birth(trials, free_trials),
                 };
                 if let Err(error) = placement.resolve(team) {
                     self.domain.owned.retain(|&id, _| id < pop.next);

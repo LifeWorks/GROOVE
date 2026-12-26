@@ -267,7 +267,12 @@ fn apply(s: &mut Simulation<'_>, request_hash: u64, reply: &[u8]) -> Result<Vec<
         if p.id.0 != s.next_id
             || p.offsets != [[0.; 3]]
             || !p.inside(s.model.size)
-            || !rules.population.births.iter().any(|r| p.matches(r.child))
+            || !(rules.population.births.iter().any(|r| p.matches(r.child))
+                || rules
+                    .population
+                    .sources
+                    .iter()
+                    .any(|&(pat, _)| p.matches(pat)))
         {
             return Err("unexpected child in edit reply".into());
         }

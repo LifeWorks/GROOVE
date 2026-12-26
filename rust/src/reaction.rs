@@ -169,6 +169,14 @@ pub(crate) struct PopulationRow {
     pub source_radius: Option<f64>,
 }
 
+fn source_mean(volume: f64, rate: f64, dt: f64) -> Result<f64> {
+    let mean = 0.6022 * volume * rate * dt * 1e-6;
+    if !mean.is_finite() || mean > 1e7 {
+        return Err("excessive source intensity per step".into());
+    }
+    Ok(mean)
+}
+
 fn probability(rate: f64, dt: f64) -> f64 {
     -(-rate * dt * 1e-6).exp_m1()
 }
@@ -243,7 +251,7 @@ impl Rules {
         let mut rules = Self::default();
         if rows.iter().any(Reaction::is_pair) {
             let (pairs, others): (Vec<_>, Vec<_>) = rows.into_iter().partition(Reaction::is_pair);
-            rules.pair = Some(PairRules::compile(pairs, others, templates, dt)?);
+            rules.pair = Some(PairRules::compile(pairs, others, templates, dt, volume)?);
             return Ok(rules);
         }
         check_labels(&rows)?;
@@ -279,7 +287,7 @@ impl Rules {
                         Some((
                             r.line,
                             r.observable.as_deref()?,
-                            r.child.unwrap_or(r.parents[0]).kind,
+                            r.child.unwrap_or_else(|| r.parents[0]).kind,
                             r.child.is_some(),
                         ))
                     }),
@@ -338,7 +346,7 @@ impl Rules {
                 }) {
                     return Err("parent creation requires centered bulk points".into());
                 }
-                self.parents.add(&row, templates, dt, observable)?;
+                self.parents.add(&row, templates, dt, volume, observable)?;
                 return Ok(());
             }
         }
@@ -382,11 +390,8 @@ impl Rules {
                 self.target_sources.insert(to.kind);
             }
             let volume = wall.map_or(volume, |c| c.volume(to.kind, volume));
-            let mean = 0.6022 * volume * physical_rate * dt * 1e-6;
-            if !mean.is_finite() || mean > 1e7 {
-                return Err("excessive source intensity per step".into());
-            }
-            self.sources.push((to, mean));
+            self.sources
+                .push((to, source_mean(volume, physical_rate, dt)?));
         } else if right.eq_ignore_ascii_case("NULL") {
             let from = Pattern::parse(left, templates)?;
             if target {
@@ -557,12 +562,23 @@ pub(crate) struct PopulationRules {
     // below group channels by operation and canonicalize bound parents.
     pub serial: Vec<EditRecord>,
     pub births: Vec<Birth>,
+    // A free source has no parent to freeze or use as a placement origin.
+    pub sources: Vec<(Pattern, f64)>,
     pub deaths: Vec<(Pattern, f64)>,
 }
 
 impl PopulationRules {
     pub fn active(&self) -> bool {
-        !self.births.is_empty() || !self.deaths.is_empty()
+        self.has_births() || !self.deaths.is_empty()
+    }
+
+    pub fn has_births(&self) -> bool {
+        !self.births.is_empty() || !self.sources.is_empty()
+    }
+
+    pub fn can_create(&self, kind: usize) -> bool {
+        self.births.iter().any(|b| b.child.kind == kind)
+            || self.sources.iter().any(|(p, _)| p.kind == kind)
     }
 
     fn add(
@@ -570,6 +586,7 @@ impl PopulationRules {
         row: &Reaction,
         templates: &[Template],
         dt: f64,
+        volume: f64,
         observable: Option<String>,
     ) -> Result<()> {
         let (left, right) = row
@@ -577,8 +594,17 @@ impl PopulationRules {
             .split_once("->")
             .ok_or("missing population rule")?;
         let mut fields = row.fields.clone();
-        let rate = nonnegative(&fields.remove("rate").ok_or("missing rate")?)?;
-        let p = probability(rate, dt);
+        let source = left.eq_ignore_ascii_case("NULL");
+        let sink = right.eq_ignore_ascii_case("NULL");
+        let value = fields
+            .remove("rate")
+            .or_else(|| source.then(|| fields.remove("onrate3dka")).flatten())
+            .ok_or("missing rate")?;
+        let rate = crate::input::finite(&value)?;
+        if rate < 0. && !(rate == -1. && (source || sink)) {
+            return Err(format!("negative value {value}"));
+        }
+        let p = probability(rate.max(0.), dt);
         let point = |s: &str| -> Result<Pattern> {
             let pattern = Pattern::parse(s, templates)?;
             if !templates[pattern.kind].sites[pattern.site]
@@ -591,7 +617,24 @@ impl PopulationRules {
             Ok(pattern)
         };
         fields.remove("rxnlabel");
-        if right.eq_ignore_ascii_case("NULL") {
+        if source {
+            let child = Pattern::parse(right, templates)?;
+            let radius = fields
+                .remove("sigma")
+                .map(|s| nonnegative(&s))
+                .transpose()?
+                .unwrap_or(1.);
+            self.sources
+                .push((child, source_mean(volume, rate.max(0.), dt)?));
+            self.serial.push(EditRecord {
+                line: row.line,
+                observable,
+                parents: vec![],
+                child: Some(child),
+                radius,
+                rate,
+            });
+        } else if sink {
             let pattern = point(left)?;
             if self.deaths.iter().any(|(other, _)| *other == pattern) {
                 return Err("duplicate removal".into());
@@ -755,6 +798,7 @@ impl PairRules {
         others: Vec<Reaction>,
         templates: &[Template],
         dt: f64,
+        volume: f64,
     ) -> Result<Self> {
         check_labels(rows.iter().chain(&others))?;
         if templates.iter().any(|t| {
@@ -790,7 +834,7 @@ impl PairRules {
                 }
                 let observable = take_observable(&mut row.fields, "population")?;
                 population
-                    .add(&row, templates, dt, observable)
+                    .add(&row, templates, dt, volume, observable)
                     .map_err(|e| format!("reaction line {}: {e}", row.line))?;
             } else {
                 // A declared free change exists even when no binding

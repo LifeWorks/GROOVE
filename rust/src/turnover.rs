@@ -78,7 +78,7 @@ impl Simulation<'_> {
         let mut first = 0u64;
         // Births can precede an addition or fall between two additions.
         // Each added block has fixed counts and consecutive fresh IDs.
-        let batches = if rules.population.births.is_empty() {
+        let batches = if !rules.population.has_births() {
             Vec::new()
         } else {
             self.model.point_batches().collect::<Vec<_>>()
@@ -106,7 +106,7 @@ impl Simulation<'_> {
             }
             first = end;
         }
-        let born = |kind| rules.population.births.iter().any(|b| b.child.kind == kind);
+        let born = |kind| rules.population.can_create(kind);
         for batch in batches.into_iter().rev() {
             while live.peek().is_some_and(|p| born(p.kind)) {
                 live.next();
@@ -127,8 +127,7 @@ impl Simulation<'_> {
             }
         }
         if self.next_id < first
-            || (self.next_id != first
-                && (self.iteration == 0 || rules.population.births.is_empty()))
+            || (self.next_id != first && (self.iteration == 0 || !rules.population.has_births()))
         {
             return Err("invalid dynamic population".into());
         }
@@ -172,10 +171,16 @@ impl Simulation<'_> {
                 .map(|rank| self.sites.point_slots.slot(rank))
                 .filter(|&i| {
                     let x = &self.particles[i];
-                    x.matches(pattern) && !self.complexes.linked(x.id)
+                    !removed[i] && x.matches(pattern) && !self.complexes.linked(x.id)
                 })
                 .collect();
-            let mut n = self.rng.binomial(pool.len(), p);
+            let sampled = self.rng.binomial(pool.len(), p);
+            let mut n = if edit.rate == -1. {
+                pool.len()
+                    .saturating_sub(self.model.templates[pattern.kind].copies)
+            } else {
+                sampled
+            };
             if let Some(label) = &edit.observable {
                 apply_delta(&mut self.sites.switches, label, -(n as i64))?;
             }
@@ -248,7 +253,11 @@ impl Simulation<'_> {
 
     fn create_children(&mut self, rules: &PairRules) -> Result<Vec<bool>> {
         let mut used = vec![false; self.population()];
-        let edits = rules.population.serial.iter().filter(|r| r.child.is_some());
+        let edits = rules
+            .population
+            .serial
+            .iter()
+            .filter(|r| r.child.is_some() && !r.parents.is_empty());
         for (birth, edit) in rules.population.births.iter().zip(edits) {
             let pool = self.birth_pool(birth, rules, &used);
             let mut n = self.rng.binomial(pool.len(), birth.probability);
@@ -264,6 +273,55 @@ impl Simulation<'_> {
                     used.push(true);
                     n -= 1;
                 }
+            }
+        }
+        // An independent source follows all parent decisions. Its target
+        // counts free points, including earlier births, without a sink list.
+        let records = rules
+            .population
+            .serial
+            .iter()
+            .filter(|r| r.parents.is_empty());
+        for (&(pat, mean), row) in rules.population.sources.iter().zip(records) {
+            let drawn = self.rng.poisson(mean);
+            let n = if row.rate == -1. {
+                let free = self
+                    .particles
+                    .iter()
+                    .filter(|p| p.kind == pat.kind && !self.complexes.linked(p.id))
+                    .count();
+                self.model.templates[pat.kind].copies.saturating_sub(free)
+            } else {
+                drawn
+            };
+            if let Some(label) = &row.observable {
+                apply_delta(&mut self.sites.switches, label, n as i64)?;
+            }
+            self.particles.try_reserve(n).map_err(|e| e.to_string())?;
+            for _ in 0..n {
+                let id = ParticleId(self.next_id);
+                let mut placed = None;
+                for _ in 0..1024 {
+                    let mut point = Particle::place(id, pat.kind, self.model, &mut self.rng)?;
+                    point.states[pat.site] = pat.state.unwrap_or(0);
+                    if self.particles.iter().any(|p| {
+                        !self.complexes.linked(p.id)
+                            && rules.lookup(&point, p).is_some_and(|rule| {
+                                distance(point.center, p.center) < rule.kernel.radius()
+                            })
+                    }) {
+                        continue;
+                    }
+                    placed = Some(point);
+                    break;
+                }
+                self.particles
+                    .push(placed.ok_or("failed to place a free point source")?);
+                self.next_id = self
+                    .next_id
+                    .checked_add(1)
+                    .ok_or("particle ID exhaustion")?;
+                used.push(true);
             }
         }
         // The serial motion pass still translates the intact pair after

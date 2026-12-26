@@ -71,6 +71,21 @@ fn seeded_cpp_traces_and_split_runs() {
 }
 
 #[test]
+fn free_sink_target_is_a_valid_pair_declaration() {
+    let d = case("ordinary");
+    d.replace(
+        "short.inp",
+        "end reactions",
+        "A(a) -> NULL\nrate=-1\nend reactions",
+    );
+    let m = Model::load(d.input()).unwrap();
+    let mut s = Simulation::new(&m, 6).unwrap();
+    let original = s.population();
+    s.step().unwrap();
+    assert_eq!(s.population(), original);
+}
+
+#[test]
 fn unsupported_inputs_fail_before_output() {
     for (file, from, to) in [
         ("short.inp", "A(a!1).R(r!1)", "A(a!1).R(r!2)"),
@@ -81,7 +96,7 @@ fn unsupported_inputs_fail_before_output() {
         (
             "short.inp",
             "end reactions",
-            "A(a) -> NULL\nrate=-1\nend reactions",
+            "A(a) -> NULL\nrate=-2\nend reactions",
         ),
         ("A.mol", "[20.0,20.0,20.0]", "[10,20,20]"),
         ("R.mol", "[0.0,0.0,0.0]", "[0,0,1]"),
