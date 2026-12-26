@@ -1,6 +1,6 @@
 # Final acceptance candidate
 
-This is a single milestone run. The solver and default production driver are fixed at the revision containing this registration. Record the full SHA in `config.json`, the inventory ledger, each PBS command and the final report. Keep the branch `rust-rewrite` separate from the default branch.
+This is a single milestone run. The initial registration is at `ee7c9557`. The accepted solver for submission and its default production driver are pinned below. Record the full SHA in `config.json`, the inventory ledger, each PBS command and the final report. Keep the branch `rust-rewrite` separate from the default branch.
 
 ## Registration before running
 
@@ -10,3 +10,9 @@ This is a single milestone run. The solver and default production driver are fix
 * Reuse the source audit and historical checks for unchanged paths. Include the two downstream and MPI return drivers [9abg](../9abg/README.md) and [9abh](../9abh/README.md) at the candidate, with the matching original binaries. The complete suite also includes their Cargo tests. Keep these two direct checks apart from the 594 existing producers. Preserve end-to-end package, fresh input, continuation and data consumers. The final report must explicitly identify short smoke tests, blocked inputs, independent references and the known differences.
 * Review failures individually. Keep started attempts, interrupted output and original job IDs. For scheduler or driver errors repeat only the affected slot after diagnosis. For an observed solver problem, open an independent issue after checking the existing queue, correct it, identify the affected scope and validate it against the same fixed criteria. Do not start periodic rounds.
 * Compare against the immutable reference manifests, preserve raw tables, rerun the review from the committed artifacts and account for all differences. Close #101 only after the candidate evidence supports every P7–P11 condition. Issue resolution continues in parallel, including verification that no unresolved Rust delivery blocker remains.
+
+## Production revision before submission
+
+The first [serial measurements](../9abi/README.md) exposed #564 and #565. No main producer was submitted at that revision. [373153 and 373222](../9abk/README.md) verified the correction with byte-identical outputs. The [clock protocol](../9abi/protocol.md) and all inputs were held fixed. [373255](../9abm/README.md) repeats the comparison and [373263, 373265](../9abn/README.md) repeat both reader checks.
+
+Freeze solver and driver at `7a1c86ea24b90a72f7442249af3c839e76d18c6e`. Serial 373251 and Rayon 373252 [completed](inventory/receipts.tsv). All [21 selections](inventory/selected.tsv) match the plan, including 1,016 serial tests, 893 functional tests and 75 spatial tests. Only the eight increased counts changed from 9ua. The [594 slots](plan.tsv), [944 table references](references.tsv), expected failures and priorities are retained. No replacement of earlier evidence.

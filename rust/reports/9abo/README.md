@@ -1,0 +1,8 @@
+# Evidence index for #221 and #223–#228
+
+The [unmodified logs](observations.zip) supplement [9fw](../9fw/README.md), [9fz](../9fz/README.md) and [9ga](../9ga/README.md).
+
+* 318203–318205 reran the observed and unlabeled comparisons with each switch rebound in the driver. 318286 included the missing input families. The [93 rank frames](space.tsv) cover three steps across 1, 2, 4, 8 and 16 ranks.
+* 318391 exposed the two surface restart failures after the initial absolute ID fix. 318454 and 318456 reran serial and functional tests. 318481 reproduced 48 bulk histories and 318486 checked the collection. [373251](../9va/inventory/373251.log.txt) retains the tests for both failed surface cases and interleaved source positions. The [384 rows](../9fz/counts.tsv) distinguish stock import, native continuation and Rust serial return.
+* 318479 completed [endpoint matching](../9ga/weights.tsv), [368 segments](../9ga/segments.tsv) and [separate origins](../9ga/pivots.tsv). Keep the original digest differences.
+* The old log for 318379 ends in `exit=0`. The [retained scheduler receipt](../9ga/receipts.tsv) is −29 at 601 s. [9ga](../9ga/check.py) records both stale logs and explicitly identifies the missing result. The new driver on 318481 recorded completion after its manifest check. [Five isolated exit paths](status.tsv) replay the actual traps including the TERM handler body without terminating a real job. Only the completed path reports success. Reproduce with `python3 -B rust/reports/9abo/check.py | diff -u rust/reports/9abo/status.tsv -`. These checks address result accounting, independent of the original rate cost tracked in #222.

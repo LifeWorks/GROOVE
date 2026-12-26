@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+373251	serial	capybara	rust/pbs/serial_ci.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e
+373252	rayon	craven	rust/pbs/rayon.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e
