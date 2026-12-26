@@ -426,6 +426,39 @@ fn a_two_site_shorthand_requires_the_same_active_pair_and_complete_rate_fields()
 }
 
 #[test]
+fn an_appended_binding_condition_can_activate_a_disabled_product() {
+    // Reuse the contact in specific_contact_beats_default_before_and_after_a_rate_edit.
+    let tmp = case(true, false, "0");
+    tmp.replace(
+        "short.inp",
+        "offRatekb = 0",
+        "offRatekb = 1e9\n    observeLabel = hits",
+    );
+    let specific = "A(c,x) + A(q,y) <-> A(c!1,x).A(q!1,y)";
+    let add = rate(&tmp, "on", specific, "1e7", "1e9");
+    let stop = rate(&tmp, "off", specific, "0", "1e9");
+    let base = load(&tmp, &[]);
+    let mut initial = Simulation::with_coordinates(&base, 17, COORDS).unwrap();
+    let before = tmp.0.join("before");
+    initial.run_to_with_cpp(0, &before).unwrap();
+    let active = load(&tmp, &[&add]);
+    let cut = tmp.0.join("cut");
+    let at_zero = continue_batches(&active, &before, &cut, 0);
+    assert_eq!(at_zero.links().count(), 0);
+    let after = tmp.0.join("after");
+    let bound = continue_batches(&active, &cut, &after, 1);
+    assert_eq!(bound.links().count(), 1);
+    let disabled = load(&tmp, &[&add, &stop]);
+    let free = continue_batches(&disabled, &cut, &tmp.0.join("free"), 1);
+    assert_eq!(free.links().count(), 0);
+    let reactivated = load(&tmp, &[&add, &stop, &add]);
+    let again = tmp.0.join("again");
+    let restored = continue_batches(&reactivated, &cut, &again, 1);
+    assert!(restored.links().eq(bound.links()));
+    compare_added_outputs(&after, &again);
+}
+
+#[test]
 fn append_a_condition_to_an_existing_product_at_a_competing_join() {
     let tmp = competing(false);
     let condition = "A(a1!*,a2) + C(c1) <-> A(a1!*,a2!1).C(c1!1)";
@@ -457,7 +490,9 @@ fn append_a_condition_to_an_existing_product_at_a_competing_join() {
     let direct = continue_batches(&model, &start, &active, 3);
     let after = tmp.0.join("after");
     let staged = continue_batches(&resumed, &cut, &after, 3);
-    assert_eq!(direct.links().count(), 2);
+    // Stock 367652 keeps only A-B through step ten, both with the
+    // condition present initially and with it added at step one.
+    assert!(direct.links().eq(sim.links()));
     assert!(staged.links().eq(direct.links()));
     compare_added_outputs(&active, &after);
 
@@ -479,6 +514,31 @@ fn append_a_condition_to_an_existing_product_at_a_competing_join() {
     reference.run_to_with_cpp(3, &unchanged).unwrap();
     assert!(reference.links().eq(direct.links()));
     compare_added_outputs(&active, &unchanged);
+
+    // A batch can introduce both a template and the condition. The
+    // pending A-C contact still belongs to the original writer.
+    let new_body = fs::read_to_string(append_body(&tmp, "D")).unwrap();
+    let copies = new_body.split_once("start reactions").unwrap().0;
+    let both = tmp.0.join("both.add");
+    fs::write(&both, format!("{copies}{branch}")).unwrap();
+    let combined = load(&tmp, &[&both]);
+    let mid = tmp.0.join("mid");
+    let saved = continue_batches(&combined, &start, &mid, 1);
+    assert!(saved.links().eq(sim.links()));
+    assert_eq!(saved.population(), 6);
+    let joint = tmp.0.join("joint");
+    let direct = continue_batches(&combined, &start, &joint, 3);
+    let tail = tmp.0.join("tail");
+    let reread = continue_batches(&combined, &mid, &tail, 3);
+    assert!(direct.snapshot() == reread.snapshot());
+    compare_added_outputs(&joint, &tail);
+    let only = tmp.0.join("only.add");
+    fs::write(&only, copies).unwrap();
+    let separate = load(&tmp, &[&add, &only]);
+    let control = tmp.0.join("control");
+    let split = continue_batches(&separate, &start, &control, 3);
+    assert!(split.links().eq(direct.links()));
+    compare_added_outputs(&control, &joint);
 
     for invalid in [
         rate(&tmp, "inconsistent", condition, "1e7", "3"),
