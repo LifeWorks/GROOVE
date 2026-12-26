@@ -461,6 +461,25 @@ impl Dynamics<'_> {
                 .filter(|r| r.parents.is_empty())
                 .map(|r| (r.rate, &r.observable)),
         );
+        let mut returning = BTreeMap::new();
+        if let Some(pair) = self.rules.filter(|_| {
+            edits
+                .serial
+                .iter()
+                .any(|r| r.parents.is_empty() && r.rate == -1.)
+        }) {
+            let mut released = Switches::default();
+            for g in self.domain.owned.values().filter(|g| g.members.len() == 2) {
+                if let Some(rule) = pair.selected_release(g, self.seed, self.step)? {
+                    released.release(pair, g, rule, self.seed, self.step)?;
+                    for point in &g.members {
+                        if !released.removals.contains_key(&point.id) {
+                            *returning.entry(point.kind).or_insert(0usize) += 1;
+                        }
+                    }
+                }
+            }
+        }
         let mut free_trials = BTreeMap::new();
         for (index, (&(pattern, mean), (rate, label))) in sources.chain(pair_sources).enumerate() {
             let mut rng = stream(0, index, 7);
@@ -479,7 +498,8 @@ impl Dynamics<'_> {
                     .iter()
                     .filter(|(p, _)| p.kind == pattern.kind)
                     .count();
-                let (_, total, _) = scan(team, [(free + added) as u64, 0], false)?;
+                let released = returning.get(&pattern.kind).copied().unwrap_or(0);
+                let (_, total, _) = scan(team, [(free + added + released) as u64, 0], false)?;
                 model.templates[pattern.kind]
                     .copies
                     .saturating_sub(total as usize)

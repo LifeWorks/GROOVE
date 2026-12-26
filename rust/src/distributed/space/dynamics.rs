@@ -169,6 +169,17 @@ impl<'a> Reactions<'a> {
         ))
     }
 
+    // The point source count and the later motion pass must use the
+    // same release, including coupled destruction. A keyed stream makes
+    // the decision reproducible without moving the bond update earlier.
+    fn selected_release(self, g: &Group, seed: u32, step: u64) -> Result<Option<Reaction<'a>>> {
+        let rule = self.dimer(g).ok_or("missing distributed release rule")?;
+        Ok(
+            (Stream::new(seed, step, g.id(), g.members[1].id, 1).uniform() < rule.off)
+                .then_some(rule),
+        )
+    }
+
     fn dimer(self, g: &Group) -> Option<Reaction<'a>> {
         if g.members.len() != 2 {
             return None;
@@ -752,13 +763,10 @@ impl<'a> Dynamics<'a> {
                     continue;
                 }
                 if g.members.len() == 2 {
-                    let rule = rules.dimer(g).ok_or("missing distributed release rule")?;
-                    if Stream::new(self.seed, self.step, id, g.members[1].id, 1).uniform()
-                        >= rule.off
-                    {
+                    let Some(rule) = rules.selected_release(g, self.seed, self.step)? else {
                         mobile.push(g.clone());
                         continue;
-                    }
+                    };
                     switches.release(rules, g, rule, self.seed, self.step)?;
                     for (i, &p) in g.members.iter().enumerate() {
                         splits.insert(p.id, id);
