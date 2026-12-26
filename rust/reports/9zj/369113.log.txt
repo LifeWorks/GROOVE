@@ -1,0 +1,22 @@
+Testing 4ba9e7f9566f2fdfebfead883eec67d31089e1e4 driver 4ba9e7f9566f2fdfebfead883eec67d31089e1e4
+n045
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/369113.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369113.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.81s
+forward cpp 0
+['Time (s)', 'A(a)', 'R(r)', 'A(a!1).R(r!1)'] [['0', '1', '1', '0'], ['1e-07', '0', '0', '1']] ['5e-07', '0', '0', '1']
+forward rust 1
+nerdss-rs: fiber support requires populated stateless point types and reversible pair rules in a box
+
+state cpp 0
+['Time (s)', 'A(a~U)', 'A(a~P)', 'R(r)', 'A(a~P!1).R(r!1)'] [['0', '0', '1', '1', '0'], ['1e-07', '0', '0', '0', '1']] ['5e-07', '0', '0', '0', '1']
+state rust 1
+nerdss-rs: fiber support requires populated stateless point types and reversible pair rules in a box
+
+arm cpp 0
+['Time (s)', 'A(a)', 'R(r)', 'A(a!1).R(r!1)'] [['0', '1', '1', '0'], ['1e-07', '0', '0', '1']] ['5e-07', '0', '0', '1']
+arm rust 1
+nerdss-rs: expected centered isotropic point types with rotation only in bulk
+
+exit=0

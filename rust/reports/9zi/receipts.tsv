@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+369077	ci	F	capybara	0	00:25:00	00:02:29	4	Fri Dec 25 21:20:46 2026	Fri Dec 25 21:23:20 2026
