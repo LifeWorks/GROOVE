@@ -1,0 +1,34 @@
+Testing 78764b2682623ab501504215d727ff26c8ae8ace target=fiber case=fiber_reacts_only_in_the_requested_state module=1
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369233.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.49s
+     Running tests/fiber.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369233.bcm11/cargo/debug/build/nerdss-rs/96e13d294be1082b/out/fiber-96e13d294be1082b)
+
+running 1 test
+test fiber_reacts_only_in_the_requested_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.04s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/fiber.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369233.bcm11/cargo/debug/build/nerdss-rs/96e13d294be1082b/out/fiber-96e13d294be1082b)
+
+running 13 tests
+test activating_a_resident_axial_rule_checks_lines_without_moving_points ... ok
+test fiber_competes_with_bulk_at_one_site ... ok
+test fiber_kernel_limits ... ok
+test fiber_geometry_and_exchange ... ok
+test fiber_many_splits ... ok
+test fiber_reacts_only_in_the_requested_state ... ok
+test forward_track_contact_has_no_release_draw_or_reverse_pool ... ok
+test nearby_independent_tracks_follow_separated_control_without_exchanging_partners ... ok
+test parallel_fibers_keep_separate_histories_and_partners ... ok
+test point_observe_labels_follow_release_and_recapture ... ok
+test released_bulk_particle_can_bind_on_another_fiber ... ok
+test simultaneous_releases_on_distinct_lines_are_independent ... ok
+test fiber_mixed_competition_restarts ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.25s
+
+exit=0

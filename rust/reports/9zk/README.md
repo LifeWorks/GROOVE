@@ -1,0 +1,3 @@
+# Axial product without a reverse channel
+
+[369218](369218.log.txt) at [95e63041](queue.tsv) passed the [permanent-product case](../../tests/fiber.rs) and all 12 fiber tests. The new case declares one forward and zero reverse reactions, requires both endpoints to carry -1, compares native and serial continuations from the bound step for four advances, and rejects a wrong reverse ID. The [original association](../../../src/reactions/associate_box.cpp) adds only dissociable products to the release pool. The [reader](../../src/legacy_pairs.rs) checks the two partners for every permanent bond without expecting a sampler entry. See [9zm](../9zm/README.md) for #500 original returns.

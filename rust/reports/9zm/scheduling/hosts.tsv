@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+369238	back	craven	n045	128	select=1:ncpus=2:mem=5gb

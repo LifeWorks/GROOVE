@@ -1,0 +1,17 @@
+Testing d6c0211c92c3d8a57165b6af1a1e2372c8402b1c driver d6c0211c92c3d8a57165b6af1a1e2372c8402b1c
+n045
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/369238.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369238.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.75s
+forward fresh 0
+forward paired 0
+forward alone 0
+forward native 0
+forward return 0
+state fresh 0
+state paired 0
+state alone 0
+state native 0
+state return 0
+exit=0

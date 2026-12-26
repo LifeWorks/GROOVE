@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+369233	state	capybara	rust/pbs/parity_focus.pbs	REVISION=78764b2682623ab501504215d727ff26c8ae8ace,FOCUS=fiber,CASE=fiber_reacts_only_in_the_requested_state,MODULE=1

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+369218	forward	capybara	rust/pbs/parity_focus.pbs	REVISION=95e630411fc7890657d8ec7c15d6cefd722a0995,FOCUS=fiber,CASE=forward_track_contact_has_no_release_draw_or_reverse_pool,MODULE=1
