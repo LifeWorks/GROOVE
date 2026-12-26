@@ -1,0 +1,11 @@
+Testing 3ffdd160bc689341473cc13047a8f5ad37ca1165
+Driver 89f258f4cae336429192459d2e3bc2faf0807346
+n049
+mpicxx: Open MPI 4.1.8 (Language: C++)
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/348523.bcm11/source/bin/nerdss_mpi: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/372863.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.67s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/372863.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/372863.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.48s
+exit=0

@@ -1,0 +1,5 @@
+
+running 1 test
+test inclusive_mpi_cut_preserves_the_declared_period_and_default_serial_prefix ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.27s

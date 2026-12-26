@@ -1,0 +1,12 @@
+
+running 8 tests
+test archived_transfer_and_conditional_geometry_reproduce_the_next_stock_step ... ok
+test compartment_without_a_tx1_record_identifies_the_required_input ... ok
+test bound_archive_resolves_the_release_rate_and_an_edit_without_templates ... ok
+test encounter_history_and_unlinked_rigid_poses_resume_without_the_input ... ok
+test incomplete_legacy_geometry_requires_a_matching_format_before_output ... ok
+test point_population_edits_share_the_archive_with_contact_and_release_rules ... ok
+test inclusive_mpi_cut_preserves_the_declared_period_and_default_serial_prefix ... ok
+test standalone_archive_replays_the_original_state_and_schedule ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
