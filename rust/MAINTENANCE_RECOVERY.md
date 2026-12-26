@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 01:19 CST — 统一候选已启动，Issue 已审 358 项
+
+仅 `rust-rewrite`，先执行 `git log -3 --oneline`、`git status --short --branch`、`git ls-remote origin refs/heads/rust-rewrite` 和 `qstat -u fengs`。候选 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`，登记 `a3a8edb6`，初测和诊断 `f65007b5`。先读 [计划](reports/9va/protocol.md) 与 [测试选择](reports/9va/inventory/selected.tsv)。运行 `python3 -B rust/tools/round_review.py 9va --check`。在未并发提交时使用 `python3 -B rust/tools/pbs_receipts.py rust/reports/9va/queue.tsv --previous rust/reports/9va/receipts.tsv >target/9va-receipts.tsv && mv target/9va-receipts.tsv rust/reports/9va/receipts.tsv`，接着 `python3 -B rust/tools/round_review.py 9va --ledger --partial`。从 plan.tsv 按 test 键排除 queue.tsv 中已有项，替换 `@candidate` 为候选长 SHA，其他 `@` 引用仅可使用对应已成功的本轮作业号加 `.bcm11`。检查 `qstat -Q` 和节点记录后选择可用队列，每次仅提交下一批并写队列、调度及主机表。作业日志用 `-o target/pbs-logs/`。终态与表格均保留，异常按尝试表单独处理。最终核对用 `rust/pbs/regression_round.pbs` 在 PBS 执行。不要重复 9ua 和 373062。查看 [Issue 清单](ISSUE_RESOLUTION_AUDIT.tsv) 和 [剩余验收](REMAINING_WORK.md)，自 #220 向前，跳过已有结论。最新的 GitHub 状态和解决评论须再核实。
+
 ## 2026-12-26 00:56 CST — W13 已关闭，准备统一候选
 
 仅 `rust-rewrite`。`git log -1 --oneline` 查看文档，`git show 562f5f93 --stat` 查看已保存的 W13。`cat rust/reports/9abh/README.md rust/mpi/LEGACY_ENTRY.md` 对应代码 `3ffdd160` 和驱动 `89f258f4`，372833、372863 均终止成功。`cat rust/DEFINITION_OF_DONE.md rust/REMAINING_WORK.md rust/reports/9ua/protocol.md rust/reports/9ta/protocol.md` 开始 W15 和 W16。先登记三组实际性能工作量、优化和计时规则，核对 `rust/reports/9ua/{plan.tsv,references.tsv,config.json}` 和 `rust/tools/round_selections.py`，固定候选和测试清单后启动一次统一验收。此前 W01–W14 和 W17 已闭环。按 `rust/ISSUE_RESOLUTION_AUDIT.tsv` 从 #228 继续未处理项，#101 直至完整证据齐备，#98、#102 仍延后。
