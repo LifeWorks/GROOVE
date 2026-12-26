@@ -1,0 +1,28 @@
+#!/bin/bash
+#PBS -N groove-cutlist
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+hostname
+export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C TMPDIR="$run/tmp"
+export CARGO_TARGET_DIR="$run/cargo" CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=2
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests} \
+    ':(glob)sample_inputs/**/*.mol' ':(glob)sample_inputs/**/*.inp' |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/archive_inventory.{pbs,py} |tar -xf - -C "$run/source"
+cd "$run/source"
+cargo build --locked --offline --bin nerdss-rs
+python3 -B rust/pbs/archive_inventory.py "$run" "$run/cargo/debug/nerdss-rs"
