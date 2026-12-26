@@ -1351,3 +1351,59 @@ fn describe_uses_the_applied_schedule_and_excludes_run_options() {
     }
     assert_eq!(fs::read_dir(&tmp.0).unwrap().count(), 4);
 }
+
+#[test]
+fn affirmative_boundary_flag_needs_the_implicit_template_and_preserves_motion() {
+    for (templates, fixture) in [("implicit_lipid", "implicit"), ("sphere", "sphere")] {
+        let tmp = Temp::case(templates);
+        let path = Path::new("tests/fixtures").join(fixture);
+        let input = fs::read_to_string(path.join("cycle.inp")).unwrap();
+        for (name, src) in [
+            ("inferred", input.clone()),
+            (
+                "explicit",
+                input.replace("start boundaries", "start boundaries\nimplicitLipid=true"),
+            ),
+        ] {
+            fs::write(tmp.input(), src).unwrap();
+            let model = Model::load(tmp.input()).unwrap();
+            assert!(model.uses_implicit_surface());
+            let mut sim =
+                Simulation::with_coordinates(&model, 123, path.join("cycle.txt")).unwrap();
+            sim.run_to_with_cpp(10, tmp.0.join(name)).unwrap();
+            let result = tmp
+                .cmd()
+                .args(["-f", "short.inp", "--describe"])
+                .output()
+                .unwrap();
+            assert!(
+                result.status.success(),
+                "{}",
+                String::from_utf8_lossy(&result.stderr)
+            );
+            let text = String::from_utf8(result.stdout).unwrap();
+            assert!(text.contains("implicit=true") && text.contains("implicit IL(m) + "));
+        }
+        for file in [
+            "copy_numbers_time.dat",
+            "trajectory.xyz",
+            "final_coords.xyz",
+            "rng_state",
+        ] {
+            assert!(
+                fs::read(tmp.0.join("inferred").join(file)).unwrap()
+                    == fs::read(tmp.0.join("explicit").join(file)).unwrap(),
+                "{templates} {file}"
+            );
+        }
+    }
+    let pair = Temp::case("pair");
+    pair.replace(
+        "short.inp",
+        "start boundaries",
+        "start boundaries\nimplicitLipid=1",
+    );
+    assert!(Model::load(pair.input())
+        .unwrap_err()
+        .contains("implicit first template"));
+}

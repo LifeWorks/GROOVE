@@ -2046,15 +2046,16 @@ impl Model {
         } else {
             None
         };
-        let rotating = spherical
+        // The template is the authority for the implicit reservoir. A
+        // boundary declaration alone cannot turn a soluble type into one.
+        let implicit_flag = b
+            .remove("implicitlipid")
+            .map(|v| output_flag("implicitLipid", &v))
+            .transpose()?;
+        let possible_rotating = spherical
             && geometry.is_some()
             && doc.molecules.len() == 2
-            && b.get("implicitlipid")
-                .is_some_and(|v| v.eq_ignore_ascii_case("true") || v == "1");
-        if rotating {
-            b.remove("implicitlipid");
-        }
-        require_disabled(&mut b, &["implicitlipid"])?;
+            && implicit_flag != Some(false);
         for key in ["xbctype", "ybctype", "zbctype"] {
             if b.get(key)
                 .is_some_and(|v| v.eq_ignore_ascii_case("reflect"))
@@ -2067,7 +2068,8 @@ impl Model {
         // Parse template capabilities before selecting a solver. A malformed
         // rule list must not switch the interpretation of template fields.
         let possible_plane = geometry.is_none() && !spherical && doc.molecules.len() >= 3;
-        let allow_implicit = !has_compartment && (!spherical || geometry.is_none() || rotating);
+        let allow_implicit =
+            !has_compartment && (!spherical || geometry.is_none() || possible_rotating);
         let flat_free = geometry.is_none()
             && !spherical
             && doc.reactions.iter().all(|r| !r.expression.contains('<'));
@@ -2089,6 +2091,10 @@ impl Model {
             }
             templates.push(t);
         }
+        if implicit_flag == Some(true) && !templates[0].implicit {
+            return Err("implicitLipid=true requires an implicit first template".into());
+        }
+        let rotating = possible_rotating && templates[0].implicit;
         if templates.iter().any(|t| t.fiber)
             && (templates.len() < 2
                 || geometry.is_some()
