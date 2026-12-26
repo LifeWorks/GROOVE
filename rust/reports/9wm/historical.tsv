@@ -1,0 +1,4 @@
+file	geometry	template_flags	missing	sha256
+restart1.dat	5	7	accocDissocWrite,RNGwrite,bondedComplexWrite	ecbe69f95cef28f1c92794c47f0fb11ceec8b5d6bfca07a2efe25f1849b4167b
+restart2.dat	5	7	accocDissocWrite,RNGwrite,bondedComplexWrite	e26bb8203f82688a9bd4298a03504687cd6c513f152b508d85b67c9723362f76
+restart3.dat	5	7	accocDissocWrite,RNGwrite,bondedComplexWrite	5a93f6da3827f87fd20204524c28aa549fa47ec71af1029ca3bec28820a7cf64

@@ -1,0 +1,128 @@
+file	step	exit	diagnostic
+flat_free/states-5.txt	5	0	-
+flat_many/mixed-5.txt	5	0	-
+flat_many/states-5.txt	5	0	-
+free_sphere/restart5.txt	5	0	-
+independent/growth-restart1.txt	1	0	-
+independent/reuse-restart3.txt	3	0	-
+independent/zero-restart2.txt	2	0	-
+labeled_pair/bound.txt	1	0	-
+point_types/removed/first.stock	1	1	nerdss-rs: invalid C++ encounter partner
+rigid/labeled/frame.txt	1	0	-
+rigid/serial/frame.txt	1	0	-
+rng/1-restart17.txt	17	0	-
+rng/108-restart17.txt	17	0	-
+serial_anchor/legacy_held1-1.txt	1	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/legacy_held1-2.txt	2	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/legacy_held10-4.txt	4	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/legacy_held10-5.txt	5	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/legacy_partial4-8.txt	8	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/legacy_partial4-9.txt	9	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/legacy_partial9-8.txt	8	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/legacy_partial9-9.txt	9	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/small_escape2-1.txt	1	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/small_escape2-2.txt	2	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/small_partial1-4.txt	4	1	nerdss-rs: reaction line 59: missing norm1
+serial_anchor/small_partial1-5.txt	5	1	nerdss-rs: reaction line 59: missing norm1
+serial_assembly/ac-1.txt	1	0	-
+serial_assembly/cb-1.txt	1	0	-
+serial_assembly/conditional-1.txt	1	0	-
+serial_assembly/false-22-4.txt	4	0	-
+serial_assembly/false-22-5.txt	5	0	-
+serial_assembly/growth-1-87.txt	87	0	-
+serial_assembly/growth-123-164.txt	164	0	-
+serial_assembly/growth-17-12.txt	12	0	-
+serial_assembly/hexamer-1.txt	1	0	-
+serial_assembly/hexamer-2.txt	2	0	-
+serial_assembly/homoTrimer-1.txt	1	0	-
+serial_assembly/homoTrimer-2.txt	2	0	-
+serial_assembly/shared-ab-1.txt	1	0	-
+serial_assembly/shared-both-1.txt	1	0	-
+serial_assembly/true-11-3.txt	3	0	-
+serial_assembly/true-7-7.txt	7	0	-
+serial_assembly/true-7-8.txt	8	0	-
+serial_cluster/cluster_escape2-1.txt	1	1	nerdss-rs: reaction line 59: missing norm1
+serial_cluster/cluster_escape2-2.txt	2	1	nerdss-rs: reaction line 59: missing norm1
+serial_cluster/cluster_growth-2.txt	2	1	nerdss-rs: reaction line 59: missing norm1
+serial_cluster/cluster_growth-3.txt	3	1	nerdss-rs: reaction line 59: missing norm1
+serial_cluster/cluster_held10-4.txt	4	1	nerdss-rs: reaction line 59: missing norm1
+serial_cluster/cluster_held10-5.txt	5	1	nerdss-rs: reaction line 59: missing norm1
+serial_cluster/cluster_partial4-8.txt	8	1	nerdss-rs: reaction line 59: missing norm1
+serial_cluster/cluster_partial4-9.txt	9	1	nerdss-rs: reaction line 59: missing norm1
+serial_compartment/inside.txt	1	1	nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366122.bcm11/source/rust/tests/fixtures/serial_compartment/inside.txt: use -f and --import-cpp with the matching compartment input
+serial_compartment/outside.txt	1	1	nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366122.bcm11/source/rust/tests/fixtures/serial_compartment/outside.txt: use -f and --import-cpp with the matching compartment input
+serial_compartment/pair1_held.txt	1	1	nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366122.bcm11/source/rust/tests/fixtures/serial_compartment/pair1_held.txt: use -f and --import-cpp with the matching compartment input
+serial_compartment/pair2_cycle.txt	1	1	nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366122.bcm11/source/rust/tests/fixtures/serial_compartment/pair2_cycle.txt: use -f and --import-cpp with the matching compartment input
+serial_compartment/swap.txt	1	1	nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366122.bcm11/source/rust/tests/fixtures/serial_compartment/swap.txt: use -f and --import-cpp with the matching compartment input
+serial_cross/bridge_join-1.txt	1	1	nerdss-rs: reaction line 64: missing norm1
+serial_cross/bridge_join-2.txt	2	1	nerdss-rs: reaction line 64: missing norm1
+serial_cross/cycle13-2.txt	2	1	nerdss-rs: reaction line 64: missing norm1
+serial_cross/cycle13-3.txt	3	1	nerdss-rs: reaction line 64: missing norm1
+serial_cross/join12-1.txt	1	1	nerdss-rs: reaction line 64: missing norm1
+serial_cross/join12-2.txt	2	1	nerdss-rs: reaction line 64: missing norm1
+serial_cross/leg1held-1.txt	1	1	nerdss-rs: reaction line 64: missing norm1
+serial_cross/leg1held-2.txt	2	1	nerdss-rs: reaction line 64: missing norm1
+serial_explicit/large_chain_cycle.txt	1	0	-
+serial_explicit/large_plane_cycle.txt	1	0	-
+serial_explicit/small_chain_held.txt	1	0	-
+serial_explicit/small_pair12_held.txt	1	0	-
+serial_explicit/small_survive.txt	1	0	-
+serial_implicit/box-1.txt	1	0	-
+serial_implicit/box-2.txt	2	0	-
+serial_implicit/capture-1.txt	1	0	-
+serial_implicit/cycle-1.txt	1	0	-
+serial_implicit/implicit-capture-1.txt	1	0	-
+serial_implicit/near-1.txt	1	0	-
+serial_implicit/rod-1.txt	1	0	-
+serial_implicit/rod-2.txt	2	0	-
+serial_implicit/sphere-1.txt	1	0	-
+serial_implicit/sphere-2.txt	2	0	-
+serial_network/arm1break_2-2.txt	2	1	nerdss-rs: reaction line 42: missing norm1
+serial_network/arm1gated_2-1.txt	1	1	nerdss-rs: reaction line 42: missing norm1
+serial_network/arm1held_2-1.txt	1	1	nerdss-rs: reaction line 42: missing norm1
+serial_network/arm1held_2-2.txt	2	1	nerdss-rs: reaction line 42: missing norm1
+serial_network/arm2held_3-1.txt	1	1	nerdss-rs: reaction line 42: missing norm1
+serial_network/arm3held_1-1.txt	1	1	nerdss-rs: reaction line 42: missing norm1
+serial_network/carry-5.txt	5	1	nerdss-rs: reaction line 62: missing norm1
+serial_network/carry-6.txt	6	1	nerdss-rs: reaction line 62: missing norm1
+serial_network/chain-3.txt	3	1	nerdss-rs: reaction line 62: missing norm1
+serial_network/cycle11-1.txt	1	1	nerdss-rs: reaction line 42: missing norm1
+serial_network/join12-1.txt	1	1	nerdss-rs: reaction line 42: missing norm1
+serial_network/near-1.txt	1	1	nerdss-rs: reaction line 62: missing norm1
+serial_network/shared-1.txt	1	1	nerdss-rs: reaction line 63: missing norm1
+serial_pairs/compete-1.txt	1	0	-
+serial_pairs/dual-1.txt	1	0	-
+serial_pairs/history-3.txt	3	0	-
+serial_pairs/partial-3.txt	3	0	-
+serial_pairs/partial-5.txt	5	0	-
+serial_pairs/reverse-2.txt	2	0	-
+serial_pairs/self-3.txt	3	0	-
+serial_pairs/spectator-3.txt	3	0	-
+serial_plane_pairs/mixed-1.txt	1	0	-
+serial_plane_pairs/mixed-2.txt	2	0	-
+serial_plane_pairs/plane-1.txt	1	0	-
+serial_plane_pairs/plane-2.txt	2	0	-
+serial_slab/a_bound-1.txt	1	0	-
+serial_slab/a_bound-2.txt	2	0	-
+serial_slab/d_cycle-1.txt	1	0	-
+serial_slab/d_cycle-2.txt	2	0	-
+serial_slab/surface3-1.txt	1	0	-
+serial_slab/surface3-2.txt	2	0	-
+serial_slab/surface4-1.txt	1	0	-
+serial_slab/surface4-2.txt	2	0	-
+serial_sphere_pairs/bound-3.txt	3	0	-
+serial_sphere_pairs/cycle-3.txt	3	0	-
+serial_sphere_pairs/edge-3.txt	3	0	-
+serial_sphere_pairs/many-3.txt	3	0	-
+serial_sphere_pairs/ordinary-3.txt	3	0	-
+serial_sphere_pairs/random-3.txt	3	0	-
+state_plane/catalysts-1.txt	1	0	-
+state_plane/converted-1.txt	1	0	-
+surface_add/held3.bin	3	0	-
+surface_add/mixed3.bin	3	0	-
+surface_add/park4.bin	4	1	nerdss-rs: impossible cumulative assembly count
+surface_add/planar4.bin	4	0	-
+surface_add/scarce/cpp2.bin	2	0	-
+surface_add/scarce/old2.bin	2	0	-
+surface_add/single/box-17-cpp2.bin	2	0	-
+unimolecular_reverse/one-particle.txt	39	0	-

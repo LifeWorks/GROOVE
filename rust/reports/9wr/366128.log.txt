@@ -1,0 +1,30 @@
+Testing 1b2b4a65ba3d7139f74b78568ad04f4b6a29864f target=surface_add case=zero_capture_can_hold_then_release_then_reopen_four_sites module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366128.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.69s
+     Running tests/surface_add.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366128.bcm11/cargo/debug/build/nerdss-rs/f1cdcb09278ef8c6/out/surface_add-f1cdcb09278ef8c6)
+
+running 1 test
+test zero_capture_can_hold_then_release_then_reopen_four_sites ... FAILED
+
+failures:
+
+---- zero_capture_can_hold_then_release_then_reopen_four_sites stdout ----
+
+thread 'zero_capture_can_hold_then_release_then_reopen_four_sites' (1441986) panicked at rust/tests/surface_add.rs:1391:17:
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+nerdss-rs: invalid attached pose
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    zero_capture_can_hold_then_release_then_reopen_four_sites
+
+test result: FAILEDerror: test failed, to rerun pass `--test surface_add`
+. 0 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.16s
+
+exit=101

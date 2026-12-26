@@ -1,0 +1,16 @@
+Testing 5fd9d3da957148e7167ec2524cd3692d34973d84
+Driver 5fd9d3da957148e7167ec2524cd3692d34973d84
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366125.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.02s
+106 imported
+8 nerdss-rs: reaction line 102: missing norm1
+8 nerdss-rs: reaction line 42: missing norm1
+1 nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366125.bcm11/source/rust/tests/fixtures/serial_compartment/inside.txt: archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input
+1 nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366125.bcm11/source/rust/tests/fixtures/serial_compartment/outside.txt: archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input
+1 nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366125.bcm11/source/rust/tests/fixtures/serial_compartment/pair1_held.txt: archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input
+1 nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366125.bcm11/source/rust/tests/fixtures/serial_compartment/pair2_cycle.txt: archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input
+1 nerdss-rs: impossible cumulative assembly count
+archives 127
+exit=0

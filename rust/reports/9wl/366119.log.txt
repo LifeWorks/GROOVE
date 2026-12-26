@@ -1,0 +1,28 @@
+Testing 9bc3570347c97ce63adc2e22dc30ebe37cd41882 target=standalone case=all module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366119.bcm11/source/rust)
+warning: method `replace` is never used
+  --> rust/tests/common/mod.rs:76:12
+   |
+ 9 | impl Temp {
+   | --------- method in this implementation
+...
+76 |     pub fn replace(&self, file: &str, old: &str, new: &str) {
+   |            ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nerdss-rs` (test "standalone") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.08s
+     Running tests/standalone.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366119.bcm11/cargo/debug/build/nerdss-rs/0d03212559a7b51b/out/standalone-0d03212559a7b51b)
+
+running 3 tests
+test encounter_history_and_unlinked_rigid_poses_resume_without_the_input ... ok
+test bound_archive_resolves_the_release_rate_and_an_edit_without_templates ... ok
+test standalone_archive_replays_the_original_state_and_schedule ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+exit=0

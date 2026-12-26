@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366119	standalone	capybara	rust/pbs/parity_focus.pbs	REVISION=9bc3570347c97ce63adc2e22dc30ebe37cd41882,FOCUS=standalone

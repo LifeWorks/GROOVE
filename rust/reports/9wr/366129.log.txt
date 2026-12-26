@@ -1,0 +1,14 @@
+Testing 1b2b4a65ba3d7139f74b78568ad04f4b6a29864f
+Driver 1b2b4a65ba3d7139f74b78568ad04f4b6a29864f
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366129.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.21s
+122 imported
+1 nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366129.bcm11/source/rust/tests/fixtures/serial_compartment/inside.txt: archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input
+1 nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366129.bcm11/source/rust/tests/fixtures/serial_compartment/outside.txt: archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input
+1 nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366129.bcm11/source/rust/tests/fixtures/serial_compartment/pair1_held.txt: archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input
+1 nerdss-rs: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/366129.bcm11/source/rust/tests/fixtures/serial_compartment/pair2_cycle.txt: archive omits the active site, radius and wall parameters (#25). Supply -f and --import-cpp with the matching compartment input
+1 nerdss-rs: invalid attached pose
+archives 127
+exit=0

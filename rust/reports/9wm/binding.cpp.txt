@@ -1,0 +1,285 @@
+Command: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/311146.bcm11/bin/nerdss -r restart.dat -s 123
+
+Start date: 2026-12-25 18:31:38
+RNG Seed: 123
+
+Parsing Input:
+This is a restart simulation with restart file: restart.dat
+Reading restart file...
+READ IN PARMATERS from restart file
+Restarting simulation from iteration 1
+Current simulation time (s): 1e-06
+restart write, pdbWrite: 10 -1
+READ IN MOL TEMPLATE from restart file
+ Num moltypes: 1
+ protein index, name: 0 A
+ iface index, name: 0 ser
+READ IN REACTIONs from restart file
+ Num rxns: 2 forwardRxns: 1
+ itr: 0 abs index, relindex: 0 0
+Rxntype: 1
+Product name: A(ser~P!1).A(ser~U!1)
+RXN angles 1 nan nan nan nan nan
+ norm 2: 0 0 1
+ reaction is coupled? 0
+Nreactant first round 2
+ reactant: 1
+ reactant: 0
+N reactants: 2
+ molTypeIndex: 0
+ requiresState, requiresInteraction: P 0
+ molTypeIndex: 0
+ requiresState, requiresInteraction: U 0
+Nrates: 1
+ rate: 1e+08
+onelistsize: 0
+onelistsize: 0
+Absolute index: 0
+Type: Bimolecular association
+Reactants:
+ [iface name: ser, iface index: 1, requires state P, required Free]
+ [iface name: ser, iface index: 0, requires state U, required Free]
+
+Products:
+ [iface name: ser, iface index: 2, requires state P, requires interaction]
+ [iface name: ser, iface index: 2, requires state U, requires interaction]
+
+Rate(s):
+Rate 0: 1e+08
+Reactant 1 requires interfaces:
+Reactant 2 requires interfaces:
+Sigma: 1
+Association angles:
+Theta 1       nan
+Theta 2       nan
+Phi 1         nan
+Phi 2         nan
+Omega         nan
+
+label: nonspecified
+Is On Membrane: false
+bindRadSameCom 1.1
+loopCoopFactor 1
+length3Dto2D 2
+area3Dto1D 12.5664
+isCoupled? false
+ Done with forward reactions
+ reaction is coupled? false
+Done with back reactions
+Now creation and destruction
+Now transmission reaction
+Now read in coordinates
+Mol list size and molecule.numberofMolecules: 2 2
+N empty molecules: 0
+Now read in complexes from RESTART
+ Ncomplexes including empties: 1 N actual complexes: 1
+N empty complexes 0	N observables 0	N species 3	Specie 0 N bindPairs 0	Specie 1 N bindPairs 0	Specie 2 N bindPairs 1	 Total number of states (reactant and product)  in the system 3
+ Total number of molecules: 2 Size of molecule list : 2
+Total number of complexes: 1 size of list: 1
+Partitioning simulation box into sub-boxes...
+Rmaxlimit: 47.4758
+Simulation volume parameters:
+Total sub-volumes: 36
+	Dimensions: [3, 3, 4]
+	Maximum sub-volume neighbors: 13
+	Sub-volume size: [48.0733, 48.0733, 36.055]
+ params.trajFile: trajectory.xyz
+WARNING: No trajectory found, writing new trajectory.
+ Total species calculated from init_speciesFile.cpp: 3
+Initialized copyNumSpecies. Printing all values. total species: 3
+ absolute index: 0 Copy nums: 0
+ absolute index: 1 Copy nums: 0
+ absolute index: 2 Copy nums: 1
+Pro pair:  p1: 0 p2: 0 index: 0 A,A'	size of proPairlist: 1 Number of pairs: 1 numMolTypes: 1
+
+Simulation Parameters
+Number of iterations: 11 timesteps
+Timestep: 1 us
+Timestep log interval (timeWrite): 1 timesteps
+Restart file write interval: 10 timesteps
+Coordinate write interval (trajWrite): 1 timesteps
+PDB Coordinate write interval: -1 timesteps
+Checkpoint write interval: 1 timesteps
+overlapSepLimit: 0.1 nm
+Transition matrix write interval: 1 timesteps
+ClusterOverlapCheck: false
+RNGwrite: true
+bondedComplexWrite: -1
+Molecule specific parameters:
+Number of unique molecule types: 1
+Total number of unique interfaces and states, including product states: 3
+Total number of complexes in system at start: 2
+Total number of units (molecules + interfaces) in system at start: 4
+Maximum allowed number of unique 2D reactions: 10000
+ isSphere? false
+ sphere Radius 0
+ hasCompartment? false
+ compartment Radius 0
+ BOX geometry, dimensions:
+144.22 144.22 144.22
+ hasImplicitLipid? false
+
+Molecule Information
+Molecule template 0
+Name: A
+Copy number:2
+ Diffusion trans: 20 20 20
+ Diffusion Rot: 0 0 0
+Is a promoter: false
+Is a rod: false
+Is a point: true
+Radius: 0.0001
+
+Interfaces:
+Name: ser
+Relative index: 0
+States:
+(identity: U, absolute index: 0)
+
+(identity: P, absolute index: 1)
+
+
+Reactions
+Forward Rxn: 0
+Absolute index: 0
+Type: Bimolecular association
+Reactants:
+ [iface name: ser, iface index: 1, requires state P, required Free]
+ [iface name: ser, iface index: 0, requires state U, required Free]
+
+Products:
+ [iface name: ser, iface index: 2, requires state P, requires interaction]
+ [iface name: ser, iface index: 2, requires state U, requires interaction]
+
+Rate(s):
+Rate 0: 1e+08
+Reactant 1 requires interfaces:
+Reactant 2 requires interfaces:
+Sigma: 1
+Association angles:
+Theta 1       nan
+Theta 2       nan
+Phi 1         nan
+Phi 2         nan
+Omega         nan
+
+label: nonspecified
+Is On Membrane: false
+bindRadSameCom 1.1
+loopCoopFactor 1
+length3Dto2D 2
+area3Dto1D 12.5664
+isCoupled? false
+
+Back Rxn: 0
+Absolute index: 1
+Type: Bimolecular association
+Reactants:
+ [iface name: ser, iface index: 2, requires state P, requires interaction]
+ [iface name: ser, iface index: 2, requires state U, requires interaction]
+
+Products:
+ [iface name: ser, iface index: 1, requires state P, required Free]
+ [iface name: ser, iface index: 0, requires state U, required Free]
+
+
+Rate(s):
+Rate 0: 1e+09
+Reactant 1 requires interfaces:
+Reactant 2 requires interfaces:
+On Membrane? false
+*************** BEGIN SIMULATION ****************
+-------------------
+End iteration: 2, simulation time: 2.000000e-06 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 2
+Total reaction matches: 1
+Avg timestep duration: 4.420444e-03, iterations remaining: 9, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------
+End iteration: 3, simulation time: 3.000000e-06 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 1
+Total reaction matches: 2
+Avg timestep duration: 4.416716e-03, iterations remaining: 8, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------
+End iteration: 4, simulation time: 4.000000e-06 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 2
+Total reaction matches: 3
+Avg timestep duration: 4.413631e-03, iterations remaining: 7, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------
+End iteration: 5, simulation time: 5.000000e-06 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 1
+Total reaction matches: 4
+Avg timestep duration: 4.409807e-03, iterations remaining: 6, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------
+End iteration: 6, simulation time: 6.000000e-06 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 2
+Total reaction matches: 5
+Avg timestep duration: 4.406275e-03, iterations remaining: 5, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------
+End iteration: 7, simulation time: 7.000000e-06 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 1
+Total reaction matches: 6
+Avg timestep duration: 4.404159e-03, iterations remaining: 4, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------
+End iteration: 8, simulation time: 8.000000e-06 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 2
+Total reaction matches: 7
+Avg timestep duration: 4.400339e-03, iterations remaining: 3, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------
+End iteration: 9, simulation time: 9.000000e-06 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 1
+Total reaction matches: 8
+Avg timestep duration: 4.396496e-03, iterations remaining: 2, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------
+End iteration: 10, simulation time: 1.000000e-05 seconds.
+System time: 2026-12-25 18:31:38
+Elapsed time: 0 minutes
+Number of molecules: 2
+Number of complexes: 2
+Total reaction matches: 9
+Avg timestep duration: 4.393088e-03, iterations remaining: 1, Time left: 0 minutes
+Estimated end time: 2026-12-25 18:31:38
+-------------------------------------------------
+-------------------------------------------------
+End simulation
+End date: 2026-12-25 18:31:38
+	Wall Time: 1.721150e-02 seconds

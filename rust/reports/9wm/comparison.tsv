@@ -1,0 +1,3 @@
+run	rows	counts_exact	cpp_count_dup	rust_count_dup	frames	exact_frames	cpp_xyz_dup	rust_xyz_dup	rng_steps	final_rng	native_files
+binding	10	1	1	0	9	9	1	0	9	1	3
+edited	10	1	1	0	9	9	1	0	9	1	3

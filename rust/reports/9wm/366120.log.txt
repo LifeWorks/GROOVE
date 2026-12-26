@@ -1,0 +1,24 @@
+Testing 777b37287f05a2ec88e0b0b4113c773e61eecb35
+Driver 777b37287f05a2ec88e0b0b4113c773e61eecb35
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+8159fc90acb159941f596a2b47c04492925f24e6
+293ab45e813a8a521d83504d3f84af5e3a35c7285d66ea276ab95246a58a017b  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/311146.bcm11/bin/nerdss
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366120.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.31s
+     Running tests/standalone.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366120.bcm11/cargo/debug/build/nerdss-rs/0d03212559a7b51b/out/standalone-0d03212559a7b51b)
+
+running 4 tests
+test encounter_history_and_unlinked_rigid_poses_resume_without_the_input ... ok
+test incomplete_legacy_geometry_requires_a_matching_format_before_output ... ok
+test bound_archive_resolves_the_release_rate_and_an_edit_without_templates ... ok
+test standalone_archive_replays_the_original_state_and_schedule ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+run	rows	counts_exact	cpp_count_dup	rust_count_dup	frames	exact_frames	cpp_xyz_dup	rust_xyz_dup	rng_steps	final_rng	native_files
+binding	10	1	1	0	9	9	1	0	9	1	3
+edited	10	1	1	0	9	9	1	0	9	1	3
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366120.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.89s
+exit=0

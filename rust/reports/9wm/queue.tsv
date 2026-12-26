@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366120	standalone_cpp	capybara	rust/pbs/standalone.pbs	REVISION=777b37287f05a2ec88e0b0b4113c773e61eecb35
