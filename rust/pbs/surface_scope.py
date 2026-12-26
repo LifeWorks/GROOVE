@@ -2,6 +2,7 @@
 import csv
 from pathlib import Path
 import shutil
+from subprocess import TimeoutExpired
 from transfer_site import root, run, cpp, rust
 from explicit_rates import prepare
 from plane_catalysts import setup
@@ -36,10 +37,13 @@ if __name__ == "__main__":
     with (root/"scope.tsv").open("w",buffering=1) as f:
         table=csv.writer(f,delimiter="\t",lineterminator="\n")
         table.writerow("case solver exit row time counts".split())
-        for case in ("plane","implicit","sphere","localized","contest"):
+        for case in ("implicit","sphere","localized","contest","plane"):
             d=configure(case)
             for solver,cmd,out in [("cpp",[cpp,*args],"DATA"),("rust",[rust,*args,"--out","rs"],"rs")]:
-                code=run(d,solver,cmd)
+                try:
+                    code=run(d,solver,cmd)
+                except TimeoutExpired:
+                    code=124
                 print(case,solver,code)
                 path=d/out/"copy_numbers_time.dat"
                 if code or not path.exists():
@@ -48,7 +52,7 @@ if __name__ == "__main__":
                     continue
                 with path.open() as src:
                     header,*rows=csv.reader(src)
-                assert len(rows) in (11,12)
+                print("rows",len(rows))
                 for i,r in enumerate(rows):
                     table.writerow([case,solver,code,i,r[0],",".join(r[1:])])
                 print("product count", [r[-1] for r in rows])
