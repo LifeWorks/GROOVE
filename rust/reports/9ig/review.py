@@ -134,6 +134,12 @@ class Round:
             jobs = item["original"].split(",")
             assert len(jobs) == len(set(jobs))
             witness = name
+            if item["issue"] == "568":
+                witness = "9lm_paired"
+                assert name in {witness, "9oj_motion", "9ok_motion", "9os_motion", "9ot_motion"}
+                specs = self.specs()
+                assert specs[name]["script"] == specs[witness]["script"] == "rust/pbs/legacy_domains.pbs"
+                assert specs[name]["tests"] == specs[witness]["tests"] == "9"
             if item["issue"] == "566" and name in {
                 "domain_output_flat", "domain_output_combined", "domain_output_axial",
                 "domain_output_axial_bulk", "domain_output_sphere"
@@ -150,7 +156,15 @@ class Round:
             # runs_in also checks every resolved argument, including the
             # parent job, against the same plan for all attempts.
             args = {failed[job]["variables"] for job in jobs}
-            if item["issue"] in ("566", "567"):
+            if item["issue"] == "569":
+                assert name == "gui_exchange_forms" and len(args) == 1
+                assert re.fullmatch("REVISION=" + self.revision + r",SOURCE_JOB=[0-9]+\.bcm11,"
+                                    r"REFERENCE_JOB=316507\.bcm11,EXTENDED=1,MODE=check", args.pop())
+                assert re.fullmatch("[a-f0-9]{64}", item["python_sha256"])
+            elif item["issue"] == "568":
+                assert args == {"REVISION=" + self.revision}
+                assert re.fullmatch("[a-f0-9]{64}", item["python_sha256"])
+            elif item["issue"] in ("566", "567"):
                 script = "domain_output" if item["issue"] == "566" else "gui_reactions"
                 spec = self.specs()[witness]
                 assert spec["script"] == f"rust/pbs/{script}.pbs"
@@ -250,7 +264,7 @@ def runs_in(folder, ids, specs, partial=False, corrections=None):
         variables = re.sub(r"@(\w+)", lambda m: ids[m[1]], spec["variables"])
         fix = (corrections or {}).get(name)
         if fix and run["job"] not in fix["original"].split(","):
-            if fix["issue"] == "401":
+            if fix["issue"] == "401" or (fix["issue"] == "568" and name != "9lm_paired"):
                 old = "DRIVER=" + ids["candidate"]
                 assert variables.count(old) == 1
                 variables = variables.replace(old, "DRIVER=" + fix["driver"])
@@ -352,6 +366,18 @@ def inputs(partial, campaign=original):
             assert "exiting improperly" in text or "MPI_ABORT" in text
         elif causes[job] == "263":
             assert r["test"] == "domain_scale" and "n100" in text
+        elif causes[job] in ("568", "569"):
+            fix = fixes[r["test"]]
+            assert job in fix["original"].split(",") and fix["issue"] == causes[job]
+            if causes[job] == "568":
+                assert r["test"] == "9lm_paired" and status["exit"] == "101"
+                for item in ("flat_free/states-5.txt", "labeled_pair/bound.txt"):
+                    assert f"couldn't read `rust/tests/fixtures/{item}`" in text
+                assert text.splitlines()[-1] == "exit=101"
+            else:
+                assert r["test"] == "gui_exchange_forms" and status["exit"] == "1"
+                assert "gui_exchange.py" in text and "in native_delta" in text
+                assert "assert len(a) == len(b)" in text and text.splitlines()[-2:] == ["AssertionError", "exit=1"]
         elif causes[job] in ("566", "567"):
             fix = fixes[r["test"]]
             assert job in fix["original"].split(",") and fix["issue"] == causes[job]
@@ -445,11 +471,22 @@ def inspect(runs, receipts, retrieve, inventory, partial=False, campaign=origina
         if name in fixes:
             fix = fixes[name]
             assert ("Driver " + fix["driver"]).encode() in log.splitlines()[:5]
-            line = fix["sha256"] + "  ./" + run["script"]
+            prefix = "source/" if fix["issue"] == "569" else "./"
+            line = fix["sha256"] + "  " + prefix + run["script"]
             assert line.encode() in manifest.splitlines(), (job, name, "driver digest")
-            if fix["issue"] in ("566", "567"):
+            if fix["issue"] == "568":
+                required = {
+                    "rust/reports/9lm/check.py": fix["python_sha256"],
+                    "rust/tests/fixtures/flat_free/states-5.txt":
+                        "3748bcae29993229994846982f3bc735e647c190d374069eee3e57e5c72b37c8",
+                    "rust/tests/fixtures/labeled_pair/bound.txt":
+                        "cbea95af4cfbefca24de4acaa3b2293b85f9182dcd02203eb8ed5f058ea284f4",
+                }
+                for path, sha in required.items():
+                    assert f"{sha}  ./{path}".encode() in manifest.splitlines(), (job, name, path)
+            if fix["issue"] in ("566", "567", "569"):
                 script = Path(run["script"]).with_suffix(".py")
-                line = fix["python_sha256"] + "  ./" + str(script)
+                line = fix["python_sha256"] + "  " + prefix + str(script)
                 assert line.encode() in manifest.splitlines(), (job, name, "observer digest")
             if fix["issue"] == "401":
                 observer = {"9is_fixed_workers_retry": "reports/9is/check.py",

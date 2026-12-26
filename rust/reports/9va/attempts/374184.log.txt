@@ -1,0 +1,21 @@
+Driver 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+Testing 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374184.bcm11/source/rust)
+error: couldn't read `rust/tests/fixtures/flat_free/states-5.txt`: No such file or directory (os error 2)
+    --> rust/tests/data.rs:1967:20
+     |
+1967 |     let original = include_str!("fixtures/flat_free/states-5.txt");
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: couldn't read `rust/tests/fixtures/labeled_pair/bound.txt`: No such file or directory (os error 2)
+    --> rust/tests/data.rs:2031:20
+     |
+2031 |     let original = include_str!("fixtures/labeled_pair/bound.txt");
+     |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `nerdss-rs` (test "data") due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+exit=101

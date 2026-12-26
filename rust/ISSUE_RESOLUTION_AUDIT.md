@@ -1,21 +1,21 @@
 # GitHub issue resolution audit
 
-**In progress** on `rust-rewrite`. The opening snapshot contained **458 open issues** on 26 December 2026 UTC. The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains one row per original issue and identifies later additions. It currently contains 566 rows. This audit has closed **421** with individual explanations and verified the resulting state on GitHub. The recorded open count is **145**. Reconcile external activity before final delivery.
+**In progress** on `rust-rewrite`. The opening snapshot contained **458 open issues** on 26 December 2026 UTC. The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains one row per original issue and identifies later additions. It currently contains 568 rows. This audit has closed **433** with individual explanations and verified the resulting state on GitHub. The recorded open count is **135**. Reconcile external activity before final delivery.
 
 | Class | Basis | Total | Reviewed | Closed here | Open |
 |---|---|---:|---:|---:|---:|
-| A | Fixed and verified | 253 | 253 | 253 | 0 |
+| A | Fixed and verified | 262 | 262 | 262 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 |
-| D | Confirmed C++ upstream bug | 53 | 53 | 0 | 53 |
-| E | Test infrastructure or validation | 172 | 172 | 168 | 4 |
+| D | Confirmed C++ upstream bug | 55 | 55 | 0 | 55 |
+| E | Test infrastructure or validation | 175 | 175 | 171 | 4 |
 | F | Enhancement or scheduled work | 3 | 1 | 0 | 3 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 |
-| H | Insufficient evidence | 85 | 1 | 0 | 85 |
+| H | Insufficient evidence | 73 | 1 | 0 | 73 |
 
-- 480 individual determinations, 80 awaiting source review, 6 reserved under existing scope decisions. Only the reviewed column represents completed evidence review. H includes unreviewed records provisionally until a decision is supported. No pending row is grounds for closure.
-- 253 verified and fixed implementation issues and 168 verified infrastructure fixes. 480 issues have a confirmed audit label. E retains its own category after closing. Confirmed C++ defects stay open while the C++ problem remains.
-- The review has confirmed 1 open delivery gate. Impact remains undetermined for 80. These totals are provisional. Review the [remaining work](REMAINING_WORK.md), [feature dispositions](FEATURE_PARITY_AUDIT.md) and [release criteria](DEFINITION_OF_DONE.md) together. An issue class and a feature class answer different questions.
+- 494 individual determinations, 63 awaiting source review, 11 reserved under existing scope decisions. Only the reviewed column represents completed evidence review. H includes unreviewed records provisionally until a decision is supported. No pending row is grounds for closure.
+- 262 verified and fixed implementation issues and 171 verified infrastructure fixes. 494 issues have a confirmed audit label. E retains its own category after closing. Confirmed C++ defects stay open while the C++ problem remains.
+- The review has confirmed 1 open delivery gate. Impact remains undetermined for 63. These totals are provisional. Review the [remaining work](REMAINING_WORK.md), [feature dispositions](FEATURE_PARITY_AUDIT.md) and [release criteria](DEFINITION_OF_DONE.md) together. An issue class and a feature class answer different questions.
 - #101 is required development under F and stays open through all five checks. #98 and #102 remain reserved for after delivery. A closed Rust issue does not mean that a change has been released or merged into the default branch.
 
 ## Open delivery gates with reviewed evidence
@@ -26,7 +26,7 @@
 
 ## Evidence and recovery
 
-1. The initial `gh issue list --repo LifeWorks/GROOVE --state all --limit 600 --json number,title,url,state,updatedAt` returned 458 open records. GitHub CLI GraphQL reads added labels, issue text, comments and linked timeline events in small groups. The six reserved records were kept at metadata level. The initial in-scope snapshot contains 75 comments across 64 issues and 1,169 timeline events, including 824 commit references. #101 and #222 required extra pages. The ledger retains counts and the referenced commit IDs separately from reviewed fix IDs.
+1. The initial `gh issue list --repo LifeWorks/GROOVE --state all --limit 600 --json number,title,url,state,updatedAt` returned 458 open records. GitHub CLI GraphQL reads added labels, issue text, comments and linked timeline events in small groups. Reserved records are retained for tracking only. The initial snapshot of 452 detailed records contains 75 comments across 64 issues and 1,169 timeline events, including 824 commit references. #101 and #222 required extra pages. The ledger retains counts and the referenced commit IDs separately from reviewed fix IDs.
 2. The local read cache is `target/issue-audit/20261226/`. The immutable issue number, title, URL and initial timestamp in the TSV allow recovery if that cache is unavailable. For a queued row, use `gh issue view NUMBER --repo LifeWorks/GROOVE --json number,title,body,comments,labels,state,updatedAt,url`. Check the quota with `gh api rate_limit`. Read timeline links with `gh api --paginate repos/LifeWorks/GROOVE/issues/NUMBER/timeline` and compare `git log rust-rewrite --grep='#NUMBER\b'` with actual code. Use [366126](reports/9wq/README.md) to locate source and report candidates. No network operations run in the indexing job.
 3. Check the original symptom and requested result against the current functions, the relevant change, inputs, receipt, outcome, direct regression and any later contradictions. Inspect [status](STATUS.md), [plan](PLAN.md), [matrix](FEATURE_MATRIX.md), the feature audit and the remaining tasks. Preserve all historical failures. A commit reference or passing unrelated suite cannot justify a closure. Run only a necessary focused check on PBS.
 4. For each fix, check ancestry against the published `refs/heads/rust-rewrite`. Leave an English comment with the cause, change, branch, immutable commit and report links, relevant jobs, limitations and release status. Verify the comment before closing, then read the label, state and comment URL back from GitHub. Preserve existing labels. On recovery, first check `resolution_url`, the current comments and the unique `groove-review-` marker. Resume an interrupted close without posting twice. The URL and the recorded effective timestamp identify a completed action.

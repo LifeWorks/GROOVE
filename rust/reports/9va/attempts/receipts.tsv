@@ -5,3 +5,5 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 373816	domain_output_sparse	F	craven	1	00:25:00	00:02:18	4	Sat Dec 26 01:35:55 2026	Sat Dec 26 01:38:18 2026
 373859	domain_output_rotation	F	maggard	1	00:25:00	00:02:12	4	Sat Dec 26 01:38:15 2026	Sat Dec 26 01:40:33 2026
 373815	gui_reactions_forms	F	zeke	1	00:10:00	00:00:18	2	Sat Dec 26 01:35:49 2026	Sat Dec 26 01:36:10 2026
+374184	9lm_paired	F	capybara	101	00:15:00	00:00:25	8	Sat Dec 26 02:07:06 2026	Sat Dec 26 02:07:36 2026
+374168	gui_exchange_forms	F	zeke	1	00:15:00	00:00:16	2	Sat Dec 26 02:05:12 2026	Sat Dec 26 02:05:33 2026

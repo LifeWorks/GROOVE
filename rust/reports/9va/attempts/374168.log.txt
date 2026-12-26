@@ -1,0 +1,26 @@
+Testing 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+Driver 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+GUI job 373943.bcm11
+gpu015
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/cpp
+20dcc1fd5528fd9ac93756b765da86237a841763db4f771ed7332011ba113473  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/peer
+bc4b386c22e1b0164529a74049b85caf32a26b799cdfac6e9a90566aa392130e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/reference/EXEs/nerdss.cpp
+ab1509de2701501b91210b6489111a3fd54cb59f8009b971a2241c18ef84eaf9  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/reference/EXEs/serial_ids.hpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.39s
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/source/rust/pbs/gui_exchange.py", line 148, in <module>
+    run(folder)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/source/rust/pbs/gui_exchange.py", line 139, in run
+    check('back', split, (resumed/'RESTARTS/restart10.dat', rng))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/source/rust/pbs/gui_exchange.py", line 113, in check
+    record(case, split, tag, status, direct, result, result/'rng_state')
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/source/rust/pbs/gui_exchange.py", line 83, in record
+    details = native_delta(reference/'restart.rsdat', result/'restart.rsdat') if native and not status else ['-']*3
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374168.bcm11/source/rust/pbs/gui_exchange.py", line 41, in native_delta
+    assert len(a) == len(b) and a[0].split()[:2] == b[0].split()[:2]
+AssertionError
+exit=1

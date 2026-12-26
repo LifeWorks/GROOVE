@@ -5,3 +5,5 @@ job	test	queue	script	variables
 373816	domain_output_sparse	craven	rust/pbs/domain_output.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1
 373859	domain_output_rotation	maggard	rust/pbs/domain_output.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,EVENT_LOG=1,SNAPSHOTS=1,SPARSE=1,POINTS=rotation
 373815	gui_reactions_forms	zeke	rust/pbs/gui_reactions.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,REFERENCE_JOB=316507.bcm11,MODE=check
+374184	9lm_paired	capybara	rust/pbs/legacy_domains.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e
+374168	gui_exchange_forms	zeke	rust/pbs/gui_exchange.pbs	REVISION=7a1c86ea24b90a72f7442249af3c839e76d18c6e,SOURCE_JOB=373943.bcm11,REFERENCE_JOB=316507.bcm11,EXTENDED=1,MODE=check
