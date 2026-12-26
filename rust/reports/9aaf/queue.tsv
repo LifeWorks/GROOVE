@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+369979	dual	capybara	rust/pbs/surface_replay.pbs	REVISION=30f14fab0d140ac8c4acf209ceb070e21aec21e0,SURFACE_SET=actions,CASES=dual
