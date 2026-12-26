@@ -65,7 +65,7 @@ impl Model {
                     .map(|(p, _)| self.templates[p.kind].sites.len() + 1),
             );
         }
-        if let Some(plane) = &self.implicit {
+        if let Some(plane) = self.implicit.as_ref().filter(|s| s.change.is_none()) {
             columns.push((offsets[0], Some(offsets[1] + plane.site)));
         }
         if let Some(assembly) = &self.assembly {

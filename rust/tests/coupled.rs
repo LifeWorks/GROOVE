@@ -2248,6 +2248,68 @@ mod implicit {
     const SERIAL: &str = "tests/fixtures/serial_implicit";
 
     #[test]
+    fn free_lipid_changes_keep_the_catalyst_mobile_and_the_xyz_layout_unbound() {
+        let tmp = Temp::case("sphere");
+        let fixture = Path::new("tests/fixtures/sphere/cycle.inp");
+        let path = tmp.0.join("IL.mol");
+        let lipid = fs::read_to_string(&path).unwrap();
+        fs::write(&path, format!("{lipid}\nstate = m~U~P\n")).unwrap();
+        let input = fs::read_to_string(fixture)
+            .unwrap()
+            .replace(
+                "A(a) + IL(m) <-> A(a!1).IL(m!1)",
+                "A(a) + IL(m~U) -> A(a) + IL(m~P)",
+            )
+            .replace("offRatekb = 1000000000.0", "observeLabel = converted");
+        fs::write(tmp.input(), input).unwrap();
+        let model = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&model, 123, fixture.with_extension("txt")).unwrap();
+        let dir = tmp.0.join("direct");
+        sim.run_to_with_cpp(10, &dir).unwrap();
+        assert_eq!(sim.association_count(), 0);
+        assert_eq!(sim.surface_free(), Some(15000));
+        assert!(sim.snapshot().starts_with("NERDSS-RS 54 "));
+        let table = dir.join("copy_numbers_time.dat");
+        let rows = fs::read_to_string(&table).unwrap();
+        let mut rows = rows.lines();
+        let header = rows.next().unwrap();
+        assert_eq!(header, "Time (s),IL(m~U),IL(m~P),A(a)");
+        let layout = model.xyz_layout(header).unwrap();
+        for (step, converted) in [0u64, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3].into_iter().enumerate() {
+            let (time, values) = rows.next().unwrap().split_once(',').unwrap();
+            assert_eq!(values, format!("{},{converted},1", 15000 - converted));
+            let active = layout
+                .population(step as u64, time, &[15000 - converted, converted, 1])
+                .unwrap();
+            assert_eq!(active.len(), 1);
+            assert_eq!(active["A"], (1, 2));
+        }
+        assert!(rows.next().is_none());
+        let frames = dir.join("trajectory.xyz");
+        let read = std::process::Command::new(env!("CARGO_BIN_EXE_nerdss-data"))
+            .args(["legacy-xyz", "--model"])
+            .arg(tmp.input())
+            .arg("--counts")
+            .arg(&table)
+            .arg(&frames)
+            .output()
+            .unwrap();
+        assert!(
+            read.status.success(),
+            "{}",
+            String::from_utf8_lossy(&read.stderr)
+        );
+        assert_eq!(read.stdout, fs::read(frames).unwrap());
+        let saved = dir.join("restart.dat");
+        let text = fs::read_to_string(&saved).unwrap();
+        assert!(text.contains("implicitLipidStates = 14997 3\n"));
+        assert!(text.contains("converted 3\n"));
+        fs::write(&saved, text.replace("14997 3\n", "14997 2\n")).unwrap();
+        assert!(Simulation::import_cpp(&model, saved, 123).is_err());
+    }
+
+    #[test]
     fn serial_capture_and_release_resume_on_both_surfaces() {
         for (name, case, fixtures, capacity) in [
             ("box", "implicit_lipid", "implicit", 3900),
