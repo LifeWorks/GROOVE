@@ -364,6 +364,43 @@ fn point_contact_text_selects_its_writer_before_scatter() {
 }
 
 #[test]
+fn free_return_addition_before_a_rate_edit_survives_redistribution() {
+    // The separate counter case in gui_pairs also has to work when a
+    // single owner loads the old schedule for a new spatial grid (#455).
+    let dir = Temp::new();
+    let root = Path::new("tests/fixtures/gui/state");
+    for name in ["A.mol", "B.mol"] {
+        fs::copy(root.join(name), dir.0.join(name)).unwrap();
+    }
+    fs::copy(root.join("convert.inp"), dir.input()).unwrap();
+    dir.replace("short.inp", "B : 1 (s~U)", "B : 1 (s~P)");
+    dir.replace(
+        "short.inp",
+        "end reactions",
+        "observeLabel=touch\nend reactions",
+    );
+    let files = ["recover", "enable"];
+    for (file, rate) in [("recover", "0\nobserveLabel=back"), ("enable", "1e11")] {
+        fs::write(
+            dir.0.join(file),
+            format!("start reactions\nB(s~P)->B(s~U)\nrate={rate}\nend reactions\n"),
+        )
+        .unwrap();
+    }
+    let coords = dir.0.join("coords");
+    fs::write(&coords,"ATOM      1 COM    A     1     -30.000   0.000   0.000\nATOM      2 COM    B     2      30.000   0.000   0.000\n").unwrap();
+    let model = Model::load(dir.input()).unwrap();
+    let mut source = Simulation::with_coordinates(&model, 3, coords).unwrap();
+    source.run_to_with_cpp(2, dir.0.join("origin")).unwrap();
+    for (option, file) in [
+        ("--import-native", "origin/restart.rsdat"),
+        ("--import-cpp", "origin/restart.dat"),
+    ] {
+        point_origin_edits(&dir, option, file, 0, &files, 2);
+    }
+}
+
+#[test]
 fn point_rates_and_additions_can_start_from_each_serial_prefix() {
     let dir = Temp::case("pair");
     fs::copy("tests/fixtures/rate_restart/pair-history.inp", dir.input()).unwrap();
