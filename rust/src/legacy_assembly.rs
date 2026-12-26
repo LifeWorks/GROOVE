@@ -222,8 +222,9 @@ impl Model {
         // distinct symmetric products, including the inactive tip.
         let slab = layout == (2, 6) && self.side_anchor() && self.templates[1].sites.len() == 6;
         // v15 records the three competing contacts in attachment order.
-        // The original body may be followed by newly allocated slots.
-        let multi = layout == (2, 10) && self.multi_anchor() && self.templates[1].copies == 1;
+        // The header carries the initial number of bodies. Additional
+        // contiguous slots can follow any number of initial bodies.
+        let multi = layout == (2, 10) && self.multi_anchor();
         let dual = matches!(layout.0, 4 | 5) && a.products.iter().any(|p| p.kinds == [2, 0]);
         let indirect = self.surface_network()
             && (dual || extended || matches!(layout, (3, 5 | 11) | (4, 7)))
@@ -256,16 +257,11 @@ impl Model {
                 && !self.editable_bulk_assembly())
             || (self.before_add.is_some() && !self.editable_assembly())
             || (self.changing_assembly() && !multi && !bulk && !self.two_sources())
-            || (self.cluster_overlap
-                && !(multi
-                    || indirect
-                    || bulk
-                    || self.fixed_two_site_bulk()
-                    || explicit
-                    || implicit_rods
-                    || self.rotating_sphere()))
+            // The cluster option is a common header field checked
+            // against the input on read. It does not change the layout.
             || self.templates.iter().enumerate().any(|(k, t)| {
                 (t.copies == 0
+                    && !explicit
                     && !transmission
                     && !self.bulk_population()
                     && !self.fixed_bulk_assembly())
@@ -1786,6 +1782,7 @@ pub(super) fn import<'a, 'b>(
         if units > i32::MAX as usize
             || !changing_units.is_multiple_of(width)
             || (n == 0 && metadata.is_none())
+            || (model.multi_anchor() && n < initial)
             || (n != initial && (iteration == 0 || (n > initial && !births)))
         {
             return Err("invalid live assembly population".into());
