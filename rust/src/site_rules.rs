@@ -327,7 +327,7 @@ impl Product {
             && templates.len() == 2
             && templates[0].implicit
             && templates[0].sites[0].offset[0] > 0.
-            && templates[1].sites.len() == 5;
+            && templates[1].sites.len() >= 3;
         let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
         let mut fields = row.fields;
         let exclude_bound = fields
@@ -1188,7 +1188,7 @@ impl Assembly {
             || m.sites[0].offset[1..] != [0.; 2]
             || b.implicit
             || b.planar
-            || b.sites.len() != 5
+            || !(3..=64).contains(&b.sites.len())
             || b.d[0] <= 0.
             || b.d != [b.d[0]; 3]
             || b.dr[0] <= 0.
@@ -1205,30 +1205,32 @@ impl Assembly {
             return Err("expected an isotropic rotating body and a radial carrier".into());
         }
         crate::angles::validate_pose(b, &b.sites.iter().map(|s| s.offset).collect::<Vec<_>>())?;
-        let mut used = [false; 5];
+        // The radial anchor is a channel, not a fixed product index.
+        // Other interfaces may be spectators in a reduced network.
+        let mut used = vec![false; b.sites.len()];
+        let mut anchor = None;
         let mut products = Vec::new();
         for row in rows {
             let line = row.line;
             let p = Product::compile(row, t, dt, true, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
-            if p.kinds != [1, usize::from(!products.is_empty())]
+            if !matches!(p.kinds, [1, 0] | [1, 1])
                 || !p.rates[0].unconditional()
                 || p.radius >= size[0]
                 || used[p.sites[0]]
                 || (p.kinds[1] == 1 && used[p.sites[1]])
             {
-                return Err("expected one capture and three separate bulk products".into());
+                return Err("expected a radial capture and distinct soluble contacts".into());
             }
             used[p.sites[0]] = true;
             if p.kinds[1] == 1 {
                 used[p.sites[1]] = true;
+            } else if anchor.replace(p.sites[0]).is_some() {
+                return Err("multiple radial captures for one rotating body".into());
             }
             products.push(p);
         }
-        if used.contains(&false) || products.len() != 4 {
-            return Err("expected one capture and three separate bulk products".into());
-        }
-        let a = b.sites[products[0].sites[0]].offset;
+        let a = b.sites[anchor.ok_or("missing radial capture")?].offset;
         let leg = crate::sphere::length(a);
         if b.sites.iter().any(|s| {
             let v = std::array::from_fn(|k| a[k] * (size[0] * 0.5 / leg - 1.) + s.offset[k]);
@@ -1311,9 +1313,8 @@ impl Assembly {
         if !inactive.iter().all(|&v| v) {
             return Err("missing inactive plane rules".into());
         }
-        if products.len() != 12 {
-            return Err("expected ten bulk products and two inactive plane rules".into());
-        }
+        // The two inactive carrier rows were checked above. Neither
+        // source depends on the number of remaining soluble products.
         Ok(Self {
             local: true,
             reservoir: Some(crate::reservoir::Reservoir::new(

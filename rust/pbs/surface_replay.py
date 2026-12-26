@@ -18,14 +18,15 @@ def frames(directory, first, dt, resumed=False):
         assert values.setdefault(step,entry)==entry
     assert sorted(values)==list(range(first,11))
     lines = (directory / "trajectory.xyz").read_text().splitlines()
-    width = int(lines[0])+2
-    assert width>=4 and len(lines)%width==0
     poses = {}
-    for i in range(0,len(lines),width):
-        assert int(lines[i])==width-2
+    i=0
+    while i<len(lines):
+        width=int(lines[i])+2
+        assert width>=4 and i+width<=len(lines)
         step = int(lines[i+1].split("iteration: ")[1])
         entry = [t.split() for t in lines[i+2:i+width]]
         assert poses.setdefault(step,entry)==entry
+        i+=width
     assert sorted(poses)==list(range(first+int(resumed),11))
     return header,values,poses
 
@@ -69,7 +70,9 @@ def compare(table, case):
         physical={0:expected[0],**{i:(1,1,1,1,1,0,1,1,1,1,0,0) for i in range(1,11)}}
     else:
         physical=expected
-    start=["-f","model.inp","-s","123","-c","coords"]
+    start=["-f","model.inp","-s","123"]
+    if (d/"coords").stat().st_size:
+        start.extend(["-c","coords"])
     flags=["--serial-neighbors"] if case in ("localized","contest","plane","switch","single","dual","bulk") else []
     passes=[]
     for tag,first,args in [
@@ -147,13 +150,16 @@ with (root/"surface.tsv").open("w",buffering=1) as f:
     network=os.environ.get("SURFACE_SET","cluster")=="network"
     default="switch+plane+single" if network else "implicit+sphere+localized+contest"
     actions=os.environ.get("SURFACE_SET")=="actions"
-    cases=os.environ.get("CASES","dual" if actions else default).split("+")
+    reduced=os.environ.get("SURFACE_SET")=="reduced"
+    cases=os.environ.get("CASES","sources+rotating" if reduced else "dual" if actions else default).split("+")
     allowed=("switch","plane","single") if network else ("implicit","sphere","localized","contest","plane")
     if actions:
         allowed=("dual","bulk","globe")
+    if reduced:
+        allowed=("sources","rotating")
     assert all(c in allowed for c in cases)
     for case in cases:
-        report="9aae" if actions else "9aaa" if network else "9zv" if case=="plane" else "9zr"
+        report="9aan" if reduced else "9aae" if actions else "9aaa" if network else "9zv" if case=="plane" else "9zr"
         with ZipFile(f"rust/reports/{report}/reference.zip") as archive:
             archive.extractall(root,[p for p in archive.namelist() if p.startswith(case+"/")])
     results=[compare(table,case) for case in cases]
