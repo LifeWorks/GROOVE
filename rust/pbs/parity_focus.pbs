@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N groove-focus
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
+export CARGO_TARGET_DIR="$run/cargo" CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=2
+export GROOVE_EXACT_REPLAY=1
+rev=${REVISION:?}
+target=${FOCUS:?}
+[[ $rev =~ ^[0-9a-f]{40}$ && $target =~ ^[a-z0-9_]+$ ]]
+[[ ${CASE:-} =~ ^[a-zA-Z0-9_:]*$ && ${MODULE:-0} =~ ^[01]$ ]]
+echo "Testing $rev target=$target case=${CASE:-all} module=${MODULE:-0}"
+hostname
+rustc -V
+cargo -V
+git archive "$rev" Cargo.toml Cargo.lock .github/workflows/rust.yml rust/{Cargo.toml,src,tests,examples,pbs} \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+args=(--test "$target")
+if [[ $target == lib ]]; then args=(--lib); fi
+if [[ -n ${CASE:-} ]]; then
+    cargo test --offline --locked "${args[@]}" "$CASE" -- --exact | tee "$run/case.txt"
+    grep -q 'test result: ok. 1 passed' "$run/case.txt"
+fi
+if [[ -z ${CASE:-} || ${MODULE:-0} == 1 ]]; then
+    cargo test --offline --locked "${args[@]}" | tee "$run/module.txt"
+    grep -Eq 'test result: ok. [1-9][0-9]* passed' "$run/module.txt"
+fi
+sha256sum --quiet -c "$run/manifest.sha256"

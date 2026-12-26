@@ -1304,8 +1304,14 @@ fn add_free_recovery_by_itself_then_edit_the_rate_on_resident_points() {
         let out = dir.0.join("result");
         resumed.run_to_with_cpp(3, &out).unwrap();
         let labels = fs::read_to_string(out.join("observables_time.dat")).unwrap();
-        let total = if shared { "3e-07,2" } else { "3e-07,2,0" };
-        assert_eq!(labels.lines().last(), Some(total), "{labels}");
+        // The first declaration sets the baseline. The contact starts at
+        // zero. Only a separate return counter starts at the B copy count.
+        let expected = if shared {
+            "Time (s),touch\n2e-07,0\n3e-07,1\n"
+        } else {
+            "Time (s),back,touch\n2e-07,1,0\n3e-07,2,0\n"
+        };
+        assert_eq!(labels, expected);
 
         // Mixing a replacement with a declaration must not replace the
         // parent's expression silently. A duplicate free source also fails.
