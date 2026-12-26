@@ -38,6 +38,8 @@ def model(case, d):
     if case == "defaults":
         text = re.sub(r"(?m)^ +(?:timeWrite|trajWrite|restartWrite) = .*\n", "", text)
         text = text.replace("checkPoint = 2", "checkPoint = -1\n    transitionWrite = -1")
+    elif case == "aligned":
+        text = text.replace("timeWrite = 10", "timeWrite = 4")
     elif case == "metadata":
         text = text.replace("start parameters", """start parameters
     name = model
@@ -75,7 +77,7 @@ def exercise(case, table):
     d = root / case
     args = model(case, d)
     original = os.environ.get("ORIGINAL_JOB")
-    if original:
+    if original and case != "aligned":
         old = root.parent / (original + ".bcm11")
         assert digest(old / "cpp") == digest(cpp)
         for path in d.iterdir():
@@ -106,5 +108,5 @@ files = "copy_numbers_time.dat trajectory.xyz transition_matrix_time.dat".split(
 with (root / "options.tsv").open("w") as out:
     writer = csv.writer(out, delimiter="\t", lineterminator="\n")
     writer.writerow(["case", "solver", "exit", *keys, *files])
-    for case in ("defaults", "sphere", "transit", "metadata", "pair", "free", "overlap"):
+    for case in ("defaults", "aligned", "sphere", "transit", "metadata", "pair", "free", "overlap"):
         exercise(case, writer)

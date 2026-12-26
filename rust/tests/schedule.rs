@@ -165,3 +165,93 @@ fn schedules_around_a_surface_addition_do_not_repeat_placement() {
     assert_eq!(state.snapshot(), resumed.snapshot());
     assert!(Model::load_with_additions(tmp.input(), &[&add, &add]).is_err());
 }
+
+#[test]
+fn original_automatic_periods_and_template_recording_follow_the_final_deadline() {
+    let tmp = Temp::case("pair");
+    for line in ["timeWrite = 1", "trajWrite = 1", "restartWrite = 1000000"] {
+        tmp.replace("short.inp", line, "");
+    }
+    tmp.replace("short.inp", "nItr = 11", "nItr = 21\ncheckPoint=-1\ntransitionWrite=-1\nname=contact\nmass=2\nnumMolTypes=2\nnumTotalComplex=0");
+    tmp.replace(
+        "A.mol",
+        "Name    = A",
+        "Name = A\ncountTransition = true\ntransitionMatrixSize = 4",
+    );
+    let model = Model::load(tmp.input()).unwrap();
+    let dir = tmp.0.join("fresh");
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, "tests/fixtures/pair/contact.txt").unwrap();
+    sim.run_to_with_cpp(4, &dir).unwrap();
+    let saved = fs::read_to_string(dir.join("restart.dat")).unwrap();
+    for field in [
+        "timeWrite = 10",
+        "trajWrite = 10",
+        "restartWrite = 10",
+        "checkPoint = 2",
+        "transitionWrite = 2",
+    ] {
+        assert!(saved.lines().any(|v| v == field), "{field}");
+    }
+    assert!(dir.join("RESTARTS/restart2.dat").is_file());
+    assert!(!dir.join("RESTARTS/restart1.dat").exists());
+    let tables = fs::read_to_string(dir.join("transition_matrix_time.dat")).unwrap();
+    assert_eq!(tables.lines().filter(|s| s.starts_with("time:")).count(), 3);
+    assert!(tables.lines().any(|s| s == "A"));
+    let add = tmp.0.join("schedule.inp");
+    schedule(
+        &tmp,
+        "checkPoint=-1\ntransitionWrite=-1\nnItr=31\ntimeWrite=4\nrestartWrite=10",
+    );
+    let next = Model::load_with_additions(tmp.input(), &[&add]).unwrap();
+    let after = tmp.0.join("next");
+    Simulation::restore(&next, dir.join("restart.rsdat"))
+        .unwrap()
+        .run_to_with_cpp(7, &after)
+        .unwrap();
+    let text = fs::read_to_string(after.join("restart.dat")).unwrap();
+    assert!(text.contains("restartWrite = 10\n"));
+    assert!(text.contains("checkPoint = 3\n") && text.contains("transitionWrite = 3\n"));
+    assert!(after.join("RESTARTS/restart6.dat").is_file());
+    let restored = Model::from_cpp_restart(after.join("restart.dat"), &[] as &[&str]).unwrap();
+    let round = tmp.0.join("round");
+    Simulation::import_cpp_with_rng(
+        &restored,
+        after.join("restart.dat"),
+        after.join("rng_state"),
+    )
+    .unwrap()
+    .run_to_with_cpp(8, &round)
+    .unwrap();
+    assert!(fs::read_to_string(round.join("restart.dat"))
+        .unwrap()
+        .contains("restartWrite = 10\n"));
+}
+
+#[test]
+fn molecules_block_aligns_restart_period_but_does_not_change_table_interval() {
+    let tmp = Temp::case("pair");
+    tmp.replace("short.inp", "timeWrite = 1", "timeWrite = 4");
+    tmp.replace("short.inp", "restartWrite = 1000000", "restartWrite = 10");
+    let save = |m: Model, name: &str| {
+        let dir = tmp.0.join(name);
+        Simulation::new(&m, 123)
+            .unwrap()
+            .run_to_with_cpp(2, &dir)
+            .unwrap();
+        fs::read_to_string(dir.join("restart.dat")).unwrap()
+    };
+    let fresh = save(Model::load(tmp.input()).unwrap(), "fresh");
+    assert!(fresh.contains("restartWrite = 8\n") && fresh.contains("timeWrite = 4\n"));
+    let path = tmp.0.join("schedule.inp");
+    fs::write(
+        &path,
+        "start parameters\nrestartWrite=2\nend parameters\nstart molecules\nend molecules\n",
+    )
+    .unwrap();
+    let added = save(
+        Model::load_with_additions(tmp.input(), &[path]).unwrap(),
+        "added",
+    );
+    assert!(added.contains("restartWrite = 4\n"));
+}

@@ -122,6 +122,7 @@ pub struct Document {
     parameters: Fields,
     boundaries: Fields,
     molecules: Vec<(String, String)>,
+    molecule_block: bool,
     reactions: Vec<Reaction>,
 }
 fn lines(text: &str) -> impl Iterator<Item = (usize, &str)> {
@@ -268,6 +269,7 @@ impl Document {
         if syntax != Syntax::Addition && doc.molecules.is_empty() {
             return Err("missing molecules".into());
         }
+        doc.molecule_block = seen.iter().any(|block| block == "molecules");
         Ok(doc)
     }
     /// Number of distinct molecule declarations.
@@ -324,6 +326,31 @@ fn optional_interval(s: &str) -> Result<Option<u64>> {
         interval(s).map(Some)
     }
 }
+// Only checkPoint and transitionWrite use -1 for an automatic period.
+// A -1 on a PDB or bonded-complex output disables that writer instead.
+fn automatic_interval(s: &str, n: u64) -> Result<u64> {
+    Ok(optional_interval(s)?.unwrap_or_else(|| (n / 10).max(1)))
+}
+
+// The C++ parser reads these declarations for its input summary. Species
+// and type counts are recomputed from the parsed model. Global mass does
+// not determine per-template diffusion or mass.
+fn model_declarations(p: &mut Fields) -> Result<()> {
+    p.remove("name");
+    if let Some(mass) = p.remove("mass") {
+        finite(&mass)?;
+    }
+    for key in ["nummoltypes", "numtotalspecies", "numtotalcomplex"] {
+        if let Some(value) = p.remove(key) {
+            let count = integer(&value)?;
+            if key == "numtotalcomplex" && count != 0 {
+                eprintln!("warning: computing numTotalComplex from molecule copies without adding the declared {count}");
+            }
+        }
+    }
+    Ok(())
+}
+
 // Serial parse_input_array accepts both delimiters. Require complete,
 // matched pairs and whole numeric tokens before interpreting the field.
 fn components<T, const N: usize>(s: &str, parse: impl Fn(&str) -> Result<T>) -> Result<[T; N]> {
@@ -535,29 +562,26 @@ impl Template {
         if implicit {
             fields.remove("isimplicitlipid");
         }
-        let mut disabled_transition_size = 500;
-        let transitions = if assembly
-            && fields
-                .get("counttransition")
-                .is_some_and(|v| v.eq_ignore_ascii_case("true") || v == "1")
-        {
-            fields.remove("counttransition");
-            let n = interval(&take(&mut fields, "transitionmatrixsize")?)?;
-            if n > 1024 {
+        // The original template reads matrix size separately from the recording
+        // flag. Keep even a disabled width for serial restart round trips.
+        let disabled_transition_size = interval(
+            fields
+                .remove("transitionmatrixsize")
+                .as_deref()
+                .unwrap_or("500"),
+        )?;
+        let transitions = if output_flag(
+            "countTransition",
+            fields
+                .remove("counttransition")
+                .as_deref()
+                .unwrap_or("false"),
+        )? {
+            if disabled_transition_size > 1024 {
                 return Err("transition matrix size exceeds 1024".into());
             }
-            Some(n as usize)
+            Some(disabled_transition_size as usize)
         } else {
-            // Some legacy files retain a size while recording is disabled.
-            if assembly
-                && fields
-                    .get("counttransition")
-                    .is_some_and(|v| v.eq_ignore_ascii_case("false") || v == "0")
-            {
-                if let Some(size) = fields.remove("transitionmatrixsize") {
-                    disabled_transition_size = interval(&size)?;
-                }
-            }
             None
         };
         let fiber = output_flag(
@@ -569,7 +593,6 @@ impl Template {
             &[
                 "isimplicitlipid",
                 "checkoverlap",
-                "counttransition",
                 "insidecompartment",
                 "outsidecompartment",
             ],
@@ -851,28 +874,41 @@ impl Model {
         if !doc.molecules.is_empty() || !doc.reactions.is_empty() {
             return Err("expected only a restart schedule".into());
         }
-        self.apply_schedule(doc.parameters)
+        let mut model = self.apply_schedule(doc.parameters)?;
+        if doc.molecule_block {
+            model.align_restart();
+        }
+        Ok(model)
+    }
+
+    // parse_input.cpp normalizes restartWrite at the end of the molecules
+    // block, not when reading a saved schedule or a parameter-only add.
+    fn align_restart(&mut self) {
+        self.restart_write = (self.restart_write / self.time_write).max(1) * self.time_write;
     }
 
     // A restart schedule changes no dynamic state. Keep the original
     // fingerprint so the same checkpoint can be used with a later deadline.
-    fn apply_schedule(mut self, fields: Fields) -> Result<Self> {
+    fn apply_schedule(mut self, mut fields: Fields) -> Result<Self> {
         if fields.is_empty() {
             return Err("empty restart schedule".into());
         }
+        if let Some(value) = fields.remove("nitr") {
+            self.n = interval(&value)?;
+        }
+        model_declarations(&mut fields)?;
         for (key, value) in fields {
             match key.as_str() {
-                "nitr" => self.n = interval(&value)?,
                 "timewrite" => self.time_write = interval(&value)?,
                 "trajwrite" => self.traj_write = interval(&value)?,
                 "restartwrite" => self.restart_write = interval(&value)?,
-                "checkpoint" => self.checkpoint = Some(interval(&value)?),
+                "checkpoint" => self.checkpoint = Some(automatic_interval(&value, self.n)?),
                 "pdbwrite" => self.pdb_write = optional_interval(&value)?,
                 "bondedcomplexwrite" => self.bonded_write = optional_interval(&value)?,
                 "rngwrite" => self.rng_write = output_flag("RNGwrite", &value)?,
                 "assocdissocwrite" => self.bond_log = output_flag("assocDissocWrite", &value)?,
-                "transitionwrite" if self.transition_write.is_some() => {
-                    self.transition_write = Some(interval(&value)?)
+                "transitionwrite" if self.transition_write.is_some() || value == "-1" => {
+                    self.transition_write = Some(automatic_interval(&value, self.n)?)
                 }
                 _ => return Err(format!("unsupported restart parameter {key}")),
             }
@@ -1314,6 +1350,7 @@ impl Model {
                         r.expression.contains("<->") || rigid_switch(r)
                     }) && !rows.iter().any(|old| old.expression == r.expression)
                 });
+            let align = extra.molecule_block;
             model = if !extra.molecules.is_empty() || new_resident_rules {
                 if model.rules.pair.is_some() {
                     Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
@@ -1329,6 +1366,9 @@ impl Model {
             } else {
                 model.change_pair_rates(&mut rows, extra, &raw)?
             };
+            if align {
+                model.align_restart();
+            }
         }
         Ok(model)
     }
@@ -1810,7 +1850,7 @@ impl Model {
             let template = read(&file)?;
             let new = Template::parse(name, &count, &template, false, false, None)
                 .map_err(|e| format!("{}: {e}", file.display()))?;
-            if new.copies == 0 || !(n as f64 * base.dt).is_finite() {
+            if new.copies == 0 || new.transitions.is_some() || !(n as f64 * base.dt).is_finite() {
                 return Err("invalid add population or duration".into());
             }
             if batch {
@@ -1896,13 +1936,15 @@ impl Model {
         doc: Document,
         mapped: Option<(&str, &Path)>,
     ) -> Result<Self> {
-        Self::compile_with_templates(text, doc, |name| {
+        let mut model = Self::compile_with_templates(text, doc, |name| {
             let file = match mapped {
                 Some((target, file)) if target == name => file.to_owned(),
                 _ => directory.join(format!("{name}.mol")),
             };
             Ok((file.display().to_string(), read(&file)?))
-        })
+        })?;
+        model.align_restart();
+        Ok(model)
     }
 
     fn compile_with_templates(
@@ -1918,9 +1960,10 @@ impl Model {
         if dt <= 0. || !(dt * n as f64).is_finite() {
             return Err("invalid timeStep or duration".into());
         }
-        let time_write = interval(&take(&mut p, "timewrite")?)?;
-        let traj_write = interval(&take(&mut p, "trajwrite")?)?;
-        let restart_write = interval(&take(&mut p, "restartwrite")?)?;
+        model_declarations(&mut p)?;
+        let time_write = interval(p.remove("timewrite").as_deref().unwrap_or("10"))?;
+        let traj_write = interval(p.remove("trajwrite").as_deref().unwrap_or("10"))?;
+        let restart_write = interval(p.remove("restartwrite").as_deref().unwrap_or("10"))?;
         let pdb_write = optional_interval(p.remove("pdbwrite").as_deref().unwrap_or("-1"))?;
         let bonded_write =
             optional_interval(p.remove("bondedcomplexwrite").as_deref().unwrap_or("-1"))?;
@@ -1932,7 +1975,10 @@ impl Model {
             "assocDissocWrite",
             p.remove("assocdissocwrite").as_deref().unwrap_or("false"),
         )?;
-        let checkpoint = p.remove("checkpoint").map(|x| interval(&x)).transpose()?;
+        let checkpoint = p
+            .remove("checkpoint")
+            .map(|x| automatic_interval(&x, n))
+            .transpose()?;
         require_disabled(&mut p, &["fromrestart"])?;
         let cluster_overlap = output_flag(
             "clusterOverlapCheck",
@@ -1942,13 +1988,13 @@ impl Model {
         )?;
         let mut transition_write = p
             .remove("transitionwrite")
-            .map(|v| interval(&v))
+            .map(|v| automatic_interval(&v, n))
             .transpose()?;
         let has_compartment = b
             .remove("hascompartment")
             .map(|v| output_flag("hascompartment", &v))
             .transpose()?
-            .unwrap_or(false);
+            .unwrap_or_else(|| b.contains_key("compartmentr"));
         let geometry = if has_compartment || p.contains_key("overlapseplimit") {
             let limit = p
                 .remove("overlapseplimit")
@@ -1967,10 +2013,11 @@ impl Model {
         };
         remaining(&p)?;
         let spherical = b
-            .get("issphere")
-            .is_some_and(|v| v.eq_ignore_ascii_case("true") || v == "1");
+            .remove("issphere")
+            .map(|v| output_flag("isSphere", &v))
+            .transpose()?
+            .unwrap_or_else(|| b.contains_key("spherer"));
         let size = if spherical {
-            b.remove("issphere");
             let radius = nonnegative(&take(&mut b, "spherer")?)?;
             [2. * radius; 3]
         } else {
@@ -2000,7 +2047,7 @@ impl Model {
         if rotating {
             b.remove("implicitlipid");
         }
-        require_disabled(&mut b, &["issphere", "implicitlipid"])?;
+        require_disabled(&mut b, &["implicitlipid"])?;
         for key in ["xbctype", "ybctype", "zbctype"] {
             if b.get(key)
                 .is_some_and(|v| v.eq_ignore_ascii_case("reflect"))
@@ -2050,20 +2097,21 @@ impl Model {
         }
         let explicit =
             possible_plane && templates[0].planar && templates[0].sites[0].offset[2] > 0.;
-        if geometry.is_none()
-            && !explicit
-            && templates
-                .iter()
-                .any(|t| t.check_overlap || t.transitions.is_some())
-        {
-            return Err("overlap and transition settings require rigid assembly".into());
-        }
         // GUI overlap parameters also appear on centered membrane
         // points. A positive site offset still selects localization.
         let centered_points = !has_compartment
             && templates.iter().all(|t| {
                 !t.implicit && !t.fiber && t.sites.len() == 1 && t.sites[0].offset == [0.; 3]
             });
+        if templates.iter().any(|t| t.transitions.is_some()) {
+            if geometry.is_none() && !explicit && !centered_points {
+                return Err("transition settings require centered points or rigid assembly".into());
+            }
+            transition_write.get_or_insert((n / 10).max(1));
+        }
+        if geometry.is_none() && !explicit && templates.iter().any(|t| t.check_overlap) {
+            return Err("overlap settings require rigid assembly".into());
+        }
         if !flat_free
             && !centered_points
             && !explicit
