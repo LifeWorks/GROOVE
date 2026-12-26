@@ -2,7 +2,9 @@
 //! Every rank obtains the same Poisson count. Exactly one rank places
 //! each new ID. The count and the poses survive any regional replay.
 use super::*;
-use crate::distributed::space::dynamics::{body_births, removal_priority, remove_body};
+use crate::distributed::space::dynamics::{
+    body_births, population_scan, removal_priority, remove_body,
+};
 use crate::simulation::population::apply_delta;
 
 impl Assemblies<'_> {
@@ -23,23 +25,41 @@ impl Assemblies<'_> {
     fn excess<E: Exchange + ?Sized>(&self, team: &mut E) -> Result<BTreeSet<u64>> {
         let mut retired = BTreeSet::new();
         for &kind in &self.model.rules.target_sinks {
-            let mut local = Vec::new();
+            // Partition by disjoint intervals of the random key. Each ID
+            // has one decision owner and a tie is broken by its stable ID.
+            let mut requests = Mail::new();
             for piece in &self.local {
                 if Self::eligible(&self.model.rules, piece, kind) {
-                    put(&mut local, piece.id());
+                    let key = removal_priority(self.seed, self.step, piece.id());
+                    let owner = ((key as u128 * team.size() as u128) >> 64) as usize;
+                    put(requests.entry(owner).or_default(), piece.id());
                 }
             }
             let mut pool = Vec::new();
-            for batch in team.gather(&local)? {
+            for (origin, batch) in exchange(team, requests)? {
                 let mut ids = batch.as_slice();
                 while !ids.is_empty() {
                     let id = take(&mut ids)?;
-                    pool.push((removal_priority(self.seed, self.step, id), id));
+                    pool.push((removal_priority(self.seed, self.step, id), id, origin));
                 }
             }
+            let (prefix, total, _) = population_scan(team, [pool.len() as u64, 0], false)?;
+            let excess = total.saturating_sub(self.model.templates[kind].copies as u64);
+            if excess == 0 {
+                continue;
+            }
             pool.sort_unstable();
-            let excess = pool.len().saturating_sub(self.model.templates[kind].copies);
-            retired.extend(pool.into_iter().take(excess).map(|(_, id)| id));
+            let count = excess.saturating_sub(prefix).min(pool.len() as u64);
+            let mut replies = Mail::new();
+            for (_, id, origin) in pool.into_iter().take(count as usize) {
+                put(replies.entry(origin).or_default(), id);
+            }
+            for (_, batch) in exchange(team, replies)? {
+                let mut ids = batch.as_slice();
+                while !ids.is_empty() {
+                    retired.insert(take(&mut ids)?);
+                }
+            }
         }
         Ok(retired)
     }
@@ -50,11 +70,8 @@ impl Assemblies<'_> {
             .iter()
             .filter(|p| p.edges.is_empty() && p.particles[0].kind == kind)
             .count() as u64;
-        let mut needed = self.model.templates[kind].copies as u64;
-        for count in team.gather(&local.to_le_bytes())? {
-            needed = needed.saturating_sub(take(&mut count.as_slice())?);
-        }
-        Ok(needed)
+        let (_, total, _) = population_scan(team, [local, 0], false)?;
+        Ok((self.model.templates[kind].copies as u64).saturating_sub(total))
     }
 
     fn retire_free(&mut self, excess: &BTreeSet<u64>) -> Vec<u64> {

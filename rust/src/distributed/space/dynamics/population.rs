@@ -57,7 +57,11 @@ fn matches(g: &Group, pattern: Pattern) -> bool {
 // An impossible first placement cancels the whole update. Forward a
 // one-byte failure in place of both counts for the rest of the scan.
 // After each stride all ranks within that distance have the failure.
-fn scan(team: &mut dyn Exchange, local: [u64; 2], mut failed: bool) -> Result<(u64, u64, u64)> {
+pub(in crate::distributed::space) fn scan<E: Exchange + ?Sized>(
+    team: &mut E,
+    local: [u64; 2],
+    mut failed: bool,
+) -> Result<(u64, u64, u64)> {
     let (rank, n) = (team.rank(), team.size());
     let mut left = local;
     let mut right = local;
