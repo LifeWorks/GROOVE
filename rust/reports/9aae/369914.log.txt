@@ -1,0 +1,45 @@
+Testing 66d3ff2abff06bb876a363c3a3c8b48fe94eaa43 driver 66d3ff2abff06bb876a363c3a3c8b48fe94eaa43
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/369914.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369914.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.82s
+bulk cpp 0
+rows 12
+product count ['0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0']
+bulk rust 1
+nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+
+dual cpp 0
+rows 12
+product count ['0', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1']
+dual rust 1
+nerdss-rs: expected identical nonrotating rods and compatible surface mobility
+
+lipid cpp -11
+[iface name: m, iface index: 3, required Free]
+State Change Reactant: [iface name: m, iface index: 0, requires state U, required Free]
+State Change Product: [iface name: m, iface index: 1, requires state P, required Free]
+Rate(s):
+Rate 0: 173.59
+Reactant 1 requires interfaces:
+Reactant 2 requires interfaces:
+label: nonspecified
+Is On Membrane: false
+bindRadSameCom 1.1
+loopCoopFactor 1
+length3Dto2D 2
+area3Dto1D 12.5664
+isCoupled? false
+*************** BEGIN SIMULATION ****************
+
+lipid rust 1
+nerdss-rs: incompatible implicit surface and rod mobility or template
+
+globe cpp 0
+rows 12
+product count ['1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1', '1']
+globe rust 1
+nerdss-rs: incompatible implicit surface and rod mobility or template
+
+exit=0
