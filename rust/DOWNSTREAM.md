@@ -11,7 +11,7 @@ Keep the original consumers available during migration. The serial Rust runner w
 | `helper_scripts/pull_complex*.py`, `pull_1col.py`, `pull_2col.py`, `clat_*.py` | Use fixed species names, fixed column positions or historical iteration headers. The native histogram records time in seconds and a row for each nonempty composition. Use [multiple series](#extracting-multiple-series) to reproduce the eight time columns from the historical reader. |
 | `helper_scripts/write_pdb_from_xyz.py` | Assumes fixed site multiplicity, a literal space separator and three placeholder atoms. [Convert a native frame](#converting-a-trajectory-frame-to-pdb) with the original model and `nerdss-data xyz-pdb`. |
 | `helper_scripts/concatenate_files.py`, `combine_MABMruns.bsh` | Join selected historical output tables. Consecutive native restart segments both include the shared endpoint. Appending segments and summing simultaneous rank counts require different operations. |
-| `helper_scripts/get_crds_complex.py`, `remove_*.py`, `gen_delete_*.bsh` | Edit fragments of C++ restart data, renumber records and change inputs. Do not apply them to `restart.rsdat`. The serial C++ bridge is limited to the models documented in the [runner guide](README.md). |
+| `helper_scripts/get_crds_complex.py`, `remove_*.py`, `gen_delete_*.bsh` | Extract [serial checkpoint fragments](#serial-checkpoint-fragments). Both shell workflows use `nerdss-data restart-edit` for current records. The two historical Python pairs consume older fragments. |
 | `helper_scripts/clean_push.bsh`, `text_search.bsh` | Repository housekeeping and text search. Outside the simulation file formats. |
 | `gui.py` | Generates parameter and molecule files. Run validation on exported models before starting a trajectory. |
 | `MATLAB_functions` | Seven coordinate, rotation, time-step and plotting routines. No direct runtime file reader was identified. |
@@ -20,6 +20,35 @@ Keep the original consumers available during migration. The serial Rust runner w
 See [GUI and rotation checks](#gui-and-rotation-checks) for the tested
 subset. The remaining GUI configurations, notebooks and MATLAB applications
 need separate validation.
+
+## Serial checkpoint fragments
+
+[The original writer](../src/io/write_restart.cpp) places the particle and complex sections between the reaction definitions and the observables. The two counts after each heading are followed by records and finally a vacant-slot list. Current complexes have nine lines each. Site and encounter records vary in length. The mass, number of header rows and number of observable rows cannot locate the section boundaries.
+
+Use the [Rust command](src/bin/nerdss-data/restart.rs) with a serial text file. With no selection it writes `crds.inp` including the particle trailer, `complex1.inp` including the complex trailer and `complex.inp` without that trailer. Standard output gives the number of complex lines in the last file. For a supported edit it also writes both original-to-new ordinal maps, the replacement sections and a complete `new_restart.inp`. An existing output file stops the command. Keep the source and companion random stream together.
+
+```bash
+reader=$PWD/target/release/nerdss-data
+exe=$PWD/target/release/nerdss-rs
+text=$PWD/rust/tests/fixtures/flat_free/states-5.txt
+stream=$PWD/rust/tests/fixtures/flat_free/states-5.bin
+work=$(mktemp -d target/serial-edit.XXXXXX)
+"$reader" restart-edit --out "$work/parts" "$text"
+"$reader" restart-edit --remove-free A:U --out "$work/edit" "$text"
+edited=$work/edit/new_restart.inp
+"$exe" -r "$edited" --cpp-rng "$stream" --until 7 --out "$work/start"
+"$exe" --cpp-model "$edited" -r "$work/start/restart.rsdat" --out "$work/next"
+```
+
+`A:U` selects free A particles with a site in state U. A bare `U` selects across types. A bound site anywhere on the particle preserves the whole particle. The edit applies to fixed explicit populations and single-character states. It keeps the source clock, drops encounters with removed particles, remaps surviving partners and reverse pools and updates template, lipid and unit counts. The maps `Original_ReducedMolecule.dat` and `Original_thenReducedComplex.dat` contain retained old and new slot numbers. `UPDATED_RENUM_cleancrds.dat` is for inspection. Use the complete edited archive when restarting. The edited system has a new population and numbering.
+
+For a C++ return copy the complete file to `restart.dat` and the original matching stream to `rng_state` in a **new** directory, then run `nerdss -r restart.dat -s 123` there. For a numbered archive from `--export-cpp`, use the pair `RESTARTS/restartK.dat` and `RESTARTS/rng_stateK` at the selected iteration K. A script that chooses a sample by time and copies an archive is a file selector. A stream from a later sample does not reproduce the selected trajectory. See the [exchange matrix](SERIAL_EXCHANGE.md) for additional paths. Native `restart.rsdat` is a separate format. Never splice it or replace its matching model with the pre-edit model.
+
+The two shell commands `helper_scripts/gen_delete_inp.bsh` and `helper_scripts/gen_delete_puc.bsh` call this same reader. Set `NERDSS_DATA` to the program path or install it on PATH. Arguments default to `U`, the current directory and `restart.dat`. Supply e.g. `A:U new-directory path/to/restart.dat` to select the same inputs as above. The Python 3 `get_crds_complex.py` extractor also works standalone. The paired `remove_molecules_step1.py` / `remove_molecules_4inputs.py` and `remove_empty1.py` / `remove_empty2.py` passes are retained for historical six-row fragments with the historical mass spelling. Use the new commands on current archives.
+
+The edit rejects changing populations, implicit carriers, additional identity or compartment records, transition tables, vacant particle slots and removal of the whole population. These require more state than the historical operation provides. Extraction is independent of those edit restrictions. Standalone sample preparation packages and hand-edited scientific models have no general editing interface in the original simulator. They are outside the command's edit contract. For existing simulation archives use the matching entry in [serial exchange](SERIAL_EXCHANGE.md).
+
+[372536](reports/9abf/README.md) independently checks both historical passes and standalone extraction. [372657](reports/9abg/README.md) checks both command names against a plane with 9 removals and a bound pair with no removal, including direct C++ and Rust returns and a native split. These tests preserve the unedited source files.
 
 ## Rust data reader
 

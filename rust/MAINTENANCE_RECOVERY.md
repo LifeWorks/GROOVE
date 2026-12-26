@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 00:44 CST — W12 已关闭，转 W13
+
+分支 `rust-rewrite`。`git log -1 --oneline` 核实最新文档，`git show 60650c27 --stat` 核实 W12 证据。`cat rust/reports/{9abf,9abg}/README.md` 查看四个终止作业。求解器与数据程序 `60898dd8`，独立驱动 `ca8731c2`。`cat rust/REMAINING_WORK.md rust/reports/9ou/README.md` 恢复 W13，先追 `EXEs/nerdss_mpi.cpp`、`src/mpi/prepare.cpp`、`src/io_mpi/write_output.cpp`、`src/parser/parse_input_for_a_restart_simulation.cpp` 和 `rust/mpi/README.md`。#386、#388、#389 按独立原版证据保留。按 `rust/ISSUE_RESOLUTION_AUDIT.tsv` 从 #236 继续剩余审查，勿重复关闭。随后统一 W15、W16 及 #101，保留 #98、#102。
+
 ## 2026-12-26 00:27 CST — W11 已关闭，转 W12
 
 分支严格为 `rust-rewrite`。用 `git log -1 --oneline` 获取最新文档提交，`git show 49a0fbf6 --stat` 确认证据备份。求解器 `f4f115a4`。`cat rust/SERIAL_EXCHANGE.md rust/reports/{9abb,9abc,9abd,9abe}/README.md` 恢复 W11，四批均终止，失败与复验各自保留，不重提。`cat rust/REMAINING_WORK.md` 从 W12 开始。读 `helper_scripts/remove_empty2.py`、`helper_scripts/remove_molecules_4inputs.py` 和 `sample_inputs/gagLatticeRemodeling/2-findSystemWithSpecifiedMoleculeCopies/script.py`，核对 `rust/pbs/downstream.pbs`、9ua 363974、9gc 319242，确认原版字段选择和编辑后恢复的真实入口。再处理 W13 和 W15–16。按 `rust/ISSUE_RESOLUTION_AUDIT.tsv` 继续 #244 起未核实项，保留本轮已审及远端评论。
