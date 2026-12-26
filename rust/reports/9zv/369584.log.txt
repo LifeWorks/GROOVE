@@ -1,0 +1,26 @@
+Testing 5ae44d2678bf6590b1ef1059ff9fab7f7b4e1432 driver 5ae44d2678bf6590b1ef1059ff9fab7f7b4e1432
+n045
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/369584.bcm11/cpp
+c296b83fb8a0c3bd1b858de83e43db6ed8c88cb742d1b07d5619d374a70d6cc4  coords
+d0b473ee203b40646d2a95a9994e13a44662f1e97f5653906b9bdafae95029a0  model.inp
+cf01e8086a5b711269d226a81fd546ac6230a968aff92ea0e2c60eb89c87bc09  A.mol
+1268efb2c97f23bb3a1291a7289f2e03dcd5313819d0cbfb56d628d603ee821e  R.mol
+
+real	2m46.556s
+user	2m46.170s
+sys	0m0.024s
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-07,0,0,1
+2e-07,1,1,0
+3e-07,1,1,0
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+1e-06,1,1,0
+exit=0

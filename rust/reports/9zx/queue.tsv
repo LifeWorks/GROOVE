@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+369621	local	capybara	rust/pbs/surface_replay.pbs	REVISION=0b1265e34bc020c8de484d50421d6555150f8b94,CASES=localized
+369624	anchor	zeke	rust/pbs/parity_focus.pbs	REVISION=0b1265e34bc020c8de484d50421d6555150f8b94,FOCUS=coupled,CASE=plane_rates,MODULE=1
+369635	anchor_exact	capybara	rust/pbs/parity_focus.pbs	REVISION=0b1265e34bc020c8de484d50421d6555150f8b94,FOCUS=coupled,CASE=plane_rates::explicit_anchor_stays_bound_until_a_new_off_rate_releases_it,MODULE=1

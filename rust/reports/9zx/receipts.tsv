@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+369621	local	F	capybara	0	00:08:00	00:00:17	2	Fri Dec 25 21:51:13 2026	Fri Dec 25 21:51:35 2026
+369624	anchor	F	zeke	1	00:20:00	00:00:15	4	Fri Dec 25 21:51:19 2026	Fri Dec 25 21:51:38 2026
+369635	anchor_exact	F	capybara	0	00:20:00	00:00:56	4	Fri Dec 25 21:52:02 2026	Fri Dec 25 21:53:02 2026

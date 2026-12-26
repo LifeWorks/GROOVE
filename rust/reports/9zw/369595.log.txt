@@ -1,0 +1,33 @@
+Testing 593d49bb80ae4d1ca16defd3e78204ab2fa3f752 driver 593d49bb80ae4d1ca16defd3e78204ab2fa3f752
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/369595.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369595.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.83s
+implicit fresh 0
+implicit paired 0
+implicit alone 0
+implicit native 0
+implicit return 0
+sphere fresh 0
+sphere paired 0
+sphere alone 0
+sphere native 0
+sphere return 0
+localized fresh 0
+localized paired 0
+localized alone 1
+nerdss-rs: unexpected assembly parameters for a membrane network
+
+localized native 0
+localized return 0
+contest fresh 0
+contest paired 0
+contest alone 0
+contest native 0
+contest return 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369595.bcm11/source/rust/pbs/surface_replay.py", line 98, in <module>
+    assert all(results)
+AssertionError
+exit=1

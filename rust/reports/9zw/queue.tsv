@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+369595	replay	capybara	rust/pbs/surface_replay.pbs	REVISION=593d49bb80ae4d1ca16defd3e78204ab2fa3f752
