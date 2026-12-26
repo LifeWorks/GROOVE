@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N groove-pc1
+#PBS -l select=1:ncpus=4:mem=7gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export LC_ALL=C PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp"
+rev=${REVISION:?}
+prior=2061b2aa4f36b7463369f2e790d402d93639dc15
+after=5137d8e6e6cf8c5b39b814d1a8773278997cd506
+solver=7a1c86ea24b90a72f7442249af3c839e76d18c6e
+[[ "$rev" =~ ^[0-9a-f]{40}$ && $(git rev-parse "$after^") == "$prior" ]]
+echo "Driver $rev"
+hostname
+rustc -V
+git archive "$rev" rust/pbs/point_recovery_history.pbs rust/reports/9abv/check.py |
+    tar -xf - -C "$run/source"
+git archive "$solver" rust/reports/9rw/{archive.tsv,mixed.tar.gz} rust/reports/9ry/exchange.tsv |
+    tar -xf - -C "$run/source"
+pids=()
+for code in "$prior" "$after" "$solver"; do
+    echo "Solver $code"
+    dest="$run/$code"
+    mkdir -p "$dest"
+    git archive "$code" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon} | tar -xf - -C "$dest"
+    (cd "$dest" && cargo build --offline --locked -j1 --bin nerdss-rs >build.log 2>&1) &
+    pids+=("$!")
+done
+for pid in "${pids[@]}"; do wait "$pid"; done
+cd "$run/source"
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
+sha256sum "$run"/*/target/debug/nerdss-rs
+python3 -B rust/reports/9abv/check.py "$run" "$prior" "$after" "$solver"
+sha256sum --quiet -c "$run/manifest.sha256"
