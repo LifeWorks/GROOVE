@@ -23,8 +23,8 @@ grep -qx 'exit=0' "$ref/job.log"
 grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
 cp "$ref/cpp" "$run/cpp"
 sha256sum "$run/cpp"
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/{transfer_site,restart_fragments}.py rust/tests/fixtures/{flat_free,labeled_pair} helper_scripts |tar -xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests} |tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{transfer_site,restart_fragments}.py helper_scripts |tar -xf - -C "$run/source"
 cd "$run/source"
 cargo build --offline --locked -j2 --bins
 cargo test --offline --locked -j2 --test data >"$run/data.txt" 2>&1 || { tail -28 "$run/data.txt"; exit 1; }
