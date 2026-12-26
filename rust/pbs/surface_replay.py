@@ -30,13 +30,21 @@ def frames(directory, first, dt, resumed=False):
     return header,values,poses
 
 
-def observables(directory,dt,start):
+def observables(directory,dt,start,append_labels=None):
     with (directory/"observables_time.dat").open() as f:
-        labels,*rows=csv.reader(f)
+        rows=list(csv.reader(f))
+    if append_labels is None:
+        labels=rows.pop(0)
+        assert labels[0]=="Time (s)"
+    else:
+        # Stock appends values on resume. The initial label row belongs
+        # to the first segment, verified independently against stock.
+        labels=append_labels
     values={}
     for row in rows:
         step=round(float(row[0])/dt)
         assert abs(float(row[0])-step*dt)<1.e-17
+        assert len(row)==len(labels)
         state=tuple(map(int,row[1:]))
         assert values.setdefault(step,state)==state
     assert sorted(k for k in values if k>start)==list(range(start+1,11))
@@ -91,7 +99,13 @@ def compare(table, case):
         found,counts,actual=frames(dest/"DATA" if returning else dest,first,dt,returning)
         if network and case in ("switch","plane"):
             ref,observed=observables(d/"DATA",dt,0)
-            head,values=observables(dest/"DATA" if returning else dest,dt,first)
+            prefix=None
+            if returning:
+                with (d/"cut/observables_time.dat").open() as f:
+                    prefix,*cut=csv.reader(f)
+                assert prefix==ref and cut and all(
+                    abs(float(r[0])-dt)<1.e-17 and tuple(map(int,r[1:]))==observed[1] for r in cut)
+            head,values=observables(dest/"DATA" if returning else dest,dt,first,prefix)
             assert ref==head
             assert all(values[k]==observed[k] for k in values)
             print("observables",case,tag,len(values),"match")
