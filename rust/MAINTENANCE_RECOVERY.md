@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 · 同版验收 468 项和 Issue 回读
+
+沿用 `rust/reports/9va/config.json` 和同版候选 `7a1c86ea`。先核实 `qstat -u fengs`、`rust/reports/9va/queue.tsv` 和 `receipts.tsv`，再运行 `python3 -B rust/tools/round_review.py 9va --ledger --partial`。本次记录为 468 项、459 项结束，留意此后新增作业。不要重复运行已确认的生产项。#566–#569 原始失败均见 `attempts/`，例外只限 `driver_corrections.tsv`。Issue 用 `rust/ISSUE_RESOLUTION_AUDIT.tsv` 的未审项和远端回读继续，当前已审至 #29。
+
 ## 12 月 26 日 01:49　9va 输出验证器修正和 212 项台账
 
 分支 `rust-rewrite`，求解器 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`。先用 `python3 -B rust/tools/round_review.py 9va --ledger --partial` 校对 [主台账](reports/9va/queue.tsv) 与 [重试台账](reports/9va/attempts/queue.tsv)。212 项已提交，后续只补未提交条目，依赖项必须成功。#566 和 #567 的 11 项已跑完，`DRIVER=336c1a864fad4c1cd772c8c5dfc2038fe380d872`，无需重提。保留其他驱动均与求解器同版的约束。GitHub 审计按 [TSV](ISSUE_RESOLUTION_AUDIT.tsv) 中的未决行和实时状态续查，下一批从 #121 降序，另跟踪 #566、#567 的证据归档和回读。
