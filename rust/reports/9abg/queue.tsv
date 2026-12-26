@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+372602	data_edit	capybara	rust/pbs/parity_focus.pbs	REVISION=6586967a37d55b74f8a99486b71a288e042a89ab,FOCUS=data
+372635	data_back	capybara	rust/pbs/restart_fragments.pbs	REVISION=60898dd80e5f9cda95ee1fe81b409db8bc122184
+372657	data_source	capybara	rust/pbs/restart_fragments.pbs	REVISION=60898dd80e5f9cda95ee1fe81b409db8bc122184,DRIVER=ca8731c2b6fc3822855e0f57d501a2a6db8e2410

@@ -1,0 +1,73 @@
+Testing 6586967a37d55b74f8a99486b71a288e042a89ab target=data case=all module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/372602.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.94s
+     Running tests/data.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/372602.bcm11/cargo/debug/build/nerdss-rs/ed7e8c3c44959597/out/data-ed7e8c3c44959597)
+
+running 46 tests
+test combines_exact_compositions_and_handles_empty_frames ... ok
+test center_ids_survive_migration_empty_ranks_and_numeric_step_sorting ... ok
+test combines_rank_rows_without_collapsing_rounded_times ... ok
+test cpp_class_fields_follow_the_last_record_only_on_explicit_round_trip ... ok
+test converted_trajectory_can_change_population_or_be_empty ... ok
+test distributed_edit_lists_reconstruct_ids_through_unsampled_steps ... ok
+test dimer_classes_merge_after_migration_and_an_unsampled_release ... ok
+test eight_series_from_legacy_time_table ... ok
+test inconsistent_or_invalid_count_tables_fail ... ok
+test generated_pair_products_match_histogram ... ok
+test join_rejects_invalid_later_records ... ok
+test join_preserves_rounded_times_and_checks_the_complete_overlap ... ok
+test labeled_compositions_match_whole_complexes_in_one_pass ... ok
+test legacy_xyz_counts_both_ends_of_a_homodimer_and_matches_dense_observations ... ok
+test legacy_xyz_recognizes_only_whole_particle_permutations_after_removal ... ok
+test legacy_xyz_reconciles_each_site_of_a_rigid_particle ... ok
+test joins_native_restart_outputs_without_changing_bytes ... ok
+test legacy_xyz_restart_requires_an_explicit_count_at_the_split ... ok
+test merge_frame_preserves_sites_and_entity_ids_and_renumbers_atoms ... ok
+test legacy_xyz_uses_site_totals_and_retains_raw_rows ... ok
+test merge_independent_rigid_edits_tracks_both_site_counts ... ok
+test merge_mixed_rigid_edits_keeps_fixed_types_between_sparse_samples ... ok
+test merge_rigid_compartment_passages_across_sparse_frames_and_migration ... ok
+test merge_rigid_turnover_from_sparse_cuts_through_empty_and_replacement_steps ... ok
+test merge_several_body_sinks_tracks_the_remaining_fixed_template ... ok
+test merge_spatial_changes_across_sparse_restarted_frames ... ok
+test mpi_wire_diffusion_follows_ids_and_keeps_the_slab_stream_across_a_cut ... ok
+test mpi_wire_paired_slabs_refresh_primary_only_and_keep_transport_roles ... ok
+test mpi_wire_reactions_consume_whole_inputs_once ... ok
+test mpi_wire_receiver_handles_join_split_and_slot_reuse ... ok
+test mpi_wire_receiver_reconciles_partial_dimers_atomically ... ok
+test mpi_wire_resolves_sites_in_message_order ... ok
+test mpi_wire_rigid_motion_turns_unequal_members_and_all_sites_about_the_mass_center ... ok
+test mpi_wire_captures_distinguish_local_and_external_bonds ... ok
+test mpi_wire_routing_keeps_complete_groups_and_rejects_duplicate_producers ... ok
+test observations_allow_negative_rank_contributions_and_signed_restart_rows ... ok
+test multiple_rigid_sources_follow_created_ids_between_samples ... ok
+test observations_before_the_first_sample_keep_the_header_without_inventing_a_row ... ok
+test reject_ambiguous_histogram_fields_before_writing ... ok
+test pdb_conversion_rejects_unreadable_frames_and_ambiguous_names ... ok
+test restart_edit_keeps_bound_labels_contacts_and_reverse_order ... ok
+test restart_edit_selects_only_free_states_and_remaps_both_tables ... FAILED
+test selected_columns_keep_order_across_ranks_and_repeated_times ... ok
+test rigid_frame_and_site_changes_follow_a_migrating_trimer ... ok
+test xyz_rows_can_change_between_frames ... ok
+test selected_pdb_frame_matches_mixed_site_output_except_component_ids ... ok
+
+failures:
+
+---- restart_edit_selects_only_free_states_and_remaps_both_tables stdout ----
+
+thread 'restart_edit_selects_only_free_states_and_remaps_both_tables' (1631316) panicked at rust/tests/data.rs:17:5:
+nerdss-data: incomplete serial record
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    restart_edit_selects_only_free_states_and_remaps_both_tables
+
+test result: FAILED. 45 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+
+error: test failed, to rerun pass `--test data`
+exit=101

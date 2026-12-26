@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+372602	data_edit	capybara	n049	128	select=1:ncpus=4:mem=10gb
+372635	data_back	capybara	n049	128	select=1:ncpus=2:mem=5gb
+372657	data_source	capybara	n049	128	select=1:ncpus=2:mem=5gb
