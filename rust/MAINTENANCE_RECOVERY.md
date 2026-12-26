@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W08、W07、W10 证据已核实
+
+[9wx](reports/9wx/README.md) 的 bd720bf7、[9wy](reports/9wy/README.md) 的 306df8a1 和 [9wz](reports/9wz/README.md) 的 c645685d 已完成 366329、366409、366565。恢复时先执行 `git status --short --branch` 和 `qstat -u fengs`，再按 [剩余工作](REMAINING_WORK.md) 的 W03 对照条件分支、速率顺序与追加。按 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md) 检查已提交状态和远端评论，保留已关闭项的链接。无需重跑这三项或联合诊断 #452。
+
 ## 12 月 25 日 18:58 CST　W14 科学判定
 
 W14 已按 [9ww](reports/9ww/README.md) 得出统计结论，无须重算原始样本。最终候选保留两套判定。W08 针对 9uf 活性逆向原有分叉帧，按 [协议](reports/9wx/protocol.md) 对照只停用逆向的一份副本。作业 366329，驱动 `bd720bf7`。

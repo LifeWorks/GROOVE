@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+366409	reverse_cuts	F	capybara	0	00:25:00	00:00:20	2	Fri Dec 25 19:01:17 2026	Fri Dec 25 19:01:42 2026

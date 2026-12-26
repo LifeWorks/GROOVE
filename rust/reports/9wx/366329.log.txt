@@ -1,0 +1,9 @@
+Testing bd720bf72eeee837bf4f5d7c46d90164ec21fb13
+Driver bd720bf72eeee837bf4f5d7c46d90164ec21fb13
+n049
+Python 3.9.25
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/317103.bcm11/cpp: OK
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366329.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.58s
+{'archived_equal': 828, 'affected_cuts': 150, 'compared': 792, 'index1': 396, 'state_different': 66, 'pose_different': 786, 'labels_different': 66, 'associations_different': 66, 'rng_different': 774, 'index0': 396} {}
+exit=0

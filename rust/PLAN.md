@@ -8,6 +8,12 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+[Reverse event controls](reports/9wy/README.md) and [retained planar and
+dual-anchor measurements](reports/9wz/README.md) conclude W08, W07 and W10.
+Keep all original exits. Continue W03 with the actual declaration table,
+reaction ordering and independent append paths. Continue issue reviews using
+the [ledger](ISSUE_RESOLUTION_AUDIT.md) and retain #101 for the candidate.
+
 Accept the free R implementation under [W14](reports/9ww/README.md)
 using the archived per-seed reconstruction and independent registered
 experiment. Preserve 9fd at 27/28 and 9ff at 21/21. Reconcile both on

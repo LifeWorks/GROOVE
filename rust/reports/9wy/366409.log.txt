@@ -1,0 +1,44 @@
+Testing 306df8a1e3b62213b5a49149c0a465621d060529
+Driver 306df8a1e3b62213b5a49149c0a465621d060529
+n049
+Python 3.9.25
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/366409.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.85s
+original pairs {'identical': 360, 'zero_suffix': 1620, 'accepted': 354, 'suffix': 1566, 'active_state': 1494, 'active_pose': 642, 'active_labels': 1494, 'active_associations': 1494, 'active_rng': 642, 'active_bins': 1494, 'refused': 6}
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 7 particles, output live
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 7 particles, output parked
+1-1-0-on UPUU/2 UUUU/1 UPUU/2 UPUU/2 11111 2.220446049250313e-15 00010 2.8798385182534965 11111 2.220446049250313e-16
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 7 particles, output live
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 7 particles, output parked
+1-1-0-late UPUU/2 UUUU/1 UPUU/2 UPUU/2 11111 1.9984014443252818e-15 00010 2.8798385182534965 11111 2.220446049250313e-16
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 7 particles, output live
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 7 particles, output parked
+1-1-1-on UPUU/2 UUUU/1 UPUU/2 UPUU/2 11111 2.220446049250313e-15 00010 2.8798385182534965 11111 2.220446049250313e-16
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 7 particles, output live
+C++ serial neighbor comparison may omit reachable contacts.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 7 particles, output parked
+1-1-1-late UPUU/2 UUUU/1 UPUU/2 UPUU/2 11111 1.9984014443252818e-15 00010 2.8798385182534965 11111 2.220446049250313e-16
+exit=0

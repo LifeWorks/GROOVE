@@ -177,6 +177,17 @@ decimal reference within 5.26e-16.
 
 ## Differences that affect interpretation
 
+* On the documented reversible two-body state changes, Rust executes the
+  enabled reverse rate and decrements its own observable. The original
+  selector skips the index-zero or single-rate cases. See [the independent
+  return controls](reports/9wx/README.md) and [four resident paths](reports/9wy/README.md).
+* For dual captures Rust imposes both anchor and distance constraints. The
+  spherical reader preserves an eligible measured pose. A legacy unmarked
+  planar span is corrected around its mass center only under the recorded
+  height and attachment conditions. [Full poses and numerical criteria](reports/9wz/README.md)
+  also document the 16 original planar timeouts and independent quadrature.
+  The trajectory comparison for those timeouts uses a diagnostic cache.
+
 - The [complete source and removal schedule](TESTING.md#full-source-and-removal-schedule)
   passed in Rust with a restart at 30,000. The unmodified serial C++
   stopped at update 133 in the overlap loop. A private empty-slot guard

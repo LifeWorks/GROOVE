@@ -1,0 +1,9 @@
+Reviewing c645685df6e6388e3dfd120a89f58238f8a62865
+n049
+Python 3.9.25
+grid [((247.0475, 'calls'), 1980), ((247.0475, 'distinct'), 314), ((247.0475, 'outside'), 4), ((247.0475, 'pass'), 348), ((250000.0, 'absent'), 62), ((250000.0, 'calls'), 1676), ((250000.0, 'distinct'), 290), ((250000.0, 'pass'), 290), ((2500000.0, 'calls'), 64), ((2500000.0, 'distinct'), 2), ((2500000.0, 'pass'), 352)]
+original outside [((247.0475, 165), 2), ((247.0475, 210), 6), ((247.0475, 215), 12), ((247.0475, 290), 8)]
+timeouts 16 diagnostic returns 32 xyz 224
+plane prior gap 0.0010715972466073254 span 1.000000574160165
+reconstructed 5 first differences, 10 poses
+exit=0

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+366409	reverse_cuts	capybara	rust/pbs/reverse_cuts.pbs	REVISION=306df8a1e3b62213b5a49149c0a465621d060529
