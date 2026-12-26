@@ -36,23 +36,38 @@ def channels(line):
     return (header, fields[0], fields[3+n:]), fields[1], fields[3:3+n]
 
 
-def check(old, new, before, after):
+def check(old, new, before, after, record):
     first, tail, previous = native(old)
     last, end, current = native(new)
     assert old[0].split()[:2] == new[0].split()[:2] and old[1:6] == new[1:6] and tail == end
     assert previous[0] == current[0]
     assert len(last) == len(first) + 1
-    extra, = [x for x in last if x not in first]
-    assert [x for x in last if x != extra] == first
+    # The first edit disables the reverse C-B channel. When the
+    # pre-edit schedule is retained it still occupies a channel slot.
+    direction, order, scene, seed = record["case"].split("-")
+    binding_first = order.index("b") < order.index("c")
+    retained = direction == "back"
+    if retained:
+        assert record["stage"] == "now" and previous[1] == "0" and current[1] == "1"
+    extra, = [x for x in last if x.split()[1:3] == ["1", "2"]]
     channel, a, b, distance, weight = extra.split()
-    assert (a, b) == ("1", "2")
+    assert int(channel) == int(binding_first) + int(retained)
+    remaining = [x for x in last if x != extra]
+    assert len(remaining) == len(first)
+    for prior, present in zip(first, remaining):
+        assert retained and scene == "both" and seed == "123"
+        assert prior.split()[1:] == present.split()[1:] == ["0", "1", "2", "1"]
+        assert int(prior.split()[0]) == (0 if binding_first else 1)
+        assert int(present.split()[0]) == (0 if binding_first else 2)
     assert len(before) == len(after)
     changed = [i for i, (x, y) in enumerate(zip(before, after)) if x != y]
     assert len(changed) == 7 and changed[1:] == list(range(changed[1], changed[1]+6))
     line = changed[0]
-    left, _, p = channels(before[line])
+    left, old_writer, p = channels(before[line])
     right, writer, q = channels(after[line])
     assert left == right
+    assert left[1] == old[1].split()[0]
+    assert old_writer == (previous[0] if previous[1] == "1" else old[1].split()[0])
     assert writer == (current[0] if current[1] == "1" else new[1].split()[0])
     assert p == [x.split()[0] for x in first] and q == [x.split()[0] for x in last]
     assert all(before[i] == "0" for i in changed[1:])
@@ -61,14 +76,14 @@ def check(old, new, before, after):
     assert all(len(v) == 2 and v[0] == "1" for v in histories)
     w, survival, r = [float(v[1]) for v in histories[3:]]
     assert 0 < survival <= 1 and w == float(weight) and r == float(distance)
-    return channel, len(first), len(last), current[1], r, w, survival
+    return channel, len(first), len(last), int(bool(first) and first != remaining), current[1], r, w, survival
 
 
 def audit(pbs, dest):
     capture = pbs is not None
     output = io.StringIO()
     writer = csv.writer(output, delimiter="\t", lineterminator="\n")
-    writer.writerow("case shared stage step channel prior current rate_history distance weight survival".split())
+    writer.writerow("case shared stage step channel prior current remapped rate_history distance weight survival".split())
     with ZipFile(dest / "pairs.zip", "x" if capture else "r", ZIP_DEFLATED) as pairs:
         saved = set()
 
@@ -102,7 +117,7 @@ def audit(pbs, dest):
                     for source, record in ((previous, left), (job, right)):
                         value = raw(record[key], root / f"{source}.bcm11" / path / filename)
                         payloads.append(value.decode().splitlines())
-                values = check(*payloads)
+                values = check(*payloads, right)
                 writer.writerow([left[k] for k in ("case", "shared", "stage", "step")] + list(values))
                 changes += 1
             assert changes == count
