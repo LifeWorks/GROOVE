@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+W09 uses the [369914 traces](reports/9aae/README.md) for #512 and #514. Check the actual state and observable independently of the original #126 count defect. Reuse the passing [surface](reports/9aad/README.md) and [two-carrier](reports/9aag/README.md) replays for #509, #511 and #513.
+
 R11c is complete with [25 surface paths](reports/9zy/README.md) across 9zw, 9zx and 9zy and [991 passing tests](reports/9zz/README.md). The [smaller original networks](reports/9aaa/README.md) exposed #509 and #510. [Single rod attachment](reports/9aab/README.md) passed. Check #509 and identify the actual constraints on multiple carrier channels before closing W09. Continue the issue audit at #324.
 
 W06 passed the [original return paths](reports/9zm/README.md), [axial offset](reports/9zn/README.md) and [rank-change checks](reports/9zp/README.md). The three fixes are on rust-rewrite. Next resolve W09 by following the C++ surface dispatch and comparing demonstrated inputs against Rust. Keep unrelated extra model permutations out of the gate.

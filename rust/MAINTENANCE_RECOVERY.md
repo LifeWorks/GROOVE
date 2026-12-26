@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W09 接触转化与多通道
+
+`git log -1 --oneline`，证据截至 `d5feffdf`。`cat rust/reports/9aa{d,e,f,g}/README.md` 复核，9aae 的 reference.zip 是 #512 bulk、#514 globe 的原始对照，保留 #126 对照和 lipid 无完整轨迹的事实。9aag 已结束。用 `rust/pbs/surface_replay.pbs` 逐案验证，Issue 从 #316 继续，先检查台账和最新英文标记。
+
 ## W09 表面簇和显式单杆
 
 `git log -1 --oneline` 后看 `rust/reports/9aac/queue.tsv` 和 `tail -n 24 target/pbs/{369843,369844}.bcm11/job.log`。369843 比较原版 369756 的转换、膜成键和单杆，369844 运行新用例和 coupled 模块。对照 `rust/reports/9aaa/reference.zip`。9zq–9aab 证据已归档，无需重投。R08d 再核实多捕获通道。Issue 台账从 #324 继续，#509 待闭环。

@@ -5,9 +5,9 @@
 <!-- ISSUE-GATES-BEGIN -->
 ## GitHub 交付门槛
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 2 个开放交付门槛，另有 304 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 3 个开放交付门槛，另有 296 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
 
-- W09 [#509](https://github.com/LifeWorks/GROOVE/issues/509)
+- W09 [#512](https://github.com/LifeWorks/GROOVE/issues/512)、 [#514](https://github.com/LifeWorks/GROOVE/issues/514)
 - W15 [#101](https://github.com/LifeWorks/GROOVE/issues/101)
 
 <!-- ISSUE-GATES-END -->
@@ -24,7 +24,7 @@ W05 的 #481 已闭环。[368053](reports/9yb/README.md) 是原版和旧拒绝�
 
 ## W09 表面分派
 
-原版 `check_overlap` 按表面接触和开关调用簇扫掠。#503–#508 在 [369595](reports/9zw/README.md)、[369621](reports/9zx/README.md) 和 [369716](reports/9zy/README.md) 逐一闭环。每种模型检查直接启动、两种原版导入、原生续跑及原版回读。保留 369476、369574、369595 和 369624 失败以及 369522 收集到的原始拒绝。R11c 关闭。#510 [369803](reports/9aab/README.md) 独立杆捕获的每步姿态、占位、计数和续跑通过。R08d 继续核查多通道储库。#509 [369756](reports/9aaa/README.md) 显示原版不需要无关的支架反应和模板。R07d 的必要条件为状态、键、两个观测量、位置、后续随机流及双向续跑，保留原有完整网络与非法角色判定。
+原版 `check_overlap` 按表面接触和开关调用簇扫掠。#503–#508 在 [369595](reports/9zw/README.md)、[369621](reports/9zx/README.md) 和 [369716](reports/9zy/README.md) 逐一闭环。每种模型检查直接启动、两种原版导入、原生续跑及原版回读。保留 369476、369574、369595 和 369624 失败以及 369522 收集到的原始拒绝。R11c 关闭。#510 [369803](reports/9aab/README.md) 独立杆捕获的每步姿态、占位、计数和续跑通过。#513 [370009](reports/9aag/README.md) 两种独立杆共享有限池的五条路径通过。R08d 仅继续核查可溶成键和球面旋转的生效限制。#509、#511 [369863](reports/9aad/README.md) 去支架转换与成键已通过，保留 369843 的读表失败。[369914](reports/9aae/README.md) 的可溶多位点转换 #512 和球面膜脂转换 #514 可在原版执行，需补齐。#126 的原版错误计数须与实际位点单独核对。R07d 的必要条件为状态、键、两个观测量、位置、后续随机流及双向续跑，保留原有完整网络与非法角色判定。
 
 ## 冻结清单
 
