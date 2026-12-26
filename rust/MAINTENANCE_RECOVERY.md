@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 12 月 26 日 01:49　9va 输出验证器修正和 212 项台账
+
+分支 `rust-rewrite`，求解器 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`。先用 `python3 -B rust/tools/round_review.py 9va --ledger --partial` 校对 [主台账](reports/9va/queue.tsv) 与 [重试台账](reports/9va/attempts/queue.tsv)。212 项已提交，后续只补未提交条目，依赖项必须成功。#566 和 #567 的 11 项已跑完，`DRIVER=336c1a864fad4c1cd772c8c5dfc2038fe380d872`，无需重提。保留其他驱动均与求解器同版的约束。GitHub 审计按 [TSV](ISSUE_RESOLUTION_AUDIT.tsv) 中的未决行和实时状态续查，下一批从 #121 降序，另跟踪 #566、#567 的证据归档和回读。
+
 ## 2026-12-26 01:19 CST — 统一候选已启动，Issue 已审 358 项
 
 仅 `rust-rewrite`，先执行 `git log -3 --oneline`、`git status --short --branch`、`git ls-remote origin refs/heads/rust-rewrite` 和 `qstat -u fengs`。候选 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`，登记 `a3a8edb6`，初测和诊断 `f65007b5`。先读 [计划](reports/9va/protocol.md) 与 [测试选择](reports/9va/inventory/selected.tsv)。运行 `python3 -B rust/tools/round_review.py 9va --check`。在未并发提交时使用 `python3 -B rust/tools/pbs_receipts.py rust/reports/9va/queue.tsv --previous rust/reports/9va/receipts.tsv >target/9va-receipts.tsv && mv target/9va-receipts.tsv rust/reports/9va/receipts.tsv`，接着 `python3 -B rust/tools/round_review.py 9va --ledger --partial`。从 plan.tsv 按 test 键排除 queue.tsv 中已有项，替换 `@candidate` 为候选长 SHA，其他 `@` 引用仅可使用对应已成功的本轮作业号加 `.bcm11`。检查 `qstat -Q` 和节点记录后选择可用队列，每次仅提交下一批并写队列、调度及主机表。作业日志用 `-o target/pbs-logs/`。终态与表格均保留，异常按尝试表单独处理。最终核对用 `rust/pbs/regression_round.pbs` 在 PBS 执行。不要重复 9ua 和 373062。查看 [Issue 清单](ISSUE_RESOLUTION_AUDIT.tsv) 和 [剩余验收](REMAINING_WORK.md)，自 #220 向前，跳过已有结论。最新的 GitHub 状态和解决评论须再核实。

@@ -1,21 +1,21 @@
 # GitHub issue resolution audit
 
-**In progress** on `rust-rewrite`. The opening snapshot contained **458 open issues** on 26 December 2026 UTC. The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains one row per original issue and identifies later additions. It currently contains 564 rows. This audit has closed **346** with individual explanations and verified the resulting state on GitHub. The recorded open count is **218**. Reconcile external activity before final delivery.
+**In progress** on `rust-rewrite`. The opening snapshot contained **458 open issues** on 26 December 2026 UTC. The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains one row per original issue and identifies later additions. It currently contains 566 rows. This audit has closed **391** with individual explanations and verified the resulting state on GitHub. The recorded open count is **175**. Reconcile external activity before final delivery.
 
 | Class | Basis | Total | Reviewed | Closed here | Open |
 |---|---|---:|---:|---:|---:|
-| A | Fixed and verified | 193 | 193 | 193 | 0 |
+| A | Fixed and verified | 230 | 230 | 230 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 |
-| D | Confirmed C++ upstream bug | 46 | 46 | 0 | 46 |
-| E | Test infrastructure or validation | 157 | 157 | 153 | 4 |
+| D | Confirmed C++ upstream bug | 49 | 49 | 0 | 49 |
+| E | Test infrastructure or validation | 165 | 165 | 161 | 4 |
 | F | Enhancement or scheduled work | 3 | 1 | 0 | 3 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 |
-| H | Insufficient evidence | 165 | 1 | 0 | 165 |
+| H | Insufficient evidence | 119 | 1 | 0 | 119 |
 
-- 398 individual determinations, 160 awaiting source review, 6 reserved under existing scope decisions. Only the reviewed column represents completed evidence review. H includes unreviewed records provisionally until a decision is supported. No pending row is grounds for closure.
-- 193 verified and fixed implementation issues and 153 verified infrastructure fixes. 398 issues have a confirmed audit label. E retains its own category after closing. Confirmed C++ defects stay open while the C++ problem remains.
-- The review has confirmed 1 open delivery gate. Impact remains undetermined for 160. These totals are provisional. Review the [remaining work](REMAINING_WORK.md), [feature dispositions](FEATURE_PARITY_AUDIT.md) and [release criteria](DEFINITION_OF_DONE.md) together. An issue class and a feature class answer different questions.
+- 446 individual determinations, 114 awaiting source review, 6 reserved under existing scope decisions. Only the reviewed column represents completed evidence review. H includes unreviewed records provisionally until a decision is supported. No pending row is grounds for closure.
+- 230 verified and fixed implementation issues and 161 verified infrastructure fixes. 446 issues have a confirmed audit label. E retains its own category after closing. Confirmed C++ defects stay open while the C++ problem remains.
+- The review has confirmed 1 open delivery gate. Impact remains undetermined for 114. These totals are provisional. Review the [remaining work](REMAINING_WORK.md), [feature dispositions](FEATURE_PARITY_AUDIT.md) and [release criteria](DEFINITION_OF_DONE.md) together. An issue class and a feature class answer different questions.
 - #101 is required development under F and stays open through all five checks. #98 and #102 remain reserved for after delivery. A closed Rust issue does not mean that a change has been released or merged into the default branch.
 
 ## Open delivery gates with reviewed evidence

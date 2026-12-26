@@ -172,17 +172,42 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 373944	domain_output	F	maggard	0	00:25:00	00:01:17	4	Sat Dec 26 01:43:39 2026	Sat Dec 26 01:45:01 2026
 373945	domain_output_events	F	maggard	0	00:25:00	00:01:26	4	Sat Dec 26 01:43:44 2026	Sat Dec 26 01:45:15 2026
 373946	domain_output_snapshots	F	capybara	0	00:25:00	00:01:34	4	Sat Dec 26 01:43:50 2026	Sat Dec 26 01:45:29 2026
-373947	domain_output_sparse	R	craven	-	00:25:00	00:01:17	4	Sat Dec 26 01:43:59 2026	-
-373948	domain_output_rotation	R	capybara	-	00:25:00	00:01:14	4	Sat Dec 26 01:44:04 2026	-
-373949	domain_output_flat	R	craven	-	00:25:00	00:01:14	4	Sat Dec 26 01:44:09 2026	-
-373950	domain_output_combined	R	capybara	-	00:25:00	00:00:49	4	Sat Dec 26 01:44:14 2026	-
-373951	domain_output_axial	R	maggard	-	00:25:00	00:00:50	4	Sat Dec 26 01:44:20 2026	-
-373952	domain_output_axial_bulk	R	craven	-	00:25:00	00:00:58	4	Sat Dec 26 01:44:25 2026	-
-373953	domain_output_sphere	R	capybara	-	00:25:00	00:00:48	4	Sat Dec 26 01:44:30 2026	-
-373954	point_workers_plane	R	craven	-	00:35:00	00:00:46	4	Sat Dec 26 01:44:37 2026	-
-373955	legacy_xyz_mixed	R	zeke	-	00:15:00	00:00:38	2	Sat Dec 26 01:44:42 2026	-
-373956	point_workers_axial	R	craven	-	00:35:00	00:00:35	4	Sat Dec 26 01:44:48 2026	-
-373957	site_switch_rigid_rates	R	zeke	-	00:30:00	00:00:26	2	Sat Dec 26 01:44:54 2026	-
-373958	point_workers_sphere	R	craven	-	00:35:00	00:00:22	4	Sat Dec 26 01:45:00 2026	-
-373960	site_switch_conditional_join	R	maggard	-	00:10:00	00:00:10	2	Sat Dec 26 01:45:06 2026	-
-373961	point_workers_offset	R	craven	-	00:35:00	00:00:11	4	Sat Dec 26 01:45:12 2026	-
+373947	domain_output_sparse	F	craven	0	00:25:00	00:02:23	4	Sat Dec 26 01:43:59 2026	Sat Dec 26 01:46:27 2026
+373948	domain_output_rotation	F	capybara	0	00:25:00	00:02:14	4	Sat Dec 26 01:44:04 2026	Sat Dec 26 01:46:22 2026
+373949	domain_output_flat	F	craven	0	00:25:00	00:02:25	4	Sat Dec 26 01:44:09 2026	Sat Dec 26 01:46:38 2026
+373950	domain_output_combined	F	capybara	0	00:25:00	00:01:31	4	Sat Dec 26 01:44:14 2026	Sat Dec 26 01:45:51 2026
+373951	domain_output_axial	F	maggard	0	00:25:00	00:01:16	4	Sat Dec 26 01:44:20 2026	Sat Dec 26 01:45:41 2026
+373952	domain_output_axial_bulk	F	craven	0	00:25:00	00:01:20	4	Sat Dec 26 01:44:25 2026	Sat Dec 26 01:45:49 2026
+373953	domain_output_sphere	F	capybara	0	00:25:00	00:02:13	4	Sat Dec 26 01:44:30 2026	Sat Dec 26 01:46:47 2026
+373954	point_workers_plane	E	craven	0	00:35:00	00:04:32	4	Sat Dec 26 01:44:37 2026	-
+373955	legacy_xyz_mixed	F	zeke	0	00:15:00	00:01:22	2	Sat Dec 26 01:44:42 2026	Sat Dec 26 01:46:08 2026
+373956	point_workers_axial	R	craven	-	00:35:00	00:03:51	4	Sat Dec 26 01:44:48 2026	-
+373957	site_switch_rigid_rates	F	zeke	0	00:30:00	00:01:14	2	Sat Dec 26 01:44:54 2026	Sat Dec 26 01:46:13 2026
+373958	point_workers_sphere	F	craven	0	00:35:00	00:03:53	4	Sat Dec 26 01:45:00 2026	Sat Dec 26 01:48:58 2026
+373960	site_switch_conditional_join	F	maggard	0	00:10:00	00:00:32	2	Sat Dec 26 01:45:06 2026	Sat Dec 26 01:45:39 2026
+373961	point_workers_offset	F	craven	0	00:35:00	00:03:52	4	Sat Dec 26 01:45:12 2026	Sat Dec 26 01:49:09 2026
+373963	point_workers_rigid_release	F	craven	0	00:30:00	00:02:16	4	Sat Dec 26 01:46:08 2026	Sat Dec 26 01:48:29 2026
+373964	site_switch_join_history	F	maggard	0	00:10:00	00:00:47	2	Sat Dec 26 01:46:15 2026	Sat Dec 26 01:47:07 2026
+373965	point_workers_rigid_edits	R	craven	-	00:30:00	00:02:18	4	Sat Dec 26 01:46:21 2026	-
+373966	site_switch_surface_sequence	F	zeke	0	00:30:00	00:00:55	2	Sat Dec 26 01:46:26 2026	Sat Dec 26 01:47:26 2026
+373968	point_workers_rigid_transfer	F	craven	0	00:30:00	00:02:15	4	Sat Dec 26 01:46:34 2026	Sat Dec 26 01:48:54 2026
+373969	site_switch_surface_exchange	F	capybara	0	00:30:00	00:00:56	2	Sat Dec 26 01:46:42 2026	Sat Dec 26 01:47:43 2026
+373970	point_workers_rigid_transit	R	craven	-	00:30:00	00:01:51	4	Sat Dec 26 01:46:47 2026	-
+373971	site_switch_compartment_transit	F	capybara	0	00:10:00	00:01:36	2	Sat Dec 26 01:46:53 2026	Sat Dec 26 01:48:34 2026
+373972	domain_pair_states	F	capybara	0	00:25:00	00:01:54	4	Sat Dec 26 01:46:59 2026	Sat Dec 26 01:48:57 2026
+373973	site_switch_compartment_states	F	maggard	0	00:10:00	00:00:25	2	Sat Dec 26 01:47:07 2026	Sat Dec 26 01:47:36 2026
+373974	contact_edits_mpi	R	maggard	-	00:45:00	00:01:29	4	Sat Dec 26 01:47:14 2026	-
+373975	site_switch_compartment_switch_control	F	zeke	0	00:10:00	00:00:27	2	Sat Dec 26 01:47:21 2026	Sat Dec 26 01:47:52 2026
+373976	gui_parallel_contacts	R	maggard	-	00:30:00	00:01:39	4	Sat Dec 26 01:47:29 2026	-
+373977	site_switch_point_add_combined	F	zeke	0	00:10:00	00:00:21	2	Sat Dec 26 01:47:40 2026	Sat Dec 26 01:48:06 2026
+373978	gui_parallel_counts	R	capybara	-	00:30:00	00:01:22	4	Sat Dec 26 01:47:47 2026	-
+373979	site_switch_point_add_axial	F	maggard	0	00:10:00	00:00:23	2	Sat Dec 26 01:47:55 2026	Sat Dec 26 01:48:22 2026
+373980	gui_parallel_models	F	capybara	0	00:30:00	00:01:02	4	Sat Dec 26 01:48:01 2026	Sat Dec 26 01:49:07 2026
+373981	site_switch_point_add_axial_bulk	F	zeke	0	00:10:00	00:00:22	2	Sat Dec 26 01:48:07 2026	Sat Dec 26 01:48:33 2026
+373982	gui_parallel_population	R	maggard	-	00:30:00	00:00:55	4	Sat Dec 26 01:48:13 2026	-
+373983	site_switch_point_add_bulk_axial	F	zeke	0	00:10:00	00:00:21	2	Sat Dec 26 01:48:20 2026	Sat Dec 26 01:48:45 2026
+373984	gui_parallel_mixed	R	maggard	-	00:45:00	00:00:40	4	Sat Dec 26 01:48:29 2026	-
+373985	site_switch_compartment_states_middle	F	zeke	0	00:10:00	00:00:23	2	Sat Dec 26 01:48:36 2026	Sat Dec 26 01:49:03 2026
+373986	gui_parallel_dynamic	R	capybara	-	00:30:00	00:00:26	4	Sat Dec 26 01:48:43 2026	-
+373987	site_switch_compartment_states_last	R	zeke	-	00:10:00	00:00:10	2	Sat Dec 26 01:48:49 2026	-
+373988	gui_parallel_coupled	R	maggard	-	00:30:00	00:00:10	4	Sat Dec 26 01:48:59 2026	-
