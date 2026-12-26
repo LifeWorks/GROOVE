@@ -1984,6 +1984,78 @@ fn new_rigid_bindings_on_existing_templates_match_the_initial_declarations() {
     }
 }
 
+fn resident_and_new_copies(joint: bool) {
+    let tmp = competing(false);
+    let (ac, _, _) = split_existing_products(&tmp, false);
+    let input = fs::read_to_string(tmp.input()).unwrap();
+    fs::write(
+        tmp.input(),
+        input.replacen("offRatekb = 0", "offRatekb = 0\n    observeLabel = old", 1),
+    )
+    .unwrap();
+    let d = append_body(&tmp, "D");
+    let new_type = tmp.0.join("copies.add");
+    let partner = tmp.0.join("partner.add");
+    let additions = fs::read_to_string(d).unwrap();
+    let (molecules, reaction) = additions.split_once("start reactions").unwrap();
+    fs::write(&new_type, molecules).unwrap();
+    fs::write(&partner, format!("start reactions{reaction}")).unwrap();
+    let combined = tmp.0.join("combined.add");
+    fs::write(
+        &combined,
+        format!("{molecules}{}", fs::read_to_string(&ac).unwrap()),
+    )
+    .unwrap();
+    let parent = load(&tmp, &[]);
+    let mut sim = Simulation::with_coordinates(&parent, 123, JOIN).unwrap();
+    let start = tmp.0.join("before");
+    sim.run_to_with_cpp(1, &start).unwrap();
+    assert_eq!(sim.links().count(), 1);
+
+    let first = if joint { &combined } else { &new_type };
+    let model = load(&tmp, &[first]);
+    let cut = tmp.0.join("cut");
+    let held = continue_batches(&model, &start, &cut, 1);
+    assert_eq!(held.population(), 6);
+    assert!(held.links().eq(sim.links()));
+    assert!(held.typed_centers().take(3).eq(sim.typed_centers()));
+    assert!(held.particle_ids().map(|p| p.0).eq(0..6));
+    for (_, states) in held.particle_states().skip(3) {
+        assert_eq!(&states[2..], &[0, 1]);
+    }
+
+    let adjust = rate(&tmp, "revised", AC, "1e7", "0");
+    let active = if joint {
+        load(&tmp, &[&combined, &partner, &adjust])
+    } else {
+        load(&tmp, &[&new_type, &ac, &partner, &adjust])
+    };
+    let after = tmp.0.join("after");
+    let direct = continue_batches(&active, &start, &after, 10);
+    let staged = tmp.0.join("staged");
+    let resumed = continue_batches(&active, &cut, &staged, 10);
+    assert!(direct.snapshot() == resumed.snapshot());
+    compare_added_outputs(&after, &staged);
+    // Declaring the resident product before adding the copies preserves
+    // both product order and the placement stream.
+    let ordered = load(&tmp, &[&ac, &new_type, &partner, &adjust]);
+    let control = tmp.0.join("control");
+    let split = continue_batches(&ordered, &start, &control, 10);
+    assert!(direct.particle_ids().eq(split.particle_ids()));
+    assert!(direct.links().eq(split.links()));
+    compare_added_outputs(&after, &control);
+}
+
+#[test]
+fn add_a_template_together_with_a_resident_binding() {
+    resident_and_new_copies(true);
+}
+
+#[test]
+fn add_a_template_before_declaring_its_partner() {
+    resident_and_new_copies(false);
+}
+
 #[test]
 fn existing_rigid_partners_keep_bonds_across_new_products_and_rate_edits() {
     for sphere in [false, true] {
