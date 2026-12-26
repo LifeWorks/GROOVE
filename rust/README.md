@@ -463,8 +463,10 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
 - Free removal `A(a) -> NULL` samples unbound matching sites before creation. A labeled removal can also be selected on release through `coupledRxnLabel` and `kcat`. Its independent rate still applies to free particles.
+- Use `NULL -> A(a)` with a nonnegative `rate` for an independent point source, including a model with binding. A free source runs after dissociation and before contact selection. It places a new particle in the volume without a parent.
+- For a free source or sink, `rate = -1` sets the initial copy number of that type as the free monomer target. A sink removes an excess and a source fills a deficit. A bound copy does not count. A surviving partner released on the same step counts towards a source. Other negative rates are invalid. For an example, see the [point cases](reports/9yw/README.md), [serial returns](reports/9zd/README.md) and [owner changes](reports/9zf/README.md).
 - A free parent can create a point through `A(a) -> A(a) + B(b)`. For an intact pair, use `A(a!*).R(r!*) -> A(a!*).R(r!*) + B(b)`. Both parent expressions must stay identical across the arrow. A matching binding rule must exist. The lower-ID partner is the anchor.
-- Each creation samples a direction uniformly on a sphere with radius `creationRadius` in nm, default 1. Reject outside positions and overlaps of compatible free points. If 1,024 attempts fail the step returns an error and preserves the starting state. A newborn skips motion and further creation until the next step. Free parents skip motion on the birth step. An intact bound parent can still translate.
+- Each parent-dependent creation samples a direction uniformly on a sphere with radius `creationRadius` in nm, default 1. Reject outside positions and overlaps of compatible free points. If 1,024 attempts fail the step returns an error and preserves the starting state. A newborn skips motion and further creation until the next step. Free parents skip motion on the birth step. An intact bound parent can still translate.
 - For these edits, `observeLabel` adds one for a successful birth and
   subtracts one for removal, including a coupled release. The first
   declaration chooses the initial value. A pair rule starts at zero.

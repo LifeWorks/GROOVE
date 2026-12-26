@@ -1,0 +1,3 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+368915	points	F	capybara	1	00:08:00	00:00:22	2	Fri Dec 25 21:11:34 2026	Fri Dec 25 21:12:00 2026
+368916	release	F	craven	0	00:20:00	00:00:30	4	Fri Dec 25 21:11:44 2026	Fri Dec 25 21:12:18 2026

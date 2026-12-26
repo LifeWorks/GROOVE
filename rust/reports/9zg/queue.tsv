@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+369024	ci	craven	rust/pbs/serial_ci.pbs	REVISION=0d840b6412add1be40edc5a7cd120b3a6b07d0d5

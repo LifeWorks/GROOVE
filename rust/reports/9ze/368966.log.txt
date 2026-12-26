@@ -1,0 +1,41 @@
+Testing fd8fa0fd1764263caa6a081988ab2b81c1dd31b4
+Driver fd8fa0fd1764263caa6a081988ab2b81c1dd31b4
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368966.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368966.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.92s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368966.bcm11/source/rust/hybrid)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368966.bcm11/source/rust/rayon)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.31s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368966.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.18s
+ordinary --local-contacts identical restart.rsdat trajectory.xyz copy_numbers_time.dat final_coords.xyz
+ordinary one 83 11 0 0
+ordinary split 23 4 0 0
+ordinary rest 66 7 0 0
+bound --local-contacts identical restart.rsdat trajectory.xyz copy_numbers_time.dat final_coords.xyz
+bound one 31 1 0 0
+bound split 13 1 0 0
+bound rest 21 0 0 0
+independent --resident-motion identical restart.rsdat trajectory.xyz copy_numbers_time.dat final_coords.xyz
+independent one 26 14 14 0
+independent split 13 7 7 0
+independent rest 15 7 7 0
+release --local-contacts identical restart.rsdat trajectory.xyz copy_numbers_time.dat final_coords.xyz
+release one 1 2 0 0
+release one 2 3 1 1
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368966.bcm11/source/rust/pbs/domain_titration.py", line 94, in <module>
+    check(path,out)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368966.bcm11/source/rust/pbs/domain_titration.py", line 68, in check
+    assert len(rows)==2 and not created and release==int(step==2)
+AssertionError
+exit=1

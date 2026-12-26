@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368886	pair	capybara	rust/pbs/parity_focus.pbs	REVISION=b7feb43072baeb1a0b5fd65b1d645efb0f1ee092,FOCUS=turnover,CASE=binding_accepts_a_free_source_and_replenishes_only_unbound_copies,MODULE=1

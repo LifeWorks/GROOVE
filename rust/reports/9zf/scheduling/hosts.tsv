@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+369014	mpi	capybara	n049	128	select=1:ncpus=4:mpiprocs=4:mem=8gb

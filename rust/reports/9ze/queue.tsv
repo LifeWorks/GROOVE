@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+368966	mpi	capybara	rust/pbs/domain_titration.pbs	REVISION=fd8fa0fd1764263caa6a081988ab2b81c1dd31b4

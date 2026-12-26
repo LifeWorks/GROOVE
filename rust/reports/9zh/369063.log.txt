@@ -1,0 +1,35 @@
+Testing 21ff7ab78d83834386633eba109b701adb58a19a target=assembly case=all module=1
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369063.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.69s
+     Running tests/assembly.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369063.bcm11/cargo/debug/build/nerdss-rs/d0ade59e1c8cdc43/out/assembly-d0ade59e1c8cdc43)
+
+running 22 tests
+test both_surviving_site_orders_restart ... ok
+test comparison_neighborhood_is_explicit_and_part_of_restart_identity ... ok
+test depleted_plane_never_overdraws_capacity ... ok
+test disabling_center_checks_preserves_join_displacement_limits ... ok
+test implicit_surface_rejects_corrupt_occupancy_and_pose ... ok
+test cooperative_variants_reject_ambiguity_and_missing_geometry ... ok
+test omitted_loop_cooperation_matches_explicit_unity ... ok
+test multisite_spectators_permutations_and_center_exclusion ... ok
+test reject_ambiguous_conditions_and_invalid_transition_sizes ... ok
+test reject_corrupt_links_pose_and_counts ... ok
+test reject_reactive_center_and_ambiguous_observables ... ok
+test oriented_cli_continuation ... ok
+test rejected_association_has_no_partial_links ... ok
+test sphere_cli_rejects_positions_inside_cube_but_outside_sphere ... ok
+test shared_observable_counts_survive_split_and_release ... ok
+test spherical_assembly_rejects_impossible_spans_and_exterior_sites ... ok
+test spherical_assembly_rejects_a_projected_site_at_the_wall ... ok
+test spherical_checkpoint_consistency_and_invalid_model ... ok
+test surface_model_validates_capacity_orientation_and_coordinates ... ok
+test unmodified_populations_resume ... ignored, original populations on PBS
+test transition_clocks_counts_and_durations_are_checked ... ok
+test unsupported_parameters_and_frames ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+exit=0

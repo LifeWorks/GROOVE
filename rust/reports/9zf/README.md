@@ -1,0 +1,5 @@
+# Release in a spatial population scan
+
+[369014](369014.log.txt) passed the unchanged [MPI comparison](../../pbs/domain_titration.py) at [0d840b64](queue.tsv). The [population scan](../../src/distributed/space/dynamics/population.rs) uses the same keyed [release decision](../../src/distributed/space/dynamics.rs) as motion, including any coupled removal. Only surviving members count towards a free target (#498).
+
+All 16 deterministic comparisons with serial agreed byte for byte. All 12 [distributed segments](domains.tsv) agreed with their single-partition runs, covering 337 particle records including duplicated cuts. A four-rank run stops at step 4 and restarts with two ranks and two workers through step 10. For each case the merged ordered poses, counts, new and removed IDs and release totals match at every applicable step. The full runs produced 11 ordinary births, one bound-deficit birth, 14 independent births with 14 removals, and five releases with no compensating births in the release case. Domain streams are keyed independently of serial GSL.

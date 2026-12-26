@@ -1,0 +1,3 @@
+# Point sources and serial identity
+
+[368886](368886.log.txt) passed the [focused case and module](../../tests/turnover.rs) at [b7feb430](queue.tsv). There were 27 enabled tests and two ignored. Both the replenishing and physical sources produce new A identifiers in a system containing an intact A and R pair. At each of ten cuts both native and RX1 reads succeed. From cuts 1 through 9 the next snapshots are identical to the uninterrupted run. [The reader](../../src/legacy_assembly.rs) now consults the full set of birth modes and still checks the kind and time of each new ID (#495). This validates the return path. Stock draw order is checked separately in [9zd](../9zd/README.md).

@@ -1,0 +1,27 @@
+Testing 722606eaa374067ddf6810320d4194f6d2f879c1 target=turnover case=binding_accepts_a_free_source_and_replenishes_only_unbound_copies module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368855.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.75s
+     Running tests/turnover.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368855.bcm11/cargo/debug/build/nerdss-rs/6437905909a1d9d1/out/turnover-6437905909a1d9d1)
+
+running 1 test
+test binding_accepts_a_free_source_and_replenishes_only_unbound_copies ... FAILED
+
+failures:
+
+---- binding_accepts_a_free_source_and_replenishes_only_unbound_copies stdout ----
+
+thread 'binding_accepts_a_free_source_and_replenishes_only_unbound_copies' (1499779) panicked at rust/tests/turnover.rs:1180:14:
+called `Result::unwrap()` on an `Err` value: "invalid RX1 live ID or release metadata"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    binding_accepts_a_free_source_and_replenishes_only_unbound_copies
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test turnover`
+exit=101

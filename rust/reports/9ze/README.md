@@ -1,0 +1,3 @@
+# Free targets in deterministic and owner-local MPI
+
+[368966](368966.log.txt) at [fd8fa0fd](queue.tsv) passed all four deterministic writer comparisons in [the driver](../../pbs/domain_titration.py). With four ranks, trajectory, final coordinates, counts and native restart bytes matched serial output in every case. In owner-local runs the [first nine segments](domains.tsv) also agreed on all 291 records, counts and events when switching from one rank to four and returning on two. The job exited 1 on the release case. One rank reported a release and an extra birth together on step 2, for three particles instead of two. [9zf](../9zf/README.md) checks #498.

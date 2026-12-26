@@ -1,0 +1,3 @@
+# Serial checks after free creation
+
+[369024](369024.log.txt) stopped at the assembly tests at [0d840b64](queue.tsv). PBS output policy, formatting, Clippy with warnings denied and 175 enabled library tests passed. Ten library tests were ignored. The assembly module had 19 passes, one ignored and two failures, exit 101. Both `reject_ambiguous_conditions_and_invalid_transition_sizes` and `cooperative_variants_reject_ambiguity_and_missing_geometry` require rejection of a distinct conditional rate. The [serial reference comparison](../9xb/README.md) for #460 establishes the rule for those cases. See [the focused follow-up](../9zh/README.md) for #499. The unreached tests and docs are pending here.
