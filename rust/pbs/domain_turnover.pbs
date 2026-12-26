@@ -25,7 +25,7 @@ hostname
 rustc -V
 mpicc --showme:version
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} |tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/{domain_turnover,domain_assemblies,shared_release,site_switch,transfer_site,transfer_population}.py \
+git archive "$driver" rust/pbs/{domain_turnover,domain_assemblies,shared_release,site_switch,transfer_site,transfer_shape,transfer_population}.py \
     rust/tests/fixtures/compartment/transit |tar -xf - -C "$run/source"
 cd "$run/source"
 for crate in mpi hybrid; do

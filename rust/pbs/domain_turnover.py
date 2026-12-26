@@ -1,13 +1,18 @@
 """Compare merged particle identities and free targets over a change of owners."""
 import csv
+import os
 import shutil
+from transfer_shape import prepare
 from domain_assemblies import root, run, merge, digest, table
 from transfer_population import cases, model
 
 
 def check(report, name):
     folder = root / name
-    model(folder, cases[name])
+    if name == "shape":
+        prepare(folder)
+    else:
+        model(folder, cases[name])
     shutil.copyfile(folder / "initial.txt", folder / "coords")
     if name == "target":
         # Isolate a deficit in A and excess in B after entry.
@@ -38,10 +43,15 @@ def check(report, name):
                 live[k] += 1
                 r2 = sum(float(v)**2 for v in fields[3:6])
                 assert (k == 0 and r2 >= 24**2) or (k == 1 and r2 <= 24**2)
-            assert live == list(map(int, row[1:]))
+            expected = live + [live[1]] if name == "shape" else live
+            assert expected == list(map(int, row[1:]))
             changes = []
             for field in ("created_ids", "removed_ids", "transfers"):
-                changes.append(sorted(s for batch in events for s in batch[offset][field].split(",") if s != "-"))
+                if name == "shape" and field != "transfers":
+                    assert all(field not in batch[offset] for batch in events)
+                    changes.append([])
+                else:
+                    changes.append(sorted(s for batch in events for s in batch[offset][field].split(",") if s != "-"))
             created += len(changes[0])
             lost += len(changes[1])
             crossed += len(changes[2])
@@ -59,12 +69,15 @@ def check(report, name):
         report.writerow([name, label, grid, threads, start, end, len(poses), created, lost,
                          crossed, digest(poses), digest(counts)])
         if label == "one":
-            assert created and lost and crossed
+            if name == "shape":
+                assert crossed and not created and not lost
+            else:
+                assert created and lost and crossed
 
 
 if __name__ == "__main__":
     with (root / "combined.tsv").open("w", buffering=1) as sink:
         out = csv.writer(sink, delimiter="\t", lineterminator="\n")
         out.writerow("case segment grid threads first last records created removed crossed poses counts".split())
-        for case in ("rates", "target"):
+        for case in (("shape",) if os.environ.get("SHAPE") == "1" else ("rates", "target")):
             check(out, case)
