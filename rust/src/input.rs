@@ -1590,7 +1590,7 @@ impl Model {
     ) -> Result<Rules> {
         let (mut switches, products): (Vec<_>, Vec<_>) = std::mem::take(rows)
             .into_iter()
-            .partition(|r| !r.expression.contains("<->"));
+            .partition(|r| !r.expression.contains("<->") && !r.is_pair());
         *rows = products;
         for row in &mut switches {
             if let Some(label) = row.fields.get("rxnlabel").cloned() {
@@ -2417,6 +2417,14 @@ impl Model {
     pub(crate) fn state_plane(&self) -> bool {
         self.explicit_network() && !self.templates[0].sites[0].states.is_empty()
     }
+    pub(crate) fn bulk_contact_labels(&self) -> impl Iterator<Item = &str> {
+        self.assembly
+            .iter()
+            .filter(|a| !a.local)
+            .flat_map(|a| &a.products)
+            .filter(|p| p.contact_change.is_some())
+            .filter_map(|p| p.observable.as_deref())
+    }
     /// Only a single conversion with all points initially in state zero
     /// can recover its observable directly from the product population.
     pub(crate) fn tracks_plane_conversions(&self) -> bool {
@@ -2428,7 +2436,7 @@ impl Model {
                     .any(|(n, s)| *n > 0 && s[0] != 0)
                     || a.products
                         .iter()
-                        .filter(|p| p.plane_target.is_some())
+                        .filter(|p| p.contact_change.is_some())
                         .nth(1)
                         .is_some()
             })

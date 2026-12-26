@@ -301,7 +301,9 @@ impl Simulation<'_> {
         d: f64,
         [r, w, probability]: [f64; 3],
     ) -> Option<Encounter> {
-        current.plane_target?;
+        current
+            .contact_change
+            .filter(|_| self.model.state_plane())?;
         let plane = &self.model.templates[0];
         let side = usize::from(current.kinds[0] != 0);
         let point = current.order(self, key)[side];
@@ -1037,12 +1039,36 @@ impl Simulation<'_> {
         })
     }
 
+    fn apply_contact_change(
+        &mut self,
+        ordered: Key,
+        change: crate::site_rules::ContactChange,
+        label: Option<&str>,
+    ) -> Result<()> {
+        let end = ordered[change.side];
+        let slot = self.slot(end.particle);
+        if !self.model.state_plane() || self.model.tracks_plane_conversions() {
+            if let Some(label) = label {
+                crate::simulation::population::apply_delta(&mut self.sites.switches, label, 1)?;
+            }
+        }
+        self.particles[slot].states[end.site] = change.target;
+        Ok(())
+    }
+
     fn bind_sites(&mut self, rule: &Assembly, key: Key, frozen: &mut [bool]) -> Result<()> {
         let product = rule.lookup(self, key).ok_or("unknown association")?;
         let [a, b] = product.order(self, key);
         let (i, j) = (self.slot(a.particle), self.slot(b.particle));
         let left = self.members(i);
         if self.complexes.owner(a.particle) == self.complexes.owner(b.particle) {
+            if let Some(change) = product.contact_change {
+                self.apply_contact_change([a, b], change, product.observable.as_deref())?;
+                for k in left {
+                    frozen[k] = true;
+                }
+                return Ok(());
+            }
             self.complexes = Complexes::build(
                 self.model,
                 &self.particles,
@@ -1189,25 +1215,11 @@ impl Simulation<'_> {
                 }
             }
         }
-        if let Some(target) = product.plane_target {
+        if let Some(change) = product.contact_change {
             // Only the encounter pose survives. The two bodies remain in
             // their original components and no association is counted.
             trial.complexes = self.complexes.clone();
-            let (point, site) = if product.kinds[0] == 0 {
-                (i, a.site)
-            } else {
-                (j, b.site)
-            };
-            trial.particles[point].states[site] = target;
-            if self.model.tracks_plane_conversions() {
-                if let Some(label) = &product.observable {
-                    crate::simulation::population::apply_delta(
-                        &mut trial.sites.switches,
-                        label,
-                        1,
-                    )?;
-                }
-            }
+            trial.apply_contact_change([a, b], change, product.observable.as_deref())?;
             for &slot in left.iter().chain(&right) {
                 frozen[slot] = true;
             }
@@ -1414,7 +1426,7 @@ impl Simulation<'_> {
                     let changed_mobility = (old / d - 1.).abs() >= 1e-10;
                     if r < kernel.cutoff()
                         && (self.sites.prior_rates.is_some()
-                            || product.plane_target.is_some()
+                            || product.contact_change.is_some()
                             || (changed_mobility && (bulk || self.before_capture(key, old))))
                     {
                         let r = r.max(kernel.radius());
@@ -1423,7 +1435,7 @@ impl Simulation<'_> {
                         // Rotating a catalyst can round its lever arm
                         // differently. Do not require the length in the
                         // prior kernel to equal the new length bit-for-bit.
-                        let event = if product.plane_target.is_some() {
+                        let event = if product.contact_change.is_some() {
                             kernel.weighted_selection(r, w)?
                         } else {
                             kernel.weighted(r, w)?
@@ -1440,7 +1452,7 @@ impl Simulation<'_> {
                     .map(|(_, v)| {
                         // For a planar rate change the old event carries
                         // the measured survival of this very encounter.
-                        if product.plane_target.is_some()
+                        if product.contact_change.is_some()
                             || (self.sites.prior_rates.is_some()
                                 && matches!(k, crate::pair::Kernel::Surface(_)))
                         {
@@ -1562,7 +1574,12 @@ impl Simulation<'_> {
                     };
                     trial.bind_sites(rule, proposal, &mut frozen)?;
                     if trial.partner(a) == Some(b)
-                        || (self.model.state_plane() && frozen[x] && frozen[y])
+                        || (frozen[x]
+                            && frozen[y]
+                            && (self.model.state_plane()
+                                || rule
+                                    .lookup(self, key)
+                                    .is_some_and(|p| p.contact_change.is_some())))
                     {
                         cleared[x] = true;
                         cleared[y] = true;
@@ -1617,12 +1634,13 @@ impl Simulation<'_> {
                 })
                 && rule
                     .lookup(&trial, key)
-                    .is_some_and(|p| p.plane_target.is_some() && p.can_bind())
+                    .is_some_and(|p| p.contact_change.is_some() && p.can_bind())
             {
                 return true;
             }
             if bulk {
-                return trial.partner(a).is_none()
+                return rule.lookup(&trial, key).is_some()
+                    && trial.partner(a).is_none()
                     && trial.partner(b).is_none()
                     && (trial.before_join(key, *d)
                         || (trial.complexes.owner(a.particle)
@@ -2113,7 +2131,7 @@ impl Simulation<'_> {
                     .as_ref()
                     .is_some_and(|plane| plane.symmetric_dimer);
             let span = distance(self.position(a), self.position(b));
-            if p.plane_target.is_some()
+            if p.contact_change.is_some()
                 || (closing && span <= 0.)
                 || (!p.can_bind()
                     && !self.model.body_rate_sources().any(|m| {

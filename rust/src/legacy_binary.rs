@@ -8,7 +8,7 @@ pub(super) struct Rate {
 }
 
 pub(super) struct Rule<'a> {
-    pub plane_target: Option<usize>,
+    pub contact_change: Option<crate::site_rules::ContactChange>,
     pub cpp_plane_order: bool,
     // Template, relative site, absolute species.
     pub endpoints: [(usize, usize, usize); 2],
@@ -96,7 +96,7 @@ impl Rule<'_> {
         let changes = &model.rules.changes;
         let forward = n + changes.len();
         let first = model.serial_species_count();
-        let bound = rules.iter().filter(|r| r.plane_target.is_none()).count();
+        let bound = rules.iter().filter(|r| r.contact_change.is_none()).count();
         let edits = model.rules.population_rows.len();
         let transfers = model
             .compartment
@@ -121,7 +121,7 @@ impl Rule<'_> {
             });
             let abs = rel + (product - first) + extra;
             rule.write_record(model, &mut entries[rel], product, (i, rel), false, abs);
-            if rule.plane_target.is_none() {
+            if rule.contact_change.is_none() {
                 rule.write_record(model, &mut reverse, product, (i, rel), true, abs);
                 product += 1;
             }
@@ -201,7 +201,7 @@ impl Rule<'_> {
         absolute: usize,
     ) {
         let rev = product - model.serial_species_count();
-        let converts = self.plane_target.is_some();
+        let converts = self.contact_change.is_some();
         let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
         let coupling = model
             .assembly
@@ -267,19 +267,18 @@ impl Rule<'_> {
         // reactants and both species lists to put the catalyst first.
         // The detailed products keep their declared order (#358).
         let mut reactants = self.endpoints;
-        if self.cpp_plane_order && converts && reactants[0].0 == 0 {
+        let swapped = self.cpp_plane_order && self.contact_change.is_some_and(|c| c.side == 0);
+        if swapped {
             reactants.swap(0, 1);
         }
         for bound in [back, !back] {
-            if let Some(target) = self.plane_target.filter(|_| bound) {
-                let [a, b] = reactants.map(|(kind, site, absolute)| {
-                    if kind == 0 {
-                        model.templates[kind].serial_site_base(model.assembly_offset(kind), site)
-                            + target
-                    } else {
-                        absolute
-                    }
-                });
+            if let Some(change) = self.contact_change.filter(|_| bound) {
+                let mut species = reactants.map(|(_, _, abs)| abs);
+                let (kind, site, _) = self.endpoints[change.side];
+                species[change.side ^ usize::from(swapped)] = model.templates[kind]
+                    .serial_site_base(model.assembly_offset(kind), site)
+                    + change.target;
+                let [a, b] = species;
                 writeln!(out, "2 {a} {b}").unwrap();
             } else if bound {
                 writeln!(out, "1 {product}").unwrap();
@@ -290,14 +289,14 @@ impl Rule<'_> {
         for bound in [back, !back] {
             out.push_str("2\n");
             let details = if bound { self.endpoints } else { reactants };
-            for (kind, rel, absolute) in details {
+            for (side, (kind, rel, absolute)) in details.into_iter().enumerate() {
                 let name = &model.templates[kind].sites[rel].name;
                 let template = &model.templates[kind];
                 let start = template.serial_site_base(model.assembly_offset(kind), rel);
                 let state = self
-                    .plane_target
-                    .filter(|_| bound && kind == 0)
-                    .unwrap_or(absolute - start);
+                    .contact_change
+                    .filter(|c| bound && c.side == side)
+                    .map_or(absolute - start, |c| c.target);
                 let label = template.sites[rel]
                     .states
                     .get(state)

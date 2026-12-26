@@ -58,6 +58,17 @@ def compare(table, case):
            if line.partition("=")[0].strip().lower()=="timestep"]
     assert dt>0
     labels, expected, positions = frames(d/"DATA",0,dt)
+    if case=="bulk":
+        # #126 updates relative counters in the original. Require its
+        # untouched rows and the actual absolute species at every cut.
+        raw=(0,2,1,1,1,1,0,1,1,1,0,0)
+        assert expected[0]==(1,1,1,1,1,1,0,1,1,1,0,0)
+        for step in range(1,11):
+            assert expected[step]==raw
+            assert "6 3 1 1 P 0" in (d/f"RESTARTS/restart{step}.dat").read_text().splitlines()
+        physical={0:expected[0],**{i:(1,1,1,1,1,0,1,1,1,1,0,0) for i in range(1,11)}}
+    else:
+        physical=expected
     start=["-f","model.inp","-s","123","-c","coords"]
     flags=["--serial-neighbors"] if case in ("localized","contest","plane","switch","single","dual","bulk") else []
     passes=[]
@@ -97,18 +108,22 @@ def compare(table, case):
             passes.append(False)
             continue
         found,counts,actual=frames(dest/"DATA" if returning else dest,first,dt,returning)
-        if network and case in ("switch","plane"):
+        if (network and case in ("switch","plane")) or case in ("bulk","globe"):
             ref,observed=observables(d/"DATA",dt,0)
             prefix=None
             if returning:
                 with (d/"cut/observables_time.dat").open() as f:
                     prefix,*cut=csv.reader(f)
                 assert prefix==ref and cut and all(
-                    abs(float(r[0])-dt)<1.e-17 and tuple(map(int,r[1:]))==observed[1] for r in cut)
+                    float(r[0]) in (0.,dt) and tuple(map(int,r[1:]))==observed[round(float(r[0])/dt)] for r in cut)
+                assert abs(float(cut[-1][0])-dt)<1.e-17
             head,values=observables(dest/"DATA" if returning else dest,dt,first,prefix)
             assert ref==head
-            assert all(values[k]==observed[k] for k in values)
-            print("observables",case,tag,len(values),"match")
+            valid=all(values[k]==observed[k] for k in values)
+            if case in ("bulk","globe"):
+                valid &= values.get(first)==observed[first] or returning
+            passes.append(valid)
+            print("observables",case,tag,len(values),"match" if valid else values)
         for step in range(first,11):
             pose="-" if step not in actual else int(actual[step]==positions[step])
             same="-"
@@ -118,11 +133,11 @@ def compare(table, case):
                 right=(dest/path).read_bytes()
                 assert min(len(left),len(right))>=4996
                 same=int(left[:4996]==right[:4996])
-            checks=[int(found==labels),int(counts[step]==expected[step]),pose,same]
+            checks=[int(found==labels),int(counts[step]==physical[step]),pose,same]
             table.writerow([case,tag,code,step,*checks])
             passes.append(0 not in checks)
             if 0 in checks:
-                print(step,checks,counts[step],expected[step])
+                print(step,checks,counts[step],physical[step])
     return all(passes)
 
 
@@ -135,7 +150,7 @@ with (root/"surface.tsv").open("w",buffering=1) as f:
     cases=os.environ.get("CASES","dual" if actions else default).split("+")
     allowed=("switch","plane","single") if network else ("implicit","sphere","localized","contest","plane")
     if actions:
-        allowed=("dual",)
+        allowed=("dual","bulk","globe")
     assert all(c in allowed for c in cases)
     for case in cases:
         report="9aae" if actions else "9aaa" if network else "9zv" if case=="plane" else "9zr"

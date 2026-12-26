@@ -1056,7 +1056,7 @@ impl Simulation<'_> {
                 .assembly
                 .as_ref()
                 .and_then(|r| r.lookup(self, ends))
-                .is_some_and(|p| p.plane_target.is_some());
+                .is_some_and(|p| p.contact_change.is_some());
         if state_change && self.model.serial_neighbors && plane_change::applicable(&groups) {
             plane_change::project(&mut groups, radius, angles, self.model)?;
         } else {

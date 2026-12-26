@@ -159,7 +159,8 @@ impl Model {
             let changes = self
                 .rules
                 .state_observations()
-                .any(|(_, label, _, _)| label == name);
+                .any(|(_, label, _, _)| label == name)
+                || self.bulk_contact_labels().any(|label| label == name);
             let mut edits = self
                 .rules
                 .population_observations()

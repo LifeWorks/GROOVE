@@ -1,41 +1,9 @@
 //! Explicit planar points, rotating adapters and soluble bodies.
 //! Additional catalysts each use one site to switch a free planar point
 //! and the other to bind the same adapter.
+use super::conversion;
 use super::{Assembly, Product, Reaction, Result, Template};
-use crate::reaction::Pattern;
 use std::collections::BTreeMap;
-
-fn conversion(row: &mut Reaction, t: &[Template]) -> Result<usize> {
-    let bad = "expected a single irreversible state change at the free plane site";
-    let (left, right) = row.expression.split_once("->").ok_or(bad)?;
-    let (a, b) = left.split_once('+').ok_or(bad)?;
-    let (c, d) = right.split_once('+').ok_or(bad)?;
-    // Preserve the declared order for angles, normals and serial records.
-    let x = Pattern::parse(a, t)?;
-    let y = Pattern::parse(b, t)?;
-    let (catalyst, before, after, unchanged) = if x.kind == 0 {
-        (y, x, Pattern::parse(c, t)?, b == d)
-    } else {
-        (x, y, Pattern::parse(d, t)?, a == c)
-    };
-    let target = after.state.ok_or(bad)?;
-    if !unchanged
-        || catalyst.kind < 2
-        || before.kind != 0
-        || after.kind != 0
-        || before.state.is_none_or(|s| s == target)
-        || before.site != after.site
-        || !row.fields.contains_key("onrate3dka")
-        || row.fields.insert("offratekb".into(), "0".into()).is_some()
-    {
-        return Err(bad.into());
-    }
-    // Reuse the encounter geometry compiler. A transient encounter never
-    // enters the stored bond graph or the list of bound species.
-    let bound = |s: &str| format!("{}!1)", s.trim_end_matches(')'));
-    row.expression = format!("{left}<->{}.{}", bound(a), bound(b));
-    Ok(target)
-}
 
 pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<Assembly> {
     let [plane, rod, partners @ ..] = t else {
@@ -86,10 +54,10 @@ pub(super) fn compile(rows: Vec<Reaction>, t: &[Template], dt: f64) -> Result<As
     for mut row in rows {
         let line = row.line;
         let switch = stateful && !row.expression.contains("<->");
-        let target = switch.then(|| conversion(&mut row, t)).transpose()?;
+        let target = switch.then(|| conversion(&mut row, t, true)).transpose()?;
         let mut p = Product::compile(row, t, dt, true, &products)
             .map_err(|e| format!("reaction line {line}: {e}"))?;
-        p.plane_target = target;
+        p.contact_change = target;
         // A zero on-rate suspends this reaction. Keep the product
         // position so existing bonds can still dissociate after an edit.
         // Rules with a common catalyst are disjoint when the free
@@ -190,9 +158,8 @@ impl Template {
 
 impl Product {
     fn plane_edge(&self) -> Option<(usize, usize)> {
-        let target = self.plane_target?;
-        let side = usize::from(self.kinds[0] != 0);
-        Some((self.states[side]?, target))
+        let change = self.contact_change?;
+        Some((self.states[change.side]?, change.target))
     }
 }
 
@@ -307,7 +274,7 @@ impl Assembly {
         let mut channels = Vec::new();
         let mut edges = 0;
         for product in &self.products {
-            if product.plane_target.is_some() {
+            if product.contact_change.is_some() {
                 let (start, target) = product
                     .plane_edge()
                     .ok_or("missing plane conversion state")?;

@@ -883,6 +883,7 @@ impl<'a> Simulation<'a> {
         };
         let assembly_counts = version == "NERDSS-RS 44";
         let state_labels = model.rules.changes.iter().any(|c| c.observable.is_some())
+            || model.bulk_contact_labels().next().is_some()
             || (model.tracks_plane_conversions() && !model.initial_switches().is_empty());
         if assembly_counts
             != (model.uses_assembly() && (state_labels || model.rules.observes_population()))

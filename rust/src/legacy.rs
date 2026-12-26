@@ -260,24 +260,7 @@ impl Model {
                 .contact_site(kind, state, &self.serial_state_offsets())
                 .2;
         }
-        let indices: Vec<_> = if self.state_plane() {
-            self.assembly
-                .as_ref()
-                .unwrap()
-                .products
-                .iter()
-                .enumerate()
-                .filter(|(_, p)| {
-                    p.plane_target.is_some()
-                        && (0..2).any(|i| {
-                            p.kinds[i] == kind
-                                && p.sites[i] == site
-                                && p.states[i].unwrap_or(0) == state
-                        })
-                })
-                .map(|(i, _)| i)
-                .collect()
-        } else if let Some(rules) = &self.rules.pair {
+        let mut indices: Vec<_> = if let Some(rules) = &self.rules.pair {
             rules
                 .serial_forwards()
                 .iter()
@@ -294,6 +277,20 @@ impl Model {
                 .map(|(i, _)| self.serial_forward_change(i).1)
                 .collect()
         };
+        if let Some(a) = &self.assembly {
+            for (id, p) in a.products.iter().enumerate() {
+                if p.contact_change.is_some()
+                    && (0..2).any(|i| {
+                        p.kinds[i] == kind
+                            && p.sites[i] == site
+                            && p.states[i].unwrap_or(0) == state
+                    })
+                {
+                    indices.push(self.serial_forward_product(id));
+                }
+            }
+            indices.sort_unstable();
+        }
         let mut row = indices.len().to_string();
         for i in indices {
             write!(row, " {i} -1").unwrap();

@@ -72,7 +72,7 @@ impl Model {
             for p in assembly
                 .products
                 .iter()
-                .filter(|p| p.plane_target.is_none())
+                .filter(|p| p.contact_change.is_none())
             {
                 columns.push((
                     offsets[p.kinds[0]] + p.sites[0],

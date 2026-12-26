@@ -25,12 +25,51 @@ pub(crate) struct Assembly {
     pub separation: f64,
     pub max_move: f64,
 }
+/// A short-lived two-body encounter changes one free interface. Store
+/// the declared side so the reacting species is independent of type order.
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub(crate) struct ContactChange {
+    pub side: usize,
+    pub target: usize,
+}
+
+fn conversion(row: &mut Reaction, t: &[Template], plane: bool) -> Result<ContactChange> {
+    let bad = if plane {
+        "expected a single irreversible state change at the free plane site"
+    } else {
+        "expected one state change and one unchanged catalyst in the contact"
+    };
+    let (left, right) = row.expression.split_once("->").ok_or(bad)?;
+    let (a, b) = left.split_once('+').ok_or(bad)?;
+    let (c, d) = right.split_once('+').ok_or(bad)?;
+    let from = [Pattern::parse(a, t)?, Pattern::parse(b, t)?];
+    let to = [Pattern::parse(c, t)?, Pattern::parse(d, t)?];
+    let side = usize::from(from[0] == to[0]);
+    let (before, after) = (from[side], to[side]);
+    let target = after.state.ok_or(bad)?;
+    if from[1 - side] != to[1 - side]
+        || before.kind != after.kind
+        || before.site != after.site
+        || before.state.is_none_or(|s| s == target)
+        || (plane && (before.kind != 0 || from[1 - side].kind < 2))
+        || !row.fields.contains_key("onrate3dka")
+        || row.fields.insert("offratekb".into(), "0".into()).is_some()
+    {
+        return Err(bad.into());
+    }
+    // Compile the encounter geometry in declaration order. The temporary
+    // product does not enter the stored graph or the bound species list.
+    let bound = |s: &str| format!("{}!1)", s.trim_end_matches(')'));
+    row.expression = format!("{left}<->{}.{}", bound(a), bound(b));
+    Ok(ContactChange { side, target })
+}
+
 #[derive(Debug)]
 pub(crate) struct Product {
     // A merged product keeps the position of its first rule.
     pub(crate) line: usize,
     pub label: String,
-    pub plane_target: Option<usize>,
+    pub contact_change: Option<ContactChange>,
     pub planar: crate::plane::TableCache<std::sync::Arc<crate::plane::Plane>>,
     pub observable: Option<String>,
     pub kinds: [usize; 2],
@@ -513,7 +552,7 @@ impl Product {
             planar: Default::default(),
             observable,
             label: format!("{label1}.{label2}"),
-            plane_target: None,
+            contact_change: None,
             kinds,
             sites,
             states,
@@ -533,6 +572,9 @@ impl Product {
     }
 
     fn merge(&mut self, mut next: Product, reverse: bool, table: RateTable) -> Result<()> {
+        if self.contact_change.is_some() || next.contact_change.is_some() {
+            return Err("overlapping contact conversion and product rules".into());
+        }
         let mut rate = next.rates.pop().unwrap();
         if reverse {
             rate.required.reverse();
@@ -1467,8 +1509,20 @@ impl Assembly {
             } else {
                 None
             };
+            let change = (!row.expression.contains("<->")
+                && row
+                    .expression
+                    .split_once("->")
+                    .is_some_and(|(_, rhs)| rhs.contains('+')))
+            .then(|| conversion(&mut row, templates, false))
+            .transpose()
+            .map_err(|e| format!("reaction line {line}: {e}"))?;
+            if change.is_some() && coupling.is_some() {
+                return Err("a transient contact cannot have a release reaction".into());
+            }
             let mut product = Product::compile(row, templates, dt, false, &products)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
+            product.contact_change = change;
             if let Some((mut change, mut fields)) = coupling {
                 // The same declaration was validated as a free switch.
                 let observable = change.fields.remove("observelabel");

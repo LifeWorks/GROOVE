@@ -65,7 +65,7 @@ impl crate::Model {
             write!(out, ",{}", rule.product)?;
         }
         if let Some(rule) = &self.assembly {
-            for product in rule.products.iter().filter(|p| p.plane_target.is_none()) {
+            for product in rule.products.iter().filter(|p| p.contact_change.is_none()) {
                 write!(out, ",{}", product.label)?;
             }
         }
@@ -292,7 +292,7 @@ impl Simulation<'_> {
                 counts[rule.index(self, [a, b]).expect("validated product")] += 1;
             }
             for (product, n) in rule.products.iter().zip(counts) {
-                if product.plane_target.is_none() {
+                if product.contact_change.is_none() {
                     write!(out, ",{n}")?;
                 }
             }

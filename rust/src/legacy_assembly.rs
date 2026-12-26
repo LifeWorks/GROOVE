@@ -57,7 +57,7 @@ impl Model {
             .iter()
             .flat_map(|a| &a.products)
             .filter(|p| p.line < line)
-            .map(|p| 1 + usize::from(p.plane_target.is_none()))
+            .map(|p| 1 + usize::from(p.contact_change.is_none()))
             .sum::<usize>();
         products
             + self.rules.changes.iter().filter(|s| s.line < line).count()
@@ -127,14 +127,14 @@ impl Model {
         self.assembly.as_ref().map_or(0, |a| {
             a.products
                 .iter()
-                .filter(|p| p.plane_target.is_none())
+                .filter(|p| p.contact_change.is_none())
                 .count()
         })
     }
     pub(crate) fn serial_product(&self, index: usize) -> usize {
         self.assembly.as_ref().unwrap().products[..index]
             .iter()
-            .filter(|p| p.plane_target.is_none())
+            .filter(|p| p.contact_change.is_none())
             .count()
     }
     pub(crate) fn product_for_serial(&self, index: usize) -> Result<usize> {
@@ -144,7 +144,7 @@ impl Model {
             .products
             .iter()
             .enumerate()
-            .filter(|(_, p)| p.plane_target.is_none())
+            .filter(|(_, p)| p.contact_change.is_none())
             .nth(index)
             .map(|(i, _)| i)
             .ok_or("invalid serial product".into())
@@ -192,12 +192,11 @@ impl Model {
         };
         let first = binary::check(Rows(rows.0.clone()), expected);
         if first.is_err()
-            && self.state_plane()
             && self.assembly.as_ref().is_some_and(|assembly| {
                 assembly
                     .products
                     .iter()
-                    .any(|p| p.plane_target.is_some() && p.kinds[0] == 0)
+                    .any(|p| p.contact_change.is_some_and(|c| c.side == 0))
             })
             && binary::check(rows, &self.assembly_records(true)?).is_ok()
         {
@@ -314,14 +313,13 @@ impl Model {
                 return Err("invalid serial coupling label".into());
             }
             if (surface && !indirect && !multi && p.conditional())
-                || (p.plane_target.is_some() && !self.state_plane())
                 || (!network && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
             {
                 return Err(unsupported.into());
             }
             let angles = p.angles;
             rules.push(binary::Rule {
-                plane_target: p.plane_target,
+                contact_change: p.contact_change,
                 cpp_plane_order,
                 // Carrier-first declarations retain the original angles.
                 // Only the internal endpoint indices were swapped.
@@ -811,7 +809,7 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
     let mut edges = Vec::new();
     // The file carries a separate ordered dissociation list per product.
     for (id, product) in products.iter().enumerate() {
-        if product.plane_target.is_some() {
+        if product.contact_change.is_some() {
             continue;
         }
         let [first, second] = product.sites;
@@ -898,13 +896,13 @@ impl Simulation<'_> {
                 // A later bond may reuse a conversion label. Only the
                 // dynamic bond list below contributes to the total.
                 let value = out.entry(name).or_default();
-                if let Some(target) = p.plane_target {
-                    *value = if self.model.tracks_plane_conversions() {
+                if let Some(change) = p.contact_change {
+                    *value = if !self.model.state_plane() || self.model.tracks_plane_conversions() {
                         i128::from(self.sites.switches.get(name).copied().unwrap_or(0))
                     } else {
                         self.particles
                             .iter()
-                            .filter(|p| p.kind == 0 && p.states[0] == target)
+                            .filter(|p| p.kind == 0 && p.states[0] == change.target)
                             .count() as i128
                     };
                 }
@@ -1286,7 +1284,7 @@ fn prior_plane_conversions(
                 for &pair in entries {
                     let rule = rules.lookup(prior, pair)?;
                     let [a, b] = pair.map(|e| prior.position(e));
-                    let matches = rule.plane_target == Some(target)
+                    let matches = rule.contact_change.map(|c| c.target) == Some(target)
                         && rule.can_bind()
                         && (distance(a, b) / rule.radius - 1.).abs() <= 1e-7;
                     converted |= matches;
@@ -1340,7 +1338,7 @@ fn prior_plane_conversions(
     for &key in old.keys() {
         let Some(product) = rules
             .lookup(prior, key)
-            .filter(|p| p.plane_target.is_some() && p.can_bind())
+            .filter(|p| p.contact_change.is_some() && p.can_bind())
         else {
             continue;
         };
@@ -1351,7 +1349,7 @@ fn prior_plane_conversions(
             (a, b)
         };
         let i = prior.slot(point.particle);
-        if changed.get(&i).copied() == product.plane_target
+        if changed.get(&i).copied() == product.contact_change.map(|c| c.target)
             && (distance(prior.position(point), prior.position(catalyst)) / product.radius - 1.)
                 .abs()
                 <= 1e-7
@@ -1474,7 +1472,7 @@ fn recover_contacts(
                     .map(|e| (d, e))
             })
             .ok_or("invalid assembly encounter survival")?;
-        if p.plane_target.is_some() && !p.can_bind() {
+        if p.contact_change.is_some() && !p.can_bind() {
             continue;
         }
         if key.iter().any(|e| {

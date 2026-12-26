@@ -228,7 +228,7 @@ impl crate::Model {
             .as_ref()?
             .products
             .iter()
-            .find_map(|p| Some((p.observable.as_deref()?, p.plane_target?)))?;
+            .find_map(|p| Some((p.observable.as_deref()?, p.contact_change?.target)))?;
         let changed = points
             .filter(|p| p.kind == 0 && p.states[0] == target)
             .count();

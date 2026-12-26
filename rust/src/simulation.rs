@@ -113,7 +113,7 @@ impl Model {
         let mut counts = parent.map(Self::initial_switches).unwrap_or_default();
         if self.tracks_plane_conversions() {
             let products = &self.assembly.as_ref().unwrap().products;
-            for product in products.iter().filter(|p| p.plane_target.is_some()) {
+            for product in products.iter().filter(|p| p.contact_change.is_some()) {
                 if let Some(label) = &product.observable {
                     counts.insert(label.clone(), 0);
                 }
@@ -149,6 +149,9 @@ impl Model {
                     0
                 },
             );
+        }
+        for label in self.bulk_contact_labels() {
+            counts.entry(label.to_owned()).or_default();
         }
         counts
     }
