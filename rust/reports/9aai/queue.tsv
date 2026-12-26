@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+370183	bulk	capybara	rust/pbs/surface_replay.pbs	REVISION=9dc40e9323ff8dc591b4c806de7e568e8c8519d4,SURFACE_SET=actions,CASES=bulk
