@@ -15,7 +15,8 @@ def counts(path):
 
 
 def exercise(name, table):
-    d = root / name
+    folder = "birth" if name == "source" else name
+    d = root / folder
     d.mkdir()
     fixtures = Path("rust/tests/fixtures/rigid")
     for kind in ("A", "B"):
@@ -28,10 +29,10 @@ def exercise(name, table):
     }[name]
     (d / "model.inp").write_text(text.replace("end reactions", "    " + declaration + "\nend reactions"))
     args = ["-f", "model.inp", "-s", "123"]
-    source = os.environ.get("STOCK_JOB")
+    source = os.environ.get("SINK_JOB" if name == "sink" else "STOCK_JOB")
     ref = d
     if source:
-        ref = root.parent / (source + ".bcm11") / name
+        ref = root.parent / (source + ".bcm11") / folder
         for f in d.iterdir():
             assert f.read_bytes() == (ref / f.name).read_bytes()
     else:
