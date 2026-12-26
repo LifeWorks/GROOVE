@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-26 00:56 CST — W13 已关闭，准备统一候选
+
+仅 `rust-rewrite`。`git log -1 --oneline` 查看文档，`git show 562f5f93 --stat` 查看已保存的 W13。`cat rust/reports/9abh/README.md rust/mpi/LEGACY_ENTRY.md` 对应代码 `3ffdd160` 和驱动 `89f258f4`，372833、372863 均终止成功。`cat rust/DEFINITION_OF_DONE.md rust/REMAINING_WORK.md rust/reports/9ua/protocol.md rust/reports/9ta/protocol.md` 开始 W15 和 W16。先登记三组实际性能工作量、优化和计时规则，核对 `rust/reports/9ua/{plan.tsv,references.tsv,config.json}` 和 `rust/tools/round_selections.py`，固定候选和测试清单后启动一次统一验收。此前 W01–W14 和 W17 已闭环。按 `rust/ISSUE_RESOLUTION_AUDIT.tsv` 从 #228 继续未处理项，#101 直至完整证据齐备，#98、#102 仍延后。
+
 ## 2026-12-26 00:44 CST — W12 已关闭，转 W13
 
 分支 `rust-rewrite`。`git log -1 --oneline` 核实最新文档，`git show 60650c27 --stat` 核实 W12 证据。`cat rust/reports/{9abf,9abg}/README.md` 查看四个终止作业。求解器与数据程序 `60898dd8`，独立驱动 `ca8731c2`。`cat rust/REMAINING_WORK.md rust/reports/9ou/README.md` 恢复 W13，先追 `EXEs/nerdss_mpi.cpp`、`src/mpi/prepare.cpp`、`src/io_mpi/write_output.cpp`、`src/parser/parse_input_for_a_restart_simulation.cpp` 和 `rust/mpi/README.md`。#386、#388、#389 按独立原版证据保留。按 `rust/ISSUE_RESOLUTION_AUDIT.tsv` 从 #236 继续剩余审查，勿重复关闭。随后统一 W15、W16 及 #101，保留 #98、#102。

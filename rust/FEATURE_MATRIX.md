@@ -1,5 +1,7 @@
 # GROOVE 功能迁移矩阵
 
+W13 已关闭。见 [MPI 入口、数据和时钟](mpi/LEGACY_ENTRY.md) 以及 [9abh](reports/9abh/README.md)。重放历史 MPI 终点时显式使用 `--mpi-inclusive`。默认串行终点不变。
+
 W12 已关闭。下游历史字段及两个删除入口见 [DOWNSTREAM](DOWNSTREAM.md#serial-checkpoint-fragments)。[9abf](reports/9abf/README.md) 复现旧脚本并核对修正，[9abg](reports/9abg/README.md) 确认完整新档在两种读取器及再次原生续跑的结果。
 
 W11 已关闭。I04、R09 没有结合产物时也可解析整分子创建和移除。[独立刚体](reports/9abd/README.md)、[空种群](reports/9abb/README.md)与[旧档判定](SERIAL_EXCHANGE.md)同时涵盖输入、当前存活数、原始编号及续跑。

@@ -948,6 +948,8 @@ owner, including empty slabs.
 
 ### Original rank restart files
 
+See [the legacy entry point comparison](LEGACY_ENTRY.md) for historical file selection, coordinate handling, active outputs and exact commands. Add `--mpi-inclusive` to run or resume through the original MPI final iteration `nItr`. Without that flag the deterministic MPI program uses the same `nItr - 1` endpoint as serial Rust. Neither option reproduces the original duplicate state trials.
+
 At `8159fc9`, src/io_mpi/write_output.cpp disables periodic rank
 restart output with `if (0)`. EXEs/nerdss_mpi.cpp writes the rank file
 during startup when loading an existing restart. The 320 neighbor messages

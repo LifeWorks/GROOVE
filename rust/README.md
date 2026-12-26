@@ -1,5 +1,7 @@
 # Native NERDSS in Rust
 
+For the original MPI loop's final iteration, pass `--mpi-inclusive` on the initial run and on restart. The default last iteration on every runner is `nItr - 1`. The [MPI entry point guide](mpi/LEGACY_ENTRY.md) explains rank files and the [downstream guide](DOWNSTREAM.md#serial-checkpoint-fragments) covers serial fragment editing.
+
 Start with the [source audit](FEATURE_PARITY_AUDIT.md),
 [release checklist](REMAINING_WORK.md), [feature matrix](FEATURE_MATRIX.md) and
 [checkpoint versions](CHECKPOINT_MATRIX.md) for model coverage and

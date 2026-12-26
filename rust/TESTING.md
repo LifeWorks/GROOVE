@@ -4,6 +4,8 @@ Run commands from the repository root. The default suite needs Rust, the reposit
 
 ## Focused restart checks
 
+[9abg](reports/9abg/README.md) checks current serial fragments with `rust/pbs/restart_fragments.pbs` and the archived executable from 316507. [9abh](reports/9abh/README.md) covers the historical MPI endpoint with `rust/pbs/mpi_entry.pbs`, 348523 and the two rates in the 9ou archive. Set `REVISION` to the tested commit, `DRIVER` to the recorded driver and select a free queue before submission. For the standalone MPI endpoint test use `FOCUS=standalone,MODULE=1,CASE=inclusive_mpi_cut_preserves_the_declared_period_and_default_serial_prefix` with `rust/pbs/parity_focus.pbs`. The [MPI commands](mpi/LEGACY_ENTRY.md) show the paired file names and release scope.
+
 [9wm](reports/9wm/README.md) compares inputless restart and rate editing
 against serial C++ on a shared node. [9wt](reports/9wt/README.md)
 covers the held surface and [9wu](reports/9wu/README.md) inventories
