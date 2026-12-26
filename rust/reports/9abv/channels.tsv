@@ -1,0 +1,9 @@
+case	state	survival	old_count	prior	after	candidate
+box-oneway-1	P	0.4998168157608993	1	1	0,1	0,1
+box-oneway-2	P	0.4998168157608993	1	1	0,1	0,1
+box-oneway-3	U	0.4998168157608993	2	0,1	0,1	0,1
+box-oneway-4	P	0.4998168157608993	1	1	0,1	0,1
+sphere-oneway-1	P	0.4998168157608993	1	1	0,1	0,1
+sphere-oneway-2	P	0.4998168157608993	0	-	0	0
+sphere-oneway-3	U	0.4998168157608993	2	0,1	0,1	0,1
+sphere-oneway-4	U	0.4998168157608993	2	0,1	0,1	0,1

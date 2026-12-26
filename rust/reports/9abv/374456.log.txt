@@ -1,0 +1,11 @@
+Driver 614e782428f8aa55d39bba743be402a2c19a68f0
+n050
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Solver 2061b2aa4f36b7463369f2e790d402d93639dc15
+Solver 5137d8e6e6cf8c5b39b814d1a8773278997cd506
+Solver 7a1c86ea24b90a72f7442249af3c839e76d18c6e
+d5f7a8fa4b18d9743560a6c6628c974b70146b383b6e49a141daad7b3f3761d2  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/374456.bcm11/2061b2aa4f36b7463369f2e790d402d93639dc15/target/debug/nerdss-rs
+ee53f2ffb1bda7467ea91e5d1892759a5e8ffc540b847003e1df0b336687b678  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/374456.bcm11/5137d8e6e6cf8c5b39b814d1a8773278997cd506/target/debug/nerdss-rs
+2a76853f7279381508bcbf6cea76ba7d0df6bf2bc57cb01a840f17079c6c58f1  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/374456.bcm11/7a1c86ea24b90a72f7442249af3c839e76d18c6e/target/debug/nerdss-rs
+5 one-way recoveries and 3 unchanged controls
+exit=0
