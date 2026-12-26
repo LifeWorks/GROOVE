@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+370629	stock	capybara	rust/pbs/input_options.pbs	REVISION=c18fcf66d364f8b93ac965e3502f9fa4fb6adb22,DRIVER=95244e3719d9f961ea757484e94843e3e5e5ee60

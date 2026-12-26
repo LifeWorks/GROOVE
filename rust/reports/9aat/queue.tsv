@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+370799	joins	capybara	rust/pbs/point_limits.pbs	REVISION=c37cbbea9290bbe251b7339b7e4ac4525be56e60,ORIGINAL_JOB=370724

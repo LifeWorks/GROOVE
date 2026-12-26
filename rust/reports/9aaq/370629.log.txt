@@ -1,0 +1,42 @@
+Testing c18fcf66d364f8b93ac965e3502f9fa4fb6adb22 driver 95244e3719d9f961ea757484e94843e3e5e5ee60
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/370629.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/370629.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.04s
+defaults cpp 0 10 10 10 2 2 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+defaults rust 1 - - - - - -
+nerdss-rs: missing timewrite
+
+sphere cpp -11 - - - - - -
+ge Reactant: [iface name: ser, iface index: 1, requires state P, required Free]
+State Change Product: [iface name: ser, iface index: 0, requires state U, required Free]
+Rate(s):
+Rate 0: 10
+label: nonspecified
+*************** BEGIN SIMULATION ****************
+
+sphere rust 1 - - - - - -
+nerdss-rs: missing waterbox
+
+transit cpp 0 1 1 10 1 1 0 0 1 0 0.00000000000000000000 1 24.00000000000000000000 TX1 1.00000000000000000000e+00 5.00000000000000027756e-02 2 x x 1.00000000000000000000e+00 x x 1.00000000000000000000e+00
+transit rust 1 - - - - - -
+nerdss-rs: unsupported fields: compartmentr, compartmentsited, compartmentsiterho
+
+metadata cpp 0 10 10 10 2 2 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+metadata rust 1 - - - - - -
+nerdss-rs: unsupported fields: mass, name, nummoltypes, numtotalcomplex, numtotalspecies
+
+pair cpp 0 1 1 1000000 1 1 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+pair rust 1 - - - - - -
+nerdss-rs: A.mol: unsupported counttransition=true
+
+free cpp 0 10 10 10 2 2 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+free rust 1 - - - - - -
+nerdss-rs: A.mol: unsupported counttransition=true
+
+overlap cpp 0 1 1 1000000 1 1 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+overlap rust 1 - - - - - -
+nerdss-rs: A.mol: unsupported checkoverlap=true
+
+exit=0

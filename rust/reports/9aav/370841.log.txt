@@ -1,0 +1,20 @@
+Testing 4635214b66fd702152cc17db0fae4314bf751d43 target=schedule case=all module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/370841.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.60s
+     Running tests/schedule.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/370841.bcm11/cargo/debug/build/nerdss-rs/fb33aabebf0870ef/out/schedule-fb33aabebf0870ef)
+
+running 7 tests
+test invalid_schedules_and_wrong_model_fail_before_writing ... ok
+test molecules_block_aligns_restart_period_but_does_not_change_table_interval ... ok
+test original_automatic_periods_and_template_recording_follow_the_final_deadline ... ok
+test output_only_override_keeps_original_duration_and_required_model_sections ... ok
+test schedules_around_a_surface_addition_do_not_repeat_placement ... ok
+test canceled_point_join_keeps_both_visits_and_resumes_on_both_formats ... ok
+test successive_pair_extensions_change_only_output_and_deadline ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+exit=0

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+370724	limits	capybara	rust/pbs/point_limits.pbs	REVISION=1b0cb8af13b16e9d8f6c2446b3981a03f4ae8a8b,DRIVER=5b8116512233b58803ed2b5171efbf31bd213bd8

@@ -1,0 +1,23 @@
+Testing c37cbbea9290bbe251b7339b7e4ac4525be56e60 driver c37cbbea9290bbe251b7339b7e4ac4525be56e60
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/370799.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/370799.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.96s
+plain cpp 0 1 0 0 0 0 0 0 0 1 20
+plain cpp 0 10 0 0 0 0 0 0 0 1 20
+plain rust 0 1 0 0 0 0 0 0 0 1 20
+plain rust 0 10 0 0 0 0 0 0 0 1 20
+partner cpp 0 1 0 2 0 0 0 0 0 0 20
+partner cpp 0 10 0 2 0 0 0 0 0 0 20
+partner rust 0 1 0 2 0 0 0 0 0 0 20
+partner rust 0 10 0 2 0 0 0 0 0 0 20
+system cpp 0 1 0 0 2 0 0 0 0 0 20
+system cpp 0 10 0 0 2 0 0 0 0 0 20
+system rust 0 1 0 0 2 0 0 0 0 0 20
+system rust 0 10 0 0 2 0 0 0 0 0 20
+motion cpp 0 1 0 0 0 0 2 0 0 0 20
+motion cpp 0 10 0 0 0 0 2 0 0 0 20
+motion rust 0 1 0 0 0 0 2 0 0 0 20
+motion rust 0 10 0 0 0 0 2 0 0 0 20
+exit=0

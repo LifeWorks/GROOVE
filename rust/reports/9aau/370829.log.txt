@@ -1,0 +1,50 @@
+Testing c37cbbea9290bbe251b7339b7e4ac4525be56e60 driver b612c96d7771a90514cae7c0f86114a34e19edb0
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/370829.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/370829.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.95s
+defaults cpp 0 10 10 10 2 2 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+defaults rust 0 10 10 10 2 2 0 0 1 0 0 0 0
+defaults stock 10,10,10,2,2 10 identical identical identical+repeat identical+repeat identical+repeat
+aligned cpp 0 4 10 8 2 2 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+aligned rust 0 4 10 8 2 2 0 0 1 0 0 0 0
+aligned stock 4,10,8,2,2 10 identical identical identical+repeat identical+repeat identical+repeat
+sphere cpp -11 - - - - - -
+ge Reactant: [iface name: ser, iface index: 1, requires state P, required Free]
+State Change Product: [iface name: ser, iface index: 0, requires state U, required Free]
+Rate(s):
+Rate 0: 10
+label: nonspecified
+*************** BEGIN SIMULATION ****************
+
+sphere rust 0 4 1 8 1 1 0 0 0 1 25.00000000000000000000 0 0
+sphere stock-initial+explicit-Rust 4,1,8,1,1 10 identical identical identical identical identical
+transit cpp 0 1 1 10 1 1 0 0 1 0 0.00000000000000000000 1 24.00000000000000000000 TX1 1.00000000000000000000e+00 5.00000000000000027756e-02 2 x x 1.00000000000000000000e+00 x x 1.00000000000000000000e+00
+transit rust 0 1 1 10 1 1 0 0 1 0 0 1 24 TX1 1.00000000000000000000e0 5.00000000000000027756e-2 2 x x 1.00000000000000000000e0 x x 1.00000000000000000000e0
+transit stock 1,1,10,1,1 10 identical identical identical+repeat identical+repeat identical+repeat
+metadata cpp 0 10 10 10 2 2 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+metadata rust 0 10 10 10 2 2 0 0 1 0 0 0 0
+metadata stock 10,10,10,2,2 10 identical identical identical+repeat identical+repeat identical+repeat
+pair cpp 0 1 1 1000000 1 1 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+pair rust 0 1 1 1000000 1 1 0 0 1 0 0 0 0
+pair stock 1,1,1000000,1,1 10 identical identical identical+repeat identical+repeat identical+repeat
+free cpp 0 10 10 10 2 2 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+free rust 0 10 10 10 2 2 0 0 1 0 0 0 0
+free stock 10,10,10,2,2 10 identical identical identical+repeat identical+repeat identical+repeat
+overlap cpp 0 1 1 1000000 1 1 0 0 1 0 0.00000000000000000000 0 0.00000000000000000000
+overlap rust 0 1 1 1000000 1 1 0 0 1 0 0 0 0
+overlap stock 1,1,1000000,1,1 10 identical identical identical+repeat identical+repeat identical+repeat
+plain stock-joins - 10 identical identical identical+repeat identical+repeat identical+repeat
+plain original-resume - 9 identical identical - - -
+plain export-resume - 9 identical identical - - -
+partner stock-joins - 10 identical identical identical+repeat identical+repeat identical+repeat
+partner original-resume - 9 identical identical - - -
+partner export-resume - 9 identical identical - - -
+system stock-joins - 10 identical identical identical+repeat identical+repeat identical+repeat
+system original-resume - 9 identical identical - - -
+system export-resume - 9 identical identical - - -
+motion stock-joins - 10 identical identical identical+repeat identical+repeat identical+repeat
+motion original-resume - 9 identical identical - - -
+motion export-resume - 9 identical identical - - -
+exit=0

@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+370841	checkpoint	capybara	rust/pbs/parity_focus.pbs	REVISION=4635214b66fd702152cc17db0fae4314bf751d43,FOCUS=schedule
+370842	owners	craven	rust/pbs/parity_focus.pbs	REVISION=4635214b66fd702152cc17db0fae4314bf751d43,FOCUS=space,CASE=point_owner_considers_the_blocker_beside_its_remote_partner
+370865	coverage	capybara	rust/pbs/serial_ci.pbs	REVISION=4635214b66fd702152cc17db0fae4314bf751d43
