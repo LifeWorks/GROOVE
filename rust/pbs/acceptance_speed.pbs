@@ -1,0 +1,53 @@
+#!/bin/bash
+#PBS -N gr-final-speed
+#PBS -l select=1:ncpus=6:mem=14gb
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+export CARGO_PROFILE_RELEASE_OPT_LEVEL=3 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+base=8159fc90acb159941f596a2b47c04492925f24e6
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+echo "Driver $driver"
+echo "C++ $base"
+hostname
+printf 'C++ flags -O3 -std=c++0x\nRust --release opt-level=3\n'
+{
+    uname -a
+    cat "$PBS_NODEFILE"
+    lscpu
+    taskset -pc $$
+    g++ --version
+    gsl-config --version
+    rustc -vV
+    cargo -V
+} > "$run/hardware.txt"
+git archive "$base" Makefile EXEs include src |tar -xf - -C "$run"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} \
+    ':(glob)sample_inputs/VALIDATE_SUITE/**/*.inp' ':(glob)sample_inputs/VALIDATE_SUITE/**/*.mol' |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/acceptance_speed.{pbs,py} |tar -xf - -C "$run/source"
+cd "$run"
+script=source/rust/pbs/acceptance_speed.py
+sha256sum EXEs/nerdss.cpp source/rust/src/output.rs >pristine.sha256
+python3 -B "$script" prepare
+find Makefile EXEs include src source inputs -type f -print0 |sort -z|xargs -0 sha256sum >manifest.sha256
+make -j6 serial CFLAGS=-O3 >cpp-build.log 2>&1 || { tail -20 cpp-build.log; exit 1; }
+cargo build --manifest-path source/Cargo.toml --locked --offline --release --bin nerdss-rs -j4
+sha256sum bin/nerdss cargo/release/nerdss-rs >binaries.sha256
+python3 -Bu "$script" compare
+sha256sum --quiet --check binaries.sha256
+sha256sum --quiet --check manifest.sha256
+trap - EXIT
+echo exit=0

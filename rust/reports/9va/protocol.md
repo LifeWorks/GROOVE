@@ -1,0 +1,12 @@
+# Final acceptance candidate
+
+This is a single milestone run. The solver and default production driver are fixed at the revision containing this registration. Record the full SHA in `config.json`, the inventory ledger, each PBS command and the final report. Keep the branch `rust-rewrite` separate from the default branch.
+
+## Registration before running
+
+* Carry the entire [9ua producer set](../9ua/plan.tsv) into the final plan. Retain 594 producer slots, 944 reference tables and all 26 planned nonzero statuses. Keep the original histories and the prior partial run. No comparison may be replaced with a newly generated baseline.
+* Use one serial and one Rayon inventory to compute the same [21 Cargo selections](../9ua/inventory/selected.tsv) from the actual candidate. Fix selection counts before submitting the producers. These two inventory jobs are separate from producer outcomes.
+* Require the P0–P11 index and [#101](https://github.com/LifeWorks/GROOVE/issues/101) checklist. Include the original 27/28 and independent 21/21 P11 ensembles using the [unchanged decisions](../9ww/README.md). Report actual timing, placement, load balance and communication for P4/P6/P11. Run the same-node [three serial comparisons](../9abi/protocol.md) separately from parallel scaling.
+* Reuse the source audit and historical checks for unchanged paths. Include the two downstream and MPI return drivers [9abg](../9abg/README.md) and [9abh](../9abh/README.md) at the candidate, with the matching original binaries. The complete suite also includes their Cargo tests. Keep these two direct checks apart from the 594 existing producers. Preserve end-to-end package, fresh input, continuation and data consumers. The final report must explicitly identify short smoke tests, blocked inputs, independent references and the known differences.
+* Review failures individually. Keep started attempts, interrupted output and original job IDs. For scheduler or driver errors repeat only the affected slot after diagnosis. For an observed solver problem, open an independent issue after checking the existing queue, correct it, identify the affected scope and validate it against the same fixed criteria. Do not start periodic rounds.
+* Compare against the immutable reference manifests, preserve raw tables, rerun the review from the committed artifacts and account for all differences. Close #101 only after the candidate evidence supports every P7–P11 condition. Issue resolution continues in parallel, including verification that no unresolved Rust delivery blocker remains.
