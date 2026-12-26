@@ -999,6 +999,7 @@ fn compartment_sources_and_losses_continue_across_passages() {
         let mut sim =
             Simulation::with_coordinates(&m, 123, Path::new(BASE).join("initial.txt")).unwrap();
         let dir = tmp.0.join(name);
+        fs::create_dir(&dir).unwrap();
         let mut grew = false;
         let mut switched = false;
         for step in 1..=10 {
