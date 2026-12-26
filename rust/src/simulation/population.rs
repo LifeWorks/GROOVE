@@ -213,7 +213,7 @@ impl Update {
         matches: impl Fn(usize, Pattern) -> bool,
         rng: &mut Rng,
         pattern: Pattern,
-        p: f64,
+        sample: impl FnOnce(&mut Rng, usize) -> usize,
         vacant: &mut Vec<usize>,
         skip: &mut [bool],
     ) {
@@ -221,7 +221,7 @@ impl Update {
             .map(|i| order.get(i).copied().unwrap_or(i))
             .filter(|&slot| !skip[slot] && matches(slot, pattern))
             .collect();
-        let mut n = rng.binomial(pool.len(), p);
+        let mut n = sample(rng, pool.len());
         // The serial sampler retries duplicate draws against the same pool.
         while n != 0 {
             let slot = pool[(pool.len() as f64 * rng.uniform()) as usize];
@@ -309,7 +309,14 @@ impl Update {
                     |i, pat| matches(&particles[i], pat),
                     &mut rng,
                     pattern,
-                    p,
+                    |rng, available| {
+                        let drawn = rng.binomial(available, p);
+                        if row.rate == -1. {
+                            available.saturating_sub(model.templates[pattern.kind].copies)
+                        } else {
+                            drawn
+                        }
+                    },
                     &mut vacant,
                     &mut skip,
                 );
@@ -349,7 +356,26 @@ impl Update {
                     .iter()
                     .filter(|r| r.source_radius.is_some()),
             ) {
-                let n = rng.poisson(mean);
+                let drawn = rng.poisson(mean);
+                let n = if row.rate == -1. {
+                    // Parents can be frozen without being removed. Only
+                    // vacancies reduce the live count before this source.
+                    let any_state = Pattern {
+                        state: None,
+                        ..pattern
+                    };
+                    let initial = particles.iter().filter(|p| matches(p, any_state)).count();
+                    let removed = vacant
+                        .iter()
+                        .filter(|&&i| matches(&particles[i], any_state))
+                        .count();
+                    let added = births.iter().filter(|p| p.kind == pattern.kind).count();
+                    model.templates[pattern.kind]
+                        .copies
+                        .saturating_sub(initial - removed + added)
+                } else {
+                    drawn
+                };
                 count(&row.observable, n as i64);
                 births.try_reserve(n).map_err(|e| e.to_string())?;
                 for _ in 0..n {

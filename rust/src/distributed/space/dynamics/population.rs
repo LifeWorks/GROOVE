@@ -104,6 +104,54 @@ pub(in crate::distributed::space) fn scan<E: Exchange + ?Sized>(
     ))
 }
 
+// Both point and rigid target losses rank eligible IDs independently
+// of the spatial layout. Route only candidates and selected IDs.
+pub(in crate::distributed::space) fn select_excess<E: Exchange + ?Sized>(
+    team: &mut E,
+    seed: u32,
+    step: u64,
+    target: usize,
+    eligible: impl Iterator<Item = u64>,
+) -> Result<BTreeSet<u64>> {
+    use super::super::regions::exchange;
+    let mut retired = BTreeSet::new();
+    // Partition by disjoint intervals of the random key. Each ID
+    // has one decision owner and a tie is broken by its stable ID.
+    let mut requests = Mail::new();
+    for id in eligible {
+        let key = removal_priority(seed, step, id);
+        let owner = ((key as u128 * team.size() as u128) >> 64) as usize;
+        put(requests.entry(owner).or_default(), id);
+    }
+    let mut pool = Vec::new();
+    for (origin, batch) in exchange(team, requests)? {
+        let mut ids = batch.as_slice();
+        while !ids.is_empty() {
+            let id = take(&mut ids)?;
+            pool.push((removal_priority(seed, step, id), id, origin));
+        }
+    }
+    let (prefix, total, _) = scan(team, [pool.len() as u64, 0], false)?;
+    let excess = total.saturating_sub(target as u64);
+    if excess == 0 {
+        return Ok(retired);
+    }
+    pool.sort_unstable();
+    let count = excess.saturating_sub(prefix).min(pool.len() as u64);
+    let mut replies = Mail::new();
+    for (_, id, origin) in pool.into_iter().take(count as usize) {
+        put(replies.entry(origin).or_default(), id);
+    }
+    for (_, batch) in exchange(team, replies)? {
+        let mut ids = batch.as_slice();
+        while !ids.is_empty() {
+            retired.insert(take(&mut ids)?);
+        }
+    }
+
+    Ok(retired)
+}
+
 impl Population {
     pub(super) fn start(m: &Model) -> Option<Self> {
         let r = &m.rules;
@@ -271,7 +319,7 @@ impl Dynamics<'_> {
                         .serial
                         .iter()
                         .filter(|r| r.child.is_none())
-                        .map(|r| &r.observable),
+                        .map(|r| (&r.observable, r.rate == -1.)),
                 )
                 .collect()
         } else {
@@ -283,7 +331,7 @@ impl Dynamics<'_> {
                         .population_rows
                         .iter()
                         .filter(|r| r.source_radius.is_none())
-                        .map(|r| &r.observable),
+                        .map(|r| (&r.observable, r.rate == -1.)),
                 )
                 .collect()
         };
@@ -297,13 +345,31 @@ impl Dynamics<'_> {
             .filter(|r| r.child.is_some())
             .map(|r| &r.observable)
             .collect::<Vec<_>>();
-        'point: for (&id, g) in &self.domain.owned {
-            for (i, &(&(pattern, p), label)) in sinks.iter().enumerate() {
-                if matches(g, pattern) && stream(id, i, 5).uniform() < p {
-                    stage.removed.push(id);
-                    count(&mut observations, label, -1)?;
-                    continue 'point;
-                }
+        let mut retired = BTreeSet::new();
+        for (i, (&(pattern, p), (label, target))) in sinks.into_iter().enumerate() {
+            let eligible = self.domain.owned.iter().filter_map(|(&id, g)| {
+                (!retired.contains(&id) && matches(g, pattern)).then_some(id)
+            });
+            let selected = if target {
+                select_excess(
+                    team,
+                    self.seed,
+                    self.step,
+                    model.templates[pattern.kind].copies,
+                    eligible,
+                )?
+            } else {
+                eligible
+                    .filter(|&id| stream(id, i, 5).uniform() < p)
+                    .collect()
+            };
+            count(&mut observations, label, -(selected.len() as i64))?;
+            retired.extend(selected);
+        }
+        stage.removed.extend(retired.iter().copied());
+        for (&id, g) in &self.domain.owned {
+            if retired.contains(&id) {
+                continue;
             }
             for (i, rule) in edits.births.iter().enumerate() {
                 let eligible = match rule.parent {
@@ -387,7 +453,28 @@ impl Dynamics<'_> {
             .filter(|r| r.source_radius.is_some());
         for (index, (&(pattern, mean), row)) in rules.sources.iter().zip(sources).enumerate() {
             let mut rng = stream(0, index, 7);
-            let n = Rng::poisson_with(mean, || rng.uniform());
+            let n = if row.rate == -1. {
+                let free = self
+                    .domain
+                    .owned
+                    .iter()
+                    .filter(|(id, g)| {
+                        !retired.contains(*id)
+                            && g.members.len() == 1
+                            && g.members[0].kind == pattern.kind
+                    })
+                    .count();
+                let added = children
+                    .iter()
+                    .filter(|(p, _)| p.kind == pattern.kind)
+                    .count();
+                let (_, total, _) = scan(team, [(free + added) as u64, 0], false)?;
+                model.templates[pattern.kind]
+                    .copies
+                    .saturating_sub(total as usize)
+            } else {
+                Rng::poisson_with(mean, || rng.uniform())
+            };
             let first = stage.allocate(n as u64)?;
             for i in (team.rank()..n).step_by(team.size()) {
                 let id = first + i as u64;

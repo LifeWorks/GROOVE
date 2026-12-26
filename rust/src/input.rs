@@ -2147,6 +2147,7 @@ impl Model {
                 if rules.sources.len() != 1 {
                     return Err("expected one source per soluble type".into());
                 }
+                population.target_sources.extend(rules.target_sources);
                 population.sources.extend(rules.sources);
                 population.population_rows.extend(rules.population_rows);
             }

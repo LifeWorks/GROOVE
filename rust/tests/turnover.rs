@@ -1078,3 +1078,71 @@ fn resident_point_products_do_not_reserve_ids_between_template_batches() {
         assert!(end.links().eq(serial.links()));
     }
 }
+
+fn box_population(rows: &str, binding: bool) -> Temp {
+    let tmp = case("parent");
+    let original = fs::read_to_string(tmp.input()).unwrap();
+    let (head, reactions) = original.split_once("start reactions").unwrap();
+    let head = head
+        .replace("1612,1612,1612", "96,96,96")
+        .replace("10 #us", "0.1 #us")
+        .replace("    RNA : 0\n", "")
+        .replace(
+            "end parameters",
+            "    checkPoint = 1\n    RNGwrite = 1\nend parameters",
+        );
+    let pair = if binding {
+        reactions.split_once("    A(a) ->").unwrap().0
+    } else {
+        "\n"
+    };
+    fs::write(
+        tmp.input(),
+        format!("{head}start reactions{pair}{rows}\nend reactions\n"),
+    )
+    .unwrap();
+    tmp
+}
+
+#[test]
+fn free_targets_without_a_wall_count_actual_survivors_before_each_source() {
+    let rows = "A(a) -> NULL\n rate = 1e9\nR(r) -> NULL\n rate = -1\nNULL -> A(a)\n rate = -1\nNULL -> R(r)\n rate = 20";
+    let tmp = box_population(rows, false);
+    let m = Model::load(tmp.input()).unwrap();
+    let mut s =
+        Simulation::with_coordinates(&m, 123, Path::new(BASE).join("bound_parent.txt")).unwrap();
+    let mut surplus = false;
+    for step in 1..=10 {
+        let prior = s.particle_ids().collect::<Vec<_>>();
+        s.step().unwrap();
+        let snap = s.snapshot();
+        let kinds = snap
+            .lines()
+            .skip(3)
+            .take(s.population())
+            .map(|r| r.split_whitespace().nth(1).unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(kinds.iter().filter(|&&k| k == "0").count(), 1);
+        assert!(kinds.contains(&"1"));
+        assert_eq!(s.particle_ids().filter(|id| prior.contains(id)).count(), 1);
+        surplus |= s.population() > 2;
+        let dir = tmp.0.join(format!("cut-{step}"));
+        s.run_to_with_cpp(step, &dir).unwrap();
+        let mut native = Simulation::restore(&m, dir.join("restart.rsdat")).unwrap();
+        let mut paired =
+            Simulation::import_cpp_with_rng(&m, dir.join("restart.dat"), dir.join("rng_state"))
+                .unwrap();
+        if step < 10 {
+            let mut direct = s.clone();
+            direct.step().unwrap();
+            native.step().unwrap();
+            paired.step().unwrap();
+            assert_eq!(direct.snapshot(), native.snapshot());
+            assert_eq!(direct.snapshot(), paired.snapshot());
+        }
+    }
+    assert!(surplus);
+    let original = fs::read_to_string(tmp.input()).unwrap();
+    fs::write(tmp.input(), original.replace("rate = -1", "rate = -2")).unwrap();
+    assert!(Model::load(tmp.input()).is_err());
+}

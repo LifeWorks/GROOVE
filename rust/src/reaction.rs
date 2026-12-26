@@ -357,7 +357,6 @@ impl Rules {
             .ok_or("missing rate")?;
         let rate = crate::input::finite(&value)?;
         let target = rate == -1.
-            && wall.is_some()
             && (left.eq_ignore_ascii_case("NULL") || right.eq_ignore_ascii_case("NULL"));
         if rate < 0. && !target {
             return Err(format!("negative value {value}"));

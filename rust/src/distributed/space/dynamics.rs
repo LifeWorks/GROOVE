@@ -14,7 +14,7 @@ use crate::transitions::Transitions;
 use crate::{math::Rng, pair::Kernel, Model, Simulation};
 use continuation::Rates;
 use population::Population;
-pub(super) use population::{list as id_list, scan as population_scan};
+pub(super) use population::{list as id_list, scan as population_scan, select_excess};
 use std::path::Path;
 use switches::Switches;
 use tracking::Changes;
