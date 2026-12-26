@@ -710,10 +710,22 @@ fn particle(
             return Err("invalid assembly state".into());
         }
         states.push(state);
+        let base = t.serial_site_base(model.assembly_offset(ty), s);
+        // The original transmitter can leave the free site's absolute
+        // species at its base despite writing the product label and local
+        // state correctly (#480). A return trip may restore the initial kind.
+        let legacy_product = iteration > 0
+            && abs == base
+            && state != 0
+            && model
+                .compartment
+                .as_ref()
+                .and_then(|c| c.incoming_state(ty))
+                == Some((s, state));
         if index(local)? != s
             || index(kind)? != ty
             || flag != if is_bound { "1" } else { "0" }
-            || (!is_bound && abs != t.serial_site_base(model.assembly_offset(ty), s) + state)
+            || (!is_bound && abs != base + state && !legacy_product)
         {
             return Err("invalid assembly site record".into());
         }

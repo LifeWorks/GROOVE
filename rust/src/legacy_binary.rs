@@ -165,13 +165,19 @@ impl Rule<'_> {
             // The TX1 extension or legacy paired input supplies omitted fields.
             for (from, k) in transfer.rates.into_iter().enumerate() {
                 writeln!(out, "{} 0\n7 0\n0\n0\n0\n1", base + from).unwrap();
-                for kind in [transfer.kinds[from], transfer.kinds[from ^ 1]] {
+                for side in [from, from ^ 1] {
+                    let kind = transfer.kinds[side];
                     let t = &model.templates[kind];
                     writeln!(out, "{kind} {} {}", t.name, t.sites.len()).unwrap();
                     for (rel, s) in t.sites.iter().enumerate() {
+                        // TransmissionMol stores the base species of each site
+                        // and the required label separately in both directions.
+                        let label = transfer.states[side]
+                            .filter(|_| rel == transfer.site)
+                            .map_or("\0", |state| s.states[state].as_str());
                         writeln!(
                             out,
-                            "{kind}\n{} {} {rel}\n\0 0",
+                            "{kind}\n{} {} {rel}\n{label} 0",
                             s.name,
                             t.serial_site_base(model.assembly_offset(kind), rel)
                         )

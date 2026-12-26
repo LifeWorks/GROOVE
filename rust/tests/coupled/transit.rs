@@ -916,3 +916,72 @@ fn adding_a_binding_at_the_initial_cut_enables_it_on_the_next_step() {
         }
     }
 }
+
+#[test]
+fn passage_matches_the_active_site_and_installs_the_destination_state() {
+    let tmp = model("x 0 0 0");
+    for (name, states) in [("A", "U~P"), ("B", "U~Q~P")] {
+        let file = tmp.0.join(format!("{name}.mol"));
+        fs::write(
+            &file,
+            format!(
+                "{}\nstate = x~{states}\n",
+                fs::read_to_string(&file).unwrap()
+            ),
+        )
+        .unwrap();
+    }
+    let input = fs::read_to_string(tmp.input())
+        .unwrap()
+        .replace("A(x)", "A(x~P)")
+        .replace("B(x)", "B(x~P)");
+    for (initial, first, second) in [("P", [1, 1], [0, 1]), ("U", [0, 1], [0, 1])] {
+        let declared = input.replace(" : 1\n", &format!(" : 1(x~{initial})\n"));
+        fs::write(tmp.input(), declared).unwrap();
+        let m = Model::load(tmp.input()).unwrap();
+        let mut sim =
+            Simulation::with_coordinates(&m, 123, Path::new(BASE).join("initial.txt")).unwrap();
+        let dir = tmp.0.join(initial);
+        sim.run_to_with_cpp(1, &dir).unwrap();
+        assert_eq!(check_sides(&sim), first);
+        let saved = dir.join("restart.dat");
+        let text = fs::read_to_string(&saved).unwrap();
+        assert_eq!(text.matches("\nP 0\n").count(), 4);
+        let sites = text.split_once("#All Molecules and coordinates").unwrap().1;
+        if initial == "P" {
+            // Same name, distinct template-local indices. Both are B in P.
+            assert_eq!(sites.matches("\n4 0 1 2 P 0\n").count(), 2);
+        } else {
+            assert!(sites.contains("\n0 0 0 0 U 0\n"));
+            assert!(sites.contains("\n2 0 1 0 U 0\n"));
+        }
+        let mut native = Simulation::restore(&m, dir.join("restart.rsdat")).unwrap();
+        let rebuilt = Model::from_cpp_restart(&saved, &[] as &[&Path]).unwrap();
+        let mut imported =
+            Simulation::import_cpp_with_rng(&rebuilt, &saved, dir.join("rng_state")).unwrap();
+        for step in 2..=10 {
+            sim.step().unwrap();
+            native.step().unwrap();
+            imported.step().unwrap();
+            let kinds = check_sides(&sim);
+            if step == 2 || initial == "U" {
+                assert_eq!(kinds, second);
+            }
+            assert_eq!(native.snapshot(), sim.snapshot());
+            assert_eq!(check_sides(&imported), kinds);
+            assert_eq!(
+                sim.snapshot().lines().nth(2),
+                imported.snapshot().lines().nth(2)
+            );
+        }
+        for (s, path) in [(&mut sim, "full"), (&mut imported, "archive")] {
+            s.run_to_with_cpp(10, dir.join(path)).unwrap();
+        }
+        for name in ["copy_numbers_time.dat", "final_coords.xyz", "rng_state"] {
+            assert_eq!(
+                fs::read(dir.join("full").join(name)).unwrap(),
+                fs::read(dir.join("archive").join(name)).unwrap()
+            );
+        }
+    }
+}

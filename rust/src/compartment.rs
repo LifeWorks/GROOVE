@@ -32,6 +32,9 @@ pub(crate) struct Transfer {
     // Exterior then interior, independent of molecule declaration order.
     pub(crate) kinds: [usize; 2],
     pub(crate) site: usize,
+    // Each endpoint is both a source condition and a destination state
+    // in the opposite direction. State numbers are template-local.
+    pub(crate) states: [Option<usize>; 2],
     cutoff: f64,
     pub(crate) rates: [f64; 2],
     kernels: [Option<SurfaceKernel3D>; 2],
@@ -128,12 +131,7 @@ impl Boundary {
         let to = endpoint(right)?;
         let kinds = [from.kind, to.kind];
         let [a, b] = kinds.map(|k| &templates[k]);
-        if self.inside[from.kind]
-            || !self.inside[to.kind]
-            || from.site != to.site
-            || from.state.is_some()
-            || to.state.is_some()
-        {
+        if self.inside[from.kind] || !self.inside[to.kind] || from.site != to.site {
             return Err("expected exterior to interior transfer through matching sites".into());
         }
         if a.sites.len() != b.sites.len()
@@ -172,6 +170,7 @@ impl Boundary {
             line: row.line,
             kinds,
             site,
+            states: [from.state, to.state],
             cutoff: contact + 3. * (6. * d * dt).sqrt(),
             rates,
             kernels,
@@ -234,6 +233,12 @@ impl Compartment {
         Some(path.kinds[usize::from(!self.interior(kind))])
     }
 
+    pub(crate) fn incoming_state(&self, kind: usize) -> Option<(usize, usize)> {
+        let path = &self.transfers[self.by_kind[kind]?];
+        let side = usize::from(self.interior(kind));
+        (path.rates[side ^ 1] > 0.).then_some((path.site, path.states[side]?))
+    }
+
     pub fn accepts(&self, kind: usize, center: Vec3) -> bool {
         let r = length(center);
         if self.interior(kind) {
@@ -249,7 +254,12 @@ impl Compartment {
     }
 
     pub(crate) fn site_position(&self, p: &Particle) -> Option<Vec3> {
-        let site = self.transfers[self.by_kind[p.kind]?].site;
+        let path = &self.transfers[self.by_kind[p.kind]?];
+        let site = path.site;
+        let source = usize::from(self.interior(p.kind));
+        if path.states[source].is_some_and(|state| p.states[site] != state) {
+            return None;
+        }
         Some(std::array::from_fn(|j| p.center[j] + p.offsets[site][j]))
     }
 
@@ -327,6 +337,9 @@ impl Simulation<'_> {
         // Transfer creates the destination species. An unqualified
         // destination site starts at the first state of its own template.
         next.states.fill(0);
+        if let Some((site, state)) = c.incoming_state(destination) {
+            next.states[site] = state;
+        }
         next.center = center;
         next.offsets = self.model.templates[next.kind]
             .sites
