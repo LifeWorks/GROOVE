@@ -1,0 +1,55 @@
+#!/bin/bash
+#PBS -N groove-issues
+#PBS -l select=1:ncpus=2:mem=6gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Indexing $rev"
+hostname
+# This index only finds citations. It never infers that a defect is fixed.
+git log --format='%H%x09%ad%x09%s' --date=short 8159fc9.."$rev" > "$run/commits.tsv"
+git grep -nI --threads=2 -E '(#|issues/)[0-9]+' "$rev" -- \
+    ':(glob)rust/*.md' ':(glob)rust/reports/**/README.md' \
+    ':(glob)rust/src/**/*.rs' ':(glob)rust/tests/**/*.rs' ':(glob)rust/mpi/**/*.rs' \
+    ':(glob)rust/pbs/*.py' ':(glob)rust/pbs/*.pbs' \
+    ':(glob)src/**/*.cpp' ':(glob)src/**/*.hpp' ':(glob)EXEs/*.cpp' > "$run/mentions.txt"
+python3 -B - "$run" <<'PY'
+from collections import defaultdict
+from pathlib import Path
+from sys import argv
+import re
+
+directory = Path(argv[1])
+index = defaultdict(set)
+def collect(kind, source, line):
+    for n in set(re.findall(r"(?:#|issues/)([1-9]\d{0,4})\b", line)):
+        if int(n) in (1, 5, 6, 10, 98, 102):
+            continue
+        index[int(n)].add((kind, source))
+for line in (directory / "commits.tsv").read_text().splitlines():
+    oid, _, title = line.split("\t", 2)
+    collect("history", oid, title)
+for record in (directory / "mentions.txt").read_text().splitlines():
+    _, path, num, text = record.split(":", 3)
+    if path.endswith("ISSUE_RESOLUTION_AUDIT.md"):
+        continue
+    kind = "report" if "/reports/" in path else "doc" if path.endswith(".md") else "source"
+    collect(kind, f"{path}:{num}", text)
+with (directory / "candidates.tsv").open("w") as f:
+    print("issue", "kind", "reference", sep="\t", file=f)
+    for n, links in sorted(index.items()):
+        for kind, ref in sorted(links):
+            print(n, kind, ref, sep="\t", file=f)
+PY
+cd "$run"
+wc -l commits.tsv mentions.txt candidates.tsv
+sha256sum commits.tsv mentions.txt candidates.tsv
