@@ -1292,10 +1292,13 @@ impl Model {
                         .reactions
                         .iter()
                         .any(|r| r.fields.contains_key("sigma")));
+            let surface_addition = model.state_plane() || model.rod_assembly();
             let new_resident_rules = !extra.reactions.is_empty()
-                && (point_addition || model.editable_bulk_assembly())
+                && (point_addition || model.editable_bulk_assembly() || surface_addition)
                 && extra.reactions.iter().all(|r| {
-                    (if model.rules.pair.is_some() {
+                    (if surface_addition {
+                        r.is_pair()
+                    } else if model.rules.pair.is_some() {
                         r.is_pair() || r.is_free_change()
                     } else {
                         r.expression.contains("<->") || rigid_switch(r)
@@ -1679,12 +1682,6 @@ impl Model {
                 base.size,
                 false,
             )?;
-            if assembly.products[prior.products.len()..]
-                .iter()
-                .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
-            {
-                return Err("added reactions must involve a new catalyst".into());
-            }
             let n = base.n;
             let mut model = Self::extended(
                 base,
@@ -1776,7 +1773,7 @@ impl Model {
             .map(interval)
             .transpose()?
             .unwrap_or(base.n);
-        if extra.molecules.is_empty() || extra.reactions.len() < 2 {
+        if !extra.molecules.is_empty() && extra.reactions.len() < 2 {
             return Err("expected new rod types with attachments and soluble partners".into());
         }
         let batch = extra.molecules.len() > 1;
@@ -1808,7 +1805,8 @@ impl Model {
             bytes.extend_from_slice(template.as_bytes());
             templates.push(new);
         }
-        let prior = reactions.len();
+        // An independent soluble pair on two existing tips needs no
+        // new rod. The full graph still validates each attachment.
         reactions.extend(extra.reactions);
         let assembly = crate::site_rules::Assembly::localization(
             reactions.clone(),
@@ -1817,12 +1815,6 @@ impl Model {
             base.size,
             base.sphere_radius().is_some(),
         )?;
-        if assembly.products[prior..]
-            .iter()
-            .any(|p| p.kinds.iter().all(|&k| k < base.templates.len()))
-        {
-            return Err("added reactions must involve a new rod type".into());
-        }
         let model = Self::extended(
             base,
             n,

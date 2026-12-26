@@ -588,6 +588,14 @@ impl<'a> Simulation<'a> {
         let parent = self.model;
         let writer = parent.fingerprint;
         self.model = model;
+        // A second conversion can be attached to the original catalyst.
+        // Carry the first label from the converted population into its
+        // own counter before initializing any newly introduced labels.
+        if model.tracks_plane_conversions() {
+            if let Some((label, count)) = parent.plane_observation(self.particles.iter()) {
+                self.sites.switches.insert(label.to_owned(), count);
+            }
+        }
         // An addition can introduce the first observed transition without
         // placing a single body. Preserve the existing signed subtotals.
         if model.assembly.is_some() {
@@ -615,11 +623,6 @@ impl<'a> Simulation<'a> {
                 self.validate_sites(rule)?;
                 return Ok(self);
             }
-        }
-        // On the first catalyst addition, credit all existing terminal
-        // points to the original label before initializing any new labels.
-        if let Some((label, count)) = parent.plane_observation(self.particles.iter()) {
-            self.sites.switches.insert(label.to_owned(), count);
         }
         if parent.bulk_population() && first < model.templates.len() {
             self.sites.batch_starts.push(self.next_id);

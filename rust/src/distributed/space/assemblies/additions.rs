@@ -90,6 +90,16 @@ impl<'a> Assemblies<'a> {
     // new templates. Each shard stores a contribution to the global
     // total. Apply a label's initial value once and retain older counts.
     pub(super) fn install_child(&mut self, child: &'a Model) {
+        // Only the first transition to separate observation counters
+        // needs the per-owner contribution from the old product state.
+        if child.tracks_plane_conversions() {
+            if let Some((label, count)) = self
+                .model
+                .plane_observation(self.local.iter().flat_map(|part| &part.particles))
+            {
+                self.switches.insert(label.to_owned(), count);
+            }
+        }
         self.model = child;
         for (label, value) in child.initial_switches() {
             self.switches
@@ -113,14 +123,6 @@ impl<'a> Assemblies<'a> {
         // rate. Keep the original writer until after the first step.
         if !child.extends_body_rates() && self.history_model.fingerprint == self.model.fingerprint {
             self.history_model = child;
-        }
-        // The current owners partition the original converted points.
-        // Future additions retain the counters on the committing ranks.
-        if let Some((label, count)) = self
-            .model
-            .plane_observation(self.local.iter().flat_map(|part| &part.particles))
-        {
-            self.switches.insert(label.to_owned(), count);
         }
         self.install_child(child);
         for mut entry in Transitions::new(child, 0).0.into_iter().skip(first_kind) {
