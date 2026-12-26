@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N gr-point-mem
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:18:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev driver $driver"
+hostname
+ref="$PWD/target/pbs/316507.bcm11"
+grep -qx 'exit=0' "$ref/job.log"
+grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
+cp "$ref/cpp" "$run/cpp"
+sha256sum "$run/cpp"
+git archive "$rev" rust/reports/9zr/reference.zip |tar -xf - -C "$run/source"
+cd "$run"
+python3 -B - <<'PY'
+from zipfile import ZipFile
+with ZipFile("source/rust/reports/9zr/reference.zip") as z:
+    for name in ("coords", "model.inp", "A.mol", "R.mol"):
+        z.extract("plane/"+name)
+PY
+cd plane
+sha256sum coords model.inp *.mol
+time timeout 900 "$run/cpp" -f model.inp -s 123 -c coords >cpp.log 2>&1
+cat DATA/copy_numbers_time.dat
+test -s RESTARTS/rng_state10
+trap - EXIT
+echo "exit=0"
