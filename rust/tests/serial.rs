@@ -1561,3 +1561,49 @@ fn independent_whole_body_state_filters_use_every_site() {
     }
     assert!(produced);
 }
+
+#[test]
+fn unmarked_body_ids_use_possible_edits_and_reject_hidden_replacements() {
+    for (source, rate, known) in [
+        ("B(z)", "0", true),
+        ("A(y,x)", "0.4", true),
+        ("B(z)", "-1", false),
+    ] {
+        let tmp = Temp::new();
+        for file in ["A.mol", "B.mol", "short.inp"] {
+            fs::copy(
+                Path::new("tests/fixtures/rigid").join(file),
+                tmp.0.join(file),
+            )
+            .unwrap();
+        }
+        tmp.replace("short.inp","end reactions",&format!("    B(z) -> NULL\n    rate=1e9\n    NULL -> {source}\n    rate={rate}\nend reactions"));
+        let model = Model::load(tmp.input()).unwrap();
+        let mut direct = Simulation::new(&model, 123).unwrap();
+        let out = tmp.0.join("out");
+        direct.run_to_with_cpp(1, &out).unwrap();
+        let text = out.join("restart.dat");
+        let rng = out.join("rng_state");
+        let tagged = Simulation::import_cpp_with_rng(&model, &text, &rng).unwrap();
+        assert!(tagged.particle_ids().eq(direct.particle_ids()));
+        let saved = fs::read_to_string(&text).unwrap();
+        let (geometry, rest) = saved.split_once(" RX1 ").unwrap();
+        let (ids, following) = rest.split_once('\n').unwrap();
+        let bare = out.join("bare.dat");
+        fs::write(&bare, format!("{geometry}\n{following}")).unwrap();
+        let recovered = Simulation::import_cpp_with_rng(&model, &bare, &rng);
+        if known {
+            let mut sim = recovered.unwrap();
+            assert!(sim.particle_ids().eq(direct.particle_ids()));
+            let returned = out.join("returned");
+            sim.run_to_with_cpp(1, &returned).unwrap();
+            let next = fs::read_to_string(returned.join("restart.dat")).unwrap();
+            assert_eq!(
+                next.split_once(" RX1 ").unwrap().1.lines().next().unwrap(),
+                ids
+            );
+        } else {
+            assert!(recovered.err().unwrap().contains("requires RX1"));
+        }
+    }
+}
