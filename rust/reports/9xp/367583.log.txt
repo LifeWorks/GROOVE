@@ -1,0 +1,27 @@
+Testing 915a874553f63bbc21e08031809c1ac3999cad92 target=rigid_rates case=append_a_condition_to_an_existing_product_at_a_competing_join module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367583.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 53.24s
+     Running tests/rigid_rates.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/367583.bcm11/cargo/debug/build/nerdss-rs/691a77178e4d1fb7/out/rigid_rates-691a77178e4d1fb7)
+
+running 1 test
+test append_a_condition_to_an_existing_product_at_a_competing_join ... FAILED
+
+failures:
+
+---- append_a_condition_to_an_existing_product_at_a_competing_join stdout ----
+
+thread 'append_a_condition_to_an_existing_product_at_a_competing_join' (1465207) panicked at rust/tests/rigid_rates.rs:21:10:
+called `Result::unwrap()` on an `Err` value: "line 2: expected the original reaction expression"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    append_a_condition_to_an_existing_product_at_a_competing_join
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered outerror: test failed, to rerun pass `--test rigid_rates`
+; finished in 2.58s
+
+exit=101

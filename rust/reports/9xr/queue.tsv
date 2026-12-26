@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+367652	serial	capybara	rust/pbs/condition_append.pbs	REVISION=d2b2f9525af21376968137d832c6fd08d382d868,DRIVER=50b8982318dc8d11fbedb2a99a3e3b148132d77d

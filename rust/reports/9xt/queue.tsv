@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+367691	rank	maggard	rust/pbs/domain_condition.pbs	REVISION=d2b2f9525af21376968137d832c6fd08d382d868,DRIVER=cd75ee61dfd62de65e3efc84c383b87422905b20

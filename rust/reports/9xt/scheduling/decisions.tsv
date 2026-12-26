@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+367691	rank	maggard	1	zeke	1	192	192	0	0	prior-start-failures
+367691	rank	maggard	1	maggard	4	762	768	0	1	resource-match
+367691	rank	maggard	1	capybara	4	508	512	0	1	resource-match
+367691	rank	maggard	1	craven	3	320	384	0	1	resource-match
+367691	rank	maggard	1	kevlishvili	0	0	96	6	11	insufficient

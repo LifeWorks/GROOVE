@@ -576,7 +576,7 @@ cp "$d/cycle.inp" "$work/"
 cmp "$work/full/restart.rsdat" "$work/second/restart.rsdat"
 ```
 
-For a bulk assembly, a listed auxiliary site must be free unless it carries `!*`, in which case it must be occupied. An omitted site can be in either state. Write the same site list in the product and add `!1` to just the active site. The first declaration defines the product geometry. A later conditional variant of the same active pair may supply only rates and inherit the geometry, observation label and loop settings. This includes [two-site bulk partners](reports/9kv/README.md) in either order. Repeat any catalytic rate and coupled action on each branch. Population sampling uses the first off rate. Later rates must match it within 1% and an initial zero requires an exact match. Duplicate conditions and overlaps with incompatible association rates or loop probabilities are rejected. Interchangeable endpoints are tested in both orders.
+For a bulk assembly, a listed auxiliary site must be free unless it carries `!*`, in which case it must be occupied. An omitted site can be in either state. Write the same site list in the product and add `!1` to just the active site. The first declaration defines the product geometry. A later conditional variant of the same active pair may supply only rates and inherit the geometry, observation label and loop settings. This includes [two-site bulk partners](reports/9kv/README.md) in either order. Repeat any catalytic rate and coupled action on each branch. Population sampling uses the first off rate. Later rates must match it within 1% and an initial zero requires an exact match. [Selection](reports/9xb/README.md) favors the matching row with the most auxiliary sites. The first row wins a tie. Identical conditions are rejected. Interchangeable endpoints are tested in both orders.
 
 ```bash
 target/debug/nerdss-rs -f sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms.inp --check
@@ -1274,10 +1274,13 @@ A stateless parent may have ongoing particle births and removals. Keep these cha
 In a box or sphere you can add a new binding product between
 **two existing templates** during a fixed or changing population. Use a separate
 `-a` file with just a reactions block. Include geometry and both rates
-on the first declaration of each product. Further conditions in the
-same file can reuse that geometry. A new product first reacts on the
-next physical step. Keep existing products and their conditions fixed.
-To change their rates use a separate [rate edit](#change-soluble-rigid-body-rates-on-restart).
+on the first declaration of each product. A [new condition](reports/9xr/README.md)
+may reuse that geometry in the same file or in a later addition.
+The new condition takes effect on the next step. Existing products keep
+their original IDs. A [pending encounter](reports/9xt/README.md) retains
+the probabilities used to calculate it, including when new copies arrive
+in the same batch. To replace an existing rate use a separate
+[rate edit](#change-soluble-rigid-body-rates-on-restart).
 The [trimer tests](reports/9uv/README.md) include both orders of two
 additions. The [contact tests](reports/9ux/README.md) follow the new
 bond through release and reactivation.
