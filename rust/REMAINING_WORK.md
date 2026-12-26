@@ -5,7 +5,7 @@
 <!-- ISSUE-GATES-BEGIN -->
 ## GitHub 交付门槛
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 1 个开放交付门槛，另有 114 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md) 的首批清单为 458 项。当前已核实 1 个开放交付门槛，另有 80 项待核实影响。按下列工作包跟踪，不重复计算工程量。所有关闭操作需有对应证据和远端回读。
 
 - W15 [#101](https://github.com/LifeWorks/GROOVE/issues/101)
 
