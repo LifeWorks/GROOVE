@@ -1089,7 +1089,7 @@ impl Simulation<'_> {
         // reflection h = 2*s - offset - jitter, so the upper endpoint
         // of the admissible h interval is achieved at s = (h+offset)/2.
         // Intersect this interval with the original geometry checks.
-        let parked = |source: &Model| {
+        let parked = |source: &crate::Model| {
             let Some(&z) = source.archive_anchors.get(&(p.id.0, site)) else {
                 return false;
             };
