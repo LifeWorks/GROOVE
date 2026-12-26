@@ -128,7 +128,7 @@ def acceptance(d):
 def main(pbs, out):
     d, jobs = check_files(pbs, out)
     acceptance(d)
-    args = [sys.executable, "-B", str(BASE/"9cv/exchange.py"), "--report", str(out)]
+    args = [sys.executable, "-B", str(BASE/"9cv/exchange.py"), "--report", str(out), "--candidate-traffic"]
     if pbs:
         subprocess.run([*args, "--capture", str(pbs)], check=True)
     subprocess.run(args, check=True)

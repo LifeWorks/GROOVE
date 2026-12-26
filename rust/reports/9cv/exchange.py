@@ -10,6 +10,7 @@ if not __debug__:
 parser = ArgumentParser()
 parser.add_argument("pbs", nargs="?", type=Path)
 parser.add_argument("--capture", action="store_true")
+parser.add_argument("--candidate-traffic", action="store_true", help="add the pinned 9va #396 comparison")
 parser.add_argument("--report", type=Path, help="a later regression with a pinned queue.tsv")
 args = parser.parse_args()
 reports = Path(__file__).resolve().parent.parent
@@ -38,6 +39,9 @@ def verify_steps(job, case, rank, summary, total, group):
         assert len(stream) == int(summary["steps"])
         for k in ("communication_ns", "step_ns"):
             assert sum(int(s[k]) for s in stream) == int(target[k])
+        if args.candidate_traffic:
+            for k in ("rounds", "messages", "bytes", "flags"):
+                assert sum(int(s[k]) for s in stream) == int(total[k])
         path = job / (name+"-logs") / "1" / f"rank.{rank}" / "stderr"
         actual = [line.split()[1:] for line in path.read_text().splitlines()
                   if line.startswith("collective_profile ")]
@@ -81,6 +85,12 @@ if args.report:
     revision, = {dict(v.split("=", 1) for v in r["variables"].split(","))["REVISION"]
                  for r in entries}
     assert re.fullmatch("[0-9a-f]{40}", revision)
+if args.candidate_traffic:
+    import sys
+    sys.path.insert(0, str(reports / "9aca"))
+    from traffic_history import reconcile
+    assert args.report
+    prior = reconcile(reports, rows, prior, traffic, revision, ids["shards"])
 if args.pbs:
     job = args.pbs / (ids["shards"] + ".bcm11")
     neighbors = args.pbs / (ids["neighbors"] + ".bcm11")
