@@ -260,11 +260,15 @@ impl Model {
                 && !(multi
                     || indirect
                     || bulk
+                    || self.fixed_two_site_bulk()
                     || explicit
                     || implicit_rods
                     || self.rotating_sphere()))
             || self.templates.iter().enumerate().any(|(k, t)| {
-                (t.copies == 0 && !transmission && !self.bulk_population())
+                (t.copies == 0
+                    && !transmission
+                    && !self.bulk_population()
+                    && !self.fixed_bulk_assembly())
                     || t.planar
                         != if rods {
                             t.sites.len() == 1
@@ -312,9 +316,7 @@ impl Model {
             {
                 return Err("invalid serial coupling label".into());
             }
-            if (surface && !indirect && !multi && p.conditional())
-                || (!network && p.kinds[0] == p.kinds[1] && p.sites[0] == p.sites[1])
-            {
+            if surface && !indirect && !multi && p.conditional() {
                 return Err(unsupported.into());
             }
             let angles = p.angles;

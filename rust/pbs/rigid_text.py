@@ -15,8 +15,13 @@ def prepare(label):
     shutil.copy(template, d)
     shutil.copy(fixture.with_suffix(".txt"), d / "coords")
     inp = fixture.read_text().replace("checkPoint = 1", "checkPoint = 1\n    RNGwrite = 1")
-    if label == "symmetric":
+    if label in ("symmetric", "contact"):
         inp = inp.replace("A(q", "A(c")
+        if label == "contact":
+            # The original c-to-q coordinates never bind two c sites.
+            # Translate only the second center to just outside sigma.
+            path = d/"coords"
+            path.write_text(path.read_text().replace("-1.363   1.496   0.791", " 0.730   0.000   0.000"))
     elif label == "cluster":
         inp = inp.replace("end parameters", "clusterOverlapCheck = true\nend parameters")
     elif label == "vacant":
@@ -40,7 +45,7 @@ def exercise(label, table):
     d = prepare(label)
     args = ["-f", "model.inp", "-s", "123", "-c", "coords"]
     source = os.environ.get("STOCK_JOB")
-    if source:
+    if source and label != "contact":
         base = root.parent / (source+".bcm11") / label
         for f in d.iterdir():
             assert f.read_bytes() == (base/f.name).read_bytes()
@@ -91,11 +96,16 @@ def exercise(label, table):
             shutil.copy(rng, back/"rng_state")
             status = run(back, "cpp", [cpp, "-r", "restart.dat","-s","123"])
             record(back/"DATA", "back", status, k)
+    if label == "contact":
+        assert any(row[-1] == "1" for row in rows)
     return not native and not failed and all(passes)
 
 
 with (root/"rigid.tsv").open("w") as out:
     table = csv.writer(out, delimiter="\t", lineterminator="\n")
     table.writerow(["case", "path", "cut", "exit", "header", "counts", "pose", "streams"])
-    results = [exercise(case, table) for case in ("symmetric", "cluster", "vacant")]
+    cases = ["symmetric", "cluster", "vacant"]
+    if os.environ.get("CONTACT") == "1":
+        cases.append("contact")
+    results = [exercise(case, table) for case in cases]
 assert all(results), results

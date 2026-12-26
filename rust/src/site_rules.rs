@@ -316,9 +316,6 @@ impl Product {
         if symmetric && states[0] != states[1] {
             return Err("identical binding sites require matching active states".into());
         }
-        if symmetric && !wide && !local {
-            return Err("expected complementary site indices".into());
-        }
         let inactive_plane = local
             && templates.len() == 3
             && templates[0].implicit
