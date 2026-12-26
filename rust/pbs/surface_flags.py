@@ -114,6 +114,48 @@ def exercise(name, table):
     return all(checks)
 
 
+def declarations():
+    prev = root.parent / (os.environ["VERIFY_JOB"] + ".bcm11")
+    ref = root.parent / (os.environ["STOCK_JOB"] + ".bcm11")
+    assert "exit=0" in (prev / "job.log").read_text().splitlines()
+    with (root / "declarations.tsv").open("w", buffering=1) as out:
+        table = csv.writer(out, delimiter="\t", lineterminator="\n")
+        table.writerow(["case", "header", "control", "changed", "exit", "diagnostic"])
+        for name in ("many", "slab", "transit", "vacant"):
+            d = setup(name)
+            previous = prev / name
+            for f in d.iterdir():
+                assert f.read_bytes() == (previous / f.name).read_bytes()
+            header = (ref / name / "DATA/copy_numbers_time.dat").read_bytes().splitlines()[0]
+            for mode in ("native", "export", "stock", "tagged"):
+                assert (previous / mode / "copy_numbers_time.dat").read_bytes().splitlines()[0] == header
+            src = previous / "export/RESTARTS"
+            text = (src / "restart1.dat").read_bytes()
+            before, after = {
+                "many": (b"numComplexs = 2", b"numComplexs = 1"),
+                "slab": (b"clusterOverlapCheck = 1", b"clusterOverlapCheck = 0"),
+                "transit": (b"clusterOverlapCheck = 1", b"clusterOverlapCheck = 0"),
+                "vacant": (b"#MolTemplates\n3 1 1 0", b"#MolTemplates\n3 1 1 1"),
+            }[name]
+            assert text.count(before) == 1
+            path = d / "original.dat"
+            for mode in ("control", "altered"):
+                path.write_bytes(text if mode == "control" else text.replace(before, after))
+                rc = run(d, mode, [rust, "-f", "model.inp", "--serial-neighbors",
+                                   "--import-cpp", path, "--cpp-rng", src / "rng_state1",
+                                   "--export-cpp", "--until", "1", "--out", mode])
+                if mode == "control":
+                    assert rc == 0
+                else:
+                    reason = (d / "altered.log").read_text().splitlines()[-1]
+                    table.writerow([name, 1, 0, before.split()[0].decode(), rc, reason])
+                    assert rc == 1 and reason.startswith("nerdss-rs: ")
+
+
+if os.environ.get("VERIFY_JOB"):
+    declarations()
+    raise SystemExit(0)
+
 with (root / "flags.tsv").open("w", buffering=1) as out:
     table = csv.writer(out, delimiter="\t", lineterminator="\n")
     table.writerow(["case", "mode", "exit", "counts", "pose", "rng"])
