@@ -268,3 +268,88 @@ fn compartment_without_a_tx1_record_identifies_the_required_input() {
     assert!(String::from_utf8_lossy(&result.stderr).contains("Supply -f and --import-cpp"));
     assert!(!dir.0.join("absent").exists());
 }
+
+#[test]
+fn point_population_edits_share_the_archive_with_contact_and_release_rules() {
+    let fixture = Path::new("tests/fixtures/gui/state");
+    for (name, edit, rate, seed, cut) in [
+        ("coupled", "NULL -> B(s~P)", 5, 123, 9),
+        ("convert", "A(s) -> NULL", 1_000_000, 3, 1),
+    ] {
+        let input = Temp::new();
+        for f in ["A.mol", "B.mol"] {
+            fs::copy(fixture.join(f), input.0.join(f)).unwrap();
+        }
+        let mut text = fs::read_to_string(fixture.join(format!("{name}.inp")))
+            .unwrap()
+            .replace("A : 12", "A : 1")
+            .replace("B : 4", "B : 1")
+            .replace(
+                "start reactions",
+                &format!(
+                    "start reactions\n    {edit}\n    rate = {rate}\n    observeLabel = edit\n"
+                ),
+            );
+        if name == "convert" {
+            text = text.replace(
+                "end reactions",
+                "    observeLabel = switched\nend reactions",
+            );
+        }
+        fs::write(input.input(), text).unwrap();
+        let model = Model::load(input.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut direct =
+            Simulation::with_coordinates(&model, seed, fixture.join("contact.txt")).unwrap();
+        let dir = Temp::new();
+        let initial = input.0.join("cut");
+        direct.run_to_with_cpp(cut, &initial).unwrap();
+        for f in ["restart.dat", "rng_state"] {
+            fs::copy(initial.join(f), dir.0.join(f)).unwrap();
+        }
+        let serial = dir.0.join("restart.dat");
+        let rng = dir.0.join("rng_state");
+        let saved = fs::read_to_string(&serial).unwrap();
+        assert!(saved.contains(" RX1 "));
+        let recovered = Simulation::import_cpp_with_rng(&model, &serial, &rng).unwrap();
+        assert_eq!(recovered.snapshot(), direct.snapshot());
+        let expected = dir.0.join("expected");
+        direct.run_to_with_cpp(10, &expected).unwrap();
+        run(
+            &dir,
+            &[
+                "-r",
+                "restart.dat",
+                "--serial-neighbors",
+                "--out",
+                "direct",
+                "--export-cpp",
+            ],
+        );
+        same(&dir, "expected", "direct");
+        for file in ["observables_time.dat", "transition_matrix_time.dat"] {
+            assert_eq!(
+                fs::read(expected.join(file)).unwrap(),
+                fs::read(dir.0.join("direct").join(file)).unwrap()
+            );
+        }
+        if name == "coupled" {
+            assert_eq!(recovered.population(), 3);
+            let incorrect = saved.replace("2 0 1 1 P 0\n", "1 0 1 1 P 0\n");
+            assert_ne!(saved, incorrect);
+            // A current tagged writer must always encode the state-specific index.
+            fs::write(&serial, &incorrect).unwrap();
+            assert!(Simulation::import_cpp_with_rng(&model, &serial, &rng).is_err());
+            let (before, after) = incorrect.split_once(" RX1 ").unwrap();
+            fs::write(
+                &serial,
+                format!("{before}\n{}", after.split_once('\n').unwrap().1),
+            )
+            .unwrap();
+            let stock = Simulation::import_cpp_with_rng(&model, &serial, &rng).unwrap();
+            assert_eq!(stock.snapshot(), recovered.snapshot());
+        }
+    }
+}
