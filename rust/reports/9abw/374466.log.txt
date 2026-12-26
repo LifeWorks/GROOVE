@@ -1,0 +1,20 @@
+Probe 8775a14fc731f066d4e55c339ca3e5d13a115835
+Solver 492160ad9ab6338730ddf15579a64c9ccc2841e7
+n045
+mpicxx: Open MPI 4.1.8 (Language: C++)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374466.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.77s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374466.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374466.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.44s
+box-catalystbefore-4 fresh [11, 1, 0, 0, 0, 0, 3]
+box-catalystbefore-4 stock-native [10, 0, 0, 0, 0, 0, 3]
+box-catalystbefore-4 original [7, 1, 0, 0, 0, 0, 3]
+box-catalystbefore-4 both [7, 1, 0, 0, 0, 0, 3]
+box-catalystbefore-4 back [7, 1, 0, 0, 0, 0, 3]
+box-catalystafter-4 fresh [11, 1, 0, 0, 0, 0, 3]
+box-catalystafter-4 stock-native [10, 0, 0, 0, 0, 0, 3]
+box-catalystafter-4 original [7, 1, 0, 0, 0, 0, 3]
+box-catalystafter-4 both [7, 1, 0, 0, 0, 0, 3]
+box-catalystafter-4 back [7, 1, 0, 0, 0, 0, 3]
+exit=0

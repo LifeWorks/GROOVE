@@ -1,0 +1,14 @@
+Review 9445fdd9f2374001c754533f15d47fe9e0251c91
+n049
+Python 3.9.25
+one 72 changed pairs out of 432
+zero 48 changed pairs out of 432
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374468.bcm11/source/rust/reports/9aby/check.py", line 118, in <module>
+    (dest / "history.tsv").write_text(audit(Path(sys.argv[1]), dest))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374468.bcm11/source/rust/reports/9aby/check.py", line 105, in audit
+    values = check(*payloads)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/374468.bcm11/source/rust/reports/9aby/check.py", line 45, in check
+    extra, = [x for x in last if x not in first]
+ValueError: too many values to unpack (expected 1)
+exit=1

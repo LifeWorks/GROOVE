@@ -1,0 +1,66 @@
+Review a865a82739c5250102e41e2bb89db091fb94e55e 9va replay
+n049
+Python 3.9.25
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.274s
+
+OK
+......
+----------------------------------------------------------------------
+Ran 6 tests in 0.001s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.007s
+
+OK
+7a1c86ea24b90a72f7442249af3c839e76d18c6e 594 planned jobs
+21 test counts verified from candidate test names
+Delta archive 17102060 bytes
+tmpaeq3ia6i 2123 files, 1691 unique, 944 tables, 194178196 table bytes, 32031558 archive bytes
+Review 373939 surface_workers ['workers.tsv'] tests 0 0
+Review 373941 surface_workers_frames ['workers.tsv'] tests 0 0
+Review 373943 gui_reactions_forms ['frames.tsv'] tests 0 0
+Review 373944 domain_output ['output.tsv'] tests 0 0
+Review 373945 domain_output_events ['output.tsv'] tests 0 0
+Review 373946 domain_output_snapshots ['output.tsv', 'snapshots.tsv'] tests 0 0
+Review 373947 domain_output_sparse ['output.tsv', 'snapshots.tsv'] tests 0 0
+Review 373948 domain_output_rotation ['output.tsv', 'snapshots.tsv'] tests 0 0
+Review 373949 domain_output_flat ['output.tsv', 'snapshots.tsv'] tests 0 0
+Review 373950 domain_output_combined ['output.tsv', 'snapshots.tsv'] tests 0 0
+Review 373951 domain_output_axial ['output.tsv', 'snapshots.tsv'] tests 0 0
+Review 373952 domain_output_axial_bulk ['output.tsv', 'snapshots.tsv'] tests 0 0
+Review 373953 domain_output_sphere ['output.tsv', 'snapshots.tsv'] tests 0 0
+Review 373954 point_workers_plane ['workers.tsv'] tests 0 0
+Review 373956 point_workers_axial ['workers.tsv'] tests 0 0
+Review 373958 point_workers_sphere ['workers.tsv'] tests 0 0
+Review 373961 point_workers_offset ['workers.tsv'] tests 0 0
+Review 374012 point_workers_population_box ['workers.tsv'] tests 0 0
+Review 374014 point_workers_population_sphere ['workers.tsv'] tests 0 0
+Review 374020 point_workers_rigid_rates_catalytic_point ['rate_workers.tsv'] tests 0 0
+Review 374036 9hx_shared_box ['workers.tsv'] tests 0 -
+Review 374038 9hx_shared_sphere ['workers.tsv'] tests 0 -
+Review 374048 9ia_box ['workers.tsv'] tests 0 -
+Review 374050 9ia_sphere ['workers.tsv'] tests 0 -
+Review 374212 gui_exchange_forms ['exchange.tsv'] tests 0 0
+Review 374250 9oy_workers ['rank_workers.tsv'] tests 0 0
+Review 374312 9sx_catalyst ['catalyst.tsv'] tests 0 0
+Review 374316 9tf_catalyst ['catalyst.tsv'] tests 0 0
+Review 374421 9rs_changes ['exchange.tsv'] tests 0 0
+Review 374423 9ry_shared ['exchange.tsv'] tests 0 0
+Review 374425 9sf_after ['edits.tsv'] tests 0 0
+Review 374440 9ug_one ['stages.tsv'] tests 0 0
+Review 374442 9ug_zero ['stages.tsv'] tests 0 0
+Review 374444 9ug_back ['stages.tsv'] tests 0 0
+Review 374458 9sr_witness ['exchange.tsv'] tests 0 0
+594 finished, 944 tables, 35 changed outcomes, 26 nonzero receipts
+606 new or updated tables, 76 different from 9ig
+9 interrupted launches, 25 artifacts, 7 partial tables
+Reactive profiles reproduced
+373353 rigid profile verified, 4 raw tables, 12 series
+373499 balance profile verified, 3 raw tables, 10 series
+Verified the archived comparisons, interruptions and timing profiles
+Review changed results: ['surface_workers', 'surface_workers_frames', 'gui_reactions_forms', 'domain_output', 'domain_output_events', 'domain_output_snapshots', 'domain_output_sparse', 'domain_output_rotation', 'domain_output_flat', 'domain_output_combined', 'domain_output_axial', 'domain_output_axial_bulk', 'domain_output_sphere', 'point_workers_plane', 'point_workers_axial', 'point_workers_sphere', 'point_workers_offset', 'point_workers_population_box', 'point_workers_population_sphere', 'point_workers_rigid_rates_catalytic_point', '9hx_shared_box', '9hx_shared_sphere', '9ia_box', '9ia_sphere', 'gui_exchange_forms', '9oy_workers', '9sx_catalyst', '9tf_catalyst', '9rs_changes', '9ry_shared', '9sf_after', '9ug_one', '9ug_zero', '9ug_back', '9sr_witness']
+exit=1
