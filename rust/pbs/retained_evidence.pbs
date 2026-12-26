@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N groove-archive
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:06:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Reviewing $rev"
+hostname
+python3 -V
+git archive "$rev" rust/pbs/retained_evidence.{py,pbs} \
+    rust/reports/9hr/comparison.tsv rust/reports/9hq/plane-grid.tsv \
+    rust/reports/9tr/{requests,parents,frames,rows}.tsv \
+    rust/reports/9ua/tables.tsv rust/reports/9fp/timeouts.tsv \
+    rust/reports/9eo/{geometry.py,corrected.tsv,geometry.tsv} |tar -xf - -C "$run/source"
+cd "$run/source"
+python3 -Bu rust/pbs/retained_evidence.py "$run"
