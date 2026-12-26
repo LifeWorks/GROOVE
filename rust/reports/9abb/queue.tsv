@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+371832	empty_pair	capybara	rust/pbs/empty_pair.pbs	REVISION=9bf3ff4f13cd6cf9d6d51279435a9ae60874ee3e
+371850	empty_replay	capybara	rust/pbs/empty_pair.pbs	REVISION=d3d0bb3d3dfc6766ee3a762da16834716877fa15,STOCK_JOB=371832
+371887	empty_return	capybara	rust/pbs/empty_pair.pbs	REVISION=8a21c9717133cc9e2bf64e940193b7be429fe868,STOCK_JOB=371832
+371888	empty_test	craven	rust/pbs/parity_focus.pbs	REVISION=8a21c9717133cc9e2bf64e940193b7be429fe868,FOCUS=turnover,CASE=depleted_pair_cuts_can_be_exported_again,MODULE=1

@@ -1,0 +1,12 @@
+# Empty point-pair populations on serial continuation
+
+W11 O01c. The serial reference 316507 writes zero active molecules at step 1 after both free sinks act. The model retains the reversible product and both template declarations. [The input and original archive](original.zip), [all submissions](queue.tsv) and [receipts](receipts.tsv) preserve the exact reproduction.
+
+1. At 9bf3ff4f PBS 371832 stopped in the new checker. The original includes a repeated final line. After collapsing only this duplicate the schedule has eleven rows including time zero. The checker still required twelve (#545). At d3d0bb3d each time is checked as an exact decimal and each population as a three-column vector. Subsequent runs reuse the original files after comparing the input bytes.
+2. [371850](before.tsv) continued the original and tagged empty cuts to identical native snapshots. Both requests to export again were refused (#546). `Simulation::check_cpp_export` required live particles even though the writer, original and tagged readers and the native checkpoint support zero live slots. The full run already wrote that same cut.
+3. 8a21c971 removes this one pair preflight restriction. The association history, transition and identity checks still apply. The original untagged case has only known retirements, so the next ID is recoverable. RX1 records it explicitly. [371887](after.tsv) passes all six paths. The four Rust continuations agree on counts, final coordinates, stream and native state. Both re-exports agree bytewise with the uninterrupted text. The C++ return from the tagged step-one cut agrees on the remaining counts, final coordinates and stream. See [returned files](returned.zip). The text column in modes without an export and the reference columns in the full run are controls, not independent comparisons.
+4. PBS 371888 checks native and tagged restarts followed by a second export and import. The [targeted test](case.txt) and [30 ordinary turnover tests](module.txt) passed. Two separately scheduled tests are ignored by this module command.
+
+Use `rust/pbs/empty_pair.pbs` from the recorded revision with `STOCK_JOB=371832` where the original target is available or omit it to run the same original. The reference executable is verified before execution. Ambiguous untagged replacement histories are outside this proof.
+
+[Original log copies](original-logs.zip) retain terminal spaces and final blank lines stripped from the displayed text logs.
