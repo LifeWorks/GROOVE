@@ -8,6 +8,8 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+R11c is complete with [25 surface paths](reports/9zy/README.md) across 9zw, 9zx and 9zy and [991 passing tests](reports/9zz/README.md). The [smaller original networks](reports/9aaa/README.md) exposed #509 and #510. [Single rod attachment](reports/9aab/README.md) passed. Check #509 and identify the actual constraints on multiple carrier channels before closing W09. Continue the issue audit at #324.
+
 W06 passed the [original return paths](reports/9zm/README.md), [axial offset](reports/9zn/README.md) and [rank-change checks](reports/9zp/README.md). The three fixes are on rust-rewrite. Next resolve W09 by following the C++ surface dispatch and comparing demonstrated inputs against Rust. Keep unrelated extra model permutations out of the gate.
 
 The W17 [serial](reports/9zd/README.md), [owner](reports/9zf/README.md) and [module](reports/9zi/README.md) evidence closes #482 and #494–#499 on the branch. W06 has three original [working inputs](reports/9zj/README.md) rejected by Rust. Address #500–#502 from the 54-file archive. Retain actual site distance and the #80 contact criterion. The 29 remaining units include W06 and the full #101 gate.

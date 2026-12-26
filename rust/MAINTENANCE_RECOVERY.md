@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## W09 表面簇和显式单杆
+
+`git log -1 --oneline` 后看 `rust/reports/9aac/queue.tsv` 和 `tail -n 24 target/pbs/{369843,369844}.bcm11/job.log`。369843 比较原版 369756 的转换、膜成键和单杆，369844 运行新用例和 coupled 模块。对照 `rust/reports/9aaa/reference.zip`。9zq–9aab 证据已归档，无需重投。R08d 再核实多捕获通道。Issue 台账从 #324 继续，#509 待闭环。
+
 ## W06 纤维接触闭环，转入 W09
 
 `git log -1 --oneline` 后查 [W09](REMAINING_WORK.md)。W06 功能提交 `95e63041`、`78764b26`、`30386623`、`c528b2fc`，证据提交 `fe541064`。`cat rust/reports/9z{m,n}/axial.tsv rust/reports/9zp/owners.tsv` 可重查 15 条往返路径和分区结果。9zp 结束，勿重投。下一步核查 `clusterOverlapCheck` 对显式表面和状态转化的有效分派，Issue 从 #332 继续。

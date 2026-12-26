@@ -1,21 +1,21 @@
 # GitHub issue resolution audit
 
-**In progress** on `rust-rewrite`. The opening snapshot contained **458 open issues** on 26 December 2026 UTC. The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains one row per original issue and identifies later additions. It currently contains 501 rows. This audit has closed **149** with individual explanations and verified the resulting state on GitHub. The recorded open count is **352**. Reconcile external activity before final delivery.
+**In progress** on `rust-rewrite`. The opening snapshot contained **458 open issues** on 26 December 2026 UTC. The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains one row per original issue and identifies later additions. It currently contains 509 rows. This audit has closed **164** with individual explanations and verified the resulting state on GitHub. The recorded open count is **345**. Reconcile external activity before final delivery.
 
 | Class | Basis | Total | Reviewed | Closed here | Open |
 |---|---|---:|---:|---:|---:|
-| A | Fixed and verified | 74 | 74 | 74 | 0 |
+| A | Fixed and verified | 83 | 83 | 83 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 |
-| C | Unresolved Rust bug | 0 | 0 | 0 | 0 |
+| C | Unresolved Rust bug | 1 | 1 | 0 | 1 |
 | D | Confirmed C++ upstream bug | 31 | 31 | 0 | 31 |
-| E | Test infrastructure or validation | 77 | 77 | 75 | 2 |
+| E | Test infrastructure or validation | 83 | 83 | 81 | 2 |
 | F | Enhancement or scheduled work | 3 | 1 | 0 | 3 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 |
-| H | Insufficient evidence | 316 | 0 | 0 | 316 |
+| H | Insufficient evidence | 308 | 0 | 0 | 308 |
 
-- 183 individual determinations, 312 awaiting source review, 6 reserved under existing scope decisions. Only the reviewed column represents completed evidence review. H includes unreviewed records provisionally until a decision is supported. No pending row is grounds for closure.
-- 74 verified and fixed implementation issues and 75 verified infrastructure fixes. 183 issues have a confirmed audit label. E retains its own category after closing. Confirmed C++ defects stay open while the C++ problem remains.
-- 1 open issues are currently confirmed delivery gates. Impact remains undetermined for 312. These are not final totals. Review the [remaining work](REMAINING_WORK.md), [feature dispositions](FEATURE_PARITY_AUDIT.md) and [release criteria](DEFINITION_OF_DONE.md) together. An issue class and a feature class answer different questions.
+- 199 individual determinations, 304 awaiting source review, 6 reserved under existing scope decisions. Only the reviewed column represents completed evidence review. H includes unreviewed records provisionally until a decision is supported. No pending row is grounds for closure.
+- 83 verified and fixed implementation issues and 81 verified infrastructure fixes. 198 issues have a confirmed audit label. E retains its own category after closing. Confirmed C++ defects stay open while the C++ problem remains.
+- 2 open issues are currently confirmed delivery gates. Impact remains undetermined for 304. These are not final totals. Review the [remaining work](REMAINING_WORK.md), [feature dispositions](FEATURE_PARITY_AUDIT.md) and [release criteria](DEFINITION_OF_DONE.md) together. An issue class and a feature class answer different questions.
 - #101 is required development under F and stays open through all five checks. #98 and #102 remain reserved for after delivery. A closed Rust issue does not mean that a change has been released or merged into the default branch.
 
 ## Open delivery gates with reviewed evidence
@@ -23,6 +23,7 @@
 | Issue | Work | Class | Outstanding acceptance condition |
 |---|---|---|---|
 | [#101](https://github.com/LifeWorks/GROOVE/issues/101) | W15 | F | Keep open through W13, W15 and W16. Record all five stage results on the same code including live ownership, restarts, performance, statistics and the exact deterministic paths. |
+| [#509](https://github.com/LifeWorks/GROOVE/issues/509) | W09 | C | Accept the graph from the actual site roles. Verify both stock traces, labels, active random states, serial interchange and native cuts. |
 
 ## Evidence and recovery
 
