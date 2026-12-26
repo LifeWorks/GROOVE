@@ -1265,3 +1265,89 @@ fn independent_gui_rules_use_the_supplied_schedule_and_population() {
         assert_eq!(matrix.matches("size of the cluster:").count(), 48);
     }
 }
+
+#[test]
+fn describe_lists_compiled_types_sites_rates_and_conditions_without_placement() {
+    let dir = Temp::new();
+    let describe = |input: &str| {
+        let output = dir
+            .cmd()
+            .arg("-f")
+            .arg(Path::new(input).canonicalize().unwrap())
+            .arg("--describe")
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{input} {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert!(!dir.0.join("DATA").exists());
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let state = describe("../sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp");
+    for item in [
+        "Template 0 A copies=108",
+        "Site 0 ser",
+        "U=0 P=1",
+        "state A(ser~U) -> A(ser~P)",
+        "rate=20.12",
+        "state A(ser~P) -> A(ser~U)",
+    ] {
+        assert!(state.contains(item), "{item}: {state}");
+    }
+    let pair = describe("tests/fixtures/gui/child.inp");
+    for item in [
+        "binding A(s) + B(s) <->",
+        "sigma=2 on=988.19 off=99.15",
+        "creation A(s) -> A(s) + B(s)",
+        "rate=100000",
+    ] {
+        assert!(pair.contains(item), "{item}: {pair}");
+    }
+    let transfer = describe("tests/fixtures/compartment/transit/model.inp");
+    assert!(transfer.contains("transfer A(x) <-> B(x) sigma=1"));
+    let macro_model = describe("../sample_inputs/clathrin_pioneer/macro/parmsMacroRate.inp");
+    for item in [
+        "observe=ap2Mem",
+        "ap2(m2muh):bound",
+        "angles=[",
+        "length3Dto2D=",
+    ] {
+        assert!(macro_model.contains(item), "{item}: {macro_model}");
+    }
+}
+
+#[test]
+fn describe_uses_the_applied_schedule_and_excludes_run_options() {
+    let tmp = Temp::case("pair");
+    fs::write(
+        tmp.0.join("later.inp"),
+        "start parameters\nnItr=31\ncheckPoint=-1\nend parameters\n",
+    )
+    .unwrap();
+    let describe = |args: &[&str]| {
+        tmp.cmd()
+            .args(["-f", "short.inp", "--describe"])
+            .args(args)
+            .output()
+            .unwrap()
+    };
+    let run = describe(&["-a", "later.inp"]);
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    let text = String::from_utf8(run.stdout).unwrap();
+    assert!(text.contains("Iterations 31") && text.contains("checkPoint=3"));
+    for other in [
+        &["--inspect"][..],
+        &["--check"],
+        &["-s", "1"],
+        &["--out", "other"],
+    ] {
+        assert!(!describe(other).status.success());
+    }
+    assert_eq!(fs::read_dir(&tmp.0).unwrap().count(), 4);
+}

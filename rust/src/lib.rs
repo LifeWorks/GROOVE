@@ -15,6 +15,7 @@ pub mod cli;
 mod compartment;
 mod complex;
 mod coordinates;
+mod describe;
 pub mod distributed;
 mod events;
 mod export;

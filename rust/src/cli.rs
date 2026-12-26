@@ -3,11 +3,12 @@ use crate::{distributed::Exchange, input::SerialAdd, Document, Model, Simulation
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | --describe | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
 nerdss-rs -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
 nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
+  --describe      Print the compiled schedule, templates, site states and reactions
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
   --template NAME=FILE  Supply one missing molecule file by path
   --template-dir DIR  Read all molecule files exclusively from DIR
@@ -93,6 +94,7 @@ pub fn run_with_workers(
     let mut independent_fibers = false;
     let mut inspect = false;
     let mut check = false;
+    let mut describe = false;
     let mut distributed = None;
     let mut rebalance = None;
     let mut profiling = crate::distributed::space::RunProfile::default();
@@ -209,6 +211,10 @@ pub fn run_with_workers(
             "--local-motion" if !local_motion && world.is_some() => local_motion = true,
             "--local-contacts" if !local_contacts && world.is_some() => local_contacts = true,
             "--check" if !check => check = true,
+            "--describe" if !check => {
+                check = true;
+                describe = true;
+            }
             _ => return Err(format!("unknown or repeated argument {flag}")),
         }
     }
@@ -451,6 +457,11 @@ pub fn run_with_workers(
         }
     }
     if check {
+        if writer && describe {
+            return model
+                .describe(&mut std::io::stdout().lock())
+                .map_err(|e| e.to_string());
+        }
         if writer {
             println!(
                 "native input valid, last iteration {}",
