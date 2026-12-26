@@ -562,7 +562,7 @@ reaction immediately. [9ed](reports/9ed/README.md) tests both endpoint
 orders, free changes and catalytic release. Binding to the same site on
 identical templates requires matching active states.
 
-A two-site rod and a seven-site body can share one model. The engine uses each endpoint's own template for site coordinates, mobility and orientation. The v7 checkpoint records a separate site permutation of the appropriate length for each body. A signed angle near −π is treated as equivalent to π when the difference is within 1e−8 radians of a full turn. This prevents a spurious shared rotation on rebinding. The clusterOverlapCheck switch selects a surface algorithm in C++. Bulk-only runs accept either value and use the same sweep. Enabled surface cluster checks remain unsupported.
+A two-site rod and a seven-site body can share one model. The engine uses each endpoint's own template for site coordinates, mobility and orientation. The v7 checkpoint records a separate site permutation of the appropriate length for each body. A signed angle near −π is treated as equivalent to π when the difference is within 1e−8 radians of a full turn. This prevents a spurious shared rotation on rebinding. The `clusterOverlapCheck` switch selects a surface algorithm. Bulk-only runs accept either value and use the same sweep. A virtual carrier with no second physical body also has no pair to separate.
 
 This ten-step example alternates binding and release. The full source input requests 500 million iterations. Run that model only through PBS.
 
@@ -785,9 +785,13 @@ Restore with the same input and neighbor mode. Use the supplied ten-step control
 
 ### Surface cluster retries
 
-The cluster switch also supports the three-type explicit membrane with
-a multisite scaffold, and the five-site rotating body on an implicit
+The cluster switch applies to [centered membrane points](reports/9zy/README.md),
+[explicit rod localization](reports/9zx/README.md), [competing planar
+catalysts](reports/9zw/README.md), the three-type explicit membrane with
+a multisite scaffold and the five-site rotating body on an implicit
 sphere. Explicit membrane molecules move as real rigid-group members.
+A solitary virtual lipid contact has no second physical particle to
+redraw. Keep this flag unchanged on restart.
 Above 30 contacts the box sweep uses ten substeps and the sphere uses
 five. Native spherical overlap decisions use the chord between sites.
 With `--serial-neighbors`, two attached partners use the C++ xy projection.

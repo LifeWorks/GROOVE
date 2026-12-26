@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+369704	points	capybara	rust/pbs/parity_focus.pbs	REVISION=dd3626e341ec34287b9561417498799868e3c196,FOCUS=lib,CASE=binding::tests::planar_cluster_redraws_the_prefix_once_and_keeps_committed_points_fixed
+369705	serial	craven	rust/pbs/parity_focus.pbs	REVISION=dd3626e341ec34287b9561417498799868e3c196,FOCUS=serial,CASE=cluster_switch_only_selects_a_surface_sweep
+369716	trace	zeke	rust/pbs/surface_replay.pbs	REVISION=3a02fe14caad8f382d097ed9b2a93975984b9557,CASES=plane

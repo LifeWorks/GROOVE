@@ -1,0 +1,14 @@
+Testing dd3626e341ec34287b9561417498799868e3c196 target=serial case=cluster_switch_only_selects_a_surface_sweep module=0
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369705.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.99s
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369705.bcm11/cargo/debug/build/nerdss-rs/15f38348bddc7804/out/serial-15f38348bddc7804)
+
+running 1 test
+test cluster_switch_only_selects_a_surface_sweep ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.47s
+
+exit=0

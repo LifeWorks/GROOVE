@@ -1,0 +1,14 @@
+Testing dd3626e341ec34287b9561417498799868e3c196 target=lib case=binding::tests::planar_cluster_redraws_the_prefix_once_and_keeps_committed_points_fixed module=0
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369704.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.96s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/369704.bcm11/cargo/debug/build/nerdss-rs/6ba57240c723222e/out/nerdss_rs-6ba57240c723222e)
+
+running 1 test
+test binding::tests::planar_cluster_redraws_the_prefix_once_and_keeps_committed_points_fixed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 185 filtered out; finished in 0.02s
+
+exit=0
