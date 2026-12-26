@@ -1,0 +1,6 @@
+job	test	queue	host	idle_cpus	selection
+371608	rigid_base	capybara	n049	128	select=1:ncpus=2:mem=5gb
+371635	rigid_returns	capybara	n049	128	select=1:ncpus=2:mem=5gb
+371664	actual_bond	capybara	n049	128	select=1:ncpus=2:mem=5gb
+371677	rigid_check	capybara	n049	128	select=1:ncpus=4:mem=10gb
+371714	rigid_exact	capybara	n049	128	select=1:ncpus=4:mem=10gb

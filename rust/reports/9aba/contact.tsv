@@ -1,0 +1,9 @@
+case	path	cut	exit	header	counts	pose	streams
+contact	native	0	0	1	1	1	10
+contact	export	0	0	1	1	1	10
+contact	stock	1	0	1	1	1	9
+contact	tagged	1	0	1	1	1	9
+contact	back	1	0	1	1	1	9
+contact	stock	2	0	1	1	1	8
+contact	tagged	2	0	1	1	1	8
+contact	back	2	0	1	1	1	8

@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+371608	rigid_base	capybara	rust/pbs/rigid_text.pbs	REVISION=08093f0f163c642c306a520177ec3ba4d5a2f417
+371635	rigid_returns	capybara	rust/pbs/rigid_text.pbs	REVISION=94a79bafd070d168b22110975f5b428e8ffa743a,STOCK_JOB=371608,CONTACT=1
+371664	actual_bond	capybara	rust/pbs/rigid_text.pbs	REVISION=94a79bafd070d168b22110975f5b428e8ffa743a,DRIVER=91653dca8ca3bcb151dd7f8067a67c650fbf3d50,CONTACT=1
+371677	rigid_check	capybara	rust/pbs/parity_focus.pbs	REVISION=07010be03bbb5dfb4bade372b577db0c08a88ab5,FOCUS=rigid_rates,CASE=fixed_two_site_archives_preserve_symmetry_cluster_mode_and_unused_types,MODULE=1
+371714	rigid_exact	capybara	rust/pbs/parity_focus.pbs	REVISION=35c73ddb634885ad269b3c5e55847ec477981f09,FOCUS=rigid_rates,CASE=fixed_two_site_archives_preserve_symmetry_cluster_mode_and_unused_types,MODULE=1

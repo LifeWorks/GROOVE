@@ -1,0 +1,13 @@
+case	path	cut	exit	header	counts	pose	streams
+symmetric	native	0	1	-	-	-	-
+symmetric	export	0	1	-	-	-	-
+symmetric	stock	1	1	-	-	-	-
+symmetric	stock	2	1	-	-	-	-
+cluster	native	0	0	1	1	1	10
+cluster	export	0	1	-	-	-	-
+cluster	stock	1	1	-	-	-	-
+cluster	stock	2	1	-	-	-	-
+vacant	native	0	0	1	1	1	10
+vacant	export	0	1	-	-	-	-
+vacant	stock	1	1	-	-	-	-
+vacant	stock	2	1	-	-	-	-

@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+371608	rigid_base	F	capybara	1	00:08:00	00:00:17	2	Fri Dec 25 23:41:20 2026	Fri Dec 25 23:41:42 2026
+371635	rigid_returns	F	capybara	1	00:08:00	00:00:19	2	Fri Dec 25 23:42:33 2026	Fri Dec 25 23:42:57 2026
+371664	actual_bond	F	capybara	0	00:08:00	00:00:18	2	Fri Dec 25 23:44:15 2026	Fri Dec 25 23:44:38 2026
+371677	rigid_check	F	capybara	101	00:20:00	00:00:19	4	Fri Dec 25 23:45:11 2026	Fri Dec 25 23:45:35 2026
+371714	rigid_exact	F	capybara	0	00:20:00	00:00:28	4	Fri Dec 25 23:47:21 2026	Fri Dec 25 23:47:54 2026
