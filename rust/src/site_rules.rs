@@ -1297,10 +1297,15 @@ impl Assembly {
         }
         // The implicit surface comes first. The older explicit layout
         // lists two rods followed by the plane.
-        if templates.len() < 3 || (!templates[0].implicit && templates.len() != 3) {
-            return Err("membrane localization requires at least two rods and one surface".into());
+        // A single rod can capture an explicit lipid without any
+        // soluble partner. Identify the plane from its template.
+        if templates.len() < 2 {
+            return Err("membrane localization requires a rod and a surface".into());
         }
-        let plane = if templates[0].implicit { 0 } else { 2 };
+        let plane = templates
+            .iter()
+            .position(|t| t.planar || t.implicit)
+            .ok_or("missing localization surface")?;
         let m = &templates[plane];
         let rods = (0..templates.len()).filter(|&k| k != plane);
         let reference = &templates[usize::from(plane == 0)];
@@ -1346,7 +1351,6 @@ impl Assembly {
         // and a shared upper tip for any number of competing partners.
         let mut pairs = std::collections::BTreeSet::new();
         let mut attachments = vec![false; templates.len()];
-        let mut connected = vec![false; templates.len()];
         for p in &products {
             let [x, y] = p.kinds;
             if x == plane || x == y || p.radius != radius || !pairs.insert((x.min(y), x.max(y))) {
@@ -1359,15 +1363,13 @@ impl Assembly {
                     return Err("expected a downward rod attachment".into());
                 }
             } else {
-                connected[x] = true;
-                connected[y] = true;
                 if offset(0) != [0., 0., leg] || offset(1) != [0., 0., leg] {
                     return Err("expected opposed soluble and surface sites on equal rods".into());
                 }
             }
         }
-        if rods.clone().any(|k| !attachments[k] || !connected[k]) {
-            return Err("expected one attachment and a soluble partner per rod".into());
+        if rods.clone().any(|k| !attachments[k]) {
+            return Err("expected one attachment per rod".into());
         }
         Ok(Self {
             local: true,

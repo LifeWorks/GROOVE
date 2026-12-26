@@ -2620,6 +2620,44 @@ mod localization {
         }
     }
     #[test]
+    fn one_rod_attaches_without_a_soluble_pair() {
+        let tmp = Temp::case(template("fast"));
+        let source = Path::new(BASE).join("fast-memcycle.inp");
+        let text = fs::read_to_string(source).unwrap();
+        let prefix = text.split_once("### A+B").unwrap().0.replace("B : 1", "");
+        let contact = text
+            .split_once("### A+M")
+            .unwrap()
+            .1
+            .split_once("### B+M")
+            .unwrap()
+            .0;
+        fs::write(tmp.input(), format!("{prefix}{contact}end reactions\n")).unwrap();
+        let coordinates = fs::read_to_string(Path::new(BASE).join("fast-memcycle.txt")).unwrap();
+        let mut rows = coordinates.lines();
+        let a = rows.next().unwrap();
+        let lipid = rows.next_back().unwrap().replace(" 3 ", " 2 ");
+        let coords = tmp.0.join("coords");
+        fs::write(&coords, format!("{a}\n{lipid}\n")).unwrap();
+        let model = Model::load(tmp.input())
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap();
+        let mut sim = Simulation::with_coordinates(&model, 123, coords).unwrap();
+        let out = tmp.0.join("first");
+        sim.run_to_with_cpp(1, &out).unwrap();
+        assert_eq!(sim.population(), 2);
+        assert_eq!(sim.association_count(), 1);
+        let mut again = Simulation::restore(&model, out.join("restart.rsdat")).unwrap();
+        for _ in 1..10 {
+            sim.step().unwrap();
+            again.step().unwrap();
+            assert_eq!(sim.snapshot(), again.snapshot());
+        }
+        assert_eq!(sim.association_count(), 5);
+    }
+
+    #[test]
     fn free_and_reactive_contacts() {
         for label in ["fast", "slow", "macro", "equal"] {
             compare(label, "free");

@@ -244,7 +244,7 @@ impl Model {
                         && a.products.iter().filter(|p| !p.kinds.contains(&0)).count() == 1);
         // The v16 point is a real molecule, with its own slot and mass.
         // Switching variants also retain the state of each planar point.
-        let rods = self.explicit_plane() && !self.wide_sites() && layout == (3, 3);
+        let rods = self.explicit_plane() && !self.wide_sites();
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
         let bulk =
             !a.local && (self.bulk_population() || self.wide_sites() && !self.changing_assembly());
