@@ -1,0 +1,7 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+372080	free_bodies	F	capybara	1	00:08:00	00:00:18	2	Sat Dec 26 00:08:41 2026	Sat Dec 26 00:09:04 2026
+372104	body_decls	F	capybara	1	00:08:00	00:00:18	2	Sat Dec 26 00:09:54 2026	Sat Dec 26 00:10:17 2026
+372166	free_replay	F	capybara	0	00:08:00	00:00:20	2	Sat Dec 26 00:13:31 2026	Sat Dec 26 00:13:55 2026
+372188	free_cases	F	capybara	101	00:20:00	00:00:25	4	Sat Dec 26 00:14:46 2026	Sat Dec 26 00:15:16 2026
+372215	pool_replay	F	capybara	0	00:20:00	00:00:25	4	Sat Dec 26 00:15:59 2026	Sat Dec 26 00:16:29 2026
+372229	body_ci	F	capybara	0	00:25:00	00:02:20	4	Sat Dec 26 00:16:39 2026	Sat Dec 26 00:19:04 2026

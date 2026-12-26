@@ -1,0 +1,16 @@
+Testing e0c9fb2b9f78e6f2f3c99df92f310a602c73899e driver e0c9fb2b9f78e6f2f3c99df92f310a602c73899e
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/372104.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/372104.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.42s
+source export 1 ['nerdss-rs: C++ population exchange requires centered points with single-character states']
+source stock 1 ['nerdss-rs: C++ population exchange requires centered points with single-character states']
+whole native 1 ['nerdss-rs: reaction line 21: unknown site A(x,y)']
+whole export 1 ['nerdss-rs: reaction line 21: unknown site A(x,y)']
+whole stock 1 ['nerdss-rs: reaction line 21: unknown site A(x,y)']
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/372104.bcm11/source/rust/pbs/free_body.py", line 90, in <module>
+    assert all([exercise(name, table) for name in cases])
+AssertionError
+exit=1

@@ -1,0 +1,4 @@
+case	mode	exit	columns	counts	xyz_header	particles	rng
+sink	native	0	1	1	1	1	1
+sink	export	1	-	-	-	-	-
+sink	stock	1	-	-	-	-	-

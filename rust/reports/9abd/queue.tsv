@@ -1,0 +1,7 @@
+job	test	queue	script	variables
+372080	free_bodies	capybara	rust/pbs/free_body.pbs	REVISION=63429c4dc34811d4d1fe41f0bf880fde830693d2
+372104	body_decls	capybara	rust/pbs/free_body.pbs	REVISION=e0c9fb2b9f78e6f2f3c99df92f310a602c73899e,CASES=source.whole
+372166	free_replay	capybara	rust/pbs/free_body.pbs	REVISION=c0eb6860c5ca5ac2ce2932e50ac1b91af41e7825,SINK_JOB=372080,STOCK_JOB=372104
+372188	free_cases	capybara	rust/pbs/parity_focus.pbs	REVISION=af534e6a6e8156bc8e7ed4cd90c3a55988f4ce13,FOCUS=serial,CASE=independent_body_edits_preserve_declarations_and_live_ids,MODULE=1
+372215	pool_replay	capybara	rust/pbs/parity_focus.pbs	REVISION=8ebcd931b836ffa460fdc1b3e8b4a1d83cb734dd,FOCUS=serial,CASE=independent_whole_body_state_filters_use_every_site,MODULE=1
+372229	body_ci	capybara	rust/pbs/serial_ci.pbs	REVISION=8ebcd931b836ffa460fdc1b3e8b4a1d83cb734dd

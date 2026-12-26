@@ -1,0 +1,7 @@
+job	test	queue	host	idle_cpus	selection
+372080	free_bodies	capybara	n049	128	select=1:ncpus=2:mem=5gb
+372104	body_decls	capybara	n049	128	select=1:ncpus=2:mem=5gb
+372166	free_replay	capybara	n049	128	select=1:ncpus=2:mem=5gb
+372188	free_cases	capybara	n049	128	select=1:ncpus=4:mem=10gb
+372215	pool_replay	capybara	n049	128	select=1:ncpus=4:mem=10gb
+372229	body_ci	capybara	n049	128	select=1:ncpus=4:mem=10gb
