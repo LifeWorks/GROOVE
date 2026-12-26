@@ -252,6 +252,13 @@ impl Model {
     /// field is -1 even for the catalyst's unchanged site.
     pub(crate) fn serial_site_changes(&self, kind: usize, site: usize, state: usize) -> String {
         use std::fmt::Write;
+        if self
+            .implicit
+            .as_ref()
+            .is_some_and(|s| s.change.is_some() && s.serial_partner(kind, site, state).is_some())
+        {
+            return "1 0 -1".into();
+        }
         let matches = |p: crate::reaction::Pattern| {
             p.kind == kind && p.site == site && p.state == Some(state)
         };

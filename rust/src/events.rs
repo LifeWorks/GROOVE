@@ -291,6 +291,15 @@ impl EventTables {
             }
         }
         if sim.model.uses_implicit_surface() && sim.model.reservoir().is_none() {
+            if let Some(label) = sim
+                .model
+                .implicit
+                .as_ref()
+                .and_then(|s| s.change.as_ref())
+                .and_then(|c| c.label.as_ref())
+            {
+                labels.insert(label.clone(), 0);
+            }
             columns.insert([0, 1], 0);
         }
         if let Some(rule) = &sim.model.assembly {
@@ -383,6 +392,16 @@ impl EventTables {
             }
         } else if sim.model.uses_implicit_surface() {
             self.columns.insert([0, 1], sim.surface_bound());
+            if let Some(label) = sim
+                .model
+                .implicit
+                .as_ref()
+                .and_then(|s| s.change.as_ref())
+                .and_then(|c| c.label.as_ref())
+            {
+                *self.labels.get_mut(label).expect("lipid observable") =
+                    sim.sites.lipid_conversions as i64;
+            }
         }
         for &(a, b) in &sim.complexes.dynamic_bonds {
             if let Some(label) = sim

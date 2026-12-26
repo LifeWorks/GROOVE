@@ -241,12 +241,15 @@ impl<'a> Simulation<'a> {
             )
             .unwrap();
         }
-        let version = if self.model.implicit.is_some() {
+        let version = if let Some(plane) = &self.model.implicit {
             for &attached in &self.sites.attached {
                 body.push(if attached { '1' } else { '0' });
             }
             body.push('\n');
-            if let Some(carrier) = self.sites.carrier {
+            if plane.change.is_some() {
+                writeln!(body, "{}", self.sites.lipid_conversions).unwrap();
+                54
+            } else if let Some(carrier) = self.sites.carrier {
                 for [x, y, z] in [carrier.center, carrier.site] {
                     writeln!(body, "{x} {y} {z}").unwrap();
                 }
@@ -748,7 +751,7 @@ impl<'a> Simulation<'a> {
             let step = fields.get()?;
             let seconds = fields.get()?;
             if fields.0.next().is_some()
-                || !(1..=52).contains(&layout)
+                || !matches!(layout, 1..=52 | 54)
                 || Tokens(state.split_whitespace()).get::<u64>()? != writer
             {
                 return Err("invalid checkpoint clock".into());
@@ -1151,6 +1154,11 @@ impl<'a> Simulation<'a> {
         };
         // v8 has no stored carrier. Continue those runs with the original
         // relative-coordinate path, including when writing the next snapshot.
+        let lipid_change = version == "NERDSS-RS 54";
+        if lipid_change != model.implicit.as_ref().is_some_and(|s| s.change.is_some()) {
+            return Err("implicit conversion checkpoint mismatch".into());
+        }
+        let version = if lipid_change { "NERDSS-RS 8" } else { version };
         let stored_carrier = matches!(version, "NERDSS-RS 22" | "NERDSS-RS 43");
         let version = if stored_carrier {
             if !model.single_fixed_rod()
@@ -1366,6 +1374,9 @@ impl<'a> Simulation<'a> {
                     return Err("invalid surface occupancy".into());
                 }
                 sim.sites.attached = flags.bytes().map(|b| b == b'1').collect();
+            }
+            if lipid_change {
+                sim.sites.lipid_conversions = tokens.get()?;
             }
             if stored_carrier {
                 let carrier = crate::angles::rod::Carrier {

@@ -12,8 +12,28 @@ use crate::{
 };
 use std::f64::consts::{FRAC_PI_2, PI};
 
+/// A single catalytic channel moves one free lipid per successful visit.
+/// The extent and the input distribution determine every state count.
+#[derive(Debug)]
+pub(crate) struct LipidChange {
+    pub source: usize,
+    pub target: usize,
+    pub initial: Vec<usize>,
+    pub label: Option<String>,
+}
+
+impl LipidChange {
+    pub(crate) fn populations(&self, extent: usize) -> Vec<usize> {
+        let mut values = self.initial.clone();
+        values[self.source] -= extent;
+        values[self.target] += extent;
+        values
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct Surface {
+    pub(crate) change: Option<LipidChange>,
     pub sphere: Option<crate::sphere::Sphere>,
     pub product: String,
     pub site: usize,
@@ -55,9 +75,8 @@ impl Surface {
             || !(1..=64).contains(&rod.sites.len())
             || (wide && spherical)
             || (!single && spherical && (rod.dr != [0.; 3] || surface.dr != [0.; 3]))
-            || templates
-                .iter()
-                .any(|t| t.mass <= 0. || t.sites.iter().any(|s| !s.states.is_empty()))
+            || templates.iter().any(|t| t.mass <= 0.)
+            || rod.sites.iter().any(|s| !s.states.is_empty())
             || surface.d != [surface.d[0], surface.d[0], 0.]
             || (!spherical && surface.dr != [0.; 3])
             || (spherical
@@ -71,7 +90,10 @@ impl Surface {
         {
             return Err("incompatible implicit surface and rod mobility or template".into());
         }
-        let row = rows.pop().unwrap();
+        let mut row = rows.pop().unwrap();
+        let contact = (!row.expression.contains("<->"))
+            .then(|| crate::site_rules::conversion(&mut row, templates, false))
+            .transpose()?;
         let (left, product) = row
             .expression
             .split_once("<->")
@@ -85,6 +107,32 @@ impl Surface {
         if x.kind != 1 || y.kind != 0 || product != format!("{}.{}", bound(a), bound(b)) {
             return Err("expected soluble leg followed by the implicit site".into());
         }
+        let change = if let Some(c) = contact {
+            if c.side != 1 || wide || (!single && rod.dr == [0.; 3]) {
+                return Err("expected a soluble catalyst and a free implicit lipid change".into());
+            }
+            let mut initial = vec![0; surface.sites[0].states.len()];
+            for (copies, state) in &surface.groups {
+                initial[state[0]] += *copies;
+            }
+            let label = row.fields.remove("observelabel");
+            if label.as_ref().is_some_and(|s| {
+                s.is_empty() || s.contains([',', '#']) || s.contains(char::is_whitespace)
+            }) {
+                return Err("invalid observable label".into());
+            }
+            Some(LipidChange {
+                source: y.state.ok_or("missing implicit lipid source state")?,
+                target: c.target,
+                initial,
+                label,
+            })
+        } else {
+            if !surface.sites[0].states.is_empty() {
+                return Err("stateful implicit surface needs a contact conversion".into());
+            }
+            None
+        };
         let half = if wide {
             let offsets = rod.sites.iter().map(|s| s.offset).collect::<Vec<_>>();
             crate::angles::validate_pose(rod, &offsets)?;
@@ -227,6 +275,7 @@ impl Surface {
             return Err("unrepresentable implicit surface or insufficient clearance".into());
         }
         Ok(Self {
+            change,
             sphere,
             site: x.site,
             staged,
@@ -467,7 +516,11 @@ impl Simulation<'_> {
                 }
             }
         }
-        let mut available = self.surface_free().unwrap();
+        let mut available = if let Some(c) = &plane.change {
+            c.initial[c.source] - self.sites.lipid_conversions
+        } else {
+            self.surface_free().unwrap()
+        };
         // The serial search queues candidates against a single occupancy
         // snapshot after release. The final site may then be claimed while
         // those candidates are being visited in particle order.
@@ -510,6 +563,32 @@ impl Simulation<'_> {
                     scan.consider((), plane.kernel.planar(z, density)?, draw);
                 }
                 if scan.picked.is_some() {
+                    if plane.change.is_some() {
+                        // This is a transient encounter. Return the catalyst
+                        // to the freely diffusing side of the reflecting wall
+                        // and finish its visit without recording an attachment.
+                        if owns(i) {
+                            if let Some(sphere) = &plane.sphere {
+                                sphere.attach(p, &model.templates)?;
+                                crate::sphere::reflect_group(
+                                    std::slice::from_mut(p),
+                                    [0.; 3],
+                                    sphere.radius - sphere.shift,
+                                )?;
+                            } else if plane.staged.is_some() {
+                                self.align_capture(
+                                    i,
+                                    plane.floor + 0.5 * model.size[2],
+                                    plane.site,
+                                )?;
+                            } else {
+                                plane.attach(p, model.size);
+                            }
+                        }
+                        self.sites.lipid_conversions += 1;
+                        available -= 1;
+                        continue;
+                    }
                     if let Some(carrier) = &mut self.sites.carrier {
                         if let Some(sphere) = &plane.sphere {
                             rod::attach(p, sphere, &model.templates, carrier, owns(i))?;
@@ -590,6 +669,16 @@ impl Simulation<'_> {
 impl Simulation<'_> {
     pub(crate) fn validate_implicit(&self, plane: &Surface) -> Result<()> {
         let bound = self.surface_bound();
+        if let Some(c) = &plane.change {
+            let n = self.sites.lipid_conversions;
+            if n > c.initial[c.source]
+                || n as u64 > self.iteration.saturating_mul(self.population() as u64)
+                || self.association_count() != 0
+                || bound != 0
+            {
+                return Err("inconsistent free lipid conversions".into());
+            }
+        }
         if bound > plane.capacity
             || bound as u64 > self.association_count()
             || (bound as u64 != self.association_count()

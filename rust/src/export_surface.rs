@@ -34,7 +34,11 @@ impl Simulation<'_> {
         writeln!(out, "#All Molecules and coordinates\n{n} {n}")?;
         writeln!(out, "0 0 0 0 -1\n{:.20} 1 1 0 0 0", templates[0].mass)?;
         vector(out, dummy.center)?;
-        writeln!(out, "1 0\n0\n0\n1\n0 0 0 0 \0 0")?;
+        let label = templates[0].sites[0]
+            .states
+            .first()
+            .map_or("\0", String::as_str);
+        writeln!(out, "1 0\n0\n0\n1\n0 0 0 0 {label} 0")?;
         vector(out, dummy.site)?;
         write!(out, "{}", "0\n".repeat(6))?;
         for (i, p) in self.particles.iter().enumerate() {
@@ -60,7 +64,11 @@ impl Simulation<'_> {
             writeln!(out, "{}", p.offsets.len())?;
             for (j, offset) in p.offsets.iter().enumerate() {
                 let attached = bound && j == plane.site;
-                let abs = if attached { product } else { j + 1 };
+                let abs = if attached {
+                    product
+                } else {
+                    j + self.model.assembly_offset(1)
+                };
                 writeln!(out, "{abs} {j} 1 0 \0 {}", u8::from(attached))?;
                 vector(out, std::array::from_fn(|k| p.center[k] + offset[k]))?;
                 if attached {
@@ -100,14 +108,21 @@ impl Simulation<'_> {
             )?;
         }
         let total = self.associations.total;
+        writeln!(out, "0\n#Observables")?;
+        if let Some(label) = plane.change.as_ref().and_then(|c| c.label.as_deref()) {
+            writeln!(out, "1\n{label} {}", self.sites.lipid_conversions)?;
+        } else {
+            writeln!(out, "0")?;
+        }
         writeln!(
             out,
-            "0\n#Observables\n0\n#counterArrays.NLoops .nCancels\n0 0 0 0 0 0 0 {total} 20"
+            "#counterArrays.NLoops .nCancels\n0 0 0 0 0 0 0 {total} 20"
         )?;
         for first in [0, total, 0] {
             writeln!(out, "{first}{}", " 0".repeat(19))?;
         }
-        writeln!(out, "#counterArrays.bindPairList\n{}", product + 1)?;
-        write!(out, "{}", "0\n\n".repeat(product + 1))
+        let species = product + usize::from(plane.change.is_none());
+        writeln!(out, "#counterArrays.bindPairList\n{species}")?;
+        write!(out, "{}", "0\n\n".repeat(species))
     }
 }

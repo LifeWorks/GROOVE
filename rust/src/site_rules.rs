@@ -33,7 +33,7 @@ pub(crate) struct ContactChange {
     pub target: usize,
 }
 
-fn conversion(row: &mut Reaction, t: &[Template], plane: bool) -> Result<ContactChange> {
+pub(crate) fn conversion(row: &mut Reaction, t: &[Template], plane: bool) -> Result<ContactChange> {
     let bad = if plane {
         "expected a single irreversible state change at the free plane site"
     } else {

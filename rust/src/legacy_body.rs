@@ -159,7 +159,7 @@ pub(super) fn template(
             let (partners, indices) = if let Some(other) = model
                 .implicit
                 .as_ref()
-                .and_then(|s| s.serial_partner(kind, i))
+                .and_then(|s| s.serial_partner(kind, i, j))
             {
                 (vec![other], vec![0])
             } else {

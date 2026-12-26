@@ -207,7 +207,7 @@ impl Simulation<'_> {
         };
         let n = self.model.serial_species_count()
             + m.rules.pair.as_ref().map_or(0, |r| r.serial_products())
-            + usize::from(m.implicit.is_some())
+            + usize::from(m.implicit.as_ref().is_some_and(|s| s.change.is_none()))
             + m.serial_product_count();
         let types = m.templates.len();
         let period = (m.n / 10).max(1);
@@ -240,15 +240,25 @@ impl Simulation<'_> {
             None => (m.size[0] * m.size[1], "1 0 0".to_string()),
         };
         let limit = if let Some(free) = self.surface_free() {
+            let populations = m
+                .implicit
+                .as_ref()
+                .and_then(|s| s.change.as_ref())
+                .map_or_else(
+                    || vec![free],
+                    |c| c.populations(self.sites.lipid_conversions),
+                );
             writeln!(
                 out,
-                "membrane = 0 {} 1 0 0 {area:.20}",
-                m.templates[0].copies
+                "membrane = 0 {} {} 0 0 {area:.20}",
+                m.templates[0].copies,
+                populations.len()
             )?;
-            write!(
-                out,
-                "implicitLipidStates = {free}\nimplicitLipidsParams = 1 0 {geometry} 0 0"
-            )?;
+            write!(out, "implicitLipidStates =")?;
+            for count in populations {
+                write!(out, " {count}")?;
+            }
+            write!(out, "\nimplicitLipidsParams = 1 0 {geometry} 0 0")?;
             // C++ has no field for the v11 addition clock. Preserve it
             // alongside the writer identity in the unused geometry tail.
             if m.last_rod_parent().is_some() {
@@ -493,8 +503,10 @@ impl Simulation<'_> {
                     let state = site.states.get(i).map_or("\0", String::as_str);
                     writeln!(out, "{absolute} {state}")?;
                     absolute += 1;
-                    let (partners, indices) = if let Some(other) =
-                        m.implicit.as_ref().and_then(|s| s.serial_partner(kind, j))
+                    let (partners, indices) = if let Some(other) = m
+                        .implicit
+                        .as_ref()
+                        .and_then(|s| s.serial_partner(kind, j, i))
                     {
                         (vec![other], vec![0])
                     } else if m.assembly.is_some() {

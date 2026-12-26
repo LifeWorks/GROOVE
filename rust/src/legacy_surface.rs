@@ -7,10 +7,14 @@ use crate::{
 };
 
 impl Surface {
-    pub(crate) fn serial_partner(&self, kind: usize, site: usize) -> Option<usize> {
+    pub(crate) fn serial_partner(&self, kind: usize, site: usize, state: usize) -> Option<usize> {
+        let (offset, active) = self
+            .change
+            .as_ref()
+            .map_or((1, 0), |c| (c.initial.len(), c.source));
         match (kind, site) {
-            (0, 0) => Some(self.site + 1),
-            (1, i) if i == self.site => Some(0),
+            (0, 0) if active == state => Some(self.site + offset),
+            (1, i) if i == self.site => Some(active),
             _ => None,
         }
     }
@@ -19,11 +23,20 @@ impl Surface {
     // reducing them to the special cases used by the motion kernel.
     pub(crate) fn serial_rules(&self, model: &Model) -> String {
         super::binary::Rule {
-            contact_change: None,
+            contact_change: self
+                .change
+                .as_ref()
+                .map(|c| crate::site_rules::ContactChange {
+                    side: 1,
+                    target: c.target,
+                }),
             cpp_plane_order: false,
-            endpoints: [(1, self.site, self.site + 1), (0, 0, 0)],
+            endpoints: [
+                (1, self.site, self.site + model.assembly_offset(1)),
+                (0, 0, self.change.as_ref().map_or(0, |c| c.source)),
+            ],
             label: &self.product,
-            observable: None,
+            observable: self.change.as_ref().and_then(|c| c.label.as_deref()),
             radius: self.radius,
             length: self.surface_length,
             rates: vec![super::binary::Rate {
@@ -59,7 +72,12 @@ fn templates(mut rows: Rows<'_>, model: &Model) -> Result<()> {
     if rows
         .indices()?
         .into_iter()
-        .ne(model.templates.iter().flat_map(|t| 0..t.sites.len()))
+        .ne(model.templates.iter().flat_map(|t| {
+            t.sites
+                .iter()
+                .enumerate()
+                .flat_map(|(i, s)| std::iter::repeat_n(i, s.states.len().max(1)))
+        }))
         || index(rows.row()?)? != model.serial_species_count()
     {
         return Err("invalid implicit site numbering".into());
@@ -84,7 +102,7 @@ fn templates(mut rows: Rows<'_>, model: &Model) -> Result<()> {
             return Err("invalid implicit template mobility".into());
         }
         rows.expect(&format!("1 {}", 1 - k))?;
-        body::template(&mut rows, model, k, k)?;
+        body::template(&mut rows, model, k, model.assembly_offset(k))?;
         let pool = rows.indices()?;
         if (k == 0 && !pool.is_empty()) || (k == 1 && pool.into_iter().ne(1..=n)) {
             return Err("invalid implicit monomer list".into());
@@ -172,9 +190,13 @@ fn particle(
         let abs = if bound(j) {
             model.serial_species_count()
         } else {
-            kind + j
+            model.assembly_offset(kind) + j
         };
-        rows.expect(&format!("{abs} {j} {kind} 0 \0 {}", u8::from(bound(j))))?;
+        let label = t.sites[j].states.first().map_or("\0", String::as_str);
+        rows.expect(&format!(
+            "{abs} {j} {kind} 0 {label} {}",
+            u8::from(bound(j))
+        ))?;
         let pos = rows.vector()?;
         offsets.push(std::array::from_fn(|k| pos[k] - center[k]));
         if bound(j) {
@@ -270,7 +292,7 @@ pub(super) fn import<'a, 'b>(
     let units = n
         .checked_mul(1 + model.templates[1].sites.len())
         .ok_or("implicit unit count overflow")?;
-    let species = model.serial_species_count() + 1;
+    let species = model.serial_species_count() + usize::from(plane.change.is_none());
     let [carrier, capacity, states, free, proteins, area] =
         Rows(parameter("membrane")?.lines()).fields()?;
     let mut geometry = parameter("implicitLipidsParams")?;
@@ -287,7 +309,8 @@ pub(super) fn import<'a, 'b>(
         || index(parameter("numTotalUnits")?)? != units
         || index(parameter("numTotalSpecies")?)? != species
         || index(capacity)? != plane.capacity
-        || [carrier, states, free, proteins] != ["0", "1", "0", "0"]
+        || [carrier, free, proteins] != ["0", "0", "0"]
+        || index(states)? != model.assembly_offset(1)
         || !close(finite(area)?, plane.area)
         || [enabled, flat, compartment] != ["1", "0", "0"]
         || finite(cr)? != 0.
@@ -301,7 +324,10 @@ pub(super) fn import<'a, 'b>(
     {
         return Err("incompatible implicit surface parameters".into());
     }
-    let remaining = index(parameter("implicitLipidStates")?)?;
+    let remaining = parameter("implicitLipidStates")?
+        .split_whitespace()
+        .map(index)
+        .collect::<Result<Vec<_>>>()?;
     templates(template, model)?;
     super::binary::check(rules, &plane.serial_rules(model))?;
     for rows in [&mut molecules, &mut groups] {
@@ -344,10 +370,27 @@ pub(super) fn import<'a, 'b>(
         sites.attached.push(bound);
     }
     let occupied = sites.attached.iter().filter(|&&v| v).count();
-    if remaining.checked_add(occupied) != Some(plane.capacity) {
+    let mut labels = observables;
+    if let Some(change) = &plane.change {
+        let extent = remaining
+            .get(change.source)
+            .and_then(|n| change.initial[change.source].checked_sub(*n))
+            .ok_or("missing implicit source population")?;
+        if occupied != 0 || remaining != change.populations(extent) {
+            return Err("inconsistent implicit lipid state populations".into());
+        }
+        sites.lipid_conversions = extent;
+    } else if remaining.len() != 1 || remaining[0].checked_add(occupied) != Some(plane.capacity) {
         return Err("inconsistent free surface capacity".into());
     }
-    for mut rows in [molecules, groups, observables] {
+    if let Some(name) = plane.change.as_ref().and_then(|c| c.label.as_deref()) {
+        labels.expect("1")?;
+        labels.expect(&format!("{name} {}", sites.lipid_conversions))?;
+    } else {
+        labels.expect("0")?;
+    }
+    labels.finish()?;
+    for mut rows in [molecules, groups] {
         rows.expect("0")?;
         rows.finish()?;
     }

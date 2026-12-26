@@ -61,7 +61,7 @@ impl crate::Model {
                 write!(out, ",{}", rule.product)?;
             }
         }
-        if let Some(rule) = &self.implicit {
+        if let Some(rule) = self.implicit.as_ref().filter(|p| p.change.is_none()) {
             write!(out, ",{}", rule.product)?;
         }
         if let Some(rule) = &self.assembly {
@@ -125,6 +125,15 @@ impl Simulation<'_> {
                 writeln!(histogram, "{bound}\t{a}: 1. {b}: 1. ")?;
             }
             writeln!(dimers, "{n}\t0\t")?;
+            if let Some(c) = &plane.change {
+                for value in c.populations(self.sites.lipid_conversions) {
+                    write!(out, ",{}", pool(value))?;
+                }
+                for _ in &templates[1].sites {
+                    write!(out, ",{n}")?;
+                }
+                return writeln!(out);
+            }
             if templates[1].sites.len() == 1 {
                 return writeln!(out, ",{capacity},{free},{bound}");
             }
