@@ -1,0 +1,22 @@
+Testing 4dc7a18fc4443baa21d625467245e785eeaa6b73 driver 4dc7a18fc4443baa21d625467245e785eeaa6b73
+n049
+/data/fengs/workspace/BioJazz/GROOVE/target/pbs/316507.bcm11/cpp: OK
+cd8c5542146856514bd64d279b74ceb2fddbfb363d1f6f29778774cbfbd9fad4  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/368683.bcm11/cpp
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/368683.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 21.19s
+ordinary cpp 0
+['Time (s)', 'A(a)', 'R(r)', 'A(a!1).R(r!1)'] [['0', '1', '1', '0'], ['1e-07', '1', '0', '1'], ['2e-07', '1', '0', '1']]
+ordinary rust 1
+nerdss-rs: reaction line 31: expected Name(site), got NULL
+
+bound cpp 0
+['Time (s)', 'A(a)', 'R(r)', 'A(a!1).R(r!1)'] [['0', '1', '1', '0'], ['1e-07', '0', '0', '1'], ['2e-07', '1', '0', '1']]
+bound rust 1
+nerdss-rs: reaction line 33: negative value -1
+
+independent cpp 0
+['Time (s)', 'A(a)', 'R(r)'] [['0', '1', '1'], ['1e-07', '1', '1'], ['2e-07', '1', '2']]
+independent rust 1
+nerdss-rs: reaction line 26: negative value -1
+
+exit=0
