@@ -2,6 +2,7 @@
 import csv
 import os
 import shutil
+import subprocess
 from zipfile import ZipFile
 from transfer_site import root, run, rust, cpp
 
@@ -58,7 +59,12 @@ def compare(table, case):
             dest.mkdir()
             for name in ("restart.dat","rng_state"):
                 shutil.copy(d/"cut"/name,dest)
-            code=run(dest,"cpp",[cpp,"-r","restart.dat","-s","123"])
+            cmd=[cpp,"-r","restart.dat","-s","123"]
+            if case=="plane":
+                with (dest/"cpp.log").open("w") as out:
+                    code=subprocess.run(cmd,cwd=dest,stdout=out,stderr=out,timeout=900).returncode
+            else:
+                code=run(dest,"cpp",cmd)
             log=dest/"cpp.log"
         else:
             code=run(d,tag,[rust,*args,*flags,"--until","10","--export-cpp","--out",tag])
@@ -87,12 +93,14 @@ def compare(table, case):
     return all(passes)
 
 
-with ZipFile("rust/reports/9zr/reference.zip") as archive:
-    archive.extractall(root)
 with (root/"surface.tsv").open("w",buffering=1) as f:
     table=csv.writer(f,delimiter="\t",lineterminator="\n")
     table.writerow("case mode exit step labels counts live_pose rng".split())
     cases=os.environ.get("CASES","implicit+sphere+localized+contest").split("+")
-    assert all(c in ("implicit","sphere","localized","contest") for c in cases)
+    assert all(c in ("implicit","sphere","localized","contest","plane") for c in cases)
+    for case in cases:
+        report="9zv" if case=="plane" else "9zr"
+        with ZipFile(f"rust/reports/{report}/reference.zip") as archive:
+            archive.extractall(root,[p for p in archive.namelist() if p.startswith(case+"/")])
     results=[compare(table,case) for case in cases]
     assert all(results)
