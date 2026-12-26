@@ -74,7 +74,16 @@ fn independent_rates_distinguish_each_site_and_reject_ambiguous_guards() {
             false,
         );
     }
-    for guard in [",x~U,y~U", ",y~U", ",x~U,x~P", ",c~P,x~U"] {
+    // The two-site guard wins if both match. With x in P, only
+    // the one-site fallback is eligible and its rate is zero.
+    let fallback = variants(",y~U");
+    check(&tmp, &fallback, true);
+    check(
+        &tmp,
+        &fallback.replace("A : 2", "A : 2(c~U,q~U,x~P,y~U)"),
+        false,
+    );
+    for guard in [",x~U,y~U", ",x~U,x~P", ",c~P,x~U"] {
         fs::write(tmp.input(), variants(guard)).unwrap();
         assert!(Model::load(tmp.input()).is_err(), "{guard}");
     }
