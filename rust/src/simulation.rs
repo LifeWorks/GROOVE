@@ -498,6 +498,19 @@ impl<'a> Simulation<'a> {
         if let Some(centers) = supplied {
             sim.translate_centers(centers)?;
         }
+        // With a fresh -f the original reads fromRestart only after
+        // choosing the construction path. The optional stream replaces
+        // the seed's remaining draws after all placement, including -c.
+        if model.initial_stream {
+            let path = std::path::Path::new("rng_state");
+            if path.try_exists().map_err(|e| e.to_string())? {
+                sim.rng = Rng::read_gsl(path)?;
+            } else {
+                eprintln!(
+                    "warning: fromRestart requested without rng_state, retaining the seeded stream"
+                );
+            }
+        }
         Ok(sim)
     }
     /// Current absolute iteration, including any steps before a restart.

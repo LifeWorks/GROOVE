@@ -59,6 +59,7 @@ pub struct Model {
     pub(crate) transition_write: Option<u64>,
     pub(crate) checkpoint: Option<u64>,
     pub(crate) rng_write: bool,
+    pub(crate) initial_stream: bool,
     pub(crate) bond_log: bool,
     pub(crate) size: Vec3,
     pub(crate) compartment: Option<crate::compartment::Compartment>,
@@ -1908,6 +1909,7 @@ impl Model {
             bonded_write: base.bonded_write,
             checkpoint: base.checkpoint,
             rng_write: base.rng_write,
+            initial_stream: base.initial_stream,
             bond_log: base.bond_log,
             transition_write: base.transition_write,
             templates,
@@ -1983,7 +1985,10 @@ impl Model {
             .remove("checkpoint")
             .map(|x| automatic_interval(&x, n))
             .transpose()?;
-        require_disabled(&mut p, &["fromrestart"])?;
+        let initial_stream = output_flag(
+            "fromRestart",
+            p.remove("fromrestart").as_deref().unwrap_or("false"),
+        )?;
         let cluster_overlap = output_flag(
             "clusterOverlapCheck",
             p.remove("clusteroverlapcheck")
@@ -2018,7 +2023,11 @@ impl Model {
         } else {
             None
         };
-        remaining(&p)?;
+        // The original option readers warn about unknown annotations.
+        // Known options have already been parsed, including invalid values.
+        for key in p.keys() {
+            eprintln!("warning: ignoring unknown parameter {key}");
+        }
         let spherical = b
             .remove("issphere")
             .map(|v| output_flag("isSphere", &v))
@@ -2063,7 +2072,17 @@ impl Model {
                 b.remove(key);
             }
         }
-        remaining(&b)?;
+        // A known but unconsumed geometry field is a conflict. Never
+        // ignore, for example, a box supplied together with a sphere.
+        for key in b.keys() {
+            match key.as_str() {
+                "waterbox" | "spherer" | "compartmentr" | "compartmentsited"
+                | "compartmentsiterho" | "xbctype" | "ybctype" | "zbctype" => {
+                    return Err(format!("unsupported boundary setting {key}"));
+                }
+                _ => eprintln!("warning: ignoring unknown boundary option {key}"),
+            }
+        }
         let mut templates = vec![];
         // Parse template capabilities before selecting a solver. A malformed
         // rule list must not switch the interpretation of template fields.
@@ -2353,6 +2372,7 @@ impl Model {
             restart_write,
             checkpoint,
             rng_write,
+            initial_stream,
             bond_log,
             transition_write,
             pdb_write,

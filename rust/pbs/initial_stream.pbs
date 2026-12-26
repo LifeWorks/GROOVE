@@ -30,5 +30,6 @@ git archive "$driver" rust/pbs/{transfer_site,input_options,initial_stream}.py \
 cd "$run/source"
 cargo build --offline --locked -j2 --bin nerdss-rs
 python3 -Bu rust/pbs/initial_stream.py
+cargo clippy --offline --locked -j2 --lib --bin nerdss-rs -- -D warnings
 trap - EXIT
 echo "exit=0"

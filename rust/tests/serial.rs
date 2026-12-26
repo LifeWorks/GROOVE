@@ -1407,3 +1407,44 @@ fn affirmative_boundary_flag_needs_the_implicit_template_and_preserves_motion() 
         .unwrap_err()
         .contains("implicit first template"));
 }
+
+#[test]
+fn top_level_annotations_warn_but_invalid_physics_still_fails() {
+    let tmp = Temp::case("pair");
+    let input = fs::read_to_string(tmp.input()).unwrap();
+    let read = |s: &str| {
+        fs::write(tmp.input(), s).unwrap();
+        tmp.cmd()
+            .args(["-f", "short.inp", "--describe"])
+            .output()
+            .unwrap()
+    };
+    let decorated = input
+        .replace("start parameters", "start parameters\narchivedNote=trial")
+        .replace("start boundaries", "start boundaries\nmodelNote=box");
+    let baseline = read(&input);
+    let checked = read(&decorated);
+    assert!(checked.status.success());
+    assert_eq!(checked.stdout, baseline.stdout);
+    let log = String::from_utf8(checked.stderr).unwrap();
+    assert!(log.contains("archivednote") && log.contains("modelnote"));
+    for wrong in [
+        decorated.replace("start parameters", "start parameters\nfromRestart=unknown"),
+        decorated.replace("start boundaries", "start boundaries\nxBCtype=periodic"),
+        decorated.replace("start boundaries", "start boundaries\nsphereR=20"),
+        decorated.replace(
+            "start boundaries",
+            "start boundaries\nhasCompartment=false\ncompartmentR=20",
+        ),
+        decorated.replace("end reactions", "invalidPhysicalRate=3\nend reactions"),
+    ] {
+        assert!(!read(&wrong).status.success());
+    }
+    fs::write(tmp.0.join("rng_state"), "unused in preflight").unwrap();
+    assert!(
+        read(&input.replace("start parameters", "start parameters\nfromRestart=true"))
+            .status
+            .success()
+    );
+    assert!(!tmp.0.join("DATA").exists());
+}

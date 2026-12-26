@@ -29,6 +29,12 @@ impl Model {
             self.rng_write,
             self.bond_log
         )?;
+        if self.initial_stream {
+            writeln!(
+                out,
+                "Fresh input fromRestart=true (optional rng_state after placement)"
+            )?;
+        }
         if let Some(r) = self.sphere_radius() {
             writeln!(out, "Sphere radius={r} nm")?;
         } else {
