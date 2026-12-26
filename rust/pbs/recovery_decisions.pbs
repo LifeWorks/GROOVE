@@ -1,0 +1,34 @@
+#!/bin/bash
+#PBS -N groove-recovery
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
+export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
+rev=${REVISION:?}
+solver=${SOLVER:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ && "$solver" =~ ^[0-9a-f]{40}$ ]]
+echo "Probe $rev"
+echo "Solver $solver"
+hostname
+mpicxx --showme:version
+git archive "$rev" rust/pbs/{recovery_decisions.pbs,rank_surface_rates.py,rank_surface_conversions.py,point_contact_stages.py,point_surface_stages.py,point_mixed_stages.py,point_surface_directions.py,rank_regions.py,rank_mixed.py,domain_states.py,domain_coupled.py,point_mixed_exchange.py,point_contact_exchange.py} \
+    rust/reports/9st/{surface.tar.gz,archive.tsv,status.tsv,check.py} rust/reports/9abw/probe.py |
+    tar -xf - -C "$run/source"
+git archive "$solver" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid} | tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo build -j2 --locked --offline --bin nerdss-rs --bin nerdss-data
+cargo build -j2 --locked --offline --manifest-path rust/mpi/Cargo.toml
+python3 -Bu rust/reports/9abw/probe.py "$run"
+sha256sum --quiet -c "$run/manifest.sha256"
