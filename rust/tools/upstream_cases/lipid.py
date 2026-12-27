@@ -58,7 +58,8 @@ def check(sphere,change):
             if sphere:
                 assert max(math.hypot(*com),math.hypot(*site))<=100.000002
             else:
-                assert max(map(abs,com+site))<=100.000002
+                for point in (com,site):
+                    assert all(abs(v)<=side/2+2e-6 for v,side in zip(point,(width,width,200))),point
         if authoritative:
             assert values==authoritative[0]
             assert body==authoritative[1]
@@ -83,7 +84,7 @@ def check(sphere,change):
                     assert f[key]==right[key],(key,f[key],right[key])
                 assert table(peer)[0]==rows[0]
                 print("PEER",tag,"bound frames",sum(int(x[-1]) for x in table(peer)[1:]))
-        split=next(i for i,r in enumerate(values) if r[0]) if change else next(i for i,r in enumerate(values) if r[2])
+        split=next(i for i,r in enumerate(values) if r[0 if change else 2])
         print("CUT",tag,split)
         cut=invoke(tag+"_cut",RUST,*mode,*args,"--until",split,"--export-cpp",inputs=files)/"DATA"
         back=invoke(tag+"_back",RUST,*mode,"-f","parms.inp","-r",cut/"restart.rsdat",inputs=files)/"DATA"
