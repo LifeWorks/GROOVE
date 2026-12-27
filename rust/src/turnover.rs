@@ -320,19 +320,44 @@ impl Simulation<'_> {
                 apply_delta(&mut self.sites.switches, label, n as i64)?;
             }
             self.particles.try_reserve(n).map_err(|e| e.to_string())?;
+            // A stationary source can add thousands of identical points.
+            // Select its possible partners once per batch, including any
+            // earlier sources at this step. Use the rule's actual radius.
+            let state = (pat.kind, pat.state.unwrap_or(0));
+            let mut fixed = (rules.stationary() && n > 0).then(|| {
+                self.particles
+                    .iter()
+                    .filter_map(|p| {
+                        let i = rules.state_index(state, (p.kind, p.states[0]))?;
+                        Some((p.center, rules.entries[i].kernel.radius()))
+                    })
+                    .collect::<Vec<_>>()
+            });
             for _ in 0..n {
                 let id = ParticleId(self.next_id);
                 let mut placed = None;
                 for _ in 0..1024 {
                     let mut point = Particle::place(id, pat.kind, self.model, &mut self.rng)?;
                     point.states[pat.site] = pat.state.unwrap_or(0);
-                    if self.particles.iter().enumerate().any(|(i, p)| {
-                        !occupied[i]
-                            && rules.lookup(&point, p).is_some_and(|rule| {
-                                distance(point.center, p.center) < rule.kernel.radius()
-                            })
-                    }) {
+                    let overlaps = if let Some(centers) = &fixed {
+                        centers
+                            .iter()
+                            .any(|&(center, radius)| distance(point.center, center) < radius)
+                    } else {
+                        self.particles.iter().enumerate().any(|(i, p)| {
+                            !occupied[i]
+                                && rules.lookup(&point, p).is_some_and(|rule| {
+                                    distance(point.center, p.center) < rule.kernel.radius()
+                                })
+                        })
+                    };
+                    if overlaps {
                         continue;
+                    }
+                    if let Some(centers) = &mut fixed {
+                        if let Some(i) = rules.state_index(state, state) {
+                            centers.push((point.center, rules.entries[i].kernel.radius()));
+                        }
                     }
                     placed = Some(point);
                     break;
@@ -345,6 +370,31 @@ impl Simulation<'_> {
                     .ok_or("particle ID exhaustion")?;
                 occupied.push(false);
             }
+        }
+        Ok(())
+    }
+
+    // Stationary unlinked points cannot gain new neighbors by diffusion.
+    // Only births can change this population. Roll back the appended
+    // particles and the corresponding random stream on a failed placement.
+    fn step_stationary(&mut self, rules: &PairRules) -> Result<()> {
+        if !self.history.is_empty() || self.complexes.len() != 0 {
+            return Err("stationary point placement requires unbound particles".into());
+        }
+        let count = self.population();
+        let next = self.next_id;
+        let rng = self.rng.clone();
+        let counters = self.sites.switches.clone();
+        if let Err(error) = self.create_free_points(rules, &mut vec![false; count]) {
+            self.particles.truncate(count);
+            self.next_id = next;
+            self.rng = rng;
+            self.sites.switches = counters;
+            return Err(error);
+        }
+        self.iteration += 1;
+        for table in self.sites.transitions.0.iter_mut().flatten() {
+            table.clocks.resize(self.particles.len(), self.iteration);
         }
         Ok(())
     }
@@ -369,6 +419,9 @@ impl Simulation<'_> {
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
         decide: Option<crate::binding::Batch<'_>>,
     ) -> Result<()> {
+        if rules.stationary() {
+            return self.step_stationary(rules);
+        }
         if !rules.population.active() {
             return self.move_pairs(rules, vec![false; self.population()], search, decide);
         }

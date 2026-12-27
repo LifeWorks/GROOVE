@@ -41,7 +41,7 @@ if [[ $case == outputs || $case == chemistry || $case == rotations ]]; then
     git archive "$upstream" sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible \
         |tar -xf - -C "$run/upstream"
 fi
-if [[ $case =~ ^(scope|facilitated|conjugates|placement|spherical|addition|transitions)$ ]]; then
+if [[ $case =~ ^(scope|facilitated|conjugates|creation|placement|spherical|addition|transitions)$ ]]; then
     mkdir -p "$run/upstream"
     git archive "$upstream" benchmarks/nerdss_optimized/regression \
         sample_inputs/testAdd sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D \
@@ -91,6 +91,14 @@ if [[ $case == conjugates ]]; then
     python3 -B -u rust/tools/upstream_cases/conjugates.py
     cargo test "${build[@]}" --test coupled --test standalone -- soluble_contact_changes \
         point_population_edits_share coupled_state_changes_round_trip
+    cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
+    exit 0
+fi
+if [[ $case == creation ]]; then
+    cargo build "${build[@]}" --release --bin nerdss-rs
+    python3 -B -u rust/tools/upstream_cases/creation.py
+    cargo test "${build[@]}" --test turnover -- binding_accepts_a_free_source \
+        released_monomer_counts additions_between_births
     cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi

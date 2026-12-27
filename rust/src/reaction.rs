@@ -236,6 +236,25 @@ impl Reaction {
 }
 
 impl Rules {
+    pub(crate) fn compile_points(
+        rows: Vec<Reaction>,
+        templates: &[Template],
+        dt: f64,
+        volume: f64,
+        optimized: bool,
+    ) -> Result<Self> {
+        if !rows.iter().any(Reaction::is_pair) {
+            return Self::compile(rows, templates, dt, volume);
+        }
+        let (pairs, others) = rows.into_iter().partition(Reaction::is_pair);
+        Ok(Self {
+            pair: Some(PairRules::compile(
+                pairs, others, templates, dt, volume, optimized,
+            )?),
+            ..Self::default()
+        })
+    }
+
     pub fn compile(
         rows: Vec<Reaction>,
         templates: &[Template],
@@ -254,9 +273,7 @@ impl Rules {
     ) -> Result<Self> {
         let mut rules = Self::default();
         if rows.iter().any(Reaction::is_pair) {
-            let (pairs, others): (Vec<_>, Vec<_>) = rows.into_iter().partition(Reaction::is_pair);
-            rules.pair = Some(PairRules::compile(pairs, others, templates, dt, volume)?);
-            return Ok(rules);
+            return Self::compile_points(rows, templates, dt, volume, false);
         }
         check_labels(&rows)?;
         for row in rows {
@@ -724,6 +741,12 @@ pub(crate) struct PairRules {
 }
 
 impl PairRules {
+    pub(crate) fn stationary(&self) -> bool {
+        self.entries
+            .first()
+            .is_some_and(|p| matches!(p.kernel, crate::pair::Kernel::Stationary(_)))
+    }
+
     pub(crate) fn multiple_dimer_classes(&self) -> bool {
         self.dimer_classes.iter().filter(|&&active| active).count() > 1
     }
@@ -779,6 +802,7 @@ impl PairRules {
                 r.kernel.weighted(e.distance(), e.weight()).as_ref() == Ok(&e)
             }
             crate::pair::Kernel::Fiber(_) => e.kernel.is_none(),
+            crate::pair::Kernel::Stationary(_) => false,
         };
         if matches(active) {
             return Some(current);
@@ -803,13 +827,23 @@ impl PairRules {
         templates: &[Template],
         dt: f64,
         volume: f64,
+        optimized: bool,
     ) -> Result<Self> {
         check_labels(rows.iter().chain(&others))?;
+        let stationary = optimized
+            && templates.iter().all(|t| {
+                !t.fiber
+                    && !t.planar
+                    && !t.implicit
+                    && t.d == [0.; 3]
+                    && t.dr == [0.; 3]
+                    && t.sites.iter().all(|s| s.offset == [0.; 3])
+            });
         if templates.iter().any(|t| {
             t.sites.len() != 1
                 || (t.fiber && t.sites[0].offset[1..] != [0.; 2])
                 || (!t.fiber && !t.numerics.same_point(t.sites[0].offset, [0.; 3]))
-                || t.d[0] <= 0.
+                || (!stationary && t.d[0] <= 0.)
                 || (!t.planar && !t.fiber && t.d != [t.d[0]; 3])
                 || t.dr != [t.dr[0]; 3]
                 || ((t.planar || t.fiber) && t.dr != [0.; 3])
@@ -934,6 +968,17 @@ impl PairRules {
             !referenced.contains(label) && row.expression.to_ascii_lowercase().ends_with("->null")
         }) {
             return Err("unreferenced reaction label".into());
+        }
+        if stationary
+            && (!rules.free_changes.is_empty()
+                || rules.contact_switches()
+                || rules.entries.iter().any(|e| e.coupling.is_some())
+                || !rules.population.births.is_empty()
+                || !rules.population.deaths.is_empty())
+        {
+            return Err(
+                "stationary point placement requires only free sources and pair exclusions".into(),
+            );
         }
         for rule in &rules.population.births {
             if let Parent::Bound(key) = rule.parent {
@@ -1233,6 +1278,13 @@ impl PairRule {
                 None => crate::plane::Plane::configured(sigma, d, dt, k, &settings.integration)?,
             };
             crate::pair::Kernel::Surface(plane.into())
+        } else if diffusion == 0. {
+            if macro_rates || sigma <= 0. || !sigma.is_finite() {
+                return Err(
+                    "stationary exclusions require intrinsic rates and a positive radius".into(),
+                );
+            }
+            crate::pair::Kernel::Stationary(sigma)
         } else {
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
         };

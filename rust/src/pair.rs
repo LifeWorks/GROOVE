@@ -361,6 +361,9 @@ impl PairKernel3D {
 #[derive(Debug)]
 pub(crate) enum Kernel {
     Bulk(PairKernel3D),
+    // A stationary centered pair has no relative Brownian motion. Its
+    // contact radius is an exclusion distance at placement and creation.
+    Stationary(f64),
     Fiber(PairKernel1D),
     Surface(std::sync::Arc<crate::plane::Plane>),
 }
@@ -382,6 +385,7 @@ impl Kernel {
     pub fn cutoff(&self) -> f64 {
         match self {
             Self::Bulk(k) => k.cutoff(),
+            Self::Stationary(r) => *r,
             // The shared neighbor list uses a strict comparison.
             Self::Fiber(k) => f64::from_bits(k.cutoff().to_bits() + 1),
             Self::Surface(k) => k.cutoff(),
@@ -390,6 +394,7 @@ impl Kernel {
     pub fn radius(&self) -> f64 {
         match self {
             Self::Bulk(k) => k.radius(),
+            Self::Stationary(r) => *r,
             Self::Fiber(k) => k.radius(),
             Self::Surface(k) => k.radius,
         }
@@ -397,6 +402,7 @@ impl Kernel {
     pub fn weighted(&self, r: f64, w: f64) -> Result<Encounter> {
         match self {
             Self::Bulk(k) => k.weighted(r, w),
+            Self::Stationary(_) => Err("stationary pair has no encounter history".into()),
             Self::Fiber(k) => k.weighted(r, w),
             Self::Surface(k) => k.weighted(r, w),
         }
@@ -422,12 +428,14 @@ impl Kernel {
             // Use the new channel's density and the old channel's
             // survival when the same free pair changes state at contact.
             Self::Bulk(k) => k.advance(r, prev, true),
+            Self::Stationary(_) => Ok(None),
             Self::Fiber(k) => k.advance(r, prev, true),
         }
     }
     pub fn encounter(&self, r: f64, prev: Option<Encounter>) -> Result<Option<Encounter>> {
         match self {
             Self::Bulk(k) => k.encounter(r, prev),
+            Self::Stationary(_) => Ok(None),
             Self::Fiber(k) => k.encounter(r, prev),
             Self::Surface(k) => k.encounter(r, prev),
         }

@@ -185,6 +185,12 @@ impl Simulation<'_> {
             return Ok(());
         };
         self.validate_population(rule)?;
+        if rule.stationary() && (!self.history.is_empty() || self.complexes.len() != 0) {
+            return Err(
+                "stationary point exclusions require free particles without encounter history"
+                    .into(),
+            );
+        }
         if !self.model.independent_fibers
             && rule
                 .entries

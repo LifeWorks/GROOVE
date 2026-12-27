@@ -1079,7 +1079,14 @@ impl Model {
             || self.size.iter().product(),
             |r| 4. * std::f64::consts::PI * r.powi(3) / 3.,
         );
-        crate::reaction::PairRules::compile(pairs, changes, templates, self.dt, volume)
+        crate::reaction::PairRules::compile(
+            pairs,
+            changes,
+            templates,
+            self.dt,
+            volume,
+            self.optimized,
+        )
     }
 
     fn editable_points(&self, rows: &[Reaction]) -> bool {
@@ -2541,7 +2548,10 @@ impl Model {
             // there is no join to test or reversible rule to compile.
             (Rules::default(), None)
         } else if gui_points {
-            (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
+            (
+                Rules::compile_points(doc.reactions, &templates, dt, volume, optimized)?,
+                None,
+            )
         } else if let Some((limit, scale)) = geometry {
             let mut labels = BTreeMap::new();
             let mixed_edits = templates.len() > 1
@@ -2598,7 +2608,10 @@ impl Model {
                 None,
             )
         } else {
-            (Rules::compile(doc.reactions, &templates, dt, volume)?, None)
+            (
+                Rules::compile_points(doc.reactions, &templates, dt, volume, optimized)?,
+                None,
+            )
         };
         if let Some(pair) = rules.pair.as_ref().filter(|_| spherical) {
             Self::check_sphere_pairs(pair, size[0])?;
