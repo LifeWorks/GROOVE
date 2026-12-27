@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+375898	survey	F	kevlishvili	0	00:08:00	00:00:10	4	Sun Dec 27 02:45:27 2026	Sun Dec 27 02:45:42 2026
+375906	batch	F	capybara	0	00:15:00	00:00:34	4	Sun Dec 27 02:52:44 2026	Sun Dec 27 02:53:23 2026
+375912	g2	F	kevlishvili	0	00:40:00	00:01:40	32	Sun Dec 27 03:01:26 2026	Sun Dec 27 03:03:10 2026
+375913	g2_scale	F	kevlishvili	0	00:40:00	00:01:40	32	Sun Dec 27 03:07:47 2026	Sun Dec 27 03:09:32 2026

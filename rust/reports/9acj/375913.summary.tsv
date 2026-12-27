@@ -1,0 +1,2 @@
+case	sites	serial_ms	rayon4_ms	rayon16_ms	rayon32_ms	cuda_ms	best_cpu	best_cpu_over_cuda	candidates	prepare_ms	upload_ms	sort_ms	enumerate_ms	download_ms
+binding	100000	4066.510104	3440.831659	3154.505498	3125.907157	2684.9779	rayon32	1.1642208142569814	294925	67.650617	61.64478	38.234751	3.999747	4.212188

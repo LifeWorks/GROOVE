@@ -1,0 +1,10 @@
+job	test	queue	host	state	free_cpus	gpus	free_gpus
+375898	survey	zeke	gpu015	free	184	1	0
+375898	survey	kevlishvili	gpu014	free	56	8	3
+375898	survey	kevlishvili	gpu013	down,offline	96	8	8
+375912	g2	zeke	gpu015	free	184	1	0
+375912	g2	kevlishvili	gpu014	free	64	8	4
+375912	g2	kevlishvili	gpu013	down,offline	96	8	8
+375913	g2_scale	zeke	gpu015	free	184	1	0
+375913	g2_scale	kevlishvili	gpu014	free	64	8	4
+375913	g2_scale	kevlishvili	gpu013	down,offline	96	8	8

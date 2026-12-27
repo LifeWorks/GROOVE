@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+375898	survey	kevlishvili	rust/pbs/cuda_survey.pbs	REVISION=4197e7a2f26583bf47a4ea53a882f25903fc05bd
+375906	batch	capybara	rust/pbs/batch_cpu.pbs	REVISION=3eab66f8264f45302cf5a75c44e68dab89614dbc
+375912	g2	kevlishvili	rust/pbs/cuda_bench.pbs	REVISION=aad91d5957e2d839645bd71ef988e26256353450
+375913	g2_scale	kevlishvili	rust/pbs/cuda_bench.pbs	REVISION=72752b2ee02b46e5b9a53fe4b23529fe40922f29,G2_LARGE=1

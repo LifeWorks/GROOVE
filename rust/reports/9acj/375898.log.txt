@@ -1,0 +1,24 @@
+GPU survey 4197e7a2f26583bf47a4ea53a882f25903fc05bd
+gpu014
+CUDA_VISIBLE_DEVICES=one-allocated-device
+name, driver_version, compute_cap
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Tue_May_27_02:21:03_PDT_2025
+Cuda compilation tools, release 12.9, V12.9.86
+Build cuda_12.9.r12.9/compiler.36037853_0
+Visible devices 1
+Device NVIDIA RTX PRO 6000 Blackwell Server Edition architecture 12.0 SMs 188
+FP64 trial 0 time_ms 33.409473 GFLOP_s 377.631
+FP64 trial 1 time_ms 8.536800 GFLOP_s 1477.892
+FP64 trial 2 time_ms 8.523040 GFLOP_s 1480.278
+FP64 trial 3 time_ms 8.525888 GFLOP_s 1479.783
+exit=0

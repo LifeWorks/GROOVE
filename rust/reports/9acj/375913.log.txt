@@ -1,0 +1,74 @@
+Testing 72752b2ee02b46e5b9a53fe4b23529fe40922f29
+gpu014
+G2_LARGE=1
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Tue_May_27_02:21:03_PDT_2025
+Cuda compilation tools, release 12.9, V12.9.86
+Build cuda_12.9.r12.9/compiler.36037853_0
+name, driver_version, compute_cap
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 620.70.10, 12.0
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling cudarc v0.19.10
+   Compiling cfg-if v1.0.5
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375913.bcm11/source/rust)
+   Compiling libloading v0.9.1
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375913.bcm11/source/rust/rayon)
+   Compiling nerdss-rs-cuda-probe v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375913.bcm11/source/rust/cuda)
+    Finished `release` profile [optimized] target(s) in 22.42s
+    Checking either v1.19.0
+    Checking cfg-if v1.0.5
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375913.bcm11/source/rust)
+    Checking crossbeam-utils v0.8.23
+    Checking libloading v0.9.1
+    Checking cudarc v0.19.10
+    Checking crossbeam-epoch v0.9.21
+    Checking crossbeam-deque v0.8.8
+    Checking rayon-core v1.13.0
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375913.bcm11/source/rust/rayon)
+    Checking nerdss-rs-cuda-probe v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375913.bcm11/source/rust/cuda)
+    Finished `release` profile [optimized] target(s) in 5.52s
+CPUs 48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,80,81,82,83,84,85,86,87
+Device NVIDIA RTX PRO 6000 Blackwell Server Edition
+CUDA context and PTX setup_ns=456424907
+verified sites=6 candidates=6 contacts=5
+verified sites=6 candidates=10 contacts=9
+verified sites=48 candidates=1128 contacts=1128
+verified sites=7 candidates=2 contacts=2
+trajectory runs/serial-0 wall_ns=4187325877 batches=0
+trajectory runs/rayon4-0 wall_ns=3453634758 batches=0
+trajectory runs/rayon16-0 wall_ns=3158133445 batches=0
+trajectory runs/rayon32-0 wall_ns=3100207576 batches=0
+trajectory runs/cuda-0 wall_ns=2671510342 batches=128
+trajectory runs/rayon4-1 wall_ns=3386623630 batches=0
+trajectory runs/rayon16-1 wall_ns=3154505498 batches=0
+trajectory runs/rayon32-1 wall_ns=3125907157 batches=0
+trajectory runs/cuda-1 wall_ns=2684977900 batches=128
+trajectory runs/serial-1 wall_ns=4066510104 batches=0
+trajectory runs/rayon16-2 wall_ns=3156888502 batches=0
+trajectory runs/rayon32-2 wall_ns=3160640491 batches=0
+trajectory runs/cuda-2 wall_ns=2717591733 batches=128
+trajectory runs/serial-2 wall_ns=4052847855 batches=0
+trajectory runs/rayon4-2 wall_ns=3468129360 batches=0
+trajectory runs/rayon32-3 wall_ns=3097130291 batches=0
+trajectory runs/cuda-3 wall_ns=2670265777 batches=128
+trajectory runs/serial-3 wall_ns=4106474669 batches=0
+trajectory runs/rayon4-3 wall_ns=3440831659 batches=0
+trajectory runs/rayon16-3 wall_ns=3154001273 batches=0
+case	sites	serial_ms	rayon4_ms	rayon16_ms	rayon32_ms	cuda_ms	best_cpu	best_cpu_over_cuda	candidates	prepare_ms	upload_ms	sort_ms	enumerate_ms	download_ms
+binding	100000	4066.510104	3440.831659	3154.505498	3125.907157	2684.9779	rayon32	1.1642208142569814	294925	67.650617	61.64478	38.234751	3.999747	4.212188
+exit=0
