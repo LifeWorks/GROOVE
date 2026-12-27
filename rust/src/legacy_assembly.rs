@@ -1056,7 +1056,7 @@ impl Simulation<'_> {
             }
         }
         if let Some(plane) = &a.reservoir {
-            for (p, &bound) in self.particles.iter().zip(&self.sites.attached) {
+            for (i, &bound) in self.sites.attached.iter().enumerate() {
                 if bound {
                     if let Some(name) = a.products[plane.bound_product(self, i)]
                         .observable
