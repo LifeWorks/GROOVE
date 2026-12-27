@@ -26,7 +26,7 @@ LAUNCH = ["mpiexec", "--host", socket.gethostname() + ":2", "--bind-to", "none",
           "--mca", "pml", "ob1", "--mca", "btl", "self,vader", "-np", "2"]
 
 
-def invoke(case, exe, *args, bad=False, inputs=None):
+def invoke(case, exe, *args, bad=False, inputs=None, timeout=90):
     out = CASES / case
     out.mkdir()
     for name, value in (inputs or {}).items():
@@ -35,7 +35,7 @@ def invoke(case, exe, *args, bad=False, inputs=None):
     log = out / "run.log"
     (out / "command.txt").write_text("\n".join(map(str, cmd)) + "\n")
     with log.open("wb") as stream:
-        proc = subprocess.run(cmd, cwd=out, stdout=stream, stderr=subprocess.STDOUT, timeout=90)
+        proc = subprocess.run(cmd, cwd=out, stdout=stream, stderr=subprocess.STDOUT, timeout=timeout)
     if (bad and proc.returncode <= 0) or (not bad and proc.returncode):
         raise AssertionError((case, proc.returncode, log.read_text(errors="replace")[-1000:]))
     print("PASS", case, "exit", proc.returncode)
