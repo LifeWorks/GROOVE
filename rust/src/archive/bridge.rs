@@ -37,8 +37,10 @@ impl Source {
     pub fn declarations(&self, input: &mut String) {
         if let Some(n) = self.settings {
             let mut extra = String::new();
-            for (key, val) in n.named() {
-                writeln!(extra, "numerics{key}={val}").unwrap();
+            if n.enabled {
+                for (key, val) in n.named() {
+                    writeln!(extra, "numerics{key}={val}").unwrap();
+                }
             }
             if self.histogram {
                 extra.push_str("histogramMolStates=true\n");
@@ -156,7 +158,7 @@ fn convert(raw: String) -> Result<Source> {
         });
     };
     let params = root.get("parameters")?;
-    let numerical = settings(params)?;
+    let mut numerical = settings(params)?;
     let histogram = params
         .fields()?
         .get("histogramMolStates")
@@ -179,6 +181,17 @@ fn convert(raw: String) -> Result<Source> {
             return Err("unknown GROOVE archive version".into());
         }
         optimized = extra.get("optimized")?.flag()?;
+        if !optimized {
+            numerical.enabled = extra
+                .fields()?
+                .get("numericsEnabled")
+                .map(J::flag)
+                .transpose()?
+                .unwrap_or_else(|| numerical.named() != Numerics::default().named());
+            if !numerical.enabled && numerical.named() != Numerics::default().named() {
+                return Err("disabled numerical settings differ from historical defaults".into());
+            }
+        }
         if let Some(x) = extra.fields()?.get("geometry") {
             if compartment {
                 return Err("unexpected second compartment record".into());

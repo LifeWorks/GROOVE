@@ -157,18 +157,37 @@ impl Simulation<'_> {
         } else {
             (dir.to_owned(), String::new())
         };
-        let tmp = dir.join(format!("restart{suffix}.dat.tmp"));
+        let format = self.model.exchange;
+        let ext = if format == crate::archive::Format::Json {
+            "json"
+        } else {
+            "dat"
+        };
+        let name = format!("restart{suffix}.{ext}");
+        let tmp = dir.join(format!("{name}.tmp"));
         let mut out = BufWriter::new(fs::File::create(&tmp)?);
-        self.cpp_parameters(&mut out)?;
-        self.cpp_template(&mut out)?;
-        self.cpp_reactions(&mut out)?;
-        self.cpp_particles(&mut out)?;
+        if format == crate::archive::Format::Historical {
+            self.cpp_records(&mut out)?;
+        } else {
+            let mut data = Vec::new();
+            self.cpp_records(&mut data)?;
+            let text = std::str::from_utf8(&data).map_err(io::Error::other)?;
+            let named = crate::archive::named(self.model, text).map_err(io::Error::other)?;
+            out.write_all(named.as_bytes())?;
+        }
         out.flush()?;
         drop(out);
         // A numbered restart is made visible only after its own stream.
         // No earlier checkpoint uses either of these final names.
         self.rng.save_gsl(&dir, &format!("rng_state{suffix}"))?;
-        fs::rename(tmp, dir.join(format!("restart{suffix}.dat")))
+        fs::rename(tmp, dir.join(name))
+    }
+
+    fn cpp_records(&self, out: &mut impl Write) -> io::Result<()> {
+        self.cpp_parameters(out)?;
+        self.cpp_template(out)?;
+        self.cpp_reactions(out)?;
+        self.cpp_particles(out)
     }
 
     fn write_rate_source(&self, out: &mut impl Write) -> io::Result<()> {

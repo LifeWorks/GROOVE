@@ -7,7 +7,7 @@ use crate::{
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--nerdss-1.4] [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR | -m DIR | -M DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+    "nerdss-rs -f FILE [--nerdss-1.4] [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR | -m DIR | -M DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp | --export-cpp-json] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
 nerdss-rs -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
 nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
   --nerdss-1.4    Select optimized 1.4 conventions for new and continued runs
@@ -34,7 +34,8 @@ nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DI
   --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
   --cpp-free-counts FILE  Independently recorded free subtotals for unmarked point contacts
   --cpp-stage N   Rigid or contact writer, 0 for the base model, count species and rate files only
-  --export-cpp    Write scheduled and final restarts for those serial C++ models
+  --export-cpp    Write serial checkpoints (JSON in 1.4 mode, DAT with legacyRestartFormat)
+  --export-cpp-json  Force 1.4 JSON exchange and matching RNG files, retaining native snapshots
   --debug-force-assoc   Debug only. Select the first contact if it has positive probability
   --debug-force-dissoc  Debug only. Force implicit surface release
   -v, -vv         Accept the legacy verbosity flags (no effect)
@@ -94,6 +95,7 @@ pub fn run_with_workers(
     let mut force_dissoc = false;
     let mut system_info = false;
     let mut export = false;
+    let mut export_json = false;
     let mut cpp_rng = None;
     let mut cpp_stage = None;
     let mut cpp_free_counts = None;
@@ -183,6 +185,10 @@ pub fn run_with_workers(
             "--debug-force-dissoc" if !force_dissoc => force_dissoc = true,
             "--print-system-info" if !system_info => system_info = true,
             "--export-cpp" if !export => export = true,
+            "--export-cpp-json" if !export => {
+                export = true;
+                export_json = true;
+            }
             "--import-native" if world.is_some() && native_origin.is_none() => {
                 native_origin = Some(value()?)
             }
@@ -463,6 +469,9 @@ pub fn run_with_workers(
     }
     if local_contacts && !interacting {
         return Err("--local-contacts requires pair or assembly rules".into());
+    }
+    if export_json {
+        model.exchange = crate::archive::Format::Json;
     }
     model.system_info = system_info;
     if let Some(pool) = workers {
