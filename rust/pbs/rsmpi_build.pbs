@@ -1,0 +1,80 @@
+#!/bin/bash
+#PBS -N groove-rsmpi
+#PBS -l select=1:ncpus=8:mpiprocs=4:mem=16gb
+#PBS -l walltime=00:35:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,empty}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev with ${BACKEND:?}"
+hostname
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C CARGO_NET_OFFLINE=true
+git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/{Cargo.toml,src,mpi,rayon,hybrid,rsmpi} \
+    rust/pbs/{rsmpi_build.pbs,rsmpi_env.sh} rust/tests/common/{sparse,space}_contract.rs \
+    rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} |tar -xf - -C "$run/source"
+cd "$run/source"
+source rust/pbs/rsmpi_env.sh
+echo "$rev" >"$run/revision"
+echo "$BACKEND" >"$run/backend"
+{
+    echo "$prefix"
+    command -v mpicc mpiexec
+    mpicc -show
+    mpiexec --version
+    rustc -vV
+    cargo -V
+    clang --version
+    ls -l "$LIBCLANG_PATH"/libclang.so*
+} | tee "$run/toolchain.txt"
+lscpu >"$run/hardware.txt"
+mkdir -p .cargo
+cargo vendor --locked --offline --manifest-path rust/rsmpi/Cargo.toml \
+    --sync rust/hybrid/Cargo.toml --sync rust/rayon/Cargo.toml \
+    --versioned-dirs vendor >.cargo/config.toml 2>"$run/vendor.log" || { tail -15 "$run/vendor.log"; exit 1; }
+test -s .cargo/config.toml
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+export CARGO_HOME="$run/empty"
+test -z "$(ls -A "$CARGO_HOME")"
+args=(--manifest-path rust/rsmpi/Cargo.toml --features hybrid --locked --offline -j8)
+cargo fmt --manifest-path rust/rsmpi/Cargo.toml --check
+cargo build "${args[@]}" --release --bins --examples
+cargo test "${args[@]}" --release --lib
+cargo clippy "${args[@]}" --release --all-targets -- -D warnings
+cargo check --manifest-path rust/rsmpi/Cargo.toml --release --locked --offline -j8
+cargo build --locked --offline --release --bin nerdss-rs -j8
+if [[ $BACKEND == ompi ]]; then
+    for crate in mpi hybrid; do
+        cargo build --manifest-path "rust/$crate/Cargo.toml" --release --locked --offline -j8
+    done
+fi
+bin="$CARGO_TARGET_DIR/release"
+ldd "$bin/nerdss-rs-rsmpi" |tee "$run/links.txt"
+grep -F "=> $prefix/lib/libmpi" "$run/links.txt"
+(cd "$bin" && sha256sum nerdss-rs nerdss-rs-*mpi nerdss-rs-*hybrid examples/contract) >"$run/binaries.sha256"
+for ranks in 1 4; do
+    if [[ $BACKEND == ompi ]]; then
+        launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+    else
+        launch=(mpiexec -launcher fork)
+    fi
+    timeout -k 10s 90s "${launch[@]}" -n "$ranks" "$bin/examples/contract"
+done
+args=(-f rust/tests/fixtures/rigid/box.inp -s 17 --until 10)
+"$bin/nerdss-rs" "${args[@]}" --out "$run/serial"
+export RAYON_NUM_THREADS=2 NERDSS_MPI_PROFILE=1
+for exe in nerdss-rs-rsmpi nerdss-rs-rsmpi-hybrid; do
+    timeout -k 10s 90s "${launch[@]}" -n 4 "$bin/$exe" "${args[@]}" --out "$run/$exe"
+    diff -qr "$run/serial" "$run/$exe"
+done
+sha256sum --quiet --strict -c "$run/manifest.sha256"
+(cd "$bin" && sha256sum --quiet --strict -c "$run/binaries.sha256")
+trap - EXIT
+echo exit=0

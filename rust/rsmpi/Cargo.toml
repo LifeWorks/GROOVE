@@ -1,0 +1,27 @@
+[package]
+name = "nerdss-rs-rsmpi"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+description = "Optional portable MPI transport for NERDSS"
+
+[workspace]
+
+[features]
+default = []
+hybrid = ["dep:nerdss-rs-rayon"]
+
+[dependencies]
+nerdss-rs = { path = ".." }
+nerdss-rs-rayon = { path = "../rayon", features = ["rayon"], optional = true }
+mpi = { version = "0.8.2", default-features = false }
+
+[[bin]]
+name = "nerdss-rs-rsmpi"
+path = "src/main.rs"
+
+[[bin]]
+name = "nerdss-rs-rsmpi-hybrid"
+path = "src/hybrid.rs"
+required-features = ["hybrid"]
