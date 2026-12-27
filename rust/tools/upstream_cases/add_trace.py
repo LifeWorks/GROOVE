@@ -1,6 +1,5 @@
 """Explain the first displacement in the two existing testAdd continuations."""
-from runner import RUN
-from pathlib import Path
+from runner import RUN, LEGACY, invoke
 import json
 import math
 import os
@@ -54,10 +53,24 @@ for g in ("box","sphere"):
     for j,m in enumerate(start):
         p[j]=m["comCoord"]
     assert len(p)==200
-    for file,who in [(expected,"cpp"),(actual,"rust")]:
+    src=a/("cpp_"+g+"_one_add")
+    files={p.name:p.read_bytes() for p in src.glob("*.mol")}
+    files["restart.json"]=(a/("cpp_"+g+"_one_first")/"DATA/restart.json").read_bytes()
+    files["add.inp"]=(src/"add.inp").read_text().replace("nItr = 4000","nItr = 2001")
+    matched=invoke(g,LEGACY,"-r","restart.json","-a","add.inp","-s","20260811",inputs=files)/"DATA/restart.json"
+    assert json.loads(matched.read_bytes())["parameters"]["simItr"]==2000
+    polar=[]
+    for file,who in [(expected,"ziggurat"),(actual,"rust"),(matched,"upstream polar")]:
         moved=load(file)[1:]
         delta=[[x-y for x,y in zip(b["comCoord"],q)] for b,q in zip(moved,p)]
         print(g,who,"A0 delta",delta[0],"uniform offset",offsets(delta[0]))
         print(g,who,"mean squared displacement (nm^2) old/new",*[statistics.mean(sum(x*x for x in v) for v in group) for group in (delta[:100],delta[100:])])
         print(g,who,"max new B jump (nm) from Rust starting poses",max(math.dist(m["comCoord"],q) for m,q in zip(moved[100:],p[100:])))
-        assert offsets(delta[0]) is not None
+        if who=="ziggurat":
+            assert offsets(delta[0]) is None
+        else:
+            assert offsets(delta[0]) is not None
+            polar.append((offsets(delta[0]),delta))
+    print(g,"polar first uniform offsets",*[p[0] for p in polar])
+    print(g,"matching first displacements within 1e-7 nm",sum(math.dist(x,y)<1e-7 for x,y in zip(polar[0][1],polar[1][1])))
+    assert polar[0][0]==polar[1][0]
