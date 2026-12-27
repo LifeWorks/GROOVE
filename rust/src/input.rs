@@ -66,6 +66,7 @@ pub struct Model {
     pub(crate) rng_write: bool,
     pub(crate) initial_stream: bool,
     pub(crate) bond_log: bool,
+    pub(crate) histogram_mol_states: bool,
     pub(crate) size: Vec3,
     pub(crate) compartment: Option<crate::compartment::Compartment>,
     radius: Option<f64>,
@@ -909,6 +910,9 @@ impl Model {
                 "bondedcomplexwrite" => self.bonded_write = optional_interval(&value)?,
                 "rngwrite" => self.rng_write = output_flag("RNGwrite", &value)?,
                 "assocdissocwrite" => self.bond_log = output_flag("assocDissocWrite", &value)?,
+                "histogrammolstates" => {
+                    self.histogram_mol_states = output_flag("histogramMolStates", &value)?
+                }
                 "transitionwrite" if self.transition_write.is_some() || value == "-1" => {
                     self.transition_write = Some(automatic_interval(&value, self.n)?)
                 }
@@ -1959,6 +1963,7 @@ impl Model {
             rng_write: base.rng_write,
             initial_stream: base.initial_stream,
             bond_log: base.bond_log,
+            histogram_mol_states: base.histogram_mol_states,
             transition_write: base.transition_write,
             templates,
             rules,
@@ -2030,6 +2035,10 @@ impl Model {
         let rng_write = output_flag(
             "RNGwrite",
             p.remove("rngwrite").as_deref().unwrap_or("false"),
+        )?;
+        let histogram_mol_states = output_flag(
+            "histogramMolStates",
+            p.remove("histogrammolstates").as_deref().unwrap_or("false"),
         )?;
         let bond_log = output_flag(
             "assocDissocWrite",
@@ -2442,6 +2451,7 @@ impl Model {
             rng_write,
             initial_stream,
             bond_log,
+            histogram_mol_states,
             transition_write,
             pdb_write,
             bonded_write,

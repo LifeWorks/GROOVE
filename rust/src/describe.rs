@@ -29,6 +29,9 @@ impl Model {
             self.rng_write,
             self.bond_log
         )?;
+        if self.histogram_mol_states {
+            writeln!(out, "Outputs histogramMolStates=true")?;
+        }
         if self.initial_stream {
             writeln!(
                 out,

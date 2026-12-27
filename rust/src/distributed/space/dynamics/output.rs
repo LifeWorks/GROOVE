@@ -143,7 +143,28 @@ impl<'a> RankOutput<'a> {
             .map(|t| vec![0usize; t.sites[0].states.len().max(1)])
             .collect::<Vec<_>>();
         let mut products = vec![0usize; run.rules.map_or(0, |r| r.0.entries.len())];
+        let mut state_histogram = crate::output::Histogram::default();
         for g in domain.owned() {
+            if self.tables.is_some() && m.histogram_mol_states {
+                // Point components have one interface per member, including
+                // bound particles whose state is absent from the free counts.
+                let states = [
+                    g.state(0),
+                    if g.members().len() == 2 {
+                        g.state(1)
+                    } else {
+                        0
+                    },
+                ];
+                state_histogram.add(
+                    m,
+                    g.members()
+                        .iter()
+                        .zip(&states)
+                        .map(|(p, s)| (p.kind, std::slice::from_ref(s))),
+                    0,
+                );
+            }
             match g.members() {
                 [p] => free[p.kind][g.state(0)] += 1,
                 [_, _] => {
@@ -168,7 +189,7 @@ impl<'a> RankOutput<'a> {
                 if let Some(label) = &rule.observable {
                     *self.labels.get_mut(label.as_str()).expect("compiled label") += n as i128;
                 }
-                if self.tables.is_some() {
+                if self.tables.is_some() && !m.histogram_mol_states {
                     let mut composition = BTreeMap::new();
                     for p in rule.reactants {
                         *composition.entry(p.kind).or_insert(0usize) += 1;
@@ -209,6 +230,9 @@ impl<'a> RankOutput<'a> {
             }
             writeln!(counts)?;
             writeln!(hist, "Time (s): {time}")?;
+            if m.histogram_mol_states {
+                return state_histogram.write(m, hist);
+            }
             for (kind, states) in free.iter().enumerate() {
                 let n = states.iter().sum::<usize>();
                 if n != 0 {

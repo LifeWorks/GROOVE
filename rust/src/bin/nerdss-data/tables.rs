@@ -222,9 +222,33 @@ fn composition(text: &str, query: bool) -> Result<Composition> {
         Ok(())
     };
     if query {
-        for pair in text.split(',') {
-            let (name, value) = pair.split_once('=').ok_or("expected TYPE=N")?;
-            insert(name, value)?;
+        // Commas before the equals sign belong to a label such as
+        // A(s~P,t~U). Commas after a multiplicity separate members.
+        let mut rest = text;
+        loop {
+            let (name, tail) = rest.split_once('=').ok_or("expected TYPE=N")?;
+            if name.contains([',', '(', ')']) {
+                let (kind, states) = name.split_once('(').ok_or("invalid state label")?;
+                let states = states.strip_suffix(')').ok_or("unterminated state label")?;
+                if kind.is_empty()
+                    || kind.contains([',', ')'])
+                    || states.contains(['(', ')'])
+                    || states.split(',').any(|s| {
+                        !s.split_once('~').is_some_and(|(k, v)| {
+                            !k.is_empty() && !v.is_empty() && !v.contains('~')
+                        })
+                    })
+                {
+                    return Err("invalid state label".into());
+                }
+            }
+            if let Some((value, next)) = tail.split_once(',') {
+                insert(name, value)?;
+                rest = next;
+            } else {
+                insert(name, tail)?;
+                break;
+            }
         }
     } else {
         let mut tokens = text.split_whitespace();

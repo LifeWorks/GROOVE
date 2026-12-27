@@ -2050,3 +2050,43 @@ fn restart_edit_keeps_bound_labels_contacts_and_reverse_order() {
     let edited = get("new_restart.inp");
     assert!(edited.split_whitespace().eq(original.split_whitespace()));
 }
+
+#[test]
+fn histogram_state_labels_keep_interface_order_and_internal_commas() {
+    let dir = Temp::new();
+    for (name, n) in [("x", 2), ("y", 3)] {
+        fs::write(
+            dir.0.join(name),
+            format!("Time (s): 0\n{n} A(s~P,t~U): 1. A(s~U,t~P): 1. B: 1.\n1 A(s~U,t~U): 2.\n"),
+        )
+        .unwrap();
+    }
+    assert_eq!(
+        ok(
+            &dir,
+            &[
+                "histogram",
+                "--composition",
+                "pair:A(s~U,t~P)=1,B=1,A(s~P,t~U)=1",
+                "--composition",
+                "free:A(s~U,t~U)=2",
+                "x",
+                "y"
+            ]
+        ),
+        "Time (s),pair,free\n0,5,2\n"
+    );
+    assert_eq!(
+        ok(&dir, &["clusters", "--type", "A(s~U,t~U)", "x", "y"]),
+        "Time (s),complexes,max_copies\n0,2,2\n"
+    );
+    for query in [
+        "A(s~P,t~U=1",
+        "A(s~P,t)=1",
+        "A(s~P,,t~U)=1",
+        "A=1,",
+        "A,B=1",
+    ] {
+        bad(&dir, &["histogram", "--composition", query, "x"]);
+    }
+}

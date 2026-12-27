@@ -1,9 +1,10 @@
+mod histogram;
+pub(crate) use histogram::Histogram;
 mod ranks;
 mod system;
 mod xyz;
 use crate::{Result, Simulation};
 use std::{
-    collections::BTreeMap,
     fs::{self, File},
     io::{self, BufWriter, Write},
     path::Path,
@@ -118,11 +119,28 @@ impl Simulation<'_> {
             if capacity > 0 {
                 writeln!(histogram, "{capacity}\t{a}: 1.")?;
             }
-            if free > 0 {
-                writeln!(histogram, "{free}\t{b}: 1. ")?;
-            }
-            if bound > 0 {
-                writeln!(histogram, "{bound}\t{a}: 1. {b}: 1. ")?;
+            if self.model.histogram_mol_states {
+                let mut frame = Histogram::default();
+                for (i, x) in self
+                    .particles
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| include(*i))
+                {
+                    frame.add(
+                        self.model,
+                        [(x.kind, x.states.as_slice())],
+                        usize::from(self.sites.attached[i]),
+                    );
+                }
+                frame.write(self.model, histogram)?;
+            } else {
+                if free > 0 {
+                    writeln!(histogram, "{free}\t{b}: 1. ")?;
+                }
+                if bound > 0 {
+                    writeln!(histogram, "{bound}\t{a}: 1. {b}: 1. ")?;
+                }
             }
             writeln!(dimers, "{n}\t0\t")?;
             if let Some(c) = &plane.change {
@@ -156,7 +174,7 @@ impl Simulation<'_> {
             .collect();
         let plane = self.model.reservoir();
         let shared = plane.is_some();
-        let mut histogram_counts = BTreeMap::new();
+        let mut histogram_counts = Histogram::default();
         if shared {
             let free = pool(self.surface_free().unwrap());
             counts[0][0][0] = free;
@@ -170,9 +188,9 @@ impl Simulation<'_> {
             }
             let attached = shared && self.sites.attached[i];
             if !self.complexes.linked(x.id) {
-                if attached {
-                    let composition = BTreeMap::from([(0, self.anchors(&[i])), (x.kind, 1)]);
-                    *histogram_counts.entry(composition).or_insert(0usize) += 1;
+                if attached || self.model.histogram_mol_states {
+                    let anchors = if attached { self.anchors(&[i]) } else { 0 };
+                    histogram_counts.add(self.model, [(x.kind, x.states.as_slice())], anchors);
                 }
                 monomers[x.kind] += 1;
             } else if self.model.rules.pair.is_some() {
@@ -199,25 +217,20 @@ impl Simulation<'_> {
             if !include(group[0]) {
                 continue;
             }
-            let mut composition = BTreeMap::new();
-            for &slot in group {
-                *composition
-                    .entry(self.particles[slot].kind)
-                    .or_insert(0usize) += 1;
-            }
-            if group.len() == 2 {
-                // A homodimer counts once for its type, as in print_dimers.
-                for &kind in composition.keys() {
-                    pairs[kind] += 1;
+            if let [left, right] = group.as_slice() {
+                let a = self.particles[*left].kind;
+                let b = self.particles[*right].kind;
+                pairs[a] += 1;
+                if a != b {
+                    pairs[b] += 1;
                 }
             }
-            if shared {
-                let n = self.anchors(group);
-                if n > 0 {
-                    composition.insert(0, n);
-                }
-            }
-            *histogram_counts.entry(composition).or_insert(0usize) += 1;
+            let anchors = if shared { self.anchors(group) } else { 0 };
+            let members = group.iter().map(|&i| {
+                let x = &self.particles[i];
+                (x.kind, x.states.as_slice())
+            });
+            histogram_counts.add(self.model, members, anchors);
         }
         for (i, t) in templates.iter().enumerate() {
             if t.implicit {
@@ -239,18 +252,12 @@ impl Simulation<'_> {
             } else {
                 n
             };
-            if nfree > 0 {
+            if nfree > 0 && !self.model.histogram_mol_states {
                 writeln!(histogram, "{nfree}\t{}: 1. ", t.name)?;
             }
             write!(dimers, "{n}\t{}\t", pairs[i])?;
         }
-        for (composition, n) in histogram_counts {
-            write!(histogram, "{n}\t")?;
-            for (kind, count) in composition {
-                write!(histogram, "{}: {count}. ", templates[kind].name)?;
-            }
-            writeln!(histogram)?;
-        }
+        histogram_counts.write(self.model, histogram)?;
         for c in counts.iter().flatten().flatten() {
             write!(out, ",{c}")?
         }
