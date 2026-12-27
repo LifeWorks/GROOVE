@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376427	extended	capybara	rust/pbs/extended_checks.pbs	REVISION=6139f18217fd2c162c96b1689edbff50105455f8,DRIVER=4f32b58d7e04db3d1bbae3036cdff7161d5a60a5,ARCHIVES=376111

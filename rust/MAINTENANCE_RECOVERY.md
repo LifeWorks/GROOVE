@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 发布后开发
+
+`main` 和 `v0.2.0` 的交付提交为 `6139f18217fd2c162c96b1689edbff50105455f8`。在 `rust-rewrite` 继续后续工作，保留原有独立修改。[376427](reports/9aea/README.md) 的扩展清单已完成。复核命令见报告。后续只对影响的路径和有限性能模型进行核对。
+
 ## 2026-12-27 UTC · 恢复 0.2.0 上游跟进工作
 
 **正式版本**　[0.2.0 验收](FINAL_ACCEPTANCE_REPORT.md)通过后，仓库所有者批准 `main` 从 `375b942d` 快进并发布 [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)。保留 `rust-rewrite` 分支、0.1.0 草稿和 `legacy-cpp-final` 归档。下面各批次的旧待办以此节为准。

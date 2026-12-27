@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-27 UTC · 发布后专项检查
+
+[376427](reports/9aea/README.md) 在 `6139f182` 上运行默认测试清单跳过的 63 项，全部通过。逐项比对了测试目标和名称。保留默认清单，单独记录需要外部参考数据和 PBS 的检查。下一步依据 376251 的耗时分布优化接触搜索、排序与概率计算，用 376277 的三个输入核对。
+
 ## 2026-12-27 UTC · GROOVE Rust [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)
 
 [验收报告](FINAL_ACCEPTANCE_REPORT.md)记录了 `rust-rewrite` 分支的求解器 `eccdb633`。上游 `nerdss-optimized-1.4` 截至 `64827a11` 的 [43 组变更](UPSTREAM_TRACKING.tsv)均已判定。默认配置保持原样。采用新配置时，首次运行和每次原生续跑均传入 `--nerdss-1.4`。
