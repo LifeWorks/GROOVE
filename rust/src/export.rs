@@ -448,7 +448,7 @@ impl Simulation<'_> {
                             && !self.complexes.linked(self.particles[slot].id)
                 })
                 && !(m.bulk_population() && self.complexes.linked(self.particles[slot].id))
-                && !(m.multi_anchor() && self.sites.attached[slot])
+                && !(m.multi_anchor() && !m.rules.removal.is_empty() && self.sites.attached[slot])
             {
                 pools[kind].push(self.sites.point_slots.rank(slot) + carrier_slots);
             }

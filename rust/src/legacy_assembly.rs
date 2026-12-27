@@ -535,8 +535,11 @@ fn template(
             .checked_add(live)
             .ok_or("assembly population overflow")?;
         // With removal enabled, only an unbound molecule is eligible.
-        let eligible =
-            (start..end).filter(|&s| !model.multi_anchor() || slots[s - 1].anchors.is_empty());
+        let eligible = (start..end).filter(|&s| {
+            !model.multi_anchor()
+                || model.rules.removal.is_empty()
+                || slots[s - 1].anchors.is_empty()
+        });
         let pool = rows.indices()?;
         let matches = if model.two_sources() {
             pool.is_empty()
