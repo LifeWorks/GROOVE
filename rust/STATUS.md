@@ -1,8 +1,15 @@
 # 断点恢复记录
 
-## 2026-12-27 UTC · 催化反应性能跟进
+## 2026-12-27 UTC · 催化反应与接触排序优化已验证
 
-从 `734566d3` 开始，沿用上轮三个模型。基线 [376472](reports/9aem/README.md) 的 42 个文件与原始清单一致。催化例的候选生成占 35.96%，概率计算占 36.03%，选择与位移占 18.88%。先用 376475 检查互补位点搜索和距离预筛，再检查跨步概率计算。
+`rust-rewrite` 的求解器版本为 [dcbc1e3f](https://github.com/LifeWorks/GROOVE/commit/dcbc1e3f59550130d8e1c85190c8021e0f190085)。本轮 17 个 PBS 作业已结束。正式版仍为 `v0.2.0`。下方各批数据对应当时的版本。
+
+- [376472 分段计时](reports/9aem/README.md)用于定位成本。六次成对验证覆盖[位点筛选](reports/9aen/README.md)、[连续遭遇概率](reports/9aeo/README.md)、[反应选择](reports/9aep/README.md)、[单粒子运动](reports/9aeq/README.md)、[密集接触排序](reports/9aer/README.md)和[单个位点排序](reports/9aes/README.md)。每次均复现三个模型的 42 个文件摘要。
+- [376509–376515 回归](reports/9aet/README.md)通过 1,058 项默认测试和 63 项扩展测试。安装、17 步后续跑至第 39 步、13 组兼容性、33 次导入、17 次交换和 367 条记录均已复核。2,712 个平面值和 14 项积分保留 [#631 独立证据](reports/9adn/README.md)。P11 在 1、2、4 个进程上均复现 8,192 行，17 项统计判据全部通过。
+- 376513 的模拟输出正确，但合并日志仅保留 5/8 条完整的 all-gather 记录。[#637](https://github.com/LifeWorks/GROOVE/issues/637) 已在 [44de20b2](https://github.com/LifeWorks/GROOVE/commit/44de20b23b9d5e96f473b5e842466612dea64e83) 修复并关闭。[376517、376518](reports/9aev/README.md) 在 Open MPI 和 MPICH 上逐进程验证全部 80 条记录。原日志保留。
+- [376516 同机计时](reports/9aeu/README.md)完成 630 次文件比对。与本轮起点 `734566d3` 相比，催化中位耗时从 7.9885 秒降至 6.1536 秒，减少 22.97%。球面减少 8.78%，平面增加 0.57%。三例相对正式版分别减少 44.42%、28.53%、44.38%。催化例仍需优化版 C++ 1.4 的 1.867 倍时间。
+
+复核步骤见[恢复指南](MAINTENANCE_RECOVERY.md)。历史验证问题继续按[原触发条件](REMAINING_WORK.md)处理。
 
 ## 2026-12-27 UTC · 发布后测试与 CPU 优化已完成
 

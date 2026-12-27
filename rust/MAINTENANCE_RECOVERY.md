@@ -1,8 +1,31 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-## 2026-12-27 UTC · 催化反应优化进行中
+## 2026-12-27 UTC · 催化反应优化与 #637 验证已结束
 
-以 `734566d319de80daf72be61a80099e79661b5ad7` 为本轮基线。作业 376472 完成，见[分段计时](reports/9aem/README.md)。`5ec1dfba` 的针对性测试和成对计时为 376475。先查看 `target/pbs/376475.bcm11/job.log` 和 `rust/reports/9aen/` 的回执，避免重复提交。保留 `rust-rewrite` 分支和原有独立修改。
+当前工作分支为 `rust-rewrite`。本轮求解器、PBS 修复、证据和文档仅供开发分支使用。正式版 `main` 和 `v0.2.0` 保持在 `6139f18217fd2c162c96b1689edbff50105455f8`。已有本地 PBS 修改和未跟踪文件独立保留。以下信息优先于下方各次历史交接。
+
+| 项目 | 恢复依据 |
+|---|---|
+| 求解器 | 本轮从 `734566d319de80daf72be61a80099e79661b5ad7` 开始。[dcbc1e3f](https://github.com/LifeWorks/GROOVE/commit/dcbc1e3f59550130d8e1c85190c8021e0f190085) 固定本轮求解器。后续 [44de20b2](https://github.com/LifeWorks/GROOVE/commit/44de20b23b9d5e96f473b5e842466612dea64e83) 仅更改 rsmpi 验证工具。 |
+| 诊断与成对计时 | [376472](reports/9aem/README.md) 为起点。376475、376481、376491、376496、376497、376500 的输出和计时记录均在 `rust/reports/9aen` 至 `9aes`。 |
+| 功能与并行 | [fc6e31b5](https://github.com/LifeWorks/GROOVE/commit/fc6e31b5ee0e66daeca44e08e4a112a2b2b50d11) 保存 [376509–376515](reports/9aet/receipts.tsv) 和 [376517、376518](reports/9aev/receipts.tsv)。默认 1,058 项、扩展 63 项和 13 组兼容性通过。376513 的原始日志不完整。复验覆盖 80 条独立记录并关闭 [#637](https://github.com/LifeWorks/GROOVE/issues/637#issuecomment-8131386130)。 |
+| 性能 | [a92360eb](https://github.com/LifeWorks/GROOVE/commit/a92360ebc0ee01104378d4fd62fab67177e09ff9) 保存 [376516](reports/9aeu/README.md) 的 60 次运行和 630 次 Rust 文件比对。催化中位耗时减少 22.97%，仍为优化版 C++ 的 1.867 倍。 |
+| 未结事项 | 全部 17 份 PBS 回执均为 F、退出码 0，无需重投。[审计](ISSUE_RESOLUTION_AUDIT.md) 中仍有 20 项开放，交付阻塞为 0。保留[历史验证和性能限制](REMAINING_WORK.md)。追踪上游时从 [64827a11](UPSTREAM_STATUS.md) 开始。 |
+
+在仓库根目录执行。前四条命令打印当前分支、本地改动、最新提交和最近同步的远端分支。检查命令只读取 Git 文件，不需要集群作业目录。若分支已有后续开发，先对照新记录再判断差异。
+
+```bash
+git branch --show-current
+git status --short
+git log -1 --format='%H %s'
+git rev-parse origin/rust-rewrite
+git diff --exit-code dcbc1e3f59550130d8e1c85190c8021e0f190085 HEAD -- Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples,rayon,mpi,hybrid,rsmpi,cuda}
+python3 -B rust/reports/9aet/check.py
+python3 -B rust/reports/9aeu/check.py
+python3 -B rust/tools/issue_resolution.py --git HEAD
+```
+
+[测试指南](TESTING.md#development-checks-after-020)提供成对计时复核、原始清单与作业记录。新重计算按[实时队列状态](TESTING.md#queue-selection)选择五个队列之一，调度日志保存在 `target/pbs-logs/`，计算结果保存在 `target/pbs/$PBS_JOBID/`。
 
 ## 2026-12-27 UTC · 发布后测试与优化的恢复起点
 

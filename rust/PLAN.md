@@ -1,13 +1,16 @@
 # Rust migration plan
 
-## Catalyst follow-up · measured CPU work
+## Catalyst follow-up · completed on rust-rewrite
 
-Start from [734566d3](https://github.com/LifeWorks/GROOVE/commit/734566d319de80daf72be61a80099e79661b5ad7) on `rust-rewrite`. The published solver and packages stay unchanged. Keep the [three fixed inputs](reports/9ael/README.md), seed 20260810, output schedule and original acceptance criteria.
+[Development solver dcbc1e3f](https://github.com/LifeWorks/GROOVE/commit/dcbc1e3f59550130d8e1c85190c8021e0f190085) completed the performance work started at [734566d3](https://github.com/LifeWorks/GROOVE/commit/734566d319de80daf72be61a80099e79661b5ad7). The published [v0.2.0](releases/v0.2.0.md) and default branch remain unchanged. Earlier measurements below describe their own revisions.
 
-1. [376472](reports/9aem/README.md) separates the costs of candidate generation, probability evaluation and selection. Use the timings only for choosing changes.
-2. Check earlier rejection of distant sites and absent partner roles. Investigate the cost of recomputing the probability of a continuing bulk encounter and retrieving its history. Keep all terms, branch thresholds, random draws, visit order and restart data.
-3. Use targeted tests and alternating paired release runs on one core for each independent change. Compare all 42 file digests to the frozen manifest. Set aside work that changes the answers or trades a small catalyst improvement for a material slowdown elsewhere.
-4. Recheck affected functionality, numerical controls, native replay, parallel runners and the three final timings on a single retained revision. Report both the gain over 734566d3 and the remaining difference from upstream. No new models or seed sweep.
+| Objective | Evidence |
+|---|---|
+| Reduce the largest costs in the [376472 profile](reports/9aem/README.md) | Paired checks covered [site search](reports/9aen/README.md), [probability evaluation](reports/9aeo/README.md), [selection](reports/9aep/README.md), [monomer motion](reports/9aeq/README.md), [dense ordering](reports/9aer/README.md) and [point ordering](reports/9aes/README.md). Every comparison reproduced the same 42 file digests. |
+| Verify the retained solver on the existing scope | [376509–376515](reports/9aet/README.md) preserved all previous default passes, added four and passed the 63 extended tests. All 13 compatibility groups, numerical controls, native and imported restarts, parallel output and P11 checks passed. The original combined profile in 376513 was incomplete. [#637](reports/9aev/README.md) was fixed in the PBS driver and verified in 376517 and 376518 with the same solver. |
+| Compare the starting, released, optimized and upstream builds directly | [376516](reports/9aeu/README.md) completed 60 runs with 630 Rust file matches. The catalyst median fell 22.97% and the sphere median fell 8.78% from the starting revision. The planar median rose 0.57% with overlapping ranges. Relative to optimized C++ 1.4, the three medians were 1.867×, 1.097× and 0.971× respectively. |
+
+Keep the three fixed workloads and the [offline replay](TESTING.md#development-checks-after-020) for future edits to these paths. The [remaining work](REMAINING_WORK.md) records the performance differences and conditions for reopening historical investigations. No additional model or seed sweep is scheduled.
 
 ## After 0.2.0 · CPU and extended test milestone complete
 

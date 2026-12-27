@@ -6,22 +6,30 @@ Hardware-intensive checks run in PBS on exported commits. Choose from the five [
 
 * The [extended inventory](reports/9aea/README.md) covers all 63 ignored tests in the released default run. `rust/pbs/extended_checks.pbs` stages the pinned 1.4 references, runs these cases explicitly in release mode and compares each target and test name. Run the default tests separately with `rust/pbs/release_check.pbs`. Count the documentation example once.
 * The [point backend comparison](reports/9aeh/README.md) needs `candidate-search`. Use `rust/pbs/batch_cpu.pbs` for this optional feature. The reference backend exercises the local site batches without requiring a device.
-* [Per-change performance runs](reports/9aeb/README.md) use `CASE=cpu_compare` in `rust/pbs/upstream_cases.pbs`. The measured blocks alternate order after warmup. Compare the elapsed medians only within each job. Separate jobs can have different CPUs. The fresh three-way comparison uses `CASE=cpu_review,MEASURE=1,RELEASE_REV=6139f18217fd2c162c96b1689edbff50105455f8` and rotates upstream 1.4, the development solver and v0.2.0. Both Rust builds use `--nerdss-1.4`. Each file must match the [reference manifest](reports/9adr/376254.agreement.tsv). Compare the upstream counts and final coordinates with their own [earlier outputs](reports/9adz/README.md).
+* [Per-change performance runs](reports/9aeb/README.md) use `CASE=cpu_compare` in `rust/pbs/upstream_cases.pbs`. The measured blocks alternate order after warmup. Compare the elapsed medians only within each job. Separate jobs can have different CPUs. The [earlier three-way comparison](reports/9ael/README.md) uses `CASE=cpu_review,MEASURE=1,RELEASE_REV=6139f18217fd2c162c96b1689edbff50105455f8` and rotates upstream 1.4, the development solver and v0.2.0. Both Rust builds use `--nerdss-1.4`. Each file must match the [reference manifest](reports/9adr/376254.agreement.tsv). Compare the upstream counts and final coordinates with their own [earlier outputs](reports/9adz/README.md).
 
-For the [tested development revision](reports/9aek/README.md), run the first two commands to verify the complete inventory, scientific controls, parallel results and [three-program comparison](reports/9ael/README.md). The remaining commands replay the released inventory and each individual experiment, including the excluded trial.
+* The [four-program comparison](reports/9aeu/README.md) adds `START_REV=734566d319de80daf72be61a80099e79661b5ad7` to those measurement variables. This selects the development build recorded by 376469 as an additional control. Use [376516](reports/9aeu/queue.tsv) for the exact command variables. Each program runs once in each of the four timed positions after warmup. The driver compares all 630 Rust files and retains upstream raw counts and coordinates.
+* For the rsmpi box fixture, run the [two backend requests](reports/9aev/queue.tsv) with the corrected [PBS driver](pbs/rsmpi_build.pbs). Rebuild the profile table with `python3 -B rust/tools/rsmpi_profiles.py target/pbs/JOB.bcm11/profiles` using the numeric job ID. Use the individual rank streams for all totals. The merged output from 376513 failed this check even though its simulation files matched. See [#637](reports/9aev/README.md).
+
+The first two checks below verify the [current development solver](reports/9aet/README.md), all [replacement MPI evidence](reports/9aev/README.md) and the four-program results. The remaining commands cover the earlier milestone and the individual comparisons.
 
 ```bash
+set -eo pipefail
+python3 -B rust/reports/9aet/check.py
+python3 -B rust/reports/9aeu/check.py
+python3 -B rust/tools/test_rsmpi_profiles.py
+diff -u rust/reports/9adr/376254.agreement.tsv <(cut -f1,3,4 rust/reports/9aem/376472.agreement.tsv)
 python3 -B rust/reports/9aek/check.py
 python3 -B rust/reports/9ael/check.py
 python3 -B rust/tools/extended_checks.py rust/reports/9aea/376427.log.txt | diff -u rust/reports/9aea/376427.results.tsv -
-for stage in 9aeb 9aec 9aed 9aee 9aef 9aei 9aej; do
+for stage in 9aeb 9aec 9aed 9aee 9aef 9aei 9aej 9aen 9aeo 9aep 9aeq 9aer 9aes; do
     dir="rust/reports/$stage"
     python3 -B rust/tools/check_cpu_changes.py "$dir" | diff -u "$dir"/*.summary.tsv -
     (cd "$dir" && sha256sum --check --strict --quiet logs.sha256)
 done
 ```
 
-The [rate-cache experiment](reports/9aej/README.md) is kept separately for reproducibility. The retained solver matches [186746de](https://github.com/LifeWorks/GROOVE/commit/186746de8e4349bf0f4cbd02d4e4da4ab1ffb1bc).
+The [rate-cache experiment](reports/9aej/README.md) is kept separately for reproducibility. The solver at the start of the catalyst follow-up matches [186746de](https://github.com/LifeWorks/GROOVE/commit/186746de8e4349bf0f4cbd02d4e4da4ab1ffb1bc).
 
 ## 0.2.0 release
 
