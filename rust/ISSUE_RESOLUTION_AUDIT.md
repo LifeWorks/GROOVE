@@ -3,16 +3,18 @@
 **27 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
 and [GitHub reconciliation](reports/legacy-cpp/README.md).
 
-Of the 578 issues in the audit, **503 were completed**, **57 were closed
-as not planned** and **18 remain open**. No open issue is known to
+Of the 579 issues in the audit, **505 were completed**, **57 were closed
+as not planned** and **17 remain open**. No open issue is known to
 block the delivered Rust scope. The [original delivery snapshot](reports/9abu/README.md)
 records the earlier 496 completed and 76 open. The subsequent
 [maintenance decisions](reports/legacy-cpp/closures.tsv) account for
 57 closures. [Subsequent readbacks](reports/maintenance/remote.tsv)
 record the [#574 and #575 corrections](reports/9ace/README.md),
-the [#529 and #576 sample and restart repairs](reports/9acg/README.md)
-the [#577 historical mapping checks](reports/9ach/template.md)
-and the [#578 and #579 portable MPI corrections](reports/9aci/build.md).
+the [#529 and #576 sample and restart repairs](reports/9acg/README.md),
+the [#577 historical mapping checks](reports/9ach/template.md),
+the [#578 and #579 portable MPI corrections](reports/9aci/build.md),
+the [#580 placement fix and #98 evaluation](reports/9aci/README.md)
+and the [#102 CUDA decision](reports/9acj/README.md).
 The original audit, comments and test results remain available.
 
 | Class | Basis | Total | Reviewed | Completed | Not planned | Open |
@@ -21,19 +23,20 @@ The original audit, comments and test results remain available.
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 60 | 60 | 1 | 57 | 2 |
-| E | Test infrastructure or validation | 194 | 194 | 190 | 0 | 4 |
-| F | Enhancement or scheduled work | 3 | 1 | 1 | 0 | 2 |
+| E | Test infrastructure or validation | 195 | 195 | 191 | 0 | 4 |
+| F | Enhancement or scheduled work | 3 | 3 | 2 | 0 | 1 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
-The opening set of 458 has 390 completed, 51 not planned and 17 open.
-The 120 later issues have 113 completed, six not planned and one open.
+The opening set of 458 has 391 completed, 51 not planned and 16 open.
+The 121 later issues have 114 completed, six not planned and one open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- The 503 completed issues comprise 311 verified fixes, 190
-  test or infrastructure corrections, one shared input repair and the
+- The 505 completed issues comprise 311 verified fixes, 191
+  test or infrastructure corrections, one shared input repair,
+  the [#98 portable MPI evaluation](reports/9aci/README.md) and the
   [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530).
   See [the original closure](reports/9abu/close-101.json) and
   [P0–P11 evidence](reports/9aca/README.md).
@@ -41,19 +44,20 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
   GitHub reason is `NOT_PLANNED`. They add zero verified fixes.
-- Of 578 records, 567 received individual review, a label and a comment.
-  Eleven records received inventory and state checks only. Two are the
-  post-rewrite proposals [#98](https://github.com/LifeWorks/GROOVE/issues/98)
-  and [#102](https://github.com/LifeWorks/GROOVE/issues/102). Nine are
-  reserved H records. No conclusion of correctness is drawn from them.
-- The seven reviewed open issues below remain distinct from those
-  eleven. See [maintenance priorities](REMAINING_WORK.md) and the
+- The [live reconciliation](reports/maintenance/reconciliation.txt) checked
+  all 579 states, 570 sets of review comments and labels, and 2,286
+  distinct source and evidence paths at their recorded commits.
+  Nine reserved H records remain outside the review. No conclusion of
+  correctness is drawn from them.
+- The eight reviewed open issues below remain distinct from those
+  nine. See [maintenance priorities](REMAINING_WORK.md) and the
   [original acceptance criteria](DEFINITION_OF_DONE.md).
 
 ## Remaining reviewed exceptions
 
 | Issue | Reason to keep open | Required evidence |
 |---|---|---|
+| [#102](https://github.com/LifeWorks/GROOVE/issues/102#issuecomment-8116671897) | F. G0–G2 complete. The largest warm run saved 14.1% on one GPU. Setup absorbed that gain for a single run. | Defer G3–G9 until an actual workload justifies further work. Multi-GPU and ensemble results remain unknown. |
 | [#459](https://github.com/LifeWorks/GROOVE/issues/459) | D. Three old archives omit fields needed by modern readers. | Recover an authoritative reader or source for the missing data before conversion. |
 | [#530](https://github.com/LifeWorks/GROOVE/issues/530) | D. The parent macro file still has conflicting release rates. | Resolve model intent, preserve the original and test the corrected input with an occupied product. |
 | [#232](https://github.com/LifeWorks/GROOVE/issues/232) | H. Three-site selective removal lacks a complete stock sphere history. | A complete original reference on the same input or a demonstrated upstream failure. The validated Rust continuations are a separate result. |

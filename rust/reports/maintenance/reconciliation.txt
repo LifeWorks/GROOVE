@@ -1,0 +1,16 @@
+2026-12-27 UTC
+origin/rust-rewrite a46b9ad357d8fdcf6fc9366cf92507bd9227a057
+python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite --live
+
+Class   total   completed   not planned   open
+A         311         311             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          60           1            57      2
+E         195         191             0      4
+F           3           2             0      1
+G           0           0             0      0
+H          10           0             0     10
+579 records, 562 closures (505 completed, 57 not planned), 17 open, 0 open delivery gates
+Checked 2286 distinct source and evidence paths at their pinned revisions on origin/rust-rewrite
+Reconciled 579 GitHub states and 570 sets of reviewed labels and comments
