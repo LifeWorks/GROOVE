@@ -247,9 +247,33 @@ pub(crate) fn apply(
     if translation == [0.; 3] && angles == [0.; 3] {
         return Ok(true);
     }
-    let q = euler(angles);
     let mut lo = size.map(|w| -0.5 * w);
     let mut hi = size.map(|w| 0.5 * w);
+    // Translating two centered points needs one constraint per molecule.
+    // Preserve the center-relative subtraction and addition in the full
+    // rigid transform, including its rounding at a reflecting wall.
+    if let &[a, b] = indices {
+        if angles == [0.; 3]
+            && [a, b].iter().all(|&i| {
+                matches!(particles[i].offsets.as_slice(), [v] if v.map(f64::to_bits) == [0; 3])
+            })
+        {
+            let relative = [a, b].map(|i| {
+                rotate([1., 0., 0., 0.], std::array::from_fn(|k| particles[i].center[k] - center[k]))
+            });
+            for r in relative {
+                if !constrain(size, r, &mut lo, &mut hi)? {
+                    return Ok(false);
+                }
+            }
+            let origin = translated_origin(center, translation, lo, hi)?;
+            for (i, r) in [a, b].into_iter().zip(relative) {
+                particles[i].center = std::array::from_fn(|k| origin[k] + r[k]);
+            }
+            return Ok(true);
+        }
+    }
+    let q = euler(angles);
     let mut trial = Vec::with_capacity(indices.len());
     for &i in indices {
         let p = &particles[i];
@@ -275,6 +299,30 @@ pub(crate) fn apply(
 mod tests {
     use super::*;
     use crate::ParticleId;
+
+    #[test]
+    fn translating_a_point_dimer_matches_the_full_transform_at_walls() {
+        let mut points = [-1.7, 0.3].map(|x| Particle {
+            id: ParticleId(u64::from(x > 0.)),
+            kind: 0,
+            center: [x, 2.5, -5.],
+            offsets: vec![[0.; 3]],
+            states: vec![0],
+        });
+        // A duplicate centered site has the same geometric constraints
+        // and sends the comparison group through the general transform.
+        let mut full = points.clone();
+        full[0].offsets.push([0.; 3]);
+        for step in [[6., 2.5, 0.], [-11., -31., 0.]] {
+            let center = std::array::from_fn(|k| (points[0].center[k] + points[1].center[k]) / 2.);
+            for group in [&mut points, &mut full] {
+                assert!(apply(group, &[1, 0], center, [10.; 3], step, [0.; 3]).unwrap());
+            }
+            for (p, q) in points.iter().zip(&full) {
+                assert_eq!(p.center.map(f64::to_bits), q.center.map(f64::to_bits));
+            }
+        }
+    }
 
     #[test]
     fn deferred_point_motion_matches_rigid_draws_and_reflection() {

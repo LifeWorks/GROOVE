@@ -684,7 +684,7 @@ impl Simulation<'_> {
             model: self.model,
             iteration: self.iteration + 1,
             next_id: self.next_id,
-            particles: self.particles.clone(),
+            particles: self.stage_particles(),
             rng: self.rng.clone(),
             complexes: Complexes::default(),
             sites: crate::assembly::SiteState {
@@ -1078,7 +1078,7 @@ impl Simulation<'_> {
                 table.clocks.resize(trial.particles.len(), trial.iteration);
             }
         }
-        *self = trial;
+        self.commit_trial(trial);
         Ok(())
     }
 }
@@ -1315,6 +1315,32 @@ mod tests {
             assert_eq!(trial.rng.words, expected.rng.words);
             trial.validate_pairs().unwrap();
         }
+    }
+
+    #[test]
+    fn staged_particles_follow_population_edits_and_retain_no_old_state() {
+        let model = Model::load("tests/fixtures/pair/short.inp").unwrap();
+        let mut sim = contact(&model, 123);
+        let mut next = sim.clone();
+        next.particles.remove(0);
+        next.particles[0].id = ParticleId(7);
+        next.particles[0].center = [2., 1., 0.];
+        next.particles[0].offsets = vec![[1.; 3], [2.; 3]];
+        next.particles[0].states = vec![1, 2];
+        sim.commit_trial(next);
+        let staged = sim.stage_particles();
+        assert_eq!(staged.len(), 1);
+        assert_eq!(staged[0].id, ParticleId(7));
+        assert_eq!(staged[0].kind, 1);
+        assert_eq!(staged[0].center, [2., 1., 0.]);
+        assert_eq!(staged[0].offsets, [[1.; 3], [2.; 3]]);
+        assert_eq!(staged[0].states, [1, 2]);
+        sim.commit_trial(contact(&model, 123));
+        let restored = sim.stage_particles();
+        assert_eq!(restored.len(), 2);
+        assert_eq!(restored[0].kind, 0);
+        assert_eq!(restored[0].states, [0]);
+        assert_eq!(restored[1].id, ParticleId(1));
     }
 
     #[test]

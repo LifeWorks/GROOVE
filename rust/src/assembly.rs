@@ -39,6 +39,7 @@ pub(crate) struct SiteState {
     // Execution policy for a temporary spatial trial and all its retries.
     // The enclosing worker already owns the entire contact region.
     pub region_worker: bool,
+    pub trial_particles: crate::simulation::TrialParticles,
     pub point_slots: crate::turnover::PointSlots,
     pub switches: BTreeMap<String, i64>,
     pub contact_counts: BTreeMap<String, i64>,
@@ -1401,8 +1402,11 @@ impl Simulation<'_> {
         // The old encounters belong to the read side of this step. Every
         // trial builds a fresh map, and the original keeps its rollback copy.
         let previous = std::mem::take(&mut self.sites.history);
+        let current = std::mem::take(&mut self.particles);
         let mut trial = self.clone();
+        self.particles = current;
         self.sites.history = previous;
+        trial.particles = self.stage_particles();
         trial.iteration += 1;
         let mut frozen = vec![false; self.population()];
         frozen[existing..].fill(true);
@@ -1831,7 +1835,7 @@ impl Simulation<'_> {
                     && p.center.map(f64::to_bits) == pose
             });
         }
-        *self = trial;
+        self.commit_trial(trial);
         Ok(())
     }
     fn resolve_overlaps(

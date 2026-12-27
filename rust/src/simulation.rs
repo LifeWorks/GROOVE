@@ -30,6 +30,41 @@ pub(crate) struct Particle {
     pub states: Vec<usize>,
 }
 
+// A committed step can reuse its previous particle rows for the next
+// proposal. A simulation copy or checkpoint starts without any old rows.
+#[derive(Default)]
+pub(crate) struct TrialParticles(Vec<Particle>);
+
+impl Clone for TrialParticles {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+impl TrialParticles {
+    fn prepare(&mut self, source: &[Particle]) -> Vec<Particle> {
+        let mut rows = std::mem::take(&mut self.0);
+        rows.truncate(source.len());
+        // Births, deletion and transmission can change every field in a slot.
+        for (dst, src) in rows.iter_mut().zip(source) {
+            let Particle {
+                id,
+                kind,
+                center,
+                offsets,
+                states,
+            } = src;
+            dst.id = *id;
+            dst.kind = *kind;
+            dst.center = *center;
+            dst.offsets.clone_from(offsets);
+            dst.states.clone_from(states);
+        }
+        rows.extend_from_slice(&source[rows.len()..]);
+        rows
+    }
+}
+
 // Sample in global slot order. Store work only for particles owned by
 // this rank. The serial path needs no proposal buffer.
 pub(crate) struct Motions<'a> {
@@ -436,6 +471,15 @@ pub(crate) fn check_origin(
 }
 
 impl<'a> Simulation<'a> {
+    pub(crate) fn stage_particles(&mut self) -> Vec<Particle> {
+        self.sites.trial_particles.prepare(&self.particles)
+    }
+
+    pub(crate) fn commit_trial(&mut self, mut trial: Self) {
+        trial.sites.trial_particles.0 = std::mem::take(&mut self.particles);
+        *self = trial;
+    }
+
     /// Initialize a new simulation at iteration 0.
     pub fn new(model: &'a Model, seed: u32) -> Result<Self> {
         Self::placed(model, seed, None)
