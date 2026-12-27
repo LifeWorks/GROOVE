@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376111	schema	capybara	rust/pbs/upstream_cases.pbs	REVISION=fa1cdfcaf89989e6e67e8faca56f2b9a8d06f2cd,CASE=schema,SERIAL=376070,LEGACY=376072,MPI=376071

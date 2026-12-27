@@ -1,0 +1,55 @@
+n049
+GROOVE fa1cdfcaf89989e6e67e8faca56f2b9a8d06f2cd NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case schema
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+PASS compartment exit 0
+PASS compartment_norm exit 0
+PASS compartment_back exit 0
+REFERENCE compartment 219407 ['complexes', 'counterArrays', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS implicit_lipid exit 0
+PASS implicit_lipid_norm exit 0
+PASS create_destroy exit 0
+PASS implicit_lipid_back exit 0
+REFERENCE implicit_lipid 226051 ['complexes', 'counterArrays', 'implicitLipid', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS create_destroy_norm exit 0
+PASS two_site exit 0
+PASS create_destroy_back exit 0
+PASS two_site_norm exit 0
+REFERENCE create_destroy 2203622 ['complexes', 'counterArrays', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS two_site_back exit 0
+REFERENCE two_site 243991 ['complexes', 'counterArrays', 'implicitLipid', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS michaelis_menten exit 0
+PASS michaelis_menten_norm exit 0
+PASS michaelis_menten_back exit 0
+REFERENCE michaelis_menten 113028 ['complexes', 'counterArrays', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS rev_3D exit 0
+PASS sphere exit 0
+PASS unimol_state_change exit 0
+PASS rev_3D_norm exit 0
+PASS sphere_norm exit 0
+PASS unimol_state_change_norm exit 0
+PASS sphere_back exit 0
+REFERENCE sphere 475113 ['complexes', 'counterArrays', 'implicitLipid', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS unimol_state_change_back exit 0
+PASS rev_3D_back exit 0
+REFERENCE unimol_state_change 468981 ['complexes', 'counterArrays', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+REFERENCE rev_3D 1793621 ['complexes', 'counterArrays', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS pucadyil exit 0
+PASS pucadyil_norm exit 0
+PASS puckered_clathrin exit 0
+PASS pucadyil_back exit 0
+REFERENCE pucadyil 61175 ['complexes', 'counterArrays', 'implicitLipid', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS puckered_clathrin_norm exit 0
+PASS puckered_clathrin_back exit 0
+REFERENCE puckered_clathrin 193174 ['complexes', 'counterArrays', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS secretion_kd10 exit 0
+PASS secretion_kd10_norm exit 0
+PASS secretion_kd10_back exit 0
+REFERENCE secretion_kd10 870874 ['complexes', 'counterArrays', 'implicitLipid', 'molTemplates', 'molecules', 'observables', 'parameters', 'reactions']
+PASS 11 official cases, JSON and positional canonical round trips
+exit=0
