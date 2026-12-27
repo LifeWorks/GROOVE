@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376070	serial	F	capybara	0	00:25:00	00:00:23	16	Sun Dec 27 09:27:54 2026	Sun Dec 27 09:28:22 2026
+376071	mpi	F	craven	0	00:25:00	00:00:23	16	Sun Dec 27 09:28:00 2026	Sun Dec 27 09:28:27 2026
+376072	legacy	F	maggard	0	00:25:00	00:00:18	16	Sun Dec 27 09:28:05 2026	Sun Dec 27 09:28:28 2026

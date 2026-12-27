@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+376070	serial	capybara	n049	128	select=1:ncpus=16:mem=28gb
+376071	mpi	craven	n045	128	select=1:ncpus=16:mem=28gb
+376072	legacy	maggard	n100	192	select=1:ncpus=16:mem=28gb

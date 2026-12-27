@@ -1,0 +1,11 @@
+n049
+Driver b2a72fb26baa6f79400a438d7581ccee2e7357fa
+Reference 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 serial
+11.5.0
+2.6
+mpicxx: Open MPI 4.1.8 (Language: C++)
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+272 /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376070.bcm11/source.sha256
+82e4f1c2f1eb0891ac92afe6f29294ec43ff2717f896bcd38bbcaa3ae55e6a43  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376070.bcm11/source.sha256
+exit=0

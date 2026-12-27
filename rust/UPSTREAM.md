@@ -1,0 +1,77 @@
+# Tracking NERDSS from GROOVE
+
+Keep the maintained Rust history and the official [NERDSS repository](https://github.com/JohnsonBiophysicsLab/NERDSS)
+separate. Preserve the [original reference](../docs/legacy-cpp.md) and
+the [0.1.0 distribution](reports/9ack/README.md). New comparisons use
+pinned upstream Git objects extracted into individual PBS job directories.
+The optional [ioNERDSS project](https://github.com/JohnsonBiophysicsLab/ionerdss)
+is a source of input and downstream interface changes.
+
+## Inspect new work
+
+From a full GROOVE checkout, check the URL before adding the remote.
+These commands read remote history without merging it into a Rust branch.
+
+```bash
+git remote -v
+git remote get-url upstream || git remote add --no-tags upstream https://github.com/JohnsonBiophysicsLab/NERDSS.git
+git ls-remote --symref upstream HEAD 'refs/heads/*' 'refs/tags/*'
+git fetch --no-tags upstream
+python3 -B rust/tools/upstream.py --check-git
+```
+
+The [inventory](reports/9acl/README.md) pins the original master, the
+1.3 reference tag's commit and the 1.4 commit. Use [the status file](UPSTREAM_STATUS.md)
+to select the last inspected commit **for the branch under review**.
+Confirm where a new development line branches before picking the range.
+For example, to check the current 1.4 line after the first inventory run
+
+```bash
+old=64827a11f86a2fa13a4e40499dbbb7d33f4d6f41
+tip=$(git rev-parse upstream/nerdss-optimized-1.4)
+git merge-base --is-ancestor "$old" "$tip" &&
+  python3 -B rust/tools/upstream.py --range "$old" "$tip"
+git diff --stat "$old" "$tip" -- EXEs include src sample_inputs run_code_tests benchmarks docs
+```
+
+A header alone means there are no new commits in that range. If the
+histories diverge, inspect both parents and the merge base before moving
+the review marker. Work from the local graph, including nested merges,
+direct commits and post-merge edits. Review changed blocks in source,
+the upstream tests, CLI, input examples and the [branch notes](https://github.com/JohnsonBiophysicsLab/NERDSS/blob/64827a11f86a2fa13a4e40499dbbb7d33f4d6f41/docs/nerdss_optimized.md).
+A PR title or a matching commit message is insufficient.
+
+## Decide and verify
+
+1. Check new branch heads and releases weekly or when notified. Review
+   accumulated changes monthly and on a major release. Assess a credible
+   scientific correction when reported. These are manual maintenance
+   suggestions. No background job or periodic simulation is required.
+2. Record every incoming SHA under its integration in a dated report.
+   Map changes to an observable behavior in the [register](UPSTREAM_TRACKING.tsv).
+   Keep earlier inventories immutable. One review group may cite several
+   PRs. An integration can affect more than one group. Use the full
+   NERDSS URL for upstream numbers and GROOVE issue numbers for Rust work.
+3. Check source paths and existing PBS evidence first. Use `existing`
+   for demonstrated earlier behavior within its stated limits,
+   `pending` while work or evidence is missing, and `verified` for a
+   delivered increment with a pushed revision and direct test evidence.
+   Use `reference` for upstream-specific implementation or documentation,
+   `deferred` for optional improvements and `reserved` for existing scope
+   reservations. Never count a deferred or reserved entry as verified.
+4. Search GROOVE issues before opening a separate English tracking issue.
+   Implement behavior on `rust-rewrite`, cite the issue in the commit,
+   and verify the smallest relevant named workload. Follow the
+   [queue policy](TESTING.md#queue-selection) for all builds and simulations.
+   Keep original outputs. Compare identical streams exactly and use
+   independent observables or predefined statistics for different streams.
+   Retain established Rust corrections when the historical reference is wrong.
+5. Publish the issue evidence after pushing the change, reconcile the
+   [issue ledger](ISSUE_RESOLUTION_AUDIT.md) and close only verified items.
+   Advance the compatibility claim only for covered behavior. Keep the
+   [status](UPSTREAM_STATUS.md) current even when the work is incomplete.
+
+Run `python3 -B rust/tools/upstream.py --check` for the committed register
+without a network connection or external clone. Use `--frozen` to print
+the two original ranges for review. For future series preserve those
+ranges and record the new pair of exact commits independently.

@@ -1,0 +1,11 @@
+number	title	url	original_status	updated_at	labels	comments	timeline
+581	[Upstream 1.4] Accept XYZ and CSV initial coordinates through -c and --coordinate	https://github.com/LifeWorks/GROOVE/issues/581	OPEN	2026-12-27T15:25:53Z	-	0	0
+582	[Upstream 1.4] Read and write the new JSON restart format without losing continuation state	https://github.com/LifeWorks/GROOVE/issues/582	OPEN	2026-12-27T15:29:09Z	-	0	0
+583	[Upstream 1.4] Support histogramMolStates in serial and parallel complex output	https://github.com/LifeWorks/GROOVE/issues/583	OPEN	2026-12-27T15:29:13Z	-	0	0
+584	[Upstream 1.4] Add the molecule directory and recursive lookup command options	https://github.com/LifeWorks/GROOVE/issues/584	OPEN	2026-12-27T15:29:18Z	-	0	0
+585	[Upstream 1.4] Parse whole step counts in decimal and exponential form exactly	https://github.com/LifeWorks/GROOVE/issues/585	OPEN	2026-12-27T15:29:22Z	-	0	0
+586	[Upstream 1.4] Honor the 1.4 output switches and separate endpoint and periodic writes	https://github.com/LifeWorks/GROOVE/issues/586	OPEN	2026-12-27T15:29:26Z	-	0	0
+587	[Upstream 1.4] Apply configurable numerical settings in the corresponding Rust algorithms	https://github.com/LifeWorks/GROOVE/issues/587	OPEN	2026-12-27T15:30:08Z	-	0	0
+588	[Upstream 1.4] Use uniform rotations for initial molecular orientations in the 1.4 workflow	https://github.com/LifeWorks/GROOVE/issues/588	OPEN	2026-12-27T15:31:07Z	-	0	0
+589	[Upstream 1.4] Include the reverse probability correction for loop dissociation	https://github.com/LifeWorks/GROOVE/issues/589	OPEN	2026-12-27T15:31:11Z	-	0	0
+590	[Upstream 1.4] Provide one global bonded complex JSON file for a distributed 1.4 run	https://github.com/LifeWorks/GROOVE/issues/590	OPEN	2026-12-27T15:31:15Z	-	0	0

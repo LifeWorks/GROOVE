@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+376070	serial	capybara	rust/pbs/upstream_reference.pbs	REVISION=b2a72fb26baa6f79400a438d7581ccee2e7357fa,UPSTREAM=64827a11f86a2fa13a4e40499dbbb7d33f4d6f41,MODE=serial
+376071	mpi	craven	rust/pbs/upstream_reference.pbs	REVISION=b2a72fb26baa6f79400a438d7581ccee2e7357fa,UPSTREAM=64827a11f86a2fa13a4e40499dbbb7d33f4d6f41,MODE=mpi
+376072	legacy	maggard	rust/pbs/upstream_reference.pbs	REVISION=b2a72fb26baa6f79400a438d7581ccee2e7357fa,UPSTREAM=64827a11f86a2fa13a4e40499dbbb7d33f4d6f41,MODE=legacy

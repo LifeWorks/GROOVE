@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-27 UTC · 0.2.0 上游审计开始
+
+已配置只抓取分支的 `upstream`，未合并上游。原基线 `8159fc90` 到 `64827a11` 的 [415 个提交](reports/9acl/commits.tsv)均已登记。75 个 PR 和直接提交映射到[功能清单](UPSTREAM_TRACKING.tsv)。[十条新增记录](reports/9acl/issues.tsv)为 #581–#590 的初始状态。376070、376071、376072 分别完成普通串行、MPI、旧流串行编译。[当前状态](UPSTREAM_STATUS.md)和[方法](UPSTREAM.md)优先于以下原版记录。
+
 ## 2026-12-27 UTC · 合并后维护计划已执行
 
 [当前交接](POST_REWRITE_REPORT.md)和[待办](REMAINING_WORK.md)优先于以下历史记录。[34 个维护作业](reports/maintenance/jobs.tsv)均已结束，6 次非零退出全部保留并有对应的成功复验。[GitHub 核对](reports/maintenance/reconciliation.txt)覆盖 579 条 Issue、570 组已审查标签和评论。505 条完成，57 条按停止维护关闭，17 条仍开放，已知 Rust 交付阻因 0。

@@ -1,5 +1,18 @@
 # Rust migration plan
 
+## 0.2.0 · NERDSS 1.4 compatibility
+
+Start from `375b942d`. Retain the earlier acceptance and draft separately.
+The [incremental review](UPSTREAM.md) freezes the [1.4 reference](reports/9acl/README.md).
+Use [the register](UPSTREAM_TRACKING.tsv) to finish the scientific, input,
+restart, output and parallel changes. Reuse existing evidence for already
+implemented behavior. Only adopt optimizations supported by a measured
+benefit on the relevant workload. Run focused tests first, then one
+candidate verification for the affected workflows. Update [status](UPSTREAM_STATUS.md),
+[compatibility](UPSTREAM_COMPATIBILITY.md) and the [issue ledger](ISSUE_RESOLUTION_AUDIT.md)
+as each verified increment lands. Keep all development on `rust-rewrite`.
+The remainder below describes previous releases and checkpoints.
+
 ## Maintenance decision on 27 December 2026 UTC
 
 The [post-merge handoff](POST_REWRITE_REPORT.md) supersedes earlier task

@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 0.2.0 增量兼容
+
+在 `rust-rewrite` 先读 [UPSTREAM_STATUS](UPSTREAM_STATUS.md) 及[跟踪表](UPSTREAM_TRACKING.tsv)。不改变 0.1.0 验收证据。按 [UPSTREAM](UPSTREAM.md) 检查远端 URL，首次在新克隆中抓取官方分支。执行 `python3 -B rust/tools/upstream.py --check-git`。三个程序均在 `target/pbs/<job>.bcm11/peer/bin/`，构建回执与恢复命令见 [9acl](reports/9acl/README.md)。新问题初始状态在 [issues.tsv](reports/9acl/issues.tsv)。复查 GitHub 状态，避免重复创建或评论。保留独立工作区改动。下方为 0.1.0 的恢复记录。
+
 ## 2026-12-27 UTC · 当前恢复入口
 
 主线使用 Rust。原重写、P0–P11 和 #101 已验收。先读[合并后的交接](POST_REWRITE_REPORT.md)、[待办清单](REMAINING_WORK.md)和[审计](ISSUE_RESOLUTION_AUDIT.md)。以下命令适用于完整 Git 克隆。历史章节中的待办、维护时间和提交指令只描述当时的状态。
