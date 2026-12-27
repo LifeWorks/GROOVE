@@ -2286,6 +2286,74 @@ mod tests {
     }
 
     #[test]
+    fn optimized_passage_removes_visits_before_drawing_for_later_partners() {
+        let dir = std::path::Path::new("tests/fixtures/compartment/partners");
+        let base = std::env::temp_dir().join(format!("groove-passage-{}", std::process::id()));
+        std::fs::create_dir(&base).unwrap();
+        let path = base.join("model.inp");
+        // Put the transferring B ahead of its resident I partner.
+        let input = std::fs::read_to_string(dir.join("model.inp"))
+            .unwrap()
+            .replace("I : 1\n    B : 1", "B : 1\n    I : 1");
+        std::fs::write(&path, input).unwrap();
+        let mut model = Model::load_with_template_dir(path, dir).unwrap();
+        model.optimized = true;
+        assert_eq!(model.templates[0].name, "B");
+        let rules = model.assembly.as_ref().unwrap();
+        let mut start = Simulation::new(&model, 7).unwrap();
+        // B and I are within encounter reach. The independent O/A
+        // contact on the opposite side must retain its complete scan.
+        for (p, center) in start.particles.iter_mut().zip([
+            [23.5, 0., 0.],
+            [21., 0., 0.],
+            [0., 40., 0.],
+            [-37., 0., 0.],
+            [0., -10., 0.],
+            [-40., 0., 0.],
+        ]) {
+            p.center = center;
+        }
+        start.rng = crate::math::Rng::new(7);
+        let visits = start.site_candidates(rules).unwrap();
+        for i in [0, 1, 3, 5] {
+            assert_eq!(visits[i].pairs.len(), 1, "slot {i}");
+        }
+        assert!(start.clone().try_transmit(0).unwrap());
+        let without_source = |s: &Simulation<'_>, r| {
+            let mut contacts = s.assembly_contacts(r)?;
+            contacts.retain(|pair| pair.a.particle.0 != 0 && pair.b.particle.0 != 0);
+            Ok(contacts)
+        };
+        let mut control = start.clone();
+        control.step_sites(rules, without_source).unwrap();
+        let mut live = start.clone();
+        live.step().unwrap();
+        assert_eq!(model.templates[live.particles[0].kind].name, "A");
+        println!(
+            "transmitted B to A, full cursor={} control={}",
+            live.rng.next, control.rng.next
+        );
+        assert_eq!(live.rng.next, control.rng.next);
+        assert_eq!(live.snapshot(), control.snapshot());
+        live.save(&base).unwrap();
+        let mut resumed = Simulation::restore(&model, base.join("restart.rsdat")).unwrap();
+        live.step().unwrap();
+        resumed.step().unwrap();
+        assert_eq!(live.snapshot(), resumed.snapshot());
+
+        // Outside the passage kernel the earlier pair stays eligible.
+        start.particles[0].center[0] = 10.;
+        start.particles[1].center[0] = 7.5;
+        assert!(!start.clone().try_transmit(0).unwrap());
+        let mut omitted = start.clone();
+        omitted.step_sites(rules, without_source).unwrap();
+        start.step().unwrap();
+        assert_eq!(model.templates[start.particles[0].kind].name, "B");
+        assert_ne!(start.rng.next, omitted.rng.next);
+        std::fs::remove_dir_all(base).unwrap();
+    }
+
+    #[test]
     fn compartment_release_moves_an_entire_component_only_if_it_fits() {
         let m = Model::load("tests/fixtures/compartment/transit/model.inp").unwrap();
         let mut s = Simulation::new(&m, 17).unwrap();
