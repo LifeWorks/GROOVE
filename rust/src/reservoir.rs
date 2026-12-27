@@ -614,12 +614,10 @@ impl Simulation<'_> {
                 self.sites.anchor_sites[i]
                     .get(cursor)
                     .and_then(|s| plane.contacts[0].iter().find(|c| c.site == *s))
+            } else if cursor == 0 {
+                plane.current_contact(self, i)
             } else {
-                if cursor == 0 {
-                    plane.current_contact(self, i)
-                } else {
-                    None
-                }
+                None
             } {
                 cursor += 1;
                 let members = self.members(i);

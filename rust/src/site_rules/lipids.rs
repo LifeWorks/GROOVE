@@ -203,9 +203,7 @@ impl Product {
             particle: p.id,
             site: self.sites[0],
         };
-        let selected =
-            self.select_rate(|condition, side| side == 1 || condition.matches(sim, endpoint))?;
-        self.rates.iter().position(|r| std::ptr::eq(r, selected))
+        self.rate_index(|condition, side| side == 1 || condition.matches(sim, endpoint))
     }
 }
 
@@ -381,7 +379,7 @@ mod tests {
         let bound = sim.sites.lipid_products[0].unwrap();
         assert_eq!(rule.products[bound].states[1], Some(1));
         let cut = sim.snapshot();
-        assert!(cut.starts_with("NERDSS-RS 56\n"));
+        assert!(cut.starts_with("NERDSS-RS 56 "));
         let mut restored = Simulation::decode(&model, &cut)?;
         assert_eq!(restored.snapshot(), cut);
         restored.release_anchors(model.reservoir().unwrap(), &mut frozen)?;

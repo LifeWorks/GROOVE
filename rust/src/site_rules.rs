@@ -779,11 +779,20 @@ impl Product {
     // row matched in the original order. Prefer the most ancillary sites,
     // retaining the first declaration for a tie. Keep wire order unchanged.
     fn select_rate(&self, matches: impl Fn(&Condition, usize) -> bool) -> Option<&Rate> {
+        self.rate_index(matches).map(|idx| &self.rates[idx])
+    }
+    fn rate_index(&self, matches: impl Fn(&Condition, usize) -> bool) -> Option<usize> {
         let select = |first: usize| {
             self.rates
                 .iter()
-                .filter(|r| matches(&r.required[0], first) && matches(&r.required[1], 1 - first))
-                .min_by_key(|r| std::cmp::Reverse(r.site_order[0].len() + r.site_order[1].len()))
+                .enumerate()
+                .filter(|(_, r)| {
+                    matches(&r.required[0], first) && matches(&r.required[1], 1 - first)
+                })
+                .min_by_key(|(_, r)| {
+                    std::cmp::Reverse(r.site_order[0].len() + r.site_order[1].len())
+                })
+                .map(|(idx, _)| idx)
         };
         select(0).or_else(|| if self.symmetric() { select(1) } else { None })
     }
