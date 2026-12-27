@@ -88,6 +88,11 @@ case "$case" in
         ;;
     imports)
         cargo test "${build[@]}" --lib -- archive::
+        cargo test "${build[@]}" --test coupled -- explicit_displacement_bins
+        ;;
+    exchange)
+        cargo test "${build[@]}" --lib -- archive::
+        cargo test "${build[@]}" --test serial -- cpp_import_reseeds restart_matches_continuous
         ;;
     groups)
         cargo test "${build[@]}" --lib -- bonded_packets

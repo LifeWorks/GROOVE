@@ -30,7 +30,10 @@ def invoke(case, exe, *args, bad=False, inputs=None, timeout=90):
     out = CASES / case
     out.mkdir()
     for name, value in (inputs or {}).items():
-        (out / name).write_text(value)
+        if isinstance(value, bytes):
+            (out / name).write_bytes(value)
+        else:
+            (out / name).write_text(value)
     cmd = (LAUNCH if exe in (MPI, CPP_MPI) else []) + [exe, *args]
     log = out / "run.log"
     (out / "command.txt").write_text("\n".join(map(str, cmd)) + "\n")
