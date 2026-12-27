@@ -94,23 +94,27 @@ impl Rule<'_> {
     pub(super) fn records(model: &Model, rules: &[Self]) -> String {
         let n = rules.len();
         let changes = &model.rules.changes;
-        let forward = n + changes.len();
+        let switches = (0..changes.len())
+            .filter(|&i| model.serial_reverse_change(i))
+            .count();
+        let forward = n + changes.len() - switches;
         let first = model.serial_species_count();
         let bound = rules.iter().filter(|r| r.contact_change.is_none()).count();
+        let back = bound + switches;
         let edits = model.rules.population_rows.len();
         let transfers = model
             .compartment
             .as_ref()
             .map_or(0, |c| 2 * c.transfers.len());
         let mut out = format!(
-            "{} {forward} {bound} {edits} {transfers} {}\n",
-            transfers + forward + bound + edits,
+            "{} {forward} {back} {edits} {transfers} {}\n",
+            transfers + forward + back + edits,
             first + bound
         );
         // Store forward records in declaration order. Reverse records
         // and bound species keep their own dense product numbering.
         let mut entries = vec![String::new(); forward];
-        let mut reverse = String::new();
+        let mut reverse = vec![String::new(); back];
         let mut product = first;
         for (i, rule) in rules.iter().enumerate() {
             let rel = model.serial_forward_product(i);
@@ -119,10 +123,14 @@ impl Rule<'_> {
             let extra = model.assembly.as_ref().map_or(0, |a| {
                 model.serial_population_and_transfer_count(a.products[i].line)
             });
-            let abs = rel + (product - first) + extra;
+            let rev = model
+                .assembly
+                .as_ref()
+                .map_or(product - first, |_| model.serial_back_product(i));
+            let abs = rel + rev + extra;
             rule.write_record(model, &mut entries[rel], product, (i, rel), false, abs);
             if rule.contact_change.is_none() {
-                rule.write_record(model, &mut reverse, product, (i, rel), true, abs);
+                rule.write_record(model, &mut reverse[rev], product, (i, rel), true, abs);
                 product += 1;
             }
         }
@@ -152,12 +160,19 @@ impl Rule<'_> {
                     change.rates[0].rate,
                 )
                 .expect("write state records");
-            entries[rel] = String::from_utf8(records).expect("text records");
+            let record = String::from_utf8(records).expect("text records");
+            if model.serial_reverse_change(j) {
+                reverse[model.serial_change_back(j).expect("conjugate")] = record;
+            } else {
+                entries[rel] = record;
+            }
         }
         for entry in entries {
             out.push_str(&entry);
         }
-        out.push_str(&reverse);
+        for entry in reverse {
+            out.push_str(&entry);
+        }
         model.append_population_records(&mut out);
         for transfer in model.compartment.iter().flat_map(|c| &c.transfers) {
             let base = model.serial_assembly_absolute(transfer.line);
@@ -200,7 +215,10 @@ impl Rule<'_> {
         back: bool,
         absolute: usize,
     ) {
-        let rev = product - model.serial_species_count();
+        let rev = model.assembly.as_ref().map_or_else(
+            || product - model.serial_species_count(),
+            |_| model.serial_back_product(index),
+        );
         let converts = self.contact_change.is_some();
         let symmetric = u8::from(self.endpoints[0] == self.endpoints[1]);
         let coupling = model

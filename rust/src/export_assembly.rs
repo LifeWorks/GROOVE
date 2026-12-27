@@ -257,7 +257,7 @@ impl Simulation<'_> {
                             "{} {} {}",
                             self.slot(peer.particle) + offset,
                             peer.site,
-                            self.model.serial_product(id)
+                            self.model.serial_back_product(id)
                         )?;
                     }
                 }

@@ -260,7 +260,7 @@ impl Model {
                 .iter()
                 .enumerate()
                 .filter(|(_, r)| matches!(r, pairs::PointForward::Change(c) if matches(c.source)))
-                .map(|(i, _)| i)
+                .map(|(i, _)| (i, None))
                 .collect()
         } else {
             self.rules
@@ -268,7 +268,7 @@ impl Model {
                 .iter()
                 .enumerate()
                 .filter(|(_, c)| matches(c.from))
-                .map(|(i, _)| self.serial_forward_change(i).1)
+                .map(|(i, _)| (self.serial_forward_change(i).1, self.serial_change_back(i)))
                 .collect()
         };
         if let Some(a) = &self.assembly {
@@ -280,14 +280,18 @@ impl Model {
                             && p.states[i].unwrap_or(0) == state
                     })
                 {
-                    indices.push(self.serial_forward_product(id));
+                    indices.push((self.serial_forward_product(id), None));
                 }
             }
             indices.sort_unstable();
         }
         let mut row = indices.len().to_string();
-        for i in indices {
-            write!(row, " {i} -1").unwrap();
+        for (i, back) in indices {
+            if let Some(b) = back {
+                write!(row, " {i} {b}").unwrap();
+            } else {
+                write!(row, " {i} -1").unwrap();
+            }
         }
         row
     }

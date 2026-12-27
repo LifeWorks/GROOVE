@@ -709,26 +709,38 @@ impl crate::Model {
         let rates = self.serial_switch_rates(change, base, rate);
         let base = template.serial_site_base(base, source.site);
         let from = source.state.expect("compiled state change");
-        // One-way unimolecular change, no binding geometry or coupling.
+        // Both directions have a complete rate and state record, but
+        // only a forward record carries the geometry placeholder.
         let observation = self.serial_change_observable(change);
         let flag = u8::from(observation.is_some());
         let name = observation.unwrap_or("");
-        writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n{flag} {name} oneStates")?;
-        // The binary record comparison distinguishes geometry from IDs
-        // by its decimal point, including mixed point conversions.
-        if self.uses_assembly()
-            || self
-                .rules
-                .pair
-                .as_ref()
-                .is_some_and(|p| p.contact_switches())
-        {
-            writeln!(out, "0 -1 0 1.1 1.0\n-1.0\n-1.0\n1.0 nan nan nan nan nan\n0.0 0.0 1.0\n0.0 0.0 1.0\n0\n0")?;
-        } else {
+        let conjugate = self.serial_change_back(change);
+        if self.serial_reverse_change(change) {
             writeln!(
                 out,
-                "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
+                "{} {}\n0 0 0 1\n{flag} {name}\n{rel}\n0",
+                abs + 1,
+                conjugate.unwrap()
             )?;
+        } else {
+            writeln!(out, "{abs} {rel} {label}\n0 0 0 1\n{flag} {name} oneStates")?;
+            // The binary record comparison distinguishes geometry from IDs
+            // by its decimal point, including mixed point conversions.
+            if self.uses_assembly()
+                || self
+                    .rules
+                    .pair
+                    .as_ref()
+                    .is_some_and(|p| p.contact_switches())
+            {
+                let pair = conjugate.map_or_else(|| "0 -1".to_owned(), |b| format!("1 {b}"));
+                writeln!(out, "{pair} 0 1.1 1.0\n-1.0\n-1.0\n1.0 nan nan nan nan nan\n0.0 0.0 1.0\n0.0 0.0 1.0\n0\n0")?;
+            } else {
+                writeln!(
+                    out,
+                    "0 -1 0 1.1 1\n-1\n-1\n1 nan nan nan nan nan\n0 0 1\n0 0 1\n0\n0"
+                )?;
+            }
         }
         writeln!(out, "1 {}\n1 {}", base + from, base + to)?;
         for state in [from, to] {

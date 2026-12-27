@@ -35,8 +35,54 @@ impl Model {
         }
     }
 
-    // C++ interleaves free switches and product rules in the forward
-    // array. Only reversible products advance the reverse array (#220).
+    // Expansion gives the two directions of a reversible declaration
+    // the same source line. Two explicit, opposed one-way declarations
+    // always have separate lines and remain separate forward records.
+    pub(crate) fn serial_reverse_change(&self, id: usize) -> bool {
+        if !self.optimized || self.assembly.is_none() || id == 0 {
+            return false;
+        }
+        let changes = &self.rules.changes;
+        let Some(b) = changes.get(id) else {
+            return false;
+        };
+        let a = &changes[id - 1];
+        a.line == b.line
+            && a.from.kind == b.from.kind
+            && a.from.site == b.from.site
+            && a.from.state == Some(b.to)
+            && b.from.state == Some(a.to)
+    }
+
+    pub(crate) fn serial_switches_before(&self, line: usize) -> usize {
+        self.rules
+            .changes
+            .iter()
+            .enumerate()
+            .filter(|(j, c)| c.line < line && self.serial_reverse_change(*j))
+            .count()
+    }
+
+    pub(crate) fn serial_change_back(&self, id: usize) -> Option<usize> {
+        if !self.serial_reverse_change(id) && !self.serial_reverse_change(id + 1) {
+            return None;
+        }
+        let line = self.rules.changes[id].line;
+        let bound = self
+            .assembly
+            .iter()
+            .flat_map(|a| &a.products)
+            .filter(|p| p.line < line && p.contact_change.is_none())
+            .count();
+        Some(bound + self.serial_switches_before(line))
+    }
+
+    pub(crate) fn serial_back_product(&self, id: usize) -> usize {
+        self.serial_product(id)
+            + self.serial_switches_before(self.assembly.as_ref().unwrap().products[id].line)
+    }
+
+    // The forward, reverse and bound-species lists have distinct numbering.
     pub(crate) fn serial_forward_product(&self, id: usize) -> usize {
         let Some(a) = &self.assembly else {
             return id;
@@ -47,6 +93,7 @@ impl Model {
             .iter()
             .filter(|s| s.line < a.products[id].line)
             .count()
+            - self.serial_switches_before(a.products[id].line)
     }
 
     // The file groups records by category. C++ assigns the absolute IDs
@@ -84,7 +131,11 @@ impl Model {
             .flat_map(|a| &a.products)
             .filter(|p| p.line < line)
             .count();
-        (self.serial_assembly_absolute(line), id + products)
+        let index = id - usize::from(self.serial_reverse_change(id));
+        (
+            self.serial_assembly_absolute(line),
+            index + products - self.serial_switches_before(line),
+        )
     }
 
     // C++ sorts the partner species IDs but keeps the product indices
@@ -737,14 +788,16 @@ fn particle(
             && (0..3).all(|k| body::written_coordinate(site[k], center[k] + t.sites[s].offset[k]));
         offsets.push(std::array::from_fn(|k| site[k] - center[k]));
         if is_bound {
-            let [peer, other, product] = rows.fields()?;
+            let [peer, other, product_id] = rows.fields()?;
             let j = index(peer)?;
-            let serial = index(product)?;
+            let serial = abs
+                .checked_sub(model.serial_species_count())
+                .ok_or("invalid bound species")?;
             let product = model.product_for_serial(serial)?;
             let site = index(other)?;
             if j == i + shift
                 || j >= n + shift
-                || abs.checked_sub(model.serial_species_count()) != Some(serial)
+                || index(product_id)? != model.serial_back_product(product)
             {
                 return Err("invalid assembly site partner".into());
             }
