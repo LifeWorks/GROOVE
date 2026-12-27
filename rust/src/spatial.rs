@@ -198,13 +198,14 @@ impl CellList {
         key: [i64; 3],
         points: &'a [Point],
         end: usize,
+        eligible: impl Fn(usize) -> bool + 'a,
     ) -> impl Iterator<Item = Point> + 'a {
         let mut at = self.heads[self.bucket(key)];
         std::iter::from_fn(move || {
             while at < end {
                 let j = at;
                 at = self.next[j];
-                if self.keys[j] == key {
+                if self.keys[j] == key && eligible(j) {
                     return Some(points[j]);
                 }
             }
@@ -221,6 +222,26 @@ pub(crate) fn collect_region(
     workers: Option<&dyn crate::workers::Workers>,
     accept: impl Fn(Contact) -> bool + Sync,
 ) -> Result<Vec<Contact>> {
+    collect_matching(
+        points,
+        radius,
+        prefix,
+        region,
+        workers,
+        |_| |_, _| true,
+        accept,
+    )
+}
+
+fn collect_matching<F: Fn(usize, usize) -> bool + Sync>(
+    points: impl Iterator<Item = Point>,
+    radius: f64,
+    prefix: u64,
+    region: Option<crate::distributed::Slab>,
+    workers: Option<&dyn crate::workers::Workers>,
+    prepare: impl FnOnce(&[Point]) -> F,
+    accept: impl Fn(Contact) -> bool + Sync,
+) -> Result<Vec<Contact>> {
     if !radius.is_finite() || radius <= 0. {
         return Err("site cutoff must be positive and finite".into());
     }
@@ -231,6 +252,7 @@ pub(crate) fn collect_region(
     if points.is_empty() {
         return Ok(Vec::new());
     }
+    let eligible = prepare(&points);
     let cells = CellList::new(&points, width);
     let scan = |begin: usize, end: usize, hits: &mut Vec<Contact>| {
         for i in begin..end {
@@ -242,7 +264,7 @@ pub(crate) fn collect_region(
                 p,
                 cells.keys[i],
                 radius,
-                |key| cells.earlier(key, &points, i),
+                |key| cells.earlier(key, &points, i, |j| eligible(i, j)),
                 &mut |hit| {
                     if accept(hit) {
                         hits.push(hit);
@@ -346,16 +368,12 @@ impl Simulation<'_> {
         radius: f64,
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
-        if self
-            .model
-            .assembly
-            .as_ref()
-            .is_some_and(|a| a.products.is_empty())
-        {
+        let rules = self.model.assembly.as_ref().ok_or("missing site rules")?;
+        if rules.products.is_empty() {
             return Ok(Vec::new());
         }
         let (prefix, include_bound) = self.model.assembly_filter()?;
-        collect_region(
+        collect_matching(
             self.assembly_points(include_bound),
             radius,
             prefix,
@@ -364,6 +382,30 @@ impl Simulation<'_> {
                 .workers
                 .as_deref()
                 .filter(|_| !self.sites.region_worker),
+            |points| {
+                // Each product has a bit in each half of the word, one per
+                // reactant side. Rotating swaps the halves. Reusing bits
+                // beyond 32 products can only admit additional candidates.
+                // The normal rule lookup still checks states and occupancy.
+                let roles: Vec<u64> = points
+                    .iter()
+                    .map(|point| {
+                        let kind = self.particles[self.slot(point.key.particle)].kind;
+                        let mut role = 0;
+                        for (index, product) in rules.products.iter().enumerate() {
+                            for side in 0..2 {
+                                if product.kinds[side] == kind
+                                    && product.sites[side] == point.key.site
+                                {
+                                    role |= 1_u64 << (index % 32 + 32 * side);
+                                }
+                            }
+                        }
+                        role
+                    })
+                    .collect();
+                move |i, j| roles[i].rotate_left(32) & roles[j] != 0
+            },
             |pair| self.accept_assembly_pair(pair, include_bound),
         )
     }
@@ -478,6 +520,26 @@ mod tests {
         actual.sort();
         assert_eq!(actual, expected);
     }
+    #[test]
+    fn assembly_roles_retain_the_order_of_the_unfiltered_search() {
+        let model =
+            crate::Model::load("../sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp").unwrap();
+        let sim = Simulation::new(&model, 123).unwrap();
+        let (prefix, bound) = model.assembly_filter().unwrap();
+        let radius = 24.;
+        let expected = collect_region(
+            sim.assembly_points(bound),
+            radius,
+            prefix,
+            None,
+            None,
+            |pair| sim.accept_assembly_pair(pair, bound),
+        )
+        .unwrap();
+        assert!(!expected.is_empty());
+        assert_eq!(sim.assembly_contacts(radius).unwrap(), expected);
+    }
+
     #[test]
     fn probes_keep_touching_faces_on_both_sides_of_zero() {
         assert_eq!(probe_span(-3., -1, 4., 2.), (-2, -1));
