@@ -1,5 +1,24 @@
 # Verification guide
 
+## Development checks after 0.2.0
+
+Hardware-intensive checks run in PBS on exported commits. Choose from the five [eligible queues](#queue-selection) at submission. Keep scheduler output in `target/pbs-logs/` and the job tree in `target/pbs/$PBS_JOBID/`. The commands below read committed results only.
+
+* The [extended inventory](reports/9aea/README.md) covers all 63 ignored tests in the released default run. `rust/pbs/extended_checks.pbs` stages the pinned 1.4 references, runs these cases explicitly in release mode and compares each target and test name. Run the default tests separately with `rust/pbs/release_check.pbs`. Count the documentation example once.
+* The [point backend comparison](reports/9aeh/README.md) needs `candidate-search`. Use `rust/pbs/batch_cpu.pbs` for this optional feature. The reference backend exercises the local site batches without requiring a device.
+* [Per-change performance runs](reports/9aeb/README.md) use `CASE=cpu_compare` in `rust/pbs/upstream_cases.pbs`. The measured blocks alternate order after warmup. Compare the elapsed medians only within each job. Separate jobs can have different CPUs. The fresh three-way comparison uses `CASE=cpu_review,MEASURE=1,RELEASE_REV=6139f18217fd2c162c96b1689edbff50105455f8` and rotates upstream 1.4, the development solver and v0.2.0. Both Rust builds use `--nerdss-1.4`. Each file must match the [reference manifest](reports/9adr/376254.agreement.tsv). Compare the upstream counts and final coordinates with their own [earlier outputs](reports/9adz/README.md).
+
+```bash
+python3 -B rust/tools/extended_checks.py rust/reports/9aea/376427.log.txt | diff -u rust/reports/9aea/376427.results.tsv -
+for stage in 9aeb 9aec 9aed 9aee 9aef 9aei 9aej; do
+    dir="rust/reports/$stage"
+    python3 -B rust/tools/check_cpu_changes.py "$dir" | diff -u "$dir"/*.summary.tsv -
+    (cd "$dir" && sha256sum --check --strict --quiet logs.sha256)
+done
+```
+
+The [rate-cache experiment](reports/9aej/README.md) is kept separately for reproducibility. The retained solver matches [186746de](https://github.com/LifeWorks/GROOVE/commit/186746de8e4349bf0f4cbd02d4e4da4ab1ffb1bc).
+
 ## 0.2.0 release
 
 The [distributed packages](releases/v0.2.0.md) use the accepted solver at `eccdb633`. The `v0.2.0` tag includes the subsequent audit, timing and documentation updates.
