@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.2.0 · Planar kernels and candidate
+
+[9adh](reports/9adh/README.md) through [9adl](reports/9adl/README.md) cover gathered MPI, spherical motion, loop admission, cluster deduplication and compartment visits. Compare the upstream 2D accuracy references to the Rust kernels, retain failures and measure the bounded planar and catalyst workloads. Then freeze the candidate and recheck the affected controls including the original spherical trimer.
+
 ## 0.2.0 · Rank output and remaining checks
 
 [Transitions](reports/9ade/README.md), [two-leg additions](reports/9adf/README.md) and [deterministic MPI rank tables](reports/9adg/README.md) passed. Inspect original MPI restart streams, the remaining bond and sphere changes and the bounded planar cost comparison. Preserve the original 0.1.0 results. Recheck the affected free equilibrium with the packaged candidate.

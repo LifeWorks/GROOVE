@@ -1,0 +1,52 @@
+n049
+GROOVE b12d5401948742ed0ad3821b7cd78062c7fa8dff NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case passage
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376227.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.88s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376227.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 4 tests
+test assembly::tests::compartment_release_moves_an_entire_component_only_if_it_fits ... ok
+test assembly::tests::competing_motion_retries_against_a_site_consumed_this_step_only ... ok
+transmitted B to A, full cursor=79 control=79
+test assembly::tests::bound_volume_blocks_an_external_site_but_not_the_bond_itself ... ok
+test assembly::tests::optimized_passage_removes_visits_before_drawing_for_later_partners ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 205 filtered out; finished in 0.01s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376227.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 12.87s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376227.bcm11/cargo/debug/build/nerdss-rs/8a495973c97c99ce/out/coupled-8a495973c97c99ce)
+
+running 19 tests
+test transit::a_pending_compartment_contact_keeps_the_pre_edit_rates ... ok
+test transit::a_new_resident_passage_does_not_move_a_bound_parent ... ok
+test transit::adding_a_binding_at_the_initial_cut_enables_it_on_the_next_step ... ok
+test transit::compartment_additions_retain_side_and_transfer_constraints ... ok
+test transit::add_two_residents_and_a_third_passage_at_the_same_compartment_cut ... ok
+test transit::added_resident_bonds_keep_existing_links_and_serial_channels ... ok
+test transit::consecutive_compartment_releases_keep_the_serial_separation ... ok
+test transit::asymmetric_passage_keeps_directed_sites_mobility_and_live_widths ... ok
+test transit::passage_matches_the_active_site_and_installs_the_destination_state ... ok
+test transit::resident_partners_bind_and_release_on_each_side_of_the_wall ... ok
+test transit::compartment_sources_and_losses_continue_across_passages ... ok
+test transit::transfer_pairs_are_disjoint_and_resident_bonds_cannot_cross_the_wall ... ok
+test transit::different_passages_and_residents_keep_their_identity_across_rate_edits ... ok
+test transit::transit_accepts_distinct_geometry_and_retains_the_selected_site ... ok
+test transit::transit_point_uses_template_radius_and_reads_earlier_geometric_values ... ok
+test transit::serial_order_retains_two_directed_records_per_passage_and_excludes_residents ... ok
+test transit::transmission_rates_change_without_moving_the_existing_population ... ok
+test transit::residents_gain_a_passage_with_or_without_a_new_template ... ok
+test transit::transit_of_points_arms_and_rods_through_both_sides ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 378 filtered out; finished in 0.96s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376227.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.44s
+exit=0

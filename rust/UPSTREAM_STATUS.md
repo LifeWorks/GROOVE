@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Compartment contact removal · 9adl
+
+[Compartment contact removal](reports/9adl/README.md) passed PBS 376227 with exact stream, snapshot and resume agreement. Retain 376226. Review the planar integrals and bounded CPU comparison before the candidate checks.
+
 ## Cluster partner sites · 9adk
 
 [Cluster partner sites](reports/9adk/README.md) passed the multi-arm trimer threshold, site identities and prior controls in 376220. Retain 376219. Verify the independent transmission path under #628.

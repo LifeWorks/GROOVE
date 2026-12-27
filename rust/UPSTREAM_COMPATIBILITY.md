@@ -202,3 +202,7 @@ Both standard and optimized solvers now reject stale encounters outside the curr
 ## Cluster partner sites
 
 The optimized serial comparison counts each physical pair once, including multi-arm implicit clusters. Two distinct sites on one partner remain distinct. The historical directed path remains available. See [evidence](reports/9adk/README.md).
+
+## Compartment contact removal
+
+Optimized transmission removes all visits tied to the departing species before selecting later reactions. Historical replay keeps its previous scan. See [evidence](reports/9adl/README.md).

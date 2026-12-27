@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+376226	passage	capybara	rust/pbs/upstream_cases.pbs	REVISION=ff7fde4847f352db0bbbba973fa6dda5a96766ee,CASE=passage,SERIAL=376070,LEGACY=376072,MPI=376071
+376227	passage	capybara	rust/pbs/upstream_cases.pbs	REVISION=b12d5401948742ed0ad3821b7cd78062c7fa8dff,CASE=passage,SERIAL=376070,LEGACY=376072,MPI=376071

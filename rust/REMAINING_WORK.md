@@ -1,5 +1,9 @@
 # Rust 维护与后续工作
 
+## 1.4 物理与分区核对 · 9adl
+
+[汇总存档](reports/9adh/README.md)与[球面原例](reports/9adi/README.md)已通过。#626 [成环](reports/9adj/README.md)、#627 [簇访问](reports/9adk/README.md)与 #628 [隔室穿越](reports/9adl/README.md)均保留修改前失败与修改后通过记录。仍须核对上游的平面表、隐式平面积分及实测成本。候选验收保留同一球面输入、状态平衡、并行与续跑检查。
+
 ## 1.4 状态变化、追加与并行输出 · 9adg
 
 #612–#614、#616–#625 已有直接通过证据。见[脂质](reports/9adb/README.md)、[多状态](reports/9adc/README.md)、[存档交换](reports/9add/README.md)、[转移统计](reports/9ade/README.md)、[追加输入](reports/9adf/README.md)和[双进程分表](reports/9adg/README.md)。#608 与 #615 记录原版行为。剩余四组为 MPI 存档、键和复合物、球面、平面性能。之后执行有限的同版候选验收。
