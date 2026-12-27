@@ -403,7 +403,7 @@ impl Model {
             {
                 return Err("invalid serial coupling label".into());
             }
-            if surface && !indirect && !multi && p.conditional() {
+            if surface && !indirect && !multi && !self.lipid_network() && p.conditional() {
                 return Err(unsupported.into());
             }
             let angles = p.angles;

@@ -85,6 +85,8 @@ pub(crate) struct Product {
     pub kinds: [usize; 2],
     pub sites: [usize; 2],
     pub(crate) states: [Option<usize>; 2],
+    // A bound carrier can omit the state printed on its free reactant.
+    pub(crate) unnamed_carrier: bool,
     pub exclude_bound: bool,
     pub radius: f64,
     pub angles: AssociationAngles,
@@ -601,6 +603,7 @@ impl Product {
             observable,
             label: format!("{label1}.{label2}"),
             contact_change: None,
+            unnamed_carrier: false,
             kinds,
             sites,
             states,

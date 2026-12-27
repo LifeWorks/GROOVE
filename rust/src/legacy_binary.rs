@@ -337,10 +337,20 @@ impl Rule<'_> {
                     .contact_change
                     .filter(|c| bound && c.side == side)
                     .map_or(absolute - start, |c| c.target);
-                let label = template.sites[rel]
-                    .states
-                    .get(state)
-                    .map_or("\0", String::as_str);
+                let unnamed = bound
+                    && template.implicit
+                    && model
+                        .assembly
+                        .as_ref()
+                        .is_some_and(|a| a.products[index].unnamed_carrier);
+                let label = if unnamed {
+                    "\0"
+                } else {
+                    template.sites[rel]
+                        .states
+                        .get(state)
+                        .map_or("\0", String::as_str)
+                };
                 let abs = if bound && !converts {
                     product
                 } else {

@@ -20,7 +20,7 @@ fn declaration(
     mut row: Reaction,
     reverse: bool,
     templates: &[Template],
-) -> Result<(Reaction, Option<ContactChange>)> {
+) -> Result<(Reaction, Option<ContactChange>, bool)> {
     let carrier = &templates[0];
     let reversible = row.expression.contains("<->");
     let (left, right) = row
@@ -32,7 +32,7 @@ fn declaration(
     let swapped = lipid(a, carrier);
     let (protein, source) = if swapped { (b, a) } else { (a, b) };
     if !lipid(source, carrier) {
-        return Ok((row, None));
+        return Ok((row, None, false));
     }
     let mut from = Pattern::parse(source, templates)?;
     if from.state.is_none() {
@@ -41,7 +41,7 @@ fn declaration(
     let s = &carrier.sites[0];
     let state = &s.states[from.state.unwrap()];
     let active = format!("{}({}~{state})", carrier.name, s.name);
-    let (bound, change) = if let Some((x, y)) = right.split_once('+') {
+    let (bound, change, unnamed) = if let Some((x, y)) = right.split_once('+') {
         let (c, target) = if swapped { (y, x) } else { (x, y) };
         let to = Pattern::parse(target, templates)?;
         if c != protein
@@ -60,6 +60,7 @@ fn declaration(
                 reverse,
                 reversible: reverse || reversible,
             }),
+            false,
         )
     } else {
         let (x, y) = right.split_once('.').ok_or("expected bound lipid")?;
@@ -68,10 +69,10 @@ fn declaration(
         if !reversible || (d != unnamed && d != bind_first(&active)?) {
             return Err("inconsistent bound lipid state".into());
         }
-        (c.to_owned(), None)
+        (c.to_owned(), None, d == unnamed)
     };
     row.expression = format!("{protein}+{active}<->{bound}.{}", bind_first(&active)?);
-    Ok((row, change))
+    Ok((row, change, unnamed))
 }
 
 impl Assembly {
@@ -116,7 +117,7 @@ impl Assembly {
         let mut loop_cutoff = 0f64;
         for (row, reverse) in channels {
             let line = row.line;
-            let (row, change) = declaration(row, reverse, templates)
+            let (row, change, unnamed) = declaration(row, reverse, templates)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
             let mut product = Product::compile_geometry(row, templates, dt, false, &products, true)
                 .map_err(|e| format!("reaction line {line}: {e}"))?;
@@ -126,6 +127,7 @@ impl Assembly {
                 );
             }
             product.contact_change = change;
+            product.unnamed_carrier = unnamed;
             let surface = product.kinds[1] == 0;
             if surface {
                 let angles = product.angles;
