@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+376516	cpu_review	maggard	1	maggard	3	546	576	0	5	resource-match
+376516	cpu_review	maggard	1	capybara	4	484	512	0	3	resource-match
+376516	cpu_review	maggard	1	craven	2	256	384	0	2	resource-match
+376516	cpu_review	maggard	1	kevlishvili	1	40	96	0	7	resource-match
+376516	cpu_review	maggard	1	zeke	1	184	192	1	1	resource-match

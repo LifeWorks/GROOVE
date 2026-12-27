@@ -1,0 +1,117 @@
+n098
+GROOVE dcbc1e3f59550130d8e1c85190c8021e0f190085 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case cpu_review
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+n098
+Architecture:                            x86_64
+CPU(s):                                  192
+Model name:                              AMD EPYC 9654 96-Core Processor
+Thread(s) per core:                      1
+Core(s) per socket:                      96
+CPU(s) scaling MHz:                      68%
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+11.5.0
+   Compiling nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376516.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 20.05s
+   Compiling nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376516.bcm11/baseline/rust)
+    Finished `release` profile [optimized] target(s) in 20.22s
+   Compiling nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376516.bcm11/initial/rust)
+    Finished `release` profile [optimized] target(s) in 20.34s
+Pinned core 0 repeated True
+Release 6139f18217fd2c162c96b1689edbff50105455f8 Candidate dcbc1e3f59550130d8e1c85190c8021e0f190085
+Starting revision 734566d319de80daf72be61a80099e79661b5ad7
+RUN planar_cpp_0 0 0.84453926 CPU us 747703 75654
+MATCH duplicate scheduled endpoint planar ['0.0002', '354', '354', '446']
+RUN planar_rust_0 0 0.815774544 CPU us 790691 9949
+RUN planar_release_0 0 1.480416334 CPU us 1451343 12881
+RUN planar_initial_0 0 0.817125849 CPU us 794476 9953
+RUN planar_cpp_1 0 0.842611373 CPU us 742845 79953
+MATCH duplicate scheduled endpoint planar ['0.0002', '354', '354', '446']
+RUN planar_rust_1 0 0.815902294 CPU us 797644 4982
+RUN planar_release_1 0 1.472850846 CPU us 1446445 7964
+RUN planar_initial_1 0 0.812251921 CPU us 790481 6974
+RUN planar_rust_2 0 0.822423039 CPU us 791794 13934
+RUN planar_release_2 0 1.471312621 CPU us 1443091 11911
+RUN planar_initial_2 0 0.81474419 CPU us 796707 3959
+RUN planar_cpp_2 0 0.843821117 CPU us 749709 72635
+MATCH duplicate scheduled endpoint planar ['0.0002', '354', '354', '446']
+RUN planar_release_3 0 1.472068533 CPU us 1446556 7961
+RUN planar_initial_3 0 0.821626936 CPU us 796073 10977
+RUN planar_cpp_3 0 0.843050914 CPU us 746260 77655
+MATCH duplicate scheduled endpoint planar ['0.0002', '354', '354', '446']
+RUN planar_rust_3 0 0.81732085 CPU us 794295 7954
+RUN planar_initial_4 0 0.814072313 CPU us 792756 7924
+RUN planar_cpp_4 0 0.84694735 CPU us 740687 83329
+MATCH duplicate scheduled endpoint planar ['0.0002', '354', '354', '446']
+RUN planar_rust_4 0 0.820747983 CPU us 794069 8919
+RUN planar_release_4 0 1.477114764 CPU us 1450855 8933
+RESULT planar cpp 0.8434360155 1.0
+RESULT planar rust 0.8190344165 1.0297931301889316
+RESULT planar release 1.4724596895 0.572807542043072
+RESULT planar initial 0.8144082515 1.0356427675512079
+RUN sphere_cpp_0 0 0.671722518 CPU us 594617 53679
+MATCH duplicate scheduled endpoint sphere ['0.0001', '436', '148', '136', '200', '199', '199', '64', '26', '1', '0']
+RUN sphere_rust_0 0 0.72861342 CPU us 702140 11936
+RUN sphere_release_0 0 1.022377983 CPU us 998225 7952
+RUN sphere_initial_0 0 0.7958209 CPU us 775003 6935
+RUN sphere_cpp_1 0 0.666383099 CPU us 594212 52688
+MATCH duplicate scheduled endpoint sphere ['0.0001', '436', '148', '136', '200', '199', '199', '64', '26', '1', '0']
+RUN sphere_rust_1 0 0.730659798 CPU us 708511 4963
+RUN sphere_release_1 0 1.02176481 CPU us 996367 8929
+RUN sphere_initial_1 0 0.800186337 CPU us 772371 8956
+RUN sphere_rust_2 0 0.730968439 CPU us 707306 6930
+RUN sphere_release_2 0 1.026654238 CPU us 1003283 3002
+RUN sphere_initial_2 0 0.800352496 CPU us 777439 3974
+RUN sphere_cpp_2 0 0.666830481 CPU us 588230 58979
+MATCH duplicate scheduled endpoint sphere ['0.0001', '436', '148', '136', '200', '199', '199', '64', '26', '1', '0']
+RUN sphere_release_3 0 1.018457818 CPU us 999620 4954
+RUN sphere_initial_3 0 0.796384142 CPU us 773852 6957
+RUN sphere_cpp_3 0 0.664614591 CPU us 585312 60668
+MATCH duplicate scheduled endpoint sphere ['0.0001', '436', '148', '136', '200', '199', '199', '64', '26', '1', '0']
+RUN sphere_rust_3 0 0.728240799 CPU us 705589 7934
+RUN sphere_initial_4 0 0.801173009 CPU us 777605 5934
+RUN sphere_cpp_4 0 0.66402809 CPU us 593960 52715
+MATCH duplicate scheduled endpoint sphere ['0.0001', '436', '148', '136', '200', '199', '199', '64', '26', '1', '0']
+RUN sphere_rust_4 0 0.729352753 CPU us 709749 3986
+RUN sphere_release_4 0 1.021094368 CPU us 999078 4947
+RESULT sphere cpp 0.665498845 1.0
+RESULT sphere rust 0.7300062755000001 0.9116344164907113
+RESULT sphere release 1.021429589 0.6515366816928974
+RESULT sphere initial 0.8002694164999999 0.8315934999872634
+RUN catalyst_cpp_0 0 3.294422503 CPU us 3249409 20877
+MATCH duplicate scheduled endpoint catalyst ['0.0012', '100', '100', '167', '33', '0']
+RUN catalyst_rust_0 0 6.154774081 CPU us 6108563 10935
+RUN catalyst_release_0 0 11.084092226 CPU us 10999552 24837
+RUN catalyst_initial_0 0 7.987492718 CPU us 7933270 6918
+RUN catalyst_cpp_1 0 3.300330235 CPU us 3258574 13916
+MATCH duplicate scheduled endpoint catalyst ['0.0012', '100', '100', '167', '33', '0']
+RUN catalyst_rust_1 0 7.134829166 CPU us 6108781 5929
+RUN catalyst_release_1 0 11.064896984 CPU us 10984010 19909
+RUN catalyst_initial_1 0 7.989903837 CPU us 7942780 2990
+RUN catalyst_rust_2 0 6.144336103 CPU us 6100888 6955
+RUN catalyst_release_2 0 11.071230598 CPU us 10986616 25886
+RUN catalyst_initial_2 0 7.987135368 CPU us 7934918 10920
+RUN catalyst_cpp_2 0 3.28537423 CPU us 3242074 17844
+MATCH duplicate scheduled endpoint catalyst ['0.0012', '100', '100', '167', '33', '0']
+RUN catalyst_release_3 0 11.099823294 CPU us 11012015 26871
+RUN catalyst_initial_3 0 7.98525105 CPU us 7933895 7942
+RUN catalyst_cpp_3 0 3.298365128 CPU us 3245566 20882
+MATCH duplicate scheduled endpoint catalyst ['0.0012', '100', '100', '167', '33', '0']
+RUN catalyst_rust_3 0 6.158283129 CPU us 6115670 6959
+RUN catalyst_initial_4 0 7.998373139 CPU us 7947930 6935
+RUN catalyst_cpp_4 0 3.293653832 CPU us 3248703 18845
+MATCH duplicate scheduled endpoint catalyst ['0.0012', '100', '100', '167', '33', '0']
+RUN catalyst_rust_4 0 6.148860869 CPU us 6106224 4978
+RUN catalyst_release_4 0 11.073719997 CPU us 10985597 28847
+RESULT catalyst cpp 3.29600948 1.0
+RESULT catalyst rust 6.153571999 0.5356254026987293
+RESULT catalyst release 11.072475297499999 0.29767593888822586
+RESULT catalyst initial 7.9885196025 0.4125932768530125
+MATCH all 630 Rust output checks and all upstream count and coordinate digests
+PASS representative CPU times and repeatability
+exit=0
