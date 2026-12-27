@@ -47,6 +47,10 @@ if [[ $case =~ ^(scope|facilitated|conjugates|creation|placement|spherical|addit
         sample_inputs/testAdd sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D \
         |tar -xf - -C "$run/upstream"
 fi
+if [[ $case == lipid* ]]; then
+    mkdir -p "$run/upstream"
+    git show "$upstream:run_code_tests/lipid_lookup_check.cpp" > "$run/upstream/lipid_lookup_check.cpp"
+fi
 if [[ $case == schema ]]; then
     fix=benchmarks/nerdss_optimized/regression/restart_format/cases.tsv
     mkdir -p "$run/upstream"
@@ -84,6 +88,15 @@ if [[ $case == scope || $case == placement ]]; then
 fi
 if [[ $case == quadrature ]]; then
     cargo test "${build[@]}" --lib -- --ignored --nocapture high_rate_anchor_flux_against_refined_quadrature
+    exit 0
+fi
+if [[ $case == lipid* ]]; then
+    cargo build "${build[@]}" --bin nerdss-rs
+    python3 -B -u rust/tools/upstream_cases/"$case".py
+    if [[ $case != lipid_scope ]]; then
+        cargo test "${build[@]}" --test coupled -- implicit::free_lipid implicit::planar implicit::sphere
+        cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
+    fi
     exit 0
 fi
 if [[ $case == conjugates ]]; then
