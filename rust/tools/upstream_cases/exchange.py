@@ -97,11 +97,22 @@ def export_original(name, root):
     result = load(peer/"canonical.json")
     assert result["parameters"]["simItr"] == step
     assert len(result["molecules"]["list"])==len(tree["molecules"]["list"])
-    assert result["parameters"]["numerics"]==tree["parameters"]["numerics"]
+    actual = dict(result["parameters"])
+    expected = dict(tree["parameters"])
+    if name=="create_destroy":
+        # #58. Source metadata may include slots retired before this cut.
+        # The emitted values must agree with the current particle records.
+        molecules = result["molecules"]["list"]
+        assert actual.pop("numTotalComplex")==len(molecules)
+        assert actual.pop("numTotalUnits")==sum(1+len(m["interfaceList"]) for m in molecules)
+        print("LIVE HEADER",len(molecules),expected.pop("numTotalComplex"),expected.pop("numTotalUnits"))
+    assert actual==expected, [(k,v,actual.get(k)) for k,v in expected.items() if v!=actual.get(k)]
+    assert result["counterArrays"]==tree["counterArrays"], name
+    if "implicitLipid" in tree:
+        key="numberOfProteinEachState"
+        assert result["implicitLipid"][key]==tree["implicitLipid"][key]
+    print("PARAMETERS AND COUNTERS", name, actual["rMaxLimit"])
     if name in {"two_site", "secretion_kd10"}:
-        for k,v in tree["counterArrays"].items():
-            if k!="bindPairList":
-                assert result["counterArrays"][k]==v,(name,k,v,result["counterArrays"][k])
         print("COUNTERS",name,tree["counterArrays"]["nAssocSuccess"],
               tree["counterArrays"]["nCancelDisplace3Dto2D"])
     if name=="two_site":

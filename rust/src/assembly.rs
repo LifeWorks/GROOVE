@@ -794,8 +794,24 @@ impl Simulation<'_> {
                 let mut relative = 0.;
                 let mut reach = 0.;
                 for i in 0..2 {
-                    // Localized networks use the soluble rod as their grid
-                    // reference. Bulk reactions use each endpoint's own body.
+                    // The optimized grid uses the mean translational D of
+                    // each endpoint and the in-plane lever of a lipid.
+                    // Capture and release kernels keep their own mobility.
+                    if self.model.optimized && rule.local {
+                        let t = &self.model.templates[p.kinds[i]];
+                        let planar = t.implicit || t.planar;
+                        let mut arm = t.sites[p.sites[i]].offset;
+                        if planar {
+                            arm[2] = 0.;
+                        }
+                        let length = distance(arm, [0.; 3]);
+                        relative += t.d.iter().sum::<f64>() / 3.
+                            + rotational_diffusion(length, t.dr[2], dt, planar);
+                        reach += length;
+                        continue;
+                    }
+                    // Historical localized rods use the soluble partner
+                    // as the reference for both endpoints.
                     let kind = if rule.local && !self.model.surface_network() {
                         usize::from(rule.reservoir.is_some())
                     } else {
