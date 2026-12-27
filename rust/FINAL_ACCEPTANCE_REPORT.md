@@ -11,6 +11,7 @@
 | 上游开发版 | [NERDSS 64827a11](https://github.com/JohnsonBiophysicsLab/NERDSS/commit/64827a11f86a2fa13a4e40499dbbb7d33f4d6f41)　[远端引用](reports/9adw/upstream-refs.txt)与[历史清单](reports/9acl/README.md) |
 | 验收源码 | [eccdb633ed0b7a7b124c8da425595e59d02984ee](https://github.com/LifeWorks/GROOVE/commit/eccdb633ed0b7a7b124c8da425595e59d02984ee)　[可执行文件摘要](reports/9adw/376267.binaries.sha256) |
 | 计时驱动与验收记录 | [96f2ac27](https://github.com/LifeWorks/GROOVE/commit/96f2ac27b4bcc26e44c8689d4d50dcba60eceb4b) 修正等待计时。[fb985a5e](https://github.com/LifeWorks/GROOVE/commit/fb985a5e9a69681275497b104e63ba7cac72a089) 收录同版结果。求解器源码与候选相同。 |
+| 审计工具 | [a31db872](https://github.com/LifeWorks/GROOVE/commit/a31db872c20f71150a56e7cafc6e182d43f8cec6) 修正 [#636](reports/maintenance/register-020.md)，逐项核对 31 个已验证组的原始关闭证据。 |
 
 ### 覆盖与验收结论
 
@@ -37,7 +38,7 @@
 
 ### 后续决策
 
-本轮 #581–#635 中 30 个 Rust 问题、12 个验证问题和 10 项功能已完成。保留三项原版差异，[#608](https://github.com/LifeWorks/GROOVE/issues/608) 的外部坐标、[#615](https://github.com/LifeWorks/GROOVE/issues/615) 的搜索半径和 [#631](https://github.com/LifeWorks/GROOVE/issues/631) 的相消误差。详见[审计](ISSUE_RESOLUTION_AUDIT.md)和[剩余事项](REMAINING_WORK.md)。同种子跨程序的轨迹可能不同。正式运行保留原生存档、相同模型、参数及时间表。按[后续流程](UPSTREAM.md)只复核新的上游差异。
+本轮 #581–#636 中 30 个 Rust 问题、13 个验证问题和 10 项功能已完成。[最后一次回读](reports/maintenance/upstream-020-final.txt)覆盖 635 条记录，20 条开放，没有交付阻因。保留三项原版差异，[#608](https://github.com/LifeWorks/GROOVE/issues/608) 的外部坐标、[#615](https://github.com/LifeWorks/GROOVE/issues/615) 的搜索半径和 [#631](https://github.com/LifeWorks/GROOVE/issues/631) 的相消误差。详见[审计](ISSUE_RESOLUTION_AUDIT.md)和[剩余事项](REMAINING_WORK.md)。同种子跨程序的轨迹可能不同。正式运行保留原生存档、相同模型、参数及时间表。按[后续流程](UPSTREAM.md)只复核新的上游差异。
 
 ## 0.1.0 原始交付记录
 

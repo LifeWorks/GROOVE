@@ -9,6 +9,7 @@
 | 验收求解器与打包源码 | `eccdb633ed0b7a7b124c8da425595e59d02984ee` |
 | #635 计时脚本修正 | `96f2ac27b4bcc26e44c8689d4d50dcba60eceb4b`，沿用相同的可执行文件 |
 | 验收证据提交 | `fb985a5e9a69681275497b104e63ba7cac72a089`，后续审计记录和交接文档以 `git rev-parse origin/rust-rewrite` 为准 |
+| #636 审计工具修正 | `a31db872c20f71150a56e7cafc6e182d43f8cec6`，后续复验独立于[原始关闭证据](reports/maintenance/register-020.md) |
 | 上游截点 | [8 个分支及标签](reports/9adw/upstream-refs.txt)，[已审查分支](UPSTREAM_STATUS.md) |
 | 作业 | 已全部结束。本轮无须重新提交。保留本地 `target/pbs/` 和 `target/pbs-logs/`，Git 内复核使用下列报告 |
 | 本地包 | Kodiak 仓库内 `target/post-rewrite/eccdb633ed0b/`，三份包、校验值及发布说明草稿。Git 内保存[清单与重建命令](reports/9adx/README.md) |
@@ -23,10 +24,11 @@ git remote -v
 git fetch --no-tags origin
 git switch rust-rewrite
 git rev-parse HEAD origin/rust-rewrite
-git merge-base --is-ancestor fb985a5e9a69681275497b104e63ba7cac72a089 HEAD
+git merge-base --is-ancestor a31db872c20f71150a56e7cafc6e182d43f8cec6 HEAD
 git remote get-url upstream || git remote add --no-tags upstream https://github.com/JohnsonBiophysicsLab/NERDSS.git
 git fetch --no-tags upstream
 python3 -B rust/tools/upstream.py --check-git
+python3 -B rust/tools/test_issue_resolution.py
 python3 -B rust/tools/feature_matrix.py --check
 python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
 python3 -B rust/reports/9adw/check.py
@@ -42,7 +44,7 @@ fi
 - [376267、376269](reports/9adw/README.md) 通过 13 组检查、33 条导入路径、17 项互换及两项独立数值对照。首次 376255 的两个失败及[修复](reports/9adv/README.md)均保留。[开发与复验索引](reports/9adw/history.md)列出 34 次非零退出和相应的后续检查。
 - [376268、376270–376273](reports/9adx/README.md) 默认 1,046 项通过、63 项忽略，覆盖构建、安装、续跑与包检查。可选测试另列。串行程序在安装、两份二进制包、兼容性与速度测试中的摘要一致。
 - [376277](reports/9adz/README.md) 修正早期等待偏差，使用 [376274](reports/9ady/README.md) 和 [376250](reports/9adp/README.md) 的原程序与输入。#633、#634、#635 均已关闭。
-- [审计](ISSUE_RESOLUTION_AUDIT.md)与[回读](reports/maintenance/upstream-020.txt)记录 634 条，20 条开放，0 项交付阻因。#608、#615、#631 保留上游差异。早期已确认的缺陷以[原始证据](FEATURE_PARITY_AUDIT.md)为准。
+- [审计](ISSUE_RESOLUTION_AUDIT.md)与[回读](reports/maintenance/upstream-020-final.txt)记录 635 条，20 条开放，0 项交付阻因。#608、#615、#631 保留上游差异。早期已确认的缺陷以[原始证据](FEATURE_PARITY_AUDIT.md)为准。
 
 ### 下次增量复核
 

@@ -9,6 +9,7 @@ verify” below are complete. [Functional and numerical checks](reports/9adw/REA
 the tested solver at `eccdb633`. The [acceptance report](FINAL_ACCEPTANCE_REPORT.md)
 records limitations. There are [no open delivery gates](ISSUE_RESOLUTION_AUDIT.md).
 
+Use the [#636 review check](reports/maintenance/register-020.md) to keep closure evidence separate from later runs.
 Keep 0.2.0 on `rust-rewrite` for the owner's merge and release decision.
 Keep the original 0.1.0 draft unchanged. For the next review use the
 [manual procedure](UPSTREAM.md) and [recorded tips](UPSTREAM_STATUS.md).

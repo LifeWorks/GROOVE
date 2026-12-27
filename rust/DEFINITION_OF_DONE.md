@@ -6,7 +6,7 @@
 
 本轮按 [0.2.0 计划](PLAN.md)限定在 [43 组](UPSTREAM_TRACKING.tsv)已登记变化。接受条件包括已判定的源码审计、13 组候选检查全部通过、两项数值检查符合原阈值、安装和原生续跑通过、两份二进制包及离线源码包验证通过、三例同机计时和所有失败均有归因。要求 GitHub 审计没有开放的交付阻因。保留默认配置与已确认的上游差异。
 
-[最终报告](FINAL_ACCEPTANCE_REPORT.md)及[审计回读](reports/maintenance/upstream-020.txt)表明 `eccdb633` 已满足这些技术条件。三个测量模型的耗时差距已记录。合并、打标签和发布另行决定。
+[最终报告](FINAL_ACCEPTANCE_REPORT.md)及[审计回读](reports/maintenance/upstream-020-final.txt)表明 `eccdb633` 已满足这些技术条件。三个测量模型的耗时差距已记录。合并、打标签和发布另行决定。
 
 ## 2026-12-27 原版验收索引
 
