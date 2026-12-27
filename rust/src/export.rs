@@ -264,7 +264,13 @@ impl Simulation<'_> {
                 .as_ref()
                 .and_then(|s| s.change.as_ref())
                 .map_or_else(
-                    || vec![free],
+                    || {
+                        if m.lipid_network() {
+                            self.sites.free_lipids.clone()
+                        } else {
+                            vec![free]
+                        }
+                    },
                     |c| c.populations(self.sites.lipid_conversions),
                 );
             writeln!(

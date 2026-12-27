@@ -328,6 +328,7 @@ impl Model {
                 && a.local
                 && self.templates[0].implicit
                 && (indirect
+                    || self.lipid_network()
                     || slab
                     || multi
                     || !self.surface_network()
@@ -373,7 +374,7 @@ impl Model {
                     || (!self.state_plane()
                         && t.sites.iter().any(|s| {
                             !s.states.is_empty()
-                                && (!(self.fixed_two_site_bulk() || bulk || transmission)
+                                && (!(self.fixed_two_site_bulk() || bulk || transmission || self.lipid_network())
                                     || s.states.iter().any(|v| v.len() != 1 || !v.is_ascii()))
                         }))
             })
@@ -644,6 +645,7 @@ struct Slot {
     kind: usize,
     peers: Vec<Option<Binding>>,
     anchors: Vec<usize>,
+    lipid_product: Option<usize>,
     capture: bool,
     transfer_pose: bool,
     order: Vec<usize>,
@@ -801,6 +803,7 @@ fn particle(
         .as_ref()
         .is_some_and(|c| c.destination(ty).is_some());
     let mut occupied = vec![None; width];
+    let mut lipid_product = None;
     for (s, is_bound) in bound.into_iter().enumerate() {
         // At a shared site the occupied species selects the product.
         // Verify its ID again in the local link and the ordered bond list.
@@ -859,8 +862,18 @@ fn particle(
                 .ok_or("inconsistent assembly partner list")?;
             peers.swap_remove(pos);
             if let Some(expected) = anchor(s) {
-                if j != 0 || site != 0 || expected != product {
+                if j != 0 || site != 0 || (!model.lipid_network() && expected != product) {
                     return Err("invalid assembly carrier bond".into());
+                }
+                if model.lipid_network() {
+                    let r = &model.assembly.as_ref().unwrap().products[product];
+                    if r.kinds != [ty, 0]
+                        || r.sites != [s, 0]
+                        || r.contact_change.is_some()
+                        || lipid_product.replace(product).is_some()
+                    {
+                        return Err("incompatible carrier state or partner".into());
+                    }
                 }
                 continue;
             }
@@ -900,6 +913,7 @@ fn particle(
             kind: ty,
             peers: occupied,
             anchors,
+            lipid_product,
             capture,
             transfer_pose,
             order,
@@ -1044,7 +1058,10 @@ impl Simulation<'_> {
         if let Some(plane) = &a.reservoir {
             for (p, &bound) in self.particles.iter().zip(&self.sites.attached) {
                 if bound {
-                    if let Some(name) = a.products[plane.product(p.kind)].observable.as_deref() {
+                    if let Some(name) = a.products[plane.bound_product(self, i)]
+                        .observable
+                        .as_deref()
+                    {
                         *out.entry(name).or_default() += 1;
                     }
                 }
@@ -1069,9 +1086,11 @@ fn carrier(rows: &mut Rows<'_>, model: &Model) -> Result<crate::angles::rod::Car
     {
         return Err("invalid surface carrier".into());
     }
-    for line in ["1 0", "0", "0", "1", "0 0 0 0 \0 0"] {
+    for line in ["1 0", "0", "0", "1"] {
         rows.expect(line)?;
     }
+    let name = t.sites[0].states.first().map_or("\0", String::as_str);
+    rows.expect(&format!("0 0 0 0 {name} 0"))?;
     let pos = rows.vector()?;
     if if let Some(r) = model.sphere_radius() {
         // Slot zero is a virtual lipid. C++ create_position_implicit_lipid
@@ -2087,7 +2106,18 @@ pub(super) fn import<'a, 'b>(
         }
         let [id, capacity, states, free, proteins, area] =
             Rows(parameter("membrane")?.lines()).fields()?;
-        if [id, states, free, proteins] != ["0", "1", "0", "0"]
+        let counts = parameter("implicitLipidStates")?
+            .split_whitespace()
+            .map(index)
+            .collect::<Result<Vec<_>>>()?;
+        let expected = if model.lipid_network() {
+            model.templates[0].sites[0].states.len()
+        } else {
+            1
+        };
+        if [id, free, proteins] != ["0", "0", "0"]
+            || index(states)? != expected
+            || counts.len() != expected
             || index(capacity)? != model.templates[0].copies
             || !close(
                 finite(area)?,
@@ -2097,10 +2127,14 @@ pub(super) fn import<'a, 'b>(
                         4. * std::f64::consts::PI * r * r
                     }),
             )
-            || index(parameter("implicitLipidStates")?)?.checked_add(anchors)
+            || counts.iter().try_fold(anchors, |n, &m| n.checked_add(m))
                 != Some(model.templates[0].copies)
         {
             return Err("inconsistent assembly surface capacity".into());
+        }
+        if model.lipid_network() {
+            sites.free_lipids = counts;
+            sites.lipid_products = slots.iter().map(|s| s.lipid_product).collect();
         }
     }
     let associations = pairs::counters(

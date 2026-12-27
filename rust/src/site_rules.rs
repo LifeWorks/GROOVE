@@ -365,7 +365,8 @@ impl Product {
         // product, even if its two active sites occur in reverse order.
         // In bulk, two-site partners use the same condition lookup as
         // wider bodies. Surface layouts still require their own geometry.
-        let inherited = if !at_center
+        let lipid_point = optimized && templates[kinds[1]].implicit && !local;
+        let inherited = if (!at_center || lipid_point)
             && (!local || wide)
             && (!local || conditional || kinds == [2, 2])
             && fields.keys().all(|k| {
@@ -398,7 +399,6 @@ impl Product {
                     .numerics
                     .same_point(templates[kinds[i]].sites[sites[i]].offset, [0.; 3])
             });
-        let lipid_point = optimized && templates[kinds[1]].implicit && !local;
         if at_center && !(centered_bulk || lipid_point) {
             let two_centers = inactive_plane
                 && kinds == [1, 2]

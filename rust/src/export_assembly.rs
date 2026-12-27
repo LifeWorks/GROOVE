@@ -177,7 +177,8 @@ impl Simulation<'_> {
         if offset == 1 {
             writeln!(out, "0 0 0 0 -1\n{:.20} 1 1 0 0 0", carrier.mass)?;
             vector(out, center)?;
-            writeln!(out, "1 0\n0\n0\n1\n0 0 0 0 \0 0")?;
+            let name = carrier.sites[0].states.first().map_or("\0", String::as_str);
+            writeln!(out, "1 0\n0\n0\n1\n0 0 0 0 {name} 0")?;
             let site = carrier.sites[0].offset;
             let pos = if let Some(c) = self.sites.carrier {
                 c.site
@@ -204,9 +205,13 @@ impl Simulation<'_> {
                 };
                 anchors = sites.len();
                 for &site in sites {
-                    let product = plane
-                        .for_site(kind, site)
-                        .ok_or_else(|| io::Error::other("unknown carrier site"))?;
+                    let product = if plane.stateful {
+                        plane.bound_product(self, i)
+                    } else {
+                        plane
+                            .for_site(kind, site)
+                            .ok_or_else(|| io::Error::other("unknown carrier site"))?
+                    };
                     products[i][site] = Some(product);
                     bonds[i].push((site, 0));
                 }
