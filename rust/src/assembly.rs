@@ -613,6 +613,11 @@ impl Simulation<'_> {
         let mut n = self.rng.binomial(edges.len(), rule.release);
         let mut selected = vec![false; edges.len()];
         let chains = self.model.two_site_box();
+        let acceptance = if n > 0 && self.model.optimized {
+            rule.loop_acceptance(self.model.dt)
+        } else {
+            rule.correction
+        };
         while n > 0 {
             let idx = (self.rng.uniform() * edges.len() as f64) as usize;
             if selected[idx] {
@@ -635,7 +640,7 @@ impl Simulation<'_> {
                     .filter(|e| *e != (a, b)),
             )?;
             let cycle = new.owner(a.particle) == new.owner(b.particle);
-            if cycle && self.rng.uniform() > rule.correction {
+            if cycle && self.rng.uniform() > acceptance {
                 // The serial release pool removes only accepted bonds.
                 selected[idx] = !chains;
                 continue;
@@ -2618,6 +2623,79 @@ mod tests {
             assert_eq!(sim.particles[2].center[0] > 20., enabled);
             assert_eq!(sim.particles[0].center, before.particles[0].center);
         }
+    }
+
+    #[test]
+    fn optimized_loop_uses_both_poisson_factors() {
+        let mut m = small_model();
+        let dt = m.dt;
+        let p = &mut m.assembly.as_mut().unwrap().products[0];
+        let forward = (1. - (-3.01f64).exp()) / 3.01;
+        for (back, expected) in [
+            (0., forward),
+            (1e-16, forward),
+            (1., forward / (1. - (-1f64).exp())),
+            (3.01, 1.),
+            (50., 1.),
+        ] {
+            p.off = back * 1e6 / dt;
+            assert!(
+                (p.loop_acceptance(dt) - expected).abs() < 2e-15,
+                "mean={back}"
+            );
+        }
+    }
+
+    #[test]
+    fn optimized_populated_ring_and_ordinary_release() {
+        let run = |optimized: bool, closed: bool| {
+            let mut model = small_model();
+            model.optimized = optimized;
+            let p = &mut model.assembly.as_mut().unwrap().products[0];
+            p.off = 50e6 / model.dt;
+            p.release = -(-50f64).exp_m1();
+            let rules = model.assembly.as_ref().unwrap();
+            let mut sim = parallel(&model, 1);
+            if closed {
+                let candidates = sim.site_candidates(rules).unwrap();
+                let Visit::Reaction(key, _, _) = candidates[0].pairs[0] else {
+                    panic!()
+                };
+                sim.bind_sites(rules, key, &mut [false; 2]).unwrap();
+                assert_eq!(sim.complexes.len(), 2);
+            }
+            // After the binomial and bond choices, draws three and five
+            // both exceed the forward-only acceptance for this ring.
+            sim.rng = crate::math::Rng::new(42);
+            let release = |s: &mut Simulation<'_>| {
+                s.release_product(
+                    &rules.products[0],
+                    &s.complexes.dynamic_bonds.clone(),
+                    &mut [false; 2],
+                    &mut BTreeSet::new(),
+                )
+                .unwrap();
+            };
+            let mut resumed = sim.clone();
+            if closed && optimized {
+                let file =
+                    std::env::temp_dir().join(format!("groove-ring-{}.rsdat", std::process::id()));
+                std::fs::write(&file, sim.snapshot()).unwrap();
+                resumed = Simulation::restore(&model, &file).unwrap();
+                std::fs::remove_file(file).unwrap();
+            }
+            release(&mut sim);
+            release(&mut resumed);
+            assert_eq!(sim.snapshot(), resumed.snapshot());
+            (sim.complexes.len(), sim.rng.next)
+        };
+        let old = run(false, true);
+        let new = run(true, true);
+        println!("ring remaining bonds and draw cursor historical={old:?} optimized={new:?}");
+        assert_eq!(old.0, 2);
+        assert_eq!(new.0, 1);
+        assert_eq!(run(false, false), run(true, false));
+        assert_eq!(run(true, false).0, 0);
     }
 
     #[test]

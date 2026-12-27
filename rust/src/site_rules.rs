@@ -649,6 +649,18 @@ impl Product {
     pub(crate) fn rates_for_test(&mut self, on: f64) {
         self.rates[0].on = on;
     }
+    // The reverse event has already been drawn from this product's
+    // dissociation pool. A bond in a cycle leaves both ends in that same
+    // complex, so its acceptance must include both Poisson factors.
+    pub(crate) fn loop_acceptance(&self, dt: f64) -> f64 {
+        let mean = self.off * dt * 1e-6;
+        if mean == 0. {
+            self.correction
+        } else {
+            (self.correction / (-(-mean).exp_m1() / mean)).min(1.)
+        }
+    }
+
     pub(crate) fn serial_cooperation(&self) -> Option<f64> {
         // C++ stores one loop multiplier for the entire product.
         self.rates

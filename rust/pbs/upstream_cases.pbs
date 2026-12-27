@@ -36,7 +36,7 @@ export CARGO_BUILD_JOBS=8 RUST_TEST_THREADS=4 CARGO_PROFILE_DEV_DEBUG=0
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples,mpi,tools/upstream_cases} \
     ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
     ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |tar -xf - -C "$run/source"
-if [[ $case == outputs || $case == chemistry ]]; then
+if [[ $case == outputs || $case == chemistry || $case == rotations ]]; then
     mkdir -p "$run/upstream"
     git archive "$upstream" sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible \
         |tar -xf - -C "$run/upstream"
@@ -60,6 +60,11 @@ case "$case" in
         cargo test "${build[@]}" --test gui_pairs --test rate_restart --test space -- \
             free_switch_across_capture_radii reverted_switch_drops_trials contact_changes \
             crowded_contact_origins ordered_rate_restarts axial_rate_change
+        ;;
+    rotations)
+        cargo test "${build[@]}" --lib -- --nocapture uniform_rotation optimized_loop \
+            optimized_populated_ring loop_geometry_and_release_correction opening_a_ring
+        cargo test "${build[@]}" --test gui_pairs -- free_switch_across_capture_radii
         ;;
     outputs)
         cargo test "${build[@]}" --test schedule --test bonded
