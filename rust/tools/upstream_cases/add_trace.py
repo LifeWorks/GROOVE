@@ -14,7 +14,7 @@ def load(p):
 
 # Same specified seed, MT initialization and polar variate as src/math.rs.
 # Only evaluate uniform offsets for the preselected first soluble A.
-def offsets(delta):
+def offsets(delta, start=None):
     state=[20260811]
     for i in range(1,624):
         v=state[-1]
@@ -22,7 +22,15 @@ def offsets(delta):
     gen=random.Random(0)
     gen.setstate((3,tuple(state+[624]),None))
     u=[2*gen.getrandbits(32)/(1<<32)-1 for _ in range(4096)]
+    if start is not None:
+        first=start
+        while not 0<u[first]**2+u[first+1]**2<1:
+            first+=2
+        print("polar rejected radii squared",[u[i]**2+u[i+1]**2 for i in range(start,first,2)])
+        print("same starting uniform offset",start,"first accepted",first)
     for i,x in enumerate(u[:-1]):
+        if start is not None and i!=first:
+            continue
         r=x*x+u[i+1]*u[i+1]
         if not 0<r<1:
             continue
@@ -82,4 +90,8 @@ for g in ("box","sphere"):
     # Report the difference as a diagnostic. Same-mode comparisons use
     # the usual optimized placement in both Rust and upstream.
     print(g,"legacy and optimized offsets equal",polar[0][0]==polar[1][0])
-    print(g,"default and Rust offsets equal",source_offsets[0]==source_offsets[1])
+    # A polar draw can start by rejecting pairs. Advance from exactly
+    # the offset observed in the ordinary optimized binary. Require all
+    # three components of the first displacement to match.
+    assert offsets(polar[0][1][0],start=source_offsets[0])==source_offsets[1]
+    print("PASS",g,"same-stream first displacement with each solver's Gaussian rule")
