@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+375876	parent_template	capybara	rust/pbs/parent_sample.pbs	REVISION=1a4dcdae6259842206c0a0a500255dea4f17b651
+375877	mapped_restart	capybara	rust/pbs/parent_sample.pbs	REVISION=ed00cdc967a3ad1d75e1bc34e1e8fad3fd146084
+375879	first_release	capybara	rust/pbs/parent_events.pbs	REVISION=6856b3443e227b7ed2441aad86e1a0fddb7a0f14

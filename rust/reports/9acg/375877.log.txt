@@ -1,0 +1,44 @@
+Testing ed00cdc967a3ad1d75e1bc34e1e8fad3fd146084
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+peer/bin/nerdss: OK
+94851f444c6164dd46fdcfa3262d924359ba020b623d059e83167ccb750874b0  sample_inputs/clathrin_pioneer/parms.inp
+40e44444c599f2f38244226433244f5790a0c8a522e03d181172b5d91a63a495  sample_inputs/clathrin_pioneer/parmsMacroRate.inp
+aa4732c0d71ce55ded2ec77a1b01ebd6db87ff0a6f36fb22eaac1ec19523c30a  sample_inputs/clathrin_pioneer/p.mol
+72ff82c155403950172aeea3dacfe196a5b4861ca6047aae524408ad0083cc5b  sample_inputs/clathrin_pioneer/pip2.mol
+72ff82c155403950172aeea3dacfe196a5b4861ca6047aae524408ad0083cc5b  sample_inputs/clathrin_pioneer/ap2cla/pip2.mol
+72ff82c155403950172aeea3dacfe196a5b4861ca6047aae524408ad0083cc5b  sample_inputs/clathrin_pioneer/ap2clafcho/pip2.mol
+72ff82c155403950172aeea3dacfe196a5b4861ca6047aae524408ad0083cc5b  sample_inputs/clathrin_pioneer/ap2clafchoeps/pip2.mol
+72ff82c155403950172aeea3dacfe196a5b4861ca6047aae524408ad0083cc5b  sample_inputs/clathrin_pioneer/ap2clafchoeps4site/pip2.mol
+72ff82c155403950172aeea3dacfe196a5b4861ca6047aae524408ad0083cc5b  sample_inputs/clathrin_pioneer/macro/pip2.mol
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.00s
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/target/debug/build/nerdss-rs/15f38348bddc7804/out/serial-15f38348bddc7804)
+
+running 1 test
+test parent_pip2_uses_the_documented_template_and_retains_the_rate_diagnostic ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.01s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
+initial=251
+passed steps=2 initial=251 final=251 links=0
+initial=251
+passed steps=2 initial=251 final=251 links=0
+blocked reaction line 184: inconsistent release rates for one product (10.001708261418417 and 11.018049633069186)
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+native input valid, last iteration 499999999
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 100, 251 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/full
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 100, 251 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/mapped
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 50, 251 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/start
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 100, 251 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/resumed
+eaf359cdd2eab9ea1565c6ff95b5983219da9ca69ab14dd3ecfdbcff40c82d05  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/full/restart.rsdat
+eaf359cdd2eab9ea1565c6ff95b5983219da9ca69ab14dd3ecfdbcff40c82d05  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/mapped/restart.rsdat
+eaf359cdd2eab9ea1565c6ff95b5983219da9ca69ab14dd3ecfdbcff40c82d05  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375877.bcm11/resumed/restart.rsdat
+Archived reader resolved the local template and ran the intrinsic parent input
+exit=0

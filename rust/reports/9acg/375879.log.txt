@@ -1,0 +1,23 @@
+Testing 6856b3443e227b7ed2441aad86e1a0fddb7a0f14
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+94851f444c6164dd46fdcfa3262d924359ba020b623d059e83167ccb750874b0  sample_inputs/clathrin_pioneer/parms.inp
+bdc4998a80ea1c6d5382d8858c649a87e72e69ccbbb90a38629bc1f46c4a9e87  sample_inputs/clathrin_pioneer/ap2.mol
+abce5f5ab69ec8b826ea5de6605ea6bdae9d482e7573d925a7a443f24ad27d66  sample_inputs/clathrin_pioneer/clat.mol
+72ff82c155403950172aeea3dacfe196a5b4861ca6047aae524408ad0083cc5b  sample_inputs/clathrin_pioneer/pip2.mol
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375879.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 28.50s
+first binding at step 207, occupied 1
+step 5000, occupied 8
+step 10000, occupied 15
+step 15000, occupied 18
+release of ParticleId(15) at step 17486, occupied 17
+passed seed=123 step=17486
+
+real	2m28.302s
+user	2m27.451s
+sys	0m0.470s
+cfa998204297a2cfe89378a4f1c80b323d4b59b8a04149805411cde268dc913a  bound.rsdat
+51728d814e02f67b01a99eeca829102eb1f7008c06c5518b97c4b25aa8e97007  continuous.rsdat
+51728d814e02f67b01a99eeca829102eb1f7008c06c5518b97c4b25aa8e97007  resumed.rsdat
+exit=0

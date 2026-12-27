@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+375876	parent_template	capybara	n049	128	select=1:ncpus=4:mem=8gb
+375877	mapped_restart	capybara	n049	128	select=1:ncpus=4:mem=8gb
+375879	first_release	capybara	n049	128	select=1:ncpus=4:mem=8gb

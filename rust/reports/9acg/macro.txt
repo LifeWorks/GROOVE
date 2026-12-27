@@ -1,0 +1,1 @@
+blocked reaction line 184: inconsistent release rates for one product (10.001708261418417 and 11.018049633069186)

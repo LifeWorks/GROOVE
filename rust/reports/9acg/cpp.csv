@@ -1,0 +1,5 @@
+Time (s),pip2(head),ap2(m2muh),ap2(b2clat),ap2(a2eps),ap2(a2fcho),clat(cd1),clat(cd2),clat(cd3),clat(td1),clat(td2),clat(td3),clat(ref),ap2(m2muh!1).pip2(head!1),ap2(b2clat!1).clat(td1!1),ap2(b2clat!1).clat(td2!1),ap2(b2clat!1).clat(td3!1),clat(cd1!1).clat(cd2!1),clat(cd1!1).clat(cd3!1),clat(cd2!1).clat(cd3!1),clat(cd1!1).clat(cd1!1),clat(cd2!1).clat(cd2!1),clat(cd3!1).clat(cd3!1),clat(ref!1).clat(ref!1)
+0,10000,59,59,59,59,192,192,192,192,192,192,192,0,0,0,0,0,0,0,0,0,0,0
+0.00015,10000,59,59,59,59,192,192,192,192,192,192,192,0,0,0,0,0,0,0,0,0,0,0
+0.0003,10000,59,59,59,59,192,192,192,192,192,192,192,0,0,0,0,0,0,0,0,0,0,0
+0.0003,10000,59,59,59,59,192,192,192,192,192,192,192,0,0,0,0,0,0,0,0,0,0,0
