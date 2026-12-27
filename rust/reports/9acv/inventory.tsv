@@ -1,0 +1,21 @@
+model	steps	engine	observation
+bimol_state_change	3	cpp	executed
+bimol_state_change	3	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+bimol_state_change_rates	3	cpp	executed
+bimol_state_change_rates	3	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+sphere_no_implicit_lipid	3	cpp	executed
+sphere_no_implicit_lipid	3	rust	executed
+creation_placement_crowding	3	cpp	executed
+creation_placement_crowding	3	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+startup_overlap/file_direction	1	cpp	executed
+startup_overlap/file_direction	1	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+startup_overlap/per_pair	1	cpp	executed
+startup_overlap/per_pair	1	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+startup_overlap/starting_states	1	cpp	executed
+startup_overlap/starting_states	1	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+startup_overlap/vicinity_gate	1	cpp	executed
+startup_overlap/vicinity_gate	1	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+startup_overlap/replaced_recheck	1	cpp	executed
+startup_overlap/replaced_recheck	1	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+startup_overlap/pass_cap	1	cpp	executed
+startup_overlap/pass_cap	1	rust	nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk

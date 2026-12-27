@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9acv
+
+[The initial input inventory](reports/9acv/README.md) recorded all ten reference runs and nine Rust model rejections. Follow #603–#606 in the [register](UPSTREAM_TRACKING.tsv).
+
 ## 0.2.0 · 9acu
 
 [JSON and positional exchange](reports/9acu/README.md) passed on `74a7e8ae`. PBS 376138 verified 17 cases including upstream continuation. PBS 376140 verified all [33 import paths](reports/9act/README.md) and exact next-step results across three native cuts. Earlier failures remain attached to both reports. Only the tested serial and gathered formats are covered. Continue with the official optimized solver reproducers and the nine remaining source reviews.

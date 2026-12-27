@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Model routing · 9acv
+
+[Ten supplied reproducers](reports/9acv/README.md) on PBS 376141. The sphere ran. Four distinct work items cover nine initial Rust rejections. The register separates three independently checkable tasks from the prior groups, retaining all 415 upstream commits.
+
 ## JSON and positional exchange · 9acu
 
 [JSON and positional exchange](reports/9acu/README.md) passed on `74a7e8ae`. PBS 376138 verified 17 cases including upstream continuation. PBS 376140 verified all [33 import paths](reports/9act/README.md) and exact next-step results across three native cuts. Earlier failures remain attached to both reports. Only the tested serial and gathered formats are covered. Continue with the official optimized solver reproducers and the nine remaining source reviews.

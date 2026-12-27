@@ -1,0 +1,44 @@
+n050
+GROOVE a6f775b41bcfa6ca8eba8c0e3cf7fd3a47af7359 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case scope
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376141.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.82s
+PASS cpp_bimol_state_change exit 0
+STATUS bimol_state_change 3 cpp executed
+STATUS bimol_state_change 3 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+PASS cpp_bimol_state_change_rates exit 0
+STATUS bimol_state_change_rates 3 cpp executed
+STATUS bimol_state_change_rates 3 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+PASS cpp_sphere_no_implicit_lipid exit 0
+STATUS sphere_no_implicit_lipid 3 cpp executed
+PASS rust_sphere_no_implicit_lipid exit 0
+STATUS sphere_no_implicit_lipid 3 rust executed
+PASS cpp_creation_placement_crowding exit 0
+STATUS creation_placement_crowding 3 cpp executed
+STATUS creation_placement_crowding 3 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+PASS cpp_file_direction exit 0
+STATUS startup_overlap/file_direction 1 cpp executed
+STATUS startup_overlap/file_direction 1 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+PASS cpp_per_pair exit 0
+STATUS startup_overlap/per_pair 1 cpp executed
+STATUS startup_overlap/per_pair 1 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+PASS cpp_starting_states exit 0
+STATUS startup_overlap/starting_states 1 cpp executed
+STATUS startup_overlap/starting_states 1 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+PASS cpp_vicinity_gate exit 0
+STATUS startup_overlap/vicinity_gate 1 cpp executed
+STATUS startup_overlap/vicinity_gate 1 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+PASS cpp_replaced_recheck exit 0
+STATUS startup_overlap/replaced_recheck 1 cpp executed
+STATUS startup_overlap/replaced_recheck 1 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+PASS cpp_pass_cap exit 0
+STATUS startup_overlap/pass_cap 1 cpp executed
+STATUS startup_overlap/pass_cap 1 rust nerdss-rs: expected single sites centered or fixed along the promoter axis, with rotation only in bulk
+Inventory complete. Rust execution alone does not establish equivalence.
+exit=0

@@ -1,5 +1,16 @@
 # Rust migration plan
 
+## 0.2.0 · Bounded solver follow-up
+
+[Archive exchange](reports/9acu/README.md) passed on `74a7e8ae` with the
+[import checks](reports/9act/README.md). [The supplied reproducer inventory](reports/9acv/README.md)
+split three work items out of the original review groups. It does not add
+models outside the upstream regression set. Resolve #604 and #605, then
+#603 and #606. Keep the remaining implicit role, restart-add, MPI,
+transition, bond, sphere and planar cost checks in
+[the register](UPSTREAM_TRACKING.tsv). Repeat only affected controls
+and the final bounded candidate. Keep 0.1.0 and its earlier evidence intact.
+
 ## 0.2.0 · NERDSS 1.4 compatibility
 
 Start from `375b942d`. Retain the earlier acceptance and draft separately.

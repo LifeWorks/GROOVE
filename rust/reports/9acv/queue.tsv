@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376141	scope	capybara	rust/pbs/upstream_cases.pbs	REVISION=a6f775b41bcfa6ca8eba8c0e3cf7fd3a47af7359,CASE=scope,SERIAL=376070,LEGACY=376072,MPI=376071

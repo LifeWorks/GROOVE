@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.2.0 · 9acv
+
+[376141](reports/9acv/README.md) 在 `a6f775b4` 比较了十个上游模型。四项差距为 #603–#606。先改单位点刚体和放置，再做可逆双分子状态反应及静止粒子的创建。保留 [9acu](reports/9acu/README.md) 及 [9act](reports/9act/README.md) 的续跑结论。用 `python3 -B rust/tools/upstream.py --check-git` 检查当前登记。
+
 ## 0.2.0 · 9acu
 
 [验证证据](reports/9acu/README.md)覆盖 376138 和 376140，两项都用 `74a7e8ae`。11 个上游模型的 33 条导入路径及 17 项双向验证通过，包括双位点、可逆状态和分泌。保留 376111 的原始存档、376095 的汇总文件和 376070–376072 参考程序。恢复时先读 [9act](reports/9act/README.md) 和 [兼容性](UPSTREAM_COMPATIBILITY.md)，再查看 376141 的 inventory.tsv，继续剩余 1.4 分组。
