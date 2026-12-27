@@ -3,3 +3,6 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 375892	mpich_build	F	craven	143	00:35:00	00:01:02	8	Sun Dec 27 02:38:50 2026	Sun Dec 27 02:39:56 2026
 375894	ompi_rebuild	F	capybara	0	00:35:00	00:01:05	8	Sun Dec 27 02:41:20 2026	Sun Dec 27 02:42:30 2026
 375895	mpich_rebuild	F	craven	0	00:35:00	00:01:02	8	Sun Dec 27 02:41:28 2026	Sun Dec 27 02:42:35 2026
+375902	single	F	capybara	0	00:45:00	00:01:16	64	Sun Dec 27 02:48:39 2026	Sun Dec 27 02:49:59 2026
+375904	multi	F	craven	1	00:45:00	00:00:00	64	Sun Dec 27 02:48:57 2026	Sun Dec 27 02:49:07 2026
+375905	physical	F	capybara	0	00:45:00	00:00:00	64	Sun Dec 27 02:50:22 2026	Sun Dec 27 02:52:30 2026

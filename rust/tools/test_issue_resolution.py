@@ -3,7 +3,20 @@ import unittest
 
 from issue_resolution import (LEGACY_LABEL, LEGACY_SNAPSHOT, LINK, SHARED_INPUTS,
                               maintenance_snapshot, subsequent_reviews, verify_maintenance_note,
-                              verify_resolution)
+                              verify_portable_evaluation, verify_resolution)
+
+
+class PortableEvaluation(unittest.TestCase):
+    def test_evaluation_needs_both_implementations_and_allocations(self):
+        row = dict(classification="F", pbs_jobs="375894 375895 375902 375905",
+                   source_paths="rsmpi/Cargo.toml rsmpi/src/lib.rs rsmpi/README.md",
+                   reports="reports/9aci/README.md reports/9aci/build.md reports/9aci/375902.summary.tsv "
+                           "reports/9aci/375905.summary.tsv reports/9aci/375905.events.tsv")
+        verify_portable_evaluation(row)
+        for field in ("pbs_jobs", "source_paths", "reports"):
+            for value in row[field].split():
+                with self.subTest(missing=value), self.assertRaises(AssertionError):
+                    verify_portable_evaluation({**row, field: row[field].replace(value, "")})
 
 
 class SubsequentReviews(unittest.TestCase):

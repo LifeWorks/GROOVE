@@ -198,6 +198,15 @@ def verify_resolution(record, readback):
             assert all(re.fullmatch("[0-9a-f]{40}", c) for c in record["fix_commit"].split())
 
 
+def verify_portable_evaluation(row):
+    """#98 completed an opt-in comparison. A default change was never part of it."""
+    assert row["classification"] == "F"
+    assert {"rsmpi/Cargo.toml", "rsmpi/src/lib.rs", "rsmpi/README.md"} <= set(row["source_paths"].split())
+    assert {"reports/9aci/README.md", "reports/9aci/build.md", "reports/9aci/375902.summary.tsv",
+            "reports/9aci/375905.summary.tsv", "reports/9aci/375905.events.tsv"} <= set(row["reports"].split())
+    assert {"375894", "375895", "375902", "375905"} <= set(row["pbs_jobs"].split())
+
+
 def validate(rows, checked):
     assert rows.keys() == checked.keys()
     assert sum(r["added_during_audit"] == "no" for r in rows.values()) == 458
@@ -232,6 +241,8 @@ def validate(rows, checked):
                 # the retired C++ implementation. Require an actual sample fix.
                 assert n in SHARED_INPUTS and r["fix_commit"] != "-", n
                 assert any(p.startswith("../sample_inputs/") for p in r["source_paths"].split()), n
+            elif n == 98:
+                verify_portable_evaluation(r)
             else:
                 assert c in ("A","E","G") or (n == 101 and c == "F")
             assert r["blocks_delivery"] == "no"

@@ -43,6 +43,13 @@ See the [optional Open MPI runner](mpi/README.md) for distributed independent an
 
 The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executable for combining rank tables, [extracting multiple series](DOWNSTREAM.md#extracting-multiple-series), joining consecutive restart segments, reading trajectories and [extracting a PDB frame](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb).
 
+### Optional MPI implementation
+
+The [rsmpi workspace](rsmpi/README.md) builds ordinary MPI and MPI + Rayon
+executables against Open MPI 4 or MPICH. The [matched timing and restart
+report](reports/9aci/README.md) explains the recommendation to keep the
+existing default transport.
+
 ## Local release archives
 
 See the [candidate archive digests](reports/9aca/selected/packages.sha256),

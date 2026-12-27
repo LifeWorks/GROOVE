@@ -3,3 +3,6 @@ job	test	queue	script	variables
 375892	mpich_build	craven	rust/pbs/rsmpi_build.pbs	REVISION=69278ae4074922c6aa8855b70f9693c673ff3c79,BACKEND=mpich
 375894	ompi_rebuild	capybara	rust/pbs/rsmpi_build.pbs	REVISION=5cd8284882ccfee85743b65aab1696c3f76d11c6,BACKEND=ompi
 375895	mpich_rebuild	craven	rust/pbs/rsmpi_build.pbs	REVISION=5cd8284882ccfee85743b65aab1696c3f76d11c6,BACKEND=mpich
+375902	single	capybara	rust/pbs/rsmpi_eval.pbs	REVISION=5cd8284882ccfee85743b65aab1696c3f76d11c6,DRIVER=f8edc8f8ff261e93e24b9fa0892c9ba74f651473,OMPI_BUILD=375894.bcm11,MPICH_BUILD=375895.bcm11
+375904	multi	craven	rust/pbs/rsmpi_multinode.pbs	REVISION=5cd8284882ccfee85743b65aab1696c3f76d11c6,DRIVER=f8edc8f8ff261e93e24b9fa0892c9ba74f651473,OMPI_BUILD=375894.bcm11,MPICH_BUILD=375895.bcm11
+375905	physical	capybara	rust/pbs/rsmpi_multinode.pbs	REVISION=5cd8284882ccfee85743b65aab1696c3f76d11c6,DRIVER=0e3a4657b06bcbadf5d8789b35ce8f8a3ab5452a,OMPI_BUILD=375894.bcm11,MPICH_BUILD=375895.bcm11

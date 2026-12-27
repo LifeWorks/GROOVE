@@ -3,3 +3,4 @@ job	test	queue	host	idle_cpus	selection
 375892	mpich_build	craven	n045	128	select=1:ncpus=8:mpiprocs=4:mem=16gb
 375894	ompi_rebuild	capybara	n049	128	select=1:ncpus=8:mpiprocs=4:mem=16gb
 375895	mpich_rebuild	craven	n045	128	select=1:ncpus=8:mpiprocs=4:mem=16gb
+375902	single	capybara	n049	128	select=1:ncpus=64:mpiprocs=64:mem=32gb

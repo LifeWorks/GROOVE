@@ -3,7 +3,7 @@
 **27 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
 and [GitHub reconciliation](reports/legacy-cpp/README.md).
 
-Of the 576 issues in the audit, **501 were completed**, **57 were closed
+Of the 578 issues in the audit, **503 were completed**, **57 were closed
 as not planned** and **18 remain open**. No open issue is known to
 block the delivered Rust scope. The [original delivery snapshot](reports/9abu/README.md)
 records the earlier 496 completed and 76 open. The subsequent
@@ -11,27 +11,28 @@ records the earlier 496 completed and 76 open. The subsequent
 57 closures. [Subsequent readbacks](reports/maintenance/remote.tsv)
 record the [#574 and #575 corrections](reports/9ace/README.md),
 the [#529 and #576 sample and restart repairs](reports/9acg/README.md)
-and the [#577 historical mapping checks](reports/9ach/template.md).
+the [#577 historical mapping checks](reports/9ach/template.md)
+and the [#578 and #579 portable MPI corrections](reports/9aci/build.md).
 The original audit, comments and test results remain available.
 
 | Class | Basis | Total | Reviewed | Completed | Not planned | Open |
 |---|---|---:|---:|---:|---:|---:|
-| A | Fixed and verified | 310 | 310 | 310 | 0 | 0 |
+| A | Fixed and verified | 311 | 311 | 311 | 0 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 60 | 60 | 1 | 57 | 2 |
-| E | Test infrastructure or validation | 193 | 193 | 189 | 0 | 4 |
+| E | Test infrastructure or validation | 194 | 194 | 190 | 0 | 4 |
 | F | Enhancement or scheduled work | 3 | 1 | 1 | 0 | 2 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 390 completed, 51 not planned and 17 open.
-The 118 later issues have 111 completed, six not planned and one open.
+The 120 later issues have 113 completed, six not planned and one open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- The 501 completed issues comprise 310 verified fixes, 189
+- The 503 completed issues comprise 311 verified fixes, 190
   test or infrastructure corrections, one shared input repair and the
   [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530).
   See [the original closure](reports/9abu/close-101.json) and
@@ -40,7 +41,7 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
   GitHub reason is `NOT_PLANNED`. They add zero verified fixes.
-- Of 576 records, 565 received individual review, a label and a comment.
+- Of 578 records, 567 received individual review, a label and a comment.
   Eleven records received inventory and state checks only. Two are the
   post-rewrite proposals [#98](https://github.com/LifeWorks/GROOVE/issues/98)
   and [#102](https://github.com/LifeWorks/GROOVE/issues/102). Nine are

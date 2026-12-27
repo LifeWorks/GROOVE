@@ -1,0 +1,16 @@
+Testing 5cd8284882ccfee85743b65aab1696c3f76d11c6, driver f8edc8f8ff261e93e24b9fa0892c9ba74f651473
+n045
+ompi 375894.bcm11
+mpich 375895.bcm11
+     32 n045
+     32 n046
+TCP interface eth0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375904.bcm11/source/rust/pbs/rsmpi_compare.py", line 238, in <module>
+    domains()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375904.bcm11/source/rust/pbs/rsmpi_compare.py", line 181, in domains
+    run(case, engine, ranks, threads, 0, args, dest)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375904.bcm11/source/rust/pbs/rsmpi_compare.py", line 130, in run
+    assert int(number) == rank and len(cpus) == threads and not (cpus & by_host[host])
+AssertionError
+exit=1

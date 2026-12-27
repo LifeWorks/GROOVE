@@ -57,6 +57,7 @@ additional files, options or model corrections.
 | Serial simulation, input checks and restarts | [Rust guide](rust/README.md) |
 | Shared-memory execution | [Rayon](rust/rayon/README.md) |
 | Multiple processes | [Open MPI 4](rust/mpi/README.md) |
+| Optional MPI transport | [rsmpi with Open MPI or MPICH](rust/rsmpi/README.md) |
 | Threads within each MPI rank | [MPI with Rayon](rust/hybrid/README.md) |
 | Combining output segments and analyzing trajectories | [Data tools](rust/DOWNSTREAM.md) |
 
