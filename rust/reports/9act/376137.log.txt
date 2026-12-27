@@ -1,0 +1,98 @@
+n049
+GROOVE a68c323bd018876f270a8e190fa88278db1f4717 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case imports
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376137.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 10.44s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376137.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376137.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.81s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376137.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.15s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376137.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 2 tests
+test archive::tests::reference_archives ... ignored, requires the pinned NERDSS 1.4 conversions and a PBS work directory
+test archive::json::tests::exchange_values_preserve_integer_counters_and_character_codes ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 203 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376137.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 3.41s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376137.bcm11/cargo/debug/build/nerdss-rs/8a495973c97c99ce/out/coupled-8a495973c97c99ce)
+
+running 1 test
+test plane_rates::explicit_displacement_bins_keep_serial_order_through_native_and_rate_cuts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 396 filtered out; finished in 0.18s
+
+PASS rev_3D_direct exit 0
+PASS rev_3D_dat exit 0
+PASS rev_3D_model exit 0
+PASS michaelis_menten_direct exit 0
+PASS michaelis_menten_dat exit 0
+PASS michaelis_menten_model exit 0
+PASS create_destroy_direct exit 0
+PASS create_destroy_dat exit 0
+PASS create_destroy_model exit 0
+PASS compartment_direct exit 0
+PASS compartment_dat exit 0
+PASS compartment_model exit 0
+PASS implicit_lipid_direct exit 0
+PASS implicit_lipid_dat exit 0
+PASS implicit_lipid_model exit 0
+PASS two_site_direct exit 0
+PASS two_site_dat exit 0
+PASS two_site_model exit 0
+PASS two_site_model_forward exit 0
+PASS two_site_model_split exit 0
+MATCH two_site_model next step 2 78a4ecca71aadaac294066f3fd59d5f770df0caac10069da6154b604c3cad2b9
+PASS sphere_direct exit 0
+PASS sphere_dat exit 0
+PASS sphere_model exit 0
+PASS unimol_state_change_direct exit 0
+PASS unimol_state_change_dat exit 0
+PASS unimol_state_change_model exit 0
+PASS unimol_state_change_model_forward exit 0
+PASS unimol_state_change_model_split exit 0
+MATCH unimol_state_change_model next step 2 7c1ec3b44091e689a2bb46ac1d4b04800df14bcfafd6969619581b8f351fb4c1
+PASS secretion_kd10_direct exit 0
+PASS secretion_kd10_dat exit 0
+PASS secretion_kd10_model exit 0
+PASS secretion_kd10_model_forward exit 0
+PASS secretion_kd10_model_split exit 0
+MATCH secretion_kd10_model next step 2 2c53b4b6fd0644be8b380d45cc5067b25ec53e45bc4e8812326bad8ccb4659d0
+PASS puckered_clathrin_direct exit 0
+PASS puckered_clathrin_dat exit 0
+PASS puckered_clathrin_model exit 0
+PASS pucadyil_direct exit 0
+PASS pucadyil_dat exit 0
+PASS pucadyil_model exit 0
+SIDE HEIGHTS 115 shifts [0.0, 1.8194300539351688e-05, 0.00013383632319139246, -0.00013383632319139246, -1.8194300539351688e-05] max error 5.823358830737979e-13
+PASS bad_side_tip exit 1
+PASS original input, JSON and new positional imports on 11 official archives
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376137.bcm11/source/rust)
+error: using `chunks_exact` with a constant chunk size
+  --> rust/src/archive/save.rs:71:53
+   |
+71 |     for (row, sites) in rows.iter_mut().zip(records.chunks_exact(3)) {
+   |                                                     ^^^^^^^^^^^^^^^
+   |
+help: consider using `as_chunks::<3>()` instead
+  --> rust/src/archive/save.rs:71:53
+   |
+71 |     for (row, sites) in rows.iter_mut().zip(records.chunks_exact(3)) {
+   |                                                     ^^^^^^^^^^^^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+   = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: could not compile `nerdss-rs` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `nerdss-rs` (lib test) due to 1 previous error
+exit=101

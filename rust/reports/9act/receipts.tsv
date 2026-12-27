@@ -1,0 +1,7 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376119	imports	F	capybara	1	00:20:00	00:00:44	8	Sun Dec 27 10:43:54 2026	Sun Dec 27 10:44:43 2026
+376126	imports	F	capybara	1	00:20:00	00:00:54	8	Sun Dec 27 10:51:07 2026	Sun Dec 27 10:52:06 2026
+376129	imports	F	capybara	1	00:20:00	00:00:45	8	Sun Dec 27 10:54:09 2026	Sun Dec 27 10:54:58 2026
+376134	imports	F	capybara	1	00:20:00	00:00:51	8	Sun Dec 27 10:59:31 2026	Sun Dec 27 11:00:27 2026
+376137	imports	F	capybara	101	00:20:00	00:00:57	8	Sun Dec 27 11:01:19 2026	Sun Dec 27 11:02:20 2026
+376140	imports	F	maggard	0	00:20:00	00:00:47	8	Sun Dec 27 11:03:30 2026	Sun Dec 27 11:04:22 2026

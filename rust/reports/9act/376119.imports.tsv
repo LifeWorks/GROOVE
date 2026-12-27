@@ -1,0 +1,34 @@
+model	path	step	result
+rev_3D	direct	1999	ok
+rev_3D	dat	1999	ok
+rev_3D	model	1999	ok
+michaelis_menten	direct	19999	ok
+michaelis_menten	dat	19999	ok
+michaelis_menten	model	19999	ok
+create_destroy	direct	999	ok
+create_destroy	dat	999	ok
+create_destroy	model	999	ok
+compartment	direct	1999	ok
+compartment	dat	1999	ok
+compartment	model	1999	ok
+implicit_lipid	direct	1999	ok
+implicit_lipid	dat	1999	ok
+implicit_lipid	model	1999	ok
+two_site	direct	1999	nerdss-rs: incompatible implicit surface and rod mobility or template
+two_site	dat	1999	nerdss-rs: incompatible implicit surface and rod mobility or template
+two_site	model	1999	nerdss-rs: incompatible implicit surface and rod mobility or template
+sphere	direct	1999	ok
+sphere	dat	1999	ok
+sphere	model	1999	ok
+unimol_state_change	direct	1999	nerdss-rs: binary reaction mismatch at record 1
+unimol_state_change	dat	1999	nerdss-rs: binary reaction mismatch at record 1
+unimol_state_change	model	1999	nerdss-rs: binary reaction mismatch at record 1
+secretion_kd10	direct	1999	nerdss-rs: invalid C++ association counters
+secretion_kd10	dat	1999	nerdss-rs: invalid C++ association counters
+secretion_kd10	model	1999	nerdss-rs: invalid C++ association counters
+puckered_clathrin	direct	999	ok
+puckered_clathrin	dat	999	ok
+puckered_clathrin	model	999	ok
+pucadyil	direct	999	ok
+pucadyil	dat	999	ok
+pucadyil	model	999	ok

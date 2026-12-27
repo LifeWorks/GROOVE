@@ -1,0 +1,62 @@
+n049
+GROOVE 40c509eb46785155275e71c2c17d9d367cb2647f NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case imports
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376126.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 20.08s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376126.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376126.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.66s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376126.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.04s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376126.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 2 tests
+test archive::tests::reference_archives ... ignored, requires the pinned NERDSS 1.4 conversions and a PBS work directory
+test archive::json::tests::exchange_values_preserve_integer_counters_and_character_codes ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 203 filtered out; finished in 0.00s
+
+PASS rev_3D_direct exit 0
+PASS rev_3D_dat exit 0
+PASS rev_3D_model exit 0
+PASS michaelis_menten_direct exit 0
+PASS michaelis_menten_dat exit 0
+PASS michaelis_menten_model exit 0
+PASS create_destroy_direct exit 0
+PASS create_destroy_dat exit 0
+PASS create_destroy_model exit 0
+PASS compartment_direct exit 0
+PASS compartment_dat exit 0
+PASS compartment_model exit 0
+PASS implicit_lipid_direct exit 0
+PASS implicit_lipid_dat exit 0
+PASS implicit_lipid_model exit 0
+FAILED two_site_direct nerdss-rs: expected free body source and removal ('two_site_direct', 1, 'nerdss-rs: expected free body source and removal\n')
+FAILED two_site_dat nerdss-rs: expected free body source and removal ('two_site_dat', 1, 'nerdss-rs: expected free body source and removal\n')
+FAILED two_site_model nerdss-rs: expected free body source and removal ('two_site_model', 1, 'nerdss-rs: expected free body source and removal\n')
+PASS sphere_direct exit 0
+PASS sphere_dat exit 0
+PASS sphere_model exit 0
+FAILED unimol_state_change_direct nerdss-rs: binary reaction mismatch at record 1 ('unimol_state_change_direct', 1, 'Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.\nnerdss-rs: binary reaction mismatch at record 1\n')
+FAILED unimol_state_change_dat nerdss-rs: binary reaction mismatch at record 1 ('unimol_state_change_dat', 1, 'Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.\nnerdss-rs: binary reaction mismatch at record 1\n')
+FAILED unimol_state_change_model nerdss-rs: binary reaction mismatch at record 1 ('unimol_state_change_model', 1, 'Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.\nnerdss-rs: binary reaction mismatch at record 1\n')
+FAILED secretion_kd10_direct nerdss-rs: invalid attached pose ('secretion_kd10_direct', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: invalid attached pose\n')
+FAILED secretion_kd10_dat nerdss-rs: invalid attached pose ('secretion_kd10_dat', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: invalid attached pose\n')
+FAILED secretion_kd10_model nerdss-rs: invalid attached pose ('secretion_kd10_model', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: invalid attached pose\n')
+PASS puckered_clathrin_direct exit 0
+PASS puckered_clathrin_dat exit 0
+PASS puckered_clathrin_model exit 0
+PASS pucadyil_direct exit 0
+PASS pucadyil_dat exit 0
+PASS pucadyil_model exit 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376126.bcm11/source/rust/tools/upstream_cases/imports.py", line 39, in <module>
+    assert len(results)==33 and all(row[-1]=="ok" for row in results)
+AssertionError
+exit=1
