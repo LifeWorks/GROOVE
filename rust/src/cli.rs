@@ -3,7 +3,7 @@ use crate::{distributed::Exchange, input::SerialAdd, Document, Model, Simulation
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | --describe | [[-s SEED] [-c PDB] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
 nerdss-rs -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
 nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
   --inspect       Parse input blocks only, without loading molecule files
@@ -15,7 +15,7 @@ nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DI
   --independent-fibers  Distinct fixed y,z coordinates identify independent axial tracks
   --serial-neighbors  C++ pair and assembly comparison only, may omit reachable contacts
   -s, --seed      Unsigned 32-bit seed for a new run (default 1)
-  -c, --coordinate  Set initial COM positions from centered PDB records
+  -c, --coordinate  Set centered COM positions in nm from PDB, XYZ or CSV
   --links         Fixed links for a new run, one pair of endpoints per row
   -r, --restart   Native snapshot with -f, or a self-contained C++ restart without -f
   --cpp-model     Use declarations from a serial archive for a later native restart
