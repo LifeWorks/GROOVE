@@ -1,0 +1,30 @@
+n049
+GROOVE 6ef6d10bc6ac540aeb16846fe09b84a9c65940ba NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case add_cross
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376204.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.24s
+box incoming sha256 384c7198e9a4bece977092681fe55f42a41c38a02afaf8bdacde61273710eacb
+rust_box_one_first before addition ['0.0001,3755,100,100,0', '0.0001999,3754,100,99,1']
+cpp_box_one_first before addition ['0.0001,3754,100,99,1', '0.0001999,3754,100,99,1']
+PASS box exit 0
+box 100 unchanged old poses, minimum A-B interface separation 12.415594193362859
+box old first motion center gap min/median/max 0.3084140466106648 6.347565665184662 15.505297855947276
+box new first motion center gap min/median/max 1.2359139291171883 6.848165469689884 15.029367930864089
+box same-source counts [['Time (s)', 'M(m)', 'A(a)', 'A(m)', 'B(b)', 'B(m)', 'A(m!1).M(m!1)', 'A(a!1).B(b!1)', 'B(m!1).M(m!1)'], ['0.0001999', '3754', '100', '99', '100', '100', '1', '0', '0'], ['0.0002', '3754', '100', '99', '100', '100', '1', '0', '0'], ['0.0003', '3753', '100', '98', '100', '100', '2', '0', '0'], ['0.0003999', '3753', '100', '98', '100', '100', '2', '0', '0']] [['Time (s)', 'M(m)', 'A(a)', 'A(m)', 'B(b)', 'B(m)', 'A(m!1).M(m!1)', 'A(a!1).B(b!1)', 'B(m!1).M(m!1)'], ['0.0001999', '3754', '100', '99', '100', '100', '1', '0', '0'], ['0.0002', '3754', '100', '99', '100', '100', '1', '0', '0'], ['0.0003', '3754', '100', '99', '100', '100', '1', '0', '0'], ['0.0003999', '3753', '100', '99', '100', '99', '1', '0', '1']]
+box same-source conservation, final clock 3999
+sphere incoming sha256 254d4fec85b32ba8eede1f7ea4a109ad6764d6c87b86a293d84dff1d457fe212
+rust_sphere_one_first before addition ['0.0001,24838,100,99,1', '0.0001999,24832,100,93,7']
+cpp_sphere_one_first before addition ['0.0001,24837,100,98,2', '0.0001999,24832,100,93,7']
+PASS sphere exit 0
+sphere 100 unchanged old poses, minimum A-B interface separation 21.598399684244075
+sphere old first motion center gap min/median/max 0.25600964884069094 5.773159063831243 14.210010100280993
+sphere new first motion center gap min/median/max 1.6945245780551166 7.53309775563548 15.464733872664596
+sphere same-source counts [['Time (s)', 'M(m)', 'A(a)', 'A(m)', 'B(b)', 'B(m)', 'A(m!1).M(m!1)', 'A(a!1).B(b!1)', 'B(m!1).M(m!1)'], ['0.0001999', '24832', '100', '93', '100', '100', '7', '0', '0'], ['0.0002', '24832', '100', '93', '100', '100', '7', '0', '0'], ['0.0003', '24824', '100', '89', '100', '96', '11', '0', '4'], ['0.0003999', '24815', '100', '84', '100', '92', '16', '0', '8']] [['Time (s)', 'M(m)', 'A(a)', 'A(m)', 'B(b)', 'B(m)', 'A(m!1).M(m!1)', 'A(a!1).B(b!1)', 'B(m!1).M(m!1)'], ['0.0001999', '24832', '100', '93', '100', '100', '7', '0', '0'], ['0.0002', '24832', '100', '93', '100', '100', '7', '0', '0'], ['0.0003', '24825', '100', '89', '100', '97', '11', '0', '3'], ['0.0003999', '24822', '100', '87', '100', '96', '13', '0', '4']]
+sphere same-source conservation, final clock 3999
+exit=0

@@ -1,0 +1,7 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376201	addition	F	zeke	0	00:20:00	00:00:47	8	Sun Dec 27 12:08:24 2026	Sun Dec 27 12:09:16 2026
+376204	add_cross	F	capybara	0	00:20:00	00:00:32	8	Sun Dec 27 12:12:07 2026	Sun Dec 27 12:12:44 2026
+376205	add_trace	F	capybara	1	00:20:00	00:00:19	8	Sun Dec 27 12:14:20 2026	Sun Dec 27 12:14:44 2026
+376206	add_trace	F	capybara	1	00:20:00	00:00:05	8	Sun Dec 27 12:16:14 2026	Sun Dec 27 12:16:23 2026
+376208	add_trace	F	capybara	0	00:20:00	00:00:05	8	Sun Dec 27 12:17:27 2026	Sun Dec 27 12:17:36 2026
+376209	add_trace	F	capybara	0	00:20:00	00:00:19	8	Sun Dec 27 12:18:22 2026	Sun Dec 27 12:18:45 2026

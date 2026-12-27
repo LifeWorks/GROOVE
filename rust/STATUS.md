@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9adf
+
+[Optimized restart additions](reports/9adf/README.md) passed on both geometries. PBS 376201 verified each two-leg repeat. 376204 checked the same upstream cut. 376209 explained the observed first-step differences via the two Gaussian samplers. Continue MPI, bond, sphere and CPU reviews.
+
 ## 0.2.0 · 9ade
 
 [Transition accounting](reports/9ade/README.md) passed the upstream 20,000-step run on PBS 376200. Keep 376199 for #622. Both final R totals match the exact clock identity. Continue add-file and parallel checks.

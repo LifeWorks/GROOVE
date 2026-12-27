@@ -1,0 +1,26 @@
+n049
+GROOVE 563a1c23b73da921e1d29336580d5084fa12ae01 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case add_trace
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+PASS box exit 0
+box ziggurat A0 delta [1.3295037970395356, 4.119874879624923, -0.5692005166238214] uniform offset None
+box ziggurat mean squared displacement (nm^2) old/new 29.051241651285064 32.55369720439423
+box ziggurat max new B jump (nm) from Rust starting poses 11.42869218267137
+box rust A0 delta [-3.766802388954659, -2.4672919606619033, 3.5230985051700996] uniform offset 601
+box rust mean squared displacement (nm^2) old/new 30.01461886333688 32.465905299169165
+box rust max new B jump (nm) from Rust starting poses 11.36631363055108
+box upstream polar A0 delta [2.2928358988457944, -2.812172997772528, 0.275259366416424] uniform offset 705
+box upstream polar mean squared displacement (nm^2) old/new 31.034515861017027 177773.53032864962
+box upstream polar max new B jump (nm) from Rust starting poses 852.5747708627348
+box polar first uniform offsets 601 705
+box matching first displacements within 1e-7 nm 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376206.bcm11/source/rust/tools/upstream_cases/add_trace.py", line 76, in <module>
+    assert polar[0][0]==polar[1][0]
+AssertionError
+exit=1

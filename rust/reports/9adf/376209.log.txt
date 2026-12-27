@@ -1,0 +1,42 @@
+n049
+GROOVE e5faeaea0dd9d213ab8fc5a7372d6c40e9d9992d NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case add_trace
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+PASS box exit 0
+box ziggurat A0 delta [1.3295037970395356, 4.119874879624923, -0.5692005166238214] uniform offset 601
+box ziggurat mean squared displacement (nm^2) old/new 29.051241651285064 32.55369720439423
+box ziggurat max new B jump (nm) from Rust starting poses 11.42869218267137
+box rust A0 delta [-3.766802388954659, -2.4672919606619033, 3.5230985051700996] uniform offset 601
+box rust mean squared displacement (nm^2) old/new 30.01461886333688 32.465905299169165
+box rust max new B jump (nm) from Rust starting poses 11.36631363055108
+box upstream polar A0 delta [2.2928358988457944, -2.812172997772528, 0.275259366416424] uniform offset 705
+box upstream polar mean squared displacement (nm^2) old/new 31.034515861017027 177773.53032864962
+box upstream polar max new B jump (nm) from Rust starting poses 852.5747708627348
+box polar first uniform offsets 601 705
+box matching first displacements within 1e-7 nm 0
+box legacy and optimized offsets equal False
+polar rejected radii squared []
+same starting uniform offset 601 first accepted 601
+PASS box same-stream first displacement with each solver's Gaussian rule
+PASS sphere exit 0
+sphere ziggurat A0 delta [8.149217271415836, 7.9229710363728145, -1.196575273646019] uniform offset 1167
+sphere ziggurat mean squared displacement (nm^2) old/new 25.903573677119354 31.527184731648838
+sphere ziggurat max new B jump (nm) from Rust starting poses 10.447562218363537
+sphere rust A0 delta [0.12165520963762333, -2.1003034134619725, 3.469635128356842] uniform offset 1173
+sphere rust mean squared displacement (nm^2) old/new 26.890952396173144 34.39527442129338
+sphere rust max new B jump (nm) from Rust starting poses 11.611231409041961
+sphere upstream polar A0 delta [0.5791795480185442, 0.7859968476523704, -1.4915969560790927] uniform offset 1339
+sphere upstream polar mean squared displacement (nm^2) old/new 27.320183869740532 137350.98073625882
+sphere upstream polar max new B jump (nm) from Rust starting poses 623.966520637724
+sphere polar first uniform offsets 1173 1339
+sphere matching first displacements within 1e-7 nm 0
+sphere legacy and optimized offsets equal False
+polar rejected radii squared [1.2083924879652619, 1.2014100042790699, 1.105086627405494]
+same starting uniform offset 1167 first accepted 1173
+PASS sphere same-stream first displacement with each solver's Gaussian rule
+exit=0

@@ -26,3 +26,5 @@ qsub -o target/pbs-logs/ -q "$QUEUE" -v REVISION=e22b618b42034838f343afe83f93387
 ```
 
 See the [submissions](queue.tsv), [queue samples](scheduling/decisions.tsv), [PBS accounting](receipts.tsv) and [successful transcript](376200.log.txt). Logs omit trailing whitespace. The [case driver](../../tools/upstream_cases/transitions.py) writes individual commands, outputs and diagnostics under each job directory.
+
+[Direct readback](review.tsv) preserves all 11 totals, both last-update clocks and the SHA-256 digests of the original matrix and restart files for both attempts.

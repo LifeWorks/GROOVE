@@ -1,0 +1,17 @@
+n049
+GROOVE e9d3f67be48ad86c0ee6363279e0d8f3e8472a8a NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case add_trace
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+box cpp A0 delta [1.3295037970395356, 4.119874879624923, -0.5692005166238214] uniform offset None
+box cpp mean squared displacement (nm^2) old/new 29.051241651285064 32.55369720439423
+box cpp max new B jump (nm) from Rust starting poses 11.42869218267137
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376205.bcm11/source/rust/tools/upstream_cases/add_trace.py", line 63, in <module>
+    assert offsets(delta[0]) is not None
+AssertionError
+exit=1

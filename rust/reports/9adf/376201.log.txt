@@ -1,0 +1,61 @@
+gpu015
+GROOVE ed382dde768abf29e4fed75a6846517a447faa78 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case addition
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376201.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 16.23s
+PASS rust_box_one_first exit 0
+rust_box_one_first iteration 1999 species 4 slots 101 units 300 counts ['3754', '100', '99', '1']
+PASS rust_box_one_add exit 0
+rust_box_one_add iteration 3999 species 8 slots 201 units 600 counts ['3751', '100', '99', '100', '97', '1', '0', '3']
+PASS rust_box_two_first exit 0
+rust_box_two_first iteration 1999 species 4 slots 101 units 300 counts ['3754', '100', '99', '1']
+PASS rust_box_two_add exit 0
+rust_box_two_add iteration 3999 species 8 slots 201 units 600 counts ['3751', '100', '99', '100', '97', '1', '0', '3']
+MATCH rust_box two repeated two-leg manifests 32 34 3744b21448eba6e7766892cc7108d29c11121f436b6ae258cab2e824ea69011d
+PASS cpp_box_one_first exit 0
+cpp_box_one_first iteration 1999 species 4 slots 101 units 300 counts ['3754', '100', '99', '1']
+PASS cpp_box_one_add exit 0
+cpp_box_one_add iteration 3999 species 8 slots 201 units 600 counts ['3753', '100', '98', '100', '100', '2', '0', '0']
+PASS cpp_box_two_first exit 0
+cpp_box_two_first iteration 1999 species 4 slots 101 units 300 counts ['3754', '100', '99', '1']
+PASS cpp_box_two_add exit 0
+cpp_box_two_add iteration 3999 species 8 slots 201 units 600 counts ['3753', '100', '98', '100', '100', '2', '0', '0']
+MATCH cpp_box two repeated two-leg manifests 22 21 1cd0bec7b7d7d9b24905a5ff48ee1ae510a02bca8eaaa633cd87b659a0c0c15d
+PASS rust_sphere_one_first exit 0
+rust_sphere_one_first iteration 1999 species 4 slots 101 units 300 counts ['24832', '100', '93', '7']
+PASS rust_sphere_one_add exit 0
+rust_sphere_one_add iteration 3999 species 8 slots 201 units 600 counts ['24815', '100', '86', '100', '90', '14', '0', '10']
+PASS rust_sphere_two_first exit 0
+rust_sphere_two_first iteration 1999 species 4 slots 101 units 300 counts ['24832', '100', '93', '7']
+PASS rust_sphere_two_add exit 0
+rust_sphere_two_add iteration 3999 species 8 slots 201 units 600 counts ['24815', '100', '86', '100', '90', '14', '0', '10']
+MATCH rust_sphere two repeated two-leg manifests 32 34 d79e45d43bfaf9aa4d0f7eda4a472fbd59f5d150ebc4a2f519c819dc7050c887
+PASS cpp_sphere_one_first exit 0
+cpp_sphere_one_first iteration 1999 species 4 slots 101 units 300 counts ['24832', '100', '93', '7']
+PASS cpp_sphere_one_add exit 0
+cpp_sphere_one_add iteration 3999 species 8 slots 201 units 600 counts ['24815', '100', '84', '100', '92', '16', '0', '8']
+PASS cpp_sphere_two_first exit 0
+cpp_sphere_two_first iteration 1999 species 4 slots 101 units 300 counts ['24832', '100', '93', '7']
+PASS cpp_sphere_two_add exit 0
+cpp_sphere_two_add iteration 3999 species 8 slots 201 units 600 counts ['24815', '100', '84', '100', '92', '16', '0', '8']
+MATCH cpp_sphere two repeated two-leg manifests 22 21 b6806feaf934ed2147f53486b3bcd04aa727af7902dc5fa1bf34c55c7ee89a02
+PASS optimized testAdd box and sphere
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376201.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 6.64s
+     Running tests/surface_add.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376201.bcm11/cargo/debug/build/nerdss-rs/12d5fe577fa36cce/out/surface_add-12d5fe577fa36cce)
+
+running 2 tests
+test serial_sphere_uses_an_arc_for_the_contact_search_only ... ok
+test added_rods_keep_parent_transition_period_until_overridden ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.09s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376201.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 4.90s
+exit=0

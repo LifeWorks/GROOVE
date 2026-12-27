@@ -178,3 +178,7 @@ In the same centered lookup profile, a JSON restart retains the free pools, occu
 ## Transition accounting
 
 The optimized profile reports tracked populations and counts only live groups in transition stays. The historical comparison can overcount a merged component on the diagonal. Use the optimized profile for the corrected time totals. See [evidence](reports/9ade/README.md).
+
+## Optimized restart additions
+
+Optimized restarts can add the supplied B and both product species to the original box and sphere examples. GSL Ziggurat and polar sampling produce different paths at an identical uniform stream position. Preserve the seed and solver identity for reproducibility. See [evidence](reports/9adf/README.md).
