@@ -207,6 +207,35 @@ def verify_portable_evaluation(row):
     assert {"375894", "375895", "375902", "375905"} <= set(row["pbs_jobs"].split())
 
 
+def verify_upstream_delivery(row, root=RUST):
+    """Tie a completed feature to its own pinned implementation and passing jobs."""
+    n = row["number"]
+    assert row["classification"] == "F" and row["current_status"] == "CLOSED"
+    assert row["resolution_stage"] == "closed" and row["blocks_delivery"] == "no"
+    with (root / "UPSTREAM_TRACKING.tsv").open(encoding="utf-8") as stream:
+        entries = [r for r in csv.DictReader(stream, delimiter="\t") if r["issue"] == n]
+    assert len(entries) == 1 and entries[0]["status"] == "verified", n
+    entry = entries[0]
+    assert entry["rust_revision"] in row["fix_commit"].split(), n
+    assert re.fullmatch("[a-f0-9]{40}", entry["rust_revision"]), n
+    paths = set(entry["rust_paths"].split())
+    reports = set(entry["evidence"].split())
+    jobs = set(entry["pbs"].split())
+    assert paths and "-" not in paths and paths <= set(row["source_paths"].split()), n
+    assert reports and "-" not in reports and reports <= set(row["reports"].split()), n
+    assert jobs and jobs <= set(row["pbs_jobs"].split()) and all(j.isdecimal() for j in jobs), n
+    passed = set()
+    for path in reports:
+        assert not Path(path).is_absolute() and ".." not in Path(path).parts
+        assert (root / path).is_file(), (n, path)
+        if path.endswith("/receipts.tsv"):
+            with (root / path).open(encoding="utf-8") as stream:
+                for receipt in csv.DictReader(stream, delimiter="\t"):
+                    if receipt["state"] == "F" and receipt["exit"] == "0":
+                        passed.add(receipt["job"])
+    assert jobs <= passed, (n, jobs - passed)
+
+
 def validate(rows, checked):
     assert rows.keys() == checked.keys()
     assert sum(r["added_during_audit"] == "no" for r in rows.values()) == 458
@@ -243,6 +272,8 @@ def validate(rows, checked):
                 assert any(p.startswith("../sample_inputs/") for p in r["source_paths"].split()), n
             elif n == 98:
                 verify_portable_evaluation(r)
+            elif c == "F" and n != 101:
+                verify_upstream_delivery(r)
             else:
                 assert c in ("A","E","G") or (n == 101 and c == "F")
             assert r["blocks_delivery"] == "no"

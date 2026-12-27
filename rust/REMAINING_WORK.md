@@ -1,5 +1,9 @@
 # Rust 维护与后续工作
 
+## 0.2.0 增量验收
+
+以[上游清单](UPSTREAM_TRACKING.tsv)的未完成项和 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md)的开放交付项为准。每个新增问题在清单中列出原版行为、拟改动位置和单独验收证据。已验证的输入阶段见 [9acm](reports/9acm/README.md)。下方为上一版发布前的历史记录。
+
 ## 2026-12-27 UTC · 当前待办
 
 原重写已按[完成条件](DEFINITION_OF_DONE.md)交付。[合并后的维护报告](POST_REWRITE_REPORT.md)记录归档、修复、性能、可选后端和分发验证。[最新台账](ISSUE_RESOLUTION_AUDIT.md)的 17 项开放记录含 2 项共享数据、4 项验证、1 项缺失对照、9 项范围保留和 1 项增强。没有已知的 Rust 交付阻因。

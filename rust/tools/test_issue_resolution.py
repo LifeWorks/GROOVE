@@ -1,9 +1,37 @@
 """Local, read-only tests of the GitHub ledger state transitions."""
+from pathlib import Path
+import tempfile
 import unittest
 
 from issue_resolution import (LEGACY_LABEL, LEGACY_SNAPSHOT, LINK, SHARED_INPUTS,
                               maintenance_snapshot, subsequent_reviews, verify_maintenance_note,
-                              verify_portable_evaluation, verify_resolution)
+                              verify_portable_evaluation, verify_resolution, verify_upstream_delivery)
+
+
+class UpstreamEvidence(unittest.TestCase):
+    def test_feature_closure_needs_its_own_commit_sources_and_passed_job(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "proof").mkdir()
+            receipts = root / "proof/receipts.tsv"
+            receipts.write_text("job\tstate\texit\n23\tF\t0\n24\tF\t1\n")
+            register = root / "UPSTREAM_TRACKING.tsv"
+            text = ("issue\tstatus\trust_revision\trust_paths\tevidence\tpbs\n"
+                    "703\tverified\t" + "a" * 40 + "\tsrc/x.rs\tproof/receipts.tsv\t23\n")
+            register.write_text(text)
+            row = dict(number="703", classification="F", current_status="CLOSED",
+                       resolution_stage="closed", blocks_delivery="no", fix_commit="a"*40,
+                       pbs_jobs="23 24", source_paths="src/x.rs", reports="proof/receipts.tsv")
+            verify_upstream_delivery(row, root)
+            for change in (dict(number="704"), dict(fix_commit="b"*40), dict(reports="-"),
+                           dict(source_paths="src/y.rs"), dict(pbs_jobs="24"), dict(blocks_delivery="yes")):
+                with self.subTest(change=change), self.assertRaises(AssertionError):
+                    verify_upstream_delivery(dict(row, **change), root)
+            for invalid in (text.replace("verified", "pending"), text.replace("23", "24"),
+                            text + text.splitlines(keepends=True)[1]):
+                register.write_text(invalid)
+                with self.assertRaises(AssertionError):
+                    verify_upstream_delivery(row, root)
 
 
 class PortableEvaluation(unittest.TestCase):
