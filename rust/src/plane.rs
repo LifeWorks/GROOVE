@@ -554,6 +554,77 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Pinned 1.4 independent tables on PBS"]
+    fn upstream_planar_kernel_samples() {
+        let source =
+            std::fs::read_to_string(std::env::var("GROOVE_TABLE_VALUES").unwrap()).unwrap();
+        let mut groups = 0;
+        let mut failures = Vec::new();
+        for rows in source.split("key ").skip(1) {
+            let mut lines = rows.lines();
+            let [id, a, d, k, t, n]: [f64; 6] = lines
+                .next()
+                .unwrap()
+                .split_whitespace()
+                .map(|v| v.parse().unwrap())
+                .collect::<Vec<_>>()
+                .try_into()
+                .unwrap();
+            assert_eq!(id as usize, groups);
+            groups += 1;
+            assert!((351.0..=352.).contains(&n));
+            let started = std::time::Instant::now();
+            let table = match Plane::new(a, d, t, k) {
+                Ok(table) => table,
+                Err(e) => {
+                    println!("table {id} {e}");
+                    failures.push(id as usize);
+                    continue;
+                }
+            };
+            let elapsed = started.elapsed();
+            let mut worst = [0_f64; 2];
+            let mut checked = [0; 2];
+            for line in lines {
+                let mut fields = line.split_whitespace();
+                let kind = fields.next().unwrap();
+                let i: usize = fields.next().unwrap().parse().unwrap();
+                let (slot, actual) = match kind {
+                    "s" => (0, table.probabilities[i]),
+                    "p" => {
+                        let j: usize = fields.next().unwrap().parse().unwrap();
+                        let density = table.density(i, j);
+                        assert_eq!(density, table.density(j, i));
+                        (1, density)
+                    }
+                    _ => panic!("unexpected record {line}"),
+                };
+                let expected: f64 = fields.next().unwrap().parse().unwrap();
+                assert!(actual.is_finite() && expected.is_finite());
+                checked[slot] += 1;
+                worst[slot] = worst[slot].max((actual - expected).abs());
+            }
+            println!("table {id} {checked:?} max errors {worst:?} build {elapsed:?}");
+            assert_eq!(
+                checked,
+                [
+                    if k.is_infinite() {
+                        0
+                    } else {
+                        (n as usize).div_ceil(7)
+                    },
+                    (n as usize).div_ceil(23).pow(2)
+                ]
+            );
+            if worst.into_iter().any(|v| v > 1e-6) {
+                failures.push(id as usize);
+            }
+        }
+        assert_eq!(groups, 9);
+        assert!(failures.is_empty(), "planar table keys {failures:?}");
+    }
+
+    #[test]
     fn serial_integrals() {
         let rows = include_str!("../tests/fixtures/plane/grid.txt")
             .lines()

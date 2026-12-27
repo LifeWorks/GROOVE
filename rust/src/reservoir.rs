@@ -1423,6 +1423,44 @@ mod tests {
     }
 
     #[test]
+    #[ignore = "Pinned 1.4 implicit lipid integral references on PBS"]
+    fn upstream_planar_lipid_samples() {
+        let source =
+            std::fs::read_to_string(std::env::var("GROOVE_LIPID_VALUES").unwrap()).unwrap();
+        let mut failures = Vec::new();
+        for (index, line) in source.lines().enumerate() {
+            let [id, a, d, k, off, dt, area, count, free, expected_off, hi, lo, expected, branch]:[f64;14] =
+                line.split_whitespace().map(|v| v.parse().unwrap()).collect::<Vec<_>>().try_into().unwrap();
+            assert_eq!(index, id as usize);
+            let started = std::time::Instant::now();
+            let (capture, release) = planar_rates(k, off, d, a, dt, area / free.max(count));
+            let maximum = match Plane::new(a, d, dt, k) {
+                Ok(p) => p.capture_area(),
+                Err(e) => {
+                    println!("lipid {id} {e}");
+                    failures.push(index);
+                    continue;
+                }
+            };
+            let actual = capture.min(maximum);
+            let error = (actual - expected).abs() / hi;
+            let high_error = (hi - maximum).abs() / hi;
+            let off_error = (release - expected_off).abs();
+            println!("lipid {id} branch={branch} p={actual:.15e} ref={expected:.15e} low={lo:.9e} p_err={error:.4e} upper_err={high_error:.4e} off_err={off_error:.4e} cost={:?}",started.elapsed());
+            if !error.is_finite()
+                || !high_error.is_finite()
+                || error > 1e-8
+                || high_error > 1e-8
+                || off_error > 1e-14
+            {
+                failures.push(index);
+            }
+        }
+        assert_eq!(source.lines().count(), 14);
+        assert!(failures.is_empty(), "implicit planar keys {failures:?}");
+    }
+
+    #[test]
     fn disk_flux_and_release_against_serial_quadrature() {
         let data = include_str!("../tests/fixtures/localization/disk.tsv");
         assert_eq!(data.lines().count(), 18);

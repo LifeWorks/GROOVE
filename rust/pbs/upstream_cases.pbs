@@ -99,6 +99,14 @@ if [[ $case == scope || $case == placement ]]; then
     fi
     exit 0
 fi
+if [[ $case == planar_values ]]; then
+    [[ ${VALUES:?} =~ ^[0-9]+$ ]]
+    ref="$PBS_O_WORKDIR/target/pbs/$VALUES.bcm11"
+    (cd "$ref" && sha256sum --strict --check reference.sha256)
+    export GROOVE_TABLE_VALUES="$ref/table.dat" GROOVE_LIPID_VALUES="$ref/implicit_lipid.dat"
+    cargo test "${build[@]}" --release --lib -- --ignored --nocapture --test-threads=1 upstream_planar_
+    exit 0
+fi
 if [[ $case == quadrature ]]; then
     cargo test "${build[@]}" --lib -- --ignored --nocapture high_rate_anchor_flux_against_refined_quadrature
     exit 0
