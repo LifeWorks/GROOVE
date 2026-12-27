@@ -1008,6 +1008,11 @@ impl Dynamics<'_> {
                         .map_err(|e| e.to_string())?;
                 }
             }
+            if self.model.bonded_due(t, t == first, t == end) {
+                super::groups::write(team, dir, t, self.model.optimized, |frame| {
+                    self.write_groups(frame)
+                })?;
+            }
             outputs
                 .record(self, dir, t == first, t == end)
                 .map_err(|e| e.to_string())?;

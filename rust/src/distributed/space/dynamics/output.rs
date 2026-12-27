@@ -108,9 +108,6 @@ impl<'a> RankOutput<'a> {
                 change.write(out, m, t)?;
             }
         }
-        if m.bonded_due(t, first, last) {
-            run.write_groups(&dir.join(format!("COMPLEXES/{rank}_{t}.json")))?;
-        }
         if self.tables.is_some() && m.rank_cif_due(t, first, last) {
             let mut points: Vec<_> = domain.owned().flat_map(|g| g.members()).collect();
             points.sort_unstable_by_key(|p| p.id);
@@ -265,12 +262,6 @@ impl<'a> RankOutput<'a> {
                 change.write(out, model, t)?;
             }
         }
-        if model.bonded_due(t, first, last) {
-            let file = File::create_new(dir.join(format!("COMPLEXES/{rank}_{t}.json")))?;
-            let mut out = BufWriter::new(file);
-            sim.write_bonded_json(&mut out)?;
-            out.flush()?;
-        }
         if self.tables.is_some() && model.rank_cif_due(t, first, last) {
             let file = File::create_new(dir.join(format!("PDB/{rank}_{t}.cif")))?;
             let mut out = BufWriter::new(file);
@@ -339,16 +330,9 @@ impl<'a> RankOutput<'a> {
 }
 
 impl Dynamics<'_> {
-    fn write_groups(&self, path: &Path) -> io::Result<()> {
-        let mut out = BufWriter::new(File::create_new(path)?);
-        write!(out, "[")?;
-        let mut first_group = true;
+    pub(super) fn write_groups(&self, frame: &mut super::super::groups::Frame) -> io::Result<()> {
         for group in self.domain.owned() {
             let &[a, b] = group.members() else { continue };
-            if !first_group {
-                write!(out, ",")?;
-            }
-            first_group = false;
             let points = [a, b];
             let templates = &self.model.templates;
             let names = points.map(|p| templates[p.kind].name.as_str());
@@ -371,9 +355,10 @@ impl Dynamics<'_> {
             let edges = vec![(first, second, site(first), site(second), label.clone())];
             // An axial lever arm is fixed in the template frame.
             let rotations = [[1., 0., 0., 0.]; 2];
-            crate::bonded::write_component(&mut out, types, edges, &coords, &names, &rotations)?;
+            frame.group(points.iter().map(|p| p.id), |out| {
+                crate::bonded::write_component(out, types, edges, &coords, &names, &rotations)
+            })?;
         }
-        writeln!(out, "]")?;
-        out.flush()
+        Ok(())
     }
 }

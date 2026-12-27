@@ -37,7 +37,7 @@ impl Simulation<'_> {
         writeln!(out, "]")
     }
 
-    fn write_group(&self, out: &mut impl Write, group: &[usize]) -> io::Result<()> {
+    pub(crate) fn write_group(&self, out: &mut impl Write, group: &[usize]) -> io::Result<()> {
         let templates = &self.model.templates;
         let point = |i: usize| &self.particles[group[i]];
         let mut types = BTreeMap::new();

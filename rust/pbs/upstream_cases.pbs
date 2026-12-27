@@ -65,6 +65,10 @@ case "$case" in
             free_switch_across_capture_radii reverted_switch_drops_trials contact_changes \
             crowded_contact_origins ordered_rate_restarts axial_rate_change
         ;;
+    groups)
+        cargo test "${build[@]}" --lib -- bonded_packets
+        cargo test "${build[@]}" --test bonded
+        ;;
     numerics)
         cargo test "${build[@]}" --lib -- --nocapture numerics:: angles:: plane:: reservoir:: numerical_
         cargo test "${build[@]}" --test surface_add --test rate_restart -- \

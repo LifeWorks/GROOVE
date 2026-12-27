@@ -222,6 +222,15 @@ impl Assemblies<'_> {
             if let Some(writer) = positions.as_mut().filter(|_| frame) {
                 poses(writer, &sim).map_err(error)?;
             }
+            if self.model.bonded_due(t, t == first, t == end) {
+                super::super::groups::write(team, dir, t, self.model.optimized, |frame| {
+                    for members in &sim.complexes.groups {
+                        let ids = members.iter().map(|&i| sim.particles[i].id.0);
+                        frame.group(ids, |out| sim.write_group(out, members))?;
+                    }
+                    Ok(())
+                })?;
+            }
             output
                 .record_assembly(&sim, self.rank, dir, t == first, t == end, &self.changes)
                 .map_err(error)?;

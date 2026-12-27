@@ -4,6 +4,7 @@
 mod assemblies;
 mod clock;
 mod dynamics;
+mod groups;
 mod regions;
 mod statistics;
 mod timing;
