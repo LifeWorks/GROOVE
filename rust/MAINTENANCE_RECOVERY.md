@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.2.0 · 9acs
+
+[9acr](reports/9acr/README.md) 的 376111 生成上游 11 组存档和 33 个校验值，[9acs](reports/9acs/README.md) 的 376112 核对 `3ac2d5c0` 中的双向字段映射。此时 `archive` 仅由测试调用。#582 还需接入模拟器，验证正式导入、导出和两边续跑，不能仅据格式检查关闭。按 [UPSTREAM_TRACKING](UPSTREAM_TRACKING.tsv) 继续。
+
 ## 0.2.0 · 9acq
 
 [验证证据](reports/9acq/README.md)中 PBS 376110 在 `049c9183` 通过。`--nerdss-1.4 --distributed` 会同时保留局部和全局复合物文件。恢复从 #582 以及 [跟踪表](UPSTREAM_TRACKING.tsv) 的源码审查项继续。

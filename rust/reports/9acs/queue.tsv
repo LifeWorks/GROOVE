@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376112	mapping	capybara	rust/pbs/upstream_cases.pbs	REVISION=3ac2d5c0db73b0800d9f26545be060e20eae42fd,CASE=mapping,SERIAL=376070,LEGACY=376072,MPI=376071,ARCHIVES=376111
