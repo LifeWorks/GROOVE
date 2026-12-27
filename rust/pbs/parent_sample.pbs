@@ -1,0 +1,64 @@
+#!/bin/bash
+#PBS -N gr-parent
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Exercise both untouched parent inputs with local and historical template lookup.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,archive,cpp,local,original}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/target"
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+p=sample_inputs/clathrin_pioneer
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests} rust/examples/secondary.rs \
+    rust/pbs/parent_sample.pbs "$p" | tar -xf - -C "$run/source"
+git archive 1aae781f413aaafd7df0f3ccb1444148783f07bb "$p" | tar -xf - -C "$run/archive"
+peer="$PWD/target/pbs/${PEER_JOB:-375854.bcm11}"
+grep -qx 'exit=0' "$peer/job.log"
+(cd "$peer" && grep -E '^[a-f0-9]{64}  peer/bin/nerdss$' job.log | sha256sum -c -)
+cd "$run/source"
+old="$run/archive/$p"
+test ! -e "$old/pip2.mol"
+for file in parms.inp parmsMacroRate.inp p.mol ap2.mol clat.mol; do cmp "$p/$file" "$old/$file"; done
+sha256sum "$p"/{parms.inp,parmsMacroRate.inp,p.mol,pip2.mol} "$p"/*/pip2.mol
+for file in "$p"/*/pip2.mol; do diff -Z "$p/pip2.mol" "$file"; done
+cargo test --locked --offline --test serial -j4 parent_pip2_uses_the_documented_template | tee "$run/test.log"
+grep -q '1 passed; 0 failed' "$run/test.log"
+cargo build --locked --offline -j4 --bin nerdss-rs --example secondary
+bin="$CARGO_TARGET_DIR/debug/nerdss-rs"
+example="$CARGO_TARGET_DIR/debug/examples/secondary"
+"$example" "$p/parms.inp" macro-pip2 "$run/local"
+"$example" "$old/parms.inp" macro-pip2 "$run/original"
+cmp "$run/local/first.rsdat" "$run/original/first.rsdat"
+"$example" "$p/parmsMacroRate.inp" conflicting-rates "$run/local" > "$run/diagnostic"
+"$example" "$old/parmsMacroRate.inp" conflicting-rates "$run/original" | cmp - "$run/diagnostic"
+cat "$run/diagnostic"
+"$bin" -f "$p/parms.inp" --check
+"$bin" -f "$p/parms.inp" -s 123 --until 100 --out "$run/full"
+"$bin" -f "$old/parms.inp" --template "pip2=$old/macro/pip2.mol" -s 123 --until 100 --out "$run/mapped"
+diff -qr "$run/full" "$run/mapped"
+"$bin" -f "$p/parms.inp" -s 123 --until 50 --out "$run/start"
+"$bin" -f "$p/parms.inp" -r "$run/start/restart.rsdat" --until 100 --out "$run/resumed"
+cmp "$run/full/restart.rsdat" "$run/resumed/restart.rsdat"
+sha256sum "$run"/{full,mapped,resumed}/restart.rsdat
+# Limit the archived executable only by its schedule in an isolated copy.
+cp "$p"/{pip2,ap2,clat}.mol "$run/cpp/"
+sed -E 's/^    nItr = 500000000$/    nItr = 101/' "$p/parms.inp" >"$run/cpp/parms.inp"
+cd "$run/cpp"
+grep -qx '    nItr = 101' parms.inp
+timeout 120 "$peer/peer/bin/nerdss" -f parms.inp -s 123 >run.log 2>&1
+test -s DATA/copy_numbers_time.dat
+test -s DATA/restart.dat
+echo "Archived reader resolved the local template and ran the intrinsic parent input"
+trap - EXIT
+echo exit=0

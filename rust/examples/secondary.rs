@@ -22,11 +22,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let parent = path.parent().ok_or("missing model directory")?;
     let dest = PathBuf::from(dest);
     let base = dest.join("base.rsdat");
+    // The archived inventory used an explicit mapping before #529.
+    let pioneer = || {
+        if parent.join("pip2.mol").is_file() {
+            Model::load(path)
+        } else {
+            Model::load_with_template(path, "pip2", parent.join("macro/pip2.mol"))
+        }
+    };
     let model = match mode.as_str() {
         "fresh" => Model::load(path)?,
         "conflicting-rates" => {
-            let error =
-                Model::load_with_template(path, "pip2", parent.join("macro/pip2.mol")).unwrap_err();
+            let error = pioneer().unwrap_err();
             if !error.contains("reaction line 184: inconsistent release rates") {
                 return Err(error.into());
             }
@@ -54,7 +61,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "A_R50" | "A_R65" => {
             Model::load_with_template(path, "A", parent.join(format!("{mode}.mol")))?
         }
-        "macro-pip2" => Model::load_with_template(path, "pip2", parent.join("macro/pip2.mol"))?,
+        "macro-pip2" => pioneer()?,
         "test-directory" => Model::load_with_template_dir(path, parent.join("test"))?,
         _ => return Err("unknown inventory mode".into()),
     };

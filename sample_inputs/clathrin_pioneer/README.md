@@ -17,7 +17,13 @@ interactions:
 
 * PIP2
 
-implicit lipid; molecular informations are in p.mol
+The implicit lipid is defined in [p.mol](p.mol). Inputs declaring `pip2` use
+[pip2.mol](pip2.mol), the same definition with the matching species name.
+All five sibling examples with a `pip2.mol` use this definition. The parent
+[parms.inp](parms.inp) now loads without a template override. The separate
+[parmsMacroRate.inp](parmsMacroRate.inp) still has a rate conflict at line
+184. See [#530](https://github.com/LifeWorks/GROOVE/issues/530) before
+selecting that model. The original input parameters are unchanged.
 
 * eps15
 

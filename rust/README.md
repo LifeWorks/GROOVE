@@ -2482,10 +2482,10 @@ The default lookup requires a sibling named `NAME.mol`. Use `--template NAME=FIL
 p=sample_inputs/RefinedGagSphere/R50
 target/debug/nerdss-rs -f "$p/parm_R50.inp" --template "A=$p/A_R50.mol" --check
 p=sample_inputs/clathrin_pioneer
-target/debug/nerdss-rs -f "$p/parms.inp" --template "pip2=$p/macro/pip2.mol" --check
+target/debug/nerdss-rs -f "$p/parms.inp" --check
 ```
 
-The second command explicitly chooses a template from a related example. The original directory does not identify which copy was intended. Both choices pass model validation. The separate parent `parmsMacroRate.inp` fails at line 184 after mapping. [The independent conversion](reports/9aaw/README.md) explains [#529](https://github.com/LifeWorks/GROOVE/issues/529) and [#530](https://github.com/LifeWorks/GROOVE/issues/530). Its converted release rates differ by more than 1% for one product. The serial executable checks this only when that product is present. Use the same template contents on restart. A schedule-only add file can be combined with the mapping.
+The second example uses the [restored local template](../sample_inputs/clathrin_pioneer/pip2.mol). It matches the parent directory's documented `p.mol` with the molecule name `pip2`. In a checkout predating the repair, supply `--template "pip2=$p/macro/pip2.mol"` only when `$p/pip2.mol` is missing. The separate parent `parmsMacroRate.inp` fails at line 184 with either lookup. [The independent conversion](reports/9aaw/README.md) explains [#529](https://github.com/LifeWorks/GROOVE/issues/529) and [#530](https://github.com/LifeWorks/GROOVE/issues/530). Its converted release rates differ by more than 1% for one product. The serial executable checks this only when that product is present. Use the same template contents on restart. A schedule-only add file can be combined with the mapping.
 
 ### Selecting a complete template directory
 

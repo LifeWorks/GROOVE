@@ -6,6 +6,27 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[test]
+fn parent_pip2_uses_the_documented_template_and_retains_the_rate_diagnostic() {
+    let parent = Path::new("../sample_inputs/clathrin_pioneer");
+    let definition = |path: &str| {
+        fs::read_to_string(parent.join(path))
+            .unwrap()
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let pip2 = definition("pip2.mol");
+    assert_eq!(
+        pip2,
+        definition("p.mol").replacen("Name = p", "Name = pip2", 1)
+    );
+    assert_eq!(pip2, definition("macro/pip2.mol"));
+    Model::load(parent.join("parms.inp")).unwrap();
+    let err = Model::load(parent.join("parmsMacroRate.inp")).unwrap_err();
+    assert!(err.contains("reaction line 184: inconsistent release rates"));
+}
+
 fn reference(name: &str) {
     let dir = Temp::case(name);
     let model = Model::load(dir.input()).unwrap();
