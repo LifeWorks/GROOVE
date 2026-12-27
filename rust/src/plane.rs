@@ -1,6 +1,7 @@
 //! Radial diffusion outside a partially absorbing disk. Lengths in the
 //! linear system are scaled by sqrt(D dt), time by dt. The solver stores
 //! factored Green functions at each inverse Laplace quadrature node.
+use crate::numerics::{Integration, Numerics, Tolerance};
 use crate::{Encounter, Result};
 use std::{
     f64::consts::PI,
@@ -67,11 +68,11 @@ fn contour(i: usize) -> (Z, Z) {
 }
 
 impl Term {
-    fn new(s: Z, w: Z, a: f64, sink: f64, sub: usize) -> Self {
+    fn new(s: Z, w: Z, a: f64, sink: f64, sub: usize, extent: usize) -> Self {
         let h = 1. / (SCALE * sub as f64);
         // Reflecting outer boundary 13 diffusion lengths beyond the
         // encounter zone. The inner half-cell loses mass at rate k/D.
-        let n = 1000 * sub;
+        let n = extent * sub;
         let mut inverse = Vec::with_capacity(n + 1);
         let mut ratio = Vec::with_capacity(n + 1);
         let mut inward = 0.;
@@ -152,12 +153,12 @@ fn free(r: f64, x: f64) -> f64 {
 
 // Probability of a free displacement ending outside the excluded disk.
 // Eight-point Gauss-Legendre quadrature over intervals of length <= 2.
-fn normalizer(a: f64, r: f64) -> f64 {
+fn normalizer(a: f64, r: f64, width: f64, tail: f64) -> f64 {
     let mut value = 1.;
     let mut right = a;
-    let left = (a - 14.).max(0.);
+    let left = (a - tail.max(14.)).max(0.);
     while right > left {
-        let half = (right - left).min(2.) * 0.5;
+        let half = (right - left).min(width) * 0.5;
         let mid = right - half;
         for (node, weight) in [
             (0.1834346424956498, 0.362683783378362),
@@ -169,7 +170,11 @@ fn normalizer(a: f64, r: f64) -> f64 {
                 value -= 2. * PI * x * free(r, x) * weight * half;
             }
         }
-        right = if right - left <= 2. { left } else { right - 2. };
+        right = if right - left <= width {
+            left
+        } else {
+            right - width
+        };
     }
     value
 }
@@ -222,17 +227,46 @@ fn planar_cache_separates_mobilities_and_rates() {
     assert_eq!(cache.resolve(1., 2., || panic!("cache miss")), Ok(1));
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct Plane {
+    key: (f64, f64),
     pub radius: f64,
     scale: f64,
-    terms: Vec<Term>,
-    probabilities: Vec<f64>,
-    norm: Vec<f64>,
+    terms: std::sync::Arc<[Term]>,
+    probabilities: std::sync::Arc<[f64]>,
+    norm: std::sync::Arc<[f64]>,
 }
 
 impl Plane {
+    #[cfg(test)]
     pub fn new(radius: f64, d: f64, dt: f64, k: f64) -> Result<Self> {
+        Self::configured(radius, d, dt, k, &Integration::default())
+    }
+
+    // Only reuse tables from earlier declarations. A dynamic first-hit
+    // cache would make a resumed run depend on visit order and worker count.
+    pub fn reused(&self, n: &Numerics, radius: f64, d: f64, dt: f64, k: f64) -> Option<Self> {
+        if !n.enabled
+            || self.radius != radius
+            || !n.same_table(self.key, (d, k))
+            || (self.key.1 == 0.) != (k == 0.)
+            || !(d > 0. && k.is_finite())
+        {
+            return None;
+        }
+        let scale = (d * dt).sqrt();
+        if !(0.1..=10000.).contains(&(radius / scale)) {
+            return None;
+        }
+        // Keep the canonical key (no transitive drift), but measure cutoff
+        // and interpolation in the current pair's diffusion lengths.
+        Some(Self {
+            scale,
+            ..self.clone()
+        })
+    }
+
+    pub fn configured(radius: f64, d: f64, dt: f64, k: f64, policy: &Integration) -> Result<Self> {
         let scale = (d * dt).sqrt();
         let a = radius / scale;
         let sink = k / d;
@@ -246,33 +280,95 @@ impl Plane {
         {
             return Err("invalid or unresolved planar diffusion scales".into());
         }
-        let mut terms = Vec::with_capacity(2 * TERMS);
-        // Cancel the leading second-order finite-volume error.
-        for (sub, factor) in [(2, -1. / 3.), (4, 4. / 3.)] {
-            for i in 0..TERMS {
-                let (s, w) = contour(i);
-                terms.push(Term::new(s, w * factor, a, sink, sub));
-            }
-        }
-        let mut probabilities = Vec::new();
-        let mut norm = Vec::new();
+        let standard = Integration::default();
+        // At least the original domain. For tighter tails the free radial
+        // factor exp(-x^2/4) determines the extra distance beyond the grid.
+        let tail = (2. * (-policy.tail.ln()).max(0.).sqrt()).max(13.);
+        let extent = ((7. + tail) * SCALE).ceil() as usize;
+        let mut norm = Vec::with_capacity(LAST + 1);
         for i in 0..=LAST {
-            let p = terms.iter().map(|t| (t.flux * t.column[i]).0).sum::<f64>();
-            let n = normalizer(a, a + i as f64 / SCALE);
-            if !(-1e-9..=1. + 1e-9).contains(&p) || !(0.5 - 1e-10..=1. + 1e-10).contains(&n) {
-                return Err("invalid planar probability or normalization".into());
+            let r = a + i as f64 / SCALE;
+            let mut n = normalizer(a, r, 2., tail);
+            if policy.norm != standard.norm {
+                let mut converged = false;
+                for width in [1., 0.5, 0.25, 0.125] {
+                    let finer = normalizer(a, r, width, tail);
+                    converged = policy.norm.matches(n, finer);
+                    n = finer;
+                    if converged {
+                        break;
+                    }
+                }
+                if !converged {
+                    return Err("planar normalization did not meet the requested tolerance".into());
+                }
             }
-            probabilities.push(p.clamp(0., 1.));
+            if !(0.5 - 1e-10..=1. + 1e-10).contains(&n) {
+                return Err("invalid planar normalization".into());
+            }
             norm.push(n);
         }
-        Ok(Self {
+        let mut result = Self {
+            key: (d, k),
             radius,
             scale,
-            terms,
-            probabilities,
-            norm,
+            norm: norm.into(),
+            probabilities: Default::default(),
+            terms: Default::default(),
+        };
+        let solve = |result: &mut Self, refinement| -> Result<()> {
+            let mut terms = Vec::with_capacity(2 * TERMS);
+            // Cancel the leading second-order finite-volume error.
+            for (sub, factor) in [(2, -1. / 3.), (4, 4. / 3.)] {
+                for i in 0..TERMS {
+                    let (s, w) = contour(i);
+                    terms.push(Term::new(s, w * factor, a, sink, sub * refinement, extent));
+                }
+            }
+            let mut probabilities = Vec::with_capacity(LAST + 1);
+            for i in 0..=LAST {
+                let p = terms.iter().map(|t| (t.flux * t.column[i]).0).sum::<f64>();
+                if !(-1e-9..=1. + 1e-9).contains(&p) {
+                    return Err("invalid planar probability".into());
+                }
+                probabilities.push(p.clamp(0., 1.));
+            }
+            result.terms = terms.into();
+            result.probabilities = probabilities.into();
+            Ok(())
+        };
+        solve(&mut result, 1)?;
+        if policy.table != standard.table || policy.fallback != standard.fallback {
+            // Richardson extrapolation is fourth order. Check both capture
+            // and the symmetric Green matrix on their full tabulated grid.
+            let fallback = Tolerance {
+                abs: policy.fallback,
+                rel: policy.fallback,
+            };
+            for refinement in [2, 4, 8] {
+                let previous = result.clone();
+                solve(&mut result, refinement)?;
+                if result.converged(&previous, policy.table)
+                    || (refinement == 8 && result.converged(&previous, fallback))
+                {
+                    return Ok(result);
+                }
+            }
+            return Err(
+                "planar integration did not meet the requested or fallback tolerance".into(),
+            );
+        }
+        Ok(result)
+    }
+
+    fn converged(&self, previous: &Self, tolerance: Tolerance) -> bool {
+        let close = |x: f64, y: f64| (x - y).abs() / 15. <= tolerance.bound(x, y);
+        (0..=LAST).all(|i| {
+            close(self.probabilities[i], previous.probabilities[i])
+                && (i..=LAST).all(|j| close(self.density(i, j), previous.density(i, j)))
         })
     }
+
     fn density(&self, i: usize, j: usize) -> f64 {
         self.terms
             .iter()
@@ -410,6 +506,53 @@ impl Plane {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn numerical_table_reuse_preserves_current_scale_and_canonical_keys() {
+        let disk = Plane::new(2., 4., 0.1, 100.).unwrap();
+        let mut n = Numerics {
+            enabled: true,
+            ..Default::default()
+        };
+        let lookup = |n, d, k| disk.reused(n, 2., d, 0.1, k);
+        assert!(lookup(&n, 4.01, 100.).is_none());
+        assert!(lookup(&n, 4., 100.3).is_none());
+        n.rate.rel = 0.005;
+        n.diffusion.abs = 0.02;
+        let reused = lookup(&n, 4.015, 100.3).unwrap();
+        assert!(std::sync::Arc::ptr_eq(&disk.terms, &reused.terms));
+        assert_eq!(reused.cutoff(), 2. + 7. * (4.015_f64 * 0.1).sqrt());
+        assert!(reused.reused(&n, 2., 4.03, 0.1, 100.6).is_none());
+        assert!(disk.reused(&n, 1., 4., 0.1, 100.).is_none());
+        n.rate.abs = 500.;
+        assert!(lookup(&n, 4., 0.).is_none());
+    }
+
+    #[test]
+    fn numerical_integrator_refines_grid_without_relaxing_probability_checks() {
+        let mut policy = Integration::default();
+        policy.table.abs = 1e-8;
+        policy.table.rel = 1e-8;
+        policy.norm.abs = 1e-8;
+        policy.norm.rel = 1e-8;
+        policy.tail = 1e-24;
+        let disk = Plane::configured(2., 4., 0.1, 100., &policy).unwrap();
+        let expected = 0.59239687293;
+        println!(
+            "refined contact {:.14} normalization {:.14}",
+            disk.probabilities[0], disk.norm[0]
+        );
+        assert!((disk.probabilities[0] - expected).abs() < 1e-9);
+        policy.table = Tolerance {
+            abs: 1e-24,
+            rel: 1e-24,
+        };
+        assert!(Plane::configured(2., 4., 0.1, 100., &policy).is_ok());
+        policy.fallback = 1e-24;
+        assert!(Plane::configured(2., 4., 0.1, 100., &policy)
+            .unwrap_err()
+            .contains("fallback"));
+    }
+
     #[test]
     fn serial_integrals() {
         let rows = include_str!("../tests/fixtures/plane/grid.txt")

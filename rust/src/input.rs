@@ -23,6 +23,7 @@ pub(crate) struct Site {
 }
 #[derive(Debug, Clone)]
 pub(crate) struct Template {
+    pub numerics: crate::numerics::Numerics,
     pub name: String,
     pub copies: usize,
     pub groups: Vec<(usize, Vec<usize>)>,
@@ -525,6 +526,7 @@ impl Template {
         text: &str,
         assembly: bool,
         allow_implicit: bool,
+        numerics: crate::numerics::Numerics,
         boundary: Option<&mut crate::compartment::Boundary>,
     ) -> Result<Self> {
         let mut fields = Fields::new();
@@ -630,7 +632,8 @@ impl Template {
         let d = array(&take(&mut fields, "d")?)?;
         let dr = array(&take(&mut fields, "dr")?)?;
         // A centered template also participates in post-join center checks.
-        let check_overlap = (assembly || (sites.len() == 1 && sites[0].offset == [0.; 3]))
+        let check_overlap = (assembly
+            || (sites.len() == 1 && numerics.same_point(sites[0].offset, [0.; 3])))
             && output_flag(
                 "checkOverlap",
                 fields.remove("checkoverlap").as_deref().unwrap_or("false"),
@@ -775,6 +778,7 @@ impl Template {
             implicit,
             transitions,
             disabled_transition_size,
+            numerics,
             sites,
         })
     }
@@ -1645,8 +1649,16 @@ impl Model {
                 .ok_or_else(|| format!("missing template path for {name}"))?;
             let text = read(file)?;
             identify(&text);
-            let t = Template::parse(name, &count, &text, true, false, None)
-                .map_err(|e| format!("{}: {e}", file.display()))?;
+            let t = Template::parse(
+                name,
+                &count,
+                &text,
+                true,
+                false,
+                base.templates[0].numerics,
+                None,
+            )
+            .map_err(|e| format!("{}: {e}", file.display()))?;
             if t.copies == 0
                 || (parent.population.active() && t.sites.iter().any(|s| !s.states.is_empty()))
                 || (t.fiber && !has_tracks)
@@ -1866,8 +1878,16 @@ impl Model {
                 .ok_or_else(|| format!("missing template path for {name}"))?;
             let text = read(file)?;
             identify(&text);
-            let t = Template::parse(name, &count, &text, true, false, boundary.as_mut())
-                .map_err(|e| format!("{}: {e}", file.display()))?;
+            let t = Template::parse(
+                name,
+                &count,
+                &text,
+                true,
+                false,
+                base.templates[0].numerics,
+                boundary.as_mut(),
+            )
+            .map_err(|e| format!("{}: {e}", file.display()))?;
             if (boundary.is_none() && (t.copies == 0 || !(2..=64).contains(&t.sites.len())))
                 || t.fiber
                 || t.planar
@@ -2009,8 +2029,16 @@ impl Model {
                 .get(&name)
                 .ok_or_else(|| format!("missing template path for {name}"))?;
             let template = read(file)?;
-            let new = Template::parse(name, &count, &template, false, false, None)
-                .map_err(|e| format!("{}: {e}", file.display()))?;
+            let new = Template::parse(
+                name,
+                &count,
+                &template,
+                false,
+                false,
+                base.templates[0].numerics,
+                None,
+            )
+            .map_err(|e| format!("{}: {e}", file.display()))?;
             if new.copies == 0
                 || new.transitions.is_some()
                 || new.check_overlap
@@ -2137,6 +2165,7 @@ impl Model {
             bytes.extend_from_slice(b"\0nerdss-optimized-1.4");
         }
         let mut p = doc.parameters;
+        let numerics = crate::numerics::Numerics::parse(&mut p, optimized)?;
         let mut b = doc.boundaries;
         let n = interval(&take(&mut p, "nitr")?)?;
         let dt = finite(&take(&mut p, "timestep")?)?;
@@ -2286,6 +2315,7 @@ impl Model {
                 &raw,
                 geometry.is_some() || possible_plane || optimized,
                 allow_implicit && templates.is_empty(),
+                numerics,
                 boundary.as_mut(),
             )
             .map_err(|e| format!("{source}: {e}"))?;
@@ -2317,7 +2347,10 @@ impl Model {
         // points. A positive site offset still selects localization.
         let centered_points = !has_compartment
             && templates.iter().all(|t| {
-                !t.implicit && !t.fiber && t.sites.len() == 1 && t.sites[0].offset == [0.; 3]
+                !t.implicit
+                    && !t.fiber
+                    && t.sites.len() == 1
+                    && t.numerics.same_point(t.sites[0].offset, [0.; 3])
             });
         // An omitted overlap or displacement parameter still has its
         // NERDSS default. Determine the solver from the actual templates
@@ -2560,7 +2593,7 @@ impl Model {
                 .ok_or("planar population overflow")?;
             if templates
                 .iter()
-                .any(|t| t.sites.len() != 1 || t.sites[0].offset != [0.; 3])
+                .any(|t| t.sites.len() != 1 || !t.numerics.same_point(t.sites[0].offset, [0.; 3]))
                 || !rules.population_rows.is_empty()
                 || !rules.sources.is_empty()
                 || !rules.removal.is_empty()

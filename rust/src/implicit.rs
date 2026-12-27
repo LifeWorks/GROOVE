@@ -210,7 +210,11 @@ impl Surface {
         } else {
             base.reflection_offset()
         };
-        let rot = half * half * (1. - (4. * rod.dr[2] * dt).sqrt().cos()) / (3. * dt);
+        let rot = if rod.numerics.flat(rod.d[2], true, false) {
+            crate::assembly::rotational_diffusion(half, rod.dr[2], dt, true)
+        } else {
+            half * half * (1. - (4. * rod.dr[2] * dt).sqrt().cos()) / (3. * dt)
+        };
         // The candidate list is built with the rounded carrier complex.
         // The macroscopic conversion and reflection above use the template.
         let search = if rod.sites.len() == 2 {

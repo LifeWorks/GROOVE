@@ -61,6 +61,12 @@ case "$case" in
             free_switch_across_capture_radii reverted_switch_drops_trials contact_changes \
             crowded_contact_origins ordered_rate_restarts axial_rate_change
         ;;
+    numerics)
+        cargo test "${build[@]}" --lib -- --nocapture numerics:: angles:: plane:: reservoir:: numerical_
+        cargo test "${build[@]}" --test surface_add --test rate_restart -- \
+            planar_actions original_planar_join serial_sphere implicit_cluster_switch \
+            independently_attached_rods planar_recapture
+        ;;
     rotations)
         cargo test "${build[@]}" --lib -- --nocapture uniform_rotation optimized_loop \
             optimized_populated_ring loop_geometry_and_release_correction opening_a_ring

@@ -2,7 +2,7 @@
 //! For a short membrane leg the azimuth uses differences of absolute
 //! positions. Rounding the leg before the projection also changes the next
 //! encounter, even when the printed first pose is identical (#359).
-use super::{add, cross, keep_pole_angle, sub, AssociationAngles, Group, Result, Vec3, PI};
+use super::{add, cross, sub, AssociationAngles, Group, Result, Vec3, PI};
 
 use super::rod::{angle, apply, length, normalized, rotation, unit as normalize};
 
@@ -12,7 +12,12 @@ fn turn(origin: Vec3, axis: Vec3, theta: f64, rescale: bool) -> impl Fn(Vec3) ->
     move |point| add(apply(q, sub(point, origin)), origin)
 }
 
-fn omega(axis: Vec3, sites: [Vec3; 2], centers: [Vec3; 2]) -> Result<f64> {
+fn omega(
+    axis: Vec3,
+    sites: [Vec3; 2],
+    centers: [Vec3; 2],
+    settings: crate::numerics::Angles,
+) -> Result<f64> {
     let vertical = [0., 0., 1.];
     let theta = angle(axis, vertical);
     let project = |point| -> Result<Vec3> {
@@ -27,13 +32,7 @@ fn omega(axis: Vec3, sites: [Vec3; 2], centers: [Vec3; 2]) -> Result<f64> {
     a[2] = 0.;
     b[2] = 0.;
     let value = angle(a, b);
-    Ok(
-        if cross(a, b)[2] > 0. && value.abs() > 1e-11 && (PI - value.abs()) > 1e-11 {
-            -value
-        } else {
-            value
-        },
-    )
+    Ok(settings.signed(value, cross(a, b)[2] > 0.))
 }
 
 pub(super) fn applicable(groups: &[Group; 2]) -> bool {
@@ -88,7 +87,7 @@ pub(super) fn project(
         let leg = sub(origin, poses[i][0]);
         let current = angle(axis, leg);
         let target = angles.theta[order[i]].ok_or("missing conversion angle")?;
-        if (target - current).abs() < 1e-8 {
+        if (target - current).abs() < groups[0].settings.rotation {
             continue;
         }
         let rot = if current == 0. || current == PI {
@@ -115,9 +114,10 @@ pub(super) fn project(
     }
     let sites = [poses[0][site[0]], poses[1][site[1]]];
     let axis = normalize(sub(sites[0], sites[1]))?;
-    let current = omega(axis, sites, [poses[0][0], poses[1][0]])?;
+    let settings = groups[0].settings;
+    let current = omega(axis, sites, [poses[0][0], poses[1][0]], settings)?;
     let target = angles.omega.ok_or("missing conversion omega")?;
-    if !keep_pole_angle(target, current) {
+    if !settings.keep_pole(target, current) && (target - current).abs() >= settings.rotation {
         let rotate = turn(sites[1], axis, target - current, true);
         for p in &mut poses[0] {
             *p = rotate(*p);

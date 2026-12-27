@@ -12,6 +12,7 @@ use std::f64::consts::PI;
 
 #[derive(Debug)]
 pub(crate) struct Reservoir {
+    numerics: crate::numerics::Numerics,
     area: f64,
     floor: f64,
     dt: f64,
@@ -101,8 +102,17 @@ impl Reservoir {
             let rate = p.base_rate();
             let d = t[kind].d[0] + 2. * t[0].d[0] / 3.;
             let base = SurfaceKernel3D::new(d, dt, p.radius, rate)?;
-            let rotation = rotational_diffusion(leg, t[kind].dr[2], dt, false)
-                + rotational_diffusion(t[0].sites[0].offset[2], t[0].dr[2], dt, true);
+            let rotation = rotational_diffusion(
+                leg,
+                t[kind].dr[2],
+                dt,
+                t[kind].numerics.flat(t[kind].d[2], true, false),
+            ) + rotational_diffusion(
+                t[0].sites[0].offset[2],
+                t[0].dr[2],
+                dt,
+                t[0].numerics.flat(t[0].d[2], true, true),
+            );
             let kernel = SurfaceKernel3D::new(d + rotation, dt, p.radius, rate)?;
             let shift = base.reflection_offset();
             if t[kind].sites.len() > 2 {
@@ -161,6 +171,7 @@ impl Reservoir {
             })
         };
         Ok(Self {
+            numerics: t[0].numerics,
             side_anchor,
             symmetric_dimer: !spherical
                 && !side_anchor
@@ -293,7 +304,14 @@ impl Contact {
         // Only capture uses this table. The reverse transition may have
         // different mobility when the dimer can rotate in the plane.
         let maximum = self.disk.resolve(d, k, || {
-            crate::plane::Plane::new(self.radius, d, plane.dt, k).map(|p| p.capture_area())
+            crate::plane::Plane::configured(
+                self.radius,
+                d,
+                plane.dt,
+                k,
+                &plane.numerics.integration,
+            )
+            .map(|p| p.capture_area())
         })?;
         let probability = free as f64 / plane.area * capture.min(maximum);
         if !(0.0..=1.).contains(&probability) {
@@ -715,9 +733,17 @@ impl Simulation<'_> {
         let d = self.reservoir_diffusion(&group, n);
         let body = self.component_body(&group)?;
         let anchor = std::array::from_fn(|k| p.center[k] + leg[k]);
-        let rotation =
-            rotational_diffusion(distance(body.center, anchor), body.dr[2], plane.dt, n > 0)
-                + rotational_diffusion(lipid.sites[0].offset[2], lipid.dr[2], plane.dt, true);
+        let rotation = rotational_diffusion(
+            distance(body.center, anchor),
+            body.dr[2],
+            plane.dt,
+            n > 0 || plane.numerics.flat(body.d[2], true, false),
+        ) + rotational_diffusion(
+            lipid.sites[0].offset[2],
+            lipid.dr[2],
+            plane.dt,
+            n > 0 || plane.numerics.flat(lipid.d[2], true, true),
+        );
         // The serial search uses the carrier complex after its mobility
         // was rounded. Reflection and release use the template values.
         let serial = self.model.serial_neighbors && self.model.rod_assembly();

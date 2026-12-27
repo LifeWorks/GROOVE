@@ -325,7 +325,11 @@ impl Product {
             && templates[0].implicit
             && templates[0].sites[0].offset[0] > 0.
             && templates[1].sites.len() >= 3;
-        let at_center = (0..2).any(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
+        let at_center = (0..2).any(|i| {
+            templates[kinds[i]]
+                .numerics
+                .same_point(templates[kinds[i]].sites[sites[i]].offset, [0.; 3])
+        });
         let mut fields = row.fields;
         let exclude_bound = fields
             .remove("excludevolumebound")
@@ -367,7 +371,11 @@ impl Product {
         if at_center {
             let two_centers = inactive_plane
                 && kinds == [1, 2]
-                && (0..2).all(|i| templates[kinds[i]].sites[sites[i]].offset == [0.; 3]);
+                && (0..2).all(|i| {
+                    templates[kinds[i]]
+                        .numerics
+                        .same_point(templates[kinds[i]].sites[sites[i]].offset, [0.; 3])
+                });
             if !(symmetric || two_centers)
                 || nonnegative(
                     fields

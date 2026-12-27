@@ -25,6 +25,7 @@ mod input;
 mod legacy;
 pub mod legacy_wire;
 mod math;
+mod numerics;
 mod output;
 mod pair;
 mod placement;

@@ -75,6 +75,7 @@ pub(crate) struct SiteState {
 #[derive(Clone, Copy)]
 struct Mobility {
     planar: bool,
+    flat_rotation: bool,
     center: Vec3,
     d: f64,
     dr: f64,
@@ -96,7 +97,7 @@ impl Mobility {
         }
     }
     fn diffuse(self, r: f64, dt: f64) -> f64 {
-        self.d + rotational_diffusion(r, self.dr, dt, self.planar)
+        self.d + rotational_diffusion(r, self.dr, dt, self.flat_rotation)
     }
 }
 
@@ -157,6 +158,11 @@ impl Simulation<'_> {
         let planar = n > 0;
         Ok(Mobility {
             planar,
+            flat_rotation: self.model.templates[0].numerics.flat(
+                if planar { 0. } else { body.d[2] },
+                false,
+                planar,
+            ),
             center: body.center,
             d: if planar && self.model.reservoir().is_some() {
                 self.reservoir_diffusion(indices, n)
@@ -198,11 +204,12 @@ impl Simulation<'_> {
                     return Err("invalid planar encounter mobility".into());
                 }
                 let table = product.planar.resolve(d, on, || {
-                    crate::plane::Plane::new(
+                    crate::plane::Plane::configured(
                         product.radius,
                         d,
                         self.model.dt,
                         on / product.surface_length,
+                        &self.model.templates[0].numerics.integration,
                     )
                     .map(Into::into)
                 })?;
@@ -243,7 +250,7 @@ impl Simulation<'_> {
                     distance(t.sites[e.site].offset, [0.; 3]),
                     t.dr[2],
                     self.model.dt,
-                    false,
+                    t.numerics.flat(t.d[2], false, false),
                 )
         });
         Some(old[0] + old[1])
@@ -797,6 +804,7 @@ impl Simulation<'_> {
                     let t = &self.model.templates[kind];
                     let single = Mobility {
                         planar: false,
+                        flat_rotation: t.numerics.flat(t.d[2], false, false),
                         center: [0.; 3],
                         d: t.d[0],
                         dr: t.dr[0],

@@ -343,7 +343,7 @@ impl Rules {
             if right.contains('+') && !left.contains(['<', '!', '.', '+']) {
                 if templates.iter().any(|t| {
                     t.sites.len() != 1
-                        || t.sites[0].offset != [0.; 3]
+                        || !t.numerics.same_point(t.sites[0].offset, [0.; 3])
                         || t.planar
                         || t.fiber
                         || t.implicit
@@ -807,8 +807,8 @@ impl PairRules {
         check_labels(rows.iter().chain(&others))?;
         if templates.iter().any(|t| {
             t.sites.len() != 1
-                || t.sites[0].offset[1..] != [0.; 2]
-                || (!t.fiber && t.sites[0].offset[0] != 0.)
+                || (t.fiber && t.sites[0].offset[1..] != [0.; 2])
+                || (!t.fiber && !t.numerics.same_point(t.sites[0].offset, [0.; 3]))
                 || t.d[0] <= 0.
                 || (!t.planar && !t.fiber && t.d != [t.d[0]; 3])
                 || t.dr != [t.dr[0]; 3]
@@ -895,8 +895,9 @@ impl PairRules {
                     Ok::<_, String>(change.clone())
                 })
                 .transpose()?;
-            let mut rule = PairRule::compile(row, change, templates, dt, reverse_switch)
-                .map_err(|e| format!("reaction line {line}: {e}"))?;
+            let mut rule =
+                PairRule::compile(row, change, templates, dt, reverse_switch, &rules.entries)
+                    .map_err(|e| format!("reaction line {line}: {e}"))?;
             if rule.state_product.is_none() {
                 rules.dimer_classes[rule.dimer_class(templates)] = true;
             }
@@ -1051,6 +1052,7 @@ impl PairRule {
         templates: &[Template],
         dt: f64,
         reverse_switch: bool,
+        previous: &[Self],
     ) -> Result<Self> {
         let invalid = || format!("unsupported reaction {}", row.expression);
         let (left, product) = row
@@ -1220,9 +1222,17 @@ impl PairRule {
             }
             conversion_length = surface_length(&mut fields, sigma)?;
             let d = crate::plane::quantize(diffusion);
-            crate::pair::Kernel::Surface(
-                crate::plane::Plane::new(sigma, d, dt, rate / conversion_length)?.into(),
-            )
+            let k = rate / conversion_length;
+            let settings = &first.numerics;
+            let prior = previous.iter().find_map(|rule| match &rule.kernel {
+                crate::pair::Kernel::Surface(table) => table.reused(settings, sigma, d, dt, k),
+                _ => None,
+            });
+            let plane = match prior {
+                Some(p) => p,
+                None => crate::plane::Plane::configured(sigma, d, dt, k, &settings.integration)?,
+            };
+            crate::pair::Kernel::Surface(plane.into())
         } else {
             crate::pair::Kernel::Bulk(crate::PairKernel3D::new(diffusion, dt, sigma, rate)?)
         };

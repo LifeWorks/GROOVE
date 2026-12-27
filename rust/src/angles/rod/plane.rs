@@ -115,7 +115,13 @@ pub(crate) fn attach(
     let step = sep.map(|v| -(n - radius - shift) / n * v);
     let mut g = [a.shift(step), b];
     let d = super::rotation_weights(rod, surface);
-    orient(&mut g, [x, y], d, Some(b.leg()))?;
+    orient(
+        &mut g,
+        [x, y],
+        d,
+        Some(b.leg()),
+        model.templates[0].numerics.angles,
+    )?;
     let mut change = sub(center(a, b), center(g[0], g[1]));
     let h = g[1].center[2];
     change[2] = if (floor..=floor + 0.01).contains(&h) {

@@ -107,12 +107,6 @@ pub(crate) fn validate_pose(t: &crate::input::Template, offsets: &[Vec3]) -> Res
     }
     Ok(())
 }
-// Serial theta_rotation and omega_rotation keep an already close angle at 0 or pi.
-// Checkpoint validation must admit exactly the same near-pole branch.
-fn keep_pole_angle(target: f64, current: f64) -> bool {
-    (target.abs() < 1e-4 || (target - PI).abs() < 1e-4) && (target - current).abs() < 1e-4
-}
-
 // A multi-anchor body can bind through different legs at either end.
 // Its slanted capture sites do not measure the roll around this bond.
 pub(crate) fn validate_surface_dimer(
@@ -137,7 +131,9 @@ pub(crate) fn validate_surface_dimer(
         let y = world_normal(&base, &b.offsets, angles.normals[1])?;
         let current = signed(axis.map(|v| -v), x, y)?;
         let delta = current - omega;
-        if !keep_pole_angle(omega, current) && delta.sin().atan2(delta.cos()).abs() > 1e-7 {
+        if !template.numerics.angles.keep_pole(omega, current)
+            && delta.sin().atan2(delta.cos()).abs() > 1e-7
+        {
             return Err(invalid.into());
         }
     }
@@ -247,6 +243,7 @@ fn signed(axis: Vec3, a: Vec3, b: Vec3) -> Result<f64> {
 }
 
 struct Group {
+    settings: crate::numerics::Angles,
     absolute_turn: bool,
     serial_projection: bool,
     members: Vec<(usize, Particle)>,
@@ -427,10 +424,11 @@ fn turn_pair(
     origin: Vec3,
     axis: Vec3,
     change: f64,
+    tolerance: f64,
 ) -> Result<()> {
     // A signed dihedral can cross the -pi/pi cut on release. Splitting
     // an unnecessary full turn between bodies would rotate both of them.
-    if change.abs() < 1e-8 || (change.abs() - std::f64::consts::TAU).abs() < 1e-8 {
+    if change.abs() < tolerance || (change.abs() - std::f64::consts::TAU).abs() < tolerance {
         return Ok(());
     }
     let axis = unit(axis)?;
@@ -459,7 +457,9 @@ impl AssociationAngles {
         self.check()?;
         for i in 0..2 {
             let base: Vec<_> = templates[i].sites.iter().map(|s| s.offset).collect();
-            if self.phi[i].is_some() || (self.omega.is_some() && self.uses_normals()) {
+            if self.phi[i].is_some()
+                || (self.omega.is_some() && self.uses_normals(templates[i].numerics.angles))
+            {
                 if local && self.phi[i].is_none() && linear_x(templates[i]) {
                     // A line fixes a direction but has no observable roll.
                     unit(self.normals[i])?;
@@ -476,9 +476,12 @@ impl AssociationAngles {
         }
         Ok(())
     }
-    fn uses_normals(&self) -> bool {
+    fn uses_normals(&self, policy: crate::numerics::Angles) -> bool {
         // calculate_omega uses the serial areSameAngle tolerance.
-        self.theta.iter().flatten().any(|&v| (v - PI).abs() < 1e-4)
+        self.theta
+            .iter()
+            .flatten()
+            .any(|&v| policy.same.matches(v, PI))
     }
     fn check(&self) -> Result<()> {
         if self.theta.iter().flatten().any(|v| !(0. ..=PI).contains(v))
@@ -494,15 +497,20 @@ impl AssociationAngles {
         Ok(())
     }
     fn omega_now(&self, g: &[Group; 2]) -> Result<f64> {
+        let policy = g[0].settings;
+        let twist = |axis, a, b| {
+            let angle = signed(axis, a, b)?;
+            Ok(policy.signed(angle.abs(), angle < 0.))
+        };
         let [a, b] = g.each_ref().map(|p| {
-            if self.uses_normals() {
+            if self.uses_normals(policy) {
                 p.normal
             } else {
                 p.leg()
             }
         });
         let axis = sub(g[0].anchor(), g[1].anchor());
-        if g[0].serial_projection && !self.uses_normals() {
+        if g[0].serial_projection && !self.uses_normals(policy) {
             // calculate_omega first aligns sigma with z, rotates absolute
             // site and COM coordinates about site 0, then subtracts them.
             // On a 0.0001 nm membrane leg, the subtraction changes the
@@ -517,19 +525,20 @@ impl AssociationAngles {
                 let [a, b] = g
                     .each_ref()
                     .map(|body| sub(turn(body.anchor()), turn(body.members[0].1.center)));
-                return signed([0., 0., 1.], a, b);
+                return twist([0., 0., 1.], a, b);
             }
         }
-        signed(axis, a, b)
+        twist(axis, a, b)
     }
     fn orient(&self, g: &mut [Group; 2], mut observe: impl FnMut(&[Group; 2])) -> Result<()> {
         self.check()?;
+        let policy = g[0].settings;
         let matches = |actual: f64, target: f64| {
             let delta = actual - target;
             delta.sin().atan2(delta.cos()).abs() <= 2e-8
         };
         let same_pole = |actual: f64, target: f64| {
-            (target.abs() - PI).abs() < 1e-4 && (actual.abs() - target.abs()).abs() < 1e-4
+            policy.same.matches(target.abs(), PI) && policy.same.matches(actual.abs(), target.abs())
         };
         observe(g);
         let mut effective_theta = self.theta;
@@ -551,12 +560,13 @@ impl AssociationAngles {
                         },
                     );
                 }
-                if keep_pole_angle(*target, current) {
+                if policy.keep_pole(*target, current) || (*target - current).abs() < policy.rotation
+                {
                     // Subsequent turns must preserve the angle we actually
                     // retained, even when the requested value was exactly pi.
                     effective_theta[i] = Some(current);
                 } else {
-                    turn_pair(g, i, origin, rot, target - current)?;
+                    turn_pair(g, i, origin, rot, target - current, policy.rotation)?;
                 }
             }
             observe(g);
@@ -569,7 +579,7 @@ impl AssociationAngles {
             // A normal parallel to the axis has no projected direction.
             // Serial omega_rotation restores its first attempt and applies
             // the opposite split after the angle calculation returns zero.
-            pole = self.uses_normals()
+            pole = self.uses_normals(policy)
                 && (0..2).any(|i| {
                     self.theta[i] == Some(PI)
                         && distance(cross(direction, g[i].normal), [0.; 3]) < 1e-8
@@ -580,14 +590,14 @@ impl AssociationAngles {
                 let current = self.omega_now(g)?;
                 // omega_rotation uses areSameAngle at 0 and pi. Preserve
                 // the actual intermediate angle through both phi turns.
-                if keep_pole_angle(target, current) {
+                if policy.keep_pole(target, current) || (target - current).abs() < policy.rotation {
                     effective_omega = Some(current);
                     0.
                 } else {
                     target - current
                 }
             };
-            turn_pair(g, 0, g[1].anchor(), axis, change)?;
+            turn_pair(g, 0, g[1].anchor(), axis, change, policy.rotation)?;
             if !pole && !matches(self.omega_now(g)?, effective_omega.unwrap()) {
                 return Err("inconsistent intermediate omega".into());
             }
@@ -599,7 +609,7 @@ impl AssociationAngles {
                 let axis = g[i].leg();
                 let current = signed(axis, sub(origin, g[1 - i].anchor()), g[i].normal)?;
                 if !same_pole(current, *target) {
-                    turn_pair(g, i, origin, axis, current - target)?;
+                    turn_pair(g, i, origin, axis, current - target, 1e-8)?;
                 }
             }
             observe(g);
@@ -627,7 +637,8 @@ impl AssociationAngles {
             // In the serial near-pole branch omega aligns the two normals
             // before the final axial phi turn changes their projection.
             let staged = self.theta.iter().zip(self.phi).any(|(t, p)| {
-                p.is_some() && t.is_some_and(|v| (1e-10..1e-4).contains(&(v - PI).abs()))
+                p.is_some()
+                    && t.is_some_and(|v| (v - PI).abs() >= 1e-10 && policy.same.matches(v, PI))
             });
             if !staged && !pole && !matches(self.omega_now(g)?, t) {
                 return Err("inconsistent omega constraint".into());
@@ -672,6 +683,7 @@ pub(crate) fn capture_spherical_group(
     let mut groups = [donor, lipid].map(|body| {
         let t = &templates[body.kind];
         Group {
+            settings: t.numerics.spatial_angles(),
             absolute_turn: false,
             serial_projection: false,
             site: if body.kind == 0 { 0 } else { sphere.site },
@@ -806,6 +818,7 @@ impl Simulation<'_> {
             Group {
                 absolute_turn: false,
                 serial_projection: false,
+                settings: t[0].numerics.spatial_angles(),
                 members: vec![(0, virtual_partner)],
                 site: 0,
                 normal: [0.; 3],
@@ -977,6 +990,7 @@ impl Simulation<'_> {
             }
         }
         Ok(Group {
+            settings: self.model.templates[0].numerics.spatial_angles(),
             absolute_turn: false,
             serial_projection: self.model.serial_neighbors && self.model.explicit_network(),
             members,
@@ -1024,8 +1038,9 @@ impl Simulation<'_> {
             return Err("association rotation needs separate components".into());
         }
         let stage = |i: usize| {
-            let needed =
-                angles.phi[i].is_some() || (angles.omega.is_some() && angles.uses_normals());
+            let needed = angles.phi[i].is_some()
+                || (angles.omega.is_some()
+                    && angles.uses_normals(self.model.templates[0].numerics.angles));
             self.stage_group(ends[i], needed.then_some(angles.normals[i]))
         };
         let mut groups = [stage(0)?, stage(1)?];
@@ -1421,6 +1436,7 @@ mod tests {
             Group {
                 absolute_turn: false,
                 serial_projection: false,
+                settings: Default::default(),
                 members: vec![(i, p)],
                 site: 0,
                 normal: [0., 0., 1.],
@@ -1446,6 +1462,27 @@ mod tests {
         };
         (groups, angles)
     }
+    #[test]
+    fn numerical_rotation_cutoff_keeps_or_turns_the_same_pose() {
+        let run = |threshold| {
+            let (mut groups, _) = setup(0);
+            groups[0].settings.rotation = threshold;
+            let leg = groups[0].leg();
+            let axis = unit(sub(groups[0].anchor(), groups[1].anchor())).unwrap();
+            let current = dot(axis, unit(leg).unwrap()).acos();
+            let target = current + 1e-5;
+            let request = AssociationAngles {
+                theta: [Some(target), None],
+                ..Default::default()
+            };
+            request.orient(&mut groups, |_| {}).unwrap();
+            let result = unit(sub(groups[0].anchor(), groups[1].anchor())).unwrap();
+            dot(result, unit(groups[0].leg()).unwrap()).acos() - current
+        };
+        assert_eq!(run(1e-4), 0.);
+        assert!((run(1e-8) - 1e-5).abs() < 1e-12);
+    }
+
     #[test]
     fn short_partner_leg_resolves_the_sign_of_a_small_turn() {
         let pivot = [0., 0., 342.0001];

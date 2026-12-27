@@ -264,7 +264,7 @@ fn pair(g: &mut [Pose; 2], i: usize, origin: Vec3, axis: Vec3, delta: f64, d: [f
 }
 
 // Measure the signed twist after aligning the separation with +z.
-fn omega(g: &[Pose; 2], axis: Vec3) -> Result<f64> {
+fn omega(g: &[Pose; 2], axis: Vec3, settings: crate::numerics::Angles) -> Result<f64> {
     let z = [0., 0., 1.];
     let a = angle(axis, z);
     let origin = g[0].site;
@@ -277,20 +277,22 @@ fn omega(g: &[Pose; 2], axis: Vec3) -> Result<f64> {
     let flat = |[x, y, _]: Vec3| [x, y, 0.];
     let (a, b) = (flat(a), flat(b));
     let t = angle(a, b);
-    Ok(if cross(a, b)[2] > 0. && t > 1e-11 && PI - t > 1e-11 {
-        -t
-    } else {
-        t
-    })
+    Ok(settings.signed(t, cross(a, b)[2] > 0.))
 }
 
-fn orient(g: &mut [Pose; 2], theta: [f64; 2], d: [f64; 2], normal: Option<Vec3>) -> Result<()> {
+fn orient(
+    g: &mut [Pose; 2],
+    theta: [f64; 2],
+    d: [f64; 2],
+    normal: Option<Vec3>,
+    settings: crate::numerics::Angles,
+) -> Result<()> {
     for i in 0..2 {
         let origin = g[i].site;
         let sep = sub(origin, g[1 - i].site);
         let v = g[i].leg();
         let change = theta[i] - angle(sep, v);
-        if change.abs() >= 1e-8 {
+        if change.abs() >= settings.rotation {
             let axis = unit(cross(sep, v)).or_else(|_| {
                 let fallback = if unit(v)?[0].abs() < 0.9 {
                     [1., 0., 0.]
@@ -303,11 +305,11 @@ fn orient(g: &mut [Pose; 2], theta: [f64; 2], d: [f64; 2], normal: Option<Vec3>)
         }
     }
     let axis = unit(sub(g[0].site, g[1].site))?;
-    let curr = omega(g, axis)?;
+    let curr = omega(g, axis, settings)?;
     if !curr.is_finite() {
         return Err("undefined rod twist".into());
     }
-    if (PI - curr).abs() >= 1e-4 {
+    if !settings.keep_pole(PI, curr) && (PI - curr).abs() >= settings.rotation {
         pair(g, 0, g[1].site, axis, PI - curr, d);
     }
 
@@ -370,7 +372,7 @@ pub(crate) fn attach(
     let [Some(x), Some(y)] = s.staged.ok_or("missing rod angles")?.theta else {
         return Err("missing bend angles".into());
     };
-    orient(&mut g, [x, y], d, None)?;
+    orient(&mut g, [x, y], d, None, t[0].numerics.angles)?;
     let n = length(g[0].site);
     let mut posed = g[0].shift(g[0].site.map(|x| (s.radius - n) / n * x));
     // The temporary reflection has a displacement threshold. The span
