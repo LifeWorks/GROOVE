@@ -1,0 +1,52 @@
+#!/bin/bash
+#PBS -N gr-upstream
+#PBS -l select=1:ncpus=16:mem=28gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Build one pinned upstream reference. Never overlay the maintained checkout.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{peer,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'exit 143' TERM
+export LC_ALL=C TMPDIR="$run/tmp" OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$OPAL_PREFIX/bin:$PATH" LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+rev=${REVISION:?}
+up=${UPSTREAM:?}
+[[ $rev =~ ^[a-f0-9]{40}$ && $up =~ ^[a-f0-9]{40}$ ]]
+git show "$rev:rust/pbs/upstream_reference.pbs" >"$run/driver.pbs"
+cmp "$run/driver.pbs" rust/pbs/upstream_reference.pbs
+git archive "$up" EXEs src include third_party Makefile LICENSE \
+    benchmarks/nerdss_optimized/regression/restart_format/restart_convert.cpp | tar -xf - -C "$run/peer"
+hostname
+echo "Driver $rev"
+echo "Reference $up $MODE"
+printf '%s\n' "$up" > "$run/upstream.txt"
+cd "$run/peer"
+g++ -dumpfullversion
+gsl-config --version
+mpicxx --showme:version
+find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/source.sha256"
+case $MODE in
+    serial) goals=(serial); outputs=(bin/nerdss bin/restart_convert) ;;
+    legacy) goals=(serial legacy); outputs=(bin/nerdss_legacy) ;;
+    mpi) goals=(mpi); outputs=(bin/nerdss_mpi) ;;
+    *) exit 2 ;;
+esac
+make -j16 "${goals[@]}" CFLAGS="-O3 -ffp-contract=off" >"$run/build.log" 2>&1 || {
+    tail -n 40 "$run/build.log"
+    exit 1
+}
+if [[ $MODE == serial ]]; then
+    g++ -O3 -ffp-contract=off -std=c++0x $(gsl-config --cflags) -Iinclude \
+      -o bin/restart_convert benchmarks/nerdss_optimized/regression/restart_format/restart_convert.cpp \
+      obj/serial/*/*.o $(gsl-config --libs)
+fi
+sha256sum --strict --quiet --check "$run/source.sha256"
+sha256sum "${outputs[@]}" | tee "$run/binaries.sha256"
+wc -l "$run/source.sha256"
+sha256sum "$run/source.sha256"
