@@ -44,6 +44,10 @@ fi
 cd "$run/source"
 cargo fmt --all --check
 build=(--locked --offline)
+if [[ $case == quadrature ]]; then
+    cargo test "${build[@]}" --lib -- --ignored --nocapture high_rate_anchor_flux_against_refined_quadrature
+    exit 0
+fi
 if [[ $case == chemistry ]]; then
     cargo build "${build[@]}" --release --bin nerdss-rs
     python3 -B -u rust/tools/upstream_cases/chemistry.py
