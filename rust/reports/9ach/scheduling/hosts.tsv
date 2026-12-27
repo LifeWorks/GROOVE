@@ -4,3 +4,7 @@ job	test	queue	host	idle_cpus	selection
 375883	grid_profile	craven	n045	128	select=1:ncpus=4:mem=8gb
 375884	repaired_checks	capybara	n049	128	select=1:ncpus=4:mem=10gb
 375885	role_profile	craven	n045	128	select=1:ncpus=4:mem=8gb
+375887	gap_profile	capybara	n049	128	select=1:ncpus=4:mem=8gb
+375888	gap_checks	craven	n045	128	select=1:ncpus=4:mem=10gb
+375889	cpu_compare	capybara	n049	128	select=1:ncpus=6:mem=14gb
+375890	parallel_checks	maggard	n100	192	select=1:ncpus=2:mpiprocs=2:mem=5gb

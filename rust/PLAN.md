@@ -1,5 +1,15 @@
 # Rust migration plan
 
+## Bounded CPU comparison and optional backends
+
+The [fixed CPU comparison](reports/9ach/README.md) at `21ac3f8e` is complete.
+The [sample inventory checks](reports/9ach/template.md) preserve the original
+missing-template cases. The next stage is the standalone [rsmpi crate](rsmpi/Cargo.toml)
+for #98. Retain the Open MPI 4 entry points. Use the existing migration,
+conflict, checkpoint and profile workloads for the transport comparison.
+For #102, keep the four workload profiles as G0 and compare the conservative
+batch prototype with serial and Rayon before considering any later work.
+
 ## Rust distribution after archiving the engine
 
 The [standalone checkout](reports/9ace/README.md) and [distribution packages](reports/9acf/README.md)

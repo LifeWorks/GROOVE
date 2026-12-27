@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+375891	ompi_build	capybara	rust/pbs/rsmpi_build.pbs	REVISION=69278ae4074922c6aa8855b70f9693c673ff3c79,BACKEND=ompi
+375892	mpich_build	craven	rust/pbs/rsmpi_build.pbs	REVISION=69278ae4074922c6aa8855b70f9693c673ff3c79,BACKEND=mpich
+375894	ompi_rebuild	capybara	rust/pbs/rsmpi_build.pbs	REVISION=5cd8284882ccfee85743b65aab1696c3f76d11c6,BACKEND=ompi
+375895	mpich_rebuild	craven	rust/pbs/rsmpi_build.pbs	REVISION=5cd8284882ccfee85743b65aab1696c3f76d11c6,BACKEND=mpich

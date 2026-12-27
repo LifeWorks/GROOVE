@@ -1,0 +1,42 @@
+Solver 07bd936814bead18feddf91b3317a9b710e25fff, driver 07bd936814bead18feddf91b3317a9b710e25fff
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375883.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 29.37s
+8e72d123e682c5cb4c2b0572da5c5bd6e2f270a1cf58fbb6b26273ee6d9484e7  out-free/restart.rsdat
+076724eee029465e0f54681020cc5f1bbd3f4ec285540eda62299c648ad0136c  out-pair/restart.rsdat
+cb60de7493dac8735c4e2022dd1d82056e5a31d945cc3106ac193b9f606d393e  out-rigid/restart.rsdat
+8d98a6a9b8e8a3518006bddb9c5d6a388c88a1a12408e8e9dd00457cf0df2fc6  out-surface/restart.rsdat
+case	cpu	phase	calls	nanoseconds	fraction_of_step
+free	0	step	9999	201651676	1.000000
+free	0	process	1	665909827	-
+pair	0	pair	1999	2158182082	0.992657
+pair	0	pair.candidates	1999	435074838	0.200113
+pair	0	pair.components	1999	166251170	0.076467
+pair	0	pair.finish	1999	146168578	0.067230
+pair	0	pair.selection_motion	1999	757050437	0.348206
+pair	0	pair.stage	1999	286173638	0.131626
+pair	0	pair.sweep	1999	360052538	0.165606
+pair	0	pair_candidates	1999	434925121	0.200044
+pair	0	pair_conflicts	1999	342179390	0.157386
+pair	0	pair_search	3998	764081624	0.351440
+pair	0	step	1999	2174147184	1.000000
+pair	0	process	1	2267377443	-
+rigid	0	assembly	999	5068346586	0.999974
+rigid	0	assembly.candidates	999	2186153652	0.431323
+rigid	0	assembly.history_commit	999	35448936	0.006994
+rigid	0	assembly.probabilities	999	2283294295	0.450489
+rigid	0	assembly.selection_motion	999	393085136	0.077555
+rigid	0	assembly.stage	999	65971183	0.013016
+rigid	0	assembly.sweep	999	89927973	0.017743
+rigid	0	assembly_candidates	999	2186079693	0.431309
+rigid	0	assembly_resolve	999	64606128	0.012747
+rigid	0	assembly_search	2067	1542093454	0.304252
+rigid	0	step	999	5068478315	1.000000
+rigid	0	process	1	5120909989	-
+surface	0	implicit	1999	147833107	0.817530
+surface	0	implicit.capture_motion	1999	146639653	0.810930
+surface	0	implicit.release	1999	950839	0.005258
+surface	0	step	1999	180828967	1.000000
+surface	0	process	1	215771712	-
+exit=0

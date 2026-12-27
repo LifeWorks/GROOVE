@@ -4,3 +4,7 @@ job	test	queue	script	variables
 375883	grid_profile	craven	rust/pbs/cpu_stages.pbs	REVISION=07bd936814bead18feddf91b3317a9b710e25fff
 375884	repaired_checks	capybara	rust/pbs/serial_ci.pbs	REVISION=0ea5f2681a63e961d56a6bf6819f0e7b2ce4a9a2
 375885	role_profile	craven	rust/pbs/cpu_stages.pbs	REVISION=efbfcb5718043c1d5ac4b23100e83682e8be251d
+375887	gap_profile	capybara	rust/pbs/cpu_stages.pbs	REVISION=21ac3f8e681b2d2b976f1fed87c4f294b57a3277
+375888	gap_checks	craven	rust/pbs/serial_ci.pbs	REVISION=21ac3f8e681b2d2b976f1fed87c4f294b57a3277
+375889	cpu_compare	capybara	rust/pbs/cpu_compare.pbs	REVISION=21ac3f8e681b2d2b976f1fed87c4f294b57a3277,DRIVER=75cf6f7bbd5f8f2f4e076513b2398b1bb02c156d
+375890	parallel_checks	maggard	rust/pbs/thread_package.pbs	REVISION=21ac3f8e681b2d2b976f1fed87c4f294b57a3277

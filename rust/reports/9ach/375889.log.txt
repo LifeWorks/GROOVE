@@ -1,0 +1,58 @@
+Testing 21ac3f8e681b2d2b976f1fed87c4f294b57a3277
+Driver 75cf6f7bbd5f8f2f4e076513b2398b1bb02c156d
+C++ 8159fc90acb159941f596a2b47c04492925f24e6
+Baseline 1aae781f413aaafd7df0f3ccb1444148783f07bb
+n049
+C++ flags -O3 -std=c++0x
+Rust --release opt-level=3
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375889.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 28.59s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375889.bcm11/before/rust)
+    Finished `release` profile [optimized] target(s) in 29.15s
+free 0 cpp 715391184
+free 0 rust 264621449
+free 0 before 264597552
+free 1 cpp 716401511
+free 1 rust 264577470
+free 1 before 264583261
+free 2 rust 264645350
+free 2 before 264587519
+free 2 cpp 765224515
+free 3 before 264633840
+free 3 cpp 715112608
+free 3 rust 264569880
+pair 0 cpp 2568605825
+pair 0 rust 2270850254
+pair 0 before 2871296453
+pair 1 cpp 2567918541
+pair 1 rust 2267740006
+pair 1 before 2871791388
+pair 2 rust 2267723984
+pair 2 before 2868511457
+pair 2 cpp 2568221297
+pair 3 before 2868619207
+pair 3 cpp 2568088277
+pair 3 rust 2271619640
+rigid 0 cpp 3368900655
+rigid 0 rust 3719007728
+rigid 0 before 5221043305
+rigid 1 cpp 3368739818
+rigid 1 rust 3719065327
+rigid 1 before 5224354535
+rigid 2 rust 3719180155
+rigid 2 before 5221065875
+rigid 2 cpp 3370019724
+rigid 3 before 5221039725
+rigid 3 cpp 3368524741
+rigid 3 rust 3719211286
+case	engine	min_s	median_s	max_s	cpp_over_engine	before_over_engine
+free	cpp	0.715112608	0.716401511	0.765224515	1.0	0.3693285328651407
+free	rust	0.26456988	0.26457747	0.26464535	2.7077192589376566	1.000037981314131
+free	before	0.264583261	0.264587519	0.26463384	2.707616420107859	1.0
+pair	cpp	2.567918541	2.568088277	2.568221297	1.0	1.1170251555180475
+pair	rust	2.267723984	2.267740006	2.27161964	1.1324438737268545	1.2649682941651998
+pair	before	2.868511457	2.868619207	2.871791388	0.8952349864817732	1.0
+rigid	cpp	3.368524741	3.368739818	3.370019724	1.0	1.5498572632717342
+rigid	rust	3.719065327	3.719180155	3.719211286	0.9057748421977154	1.403821718068938
+rigid	before	5.221039725	5.221065875	5.224354535	0.6452207075437446	1.0
+exit=0

@@ -4,3 +4,7 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 375883	grid_profile	F	craven	0	00:20:00	00:00:39	4	Sun Dec 27 02:27:16 2026	Sun Dec 27 02:28:00 2026
 375884	repaired_checks	F	capybara	0	00:25:00	00:02:09	4	Sun Dec 27 02:29:01 2026	Sun Dec 27 02:31:15 2026
 375885	role_profile	F	craven	0	00:20:00	00:00:38	4	Sun Dec 27 02:30:45 2026	Sun Dec 27 02:31:28 2026
+375887	gap_profile	F	capybara	0	00:20:00	00:00:37	4	Sun Dec 27 02:33:02 2026	Sun Dec 27 02:33:44 2026
+375888	gap_checks	F	craven	0	00:25:00	00:02:10	4	Sun Dec 27 02:33:08 2026	Sun Dec 27 02:35:23 2026
+375889	cpu_compare	F	capybara	0	01:00:00	00:02:58	6	Sun Dec 27 02:34:53 2026	Sun Dec 27 02:37:55 2026
+375890	parallel_checks	F	maggard	0	00:15:00	00:02:39	2	Sun Dec 27 02:35:00 2026	Sun Dec 27 02:37:43 2026
