@@ -9180,13 +9180,23 @@ mod mapped {
         assert!(Model::load_with_template(tmp.input(), name, &other).is_err());
         assert!(Model::load_with_template(tmp.input(), "B", &mol).is_err());
         assert!(Model::load_with_template(tmp.input(), name, "missing.mol").is_err());
-        assert!(Model::load_with_template(
-            Path::new(PLANE).join("parmsMacroRate.inp"),
-            "pip2",
-            Path::new(PLANE).join("macro/pip2.mol")
-        )
-        .unwrap_err()
-        .contains("reaction line 184: inconsistent release rates"));
+        let parent = Path::new(PLANE);
+        let input = parent.join("parmsMacroRate.inp");
+        let mapping = parent.join("macro/pip2.mol");
+        // Reproduce the pre-#529 layout without mutating the checked-out inputs.
+        let (legacy, _, _) = prepare(true);
+        for name in ["parms.inp", "parmsMacroRate.inp"] {
+            fs::copy(parent.join(name), legacy.input()).unwrap();
+            assert!(Model::load(legacy.input())
+                .unwrap_err()
+                .contains("pip2.mol"));
+        }
+        let mapped = Model::load_with_template(legacy.input(), "pip2", &mapping).unwrap_err();
+        assert!(mapped.contains("reaction line 184: inconsistent release rates"));
+        assert_eq!(Model::load(&input).unwrap_err(), mapped);
+        assert!(Model::load_with_template(input, "pip2", mapping)
+            .unwrap_err()
+            .contains("pip2.mol already exists"));
     }
     #[test]
     fn cli_uses_working_directory_and_rejects_ambiguous_mapping() {
