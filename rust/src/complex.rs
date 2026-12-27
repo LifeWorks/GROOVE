@@ -97,11 +97,22 @@ impl Complexes {
         edges: impl IntoIterator<Item = (Endpoint, Endpoint)>,
     ) -> Result<Self> {
         let mut graph = Self::default();
-        let slots: BTreeMap<_, _> = particles
-            .iter()
-            .enumerate()
-            .map(|(i, p)| (p.id, i))
-            .collect();
+        // Point reactions cannot branch. A single occupied site per endpoint
+        // makes each edge a complete component, even after population edits.
+        let dimers = model.rules.pair.is_some()
+            && model.templates.iter().all(|t| t.sites.len() == 1)
+            && particles.windows(2).all(|p| p[0].id < p[1].id);
+        let slots = (!dimers).then(|| {
+            particles
+                .iter()
+                .enumerate()
+                .map(|(i, p)| (p.id, i))
+                .collect::<BTreeMap<_, _>>()
+        });
+        let slot_for = |id| match &slots {
+            Some(map) => map.get(&id).copied(),
+            None => crate::turnover::point_slot(particles, id),
+        };
         let mut adjacent = BTreeMap::<ParticleId, Vec<ParticleId>>::new();
         for (a, b) in edges {
             if model.independent_plane() {
@@ -117,8 +128,7 @@ impl Complexes {
                 return Err("a link requires two distinct particles".into());
             }
             for (src, dst) in [(a, b), (b, a)] {
-                let &slot = slots
-                    .get(&src.particle)
+                let slot = slot_for(src.particle)
                     .ok_or_else(|| format!("unknown particle {}", src.particle.0))?;
                 let p = &particles[slot];
                 let t = &model.templates[p.kind];
@@ -153,8 +163,37 @@ impl Complexes {
                         src.particle.0, src.site
                     ));
                 }
-                adjacent.entry(src.particle).or_default().push(dst.particle);
+                if !dimers {
+                    adjacent.entry(src.particle).or_default().push(dst.particle);
+                }
             }
+        }
+        if dimers {
+            // The partner map visits the lowest ID in each pair first.
+            // Preserve association order separately in dynamic_bonds.
+            for (&a, &b) in &graph.partners {
+                if a >= b {
+                    continue;
+                }
+                let group = graph.groups.len();
+                let members = [a.particle, b.particle];
+                for (member, id) in members.into_iter().enumerate() {
+                    graph.owners.insert(
+                        id,
+                        Membership {
+                            key: ComplexId(a.particle),
+                            group,
+                            member,
+                        },
+                    );
+                }
+                graph.groups.push(
+                    members
+                        .map(|id| slot_for(id).expect("validated endpoint"))
+                        .to_vec(),
+                );
+            }
+            return Ok(graph);
         }
         // Iterative traversal tolerates cycles, parallel links and long chains.
         for &root in adjacent.keys() {
@@ -179,7 +218,7 @@ impl Complexes {
                         member: members.len(),
                     },
                 );
-                members.push(slots[&id]);
+                members.push(slot_for(id).expect("validated endpoint"));
             }
             graph.groups.push(members);
         }
@@ -258,5 +297,40 @@ impl Simulation<'_> {
             return Err("empty link file".into());
         }
         self.replace_links(edges)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn point_dimers_keep_sparse_ids_group_order_and_release_order() {
+        let model = Model::load("tests/fixtures/point_types/crowded/model.inp").unwrap();
+        let mut sim = Simulation::new(&model, 5).unwrap();
+        assert!(model.rules.pair.is_some() && sim.particles.len() == 8);
+        for (i, p) in sim.particles.iter_mut().enumerate() {
+            p.id = ParticleId(3 * i as u64 + 1);
+        }
+        let e = |i: usize| Endpoint::new(sim.particles[i].id.0, 0);
+        let edges = [(e(7), e(2)), (e(0), e(5))];
+        let fast = Complexes::build(&model, &sim.particles, edges).unwrap();
+        assert_eq!(fast.dynamic_bonds, [(e(2), e(7)), (e(0), e(5))]);
+        assert_eq!(fast.groups, [vec![0, 5], vec![2, 7]]);
+        let mut reversed = sim.particles.clone();
+        reversed.reverse();
+        let general = Complexes::build(&model, &reversed, edges).unwrap();
+        assert_eq!(fast.partners, general.partners);
+        assert_eq!(fast.dynamic_bonds, general.dynamic_bonds);
+        for p in &sim.particles {
+            assert_eq!(fast.owner(p.id), general.owner(p.id));
+            assert_eq!(
+                fast.members(p.id).map(|m| m.to_vec()),
+                general
+                    .members(p.id)
+                    .map(|m| m.iter().map(|i| 7 - i).collect::<Vec<_>>())
+            );
+        }
+        assert!(Complexes::build(&model, &sim.particles, [edges[0], (e(2), e(4))]).is_err());
     }
 }

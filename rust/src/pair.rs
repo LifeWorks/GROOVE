@@ -275,6 +275,19 @@ impl PairKernel3D {
         Ok(ratio)
     }
 
+    /// A catalyst can change rate or rotational mobility between visits.
+    /// Only the radius and diffusion length determine the old scaled gap.
+    pub(crate) fn updated_weight(self, old: Encounter, distance: f64) -> Result<f64> {
+        let gap = old
+            .kernel
+            .filter(|k| k.radius == self.radius && k.length == self.length)
+            .and(old.gap_erfc);
+        Ok(
+            old.weight
+                * self.density_ratio_with_gap(old.distance, distance, old.survival(), gap)?,
+        )
+    }
+
     /// Advance the history of a single pair. Pass None on first entry.
     /// Drop the returned history after association or upon leaving the zone.
     pub fn encounter(
@@ -307,13 +320,7 @@ impl PairKernel3D {
             {
                 // A selection may carry survival across a change of rate,
                 // but the two kernels must have the same radius and length.
-                old.weight
-                    * self.density_ratio_with_gap(
-                        old.distance,
-                        distance,
-                        old.survival(),
-                        old.gap_erfc,
-                    )?
+                self.updated_weight(old, distance)?
             }
             _ => return Err("incompatible encounter history".into()),
         };
@@ -470,6 +477,34 @@ mod point_selection_tests {
                 k.encounter(2.5, Some(event)).unwrap(),
                 k.encounter(2.5, Some(prior)).unwrap()
             );
+        }
+    }
+
+    #[test]
+    fn catalyst_gap_reuse_tracks_length_and_radius_independently_of_rate() {
+        let k = PairKernel3D::new(1., 0.1, 2., 10.).unwrap();
+        let event = k.weighted(2.45, 1.17).unwrap();
+        let replay = Encounter::transferred(
+            &Kernel::Bulk(k),
+            event.distance,
+            event.probability,
+            event.weight,
+        )
+        .unwrap();
+        for (diffusion, radius, rate) in
+            [(1., 2., 10.), (1., 2., 1.), (1.25, 2., 1.), (1., 2.25, 1.)]
+        {
+            let current = PairKernel3D::new(diffusion, 0.1, radius, rate).unwrap();
+            let expected = event.weight
+                * current
+                    .density_ratio(event.distance, 2.6, event.survival())
+                    .unwrap();
+            for previous in [event, replay] {
+                assert_eq!(
+                    current.updated_weight(previous, 2.6).unwrap().to_bits(),
+                    expected.to_bits()
+                );
+            }
         }
     }
 

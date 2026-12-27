@@ -1520,8 +1520,7 @@ impl Simulation<'_> {
                             || (changed_mobility && (bulk || self.before_capture(key, old))))
                     {
                         let r = r.max(kernel.radius());
-                        let w = prev.weight()
-                            * kernel.density_ratio(prev.distance(), r, prev.survival())?;
+                        let w = kernel.updated_weight(prev, r)?;
                         // Rotating a catalyst can round its lever arm
                         // differently. Do not require the length in the
                         // prior kernel to equal the new length bit-for-bit.

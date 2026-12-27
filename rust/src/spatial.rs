@@ -99,6 +99,7 @@ pub(crate) fn visit_region(
             point,
             cell,
             radius,
+            false,
             |key| cells.get(&key).into_iter().flatten().copied(),
             &mut emit,
         ) {
@@ -131,13 +132,20 @@ fn probe<I: Iterator<Item = Point>>(
     point: Point,
     [x, y, z]: [i64; 3],
     radius: f64,
+    one_layer: bool,
     earlier: impl Fn([i64; 3]) -> I,
     emit: &mut impl FnMut(Contact) -> bool,
 ) -> bool {
     let width = cell_width(radius);
     let (x0, x1) = probe_span(point.position[0], x, width, radius);
     let (y0, y1) = probe_span(point.position[1], y, width, radius);
-    let (z0, z1) = probe_span(point.position[2], z, width, radius);
+    // Only a complete index can prove that both adjacent layers are empty.
+    // Sites within this layer can still have different heights.
+    let (z0, z1) = if one_layer {
+        (z, z)
+    } else {
+        probe_span(point.position[2], z, width, radius)
+    };
     for i in x0..=x1 {
         for j in y0..=y1 {
             for k in z0..=z1 {
@@ -261,6 +269,7 @@ fn collect_matching<F: Fn(usize, usize) -> bool + Sync>(
     }
     let eligible = prepare(&points);
     let cells = CellList::new(&points, width);
+    let one_layer = cells.keys.iter().all(|key| key[2] == cells.keys[0][2]);
     let scan = |begin: usize, end: usize, hits: &mut Vec<Contact>| {
         for i in begin..end {
             let p = points[i];
@@ -271,6 +280,7 @@ fn collect_matching<F: Fn(usize, usize) -> bool + Sync>(
                 p,
                 cells.keys[i],
                 radius,
+                one_layer,
                 |key| cells.earlier(key, &points, i, |j| eligible(i, j)),
                 &mut |hit| {
                     if accept(hit) {
@@ -540,6 +550,28 @@ mod tests {
         actual.sort();
         assert_eq!(actual, expected);
     }
+    #[test]
+    fn single_layer_preserves_height_cutoffs_and_visit_order() {
+        for z in [0., -2., -0.01] {
+            let sites = points(vec![
+                [0., 0., z],
+                [0., 0., z + 1.25],
+                [0., 0., z + 0.5],
+                [0.75, 0., z + 0.5],
+            ]);
+            let mut expected = Vec::new();
+            visit(sites.iter().copied(), 1., |hit| {
+                expected.push(hit);
+                true
+            })
+            .unwrap();
+            let actual =
+                collect_region(sites.iter().copied(), 1., 0, None, None, |_| true).unwrap();
+            assert_eq!(actual, expected);
+            compare(&sites, 1.);
+        }
+    }
+
     #[test]
     fn assembly_roles_retain_the_order_of_the_unfiltered_search() {
         let model =

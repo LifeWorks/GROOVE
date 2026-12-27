@@ -56,7 +56,7 @@ if [[ $case == lipid* ]]; then
     mkdir -p "$run/upstream"
     git show "$upstream:run_code_tests/lipid_lookup_check.cpp" > "$run/upstream/lipid_lookup_check.cpp"
 fi
-if [[ $case == cpu_review || $case == cpu_profile ]]; then
+if [[ $case == cpu_review || $case == cpu_profile || $case == cpu_compare ]]; then
     mkdir -p "$run/upstream"
     if [[ $case == cpu_profile ]]; then
         [[ ${PILOT:?} =~ ^[0-9]+$ ]]
@@ -64,6 +64,10 @@ if [[ $case == cpu_review || $case == cpu_profile ]]; then
     else
         mkdir -p "$run/baseline"
         old=375b942d89066283fe59853596978ea3d5f8d55f
+        if [[ $case == cpu_compare ]]; then
+            old=${BASE_REV:?}
+            [[ $old =~ ^[a-f0-9]{40}$ ]]
+        fi
         git archive "$old" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/baseline"
     fi
     git archive "$upstream" sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D \
@@ -78,9 +82,15 @@ if [[ $case == cpu_review || $case == cpu_profile ]]; then
         python3 -B -u rust/tools/upstream_cases/cpu_profile.py
         exit 0
     fi
+    if [[ $case == cpu_compare ]]; then
+        cargo test --locked --offline --lib -- spatial:: complex:: point_selection_tests:: binding::tests:: \
+            catalyst_gap contact_change
+        cargo test --locked --offline --test gui_pairs --test bond_events --test rate_restart
+        cargo clippy --locked --offline --lib --bins --tests -- -D warnings
+    fi
     cargo build --release --locked --offline --bin nerdss-rs
     cargo build --release --locked --offline --bin nerdss-rs --manifest-path "$run/baseline/Cargo.toml" --target-dir "$run/old"
-    python3 -B -u rust/tools/upstream_cases/cpu_review.py
+    python3 -B -u "rust/tools/upstream_cases/$case.py"
     exit 0
 fi
 if [[ $case == planar_reference ]]; then
