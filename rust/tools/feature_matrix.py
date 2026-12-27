@@ -39,7 +39,9 @@ def render():
         inventory = {r["reference_path"] for r in csv.DictReader(data, delimiter="\t")}
     if len(original) != 278 or original != inventory - {"src/io/compartment_restart.hpp"}:
         raise ValueError("reference tree differs from inventory")
-    current = files("ls-files")
+    # The closing inventory belongs to the archived C++ tree, independently
+    # of which Rust branch is checked out when regenerating this report.
+    current = files("ls-tree", "-r", "--name-only", "0b2fe8e9f0bf6c094efadc820ae33c0540df8092")
     if current != original | ADDED.keys():
         raise ValueError(f"unclassified change: {current ^ (original | ADDED.keys())}")
     entries, owners = {}, {}
@@ -93,7 +95,8 @@ def render():
     tested = sum(int(row["rows"]) for row in stats)
     passed = sum(int(row["pass"]) for row in stats)
     groups = Counter(v[0] for v in entries.values())
-    md = ["# GROOVE 功能迁移矩阵", "",
+    delivery = (RUST / "tools/feature_matrix_delivery.txt").read_text().splitlines()
+    md = ["# GROOVE 功能迁移矩阵", "", *delivery, "",
           f"维护后最近一轮同版回归 [{LATEST}](reports/{LATEST}/README.md) 覆盖 "
           f"[{len(current)} 项作业](reports/{LATEST}/decisions.tsv)和 "
           f"[{len(comparisons)} 张预期表](reports/{LATEST}/comparison.tsv)，"

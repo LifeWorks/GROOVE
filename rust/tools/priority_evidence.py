@@ -213,7 +213,9 @@ def render(rust, name):
         f"[PSF]({urls}/psf.tsv) 和 [10 个历史断点]({urls}/pivots.tsv)。",
         "",
         "P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。"
-        "2026-12-22 核对时五项均未勾选。表中结论限定于所列模型，保留所有原版差异。"
+        "2026-12-22 核对时五项均未勾选。此后已按[同版证据](reports/9aca/README.md)逐项完成，"
+        "并于 2026-12-27 在 GitHub [确认关闭](reports/9abu/close-101.json)。"
+        "表中结论限定于所列模型，保留所有原版差异。"
         f"详见[独立重放]({urls}/README.md)和[恢复记录](MAINTENANCE_RECOVERY.md)。",
         "",
         "| 阶段 | 判定 | 已验证内容 | 适用范围与缺口 |",
