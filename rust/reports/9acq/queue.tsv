@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376110	groups	capybara	rust/pbs/upstream_cases.pbs	REVISION=049c9183847d6c250d3156c7b47717916c198530,CASE=groups,SERIAL=376070,LEGACY=376072,MPI=376071

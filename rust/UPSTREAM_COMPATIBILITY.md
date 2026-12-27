@@ -105,3 +105,7 @@ to a different encounter radius starts a new encounter in either mode.
 ## Numerical settings
 
 In the parameters block, each of the [17 numerical settings](reports/9acp/README.md) is named `numerics` followed by the listed suffix. Explicit settings apply to the model and its added templates. Use the same input on native resume. Solver precision requests are interpreted by the Rust radial solver. Fixed planar declarations use the ordered tolerance lookup, while dynamically generated tables stay specific to a product and its exact parameters. See [evidence](reports/9acp/README.md).
+
+## Whole-box bonded snapshots
+
+With `--distributed` and a positive `bondedComplexWrite`, the 1.4 switch adds `COMPLEXES/STEP.json`. Ordered global groups include all owners, and empty frames contain `[]`. Retain the local files as an alternative representation of the same step. [MPI usage](mpi/README.md) covers both layouts. See [evidence](reports/9acq/README.md).

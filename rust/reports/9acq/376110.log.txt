@@ -1,0 +1,85 @@
+n049
+GROOVE 049c9183847d6c250d3156c7b47717916c198530 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case groups
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376110.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 10.31s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376110.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376110.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.46s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376110.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.13s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376110.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 1 test
+test distributed::space::groups::tests::bonded_packets_sort_by_member_and_reject_duplicate_owners ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 202 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376110.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 0.41s
+     Running tests/bonded.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376110.bcm11/cargo/debug/build/nerdss-rs/34550839c08c3922/out/bonded-34550839c08c3922)
+
+running 5 tests
+test decode_all_serial_bonded_snapshots ... ignored, serial JSON fixture comparison needs Python 3.8+
+test zero_length_segment_includes_parallel_edges_and_local_indices ... ok
+test rejects_unsupported_intervals_before_creating_output ... ok
+test cpp_export_records_interval_and_schedule_can_disable_snapshots ... ok
+test output_schedule_is_absolute_and_does_not_change_the_continuation ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+PASS domains exit 0
+MATCH domains step 4 global 0 owners [0, 0]
+MATCH domains step 8 global 1 owners [1, 0]
+MATCH domains step 12 global 2 owners [2, 0]
+MATCH domains step 16 global 2 owners [1, 1]
+MATCH domains step 20 global 1 owners [0, 1]
+MATCH domains step 24 global 1 owners [0, 1]
+PASS independent partners, stable ordering and whole-box coordinates 4
+PASS independent partners, stable ordering and whole-box coordinates 8
+PASS independent partners, stable ordering and whole-box coordinates 12
+PASS independent partners, stable ordering and whole-box coordinates 16
+PASS independent partners, stable ordering and whole-box coordinates 20
+PASS independent partners, stable ordering and whole-box coordinates 24
+PASS restart exit 0
+MATCH restart step 12 global 2 owners [2, 0]
+MATCH restart step 16 global 2 owners [1, 1]
+MATCH restart step 20 global 1 owners [0, 1]
+MATCH restart step 24 global 1 owners [0, 1]
+MATCH point restart 12 2 2b6bded0172e7ab11d34eb9d2ff6d610ed543fc5c9fc2043908b80f840b231e7
+MATCH point restart 16 2 f49ec908346303a51a7c3ef206612957172ca5f341a955c6b0c0b0d5b22c86a3
+MATCH point restart 20 2 e27a362b4e9a7848e48a065cb4c9a15435dbd58f165f88134470e355bf50c8de
+MATCH point restart 24 2 aa66411b33fd96e86e765baa38e7d09f9618110e379964f16f489c3190abd827
+PASS serial exit 0
+PASS from_serial exit 0
+MATCH from_serial step 4 global 1 owners [1, 0]
+MATCH serial point snapshot 2 69ef809e3dfa29324ebd3b446c8199856c1432314c72dca766a117b26d246576
+PASS legacy exit 0
+PASS serial_ring exit 0
+PASS from_ring exit 0
+MATCH from_ring step 5 global 1 owners [0, 1]
+MATCH serial rigid snapshot 2 12166c70baaac4afb8f6e44e1826f179abdd9fb2fee1b76eea1173263deb643b
+PASS advance exit 0
+PASS continue_ring exit 0
+MATCH advance step 6 global 1 owners [0, 1]
+MATCH advance step 8 global 1 owners [0, 1]
+MATCH advance step 10 global 1 owners [0, 1]
+MATCH continue_ring step 8 global 1 owners [0, 1]
+MATCH continue_ring step 10 global 1 owners [0, 1]
+MATCH assembly restart 8 2 d82ca0a46b1b9e246290565c2835a71b063e5f2f3977d36090650f4c9f187940
+MATCH assembly restart 10 2 ab368ea567d9a0c1dd2d83f815c05c3b475b0d0282b458722cc21b8a6dedb450
+PASS peer exit 0
+PASS empty exit 0
+MATCH empty step 4 global 0 owners [0, 0]
+MATCH empty step 8 global 0 owners [0, 0]
+MATCH empty step 10 global 0 owners [0, 0]
+PASS serial and distributed frames including empty snapshots
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376110.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.51s
+exit=0

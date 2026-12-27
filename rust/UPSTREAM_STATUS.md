@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Whole-box bonded snapshots · 9acq
+
+[Whole-box bonded snapshots](reports/9acq/README.md) passed on PBS 376110 at `049c9183`. Preserve both the shard contract and the new whole-box output. Next handle JSON restart transfer under #582 and complete the pending source reviews.
+
 ## Numerical settings · 9acp
 
 [Numerical settings](reports/9acp/README.md) passed on PBS 376108 and 376109 at `f43138fc` and its driver-only successor. Two earlier compilation attempts are preserved. #590 and #582 remain open, along with source reviews.

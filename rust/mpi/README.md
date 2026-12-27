@@ -837,6 +837,13 @@ at the final step. A rank with no bonds writes an empty array. This works
 independently of `--rank-output`. The [serial format](../README.md#bonded-complex-json)
 defines group membership and coordinate conventions.
 
+With `--nerdss-1.4 --distributed XxYxZ`, rank zero also writes
+`COMPLEXES/STEP.json` at these same steps. Each bonded component occurs
+once, ordered by its lowest stable member ID. Positions use the full box.
+Read either the global file or the per-owner files for a step to avoid
+double counting. Only the scheduled frames collect the bonded payloads.
+See the [whole-box and restart checks](../reports/9acq/README.md).
+
 For `RNGwrite = true`, the distributed stream state is saved in complete
 native checkpoints. This can generate additional shards. The default
 archive period is `max(1, nItr / 10)` with integer division. Set
