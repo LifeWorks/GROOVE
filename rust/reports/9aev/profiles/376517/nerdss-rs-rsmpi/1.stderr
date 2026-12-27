@@ -1,0 +1,5 @@
+collective_profile 1 scatter 0 0
+collective_profile 1 gather 0 0
+collective_profile 1 alltoall 0 0
+collective_profile 1 allgather 26 7663778
+collective_profile 1 broadcast 0 0

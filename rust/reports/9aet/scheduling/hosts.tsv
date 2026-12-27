@@ -1,0 +1,8 @@
+job	test	queue	host	idle_cpus	selection
+376509	candidate	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376510	installation	maggard	n100	192	select=1:ncpus=8:mem=12gb
+376511	extended	capybara	n050	128	select=1:ncpus=12:mem=24gb
+376512	domain_rotation	maggard	n098	186	select=1:ncpus=4:mpiprocs=4:mem=8gb
+376513	rsmpi	maggard	n100	184	select=1:ncpus=8:mpiprocs=4:mem=16gb
+376514	planar_values	capybara	n051	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376515	batch_cpu	maggard	n098	182	select=1:ncpus=4:mem=10gb

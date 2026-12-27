@@ -1,0 +1,29 @@
+Testing dcbc1e3f59550130d8e1c85190c8021e0f190085
+n098
+    Checking nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376515.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.49s
+   Compiling nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376515.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.62s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376515.bcm11/cargo/debug/build/nerdss-rs/b96088e33c8a10e2/out/nerdss_rs-b96088e33c8a10e2)
+
+running 12 tests
+test spatial::batch::tests::exact_and_projected_pairs_keep_stable_order_with_exclusions ... ok
+test spatial::batch::tests::point_backend_receives_only_free_slots_and_matches_serial_replay ... ok
+test spatial::tests::diagonal_cutoffs_match_the_full_distance_comparison ... ok
+test spatial::tests::assembly_roles_retain_the_order_of_the_unfiltered_search ... ok
+test spatial::tests::grid_agrees_with_all_pairs ... ok
+test spatial::tests::nonreacting_prefix_keeps_every_mixed_pair ... ok
+test spatial::tests::probes_keep_touching_faces_on_both_sides_of_zero ... ok
+test spatial::tests::reactant_buckets_preserve_order_for_shared_and_distinct_sites ... ok
+test spatial::tests::shared_buckets_keep_lattice_order_and_prefix_filter ... ok
+test spatial::tests::signed_cells_duplicates_extremes_and_exact_cutoff ... ok
+test spatial::tests::single_layer_preserves_height_cutoffs_and_visit_order ... ok
+test spatial::tests::direct_and_grid_return_the_same_order_across_the_population_threshold ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 217 filtered out; finished in 0.12s
+
+ Documenting nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376515.bcm11/source/rust)
+    Checking nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376515.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.54s
+   Generated /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376515.bcm11/cargo/doc/nerdss_rs/index.html and 1 other file
+exit=0
