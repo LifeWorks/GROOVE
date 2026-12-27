@@ -65,10 +65,11 @@ fn transfers(root: &mut J, model: &Model, metadata: &str) -> Result<()> {
         .get_mut("reactions")
         .ok_or("missing reactions")?;
     let rows = list(reactions, "transmission")?;
-    if rows.len() * 3 != records.len() {
+    let (records, extra) = records.as_chunks::<3>();
+    if rows.len() != records.len() || !extra.is_empty() {
         return Err("inconsistent number of transfer records".into());
     }
-    for (row, sites) in rows.iter_mut().zip(records.chunks_exact(3)) {
+    for (row, sites) in rows.iter_mut().zip(records) {
         for (key, name, leg) in [
             ("reactantMolList", "reactantList", sites[0]),
             ("productMolList", "productList", sites[1]),
