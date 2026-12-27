@@ -1,10 +1,10 @@
 # GROOVE Rust 重写验收报告
 
-**2026-12-26 · 分支 `rust-rewrite` · 候选求解器 `7a1c86ea`**
+**2026-12-27 UTC · 分支 `rust-rewrite` · 候选求解器 `7a1c86ea`**
 
 ## 交付判断
 
-**在[逐项审计](FEATURE_PARITY_AUDIT.md)界定的原版必要功能和可恢复数据范围内，Rust 已有证据可以正确完成相应模拟任务。** P0–P11 的同版证据已齐，[#101 的五项记录](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已写入并回读。GitHub 仍显示该跟踪项为 Open。交付手续尚未全部结束，未合并、未发布，也未切换默认程序。
+**在[逐项审计](FEATURE_PARITY_AUDIT.md)界定的原版必要功能和可恢复数据范围内，Rust 已有证据可以正确完成相应模拟任务。** P0–P11 的同版证据已齐，[#101 的五项记录](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已写入并回读。GitHub 于 2026-12-27 04:15:13 UTC [确认关闭 #101](reports/9abu/close-101.json)。冻结的 17 个工作包已完成，未发现阻碍交付的开放问题。交付保留在 `rust-rewrite`，未合并、未发布，也未切换默认程序。
 
 对不能从旧文件重建的状态、原版错误和未支持的分布式组合保留明确限制。两份原始输入仍不能直接运行。两种串行负载比 C++ 慢。两次严格摘要比较都保留退出 1。下文给出其结果和依据。
 
@@ -15,6 +15,7 @@
 | 验收计划 | [a3a8edb6706524109468f6f84d71ad26d3f6af08](https://github.com/LifeWorks/GROOVE/commit/a3a8edb6706524109468f6f84d71ad26d3f6af08) 固定 [594 项](reports/9va/plan.tsv)及[登记协议](reports/9va/protocol.md)。 |
 | 报告归档 | [b977f364e3c2c9f53ce79b8830517ce871f90899](https://github.com/LifeWorks/GROOVE/commit/b977f364e3c2c9f53ce79b8830517ce871f90899) 已推送到 `rust-rewrite` 并确认远端一致。[四个生产源码树](reports/9acc/production.tsv)均与候选相同。后续文档记录远端核对结果。 |
 | P0 核对 | [11090cda](https://github.com/LifeWorks/GROOVE/commit/11090cda427679666a7d42023dd9932082ca16b6) 归档 [374504](reports/9acd/README.md) 的原始切点核对，修正 [#573](https://github.com/LifeWorks/GROOVE/issues/573#issuecomment-8090106998) 的单步统计。生产代码未变。 |
+| Issue 结案 | [ffca4225](https://github.com/LifeWorks/GROOVE/commit/ffca42253681126284bf9c937d98049e3d6a6beb) 是关闭 #101 时的远端版本。此后的[最终核对](reports/9abu/README.md)更新台账及交付记录。本文末尾命令返回含本报告的完整提交号。 |
 | 同版证据 | [bd20fc8d03338ae71291796734df9146b593e7ce](https://github.com/LifeWorks/GROOVE/commit/bd20fc8d03338ae71291796734df9146b593e7ce) 含[回归与差异](reports/9va/README.md)、[P0–P11 核对](reports/9aca/README.md)、[复核命令](TESTING.md#frozen-7a1c86ea-candidate)和[输入清单](reports/9va/inputs.tsv)。 |
 
 候选后有测试观察器、归档工具和文档提交。#76 的 C++ 变动在测试用 `legacy_peer.cpp` 和 `legacy_history.hpp`。求解器、四个运行入口及其依赖清单与上述候选保持一致。归档提交与实测代码分开核对。
@@ -97,7 +98,7 @@ P4 在 gpu015 的 64 个核上测得 65,536 粒子的[搜索加速](reports/9aca
 
 ## GitHub、限制和交接
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md)覆盖初始 458 项和新增 114 项，561 项经逐项审查，11 项按原范围保留。GitHub CLI 已核实 572 项状态和 561 组标签与评论。已关闭 495 项，包括 309 项实现修复、186 项验证修复。77 项保持开放，包括 60 个上游缺陷、4 个验证问题、3 个计划项和 10 个证据不足或保留项。未发现未解决的关键 Rust 缺陷。#101 的[五项说明](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已回读。其关闭审批尚未完成，不计入已关闭数。
+[逐项审计](ISSUE_RESOLUTION_AUDIT.md)覆盖初始 458 项和新增 114 项，561 项经逐项审查，11 项按原范围保留。GitHub CLI 已核实 572 项状态和 561 组标签与评论。[累计关闭 496 项](reports/9abu/final.log.txt)，其中 309 项实现修复、186 项验证修复、1 项为 [#101 的五阶段验收](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)。76 项保持开放，包括 60 个上游缺陷、4 个验证问题、2 个后续计划项和 10 个证据不足或保留项。未发现未解决的关键 Rust 缺陷。
 
 - [构建和安装](README.md)、[模式及兼容性](COMPATIBILITY.md)、[串行档](SERIAL_EXCHANGE.md)、[并行](mpi/README.md)、[下游](DOWNSTREAM.md)、[测试复现](TESTING.md#frozen-7a1c86ea-candidate)、[恢复](MAINTENANCE_RECOVERY.md)均可从仓库直接进入。
 - 仅在 `rust-rewrite` 交付。保留独立 PBS 工作与历史日志。保留 #98、#102 和与原版无关的增强到重写之后。没有启动周期性综合回归。

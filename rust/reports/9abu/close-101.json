@@ -1,0 +1,39 @@
+{
+  "issue": {
+    "number": 101,
+    "title": "[Rust MPI] Complete distributed simulation and validate scaling for rewrite stages P7–P11",
+    "url": "https://github.com/LifeWorks/GROOVE/issues/101",
+    "state": "CLOSED",
+    "stateReason": "COMPLETED",
+    "closedAt": "2026-12-27T04:15:13Z",
+    "updatedAt": "2026-12-27T04:15:13Z",
+    "comments": {
+      "totalCount": 2,
+      "nodes": [
+        {
+          "url": "https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8081014721"
+        },
+        {
+          "url": "https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530"
+        }
+      ]
+    }
+  },
+  "open": {
+    "totalCount": 76
+  },
+  "closed": {
+    "totalCount": 496
+  },
+  "ref": {
+    "target": {
+      "oid": "ffca42253681126284bf9c937d98049e3d6a6beb"
+    }
+  },
+  "defaultBranchRef": {
+    "name": "main",
+    "target": {
+      "oid": "8159fc90acb159941f596a2b47c04492925f24e6"
+    }
+  }
+}

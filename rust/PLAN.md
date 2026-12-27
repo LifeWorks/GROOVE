@@ -8,6 +8,21 @@ Keep Make/CMake and the original executables usable throughout. Put an independe
 
 ## Delivery scope from December 25, 2026
 
+**Final handoff on December 27, 2026 UTC.** GitHub [confirmed](reports/9abu/close-101.json)
+[#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)
+as completed after all five distributed stages. The [final reconciliation](reports/9abu/README.md)
+covers 572 issues with 496 closed, 76 open and no open delivery gate.
+The [acceptance report](FINAL_ACCEPTANCE_REPORT.md) covers all 17 work
+packages, the [P0–P11 checks](reports/9aca/README.md), performance and
+limitations at `7a1c86ea`. The frozen scope is complete. Retain #98
+and #102 for later consideration. Leave `rust-rewrite` separate from
+the default branch pending a maintainer decision.
+
+### Historical delivery milestones
+
+The dated entries below preserve the status at each checkpoint.
+The final handoff above supersedes earlier pending actions.
+
 **P0 duration correction on December 26.** The [373683 secondary
 records](reports/9aca/selected/secondary.tsv) have 65 two-step runs,
 one single-step return and two blocked cases. The earlier summary
@@ -29,9 +44,6 @@ has all five technical results. Its state remains OPEN pending the
 administrative closure. Preserve that comment. No new simulations are
 required. Keep #98 and #102 deferred and leave the default branch and
 release unchanged.
-
-### Historical delivery milestones
-
 
 **Technical results, December 26.** The [candidate report](FINAL_ACCEPTANCE_REPORT.md)
 and [GitHub readback](ISSUE_RESOLUTION_AUDIT.md) record all five

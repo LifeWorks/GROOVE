@@ -1,10 +1,10 @@
 # GitHub issue resolution audit
 
-**26 December 2026 UTC · rust-rewrite.** The [ledger](ISSUE_RESOLUTION_AUDIT.tsv)
+**27 December 2026 UTC · rust-rewrite.** The [ledger](ISSUE_RESOLUTION_AUDIT.tsv)
 covers all **458** issues open at the first snapshot and all **114**
-issues opened during the review. Of the opening set, 389 closed and
-69 remain open. The later set has 106 closures and eight open
-records. GitHub confirms **495 actual closures** and **77 open
+issues opened during the review. Of the opening set, 390 closed and
+68 remain open. The later set has 106 closures and eight open
+records. GitHub confirms **496 actual closures** and **76 open
 records** from 572 tracked issues. No issue was deleted.
 
 | Class | Basis | Total | Reviewed | Closed here | Open |
@@ -14,7 +14,7 @@ records** from 572 tracked issues. No issue was deleted.
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 |
 | D | Confirmed C++ upstream bug | 60 | 60 | 0 | 60 |
 | E | Test infrastructure or validation | 190 | 190 | 186 | 4 |
-| F | Enhancement or scheduled work | 3 | 1 | 0 | 3 |
+| F | Enhancement or scheduled work | 3 | 1 | 1 | 2 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 10 |
 
@@ -36,7 +36,10 @@ records** from 572 tracked issues. No issue was deleted.
   differences, proof and the relevant C++ entry points. Its A–E
   categories have different meanings from these issue classifications.
 - **Zero identified unresolved Rust defects block the candidate.**
-  One open delivery gate remains. The [#101 resolution](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530) records the five distributed stages and their PBS evidence. GitHub still reports OPEN. The outstanding step is confirmation and closure after the final delivery record. Count this as an open tracker, without adding an implementation bug.
+  All five distributed stages are complete. GitHub [confirmed](reports/9abu/close-101.json)
+  the closure of [#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)
+  as completed. This is the single F closure. The [final check](reports/9abu/final.log.txt)
+  found no open delivery gate.
   See [the work list](REMAINING_WORK.md), [criteria](DEFINITION_OF_DONE.md)
   and [same-revision report](reports/9aca/README.md).
 

@@ -1,5 +1,11 @@
 # 断点恢复记录
 
+## 2026-12-27 UTC · #101 已关闭，冻结范围交付完成
+
+[GitHub 回读](reports/9abu/close-101.json)确认 [#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530) 于 04:15:13 UTC 关闭，原因是完成。保留两条原有评论。共核实 572 个状态及 561 组标签、评论。累计关闭 496 项，其中 309 项实现修复、186 项验证修复和 1 项并行验收。开放的 76 项中没有已知交付阻因。各项保留原因见[审计记录](ISSUE_RESOLUTION_AUDIT.md)。
+
+[最终交付](FINAL_ACCEPTANCE_REPORT.md)已覆盖 17 个工作包、225/225 单位及 P0–P11。求解器 `7a1c86ea` 与 PBS 结果均未变。仅交付 `rust-rewrite`。停止扩展范围，#98、#102 推迟，合并、切换和发布由维护者决定。以下按历史时间保留，过去的待办以本节为准。
+
 ## 2026-12-26 · P0 实际推进步数更正及 GitHub 回读
 
 [374504](reports/9acd/README.md) 核对 373683 的原始作业，66 份成功输入中 65 份推进两步，1 份从第 0 步恢复并推进到原定终点第 1 步。另两份未运行。原摘要误将单步算作两步。[#573](https://github.com/LifeWorks/GROOVE/issues/573#issuecomment-8090106998) 的修正、复核和英文说明已推送并关闭。原 96 份输入摘要、七列原字段和所有候选输出不变。求解器仍为 `7a1c86ea`。技术工作包完成 225/225。最新[回读](reports/9acd/github.log.txt)为 572 项、关闭 495、开放 77。#101 已有[五项证据](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)，关闭仍待审批。

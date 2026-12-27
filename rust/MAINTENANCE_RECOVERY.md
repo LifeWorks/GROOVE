@@ -1,5 +1,27 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · #101 已关闭，冻结范围交付完成
+
+[最终报告](FINAL_ACCEPTANCE_REPORT.md)、[完成条件](DEFINITION_OF_DONE.md)、[功能审计](FEATURE_PARITY_AUDIT.md)、[剩余工作](REMAINING_WORK.md)及 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md)已对齐。[#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530) 的五项结果和[关闭状态](reports/9abu/close-101.json)均已回读。GitHub 确认 496 项关闭、76 项开放、没有已知交付阻因。无需再次评论、关闭或重跑模拟。
+
+关闭时远端 `rust-rewrite` 为 `ffca42253681126284bf9c937d98049e3d6a6beb`。本次归档只更新文档、台账和 GitHub 证据。候选求解器 `7a1c86ea24b90a72f7442249af3c839e76d18c6e`。保留原始 594 项作业、[同版核对](reports/9aca/README.md)及 [374504](reports/9acd/README.md) 的时长修正。没有待处理的候选作业。独立 PBS 改动和原有日志原样保留。#98、#102 延后。保持此分支，等待维护者决定是否切换默认版本、合并或发布。
+
+在仓库根目录核对最终归档和 GitHub，第三条命令显示包含本次回读的提交。若远端之后有新增或变更，先核实差异，保留本次证据。
+
+```bash
+git branch --show-current
+git status --short --branch
+git log -1 --format='%H %s' -- rust/FINAL_ACCEPTANCE_REPORT.md
+git ls-remote origin refs/heads/rust-rewrite
+python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
+gh issue view 101 --repo LifeWorks/GROOVE --json number,url,state,closedAt,updatedAt
+python3 -B rust/tools/issue_resolution.py --live
+python3 -B rust/reports/9aca/verify.py
+python3 -B rust/reports/9acd/check.py
+```
+
+下方均为历史记录，其中的待审批、待关闭和运行安排已被本节取代。
+
 ## 2026-12-26 · P0 实际推进步数更正及 GitHub 回读
 
 最新证据见 [374504](reports/9acd/README.md)、[输入逐行记录](reports/9va/inputs.tsv)、[GitHub 复核](reports/9acd/github.log.txt)。原记录 `d401640b` 的次级输入时长汇总有误，`482b013e` 修正，`11090cda` 归档验证结果。求解器和生产作业不变。已完成 #573，使用 `python3 -B rust/reports/9acd/check.py` 验证已归档的 66 个切点、5 个基础步骤和两份受阻输入。无需重跑模拟。最新 GitHub 为 572 项、开放 77 项、已关闭 495 项。#101 仍为 Open，保留[已有验收说明](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)，待关闭批准。以下的版本和状态以各自记录的时间为准。

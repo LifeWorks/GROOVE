@@ -39,7 +39,7 @@ P0–P11 是验收阶段。下方 P01、P02、P03 是源文件分组。同一个
 
 P0 的 319119 核对 GUI、格式和旋转。319242 读取 [92 条输出](reports/9gc/downstream.tsv)。319245 核对 [368 个分段](reports/9gc/segments.tsv)、[PSF](reports/9gc/psf.tsv) 和 [10 个历史断点](reports/9gc/pivots.tsv)。
 
-P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。2026-12-22 核对时五项均未勾选。表中结论限定于所列模型，保留所有原版差异。详见[独立重放](reports/9gc/README.md)和[恢复记录](MAINTENANCE_RECOVERY.md)。
+P7–P11 对应 [#101](https://github.com/LifeWorks/GROOVE/issues/101)。2026-12-22 核对时五项均未勾选。此后已按[同版证据](reports/9aca/README.md)逐项完成，并于 2026-12-27 在 GitHub [确认关闭](reports/9abu/close-101.json)。表中结论限定于所列模型，保留所有原版差异。详见[独立重放](reports/9gc/README.md)和[恢复记录](MAINTENANCE_RECOVERY.md)。
 
 | 阶段 | 判定 | 已验证内容 | 适用范围与缺口 |
 |---|---|---|---|
