@@ -1,5 +1,16 @@
 # 断点恢复记录
 
+## 2026-12-27 UTC · 0.2.0 候选验收完成
+
+[验收报告](FINAL_ACCEPTANCE_REPORT.md)记录了 `rust-rewrite` 分支的求解器 `eccdb633`。上游 `nerdss-optimized-1.4` 截至 `64827a11` 的 [43 组变更](UPSTREAM_TRACKING.tsv)均已判定。默认配置保持原样。采用新配置时，首次运行和每次原生续跑均传入 `--nerdss-1.4`。
+
+- [376267 与 376269](reports/9adw/README.md) 通过 13/13 组检查及两项独立数值对照。首次候选的两处失败 #633 和 #634 已修复并复验。
+- [376268、376270–376273](reports/9adx/README.md) 默认测试 1,046 项通过、63 项忽略。安装、续跑、串行包、MPI 包、离线并行源码包及可选 rsmpi 通过。
+- [376277](reports/9adz/README.md) 用原程序完成 44 次进程测量，含预热。#635 已关闭。三例耗时分别为上游优化版的 1.64、1.57 和 3.15 倍。以这一批数据为准。
+- [GitHub 回读](reports/maintenance/upstream-020.txt)核对 634 条，20 条开放，交付阻因 0 项。三项新增的上游问题保持开放。所有本轮 PBS 作业均已结束。
+
+本轮没有合并、打标签或发布。[恢复指南](MAINTENANCE_RECOVERY.md)给出证据复核方法和下次跟进起点。下方是历史进度，早期排期已执行完毕。
+
 ## 0.2.0 · 9adv
 
 [Candidate corrections](reports/9adv/README.md) resolved both failures from 376255. 376263 passed 33 imports and 36 focused tests. 376264 passed both export formats on both schedules. Freeze eccdb633 for replacement checks.

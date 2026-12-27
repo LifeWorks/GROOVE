@@ -12,6 +12,8 @@ Accepted on **eccdb633ed0b7a7b124c8da425595e59d02984ee** for the [reviewed 1.4 c
 
 [Checksums](SHA256SUMS) · [requests](queue.tsv) · [queue samples](scheduling/decisions.tsv) · [hosts](scheduling/hosts.tsv) · [receipts](receipts.tsv) · [normalized logs](logs.sha256). The source bundle includes the four standard CPU workspaces. The optional adapter needs the full checkout.
 
+The [proposed release notes](release.md) describe the staged files and the opt-in example. Publication requires a separate decision.
+
 ## Check or recover
 
 From the repository root the first command checks the evidence without the binaries. The second checks the three original archives, embedded build revisions and versions, tool lists and the serial executable digest against the [tested build](../9adw/376267.binaries.sha256). Each PBS package job also verifies its own internal file manifest.

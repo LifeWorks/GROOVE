@@ -1,11 +1,13 @@
 # GitHub issue resolution audit
 
 **27 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
-and [GitHub reconciliation](reports/legacy-cpp/README.md).
+and [GitHub reconciliation](reports/maintenance/upstream-020.txt).
 
-Of the 631 issues in the audit, **554 were completed**, **57 were closed
+Of the 634 issues in the audit, **557 were completed**, **57 were closed
 as not planned** and **20 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has 0 open delivery gates (none). The [GitHub readback](reports/maintenance/upstream-pilot.txt) covers this snapshot.
+has no open delivery gates. The readback covers 634 states, 625 sets of
+review comments and labels, and 2,556 distinct source and evidence paths
+at their recorded commits.
 The 0.1.0 acceptance remains separate. The [original delivery snapshot](reports/9abu/README.md)
 records the earlier 496 completed and 76 open. The subsequent
 [maintenance decisions](reports/legacy-cpp/closures.tsv) account for
@@ -20,22 +22,22 @@ The original audit, comments and test results remain available.
 
 | Class | Basis | Total | Reviewed | Completed | Not planned | Open |
 |---|---|---:|---:|---:|---:|---:|
-| A | Fixed and verified | 340 | 340 | 340 | 0 | 0 |
+| A | Fixed and verified | 341 | 341 | 341 | 0 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 63 | 63 | 1 | 57 | 5 |
-| E | Test infrastructure or validation | 205 | 205 | 201 | 0 | 4 |
+| E | Test infrastructure or validation | 207 | 207 | 203 | 0 | 4 |
 | F | Enhancement or scheduled work | 13 | 13 | 12 | 0 | 1 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 391 completed, 51 not planned and 16 open.
-The 173 later issues have 163 completed, 6 not planned and 4 open.
+The 176 later issues have 166 completed, 6 not planned and 4 open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- Completed items include 340 verified fixes, 201 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
+- Completed items include 341 verified fixes, 203 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
 - Active development of the [C++ simulator](../docs/legacy-cpp.md)
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
@@ -45,7 +47,12 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
   distinct source and evidence paths at their recorded commits.
   Nine reserved H records remain outside the review. No conclusion of
   correctness is drawn from them.
-- The eight reviewed open issues below remain distinct from those
+- Of the 55 issues from #581 through #635, 30 verified fixes, 12 verification
+  corrections and ten new capabilities were completed. Three upstream
+  differences remain open. See the [corrected candidate](reports/9adv/README.md),
+  [combined run](reports/9adw/README.md), [distribution](reports/9adx/README.md)
+  and [timing correction](reports/9adz/README.md).
+- The eleven reviewed open issues below remain distinct from those
   nine. See [maintenance priorities](REMAINING_WORK.md) and the
   [original acceptance criteria](DEFINITION_OF_DONE.md).
 
@@ -56,6 +63,9 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 | [#102](https://github.com/LifeWorks/GROOVE/issues/102#issuecomment-8116671897) | F. G0–G2 complete. The largest warm run saved 14.1% on one GPU. Setup absorbed that gain for a single run. | Defer G3–G9 until an actual workload justifies further work. Multi-GPU and ensemble results remain unknown. |
 | [#459](https://github.com/LifeWorks/GROOVE/issues/459) | D. Three old archives omit fields needed by modern readers. | Recover an authoritative reader or source for the missing data before conversion. |
 | [#530](https://github.com/LifeWorks/GROOVE/issues/530) | D. The parent macro file still has conflicting release rates. | Resolve model intent, preserve the original and test the corrected input with an occupied product. |
+| [#608](https://github.com/LifeWorks/GROOVE/issues/608) | D. Supplied coordinates can leave a rigid body outside the reflecting box in upstream 1.4. [376159](reports/9acw/README.md) | An upstream build must retain the 16 valid centers, reject both external ones and keep all rigid sites within the box. |
+| [#615](https://github.com/LifeWorks/GROOVE/issues/615) | D. A forward list containing only bimolecular state changes gives the upstream grid zero search radius. [376172](reports/9ada/README.md) | Check the same box and sphere controls after upstream includes the missing reaction reach. |
+| [#631](https://github.com/LifeWorks/GROOVE/issues/631) | D. Subtraction in upstream `dissociate2D` loses precision for a tiny release. [376237](reports/9adn/README.md) and [376269](reports/9adw/README.md) | Compare a future upstream correction with the independent 80-digit reference and the original area threshold. Retain the stable Rust result. |
 | [#232](https://github.com/LifeWorks/GROOVE/issues/232) | H. Three-site selective removal lacks a complete stock sphere history. | A complete original reference on the same input or a demonstrated upstream failure. The validated Rust continuations are a separate result. |
 | [#246](https://github.com/LifeWorks/GROOVE/issues/246) | E. One MPI launcher reported an abnormal exit after writing the rows. | Establish the launch cause or a durable correction. Accept only clean launches with successful postprocessing. |
 | [#247](https://github.com/LifeWorks/GROOVE/issues/247) | E. Individual commands timed out before the PBS limits. | Establish the cause and keep the original logs and completed replacements. |

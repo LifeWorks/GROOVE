@@ -1,5 +1,61 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 恢复 0.2.0 上游跟进工作
+
+**最新状态**　本次在 `rust-rewrite` 完成 [0.2.0 验收](FINAL_ACCEPTANCE_REPORT.md)。默认分支 `main` 仍为 `375b942d`。保留 0.1.0 发布草稿和原版归档。0.2.0 尚未合并、打标签或发布。后续是否合并和发布由仓库所有者决定。下面各批次的旧待办以此节为准。
+
+| 项目 | 版本或位置 |
+|---|---|
+| 验收求解器与打包源码 | `eccdb633ed0b7a7b124c8da425595e59d02984ee` |
+| #635 计时脚本修正 | `96f2ac27b4bcc26e44c8689d4d50dcba60eceb4b`，沿用相同的可执行文件 |
+| 验收证据提交 | `fb985a5e9a69681275497b104e63ba7cac72a089`，后续审计记录和交接文档以 `git rev-parse origin/rust-rewrite` 为准 |
+| 上游截点 | [8 个分支及标签](reports/9adw/upstream-refs.txt)，[已审查分支](UPSTREAM_STATUS.md) |
+| 作业 | 已全部结束。本轮无须重新提交。保留本地 `target/pbs/` 和 `target/pbs-logs/`，Git 内复核使用下列报告 |
+| 本地包 | Kodiak 仓库内 `target/post-rewrite/eccdb633ed0b/`，三份包、校验值及发布说明草稿。Git 内保存[清单与重建命令](reports/9adx/README.md) |
+
+### 从仓库复核
+
+在完整克隆的根目录执行。若当前工作树另有改动，保留原状并在独立的干净克隆内切换分支。原工作目录另有独立 PBS 修改，提交时只选择本次任务的文件。先核对远端地址。
+
+```bash
+git status --short --branch
+git remote -v
+git fetch --no-tags origin
+git switch rust-rewrite
+git rev-parse HEAD origin/rust-rewrite
+git merge-base --is-ancestor fb985a5e9a69681275497b104e63ba7cac72a089 HEAD
+git remote get-url upstream || git remote add --no-tags upstream https://github.com/JohnsonBiophysicsLab/NERDSS.git
+git fetch --no-tags upstream
+python3 -B rust/tools/upstream.py --check-git
+python3 -B rust/tools/feature_matrix.py --check
+python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
+python3 -B rust/reports/9adw/check.py
+python3 -B rust/reports/9adx/check.py
+python3 -B rust/reports/9adz/check.py
+if test -d target/post-rewrite/eccdb633ed0b; then
+    python3 -B rust/reports/9adx/check.py --archives target/post-rewrite/eccdb633ed0b
+fi
+```
+
+如果本地与远端提交不同，先检查差异。只有报告的克隆可用 `python3 -B rust/tools/upstream.py --check` 核对登记文件。核对记录和复跑模拟分开进行。
+
+- [376267、376269](reports/9adw/README.md) 通过 13 组检查、33 条导入路径、17 项互换及两项独立数值对照。首次 376255 的两个失败及[修复](reports/9adv/README.md)均保留。[开发与复验索引](reports/9adw/history.md)列出 34 次非零退出和相应的后续检查。
+- [376268、376270–376273](reports/9adx/README.md) 默认 1,046 项通过、63 项忽略，覆盖构建、安装、续跑与包检查。可选测试另列。串行程序在安装、两份二进制包、兼容性与速度测试中的摘要一致。
+- [376277](reports/9adz/README.md) 修正早期等待偏差，使用 [376274](reports/9ady/README.md) 和 [376250](reports/9adp/README.md) 的原程序与输入。#633、#634、#635 均已关闭。
+- [审计](ISSUE_RESOLUTION_AUDIT.md)与[回读](reports/maintenance/upstream-020.txt)记录 634 条，20 条开放，0 项交付阻因。#608、#615、#631 保留上游差异。早期已确认的缺陷以[原始证据](FEATURE_PARITY_AUDIT.md)为准。
+
+### 下次增量复核
+
+```bash
+git ls-remote --symref upstream HEAD 'refs/heads/*' 'refs/tags/*'
+old=64827a11f86a2fa13a4e40499dbbb7d33f4d6f41
+tip=$(git rev-parse upstream/nerdss-optimized-1.4)
+git merge-base --is-ancestor "$old" "$tip" &&
+    python3 -B rust/tools/upstream.py --range "$old" "$tip"
+```
+
+本次复核只输出表头。按[跟进流程](UPSTREAM.md)检查新增分支、独立提交与上游修正。保留 43 组登记和原有阈值。只有真实的改动或缺陷才触发相应的验证。新问题先查重，使用英文建立独立 Issue。所有重计算经 PBS 提交，按[当前资源和积压](TESTING.md#queue-selection)从五个队列中选择，输出放入 `target/`。
+
 ## 0.2.0 · 9adv
 
 [验证证据](reports/9adv/README.md)对应第一次候选 376255 的 #633 与 #634。完整保留 9ads、9adt、9adu 三批。第二候选 eccdb633 运行 9adw、9adx、9ady，先读对应的 queue.tsv 和 target/pbs/ 作业日志。

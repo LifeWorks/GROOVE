@@ -7,6 +7,16 @@ pinned upstream Git objects extracted into individual PBS job directories.
 The optional [ioNERDSS project](https://github.com/JohnsonBiophysicsLab/ionerdss)
 is a source of input and downstream interface changes.
 
+## Last reviewed version
+
+The [0.2.0 candidate](FINAL_ACCEPTANCE_REPORT.md) covers the registered
+changes through `64827a11` on `nerdss-optimized-1.4`. The [last inspection](reports/9adw/upstream-refs.txt)
+records all eight branch heads and the tags then visible. Use the
+[register](UPSTREAM_TRACKING.tsv) to check earlier decisions, including
+the three [known peer differences](ISSUE_RESOLUTION_AUDIT.md#remaining-reviewed-exceptions).
+If the reviewed tip is unchanged, check for new lines or relevant issues
+and keep the accepted evidence. No periodic simulation is needed.
+
 ## Inspect new work
 
 From a full GROOVE checkout, check the URL before adding the remote.

@@ -29,7 +29,8 @@ See [compatibility notes](UPSTREAM_COMPATIBILITY.md) for model directories,
 coordinates, disabled periods, state labels, numerical controls, archive
 limits and rank output. The [register](UPSTREAM_TRACKING.tsv) links each
 decision to the source and the available evidence. For future upstream
-changes follow [the review guide](UPSTREAM.md).
+changes follow [the review guide](UPSTREAM.md). See the [0.2.0 report](FINAL_ACCEPTANCE_REPORT.md)
+and [package checks](reports/9adx/README.md) for the tested revisions.
 
 ## Historical references
 

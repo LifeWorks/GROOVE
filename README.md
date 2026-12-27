@@ -17,8 +17,8 @@ The **0.2.0 candidate on `rust-rewrite`** adds an opt-in profile for
 [NERDSS 1.4 at 64827a11](https://github.com/JohnsonBiophysicsLab/NERDSS/tree/64827a11f86a2fa13a4e40499dbbb7d33f4d6f41).
 Use `--nerdss-1.4` for a new run and for each native restart from that
 run. Keep your original options for older simulations. See the
-[short example](rust/README.md#try-the-14-profile), [supported behavior](rust/UPSTREAM_COMPATIBILITY.md)
-and [upstream review procedure](rust/UPSTREAM.md).
+[short example](rust/README.md#try-the-14-profile), [supported behavior](rust/UPSTREAM_COMPATIBILITY.md),
+[acceptance report](rust/FINAL_ACCEPTANCE_REPORT.md) and [upstream review procedure](rust/UPSTREAM.md).
 
 ## Build and run
 

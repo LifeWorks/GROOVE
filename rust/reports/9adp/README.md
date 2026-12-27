@@ -1,5 +1,7 @@
 # Pilot comparison against NERDSS 1.4
 
+> **Timing correction for [#635](https://github.com/LifeWorks/GROOVE/issues/635).** The timer used here could include a polling delay of up to 50 ms. Use [376277](../9adz/README.md) for performance decisions. The original observations and output checks are retained below.
+
 PBS 376250 ran eight uninstrumented processes on CPU 0 of [n049](376250.hardware.txt). The [input and binary digests](376250.input-hashes.tsv) identify the shared files, the upstream 1.4 peer, GROOVE 0.1.0 at 375b942d and the development build 54e402c1 with `--nerdss-1.4`. All runs used release optimization, seed 20260810, the original physical parameters, ten output intervals and an initial frame. Restart, PDB, trajectory and checkpoint intervals were set to 1,000,000. The input iteration count includes step zero.
 
 | Original model | Physical steps | 1.4 seconds | 0.1.0 seconds | Development seconds |

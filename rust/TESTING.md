@@ -8,6 +8,16 @@ use pinned revisions. From a full clone, check the inventory with
 [upstream history](UPSTREAM.md). With only the committed reports use
 `python3 -B rust/tools/upstream.py --check`.
 
+Verify the recorded [13 checks and numerical controls](reports/9adw/README.md),
+[package results](reports/9adx/README.md) and [corrected timings](reports/9adz/README.md)
+without launching new simulations.
+
+```bash
+python3 -B rust/reports/9adw/check.py
+python3 -B rust/reports/9adx/check.py
+python3 -B rust/reports/9adz/check.py
+```
+
 Use the [queue selection rules](#queue-selection) and one immutable revision
 for the candidate. The [driver](pbs/upstream_cases.pbs) exports fresh trees
 under `target/pbs/<job>.bcm11`. Its `candidate` mode runs the
@@ -18,6 +28,9 @@ The `planar_values` mode loads [the independent reference tables](reports/9adm/R
 In `cpu_review`, set `MEASURE=1` for a warmup and three measurements per
 supported combination. Preserve the [pilot](reports/9adp/README.md),
 [profile](reports/9adq/README.md) and [paired optimization comparison](reports/9adr/README.md).
+For the corrected comparison use the [376277 command](reports/9adz/README.md#recheck)
+with the fixed timer and `REPLAY=376274,PILOT=376250` if the original jobs
+are available. Earlier timings may include a polling delay (#635).
 Use separate PBS jobs for installation and package verification. Keep
 the original acceptance evidence below for the earlier scope.
 

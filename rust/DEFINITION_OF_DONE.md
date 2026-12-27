@@ -2,7 +2,13 @@
 
 本文件按 2026-12-25 的交付要求执行，覆盖旧的定时回归安排。核心问题是原版 NERDSS 能执行的必要模拟，Rust 能否正确、可靠地完成。原交付完成于 `rust-rewrite` 分支，随后获准合入 `main`。Rust 现为维护版本，发布决策单独处理。
 
-## 2026-12-27 验收索引
+## 0.2.0 上游增量验收
+
+本轮按 [0.2.0 计划](PLAN.md)限定在 [43 组](UPSTREAM_TRACKING.tsv)已登记变化。接受条件包括已判定的源码审计、13 组候选检查全部通过、两项数值检查符合原阈值、安装和原生续跑通过、两份二进制包及离线源码包验证通过、三例同机计时和所有失败均有归因。要求 GitHub 审计没有开放的交付阻因。保留默认配置与已确认的上游差异。
+
+[最终报告](FINAL_ACCEPTANCE_REPORT.md)及[审计回读](reports/maintenance/upstream-020.txt)表明 `eccdb633` 已满足这些技术条件。三个测量模型的耗时差距已记录。合并、打标签和发布另行决定。
+
+## 2026-12-27 原版验收索引
 
 [源代码审计](FEATURE_PARITY_AUDIT.md)、[逐输入清单](reports/9va/inputs.tsv)、[功能及统计回放](reports/9va/README.md)、[P0–P11](reports/9aca/README.md)、[串行性能](reports/9abm/README.md)、[GitHub 状态](ISSUE_RESOLUTION_AUDIT.md)和[交付报告](FINAL_ACCEPTANCE_REPORT.md)对应下方九项。按最新远端状态判断交付手续。GitHub 上发表验收结论和关闭 Issue 分别回读，已发表的结论不得重复添加。
 

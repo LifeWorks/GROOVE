@@ -1,5 +1,11 @@
 # C++ 与 Rust 功能对等性审计
 
+## 0.2.0 审计结论 · 2026-12-27 UTC
+
+以 [NERDSS 1.4 开发版](reports/9acl/README.md) `64827a11` 为本轮上游截点。[变更登记](UPSTREAM_TRACKING.tsv)列出源码路径、Rust 实现、提交、作业和证据。31 组增量验证、7 组沿用既有证据、4 组上游参考及 1 组保留范围均有结论。这里的分组与原版 A–E 功能分类分别计数。未把上游特有实现、保留项或未发布的后续变化算作已移植功能。
+
+[首轮 11/13](reports/9adt/README.md) 暴露了 #633 隔室默认排斥距离和 #634 外部存档格式验证问题。[针对性复验](reports/9adv/README.md)和 `eccdb633` 上的[第二轮 13/13](reports/9adw/README.md)已通过。保留 #608、#615、#631 的原始观测和[区别说明](UPSTREAM_COMPATIBILITY.md)。[安装及分发](reports/9adx/README.md)通过。[计时修正](reports/9adz/README.md)只改变测量方式。本轮无待判定组或阻碍验收的 Rust 缺口。原版验收继续使用其当时的证据。
+
 ## 1.4 数值与性能决策 · 9adr
 
 [独立参考](reports/9adm/README.md)、[平面密度](reports/9adn/README.md)及[隐式面积](reports/9ado/README.md)关闭了 #629 和 #630。#631 的上游相消误差由 80 位独立计算识别。保留 Rust 的结果与原始偏差。[计时](reports/9adq/README.md)及[配对复测](reports/9adr/README.md)核对了 42 份输出。415 个上游提交、184 个整合点和 43 个审查组的[登记](UPSTREAM_TRACKING.tsv)独立于下方 0.1.0 的工作量。四组参考与一组保留项不计入已验证实现。

@@ -1,5 +1,21 @@
 # Rust migration plan
 
+## 0.2.0 · Accepted on rust-rewrite, 2026-12-27 UTC
+
+The [finite review](UPSTREAM_TRACKING.tsv) and the checks in “Freeze and
+verify” below are complete. [Functional and numerical checks](reports/9adw/README.md),
+[installation and three packages](reports/9adx/README.md) and the
+[corrected single-core comparison](reports/9adz/README.md) all refer to
+the tested solver at `eccdb633`. The [acceptance report](FINAL_ACCEPTANCE_REPORT.md)
+records limitations. There are [no open delivery gates](ISSUE_RESOLUTION_AUDIT.md).
+
+Keep 0.2.0 on `rust-rewrite` for the owner's merge and release decision.
+Keep the original 0.1.0 draft unchanged. For the next review use the
+[manual procedure](UPSTREAM.md) and [recorded tips](UPSTREAM_STATUS.md).
+Open a new work item only for a specific change or demonstrated defect.
+Rerun affected checks in PBS. Retain old failures, measured limits and
+the previous acceptance evidence. Earlier checkpoints follow in reverse order.
+
 ## 0.2.0 · Freeze and verify
 
 The [43 review groups](UPSTREAM_TRACKING.tsv) now have decisions. [The table](reports/9adn/README.md) and [area](reports/9ado/README.md) checks passed. [The CPU comparison](reports/9adr/README.md) retained identical outputs on the three named workloads. Freeze one 0.2.0 revision. Require the exported serial test, installation and restart, both binary packages, the offline parallel source rebuild, the candidate's 13 focused checks, both independent planar comparisons and the rotating same-core comparison. Keep the 0.1.0 release draft and main branch unchanged. Revisit only affected checks on a real failure. No scheduled regression.

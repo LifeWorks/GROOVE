@@ -1,0 +1,14 @@
+ref: refs/heads/master	HEAD
+8159fc90acb159941f596a2b47c04492925f24e6	HEAD
+1b1ef48b2ae48fe2855f4c6bdc752c01d823cc0c	refs/heads/GUI
+d6199faf4d27927700b468032cf979c3b314e9b5	refs/heads/compiled
+8159fc90acb159941f596a2b47c04492925f24e6	refs/heads/master
+0fc78041644298939c12ffd576ef868b0d0684da	refs/heads/mpi
+bf0eccd433ae5d41d0487558a9dba50c69e00946	refs/heads/nerdss-optimized-1.3
+64827a11f86a2fa13a4e40499dbbb7d33f4d6f41	refs/heads/nerdss-optimized-1.4
+b303a74254620720f735e690c405de6462c7da47	refs/heads/website
+d44d37774d90b54da21c29668c4e49b6d6ada095	refs/heads/website-user-guide-layout
+912cdaa484d60be11d5ab75e3aadfc1d307a66dd	refs/tags/nerdss-optimized-1.3-ref-2026-10-24
+bf0eccd433ae5d41d0487558a9dba50c69e00946	refs/tags/nerdss-optimized-1.3-ref-2026-10-24^{}
+5d7bf48d0aa85257b554e858cce9b4cbbcede223	refs/tags/v1.0
+c507ae30d76dc3daaf72b1ce6e603525036d712c	refs/tags/v1.1

@@ -1,5 +1,7 @@
 # Bounded CPU changes for the 1.4 workloads
 
+> **Timing correction for [#635](https://github.com/LifeWorks/GROOVE/issues/635).** The timer used here could include a polling delay of up to 50 ms. Use [376277](../9adz/README.md) for performance decisions. The original observations and output checks are retained below.
+
 The [phase profile](../9adq/README.md) identified unnecessary work in three routines. PBS 376254 compared 54e402c1 and b86786df with `--nerdss-1.4` on [n049](376254.hardware.txt), CPU 0. Both serial executables used Rust 1.100.0, release level 3, the [pilot inputs](../9adp/376250.input-hashes.tsv) and seed 20260810. Each row has one warmup and three timed runs per build. The order alternates. Elapsed time covers the driver invocation, including per-run input setup and output. See [all measurements](376254.cpu.tsv).
 
 | Workload | Steps | Before, median s | After, median s | Change in elapsed time |

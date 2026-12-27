@@ -1,5 +1,7 @@
 # GROOVE 合并后的维护与分发结论
 
+> **后续 0.2.0**　`rust-rewrite` 的 [1.4 增量验收](FINAL_ACCEPTANCE_REPORT.md)和[三个候选包](reports/9adx/README.md)已完成。该候选尚未合入 `main` 或发布。下文保留早先 0.1.0 的维护与分发记录。
+
 2026-12-27 UTC · 默认分支 `main` · 分发候选 [5ee2b402](https://github.com/LifeWorks/GROOVE/commit/5ee2b402aef00e7e90b4d307259fb24b308985e3)
 
 **新模拟建议直接使用 Rust。** 原重写的 17 个工作包、P0–P11 和 [#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530) 已验收。原版能执行的必要模拟能力，在[功能审计](FEATURE_PARITY_AUDIT.md)列明的支持范围内已有验证依据。历史存档缺失的信息、输入矛盾和分布式模式的限制仍按[兼容性指南](COMPATIBILITY.md)处理。

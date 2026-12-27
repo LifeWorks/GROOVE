@@ -2,11 +2,13 @@
 
 **Accepted for the reviewed scope.** All [13 groups](376267.candidate.tsv) in PBS 376267 and the numerical controls in [376269](376269.log.txt) passed on [eccdb633](https://github.com/LifeWorks/GROOVE/commit/eccdb633ed0b7a7b124c8da425595e59d02984ee). The [first candidate](../9adt/README.md) failed two groups. Both [targeted reruns](../9adv/README.md) and the new combined run passed. The original input files, accuracy limits, equilibrium criteria and historical comparisons are unchanged.
 
+The [development history](history.md) links all 34 earlier nonzero exits to their explanations and successful follow-up checks.
+
 ## Evidence
 
 | Checks | Result on 376267 |
 |---|---|
-| Inputs and schedules | The four center encodings, molecule paths and integral step names round-trip. The eight expected rejections cover ambiguous, missing, short and fractional inputs in both readers. State histograms and period settings pass. |
+| Inputs and schedules | The four center encodings, molecule paths and integral step declarations round-trip. The eight expected rejections cover ambiguous, missing, short and fractional inputs in both readers. State histograms and period settings pass. |
 | Archives | [33/33 imports](376267.imports.tsv) on eleven original models include the clathrin exclusion from #633. The invalid attached pose is the ninth expected rejection. [17/17 exchange checks](376267.exchange.tsv) include the gathered archive from this same job. The stateful lipid model preserved its active bound product and incoming streams. |
 | Rank output and restart | Two ranks produced the registered tables. The step-500 cut and step-999 serial endpoint match. The upstream MPI stream tags and Rust gathered continuation pass. The distributed point and rigid frame checks include ownership, continuation and empty snapshots. |
 | Deterministic execution | The [short example](../../README.md#try-the-14-profile) matched after a native split and read the standalone JSON. Serial, two-thread Rayon, two-rank MPI and hybrid matched on **all 14 files** of the same centered catalyst input. Both Rayon library tests passed. |

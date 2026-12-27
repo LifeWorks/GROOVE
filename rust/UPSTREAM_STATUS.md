@@ -1,5 +1,28 @@
 # NERDSS follow-up status
 
+## 2026-12-27 UTC · Accepted 0.2.0 review
+
+The [last remote inspection](reports/9adw/upstream-refs.txt) found no
+new commit on the reviewed line. The next review starts from the
+[1.4 tip](https://github.com/JohnsonBiophysicsLab/NERDSS/tree/64827a11f86a2fa13a4e40499dbbb7d33f4d6f41).
+Check the other heads for independent changes using [these commands](UPSTREAM.md).
+
+| Upstream branch | Last inspected revision |
+|---|---|
+| master | `8159fc90acb159941f596a2b47c04492925f24e6` |
+| nerdss-optimized-1.3 | `bf0eccd433ae5d41d0487558a9dba50c69e00946` |
+| nerdss-optimized-1.4 | `64827a11f86a2fa13a4e40499dbbb7d33f4d6f41` |
+
+All [43 groups](UPSTREAM_TRACKING.tsv) have decisions. The 31 verified
+changes and seven existing capabilities define the supported scope.
+Four groups are reference material and one remains reserved.
+GROOVE `eccdb633` passed the [13 groups and numerical controls](reports/9adw/README.md)
+and [installation, restart and packaging](reports/9adx/README.md).
+Use [376277](reports/9adz/README.md) for performance comparisons.
+Its corrected timer supersedes all earlier wall times in this increment.
+[Current limitations](UPSTREAM_COMPATIBILITY.md) and the [final report](FINAL_ACCEPTANCE_REPORT.md)
+take precedence over the chronological notes below.
+
 ## Candidate corrections · 9adv
 
 [Candidate corrections](reports/9adv/README.md) resolved both failures from 376255. 376263 passed 33 imports and 36 focused tests. 376264 passed both export formats on both schedules. Freeze eccdb633 for replacement checks.
@@ -121,7 +144,7 @@ passed at `7e2a9769`. Both earlier attempts are retained. See
 [compatibility notes](UPSTREAM_COMPATIBILITY.md) for intentional diagnostics.
 The next output increment covers #583 and #586.
 
-## 2026-12-27 UTC · 0.2.0 audit in progress
+## 2026-12-27 UTC · Start of the 0.2.0 audit
 
 | Upstream line | Last inventoried commit | Compatibility claim |
 |---|---|---|
