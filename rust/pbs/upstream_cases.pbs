@@ -226,6 +226,7 @@ case "$case" in
             optimized_populated_ring loop_geometry_and_release_correction opening_a_ring
         cargo test "${build[@]}" --test gui_pairs -- free_switch_across_capture_radii
         ;;
+    gathered) ;;
     outputs)
         cargo test "${build[@]}" --test schedule --test bonded
         cargo test "${build[@]}" --test data -- histogram compositions
