@@ -1,12 +1,30 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-## 2026-12-27 UTC · 开发分支性能检查
+## 2026-12-27 UTC · 发布后测试与优化的恢复起点
 
-继续使用 `rust-rewrite`，保留本地已有独立修改。已提交的单项报告从 [9aeb](reports/9aeb/README.md) 到 [9aef](reports/9aef/README.md)。在仓库根目录运行 `python3 -B rust/tools/check_cpu_changes.py rust/reports/9ae{b,c,d,e,f}` 重算，分别核对各报告的 `*.summary.tsv`。[9aeh](reports/9aeh/README.md) 提供首次优化后的分段计时与可选接口检查。下个求解器为 `186746de`，对应 PBS 376458。先检查 `target/pbs/376458.bcm11/job.log` 和调度回执，避免重投。最终验收仍需同机比较、默认和扩展测试以及串并行兼容性。
+开发在 `rust-rewrite`。正式版 `main` 和 `v0.2.0` 仍指向 `6139f18217fd2c162c96b1689edbff50105455f8`。本轮没有合并或发布。19 份 PBS 回执均为正常退出。已从 Git 导出的文件独立复核测试清单、七轮优化对照和最终计时。保留独立的本地 PBS 修改和已有作业目录。以下记录优先于下方历史排期。
 
-## 2026-12-27 UTC · 发布后开发
+| 项目 | 恢复依据 |
+|---|---|
+| 验证版本 | `c5f7c18af13e46d4746848a86eda50d43c53bbb5`，求解器与 `186746de8e4349bf0f4cbd02d4e4da4ab1ffb1bc` 一致。[376459](reports/9aej/README.md) 的额外速率缓存已撤回。 |
+| 测试证据 | [46638b5b](https://github.com/LifeWorks/GROOVE/commit/46638b5b8934b4a14bacbb743a05b5b9ea77b7c1) 保存[七项回执](reports/9aek/receipts.tsv)。376461–376464、376466–376468 全部正常结束。默认 1,054 项和扩展 63 项均通过。13 组兼容性、独立数值、安装与续跑、并行和 P11 检查均已结束。 |
+| 性能证据 | [479c316c](https://github.com/LifeWorks/GROOVE/commit/479c316c950b5432cdbd38f3587b6b3952c532b3) 保存 [376469 的三方计时](reports/9ael/README.md)及其[回执](reports/9ael/receipts.tsv)。336 次文件比对通过。与正式版相比三例耗时均下降。催化例耗时仍是优化版 C++ 的 2.419 倍。 |
+| 未结事项 | 本轮没有需要续投的作业。[四个历史验证问题](reports/9aeg/README.md)继续开放，[剩余事项](REMAINING_WORK.md)注明触发条件。未来上游变动从 [64827a11](UPSTREAM_STATUS.md) 开始对照。 |
 
-`main` 和 `v0.2.0` 的交付提交为 `6139f18217fd2c162c96b1689edbff50105455f8`。在 `rust-rewrite` 继续后续工作，保留原有独立修改。[376427](reports/9aea/README.md) 的扩展清单已完成。复核命令见报告。后续只对影响的路径和有限性能模型进行核对。
+在仓库根目录执行下列命令，先确认分支和本地状态。当前提交和远端跟踪分支可用下方命令对照。求解器差异为空时可直接复用这轮证据。若已有更新，先核对差异再确定受影响范围。复核脚本只读取仓库中的文件。
+
+```bash
+git status --short --branch
+git log -1 --format=%H
+git rev-parse origin/rust-rewrite
+candidate=c5f7c18af13e46d4746848a86eda50d43c53bbb5
+git merge-base --is-ancestor 479c316c950b5432cdbd38f3587b6b3952c532b3 HEAD
+git diff --exit-code "$candidate" HEAD -- Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples,rayon,mpi,hybrid,rsmpi,cuda}
+python3 -B rust/reports/9aek/check.py
+python3 -B rust/reports/9ael/check.py
+```
+
+[测试指南](TESTING.md#development-checks-after-020)列出分项复核命令。原始作业位于 `target/pbs/<job>.bcm11/`，调度输出位于 `target/pbs-logs/`。确有必要重算时，按报告中的请求和参考输入选择实时可用的队列。旧作业目录过期时先按报告重建对应输入。
 
 ## 2026-12-27 UTC · 恢复 0.2.0 上游跟进工作
 

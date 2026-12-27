@@ -4,6 +4,11 @@
 packages for serial and Open MPI 4 runs and a parallel source bundle for
 offline builds. See the [download and verification instructions](releases/v0.2.0.md).
 
+The `rust-rewrite` branch includes CPU optimizations added after 0.2.0.
+See the [development checks](reports/9aek/README.md) and
+[single-core comparison](reports/9ael/README.md) for results on three
+fixed models. The published packages still contain the 0.2.0 solver.
+
 ## Try the 1.4 profile
 
 GROOVE 0.2.0 supports a reviewed set of changes from the optimized NERDSS

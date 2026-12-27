@@ -8,7 +8,11 @@ Hardware-intensive checks run in PBS on exported commits. Choose from the five [
 * The [point backend comparison](reports/9aeh/README.md) needs `candidate-search`. Use `rust/pbs/batch_cpu.pbs` for this optional feature. The reference backend exercises the local site batches without requiring a device.
 * [Per-change performance runs](reports/9aeb/README.md) use `CASE=cpu_compare` in `rust/pbs/upstream_cases.pbs`. The measured blocks alternate order after warmup. Compare the elapsed medians only within each job. Separate jobs can have different CPUs. The fresh three-way comparison uses `CASE=cpu_review,MEASURE=1,RELEASE_REV=6139f18217fd2c162c96b1689edbff50105455f8` and rotates upstream 1.4, the development solver and v0.2.0. Both Rust builds use `--nerdss-1.4`. Each file must match the [reference manifest](reports/9adr/376254.agreement.tsv). Compare the upstream counts and final coordinates with their own [earlier outputs](reports/9adz/README.md).
 
+For the [tested development revision](reports/9aek/README.md), run the first two commands to verify the complete inventory, scientific controls, parallel results and [three-program comparison](reports/9ael/README.md). The remaining commands replay the released inventory and each individual experiment, including the excluded trial.
+
 ```bash
+python3 -B rust/reports/9aek/check.py
+python3 -B rust/reports/9ael/check.py
 python3 -B rust/tools/extended_checks.py rust/reports/9aea/376427.log.txt | diff -u rust/reports/9aea/376427.results.tsv -
 for stage in 9aeb 9aec 9aed 9aee 9aef 9aei 9aej; do
     dir="rust/reports/$stage"

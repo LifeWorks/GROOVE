@@ -1,14 +1,15 @@
 # 断点恢复记录
 
-## 2026-12-27 UTC · 发布后 CPU 分项复核
+## 2026-12-27 UTC · 发布后测试与 CPU 优化已完成
 
-[376431](reports/9aeb/README.md) 复用了组分的扩散数据并合并排序，[376432](reports/9aec/README.md) 简化居中位点的位移并复用上一轮遭遇记录。[376433](reports/9aed/README.md) 按互补反应位点分区，[376434](reports/9aee/README.md) 只为自由点构建局部搜索网格，[376435](reports/9aef/README.md) 交错求解两条独立的连分式。五次对比的 42 个文件均与同一清单一致。各项使用不同 CPU，百分比不能相加。[376437、376438](reports/9aeh/README.md) 检查最新耗时分布与可选候选搜索接口。下一项检查粒子记录复用和点二聚体平移，之后统一复测。
+开发分支 `rust-rewrite` 使用求解器 [c5f7c18a](https://github.com/LifeWorks/GROOVE/commit/c5f7c18af13e46d4746848a86eda50d43c53bbb5)。本轮作业全部结束，正式版仍是 `v0.2.0`。下方发布记录中的速度和测试数量对应当时的版本。
 
-[四项历史验证问题](reports/9aeg/README.md)仍缺原始原因，既有替代作业保持独立。
+- [测试清单](reports/9aek/README.md)共 1,117 项通过。376462 保留原有 1,046 项并新增 8 项。376463 单独运行默认跳过的 63 项，与[正式版 376427](reports/9aea/README.md)逐项一致。安装后从第 17 步续跑到第 39 步，最终存档与连续运行完全一致。
+- 376461 通过全部 13 组检查，包括 33 次导入和 17 次交换。串行、Rayon、确定性 MPI 和混合运行的 14 个输出文件完全一致。376467 验证 2,712 个平面值和 14 项积分。保留 [#631 的原始差异和独立对照](reports/9adn/README.md)。
+- 376464 在 1、2、4 个进程下均复现 [P11 原始数据](reports/9fb/metrics.tsv)的 8,192 行，17 项统计判据全部通过。376466 的 rsmpi 适配器和 376468 的可选 CPU 搜索接口均通过。四个[历史验证问题](reports/9aeg/README.md)仍缺原始故障原因。
+- [同机比较 376469](reports/9ael/README.md)的 336 次 Rust 文件比对全部一致。相对 0.2.0，平面、球面、催化三例中位耗时分别下降 44.30%、22.33%、28.13%。相对优化版 C++ 1.4，三例耗时分别为 0.969、1.197、2.419 倍。
 
-## 2026-12-27 UTC · 发布后专项检查
-
-[376427](reports/9aea/README.md) 在 `6139f182` 上运行默认测试清单跳过的 63 项，全部通过。逐项比对了测试目标和名称。保留默认清单，单独记录需要外部参考数据和 PBS 的检查。下一步依据 376251 的耗时分布优化接触搜索、排序与概率计算，用 376277 的三个输入核对。
+保留六项改进，分别涉及[组分扩散和排序](reports/9aeb/README.md)、[居中位移和遭遇记录](reports/9aec/README.md)、[互补反应位点](reports/9aed/README.md)、[自由位点网格](reports/9aee/README.md)、[成对概率计算](reports/9aef/README.md)、[粒子记录复用和点二聚体平移](reports/9aei/README.md)。[376459 额外速率缓存](reports/9aej/README.md)让平面例变慢，已移除。复核命令见[恢复指南](MAINTENANCE_RECOVERY.md)。
 
 ## 2026-12-27 UTC · GROOVE Rust [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)
 

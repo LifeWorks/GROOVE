@@ -1,30 +1,16 @@
 # Rust migration plan
 
-## Post-release CPU candidate · verification
+## After 0.2.0 · CPU and extended test milestone complete
 
-Freeze the solver from [186746de](https://github.com/LifeWorks/GROOVE/commit/186746de8e4349bf0f4cbd02d4e4da4ab1ffb1bc) for the remaining checks. Retain the wider assembly test filter and the three-engine measurement driver. The [rate-reuse experiment](reports/9aej/README.md) is excluded. Its limited benefit on one input came with a slowdown on another and additional reaction state.
+The tested development revision is [c5f7c18a](https://github.com/LifeWorks/GROOVE/commit/c5f7c18af13e46d4746848a86eda50d43c53bbb5) on `rust-rewrite`. It retains the solver from [186746de](reports/9aei/README.md), the wider assembly test filter and the three-program measurement driver. The [rate-cache experiment](reports/9aej/README.md) is excluded. The published [v0.2.0](releases/v0.2.0.md) packages are unchanged.
 
-Use the identical development revision for the default inventory and offline installation, the 63 extended checks, the optional point backend, the Open MPI adapter, the existing [13 compatibility groups and numerical controls](reports/9adw/README.md) and the [P11 rotation protocol](reports/9fb/protocol.md). Compare against v0.2.0 and upstream 1.4 in three rotated single-core blocks after warmup. No change to inputs, seeds, physics thresholds, reference files or output cadence. Retain separate historical exceptions. Stop after this milestone unless verification reveals a new defect.
+| Objective | Completion evidence |
+|---|---|
+| Account for every skipped test in the [released suite](reports/9adx/tests.log.txt) | [376427](reports/9aea/README.md) and [376463](reports/9aek/376463.results.tsv) passed the identical 63 named cases on release and development. [376462](reports/9aek/376462.tests.log.txt) preserved all 1,046 default passes and added eight. |
+| Reduce repeated work in contact search, motion and probability calculations without changing outputs | Six changes retained. [376469](reports/9ael/README.md) compared v0.2.0, development and optimized upstream 1.4 on one core. The three elapsed medians fell 44.30%, 22.33% and 28.13% from v0.2.0. All 336 Rust file comparisons passed. |
+| Verify the affected numerical, serial and parallel paths on one revision | [Seven PBS jobs](reports/9aek/README.md) passed installation, native continuation, all 13 compatibility groups, independent numerical controls, optional point search, rsmpi and the [P11 rotation protocol](reports/9fb/protocol.md). The [four historical validation records](reports/9aeg/README.md) remain open with their original outcomes intact. |
 
-## After v0.2.0 · Extended checks and measured CPU changes
-
-Work on `rust-rewrite` from [v0.2.0](releases/v0.2.0.md). Keep the release,
-`main` and independent PBS edits intact. This follow-up has three objectives.
-
-1. Reconcile the 63 named tests skipped by the [default suite](reports/9adx/tests.log.txt).
-   Use the original fixtures and numerical thresholds. Keep each failure
-   with its reproduction, issue and focused rerun. Reuse the accepted checks
-   for unaffected functionality.
-2. Start with the centered catalyst in [376277](reports/9adz/README.md).
-   Use the existing planar and sphere inputs to check other shared paths.
-   Compare optimized release builds on one core with the same inputs, seed,
-   output schedule and runner flags. Preserve candidate order, random draws
-   and exact native continuation. Check every output against the release.
-   Retain changes supported by reproducible measurements and regressions.
-3. Review the open verification records against their original requirements.
-   Keep incomplete historical diagnostics and upstream differences separate.
-   Confirm the affected serial and parallel paths on the final development
-   commit and refresh the handoff. Keep further performance research bounded.
+Keep these finite controls for changes that affect the same paths. No additional model sweep is scheduled. See [remaining work](REMAINING_WORK.md) for the measured catalyst gap and criteria for reopening historical investigations. Use the [recovery guide](MAINTENANCE_RECOVERY.md) to verify the evidence without cluster access.
 
 ## 0.2.0 · Release on main, 2026-12-27 UTC
 
