@@ -104,6 +104,57 @@ mod tests {
     use super::*;
     use crate::{ComplexId, Endpoint, ParticleId};
 
+    #[derive(Default, Debug)]
+    struct RecordingSearch(std::sync::Mutex<Vec<usize>>);
+
+    impl Workers for RecordingSearch {
+        fn width(&self) -> usize {
+            1
+        }
+        fn execute(&self, jobs: Vec<crate::workers::Job<'_>>) {
+            for job in jobs {
+                job();
+            }
+        }
+        fn candidate_search(&self) -> Option<&dyn CandidateSearch> {
+            Some(self)
+        }
+    }
+
+    impl CandidateSearch for RecordingSearch {
+        fn candidates(&self, sites: &[Site], cutoff: f64) -> Result<Vec<[u32; 2]>> {
+            self.0.lock().unwrap().push(sites.len());
+            Reference.candidates(sites, cutoff)
+        }
+    }
+
+    #[test]
+    fn point_backend_receives_only_free_slots_and_matches_serial_replay() {
+        let model = || {
+            let mut m = crate::Model::load("tests/fixtures/pair/short.inp").unwrap();
+            m.force_assoc = true;
+            m.rules.pair.as_mut().unwrap().entries[0].off = 0.;
+            m
+        };
+        let worker = std::sync::Arc::new(RecordingSearch::default());
+        let serial = model();
+        let custom = model().with_workers(worker.clone());
+        let mut reference = crate::Simulation::new(&serial, 123).unwrap();
+        let mut actual = crate::Simulation::new(&custom, 123).unwrap();
+        for sim in [&mut reference, &mut actual] {
+            sim.particles[0].center = [-1., 0., 0.];
+            sim.particles[1].center = [1., 0., 0.];
+        }
+        worker.0.lock().unwrap().clear();
+        for _ in 0..2 {
+            reference.step().unwrap();
+            actual.step().unwrap();
+            assert_eq!(actual.association_count(), 1);
+            assert_eq!(actual.snapshot(), reference.snapshot());
+        }
+        assert_eq!(*worker.0.lock().unwrap(), [2, 0, 0, 0]);
+    }
+
     #[derive(Debug)]
     struct Duplicates;
     impl CandidateSearch for Duplicates {
