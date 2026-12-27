@@ -316,7 +316,7 @@ impl Plane {
             probabilities: Default::default(),
             terms: Default::default(),
         };
-        let solve = |result: &mut Self, refinement| -> Result<()> {
+        let solve = |result: &mut Self, refinement: usize| -> Result<()> {
             let mut terms = Vec::with_capacity(2 * TERMS);
             // Cancel the leading second-order finite-volume error.
             for (sub, factor) in [(2, -1. / 3.), (4, 4. / 3.)] {
