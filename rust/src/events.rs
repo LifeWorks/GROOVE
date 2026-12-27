@@ -277,8 +277,16 @@ pub(crate) struct EventTables {
 
 impl EventTables {
     pub fn new(dir: &Path, sim: &Simulation<'_>) -> io::Result<Self> {
-        let mut pairs = BufWriter::new(File::create(dir.join("bound_pair_time.dat"))?);
-        let events = BufWriter::new(File::create(dir.join("event_counters_time.dat"))?);
+        Self::open(dir, sim, None)
+    }
+
+    pub(crate) fn open(dir: &Path, sim: &Simulation<'_>, rank: Option<usize>) -> io::Result<Self> {
+        let create = |name: &str| {
+            let suffix = rank.map_or_else(String::new, |r| format!("_{r}"));
+            File::create(dir.join(format!("{name}{suffix}.dat")))
+        };
+        let mut pairs = BufWriter::new(create("bound_pair_time")?);
+        let events = BufWriter::new(create("event_counters_time")?);
         let mut columns = BTreeMap::new();
         let mut labels = sim.sites.switches.clone();
         if let Some(rules) = &sim.model.rules.pair {
@@ -319,14 +327,14 @@ impl EventTables {
             write!(pairs, "'{},{}'\t", t[*a].name, t[*b].name)?;
         }
         writeln!(pairs,"Nloops\tnOverlapPartner\tnOverlapSystem\tnOverlapSpanBox\tnDisplace2D\tnDisplace3D\tnDisplace3Dto2D\tnAssocSuccess")?;
-        if sim.association_origin() != 0 {
+        if rank.is_none() && sim.association_origin() != 0 {
             std::fs::write(
                 dir.join("event_counter_origin.txt"),
                 format!("{}\n", sim.association_origin()),
             )?;
         }
         // The serial writer creates an empty file even with no labels.
-        let file = File::create(dir.join("observables_time.dat"))?;
+        let file = create("observables_time")?;
         let observables = if labels.is_empty() {
             None
         } else {
@@ -341,7 +349,7 @@ impl EventTables {
         let changes = sim
             .model
             .bond_log
-            .then(|| File::create(dir.join("assoc_dissoc_time.dat")).map(BufWriter::new))
+            .then(|| create("assoc_dissoc_time").map(BufWriter::new))
             .transpose()?;
         Ok(Self {
             changes,
@@ -354,15 +362,46 @@ impl EventTables {
     }
 
     pub fn record_changes(&mut self, sim: &Simulation<'_>) -> io::Result<()> {
+        self.selected_changes(sim, true, |_| true)
+    }
+
+    pub(crate) fn selected_changes(
+        &mut self,
+        sim: &Simulation<'_>,
+        writer: bool,
+        owns: impl Fn(usize) -> bool,
+    ) -> io::Result<()> {
         if let Some(out) = &mut self.changes {
             for change in &sim.bond_changes {
-                change.write(out, sim.model, sim.iteration)?;
+                // Attribute the line to the first surviving endpoint. A
+                // removed pair with no live owner belongs to the writer.
+                let slot = change.ends.iter().find_map(|p| {
+                    let id = p
+                        .index
+                        .checked_sub(u64::from(sim.model.uses_implicit_surface()))?;
+                    crate::turnover::point_slot(&sim.particles, crate::ParticleId(id))
+                });
+                if slot.map_or(writer, &owns) {
+                    change.write(out, sim.model, sim.iteration)?;
+                }
             }
         }
         Ok(())
     }
 
     pub fn record(&mut self, sim: &Simulation<'_>) -> io::Result<()> {
+        self.record_selected(sim, true, None)
+    }
+
+    // Current populations follow the owner of the complete component.
+    // The deterministic decision stream has one owner for global history.
+    pub(crate) fn record_selected(
+        &mut self,
+        sim: &Simulation<'_>,
+        writer: bool,
+        owner: Option<&dyn Fn(usize) -> bool>,
+    ) -> io::Result<()> {
+        let include = |slot: usize| owner.is_none_or(|f| f(slot));
         let time = decimal(sim.time_seconds());
         write!(self.pairs, "{time}\t")?;
         for n in self.columns.values_mut() {
@@ -371,16 +410,18 @@ impl EventTables {
         for n in self.labels.values_mut() {
             *n = 0;
         }
-        for (name, value) in &sim.sites.switches {
-            *self.labels.get_mut(name).expect("known switch observable") = *value;
-        }
-        if let Some((label, changed)) = sim.plane_state_observation() {
-            *self.labels.get_mut(label).expect("state observable") += changed;
+        if writer {
+            for (name, value) in &sim.sites.switches {
+                *self.labels.get_mut(name).expect("known switch observable") = *value;
+            }
+            if let Some((label, changed)) = sim.plane_state_observation() {
+                *self.labels.get_mut(label).expect("state observable") += changed;
+            }
         }
         if let Some(plane) = sim.model.reservoir() {
             let products = &sim.model.assembly.as_ref().unwrap().products;
             for (i, (p, &attached)) in sim.particles.iter().zip(&sim.sites.attached).enumerate() {
-                if !attached {
+                if !attached || !include(i) {
                     continue;
                 }
                 if let Some(label) = &products[plane.bound_product(sim, i)].observable {
@@ -392,7 +433,14 @@ impl EventTables {
                     .expect("reservoir column") += sim.anchors(&[i]);
             }
         } else if sim.model.uses_implicit_surface() {
-            self.columns.insert([0, 1], sim.surface_bound());
+            let attached = sim
+                .sites
+                .attached
+                .iter()
+                .enumerate()
+                .filter(|(i, v)| **v && include(*i))
+                .count();
+            self.columns.insert([0, 1], attached);
             if let Some(label) = sim
                 .model
                 .implicit
@@ -400,11 +448,17 @@ impl EventTables {
                 .and_then(|s| s.change.as_ref())
                 .and_then(|c| c.label.as_ref())
             {
-                *self.labels.get_mut(label).expect("lipid observable") =
-                    sim.sites.lipid_conversions;
+                *self.labels.get_mut(label).expect("lipid observable") = if writer {
+                    sim.sites.lipid_conversions
+                } else {
+                    0
+                };
             }
         }
         for &(a, b) in &sim.complexes.dynamic_bonds {
+            if !include(sim.slot(a.particle)) {
+                continue;
+            }
             if let Some(label) = sim
                 .model
                 .assembly
@@ -442,7 +496,11 @@ impl EventTables {
                     0
                 } else {
                     i128::from(n)
-                        + i128::from(sim.sites.contact_counts.get(name).copied().unwrap_or(0))
+                        + if writer {
+                            i128::from(sim.sites.contact_counts.get(name).copied().unwrap_or(0))
+                        } else {
+                            0
+                        }
                 };
                 write!(out, ",{value}")?;
             }
@@ -453,18 +511,35 @@ impl EventTables {
         }
         // Single-site points cannot close loops or attempt oriented joins.
         // Free-motion retries are not rejected associations.
-        let hits = sim.association_count();
-        let loops = if sim.model.uses_assembly() {
-            sim.complexes.len() + sim.complex_count() - sim.population()
-        } else {
+        let hits = if writer { sim.association_count() } else { 0 };
+        let loops = if !sim.model.uses_assembly() {
             0
+        } else if owner.is_some() {
+            let edges = sim
+                .links()
+                .filter(|(a, _)| include(sim.slot(a.particle)))
+                .count();
+            let joins = sim
+                .complexes
+                .groups
+                .iter()
+                .filter(|g| include(g[0]))
+                .map(|g| g.len() - 1)
+                .sum::<usize>();
+            edges - joins
+        } else {
+            sim.complexes.len() + sim.complex_count() - sim.population()
         };
-        let [partner, system, span, bulk, mixed, plane] = sim.sites.rejected;
+        let [partner, system, span, bulk, mixed, plane] =
+            if writer { sim.sites.rejected } else { [0; 6] };
         writeln!(
             self.pairs,
             "{loops}\t{partner}\t{system}\t{span}\t{plane}\t{bulk}\t{mixed}\t{hits}"
         )?;
         writeln!(self.events, "time (s): {time}")?;
+        if !writer {
+            return Ok(());
+        }
         if sim.model.uses_assembly() {
             for (i, n) in sim.sites.sizes.iter().enumerate() {
                 if *n == 0 {

@@ -47,6 +47,11 @@ if [[ $case =~ ^(scope|facilitated|conjugates|creation|placement|spherical|addit
         sample_inputs/testAdd sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D \
         |tar -xf - -C "$run/upstream"
 fi
+if [[ $case == rank_tables ]]; then
+    mkdir -p "$run/upstream"
+    git archive "$upstream" sample_inputs/VALIDATE_SUITE/hetTrimer \
+        sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible |tar -xf - -C "$run/upstream"
+fi
 if [[ $case == lipid* ]]; then
     mkdir -p "$run/upstream"
     git show "$upstream:run_code_tests/lipid_lookup_check.cpp" > "$run/upstream/lipid_lookup_check.cpp"
@@ -127,6 +132,14 @@ if [[ $case == facilitated ]]; then
     python3 -B -u rust/tools/upstream_cases/facilitated.py
     cargo test "${build[@]}" --test assembly --test space -- reject_reactive_center \
         multisite_spectators contact_directions shared_observable_count
+    cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
+    exit 0
+fi
+if [[ $case == rank_tables ]]; then
+    cargo build "${build[@]}" --release --bin nerdss-rs
+    cargo build "${build[@]}" --release --manifest-path rust/mpi/Cargo.toml --bin nerdss-rs-mpi
+    python3 -B -u rust/tools/upstream_cases/rank_tables.py
+    cargo test "${build[@]}" --test schedule --test data --test bonded
     cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi

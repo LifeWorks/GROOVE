@@ -198,6 +198,15 @@ impl Simulation<'_> {
 
 impl Transitions {
     pub(crate) fn write(&self, model: &Model, time: f64, out: &mut impl Write) -> io::Result<()> {
+        self.write_owned(model, time, out, true)
+    }
+    pub(crate) fn write_owned(
+        &self,
+        model: &Model,
+        time: f64,
+        out: &mut impl Write,
+        owner: bool,
+    ) -> io::Result<()> {
         let seconds = |steps: u64| decimal(steps as f64 * model.dt * 1e-6);
         writeln!(out, "time: {}", decimal(time))?;
         writeln!(out, "transition matrix for each mol type: ")?;
@@ -206,7 +215,7 @@ impl Transitions {
                 writeln!(out, "{}", template.name)?;
                 for row in &table.matrix {
                     for value in row {
-                        write!(out, " {value}")?;
+                        write!(out, " {}", if owner { *value } else { 0 })?;
                     }
                     writeln!(out)?;
                 }
@@ -218,7 +227,7 @@ impl Transitions {
                 writeln!(out, "{}", template.name)?;
                 for (size, times) in table.lifetimes.iter().enumerate() {
                     writeln!(out, "size of the cluster:{}", size + 1)?;
-                    for &steps in times {
+                    for &steps in times.iter().filter(|_| owner) {
                         write!(out, " {}", seconds(steps))?;
                     }
                     writeln!(out)?;

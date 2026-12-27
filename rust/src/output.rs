@@ -61,6 +61,17 @@ impl crate::Model {
                 .is_some_and(|n| first || last || step.is_multiple_of(n))
     }
 
+    fn dimer_header(&self, out: &mut impl Write) -> io::Result<()> {
+        write!(out, "TIME (s) \t")?;
+        for t in &self.templates {
+            if t.implicit {
+                continue;
+            }
+            write!(out, "MONO:{}\tDIMERS W:{}\t", t.name, t.name)?;
+        }
+        writeln!(out)
+    }
+
     pub(crate) fn header(&self, out: &mut impl Write) -> io::Result<()> {
         write!(out, "Time (s)")?;
         for t in &self.templates {
@@ -432,14 +443,7 @@ impl Simulation<'_> {
             BufWriter::new(File::create(dir.join("histogram_complexes_time.dat")).map_err(io_err)?);
         let mut dimers =
             BufWriter::new(File::create(dir.join("mono_dimer_time.dat")).map_err(io_err)?);
-        write!(dimers, "TIME (s) \t").map_err(io_err)?;
-        for t in &self.model.templates {
-            if t.implicit {
-                continue;
-            }
-            write!(dimers, "MONO:{}\tDIMERS W:{}\t", t.name, t.name).map_err(io_err)?;
-        }
-        writeln!(dimers).map_err(io_err)?;
+        self.model.dimer_header(&mut dimers).map_err(io_err)?;
         self.model.header(&mut counts).map_err(io_err)?;
         let mut transitions = self
             .model
@@ -453,14 +457,24 @@ impl Simulation<'_> {
             })
             .transpose()
             .map_err(io_err)?;
+        let mut rank_tables = Vec::new();
+        if let Some(n) = rank_count.filter(|_| self.model.optimized) {
+            for rank in 0..n {
+                rank_tables.push(
+                    ranks::RankTables::open(dir, self, rank, transitions.is_some())
+                        .map_err(io_err)?,
+                );
+            }
+        }
         let start = self.iteration;
         loop {
             let i = self.iteration;
             let edge = i == start || i == end;
-            if let Some((period, writer)) = &mut transitions {
-                if crate::Model::transition_due(i, start, end, *period) {
-                    self.write_transitions(writer).map_err(io_err)?;
-                }
+            let transition_due = transitions
+                .as_ref()
+                .is_some_and(|(p, _)| crate::Model::transition_due(i, start, end, *p));
+            if let Some((_, writer)) = transitions.as_mut().filter(|_| transition_due) {
+                self.write_transitions(writer).map_err(io_err)?;
             }
             if edge || i.is_multiple_of(self.model.time_write) {
                 if let Some(writer) = &mut system_info {
@@ -473,8 +487,19 @@ impl Simulation<'_> {
             if let Some(n) = rank_count {
                 let tables = edge || i.is_multiple_of(self.model.time_write);
                 let cif = self.model.rank_cif_due(i, i == start, i == end);
-                if tables || cif {
-                    self.rank_output(dir, n, tables, cif)?;
+                let changes = i != start && self.model.bond_log && !self.bond_changes.is_empty();
+                if tables || cif || (!rank_tables.is_empty() && (transition_due || changes)) {
+                    self.rank_output(
+                        dir,
+                        n,
+                        ranks::Frame {
+                            counts: tables,
+                            cif,
+                            transitions: transition_due,
+                            changes,
+                        },
+                        &mut rank_tables,
+                    )?;
                 }
             }
             if let Some(writer) = traj
@@ -525,6 +550,9 @@ impl Simulation<'_> {
                     writer.flush().map_err(io_err)?;
                 }
                 events.flush().map_err(io_err)?;
+                for local in &mut rank_tables {
+                    local.flush().map_err(io_err)?;
+                }
                 dimers.flush().map_err(io_err)?;
                 histogram.flush().map_err(io_err)?;
                 counts.flush().map_err(io_err)?;
@@ -552,7 +580,24 @@ impl Simulation<'_> {
             events.record_changes(self).map_err(io_err)?;
         }
         if rank_count.is_some() {
-            for name in ["copy_numbers_time.dat", "histogram_complexes_time.dat"] {
+            // The committed global tables already represent the exact
+            // merge. Keep stable same-step order in the association log.
+            let mut names = vec!["copy_numbers_time.dat", "histogram_complexes_time.dat"];
+            if self.model.optimized {
+                names.extend([
+                    "bound_pair_time.dat",
+                    "mono_dimer_time.dat",
+                    "event_counters_time.dat",
+                    "observables_time.dat",
+                ]);
+                if self.model.bond_log {
+                    names.push("assoc_dissoc_time.dat");
+                }
+                if transitions.is_some() {
+                    names.push("transition_matrix_time.dat");
+                }
+            }
+            for name in names {
                 fs::copy(dir.join(name), dir.join("mergeOUT").join(name)).map_err(io_err)?;
             }
         }

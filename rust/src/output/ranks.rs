@@ -24,6 +24,81 @@ impl Selection<'_> {
     }
 }
 
+// Each rank reports the populations of the complete components it owns
+// at this frame. Deterministic decisions and the cumulative transition
+// history have one writer. Replay that history once, including on resume.
+pub(super) struct RankTables {
+    events: crate::events::EventTables,
+    dimers: BufWriter<File>,
+    transitions: Option<BufWriter<File>>,
+}
+
+pub(super) struct Frame {
+    pub counts: bool,
+    pub transitions: bool,
+    pub changes: bool,
+    pub cif: bool,
+}
+
+impl RankTables {
+    pub(super) fn open(
+        dir: &Path,
+        sim: &Simulation<'_>,
+        rank: usize,
+        tracking: bool,
+    ) -> io::Result<Self> {
+        let data = dir.join("DATA");
+        let events = crate::events::EventTables::open(&data, sim, Some(rank))?;
+        let mut dimers = BufWriter::new(File::create(
+            data.join(format!("mono_dimer_time_{rank}.dat")),
+        )?);
+        sim.model.dimer_header(&mut dimers)?;
+        let transitions = tracking
+            .then(|| {
+                File::create(data.join(format!("transition_matrix_time_{rank}.dat")))
+                    .map(BufWriter::new)
+            })
+            .transpose()?;
+        Ok(Self {
+            events,
+            dimers,
+            transitions,
+        })
+    }
+
+    pub(super) fn flush(&mut self) -> io::Result<()> {
+        self.events.flush()?;
+        self.dimers.flush()?;
+        if let Some(out) = &mut self.transitions {
+            out.flush()?;
+        }
+        Ok(())
+    }
+
+    fn write(
+        &mut self,
+        sim: &Simulation<'_>,
+        frame: &Frame,
+        selection: Selection<'_>,
+    ) -> io::Result<()> {
+        let writer = selection.rank == 0;
+        let include = |i| selection.includes(i);
+        if frame.counts {
+            self.events.record_selected(sim, writer, Some(&include))?;
+        }
+        if frame.changes {
+            self.events.selected_changes(sim, writer, include)?;
+        }
+        if frame.transitions {
+            if let Some(out) = &mut self.transitions {
+                sim.transition_tables()
+                    .write_owned(sim.model, sim.time_seconds(), out, writer)?;
+            }
+        }
+        Ok(())
+    }
+}
+
 impl Simulation<'_> {
     pub(super) fn start_rank_output(&self, dir: &Path, n: usize) -> io::Result<()> {
         fs::create_dir(dir.join("DATA"))?;
@@ -40,7 +115,13 @@ impl Simulation<'_> {
         Ok(())
     }
 
-    pub(super) fn rank_output(&self, dir: &Path, n: usize, tables: bool, cif: bool) -> Result<()> {
+    pub(super) fn rank_output(
+        &self,
+        dir: &Path,
+        n: usize,
+        frame: Frame,
+        outputs: &mut [RankTables],
+    ) -> Result<()> {
         let groups = self.motion_owners(Partition::new(n, n)?, |_| false)?;
         let mut owners = vec![0; self.population()];
         for (rank, slots) in groups.iter().enumerate() {
@@ -49,8 +130,17 @@ impl Simulation<'_> {
             }
         }
         for (rank, slots) in groups.iter().enumerate() {
-            let write = || -> io::Result<()> {
-                if tables {
+            let mut write = || -> io::Result<()> {
+                let selection = Selection {
+                    rank,
+                    owners: &owners,
+                    size: slots.len(),
+                };
+                let mut output = outputs.get_mut(rank);
+                if let Some(local) = &mut output {
+                    local.write(self, &frame, selection)?;
+                }
+                if frame.counts {
                     let append = |key: &str| {
                         OpenOptions::new()
                             .append(true)
@@ -59,16 +149,15 @@ impl Simulation<'_> {
                     };
                     let mut counts = append("copy_numbers_time")?;
                     let mut hist = append("histogram_complexes_time")?;
-                    let selection = Selection {
-                        rank,
-                        owners: &owners,
-                        size: slots.len(),
-                    };
-                    self.counts(&mut counts, &mut hist, &mut io::sink(), Some(selection))?;
+                    if let Some(local) = output {
+                        self.counts(&mut counts, &mut hist, &mut local.dimers, Some(selection))?;
+                    } else {
+                        self.counts(&mut counts, &mut hist, &mut io::sink(), Some(selection))?;
+                    }
                     counts.flush()?;
                     hist.flush()?;
                 }
-                if cif {
+                if frame.cif {
                     let path = dir.join(format!("PDB/{rank}_{}.cif", self.iteration));
                     let mut out = BufWriter::new(File::create(path)?);
                     self.write_rank_cif(&mut out, rank, slots)?;
