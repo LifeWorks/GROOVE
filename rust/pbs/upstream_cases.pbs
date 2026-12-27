@@ -186,6 +186,14 @@ if [[ $case == transitions || $case == addition ]]; then
     cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi
+if [[ $case == spherical ]]; then
+    cargo build "${build[@]}" --release --bin nerdss-rs
+    cargo test "${build[@]}" --lib -- sphere:: carrier_and_bound_motion_at_both_poles \
+        cluster_pair_fallback_on_sphere_uses_chord sphere_pair_binding_transport_and_release
+    cargo test "${build[@]}" --test assembly -- spherical_
+    python3 -B -u rust/tools/upstream_cases/spherical.py
+    exit 0
+fi
 if [[ $case == chemistry ]]; then
     cargo build "${build[@]}" --release --bin nerdss-rs
     python3 -B -u rust/tools/upstream_cases/chemistry.py
