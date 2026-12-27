@@ -33,3 +33,60 @@ for name in cases:
         errors.append(name)
         print("FAILED",name,str(e)[-520:])
 assert not errors, errors
+
+
+def summarize(label, path, n, steps):
+    with (path/"DATA/copy_numbers_time.dat").open() as f:
+        rows=list(csv.reader(f))
+    assert [s.strip() for s in rows[0][1:]] == ["K(k)","K(kd)","A(a~X)","A(a~Y)","K(kd!1).K(kd!1)"]
+    frames=[(float(t),*map(int,v)) for t,*v in rows[1:]]
+    assert frames[0]==(0,n,n,200,0,0) and frames[-1][0]>=(steps-1)*1e-7
+    assert all(min(row)>=0 and k==n and kd+2*b==n and x+y==200
+               for row in frames for t,k,kd,x,y,b in [row])
+    y=[r[4] for r in frames]
+    assert any(i<j for i,j in zip(y,y[1:])) and any(i>j for i,j in zip(y,y[1:]))
+    at=.002 if n==100 else .010
+    tail=[r[4] for r in frames if r[0]>=at]
+    frac=sum(tail)/len(tail)/200
+    print("EQUILIBRIUM",label,"frames",len(frames),"from",at,"samples",len(tail),
+          "Y fraction",frac,"expected 0.1667 tolerance 0.04","final",frames[-1])
+    assert abs(frac-.1667)<=.04
+    assert all(math.isfinite(float(v)) for line in (path/"DATA/trajectory.xyz").read_text().splitlines()
+               if len(line.split())==4 for v in line.split()[1:])
+
+
+def rates(exe, name):
+    path=CASES/name
+    before=time.monotonic()
+    result=subprocess.run(["bash",reg/cases[0]/"check.sh",exe,path],cwd=RUN,
+                          env=dict(os.environ,SEED=str(seed)),stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT,timeout=950)
+    print(name,"elapsed",time.monotonic()-before,result.stdout.decode(errors="replace")[-600:])
+    assert result.returncode==0 and b"PASS:" in result.stdout
+    summarize(name,path,100,100000)
+
+
+def displaced():
+    d=reg/cases[1]
+    start=time.monotonic()
+    p=invoke("displaced",rust,*mode,"-f",d/"parms.inp","-m",d,"-s",seed,timeout=950)
+    print("displaced elapsed",time.monotonic()-start)
+    summarize("displaced",p,30,200000)
+
+
+if not probe:
+    from concurrent.futures import ThreadPoolExecutor
+    import csv
+    import shlex
+    import subprocess
+    import time
+    from runner import CPP, CASES
+    entry=RUN/"tmp/optimized"
+    entry.write_text("#!/bin/sh\nexec "+shlex.quote(str(rust))+" --nerdss-1.4 \"$@\"\n")
+    entry.chmod(0o755)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs=[pool.submit(rates,entry,"rust_rates"),pool.submit(rates,CPP,"cpp_rates"),
+              pool.submit(displaced)]
+        for job in jobs:
+            job.result()
+    print("PASS reversible contact rate, mass balances, geometry and native replay")
