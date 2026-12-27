@@ -36,6 +36,11 @@ export CARGO_BUILD_JOBS=8 RUST_TEST_THREADS=4 CARGO_PROFILE_DEV_DEBUG=0
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples,mpi,tools/upstream_cases} \
     ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
     ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |tar -xf - -C "$run/source"
+if [[ $case == outputs || $case == chemistry ]]; then
+    mkdir -p "$run/upstream"
+    git archive "$upstream" sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible \
+        |tar -xf - -C "$run/upstream"
+fi
 cd "$run/source"
 cargo fmt --all --check
 build=(--locked --offline)
@@ -45,6 +50,10 @@ case "$case" in
     inputs)
         cargo test "${build[@]}" --lib -- coordinates:: input::steps::
         cargo test "${build[@]}" --test serial -- coordinate_input mol_directories parent_pip2
+        ;;
+    outputs)
+        cargo test "${build[@]}" --test schedule --test bonded
+        cargo test "${build[@]}" --test data -- histogram compositions
         ;;
     *) exit 2 ;;
 esac
