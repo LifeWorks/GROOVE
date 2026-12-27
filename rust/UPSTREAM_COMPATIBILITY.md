@@ -158,3 +158,7 @@ Optimized rigid contacts have a single forward declaration and a separate conjug
 ## Stationary births
 
 In optimized mode an entirely stationary system of free centered points with intrinsic pair exclusions and free sources uses a placement-only path. Existing points do not diffuse or form bonds. Creation rejects every candidate closer than its pair radius before inserting it. See [evidence](reports/9acz/README.md).
+
+## Implicit lipid review
+
+In the 1.4 peer a nonempty forward list containing only bimolecular state changes can produce a zero spatial search radius. See #615. The independent placement and conservation checks are retained. See [evidence](reports/9ada/README.md).

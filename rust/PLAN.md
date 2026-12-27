@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.2.0 · Implicit reactions
+
+[Conjugate exchange](reports/9acy/README.md) and [stationary creation](reports/9acz/README.md) passed. [376172](reports/9ada/README.md) isolates the remaining lipid work under #612, #613 and #614. Keep #615 separate from Rust acceptance. Continue the source reviews in the register after these checks.
+
 ## 0.2.0 · Bounded solver follow-up
 
 [Archive exchange](reports/9acu/README.md) passed on `74a7e8ae` with the

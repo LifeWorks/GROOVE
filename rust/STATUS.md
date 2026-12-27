@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9ada
+
+[Implicit lipid review](reports/9ada/README.md) identified three distinct tasks (#612–#614) and one peer startup failure (#615) on PBS 376172. See the report for the acceptance checks.
+
 ## 0.2.0 · 9acz
 
 [Stationary births](reports/9acz/README.md) passed PBS 376170 with the same 36234 accepted births, 1000 fixed A and no A–B overlap in either solver. Both initial and final XYZ files and copy counts matched byte-for-byte. All four original model-routing issues have direct evidence. Continue the implicit-lipid source review.

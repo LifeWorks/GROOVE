@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376172	lipid_scope	F	capybara	0	00:20:00	00:00:15	8	Sun Dec 27 11:37:57 2026	Sun Dec 27 11:38:17 2026

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376172	lipid_scope	capybara	rust/pbs/upstream_cases.pbs	REVISION=9d4171f6fdc524ba4e858e397f2605225a30a89b,CASE=lipid_scope,SERIAL=376070,LEGACY=376072,MPI=376071

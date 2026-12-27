@@ -1,0 +1,23 @@
+n049
+GROOVE 9d4171f6fdc524ba4e858e397f2605225a30a89b NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case lipid_scope
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376172.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.84s
+REVIEW cpp_back_sphere        set_rMaxLimit() leaves it at zero when the model declares no bimolecular reaction.
+REVIEW rust_back_sphere nerdss-rs: expected soluble leg followed by the implicit site
+REVIEW cpp_back_box        set_rMaxLimit() leaves it at zero when the model declares no bimolecular reaction.
+REVIEW rust_back_box nerdss-rs: expected soluble leg followed by the implicit site
+PASS cpp_lipid_first exit 0
+EXECUTED cpp_lipid_first Time (s),IL(m),A(a),IL(m!1).A(a!1) 0,15000,1,0 1e-06,15000,1,0
+REVIEW rust_lipid_first nerdss-rs: expected soluble leg followed by the implicit site
+PASS cpp_matrix exit 0
+EXECUTED cpp_matrix Time (s),IL(m~U),IL(m~P),IL(m~Q),A(m),A(a),B(m),B(a),C(m),C(a),K(k~X),K(k~Y),K(c),A(m!1).IL(m~U!1),A(m!1).IL(m~P!1),B(m!1).IL(m~U!1),C(m!1).IL(m~P!1),B(a!1).C(a!1),A(a!1).A(a!1),A(m!1).IL(m~Q!1),K(c!1).K(c!1) 0,100,0,0,10,10,10,10,10,10,10,0,10,0,0,0,0,0,0,0,0 9e-07,100,0,0,10,10,10,10,10,10,10,0,10,0,0,0,0,0,0,0,0
+REVIEW rust_matrix nerdss-rs: overlap settings require rigid assembly
+Inventory finished
+exit=0
