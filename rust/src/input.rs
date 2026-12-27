@@ -1,4 +1,6 @@
+mod mol_files;
 mod rigid_ids;
+pub(crate) use mol_files::MolSearch;
 mod steps;
 
 use crate::{checksum, reaction::Rules, read, Result};
@@ -130,6 +132,7 @@ pub struct Document {
     boundaries: Fields,
     molecules: Vec<(String, String)>,
     molecule_block: bool,
+    mol_files: BTreeMap<String, std::path::PathBuf>,
     reactions: Vec<Reaction>,
 }
 fn lines(text: &str) -> impl Iterator<Item = (usize, &str)> {
@@ -162,7 +165,7 @@ enum Syntax {
     Legacy,
 }
 impl Document {
-    /// Parse the four standard blocks and retain reaction options for later compilation.
+    /// Parse standard blocks and optional molFiles, retaining reaction options.
     pub fn parse(text: &str) -> Result<Self> {
         Self::parse_blocks(text, Syntax::Standard)
     }
@@ -211,8 +214,10 @@ impl Document {
                 let Some(tag) = lower.strip_prefix("start") else {
                     return Err(format!("line {i}: expected start of block"));
                 };
-                if !matches!(tag, "parameters" | "boundaries" | "molecules" | "reactions")
-                    || seen.contains(&tag.to_owned())
+                if !matches!(
+                    tag,
+                    "parameters" | "boundaries" | "molecules" | "molfiles" | "reactions"
+                ) || (tag != "molfiles" && seen.contains(&tag.to_owned()))
                 {
                     return Err(format!("line {i}: unknown or repeated block {tag}"));
                 }
@@ -226,6 +231,7 @@ impl Document {
             }
             let parse_line = || -> Result<()> {
                 match block.as_str() {
+                    "molfiles" => doc.map_file(line)?,
                     "molecules" => {
                         let (name, count) = if syntax == Syntax::Legacy {
                             if !name_ok(line) {
@@ -814,6 +820,9 @@ impl Model {
         if !doc.molecules.iter().any(|(n, _)| n == name) {
             return Err(format!("unknown template {name}"));
         }
+        if doc.mol_files.contains_key(name) {
+            return Err(format!("template {name} already mapped in molFiles"));
+        }
         let sibling = path.with_file_name(format!("{name}.mol"));
         if sibling
             .try_exists()
@@ -822,9 +831,10 @@ impl Model {
             return Err(format!("template {} already exists", sibling.display()));
         }
         Self::compile_resolved(
-            path.parent().unwrap_or(Path::new(".")),
+            path,
             text,
             doc,
+            &MolSearch::BesideInput,
             Some((name, file.as_ref())),
         )
     }
@@ -836,16 +846,10 @@ impl Model {
         directory: impl AsRef<Path>,
     ) -> Result<Self> {
         let path = path.as_ref();
-        let directory = directory.as_ref();
-        if !directory.is_dir() {
-            return Err(format!(
-                "expected a template directory at {}",
-                directory.display()
-            ));
-        }
+        let search = MolSearch::new(directory.as_ref(), false)?;
         let text = read(path)?;
         let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
-        Self::compile_resolved(directory, text, doc, None)
+        Self::compile_resolved(path, text, doc, &search, None)
     }
 
     /// Load an uncounted historical assembly input with explicit population.
@@ -1277,14 +1281,23 @@ impl Model {
         path: impl AsRef<Path>,
         additions: &[impl AsRef<Path>],
     ) -> Result<Self> {
-        let path = path.as_ref();
-        if additions.is_empty() {
-            return Self::load(path);
+        Self::load_inputs(path.as_ref(), additions, false, &MolSearch::BesideInput)
+    }
+
+    pub(crate) fn load_inputs(
+        path: &Path,
+        additions: &[impl AsRef<Path>],
+        archived: bool,
+        search: &MolSearch,
+    ) -> Result<Self> {
+        if archived {
+            return Self::from_cpp_in(path, additions, search);
         }
         let text = read(path)?;
-        let doc = Document::parse(&text)?;
+        let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         let rows = doc.reactions.clone();
-        Self::compile(path, text, doc)?.apply_additions(rows, additions)
+        Self::compile_resolved(path, text, doc, search, None)?
+            .apply_additions(rows, additions, search)
     }
 
     /// Reconstruct declarations from a self-contained C++ serial restart.
@@ -1295,7 +1308,14 @@ impl Model {
         path: impl AsRef<Path>,
         additions: &[impl AsRef<Path>],
     ) -> Result<Self> {
-        let path = path.as_ref();
+        Self::from_cpp_in(path.as_ref(), additions, &MolSearch::BesideInput)
+    }
+
+    fn from_cpp_in(
+        path: &Path,
+        additions: &[impl AsRef<Path>],
+        search: &MolSearch,
+    ) -> Result<Self> {
         let content = read(path)?;
         let mut archive = crate::legacy::model::reconstruct(&content)
             .map_err(|e| format!("{}: {e}", path.display()))?;
@@ -1311,18 +1331,20 @@ impl Model {
         model.archive_step = Some(archive.step);
         model.archive_text = Some(checksum(content.as_bytes()));
         model.archive_anchors = crate::legacy::archived_anchors(&model, &content, archive.step)?;
-        model.apply_additions(rows, additions)
+        model.apply_additions(rows, additions, search)
     }
 
     fn apply_additions(
         self,
         mut rows: Vec<Reaction>,
         additions: &[impl AsRef<Path>],
+        search: &MolSearch,
     ) -> Result<Self> {
         let mut model = self;
         for file in additions {
             let raw = read(file.as_ref())?;
-            let extra = Document::parse_add(&raw)?;
+            let mut extra = Document::parse_add(&raw)?;
+            extra.resolve(file.as_ref(), search)?;
             // A new binding condition can inherit the resident product's
             // geometry. An exact expression still selects the rate editor.
             let rigid_switch = |r: &Reaction| {
@@ -1352,11 +1374,11 @@ impl Model {
             let align = extra.molecule_block;
             model = if !extra.molecules.is_empty() || new_resident_rules {
                 if model.rules.pair.is_some() {
-                    Self::extend_points(model, file.as_ref(), &mut rows, extra, &raw)?
+                    Self::extend_points(model, &mut rows, extra, &raw)?
                 } else if model.editable_bulk_assembly() || model.state_plane() {
-                    Self::extend_bodies(model, file.as_ref(), &mut rows, extra, &raw)?
+                    Self::extend_bodies(model, &mut rows, extra, &raw)?
                 } else {
-                    Self::extend_surface(model, file.as_ref(), &mut rows, extra, &raw)?
+                    Self::extend_surface(model, &mut rows, extra, &raw)?
                 }
             } else if extra.reactions.is_empty() {
                 model.apply_schedule(extra.parameters)?
@@ -1410,6 +1432,7 @@ impl Model {
         saved: Option<u64>,
         stage: Option<usize>,
         archived: bool,
+        search: &MolSearch,
     ) -> Result<Option<Self>> {
         let versions = self.point_writer_ids();
         let last = versions.len() - 1;
@@ -1444,11 +1467,7 @@ impl Model {
             }
             files += 1;
         }
-        let mut writer = if archived {
-            Self::from_cpp_restart(path, &additions[..files])?
-        } else {
-            Self::load_with_additions(path, &additions[..files])?
-        };
+        let mut writer = Self::load_inputs(path, &additions[..files], archived, search)?;
         if self.mpi_inclusive {
             writer = writer.with_mpi_endpoint();
         }
@@ -1474,7 +1493,6 @@ impl Model {
     // of any existing reaction, species, bond or encounter.
     fn extend_points(
         base: Self,
-        addition: &Path,
         rows: &mut Vec<Reaction>,
         extra: Document,
         raw: &str,
@@ -1507,8 +1525,11 @@ impl Model {
             if templates.iter().any(|t| t.name == name) {
                 return Err(format!("duplicate add type {name}"));
             }
-            let file = addition.with_file_name(format!("{name}.mol"));
-            let text = read(&file)?;
+            let file = extra
+                .mol_files
+                .get(&name)
+                .ok_or_else(|| format!("missing template path for {name}"))?;
+            let text = read(file)?;
             identify(&text);
             let t = Template::parse(name, &count, &text, true, false, None)
                 .map_err(|e| format!("{}: {e}", file.display()))?;
@@ -1707,7 +1728,6 @@ impl Model {
 
     fn extend_bodies(
         base: Self,
-        addition: &Path,
         rows: &mut Vec<Reaction>,
         extra: Document,
         raw: &str,
@@ -1726,8 +1746,11 @@ impl Model {
             if templates.iter().any(|t| t.name == name) {
                 return Err(format!("duplicate add type {name}"));
             }
-            let file = addition.with_file_name(format!("{name}.mol"));
-            let text = read(&file)?;
+            let file = extra
+                .mol_files
+                .get(&name)
+                .ok_or_else(|| format!("missing template path for {name}"))?;
+            let text = read(file)?;
             identify(&text);
             let t = Template::parse(name, &count, &text, true, false, boundary.as_mut())
                 .map_err(|e| format!("{}: {e}", file.display()))?;
@@ -1831,7 +1854,6 @@ impl Model {
 
     fn extend_surface(
         base: Self,
-        addition: &Path,
         reactions: &mut Vec<Reaction>,
         mut extra: Document,
         raw: &str,
@@ -1868,8 +1890,11 @@ impl Model {
             if templates.iter().any(|t| t.name == name) {
                 return Err("duplicate type in add file".into());
             }
-            let file = addition.with_file_name(format!("{name}.mol"));
-            let template = read(&file)?;
+            let file = extra
+                .mol_files
+                .get(&name)
+                .ok_or_else(|| format!("missing template path for {name}"))?;
+            let template = read(file)?;
             let new = Template::parse(name, &count, &template, false, false, None)
                 .map_err(|e| format!("{}: {e}", file.display()))?;
             if new.copies == 0
@@ -1958,20 +1983,25 @@ impl Model {
     }
 
     fn compile(path: &Path, text: String, doc: Document) -> Result<Self> {
-        Self::compile_resolved(path.parent().unwrap_or(Path::new(".")), text, doc, None)
+        Self::compile_resolved(path, text, doc, &MolSearch::BesideInput, None)
     }
     fn compile_resolved(
-        directory: &Path,
+        path: &Path,
         text: String,
-        doc: Document,
+        mut doc: Document,
+        search: &MolSearch,
         mapped: Option<(&str, &Path)>,
     ) -> Result<Self> {
+        doc.resolve(path, search)?;
+        let mut files = std::mem::take(&mut doc.mol_files);
+        if let Some((name, file)) = mapped {
+            files.insert(name.into(), file.into());
+        }
         let mut model = Self::compile_with_templates(text, doc, |name| {
-            let file = match mapped {
-                Some((target, file)) if target == name => file.to_owned(),
-                _ => directory.join(format!("{name}.mol")),
-            };
-            Ok((file.display().to_string(), read(&file)?))
+            let file = files
+                .get(name)
+                .ok_or_else(|| format!("missing template path for {name}"))?;
+            Ok((file.display().to_string(), read(file)?))
         })?;
         model.align_restart();
         Ok(model)

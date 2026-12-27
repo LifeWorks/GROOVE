@@ -1632,3 +1632,65 @@ fn unmarked_body_ids_use_possible_edits_and_reject_hidden_replacements() {
         }
     }
 }
+
+#[test]
+fn mol_directories_and_explicit_paths_cover_initial_and_added_types() {
+    let d = Temp::case("pair");
+    let tree = d.0.join("tree");
+    let flat = tree.join("one");
+    let cases = d.0.join("cases");
+    for path in [&flat, &tree.join(".skip"), &tree.join("two"), &cases] {
+        fs::create_dir_all(path).unwrap();
+    }
+    let validate = |args: &[&str], success: bool, detail: &str| {
+        let out = d.cmd().arg("--check").args(args).output().unwrap();
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.success(), success, "{args:?}: {err}");
+        assert!(err.contains(detail), "{err}");
+    };
+    for name in ["A.mol", "R.mol"] {
+        fs::rename(d.0.join(name), flat.join(name)).unwrap();
+    }
+    fs::copy(flat.join("A.mol"), tree.join(".skip/A.mol")).unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&flat, tree.join("loop")).unwrap();
+    validate(&["-f", "short.inp", "-m", "tree/one"], true, "");
+    validate(
+        &["--parmfile=short.inp", "--mol-dir-recursive=tree"],
+        true,
+        "",
+    );
+    validate(
+        &["-f", "short.inp", "-m", "tree/one", "-M", "tree"],
+        false,
+        "choose one",
+    );
+    let new = fs::read_to_string(flat.join("A.mol"))
+        .unwrap()
+        .replace("= A", "= C");
+    fs::write(tree.join("two/C.mol"), &new).unwrap();
+    let add = "start molecules\nC:1\nend molecules\n";
+    fs::write(cases.join("add.inp"), add).unwrap();
+    let args = ["-f", "short.inp", "-M", "tree", "-a", "cases/add.inp"];
+    validate(&args, true, "");
+    fs::copy(flat.join("A.mol"), tree.join("two/A.mol")).unwrap();
+    validate(&args, false, "ambiguous A.mol");
+    let original = fs::read_to_string(d.input()).unwrap();
+    let mapped = format!("{original}\nstart molFiles\nA=tree/one/A.mol # relative\nend molFiles\n");
+    fs::write(d.input(), &mapped).unwrap();
+    fs::rename(tree.join("two/C.mol"), cases.join("extra type.mol")).unwrap();
+    validate(&args, false, "no C.mol");
+    fs::write(
+        cases.join("add.inp"),
+        format!("{add}start molFiles\nC = extra type.mol\nend molFiles\n"),
+    )
+    .unwrap();
+    validate(&args, true, "");
+    for bad in [
+        "start molFiles\nA=one\nend molFiles\n",
+        "start molFiles\nX=\nend molFiles\n",
+        "start molFiles\nB=mol\n",
+    ] {
+        assert!(Document::parse(&format!("{mapped}{bad}")).is_err(), "{bad}");
+    }
+}

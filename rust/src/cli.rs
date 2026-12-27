@@ -1,9 +1,13 @@
 //! Shared command line for the serial executable and optional MPI adapter.
-use crate::{distributed::Exchange, input::SerialAdd, Document, Model, Simulation};
+use crate::{
+    distributed::Exchange,
+    input::{MolSearch, SerialAdd},
+    Document, Model, Simulation,
+};
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR | -m DIR | -M DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
 nerdss-rs -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
 nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
   --inspect       Parse input blocks only, without loading molecule files
@@ -11,7 +15,9 @@ nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DI
   --describe      Print the compiled schedule, templates, site states and reactions
   --legacy-copies NAME=N  Supply the missing count for one historical assembly type
   --template NAME=FILE  Supply one missing molecule file by path
-  --template-dir DIR  Read all molecule files exclusively from DIR
+  --template-dir DIR  Read molecule files from DIR
+  -m, --mol-dir DIR  Search DIR for molecule files in the input and additions
+  -M, --mol-dir-recursive DIR  Search subdirectories too. molFiles entries take precedence
   --independent-fibers  Distinct fixed y,z coordinates identify independent axial tracks
   --serial-neighbors  C++ pair and assembly comparison only, may omit reachable contacts
   -s, --seed      Unsigned 32-bit seed for a new run (default 1)
@@ -75,6 +81,7 @@ pub fn run_with_workers(
     let mut restart = None;
     let mut additions = Vec::new();
     let mut resolution = None;
+    let mut mol_dir: Option<(PathBuf, bool)> = None;
     let mut serial_add = None;
     let mut finish_serial_add = false;
     let mut coords = None;
@@ -105,10 +112,23 @@ pub fn run_with_workers(
     let mut local_contacts = false;
     let mut rank_output = false;
     let mut args = args.into_iter();
-    while let Some(flag) = args.next() {
+    while let Some(raw) = args.next() {
+        let (flag, inline) = match raw.split_once('=') {
+            Some((flag, value))
+                if matches!(
+                    flag,
+                    "--mol-dir" | "--mol-dir-recursive" | "--parmfile" | "--coordinate"
+                ) =>
+            {
+                (flag.to_owned(), Some(value.to_owned()))
+            }
+            _ => (raw, None),
+        };
         let mut value = || {
-            args.next()
-                .filter(|s| !s.starts_with('-'))
+            inline
+                .clone()
+                .or_else(|| args.next())
+                .filter(|s| !s.is_empty() && !s.starts_with('-'))
                 .ok_or_else(|| format!("missing value for {flag}"))
         };
         match flag.as_str() {
@@ -128,8 +148,22 @@ pub fn run_with_workers(
                 }
                 return Ok(());
             }
-            "-v" | "-vv" => {}
-            "-f" if input.is_none() => input = Some(value()?),
+            "-v" | "-vv" | "--verbose" => {}
+            "-f" | "--parmfile" if input.is_none() => input = Some(value()?),
+            "-m" | "--mol-dir" | "-M" | "--mol-dir-recursive" => {
+                let tree = matches!(flag.as_str(), "-M" | "--mol-dir-recursive");
+                if mol_dir.as_ref().is_some_and(|(_, prev)| *prev != tree) {
+                    return Err("choose one of -m and -M".into());
+                }
+                let directory = PathBuf::from(value()?);
+                if !directory.is_dir() {
+                    return Err(format!(
+                        "expected a template directory at {}",
+                        directory.display()
+                    ));
+                }
+                mol_dir = Some((directory, tree));
+            }
             "--cpp-model" if input.is_none() => {
                 archived = true;
                 input = Some(value()?);
@@ -244,6 +278,12 @@ pub fn run_with_workers(
                 seed = Some(1);
             }
         }
+    }
+    if mol_dir.is_some() && (resolution.is_some() || inspect || (archived && additions.is_empty()))
+    {
+        return Err(
+            "use -m or -M with a model or addition, without other template overrides".into(),
+        );
     }
     if archived
         && (resolution.is_some()
@@ -369,13 +409,11 @@ pub fn run_with_workers(
             "--contacts only reads the starting state, omit --out, --until and --export-cpp".into(),
         );
     }
-    let load = || {
-        if archived {
-            Model::from_cpp_restart(&path, &additions)
-        } else {
-            Model::load_with_additions(&path, &additions)
-        }
+    let search = match mol_dir {
+        Some((directory, tree)) => MolSearch::new(&directory, tree)?,
+        None => MolSearch::BesideInput,
     };
+    let load = || Model::load_inputs(path.as_ref(), &additions, archived, &search);
     let mut model = if let Some((flag, spec)) = resolution {
         let model = match flag.as_str() {
             "--template-dir" => Model::load_with_template_dir(&path, spec)?,
@@ -539,8 +577,14 @@ pub fn run_with_workers(
                 } else {
                     Simulation::point_text_writer(&text)?
                 };
-                let prefix =
-                    model.point_writer(path.as_ref(), &additions, saved, cpp_stage, archived)?;
+                let prefix = model.point_writer(
+                    path.as_ref(),
+                    &additions,
+                    saved,
+                    cpp_stage,
+                    archived,
+                    &search,
+                )?;
                 Ok((prefix, text))
             });
             let first = input
