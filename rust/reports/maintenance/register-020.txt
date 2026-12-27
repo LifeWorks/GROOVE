@@ -1,0 +1,42 @@
+............
+----------------------------------------------------------------------
+Ran 12 tests in 0.003s
+
+OK
+415 commits, 184 integrations including 75 PRs, 43 review groups
+existing 7, reference 4, reserved 1, verified 31
+31 published closures matched their original evidence
+415 commits, 184 integrations including 75 PRs, 43 review groups
+existing 7, reference 4, reserved 1, verified 31
+31 published closures matched their original evidence
+Class   total   completed   not planned   open
+A         341         341             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          63           1            57      5
+E         207         203             0      4
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+634 records, 614 closures (557 completed, 57 not planned), 20 open, 0 open delivery gates
+Checked 2556 distinct source and evidence paths at their pinned revisions on origin/rust-rewrite
+278 reference files, 2 bridge headers and P0–P11 on 9gc and 9ta accounted for
+13 groups, 9 expected rejections, 33 imports, 17 exchanges, 4 deterministic runners
+2712 table samples, 14 annular controls and the preserved upstream difference on key 6
+5 successful PBS jobs, 1,046 passes, 63 ignored, identical step 39 restarts and 3 archive digests
+Verified nerdss-rs-eccdb633ed0b-x86_64-unknown-linux-gnu.tar.gz
+Verified nerdss-rs-eccdb633ed0b-x86_64-unknown-linux-gnu-mpi.tar.gz
+Verified nerdss-parallel-eccdb633ed0b.tar.gz
+planar cpp median wall 1.205378 CPU 1.177016
+planar rust median wall 1.97804 CPU 1.956353
+planar old median wall 2.584764 CPU 2.561417
+planar prior median wall 2.607903 CPU 2.588257
+sphere cpp median wall 0.838106 CPU 0.813079
+sphere rust median wall 1.31419 CPU 1.293897
+sphere old median wall 4.04368 CPU 4.012615
+sphere prior median wall 1.294874 CPU 1.277306
+catalyst cpp median wall 4.603076 CPU 4.575777
+catalyst rust median wall 14.494834 CPU 14.441284
+catalyst prior median wall 15.265722 CPU 15.209231
+44 exits, 4 pinned binaries, 11 original output pairs, 3 rotations on one CPU
+No differences from the tested solver, manifests or associated application tests.

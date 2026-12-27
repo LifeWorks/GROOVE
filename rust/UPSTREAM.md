@@ -81,7 +81,17 @@ A PR title or a matching commit message is insufficient.
    Advance the compatibility claim only for covered behavior. Keep the
    [status](UPSTREAM_STATUS.md) current even when the work is incomplete.
 
-Run `python3 -B rust/tools/upstream.py --check` for the committed register
-without a network connection or external clone. Use `--frozen` to print
-the two original ranges for review. For future series preserve those
-ranges and record the new pair of exact commits independently.
+For a closed issue, keep the verified row's `rust_revision`, `rust_paths`,
+`evidence` and `pbs` tied to its published resolution. Cite later runs and
+related files in the decision and the new report. See the [#636 example](reports/maintenance/register-020.md).
+Before committing a register update run both checks on the same worktree.
+
+```bash
+python3 -B rust/tools/upstream.py --check
+python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
+```
+
+The first check works offline without a separate NERDSS clone. The second
+uses the local tracking ref after fetching GROOVE. Use `--frozen` with
+`upstream.py` to print the original ranges. Preserve both for future
+reviews and record the new pair of exact commits independently.

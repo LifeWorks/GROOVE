@@ -215,7 +215,13 @@ def verify_upstream_delivery(row, root=RUST):
     with (root / "UPSTREAM_TRACKING.tsv").open(encoding="utf-8") as stream:
         entries = [r for r in csv.DictReader(stream, delimiter="\t") if r["issue"] == n]
     assert len(entries) == 1 and entries[0]["status"] == "verified", n
-    entry = entries[0]
+    verify_registered_evidence(row, entries[0], root)
+
+
+def verify_registered_evidence(row, entry, root=RUST):
+    """Check the evidence pinned at closure, independently of later replays."""
+    n = row["number"]
+    assert entry["issue"] == n and entry["status"] == "verified", n
     assert entry["rust_revision"] in row["fix_commit"].split(), n
     assert re.fullmatch("[a-f0-9]{40}", entry["rust_revision"]), n
     paths = set(entry["rust_paths"].split())

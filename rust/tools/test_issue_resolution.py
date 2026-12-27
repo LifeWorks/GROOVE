@@ -5,10 +5,30 @@ import unittest
 
 from issue_resolution import (LEGACY_LABEL, LEGACY_SNAPSHOT, LINK, SHARED_INPUTS,
                               maintenance_snapshot, subsequent_reviews, verify_maintenance_note,
-                              verify_portable_evaluation, verify_resolution, verify_upstream_delivery)
+                              verify_portable_evaluation, verify_registered_evidence,
+                              verify_resolution, verify_upstream_delivery)
 
 
 class UpstreamEvidence(unittest.TestCase):
+    def test_later_passing_job_remains_separate_from_published_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, job in (("original", "23"), ("candidate", "25")):
+                (root / name).mkdir()
+                (root / name / "receipts.tsv").write_text(f"job\tstate\texit\n{job}\tF\t0\n")
+            review = dict(number="703", fix_commit="a"*40, pbs_jobs="23",
+                          source_paths="src/x.rs", reports="original/receipts.tsv")
+            entry = dict(issue="703", status="verified", rust_revision="a"*40, pbs="23",
+                         rust_paths="src/x.rs", evidence="original/receipts.tsv",
+                         decision="See candidate job 25 for a later replay.")
+            verify_registered_evidence(review, entry, root)
+            both = "original/receipts.tsv candidate/receipts.tsv"
+            with self.assertRaises(AssertionError):
+                verify_registered_evidence(review, dict(entry, evidence=both), root)
+            with self.assertRaises(AssertionError):
+                verify_registered_evidence(dict(review, reports=both),
+                                           dict(entry, evidence=both, pbs="23 25"), root)
+
     def test_feature_closure_needs_its_own_commit_sources_and_passed_job(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

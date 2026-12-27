@@ -7,6 +7,11 @@ import re
 import subprocess
 import sys
 
+if __package__:
+    from .issue_resolution import records as issue_records, verify_registered_evidence
+else:
+    from issue_resolution import records as issue_records, verify_registered_evidence
+
 RUST = Path(__file__).resolve().parents[1]
 ROOT = RUST.parent
 BASE = "8159fc90acb159941f596a2b47c04492925f24e6"
@@ -91,6 +96,8 @@ def verify(live_git=False):
         assert int(r["parents"]) >= 1
     tracked = records(RUST / "UPSTREAM_TRACKING.tsv")
     assert len(tracked) == len({r["feature"] for r in tracked})
+    ledger = issue_records(RUST / "ISSUE_RESOLUTION_AUDIT.tsv")
+    checked_closures = 0
     coverage = set()
     for row in tracked:
         name = row["feature"]
@@ -107,6 +114,12 @@ def verify(live_git=False):
             assert row["issue"] != "-" and row["evidence"] != "-"
             assert re.fullmatch("[a-f0-9]{40}", row["rust_revision"]), name
             assert all(i.isdecimal() for i in row["pbs"].split()), name
+            # Verification precedes the GitHub comment and closure. Once recorded,
+            # keep the original commit, paths and receipts tied to that review.
+            review = ledger.get(int(row["issue"]))
+            if review and review["resolution_stage"] == "closed":
+                verify_registered_evidence(review, row)
+                checked_closures += 1
         if row["status"] == "existing":
             assert row["evidence"] != "-" and row["rust_paths"] != "-", name
         if live_git:
@@ -116,6 +129,7 @@ def verify(live_git=False):
     assert changes == coverage, sorted(changes - coverage)
     print(f"{len(history)} commits, {len(changes)} integrations including 75 PRs, {len(tracked)} review groups")
     print(", ".join(f"{k} {v}" for k, v in sorted(Counter(r["status"] for r in tracked).items())))
+    print(f"{checked_closures} published closures matched their original evidence")
 
 
 if __name__ == "__main__":
