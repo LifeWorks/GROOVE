@@ -7,14 +7,29 @@ use crate::{
 };
 
 impl Surface {
-    pub(crate) fn serial_partner(&self, kind: usize, site: usize, state: usize) -> Option<usize> {
+    pub(crate) fn serial_partners(
+        &self,
+        kind: usize,
+        site: usize,
+        state: usize,
+    ) -> Option<Vec<usize>> {
         let (offset, active) = self
             .change
             .as_ref()
             .map_or((1, 0), |c| (c.initial.len(), c.source));
+        let target = self
+            .change
+            .as_ref()
+            .filter(|c| c.reverse.is_some())
+            .map(|c| c.target);
         match (kind, site) {
-            (0, 0) if active == state => Some(self.site + offset),
-            (1, i) if i == self.site => Some(active),
+            (0, 0) if active == state || target == Some(state) => Some(vec![self.site + offset]),
+            (1, i) if i == self.site => {
+                let mut states = vec![active];
+                states.extend(target);
+                states.sort_unstable();
+                Some(states)
+            }
             _ => None,
         }
     }
@@ -22,21 +37,25 @@ impl Surface {
     // Use the original intrinsic rates, including the angles before
     // reducing them to the special cases used by the motion kernel.
     pub(crate) fn serial_rules(&self, model: &Model) -> String {
+        let mut endpoints = [
+            (1, self.site, self.site + model.assembly_offset(1)),
+            (0, 0, self.change.as_ref().map_or(0, |c| c.source)),
+        ];
+        if self.lipid_first {
+            endpoints.swap(0, 1);
+        }
         super::binary::Rule {
             contact_change: self
                 .change
                 .as_ref()
                 .map(|c| crate::site_rules::ContactChange {
-                    side: 1,
+                    side: usize::from(!self.lipid_first),
                     target: c.target,
                     reverse: false,
-                    reversible: false,
+                    reversible: c.reverse.is_some(),
                 }),
             cpp_plane_order: false,
-            endpoints: [
-                (1, self.site, self.site + model.assembly_offset(1)),
-                (0, 0, self.change.as_ref().map_or(0, |c| c.source)),
-            ],
+            endpoints,
             label: &self.product,
             observable: self.change.as_ref().and_then(|c| c.label.as_deref()),
             radius: self.radius,
@@ -376,9 +395,10 @@ pub(super) fn import<'a, 'b>(
     if let Some(change) = &plane.change {
         let extent = remaining
             .get(change.source)
-            .and_then(|n| change.initial[change.source].checked_sub(*n))
+            .and_then(|n| i64::try_from(change.initial[change.source] as i128 - *n as i128).ok())
             .ok_or("missing implicit source population")?;
-        if occupied != 0 || remaining != change.populations(extent) {
+        if occupied != 0 || !change.valid_extent(extent) || remaining != change.populations(extent)
+        {
             return Err("inconsistent implicit lipid state populations".into());
         }
         sites.lipid_conversions = extent;

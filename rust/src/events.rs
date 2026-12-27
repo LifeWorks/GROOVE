@@ -400,7 +400,7 @@ impl EventTables {
                 .and_then(|c| c.label.as_ref())
             {
                 *self.labels.get_mut(label).expect("lipid observable") =
-                    sim.sites.lipid_conversions as i64;
+                    sim.sites.lipid_conversions;
             }
         }
         for &(a, b) in &sim.complexes.dynamic_bonds {

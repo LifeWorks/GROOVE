@@ -257,9 +257,9 @@ pub(super) fn template(
             let (partners, indices) = if let Some(other) = model
                 .implicit
                 .as_ref()
-                .and_then(|s| s.serial_partner(kind, i, j))
+                .and_then(|s| s.serial_partners(kind, i, j))
             {
-                (vec![other], vec![0])
+                (other, vec![0])
             } else {
                 model.serial_assembly_site_lists(kind, i, j)
             };

@@ -20,13 +20,22 @@ pub(crate) struct LipidChange {
     pub target: usize,
     pub initial: Vec<usize>,
     pub label: Option<String>,
+    pub reverse: Option<SurfaceKernel3D>,
 }
 
 impl LipidChange {
-    pub(crate) fn populations(&self, extent: usize) -> Vec<usize> {
+    pub(crate) fn valid_extent(&self, extent: i64) -> bool {
+        if extent < 0 {
+            self.reverse.is_some() && extent.unsigned_abs() <= self.initial[self.target] as u64
+        } else {
+            extent as u64 <= self.initial[self.source] as u64
+        }
+    }
+
+    pub(crate) fn populations(&self, extent: i64) -> Vec<usize> {
         let mut values = self.initial.clone();
-        values[self.source] -= extent;
-        values[self.target] += extent;
+        values[self.source] = (values[self.source] as i128 - extent as i128) as usize;
+        values[self.target] = (values[self.target] as i128 + extent as i128) as usize;
         values
     }
 }
@@ -34,6 +43,7 @@ impl LipidChange {
 #[derive(Debug)]
 pub(crate) struct Surface {
     pub(crate) change: Option<LipidChange>,
+    pub(crate) lipid_first: bool,
     pub sphere: Option<crate::sphere::Sphere>,
     pub product: String,
     pub site: usize,
@@ -61,6 +71,7 @@ impl Surface {
         dt: f64,
         size: Vec3,
         spherical: bool,
+        optimized: bool,
     ) -> Result<Self> {
         let [surface, rod] = templates else {
             return Err("expected one plane and one soluble type".into());
@@ -91,6 +102,19 @@ impl Surface {
             return Err("incompatible implicit surface and rod mobility or template".into());
         }
         let mut row = rows.pop().unwrap();
+        // A conjugate acts on a free product pool. It has an intrinsic
+        // encounter rate and never contributes to the release process.
+        let back = if optimized
+            && row
+                .expression
+                .split_once("<->")
+                .is_some_and(|(_, rhs)| rhs.contains('+'))
+        {
+            row.expression = row.expression.replacen("<->", "->", 1);
+            Some(nonnegative(&take(&mut row.fields, "offratekb")?)?)
+        } else {
+            None
+        };
         let contact = (!row.expression.contains("<->"))
             .then(|| crate::site_rules::conversion(&mut row, templates, false))
             .transpose()?;
@@ -104,11 +128,13 @@ impl Surface {
         let x = Pattern::parse(a, templates)?;
         let y = Pattern::parse(b, templates)?;
         let bound = |s: &str| s.replace(')', "!1)");
+        let lipid_first = optimized && x.kind == 0 && y.kind == 1;
+        let (x, y) = if lipid_first { (y, x) } else { (x, y) };
         if x.kind != 1 || y.kind != 0 || product != format!("{}.{}", bound(a), bound(b)) {
             return Err("expected soluble leg followed by the implicit site".into());
         }
-        let change = if let Some(c) = contact {
-            if c.side != 1 || wide || (!single && rod.dr == [0.; 3]) {
+        let mut change = if let Some(c) = contact {
+            if c.side != usize::from(!lipid_first) || wide || (!single && rod.dr == [0.; 3]) {
                 return Err("expected a soluble catalyst and a free implicit lipid change".into());
             }
             let mut initial = vec![0; surface.sites[0].states.len()];
@@ -126,6 +152,7 @@ impl Surface {
                 target: c.target,
                 initial,
                 label,
+                reverse: None,
             })
         } else {
             if !surface.sites[0].states.is_empty() {
@@ -238,6 +265,11 @@ impl Surface {
             size[0] * size[1]
         };
         kernel.planar(radius, surface.copies as f64 / area)?;
+        if let (Some(change), Some(rate)) = (&mut change, back) {
+            let reverse = SurfaceKernel3D::new(search, dt, radius, rate)?;
+            reverse.planar(radius, surface.copies as f64 / area)?;
+            change.reverse = Some(reverse);
+        }
         let diffusion = quantize((rod.d[0].recip() + surface.d[0].recip()).recip());
         let inferred = if (diffusion - surface.d[0]).abs() < 1e-10 {
             rod.d[0]
@@ -280,11 +312,12 @@ impl Surface {
         }
         Ok(Self {
             change,
+            lipid_first,
             sphere,
             site: x.site,
             staged,
             capacity: surface.copies,
-            serial_rates: [on, off],
+            serial_rates: [on, back.unwrap_or(off)],
             serial_angles,
             surface_length,
             area,
@@ -520,16 +553,24 @@ impl Simulation<'_> {
                 }
             }
         }
-        let mut available = if let Some(c) = &plane.change {
-            c.initial[c.source] - self.sites.lipid_conversions
+        let (mut available, mut products) = if let Some(c) = &plane.change {
+            let free = c.populations(self.sites.lipid_conversions);
+            (free[c.source], free[c.target])
         } else {
-            self.surface_free().unwrap()
+            (self.surface_free().unwrap(), 0)
         };
         // The serial search queues candidates against a single occupancy
         // snapshot after release. The final site may then be claimed while
         // those candidates are being visited in particle order.
-        let scanned_free = available;
-        let density = scanned_free as f64 / plane.area;
+        let mut channels = [(false, plane.kernel, available), (true, plane.kernel, 0)];
+        if let Some(change) = &plane.change {
+            if let Some(reverse) = change.reverse {
+                channels[1] = (true, reverse, products);
+                if change.target < change.source {
+                    channels.reverse();
+                }
+            }
+        }
         for (i, &was_released) in released.iter().enumerate() {
             let p = &mut self.particles[i];
             if self.sites.attached[i] {
@@ -560,13 +601,26 @@ impl Simulation<'_> {
                 let lipid = model.templates[0].sites[0].offset[2];
                 (p.center[2] + p.offsets[plane.site][2] + model.size[2] / 2. - lipid).abs()
             };
-            if scanned_free != 0 && z < plane.limit {
+            if z < plane.limit && channels.iter().any(|c| c.2 > 0) {
                 let mut scan = crate::selection::Selection::new(model.force_assoc);
-                let draw = scan.draw(&mut self.rng);
-                if !was_released && available > 0 {
-                    scan.consider((), plane.kernel.planar(z, density)?, draw);
+                for (reverse, kernel, count) in channels {
+                    if count == 0 {
+                        continue;
+                    }
+                    let draw = scan.draw(&mut self.rng);
+                    let live = if reverse { products } else { available };
+                    if !was_released
+                        && live > 0
+                        && scan.consider(
+                            reverse,
+                            kernel.planar(z, count as f64 / plane.area)?,
+                            draw,
+                        )
+                    {
+                        break;
+                    }
                 }
-                if scan.picked.is_some() {
+                if let Some(reverse) = scan.picked {
                     if plane.change.is_some() {
                         // This is a transient encounter. Return the catalyst
                         // to the freely diffusing side of the reflecting wall
@@ -589,8 +643,15 @@ impl Simulation<'_> {
                                 plane.attach(p, model.size);
                             }
                         }
-                        self.sites.lipid_conversions += 1;
-                        available -= 1;
+                        if reverse {
+                            self.sites.lipid_conversions -= 1;
+                            products -= 1;
+                            available += 1;
+                        } else {
+                            self.sites.lipid_conversions += 1;
+                            available -= 1;
+                            products += 1;
+                        }
                         continue;
                     }
                     if let Some(carrier) = &mut self.sites.carrier {
@@ -675,8 +736,8 @@ impl Simulation<'_> {
         let bound = self.surface_bound();
         if let Some(c) = &plane.change {
             let n = self.sites.lipid_conversions;
-            if n > c.initial[c.source]
-                || n as u64 > self.iteration.saturating_mul(self.population() as u64)
+            if !c.valid_extent(n)
+                || n.unsigned_abs() > self.iteration.saturating_mul(self.population() as u64)
                 || self.association_count() != 0
                 || bound != 0
             {

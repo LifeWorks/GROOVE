@@ -530,9 +530,9 @@ impl Simulation<'_> {
                     let (partners, indices) = if let Some(other) = m
                         .implicit
                         .as_ref()
-                        .and_then(|s| s.serial_partner(kind, j, i))
+                        .and_then(|s| s.serial_partners(kind, j, i))
                     {
-                        (vec![other], vec![0])
+                        (other, vec![0])
                     } else if m.assembly.is_some() {
                         m.serial_assembly_site_lists(kind, j, i)
                     } else {

@@ -1262,6 +1262,7 @@ impl Model {
                 self.dt,
                 self.size,
                 self.radius.is_some(),
+                self.optimized,
             )?;
             (Rules::default(), None, Some(surface))
         } else if self.rod_assembly() || self.explicit_plane() {
@@ -2523,6 +2524,7 @@ impl Model {
                 dt,
                 size,
                 spherical,
+                optimized,
             )?);
             (Rules::default(), None)
         } else if localization {
