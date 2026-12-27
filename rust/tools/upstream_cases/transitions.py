@@ -25,6 +25,7 @@ def totals(folder):
                 assert len(grid)==2 and all(len(r)==2 for r in grid),grid
                 sums.append(sum(map(sum,grid)))
             frames.append(sums)
+    print(folder.parent.name,"matrix totals in write order",frames)
     assert frames and all(n%1000==0 for row in frames for n in row)
     print(folder.parent.name,"records",len(frames),"last updates",steps,"totals",frames[-1])
     assert frames[-1]==[n*1000 for n in steps] and any(frames[-1])

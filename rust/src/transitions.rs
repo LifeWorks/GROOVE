@@ -96,6 +96,7 @@ impl Simulation<'_> {
             self.iteration,
             (left, right),
             merge,
+            self.model.optimized,
         )
     }
 }
@@ -111,6 +112,7 @@ impl Transitions {
         now: u64,
         (left, right): (&[usize], &[usize]),
         merge: bool,
+        optimized: bool,
     ) -> Result<()> {
         for (kind, table) in self.0.iter_mut().enumerate() {
             let Some(table) = table else { continue };
@@ -134,9 +136,12 @@ impl Transitions {
                         table.add(sum, size, 1)?;
                         table.departure(size, elapsed)?;
                     }
-                    // The serial merge visits the replaced complex slot in
-                    // its unchanged-count scan, with its former composition.
-                    table.add(b, b, elapsed)?;
+                    // The departures above cover both participating groups.
+                    // Only the historical replay counts the former right
+                    // component once more. 1.4 follows live groups (#622).
+                    if !optimized {
+                        table.add(b, b, elapsed)?;
+                    }
                 } else {
                     table.lifetimes[sum - 1].push(now - clock);
                     clock = now;

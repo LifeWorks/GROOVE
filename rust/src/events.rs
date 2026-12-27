@@ -165,6 +165,7 @@ impl Simulation<'_> {
                 self.iteration,
                 (&[a], &[b]),
                 change.action == Action::Bond,
+                self.model.optimized,
             )?;
         }
         self.sites.transitions = tables;
