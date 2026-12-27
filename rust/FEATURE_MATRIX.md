@@ -1,5 +1,7 @@
 # GROOVE 功能迁移矩阵
 
+对 NERDSS 1.4 截点 `64827a11` 的增量审查见[功能登记](UPSTREAM_TRACKING.tsv)、[运行约定](UPSTREAM_COMPATIBILITY.md)和[最新状态](UPSTREAM_STATUS.md)。下方为原版重写的基线证据。
+
 本表保留按模块开展工作的历史判定。正式验收采用[功能对等性审计](FEATURE_PARITY_AUDIT.md)的 92 项分解、[最终候选](reports/9va/README.md)的测试清单和[并行核对](reports/9aca/README.md)。[输入逐项清单](reports/9va/inputs.tsv)列出 96 份原始文件及每份文件的实际处理。历史批次中的待办、误差和未通过判定保留用于追溯，当前结论见[交付报告](FINAL_ACCEPTANCE_REPORT.md)。
 
 W13 已关闭。见 [MPI 入口、数据和时钟](mpi/LEGACY_ENTRY.md) 以及 [9abh](reports/9abh/README.md)。重放历史 MPI 终点时显式使用 `--mpi-inclusive`。默认串行终点不变。

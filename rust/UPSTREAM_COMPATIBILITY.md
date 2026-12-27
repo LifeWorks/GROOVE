@@ -218,3 +218,7 @@ The optimized numerical path bounds capture using both radial endpoints. A sub-t
 ## CPU pilot
 
 The upstream peer can repeat a scheduled last count row at shutdown. The benchmark verifies every field in both copies. Rust emits that row once. See [evidence](reports/9adp/README.md).
+
+## Measured CPU changes
+
+A single-layer search keeps full 3D distances. The dimer graph keeps the original release order. A change in radius or diffusion length forces recomputation of the old scaled gap. Targeted comparisons retained every native file. See [evidence](reports/9adr/README.md).

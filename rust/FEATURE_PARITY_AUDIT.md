@@ -1,5 +1,9 @@
 # C++ 与 Rust 功能对等性审计
 
+## 1.4 数值与性能决策 · 9adr
+
+[独立参考](reports/9adm/README.md)、[平面密度](reports/9adn/README.md)及[隐式面积](reports/9ado/README.md)关闭了 #629 和 #630。#631 的上游相消误差由 80 位独立计算识别。保留 Rust 的结果与原始偏差。[计时](reports/9adq/README.md)及[配对复测](reports/9adr/README.md)核对了 42 份输出。415 个上游提交、184 个整合点和 43 个审查组的[登记](UPSTREAM_TRACKING.tsv)独立于下方 0.1.0 的工作量。四组参考与一组保留项不计入已验证实现。
+
 ## 1.4 已复核的行为 · 9adg
 
 [入口差异](reports/9acv/README.md)中的放置、可逆状态反应及静止创建见 [9acw](reports/9acw/README.md)、[9acx](reports/9acx/README.md)、[9acy](reports/9acy/README.md) 和 [9acz](reports/9acz/README.md)。[隐式脂质](reports/9adb/README.md)、[多状态条件](reports/9adc/README.md)与[交换](reports/9add/README.md)已验证。对同流串行和双进程续跑执行逐字节核对。对跨求解器状态平衡保留原阈值。分表证据见 [9adg](reports/9adg/README.md)，追加输入和采样器差异见 [9adf](reports/9adf/README.md)。实际范围与待核对项目以[增量清单](UPSTREAM_TRACKING.tsv)为准。

@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9adr
+
+[Measured CPU changes](reports/9adr/README.md) passed 108 targeted tests and all 42 file comparisons on 376254. Median elapsed times fell 24.81% on the planar model and 5.91% on the catalyst. The 43 source groups now have dispositions. Freeze the 0.2.0 build and verify the scoped candidate.
+
 ## 0.2.0 · 9adp
 
 [CPU pilot](reports/9adp/README.md) passed all eight processes on 376250 after the endpoint check in #632. Keep 376243 and profile the same three workloads before deciding on optimizations.

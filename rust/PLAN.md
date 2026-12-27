@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.2.0 · Freeze and verify
+
+The [43 review groups](UPSTREAM_TRACKING.tsv) now have decisions. [The table](reports/9adn/README.md) and [area](reports/9ado/README.md) checks passed. [The CPU comparison](reports/9adr/README.md) retained identical outputs on the three named workloads. Freeze one 0.2.0 revision. Require the exported serial test, installation and restart, both binary packages, the offline parallel source rebuild, the candidate's 13 focused checks, both independent planar comparisons and the rotating same-core comparison. Keep the 0.1.0 release draft and main branch unchanged. Revisit only affected checks on a real failure. No scheduled regression.
+
 ## 0.2.0 · Planar kernels and candidate
 
 [9adh](reports/9adh/README.md) through [9adl](reports/9adl/README.md) cover gathered MPI, spherical motion, loop admission, cluster deduplication and compartment visits. Compare the upstream 2D accuracy references to the Rust kernels, retain failures and measure the bounded planar and catalyst workloads. Then freeze the candidate and recheck the affected controls including the original spherical trimer.
