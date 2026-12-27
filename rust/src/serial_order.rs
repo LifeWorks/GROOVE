@@ -193,8 +193,9 @@ fn order(
     };
     // Dense queries already visit every particle. The order of sites on
     // each particle is a permutation, so the longest row gives a radix
-    // for both site fields. Sparse queries avoid this additional scan.
-    if cells.is_some() {
+    // for both site fields. A point always has radix one, even for a
+    // sparse query. Only sparse multi-site queries need the tuple sort.
+    if sites.is_none() || cells.is_some() {
         let n = particles.len() as u64;
         let neighbors = NEIGHBORS.len() as u64 + 1;
         let width = sites.map_or(1, |rows| {
