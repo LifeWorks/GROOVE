@@ -1,0 +1,41 @@
+n049
+GROOVE 349267e51639ffb311bc96ac104fedc3fc285275 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case closures
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376216.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.66s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376216.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 9 tests
+test assembly::tests::chain_end_recovers_the_rigid_group_before_two_dimers_joined ... ok
+test assembly::tests::bound_volume_blocks_an_external_site_but_not_the_bond_itself ... ok
+test assembly::tests::loop_geometry_and_release_correction ... ok
+test assembly::tests::optimized_loop_uses_both_poisson_factors ... ok
+test assembly::tests::opening_a_ring_skips_the_immediate_closure_draw ... ok
+test assembly::cluster::tests::cluster_pair_fallback_retries_only_uncommitted_groups ... ok
+stale encounter r=3 limit=1.2 bonds=4
+
+thread 'assembly::tests::pending_encounter_must_still_fit_after_two_dimers_join' (2150846) panicked at rust/src/assembly.rs:2409:13:
+assertion `left == right` failed
+  left: 4
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test assembly::tests::pending_encounter_must_still_fit_after_two_dimers_join ... FAILED
+ring remaining bonds and draw cursor historical=(2, 5) optimized=(1, 4)
+test assembly::tests::optimized_populated_ring_and_ordinary_release ... ok
+test assembly::cluster::tests::cluster_pair_fallback_on_sphere_uses_chord ... ok
+
+failures:
+
+failures:
+    assembly::tests::pending_encounter_must_still_fit_after_two_dimers_join
+
+test result: FAILED. 8 passed; 1 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`
+exit=101

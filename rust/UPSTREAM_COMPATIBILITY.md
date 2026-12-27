@@ -194,3 +194,7 @@ Keep the original gathered restart with all its sidecars. The deterministic brid
 ## Spherical transport
 
 The CPU implementation indexes Cartesian sites, uses a pole-aware tangent frame and handles a soluble spherical trimer without a surface carrier. The single trajectory verifies exact accounting and geometric bounds. See [evidence](reports/9adi/README.md).
+
+## Current loop distance
+
+Both standard and optimized solvers now reject stale encounters outside the current strict same-component cutoff before committing an in-place bond. The optimized spherical surface uses the mean-radius arc. See [evidence](reports/9adj/README.md).

@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9adj
+
+[Current loop distance](reports/9adj/README.md) failed on 376216 and passed on 376217 with 34 focused tests. Continue the multi-arm contact review in #627.
+
 ## 0.2.0 · 9adi
 
 [Spherical transport](reports/9adi/README.md) passed the unchanged 8,000-step control and 11 focused checks in PBS 376215. The follow-up review found a stale loop candidate in #626. Keep PBS 376216 and repeat the control after fixing the bond path.

@@ -1,0 +1,73 @@
+n049
+GROOVE 47b3eac5d0070773b1ab8f840726fcb2e84f5b00 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case closures
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376217.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.52s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376217.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 9 tests
+test assembly::tests::chain_end_recovers_the_rigid_group_before_two_dimers_joined ... ok
+test assembly::tests::bound_volume_blocks_an_external_site_but_not_the_bond_itself ... ok
+test assembly::tests::loop_geometry_and_release_correction ... ok
+test assembly::tests::optimized_loop_uses_both_poisson_factors ... ok
+test assembly::tests::opening_a_ring_skips_the_immediate_closure_draw ... ok
+stale encounter r=3 limit=1.2 bonds=3
+test assembly::cluster::tests::cluster_pair_fallback_retries_only_uncommitted_groups ... ok
+stale encounter r=1.2 limit=1.2 bonds=3
+ring remaining bonds and draw cursor historical=(2, 5) optimized=(1, 4)
+stale encounter r=1.1 limit=1.2 bonds=4
+test assembly::tests::pending_encounter_must_still_fit_after_two_dimers_join ... ok
+test assembly::tests::optimized_populated_ring_and_ordinary_release ... ok
+test assembly::cluster::tests::cluster_pair_fallback_on_sphere_uses_chord ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.01s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376217.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.62s
+     Running tests/assembly.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376217.bcm11/cargo/debug/build/nerdss-rs/69b9b76aa83b010c/out/assembly-69b9b76aa83b010c)
+
+running 22 tests
+test depleted_plane_never_overdraws_capacity ... ok
+test disabling_center_checks_preserves_join_displacement_limits ... ok
+test both_surviving_site_orders_restart ... ok
+test cooperative_variants_reject_ambiguity_and_missing_geometry ... ok
+test comparison_neighborhood_is_explicit_and_part_of_restart_identity ... ok
+test implicit_surface_rejects_corrupt_occupancy_and_pose ... ok
+test omitted_loop_cooperation_matches_explicit_unity ... ok
+test multisite_spectators_permutations_and_center_exclusion ... ok
+test reject_corrupt_links_pose_and_counts ... ok
+test reject_reactive_center_and_ambiguous_observables ... ok
+test reject_ambiguous_conditions_and_invalid_transition_sizes ... ok
+test sphere_cli_rejects_positions_inside_cube_but_outside_sphere ... ok
+test rejected_association_has_no_partial_links ... ok
+test spherical_assembly_rejects_impossible_spans_and_exterior_sites ... ok
+test spherical_assembly_rejects_a_projected_site_at_the_wall ... ok
+test shared_observable_counts_survive_split_and_release ... ok
+test oriented_cli_continuation ... ok
+test unmodified_populations_resume ... ignored, original populations on PBS
+test spherical_checkpoint_consistency_and_invalid_model ... ok
+test transition_clocks_counts_and_durations_are_checked ... ok
+test surface_model_validates_capacity_orientation_and_coordinates ... ok
+test unsupported_parameters_and_frames ... ok
+
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/bond_events.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376217.bcm11/cargo/debug/build/nerdss-rs/df74d8866f891ae5/out/bond_events-df74d8866f891ae5)
+
+running 4 tests
+test export_uses_serial_spelling_and_bad_boolean_creates_no_output ... ok
+test repeated_shared_surface_changes_use_the_carrier_index ... ok
+test schedule_is_independent_of_sampling_and_preserves_random_stream ... ok
+test reference_changes_match_including_simultaneous_events_and_reversed_sites ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376217.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.03s
+exit=0
