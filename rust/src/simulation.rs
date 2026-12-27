@@ -243,6 +243,19 @@ impl Particle {
         .into())
     }
 
+    pub(crate) fn optimized_offsets(t: &Template, center: Vec3, rng: &mut Rng) -> Vec<Vec3> {
+        let q = rng.uniform_rotation();
+        t.sites
+            .iter()
+            .map(|site| {
+                // Rotate all sites around the same sampled or supplied center.
+                let local = std::array::from_fn(|k| (center[k] + site.offset[k]) - center[k]);
+                let rotated = rotate(q, local);
+                std::array::from_fn(|k| (center[k] + rotated[k]) - center[k])
+            })
+            .collect()
+    }
+
     pub(crate) fn create(
         id: ParticleId,
         kind: usize,
@@ -270,17 +283,7 @@ impl Particle {
                 continue;
             }
             let offsets = if model.optimized {
-                let q = rng.uniform_rotation();
-                t.sites
-                    .iter()
-                    .map(|site| {
-                        // Rotate about the sampled center before any user translation.
-                        let local =
-                            std::array::from_fn(|k| (center[k] + site.offset[k]) - center[k]);
-                        let rotated = rotate(q, local);
-                        std::array::from_fn(|k| (center[k] + rotated[k]) - center[k])
-                    })
-                    .collect()
+                Self::optimized_offsets(t, center, rng)
             } else if model.serial_rod_pose(kind) {
                 // The serial catalyst is rotated about its sampled center,
                 // before translation to any supplied contact coordinates.

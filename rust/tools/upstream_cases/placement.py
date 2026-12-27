@@ -3,7 +3,7 @@ import math
 import shlex
 import subprocess
 import sys
-from runner import RUST, RUN, CASES, identical, invoke
+from runner import CPP, RUST, RUN, CASES, identical, invoke
 
 reg = RUN/"upstream/benchmarks/nerdss_optimized/regression/startup_overlap"
 mode = ["--nerdss-1.4"]
@@ -11,11 +11,12 @@ entry = RUN/"tmp/optimized"
 entry.write_text("#!/bin/sh\nexec "+shlex.quote(str(RUST))+" --nerdss-1.4 \"$@\"\n")
 entry.chmod(0o755)
 failures = []
-for name in ("per_pair","starting_states","file_direction","vicinity_gate"):
-    folder = reg/name
+for name in ("per_pair","starting_states","cpp_file_direction","file_direction","vicinity_gate"):
+    folder = reg/name.removeprefix("cpp_")
+    binary = CPP if name.startswith("cpp_") else entry
     cmd = (["bash",folder/"check.sh"] if name=="vicinity_gate" else
            [sys.executable,"-B",folder/"check.py"])
-    result = subprocess.run([*cmd,entry,CASES/name],cwd=RUN,stdout=subprocess.PIPE,
+    result = subprocess.run([*cmd,binary,CASES/name],cwd=RUN,stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT,timeout=150)
     log = result.stdout.decode(errors="replace")
     (RUN/(name+".log")).write_text(log)
@@ -84,7 +85,28 @@ def replay():
     invoke("arms_json",RUST,"-r",cut/"restart.json","--until","1")
 
 
-for fn in (relocation,limit,replay):
+def wall():
+    def rows(d):
+        return [tuple(map(float,row.split()[1:])) for row in
+                (d/"DATA/initial_crds.xyz").read_text().splitlines()[2:]]
+    folder="file_direction"
+    here=CASES/folder/"seed_1/file_Q_r"
+    given=(-6.902,47.598,24.120)
+    p=rows(here)
+    assert p[2]==given and all(abs(v)<=50 for xyz in p for v in xyz),p
+    for a,b,dist in [(2,3,.5),(2,4,.5),(2,5,3),(3,4,math.sqrt(.5)),(3,5,3.5),(4,5,math.sqrt(9.25))]:
+        assert abs(math.dist(p[a],p[b])-dist)<3e-6
+    text=(reg/folder/"parms.inp").read_text()
+    repeat=run("wall_repeat",folder,1,text,coords="name,x,y,z\nQ,-6.902,47.598,24.120\n")
+    identical([d/"DATA/initial_crds.xyz" for d in (here,repeat)],"supplied center PDB vs CSV")
+    bad=run("outside",folder,1,text,coords="name,x,y,z\nQ,0,50.01,0\n",bad=True)
+    assert "outside box" in (bad/"run.log").read_text()
+    cpp=rows(CASES/"cpp_file_direction/seed_1/file_Q_r")
+    print("PASS seed 1 fixed Q, rigid distances, external center rejection, max abs y",
+          max(abs(q[1]) for q in p),"upstream",max(abs(q[1]) for q in cpp))
+
+
+for fn in (relocation,limit,replay,wall):
     try:
         fn()
     except (AssertionError,OSError,ValueError) as e:
