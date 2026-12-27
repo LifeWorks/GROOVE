@@ -4,6 +4,8 @@ import hashlib
 import math
 import os
 import re
+import resource
+import signal
 import statistics
 import subprocess
 import time
@@ -72,10 +74,71 @@ def validate(case, folder, steps, tag):
     assert all(math.isfinite(float(v)) for row in lines[2:] for v in row.split()[1:])
     return [digest(raw),digest(final)],len(rows),rows[-1]
 
+def timed(label, command, data):
+    """Block on exit. POSIX Popen.wait(timeout=...) polls at up to 50 ms."""
+    wd = CASES/label
+    wd.mkdir()
+    for name,content in data.items():
+        (wd/name).write_bytes(content)
+    (wd/"command.txt").write_text("\n".join(map(str,command))+"\n")
+    assert os.sched_getaffinity(0)=={cpu}
+
+    def expired(signum, frame):
+        raise subprocess.TimeoutExpired(command,180)
+
+    with (wd/"run.log").open("wb") as log:
+        previous = signal.signal(signal.SIGALRM,expired)
+        try:
+            signal.alarm(180)
+            before = resource.getrusage(resource.RUSAGE_CHILDREN)
+            start = time.monotonic_ns()
+            result = subprocess.run(command,cwd=wd,stdout=log,stderr=log)
+            ns = time.monotonic_ns()-start
+            after = resource.getrusage(resource.RUSAGE_CHILDREN)
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM,previous)
+    user_us = round(1e6*(after.ru_utime-before.ru_utime))
+    sys_us = round(1e6*(after.ru_stime-before.ru_stime))
+    print("RUN",label,result.returncode,ns/1e9,"CPU us",user_us,sys_us)
+    if result.returncode:
+        raise AssertionError((wd,(wd/"run.log").read_text(errors="replace")[-650:]))
+    return wd,ns,user_us,sys_us
+
+
+def replay():
+    """Reuse the exact pilot and candidate executables after a driver-only fix."""
+    expected = {}
+    for var,tags in [("REPLAY",{"cpp":"cpp","rust":"rust","old":"old"}),("PILOT",{"rust":"prior"})]:
+        folder = RUN.parent/(os.environ[var]+".bcm11")
+        log = (folder/"job.log").read_text().splitlines()
+        assert log[-1]=="exit=0" and log[1].endswith("case cpu_review")
+        print("REUSE",folder.name,log[1])
+        with (folder/"input-hashes.tsv").open() as f:
+            manifest = {(r["group"],r["file"]):r["sha256"] for r in csv.DictReader(f,delimiter="\t")}
+        for case,(path,steps) in workloads.items():
+            for name,content in inputs(path,steps).items():
+                assert digest(content)==manifest[case,name]
+        for src,tag in tags.items():
+            if src!="cpp":
+                target = "old" if src=="old" else "cargo"
+                engines[tag] = [folder/target/"release/nerdss-rs",*engines[src][1:]]
+            assert digest(engines[tag][0].read_bytes())==manifest["engine",src]
+        with (folder/"cpu.tsv").open() as f:
+            for r in csv.DictReader(f,delimiter="\t"):
+                if r["engine"] in tags:
+                    key = (r["case"],tags[r["engine"]])
+                    stamp = [r["counts_sha256"],r["final_sha256"]]
+                    assert expected.setdefault(key,stamp)==stamp
+    assert final and len(expected)==11
+    return expected
+
+
 def main():
+    expected = replay() if "REPLAY" in os.environ else {}
     with (RUN/"cpu.tsv").open("w") as f, (RUN/"input-hashes.tsv").open("w") as g, (RUN/"summary.tsv").open("w") as h:
         out=csv.writer(f,delimiter="\t",lineterminator="\n")
-        out.writerow("case steps block order engine cpu exit wall_ns counts_sha256 final_sha256 raw_frames final_row".split())
+        out.writerow("case steps block order engine cpu exit wall_ns counts_sha256 final_sha256 raw_frames final_row user_us sys_us".split())
         check=csv.writer(g,delimiter="\t",lineterminator="\n")
         check.writerow(["group","file","sha256"])
         summary=csv.writer(h,delimiter="\t",lineterminator="\n")
@@ -89,29 +152,26 @@ def main():
             # The centered facilitator is new in 0.2.0 (#603).
             selected=list(engines)[:2 if case=="catalyst" else 3]
             timings={tag:[] for tag in selected}
+            if expected:
+                timings["prior"]=[]
             stamps={}
             for block in (range(4) if final else [1]):
                 shift=max(0,block-1)%len(selected)
-                for pos,tag in enumerate(selected[shift:]+selected[:shift]):
-                    wd=CASES/f"{case}_{tag}_{block}"
-                    wd.mkdir()
-                    for name,data in files.items():
-                        (wd/name).write_bytes(data)
+                order=selected[shift:]+selected[:shift]
+                if expected:
+                    # Keep the original engine rotation and alternate which
+                    # 1.4 Rust build runs first in the adjacent comparison.
+                    order.insert(order.index("rust") + (block % 2 == 0),"prior")
+                for pos,tag in enumerate(order):
                     cmd=[*engines[tag],"-f","model.inp","-s",seed]
-                    (wd/"command.txt").write_text("\n".join(map(str,cmd))+"\n")
-                    assert os.sched_getaffinity(0)=={cpu}
-                    with (wd/"run.log").open("wb") as log:
-                        start=time.monotonic_ns()
-                        result=subprocess.run(cmd,cwd=wd,stdout=log,stderr=log,timeout=180)
-                        elapsed=time.monotonic_ns()-start
-                    print("RUN",case,block,tag,result.returncode,elapsed/1e9)
-                    if result.returncode:
-                        raise AssertionError((wd,(wd/"run.log").read_text(errors="replace")[-650:]))
+                    wd,elapsed,user,system=timed(f"{case}_{tag}_{block}",cmd,files)
                     hashes,frames,last=validate(case,wd,steps,tag)
                     assert stamps.setdefault(tag,hashes)==hashes,(case,tag,block)
+                    if expected:
+                        assert hashes==expected[case,tag],(case,tag,hashes)
                     if block>0:
                         timings[tag].append(elapsed/1e9)
-                    out.writerow([case,steps,block,pos,tag,cpu,result.returncode,elapsed,*hashes,frames,",".join(last)])
+                    out.writerow([case,steps,block,pos,tag,cpu,0,elapsed,*hashes,frames,",".join(last),user,system])
                     f.flush()
             for tag,times in timings.items():
                 typical=statistics.median(times)

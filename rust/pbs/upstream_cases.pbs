@@ -65,7 +65,9 @@ if [[ $case == lipid* ]]; then
 fi
 if [[ $case == cpu_review || $case == cpu_profile || $case == cpu_compare ]]; then
     mkdir -p "$run/upstream"
-    if [[ $case == cpu_profile ]]; then
+    if [[ $case == cpu_review && -n ${REPLAY:-} ]]; then
+        [[ $REPLAY =~ ^[0-9]+$ && ${PILOT:?} =~ ^[0-9]+$ ]]
+    elif [[ $case == cpu_profile ]]; then
         [[ ${PILOT:?} =~ ^[0-9]+$ ]]
         git archive "$rev" rust/pbs/{cpu_stages,acceptance_speed}.py |tar -xf - -C "$run/source"
     else
@@ -83,6 +85,10 @@ if [[ $case == cpu_review || $case == cpu_profile || $case == cpu_compare ]]; th
     export CARGO_PROFILE_RELEASE_OPT_LEVEL=3 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
     cd "$run/source"
     { hostname; lscpu |grep -E '^(Model name|Thread|Core|CPU\(s\)|Architecture)'; rustc -V; g++ -dumpfullversion; } |tee "$run/hardware.txt"
+    if [[ $case == cpu_review && -n ${REPLAY:-} ]]; then
+        python3 -B -u rust/tools/upstream_cases/cpu_review.py
+        exit 0
+    fi
     if [[ $case == cpu_profile ]]; then
         python3 -B -u rust/tools/upstream_cases/cpu_profile.py instrument
         cargo build --release --locked --offline --bin nerdss-rs

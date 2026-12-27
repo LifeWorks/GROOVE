@@ -2,11 +2,9 @@
 import csv
 import os
 import statistics
-import time
 
-from cpu_review import RUN, cpu, digest, engines, inputs, seed, validate, workloads
+from cpu_review import RUN, cpu, digest, engines, inputs, seed, timed, validate, workloads
 from cpu_profile import files
-from runner import invoke
 
 programs = {"before": engines["old"][0], "after": engines["rust"][0]}
 print("Before", os.environ["BASE_REV"], "After", os.environ["REVISION"])
@@ -15,7 +13,7 @@ for tag, program in programs.items():
 
 with (RUN/"cpu.tsv").open("w") as f, (RUN/"agreement.tsv").open("w") as g:
     rows = csv.writer(f, delimiter="\t", lineterminator="\n")
-    rows.writerow(["case","steps","block","order","engine","cpu","nanoseconds"])
+    rows.writerow(["case","steps","block","order","engine","cpu","nanoseconds","user_us","sys_us"])
     same = csv.writer(g, delimiter="\t", lineterminator="\n")
     same.writerow(["case","path","matched_sha256"])
     for case, (path,steps) in workloads.items():
@@ -29,12 +27,9 @@ with (RUN/"cpu.tsv").open("w") as f, (RUN/"agreement.tsv").open("w") as g:
             if block % 2 == 0:
                 order.reverse()
             for i,tag in enumerate(order):
-                assert os.sched_getaffinity(0)=={cpu}
-                start = time.monotonic_ns()
-                wd = invoke(f"{case}_{block}_{tag}",programs[tag],"--nerdss-1.4","-f","model.inp",
-                            "-s",seed,inputs=data,timeout=180)
-                ns = time.monotonic_ns()-start
-                rows.writerow([case,steps,block,i,tag,cpu,ns])
+                cmd = [programs[tag],"--nerdss-1.4","-f","model.inp","-s",seed]
+                wd,ns,user,system = timed(f"{case}_{block}_{tag}",cmd,data)
+                rows.writerow([case,steps,block,i,tag,cpu,ns,user,system])
                 f.flush()
                 if block:
                     times[tag].append(ns/1e9)
