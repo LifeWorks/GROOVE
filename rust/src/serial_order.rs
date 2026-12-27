@@ -23,6 +23,25 @@ const NEIGHBORS: [Cell; 14] = [
     [1, -1, 1],
 ];
 
+fn neighbor_rank([x, y, z]: Cell) -> usize {
+    // The order is the one above, including the same cell at rank zero.
+    const RANK: [[[usize; 3]; 3]; 2] = {
+        let mut table = [[[NEIGHBORS.len(); 3]; 3]; 2];
+        let mut i = 0;
+        while i < NEIGHBORS.len() {
+            let [x, y, z] = NEIGHBORS[i];
+            table[z as usize][(y + 1) as usize][(x + 1) as usize] = i;
+            i += 1;
+        }
+        table
+    };
+    if (-1..=1).contains(&x) && (-1..=1).contains(&y) && (0..=1).contains(&z) {
+        RANK[z as usize][(y + 1) as usize][(x + 1) as usize]
+    } else {
+        NEIGHBORS.len()
+    }
+}
+
 pub(crate) fn dimensions(size: Vec3, cutoff: f64, n: usize) -> Cell {
     let raw = size.map(|w| (w / cutoff) as i32);
     let mut dims = raw.map(|v| v.clamp(1, 30));
@@ -98,7 +117,7 @@ pub(crate) fn order_sites(
         cutoff,
         serial_neighbors,
         &PointSlots::default(),
-        |i, first, second| (order_rank[i][first.site], second.site),
+        Some(order_rank),
     )
 }
 
@@ -117,18 +136,18 @@ pub(crate) fn order_points(
         cutoff,
         serial_neighbors,
         slots,
-        |_, _, _| (),
+        None,
     )
 }
 
-fn order<K: Ord>(
+fn order(
     contacts: &mut Vec<Contact>,
     particles: &[Particle],
     size: Vec3,
     cutoff: f64,
     serial_neighbors: bool,
     slots: &PointSlots,
-    site_key: impl Fn(usize, Endpoint, Endpoint) -> K,
+    sites: Option<&[Vec<usize>]>,
 ) {
     if contacts.is_empty() || (!serial_neighbors && contacts.len() == 1) {
         return;
@@ -157,7 +176,7 @@ fn order<K: Ord>(
             (0..3).all(|i| (a[i] - b[i]).abs() <= 1)
         });
     }
-    contacts.sort_by_cached_key(|c| {
+    let key = |c: &Contact| {
         let a = index(c.a);
         let b = index(c.b);
         let (([z, y, x], i), ([v, u, t], j), first, second) = if a < b {
@@ -168,12 +187,38 @@ fn order<K: Ord>(
         let delta = [t - x, u - y, v - z];
         // Exceptionally thin boxes may span more than one neighbor. Retain
         // such contacts after ordinary neighbors, in deterministic order.
-        let rank = NEIGHBORS
-            .iter()
-            .position(|&d| d == delta)
-            .unwrap_or(NEIGHBORS.len());
-        (z, y, x, i, rank, j, site_key(i, first, second))
-    });
+        let rank = neighbor_rank(delta);
+        let (s, t) = sites.map_or((0, 0), |rows| (rows[i][first.site], second.site));
+        (z, y, x, i, rank, j, s, t)
+    };
+    // Dense queries already visit every particle. The order of sites on
+    // each particle is a permutation, so the longest row gives a radix
+    // for both site fields. Sparse queries avoid this additional scan.
+    if cells.is_some() {
+        let n = particles.len() as u64;
+        let neighbors = NEIGHBORS.len() as u64 + 1;
+        let width = sites.map_or(1, |rows| {
+            rows.iter()
+                .map(Vec::len)
+                .chain(particles.iter().map(|p| p.offsets.len()))
+                .max()
+                .unwrap_or(1)
+        }) as u64;
+        let [dx, dy, dz] = dims.map(|d| d as u64);
+        let cardinality = [dz, dy, dx, n, neighbors, n, width, width]
+            .into_iter()
+            .try_fold(1u64, u64::checked_mul);
+        if cardinality.is_some() {
+            contacts.sort_by_cached_key(|c| {
+                let (z, y, x, i, rank, j, s, t) = key(c);
+                let cell = (z as u64 * dy + y as u64) * dx + x as u64;
+                let leading = (cell * n + i as u64) * neighbors + rank as u64;
+                ((leading * n + j as u64) * width + s as u64) * width + t as u64
+            });
+            return;
+        }
+    }
+    contacts.sort_by_cached_key(key);
 }
 
 #[cfg(test)]
@@ -220,6 +265,38 @@ mod tests {
     }
 
     #[test]
+    fn dense_and_sparse_keys_agree_on_duplicate_and_reordered_visits() {
+        let mut particles = particles();
+        let mut ranks = vec![vec![0, 1], vec![1, 0], vec![0, 1], vec![0, 1]];
+        let input = vec![
+            contact(10, 0, 20, 0),
+            contact(10, 1, 20, 1),
+            contact(20, 1, 40, 0),
+            contact(20, 0, 30, 1),
+            contact(10, 0, 20, 1),
+            Contact {
+                distance: 2.,
+                ..contact(10, 0, 20, 0)
+            },
+        ];
+        let mut dense = input.clone();
+        order_sites(&mut dense, &particles, [100.; 3], 10., &ranks, false);
+        // Keep the same grid and participating molecules. Additional
+        // spectators make the original tuple sort preferable.
+        for id in 50..58 {
+            let mut spectator = particles[0].clone();
+            spectator.id = crate::ParticleId(id);
+            particles.push(spectator);
+            ranks.push(vec![0, 1]);
+        }
+        let mut sparse = input;
+        order_sites(&mut sparse, &particles, [100.; 3], 10., &ranks, false);
+        assert_eq!(dense, sparse);
+        assert_eq!(dense[3].distance, 1.);
+        assert_eq!(dense[4].distance, 2.);
+    }
+
+    #[test]
     fn sparse_points_follow_serial_tail_replacement_with_retired_ids() {
         let mut slots = PointSlots::default();
         slots.restore(vec![0, 2, 1, 3]).unwrap();
@@ -247,6 +324,13 @@ mod tests {
         for x in -1..=1 {
             for y in -1..=1 {
                 for z in -1..=1 {
+                    assert_eq!(
+                        neighbor_rank([x, y, z]),
+                        NEIGHBORS
+                            .iter()
+                            .position(|&d| d == [x, y, z])
+                            .unwrap_or(NEIGHBORS.len())
+                    );
                     assert_eq!(
                         NEIGHBORS
                             .iter()
