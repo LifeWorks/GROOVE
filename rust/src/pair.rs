@@ -25,25 +25,63 @@ fn scaled(x: f64) -> (f64, f64) {
         return (value, 1. - PI.sqrt() * x * value);
     }
     // Laplace continued fraction. Retain the tail for h near infinity.
-    let depth = 12 + (230. / (x * x)) as usize;
+    let depth = fraction_depth(x);
     let mut tail = 0.;
     for i in (1..=depth).rev() {
         tail = 0.5 * i as f64 / (x + tail);
     }
+    fraction_values(x, tail)
+}
+
+fn fraction_depth(x: f64) -> usize {
+    12 + (230. / (x * x)) as usize
+}
+
+fn fraction_values(x: f64, tail: f64) -> (f64, f64) {
     (0.5 * FRAC_2_SQRT_PI / (x + tail), tail / (x + tail))
 }
 
-fn difference(x: f64, b: f64) -> f64 {
-    difference_from(x, b, scaled(x))
+// Two independent continued fractions can make progress at the same
+// time. Start the longer one first so each argument keeps exactly the
+// scalar depth and order of operations, including near the series switch.
+fn scaled_pair(x: f64, y: f64) -> ((f64, f64), (f64, f64)) {
+    if x < 1. || y < 1. {
+        return (scaled(x), scaled(y));
+    }
+    let (nx, ny) = (fraction_depth(x), fraction_depth(y));
+    let common = nx.min(ny);
+    let start = |v: f64, n| {
+        let mut tail = 0.;
+        for i in (common + 1..=n).rev() {
+            tail = 0.5 * i as f64 / (v + tail);
+        }
+        tail
+    };
+    let (mut a, mut b) = (start(x, nx), start(y, ny));
+    for i in (1..=common).rev() {
+        let numerator = 0.5 * i as f64;
+        a = numerator / (x + a);
+        b = numerator / (y + b);
+    }
+    (fraction_values(x, a), fraction_values(y, b))
 }
 
-fn difference_from(x: f64, b: f64, start: (f64, f64)) -> f64 {
+fn difference(x: f64, b: f64) -> f64 {
+    difference_terms(x, b).0
+}
+
+// Return the difference and the first erfcx value for the next encounter.
+fn difference_terms(x: f64, b: f64) -> (f64, f64) {
+    let (start, end) = scaled_pair(x, x + b);
     if b <= 0.001 * (1. + x) {
         // Simpson integration of -erfcx' avoids subtracting close values.
-        let h = |u| scaled(u).1;
-        b * FRAC_2_SQRT_PI * (start.1 + 4. * h(x + 0.5 * b) + h(x + b)) / 6.
+        let mid = scaled(x + 0.5 * b).1;
+        (
+            b * FRAC_2_SQRT_PI * (start.1 + 4. * mid + end.1) / 6.,
+            start.0,
+        )
     } else {
-        start.0 - scaled(x + b).0
+        (start.0 - end.0, start.0)
     }
 }
 
@@ -216,13 +254,12 @@ impl PairKernel3D {
             return Ok((0., None));
         }
         let factor = (-x * x).exp();
-        let start = scaled(x);
-        let p =
-            self.fraction * (self.radius / distance) * factor * difference_from(x, self.b, start);
+        let (diff, start) = difference_terms(x, self.b);
+        let p = self.fraction * (self.radius / distance) * factor * diff;
         if !(0. ..=1.).contains(&p) {
             return Err("invalid association probability".into());
         }
-        Ok((p, Some(factor * start.0)))
+        Ok((p, Some(factor * start)))
     }
 
     /// Irreversible density divided by the free density conditioned on
@@ -255,14 +292,16 @@ impl PairKernel3D {
             self.radius / self.length,
         );
         let a = x + y;
-        let (value, h) = scaled(a + self.b);
+        let outer = u + z;
+        let ((value, h), (outer_scaled, _)) = scaled_pair(a + self.b, outer);
+        let outer_erfc = (-outer * outer).exp() * outer_scaled;
         // Divide both densities by the direct Gaussian, leaving an image
         // term exp(-4xy). Use expm1 when either point is close to contact.
         let image = -4. * x * y;
         let irreversible = -image.exp_m1() + 2. * image.exp() * (h + PI.sqrt() * a * value);
         let norm = 1.
             + (-x * x).exp() * -(-4. * u * z).exp_m1() / (2. * PI.sqrt() * u)
-            + 0.5 * (erfc(u + z) - gap_erfc.unwrap_or_else(|| erfc(x)));
+            + 0.5 * (outer_erfc - gap_erfc.unwrap_or_else(|| erfc(x)));
         let free = -(-4. * u * v).exp_m1() * survival / norm;
         // The original tolerance is absolute and applies before division.
         if common * (irreversible - free).abs() < 1e-10 {
@@ -455,6 +494,24 @@ mod fiber_tests;
 #[cfg(test)]
 mod point_selection_tests {
     use super::*;
+
+    #[test]
+    fn paired_fractions_keep_both_scalar_results_bitwise() {
+        let bits = |(v, h): (f64, f64)| [v.to_bits(), h.to_bits()];
+        for (x, y) in [
+            (0., 0.5),
+            (0.9999999999999999, 1.),
+            (1., 1.),
+            (1.5, 1.500001),
+            (1., 6.25),
+            (28., 1.0001),
+            (1e20, 1e200),
+        ] {
+            let (a, b) = scaled_pair(x, y);
+            assert_eq!(bits(a), bits(scaled(x)));
+            assert_eq!(bits(b), bits(scaled(y)));
+        }
+    }
 
     #[test]
     fn local_bulk_history_matches_recomputation_and_rechecks_transfers() {

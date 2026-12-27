@@ -35,7 +35,10 @@ def check(folder, job):
     assert output("agreement.tsv").read_bytes() == pilot.read_bytes()
     assert len(read(pilot)) == 42
     tests = re.findall(r"^test result: ok\. (\d+) passed; 0 failed; (\d+) ignored;", log, re.M)
-    assert len(tests) == 4 and "Finished `dev`" in log
+    targets = set(re.findall(r"Running tests/(\w+)\.rs ", log))
+    checks = {"gui_pairs", "bond_events", "rate_restart"}
+    assert targets in (checks, checks | {"pair", "fiber", "surface"})
+    assert len(tests) == len(targets) + 1 and "Finished `dev`" in log
     passed, ignored = [sum(map(int, counts)) for counts in zip(*tests)]
     rows = read(output("cpu.tsv"))
     assert len(rows) == 24 and len({r["cpu"] for r in rows}) == 1
