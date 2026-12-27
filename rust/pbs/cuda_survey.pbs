@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N groove-device
+#PBS -l select=1:ncpus=4:ngpus=1:mem=8gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "GPU survey $rev"
+hostname
+export TMPDIR="$run/tmp" LC_ALL=C
+export PATH="/usr/local/cuda-12.9/bin:$PATH"
+git archive "$rev" rust/pbs/cuda_survey.{pbs,cu} |tar -xf - -C "$run/source"
+cd "$run"
+lscpu >hardware.txt
+echo "CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-unset}"
+nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv
+nvcc --version
+nvcc -O3 -arch=compute_70 -code=compute_70 -Wno-deprecated-gpu-targets source/rust/pbs/cuda_survey.cu -o survey
+./survey
+trap - EXIT
+echo exit=0
