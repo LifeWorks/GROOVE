@@ -102,6 +102,22 @@ pub(crate) fn visit_region(
     Ok(())
 }
 
+// A neighboring cell cannot contribute if its nearest face is already
+// farther away than the cutoff on any axis. Cell widths are powers of two,
+// so the faces are exact for ordinary integral cell coordinates. Retain
+// the full stencil for very large indices and non-finite widths.
+fn probe_span(position: f64, key: i64, width: f64, radius: f64) -> (i64, i64) {
+    if !width.is_finite() || key.unsigned_abs() >= 1 << 52 {
+        return (key - 1, key + 1);
+    }
+    let low = key as f64 * width;
+    let high = (key + 1) as f64 * width;
+    (
+        key - i64::from(position - low <= radius),
+        key + i64::from(high - position <= radius),
+    )
+}
+
 // Both the streaming index and the read-only parallel index enumerate
 // prior points in exactly the same cell and insertion order.
 fn probe<I: Iterator<Item = Point>>(
@@ -111,9 +127,13 @@ fn probe<I: Iterator<Item = Point>>(
     earlier: impl Fn([i64; 3]) -> I,
     emit: &mut impl FnMut(Contact) -> bool,
 ) -> bool {
-    for i in x - 1..=x + 1 {
-        for j in y - 1..=y + 1 {
-            for k in z - 1..=z + 1 {
+    let width = cell_width(radius);
+    let (x0, x1) = probe_span(point.position[0], x, width, radius);
+    let (y0, y1) = probe_span(point.position[1], y, width, radius);
+    let (z0, z1) = probe_span(point.position[2], z, width, radius);
+    for i in x0..=x1 {
+        for j in y0..=y1 {
+            for k in z0..=z1 {
                 for other in earlier([i, j, k]) {
                     if point.owner == other.owner
                         || (0..3).any(|d| (point.position[d] - other.position[d]).abs() > radius)
@@ -458,6 +478,18 @@ mod tests {
         actual.sort();
         assert_eq!(actual, expected);
     }
+    #[test]
+    fn probes_keep_touching_faces_on_both_sides_of_zero() {
+        assert_eq!(probe_span(-3., -1, 4., 2.), (-2, -1));
+        assert_eq!(probe_span(2., 0, 4., 2.), (-1, 1));
+        assert_eq!(probe_span(3., 0, 4., 2.), (0, 1));
+        let positions = [-6., -4., -2., 0., 2., 4., 6.]
+            .into_iter()
+            .flat_map(|x| [[x, 0., 0.], [0., x, 0.], [0., 0., x]])
+            .collect();
+        compare(&points(positions), 2.);
+    }
+
     #[test]
     fn nonreacting_prefix_keeps_every_mixed_pair() {
         let data = points(vec![[0.; 3]; 10]);

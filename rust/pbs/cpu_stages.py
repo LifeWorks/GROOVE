@@ -34,8 +34,8 @@ def timed(path, method, label, stages=()):
         stop = body.index(marker, at) if marker else 0
         lines += body[at:stop]
         if index:
-            lines += "        drop(phase);\n"
-        lines += f"        let phase = crate::cpu_clock::watch({len(names)});\n"
+            lines += "        drop(_phase);\n"
+        lines += f"        let _phase = crate::cpu_clock::watch({len(names)});\n"
         names.append(label + "." + phase)
         at = stop
     (src / path).write_text(text[:begin] + lines + body[at:] + text[end:])
