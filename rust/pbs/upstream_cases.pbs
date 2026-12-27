@@ -132,6 +132,25 @@ if [[ $case == facilitated ]]; then
 fi
 if [[ $case == add_trace ]]; then
     [[ ${ADD_SOURCE:?} =~ ^[0-9]+$ && ${ADDED:?} =~ ^[0-9]+$ ]]
+    # Mathematics probe only. Use the same GSL as the reference builds.
+    cc -O2 $(gsl-config --cflags) -x c -o "$run/gauss" - $(gsl-config --libs) <<'C'
+#include <stdio.h>
+#include <gsl/gsl_randist.h>
+int main(void) {
+    gsl_rng *stream=gsl_rng_alloc(gsl_rng_mt19937);
+    gsl_rng *draw=gsl_rng_alloc(gsl_rng_mt19937);
+    gsl_rng_set(stream,20260811);
+    for (int i=0;i<4096;i++) {
+        gsl_rng_memcpy(draw,stream);
+        for (int k=0;k<3;k++) printf("%.17g ",gsl_ran_gaussian_ziggurat(draw,1.0));
+        puts("");
+        gsl_rng_get(stream);
+    }
+    gsl_rng_free(stream);
+    gsl_rng_free(draw);
+}
+C
+    "$run/gauss" >"$run/ziggurat.tsv"
     python3 -B -u rust/tools/upstream_cases/add_trace.py
     exit 0
 fi
