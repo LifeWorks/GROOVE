@@ -29,6 +29,16 @@ def check(sphere,change):
     for first in (False,True):
         tag=prefix+("_lipid" if first else "_protein")
         files=inputs(sphere,change,first)
+        if not sphere:
+            if not first:
+                rejected=invoke(tag+"_dense",RUST,*mode,*args,inputs=files,bad=True)
+                assert "invalid surface probability" in (rejected/"run.log").read_text()
+            # Match the sphere area at fixed lipid count, microscopic
+            # rates, step size and normal clearance. Retain the high
+            # density input above as a diagnostic.
+            width=200*math.sqrt(math.pi)
+            files["parms.inp"]=files["parms.inp"].replace(
+                "[200,200,200]",f"[{width},{width},200]")
         full=invoke(tag,RUST,*mode,*args,"--export-cpp",inputs=files)/"DATA"
         rows=table(full)
         values=[list(map(int,row[1:])) for row in rows[1:]]
