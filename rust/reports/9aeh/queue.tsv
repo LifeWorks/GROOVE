@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+376437	cpu_profile	capybara	rust/pbs/upstream_cases.pbs	REVISION=54b035ba96cbf476f9eef73dcc92a97260de0aef,CASE=cpu_profile,SERIAL=376070,LEGACY=376072,MPI=376071,PILOT=376274
+376438	batch_cpu	capybara	rust/pbs/batch_cpu.pbs	REVISION=417dd6adb5eb93ce9218dc547f99c5be0848b3a4

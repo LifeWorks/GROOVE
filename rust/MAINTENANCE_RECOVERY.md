@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 开发分支性能检查
+
+继续使用 `rust-rewrite`，保留本地已有独立修改。已提交的单项报告从 [9aeb](reports/9aeb/README.md) 到 [9aef](reports/9aef/README.md)。在仓库根目录运行 `python3 -B rust/tools/check_cpu_changes.py rust/reports/9ae{b,c,d,e,f}` 重算，分别核对各报告的 `*.summary.tsv`。[9aeh](reports/9aeh/README.md) 提供首次优化后的分段计时与可选接口检查。下个求解器为 `186746de`，对应 PBS 376458。先检查 `target/pbs/376458.bcm11/job.log` 和调度回执，避免重投。最终验收仍需同机比较、默认和扩展测试以及串并行兼容性。
+
 ## 2026-12-27 UTC · 发布后开发
 
 `main` 和 `v0.2.0` 的交付提交为 `6139f18217fd2c162c96b1689edbff50105455f8`。在 `rust-rewrite` 继续后续工作，保留原有独立修改。[376427](reports/9aea/README.md) 的扩展清单已完成。复核命令见报告。后续只对影响的路径和有限性能模型进行核对。
