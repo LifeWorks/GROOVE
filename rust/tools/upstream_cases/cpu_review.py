@@ -42,14 +42,18 @@ def inputs(path, steps):
             text = text.replace("end parameters",field+"\nend parameters")
     return {"model.inp":text.encode(),**{p.name:p.read_bytes() for p in sorted(path.parent.glob("*.mol"))}}
 
-def validate(case, folder, steps):
+def validate(case, folder, steps, tag):
     data=folder/"DATA"
     raw=(data/"copy_numbers_time.dat").read_bytes()
     header,*rows=list(csv.reader(raw.decode().splitlines()))
-    assert len(rows)==11, (folder,len(rows))
+    if len(rows)==12:
+        assert tag=="cpp" and rows[-2]==rows[-1], (folder,rows[-2:])
+        print("MATCH duplicate scheduled endpoint",case,rows[-1])
+    else:
+        assert len(rows)==11, (folder,len(rows))
     for index,row in enumerate(rows):
         assert len(row)==len(header)
-        assert abs(float(row[0])-index*(steps//10)*1e-7) < 1e-12, row
+        assert abs(float(row[0])-min(index,10)*(steps//10)*1e-7) < 1e-12, row
         values=list(map(int,row[1:]))
         assert min(values)>=0
         if case=="catalyst":
@@ -64,12 +68,12 @@ def validate(case, folder, steps):
     lines=final.splitlines()
     assert int(lines[0])==len(lines)-2>0
     assert all(math.isfinite(float(v)) for row in lines[2:] for v in row.split()[1:])
-    return [digest(raw),digest(final)],rows[-1]
+    return [digest(raw),digest(final)],len(rows),rows[-1]
 
 def main():
     with (RUN/"cpu.tsv").open("w") as f, (RUN/"input-hashes.tsv").open("w") as g, (RUN/"summary.tsv").open("w") as h:
         out=csv.writer(f,delimiter="\t",lineterminator="\n")
-        out.writerow("case steps block order engine cpu exit wall_ns counts_sha256 final_sha256 final_row".split())
+        out.writerow("case steps block order engine cpu exit wall_ns counts_sha256 final_sha256 raw_frames final_row".split())
         check=csv.writer(g,delimiter="\t",lineterminator="\n")
         check.writerow(["group","file","sha256"])
         summary=csv.writer(h,delimiter="\t",lineterminator="\n")
@@ -101,11 +105,11 @@ def main():
                     print("RUN",case,block,tag,result.returncode,elapsed/1e9)
                     if result.returncode:
                         raise AssertionError((wd,(wd/"run.log").read_text(errors="replace")[-650:]))
-                    hashes,last=validate(case,wd,steps)
+                    hashes,frames,last=validate(case,wd,steps,tag)
                     assert stamps.setdefault(tag,hashes)==hashes,(case,tag,block)
                     if block>0:
                         timings[tag].append(elapsed/1e9)
-                    out.writerow([case,steps,block,pos,tag,cpu,result.returncode,elapsed,*hashes,",".join(last)])
+                    out.writerow([case,steps,block,pos,tag,cpu,result.returncode,elapsed,*hashes,frames,",".join(last)])
                     f.flush()
             for tag,times in timings.items():
                 typical=statistics.median(times)
