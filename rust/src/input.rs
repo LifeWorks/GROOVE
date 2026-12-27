@@ -1,4 +1,5 @@
 mod rigid_ids;
+mod steps;
 
 use crate::{checksum, reaction::Rules, read, Result};
 use std::{collections::BTreeMap, path::Path};
@@ -302,14 +303,7 @@ pub(crate) fn nonnegative(s: &str) -> Result<f64> {
     Ok(n)
 }
 fn integer(s: &str) -> Result<u64> {
-    if let Ok(n) = s.parse::<u64>() {
-        return Ok(n);
-    }
-    let n = nonnegative(s)?;
-    if n.fract() != 0.0 || n >= 9_007_199_254_740_992.0 {
-        return Err(format!("invalid integer {s}"));
-    }
-    Ok(n as u64)
+    steps::unsigned(s).ok_or_else(|| format!("invalid integer {s}"))
 }
 pub(crate) fn output_flag(name: &str, s: &str) -> Result<bool> {
     match s.to_ascii_lowercase().as_str() {
