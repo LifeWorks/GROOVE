@@ -29,11 +29,16 @@ impl Body {
         let mut rotational = [0.; 3];
         for (point, m, d, dr) in members {
             mass += m;
+            let angular_drag = if dr[0] == dr[1] && dr[0] == dr[2] {
+                [dr[0].abs().cbrt().recip(); 3]
+            } else {
+                dr.map(|v| v.abs().cbrt().recip())
+            };
             for i in 0..3 {
                 center[i] += m * point[i];
                 // An immobile member contributes infinite drag on its axis.
                 drag[i] += d[i].abs().recip();
-                rotational[i] += dr[i].abs().cbrt().recip();
+                rotational[i] += angular_drag[i];
             }
         }
         let center = center.map(|v| v / mass);

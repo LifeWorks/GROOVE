@@ -83,7 +83,6 @@ struct Mobility {
     center: Vec3,
     d: f64,
     dr: f64,
-    radius: f64,
 }
 pub(crate) fn rotational_diffusion(r: f64, dr: f64, dt: f64, planar: bool) -> f64 {
     let dimensions = if planar { 2. } else { 3. };
@@ -183,7 +182,6 @@ impl Simulation<'_> {
     }
     fn mobility(&self, indices: &[usize]) -> Result<Mobility> {
         let body = self.component_body(indices)?;
-        let radius = self.component_radius(indices, body.center);
         let n = self.anchors(indices);
         let planar = n > 0;
         Ok(Mobility {
@@ -202,7 +200,6 @@ impl Simulation<'_> {
                 body.d[0]
             },
             dr: body.dr[2],
-            radius,
         })
     }
     fn surface_count(&self, key: Key) -> usize {
@@ -860,7 +857,6 @@ impl Simulation<'_> {
                         center: [0.; 3],
                         d: t.d[0],
                         dr: t.dr[0],
-                        radius: 0.,
                     };
                     let length = distance(t.sites[p.sites[i]].offset, [0.; 3]);
                     relative += single.diffuse(length, dt);
@@ -899,29 +895,28 @@ impl Simulation<'_> {
         }
         let dt = self.model.dt;
         let mut mobilities = Vec::with_capacity(self.population());
+        let mut start = Vec::with_capacity(self.population());
+        let mut speeds = Vec::with_capacity(self.particles.iter().map(|p| p.offsets.len()).sum());
+        let mut maximum = 0f64;
         for (i, p) in self.particles.iter().enumerate() {
-            let owner = self.slot(self.complexes.owner(p.id).0);
-            let m = if i == owner {
-                self.mobility(&self.members(i))?
+            // Groups are in ID order. A singleton has no stored group.
+            let group = self
+                .complexes
+                .members(p.id)
+                .unwrap_or(std::slice::from_ref(&i));
+            let m = if i == group[0] {
+                self.mobility(group)?
             } else {
-                mobilities[owner]
+                mobilities[group[0]]
             };
             mobilities.push(m);
-        }
-        let mut maximum = 0f64;
-        let mut speeds = Vec::with_capacity(self.population());
-        for (i, m) in mobilities.iter().enumerate() {
-            let values = (0..self.particles[i].offsets.len())
-                .map(|site| {
-                    let pos = self.position(Endpoint {
-                        particle: self.particles[i].id,
-                        site,
-                    });
-                    m.diffuse(distance(pos, m.center), dt)
-                })
-                .collect::<Vec<_>>();
-            maximum = values.iter().copied().fold(maximum, f64::max);
-            speeds.push(values);
+            start.push(speeds.len());
+            for offset in &p.offsets {
+                let pos = std::array::from_fn(|k| p.center[k] + offset[k]);
+                let speed = m.diffuse(distance(pos, m.center), dt);
+                maximum = maximum.max(speed);
+                speeds.push(speed);
+            }
         }
         let mut lists = vec![Candidates::default(); self.population()];
         if maximum == 0. {
@@ -996,7 +991,7 @@ impl Simulation<'_> {
             if rule.exclude_bound {
                 let count = occupied(&c);
                 if count > 0 {
-                    let d = speeds[i][c.a.site] + speeds[j][c.b.site];
+                    let d = speeds[start[i] + c.a.site] + speeds[start[j] + c.b.site];
                     if c.distance < rule.radius + 3. * (6. * d * dt).sqrt() {
                         for _ in 0..count {
                             let exclusion = Visit::Exclusion([c.a, c.b]);
@@ -1024,7 +1019,11 @@ impl Simulation<'_> {
             let d = if same {
                 0.
             } else {
-                mobilities[i].relative(mobilities[j], speeds[i][c.a.site], speeds[j][c.b.site])
+                mobilities[i].relative(
+                    mobilities[j],
+                    speeds[start[i] + c.a.site],
+                    speeds[start[j] + c.b.site],
+                )
             };
             let planar = mobilities[i].planar && mobilities[j].planar;
             let limit = if same {
@@ -1221,8 +1220,9 @@ impl Simulation<'_> {
             });
         for (side, group) in [&left, &right].into_iter().enumerate() {
             let m = self.mobility(group)?;
+            let radius = self.component_radius(group, m.center);
             let limit =
-                rule.max_move * (6. * self.model.dt * m.diffuse(m.radius, self.model.dt)).sqrt();
+                rule.max_move * (6. * self.model.dt * m.diffuse(radius, self.model.dt)).sqrt();
             for &idx in group {
                 let p = &trial.particles[idx];
                 if distance(self.particles[idx].center, p.center) > limit + 1e-12 {

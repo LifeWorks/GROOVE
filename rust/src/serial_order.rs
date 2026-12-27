@@ -1,6 +1,6 @@
 //! Reproduce the serial SimulVolume traversal without allocating dense cells.
 //! The sparse spatial index still determines the complete candidate set.
-use crate::{input::Vec3, simulation::Particle, Contact};
+use crate::{input::Vec3, simulation::Particle, turnover::PointSlots, Contact, Endpoint};
 
 type Cell = [i32; 3];
 
@@ -87,42 +87,18 @@ pub(crate) fn order_sites(
     order_rank: &[Vec<usize>],
     serial_neighbors: bool,
 ) {
-    let dims = dimensions(size, cutoff, particles.len());
     // For the same pair of molecules the first visited molecule's free
     // interface list determines which contact gets the first draw.
     // Within that site parse_input sorts rxnPartners by absolute site
     // index. A release reorders only the outer free list here.
-    contacts.sort_by_cached_key(|c| {
-        let key = |end: crate::Endpoint| {
-            let i = crate::turnover::point_slot(particles, end.particle).expect("live site");
-            let [x, y, z] = cell(particles[i].center, size, dims);
-            (z, y, x, i, order_rank[i][end.site])
-        };
-        let a = key(c.a);
-        let b = key(c.b);
-        if a < b {
-            (a.4, c.b.site)
-        } else {
-            (b.4, c.a.site)
-        }
-    });
-    order(contacts, particles, size, cutoff, serial_neighbors)
-}
-
-pub(crate) fn order(
-    contacts: &mut Vec<Contact>,
-    particles: &[Particle],
-    size: Vec3,
-    cutoff: f64,
-    serial_neighbors: bool,
-) {
-    order_points(
+    order(
         contacts,
         particles,
         size,
         cutoff,
         serial_neighbors,
-        &Default::default(),
+        &PointSlots::default(),
+        |i, first, second| (order_rank[i][first.site], second.site),
     )
 }
 
@@ -132,14 +108,47 @@ pub(crate) fn order_points(
     size: Vec3,
     cutoff: f64,
     serial_neighbors: bool,
-    slots: &crate::turnover::PointSlots,
+    slots: &PointSlots,
 ) {
+    order(
+        contacts,
+        particles,
+        size,
+        cutoff,
+        serial_neighbors,
+        slots,
+        |_, _, _| (),
+    )
+}
+
+fn order<K: Ord>(
+    contacts: &mut Vec<Contact>,
+    particles: &[Particle],
+    size: Vec3,
+    cutoff: f64,
+    serial_neighbors: bool,
+    slots: &PointSlots,
+    site_key: impl Fn(usize, Endpoint, Endpoint) -> K,
+) {
+    if contacts.is_empty() || (!serial_neighbors && contacts.len() == 1) {
+        return;
+    }
     let dims = dimensions(size, cutoff, particles.len());
-    let index = |end: crate::Endpoint| {
+    let position = |p: &Particle| {
+        let [x, y, z] = cell(p.center, size, dims);
+        [z, y, x]
+    };
+    // Cache cell coordinates only when more endpoints than particles
+    // would be visited. Sparse queries need just the participating sites.
+    let cells = (contacts.len() > particles.len() / 2)
+        .then(|| particles.iter().map(position).collect::<Vec<_>>());
+    let index = |end: Endpoint| {
         // Population edits can leave holes in the ID sequence.
         let i = crate::turnover::point_slot(particles, end.particle).expect("live candidate");
-        let [x, y, z] = cell(particles[i].center, size, dims);
-        ([z, y, x], slots.rank(i))
+        let coords = cells
+            .as_ref()
+            .map_or_else(|| position(&particles[i]), |c| c[i]);
+        (coords, slots.rank(i))
     };
     if serial_neighbors {
         contacts.retain(|c| {
@@ -151,7 +160,11 @@ pub(crate) fn order_points(
     contacts.sort_by_cached_key(|c| {
         let a = index(c.a);
         let b = index(c.b);
-        let (([z, y, x], i), ([v, u, t], j)) = if a < b { (a, b) } else { (b, a) };
+        let (([z, y, x], i), ([v, u, t], j), first, second) = if a < b {
+            (a, b, c.a, c.b)
+        } else {
+            (b, a, c.b, c.a)
+        };
         let delta = [t - x, u - y, v - z];
         // Exceptionally thin boxes may span more than one neighbor. Retain
         // such contacts after ordinary neighbors, in deterministic order.
@@ -159,13 +172,64 @@ pub(crate) fn order_points(
             .iter()
             .position(|&d| d == delta)
             .unwrap_or(NEIGHBORS.len());
-        (z, y, x, i, rank, j)
+        (z, y, x, i, rank, j, site_key(i, first, second))
     });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn particles() -> Vec<Particle> {
+        [(10, -35.), (20, -45.), (30, -42.), (40, 35.)]
+            .into_iter()
+            .map(|(id, x)| Particle {
+                id: crate::ParticleId(id),
+                kind: 0,
+                center: [x, 0., 0.],
+                offsets: vec![[0.; 3]; 2],
+                states: vec![0; 2],
+            })
+            .collect()
+    }
+
+    fn contact(a: u64, i: usize, b: u64, j: usize) -> Contact {
+        Contact {
+            a: Endpoint::new(a, i),
+            b: Endpoint::new(b, j),
+            distance: 1.,
+        }
+    }
+
+    #[test]
+    fn molecule_order_precedes_reordered_sites_even_when_second_id_leads() {
+        let particles = particles();
+        let ranks = vec![vec![0, 1], vec![1, 0], vec![0, 1], vec![0, 1]];
+        let local = contact(20, 0, 30, 0);
+        let first = contact(10, 0, 20, 1);
+        let next = contact(10, 1, 20, 1);
+        let last = contact(10, 0, 20, 0);
+        let far = contact(20, 1, 40, 1);
+        let mut contacts = vec![far, last, next, local, first];
+        order_sites(&mut contacts, &particles, [100.; 3], 10., &ranks, false);
+        assert_eq!(contacts, [local, first, next, last, far]);
+        order_sites(&mut contacts, &particles, [100.; 3], 10., &ranks, true);
+        assert_eq!(contacts, [local, first, next, last]);
+        let mut sparse = vec![far, next];
+        order_sites(&mut sparse, &particles, [100.; 3], 10., &ranks, true);
+        assert_eq!(sparse, [next]);
+    }
+
+    #[test]
+    fn sparse_points_follow_serial_tail_replacement_with_retired_ids() {
+        let mut slots = PointSlots::default();
+        slots.restore(vec![0, 2, 1, 3]).unwrap();
+        let a = contact(10, 0, 20, 0);
+        let b = contact(10, 0, 30, 0);
+        let mut contacts = vec![a, b];
+        order_points(&mut contacts, &particles(), [100.; 3], 10., true, &slots);
+        assert_eq!(contacts, [b, a]);
+    }
+
     #[test]
     fn dimensions_and_axis_conventions() {
         let size = [939.993; 3];
