@@ -43,8 +43,8 @@ cargo build "${build[@]}" --bins
 cargo build "${build[@]}" --manifest-path rust/mpi/Cargo.toml --bin nerdss-rs-mpi
 case "$case" in
     inputs)
-        cargo test "${build[@]}" --lib coordinates:: input::steps::
-        cargo test "${build[@]}" --test serial coordinate_input mol_directories parent_pip2
+        cargo test "${build[@]}" --lib -- coordinates:: input::steps::
+        cargo test "${build[@]}" --test serial -- coordinate_input mol_directories parent_pip2
         ;;
     *) exit 2 ;;
 esac
