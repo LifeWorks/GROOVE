@@ -90,8 +90,11 @@ def check(data):
         assert counts==sum((p[t] for p in parts),collections.Counter())
     (cells,times),*parts=map(transitions,read(data,"transition_matrix"))
     assert cells and times
+    assert all(m.keys()==cells.keys() and v.keys()==times.keys() for m,v in parts)
     for key,row in cells.items():
-        assert row==[sum(values) for values in zip(*(m[key] for m,_ in parts),strict=True)]
+        rows=[m[key] for m,_ in parts]
+        assert all(len(part)==len(row) for part in rows),key
+        assert row==[sum(values) for values in zip(*rows)],key
     for key,ts in times.items():
         assert ts==sum((v[key] for _,v in parts),[])
     log,*parts=read(data,"assoc_dissoc")
