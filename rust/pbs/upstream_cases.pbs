@@ -56,6 +56,13 @@ fi
 cd "$run/source"
 cargo fmt --all --check
 build=(--locked --offline)
+if [[ $case == mapping ]]; then
+    export GROOVE_ARCHIVES="$PBS_O_WORKDIR/target/pbs/${ARCHIVES:?}.bcm11"
+    (cd "$GROOVE_ARCHIVES" && sha256sum --strict --check --quiet archives.sha256)
+    cargo test "${build[@]}" --lib -- --include-ignored --nocapture archive::
+    python3 -B -u rust/tools/upstream_cases/mapping.py
+    exit 0
+fi
 if [[ $case == quadrature ]]; then
     cargo test "${build[@]}" --lib -- --ignored --nocapture high_rate_anchor_flux_against_refined_quadrature
     exit 0

@@ -99,6 +99,28 @@ impl Default for Numerics {
 }
 
 impl Numerics {
+    pub fn named(&self) -> [(&'static str, f64); 17] {
+        [
+            ("integrationAbsError", self.integration.table.abs),
+            ("integrationRelError", self.integration.table.rel),
+            ("integrationFallbackError", self.integration.fallback),
+            ("integrationTailCutoff", self.integration.tail),
+            ("normalizationAbsError", self.integration.norm.abs),
+            ("normalizationRelError", self.integration.norm.rel),
+            ("tableRateAbsTolerance", self.rate.abs),
+            ("tableRateRelTolerance", self.rate.rel),
+            ("tableDiffusionAbsTolerance", self.diffusion.abs),
+            ("tableDiffusionRelTolerance", self.diffusion.rel),
+            ("explicitLipidFlatDiffusion", self.explicit_flat),
+            ("implicitLipidFlatDiffusion", self.implicit_flat),
+            ("associationSameAngleAbsTolerance", self.angles.same.abs),
+            ("associationSameAngleRelTolerance", self.angles.same.rel),
+            ("associationRotationTolerance", self.angles.rotation),
+            ("associationEndpointSignTolerance", self.angles.endpoint),
+            ("vec3DCoordinatePrecision", f64::from(self.precision)),
+        ]
+    }
+
     pub fn parse(fields: &mut Fields, optimized: bool) -> Result<Self> {
         let mut n = Self {
             enabled: optimized || fields.keys().any(|k| k.starts_with("numerics")),
