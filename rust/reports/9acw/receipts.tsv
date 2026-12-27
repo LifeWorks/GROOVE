@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376154	placement	F	capybara	1	00:20:00	00:00:18	8	Sun Dec 27 11:14:57 2026	Sun Dec 27 11:15:19 2026
+376157	placement	F	capybara	1	00:20:00	00:00:19	8	Sun Dec 27 11:19:17 2026	Sun Dec 27 11:19:40 2026
+376159	placement	F	capybara	0	00:20:00	00:00:32	8	Sun Dec 27 11:20:39 2026	Sun Dec 27 11:21:16 2026

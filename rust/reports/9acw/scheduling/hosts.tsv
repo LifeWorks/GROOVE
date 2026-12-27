@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+376154	placement	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376157	placement	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376159	placement	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb

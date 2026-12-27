@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Optimized placement · 9acw
+
+[Optimized placement](reports/9acw/README.md) passed on PBS 376159 for displaced contacts, matching rules and movement. The direction review captured all 18 PDBs, including two impossible centers (#608). Continue #603 and #606.
+
 ## Model routing · 9acv
 
 [Ten supplied reproducers](reports/9acv/README.md) on PBS 376141. The sphere ran. Four distinct work items cover nine initial Rust rejections. The register separates three independently checkable tasks from the prior groups, retaining all 415 upstream commits.

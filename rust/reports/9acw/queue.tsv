@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+376154	placement	capybara	rust/pbs/upstream_cases.pbs	REVISION=ed376763eceee99c3f28e8cdd1ac854a1f157eb1,CASE=placement,SERIAL=376070,LEGACY=376072,MPI=376071
+376157	placement	capybara	rust/pbs/upstream_cases.pbs	REVISION=1bea9378f7d1ae86f94d98678f9efdaaa6d9b62d,CASE=placement,SERIAL=376070,LEGACY=376072,MPI=376071
+376159	placement	capybara	rust/pbs/upstream_cases.pbs	REVISION=ba3886272ea623d88fbc27422cef6094d832e111,CASE=placement,SERIAL=376070,LEGACY=376072,MPI=376071

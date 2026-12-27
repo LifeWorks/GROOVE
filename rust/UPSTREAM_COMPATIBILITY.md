@@ -142,3 +142,7 @@ The positional 1.4 writer rejects histories it cannot represent.
 Use the native format to preserve complete Rust history. An upstream
 gathered file supplies global state. It does not recreate all per-rank
 random streams or guarantee identical paths under another solver. See [evidence](reports/9acu/README.md).
+
+## Optimized placement
+
+With `--nerdss-1.4` a supplied bulk center is retained. If a randomized assembly pose crosses the wall, the simulation retries its orientation at that center. Out-of-domain centers, two conflicting fixed particles and unresolved crowding are errors. The upstream file_direction control includes two out-of-domain centers (#608). See [evidence](reports/9acw/README.md).

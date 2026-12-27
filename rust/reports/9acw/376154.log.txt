@@ -1,0 +1,61 @@
+n049
+GROOVE ed376763eceee99c3f28e8cdd1ac854a1f157eb1 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case placement
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376154.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.98s
+UPSTREAM per_pair 0 0 P, 300 Q, re-placements 0, p-q pairs < sigma 0, p-r pairs < sigma 17
+  PASS  seed 4: all 600 molecules read
+  PASS  seed 4: no p-q pair within sigma
+seed 5: 300 P, 300 Q, re-placements 0, p-q pairs < sigma 0, p-r pairs < sigma 20
+  PASS  seed 5: all 600 molecules read
+  PASS  seed 5: no p-q pair within sigma
+  PASS  p-r pairs within sigma over 5 seeds: 68 (>= 20; r reacts with nothing and must not exclude p)
+
+PASS
+
+UPSTREAM starting_states 0  0, P-Q(q~U) pairs < sigma 21
+  PASS  seed 4: all 600 molecules read
+  PASS  seed 4: no P within sigma of a phosphorylated Q
+seed 5: 300 P, 300 Q, re-placements 0, P-Q(q~P) pairs < sigma 0, P-Q(q~U) pairs < sigma 15
+  PASS  seed 5: all 600 molecules read
+  PASS  seed 5: no P within sigma of a phosphorylated Q
+  PASS  P-Q(q~U) pairs within sigma over 5 seeds: 92 (>= 30; q~U binds nothing and must not exclude P)
+
+PASS
+
+UPSTREAM file_direction 1 binary: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376154.bcm11/tmp/optimized
+work:   /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376154.bcm11/cases/file_direction
+
+  FAIL  seed_1/file_Q_r: nerdss exited 1 (see /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376154.bcm11/cases/file_direction/seed_1/file_Q_r/log.txt)
+
+UPSTREAM vicinity_gate 0 0 Q, 0 P-Q interface pairs within 5.0 nm (0 with centers >= 3.0 nm apart), closest 5.208 nm
+seed 8: 20 P, 20 Q, 0 P-Q interface pairs within 5.0 nm (0 with centers >= 3.0 nm apart), closest 5.023 nm
+seed 9: 20 P, 20 Q, 0 P-Q interface pairs within 5.0 nm (0 with centers >= 3.0 nm apart), closest 5.076 nm
+seed 10: 20 P, 20 Q, 0 P-Q interface pairs within 5.0 nm (0 with centers >= 3.0 nm apart), closest 5.389 nm
+
+PASS
+
+PASS start exit 0
+PASS moved exit 0
+PASS rechecked 20 moved Q, 20 fixed P and 100 unchanged P, minimum pq 2.3255965470429296
+PASS fixed_conflict exit 1
+PASS full exit 1
+PASS center exit 1
+PASS room exit 0
+PASS finite failure on both impossible placements and valid room control
+PASS arms_full exit 0
+PASS arms_cut exit 0
+PASS arms_back exit 0
+MATCH single-arm native continuation 2 17ba5bc4ddb24928079b41215a77902b5ea92ba238051c2b44a7b68eca2241a4
+PASS arms_json exit 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376154.bcm11/source/rust/tools/upstream_cases/placement.py", line 93, in <module>
+    assert not failures, failures
+AssertionError: ['file_direction']
+exit=1

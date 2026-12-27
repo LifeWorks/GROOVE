@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.2.0 · 9acw
+
+[验证证据](reports/9acw/README.md)覆盖 18 个指定坐标文件，16 个合法位置正确放置，2 个盒外位置明确拒绝。376159 成功。保留 #608 的上游差异，接续 #603 和 #606。
+
 ## 0.2.0 · 9acv
 
 [376141](reports/9acv/README.md) 在 `a6f775b4` 比较了十个上游模型。四项差距为 #603–#606。先改单位点刚体和放置，再做可逆双分子状态反应及静止粒子的创建。保留 [9acu](reports/9acu/README.md) 及 [9act](reports/9act/README.md) 的续跑结论。用 `python3 -B rust/tools/upstream.py --check-git` 检查当前登记。

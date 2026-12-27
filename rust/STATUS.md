@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9acw
+
+[Optimized placement](reports/9acw/README.md) passed on PBS 376159 for displaced contacts, matching rules and movement. The direction review captured all 18 PDBs, including two impossible centers (#608). Continue #603 and #606.
+
 ## 0.2.0 · 9acv
 
 [The initial input inventory](reports/9acv/README.md) recorded all ten reference runs and nine Rust model rejections. Follow #603–#606 in the [register](UPSTREAM_TRACKING.tsv).
