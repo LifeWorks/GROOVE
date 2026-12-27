@@ -51,6 +51,7 @@ struct Term {
     row: Vec<Z>,
     column: Vec<Z>,
     flux: Z,
+    areas: [f64; 2],
 }
 
 // Fixed Talbot contour at dimensionless time one. The two halves are
@@ -122,7 +123,33 @@ impl Term {
         } else {
             0
         };
+        // Sum the radial finite-volume equations outside an endpoint.
+        // Internal face currents cancel. Only the outer half of cell i
+        // and its current through the face at r+h/2 remain. This uses
+        // the full solved interval without an additional radial quadrature.
+        let flux = if absorbing {
+            s.inverse()
+        } else {
+            s.inverse() * sink
+        };
+        let area = |r: f64, here: Z, next: Z| {
+            let half = PI * h * (r + 0.25 * h);
+            let face = 2. * PI * (r + 0.5 * h) / h;
+            (flux * (here * half + (here - next) * face * s.inverse())).0
+        };
+        let outer = 6 * SCALE as usize * sub;
+        let mut areas = [0.; 2];
+        if absorbing {
+            areas[0] = area(a, w, w * inverse[1] * product);
+        }
         for i in first..=LAST * sub {
+            if i == 0 || i == outer {
+                areas[usize::from(i == outer)] = area(
+                    a + i as f64 * h,
+                    w * inverse[i] * product,
+                    w * inverse[i + 1] * (product * ratio[i]),
+                );
+            }
             if i % sub == 0 {
                 row.push(product.inverse());
                 column.push(w * inverse[i] * product);
@@ -132,11 +159,8 @@ impl Term {
         Self {
             row,
             column,
-            flux: if absorbing {
-                s.inverse()
-            } else {
-                s.inverse() * sink
-            },
+            flux,
+            areas,
         }
     }
 }
@@ -399,6 +423,18 @@ impl Plane {
 }
 
 impl Plane {
+    // Areas of the annuli starting at contact and at sigma+6*sqrt(D dt).
+    // The latter is the lower bound for the finite blocking radius.
+    pub(crate) fn capture_limits(&self) -> Result<[f64; 2]> {
+        let [full, tail] = std::array::from_fn(|j| {
+            self.terms.iter().map(|t| t.areas[j]).sum::<f64>() * self.scale.powi(2)
+        });
+        if !full.is_finite() || !(0.0..=full).contains(&tail) {
+            return Err("invalid implicit disk capture areas".into());
+        }
+        Ok([full, tail])
+    }
+
     // Integrate capture over concentric annuli with Simpson quadrature.
     pub(crate) fn capture_area(&self) -> f64 {
         let h = self.scale / SCALE;

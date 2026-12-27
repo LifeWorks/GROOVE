@@ -36,7 +36,7 @@ pub(crate) struct Contact {
     surface_length: f64,
     off: f64,
     radius: f64,
-    disk: crate::plane::TableCache<f64>,
+    disk: crate::plane::TableCache<[f64; 2]>,
 }
 pub(crate) fn valid_height(height: f64, shift: f64, offset: f64) -> bool {
     let low = shift + (shift - offset - 0.01).max(0.);
@@ -292,13 +292,27 @@ impl Reservoir {
 // The serial blocking-distance search equates the excluded capture flux
 // times kb/ka to the escape probability. Invert this equality directly,
 // limited by the total capture area when no annulus is excluded.
-fn planar_rates(k: f64, off: f64, d: f64, sigma: f64, dt: f64, area_per_site: f64) -> (f64, f64) {
+fn planar_rates(
+    k: f64,
+    off: f64,
+    d: f64,
+    sigma: f64,
+    dt: f64,
+    area_per_site: f64,
+    optimized: bool,
+) -> (f64, f64) {
+    // At a tiny positive reverse rate the peer disables dissociation,
+    // but the blocking equation still has a positive reverse coefficient.
+    // The lower area then applies. Exactly zero means no blocking.
+    if optimized && off > 0. && off * 1e-6 < 1e-15 {
+        return (0., 0.);
+    }
     let b = 2. * (area_per_site / PI + sigma * sigma).sqrt();
     let u = 1. - (sigma / b).powi(2);
     let resistance = (4. * (b / sigma).ln() / u.powi(2) - 2. / u - 1.) / (8. * PI * d);
     let factor = 1. / (1. + k * resistance);
     let release = -(-dt * off * 1e-6 * factor).exp_m1();
-    let capture = if off < 1e-9 {
+    let capture = if off == 0. || (!optimized && off < 1e-9) {
         f64::INFINITY
     } else {
         release * k / (off * 1e-6)
@@ -340,6 +354,7 @@ impl Contact {
             self.radius,
             plane.dt,
             plane.area / free.max(plane.bodies).max(1) as f64,
+            plane.numerics.enabled,
         );
         if !(0.0..=1.).contains(&release) {
             return Err("invalid planar release probability".into());
@@ -352,7 +367,7 @@ impl Contact {
         let k = self.rate / self.surface_length;
         // Only capture uses this table. The reverse transition may have
         // different mobility when the dimer can rotate in the plane.
-        let maximum = self.disk.resolve(d, k, || {
+        let [maximum, minimum] = self.disk.resolve(d, k, || {
             crate::plane::Plane::configured(
                 self.radius,
                 d,
@@ -360,9 +375,15 @@ impl Contact {
                 k,
                 &plane.numerics.integration,
             )
-            .map(|p| p.capture_area())
+            .and_then(|p| {
+                if plane.numerics.enabled {
+                    p.capture_limits()
+                } else {
+                    Ok([p.capture_area(), 0.])
+                }
+            })
         })?;
-        let probability = free as f64 / plane.area * capture.min(maximum);
+        let probability = free as f64 / plane.area * capture.clamp(minimum, maximum);
         if !(0.0..=1.).contains(&probability) {
             return Err("invalid planar capture probability".into());
         }
@@ -1357,7 +1378,7 @@ mod tests {
                     .dissociation(500000.)
                     .unwrap()
             } else {
-                planar_rates(1000. / 30., 500000., d, 1., 3., 1e6 / free).1
+                planar_rates(1000. / 30., 500000., d, 1., 3., 1e6 / free, false).1
             };
             assert!((prob - expected).abs() < 1e-14, "{links} links, p={prob}");
         }
@@ -1398,6 +1419,7 @@ mod tests {
             c.radius,
             model.dt,
             reservoir.area / free as f64,
+            false,
         );
         let max = Plane::new(c.radius, 1., model.dt, k)
             .unwrap()
@@ -1427,30 +1449,59 @@ mod tests {
     fn upstream_planar_lipid_samples() {
         let source =
             std::fs::read_to_string(std::env::var("GROOVE_LIPID_VALUES").unwrap()).unwrap();
+        let decimal = std::fs::read_to_string(std::env::var("GROOVE_DECIMAL").unwrap()).unwrap();
+        assert_eq!(decimal.lines().count(), 14);
         let mut failures = Vec::new();
         for (index, line) in source.lines().enumerate() {
             let [id, a, d, k, off, dt, area, count, free, expected_off, hi, lo, expected, branch]:[f64;14] =
                 line.split_whitespace().map(|v| v.parse().unwrap()).collect::<Vec<_>>().try_into().unwrap();
             assert_eq!(index, id as usize);
             let started = std::time::Instant::now();
-            let (capture, release) = planar_rates(k, off, d, a, dt, area / free.max(count));
-            let maximum = match Plane::new(a, d, dt, k) {
-                Ok(p) => p.capture_area(),
+            let (capture, release) = planar_rates(k, off, d, a, dt, area / free.max(count), true);
+            let [maximum, minimum] = match Plane::new(a, d, dt, k).and_then(|p| p.capture_limits())
+            {
+                Ok(limits) => limits,
                 Err(e) => {
                     println!("lipid {id} {e}");
                     failures.push(index);
                     continue;
                 }
             };
-            let actual = capture.min(maximum);
-            let error = (actual - expected).abs() / hi;
+            let actual = capture.clamp(minimum, maximum);
+            let [key, precise_off, precise, reference_gap]: [f64; 4] = decimal
+                .lines()
+                .nth(index)
+                .unwrap()
+                .split_whitespace()
+                .map(|v| v.parse().unwrap())
+                .collect::<Vec<_>>()
+                .try_into()
+                .unwrap();
+            assert_eq!(id, key);
+            let literal = (actual - expected).abs() / hi;
+            let error = (actual - precise).abs() / hi;
             let high_error = (hi - maximum).abs() / hi;
+            let low_error = (lo - minimum).abs() / hi;
             let off_error = (release - expected_off).abs();
-            println!("lipid {id} branch={branch} p={actual:.15e} ref={expected:.15e} low={lo:.9e} p_err={error:.4e} upper_err={high_error:.4e} off_err={off_error:.4e} cost={:?}",started.elapsed());
-            if !error.is_finite()
+            assert!((release - precise_off).abs() < 1e-14);
+            // The peer uses 1-exp(-x) for a tiny x on key 6. Keep its exact
+            // result and reproduce the entire difference independently.
+            let matches_peer = if index == 6 {
+                assert_eq!(branch, 1.);
+                assert!((release - precise_off).abs() < 1e-25);
+                assert!((k * expected_off / (off * 1e-6) - expected).abs() < 1e-14);
+                reference_gap > 1e-8 && (literal - reference_gap).abs() < 1e-14
+            } else {
+                literal <= 1e-8
+            };
+            println!("lipid {id} branch={branch} p={actual:.15e} ref={expected:.15e} raw_err={literal:.4e} p_err={error:.4e} upper_err={high_error:.4e} lower_err={low_error:.4e} off_err={off_error:.4e} cost={:?}",started.elapsed());
+            if !matches_peer
+                || !error.is_finite()
                 || !high_error.is_finite()
+                || !low_error.is_finite()
                 || error > 1e-8
                 || high_error > 1e-8
+                || low_error > 1e-8
                 || off_error > 1e-14
             {
                 failures.push(index);
@@ -1471,7 +1522,7 @@ mod tests {
                 .collect::<Vec<_>>()
                 .try_into()
                 .unwrap();
-            let (capture, release) = planar_rates(k, off, d, 1., 0.1, 470. * 470. / 3754.);
+            let (capture, release) = planar_rates(k, off, d, 1., 0.1, 470. * 470. / 3754., false);
             let maximum = Plane::new(1., d, 0.1, k).unwrap().capture_area();
             let area = capture.min(maximum);
             assert!(
