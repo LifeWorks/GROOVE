@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.2.0 · Remaining upstream controls
+
+[Implicit order and conversion](reports/9adb/README.md), [stateful selection](reports/9adc/README.md) and [the same input's archive exchange](reports/9add/README.md) passed. Keep the failed attempts. Review the original transition totals (#621), both add-file examples and the remaining source groups in [the register](UPSTREAM_TRACKING.tsv). Finish the bounded cost comparison and check the combined 0.2.0 candidate. Preserve the existing 0.1.0 and legacy references.
+
 ## 0.2.0 · Implicit reactions
 
 [Conjugate exchange](reports/9acy/README.md) and [stationary creation](reports/9acz/README.md) passed. [376172](reports/9ada/README.md) isolates the remaining lipid work under #612, #613 and #614. Keep #615 separate from Rust acceptance. Continue the source reviews in the register after these checks.

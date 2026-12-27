@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9add
+
+[Multi-state lipid exchange](reports/9add/README.md) passed both JSON directions and the controlled bound-state cut on PBS 376196 and 376198. This is one additional exchange entry for the same upstream input. Continue with the transition and add-file controls.
+
 ## 0.2.0 · 9adc
 
 [Multi-state lipid lookup](reports/9adc/README.md) passed the original embedded input, active partner selection and native v56 continuation on PBS 376191. Retain 376188 for #618. Review exchange of this model separately.

@@ -1,0 +1,36 @@
+n049
+GROOVE e27355fa1364081944b2268cc6a47a4b453e9716 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case lipid_exchange
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376196.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.90s
+PASS original exit 0
+PASS paired exit 0
+paired 20 species and end iteration agree
+PASS alone exit 0
+alone 20 species and end iteration agree
+PASS rust exit 0
+rust 20 species and end iteration agree
+PASS cpp exit 0
+cpp 20 species and end iteration agree
+PASS back exit 0
+back 20 species and end iteration agree
+MATCH matrix Rust JSON split 2 0e3b810f9492aa3ba2d67cfd5e4c728d611ceffbbbf6deea2e8a3cef64f23a1d
+MATCH matrix incoming streams 2 79a6815906488aef3b1516dff5dd13932eeb6454fa8c2c369a608980a82d0958
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376196.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 3.56s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376196.bcm11/cargo/debug/build/nerdss-rs/8a495973c97c99ce/out/coupled-8a495973c97c99ce)
+
+running 1 test
+test implicit::free_lipid_changes_keep_the_catalyst_mobile_and_the_xyz_layout_unbound ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 396 filtered out; finished in 0.07s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376196.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 8.00s
+exit=0

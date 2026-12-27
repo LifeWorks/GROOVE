@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+376192	lipid_exchange	capybara	rust/pbs/upstream_cases.pbs	REVISION=f0809966df8353545c83fdf2a4bad7c131820021,CASE=lipid_exchange,SERIAL=376070,LEGACY=376072,MPI=376071
+376194	lipid_exchange	capybara	rust/pbs/upstream_cases.pbs	REVISION=2da582762e60f87e3a3f1cebbf10aaa8ab8e4c2c,CASE=lipid_exchange,SERIAL=376070,LEGACY=376072,MPI=376071
+376195	lipid_exchange	capybara	rust/pbs/upstream_cases.pbs	REVISION=d60f6d29e9afcf5cb1f59bfcc566595829303b7a,CASE=lipid_exchange,SERIAL=376070,LEGACY=376072,MPI=376071
+376196	lipid_exchange	capybara	rust/pbs/upstream_cases.pbs	REVISION=e27355fa1364081944b2268cc6a47a4b453e9716,CASE=lipid_exchange,SERIAL=376070,LEGACY=376072,MPI=376071
+376198	lipid_exchange	capybara	rust/pbs/upstream_cases.pbs	REVISION=e3bdd5b6acc4434a5b75fb525e72c1e8f98504e8,CASE=lipid_exchange,SERIAL=376070,LEGACY=376072,MPI=376071

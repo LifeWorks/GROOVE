@@ -1,0 +1,20 @@
+n049
+GROOVE f0809966df8353545c83fdf2a4bad7c131820021 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case lipid_exchange
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376192.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.85s
+PASS original exit 0
+FAILED paired ('paired', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: serial assembly exchange requires fixed site types or a supported surface or compartment assembly in a box, with one loop multiplier per product\n')
+FAILED alone ('alone', 1, 'nerdss-rs: reaction line 59: missing norm1\n')
+FAILED outgoing ('rust', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: C++ export: serial assembly exchange requires fixed site types or a supported surface or compartment assembly in a box, with one loop multiplier per product\n')
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376192.bcm11/source/rust/tools/upstream_cases/lipid_exchange.py", line 51, in <module>
+    assert not problems, problems
+AssertionError: ['paired', 'alone', 'outgoing']
+exit=1

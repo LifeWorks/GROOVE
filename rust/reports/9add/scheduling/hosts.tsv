@@ -1,0 +1,6 @@
+job	test	queue	host	idle_cpus	selection
+376192	lipid_exchange	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376194	lipid_exchange	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376195	lipid_exchange	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376196	lipid_exchange	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376198	lipid_exchange	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
