@@ -1,6 +1,6 @@
 # Rust migration plan
 
-## 0.2.0 · Accepted on rust-rewrite, 2026-12-27 UTC
+## 0.2.0 · Release on main, 2026-12-27 UTC
 
 The [finite review](UPSTREAM_TRACKING.tsv) and the checks in “Freeze and
 verify” below are complete. [Functional and numerical checks](reports/9adw/README.md),
@@ -10,8 +10,8 @@ the tested solver at `eccdb633`. The [acceptance report](FINAL_ACCEPTANCE_REPORT
 records limitations. There are [no open delivery gates](ISSUE_RESOLUTION_AUDIT.md).
 
 Use the [#636 review check](reports/maintenance/register-020.md) to keep closure evidence separate from later runs.
-Keep 0.2.0 on `rust-rewrite` for the owner's merge and release decision.
-Keep the original 0.1.0 draft unchanged. For the next review use the
+The owner approved the fast-forward of `main` and [release of v0.2.0](releases/v0.2.0.md).
+The 0.1.0 draft remains separate. For the next review use the
 [manual procedure](UPSTREAM.md) and [recorded tips](UPSTREAM_STATUS.md).
 Open a new work item only for a specific change or demonstrated defect.
 Rerun affected checks in PBS. Retain old failures, measured limits and

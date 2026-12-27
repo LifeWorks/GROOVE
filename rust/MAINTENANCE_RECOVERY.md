@@ -2,10 +2,11 @@
 
 ## 2026-12-27 UTC · 恢复 0.2.0 上游跟进工作
 
-**最新状态**　本次在 `rust-rewrite` 完成 [0.2.0 验收](FINAL_ACCEPTANCE_REPORT.md)。默认分支 `main` 仍为 `375b942d`。保留 0.1.0 发布草稿和原版归档。0.2.0 尚未合并、打标签或发布。后续是否合并和发布由仓库所有者决定。下面各批次的旧待办以此节为准。
+**正式版本**　[0.2.0 验收](FINAL_ACCEPTANCE_REPORT.md)通过后，仓库所有者批准 `main` 从 `375b942d` 快进并发布 [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)。保留 `rust-rewrite` 分支、0.1.0 草稿和 `legacy-cpp-final` 归档。下面各批次的旧待办以此节为准。
 
 | 项目 | 版本或位置 |
 |---|---|
+| 正式版本 | 以 `git rev-parse 'v0.2.0^{commit}'` 获取发布提交，包含交接提交 `81d036d90cc00ea3300fdc10b29eaa6aede72699` 和[发布说明](releases/v0.2.0.md) |
 | 验收求解器与打包源码 | `eccdb633ed0b7a7b124c8da425595e59d02984ee` |
 | #635 计时脚本修正 | `96f2ac27b4bcc26e44c8689d4d50dcba60eceb4b`，沿用相同的可执行文件 |
 | 验收证据提交 | `fb985a5e9a69681275497b104e63ba7cac72a089`，后续审计记录和交接文档以 `git rev-parse origin/rust-rewrite` 为准 |
@@ -13,6 +14,27 @@
 | 上游截点 | [8 个分支及标签](reports/9adw/upstream-refs.txt)，[已审查分支](UPSTREAM_STATUS.md) |
 | 作业 | 已全部结束。本轮无须重新提交。保留本地 `target/pbs/` 和 `target/pbs-logs/`，Git 内复核使用下列报告 |
 | 本地包 | Kodiak 仓库内 `target/post-rewrite/eccdb633ed0b/`，三份包、校验值及发布说明草稿。Git 内保存[清单与重建命令](reports/9adx/README.md) |
+
+### 复核正式版
+
+在完整克隆的仓库根目录执行。第一组命令读取标签并对照求解器及构建清单。第二组在 `target/` 下新建目录，下载三份包及校验文件，核对归档与验收版本。无需重新模拟。
+
+```bash
+git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main refs/tags/v0.2.0:refs/tags/v0.2.0
+release=$(git rev-parse 'v0.2.0^{commit}')
+git merge-base --is-ancestor 81d036d90cc00ea3300fdc10b29eaa6aede72699 "$release"
+git merge-base --is-ancestor "$release" origin/main
+git diff --exit-code eccdb633ed0b7a7b124c8da425595e59d02984ee "$release" -- Cargo.toml Cargo.lock ':(glob)rust/**/*.rs' ':(glob)rust/**/Cargo.toml' ':(glob)rust/**/Cargo.lock'
+```
+
+```bash
+mkdir -p target
+out=$(mktemp -d target/review-v0.2.0.XXXXXX)
+gh release download v0.2.0 --repo LifeWorks/GROOVE --dir "$out"
+cmp "$out/SHA256SUMS" rust/reports/9adx/SHA256SUMS
+(cd "$out" && sha256sum --check --strict SHA256SUMS)
+python3 -B rust/reports/9adx/check.py --archives "$out"
+```
 
 ### 从仓库复核
 

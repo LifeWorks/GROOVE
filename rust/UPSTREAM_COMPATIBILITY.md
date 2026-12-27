@@ -1,6 +1,6 @@
 # Compatibility with NERDSS after the original rewrite
 
-GROOVE 0.2.0 on `rust-rewrite` passed the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md)
+[GROOVE 0.2.0](releases/v0.2.0.md) passed the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md)
 for the [1.4 development snapshot](reports/9acl/README.md) at `64827a11`.
 Use `--nerdss-1.4` on the initial run and each native continuation for this
 profile. Keep the original settings when continuing older simulations.

@@ -2,11 +2,10 @@
 
 ## 2026-12-27 UTC · 0.2.0 验收后
 
-**必需开发和待验收项均为 0。** 先前排期中的构建、三份包、13 组兼容性检查、独立数值对照和三例速度比较均已完成。见[最终报告](FINAL_ACCEPTANCE_REPORT.md)和 [635 条 Issue 审计](ISSUE_RESOLUTION_AUDIT.md)。以下事项与本轮技术验收分开管理。
+**必需开发和待验收项均为 0。** 先前排期中的构建、三份包、13 组兼容性检查、独立数值对照和三例速度比较均已完成。见[最终报告](FINAL_ACCEPTANCE_REPORT.md)和 [635 条 Issue 审计](ISSUE_RESOLUTION_AUDIT.md)。仓库所有者已批准合入 `main` 并发布 [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)。以下事项按后续需求管理。
 
 | 事项 | 处理条件 |
 |---|---|
-| 合并与发布 | 保留 `rust-rewrite` 分支和[测试通过的包](reports/9adx/README.md)，由仓库所有者决定是否合入 `main` 及发布。 |
 | 三项上游差异 | 持续保留 [#608 盒外坐标](reports/9acw/README.md)、[#615 状态变化搜索半径](reports/9ada/README.md)、[#631 极小释放概率](reports/9adn/README.md) 的独立证据。上游有修正后再复核原例。 |
 | 后续上游改动 | 按[已审查截点](UPSTREAM_STATUS.md)检查增量，有新行为再登记、判断影响并验证。其余 17 条历史开放项沿用[既有处置](ISSUE_RESOLUTION_AUDIT.md#remaining-reviewed-exceptions)。 |
 | 可选性能工作 | [376277](reports/9adz/README.md) 中催化耗时为上游的 3.15 倍。如果实际运行受此影响，优先分析该模型的候选搜索与概率计算。 |

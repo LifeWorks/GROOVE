@@ -1,6 +1,8 @@
 # NERDSS follow-up status
 
-## 2026-12-27 UTC · Accepted 0.2.0 review
+## 2026-12-27 UTC · GROOVE Rust 0.2.0
+
+The [release notes](releases/v0.2.0.md) link the three distributions and their checksums.
 
 The [last remote inspection](reports/9adw/upstream-refs.txt) found no
 new commit on the reviewed line. The next review starts from the

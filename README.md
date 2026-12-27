@@ -13,7 +13,12 @@ files are archived at [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tre
 The [reproduction guide](docs/legacy-cpp.md) explains how to recover the
 exact source used for historical comparisons.
 
-The **0.2.0 candidate on `rust-rewrite`** adds an opt-in profile for
+**[Download GROOVE Rust 0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)**
+for Linux x86-64, with optional Open MPI 4, or get the offline parallel
+source bundle. The [release notes](rust/releases/v0.2.0.md) cover package
+selection, checksums and a short restart example.
+
+GROOVE 0.2.0 adds an opt-in profile for
 [NERDSS 1.4 at 64827a11](https://github.com/JohnsonBiophysicsLab/NERDSS/tree/64827a11f86a2fa13a4e40499dbbb7d33f4d6f41).
 Use `--nerdss-1.4` for a new run and for each native restart from that
 run. Keep your original options for older simulations. See the
@@ -77,8 +82,11 @@ guides before importing historical files.
 
 ## Evidence and maintenance
 
-- The [post-merge report](rust/POST_REWRITE_REPORT.md) covers the
-  [tested packages](rust/reports/9ack/README.md), updated
+- For 0.2.0 see the [package checks](rust/reports/9adx/README.md),
+  [compatibility results](rust/reports/9adw/README.md) and
+  [single-core measurements](rust/reports/9adz/README.md).
+- The [0.1.0 maintenance report](rust/POST_REWRITE_REPORT.md) covers the
+  [earlier packages](rust/reports/9ack/README.md), updated
   [CPU performance](rust/reports/9ach/README.md), [MPI comparison](rust/reports/9aci/README.md)
   and [GPU evaluation](rust/reports/9acj/README.md). The GPU prototype is
   separate from the packaged runners.

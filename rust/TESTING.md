@@ -1,6 +1,8 @@
 # Verification guide
 
-## 0.2.0 candidate
+## 0.2.0 release
+
+The [distributed packages](releases/v0.2.0.md) use the accepted solver at `eccdb633`. The `v0.2.0` tag includes the subsequent audit, timing and documentation updates.
 
 The [1.4 compatibility register](UPSTREAM_TRACKING.tsv) and [source inventory](reports/9acl/README.md)
 use pinned revisions. From a full clone, check the inventory with

@@ -1,9 +1,10 @@
 # GROOVE Rust 重写验收报告
 
-## 0.2.0 候选验收 · 2026-12-27 UTC
+## 0.2.0 正式版验收 · 2026-12-27 UTC
 
-**在登记范围内通过。** GROOVE 保留原有默认配置，增加 `--nerdss-1.4`。可在
-`rust-rewrite` 上使用已验收的候选版。默认分支仍为 `main`，本次未合并、打标签或发布。
+**在登记范围内通过。** GROOVE 保留原有默认配置，增加 `--nerdss-1.4`。仓库所有者已批准将 `rust-rewrite` 快进合入 `main` 并发布 [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)。见[发布说明](releases/v0.2.0.md)及[分发校验值](reports/9adx/SHA256SUMS)。
+
+三个包保留打包提交 `eccdb633` 的文件名。发布标签包含后续计时、审计和文档更新，Rust 求解器源码与构建清单保持一致。
 本文后半部分保留原 0.1.0 的验收与合并记录。
 
 | 标识 | 对应证据 |
@@ -36,7 +37,7 @@
 
 相对旧 Rust 默认设置，新版 1.4 配置在前两例分别节省 23.47% 和 67.50% 的时间。相对本轮优化前的 Rust 1.4 实现，平面和催化分别节省 24.15% 和 5.05%，球面中位数多用 1.49%，测量区间有重叠。三例都比优化版 C++ 慢。后续如有实际吞吐需求，优先调查催化的候选搜索和概率计算。此处结论仅适用于测量环境和模型。
 
-### 后续决策
+### 后续维护
 
 本轮 #581–#636 中 30 个 Rust 问题、13 个验证问题和 10 项功能已完成。[最后一次回读](reports/maintenance/upstream-020-final.txt)覆盖 635 条记录，20 条开放，没有交付阻因。保留三项原版差异，[#608](https://github.com/LifeWorks/GROOVE/issues/608) 的外部坐标、[#615](https://github.com/LifeWorks/GROOVE/issues/615) 的搜索半径和 [#631](https://github.com/LifeWorks/GROOVE/issues/631) 的相消误差。详见[审计](ISSUE_RESOLUTION_AUDIT.md)和[剩余事项](REMAINING_WORK.md)。同种子跨程序的轨迹可能不同。正式运行保留原生存档、相同模型、参数及时间表。按[后续流程](UPSTREAM.md)只复核新的上游差异。
 

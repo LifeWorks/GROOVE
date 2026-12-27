@@ -9,7 +9,7 @@ is a source of input and downstream interface changes.
 
 ## Last reviewed version
 
-The [0.2.0 candidate](FINAL_ACCEPTANCE_REPORT.md) covers the registered
+The [0.2.0 release](releases/v0.2.0.md) covers the [reviewed](FINAL_ACCEPTANCE_REPORT.md)
 changes through `64827a11` on `nerdss-optimized-1.4`. The [last inspection](reports/9adw/upstream-refs.txt)
 records all eight branch heads and the tags then visible. Use the
 [register](UPSTREAM_TRACKING.tsv) to check earlier decisions, including

@@ -1,5 +1,9 @@
 # Native NERDSS in Rust
 
+[GROOVE Rust 0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0) includes Linux x86-64
+packages for serial and Open MPI 4 runs and a parallel source bundle for
+offline builds. See the [download and verification instructions](releases/v0.2.0.md).
+
 ## Try the 1.4 profile
 
 GROOVE 0.2.0 supports a reviewed set of changes from the optimized NERDSS

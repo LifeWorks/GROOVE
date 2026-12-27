@@ -1,6 +1,6 @@
 # 断点恢复记录
 
-## 2026-12-27 UTC · 0.2.0 候选验收完成
+## 2026-12-27 UTC · GROOVE Rust [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)
 
 [验收报告](FINAL_ACCEPTANCE_REPORT.md)记录了 `rust-rewrite` 分支的求解器 `eccdb633`。上游 `nerdss-optimized-1.4` 截至 `64827a11` 的 [43 组变更](UPSTREAM_TRACKING.tsv)均已判定。默认配置保持原样。采用新配置时，首次运行和每次原生续跑均传入 `--nerdss-1.4`。
 
@@ -9,7 +9,7 @@
 - [376277](reports/9adz/README.md) 用原程序完成 44 次进程测量，含预热。#635 已关闭。三例耗时分别为上游优化版的 1.64、1.57 和 3.15 倍。以这一批数据为准。
 - [#636 修正](reports/maintenance/register-020.md)后，31 个已验证组均与原始关闭证据一致。[GitHub 回读](reports/maintenance/upstream-020-final.txt)核对 635 条，20 条开放，交付阻因 0 项。三项新增的上游问题保持开放。所有本轮 PBS 作业均已结束。
 
-本轮没有合并、打标签或发布。[恢复指南](MAINTENANCE_RECOVERY.md)给出证据复核方法和下次跟进起点。下方是历史进度，早期排期已执行完毕。
+正式版本使用 `main` 上的 `v0.2.0` 标签。三个[分发包](releases/v0.2.0.md)沿用验收源码 `eccdb633`，合并前的审计记录到 `81d036d9`。保留早先的 0.1.0 草稿和历史归档。[恢复指南](MAINTENANCE_RECOVERY.md)给出证据复核方法和下次跟进起点。下方是历史进度，早期排期已执行完毕。
 
 ## 0.2.0 · 9adv
 

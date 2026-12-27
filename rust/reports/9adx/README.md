@@ -1,5 +1,7 @@
 # GROOVE 0.2.0 distribution candidate
 
+The [v0.2.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0) uses the three archives verified here. See the [final release notes](../../releases/v0.2.0.md). The following record describes the original staging and verification steps.
+
 Accepted on **eccdb633ed0b7a7b124c8da425595e59d02984ee** for the [reviewed 1.4 changes](../9adw/README.md). All five PBS jobs finished with exit 0. The candidate files are staged on Kodiak under `target/post-rewrite/eccdb633ed0b/`. This is a private local staging directory. The release decision, publication and merge are separate. The [older distribution](../9ack/README.md) and first [0.2.0 attempt](../9ads/README.md) have separate records.
 
 | PBS | Deliverable | Acceptance |
@@ -12,7 +14,7 @@ Accepted on **eccdb633ed0b7a7b124c8da425595e59d02984ee** for the [reviewed 1.4 c
 
 [Checksums](SHA256SUMS) · [requests](queue.tsv) · [queue samples](scheduling/decisions.tsv) · [hosts](scheduling/hosts.tsv) · [receipts](receipts.tsv) · [normalized logs](logs.sha256). The source bundle includes the four standard CPU workspaces. The optional adapter needs the full checkout.
 
-The [proposed release notes](release.md) describe the staged files and the opt-in example. Publication requires a separate decision.
+The [original proposal](release.md) describes the staged files and the opt-in example at acceptance.
 
 ## Check or recover
 
