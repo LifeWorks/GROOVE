@@ -1,5 +1,14 @@
 # Rust migration plan
 
+## Catalyst follow-up · measured CPU work
+
+Start from [734566d3](https://github.com/LifeWorks/GROOVE/commit/734566d319de80daf72be61a80099e79661b5ad7) on `rust-rewrite`. The published solver and packages stay unchanged. Keep the [three fixed inputs](reports/9ael/README.md), seed 20260810, output schedule and original acceptance criteria.
+
+1. [376472](reports/9aem/README.md) separates the costs of candidate generation, probability evaluation and selection. Use the timings only for choosing changes.
+2. Check earlier rejection of distant sites and absent partner roles. Investigate the cost of recomputing the probability of a continuing bulk encounter and retrieving its history. Keep all terms, branch thresholds, random draws, visit order and restart data.
+3. Use targeted tests and alternating paired release runs on one core for each independent change. Compare all 42 file digests to the frozen manifest. Set aside work that changes the answers or trades a small catalyst improvement for a material slowdown elsewhere.
+4. Recheck affected functionality, numerical controls, native replay, parallel runners and the three final timings on a single retained revision. Report both the gain over 734566d3 and the remaining difference from upstream. No new models or seed sweep.
+
 ## After 0.2.0 · CPU and extended test milestone complete
 
 The tested development revision is [c5f7c18a](https://github.com/LifeWorks/GROOVE/commit/c5f7c18af13e46d4746848a86eda50d43c53bbb5) on `rust-rewrite`. It retains the solver from [186746de](reports/9aei/README.md), the wider assembly test filter and the three-program measurement driver. The [rate-cache experiment](reports/9aej/README.md) is excluded. The published [v0.2.0](releases/v0.2.0.md) packages are unchanged.
