@@ -80,6 +80,12 @@ if [[ $case == cpu_review || $case == cpu_profile || $case == cpu_compare ]]; th
             old=$RELEASE_REV
             git archive "$rev" rust/reports/9adr/376254.agreement.tsv \
                 rust/reports/9adz/376277.{cpu,input-hashes}.tsv |tar -xf - -C "$run/source"
+            if [[ -n ${START_REV:-} ]]; then
+                [[ $START_REV =~ ^[0-9a-f]{40}$ ]]
+                mkdir -p "$run/initial"
+                git archive "$START_REV" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/initial"
+                git archive "$rev" rust/reports/9ael/376469.input-hashes.tsv |tar -xf - -C "$run/source"
+            fi
         fi
         [[ $old =~ ^[a-f0-9]{40}$ ]]
         git archive "$old" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/baseline"
@@ -109,6 +115,9 @@ if [[ $case == cpu_review || $case == cpu_profile || $case == cpu_compare ]]; th
     fi
     cargo build --release --locked --offline --bin nerdss-rs
     cargo build --release --locked --offline --bin nerdss-rs --manifest-path "$run/baseline/Cargo.toml" --target-dir "$run/old"
+    if [[ -d $run/initial ]]; then
+        cargo build --release --locked --offline --bin nerdss-rs --manifest-path "$run/initial/Cargo.toml" --target-dir "$run/start"
+    fi
     python3 -B -u "rust/tools/upstream_cases/$case.py"
     exit 0
 fi

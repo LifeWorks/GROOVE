@@ -136,7 +136,7 @@ def replay():
 
 
 class ReleaseCheck:
-    """Check both 1.4-profile Rust builds against archived release outputs."""
+    """Check every 1.4-profile Rust build against archived release outputs."""
 
     def __init__(self):
         assert final and "REPLAY" not in os.environ
@@ -147,6 +147,15 @@ class ReleaseCheck:
             hashes = {(r["group"], r["file"]): r["sha256"] for r in csv.DictReader(f, delimiter="\t")}
         for tag, archived in [("cpp", "cpp"), ("release", "rust")]:
             assert digest(engines[tag][0].read_bytes()) == hashes["engine", archived]
+        if "START_REV" in os.environ:
+            print("Starting revision", os.environ["START_REV"])
+            engines["initial"] = [RUN / "start/release/nerdss-rs", "--nerdss-1.4"]
+            with (reports / "9ael/376469.input-hashes.tsv").open() as f:
+                previous = {(r["group"], r["file"]): r["sha256"]
+                            for r in csv.DictReader(f, delimiter="\t")}
+            assert digest(engines["initial"][0].read_bytes()) == previous["engine", "rust"]
+        # After warmup, rotate each program through every position once.
+        self.blocks = len(engines) + 1
         for case, (path, steps) in workloads.items():
             actual = {name: digest(data) for name, data in inputs(path, steps).items()}
             assert actual == {k: v for (group, k), v in hashes.items() if group == case}
@@ -173,12 +182,12 @@ class ReleaseCheck:
         self.rows.extend((case, tag, block, name, sha) for name, sha in actual.items())
 
     def write(self):
-        assert len(self.rows) == 42 * 2 * 4
+        assert len(self.rows) == 42 * (len(engines) - 1) * self.blocks
         with (RUN / "agreement.tsv").open("w") as f:
             rows = csv.writer(f, delimiter="\t", lineterminator="\n")
             rows.writerow(["case", "engine", "block", "path", "sha256"])
             rows.writerows(self.rows)
-        print("MATCH all 336 Rust output checks and all upstream count and coordinate digests")
+        print("MATCH all", len(self.rows), "Rust output checks and all upstream count and coordinate digests")
 
 
 def main():
@@ -198,12 +207,12 @@ def main():
             for name,data in files.items():
                 check.writerow([case,name,digest(data)])
             # The centered facilitator is new in 0.2.0 (#603).
-            selected=list(engines)[:2 if case=="catalyst" and not release else 3]
+            selected = list(engines) if release else list(engines)[:2 if case == "catalyst" else 3]
             timings={tag:[] for tag in selected}
             if expected:
                 timings["prior"]=[]
             stamps={}
-            for block in (range(4) if final else [1]):
+            for block in (range(release.blocks if release else 4) if final else [1]):
                 shift=max(0,block-1)%len(selected)
                 order=selected[shift:]+selected[:shift]
                 if expected:
