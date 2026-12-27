@@ -23,7 +23,7 @@ def check(name, fn, *args):
         fn(name, *args)
         rows.append((name, "pass", ""))
     except (AssertionError, OSError, ValueError, KeyError, IndexError) as e:
-        why = repr(e).replace("\t", " ").replace("\n", " ")[:600]
+        why = (str(e) if isinstance(e, OSError) else repr(e)).replace("\t", " ").replace("\n", " ")[:600]
         print("FAILED", name, why, flush=True)
         rows.append((name, "fail", why))
         problems.append(name)
@@ -36,7 +36,7 @@ def scheduled(name, fmt, flags, extras):
     inputs = {"case.inp": model}
     full = invoke(name, RUST, *flags, *args, inputs=inputs)
     data = full/"DATA"
-    cut = full/"RESTARTS"/("restart4."+fmt)
+    cut = data/"RESTARTS"/("restart4."+fmt)
     stream = cut.with_name("rng_state4")
     assert all(f.stat().st_size for f in (stream, data/"rng_state", data/"restart.rsdat", cut))
     if name == "historical":

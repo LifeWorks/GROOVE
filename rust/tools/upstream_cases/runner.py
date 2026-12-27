@@ -34,7 +34,7 @@ def invoke(case, exe, *args, bad=False, inputs=None, timeout=90):
             (out / name).write_bytes(value)
         else:
             (out / name).write_text(value)
-    cmd = (LAUNCH if exe in (MPI, CPP_MPI) else []) + [exe, *args]
+    cmd = (LAUNCH if exe in (MPI, CPP_MPI) else []) + [str(exe), *map(str, args)]
     log = out / "run.log"
     (out / "command.txt").write_text("\n".join(map(str, cmd)) + "\n")
     with log.open("wb") as stream:
