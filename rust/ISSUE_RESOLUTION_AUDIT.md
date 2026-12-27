@@ -3,9 +3,9 @@
 **27 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
 and [GitHub reconciliation](reports/legacy-cpp/README.md).
 
-Of the 624 issues in the audit, **548 were completed**, **57 were closed
+Of the 627 issues in the audit, **551 were completed**, **57 were closed
 as not planned** and **19 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has 0 open delivery gates (none). The [GitHub readback](reports/maintenance/upstream-mpi.txt) covers this snapshot.
+has 0 open delivery gates (none). The [GitHub readback](reports/maintenance/upstream-bonds.txt) covers this snapshot.
 The 0.1.0 acceptance remains separate. The [original delivery snapshot](reports/9abu/README.md)
 records the earlier 496 completed and 76 open. The subsequent
 [maintenance decisions](reports/legacy-cpp/closures.tsv) account for
@@ -20,7 +20,7 @@ The original audit, comments and test results remain available.
 
 | Class | Basis | Total | Reviewed | Completed | Not planned | Open |
 |---|---|---:|---:|---:|---:|---:|
-| A | Fixed and verified | 335 | 335 | 335 | 0 | 0 |
+| A | Fixed and verified | 338 | 338 | 338 | 0 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 62 | 62 | 1 | 57 | 4 |
@@ -30,12 +30,12 @@ The original audit, comments and test results remain available.
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 391 completed, 51 not planned and 16 open.
-The 166 later issues have 157 completed, 6 not planned and 3 open.
+The 169 later issues have 160 completed, 6 not planned and 3 open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- Completed items include 335 verified fixes, 200 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
+- Completed items include 338 verified fixes, 200 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
 - Active development of the [C++ simulator](../docs/legacy-cpp.md)
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
