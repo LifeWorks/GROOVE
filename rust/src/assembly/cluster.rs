@@ -3,6 +3,13 @@ use super::{Assembly, Candidates, Key, Result, Simulation, Visit};
 use crate::simulation::Particle;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+// Preserve the direction of the first visit for the sweep. Only the
+// lookup key is unordered, and it includes both physical site indices.
+fn first_contact(seen: &mut BTreeSet<Key>, mut key: Key) -> bool {
+    key.sort_unstable();
+    seen.insert(key)
+}
+
 struct Pair {
     key: Key,
     owners: [usize; 2],
@@ -136,11 +143,11 @@ impl Sweep<'_> {
         Ok(!self.pairs.iter().any(|p| clash(p, sim)))
     }
 
-    // Explicit networks and two-site rods keep both directed lists for
-    // partner draw order. Count the unordered tip pair once for the
-    // threshold, plus any independent virtual surface visits.
+    // Historical comparisons retain directed lists for partner draw order.
+    // The optimized sweep already holds one entry per physical contact.
     fn contact_count(&self, sim: &Simulation<'_>) -> usize {
         if sim.model.serial_neighbors
+            && !sim.model.optimized
             && (sim.model.explicit_plane() || sim.model.rod_assembly() || self.groups.is_empty())
         {
             self.pairs
@@ -262,7 +269,9 @@ impl Simulation<'_> {
                 let Some(rule) = rules.lookup(&self.particles[i], &self.particles[j]) else {
                     continue;
                 };
-                if !self.model.serial_neighbors && !seen.insert(key) {
+                if (!self.model.serial_neighbors || self.model.optimized)
+                    && !first_contact(&mut seen, key)
+                {
                     continue;
                 }
                 if visited.insert(j) {
@@ -411,9 +420,8 @@ impl Simulation<'_> {
             let mut seen = BTreeSet::new();
             let mut pairs = Vec::new();
             let mut carrier_visits = 0;
-            // The reference build visits both directions before testing the
-            // 30-entry threshold. class_Cluster.cpp compares an uninitialized
-            // i2 when deduplicating. Native runs count each physical pair once.
+            // Only the historical serial comparison keeps reciprocal visits.
+            let unique = !self.model.serial_neighbors || self.model.optimized;
             while let Some(k) = queue.pop_front() {
                 for &i in &groups[k] {
                     if self.model.serial_neighbors {
@@ -427,9 +435,7 @@ impl Simulation<'_> {
                             continue;
                         };
                         let [a, b] = key.map(owner);
-                        let mut physical = key;
-                        physical.sort_unstable();
-                        if a == b || (!self.model.serial_neighbors && !seen.insert(physical)) {
+                        if a == b || (unique && !first_contact(&mut seen, key)) {
                             continue;
                         }
                         let other = if k == a { b } else { a };
@@ -1105,6 +1111,19 @@ mod tests {
         let cursor = sim.rng.next;
         assert!(!sweep.run(&mut sim).unwrap());
         assert_eq!(cursor, sim.rng.next);
+    }
+
+    #[test]
+    fn reciprocal_contacts_keep_distinct_partner_sites() {
+        let mut seen = BTreeSet::new();
+        let a = Endpoint::new(8, 2);
+        let b = Endpoint::new(4, 0);
+        let c = Endpoint::new(4, 1);
+        assert!(first_contact(&mut seen, [a, b]));
+        assert!(!first_contact(&mut seen, [b, a]));
+        assert!(first_contact(&mut seen, [c, a]));
+        assert!(!first_contact(&mut seen, [a, c]));
+        assert_eq!(seen.len(), 2);
     }
 
     #[test]

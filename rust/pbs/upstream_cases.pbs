@@ -187,7 +187,7 @@ if [[ $case == transitions || $case == addition ]]; then
     exit 0
 fi
 if [[ $case == cluster_sites ]]; then
-    cargo test "${build[@]}" --lib -- --nocapture fixed_partners_and_virtual_visits \
+    cargo test "${build[@]}" --lib -- --nocapture fixed_partners_and_virtual_visits reciprocal_contacts_keep \
         optimized_populated_ring loop_geometry_and_release_correction \
         thirty_one_contacts sphere_cluster_substeps cluster_pair_fallback projected_distance_and_immovable
     cargo test "${build[@]}" --test coupled -- transit::
