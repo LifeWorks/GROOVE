@@ -55,6 +55,22 @@ def maintenance_snapshot(original, closures):
     return current
 
 
+def subsequent_reviews(snapshot, updates):
+    """Apply individually verified readbacks without rewriting earlier evidence."""
+    current = dict(snapshot)
+    for n, new in updates.items():
+        assert new["metadata"] == "verified" and new["state"] in ("OPEN", "CLOSED"), n
+        if n in snapshot:
+            old = snapshot[n]
+            assert old["state"] == "OPEN" and old["classification"] == new["classification"], n
+            assert old["checked_update"] < new["checked_update"], n
+            if old["metadata"] == "verified":
+                assert int(new["comments"]) > int(old["comments"]), n
+                assert new["original_comments"] == old["original_comments"], n
+        current[n] = new
+    return current
+
+
 def verify_maintenance_note(n, row, obs, item, labels, comments):
     """A maintenance decision has its own marker, separate from a verified fix."""
     notes = [c for c in comments if "<!-- groove-legacy-cpp-" in c["body"]]
@@ -232,6 +248,7 @@ if __name__ == "__main__":
     issues = records(RUST / "ISSUE_RESOLUTION_AUDIT.tsv")
     snapshot = maintenance_snapshot(records(RUST / "reports/9abu/remote.tsv"),
                                     records(RUST / "reports/legacy-cpp/closures.tsv"))
+    snapshot = subsequent_reviews(snapshot, records(RUST / "reports/maintenance/remote.tsv"))
     validate(issues, snapshot)
     if args.git:
         git_evidence(issues, args.git)

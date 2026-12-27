@@ -2,7 +2,26 @@
 import unittest
 
 from issue_resolution import (LEGACY_LABEL, LEGACY_SNAPSHOT, LINK, SHARED_INPUTS,
-                              maintenance_snapshot, verify_maintenance_note, verify_resolution)
+                              maintenance_snapshot, subsequent_reviews, verify_maintenance_note,
+                              verify_resolution)
+
+
+class SubsequentReviews(unittest.TestCase):
+    def test_updates_require_later_evidence_and_leave_the_archive_intact(self):
+        prior = dict(state="OPEN", classification="D", metadata="verified",
+                     checked_update="2026-12-25T00:00:00Z", comments="1", original_comments="0")
+        event = dict(prior, state="CLOSED", comments="2", checked_update="2026-12-27T00:00:00Z")
+        snapshot = {529: prior}
+        later = subsequent_reviews(snapshot, {529: event, 574: dict(event, classification="E")})
+        self.assertEqual(snapshot[529]["state"], "OPEN")
+        self.assertEqual(set(later), {529, 574})
+        self.assertEqual(later[529]["state"], "CLOSED")
+        for change in (dict(comments="1"), dict(checked_update=prior["checked_update"]),
+                       dict(classification="A"), dict(original_comments="1"), dict(metadata="reserved")):
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                subsequent_reviews(snapshot, {529: dict(event, **change)})
+        with self.assertRaises(AssertionError):
+            subsequent_reviews(later, {529: event})
 
 
 class ResolutionStages(unittest.TestCase):

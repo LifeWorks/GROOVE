@@ -2,6 +2,10 @@
 
 ## Rust distribution after archiving the engine
 
+The [standalone checkout](reports/9ace/README.md) and [distribution packages](reports/9acf/README.md)
+at `1aae781f` passed their release checks. The issue ledger includes post-merge
+maintenance. The next development work begins at item 3.
+
 1. Decouple old comparisons and move the C++ simulator, Make, CMake and
    development image definition to [legacy-cpp-final](../docs/legacy-cpp.md).
    Preserve all reports, inputs and small comparison peers. PBS 375854

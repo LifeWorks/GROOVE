@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 分发候选 1aae781f
+
+已通过[独立验证](reports/9ace/README.md)和[离线分发](reports/9acf/README.md)。保留归档标签，运行 `python3 -B rust/reports/9ace/check.py` 和 `python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite`。三个包在 `target/post-rewrite/v0.1.0/`，其中运行 `sha256sum --check SHA256SUMS`。必要时从 PBS 375873、375859、375860 的目录恢复原包，校验值以 `rust/reports/9acf/SHA256SUMS` 为准。用 `gh release list --repo LifeWorks/GROOVE` 核实发布状态，避免再次创建。继续处理共享输入、定向性能分析和可选扩展，不重复前一节中的历史作业。
+
 ## 2026-12-27 UTC · Rust 独立分发
 
 在 `rust-rewrite` 继续。按 [PLAN](PLAN.md) 顶部顺序执行，原始引擎从 [固定归档](../docs/legacy-cpp.md) 获取。先检查 `git status --short --branch`、`git log -5 --oneline` 和 `qstat -u fengs`。工作区已有其他 PBS 设置、脚本与输出，按文件和改动块暂存，保留这些独立修改。运行 `python3 -B rust/tools/feature_matrix.py --check`。在 `target/pbs/<job>.bcm11/job.log` 查看进度，375853 失败记录由 375854 复验。依据五个队列实时资源选择 `QUEUE`，只补交缺少的作业。先查队列和已有回执。
