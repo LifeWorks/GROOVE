@@ -130,6 +130,19 @@ if [[ $case == facilitated ]]; then
     cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi
+if [[ $case == transitions || $case == addition ]]; then
+    cargo build "${build[@]}" --release --bin nerdss-rs
+    python3 -B -u rust/tools/upstream_cases/"$case".py
+    if [[ $case == transitions ]]; then
+        cargo test "${build[@]}" --test assembly --test gui_pairs -- \
+            transition_clocks_counts_and_durations parent_creation_exchanges additional_points_inherit
+    else
+        cargo test "${build[@]}" --test surface_add -- \
+            added_rods_keep_parent_transition_period serial_sphere planar_actions
+    fi
+    cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
+    exit 0
+fi
 if [[ $case == chemistry ]]; then
     cargo build "${build[@]}" --release --bin nerdss-rs
     python3 -B -u rust/tools/upstream_cases/chemistry.py

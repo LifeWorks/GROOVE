@@ -47,6 +47,34 @@ nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DI
   -h, --help      Print help
 Experimental serial engine. Use PBS for large runs.";
 
+// Match the optimized startup report once on the writing rank. A
+// population can occupy many small complexes even for a narrow table.
+fn transition_summary(model: &Model) {
+    if !model.optimized {
+        return;
+    }
+    let rules = &model.rules;
+    for (kind, t) in model.templates.iter().enumerate() {
+        let Some(width) = t.transitions else {
+            continue;
+        };
+        let (name, n) = (&t.name, t.copies);
+        eprintln!("Molecule {name}: counting transitions with transitionMatrixSize = {width}, system holds {n} copies.");
+        if n > width {
+            eprintln!("WARNING: molecule {name} has transitionMatrixSize = {width} but the system holds {n} copies. The transition table represents complexes containing up to {width} copies of {name}.");
+        } else if rules.parents.can_create(kind)
+            || rules
+                .pair
+                .as_ref()
+                .is_some_and(|r| r.population.can_create(kind))
+            || rules.sources.iter().any(|(p, _)| p.kind == kind)
+            || rules.body_births.contains_key(&kind)
+        {
+            eprintln!("WARNING: molecule {name} is produced by a creation reaction. Choose transitionMatrixSize for the largest expected complex.");
+        }
+    }
+}
+
 /// Execute one command with arguments excluding the executable name.
 /// Parallel callers must terminate the group on any error.
 pub fn run(
@@ -522,6 +550,7 @@ pub fn run_with_workers(
         }
     }
     if writer {
+        transition_summary(&model);
         if model.uses_implicit_surface() {
             eprintln!("Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.");
         } else if model.uses_assembly() {
