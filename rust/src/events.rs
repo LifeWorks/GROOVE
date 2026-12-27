@@ -382,7 +382,7 @@ impl EventTables {
                 if !attached {
                     continue;
                 }
-                if let Some(label) = &products[plane.product(p.kind)].observable {
+                if let Some(label) = &products[plane.bound_product(sim, i)].observable {
                     *self.labels.get_mut(label).expect("known observable") += i64::from(attached);
                 }
                 *self

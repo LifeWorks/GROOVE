@@ -17,6 +17,7 @@ pub(crate) struct Reservoir {
     floor: f64,
     dt: f64,
     bodies: usize,
+    pub stateful: bool,
     pub side_anchor: bool,
     pub symmetric_dimer: bool,
     contacts: Vec<Vec<Contact>>,
@@ -24,6 +25,8 @@ pub(crate) struct Reservoir {
 #[derive(Debug)]
 pub(crate) struct Contact {
     product: usize,
+    variant: usize,
+    pool: Option<usize>,
     site: usize,
     sphere: Option<crate::sphere::Sphere>,
     kernel: SurfaceKernel3D,
@@ -84,6 +87,17 @@ impl Reservoir {
         products: &[Product],
         spherical: bool,
     ) -> Result<Self> {
+        Self::build(t, dt, size, products, spherical, false)
+    }
+
+    pub(super) fn build(
+        t: &[Template],
+        dt: f64,
+        size: Vec3,
+        products: &[Product],
+        spherical: bool,
+        stateful: bool,
+    ) -> Result<Self> {
         let area = if spherical {
             PI * size[0] * size[0]
         } else {
@@ -95,11 +109,15 @@ impl Reservoir {
         let side_anchor = products
             .iter()
             .any(|p| p.kinds == [1, 0] && p.angles.theta == [Some(0.); 2]);
-        let multi = products.iter().filter(|p| p.kinds == [1, 0]).count() > 1;
-        let contact = |kind: usize, product: usize, p: &Product| -> Result<Contact> {
+        let multi = !stateful && products.iter().filter(|p| p.kinds == [1, 0]).count() > 1;
+        let contact = |kind: usize,
+                       product: usize,
+                       p: &Product,
+                       variant: usize,
+                       [rate, off]: [f64; 2]|
+         -> Result<Contact> {
             let site = p.sites[0];
             let leg = distance(t[kind].sites[site].offset, [0.; 3]);
-            let rate = p.base_rate();
             let d = t[kind].d[0] + 2. * t[0].d[0] / 3.;
             let base = SurfaceKernel3D::new(d, dt, p.radius, rate)?;
             let rotation = rotational_diffusion(
@@ -158,20 +176,23 @@ impl Reservoir {
             }
             Ok(Contact {
                 product,
+                variant,
+                pool: if stateful { p.states[1] } else { None },
                 site,
                 sphere,
                 kernel,
                 shift,
                 rate,
                 surface_length: p.surface_length,
-                release: base.dissociation(p.off)?,
-                off: p.off,
+                release: base.dissociation(off)?,
+                off,
                 radius: p.radius,
                 disk: Default::default(),
             })
         };
         Ok(Self {
             numerics: t[0].numerics,
+            stateful,
             side_anchor,
             symmetric_dimer: !spherical
                 && !side_anchor
@@ -187,12 +208,21 @@ impl Reservoir {
                 .ok_or("body count overflow")?,
             contacts: (1..t.len())
                 .map(|k| {
-                    products
+                    let mut entries = Vec::new();
+                    for (idx, p) in products
                         .iter()
                         .enumerate()
                         .filter(|(_, p)| p.kinds == [k, 0])
-                        .map(|(idx, p)| contact(k, idx, p))
-                        .collect::<Result<Vec<_>>>()
+                    {
+                        if stateful {
+                            for (variant, (rates, _)) in p.serial_rates().enumerate() {
+                                entries.push(contact(k, idx, p, variant, rates)?);
+                            }
+                        } else {
+                            entries.push(contact(k, idx, p, 0, [p.base_rate(), p.off])?);
+                        }
+                    }
+                    Ok(entries)
                 })
                 .collect::<Result<_>>()?,
         })
@@ -208,7 +238,7 @@ impl Reservoir {
     }
 
     pub(crate) fn multi(&self) -> bool {
-        self.contacts.first().is_some_and(|v| v.len() > 1)
+        !self.stateful && self.contacts.first().is_some_and(|v| v.len() > 1)
     }
     pub(crate) fn for_site(&self, kind: usize, site: usize) -> Option<usize> {
         self.contacts
@@ -222,6 +252,25 @@ impl Reservoir {
     }
     pub fn product(&self, kind: usize) -> usize {
         self.contact(kind).product
+    }
+    pub fn bound_product(&self, sim: &Simulation<'_>, i: usize) -> usize {
+        if self.stateful {
+            sim.sites.lipid_products[i].expect("validated bound lipid")
+        } else {
+            self.product(sim.particles[i].kind)
+        }
+    }
+
+    fn current_contact(&self, sim: &Simulation<'_>, i: usize) -> Option<&Contact> {
+        let kind = sim.particles[i].kind;
+        if !self.stateful {
+            return self.optional(kind);
+        }
+        let product = sim.sites.lipid_products[i]?;
+        let variant = sim.model.assembly.as_ref()?.products[product].lipid_rate(sim, i)?;
+        self.contacts[kind - 1]
+            .iter()
+            .find(|c| c.product == product && c.variant == variant)
     }
     pub fn sphere(&self, kind: usize) -> Option<&crate::sphere::Sphere> {
         self.optional(kind)?.sphere.as_ref()
@@ -566,7 +615,11 @@ impl Simulation<'_> {
                     .get(cursor)
                     .and_then(|s| plane.contacts[0].iter().find(|c| c.site == *s))
             } else {
-                (cursor == 0).then(|| plane.contact(self.particles[i].kind))
+                if cursor == 0 {
+                    plane.current_contact(self, i)
+                } else {
+                    None
+                }
             } {
                 cursor += 1;
                 let members = self.members(i);
@@ -589,7 +642,14 @@ impl Simulation<'_> {
                     let d =
                         self.reservoir_diffusion(&members, n - 1) + self.model.templates[0].d[0];
                     contact
-                        .rates(plane, quantize(d), self.surface_free().unwrap())?
+                        .rates(
+                            plane,
+                            quantize(d),
+                            contact.pool.map_or_else(
+                                || self.surface_free().unwrap(),
+                                |s| self.sites.free_lipids[s],
+                            ),
+                        )?
                         .1
                 } else if members.len() == 1 {
                     contact.release
@@ -617,6 +677,10 @@ impl Simulation<'_> {
                         self.sites.attached[i] = !self.sites.anchor_sites[i].is_empty();
                     } else {
                         self.sites.attached[i] = false;
+                        if let Some(state) = contact.pool {
+                            self.sites.free_lipids[state] += 1;
+                            self.sites.lipid_products[i] = None;
+                        }
                     }
                     self.log_surface(Action::Break, i, contact.site);
                     if let Some(sphere) = &contact.sphere {
@@ -658,13 +722,16 @@ impl Simulation<'_> {
                         - p.center[2];
                     // The last released site is placed at the reflecting
                     // boundary. Reflect the full body about the lowest tip.
-                    if plane.multi() && n == 1 {
+                    if (plane.multi() || plane.stateful) && n == 1 {
                         let tip = p.center[2] + p.offsets[contact.site][2];
                         let bottom = members
                             .iter()
                             .flat_map(|&j| {
                                 let q = &self.particles[j];
-                                q.offsets.iter().map(|v| q.center[2] + v[2])
+                                q.offsets
+                                    .iter()
+                                    .map(|v| q.center[2] + v[2])
+                                    .chain(plane.stateful.then_some(q.center[2]))
                             })
                             .fold(tip, f64::min);
                         dz += 2. * (tip - bottom);
@@ -688,7 +755,28 @@ impl Simulation<'_> {
         free: usize,
         scan: &mut crate::selection::Selection<crate::assembly::Association<'a>>,
     ) -> Result<bool> {
-        if plane.multi() {
+        if plane.stateful {
+            if self.sites.attached[i] {
+                return Ok(false);
+            }
+            let (kind, id) = (self.particles[i].kind, self.particles[i].id);
+            let rule = self.model.assembly.as_ref().unwrap();
+            for c in &plane.contacts[kind - 1] {
+                let available = self.sites.free_lipids[c.pool.unwrap()];
+                if available > 0
+                    && self
+                        .partner(crate::Endpoint {
+                            particle: id,
+                            site: c.site,
+                        })
+                        .is_none()
+                    && rule.products[c.product].lipid_rate(self, i) == Some(c.variant)
+                    && self.scan_site(plane, c, i, frozen, available, scan)?
+                {
+                    return Ok(true);
+                }
+            }
+        } else if plane.multi() {
             // After partial release the planar path skips all reaction
             // draws. Releasing the last site switches to the bulk path.
             if frozen && self.sites.attached[i] {
@@ -816,7 +904,10 @@ impl Simulation<'_> {
         free: &mut usize,
     ) -> Result<()> {
         let n = self.anchors(&group);
-        if *free == 0 || self.surface_occupied(plane, i, contact.site) {
+        if *free == 0
+            || self.surface_occupied(plane, i, contact.site)
+            || contact.pool.is_some_and(|s| self.sites.free_lipids[s] == 0)
+        {
             return Err("unavailable surface site".into());
         }
         if n == 0 {
@@ -881,12 +972,13 @@ impl Simulation<'_> {
             } else {
                 let rule = self.model.assembly.as_ref().unwrap();
                 let check = self.model.templates[self.particles[i].kind].check_overlap;
-                let saved = (check || plane.side_anchor || plane.multi()).then(|| {
-                    group
-                        .iter()
-                        .map(|&j| (j, self.particles[j].clone()))
-                        .collect::<Vec<_>>()
-                });
+                let saved =
+                    (check || plane.side_anchor || plane.multi() || plane.stateful).then(|| {
+                        group
+                            .iter()
+                            .map(|&j| (j, self.particles[j].clone()))
+                            .collect::<Vec<_>>()
+                    });
                 if let Some(carrier) = self.sites.carrier.as_mut().filter(|_| group.len() == 1) {
                     rod::plane::attach(
                         &mut self.particles[i],
@@ -898,7 +990,7 @@ impl Simulation<'_> {
                         carrier,
                     )?;
                 } else {
-                    self.align_capture(i, contact.shift, contact.site)?;
+                    self.align_capture_at(i, contact.shift, contact.site, Some(contact.product))?;
                 }
                 if let Some(original) = saved {
                     let overlap = check
@@ -915,7 +1007,8 @@ impl Simulation<'_> {
                         });
                     // The first capture must obey the same pose invariant as
                     // later anchors and the native checkpoint reader.
-                    let invalid = (plane.side_anchor || plane.multi()) && !self.valid_anchor(i);
+                    let invalid = (plane.side_anchor || plane.multi() || plane.stateful)
+                        && !self.valid_anchor(i);
                     if overlap || invalid {
                         for (j, p) in original {
                             self.particles[j] = p;
@@ -930,6 +1023,18 @@ impl Simulation<'_> {
         if n > 0 && self.model.surface_network() && !self.valid_anchor(i) {
             self.sites.rejected[2] += 1;
             return Ok(());
+        }
+        if let Some(state) = contact.pool {
+            self.sites.free_lipids[state] -= 1;
+            let product = &self.model.assembly.as_ref().unwrap().products[contact.product];
+            if let Some(change) = product.contact_change {
+                self.sites.free_lipids[change.target] += 1;
+                for j in group {
+                    frozen[j] = true;
+                }
+                return Ok(());
+            }
+            self.sites.lipid_products[i] = Some(contact.product);
         }
         if plane.multi() {
             let order = &mut self.sites.order[i];
@@ -1085,6 +1190,16 @@ impl Simulation<'_> {
         }
         let site = contact.site;
         let height = p.center[2] + p.offsets[site][2] - plane.floor;
+        if plane.stateful {
+            // An unconstrained arm keeps its tilt. The wall correction
+            // can push the attaching tip up by the reach of the body.
+            let reach = p.offsets.iter().map(|v| v[2]).fold(0., f64::min);
+            return plane.contacts[p.kind - 1].iter().any(|c| {
+                self.sites.lipid_products[i].is_none_or(|idx| c.product == idx)
+                    && (-1e-6..=(c.radius + c.shift).max(p.offsets[site][2] - reach) + 1e-6)
+                        .contains(&height)
+            });
+        }
         // A second capture can inherit the first site's height.
         let offset = self.model.templates[0].sites[0].offset[2];
         if self.model.two_anchors() {
@@ -1175,6 +1290,9 @@ impl Simulation<'_> {
     pub(crate) fn validate_anchors(&self) -> Result<()> {
         let plane = self.model.reservoir().ok_or("missing shared plane")?;
         let bound = self.surface_bound();
+        if plane.stateful {
+            self.validate_lipid_pools()?;
+        }
         if plane.multi()
             && (self.sites.anchor_sites.len() != self.population()
                 || self

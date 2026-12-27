@@ -338,6 +338,15 @@ impl<'a> Simulation<'a> {
                     body.push(if v { '1' } else { '0' });
                 }
                 body.push('\n');
+                if self.model.lipid_network() {
+                    for value in &self.sites.free_lipids {
+                        write!(body, "{value} ").unwrap();
+                    }
+                    for product in self.sites.lipid_products.iter().flatten() {
+                        write!(body, "{product} ").unwrap();
+                    }
+                    body.push('\n');
+                }
             }
             let bins = if plane_displacements { 6 } else { 4 };
             for v in self.sites.sizes.iter().chain(&self.sites.rejected[..bins]) {
@@ -446,6 +455,8 @@ impl<'a> Simulation<'a> {
                 21
             } else if self.model.two_sources() {
                 20
+            } else if self.model.lipid_network() {
+                56
             } else if self.model.surface_network() {
                 14
             } else if self.model.reservoir().is_some() {
@@ -764,7 +775,7 @@ impl<'a> Simulation<'a> {
             let step = fields.get()?;
             let seconds = fields.get()?;
             if fields.0.next().is_some()
-                || !matches!(layout, 1..=52 | 54 | 55)
+                || !matches!(layout, 1..=52 | 54..=56)
                 || Tokens(state.split_whitespace()).get::<u64>()? != writer
             {
                 return Err("invalid checkpoint clock".into());
@@ -1177,6 +1188,11 @@ impl<'a> Simulation<'a> {
         } else {
             version
         };
+        let stateful = version == "NERDSS-RS 56";
+        if stateful != model.lipid_network() {
+            return Err("incompatible implicit lipid pools".into());
+        }
+        let version = if stateful { "NERDSS-RS 14" } else { version };
         let explicit = model.explicit_network();
         if (version == "NERDSS-RS 16") != explicit {
             return Err("incompatible explicit surface checkpoint".into());
@@ -1562,6 +1578,17 @@ impl<'a> Simulation<'a> {
                     return Err("invalid reservoir occupancy".into());
                 }
                 sim.sites.attached = flags.bytes().map(|b| b == b'1').collect();
+            }
+            if stateful {
+                for _ in &model.templates[0].sites[0].states {
+                    sim.sites.free_lipids.push(tokens.get()?);
+                }
+                for &flag in &sim.sites.attached {
+                    sim.sites
+                        .lipid_products
+                        .push(if flag { Some(tokens.get()?) } else { None });
+                }
+                sim.validate_lipid_pools()?;
             }
             sim.sites.sizes.resize(model.event_bins(), 0);
             let bins = if plane_displacements { 6 } else { 4 };

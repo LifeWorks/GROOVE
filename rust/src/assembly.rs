@@ -43,6 +43,10 @@ pub(crate) struct SiteState {
     pub switches: BTreeMap<String, i64>,
     pub contact_counts: BTreeMap<String, i64>,
     pub lipid_conversions: i64,
+    // State-specific implicit pools share one protein attachment site.
+    // The stored product identifies which free pool to restore on release.
+    pub free_lipids: Vec<usize>,
+    pub lipid_products: Vec<Option<usize>>,
     // Sampling order for whole free monomers, independent of storage order.
     pub monomers: Vec<ParticleId>,
     // First issued ID of each template batch added after turnover began.
@@ -542,6 +546,10 @@ impl Simulation<'_> {
         }
         if self.model.multi_anchor() {
             self.sites.anchor_sites.resize(self.population(), vec![]);
+        }
+        if self.model.lipid_network() {
+            self.sites.free_lipids = rule.initial_lipids(self.model);
+            self.sites.lipid_products = vec![None; self.population()];
         }
         self.sites.sizes.resize(self.model.event_bins(), 0);
         self.sites.order = self

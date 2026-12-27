@@ -2,6 +2,7 @@
 //! other sites. Reverse rates are attached to the product population.
 mod binders;
 mod explicit;
+mod lipids;
 use crate::{
     assembly::Key,
     input::{
@@ -255,6 +256,7 @@ fn parse_geometry(fields: &mut Fields) -> Result<(AssociationAngles, f64, f64)> 
 // Special surface layouts validate their inactive fallback separately.
 enum RateTable {
     Bulk,
+    Lipid,
     Surface { allow_fallback: bool },
 }
 
@@ -309,6 +311,7 @@ impl Product {
                 return Err("a stateful binding site requires an explicit reactant state".into());
             }
             if templates[pat.kind].planar
+                && !(optimized && templates[pat.kind].implicit)
                 && !templates[pat.kind].sites[pat.site].states.is_empty()
                 && pat.state != Some(0)
                 && !plane_state_rule
@@ -395,7 +398,8 @@ impl Product {
                     .numerics
                     .same_point(templates[kinds[i]].sites[sites[i]].offset, [0.; 3])
             });
-        if at_center && !centered_bulk {
+        let lipid_point = optimized && templates[kinds[1]].implicit && !local;
+        if at_center && !(centered_bulk || lipid_point) {
             let two_centers = inactive_plane
                 && kinds == [1, 2]
                 && (0..2).all(|i| {
@@ -654,7 +658,7 @@ impl Product {
             && self.rates.len() == 1
             && self.rates[0].on > 0.
             && self.rates[0].required[0].checked != 0;
-        if !same_release {
+        if !same_release && !matches!(table, RateTable::Lipid) {
             return Err(format!(
                 "inconsistent release rates for one product ({} and {})",
                 self.off, next.off

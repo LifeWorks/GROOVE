@@ -2377,6 +2377,14 @@ impl Model {
         // An omitted overlap or displacement parameter still has its
         // NERDSS default. Determine the solver from the actual templates
         // so this does not redirect point, membrane or fiber inputs.
+        let lipid_states = optimized
+            && !spherical
+            && templates[0].implicit
+            && templates[0]
+                .sites
+                .first()
+                .is_some_and(|s| s.offset == [0.; 3] && !s.states.is_empty())
+            && doc.reactions.len() > 1;
         let geometry = geometry.or_else(|| {
             let two_anchors = !spherical
                 && templates.len() == 2
@@ -2385,6 +2393,7 @@ impl Model {
                 && doc.reactions.iter().filter(|r| r.is_pair()).count() == 2;
             (optimized
                 && (two_anchors
+                    || lipid_states
                     || (!centered_points
                         && templates
                             .iter()
@@ -2432,7 +2441,18 @@ impl Model {
         // single site uses either independent rules or point contacts.
         // Keep all rule and template validation on the selected path.
         let gui_points = centered_points && geometry.is_some();
-        let (rules, assembly) = if implicit_rods {
+        let (rules, assembly) = if lipid_states {
+            (
+                Rules::default(),
+                Some(crate::site_rules::Assembly::lipid_network(
+                    doc.reactions,
+                    &templates,
+                    dt,
+                    size,
+                    geometry.unwrap_or((0.1, 100.)),
+                )?),
+            )
+        } else if implicit_rods {
             if planar {
                 return Err("expected one implicit surface and soluble rods".into());
             }
@@ -2746,6 +2766,7 @@ impl Model {
     }
     pub(crate) fn rod_assembly(&self) -> bool {
         self.reservoir().is_some()
+            && !self.lipid_network()
             && !self.two_sources()
             && !self.multi_anchor()
             && self.templates.iter().skip(1).all(|t| t.sites.len() == 2)
@@ -2835,13 +2856,17 @@ impl Model {
     pub(crate) fn rotating_sphere(&self) -> bool {
         self.sphere_radius().is_some() && self.wide_sites() && self.reservoir().is_some()
     }
+    pub(crate) fn lipid_network(&self) -> bool {
+        self.reservoir().is_some_and(|r| r.stateful)
+    }
     pub(crate) fn surface_network(&self) -> bool {
-        (self.wide_sites() || self.two_anchors())
-            && self.uses_localization()
-            && (self.templates.len() >= 3
-                || self.side_anchor()
-                || self.multi_anchor()
-                || self.rotating_sphere())
+        self.lipid_network()
+            || (self.wide_sites() || self.two_anchors())
+                && self.uses_localization()
+                && (self.templates.len() >= 3
+                    || self.side_anchor()
+                    || self.multi_anchor()
+                    || self.rotating_sphere())
     }
     // v9 and v10 localized dimers use three size bins per dimension.
     pub(crate) fn event_stride(&self) -> usize {

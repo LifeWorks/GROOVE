@@ -198,7 +198,13 @@ impl Simulation<'_> {
         let mut histogram_counts = Histogram::default();
         if shared {
             let free = pool(self.surface_free().unwrap());
-            counts[0][0][0] = free;
+            if self.model.lipid_network() {
+                for (count, &n) in counts[0][0].iter_mut().zip(&self.sites.free_lipids) {
+                    *count = pool(n);
+                }
+            } else {
+                counts[0][0][0] = free;
+            }
             if free > 0 {
                 writeln!(histogram, "{free}\t{}: 1.", templates[0].name)?;
             }
@@ -318,7 +324,7 @@ impl Simulation<'_> {
                                 .expect("validated surface site")] += 1;
                         }
                     } else if attached {
-                        counts[plane.product(p.kind)] += 1;
+                        counts[plane.bound_product(self, i)] += 1;
                     }
                 }
             }

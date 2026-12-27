@@ -93,6 +93,9 @@ fi
 if [[ $case == lipid* ]]; then
     cargo build "${build[@]}" --bin nerdss-rs
     python3 -B -u rust/tools/upstream_cases/"$case".py
+    if [[ $case == lipid_matrix ]]; then
+        GROOVE_LIPID_MATRIX="$run/cases/rust/parms.inp" cargo test "${build[@]}" --lib -- --ignored --nocapture upstream_lipid_matrix
+    fi
     if [[ $case != lipid_scope ]]; then
         cargo test "${build[@]}" --test coupled -- implicit::free_lipid implicit::planar implicit::sphere
         cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings

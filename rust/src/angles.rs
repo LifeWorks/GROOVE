@@ -835,6 +835,15 @@ impl Simulation<'_> {
     // implicit-plane projection. Its rotation can lift the temporary
     // center by up to 0.01 nm before the reflecting offset is applied.
     pub(crate) fn align_capture(&mut self, i: usize, shift: f64, target: usize) -> Result<()> {
+        self.align_capture_at(i, shift, target, None)
+    }
+    pub(crate) fn align_capture_at(
+        &mut self,
+        i: usize,
+        shift: f64,
+        target: usize,
+        channel: Option<usize>,
+    ) -> Result<()> {
         let p = &self.particles[i];
         let t = &self.model.templates;
         let floor = -self.model.size[2] / 2.;
@@ -846,8 +855,8 @@ impl Simulation<'_> {
             )
         } else {
             let plane = self.model.reservoir().ok_or("missing implicit surface")?;
-            let idx = plane
-                .for_site(p.kind, target)
+            let idx = channel
+                .or_else(|| plane.for_site(p.kind, target))
                 .ok_or("invalid capture site")?;
             let product = &self.model.assembly.as_ref().unwrap().products[idx];
             (target, product.radius, product.angles)
@@ -948,7 +957,12 @@ impl Simulation<'_> {
             angles.orient(&mut bodies, |_| {})?;
         }
         let pivot = bodies[1].members[0].1.center;
-        let leg = unit(bodies[1].leg())?;
+        // A carrier at its own center has no orientation to restore.
+        let leg = if self.model.lipid_network() {
+            [0., 0., 1.]
+        } else {
+            unit(bodies[1].leg())?
+        };
         let axis = cross(leg, [0., 0., 1.]);
         let sine = distance(axis, [0.; 3]);
         let angle = sine.atan2(leg[2]);
