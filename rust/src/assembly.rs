@@ -1459,7 +1459,7 @@ impl Simulation<'_> {
                         {
                             Ok(*v)
                         } else {
-                            k.weighted(v.distance(), v.weight())
+                            k.previous(*v)
                         }
                     })
                     .transpose()?;

@@ -34,12 +34,16 @@ fn scaled(x: f64) -> (f64, f64) {
 }
 
 fn difference(x: f64, b: f64) -> f64 {
+    difference_from(x, b, scaled(x))
+}
+
+fn difference_from(x: f64, b: f64, start: (f64, f64)) -> f64 {
     if b <= 0.001 * (1. + x) {
         // Simpson integration of -erfcx' avoids subtracting close values.
         let h = |u| scaled(u).1;
-        b * FRAC_2_SQRT_PI * (h(x) + 4. * h(x + 0.5 * b) + h(x + b)) / 6.
+        b * FRAC_2_SQRT_PI * (start.1 + 4. * h(x + 0.5 * b) + h(x + b)) / 6.
     } else {
-        scaled(x).0 - scaled(x + b).0
+        start.0 - scaled(x + b).0
     }
 }
 
@@ -58,12 +62,24 @@ pub struct PairKernel3D {
 }
 
 /// One encounter, retained only when the same pair survives this step.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug)]
 pub struct Encounter {
     pub(crate) kernel: Option<PairKernel3D>,
     distance: f64,
     weight: f64,
     probability: f64,
+    // A local evaluation already computed erfc of the normalized gap.
+    // This derived quantity is never serialized or required on receipt.
+    gap_erfc: Option<f64>,
+}
+
+impl PartialEq for Encounter {
+    fn eq(&self, other: &Self) -> bool {
+        self.kernel == other.kernel
+            && self.distance == other.distance
+            && self.weight == other.weight
+            && self.probability == other.probability
+    }
 }
 
 impl Encounter {
@@ -90,6 +106,7 @@ impl Encounter {
             distance: distance.max(kernel.radius()),
             weight,
             probability,
+            gap_erfc: None,
         })
     }
     pub(crate) fn planar(distance: f64, weight: f64, probability: f64) -> Self {
@@ -98,6 +115,7 @@ impl Encounter {
             distance,
             weight,
             probability,
+            gap_erfc: None,
         }
     }
 
@@ -189,20 +207,37 @@ impl PairKernel3D {
 
     /// Single-step probability before history correction (C++ passocF).
     pub fn association(self, distance: f64) -> Result<f64> {
+        Ok(self.association_terms(distance)?.0)
+    }
+
+    fn association_terms(self, distance: f64) -> Result<(f64, Option<f64>)> {
         let x = self.gap(distance)?;
         if x >= 28. || self.fraction == 0. {
-            return Ok(0.);
+            return Ok((0., None));
         }
-        let p = self.fraction * (self.radius / distance) * (-x * x).exp() * difference(x, self.b);
+        let factor = (-x * x).exp();
+        let start = scaled(x);
+        let p =
+            self.fraction * (self.radius / distance) * factor * difference_from(x, self.b, start);
         if !(0. ..=1.).contains(&p) {
             return Err("invalid association probability".into());
         }
-        Ok(p)
+        Ok((p, Some(factor * start.0)))
     }
 
     /// Irreversible density divided by the free density conditioned on
     /// surviving the previous step (C++ pirr_pfree_ratio_psF).
     pub fn density_ratio(self, previous: f64, current: f64, survival: f64) -> Result<f64> {
+        self.density_ratio_with_gap(previous, current, survival, None)
+    }
+
+    fn density_ratio_with_gap(
+        self,
+        previous: f64,
+        current: f64,
+        survival: f64,
+        gap_erfc: Option<f64>,
+    ) -> Result<f64> {
         if !(survival > 0. && survival <= 1.) {
             return Err("invalid survival probability".into());
         }
@@ -227,7 +262,7 @@ impl PairKernel3D {
         let irreversible = -image.exp_m1() + 2. * image.exp() * (h + PI.sqrt() * a * value);
         let norm = 1.
             + (-x * x).exp() * -(-4. * u * z).exp_m1() / (2. * PI.sqrt() * u)
-            + 0.5 * (erfc(u + z) - erfc(x));
+            + 0.5 * (erfc(u + z) - gap_erfc.unwrap_or_else(|| erfc(x)));
         let free = -(-4. * u * v).exp_m1() * survival / norm;
         // The original tolerance is absolute and applies before division.
         if common * (irreversible - free).abs() < 1e-10 {
@@ -270,7 +305,15 @@ impl PairKernel3D {
                     k == self || (selecting && k.radius == self.radius && k.length == self.length)
                 }) =>
             {
-                old.weight * self.density_ratio(old.distance, distance, old.survival())?
+                // A selection may carry survival across a change of rate,
+                // but the two kernels must have the same radius and length.
+                old.weight
+                    * self.density_ratio_with_gap(
+                        old.distance,
+                        distance,
+                        old.survival(),
+                        old.gap_erfc,
+                    )?
             }
             _ => return Err("incompatible encounter history".into()),
         };
@@ -294,7 +337,8 @@ impl PairKernel3D {
         if self.fraction == 0. || distance >= self.cutoff {
             return Err("history outside reaction zone".into());
         }
-        let probability = weight * self.association(distance)?;
+        let (association, gap_erfc) = self.association_terms(distance)?;
+        let probability = weight * association;
         if !weight.is_finite()
             || weight <= 0.
             || !probability.is_finite()
@@ -307,6 +351,7 @@ impl PairKernel3D {
             distance,
             weight,
             probability: probability.min(1.),
+            gap_erfc,
         })
     }
 }
@@ -356,6 +401,17 @@ impl Kernel {
             Self::Surface(k) => k.weighted(r, w),
         }
     }
+    // A transferred probability need not have been computed with this
+    // kernel. A saturated selection may also exceed the strict bound.
+    pub(crate) fn previous(&self, event: Encounter) -> Result<Encounter> {
+        if let Self::Bulk(k) = self {
+            if event.kernel == Some(*k) && event.gap_erfc.is_some() && event.probability < 1. {
+                return Ok(event);
+            }
+        }
+        self.weighted(event.distance, event.weight)
+    }
+
     pub(crate) fn selection_encounter(
         &self,
         r: f64,
@@ -386,6 +442,30 @@ mod point_selection_tests {
     use super::*;
 
     #[test]
+    fn local_bulk_history_matches_recomputation_and_rechecks_transfers() {
+        let k = PairKernel3D::new(1., 0.1, 2., 10.).unwrap();
+        let other = PairKernel3D::new(1.01, 0.1, 2., 10.).unwrap();
+        let kernel = Kernel::Bulk(k);
+        for distance in [2., 2.125, 3., 4.] {
+            let event = k.weighted(distance, 1.).unwrap();
+            let transferred = Encounter::transferred(&kernel, distance, 0.5, 1.).unwrap();
+            assert_ne!(event, transferred);
+            assert_eq!(kernel.previous(event).unwrap(), event);
+            assert_eq!(kernel.previous(transferred).unwrap(), event);
+            assert_eq!(
+                Kernel::Bulk(other).previous(event).unwrap(),
+                other.weighted(distance, 1.).unwrap()
+            );
+            let prior = Encounter::transferred(&kernel, distance, event.probability, 1.).unwrap();
+            assert_eq!(event, prior);
+            assert_eq!(
+                k.encounter(2.5, Some(event)).unwrap(),
+                k.encounter(2.5, Some(prior)).unwrap()
+            );
+        }
+    }
+
+    #[test]
     fn saturated_bulk_threshold_only_applies_to_a_live_selection() {
         let k = PairKernel3D::new(1.331 + 2. * 0.778 / 3., 0.1, 2., 800.).unwrap();
         let old = k.weighted(2.4064894453997416, 2.150018749512693).unwrap();
@@ -398,6 +478,7 @@ mod point_selection_tests {
         assert_eq!(current.probability(), 1.);
         assert!((current.weight() - 4.498082280643518).abs() < 1e-11);
         assert!(k.weighted(r, current.weight()).is_err());
+        assert!(Kernel::Bulk(k).previous(current).is_err());
         assert!(k.evaluate(r, f64::INFINITY, true).is_err());
         assert!(k.evaluate(r, -1., true).is_err());
     }
