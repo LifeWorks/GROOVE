@@ -384,7 +384,7 @@ impl Simulation<'_> {
         if !key.iter().any(|e| graph.linked(e.particle)) {
             return None;
         }
-        if self.model.wide_sites() {
+        if self.model.variable_site_count() {
             return self.prior_group_kernels(product, key);
         }
         let owners = key.map(|e| graph.owner(e.particle));

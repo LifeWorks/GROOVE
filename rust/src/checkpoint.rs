@@ -36,7 +36,7 @@ impl Model {
     // A v17 checkpoint always carries one free-site order row per molecule.
     // The compact permutation flags belong to two-site bulk versions 5 and 6.
     fn full_site_order(&self) -> bool {
-        self.compartment.is_some() || self.wide_sites() || self.uses_localization()
+        self.compartment.is_some() || self.variable_site_count() || self.uses_localization()
     }
 }
 
@@ -452,7 +452,7 @@ impl<'a> Simulation<'a> {
                 10
             } else if self.model.uses_localization() {
                 9
-            } else if self.model.wide_sites() {
+            } else if self.model.variable_site_count() {
                 7
             } else if self.model.records_transitions() {
                 6
@@ -1016,7 +1016,7 @@ impl<'a> Simulation<'a> {
                 } else {
                     "NERDSS-RS 18"
                 }
-            } else if model.wide_sites() {
+            } else if model.variable_site_count() {
                 "NERDSS-RS 7"
             } else if model.records_transitions() {
                 "NERDSS-RS 6"
@@ -1112,7 +1112,7 @@ impl<'a> Simulation<'a> {
             // followed by the full site ordering of a wall model.
             if model.compartment.is_some() {
                 "NERDSS-RS 17"
-            } else if model.wide_sites() {
+            } else if model.variable_site_count() {
                 "NERDSS-RS 7"
             } else {
                 "NERDSS-RS 5"
@@ -1226,7 +1226,7 @@ impl<'a> Simulation<'a> {
             || (version == "NERDSS-RS 10") != model.reservoir().is_some()
             || (version == "NERDSS-RS 8") != model.implicit.is_some()
             || (version == "NERDSS-RS 7") != (model.full_site_order() && !model.uses_localization())
-            || (!model.wide_sites()
+            || (!model.variable_site_count()
                 && (version == "NERDSS-RS 6")
                     != (model.uses_assembly() && model.records_transitions()))
         {

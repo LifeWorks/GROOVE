@@ -297,8 +297,8 @@ impl Model {
         // Switching variants also retain the state of each planar point.
         let rods = self.explicit_plane() && !self.wide_sites();
         let explicit = self.state_plane() || rods || self.explicit_network() && layout == (3, 10);
-        let bulk =
-            !a.local && (self.bulk_population() || self.wide_sites() && !self.changing_assembly());
+        let bulk = !a.local
+            && (self.bulk_population() || self.variable_site_count() && !self.changing_assembly());
         let transmission = self.compartment.is_some();
         let network = surface || explicit || transmission || bulk;
         if (!network && (a.local || a.reservoir.is_some()))

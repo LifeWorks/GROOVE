@@ -1332,10 +1332,10 @@ impl Model {
             products,
             &self.templates,
             self.dt,
-            prior.separation,
-            prior.max_move,
+            (prior.separation, prior.max_move),
             labels,
             self.compartment.is_some(),
+            self.optimized,
         )?;
         Ok((rules, assembly))
     }
@@ -1943,10 +1943,10 @@ impl Model {
                 products,
                 &templates,
                 base.dt,
-                prior.separation,
-                prior.max_move,
+                (prior.separation, prior.max_move),
                 labels,
                 base.compartment.is_some(),
+                base.optimized,
             )
         };
         let volume = match base.radius {
@@ -2377,9 +2377,10 @@ impl Model {
                 && doc.reactions.iter().filter(|r| r.is_pair()).count() == 2;
             (optimized
                 && (two_anchors
-                    || (templates
-                        .iter()
-                        .all(|t| !t.planar && !t.implicit && !t.fiber && t.sites.len() >= 2)
+                    || (!centered_points
+                        && templates
+                            .iter()
+                            .all(|t| !t.planar && !t.implicit && !t.fiber)
                         && doc.reactions.iter().any(Reaction::is_pair))))
             .then_some((0.1, 100.))
         });
@@ -2577,10 +2578,10 @@ impl Model {
                     doc.reactions,
                     &templates,
                     dt,
-                    limit,
-                    scale,
+                    (limit, scale),
                     labels,
                     compartment.is_some(),
+                    optimized,
                 )?),
             )
         } else if !centered_points
@@ -2671,6 +2672,14 @@ impl Model {
     /// Mixed-dimensional model with membrane and soluble products.
     pub fn uses_localization(&self) -> bool {
         self.assembly.as_ref().is_some_and(|a| a.local)
+    }
+    /// A short site-order record encodes a permutation of exactly two
+    /// sites. A single arm and wider bodies use the general representation.
+    pub(crate) fn variable_site_count(&self) -> bool {
+        self.wide_sites()
+            || (self.optimized
+                && self.spatial_bulk_assembly()
+                && self.templates.iter().any(|t| t.sites.len() == 1))
     }
     pub(crate) fn wide_sites(&self) -> bool {
         self.uses_assembly() && self.templates.iter().any(|t| t.sites.len() > 2)
