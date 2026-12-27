@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+376106	numerics	capybara	rust/pbs/upstream_cases.pbs	REVISION=70ec0f352262e6b4eef44e1a272588c0d8a543c7,CASE=numerics,SERIAL=376070,LEGACY=376072,MPI=376071
+376107	numerics	capybara	rust/pbs/upstream_cases.pbs	REVISION=38bef006f17d9b9b70685df56792ab4e0d18dcd0,CASE=numerics,SERIAL=376070,LEGACY=376072,MPI=376071
+376108	numerics	capybara	rust/pbs/upstream_cases.pbs	REVISION=f43138fc324ad128c30130415c7579b4c8d25868,CASE=numerics,SERIAL=376070,LEGACY=376072,MPI=376071
+376109	quadrature	capybara	rust/pbs/upstream_cases.pbs	REVISION=957ef8a094fe2e1a0049b0643cbf9e26afd6953b,CASE=quadrature,SERIAL=376070,LEGACY=376072,MPI=376071

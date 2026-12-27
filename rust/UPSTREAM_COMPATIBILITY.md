@@ -101,3 +101,7 @@ to a different encounter radius starts a new encounter in either mode.
 ## Placement orientations and ring opening
 
 `--nerdss-1.4` samples a uniform three-draw bulk rotation and uses the reverse Poisson correction only when breaking a bond leaves its endpoints connected. Preserve the launch mode on native resume. Historical input without the switch retains the prior draw count and closing-only factor. A common seed does not imply identical later trajectories across modes. See [evidence](reports/9aco/README.md).
+
+## Numerical settings
+
+In the parameters block, each of the [17 numerical settings](reports/9acp/README.md) is named `numerics` followed by the listed suffix. Explicit settings apply to the model and its added templates. Use the same input on native resume. Solver precision requests are interpreted by the Rust radial solver. Fixed planar declarations use the ordered tolerance lookup, while dynamically generated tables stay specific to a product and its exact parameters. See [evidence](reports/9acp/README.md).

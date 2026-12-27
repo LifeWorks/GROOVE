@@ -1,0 +1,21 @@
+n049
+GROOVE 957ef8a094fe2e1a0049b0643cbf9e26afd6953b NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case quadrature
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376109.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.74s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376109.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 1 test
+anchor flux D=1.08 probability=0.19053678242880226
+anchor flux D=0.84 probability=0.16101378533166438
+test reservoir::tests::high_rate_anchor_flux_against_refined_quadrature ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 201 filtered out; finished in 0.02s
+
+exit=0

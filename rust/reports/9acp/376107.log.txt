@@ -1,0 +1,41 @@
+n049
+GROOVE 38bef006f17d9b9b70685df56792ab4e0d18dcd0 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case numerics
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376107.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 10.02s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376107.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376107.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.45s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376107.bcm11/source/rust)
+error[E0506]: cannot assign to `n.rate.rel` because it is borrowed
+   --> rust/src/plane.rs:519:9
+    |
+517 |         assert!(lookup(&n, 4.01, 100.).is_none());
+    |                        -- `n.rate.rel` is borrowed here
+518 |         assert!(lookup(&n, 4., 100.3).is_none());
+519 |         n.rate.rel = 0.005;
+    |         ^^^^^^^^^^^^^^^^^^ `n.rate.rel` is assigned to here but it was already borrowed
+520 |         n.diffusion.abs = 0.02;
+521 |         let reused = lookup(&n, 4.015, 100.3).unwrap();
+    |                      ------ borrow later used here
+
+error[E0506]: cannot assign to `n.rate.abs` because it is borrowed
+   --> rust/src/plane.rs:526:9
+    |
+521 |         let reused = lookup(&n, 4.015, 100.3).unwrap();
+    |                             -- `n.rate.abs` is borrowed here
+...
+526 |         n.rate.abs = 500.;
+    |         ^^^^^^^^^^^^^^^^^ `n.rate.abs` is assigned to here but it was already borrowed
+527 |         assert!(lookup(&n, 4., 0.).is_none());
+    |                 ------ borrow later used here
+
+For more information about this error, try `rustc --explain E0506`.
+error: could not compile `nerdss-rs` (lib test) due to 2 previous errors
+exit=101

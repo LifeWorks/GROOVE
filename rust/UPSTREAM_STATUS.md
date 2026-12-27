@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Numerical settings · 9acp
+
+[Numerical settings](reports/9acp/README.md) passed on PBS 376108 and 376109 at `f43138fc` and its driver-only successor. Two earlier compilation attempts are preserved. #590 and #582 remain open, along with source reviews.
+
 ## Placement orientations and ring opening · 9aco
 
 [Placement orientations and ring opening](reports/9aco/README.md) passed at `6864e536` on PBS 376099. The initial frames match both upstream builds. Ring opening, a bridge control and native continuation passed. Continue with #587, #590, #582 and the remaining source reviews.

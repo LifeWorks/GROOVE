@@ -1,0 +1,103 @@
+n049
+GROOVE f43138fc324ad128c30130415c7579b4c8d25868 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case numerics
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 10.06s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.35s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.71s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 33 tests
+test angles::rod::transport::tests::preserve_tilt_and_length_in_equatorial_and_oblique_frames ... ok
+test angles::rod::tests::carrier_and_bound_motion_at_both_poles ... ok
+test angles::tests::numerical_rotation_cutoff_keeps_or_turns_the_same_pose ... ok
+test angles::tests::joining_two_rods_at_the_lower_wall_reflects_both_together ... ok
+test angles::tests::rod_normal_keeps_the_first_turn_only_inside_the_component_tolerance ... ok
+test angles::tests::pose_reconstructs_every_site_including_degenerate_templates ... ok
+test angles::tests::rotation_covariance_and_body_frame ... ok
+test angles::tests::short_partner_leg_resolves_the_sign_of_a_small_turn ... ok
+test angles::tests::invalid_projection_rolls_back ... ok
+test angles::tests::serial_rotations ... ok
+test angles::tests::staged_link_preserves_existing_group_and_rng ... ok
+test numerics::tests::classification_coordinate_sign_and_angle_controls_are_local ... ok
+test numerics::tests::reject_nonfinite_nonpositive_and_degenerate_pairs ... ok
+test angles::tests::multi_anchor_roll_uses_the_binding_legs_and_template_normals ... ok
+test plane::planar_cache_separates_mobilities_and_rates ... ok
+test binding::tests::numerical_error_does_not_advance_rng_or_state ... ok
+test angles::tests::typed_join_at_the_upper_wall_moves_both_partners ... ok
+rate 250000, row 133, absolute difference 8.446142397e-11
+rate 250000, row 134, absolute difference 2.916989469e-9
+rate 250000, row 240, absolute difference 1.142038490e-10
+rate 250000, row 241, absolute difference 1.292049817e-8
+test plane::tests::numerical_table_reuse_preserves_current_scale_and_canonical_keys ... ok
+rate 2500000, row 0, absolute difference 1.121658322e-12
+rate 2500000, row 5, absolute difference 7.607755148e-8
+rate 2500000, row 40, absolute difference 7.618115028e-10
+rate 2500000, row 80, absolute difference 5.test plane::tests::contact_scale_and_reweighting ... 416782578oke-
+10
+test plane::tests::large_finite_rates_match_the_sampled_serial_integrals ... ok
+test plane::tests::planar_point_step_95_is_certain_and_never_a_survivor ... ok
+test plane::tests::serial_mobility_resolution ... ok
+test plane::tests::reflecting_disk_and_unresolved_scales ... ok
+planar absolute errors [1.0129490440324851e-5, 5.218048215738236e-15, 1.9098682357832075e-10]
+planar absolute errors [2.225191156071671e-6, 2.220446049250313e-16, 9.931880318170272e-11]
+test reservoir::tests::custom_surface_length_scales_disk_capture_and_release ... ok
+test reservoir::tests::high_rate_anchor_flux_against_refined_quadrature ... ignored, PBS planar quadrature
+test reservoir::tests::single_body_release_uses_rounded_complex_drag ... ok
+planar absolute errors [3.9036263209356326e-6, 1.2323475573339238e-14, 9.6520631764907e-11]
+test plane::tests::serial_integrals ... ok
+test simulation::population::plane::plane_tests::many_silent_turns_use_aggregate_counts ... ok
+test simulation::population::plane::plane_tests::shared_and_silent_labels_match_every_two_target_assignment ... ok
+test simulation::population::plane::plane_tests::cycle_counts_match_every_labeling_through_three_full_turns ... ok
+refined contact 0.59239687292457 normalization 0.59177040630466
+test reservoir::tests::disk_flux_and_release_against_serial_quadrature ... ok
+test simulation::population::plane::plane_tests::two_routes_match_direct_label_enumeration_for_both_path_lengths ... ok
+test plane::tests::numerical_integrator_refines_grid_without_relaxing_probability_checks ... ok
+
+test result: ok. 32 passed; 0 failed; 1 ignored; 0 measured; 169 filtered out; finished in 0.53s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 0.85s
+     Running tests/rate_restart.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/cargo/debug/build/nerdss-rs/fbe36e9f83e9134f/out/rate_restart-fbe36e9f83e9134f)
+
+running 3 tests
+test planar_actions::planar_points_require_explicit_states_and_fixed_counts ... ok
+test planar_actions::planar_free_encounter_survives_until_late_capture_and_switch ... ok
+test planar_actions::planar_or_soluble_endpoint_switches_at_release_or_on_the_following_free_step ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.15s
+
+     Running tests/surface_add.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/cargo/debug/build/nerdss-rs/12d5fe577fa36cce/out/surface_add-12d5fe577fa36cce)
+
+running 5 tests
+test original_planar_join_restores_exact_sigma_without_translating_the_pair ... ok
+test independently_attached_rods_form_a_right_angle_and_keep_both_anchors ... ok
+test serial_sphere_uses_an_arc_for_the_contact_search_only ... ok
+test planar_recapture_keeps_the_printed_binding_site_after_three_cuts ... ok
+test implicit_cluster_switch_and_resume_use_the_same_surface_policy ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.34s
+
+PASS peer exit 0
+PASS peer serialized 17 numerical fields [('associationEndpointSignTolerance', 1e-12), ('associationRotationTolerance', 6e-09), ('associationSameAngleAbsTolerance', 8e-05), ('associationSameAngleRelTolerance', 3e-05), ('explicitLipidFlatDiffusion', 2e-10), ('implicitLipidFlatDiffusion', 2e-15), ('integrationAbsError', 1e-08), ('integrationFallbackError', 2e-07), ('integrationRelError', 1e-08), ('integrationTailCutoff', 1e-24), ('normalizationAbsError', 1e-08), ('normalizationRelError', 1e-08), ('tableDiffusionAbsTolerance', 5e-05), ('tableDiffusionRelTolerance', 3e-05), ('tableRateAbsTolerance', 2e-08), ('tableRateRelTolerance', 3e-08), ('vec3DCoordinatePrecision', 20000)]
+PASS full exit 0
+PASS workers exit 0
+PASS prefix exit 0
+PASS resumed exit 0
+MATCH planar numerical settings 3 8c045f97a77ec31ee2bd2a22a787cd4fbe925336c77db5b435496df78a466fe7
+PASS changed_settings exit 1
+PASS reject_IntegrationAbsError exit 1
+PASS reject_TableRateAbsTolerance exit 1
+PASS reject_Vec3DCoordinatePrecision exit 1
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376108.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.47s
+exit=0

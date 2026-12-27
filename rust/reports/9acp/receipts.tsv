@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376106	numerics	F	capybara	101	00:20:00	00:00:09	8	Sun Dec 27 10:22:40 2026	Sun Dec 27 10:22:54 2026
+376107	numerics	F	capybara	101	00:20:00	00:00:30	8	Sun Dec 27 10:23:11 2026	Sun Dec 27 10:23:45 2026
+376108	numerics	F	capybara	0	00:20:00	00:00:46	8	Sun Dec 27 10:24:07 2026	Sun Dec 27 10:24:57 2026
+376109	quadrature	F	capybara	0	00:20:00	00:00:16	8	Sun Dec 27 10:26:36 2026	Sun Dec 27 10:26:57 2026
