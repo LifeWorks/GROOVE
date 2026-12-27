@@ -1,0 +1,22 @@
+#!/bin/bash
+#PBS -N groove-mpi1
+#PBS -l select=1:ncpus=64:mpiprocs=64:mem=32gb
+#PBS -l walltime=00:45:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export NODES=1
+driver=${DRIVER:-${REVISION:?}}
+[[ $driver =~ ^[0-9a-f]{40}$ ]]
+git archive "$driver" rust/pbs/{rsmpi_eval.pbs,rsmpi_compare.sh,rsmpi_rank.sh,rsmpi_compare.py,rsmpi_env.sh,domain_rules.py} \
+    rust/reports/9dj/rules.tsv |tar -xf - -C "$run/source"
+source "$run/source/rust/pbs/rsmpi_compare.sh"
+trap - EXIT
+echo exit=0
