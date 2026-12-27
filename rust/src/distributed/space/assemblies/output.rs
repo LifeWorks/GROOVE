@@ -65,7 +65,10 @@ impl Assemblies<'_> {
             writeln!(writer, "{header}")?;
             Ok(writer)
         };
-        let mut positions = open("particles", POSES).map_err(error)?;
+        let mut positions = (self.model.traj_write > 0)
+            .then(|| open("particles", POSES))
+            .transpose()
+            .map_err(error)?;
         let edited = self.model.bulk_edit_kinds();
         let mixed = self.model.templates.len() > 1;
         let several_sources = self.model.rules.sources.len() > 1;
@@ -146,7 +149,7 @@ impl Assemblies<'_> {
             if self
                 .model
                 .transition_write
-                .is_some_and(|n| t == first || t == end || t.is_multiple_of(n))
+                .is_some_and(|n| crate::Model::transition_due(t, first, end, n))
             {
                 if let Some(report) = self.transition_report(team)? {
                     transitions
@@ -156,7 +159,7 @@ impl Assemblies<'_> {
                         .map_err(error)?;
                 }
             }
-            let frame = t == first || t == end || t.is_multiple_of(self.model.traj_write);
+            let frame = self.model.frame_due(t, first, end);
             let particles = self.centers().count();
             write!(
                 events,
@@ -216,8 +219,8 @@ impl Assemblies<'_> {
             writeln!(events).map_err(error)?;
             let mut sim = self.simulation(self.seed, &self.local)?;
             sim.sites.switches.clone_from(&self.switches);
-            if frame {
-                poses(&mut positions, &sim).map_err(error)?;
+            if let Some(writer) = positions.as_mut().filter(|_| frame) {
+                poses(writer, &sim).map_err(error)?;
             }
             output
                 .record_assembly(&sim, self.rank, dir, t == first, t == end, &self.changes)
@@ -230,7 +233,7 @@ impl Assemblies<'_> {
             {
                 output
                     .flush()
-                    .and_then(|_| positions.flush())
+                    .and_then(|_| positions.as_mut().map_or(Ok(()), Write::flush))
                     .and_then(|_| events.flush())
                     .map_err(error)?;
                 self.save(team, &dir.join(format!("restart-{t}")))?;

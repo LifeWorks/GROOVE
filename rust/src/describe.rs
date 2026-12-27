@@ -10,7 +10,10 @@ fn label(name: &Option<String>) -> &str {
 impl Model {
     pub(crate) fn describe(&self, out: &mut impl Write) -> io::Result<()> {
         writeln!(out, "Iterations {}  timeStep {} us", self.n, self.dt)?;
-        let auto = (self.n / 10).max(1);
+        if self.optimized {
+            writeln!(out, "NERDSS optimized 1.4 conventions")?;
+        }
+        let auto = self.automatic_period();
         writeln!(
             out,
             "Periods timeWrite={} trajWrite={} restartWrite={} checkPoint={} transitionWrite={}",

@@ -106,6 +106,9 @@ impl<'a> XyzLayout<'a> {
     /// Absolute step of the next regular copy-number observation.
     pub fn next_observation(&self, step: u64) -> Option<u64> {
         let period = self.model.time_write;
+        if period == 0 {
+            return None;
+        }
         step.checked_add(period - step % period)
     }
 

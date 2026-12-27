@@ -327,3 +327,76 @@ fn canceled_point_join_keeps_both_visits_and_resumes_on_both_formats() {
         }
     }
 }
+
+#[test]
+fn optimized_disabled_writers_preserve_endpoints_and_restart_identity() {
+    let tmp = Temp::case("pair");
+    let base = Model::load_optimized(tmp.input()).unwrap();
+    let start =
+        || Simulation::with_coordinates(&base, 123, "tests/fixtures/pair/contact.txt").unwrap();
+    start().run_to(4, tmp.0.join("first")).unwrap();
+    start().run_to(10, tmp.0.join("direct")).unwrap();
+    let saved = tmp.0.join("first/restart.rsdat");
+    assert!(Simulation::restore(&Model::load(tmp.input()).unwrap(), &saved).is_err());
+    schedule(&tmp, "timeWrite=0\ntrajWrite=-1\nrestartWrite=0\nPDBwrite=-2.0\ncheckPoint=0\nbondedComplexWrite=-1e2\ntransitionWrite=0\nRNGwrite=true");
+    let changed = base.with_schedule(tmp.0.join("schedule.inp")).unwrap();
+    let mut resumed = Simulation::restore(&changed, &saved).unwrap();
+    let out = tmp.0.join("second");
+    resumed.run_to(10, &out).unwrap();
+    assert_eq!(
+        fs::read(out.join("restart.rsdat")).unwrap(),
+        fs::read(tmp.0.join("direct/restart.rsdat")).unwrap()
+    );
+    assert_eq!(
+        fs::read_to_string(out.join("copy_numbers_time.dat"))
+            .unwrap()
+            .lines()
+            .count(),
+        3
+    );
+    for path in ["PDB", "trajectory.xyz", "COMPLEXES"] {
+        assert!(!out.join(path).exists(), "{path}");
+    }
+    for path in [
+        "initial_crds.xyz",
+        "final_coords.xyz",
+        "rng_state",
+        "restart.rsdat",
+    ] {
+        assert!(out.join(path).is_file(), "{path}");
+    }
+    assert_eq!(fs::read_dir(out.join("RESTARTS")).unwrap().count(), 0);
+}
+
+#[test]
+fn optimized_automatic_periods_below_ten_and_invalid_values() {
+    let tmp = Temp::case("pair");
+    tmp.replace(
+        "short.inp",
+        "nItr = 11",
+        "nItr = 7\ncheckPoint=-1.0\ntransitionWrite=-1e0\nRNGwrite=true",
+    );
+    let model = Model::load_optimized(tmp.input()).unwrap();
+    let mut sim =
+        Simulation::with_coordinates(&model, 123, "tests/fixtures/pair/contact.txt").unwrap();
+    let out = tmp.0.join("short");
+    sim.run_to(6, &out).unwrap();
+    assert_eq!(fs::read_dir(out.join("RESTARTS")).unwrap().count(), 0);
+    for s in [
+        "timeWrite=-1.5",
+        "checkPoint=--1",
+        "trajWrite=-+2",
+        "transitionWrite=abc",
+        "nItr=0",
+        "histogramMolStates=maybe",
+    ] {
+        schedule(&tmp, s);
+        assert!(
+            Model::load_optimized(tmp.input())
+                .unwrap()
+                .with_schedule(tmp.0.join("schedule.inp"))
+                .is_err(),
+            "{s}"
+        );
+    }
+}

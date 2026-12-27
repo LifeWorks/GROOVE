@@ -55,7 +55,9 @@ impl<'a> RankOutput<'a> {
             File::create_new(dir.join(format!("DATA/{name}_time_{rank}.dat"))).map(BufWriter::new)
         };
         let tables = if enabled {
-            fs::create_dir_all(dir.join("PDB"))?;
+            if !model.optimized || model.pdb_write.is_some() {
+                fs::create_dir_all(dir.join("PDB"))?;
+            }
             let mut counts = open("copy_numbers")?;
             model.header(&mut counts)?;
             Some((counts, open("histogram_complexes")?))
@@ -109,9 +111,7 @@ impl<'a> RankOutput<'a> {
         if m.bonded_due(t, first, last) {
             run.write_groups(&dir.join(format!("COMPLEXES/{rank}_{t}.json")))?;
         }
-        if self.tables.is_some()
-            && (first || m.pdb_write.is_some_and(|p| last || t.is_multiple_of(p)))
-        {
+        if self.tables.is_some() && m.rank_cif_due(t, first, last) {
             let mut points: Vec<_> = domain.owned().flat_map(|g| g.members()).collect();
             points.sort_unstable_by_key(|p| p.id);
             let mut out =
@@ -271,12 +271,7 @@ impl<'a> RankOutput<'a> {
             sim.write_bonded_json(&mut out)?;
             out.flush()?;
         }
-        if self.tables.is_some()
-            && (first
-                || model
-                    .pdb_write
-                    .is_some_and(|period| last || t.is_multiple_of(period)))
-        {
+        if self.tables.is_some() && model.rank_cif_due(t, first, last) {
             let file = File::create_new(dir.join(format!("PDB/{rank}_{t}.cif")))?;
             let mut out = BufWriter::new(file);
             model.rank_cif(

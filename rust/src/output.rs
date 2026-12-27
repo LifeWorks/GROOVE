@@ -37,7 +37,28 @@ impl crate::Model {
     }
 
     pub(crate) fn archive_due(&self, step: u64, start: u64) -> bool {
-        step > start && step.is_multiple_of(self.checkpoint.unwrap_or((self.n / 10).max(1)))
+        let period = self.checkpoint.unwrap_or_else(|| self.automatic_period());
+        step > start && period > 0 && step.is_multiple_of(period)
+    }
+
+    pub(crate) fn automatic_period(&self) -> u64 {
+        (self.n / 10).max(u64::from(!self.optimized))
+    }
+
+    pub(crate) fn frame_due(&self, step: u64, first: u64, last: u64) -> bool {
+        self.traj_write > 0
+            && (step == first || step == last || step.is_multiple_of(self.traj_write))
+    }
+
+    pub(crate) fn transition_due(step: u64, first: u64, last: u64, period: u64) -> bool {
+        step == first || (period > 0 && (step == last || step.is_multiple_of(period)))
+    }
+
+    pub(crate) fn rank_cif_due(&self, step: u64, first: bool, last: bool) -> bool {
+        (first && !self.optimized)
+            || self
+                .pdb_write
+                .is_some_and(|n| first || last || step.is_multiple_of(n))
     }
 
     pub(crate) fn header(&self, out: &mut impl Write) -> io::Result<()> {
@@ -379,7 +400,7 @@ impl Simulation<'_> {
         if self.model.bonded_write.is_some() {
             fs::create_dir(dir.join("COMPLEXES")).map_err(io_err)?;
         }
-        if self.model.pdb_write.is_some() || rank_count.is_some() {
+        if self.model.pdb_write.is_some() || (!self.model.optimized && rank_count.is_some()) {
             fs::create_dir(dir.join("PDB")).map_err(io_err)?;
         }
         if let Some(n) = rank_count {
@@ -394,7 +415,10 @@ impl Simulation<'_> {
         let mut events = crate::events::EventTables::new(dir, self).map_err(io_err)?;
         let mut counts =
             BufWriter::new(File::create(dir.join("copy_numbers_time.dat")).map_err(io_err)?);
-        let mut traj = BufWriter::new(File::create(dir.join("trajectory.xyz")).map_err(io_err)?);
+        let mut traj = (self.model.traj_write > 0)
+            .then(|| File::create(dir.join("trajectory.xyz")).map(BufWriter::new))
+            .transpose()
+            .map_err(io_err)?;
         let mut psf = BufWriter::new(File::create(dir.join("system.psf")).map_err(io_err)?);
         self.psf(&mut psf).map_err(io_err)?;
         psf.flush().map_err(io_err)?;
@@ -416,7 +440,7 @@ impl Simulation<'_> {
             .transition_write
             // C++ emits time and section headers even for inputs without
             // recorded types. Native-only output keeps its existing default.
-            .or_else(|| export_cpp.then(|| (self.model.n / 10).max(1)))
+            .or_else(|| export_cpp.then(|| self.model.automatic_period()))
             .map(|period| {
                 File::create(dir.join("transition_matrix_time.dat"))
                     .map(|file| (period, BufWriter::new(file)))
@@ -428,7 +452,7 @@ impl Simulation<'_> {
             let i = self.iteration;
             let edge = i == start || i == end;
             if let Some((period, writer)) = &mut transitions {
-                if edge || i.is_multiple_of(*period) {
+                if crate::Model::transition_due(i, start, end, *period) {
                     self.write_transitions(writer).map_err(io_err)?;
                 }
             }
@@ -442,17 +466,16 @@ impl Simulation<'_> {
             }
             if let Some(n) = rank_count {
                 let tables = edge || i.is_multiple_of(self.model.time_write);
-                let cif = i == start
-                    || self
-                        .model
-                        .pdb_write
-                        .is_some_and(|period| edge || i.is_multiple_of(period));
+                let cif = self.model.rank_cif_due(i, i == start, i == end);
                 if tables || cif {
                     self.rank_output(dir, n, tables, cif)?;
                 }
             }
-            if edge || i.is_multiple_of(self.model.traj_write) {
-                self.frame(&mut traj, true, i != start).map_err(io_err)?
+            if let Some(writer) = traj
+                .as_mut()
+                .filter(|_| self.model.frame_due(i, start, end))
+            {
+                self.frame(writer, true, i != start).map_err(io_err)?
             }
             if edge {
                 for (emit, file) in [
@@ -499,7 +522,9 @@ impl Simulation<'_> {
                 dimers.flush().map_err(io_err)?;
                 histogram.flush().map_err(io_err)?;
                 counts.flush().map_err(io_err)?;
-                traj.flush().map_err(io_err)?;
+                if let Some(writer) = traj.as_mut() {
+                    writer.flush().map_err(io_err)?;
+                }
                 if self.model.rng_write
                     && !(export_cpp && i == end)
                     && (edge || i.is_multiple_of(self.model.restart_write))

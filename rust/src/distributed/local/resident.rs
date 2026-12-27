@@ -765,8 +765,8 @@ fn due(m: &Model, i: u64, end: u64, export: bool) -> bool {
         ]
         .into_iter()
         .flatten()
-        .any(|p| i.is_multiple_of(p))
-        || (export || m.rng_write) && i.is_multiple_of(m.checkpoint.unwrap_or((m.n / 10).max(1)))
+        .any(|p| p > 0 && i.is_multiple_of(p))
+        || (export || m.rng_write) && m.archive_due(i, 0)
 }
 
 pub(super) fn run(

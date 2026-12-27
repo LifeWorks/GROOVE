@@ -1,15 +1,16 @@
 //! Shared command line for the serial executable and optional MPI adapter.
 use crate::{
     distributed::Exchange,
-    input::{MolSearch, SerialAdd},
+    input::{InputOptions, MolSearch, SerialAdd},
     Document, Model, Simulation,
 };
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR | -m DIR | -M DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+    "nerdss-rs -f FILE [--nerdss-1.4] [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR | -m DIR | -M DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
 nerdss-rs -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
 nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
+  --nerdss-1.4    Select optimized 1.4 conventions for new and continued runs
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
   --describe      Print the compiled schedule, templates, site states and reactions
@@ -81,6 +82,7 @@ pub fn run_with_workers(
     let mut restart = None;
     let mut additions = Vec::new();
     let mut resolution = None;
+    let mut optimized = false;
     let mut mol_dir: Option<(PathBuf, bool)> = None;
     let mut serial_add = None;
     let mut finish_serial_add = false;
@@ -149,6 +151,7 @@ pub fn run_with_workers(
                 return Ok(());
             }
             "-v" | "-vv" | "--verbose" => {}
+            "--nerdss-1.4" if !optimized => optimized = true,
             "-f" | "--parmfile" if input.is_none() => input = Some(value()?),
             "-m" | "--mol-dir" | "-M" | "--mol-dir-recursive" => {
                 let tree = matches!(flag.as_str(), "-M" | "--mol-dir-recursive");
@@ -413,23 +416,33 @@ pub fn run_with_workers(
         Some((directory, tree)) => MolSearch::new(&directory, tree)?,
         None => MolSearch::BesideInput,
     };
-    let load = || Model::load_inputs(path.as_ref(), &additions, archived, &search);
+    let options = InputOptions {
+        templates: search,
+        optimized,
+    };
+    let load = || Model::load_inputs(path.as_ref(), &additions, archived, &options);
     let mut model = if let Some((flag, spec)) = resolution {
         let model = match flag.as_str() {
-            "--template-dir" => Model::load_with_template_dir(&path, spec)?,
+            "--template-dir" => {
+                let opts = InputOptions {
+                    templates: MolSearch::new(spec.as_ref(), false)?,
+                    optimized,
+                };
+                Model::load_inputs(path.as_ref(), &[] as &[&std::path::Path], false, &opts)?
+            }
             "--template" => {
                 let (name, file) = spec
                     .split_once('=')
                     .filter(|(n, f)| !n.is_empty() && !f.is_empty())
                     .ok_or("expected --template NAME=FILE")?;
-                Model::load_with_template(&path, name, file)?
+                Model::load_mapped(path.as_ref(), name, file.as_ref(), &options)?
             }
             _ => {
                 let (name, count) = spec
                     .split_once('=')
                     .ok_or("expected --legacy-copies NAME=N")?;
                 let count = count.parse().map_err(|_| "invalid legacy copy count")?;
-                Model::load_legacy(&path, name, count)?
+                Model::load_historical(path.as_ref(), name, count, &options)?
             }
         };
         additions
@@ -583,7 +596,7 @@ pub fn run_with_workers(
                     saved,
                     cpp_stage,
                     archived,
-                    &search,
+                    &options,
                 )?;
                 Ok((prefix, text))
             });

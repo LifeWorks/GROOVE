@@ -1,6 +1,12 @@
 mod mol_files;
 mod rigid_ids;
 pub(crate) use mol_files::MolSearch;
+
+#[derive(Default)]
+pub(crate) struct InputOptions {
+    pub(crate) templates: MolSearch,
+    pub(crate) optimized: bool,
+}
 mod steps;
 
 use crate::{checksum, reaction::Rules, read, Result};
@@ -53,6 +59,7 @@ impl SerialAdd {
 #[derive(Debug)]
 pub struct Model {
     pub(crate) n: u64,
+    pub(crate) optimized: bool,
     // The original MPI main includes nItr. This changes only the run horizon.
     mpi_inclusive: bool,
     pub(crate) dt: f64,
@@ -326,17 +333,46 @@ fn interval(s: &str) -> Result<u64> {
     }
     Ok(n)
 }
-fn optional_interval(s: &str) -> Result<Option<u64>> {
-    if s == "-1" {
-        Ok(None)
-    } else {
-        interval(s).map(Some)
-    }
+/// Only checkpoint and transition periods interpret -1 as automatic.
+/// Zero denotes no periodic writes. Each output defines its own endpoints.
+#[derive(Clone, Copy)]
+struct Periods {
+    optimized: bool,
+    n: u64,
 }
-// Only checkPoint and transitionWrite use -1 for an automatic period.
-// A -1 on a PDB or bonded-complex output disables that writer instead.
-fn automatic_interval(s: &str, n: u64) -> Result<u64> {
-    Ok(optional_interval(s)?.unwrap_or_else(|| (n / 10).max(1)))
+impl Periods {
+    fn parse(self, s: &str, automatic: bool) -> Result<u64> {
+        if !self.optimized {
+            if automatic && s == "-1" {
+                return Ok((self.n / 10).max(1));
+            }
+            return interval(s);
+        }
+        let s = s.trim();
+        if let Some(digits) = s.strip_prefix('-') {
+            if digits.starts_with(['-', '+']) {
+                return Err(format!("invalid interval {s}"));
+            }
+            let magnitude = integer(digits)?;
+            if magnitude > i64::MIN.unsigned_abs() {
+                return Err(format!("invalid interval {s}"));
+            }
+            return Ok(if automatic && magnitude == 1 {
+                self.n / 10
+            } else {
+                0
+            });
+        }
+        integer(s)
+    }
+
+    fn optional(self, s: &str) -> Result<Option<u64>> {
+        if s == "-1" {
+            return Ok(None);
+        }
+        let n = self.parse(s, false)?;
+        Ok((n > 0).then_some(n))
+    }
 }
 
 // The C++ parser reads these declarations for its input summary. Species
@@ -807,6 +843,16 @@ impl Model {
         Self::compile(path, text, doc)
     }
 
+    /// Select the NERDSS 1.4 input and simulation conventions. Continue a
+    /// native checkpoint with the same mode that originally produced it.
+    pub fn load_optimized(path: impl AsRef<Path>) -> Result<Self> {
+        let opts = InputOptions {
+            optimized: true,
+            ..Default::default()
+        };
+        Self::load_inputs(path.as_ref(), &[] as &[&Path], false, &opts)
+    }
+
     /// Supply one missing template by path. A sibling file always takes
     /// precedence, so an attempt to replace an existing file is an error.
     /// The file content participates in the same fingerprint as ordinary lookup.
@@ -815,7 +861,15 @@ impl Model {
         name: &str,
         file: impl AsRef<Path>,
     ) -> Result<Self> {
-        let path = path.as_ref();
+        Self::load_mapped(path.as_ref(), name, file.as_ref(), &InputOptions::default())
+    }
+
+    pub(crate) fn load_mapped(
+        path: &Path,
+        name: &str,
+        file: &Path,
+        options: &InputOptions,
+    ) -> Result<Self> {
         let text = read(path)?;
         let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         if !doc.molecules.iter().any(|(n, _)| n == name) {
@@ -831,13 +885,7 @@ impl Model {
         {
             return Err(format!("template {} already exists", sibling.display()));
         }
-        Self::compile_resolved(
-            path,
-            text,
-            doc,
-            &MolSearch::BesideInput,
-            Some((name, file.as_ref())),
-        )
+        Self::compile_resolved(path, text, doc, options, Some((name, file)))
     }
 
     /// Read all declared templates from one explicit directory, without
@@ -847,16 +895,27 @@ impl Model {
         directory: impl AsRef<Path>,
     ) -> Result<Self> {
         let path = path.as_ref();
-        let search = MolSearch::new(directory.as_ref(), false)?;
+        let options = InputOptions {
+            templates: MolSearch::new(directory.as_ref(), false)?,
+            ..Default::default()
+        };
         let text = read(path)?;
         let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
-        Self::compile_resolved(path, text, doc, &search, None)
+        Self::compile_resolved(path, text, doc, &options, None)
     }
 
     /// Load an uncounted historical assembly input with explicit population.
     /// The original file and the chosen count both participate in restart identity.
     pub fn load_legacy(path: impl AsRef<Path>, name: &str, copies: usize) -> Result<Self> {
-        let path = path.as_ref();
+        Self::load_historical(path.as_ref(), name, copies, &InputOptions::default())
+    }
+
+    pub(crate) fn load_historical(
+        path: &Path,
+        name: &str,
+        copies: usize,
+        options: &InputOptions,
+    ) -> Result<Self> {
         let mut text = read(path)?;
         let (declared, mut doc) = Document::parse_legacy(&text)?;
         if declared != name || copies == 0 {
@@ -864,7 +923,7 @@ impl Model {
         }
         doc.molecules[0].1 = copies.to_string();
         text.push_str(&format!("\0legacy-copies={name}={copies}"));
-        let model = Self::compile(path, text, doc)?;
+        let model = Self::compile_resolved(path, text, doc, options, None)?;
         if !model.wide_sites() || model.uses_localization() || model.sphere_radius().is_some() {
             return Err("legacy rates require a bulk multisite assembly in a box".into());
         }
@@ -887,7 +946,9 @@ impl Model {
     // parse_input.cpp normalizes restartWrite at the end of the molecules
     // block, not when reading a saved schedule or a parameter-only add.
     fn align_restart(&mut self) {
-        self.restart_write = (self.restart_write / self.time_write).max(1) * self.time_write;
+        if self.time_write > 0 && self.restart_write > 0 {
+            self.restart_write = (self.restart_write / self.time_write).max(1) * self.time_write;
+        }
     }
 
     // A restart schedule changes no dynamic state. Keep the original
@@ -900,21 +961,27 @@ impl Model {
             self.n = interval(&value)?;
         }
         model_declarations(&mut fields)?;
+        let periods = Periods {
+            optimized: self.optimized,
+            n: self.n,
+        };
         for (key, value) in fields {
             match key.as_str() {
-                "timewrite" => self.time_write = interval(&value)?,
-                "trajwrite" => self.traj_write = interval(&value)?,
-                "restartwrite" => self.restart_write = interval(&value)?,
-                "checkpoint" => self.checkpoint = Some(automatic_interval(&value, self.n)?),
-                "pdbwrite" => self.pdb_write = optional_interval(&value)?,
-                "bondedcomplexwrite" => self.bonded_write = optional_interval(&value)?,
+                "timewrite" => self.time_write = periods.parse(&value, false)?,
+                "trajwrite" => self.traj_write = periods.parse(&value, false)?,
+                "restartwrite" => self.restart_write = periods.parse(&value, false)?,
+                "checkpoint" => self.checkpoint = Some(periods.parse(&value, true)?),
+                "pdbwrite" => self.pdb_write = periods.optional(&value)?,
+                "bondedcomplexwrite" => self.bonded_write = periods.optional(&value)?,
                 "rngwrite" => self.rng_write = output_flag("RNGwrite", &value)?,
                 "assocdissocwrite" => self.bond_log = output_flag("assocDissocWrite", &value)?,
                 "histogrammolstates" => {
                     self.histogram_mol_states = output_flag("histogramMolStates", &value)?
                 }
-                "transitionwrite" if self.transition_write.is_some() || value == "-1" => {
-                    self.transition_write = Some(automatic_interval(&value, self.n)?)
+                "transitionwrite"
+                    if self.optimized || self.transition_write.is_some() || value == "-1" =>
+                {
+                    self.transition_write = Some(periods.parse(&value, true)?)
                 }
                 _ => return Err(format!("unsupported restart parameter {key}")),
             }
@@ -1285,23 +1352,23 @@ impl Model {
         path: impl AsRef<Path>,
         additions: &[impl AsRef<Path>],
     ) -> Result<Self> {
-        Self::load_inputs(path.as_ref(), additions, false, &MolSearch::BesideInput)
+        Self::load_inputs(path.as_ref(), additions, false, &InputOptions::default())
     }
 
     pub(crate) fn load_inputs(
         path: &Path,
         additions: &[impl AsRef<Path>],
         archived: bool,
-        search: &MolSearch,
+        options: &InputOptions,
     ) -> Result<Self> {
         if archived {
-            return Self::from_cpp_in(path, additions, search);
+            return Self::from_cpp_in(path, additions, options);
         }
         let text = read(path)?;
         let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
         let rows = doc.reactions.clone();
-        Self::compile_resolved(path, text, doc, search, None)?
-            .apply_additions(rows, additions, search)
+        Self::compile_resolved(path, text, doc, options, None)?
+            .apply_additions(rows, additions, options)
     }
 
     /// Reconstruct declarations from a self-contained C++ serial restart.
@@ -1312,43 +1379,44 @@ impl Model {
         path: impl AsRef<Path>,
         additions: &[impl AsRef<Path>],
     ) -> Result<Self> {
-        Self::from_cpp_in(path.as_ref(), additions, &MolSearch::BesideInput)
+        Self::from_cpp_in(path.as_ref(), additions, &InputOptions::default())
     }
 
     fn from_cpp_in(
         path: &Path,
         additions: &[impl AsRef<Path>],
-        search: &MolSearch,
+        options: &InputOptions,
     ) -> Result<Self> {
         let content = read(path)?;
         let mut archive = crate::legacy::model::reconstruct(&content)
             .map_err(|e| format!("{}: {e}", path.display()))?;
         let doc = Document::parse(&archive.input)?;
         let rows = doc.reactions.clone();
-        let mut model = Self::compile_with_templates(archive.input, doc, |name| {
-            let raw = archive
-                .templates
-                .remove(name)
-                .ok_or_else(|| format!("missing archived template {name}"))?;
-            Ok((format!("{} template {name}", path.display()), raw))
-        })?;
+        let mut model =
+            Self::compile_with_templates(archive.input, doc, options.optimized, |name| {
+                let raw = archive
+                    .templates
+                    .remove(name)
+                    .ok_or_else(|| format!("missing archived template {name}"))?;
+                Ok((format!("{} template {name}", path.display()), raw))
+            })?;
         model.archive_step = Some(archive.step);
         model.archive_text = Some(checksum(content.as_bytes()));
         model.archive_anchors = crate::legacy::archived_anchors(&model, &content, archive.step)?;
-        model.apply_additions(rows, additions, search)
+        model.apply_additions(rows, additions, options)
     }
 
     fn apply_additions(
         self,
         mut rows: Vec<Reaction>,
         additions: &[impl AsRef<Path>],
-        search: &MolSearch,
+        options: &InputOptions,
     ) -> Result<Self> {
         let mut model = self;
         for file in additions {
             let raw = read(file.as_ref())?;
             let mut extra = Document::parse_add(&raw)?;
-            extra.resolve(file.as_ref(), search)?;
+            extra.resolve(file.as_ref(), &options.templates)?;
             // A new binding condition can inherit the resident product's
             // geometry. An exact expression still selects the rate editor.
             let rigid_switch = |r: &Reaction| {
@@ -1436,7 +1504,7 @@ impl Model {
         saved: Option<u64>,
         stage: Option<usize>,
         archived: bool,
-        search: &MolSearch,
+        options: &InputOptions,
     ) -> Result<Option<Self>> {
         let versions = self.point_writer_ids();
         let last = versions.len() - 1;
@@ -1471,7 +1539,7 @@ impl Model {
             }
             files += 1;
         }
-        let mut writer = Self::load_inputs(path, &additions[..files], archived, search)?;
+        let mut writer = Self::load_inputs(path, &additions[..files], archived, options)?;
         if self.mpi_inclusive {
             writer = writer.with_mpi_endpoint();
         }
@@ -1954,6 +2022,7 @@ impl Model {
             size: base.size,
             radius: base.radius,
             compartment: None,
+            optimized: base.optimized,
             time_write: base.time_write,
             traj_write: base.traj_write,
             restart_write: base.restart_write,
@@ -1988,21 +2057,21 @@ impl Model {
     }
 
     fn compile(path: &Path, text: String, doc: Document) -> Result<Self> {
-        Self::compile_resolved(path, text, doc, &MolSearch::BesideInput, None)
+        Self::compile_resolved(path, text, doc, &InputOptions::default(), None)
     }
     fn compile_resolved(
         path: &Path,
         text: String,
         mut doc: Document,
-        search: &MolSearch,
+        options: &InputOptions,
         mapped: Option<(&str, &Path)>,
     ) -> Result<Self> {
-        doc.resolve(path, search)?;
+        doc.resolve(path, &options.templates)?;
         let mut files = std::mem::take(&mut doc.mol_files);
         if let Some((name, file)) = mapped {
             files.insert(name.into(), file.into());
         }
-        let mut model = Self::compile_with_templates(text, doc, |name| {
+        let mut model = Self::compile_with_templates(text, doc, options.optimized, |name| {
             let file = files
                 .get(name)
                 .ok_or_else(|| format!("missing template path for {name}"))?;
@@ -2015,9 +2084,13 @@ impl Model {
     fn compile_with_templates(
         text: String,
         mut doc: Document,
+        optimized: bool,
         mut template: impl FnMut(&str) -> Result<(String, String)>,
     ) -> Result<Self> {
         let mut bytes = text.into_bytes();
+        if optimized {
+            bytes.extend_from_slice(b"\0nerdss-optimized-1.4");
+        }
         let mut p = doc.parameters;
         let mut b = doc.boundaries;
         let n = interval(&take(&mut p, "nitr")?)?;
@@ -2026,12 +2099,14 @@ impl Model {
             return Err("invalid timeStep or duration".into());
         }
         model_declarations(&mut p)?;
-        let time_write = interval(p.remove("timewrite").as_deref().unwrap_or("10"))?;
-        let traj_write = interval(p.remove("trajwrite").as_deref().unwrap_or("10"))?;
-        let restart_write = interval(p.remove("restartwrite").as_deref().unwrap_or("10"))?;
-        let pdb_write = optional_interval(p.remove("pdbwrite").as_deref().unwrap_or("-1"))?;
+        let periods = Periods { optimized, n };
+        let time_write = periods.parse(p.remove("timewrite").as_deref().unwrap_or("10"), false)?;
+        let traj_write = periods.parse(p.remove("trajwrite").as_deref().unwrap_or("10"), false)?;
+        let restart_write =
+            periods.parse(p.remove("restartwrite").as_deref().unwrap_or("10"), false)?;
+        let pdb_write = periods.optional(p.remove("pdbwrite").as_deref().unwrap_or("-1"))?;
         let bonded_write =
-            optional_interval(p.remove("bondedcomplexwrite").as_deref().unwrap_or("-1"))?;
+            periods.optional(p.remove("bondedcomplexwrite").as_deref().unwrap_or("-1"))?;
         let rng_write = output_flag(
             "RNGwrite",
             p.remove("rngwrite").as_deref().unwrap_or("false"),
@@ -2046,7 +2121,7 @@ impl Model {
         )?;
         let checkpoint = p
             .remove("checkpoint")
-            .map(|x| automatic_interval(&x, n))
+            .map(|x| periods.parse(&x, true))
             .transpose()?;
         let initial_stream = output_flag(
             "fromRestart",
@@ -2060,8 +2135,9 @@ impl Model {
         )?;
         let mut transition_write = p
             .remove("transitionwrite")
-            .map(|v| automatic_interval(&v, n))
-            .transpose()?;
+            .map(|v| periods.parse(&v, true))
+            .transpose()?
+            .or_else(|| optimized.then_some(n / 10));
         let has_compartment = b
             .remove("hascompartment")
             .map(|v| output_flag("hascompartment", &v))
@@ -2442,6 +2518,7 @@ impl Model {
         }
         Ok(Self {
             n,
+            optimized,
             mpi_inclusive: false,
             dt,
             time_write,

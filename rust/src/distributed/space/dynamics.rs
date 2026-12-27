@@ -952,10 +952,14 @@ impl Dynamics<'_> {
                 File::create_new(dir.join(format!("{name}-{}.tsv", team.rank())))
                     .map(BufWriter::new)
             };
-            let mut poses = file("particles")?;
+            let mut poses = (self.model.traj_write > 0)
+                .then(|| file("particles"))
+                .transpose()?;
             let mut counts = file("events")?;
             let states = if self.stateful { "\tstate" } else { "" };
-            writeln!(poses, "step\tid\tkind\tx\ty\tz\tpartner{states}")?;
+            if let Some(writer) = &mut poses {
+                writeln!(writer, "step\tid\tkind\tx\ty\tz\tpartner{states}")?;
+            }
             let edits = if self.population.is_some() {
                 "\tallocated\tcreated_ids\tremoved_ids"
             } else {
@@ -994,7 +998,7 @@ impl Dynamics<'_> {
             if self
                 .model
                 .transition_write
-                .is_some_and(|n| t == first || t == end || t.is_multiple_of(n))
+                .is_some_and(|n| crate::Model::transition_due(t, first, end, n))
             {
                 if let Some(report) = self.transition_report(team)? {
                     transitions
@@ -1012,9 +1016,12 @@ impl Dynamics<'_> {
             for g in self.domain.owned() {
                 count += g.members.len();
                 dimers += usize::from(g.members.len() == 2);
-                if !t.is_multiple_of(self.model.traj_write) && t != end && t != first {
+                let Some(poses) = poses
+                    .as_mut()
+                    .filter(|_| self.model.frame_due(t, first, end))
+                else {
                     continue;
-                }
+                };
                 for (member, p) in g.members.iter().enumerate() {
                     let partner = g
                         .members
@@ -1063,7 +1070,7 @@ impl Dynamics<'_> {
             {
                 outputs
                     .flush()
-                    .and_then(|_| poses.flush())
+                    .and_then(|_| poses.as_mut().map_or(Ok(()), Write::flush))
                     .and_then(|_| counts.flush())
                     .map_err(|e| e.to_string())?;
                 self.save(team, &dir.join(format!("restart-{t}")))?;
@@ -1132,7 +1139,8 @@ impl Dynamics<'_> {
             out.flush().map_err(|e| e.to_string())?;
         }
         poses
-            .flush()
+            .as_mut()
+            .map_or(Ok(()), Write::flush)
             .and_then(|_| counts.flush())
             .and_then(|_| trace.flush())
             .map_err(|e| e.to_string())

@@ -210,7 +210,7 @@ impl Simulation<'_> {
             + usize::from(m.implicit.as_ref().is_some_and(|s| s.change.is_none()))
             + m.serial_product_count();
         let types = m.templates.len();
-        let period = (m.n / 10).max(1);
+        let period = m.automatic_period();
         let transition = m.transition_write.unwrap_or(period);
         let time = self.time_seconds();
         writeln!(out, "#Parameters--update these for restart")?;
