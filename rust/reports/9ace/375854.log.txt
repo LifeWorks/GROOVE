@@ -1,0 +1,19 @@
+n049
+Testing a55d885607ede53e7c55bf888a6a4a8e13c8d07d
+C++ source 0b2fe8e9f0bf6c094efadc820ae33c0540df8092 (EXEs include src Makefile)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+2.6
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375854.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.82s
+f38699d3adbce93927dd2201e253330af57228f63b9fe5b97333034105276f1a  peer/bin/nerdss
+6909ade66784ee42036393e92b36feed97fdbb5f02f3f6a1b1c3fc6e9cf21af5  cargo/debug/nerdss-rs
+93b6d740adba4c8a6431442242828d7e2903b4091071c873fd84fffeec62a160  model/pair.inp
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output result
+Matched ten steps, five tables and ten random generator checkpoints
+exit=0

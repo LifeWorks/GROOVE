@@ -1,0 +1,7 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+375853	legacy_smoke	F	capybara	1	00:25:00	00:00:35	8	Sun Dec 27 01:54:10 2026	Sun Dec 27 01:54:50 2026
+375854	shared_pair	F	capybara	0	00:25:00	00:00:33	8	Sun Dec 27 01:56:08 2026	Sun Dec 27 01:56:47 2026
+375856	clean_checkout	F	capybara	0	00:45:00	00:02:06	8	Sun Dec 27 01:59:59 2026	Sun Dec 27 02:02:10 2026
+375859	mpi_package	F	craven	0	00:10:00	00:03:02	2	Sun Dec 27 02:00:03 2026	Sun Dec 27 02:03:10 2026
+375860	parallel_source	F	craven	0	00:15:00	00:03:21	2	Sun Dec 27 02:00:09 2026	Sun Dec 27 02:03:35 2026
+375861	legacy_peer	F	maggard	0	00:15:00	00:00:20	4	Sun Dec 27 02:00:16 2026	Sun Dec 27 02:00:41 2026

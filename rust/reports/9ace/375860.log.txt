@@ -1,0 +1,32 @@
+n046
+Testing 1aae781f413aaafd7df0f3ccb1444148783f07bb
+   Vendoring crossbeam-deque v0.8.8 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.8) to vendor/crossbeam-deque-0.8.8
+   Vendoring crossbeam-epoch v0.9.21 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-epoch-0.9.21) to vendor/crossbeam-epoch-0.9.21
+   Vendoring crossbeam-utils v0.8.23 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-utils-0.8.23) to vendor/crossbeam-utils-0.8.23
+   Vendoring either v1.19.0 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/either-1.19.0) to vendor/either-1.19.0
+   Vendoring rayon v1.12.0 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-1.12.0) to vendor/rayon-1.12.0
+   Vendoring rayon-core v1.13.0 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0) to vendor/rayon-core-1.13.0
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/unpack/nerdss-parallel-1aae781f413a/rust)
+    Finished `release` profile [optimized] target(s) in 1m 28s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/unpack/nerdss-parallel-1aae781f413a/rust)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/unpack/nerdss-parallel-1aae781f413a/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 1m 24s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/unpack/nerdss-parallel-1aae781f413a/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 14.82s
+   Compiling nerdss-rs-hybrid v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/unpack/nerdss-parallel-1aae781f413a/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/unpack/nerdss-parallel-1aae781f413a/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 6.92s
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/serial
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/threaded
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/mpi
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/375860.bcm11/hybrid
+fa848ccd9c46737bd3dbe8d26b934a1ec2c3fcef91315346c940048ab5ad0a31  nerdss-parallel-1aae781f413a.tar.gz
+exit=0

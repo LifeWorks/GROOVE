@@ -1,0 +1,29 @@
+n049
+Testing dad5f28c4213ddc2eb18c9dc10f0b4db26ecb6b2
+C++ source 0b2fe8e9f0bf6c094efadc820ae33c0540df8092 (EXEs include src Makefile)
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+g++ (GCC) 11.5.0 20240719 (Red Hat 11.5.0-17)
+Copyright (C) 2021 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+2.6
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375853.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.35s
+f38699d3adbce93927dd2201e253330af57228f63b9fe5b97333034105276f1a  peer/bin/nerdss
+5b485a714d4023a6da6fd685d460d67634645c93807caab34d1913c9e8c5b5c7  cargo/debug/nerdss-rs
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output result
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375853.bcm11/source/rust/pbs/compare_short.py", line 157, in <module>
+    failures = list(differences(**vars(parser.parse_args())))
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375853.bcm11/source/rust/pbs/compare_short.py", line 135, in differences
+    a, b = (source / path).read_bytes(), (out / path).read_bytes()
+  File "/usr/lib64/python3.9/pathlib.py", line 1187, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib64/python3.9/pathlib.py", line 1180, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/usr/lib64/python3.9/pathlib.py", line 1038, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: 'result/RESTARTS/rng_state1'
+exit=1

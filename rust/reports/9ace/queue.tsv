@@ -1,0 +1,7 @@
+job	test	queue	script	variables
+375853	legacy_smoke	capybara	rust/pbs/legacy_smoke.pbs	REVISION=dad5f28c4213ddc2eb18c9dc10f0b4db26ecb6b2
+375854	shared_pair	capybara	rust/pbs/legacy_smoke.pbs	REVISION=a55d885607ede53e7c55bf888a6a4a8e13c8d07d
+375856	clean_checkout	capybara	rust/pbs/release_check.pbs	REVISION=1aae781f413aaafd7df0f3ccb1444148783f07bb
+375859	mpi_package	craven	rust/pbs/package.pbs	REVISION=1aae781f413aaafd7df0f3ccb1444148783f07bb,INCLUDE_MPI=1
+375860	parallel_source	craven	rust/pbs/thread_package.pbs	REVISION=1aae781f413aaafd7df0f3ccb1444148783f07bb
+375861	legacy_peer	maggard	rust/pbs/legacy_peer.pbs	REVISION=1aae781f413aaafd7df0f3ccb1444148783f07bb

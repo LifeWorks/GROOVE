@@ -1,0 +1,8 @@
+Testing 1aae781f413aaafd7df0f3ccb1444148783f07bb
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 4.1.8 (Language: C)
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375861.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375861.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.09s
+exit=0
