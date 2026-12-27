@@ -513,7 +513,7 @@ mod tests {
             enabled: true,
             ..Default::default()
         };
-        let lookup = |n, d, k| disk.reused(n, 2., d, 0.1, k);
+        let lookup = |n: &Numerics, d, k| disk.reused(n, 2., d, 0.1, k);
         assert!(lookup(&n, 4.01, 100.).is_none());
         assert!(lookup(&n, 4., 100.3).is_none());
         n.rate.rel = 0.005;
