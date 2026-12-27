@@ -350,11 +350,12 @@ impl Product {
             && templates[0].implicit
             && templates[0].sites[0].offset[0] > 0.
             && templates[1].sites.len() >= 3;
-        let at_center = (0..2).any(|i| {
+        let centered = [0, 1].map(|i: usize| {
             templates[kinds[i]]
                 .numerics
                 .same_point(templates[kinds[i]].sites[sites[i]].offset, [0.; 3])
         });
+        let at_center = centered.contains(&true);
         let mut fields = row.fields;
         let exclude_bound = fields
             .remove("excludevolumebound")
@@ -394,31 +395,23 @@ impl Product {
         {
             return Err("invalid observable label".into());
         }
-        let centered_bulk = optimized
-            && !local
-            && (0..2).all(|i| {
-                templates[kinds[i]]
-                    .numerics
-                    .same_point(templates[kinds[i]].sites[sites[i]].offset, [0.; 3])
-            });
-        if at_center && !(centered_bulk || lipid_point) {
-            let two_centers = inactive_plane
-                && kinds == [1, 2]
-                && (0..2).all(|i| {
-                    templates[kinds[i]]
-                        .numerics
-                        .same_point(templates[kinds[i]].sites[sites[i]].offset, [0.; 3])
-                });
-            if !(symmetric || two_centers)
-                || nonnegative(
-                    fields
-                        .get("onrate3dka")
-                        .or_else(|| fields.get("onrate3dmacro").filter(|_| local))
-                        .ok_or("center requires a zero rate")?,
-                )? != 0.
-            {
-                return Err("center sites only support zero-rate exclusion".into());
-            }
+        let both_centers = centered == [true; 2];
+        let centered_bulk = optimized && !local && both_centers;
+        // A symmetric zero-rate COM pair is still an exclusion when the
+        // 1.4 profile also permits active centered catalysts (#633).
+        let exclusion = at_center
+            && !lipid_point
+            && (symmetric || (inactive_plane && kinds == [1, 2] && both_centers))
+            && fields
+                .get("onrate3dka")
+                .or_else(|| fields.get("onrate3dmacro").filter(|_| local))
+                .map(|value| nonnegative(value))
+                .transpose()?
+                == Some(0.);
+        if at_center && !(centered_bulk || lipid_point || exclusion) {
+            return Err("center sites only support zero-rate exclusion".into());
+        }
+        if exclusion {
             for (key, value) in [
                 ("sigma", "1"),
                 ("norm1", "[0,0,1]"),
@@ -1731,6 +1724,33 @@ mod tests {
         model.templates[0].copies = 6;
         model.templates[0].groups[0].0 = 6;
         model
+    }
+
+    #[test]
+    fn compartment_center_exclusion_keeps_the_original_defaults() {
+        let path = "../sample_inputs/compartment/clath_compartment.inp";
+        for model in [
+            Model::load(path).unwrap(),
+            Model::load_optimized(path).unwrap(),
+        ] {
+            let assembly = model.assembly.as_ref().unwrap();
+            let centers = assembly
+                .products
+                .iter()
+                .filter(|p| !p.can_bind())
+                .collect::<Vec<_>>();
+            assert_eq!(centers.len(), 1);
+            let p = centers[0];
+            let site = &model.templates[p.kinds[0]].sites[p.sites[0]];
+            assert!(p.symmetric());
+            assert_eq!(site.name, "ref");
+            assert_eq!(site.offset, [0.; 3]);
+            assert_eq!(p.radius, 1.);
+            assert_eq!(p.angles.normals, [[0., 0., 1.]; 2]);
+            assert_eq!(p.angles.theta, [None; 2]);
+            assert_eq!(p.angles.phi, [None; 2]);
+            assert_eq!(p.angles.omega, None);
+        }
     }
 
     #[test]

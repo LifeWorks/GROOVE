@@ -312,8 +312,9 @@ case "$case" in
             crowded_contact_origins ordered_rate_restarts axial_rate_change
         ;;
     imports)
-        cargo test "${build[@]}" --lib -- archive::
-        cargo test "${build[@]}" --test coupled -- explicit_displacement_bins
+        cargo test "${build[@]}" --lib -- archive:: site_rules::tests:: exterior_compartment
+        cargo test "${build[@]}" --test coupled -- explicit_displacement_bins compartment
+        cargo test "${build[@]}" --test assembly -- reject_reactive_center
         ;;
     exchange)
         cargo test "${build[@]}" --lib -- archive::
