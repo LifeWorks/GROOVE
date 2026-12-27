@@ -1,6 +1,7 @@
 """Run the original reversible input with the upstream seed and criterion."""
 import csv
 import hashlib
+import json
 import statistics
 
 from runner import CPP, RUN, SRC, TEST, invoke
@@ -37,10 +38,23 @@ for label, text in [("plain", case), ("flag", case.replace("start parameters", "
     runs.append(frames)
 assert runs[0] == runs[1] and len(runs[0])==11
 print("PASS implicit surface pool and anchor names",len(runs[0]),"frames")
-for label, case in [("on",live),("off",stop)]:
-    d = invoke("archives_" + label,rust,*mode,"-m",pair,"-s","123","-f","case.inp",
-               "--export-cpp",inputs={"case.inp":case}) / "DATA"
-    assert (d/"restart.dat").stat().st_size
-    numbered=sorted(p.name for p in (d/"RESTARTS").glob("restart*.dat"))
-    assert numbered==(["restart6.dat"] if label=="on" else [])
-    print("PASS export checkpoint schedule",label,numbered)
+# The default 1.4 archive is JSON. Check the same cadence with the
+# positional writer selected explicitly, retaining the original DAT control.
+for fmt in ("json", "dat"):
+    for label, case in [("on", live), ("off", stop)]:
+        if fmt == "dat":
+            case = case.replace("end parameters", "    legacyRestartFormat = true\nend parameters")
+        d = invoke(f"archives_{fmt}_{label}",rust,*mode,"-m",pair,"-s","123","-f","case.inp",
+                   "--export-cpp",inputs={"case.inp":case}) / "DATA"
+        scheduled = d/"RESTARTS"
+        expected = [f"restart6.{fmt}", "rng_state6"] if label=="on" else []
+        assert sorted(p.name for p in scheduled.glob("*") if p.is_file()) == expected
+        assert all((scheduled/p).stat().st_size for p in expected)
+        assert all((d/p).stat().st_size for p in [f"restart.{fmt}", "rng_state", "restart.rsdat"])
+        other = "dat" if fmt=="json" else "json"
+        assert not (d/f"restart.{other}").exists()
+        if fmt=="json":
+            assert json.loads((d/"restart.json").read_bytes())["parameters"]["simItr"]==10
+            if label=="on":
+                assert json.loads((scheduled/"restart6.json").read_bytes())["parameters"]["simItr"]==6
+        print("PASS export checkpoint schedule",fmt,label,expected)
