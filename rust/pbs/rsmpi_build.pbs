@@ -26,6 +26,7 @@ echo "$rev" >"$run/revision"
 echo "$BACKEND" >"$run/backend"
 {
     echo "$prefix"
+    echo "FI_PROVIDER=${FI_PROVIDER:-default}"
     command -v mpicc mpiexec
     mpicc -show
     mpiexec --version

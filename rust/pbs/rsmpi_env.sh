@@ -8,6 +8,8 @@ case "${BACKEND:?}" in
     mpich)
         prefix=/cm/shared/apps/mpich/ge/gcc/64/4.1.1
         unset OPAL_PREFIX
+        # The default OFI device failed during startup on n045 (#579).
+        export FI_PROVIDER=tcp
         ;;
     *) echo "Expected BACKEND=ompi or mpich" >&2; return 2 ;;
 esac
