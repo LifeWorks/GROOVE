@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376497	cpu_compare	F	maggard	0	00:20:00	00:02:21	8	Sun Dec 27 15:39:22 2026	Sun Dec 27 15:41:47 2026

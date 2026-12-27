@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376497	cpu_compare	maggard	rust/pbs/upstream_cases.pbs	REVISION=8addf0e9aeaa94e349788fa7dc4760c3cf229800,CASE=cpu_compare,SERIAL=376070,LEGACY=376072,MPI=376071,BASE_REV=868226d55c55dfd3cbc480bfe3e2d7d854634329
