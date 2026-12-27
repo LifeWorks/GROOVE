@@ -183,7 +183,7 @@ struct CellList {
 }
 
 impl CellList {
-    fn new(points: &[Point], width: f64) -> Self {
+    fn new(points: &[Point], width: f64, tag: impl Fn(usize) -> usize) -> Self {
         let n = points.len();
         let mut cells = Self {
             keys: points
@@ -194,28 +194,30 @@ impl CellList {
             next: vec![n; n],
         };
         for i in (0..n).rev() {
-            let bucket = cells.bucket(cells.keys[i]);
+            let bucket = cells.bucket(cells.keys[i], tag(i));
             cells.next[i] = std::mem::replace(&mut cells.heads[bucket], i);
         }
         cells
     }
 
-    fn bucket(&self, [x, y, z]: [i64; 3]) -> usize {
+    fn bucket(&self, [x, y, z]: [i64; 3], tag: usize) -> usize {
         // Odd lattice strides spread rows and planes across a power-of-two table.
         let offset = (x as usize)
             .wrapping_add((y as usize).wrapping_mul(19_349_663))
-            .wrapping_add((z as usize).wrapping_mul(83_492_791));
+            .wrapping_add((z as usize).wrapping_mul(83_492_791))
+            .wrapping_add(tag.wrapping_mul(73_856_093));
         offset & (self.heads.len() - 1)
     }
 
     fn earlier<'a>(
         &'a self,
         key: [i64; 3],
+        tag: usize,
         points: &'a [Point],
         end: usize,
         eligible: impl Fn(usize) -> bool + 'a,
     ) -> impl Iterator<Item = Point> + 'a {
-        let mut at = self.heads[self.bucket(key)];
+        let mut at = self.heads[self.bucket(key, tag)];
         std::iter::from_fn(move || {
             while at < end {
                 let j = at;
@@ -243,18 +245,18 @@ pub(crate) fn collect_region(
         prefix,
         region,
         workers,
-        |_| |_, _| true,
+        |_| (|_| u64::MAX, false),
         accept,
     )
 }
 
-fn collect_matching<F: Fn(usize, usize) -> bool + Sync>(
+fn collect_matching<F: Fn(usize) -> u64 + Sync>(
     points: impl Iterator<Item = Point>,
     radius: f64,
     prefix: u64,
     region: Option<crate::distributed::Slab>,
     workers: Option<&dyn crate::workers::Workers>,
-    prepare: impl FnOnce(&[Point]) -> F,
+    prepare: impl FnOnce(&[Point]) -> (F, bool),
     accept: impl Fn(Contact) -> bool + Sync,
 ) -> Result<Vec<Contact>> {
     if !radius.is_finite() || radius <= 0. {
@@ -267,21 +269,35 @@ fn collect_matching<F: Fn(usize, usize) -> bool + Sync>(
     if points.is_empty() {
         return Ok(Vec::new());
     }
-    let eligible = prepare(&points);
-    let cells = CellList::new(&points, width);
+    let (role, disjoint) = prepare(&points);
+    // When each site has only one possible partner role, index that
+    // role along with the cell. The full mask still resolves collisions.
+    let tag = |mask: u64| {
+        if disjoint {
+            mask.trailing_zeros() as usize
+        } else {
+            0
+        }
+    };
+    let cells = CellList::new(&points, width, |i| tag(role(i)));
     let one_layer = cells.keys.iter().all(|key| key[2] == cells.keys[0][2]);
     let scan = |begin: usize, end: usize, hits: &mut Vec<Contact>| {
         for i in begin..end {
             let p = points[i];
-            if p.key.particle.0 < prefix || region.is_some_and(|r| !r.owns(p.position[0])) {
+            let partner = role(i).rotate_left(32);
+            if partner == 0
+                || p.key.particle.0 < prefix
+                || region.is_some_and(|r| !r.owns(p.position[0]))
+            {
                 continue;
             }
+            let target = tag(partner);
             probe(
                 p,
                 cells.keys[i],
                 radius,
                 one_layer,
-                |key| cells.earlier(key, &points, i, |j| eligible(i, j)),
+                |key| cells.earlier(key, target, &points, i, |j| partner & role(j) != 0),
                 &mut |hit| {
                     if accept(hit) {
                         hits.push(hit);
@@ -404,24 +420,30 @@ impl Simulation<'_> {
                 // reactant side. Rotating swaps the halves. Reusing bits
                 // beyond 32 products can only admit additional candidates.
                 // The normal rule lookup still checks states and occupancy.
+                let mut masks: Vec<_> = self
+                    .model
+                    .templates
+                    .iter()
+                    .map(|t| vec![0_u64; t.sites.len()])
+                    .collect();
+                for (index, p) in rules.products.iter().enumerate() {
+                    for side in 0..2 {
+                        masks[p.kinds[side]][p.sites[side]] |= 1_u64 << (index % 32 + 32 * side);
+                    }
+                }
+                // A shared reactant may have several partners. In that
+                // case preserve a single ordered chain for the whole cell.
+                let disjoint = rules.products.iter().all(|p| {
+                    masks[p.kinds[0]][p.sites[0]].rotate_left(32) == masks[p.kinds[1]][p.sites[1]]
+                });
                 let roles: Vec<u64> = points
                     .iter()
-                    .map(|point| {
-                        let kind = self.particles[self.slot(point.key.particle)].kind;
-                        let mut role = 0;
-                        for (index, product) in rules.products.iter().enumerate() {
-                            for side in 0..2 {
-                                if product.kinds[side] == kind
-                                    && product.sites[side] == point.key.site
-                                {
-                                    role |= 1_u64 << (index % 32 + 32 * side);
-                                }
-                            }
-                        }
-                        role
+                    .map(|p| {
+                        let kind = self.particles[self.slot(p.key.particle)].kind;
+                        masks[kind][p.key.site]
                     })
                     .collect();
-                move |i, j| roles[i].rotate_left(32) & roles[j] != 0
+                (move |i| roles[i], disjoint)
             },
             |pair| self.accept_assembly_pair(pair, include_bound),
         )
@@ -593,6 +615,61 @@ mod tests {
     }
 
     #[test]
+    fn reactant_buckets_preserve_order_for_shared_and_distinct_sites() {
+        let data = points(vec![
+            [-0.25, 0., 0.],
+            [0., 0., 0.],
+            [0.5, 0., 0.],
+            [0., 0., 0.],
+            [0.1, 0., 0.],
+            [-0.1, 0., 0.],
+            [0.25, 0., 0.],
+            [0., 0., 0.],
+        ]);
+        let a = 1_u64;
+        let b = 2_u64;
+        let homodimer = 4 | (4 << 32);
+        for (roles, disjoint) in [
+            ([a, a << 32, homodimer, 0, homodimer, b, b << 32, a], true),
+            (
+                [
+                    a | b,
+                    a << 32,
+                    homodimer,
+                    0,
+                    homodimer,
+                    b << 32,
+                    b << 32,
+                    a | b,
+                ],
+                false,
+            ),
+        ] {
+            let expected = collect_region(data.iter().copied(), 1., 1, None, None, |c| {
+                let x = roles[c.a.particle.0 as usize];
+                let y = roles[c.b.particle.0 as usize];
+                x.rotate_left(32) & y != 0
+            })
+            .unwrap();
+            assert!(expected.len() >= 4);
+            let query = |workers: Option<&dyn crate::workers::Workers>| {
+                collect_matching(
+                    data.iter().copied(),
+                    1.,
+                    1,
+                    None,
+                    workers,
+                    |_| (|i| roles[i], disjoint),
+                    |_| true,
+                )
+                .unwrap()
+            };
+            assert_eq!(query(None), expected);
+            assert_eq!(query(Some(&crate::workers::Reverse(3))), expected);
+        }
+    }
+
+    #[test]
     fn probes_keep_touching_faces_on_both_sides_of_zero() {
         assert_eq!(probe_span(-3., -1, 4., 2.), (-2, -1));
         assert_eq!(probe_span(2., 0, 4., 2.), (-1, 1));
@@ -628,8 +705,8 @@ mod tests {
             [64.25, 0., 0.],
             [0.25, 0., 0.],
         ]);
-        let list = CellList::new(&data, cell_width(1.));
-        assert_eq!(list.bucket(list.keys[0]), list.bucket(list.keys[2]));
+        let list = CellList::new(&data, cell_width(1.), |_| 0);
+        assert_eq!(list.bucket(list.keys[0], 0), list.bucket(list.keys[2], 0));
         let mut expected = vec![];
         visit_after(data.iter().copied(), 1., 2, |c| {
             expected.push(c);
