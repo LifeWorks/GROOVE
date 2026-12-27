@@ -206,3 +206,7 @@ The optimized serial comparison counts each physical pair once, including multi-
 ## Compartment contact removal
 
 Optimized transmission removes all visits tied to the departing species before selecting later reactions. Historical replay keeps its previous scan. See [evidence](reports/9adl/README.md).
+
+## Planar density tables
+
+Eight finite-rate keys and the ideal absorbing Green function meet the upstream table thresholds. Tiny releases retain the stable formula. The exact upstream discrepancy on the spherical key is recorded in #631. See [evidence](reports/9adn/README.md).

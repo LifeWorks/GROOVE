@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9adn
+
+[Planar density tables](reports/9adn/README.md) passed all 2,712 samples on 376237. Retain 376234. The independent release calculation separates upstream #631 from the unresolved area bounds in #630.
+
 ## 0.2.0 · 9adl
 
 [Compartment contact removal](reports/9adl/README.md) passed PBS 376227 with exact stream, snapshot and resume agreement. Retain 376226. Review the planar integrals and bounded CPU comparison before the candidate checks.

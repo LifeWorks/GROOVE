@@ -1,0 +1,70 @@
+n049
+GROOVE 915850ef8d810f040f7663bcdaf5098fa9dd31de NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case planar_tables
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+table.dat: OK
+implicit_lipid.dat: OK
+Release check 0 branch 1 relative to unblocked 2.373164e-10
+Release check 1 branch 1 relative to unblocked 5.947791e-11
+Release check 2 branch 1 relative to unblocked 6.889319e-12
+Release check 3 branch 1 relative to unblocked 3.809910e-11
+Release check 4 branch 1 relative to unblocked 1.808131e-11
+Release check 5 branch 1 relative to unblocked 1.265020e-11
+Exponent 3.5659744682120585337331955928336767957788960501868341255275241894923928076766962E-11 release 3.565974468148477664194249983734788614903135473532086839412215240677123E-11
+Direct 3.5659697417145253e-11 stable 3.5659744681484771e-11 reference 3.5659697417145253E-11
+Selected area 0.30950875396294712599568886363521630621901761089479470703305416887874456960943048 pinned 0.30950834373211222 normalized error 2.0730793814256779891561039578885564980329850170444240937950240577524890323354953E-7
+Release check 6 branch 1 relative to unblocked 2.073079e-7
+Release check 7 branch 1 relative to unblocked 3.723760e-10
+Release check 8 branch 0 relative to unblocked 0.000000e+6
+Release check 9 branch 1 relative to unblocked 8.452417e-11
+Release check 10 branch 1 relative to unblocked 9.924397e-11
+Release check 11 branch 0 relative to unblocked 0.000000e+6
+Release check 12 branch 1 relative to unblocked 1.931475e-10
+Release check 13 branch 2 relative to unblocked 0.000000e+1
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376237.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 27.46s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376237.bcm11/cargo/release/build/nerdss-rs/f9ae25002d45ae26/out/nerdss_rs-f9ae25002d45ae26)
+
+running 1 test
+test plane::tests::upstream_planar_kernel_samples ... table 0 [51, 256] max errors [2.580158309228864e-12, 1.4930209846220066e-12] build 3.188958ms
+table 1 [51, 256] max errors [3.862188346914763e-12, 7.016179304208947e-12] build 2.950431ms
+table 2 [51, 256] max errors [3.124341063642788e-13, 1.2497780588205387e-11] build 3.247358ms
+table 3 [51, 256] max errors [1.0544634609921388e-11, 8.95077414964085e-13] build 2.796014ms
+table 4 [51, 256] max errors [1.0069792222289209e-12, 7.869161051943241e-14] build 3.499935ms
+table 5 [51, 256] max errors [4.409472786903734e-12, 2.2036095170818726e-11] build 3.001001ms
+table 6 [51, 256] max errors [2.410432964339293e-12, 2.693685274834934e-10] build 3.04834ms
+table 7 [51, 256] max errors [2.6481414838741557e-9, 5.1495779211999104e-12] build 2.756034ms
+table 8 [0, 256] max errors [0.0, 6.4292321466652425e-12] build 2.937812ms
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 210 filtered out; finished in 0.03s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376237.bcm11/cargo/release/build/nerdss-rs/f9ae25002d45ae26/out/nerdss_rs-f9ae25002d45ae26)
+
+running 14 tests
+test plane::tests::numerical_table_reuse_preserves_current_scale_and_canonical_keys ... ok
+test plane::tests::large_finite_rates_match_the_sampled_serial_integrals ... ok
+test plane::tests::planar_point_step_95_is_certain_and_never_a_survivor ... ok
+test plane::tests::contact_scale_and_reweighting ... ok
+test plane::tests::serial_mobility_resolution ... ok
+test plane::tests::upstream_planar_kernel_samples ... ignored, Pinned 1.4 independent tables on PBS
+test plane::tests::reflecting_disk_and_unresolved_scales ... ok
+test reservoir::tests::custom_surface_length_scales_disk_capture_and_release ... ok
+test reservoir::tests::high_rate_anchor_flux_against_refined_quadrature ... ignored, PBS planar quadrature
+test reservoir::tests::single_body_release_uses_rounded_complex_drag ... ok
+test reservoir::tests::upstream_planar_lipid_samples ... ignored, Pinned 1.4 implicit lipid integral references on PBS
+test plane::tests::serial_integrals ... ok
+test reservoir::tests::disk_flux_and_release_against_serial_quadrature ... ok
+test plane::tests::numerical_integrator_refines_grid_without_relaxing_probability_checks ... ok
+
+test result: ok. 11 passed; 0 failed; 3 ignored; 0 measured; 197 filtered out; finished in 0.11s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376237.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.93s
+exit=0
