@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N gr-pevents
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=01:30:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source/rust/examples,old,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/target"
+p=sample_inputs/clathrin_pioneer
+echo "Testing $rev"
+hostname
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} rust/pbs/parent_events.{rs,pbs} "$p" |
+    tar -xf - -C "$run/source"
+git archive 1aae781f413aaafd7df0f3ccb1444148783f07bb "$p" | tar -xf - -C "$run/old"
+cd "$run/source"
+for file in parms.inp ap2.mol clat.mol; do cmp "$p/$file" "$run/old/$p/$file"; done
+cmp "$p/pip2.mol" "$run/old/$p/macro/pip2.mol"
+sha256sum "$p"/{parms.inp,ap2.mol,clat.mol,pip2.mol}
+cp rust/pbs/parent_events.rs rust/examples/
+cargo build --release -j4 --offline --locked --example parent_events
+time "$run/target/release/examples/parent_events" "$run/old/$p" "$p" "$run"
+cd "$run"
+cmp continuous.rsdat resumed.rsdat
+sha256sum bound.rsdat continuous.rsdat resumed.rsdat
+trap - EXIT
+echo exit=0
