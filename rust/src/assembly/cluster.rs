@@ -1161,12 +1161,7 @@ mod tests {
                         Endpoint::new(before.particles[i].id.0, site),
                         Endpoint::new(before.particles[j].id.0, site),
                     ];
-                    let input = crate::assembly::EncounterInput {
-                        distance: 100.,
-                        product: 0,
-                        on: 0.,
-                    };
-                    let v = Visit::Reaction(key, input, 1.);
+                    let v = Visit::Reaction(key, 100., 1.);
                     lists[i].pairs.push(v);
                     lists[j].pairs.push(v);
                     lists[j].cleared = true;

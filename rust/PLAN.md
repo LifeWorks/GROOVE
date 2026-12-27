@@ -1,5 +1,11 @@
 # Rust migration plan
 
+## Post-release CPU candidate · verification
+
+Freeze the solver from [186746de](https://github.com/LifeWorks/GROOVE/commit/186746de8e4349bf0f4cbd02d4e4da4ab1ffb1bc) for the remaining checks. Retain the wider assembly test filter and the three-engine measurement driver. The [rate-reuse experiment](reports/9aej/README.md) is excluded. Its limited benefit on one input came with a slowdown on another and additional reaction state.
+
+Use the identical development revision for the default inventory and offline installation, the 63 extended checks, the optional point backend, the Open MPI adapter, the existing [13 compatibility groups and numerical controls](reports/9adw/README.md) and the [P11 rotation protocol](reports/9fb/protocol.md). Compare against v0.2.0 and upstream 1.4 in three rotated single-core blocks after warmup. No change to inputs, seeds, physics thresholds, reference files or output cadence. Retain separate historical exceptions. Stop after this milestone unless verification reveals a new defect.
+
 ## After v0.2.0 · Extended checks and measured CPU changes
 
 Work on `rust-rewrite` from [v0.2.0](releases/v0.2.0.md). Keep the release,

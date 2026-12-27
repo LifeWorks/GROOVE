@@ -116,15 +116,8 @@ struct Candidates {
 }
 
 #[derive(Clone, Copy)]
-struct EncounterInput {
-    distance: f64,
-    product: usize,
-    on: f64,
-}
-
-#[derive(Clone, Copy)]
 enum Visit {
-    Reaction(Key, EncounterInput, f64),
+    Reaction(Key, f64, f64),
     Exclusion(Key),
 }
 
@@ -992,10 +985,9 @@ impl Simulation<'_> {
             }
         }
         for c in contacts {
-            let Some(product) = rule.index(self, [c.a, c.b]) else {
+            let Some(rule) = rule.lookup(self, [c.a, c.b]) else {
                 continue;
             };
-            let rule = &rule.products[product];
             let (i, j) = (self.slot(c.a.particle), self.slot(c.b.particle));
             if rule.exclude_bound {
                 let count = occupied(&c);
@@ -1053,12 +1045,7 @@ impl Simulation<'_> {
                 c.distance
             };
             if r < limit {
-                let input = EncounterInput {
-                    distance: r,
-                    product,
-                    on: rate.on,
-                };
-                let entry = Visit::Reaction([c.a, c.b], input, d);
+                let entry = Visit::Reaction([c.a, c.b], r, d);
                 lists[i].pairs.push(entry);
                 lists[j].pairs.push(entry);
                 if let Some(order) = &visits {
@@ -1511,40 +1498,23 @@ impl Simulation<'_> {
         // The serial neighbor pass computes every encounter before any
         // selection. A cancelled join may keep weights even for contacts
         // beyond the first selected site. The two visits share one value.
-        let mut last_bulk = None;
         for (i, contacts) in lists.iter().enumerate() {
             for &visit in &contacts.pairs {
-                let Visit::Reaction(key, input, d) = visit else {
+                let Visit::Reaction(key, r, d) = visit else {
                     continue;
                 };
-                if trial.particles[i].id != key[0].particle
-                    || d == 0.
-                    || input.on == 0.
-                    || blocked(i, &frozen)
-                    || blocked(trial.slot(key[1].particle), &frozen)
-                {
+                let [x, y] = key.map(|e| trial.slot(e.particle));
+                if i != x || d == 0. || blocked(x, &frozen) || blocked(y, &frozen) {
                     continue;
                 }
-                // No state or bond can change between discovery and this
-                // pass. Loop closures during selection still read live rates.
-                let product = &rule.products[input.product];
-                let r = input.distance;
-                let k = if rule.local {
-                    trial.site_kernel(product, key, d, input.on)?
-                } else {
-                    // For a bulk-only step the timestep is fixed. Match
-                    // all remaining kernel parameters exactly, across sites.
-                    let params = (d, product.radius, input.on);
-                    let kernel = match last_bulk {
-                        Some((previous, k)) if previous == params => k,
-                        _ => {
-                            let k = PairKernel3D::new(d, trial.model.dt, product.radius, input.on)?;
-                            last_bulk = Some((params, k));
-                            k
-                        }
-                    };
-                    crate::pair::Kernel::Bulk(kernel)
+                let product = rule.lookup(&trial, key).ok_or("unknown reaction sites")?;
+                let Some(rate) = product.rate(&trial, key) else {
+                    continue;
                 };
+                if rate.on == 0. {
+                    continue;
+                }
+                let k = trial.site_kernel(product, key, d, rate.on)?;
                 let previous = self.sites.history.get(&key);
                 // The bulk survival probability belongs to the old kernel.
                 // Evaluate its density ratio at the new relative mobility.
@@ -3537,16 +3507,13 @@ mod localization_tests {
             assert_eq!(s.surface_count(ab), i as usize + 1);
             s.validate_sites(rules).unwrap();
         }
-        let Visit::Reaction(_, input, d) = s.site_candidates(rules).unwrap()[0].pairs[0] else {
+        let Visit::Reaction(_, r, d) = s.site_candidates(rules).unwrap()[0].pairs[0] else {
             panic!()
         };
-        let r = input.distance;
         assert!((r - 1.05).abs() < 1e-7);
         assert_eq!(d, 1.);
         let p = &rules.products[0];
         let on = p.rate(&s, ab).unwrap().on;
-        assert_eq!(input.product, 0);
-        assert_eq!(input.on, on);
         assert!(s.site_kernel(p, ab, d * 2., on).is_err());
         assert!(p.planar.is_empty());
         let k = s.site_kernel(p, ab, d, on).unwrap();
