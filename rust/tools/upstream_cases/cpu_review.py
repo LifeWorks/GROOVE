@@ -9,6 +9,7 @@ import signal
 import statistics
 import subprocess
 import time
+from pathlib import Path
 from runner import RUN, CPP, CASES
 
 workloads = {
@@ -134,7 +135,54 @@ def replay():
     return expected
 
 
+class ReleaseCheck:
+    """Check both 1.4-profile Rust builds against archived release outputs."""
+
+    def __init__(self):
+        assert final and "REPLAY" not in os.environ
+        engines["release"] = [*engines.pop("old"), "--nerdss-1.4"]
+        print("Release", os.environ["RELEASE_REV"], "Candidate", os.environ["REVISION"])
+        reports = Path("rust/reports")
+        with (reports / "9adz/376277.input-hashes.tsv").open() as f:
+            hashes = {(r["group"], r["file"]): r["sha256"] for r in csv.DictReader(f, delimiter="\t")}
+        for tag, archived in [("cpp", "cpp"), ("release", "rust")]:
+            assert digest(engines[tag][0].read_bytes()) == hashes["engine", archived]
+        for case, (path, steps) in workloads.items():
+            actual = {name: digest(data) for name, data in inputs(path, steps).items()}
+            assert actual == {k: v for (group, k), v in hashes.items() if group == case}
+        with (reports / "9adz/376277.cpu.tsv").open() as f:
+            self.peer = {r["case"]: [r["counts_sha256"], r["final_sha256"]]
+                         for r in csv.DictReader(f, delimiter="\t") if r["engine"] == "cpp"}
+        self.expected = {case: {} for case in workloads}
+        with (reports / "9adr/376254.agreement.tsv").open() as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                self.expected[r["case"]][r["path"]] = r["matched_sha256"]
+        assert all(len(files) == 14 for files in self.expected.values())
+        self.rows = []
+
+    def verify(self, case, tag, block, wd, hashes):
+        if tag == "cpp":
+            assert hashes == self.peer[case], (case, tag, block)
+            return
+        data = wd / "DATA"
+        actual = {str(p.relative_to(data)): digest(p.read_bytes())
+                  for p in sorted(data.rglob("*")) if p.is_file()}
+        expected = self.expected[case]
+        assert actual == expected, (case, tag, block, sorted(
+            k for k in set(actual) | set(expected) if actual.get(k) != expected.get(k)))
+        self.rows.extend((case, tag, block, name, sha) for name, sha in actual.items())
+
+    def write(self):
+        assert len(self.rows) == 42 * 2 * 4
+        with (RUN / "agreement.tsv").open("w") as f:
+            rows = csv.writer(f, delimiter="\t", lineterminator="\n")
+            rows.writerow(["case", "engine", "block", "path", "sha256"])
+            rows.writerows(self.rows)
+        print("MATCH all 336 Rust output checks and all upstream count and coordinate digests")
+
+
 def main():
+    release = ReleaseCheck() if "RELEASE_REV" in os.environ else None
     expected = replay() if "REPLAY" in os.environ else {}
     with (RUN/"cpu.tsv").open("w") as f, (RUN/"input-hashes.tsv").open("w") as g, (RUN/"summary.tsv").open("w") as h:
         out=csv.writer(f,delimiter="\t",lineterminator="\n")
@@ -150,7 +198,7 @@ def main():
             for name,data in files.items():
                 check.writerow([case,name,digest(data)])
             # The centered facilitator is new in 0.2.0 (#603).
-            selected=list(engines)[:2 if case=="catalyst" else 3]
+            selected=list(engines)[:2 if case=="catalyst" and not release else 3]
             timings={tag:[] for tag in selected}
             if expected:
                 timings["prior"]=[]
@@ -166,6 +214,8 @@ def main():
                     cmd=[*engines[tag],"-f","model.inp","-s",seed]
                     wd,elapsed,user,system=timed(f"{case}_{tag}_{block}",cmd,files)
                     hashes,frames,last=validate(case,wd,steps,tag)
+                    if release:
+                        release.verify(case,tag,block,wd,hashes)
                     assert stamps.setdefault(tag,hashes)==hashes,(case,tag,block)
                     if expected:
                         assert hashes==expected[case,tag],(case,tag,hashes)
@@ -179,6 +229,8 @@ def main():
                 summary.writerow([case,tag,steps,len(times),min(times),typical,max(times),ratio])
                 print("RESULT",case,tag,typical,ratio)
             h.flush()
+    if release:
+        release.write()
     print("PASS representative CPU times and repeatability")
 
 if __name__=="__main__":

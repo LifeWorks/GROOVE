@@ -75,8 +75,13 @@ if [[ $case == cpu_review || $case == cpu_profile || $case == cpu_compare ]]; th
         old=375b942d89066283fe59853596978ea3d5f8d55f
         if [[ $case == cpu_compare ]]; then
             old=${BASE_REV:?}
-            [[ $old =~ ^[a-f0-9]{40}$ ]]
+        elif [[ -n ${RELEASE_REV:-} ]]; then
+            [[ $case == cpu_review && ${MEASURE:-0} == 1 ]]
+            old=$RELEASE_REV
+            git archive "$rev" rust/reports/9adr/376254.agreement.tsv \
+                rust/reports/9adz/376277.{cpu,input-hashes}.tsv |tar -xf - -C "$run/source"
         fi
+        [[ $old =~ ^[a-f0-9]{40}$ ]]
         git archive "$old" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/baseline"
     fi
     git archive "$upstream" sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D \
