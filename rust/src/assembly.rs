@@ -535,7 +535,9 @@ impl Simulation<'_> {
         let random_sites = supplied.is_empty()
             && (self.model.fixed_two_site_box()
                 || (self.model.reservoir().is_some() && self.model.surface_network()));
-        if self.model.serial_neighbors && (serial_rods || random_sites) {
+        if (self.model.optimized && self.model.spatial_bulk_assembly())
+            || (self.model.serial_neighbors && (serial_rods || random_sites))
+        {
             self.place_serial_sites(rule, supplied)?;
         }
         if self.model.multi_anchor() {

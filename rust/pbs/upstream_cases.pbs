@@ -71,9 +71,15 @@ if [[ $case == mapping ]]; then
     python3 -B -u rust/tools/upstream_cases/mapping.py
     exit 0
 fi
-if [[ $case == scope ]]; then
+if [[ $case == scope || $case == placement ]]; then
     cargo build "${build[@]}" --bin nerdss-rs
-    python3 -B -u rust/tools/upstream_cases/scope.py
+    python3 -B -u "rust/tools/upstream_cases/$case.py"
+    if [[ $case == placement ]]; then
+        cargo test "${build[@]}" --test assembly --test serial -- \
+            coordinate_input_and_output_conventions both_surviving_site_orders_restart \
+            comparison_neighborhood_is_explicit multisite_spectators
+        cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
+    fi
     exit 0
 fi
 if [[ $case == quadrature ]]; then

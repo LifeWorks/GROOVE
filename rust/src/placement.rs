@@ -75,9 +75,32 @@ impl Simulation<'_> {
                     .fold(0., f64::max)
             })
             .collect();
-        let range = |a: f64, b: f64| (a + b + 2.) as f32 as f64;
         let max = radii.iter().copied().fold(0., f64::max);
         let surface = self.sites.carrier.is_some().then_some(rule);
+        if self.model.optimized {
+            // The maximum only bounds the cell scan. A reaction excludes
+            // its own pair of sites in the declared source states.
+            return self.place_ordered(supplied, 2. * max + rule.radius, surface, |a, b, _| {
+                rule.products.iter().any(|p| {
+                    let overlaps = |a: &Particle, b: &Particle| {
+                        if [a.kind, b.kind] != p.kinds {
+                            return false;
+                        }
+                        let [i, j] = p.sites;
+                        if p.states[0].is_some_and(|s| a.states[i] != s)
+                            || p.states[1].is_some_and(|s| b.states[j] != s)
+                        {
+                            return false;
+                        }
+                        let x = std::array::from_fn(|k| a.center[k] + a.offsets[i][k]);
+                        let y = std::array::from_fn(|k| b.center[k] + b.offsets[j][k]);
+                        distance(x, y) < p.radius
+                    };
+                    overlaps(a, b) || overlaps(b, a)
+                })
+            });
+        }
+        let range = |a: f64, b: f64| (a + b + 2.) as f32 as f64;
         self.place_ordered(supplied, range(max, max), surface, |a, b, _| {
             if distance(a.center, b.center) >= range(radii[a.kind], radii[b.kind]) {
                 return false;
@@ -203,6 +226,26 @@ impl Simulation<'_> {
             fixed[i] = true;
         }
         let mut pending = Vec::new();
+        let neighbors = |cells: &Cells, center, pending: &mut Vec<usize>| {
+            let [x, y, z] = cell_index(center, width);
+            pending.clear();
+            for a in x - 1..=x + 1 {
+                for b in y - 1..=y + 1 {
+                    for c in z - 1..=z + 1 {
+                        if let Some(group) = cells.get(&[a, b, c]) {
+                            pending.extend(group.iter().copied());
+                        }
+                    }
+                }
+            }
+            pending.sort_unstable();
+        };
+        // After -c, the optimized pass moves only random particles that
+        // actually collided with file coordinates. A subsequent collision
+        // moves that same particle again, leaving its new neighbor alone.
+        let repair = self.model.optimized && !supplied.is_empty() && surface.is_none();
+        let mut replaced = Vec::new();
+        let mut queued = vec![false; if repair { self.population() } else { 0 }];
         for pass in 0..=50 {
             let mut changed = false;
             let translated = surface.is_some() && !supplied.is_empty();
@@ -217,7 +260,7 @@ impl Simulation<'_> {
                     }
                 }
             }
-            let mobile = (0..self.population()).filter(|&i| !translated && !fixed[i]);
+            let mobile = (0..self.population()).filter(|&i| !translated && !repair && !fixed[i]);
             for i in supplied.iter().copied().chain(mobile) {
                 if surface.is_some_and(|rule| self.carrier_contact(rule, i, false)) {
                     if pass == 50 {
@@ -229,20 +272,8 @@ impl Simulation<'_> {
                     )?);
                     changed = true;
                 }
-                let center = self.particles[i].center;
-                let [x, y, z] = cell_index(center, width);
-                pending.clear();
-                for a in x - 1..=x + 1 {
-                    for b in y - 1..=y + 1 {
-                        for c in z - 1..=z + 1 {
-                            if let Some(group) = cells.get(&[a, b, c]) {
-                                pending.extend(group.iter().copied());
-                            }
-                        }
-                    }
-                }
-                // C++ scans ordered (i,j) pairs in storage order.
-                pending.sort_unstable();
+                // Scan ordered pairs in storage order.
+                neighbors(&cells, self.particles[i].center, &mut pending);
                 for &j in &pending {
                     let p = &self.particles[j];
                     if i == j || !overlaps(&self.particles[i], p, fixed[i] && fixed[j]) {
@@ -258,8 +289,34 @@ impl Simulation<'_> {
                         return Err("failed to place non-overlapping points after 50 passes".into());
                     }
                     self.relocate(j, &mut cells, width)?;
+                    if repair && !queued[j] {
+                        replaced.push(j);
+                        queued[j] = true;
+                    }
                     changed = true;
                 }
+            }
+            if !replaced.is_empty() {
+                let mut retry = Vec::new();
+                for j in replaced {
+                    neighbors(&cells, self.particles[j].center, &mut pending);
+                    if pending
+                        .iter()
+                        .any(|&i| i != j && overlaps(&self.particles[i], &self.particles[j], false))
+                    {
+                        if pass == 50 {
+                            return Err(
+                                "failed to resolve relocated particles after 50 passes".into()
+                            );
+                        }
+                        self.relocate(j, &mut cells, width)?;
+                        retry.push(j);
+                        changed = true;
+                    } else {
+                        queued[j] = false;
+                    }
+                }
+                replaced = retry;
             }
             if !changed {
                 break;
