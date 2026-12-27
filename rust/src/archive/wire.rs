@@ -9,6 +9,7 @@ pub(super) struct Wire<'a> {
     input: Option<Peekable<Lines<'a>>>,
     pub text: String,
     pub line: usize,
+    pub internal: bool,
 }
 
 pub(super) fn word(s: &str) -> Result<&str> {
@@ -61,6 +62,7 @@ impl<'a> Wire<'a> {
             input: Some(text.lines().peekable()),
             text: String::new(),
             line: 0,
+            internal: false,
         }
     }
     pub fn output() -> Self {
@@ -68,6 +70,7 @@ impl<'a> Wire<'a> {
             input: None,
             text: String::new(),
             line: 0,
+            internal: false,
         }
     }
     pub fn reading(&self) -> bool {

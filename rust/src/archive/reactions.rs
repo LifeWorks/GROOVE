@@ -135,7 +135,7 @@ impl Wire<'_> {
                 w.list(l,"",None,|w,i|w.row(i,"imolTypeIndex sifaceName iabsIfaceIndex irelIfaceIndex crequiresState brequiresInteraction"))
             })
         })?;
-        if kind == Transmission {
+        if kind == Transmission && !self.internal {
             self.fields("bindRadius", v, "fbindRadius")?;
             self.endpoints(v)?;
         }

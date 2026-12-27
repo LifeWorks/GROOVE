@@ -7,7 +7,6 @@
 //! # Ok::<(), String>(())
 //! ```
 mod angles;
-#[cfg(test)]
 mod archive;
 mod assembly;
 mod binding;

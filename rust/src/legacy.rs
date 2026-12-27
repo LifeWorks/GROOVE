@@ -417,6 +417,8 @@ impl<'a> Simulation<'a> {
         stage: Option<usize>,
         mode: ImportMode<'_>,
     ) -> Result<Self> {
+        let archive = crate::archive::read(path)?;
+        archive.check(model)?;
         let mut writer = None;
         if let Some(n) = stage {
             if model
@@ -429,7 +431,7 @@ impl<'a> Simulation<'a> {
                 let id = *versions
                     .get(n)
                     .ok_or_else(|| format!("--cpp-stage must be in 0..={}", versions.len() - 1))?;
-                return Self::read_serial(model, &read(path)?, rng, Some(id), mode);
+                return Self::read_serial(model, &archive.text, rng, Some(id), mode);
             }
             if !model.editable_assembly() && model.implicit.is_none() {
                 return Err(
@@ -444,7 +446,7 @@ impl<'a> Simulation<'a> {
             }
             writer = chain.nth(last - n).map(|m| m.fingerprint);
         }
-        Self::read_serial(model, &read(path)?, rng, writer, mode)
+        Self::read_serial(model, &archive.text, rng, writer, mode)
     }
 
     // Rank zero needs the writer before it can choose the point model

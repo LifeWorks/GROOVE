@@ -584,7 +584,13 @@ pub fn run_with_workers(
                     .as_ref()
                     .or(cpp.as_ref())
                     .ok_or("missing point origin")?;
-                let text = crate::read(file.as_ref())?;
+                let text = if native_origin.is_some() {
+                    crate::read(file.as_ref())?
+                } else {
+                    let archive = crate::archive::read(file.as_ref())?;
+                    archive.check(&model)?;
+                    archive.text
+                };
                 let saved = if native_origin.is_some() {
                     Some(Simulation::native_writer(&text)?)
                 } else {

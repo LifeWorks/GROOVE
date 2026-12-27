@@ -61,6 +61,7 @@ impl SerialAdd {
 pub struct Model {
     pub(crate) n: u64,
     pub(crate) optimized: bool,
+    pub(crate) exchange: crate::archive::Format,
     // The original MPI main includes nItr. This changes only the run horizon.
     mpi_inclusive: bool,
     pub(crate) dt: f64,
@@ -1004,6 +1005,9 @@ impl Model {
             self.n = interval(&value)?;
         }
         model_declarations(&mut fields)?;
+        if let Some(flag) = fields.remove("legacyrestartformat") {
+            self.exchange = crate::archive::Format::selected(Some(&flag), self.optimized)?;
+        }
         let periods = Periods {
             optimized: self.optimized,
             n: self.n,
@@ -1431,23 +1435,28 @@ impl Model {
         additions: &[impl AsRef<Path>],
         options: &InputOptions,
     ) -> Result<Self> {
-        let content = read(path)?;
-        let mut archive = crate::legacy::model::reconstruct(&content)
+        let source = crate::archive::read(path)?;
+        let content = &source.text;
+        let optimized = options.optimized || source.optimized;
+        let mut archive = crate::legacy::model::reconstruct(content)
             .map_err(|e| format!("{}: {e}", path.display()))?;
+        source.declarations(&mut archive.input);
         let mut doc = Document::parse(&archive.input)?;
-        doc.expand_free_changes(options.optimized)?;
+        doc.expand_free_changes(optimized)?;
         let rows = doc.reactions.clone();
-        let mut model =
-            Self::compile_with_templates(archive.input, doc, options.optimized, |name| {
-                let raw = archive
-                    .templates
-                    .remove(name)
-                    .ok_or_else(|| format!("missing archived template {name}"))?;
-                Ok((format!("{} template {name}", path.display()), raw))
-            })?;
+        let mut model = Self::compile_with_templates(archive.input, doc, optimized, |name| {
+            let raw = archive
+                .templates
+                .remove(name)
+                .ok_or_else(|| format!("missing archived template {name}"))?;
+            Ok((format!("{} template {name}", path.display()), raw))
+        })?;
+        if source.format != crate::archive::Format::Historical {
+            model.exchange = source.format;
+        }
         model.archive_step = Some(archive.step);
         model.archive_text = Some(checksum(content.as_bytes()));
-        model.archive_anchors = crate::legacy::archived_anchors(&model, &content, archive.step)?;
+        model.archive_anchors = crate::legacy::archived_anchors(&model, content, archive.step)?;
         model.apply_additions(rows, additions, options)
     }
 
@@ -1461,7 +1470,7 @@ impl Model {
         for file in additions {
             let raw = read(file.as_ref())?;
             let mut extra = Document::parse_add(&raw)?;
-            extra.expand_free_changes(options.optimized)?;
+            extra.expand_free_changes(model.optimized)?;
             extra.resolve(file.as_ref(), &options.templates)?;
             // A new binding condition can inherit the resident product's
             // geometry. An exact expression still selects the rate editor.
@@ -2093,6 +2102,7 @@ impl Model {
             radius: base.radius,
             compartment: None,
             optimized: base.optimized,
+            exchange: base.exchange,
             time_write: base.time_write,
             traj_write: base.traj_write,
             restart_write: base.restart_write,
@@ -2173,6 +2183,10 @@ impl Model {
             return Err("invalid timeStep or duration".into());
         }
         model_declarations(&mut p)?;
+        let exchange = crate::archive::Format::selected(
+            p.remove("legacyrestartformat").as_deref(),
+            optimized,
+        )?;
         let periods = Periods { optimized, n };
         let time_write = periods.parse(p.remove("timewrite").as_deref().unwrap_or("10"), false)?;
         let traj_write = periods.parse(p.remove("trajwrite").as_deref().unwrap_or("10"), false)?;
@@ -2608,6 +2622,7 @@ impl Model {
         Ok(Self {
             n,
             optimized,
+            exchange,
             mpi_inclusive: false,
             dt,
             time_write,

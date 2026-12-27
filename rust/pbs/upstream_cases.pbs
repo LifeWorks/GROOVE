@@ -56,9 +56,11 @@ fi
 cd "$run/source"
 cargo fmt --all --check
 build=(--locked --offline)
-if [[ $case == mapping ]]; then
+if [[ $case == mapping || $case == imports || $case == exchange ]]; then
     export GROOVE_ARCHIVES="$PBS_O_WORKDIR/target/pbs/${ARCHIVES:?}.bcm11"
     (cd "$GROOVE_ARCHIVES" && sha256sum --strict --check --quiet archives.sha256)
+fi
+if [[ $case == mapping ]]; then
     cargo test "${build[@]}" --lib -- --include-ignored --nocapture archive::
     python3 -B -u rust/tools/upstream_cases/mapping.py
     exit 0
@@ -83,6 +85,9 @@ case "$case" in
         cargo test "${build[@]}" --test gui_pairs --test rate_restart --test space -- \
             free_switch_across_capture_radii reverted_switch_drops_trials contact_changes \
             crowded_contact_origins ordered_rate_restarts axial_rate_change
+        ;;
+    imports)
+        cargo test "${build[@]}" --lib -- archive::
         ;;
     groups)
         cargo test "${build[@]}" --lib -- bonded_packets

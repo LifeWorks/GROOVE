@@ -18,7 +18,8 @@ impl Wire<'_> {
         self.literal("#Observables")?;
         self.list(root, "observables", None, |w, o| w.row(o, "sname ivalue"))?;
         self.counters(self.field(root, "counterArrays")?)?;
-        if implicit && (!self.reading() || self.peek() == Some("#ImplicitLipid")) {
+        if !self.internal && implicit && (!self.reading() || self.peek() == Some("#ImplicitLipid"))
+        {
             self.literal("#ImplicitLipid")?;
             let pool = self.field(root, "implicitLipid")?;
             self.vector(
@@ -76,7 +77,7 @@ impl Wire<'_> {
             geom,
             "bimplicitLipid bTwoD bisBox bisSphere fsphereR bhasCompartment fcompartmentR",
         )?;
-        if geom.get("hasCompartment")?.flag()? {
+        if !self.internal && geom.get("hasCompartment")?.flag()? {
             for key in ["compartmentSiteD", "compartmentSiteRho"] {
                 self.fields(key, p, &format!("fmembrane/{key}"))?;
             }
@@ -103,10 +104,11 @@ impl Wire<'_> {
             self.fields(key, p, spec)?;
         }
         self.ints(p, "lastUpdateTransition")?;
-        if !self.reading()
-            || self
-                .peek()
-                .is_some_and(|s| s.starts_with("#NumericalSettings"))
+        if !self.internal
+            && (!self.reading()
+                || self
+                    .peek()
+                    .is_some_and(|s| s.starts_with("#NumericalSettings")))
         {
             self.literal("#NumericalSettings version = 3")?;
             let settings = self.field(p, "numerics")?;
@@ -203,7 +205,7 @@ impl Wire<'_> {
         let n = mols.get("count")?.count()?;
         self.list(mols,"list",Some(n),|w,p|{
             w.row(p,"iindex bisEmpty imyComIndex imolTypeIndex imySubVolIndex")?;
-            if compartment {
+            if compartment && !w.internal {
                 w.row(p,"fmass bisLipid bisImplicitLipid ilinksToSurface bisPromoter bisEmpty benforceCompartmentBC")?;
             } else {
                 w.row(p,"fmass bisLipid bisImplicitLipid ilinksToSurface bisPromoter bisEmpty")?;

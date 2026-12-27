@@ -1,5 +1,7 @@
 //! Named and positional NERDSS restart exchange.
+mod bridge;
 mod json;
+pub(crate) use bridge::{read, Format};
 mod reactions;
 mod records;
 mod wire;
@@ -8,15 +10,17 @@ use crate::Result;
 use json::J;
 use wire::Wire;
 
-fn decode(text: &str) -> Result<J> {
+fn decode(text: &str, internal: bool) -> Result<J> {
     let mut wire = Wire::input(text);
+    wire.internal = internal;
     let mut root = J::object();
     wire.records(&mut root)
         .map_err(|e| format!("archive line {}: {e}", wire.line))?;
     Ok(root)
 }
-fn encode(root: &mut J) -> Result<String> {
+fn encode(root: &mut J, internal: bool) -> Result<String> {
     let mut wire = Wire::output();
+    wire.internal = internal;
     wire.records(root)
         .map_err(|e| format!("archive row {}: {e}", wire.line + 1))?;
     Ok(wire.text)
@@ -46,12 +50,12 @@ mod tests {
                 let json = source.join(format!("cases/{name}/DATA/restart.json"));
                 let dat = source.join(format!("cases/{name}_norm/reference.dat"));
                 let mut original = J::parse(&crate::read(&json)?)?;
-                let text = encode(&mut original)?;
-                let round = decode(&text)?;
+                let text = encode(&mut original, false)?;
+                let round = decode(&text, false)?;
                 fs::write(target.join(format!("{name}.dat")), text).map_err(|e| e.to_string())?;
                 fs::write(target.join(format!("{name}.json")), round.to_string())
                     .map_err(|e| e.to_string())?;
-                let imported = decode(&crate::read(&dat)?)?;
+                let imported = decode(&crate::read(&dat)?, false)?;
                 fs::write(
                     target.join(format!("{name}-dat.json")),
                     imported.to_string(),
