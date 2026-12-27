@@ -580,6 +580,78 @@ pub(crate) struct Archive {
     pub templates: BTreeMap<String, String>,
 }
 
+// A serial template stores the total number of lipids. The header
+// supplies the current state populations. For one reversible catalytic
+// reaction its net observable recovers the starting populations exactly.
+// Without an observable, the current pool is a sufficient new origin.
+fn starting_lipids(
+    t: &Template<'_>,
+    mut rows: Rows<'_>,
+    params: &Rows<'_>,
+    text: &str,
+) -> Result<Option<String>> {
+    let Some(labels) = t.raw.lines().find_map(|s| s.strip_prefix("state=")) else {
+        return Ok(None);
+    };
+    let [_, f, _, _, _, _] = rows.fields()?;
+    if f != "1" {
+        return Ok(None);
+    }
+    let rule = forward(&mut rows, 0)?;
+    if rule.class != 2 || rule.reverse.is_none() {
+        return Ok(None);
+    }
+    let mut names = labels.split('~');
+    let site = names.next().ok_or("missing implicit site")?;
+    let mut counts = params
+        .parameter("implicitLipidStates")
+        .ok_or("missing implicit lipid counts")?
+        .split_whitespace()
+        .map(index)
+        .map(|v| v.map(|n| n as i128))
+        .collect::<Result<Vec<_>>>()?;
+    let states = names.collect::<Vec<_>>();
+    if counts.len() != states.len() {
+        return Err("inconsistent implicit lipid states".into());
+    }
+    if let Some(name) = rule.observed {
+        let mut labels = Rows(
+            text.split_once("#Observables\n")
+                .ok_or("missing lipid observable")?
+                .1
+                .lines(),
+        );
+        labels.expect("1")?;
+        let [label, raw] = labels.fields()?;
+        if label != name {
+            return Err("wrong lipid observable".into());
+        }
+        let extent = raw.parse::<i64>().map_err(|_| "invalid lipid observable")? as i128;
+        for (group, delta) in rule.sides.iter().zip([extent, -extent]) {
+            let leg = group
+                .iter()
+                .flatten()
+                .find(|leg| leg.kind == 0 && leg.site == site)
+                .ok_or("missing implicit lipid endpoint")?;
+            let i = states
+                .iter()
+                .position(|&s| s == leg.state)
+                .ok_or("missing implicit lipid state")?;
+            counts[i] += delta;
+        }
+    }
+    if counts.iter().any(|&n| n < 0) || counts.iter().sum::<i128>() != index(t.copies)? as i128 {
+        return Err("inconsistent initial lipid populations".into());
+    }
+    let groups = counts
+        .into_iter()
+        .zip(states)
+        .filter(|(n, _)| *n > 0)
+        .map(|(n, s)| format!("{n}({site}~{s})"))
+        .collect::<Vec<_>>();
+    Ok((!groups.is_empty()).then(|| groups.join(",")))
+}
+
 pub(crate) fn reconstruct(text: &str) -> Result<Archive> {
     let mut sections = text.split('#');
     if sections.next() != Some("") {
@@ -634,7 +706,13 @@ pub(crate) fn reconstruct(text: &str) -> Result<Archive> {
     };
     let kinds = index(field("numMolTypes")?)?;
     let types = templates(section("MolTemplates")?, kinds)?;
-    let (rules, contacts) = declarations(section("Reactions")?, &types, tx)?;
+    let reactions = section("Reactions")?;
+    let initial = if let Some(lipid) = types.first().filter(|t| t.surface) {
+        starting_lipids(lipid, Rows(reactions.0.clone()), &params, text)?
+    } else {
+        None
+    };
+    let (rules, contacts) = declarations(reactions, &types, tx)?;
     section("All Molecules and coordinates")?;
     let mut text = String::from("start parameters\n");
     for (saved, key) in [
@@ -696,7 +774,12 @@ pub(crate) fn reconstruct(text: &str) -> Result<Archive> {
     text.push_str("end boundaries\nstart molecules\n");
     let mut files = BTreeMap::new();
     for t in types {
-        writeln!(text, "{}:{}", t.name, t.copies).unwrap();
+        let counts = if t.surface {
+            initial.as_deref().unwrap_or(t.copies)
+        } else {
+            t.copies
+        };
+        writeln!(text, "{}:{}", t.name, counts).unwrap();
         files.insert(t.name.to_owned(), t.raw);
     }
     text.push_str("end molecules\nstart reactions\n");
