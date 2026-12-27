@@ -845,6 +845,19 @@ impl Simulation<'_> {
             .fold(0., f64::max)
     }
 
+    // Use the same metric both when listing a closure and when committing
+    // it. The optimized spherical surface measures the mean-radius arc.
+    fn loop_distance(&self, [a, b]: Key, planar: bool) -> f64 {
+        let [x, y] = [a, b].map(|e| self.position(e));
+        if planar && self.model.sphere_radius().is_none() {
+            (x[0] - y[0]).hypot(x[1] - y[1])
+        } else if planar && self.model.optimized {
+            crate::sphere::encounter_arc(x, y)
+        } else {
+            distance(x, y)
+        }
+    }
+
     #[cfg(test)]
     fn site_candidates(&self, rule: &Assembly) -> Result<Vec<Candidates>> {
         self.find_candidates(rule, Self::assembly_contacts)
@@ -994,10 +1007,12 @@ impl Simulation<'_> {
             } else {
                 rule.radius + 3. * (6. * d * dt).sqrt()
             };
-            let r = if planar && self.model.sphere_radius().is_none() {
+            let r = if same {
+                self.loop_distance([c.a, c.b], planar)
+            } else if planar && self.model.sphere_radius().is_none() {
                 let [x, y] = [c.a, c.b].map(|e| self.position(e));
                 (x[0] - y[0]).hypot(x[1] - y[1])
-            } else if planar && self.model.serial_neighbors && !same {
+            } else if planar && self.model.serial_neighbors {
                 crate::sphere::encounter_arc(self.position(c.a), self.position(c.b))
             } else {
                 c.distance
@@ -1111,6 +1126,12 @@ impl Simulation<'_> {
                 for k in left {
                     frozen[k] = true;
                 }
+                return Ok(());
+            }
+            // A different visit can join these groups after the search.
+            // Diffusive reach alone cannot justify a bond made in place.
+            let r = self.loop_distance([a, b], self.anchors(&left) > 0);
+            if !r.is_finite() || r >= product.loop_cutoff {
                 return Ok(());
             }
             self.complexes = Complexes::build(
