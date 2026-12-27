@@ -39,13 +39,20 @@ def check(sphere,change):
             width=200*math.sqrt(math.pi)
             files["parms.inp"]=files["parms.inp"].replace(
                 "[200,200,200]",f"[{width},{width},200]")
+            # Retain the whole 10-step trajectory, which has no planar
+            # events. Continue this same stream long enough to test an
+            # actual capture and choose the first event for replay.
+            files["parms.inp"]=files["parms.inp"].replace("nItr = 11","nItr = 1001").replace(
+                "checkPoint = 1","checkPoint = 1000").replace("restartWrite = 10","restartWrite = 1000")
         full=invoke(tag,RUST,*mode,*args,"--export-cpp",inputs=files)/"DATA"
         rows=table(full)
         values=[list(map(int,row[1:])) for row in rows[1:]]
-        print("COUNTS",tag,rows[0],values)
-        assert len(values)==11
+        print("COUNTS",tag,rows[0],len(values),values[0],values[-1],"range",min(values),max(values))
+        assert len(values)==(11 if sphere else 1001)
+        if not sphere:
+            assert all(v==values[0] for v in values[:11])
         body=centers(full)
-        assert len(body)==22
+        assert len(body)==2*len(values)
         for com,site in zip(body[::2],body[1::2]):
             assert abs(math.dist(com,site)-.5)<3e-6
             if sphere:
