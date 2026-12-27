@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+376256	installation	maggard	rust/pbs/release_check.pbs	REVISION=ecbd357ad6b61b1ac404e331ff8ba61d06447f10
+376258	serial_package	maggard	rust/pbs/package.pbs	REVISION=ecbd357ad6b61b1ac404e331ff8ba61d06447f10,INCLUDE_MPI=0
+376259	mpi_package	maggard	rust/pbs/package.pbs	REVISION=ecbd357ad6b61b1ac404e331ff8ba61d06447f10,INCLUDE_MPI=1
+376260	parallel_source	maggard	rust/pbs/thread_package.pbs	REVISION=ecbd357ad6b61b1ac404e331ff8ba61d06447f10
+376261	rsmpi	capybara	rust/pbs/rsmpi_build.pbs	REVISION=ecbd357ad6b61b1ac404e331ff8ba61d06447f10,BACKEND=ompi

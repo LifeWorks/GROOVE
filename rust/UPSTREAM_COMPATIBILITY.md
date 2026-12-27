@@ -222,3 +222,7 @@ The upstream peer can repeat a scheduled last count row at shutdown. The benchma
 ## Measured CPU changes
 
 A single-layer search keeps full 3D distances. The dimer graph keeps the original release order. A change in radius or diffusion length forces recomputation of the old scaled gap. Targeted comparisons retained every native file. See [evidence](reports/9adr/README.md).
+
+## Candidate corrections
+
+In the optimized profile a symmetric inactive center rule retains the original defaults. Periodic external checkpoints and the matching random streams follow the selected JSON or positional format. See [evidence](reports/9adv/README.md).

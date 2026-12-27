@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9adv
+
+[Candidate corrections](reports/9adv/README.md) resolved both failures from 376255. 376263 passed 33 imports and 36 focused tests. 376264 passed both export formats on both schedules. Freeze eccdb633 for replacement checks.
+
 ## 0.2.0 · 9adr
 
 [Measured CPU changes](reports/9adr/README.md) passed 108 targeted tests and all 42 file comparisons on 376254. Median elapsed times fell 24.81% on the planar model and 5.91% on the catalyst. The 43 source groups now have dispositions. Freeze the 0.2.0 build and verify the scoped candidate.

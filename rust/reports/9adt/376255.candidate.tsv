@@ -1,0 +1,14 @@
+check	exit	seconds
+inputs	0	4.387
+outputs	0	4.075
+imports	1	2.883
+exchange	0	3.874
+lipid_exchange	0	0.269
+rank_tables	0	9.641
+groups	0	4.456
+gathered	0	1.930
+workers	0	2.211
+chemistry	1	30.481
+spherical	0	38.311
+creation	0	42.878
+facilitated	0	121.950

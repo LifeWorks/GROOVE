@@ -1,0 +1,540 @@
+n049
+GROOVE ecbd357ad6b61b1ac404e331ff8ba61d06447f10 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case candidate
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 26.62s
+   Compiling nerdss-rs-mpi v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.74s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.38s
+   Compiling nerdss-rs-rayon v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 0.38s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cargo/release/build/nerdss-rs-rayon/8428ea430fd8b3c1/out/nerdss_rs_rayon-8428ea430fd8b3c1)
+
+running 2 tests
+test tests::invalid_pool_sizes_fail_without_starting_workers ... ok
+test tests::scoped_writes_finish_before_return ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs-hybrid v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 1.92s
+c267519cb4cb373ee456c5427bc2ddeaa8d67c1c516eb34e4e0074eed69c17d2  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cargo/release/nerdss-data
+68131b6c53ec9dbcdf84548d523b5100c7a75fcfa81ed4133f8fa50fe098ca8d  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cargo/release/nerdss-rs
+89fac6cad26adbbdac2c0b0b61b539de899e644fcc4266eb6192f2a09d3624a3  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cargo/release/nerdss-rs-mpi
+ad972c1c3cedc36d8f828015489034aad5ca5f0a422846ba0aebbea68119dcf1  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cargo/release/nerdss-rs-rayon
+f36403735be2396feea2ff425fe54958a7b14a47c832644b04950748163c908d  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cargo/release/nerdss-rs-hybrid
+BEGIN inputs
+PASS rust_ambiguous exit 1
+PASS rust_missing exit 1
+PASS rust_short exit 1
+PASS rust_fraction exit 1
+PASS cpp_ambiguous exit 1
+PASS cpp_missing exit 1
+PASS cpp_short exit 1
+PASS cpp_fraction exit 1
+PASS rust0 exit 0
+PASS rust1 exit 0
+PASS rust2 exit 0
+PASS rust3 exit 0
+MATCH rust initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH rust trajectory.xyz 4 dcd74f2e15340411032f5b9c0079a15e4ef50f52fbaba3fe51523da2680fd692
+MATCH rust copy_numbers_time.dat 4 3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59
+PASS rust_mpi0 exit 0
+PASS rust_mpi1 exit 0
+PASS rust_mpi2 exit 0
+PASS rust_mpi3 exit 0
+MATCH rust_mpi initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH rust_mpi trajectory.xyz 4 dcd74f2e15340411032f5b9c0079a15e4ef50f52fbaba3fe51523da2680fd692
+MATCH rust_mpi copy_numbers_time.dat 4 3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59
+PASS cpp0 exit 0
+PASS cpp1 exit 0
+PASS cpp2 exit 0
+PASS cpp3 exit 0
+MATCH cpp initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH cpp trajectory.xyz 4 b6be7fbd57d38fc11f5cf080da8e9b20aa5b819762cc58d18867cb89b2f18761
+MATCH cpp copy_numbers_time.dat 4 6ffa7a68ed2ba824272638e7a83c7dd1035809c96fb9d621d37591a4da58578d
+PASS cpp_mpi0 exit 0
+PASS cpp_mpi1 exit 0
+PASS cpp_mpi2 exit 0
+PASS cpp_mpi3 exit 0
+MATCH cpp_mpi initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH cpp_mpi trajectory_0.xyz 4 2ec7a1519e543b202b748126dcb1ad0ff0ad3ffaa22d98a749f00a5b2edf67e8
+MATCH cpp_mpi copy_numbers_time_0.dat 4 fba6047a95af4d02e07f76e5a6ebbe716cbdedc893dfb223fc3602b6f0228245
+MATCH cpp_mpi trajectory_1.xyz 4 2ec7a1519e543b202b748126dcb1ad0ff0ad3ffaa22d98a749f00a5b2edf67e8
+MATCH cpp_mpi copy_numbers_time_1.dat 4 0f147c7efa64977aa0077438d91a66e5ce538e7fc621b7255f47fb6843bcc6a2
+MATCH initial positions across engines and formats 16 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH serial/mpi restart.rsdat 6 c88a55aad5460acdf54e9804a4de42bcf356ee5d09fa9c5079bbb67512e7ebea
+MATCH serial/mpi trajectory.xyz 8 dcd74f2e15340411032f5b9c0079a15e4ef50f52fbaba3fe51523da2680fd692
+MATCH serial/mpi histogram_complexes_time.dat 8 ea6d9878de777a87b6cf12c792a7ca2e69cabaa67774eca6b5f6069288fc15cd
+PASS prefix0 exit 0
+PASS suffix0 exit 0
+MATCH continuation fixed.pdb 3 c88a55aad5460acdf54e9804a4de42bcf356ee5d09fa9c5079bbb67512e7ebea
+PASS prefix1 exit 0
+PASS suffix1 exit 0
+MATCH continuation count.XyZ 3 ace349d4432031ca98740c3b907ecf35d2206cb3f5e7c5324da40679fffe35ce
+PASS prefix2 exit 0
+PASS suffix2 exit 0
+MATCH continuation table.csv 3 c88a55aad5460acdf54e9804a4de42bcf356ee5d09fa9c5079bbb67512e7ebea
+PASS prefix3 exit 0
+PASS suffix3 exit 0
+MATCH continuation sniff 3 c88a55aad5460acdf54e9804a4de42bcf356ee5d09fa9c5079bbb67512e7ebea
+PASS partial0 exit 0
+PASS partial1 exit 0
+MATCH partial coordinates preserve seeded placement 2 6f0af2ebcdf0d1f71e56d95f4163d49b3831a6b2829efd4368ed2245e026e5e3
+PASS input comparisons
+END inputs exit 0
+BEGIN outputs
+PASS rust_off exit 0
+OUTPUT rust off {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": [], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 10], "restart*": ["restart.rsdat"], "transition_matrix_time.dat": [0]}
+PASS rust_on exit 0
+OUTPUT rust on {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": ["10.json", "4.json", "8.json"], "PDB/*": ["0.pdb", "10.pdb", "3.pdb", "6.pdb", "9.pdb"], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 3, 6, 9, 10], "restart*": ["restart.rsdat"], "trajectory.xyz": [0, 4, 8, 10], "transition_matrix_time.dat": [0, 3, 6, 9, 10]}
+PASS workers_off exit 0
+OUTPUT workers off {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": [], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 10], "restart*": ["restart.rsdat"], "transition_matrix_time.dat": [0]}
+PASS workers_on exit 0
+OUTPUT workers on {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": ["10.json", "4.json", "8.json"], "PDB/*": ["0.pdb", "0_0.cif", "0_10.cif", "0_3.cif", "0_6.cif", "0_9.cif", "10.pdb", "1_0.cif", "1_10.cif", "1_3.cif", "1_6.cif", "1_9.cif", "3.pdb", "6.pdb", "9.pdb"], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 3, 6, 9, 10], "restart*": ["restart.rsdat"], "trajectory.xyz": [0, 4, 8, 10], "transition_matrix_time.dat": [0, 3, 6, 9, 10]}
+PASS cpp_off exit 0
+OUTPUT cpp off {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": [], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 10], "restart*": ["restart.json"], "transition_matrix_time.dat": [0]}
+PASS cpp_on exit 0
+OUTPUT cpp on {"../PDB/*": ["0.pdb", "10.pdb", "3.pdb", "6.pdb", "9.pdb"], "../RESTARTS/*": ["restart6.json"], "COMPLEXES/*": ["10.json", "4.json", "8.json"], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 3, 6, 9, 10], "restart*": ["restart.json"], "trajectory.xyz": [0, 4, 8, 10], "transition_matrix_time.dat": [0, 3, 6, 9, 10]}
+PASS upmpi_off exit 0
+OUTPUT upmpi off {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": [], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time_0.dat": [0, 10], "copy_numbers_time_1.dat": [0, 10], "restart*": ["restart.json"], "transition_matrix_time_0.dat": [0], "transition_matrix_time_1.dat": [0]}
+PASS upmpi_on exit 0
+OUTPUT upmpi on {"../PDB/*": ["0_0.cif", "0_3.cif", "0_6.cif", "0_9.cif", "1_0.cif", "1_3.cif", "1_6.cif", "1_9.cif"], "../RESTARTS/*": ["restart6.json"], "COMPLEXES/*": ["10.json", "4.json", "8.json"], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time_0.dat": [0, 3, 6, 9, 10], "copy_numbers_time_1.dat": [0, 3, 6, 9, 10], "restart*": ["restart.json"], "trajectory_0.xyz": [0], "trajectory_1.xyz": [0], "transition_matrix_time_0.dat": [0, 3, 6, 9, 10], "transition_matrix_time_1.dat": [0, 3, 6, 9, 10]}
+MATCH off native 2 9572d7bd7abf16c5645a34aa0ddcca85e2268fd888e236d67fa1dde63d9301e6
+MATCH on native 2 14033b72cd4bf3fd4ed18e8337c4f4af54ef5a6d21054569da45af94de1c6667
+PASS domains_off exit 0
+DOMAIN ['DATA', 'events-0.tsv', 'events-1.tsv', 'restart-10', 'traffic-0.tsv', 'traffic-1.tsv', 'transition_matrix_time.dat']
+PASS full exit 0
+PASS workers exit 0
+PASS prefix exit 0
+PASS suffix exit 0
+MATCH state continuation 3 a49ec313e99e72867725fd825bd3ba6f429006170f1c36ed4a9db243305927e7
+MATCH state histograms 2 0ab48470ef4460e6f487f20ff9e314b2a0b63c3bbcf9423dbeaac0d963e8146e
+MATCH populated state frames 25 initial [((('A(x~H)', '1'),), 2), ((('A(x~L)', '1'),), 2), ((('B', '1'),), 4)]
+PASS plain exit 0
+PASS scheduled exit 0
+MATCH schedule enabled 18 frames
+PASS domains exit 0
+MATCH independent domains 25 frames conserve eight particles
+OFFICIAL_LOAD 0 native input valid, last iteration 19999
+ Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+
+PASS official_cpp exit 0
+REFERENCE multi-site first [((('A(ser~U,tag~U)', '1'),), 200), ((('B(thr~U)', '1'),), 200)]
+PASS official_rust exit 0
+MATCH official initial multi-site census
+PASS cycle_cpp exit 0
+cpp A(ser~P) {0: 0, 1: 200, 2: 0, 3: 200, 4: 0}
+cpp B(thr~P) {0: 0, 1: 200, 2: 0, 3: 200, 4: 0}
+PASS cycle_rust exit 0
+rust A(ser~P) {0: 0, 1: 200, 2: 0, 3: 200, 4: 0}
+rust B(thr~P) {0: 0, 1: 200, 2: 0, 3: 200, 4: 0}
+PASS cycle_first exit 0
+PASS cycle_last exit 0
+MATCH multi-site reverse continuation 2 8a95519e90bdb61b22028c2cfc202d3888885f1dcb3d84b75526099343b1fbcb
+PASS output checks
+END outputs exit 0
+BEGIN imports
+PASS rev_3D_direct exit 0
+PASS rev_3D_dat exit 0
+PASS rev_3D_model exit 0
+PASS michaelis_menten_direct exit 0
+PASS michaelis_menten_dat exit 0
+PASS michaelis_menten_model exit 0
+PASS create_destroy_direct exit 0
+PASS create_destroy_dat exit 0
+PASS create_destroy_model exit 0
+PASS compartment_direct exit 0
+PASS compartment_dat exit 0
+FAILED compartment_model nerdss-rs: reaction line 105: missing norm1 ('compartment_model', 1, 'nerdss-rs: reaction line 105: missing norm1\n')
+PASS implicit_lipid_direct exit 0
+PASS implicit_lipid_dat exit 0
+PASS implicit_lipid_model exit 0
+PASS two_site_direct exit 0
+PASS two_site_dat exit 0
+PASS two_site_model exit 0
+PASS two_site_model_forward exit 0
+PASS two_site_model_split exit 0
+MATCH two_site_model next step 2 78a4ecca71aadaac294066f3fd59d5f770df0caac10069da6154b604c3cad2b9
+PASS sphere_direct exit 0
+PASS sphere_dat exit 0
+PASS sphere_model exit 0
+PASS unimol_state_change_direct exit 0
+PASS unimol_state_change_dat exit 0
+PASS unimol_state_change_model exit 0
+PASS unimol_state_change_model_forward exit 0
+PASS unimol_state_change_model_split exit 0
+MATCH unimol_state_change_model next step 2 7c1ec3b44091e689a2bb46ac1d4b04800df14bcfafd6969619581b8f351fb4c1
+PASS secretion_kd10_direct exit 0
+PASS secretion_kd10_dat exit 0
+PASS secretion_kd10_model exit 0
+PASS secretion_kd10_model_forward exit 0
+PASS secretion_kd10_model_split exit 0
+MATCH secretion_kd10_model next step 2 2c53b4b6fd0644be8b380d45cc5067b25ec53e45bc4e8812326bad8ccb4659d0
+PASS puckered_clathrin_direct exit 0
+PASS puckered_clathrin_dat exit 0
+PASS puckered_clathrin_model exit 0
+PASS pucadyil_direct exit 0
+PASS pucadyil_dat exit 0
+PASS pucadyil_model exit 0
+SIDE HEIGHTS 115 shifts [0.0, 1.8194300539351688e-05, 0.00013383632319139246, -0.00013383632319139246, -1.8194300539351688e-05] max error 5.823358830737979e-13
+PASS bad_side_tip exit 1
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/tools/upstream_cases/candidate.py", line 88, in <module>
+    launch(sys.argv[1])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/tools/upstream_cases/candidate.py", line 65, in launch
+    runpy.run_path(str(Path(__file__).with_name(label+".py")),run_name="__main__")
+  File "/usr/lib64/python3.9/runpy.py", line 288, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/usr/lib64/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/usr/lib64/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/tools/upstream_cases/imports.py", line 71, in <module>
+    assert len(results)==33 and all(row[-1]=="ok" for row in results)
+AssertionError
+END imports exit 1
+BEGIN exchange
+PASS json exit 0
+PASS json_convert exit 0
+PASS json_peer exit 0
+PASS json_end exit 0
+PASS json_again exit 0
+MATCH json final streams 2 431ddca91c552dcc7f04b6f9a9cf16961bc8746405707157aa7eac555a9088e2
+PASS original exit 0
+PASS original_read exit 0
+PASS original_model exit 0
+MATCH original split streams 2 8561354549bed89bbffabcca2756391b76de33de83f6ed9f8c5d0d0efda627ec
+PASS positional exit 0
+PASS positional_convert exit 0
+PASS positional_peer exit 0
+PASS positional_end exit 0
+PASS positional_again exit 0
+MATCH positional final streams 2 431ddca91c552dcc7f04b6f9a9cf16961bc8746405707157aa7eac555a9088e2
+PASS forced exit 0
+PASS forced_convert exit 0
+PASS forced_peer exit 0
+PASS forced_end exit 0
+PASS forced_again exit 0
+MATCH forced final streams 2 9b738c488c2fe0a7eb4fc0ed7c940fa844bed757f3c5442f7481d17453fe6117
+PASS historical exit 0
+PASS historical_again exit 0
+MATCH historical final streams 2 9b738c488c2fe0a7eb4fc0ed7c940fa844bed757f3c5442f7481d17453fe6117
+PASS populated exit 0
+PASS populated_peer exit 0
+PASS populated_again exit 0
+PASS rev_3D_write exit 0
+PASS rev_3D_convert exit 0
+PARAMETERS AND COUNTERS rev_3D 16.696938456699066
+PASS rev_3D_back exit 0
+RELOADED rev_3D 1999 2000
+PASS michaelis_menten_write exit 0
+PASS michaelis_menten_convert exit 0
+PARAMETERS AND COUNTERS michaelis_menten 33.863353450309965
+PASS michaelis_menten_back exit 0
+RELOADED michaelis_menten 19999 117
+PASS create_destroy_write exit 0
+PASS create_destroy_convert exit 0
+LIVE HEADER 2432 1 6192
+PARAMETERS AND COUNTERS create_destroy 40.0
+PASS create_destroy_back exit 0
+RELOADED create_destroy 999 2432
+PASS compartment_write exit 0
+PASS compartment_convert exit 0
+PARAMETERS AND COUNTERS compartment 28.35062167285644
+PASS compartment_back exit 0
+RELOADED compartment 1999 100
+PASS implicit_lipid_write exit 0
+PASS implicit_lipid_convert exit 0
+PARAMETERS AND COUNTERS implicit_lipid 12.796306597212155
+PASS implicit_lipid_back exit 0
+RELOADED implicit_lipid 1999 201
+PASS two_site_write exit 0
+PASS two_site_convert exit 0
+PARAMETERS AND COUNTERS two_site 9.932032607662448
+COUNTERS two_site 224 0
+PASS fresh_arms exit 0
+FRESH ARMS 29 12
+PASS two_site_back exit 0
+RELOADED two_site 1999 201
+PASS sphere_write exit 0
+PASS sphere_convert exit 0
+PARAMETERS AND COUNTERS sphere 9.770429251254134
+PASS sphere_back exit 0
+RELOADED sphere 1999 501
+PASS unimol_state_change_write exit 0
+PASS unimol_state_change_convert exit 0
+PARAMETERS AND COUNTERS unimol_state_change 13.392304845413264
+PASS unimol_state_change_back exit 0
+RELOADED unimol_state_change 1999 400
+PASS secretion_kd10_write exit 0
+PASS secretion_kd10_convert exit 0
+PARAMETERS AND COUNTERS secretion_kd10 32.063019595012676
+COUNTERS secretion_kd10 139 2
+PASS secretion_kd10_back exit 0
+RELOADED secretion_kd10 1999 201
+PASS puckered_clathrin_write exit 0
+PASS puckered_clathrin_convert exit 0
+PARAMETERS AND COUNTERS puckered_clathrin 28.35062167285644
+PASS puckered_clathrin_back exit 0
+RELOADED puckered_clathrin 999 100
+PASS pucadyil_write exit 0
+PASS pucadyil_convert exit 0
+PARAMETERS AND COUNTERS pucadyil 76.25364501630563
+PASS pucadyil_back exit 0
+RELOADED pucadyil 999 7
+PASS gathered_write exit 0
+PASS gathered_convert exit 0
+PARAMETERS AND COUNTERS gathered 16.696938456699066
+PASS gathered_back exit 0
+RELOADED gathered 10 2
+PASS serial 1.4 JSON, positional, historical, gathered and external exchange
+END exchange exit 0
+BEGIN lipid_exchange
+PASS original exit 0
+PASS paired exit 0
+paired 20 species and end iteration agree
+PASS alone exit 0
+alone 20 species and end iteration agree
+PASS rust exit 0
+rust 20 species and end iteration agree
+PASS cpp exit 0
+cpp 20 species and end iteration agree
+PASS back exit 0
+back 20 species and end iteration agree
+MATCH matrix Rust JSON split 2 0e3b810f9492aa3ba2d67cfd5e4c728d611ceffbbbf6deea2e8a3cef64f23a1d
+MATCH matrix incoming streams 2 79a6815906488aef3b1516dff5dd13932eeb6454fa8c2c369a608980a82d0958
+Matched incoming state, clocks, counters and every declared outgoing reaction field
+END lipid_exchange exit 0
+BEGIN rank_tables
+PASS cycle_one exit 0
+PASS cycle_two exit 0
+MATCH one change per role serial and MPI 2 5341dfe3205ff6ce8adaf704f9b02679231d5023fd1037fe62e46e32ac790550
+PASS mpi exit 0
+MATCH mpi four tables, rank AB series [[0, 5, 16, 25, 34, 41], [0, 2, 6, 9, 14, 18], [0, 3, 10, 16, 20, 23]]
+MATCH mpi events 6 matrix rows 240 lifetime bins 240 log counts 118 60 58
+PASS tail exit 0
+MATCH tail four tables, rank AB series [[41, 45, 49, 50, 52, 55], [18, 18, 18, 20, 22, 23], [23, 27, 31, 30, 30, 32]]
+MATCH tail events 6 matrix rows 240 lifetime bins 240 log counts 108 55 53
+PASS serial exit 0
+MATCH serial and two-rank native split 2 c9e6b2c9240aacd8471883dbb95abffd21520ea48d45e77d8522d1e1873503b3
+PASS initial and resumed rank files, serial clocks and bond history
+END rank_tables exit 0
+BEGIN groups
+PASS domains exit 0
+MATCH domains step 4 global 0 owners [0, 0]
+MATCH domains step 8 global 1 owners [1, 0]
+MATCH domains step 12 global 2 owners [2, 0]
+MATCH domains step 16 global 2 owners [1, 1]
+MATCH domains step 20 global 1 owners [0, 1]
+MATCH domains step 24 global 1 owners [0, 1]
+PASS independent partners, stable ordering and whole-box coordinates 4
+PASS independent partners, stable ordering and whole-box coordinates 8
+PASS independent partners, stable ordering and whole-box coordinates 12
+PASS independent partners, stable ordering and whole-box coordinates 16
+PASS independent partners, stable ordering and whole-box coordinates 20
+PASS independent partners, stable ordering and whole-box coordinates 24
+PASS restart exit 0
+MATCH restart step 12 global 2 owners [2, 0]
+MATCH restart step 16 global 2 owners [1, 1]
+MATCH restart step 20 global 1 owners [0, 1]
+MATCH restart step 24 global 1 owners [0, 1]
+MATCH point restart 12 2 2b6bded0172e7ab11d34eb9d2ff6d610ed543fc5c9fc2043908b80f840b231e7
+MATCH point restart 16 2 f49ec908346303a51a7c3ef206612957172ca5f341a955c6b0c0b0d5b22c86a3
+MATCH point restart 20 2 e27a362b4e9a7848e48a065cb4c9a15435dbd58f165f88134470e355bf50c8de
+MATCH point restart 24 2 aa66411b33fd96e86e765baa38e7d09f9618110e379964f16f489c3190abd827
+PASS serial exit 0
+PASS from_serial exit 0
+MATCH from_serial step 4 global 1 owners [1, 0]
+MATCH serial point snapshot 2 69ef809e3dfa29324ebd3b446c8199856c1432314c72dca766a117b26d246576
+PASS legacy exit 0
+PASS serial_ring exit 0
+PASS from_ring exit 0
+MATCH from_ring step 5 global 1 owners [0, 1]
+MATCH serial rigid snapshot 2 12166c70baaac4afb8f6e44e1826f179abdd9fb2fee1b76eea1173263deb643b
+PASS advance exit 0
+PASS continue_ring exit 0
+MATCH advance step 6 global 1 owners [0, 1]
+MATCH advance step 8 global 1 owners [0, 1]
+MATCH advance step 10 global 1 owners [0, 1]
+MATCH continue_ring step 8 global 1 owners [0, 1]
+MATCH continue_ring step 10 global 1 owners [0, 1]
+MATCH assembly restart 8 2 d82ca0a46b1b9e246290565c2835a71b063e5f2f3977d36090650f4c9f187940
+MATCH assembly restart 10 2 ab368ea567d9a0c1dd2d83f815c05c3b475b0d0282b458722cc21b8a6dedb450
+PASS peer exit 0
+PASS empty exit 0
+MATCH empty step 4 global 0 owners [0, 0]
+MATCH empty step 8 global 0 owners [0, 0]
+MATCH empty step 10 global 0 owners [0, 0]
+PASS serial and distributed frames including empty snapshots
+END groups exit 0
+BEGIN gathered
+PASS upstream exit 0
+MATCH unqualified upstream stream RESTARTS 2 35ae4aa8a3e66d3727ee78d9a3d8f990d0dc39a7461319b062d68827f00dcf54
+MATCH unqualified upstream stream DATA 2 434a4376dfe6bcd844021b8b66b0019c2b9f9f8c0243674512e4749363270dc4
+PASS upstream_replay exit 0
+MATCH two original ranks restored their tagged streams independently
+PASS serial exit 0
+PASS parallel exit 0
+PASS tail exit 0
+MATCH Rust gathered import and two-rank continuation rng_state 2 2d1674d3d97d80400f92a02738158646954c9b028015bdc3e2aee7098ba8dccb
+MATCH Rust gathered import and two-rank continuation restart.rsdat 2 8176c709df46bb7d8f1d39590102eadf4e559aa77692c84ba8e72bf60a56274b
+MATCH Rust gathered import and two-rank continuation final_coords.xyz 2 3b8ce198a9b2bc38c4cc23bc9250283735797501ddbec7ec808e344277ccf510
+PASS global restart at 6, native cut at 8, serial and deterministic MPI through 10
+END gathered exit 0
+BEGIN workers
+PASS first exit 0
+PASS last exit 0
+PASS counts exit 0
+PASS json exit 0
+PASS continuous exit 0
+MATCH README native example 2 1d670c494784ef51f80750017c4cb32d1987dc4fe0052614b158d902eb0c2a19
+PASS serial exit 0
+PASS rayon exit 0
+PASS mpi exit 0
+PASS hybrid exit 0
+MATCH serial, Rayon, MPI and hybrid catalyst 4 eb16ac5089f3e8dcab215359cfe5bb88fbfa93cdfcf33168de35c6c43065d2e0
+MATCH all 14 files on four runners
+END workers exit 0
+BEGIN chemistry
+official sha256 9ce9b26258a7de489c0e6951aa0a48f2c31fed1947db95a3cb7870921d3011a6
+PASS long_rust exit 0
+EQUILIBRIUM rust A(ser~P) rows 100 min 40 max 60 fraction 0.257 target 0.25 tolerance 0.06
+EQUILIBRIUM rust B(thr~P) rows 100 min 44 max 66 fraction 0.27335 target 0.25 tolerance 0.06
+PASS tag remains U and both reverse channels fire rust
+PASS long_cpp exit 0
+EQUILIBRIUM cpp A(ser~P) rows 100 min 38 max 54 fraction 0.22915 target 0.25 tolerance 0.06
+EQUILIBRIUM cpp B(thr~P) rows 100 min 42 max 62 fraction 0.26915 target 0.25 tolerance 0.06
+PASS tag remains U and both reverse channels fire cpp
+PASS lipid_plain exit 0
+PASS lipid_flag exit 0
+PASS implicit surface pool and anchor names 11 frames
+PASS archives_on exit 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/tools/upstream_cases/candidate.py", line 88, in <module>
+    launch(sys.argv[1])
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/tools/upstream_cases/candidate.py", line 65, in launch
+    runpy.run_path(str(Path(__file__).with_name(label+".py")),run_name="__main__")
+  File "/usr/lib64/python3.9/runpy.py", line 288, in run_path
+    return _run_module_code(code, init_globals, run_name,
+  File "/usr/lib64/python3.9/runpy.py", line 97, in _run_module_code
+    _run_code(code, mod_globals, init_globals,
+  File "/usr/lib64/python3.9/runpy.py", line 87, in _run_code
+    exec(code, run_globals)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/tools/upstream_cases/chemistry.py", line 43, in <module>
+    assert (d/"restart.dat").stat().st_size
+  File "/usr/lib64/python3.9/pathlib.py", line 1160, in stat
+    return self._accessor.stat(self)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cases/chemistry/archives_on/DATA/restart.dat'
+END chemistry exit 1
+BEGIN spherical
+PASS optimized exit 0
+PASS optimized initial points 900 max 73.39339664696166 median 57.69602173766441
+PASS optimized final points 900 max 73.44256887960334 median 56.82423887141913
+PASS optimized six conserved site totals and three pair columns [0, 4, 9, 13, 18, 21, 18, 22, 20]
+PASS rust exit 0
+PASS rust initial points 900 max 73.39339664696166 median 57.69602173766441
+PASS rust final points 900 max 73.40619832936432 median 56.42728803320601
+PASS rust six conserved site totals and three pair columns [0, 11, 21, 23, 27, 26, 32, 30, 33]
+MATCH original 8000-step input, all headers and scheduled frames
+END spherical exit 0
+BEGIN creation
+rust 0 model:  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/upstream/benchmarks/nerdss_optimized/regression/creation_placement_crowding
+binary: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/tmp/optimized
+seed:   20260810
+work:   /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cases/creation/rust
+
+
+1000 A, 36234 B, 0 A-B pairs within 5.000 nm, closest 5.000032 nm
+PASS
+
+rust first and last ['Time (s)', 'A(a)', 'B(b)', 'A(a!1).B(b!1)'] ['0', '1000', '0', '0'] ['0.0005999', '1000', '36234', '0']
+PASS rust births 36234 Poisson mean 36126.822419239994 standardized 0.5638830857154957
+cpp 0 model:  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/upstream/benchmarks/nerdss_optimized/regression/creation_placement_crowding
+binary: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376070.bcm11/peer/bin/nerdss
+seed:   20260810
+work:   /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cases/creation/cpp
+
+Rmaxlimit: 5
+	Dimensions: [20, 20, 20]
+	Sub-volume size: [5, 5, 5]
+
+1000 A, 36234 B, 0 A-B pairs within 5.000 nm, closest 5.000032 nm
+PASS
+
+cpp first and last ['Time (s)', 'A(a)', 'B(b)', 'A(a!1).B(b!1)'] ['0', '1000', '0', '0'] ['0.0005999', '1000', '36234', '0']
+PASS cpp births 36234 Poisson mean 36126.822419239994 standardized 0.5638830857154957
+PASS cut exit 0
+PASS continue exit 0
+MATCH full vs native cut 2 104bafcfe9f542adc155ba0522e8d393334b4ed7927067aefccc91e6977a5b38
+PASS reload exit 0
+PASS direct exit 0
+MATCH JSON vs direct positions 2 1feea44742c7748979ca7fb2c4817acdc21e68d5ac0b05d7ff1869c498920420
+PASS stationary creation and retained stream
+END creation exit 0
+BEGIN facilitated
+PASS bimol_state_change_rates exit 0
+PASS bimol_state_change_rates_cut exit 0
+PASS bimol_state_change_rates_back exit 0
+MATCH bimol_state_change_rates native cut 2 eb16ac5089f3e8dcab215359cfe5bb88fbfa93cdfcf33168de35c6c43065d2e0
+Time (s),K(k),K(kd),A(a~X),A(a~Y),K(kd!1).K(kd!1)
+0,100,100,200,0,0
+2.02e-05,100,100,194,6,0
+
+PASS bimol_state_change exit 0
+PASS bimol_state_change_cut exit 0
+PASS bimol_state_change_back exit 0
+MATCH bimol_state_change native cut 2 e8850e8e2306d488ebb2ce9064df5e561c7c83ace45feffcbaa1f50a0e85cdca
+Time (s),K(k),K(kd),A(a~X),A(a~Y),K(kd!1).K(kd!1)
+0,30,30,200,0,0
+2.02e-05,30,30,196,4,0
+
+cpp_rates elapsed 38.12502317701001 binary: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376070.bcm11/peer/bin/nerdss
+seed:   20260810
+work:   /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cases/facilitated/cpp_rates
+
+frames averaged:        81
+A(a~Y) fraction:        0.1780  (expected 0.1667)
+Y/X:                    0.2166  (expected 0.2000)
+
+PASS: the state change settled on the ratio of its two rates
+
+EQUILIBRIUM cpp_rates frames 101 from 0.002 samples 81 Y fraction 0.17802469135802468 expected 0.1667 tolerance 0.04 final (0.0099999, 100, 100, 171, 29, 0)
+rust_rates elapsed 119.8182466950384 binary: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/tmp/optimized
+seed:   20260810
+work:   /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/cases/facilitated/rust_rates
+
+frames averaged:        81
+A(a~Y) fraction:        0.1730  (expected 0.1667)
+Y/X:                    0.2091  (expected 0.2000)
+
+PASS: the state change settled on the ratio of its two rates
+
+EQUILIBRIUM rust_rates frames 101 from 0.002 samples 81 Y fraction 0.17296296296296299 expected 0.1667 tolerance 0.04 final (0.0099999, 100, 100, 165, 35, 0)
+PASS displaced exit 0
+displaced elapsed 120.89649608399486
+EQUILIBRIUM displaced frames 401 from 0.01 samples 201 Y fraction 0.1770646766169154 expected 0.1667 tolerance 0.04 final (0.0199999, 30, 30, 155, 45, 0)
+PASS reversible contact rate, mass balances, geometry and native replay
+END facilitated exit 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/tools/upstream_cases/candidate.py", line 90, in <module>
+    main()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376255.bcm11/source/rust/tools/upstream_cases/candidate.py", line 82, in main
+    assert not failed, failed
+AssertionError: ['imports', 'chemistry']
+exit=1

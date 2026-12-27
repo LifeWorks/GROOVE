@@ -1,0 +1,6 @@
+job	test	queue	host	idle_cpus	selection
+376256	installation	maggard	n100	192	select=1:ncpus=8:mem=12gb
+376258	serial_package	maggard	n098	186	select=1:ncpus=2:mpiprocs=2:mem=4gb
+376259	mpi_package	maggard	n098	184	select=1:ncpus=2:mpiprocs=2:mem=4gb
+376260	parallel_source	maggard	n100	184	select=1:ncpus=2:mpiprocs=2:mem=5gb
+376261	rsmpi	capybara	n051	128	select=1:ncpus=8:mpiprocs=4:mem=16gb
