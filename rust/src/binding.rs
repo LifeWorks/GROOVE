@@ -754,6 +754,21 @@ impl Simulation<'_> {
         // A selected contact spends both visits without forming a bond.
         // Its sites remain free obstacles for later contacts in this scan.
         let mut contact_sites = Vec::new();
+        // A free state change may select another channel for this same
+        // pair. Survival is conditional on the old absorbing boundary.
+        // Retain it for rate changes, never across a change of radius.
+        let previous = |i: usize, j: usize, radius: f64| {
+            let a = &self.particles[i];
+            let b = &self.particles[j];
+            let prior = self.history.get(&(a.id, b.id)).copied()?;
+            if !changed.is_empty() && (changed[i] || changed[j]) {
+                let source = rules.history_index(a, b)?;
+                if rules.entries[source].kernel.radius() != radius {
+                    return None;
+                }
+            }
+            Some(prior)
+        };
         let mut prepared = BTreeMap::new();
         let mut resolve = None;
         if let Some(batch) = decide {
@@ -768,7 +783,7 @@ impl Simulation<'_> {
                     let index = rules
                         .index(&trial.particles[i], &trial.particles[j])
                         .expect("candidate pair");
-                    let prior = self.history.get(&(c.a.particle, c.b.particle)).copied();
+                    let prior = previous(i, j, rules.entries[index].kernel.radius());
                     // The ordinary batch encodes the current kernel.
                     // Evaluate a switch across rates here so even the
                     // high-probability survival uses the previous kernel.
@@ -872,7 +887,7 @@ impl Simulation<'_> {
                     .lookup(&trial.particles[i], &trial.particles[j])
                     .expect("candidate pair");
                 let kernel = &rule.kernel;
-                let mut prior = self.history.get(&key).copied();
+                let mut prior = previous(i, j, kernel.radius());
                 // On the first step after a rate update the serial solver
                 // uses the new density ratio with the old survival probability.
                 // The overlay cannot change diffusion, geometry or dt.

@@ -51,6 +51,11 @@ case "$case" in
         cargo test "${build[@]}" --lib -- coordinates:: input::steps::
         cargo test "${build[@]}" --test serial -- coordinate_input mol_directories parent_pip2
         ;;
+    history)
+        cargo test "${build[@]}" --test gui_pairs --test rate_restart --test space -- \
+            free_switch_across_capture_radii reverted_switch_drops_trials contact_changes \
+            crowded_contact_origins ordered_rate_restarts axial_rate_change
+        ;;
     outputs)
         cargo test "${build[@]}" --test schedule --test bonded
         cargo test "${build[@]}" --test data -- histogram compositions

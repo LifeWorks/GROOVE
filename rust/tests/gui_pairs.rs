@@ -2892,3 +2892,26 @@ fn one_way_contact_survives_only_for_the_next_free_return_to_its_input() {
         }
     }
 }
+
+#[test]
+fn free_switch_across_capture_radii_restarts_at_each_step() {
+    let root = Path::new("tests/fixtures/point_types");
+    let file = root.join("mixed.inp");
+    let dir = Temp::new();
+    let path = dir.0.join("step.rsdat");
+    for model in [
+        Model::load(&file).unwrap(),
+        Model::load_optimized(&file).unwrap(),
+    ] {
+        let mut direct = Simulation::with_coordinates(&model, 123, root.join("mixed.txt")).unwrap();
+        let mut resumed = direct.clone();
+        for step in 1..=model.last_iteration() {
+            direct.step().unwrap();
+            resumed.step().unwrap();
+            assert_eq!(resumed.snapshot(), direct.snapshot(), "step {step}");
+            fs::write(&path, direct.snapshot()).unwrap();
+            resumed = Simulation::restore(&model, &path).unwrap();
+            assert_eq!(resumed.snapshot(), direct.snapshot(), "readback {step}");
+        }
+    }
+}
