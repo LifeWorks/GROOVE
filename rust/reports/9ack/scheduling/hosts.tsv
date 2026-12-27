@@ -1,0 +1,5 @@
+job	test	queue	host	idle_cpus	selection
+375914	serial_package	capybara	n049	128	select=1:ncpus=2:mpiprocs=2:mem=4gb
+375915	mpi_package	craven	n045	128	select=1:ncpus=2:mpiprocs=2:mem=4gb
+375916	parallel_source	capybara	n050	128	select=1:ncpus=2:mpiprocs=2:mem=5gb
+375917	installation	craven	n046	128	select=1:ncpus=8:mem=12gb

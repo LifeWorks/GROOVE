@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+375914	serial_package	capybara	rust/pbs/package.pbs	REVISION=5ee2b402aef00e7e90b4d307259fb24b308985e3,INCLUDE_MPI=0
+375915	mpi_package	craven	rust/pbs/package.pbs	REVISION=5ee2b402aef00e7e90b4d307259fb24b308985e3,INCLUDE_MPI=1
+375916	parallel_source	capybara	rust/pbs/thread_package.pbs	REVISION=5ee2b402aef00e7e90b4d307259fb24b308985e3
+375917	installation	craven	rust/pbs/release_check.pbs	REVISION=5ee2b402aef00e7e90b4d307259fb24b308985e3

@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+375914	serial_package	F	capybara	0	00:10:00	00:01:33	2	Sun Dec 27 03:08:14 2026	Sun Dec 27 03:09:52 2026
+375915	mpi_package	F	craven	0	00:10:00	00:02:59	2	Sun Dec 27 03:08:23 2026	Sun Dec 27 03:11:26 2026
+375916	parallel_source	F	capybara	0	00:15:00	00:03:21	2	Sun Dec 27 03:08:29 2026	Sun Dec 27 03:11:55 2026
+375917	installation	F	craven	0	00:45:00	00:02:01	8	Sun Dec 27 03:08:33 2026	Sun Dec 27 03:10:38 2026
