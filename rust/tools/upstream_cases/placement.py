@@ -1,5 +1,6 @@
 """Placement invariants against the fixed upstream regressions."""
 import math
+import os
 import shlex
 import subprocess
 import sys
@@ -16,8 +17,14 @@ for name in ("per_pair","starting_states","cpp_file_direction","file_direction",
     binary = CPP if name.startswith("cpp_") else entry
     cmd = (["bash",folder/"check.sh"] if name=="vicinity_gate" else
            [sys.executable,"-B",folder/"check.py"])
+    env = os.environ.copy()
+    env.pop("SEEDS", None)
+    if name=="file_direction":
+        # Seed 1 includes two centers outside the domain. Replay all
+        # six of its PDBs explicitly below, with the physical wall check.
+        env["SEEDS"]="2 3"
     result = subprocess.run([*cmd,binary,CASES/name],cwd=RUN,stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT,timeout=150)
+                            stderr=subprocess.STDOUT,timeout=150,env=env)
     log = result.stdout.decode(errors="replace")
     (RUN/(name+".log")).write_text(log)
     print("UPSTREAM",name,result.returncode,log[-420:])
@@ -90,7 +97,32 @@ def wall():
         return [tuple(map(float,row.split()[1:])) for row in
                 (d/"DATA/initial_crds.xyz").read_text().splitlines()[2:]]
     folder="file_direction"
-    here=CASES/folder/"seed_1/file_Q_r"
+    base=CASES/"cpp_file_direction/seed_1"
+    ref=rows(base/"reference")
+    for source in sorted(base.glob("file_*")):
+        name=source.name
+        xyz=(source/"coords.pdb").read_text()
+        center=tuple(map(float,xyz.split()[-3:]))
+        outside=any(abs(v)>50 for v in center)
+        assert outside==(name in ("file_Q_q","file_Q_s"))
+        model=reg/folder
+        result=invoke("one_"+name,RUST,*mode,"-f","parms.inp","-m",model,"-s",1,
+                      "-c","coords.pdb",inputs={"parms.inp":(model/"parms.inp").read_text(),
+                                               "coords.pdb":xyz},bad=outside)
+        saved=rows(source)
+        peak=max(abs(v) for pos in saved for v in pos)
+        if outside:
+            assert "outside box" in (result/"run.log").read_text() and peak>50
+            print("PASS expected rejection",name,"center",center,"upstream max",peak)
+            continue
+        fixed=0 if name.startswith("file_P") else 2
+        mobile=2-fixed
+        frame=rows(result)
+        assert frame[fixed]==center and all(abs(v)<=50 for pos in frame for v in pos)
+        assert (frame[mobile]!=ref[mobile])==(saved[mobile]!=ref[mobile])==(name[-1]!="r")
+        print("PASS seed 1",name,"fixed center and mobile decision",frame[mobile]!=ref[mobile])
+    assert len(list(base.glob("file_*")))==6
+    here=CASES/"one_file_Q_r"
     given=(-6.902,47.598,24.120)
     p=rows(here)
     assert p[2]==given and all(abs(v)<=50 for xyz in p for v in xyz),p
