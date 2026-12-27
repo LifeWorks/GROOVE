@@ -58,6 +58,10 @@ def prepare():
              'groove_start.unwrap().elapsed().as_nanos()); }\n' + end),
             (advance, "            if i == start { groove_start = Some(std::time::Instant::now()); }\n" + advance)
         ], patch)
+    prepare_inputs()
+
+
+def prepare_inputs():
     for name, (relative, n, _, _) in cases.items():
         path = Path("source/sample_inputs/VALIDATE_SUITE") / relative
         target = Path("inputs") / name

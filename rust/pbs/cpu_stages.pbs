@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N gr-stages
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Solver $rev, driver $driver"
+hostname
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+rustc -V
+lscpu >"$run/hardware.txt"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} \
+    ':(glob)sample_inputs/VALIDATE_SUITE/**/*.inp' ':(glob)sample_inputs/VALIDATE_SUITE/**/*.mol' |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/pbs/{cpu_stages.pbs,cpu_stages.py,acceptance_speed.py} |
+    tar -xf - -C "$run/source"
+cd "$run"
+script=source/rust/pbs/cpu_stages.py
+python3 -B "$script" prepare
+find source inputs -type f -print0 |sort -z |xargs -0 sha256sum >manifest.sha256
+cargo build --manifest-path source/Cargo.toml --locked --offline --release -j4 --bin nerdss-rs
+python3 -Bu "$script" run
+sha256sum --quiet -c manifest.sha256
+sha256sum out-*/restart.rsdat
+cat profile.tsv
+trap - EXIT
+echo exit=0
