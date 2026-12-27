@@ -2365,6 +2365,57 @@ mod tests {
     }
 
     #[test]
+    fn pending_encounter_must_still_fit_after_two_dimers_join() {
+        let mut model = small_model();
+        model.optimized = true;
+        model.bond_log = true;
+        model.templates[0].copies = 4;
+        model.templates[0].groups[0].0 = 4;
+        let rules = model.assembly.as_ref().unwrap();
+        let limit = rules.products[0].loop_cutoff;
+        let edges = [
+            (Endpoint::new(0, 1), Endpoint::new(1, 0)),
+            (Endpoint::new(2, 1), Endpoint::new(3, 0)),
+            (Endpoint::new(1, 1), Endpoint::new(2, 0)),
+        ];
+        let ends = [Endpoint::new(0, 0), Endpoint::new(3, 1)];
+        for r in [3., limit, 1.1] {
+            let mut sim = parallel(&model, 17);
+            sim.particles[3].offsets.reverse();
+            // Both dimers, and the bridge between them, have unit bond length.
+            let dz = (r - 1.) / 2.;
+            sim.particles[2].center = [(1. - dz * dz).sqrt(), 0., 1. + dz];
+            sim.particles[3].center = [0., 0., r];
+            sim.complexes =
+                Complexes::build(&model, &sim.particles, edges[..2].iter().copied()).unwrap();
+            let pending = sim.site_candidates(rules).unwrap();
+            assert!(pending[0].pairs.iter().any(
+                |visit| matches!(visit, Visit::Reaction(key, _, d) if *key == ends && *d > 0.)
+            ));
+            assert_eq!(sim.complex_count(), 2);
+
+            // The two middle particles react first. A later visit still
+            // holds the old diffusive candidate for the two outer sites.
+            sim.complexes = Complexes::build(&model, &sim.particles, edges).unwrap();
+            let mut frozen = [false; 4];
+            let before = sim.snapshot();
+            sim.bind_sites(rules, ends, &mut frozen).unwrap();
+            let accepted = r < limit;
+            println!(
+                "stale encounter r={r} limit={limit} bonds={}",
+                sim.complexes.len()
+            );
+            assert_eq!(sim.complex_count(), 1);
+            assert_eq!(sim.complexes.len(), 3 + usize::from(accepted));
+            assert_eq!(sim.bond_changes.len(), usize::from(accepted));
+            assert_eq!(frozen, [accepted; 4]);
+            if !accepted {
+                assert_eq!(sim.snapshot(), before);
+            }
+        }
+    }
+
+    #[test]
     fn chain_end_recovers_the_rigid_group_before_two_dimers_joined() {
         let mut model = small_model();
         model.templates[0].copies = 5;

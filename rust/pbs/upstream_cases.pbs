@@ -186,6 +186,14 @@ if [[ $case == transitions || $case == addition ]]; then
     cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi
+if [[ $case == closures ]]; then
+    cargo test "${build[@]}" --lib -- --nocapture pending_encounter_must_still_fit \
+        chain_end_recovers optimized_loop optimized_populated_ring loop_geometry_and_release_correction \
+        opening_a_ring cluster_pair_fallback bound_volume_blocks
+    cargo test "${build[@]}" --test assembly --test bond_events
+    cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
+    exit 0
+fi
 if [[ $case == spherical ]]; then
     cargo build "${build[@]}" --release --bin nerdss-rs
     cargo test "${build[@]}" --lib -- sphere:: carrier_and_bound_motion_at_both_poles \
