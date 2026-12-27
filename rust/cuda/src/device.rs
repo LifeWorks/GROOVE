@@ -102,7 +102,7 @@ impl Device {
         if sites.len() > 1_048_576 || !(radius > 0. && radius.is_finite()) {
             return Err("unsupported G2 batch or cutoff".into());
         }
-        let width = f64::from_bits(((radius.to_bits() >> 52) + 1) << 52);
+        let mut width = f64::from_bits(((radius.to_bits() >> 52) + 1) << 52);
         if !width.is_finite() {
             return Err("unsupported G2 cell width".into());
         }
@@ -118,6 +118,14 @@ impl Device {
                 xyz.push(x);
                 low[axis] = low[axis].min(x);
                 high[axis] = high[axis].max(x);
+            }
+        }
+        // A large box may be much wider than the exclusion radius.
+        // Enlarging a power-of-two cell preserves the 27-cell cover.
+        // Every point pair still undergoes the original axis tests.
+        for axis in 0..3 {
+            while high[axis] - low[axis] > 256. * width {
+                width *= 2.;
             }
         }
         let mut origin = [0_i32; 3];

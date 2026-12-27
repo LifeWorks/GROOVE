@@ -19,6 +19,9 @@ hostname
 export PATH="/usr/local/cuda-12.9/bin:$HOME/.cargo/bin:$PATH"
 export LD_LIBRARY_PATH="/usr/local/cuda-12.9/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true
+export G2_LARGE=${G2_LARGE:-0}
+[[ $G2_LARGE == [01] ]]
+echo "G2_LARGE=$G2_LARGE"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,cuda} \
     rust/pbs/{cuda_bench.pbs,cuda_bench.py,acceptance_speed.py} \
     rust/reports/9ach/{files.tsv,inputs.sha256} \
@@ -31,7 +34,10 @@ nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv
 lscpu >hardware.txt
 python3 -B source/rust/pbs/cuda_bench.py prepare
 find source inputs -type f -print0 |sort -z|xargs -0 sha256sum >manifest.sha256
-sha256sum --check --strict --quiet source/rust/reports/9ach/inputs.sha256
+if [[ $G2_LARGE == 0 ]]; then
+    sha256sum --check --strict --quiet source/rust/reports/9ach/inputs.sha256
+fi
+sha256sum inputs/pair/* >inputs.sha256
 crate=source/rust/cuda/Cargo.toml
 cargo fmt --manifest-path "$crate" --check
 nvcc -O3 -arch=compute_80 --ptx --fmad=false source/rust/cuda/src/search.cu -o search.ptx

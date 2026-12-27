@@ -152,7 +152,8 @@ fn isolated(device: &Arc<Device>, out: &mut File) -> Result<()> {
     Ok(())
 }
 
-fn trajectory(device: &Arc<Device>, out: &mut File) -> Result<()> {
+fn trajectory(device: &Arc<Device>, out: &mut File, large: bool) -> Result<()> {
+    let (size, end) = if large { (100_000, 64) } else { (2000, 1999) };
     let mut reference = None;
     for rep in 0..=3 {
         for index in 0..MODES.len() {
@@ -164,7 +165,7 @@ fn trajectory(device: &Arc<Device>, out: &mut File) -> Result<()> {
                 model = model.with_workers(pool);
             }
             let mut sim = Simulation::new(&model, SEED)?;
-            sim.run_to(1999, &path)?;
+            sim.run_to(end, &path)?;
             let wall = start.elapsed().as_nanos();
             let snapshot = sim.snapshot();
             assert!(
@@ -172,8 +173,8 @@ fn trajectory(device: &Arc<Device>, out: &mut File) -> Result<()> {
                 "restart differs in {path}"
             );
             let stats = device.take_stats();
-            assert_eq!(stats.calls, if mode == "cuda" { 3998 } else { 0 });
-            record(out, "binding", 2000, mode, rep, wall, stats)?;
+            assert_eq!(stats.calls, if mode == "cuda" { 2 * end } else { 0 });
+            record(out, "binding", size, mode, rep, wall, stats)?;
             println!("trajectory {path} wall_ns={wall} batches={}", stats.calls);
         }
     }
@@ -188,6 +189,16 @@ fn main() -> Result<()> {
     let setup = start.elapsed().as_nanos();
     println!("CUDA context and PTX setup_ns={setup}");
     edge_cases(&device)?;
-    isolated(&device, &mut out)?;
-    trajectory(&device, &mut out)
+    let large = std::env::var("G2_LARGE").as_deref() == Ok("1");
+    if large {
+        let wide = [-1731., -16., -14., 0., 14., 16., 1731.]
+            .into_iter()
+            .enumerate()
+            .map(|(i, x)| site(i, [x, 0., 0.]))
+            .collect::<Vec<_>>();
+        assert_eq!(validate(&device, &wide, 2.)?.len(), 2);
+    } else {
+        isolated(&device, &mut out)?;
+    }
+    trajectory(&device, &mut out, large)
 }
