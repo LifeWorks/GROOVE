@@ -1398,7 +1398,11 @@ impl Simulation<'_> {
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
         create_after_release: bool,
     ) -> Result<()> {
+        // The old encounters belong to the read side of this step. Every
+        // trial builds a fresh map, and the original keeps its rollback copy.
+        let previous = std::mem::take(&mut self.sites.history);
         let mut trial = self.clone();
+        self.sites.history = previous;
         trial.iteration += 1;
         let mut frozen = vec![false; self.population()];
         frozen[existing..].fill(true);
@@ -1486,7 +1490,6 @@ impl Simulation<'_> {
                 && dissociated.contains(&self.particles[i].id)
                 || (!bulk && frozen[i])
         };
-        trial.sites.history.clear();
         trial.sites.prior_rates = None;
         // The serial neighbor pass computes every encounter before any
         // selection. A cancelled join may keep weights even for contacts
@@ -1508,11 +1511,10 @@ impl Simulation<'_> {
                     continue;
                 }
                 let k = trial.site_kernel(product, key, d, rate.on)?;
+                let previous = self.sites.history.get(&key);
                 // The bulk survival probability belongs to the old kernel.
                 // Evaluate its density ratio at the new relative mobility.
-                if let (crate::pair::Kernel::Bulk(kernel), Some(&(old, prev))) =
-                    (&k, self.sites.history.get(&key))
-                {
+                if let (crate::pair::Kernel::Bulk(kernel), Some(&(old, prev))) = (&k, previous) {
                     let changed_mobility = (old / d - 1.).abs() >= 1e-10;
                     if r < kernel.cutoff()
                         && (self.sites.prior_rates.is_some()
@@ -1533,10 +1535,7 @@ impl Simulation<'_> {
                         continue;
                     }
                 }
-                let prior = self
-                    .sites
-                    .history
-                    .get(&key)
+                let prior = previous
                     .filter(|(old, _)| (old / d - 1.).abs() < 1e-10)
                     .map(|(_, v)| {
                         // For a planar rate change the old event carries
@@ -1568,6 +1567,10 @@ impl Simulation<'_> {
             }
         }
         let mut moves = Vec::new();
+        let mut point_moves = Vec::new();
+        let free_box = self.model.reservoir().is_none()
+            && self.model.compartment.is_none()
+            && self.model.sphere_radius().is_none();
         // Only a visit without a selected reaction clears the reverse
         // probabilities. A rejected pose leaves its partner eligible.
         let mut selected = vec![false; self.population()];
@@ -1692,6 +1695,17 @@ impl Simulation<'_> {
                 None => {}
             }
             if !selected[i] && !visited[i] && !frozen[i] {
+                if free_box && !trial.complexes.linked(trial.particles[i].id) {
+                    if let Some(center) = crate::rigid::centered_step(
+                        trial.model,
+                        &trial.particles[i],
+                        &mut trial.rng,
+                    )? {
+                        visited[i] = true;
+                        point_moves.push((i, center));
+                        continue;
+                    }
+                }
                 let indices = trial.members(i);
                 for &slot in &indices {
                     visited[slot] = true;
@@ -1745,6 +1759,11 @@ impl Simulation<'_> {
             trial.before_join(key, *d) || (!frozen[y] && trial.before_plane_capture(key, *d))
         });
         trial.sites.history = history;
+        for (i, center) in point_moves {
+            if !frozen[i] {
+                trial.particles[i].center = center;
+            }
+        }
         for (members, next) in moves {
             if !frozen[members[0]] {
                 for (i, p) in members.into_iter().zip(next) {

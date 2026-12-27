@@ -173,6 +173,67 @@ pub(crate) fn move_component(
     Ok(())
 }
 
+// An isolated molecule with all sites exactly at its center in a box
+// only needs a proposed position. Keep both draws in the rigid-body order.
+pub(crate) fn centered_step(
+    model: &Model,
+    particle: &Particle,
+    rng: &mut Rng,
+) -> Result<Option<Vec3>> {
+    if particle.offsets.iter().flatten().any(|v| v.to_bits() != 0) {
+        return Ok(None);
+    }
+    let body = component(model, std::slice::from_ref(particle), &[0])?;
+    let step = rng.displacement(body.d, model.dt);
+    let angles = rng.displacement(body.dr, model.dt);
+    if step == [0.; 3] && angles == [0.; 3] {
+        return Ok(Some(particle.center));
+    }
+    // Even for one molecule the mass-weighted center can differ by an
+    // ulp. Rotate that residual exactly as in apply before reflecting.
+    let relative = if body.center == particle.center && angles.iter().all(|v| v.is_finite()) {
+        [0.; 3]
+    } else {
+        rotate(
+            euler(angles),
+            std::array::from_fn(|k| particle.center[k] - body.center[k]),
+        )
+    };
+    let mut lo = model.size.map(|w| -0.5 * w);
+    let mut hi = model.size.map(|w| 0.5 * w);
+    if !constrain(model.size, relative, &mut lo, &mut hi)? {
+        return Ok(Some(particle.center));
+    }
+    let origin = translated_origin(body.center, step, lo, hi)?;
+    Ok(Some(std::array::from_fn(|k| origin[k] + relative[k])))
+}
+
+fn constrain(size: Vec3, relative: Vec3, lo: &mut Vec3, hi: &mut Vec3) -> Result<bool> {
+    for k in 0..3 {
+        let x = relative[k];
+        if !x.is_finite() {
+            return Err("non-finite rigid coordinate".into());
+        }
+        lo[k] = lo[k].max(-size[k] * 0.5 - x);
+        hi[k] = hi[k].min(size[k] * 0.5 - x);
+        if lo[k] > hi[k] {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+fn translated_origin(center: Vec3, translation: Vec3, lo: Vec3, hi: Vec3) -> Result<Vec3> {
+    let mut origin = [0.; 3];
+    for k in 0..3 {
+        origin[k] = reflect(center[k] + translation[k], lo[k], hi[k]);
+        if !origin[k].is_finite() {
+            return Err("non-finite rigid displacement".into());
+        }
+    }
+    Ok(origin)
+}
+
 // Propose all coordinates before writing any. A rotated body may be wider
 // than the box even though its previous orientation was valid.
 pub(crate) fn apply(
@@ -195,27 +256,14 @@ pub(crate) fn apply(
         let relative = rotate(q, std::array::from_fn(|k| p.center[k] - center[k]));
         let offsets: Vec<_> = p.offsets.iter().map(|&v| rotate(q, v)).collect();
         for site in std::iter::once(&[0.; 3]).chain(&offsets) {
-            for k in 0..3 {
-                let x = relative[k] + site[k];
-                if !x.is_finite() {
-                    return Err("non-finite rigid coordinate".into());
-                }
-                lo[k] = lo[k].max(-size[k] * 0.5 - x);
-                hi[k] = hi[k].min(size[k] * 0.5 - x);
-                if lo[k] > hi[k] {
-                    return Ok(false);
-                }
+            let x = std::array::from_fn(|k| relative[k] + site[k]);
+            if !constrain(size, x, &mut lo, &mut hi)? {
+                return Ok(false);
             }
         }
         trial.push((relative, offsets));
     }
-    let mut origin = [0.; 3];
-    for k in 0..3 {
-        origin[k] = reflect(center[k] + translation[k], lo[k], hi[k]);
-        if !origin[k].is_finite() {
-            return Err("non-finite rigid displacement".into());
-        }
-    }
+    let origin = translated_origin(center, translation, lo, hi)?;
     for (&i, (relative, offsets)) in indices.iter().zip(trial) {
         particles[i].center = std::array::from_fn(|k| origin[k] + relative[k]);
         particles[i].offsets = offsets;
@@ -227,6 +275,35 @@ pub(crate) fn apply(
 mod tests {
     use super::*;
     use crate::ParticleId;
+
+    #[test]
+    fn deferred_point_motion_matches_rigid_draws_and_reflection() {
+        let mut model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        let mut p = Particle {
+            id: ParticleId(0),
+            kind: 0,
+            center: [9., -8., 7.],
+            offsets: vec![[0.; 3]; 2],
+            states: vec![0, 1],
+        };
+        let mut reference = Rng::new(17);
+        let mut fast = reference.clone();
+        for mass in [1., 0.0001] {
+            model.templates[0].mass = mass;
+            for _ in 0..32 {
+                let next = centered_step(&model, &p, &mut fast).unwrap().unwrap();
+                propagate(&model, std::slice::from_mut(&mut p), &[0], &mut reference).unwrap();
+                assert_eq!(p.center.map(f64::to_bits), next.map(f64::to_bits));
+                assert!(p.offsets.iter().flatten().all(|x| x.to_bits() == 0));
+                assert_eq!(fast.next, reference.next);
+                assert_eq!(fast.words, reference.words);
+            }
+        }
+        p.offsets[1][0] = 0.25;
+        assert!(centered_step(&model, &p, &mut fast).unwrap().is_none());
+        assert_eq!(fast.next, reference.next);
+        assert_eq!(fast.words, reference.words);
+    }
 
     #[test]
     fn exterior_transfer_reflects_deep_rotated_sites_only_on_active_entry() {
