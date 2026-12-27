@@ -60,6 +60,59 @@ fn frame(a: Vec3, b: Vec3) -> Result<[Vec3; 3]> {
     let z = unit(cross(x, unit(b)?))?;
     Ok([x, cross(z, x), z])
 }
+/// For equal side sites with zero twist the two legs have the same
+/// transverse projection t. The bodies differ by a half turn about t.
+/// A rounded polar angle can therefore tilt a previously vertical arm.
+/// Test every site, including the height relative to the slow partner.
+pub(crate) fn side_join(
+    template: &crate::input::Template,
+    p: &Particle,
+    product: &crate::site_rules::Product,
+    center_delta: f64,
+) -> Result<bool> {
+    let a = product.angles;
+    if !product.can_bind()
+        || product.kinds != [p.kind; 2]
+        || product.sites[0] != product.sites[1]
+        || a.omega != Some(0.)
+        || a.theta[0] != a.theta[1]
+        || a.phi[0] != a.phi[1]
+        || a.normals[0] != a.normals[1]
+    {
+        return Ok(false);
+    }
+    let (Some(theta), Some(phi)) = (a.theta[0], a.phi[0]) else {
+        return Ok(false);
+    };
+    let arm = template.sites[product.sites[0]].offset;
+    let u = unit(arm)?;
+    let normal = unit(cross(cross(u, a.normals[0]), u))?;
+    let transverse = cross(u, normal);
+    let (sn, cs) = theta.sin_cos();
+    let (sp, cp) = phi.sin_cos();
+    let axis: Vec3 =
+        std::array::from_fn(|k| cs * u[k] + sn * (cp * normal[k] + sp * transverse[k]));
+    let t = unit(sub(u, axis.map(|v| cs * v)))?;
+    // In the side-anchor frame +x points up. Reversing the contact
+    // axis flips the axial separation, leaving the common projection.
+    let dz = (2. * distance(arm, [0.; 3]) * cs - product.radius) * axis[0];
+    let matches = |turned: bool| {
+        template.sites.iter().zip(&p.offsets).all(|(s, v)| {
+            let z = if turned {
+                2. * t[0] * dot(t, s.offset) - s.offset[0]
+            } else {
+                s.offset[0]
+            };
+            (z - v[2]).abs() <= 1e-7
+        })
+    };
+    // Either member can be the one whose center height was retained.
+    Ok(
+        ((center_delta - dz).abs() <= 1e-6 || center_delta.abs() <= 1e-6) && matches(true)
+            || (center_delta + dz).abs() <= 1e-6 && matches(false),
+    )
+}
+
 /// A collinear template determines one axis. Its signed distances from
 /// the center are invariant even when two sites point in opposite directions.
 pub(crate) fn validate_axis(t: &crate::input::Template, offsets: &[Vec3]) -> Result<()> {

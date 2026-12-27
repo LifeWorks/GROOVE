@@ -1107,8 +1107,24 @@ impl Simulation<'_> {
         if plane.side_anchor {
             let length = distance(self.model.templates[p.kind].sites[site].offset, [0.; 3]);
             let target = offset - contact.radius - contact.shift;
-            return (target - 1e-6..=target + 0.010001).contains(&height)
-                && distance(p.offsets[site], [0., 0., -length]) <= 1e-7;
+            if (target - 1e-6..=target + 0.010001).contains(&height)
+                && distance(p.offsets[site], [0., 0., -length]) <= 1e-7
+            {
+                return true;
+            }
+            let delta = p.center[2] - plane.floor - target - length;
+            return self.model.optimized
+                && p.offsets[site][2] < 0.
+                && height >= 0.
+                && self
+                    .model
+                    .assembly
+                    .iter()
+                    .flat_map(|a| &a.products)
+                    .any(|rule| {
+                        crate::angles::side_join(&self.model.templates[p.kind], p, rule, delta)
+                            .unwrap_or(false)
+                    });
         }
         // A rate change updates the next capture and release kernels
         // without moving a previously attached rigid group.
