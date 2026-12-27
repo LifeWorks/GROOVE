@@ -4,7 +4,10 @@
 
 The [standalone checkout](reports/9ace/README.md) and [distribution packages](reports/9acf/README.md)
 at `1aae781f` passed their release checks. The issue ledger includes post-merge
-maintenance. The next development work begins at item 3.
+maintenance. The [local sample repair and mapped restart](reports/9acg/README.md)
+passed after the release cut. The incompatible macro rates in #530 and
+unidentified archive versions in #459 remain open. The performance work
+uses the existing acceptance cases.
 
 1. Decouple old comparisons and move the C++ simulator, Make, CMake and
    development image definition to [legacy-cpp-final](../docs/legacy-cpp.md).

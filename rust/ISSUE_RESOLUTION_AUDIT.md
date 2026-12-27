@@ -3,34 +3,35 @@
 **27 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
 and [GitHub reconciliation](reports/legacy-cpp/README.md).
 
-Of the 574 issues in the audit, **498 were completed**, **57 were closed
-as not planned** and **19 remain open**. No open issue is known to
+Of the 575 issues in the audit, **500 were completed**, **57 were closed
+as not planned** and **18 remain open**. No open issue is known to
 block the delivered Rust scope. The [original delivery snapshot](reports/9abu/README.md)
 records the earlier 496 completed and 76 open. The subsequent
 [maintenance decisions](reports/legacy-cpp/closures.tsv) account for
 57 closures. [Subsequent readbacks](reports/maintenance/remote.tsv)
-record the separately verified [#574 and #575 corrections](reports/9ace/README.md).
+record the [#574 and #575 corrections](reports/9ace/README.md) and
+the [#529 and #576 sample and restart repairs](reports/9acg/README.md).
 The original audit, comments and test results remain available.
 
 | Class | Basis | Total | Reviewed | Completed | Not planned | Open |
 |---|---|---:|---:|---:|---:|---:|
-| A | Fixed and verified | 309 | 309 | 309 | 0 | 0 |
+| A | Fixed and verified | 310 | 310 | 310 | 0 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
-| D | C++ upstream issue | 60 | 60 | 0 | 57 | 3 |
+| D | C++ upstream issue | 60 | 60 | 1 | 57 | 2 |
 | E | Test infrastructure or validation | 192 | 192 | 188 | 0 | 4 |
 | F | Enhancement or scheduled work | 3 | 1 | 1 | 0 | 2 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 390 completed, 51 not planned and 17 open.
-The 116 later issues have 108 completed, six not planned and two open.
+The 117 later issues have 110 completed, six not planned and one open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- The 498 completed issues comprise 309 implementation fixes, 188
-  verified test or infrastructure corrections and the
+- The 500 completed issues comprise 310 verified fixes, 188
+  test or infrastructure corrections, one shared input repair and the
   [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530).
   See [the original closure](reports/9abu/close-101.json) and
   [P0–P11 evidence](reports/9aca/README.md).
@@ -38,12 +39,12 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
   GitHub reason is `NOT_PLANNED`. They add zero verified fixes.
-- Of 574 records, 563 received individual review, a label and a comment.
+- Of 575 records, 564 received individual review, a label and a comment.
   Eleven records received inventory and state checks only. Two are the
   post-rewrite proposals [#98](https://github.com/LifeWorks/GROOVE/issues/98)
   and [#102](https://github.com/LifeWorks/GROOVE/issues/102). Nine are
   reserved H records. No conclusion of correctness is drawn from them.
-- The eight reviewed open issues below remain distinct from those
+- The seven reviewed open issues below remain distinct from those
   eleven. See [maintenance priorities](REMAINING_WORK.md) and the
   [original acceptance criteria](DEFINITION_OF_DONE.md).
 
@@ -52,8 +53,7 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 | Issue | Reason to keep open | Required evidence |
 |---|---|---|
 | [#459](https://github.com/LifeWorks/GROOVE/issues/459) | D. Three old archives omit fields needed by modern readers. | Recover an authoritative reader or source for the missing data before conversion. |
-| [#529](https://github.com/LifeWorks/GROOVE/issues/529) | D. Two parent models reference a missing local template. | Confirm the correct `pip2.mol` and test the parent inputs. |
-| [#530](https://github.com/LifeWorks/GROOVE/issues/530) | D. Conflicting release rates affect one of those models. | Resolve model intent, preserve the original and test the corrected input with an occupied product. |
+| [#530](https://github.com/LifeWorks/GROOVE/issues/530) | D. The parent macro file still has conflicting release rates. | Resolve model intent, preserve the original and test the corrected input with an occupied product. |
 | [#232](https://github.com/LifeWorks/GROOVE/issues/232) | H. Three-site selective removal lacks a complete stock sphere history. | A complete original reference on the same input or a demonstrated upstream failure. The validated Rust continuations are a separate result. |
 | [#246](https://github.com/LifeWorks/GROOVE/issues/246) | E. One MPI launcher reported an abnormal exit after writing the rows. | Establish the launch cause or a durable correction. Accept only clean launches with successful postprocessing. |
 | [#247](https://github.com/LifeWorks/GROOVE/issues/247) | E. Individual commands timed out before the PBS limits. | Establish the cause and keep the original logs and completed replacements. |
@@ -64,7 +64,8 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 The [original readback](reports/9abu/remote.tsv) is immutable. The
 [maintenance table](reports/legacy-cpp/closures.tsv) supplements it by
-issue number. The [read-only verifier](tools/issue_resolution.py)
+issue number. Later changes are stored in [a separate file](reports/maintenance/remote.tsv).
+The [read-only verifier](tools/issue_resolution.py)
 combines them and compares the result with the ledger and optionally
 GitHub. Each `not-planned` entry keeps its earlier audit comment in
 `resolution_url`. The separate `maintenance_url` records the English

@@ -59,14 +59,18 @@ report and validation evidence. A maintenance closure makes no claim
 that the model was corrected. Cite the original issue and pinned report
 when a legacy discrepancy matters to an analysis.
 
-Shared input questions remain open. [#459](https://github.com/LifeWorks/GROOVE/issues/459)
-requires an authoritative interpretation of three older archives.
-[#529](https://github.com/LifeWorks/GROOVE/issues/529) needs the intended
-`pip2.mol` template. The explicit template used in the
-[input register](../rust/reports/9va/inputs.tsv) enabled one parent case.
+Two shared input questions remain open. [#459](https://github.com/LifeWorks/GROOVE/issues/459)
+concerns three older archives. The [historical inventory](../rust/reports/9wm/historical.tsv)
+shows only five geometry fields and seven template flags. The reader at the
+time the samples were added already required seven and eleven. An earlier
+layout used the shorter field counts. These counts alone do not establish
+the file version, omitted values or a valid continuation.
+
+The [shared template repair](../rust/reports/9acg/README.md) addresses
+[#529](https://github.com/LifeWorks/GROOVE/issues/529) and preserves native
+checkpoints from the explicit lookup in the [original input register](../rust/reports/9va/inputs.tsv).
 [#530](https://github.com/LifeWorks/GROOVE/issues/530) still needs the model
-author to resolve conflicting release rates in the other case. Preserve
-the originals and check any corrected inputs independently.
+author to resolve the conflicting rates in the parent macro input.
 
 ## Comparison jobs after the archive
 

@@ -106,6 +106,13 @@ def git_evidence(rows, ref):
         for commit in r["fix_commit"].split():
             if commit != "-":
                 assert commit in history, (n, "missing fix revision")
+        if n in SHARED_INPUTS and r["resolution_stage"] == "closed":
+            changed = set()
+            for commit in r["fix_commit"].split():
+                changed.update(run("git", "diff-tree", "-r", "--no-commit-id", "--name-only",
+                                   commit, "--", "sample_inputs").splitlines())
+            assert changed.intersection(p[3:] for p in r["source_paths"].split()
+                                        if p.startswith("../sample_inputs/")), n
         for item in (r["reports"]+" "+r["source_paths"]).split():
             assert item != "-", (n, "empty source or evidence")
             path = item[3:] if item.startswith("../") else "rust/" + item
@@ -220,7 +227,13 @@ def validate(rows, checked):
             assert n not in SHARED_INPUTS and c == "D", n
             assert proof["maintenance_url"] in r["remaining_work"], n
         elif s == "CLOSED":
-            assert c in ("A","E","G") or (n == 101 and c == "F")
+            if c == "D":
+                # A shared input can be fixed for both engines independently of
+                # the retired C++ implementation. Require an actual sample fix.
+                assert n in SHARED_INPUTS and r["fix_commit"] != "-", n
+                assert any(p.startswith("../sample_inputs/") for p in r["source_paths"].split()), n
+            else:
+                assert c in ("A","E","G") or (n == 101 and c == "F")
             assert r["blocks_delivery"] == "no"
         else:
             assert c != "A" and r["blocks_delivery"] in ("yes","no")

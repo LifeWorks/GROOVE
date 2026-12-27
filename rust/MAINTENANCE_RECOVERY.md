@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 共享样例后续
+
+归档及分发证据见 [9ace](reports/9ace/README.md)、[9acf](reports/9acf/README.md)。GitHub 草稿编号 499321569，可用 `gh api repos/LifeWorks/GROOVE/releases/499321569` 核对，勿重复创建。模板修正在 `ed00cdc9`，验证见 [9acg](reports/9acg/README.md)。`pip2.mol` 的 Name 行末空格是旧查找方式的输入字节，必须保留。`cmp sample_inputs/clathrin_pioneer/{,macro/}pip2.mol` 应成功。#529、#576 已关闭。性能阶段使用 375880 的 profile.tsv 和 9abm 已冻结的三种输入。参考分支、作业与验证方式仍按下文执行。
+
 ## 2026-12-27 UTC · 分发候选 1aae781f
 
 已通过[独立验证](reports/9ace/README.md)和[离线分发](reports/9acf/README.md)。保留归档标签，运行 `python3 -B rust/reports/9ace/check.py` 和 `python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite`。三个包在 `target/post-rewrite/v0.1.0/`，其中运行 `sha256sum --check SHA256SUMS`。必要时从 PBS 375873、375859、375860 的目录恢复原包，校验值以 `rust/reports/9acf/SHA256SUMS` 为准。用 `gh release list --repo LifeWorks/GROOVE` 核实发布状态，避免再次创建。继续处理共享输入、定向性能分析和可选扩展，不重复前一节中的历史作业。
