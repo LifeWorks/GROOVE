@@ -41,6 +41,12 @@ if [[ $case == outputs || $case == chemistry || $case == rotations ]]; then
     git archive "$upstream" sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible \
         |tar -xf - -C "$run/upstream"
 fi
+if [[ $case =~ ^(scope|facilitated|placement|spherical|addition|transitions)$ ]]; then
+    mkdir -p "$run/upstream"
+    git archive "$upstream" benchmarks/nerdss_optimized/regression \
+        sample_inputs/testAdd sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D \
+        |tar -xf - -C "$run/upstream"
+fi
 if [[ $case == schema ]]; then
     fix=benchmarks/nerdss_optimized/regression/restart_format/cases.tsv
     mkdir -p "$run/upstream"
@@ -63,6 +69,11 @@ fi
 if [[ $case == mapping ]]; then
     cargo test "${build[@]}" --lib -- --include-ignored --nocapture archive::
     python3 -B -u rust/tools/upstream_cases/mapping.py
+    exit 0
+fi
+if [[ $case == scope ]]; then
+    cargo build "${build[@]}" --bin nerdss-rs
+    python3 -B -u rust/tools/upstream_cases/scope.py
     exit 0
 fi
 if [[ $case == quadrature ]]; then
