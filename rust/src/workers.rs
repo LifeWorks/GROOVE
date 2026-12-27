@@ -9,6 +9,11 @@ pub trait Workers: std::fmt::Debug + Send + Sync {
     fn width(&self) -> usize;
     /// Execute each job once and wait for all of them before returning.
     fn execute(&self, jobs: Vec<Job<'_>>);
+    /// Optional local search backend. The default uses the normal CPU grid.
+    #[cfg(feature = "candidate-search")]
+    fn candidate_search(&self) -> Option<&dyn crate::batch::CandidateSearch> {
+        None
+    }
 }
 
 impl crate::Model {

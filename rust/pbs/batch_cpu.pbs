@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N groove-batch
+#PBS -l select=1:ncpus=4:mem=10gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+export CARGO_BUILD_JOBS=4 RUST_TEST_THREADS=2
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples,pbs/batch_cpu.pbs} \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |tar -xf - -C "$run/source"
+cd "$run/source"
+cargo fmt --all --check
+args=(--locked --offline --features candidate-search)
+cargo clippy "${args[@]}" --all-targets -- -D warnings
+cargo test "${args[@]}" --lib spatial::
+RUSTDOCFLAGS='-D warnings' cargo doc "${args[@]}" --no-deps
+trap - EXIT
+echo exit=0

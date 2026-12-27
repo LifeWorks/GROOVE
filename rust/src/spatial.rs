@@ -2,6 +2,9 @@
 use crate::{input::Vec3, ComplexId, Endpoint, Result, Simulation};
 use std::collections::HashMap;
 
+#[cfg(feature = "candidate-search")]
+pub mod batch;
+
 /// Distinct sites on different components, ordered by particle and site ID.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Contact {
@@ -24,10 +27,14 @@ pub fn write_contacts(mut output: impl std::io::Write, pairs: &[Contact]) -> std
     Ok(())
 }
 
-#[derive(Clone, Copy)]
-pub(crate) struct Point {
+/// A site and its current component for one search.
+#[derive(Clone, Copy, Debug)]
+pub struct Point {
+    /// Unique endpoint for the duration of the batch.
     pub key: Endpoint,
+    /// Sites with the same owner do not interact in this search.
     pub owner: ComplexId,
+    /// Coordinates in nm. A planar projection has z set to zero.
     pub position: Vec3,
 }
 
@@ -438,6 +445,19 @@ impl Simulation<'_> {
         cutoff: f64,
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
+        // The prototype handles complete local batches only. Assembly
+        // visits and halo ownership keep their established enumeration.
+        #[cfg(feature = "candidate-search")]
+        if region.is_none() {
+            if let Some(search) = self
+                .model
+                .workers
+                .as_deref()
+                .and_then(|w| w.candidate_search())
+            {
+                return batch::contacts(&self.sites().collect::<Vec<_>>(), cutoff, search);
+            }
+        }
         let mut pairs = if self.model.rules.pair.is_some() && self.population() <= 128 {
             direct_contacts(&self.sites().collect::<Vec<_>>(), cutoff, region)?
         } else {
