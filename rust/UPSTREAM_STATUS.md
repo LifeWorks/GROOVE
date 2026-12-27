@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Stationary births · 9acz
+
+[Stationary births](reports/9acz/README.md) passed PBS 376170 with the same 36234 accepted births, 1000 fixed A and no A–B overlap in either solver. Both initial and final XYZ files and copy counts matched byte-for-byte. All four original model-routing issues have direct evidence. Continue the implicit-lipid source review.
+
 ## Conjugate checkpoint exchange · 9acy
 
 [Conjugate checkpoint exchange](reports/9acy/README.md) passed on PBS 376169 after the retained 376168 failure. The final streams and states agree exactly for both continuations. Next #606 and the remaining source reviews.

@@ -1,0 +1,57 @@
+n049
+GROOVE 9044e9f1274e88b9b0aa679836b5f5f81b396769 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case creation
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.01s
+rust 0 model:  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/upstream/benchmarks/nerdss_optimized/regression/creation_placement_crowding
+binary: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/tmp/optimized
+seed:   20260810
+work:   /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/cases/rust
+
+
+1000 A, 36234 B, 0 A-B pairs within 5.000 nm, closest 5.000032 nm
+PASS
+
+rust first and last ['Time (s)', 'A(a)', 'B(b)', 'A(a!1).B(b!1)'] ['0', '1000', '0', '0'] ['0.0005999', '1000', '36234', '0']
+PASS rust births 36234 Poisson mean 36126.822419239994 standardized 0.5638830857154957
+cpp 0 model:  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/upstream/benchmarks/nerdss_optimized/regression/creation_placement_crowding
+binary: /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376070.bcm11/peer/bin/nerdss
+seed:   20260810
+work:   /data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/cases/cpp
+
+Rmaxlimit: 5
+	Dimensions: [20, 20, 20]
+	Sub-volume size: [5, 5, 5]
+
+1000 A, 36234 B, 0 A-B pairs within 5.000 nm, closest 5.000032 nm
+PASS
+
+cpp first and last ['Time (s)', 'A(a)', 'B(b)', 'A(a!1).B(b!1)'] ['0', '1000', '0', '0'] ['0.0005999', '1000', '36234', '0']
+PASS cpp births 36234 Poisson mean 36126.822419239994 standardized 0.5638830857154957
+PASS cut exit 0
+PASS continue exit 0
+MATCH full vs native cut 2 104bafcfe9f542adc155ba0522e8d393334b4ed7927067aefccc91e6977a5b38
+PASS reload exit 0
+PASS direct exit 0
+MATCH JSON vs direct positions 2 1feea44742c7748979ca7fb2c4817acdc21e68d5ac0b05d7ff1869c498920420
+PASS stationary creation and retained stream
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.52s
+     Running tests/turnover.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/cargo/debug/build/nerdss-rs/4b96bde1138e0800/out/turnover-4b96bde1138e0800)
+
+running 3 tests
+test released_monomer_counts_towards_the_free_source_target ... ok
+test additions_between_births_preserve_live_ids_and_rate_history ... ok
+test binding_accepts_a_free_source_and_replenishes_only_unbound_copies ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 29 filtered out; finished in 0.21s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376170.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.39s
+exit=0

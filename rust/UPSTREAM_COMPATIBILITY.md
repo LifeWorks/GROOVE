@@ -154,3 +154,7 @@ With `--nerdss-1.4`, free-site conversions on rigid bulk bodies accept reversibl
 ## Conjugate checkpoint exchange
 
 Optimized rigid contacts have a single forward declaration and a separate conjugate record. A preceding free change can shift their relative positions. Restore of an active conversion verifies the prior channel against the saved survival and contact geometry. See [evidence](reports/9acy/README.md).
+
+## Stationary births
+
+In optimized mode an entirely stationary system of free centered points with intrinsic pair exclusions and free sources uses a placement-only path. Existing points do not diffuse or form bonds. Creation rejects every candidate closer than its pair radius before inserting it. See [evidence](reports/9acz/README.md).

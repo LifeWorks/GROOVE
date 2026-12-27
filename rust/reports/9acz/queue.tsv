@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376170	creation	capybara	rust/pbs/upstream_cases.pbs	REVISION=9044e9f1274e88b9b0aa679836b5f5f81b396769,CASE=creation,SERIAL=376070,LEGACY=376072,MPI=376071
