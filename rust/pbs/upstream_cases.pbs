@@ -41,6 +41,18 @@ if [[ $case == outputs || $case == chemistry || $case == rotations ]]; then
     git archive "$upstream" sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible \
         |tar -xf - -C "$run/upstream"
 fi
+if [[ $case == schema ]]; then
+    fix=benchmarks/nerdss_optimized/regression/restart_format/cases.tsv
+    mkdir -p "$run/upstream"
+    git show "$upstream:$fix" > "$run/upstream/cases.tsv"
+    while IFS=$'\t' read -r key root input n seed; do
+        [[ -n $key && $key != \#* ]] || continue
+        git archive "$upstream" "$root/$input" ":(glob)$root/*.mol" |tar -xf - -C "$run/upstream"
+    done <"$run/upstream/cases.tsv"
+    cd "$run/source"
+    python3 -B -u rust/tools/upstream_cases/schema.py
+    exit 0
+fi
 cd "$run/source"
 cargo fmt --all --check
 build=(--locked --offline)
