@@ -118,10 +118,36 @@ struct Candidates {
 #[derive(Clone, Copy)]
 enum Visit {
     Reaction(Key, f64, f64),
-    Exclusion,
+    Exclusion(Key),
+}
+
+impl Visit {
+    fn endpoints(self) -> Key {
+        match self {
+            Self::Reaction(key, ..) | Self::Exclusion(key) => key,
+        }
+    }
 }
 
 impl Simulation<'_> {
+    // A successful passage replaces the source species. Its old visits
+    // have ceased to exist, including any other sites on the same partner.
+    fn remove_transmitted_visits(&mut self, i: usize, lists: &mut [Candidates]) {
+        let source = self.particles[i].id;
+        let mut partners = BTreeSet::new();
+        for visit in std::mem::take(&mut lists[i].pairs) {
+            let key = visit.endpoints();
+            self.sites.history.remove(&key);
+            let [a, b] = key.map(|e| e.particle);
+            partners.insert(if a == source { b } else { a });
+        }
+        for partner in partners {
+            lists[self.slot(partner)]
+                .pairs
+                .retain(|visit| visit.endpoints().iter().all(|e| e.particle != source));
+        }
+    }
+
     pub(crate) fn members(&self, i: usize) -> Vec<usize> {
         self.complexes
             .members(self.particles[i].id)
@@ -973,8 +999,9 @@ impl Simulation<'_> {
                     let d = speeds[i][c.a.site] + speeds[j][c.b.site];
                     if c.distance < rule.radius + 3. * (6. * d * dt).sqrt() {
                         for _ in 0..count {
-                            lists[i].pairs.push(Visit::Exclusion);
-                            lists[j].pairs.push(Visit::Exclusion);
+                            let exclusion = Visit::Exclusion([c.a, c.b]);
+                            lists[i].pairs.push(exclusion);
+                            lists[j].pairs.push(exclusion);
                         }
                     }
                     continue;
@@ -1548,15 +1575,19 @@ impl Simulation<'_> {
         // Only the two reacting particles lose their candidate lists. Other
         // members stop moving but still consume draws for their visits.
         let mut cleared = vec![false; self.population()];
-        for (i, contacts) in lists.iter_mut().enumerate() {
+        for i in 0..lists.len() {
             // Just-released endpoints still visit their candidate lists.
             if cleared[i] {
                 continue;
             }
             if !frozen[i] && trial.try_transmit(i)? {
                 frozen[i] = true;
+                if self.model.optimized {
+                    trial.remove_transmitted_visits(i, &mut lists);
+                }
                 continue;
             }
+            let contacts = &mut lists[i];
             let mut scan = crate::selection::Selection::new(self.model.force_assoc);
             for position in 0..=contacts.pairs.len() {
                 if let Some(plane) = &rule.reservoir {
@@ -2774,7 +2805,7 @@ mod tests {
                 let exclusions = list
                     .pairs
                     .iter()
-                    .filter(|v| matches!(v, Visit::Exclusion))
+                    .filter(|v| matches!(v, Visit::Exclusion(_)))
                     .count();
                 assert_eq!(exclusions, if enabled { 2 } else { 0 });
                 assert!(matches!(list.pairs[0], Visit::Reaction(_, _, _)));
