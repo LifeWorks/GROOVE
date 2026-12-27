@@ -1,0 +1,82 @@
+n049
+GROOVE 0b3afda6ef41c23b31d26b2759af4b1056277290 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case inputs
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 10.04s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.27s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.54s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 4 tests
+test coordinates::centers::tests::extension_precedes_content_then_pdb_wins ... ok
+test input::steps::tests::exact_integral_spellings ... ok
+test input::steps::tests::parse_fresh_and_add_counts_without_simulating_long_runs ... ok
+test coordinates::centers::tests::centered_rows_and_diagnostics ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 0.77s
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/cargo/debug/build/nerdss-rs/9a23abf68dc23caa/out/serial-9a23abf68dc23caa)
+
+running 3 tests
+test parent_pip2_uses_the_documented_template_and_retains_the_rate_diagnostic ... ok
+test coordinate_input_and_output_conventions ... ok
+test mol_directories_and_explicit_paths_cover_initial_and_added_types ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.04s
+
+PASS rust_ambiguous exit 1
+PASS rust_missing exit 1
+PASS rust_short exit 1
+PASS rust_fraction exit 1
+PASS cpp_ambiguous exit 1
+PASS cpp_missing exit 1
+PASS cpp_short exit 1
+PASS cpp_fraction exit 1
+PASS rust0 exit 0
+PASS rust1 exit 0
+PASS rust2 exit 0
+PASS rust3 exit 0
+MATCH rust initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH rust trajectory.xyz 4 dcd74f2e15340411032f5b9c0079a15e4ef50f52fbaba3fe51523da2680fd692
+MATCH rust copy_numbers_time.dat 4 3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59
+PASS rust_mpi0 exit 0
+PASS rust_mpi1 exit 0
+PASS rust_mpi2 exit 0
+PASS rust_mpi3 exit 0
+MATCH rust_mpi initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH rust_mpi trajectory.xyz 4 dcd74f2e15340411032f5b9c0079a15e4ef50f52fbaba3fe51523da2680fd692
+MATCH rust_mpi copy_numbers_time.dat 4 3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59
+PASS cpp0 exit 0
+PASS cpp1 exit 0
+PASS cpp2 exit 0
+PASS cpp3 exit 0
+MATCH cpp initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH cpp trajectory.xyz 4 b6be7fbd57d38fc11f5cf080da8e9b20aa5b819762cc58d18867cb89b2f18761
+MATCH cpp copy_numbers_time.dat 4 6ffa7a68ed2ba824272638e7a83c7dd1035809c96fb9d621d37591a4da58578d
+PASS cpp_mpi0 exit 0
+PASS cpp_mpi1 exit 0
+PASS cpp_mpi2 exit 0
+PASS cpp_mpi3 exit 0
+MATCH cpp_mpi initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/source/rust/tools/upstream_cases/inputs.py", line 44, in <module>
+    identical([d / entry for d in files], label + " " + entry)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/source/rust/tools/upstream_cases/runner.py", line 47, in identical
+    assert len(files) >= 2 and all(p.stat().st_size for p in files), (label, files)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/source/rust/tools/upstream_cases/runner.py", line 47, in <genexpr>
+    assert len(files) >= 2 and all(p.stat().st_size for p in files), (label, files)
+  File "/usr/lib64/python3.9/pathlib.py", line 1160, in stat
+    return self._accessor.stat(self)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376079.bcm11/cases/cpp_mpi0/DATA/trajectory.xyz'
+exit=1

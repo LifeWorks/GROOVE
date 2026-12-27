@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 输入阶段
+
+输入阶段使用 `7e2a9769`，[9acm](reports/9acm/README.md) 有 PBS 命令、回执和两次失败的原始原因。先执行 `python3 -B rust/tools/upstream.py --check-git`，按登记的修复提交核对分支和 Issue 状态。下一步验证 #583 和 #586，随后接续科学修正与 JSON 续跑。恢复时以 [UPSTREAM_STATUS](UPSTREAM_STATUS.md) 的新记录为准。
+
 ## 2026-12-27 UTC · 0.2.0 增量兼容
 
 在 `rust-rewrite` 先读 [UPSTREAM_STATUS](UPSTREAM_STATUS.md) 及[跟踪表](UPSTREAM_TRACKING.tsv)。不改变 0.1.0 验收证据。按 [UPSTREAM](UPSTREAM.md) 检查远端 URL，首次在新克隆中抓取官方分支。执行 `python3 -B rust/tools/upstream.py --check-git`。三个程序均在 `target/pbs/<job>.bcm11/peer/bin/`，构建回执与恢复命令见 [9acl](reports/9acl/README.md)。新问题初始状态在 [issues.tsv](reports/9acl/issues.tsv)。复查 GitHub 状态，避免重复创建或评论。保留独立工作区改动。下方为 0.1.0 的恢复记录。

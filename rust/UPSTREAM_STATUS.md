@@ -1,5 +1,12 @@
 # NERDSS follow-up status
 
+## Input increment · PBS 376086
+
+[Coordinates, model directory lookup and step counts](reports/9acm/README.md)
+passed at `7e2a9769`. Both earlier attempts are retained. See
+[compatibility notes](UPSTREAM_COMPATIBILITY.md) for intentional diagnostics.
+The next output increment covers #583 and #586.
+
 ## 2026-12-27 UTC · 0.2.0 audit in progress
 
 | Upstream line | Last inventoried commit | Compatibility claim |

@@ -1,0 +1,98 @@
+n049
+GROOVE 7e2a97696161a856a0864b22298b0e116e69a92c NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case inputs
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376086.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.90s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376086.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376086.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.54s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376086.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.52s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376086.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 4 tests
+test coordinates::centers::tests::extension_precedes_content_then_pdb_wins ... ok
+test input::steps::tests::exact_integral_spellings ... ok
+test coordinates::centers::tests::centered_rows_and_diagnostics ... ok
+test input::steps::tests::parse_fresh_and_add_counts_without_simulating_long_runs ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376086.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 0.84s
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376086.bcm11/cargo/debug/build/nerdss-rs/9a23abf68dc23caa/out/serial-9a23abf68dc23caa)
+
+running 3 tests
+test parent_pip2_uses_the_documented_template_and_retains_the_rate_diagnostic ... ok
+test coordinate_input_and_output_conventions ... ok
+test mol_directories_and_explicit_paths_cover_initial_and_added_types ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.04s
+
+PASS rust_ambiguous exit 1
+PASS rust_missing exit 1
+PASS rust_short exit 1
+PASS rust_fraction exit 1
+PASS cpp_ambiguous exit 1
+PASS cpp_missing exit 1
+PASS cpp_short exit 1
+PASS cpp_fraction exit 1
+PASS rust0 exit 0
+PASS rust1 exit 0
+PASS rust2 exit 0
+PASS rust3 exit 0
+MATCH rust initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH rust trajectory.xyz 4 dcd74f2e15340411032f5b9c0079a15e4ef50f52fbaba3fe51523da2680fd692
+MATCH rust copy_numbers_time.dat 4 3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59
+PASS rust_mpi0 exit 0
+PASS rust_mpi1 exit 0
+PASS rust_mpi2 exit 0
+PASS rust_mpi3 exit 0
+MATCH rust_mpi initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH rust_mpi trajectory.xyz 4 dcd74f2e15340411032f5b9c0079a15e4ef50f52fbaba3fe51523da2680fd692
+MATCH rust_mpi copy_numbers_time.dat 4 3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59
+PASS cpp0 exit 0
+PASS cpp1 exit 0
+PASS cpp2 exit 0
+PASS cpp3 exit 0
+MATCH cpp initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH cpp trajectory.xyz 4 b6be7fbd57d38fc11f5cf080da8e9b20aa5b819762cc58d18867cb89b2f18761
+MATCH cpp copy_numbers_time.dat 4 6ffa7a68ed2ba824272638e7a83c7dd1035809c96fb9d621d37591a4da58578d
+PASS cpp_mpi0 exit 0
+PASS cpp_mpi1 exit 0
+PASS cpp_mpi2 exit 0
+PASS cpp_mpi3 exit 0
+MATCH cpp_mpi initial_crds.xyz 4 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH cpp_mpi trajectory_0.xyz 4 2ec7a1519e543b202b748126dcb1ad0ff0ad3ffaa22d98a749f00a5b2edf67e8
+MATCH cpp_mpi copy_numbers_time_0.dat 4 fba6047a95af4d02e07f76e5a6ebbe716cbdedc893dfb223fc3602b6f0228245
+MATCH cpp_mpi trajectory_1.xyz 4 2ec7a1519e543b202b748126dcb1ad0ff0ad3ffaa22d98a749f00a5b2edf67e8
+MATCH cpp_mpi copy_numbers_time_1.dat 4 0f147c7efa64977aa0077438d91a66e5ce538e7fc621b7255f47fb6843bcc6a2
+MATCH initial positions across engines and formats 16 e1faa114dd0f74cb101c4ed7bdd45ea053c7c3f5cd14f55468c4b8f315197ca4
+MATCH serial/mpi restart.rsdat 6 c88a55aad5460acdf54e9804a4de42bcf356ee5d09fa9c5079bbb67512e7ebea
+MATCH serial/mpi trajectory.xyz 8 dcd74f2e15340411032f5b9c0079a15e4ef50f52fbaba3fe51523da2680fd692
+MATCH serial/mpi histogram_complexes_time.dat 8 ea6d9878de777a87b6cf12c792a7ca2e69cabaa67774eca6b5f6069288fc15cd
+PASS prefix0 exit 0
+PASS suffix0 exit 0
+MATCH continuation fixed.pdb 3 c88a55aad5460acdf54e9804a4de42bcf356ee5d09fa9c5079bbb67512e7ebea
+PASS prefix1 exit 0
+PASS suffix1 exit 0
+MATCH continuation count.XyZ 3 ace349d4432031ca98740c3b907ecf35d2206cb3f5e7c5324da40679fffe35ce
+PASS prefix2 exit 0
+PASS suffix2 exit 0
+MATCH continuation table.csv 3 c88a55aad5460acdf54e9804a4de42bcf356ee5d09fa9c5079bbb67512e7ebea
+PASS prefix3 exit 0
+PASS suffix3 exit 0
+MATCH continuation sniff 3 c88a55aad5460acdf54e9804a4de42bcf356ee5d09fa9c5079bbb67512e7ebea
+PASS partial0 exit 0
+PASS partial1 exit 0
+MATCH partial coordinates preserve seeded placement 2 6f0af2ebcdf0d1f71e56d95f4163d49b3831a6b2829efd4368ed2245e026e5e3
+PASS input comparisons
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376086.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.16s
+exit=0
