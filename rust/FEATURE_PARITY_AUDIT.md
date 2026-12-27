@@ -1,5 +1,9 @@
 # C++ 与 Rust 功能对等性审计
 
+## 0.2.0 兼容性审计
+
+原表以 8159fc90 为基线。新基线 64827a11 的差额按[独立清单](UPSTREAM_TRACKING.tsv)逐项审计。[存档导入](reports/9act/README.md)与[交换](reports/9acu/README.md)均通过。[9acv](reports/9acv/README.md) 首次实测的九个入口差异划入增量 D 类，由 #603–#606 跟进，保留最初记录并以新验收结果更新结论。
+
 首轮源代码截点为 [a50688d8](https://github.com/LifeWorks/GROOVE/tree/a50688d8f7534390b3a55f273bd279fef637245c)，求解器 `6679ec99`。结论按 2026-12-25 的交付范围维护。核对 [完成条件](DEFINITION_OF_DONE.md)、[剩余工作](REMAINING_WORK.md)、[最终验收报告](FINAL_ACCEPTANCE_REPORT.md)。下方历史数字不代表最终候选已通过。
 
 ## 2026-12-27 交付结论

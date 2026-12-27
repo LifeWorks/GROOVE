@@ -1,0 +1,12 @@
+Class   total   completed   not planned   open
+A         318         318             0      0
+B           0           0             0      0
+C           4           0             0      4
+D          60           1            57      2
+E         200         196             0      4
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+605 records, 584 closures (527 completed, 57 not planned), 21 open, 4 open delivery gates 603 604 605 606
+Checked 2397 distinct source and evidence paths at their pinned revisions on origin/rust-rewrite
+Reconciled 605 GitHub states and 596 sets of reviewed labels and comments

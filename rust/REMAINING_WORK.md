@@ -1,5 +1,9 @@
 # Rust 维护与后续工作
 
+## 1.4 官方样例 · 9acv
+
+[376141 的初始结果](reports/9acv/README.md)中，#604 和 #605 负责含偏心位点的刚体与放置，#603 负责带催化位点的双向转换，#606 负责拥挤条件下静止粒子的创建。各项验收条件见报告和独立 Issue。最新状态按[跟踪表](UPSTREAM_TRACKING.tsv)和[审计台账](ISSUE_RESOLUTION_AUDIT.md)判定。旧版 17 项开放记录只适用于增量开始前。
+
 ## 0.2.0 增量验收
 
 以[上游清单](UPSTREAM_TRACKING.tsv)的未完成项和 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md)的开放交付项为准。每个新增问题在清单中列出原版行为、拟改动位置和单独验收证据。已验证的输入阶段见 [9acm](reports/9acm/README.md)。下方为上一版发布前的历史记录。
