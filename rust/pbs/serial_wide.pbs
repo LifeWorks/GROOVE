@@ -13,12 +13,13 @@ exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 ulimit -c 0
 export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 git rev-parse HEAD
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/serial_wide.pbs "$run/source/"
 cp -R rust/src "$run/source/rust/"
 cp rust/reports/ea5cc6e5f4f2/audit.tsv "$run/source"
-git archive HEAD sample_inputs run_code_tests include src EXEs Makefile |tar -x -C "$run/source"
-cp "$PBS_O_WORKDIR/EXEs/nerdss.cpp" "$run/source/EXEs/"
+git archive HEAD sample_inputs run_code_tests |tar -x -C "$run/source"
+groove_extract_cpp "$run/source" HEAD
 cd "$run/source"
 find . -type f -print0|sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 if [[ -n ${CPP_JOB:-} ]];then

@@ -14,6 +14,8 @@ mkdir -p "$run"/{tmp,source/rust}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
+groove_extract_cpp "$run/legacy" HEAD include
 git rev-parse HEAD
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/plane_precision.{pbs,py} "$run/source"
 cp -R rust/src "$run/source/rust/"
@@ -59,7 +61,7 @@ for obj in "$ref"/obj/*/*.o;do
     if [[ $obj != */write_traj.o ]];then objs+=("$obj");fi
 done
 if [[ -z ${CPP_RAW:-} ]];then
-g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" main.cpp frame.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe" &
+g++ -std=c++0x -O0 -I"$run/legacy/include" main.cpp frame.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe" &
 pid=$!
 fi
 cargo build --offline --locked --release -j1 --bin nerdss-rs

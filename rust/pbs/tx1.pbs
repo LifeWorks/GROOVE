@@ -12,12 +12,13 @@ mkdir -p "$run"/{tmp,source/rust}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 ulimit -c 0
 git rev-parse HEAD
 trace="$root/${TRACE_JOB:-312172.bcm11}"
-cp --parents Cargo.toml Cargo.lock Makefile rust/Cargo.toml rust/pbs/tx1.{pbs,py} "$run/source"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/tx1.{pbs,py} "$run/source"
 cp -R rust/src "$run/source/rust/"
-cp -R include src EXEs "$run/source"
+groove_extract_cpp "$run/source" HEAD
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 make -j3 serial CFLAGS=-O0 >"$run/build.log" 2>&1 &

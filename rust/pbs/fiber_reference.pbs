@@ -10,6 +10,7 @@ run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run/source"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 ulimit -c 0
 export LC_ALL=C
 git rev-parse HEAD
@@ -22,7 +23,8 @@ if [[ -n ${REFERENCE_JOB:-} ]];then
     exe="$run/reference/bin/nerdss"
     fixture="$run/reference/rust/tests/fixtures/pair"
 else
-git archive HEAD include src EXEs Makefile rust/tests/fixtures/pair |tar -x -C "$run/source"
+git archive HEAD rust/tests/fixtures/pair |tar -x -C "$run/source"
+groove_extract_cpp "$run/source" HEAD
 cp rust/pbs/fiber_reference.{pbs,cpp} "$run/source"
 cd "$run/source"
 # Verify entry into the actual C++ 1D branch in every trajectory.

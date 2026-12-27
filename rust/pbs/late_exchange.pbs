@@ -12,9 +12,10 @@ exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 ulimit -c 0
 export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 git rev-parse HEAD
-git archive HEAD Cargo.toml Cargo.lock rust/Cargo.toml sample_inputs include src EXEs Makefile |tar -x -C "$run/source"
-cp --parents src/system_setup/initialize_parameters_for_implicitlipid_and_compartment_model.cpp EXEs/nerdss.cpp "$run/source/"
+git archive HEAD Cargo.toml Cargo.lock rust/Cargo.toml sample_inputs |tar -x -C "$run/source"
+groove_extract_cpp "$run/source" HEAD
 cp -R rust/src "$run/source/rust/"
 cp -R --parents rust/tests/fixtures/fiber "$run/source"
 cp --parents rust/pbs/late_exchange.{py,pbs} rust/reports/567d38852001/exchange.tsv "$run/source/"

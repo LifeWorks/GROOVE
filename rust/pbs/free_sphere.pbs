@@ -11,6 +11,8 @@ mkdir -p "$run/tmp"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp"
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
+groove_extract_cpp "$run/legacy" HEAD include
 ref="$PWD/target/pbs/${SOURCE_JOB:?supply the reference job ID}"
 test -x "$ref/bin/nerdss"
 grep -qx 'exit=0' "$ref/job.log"
@@ -25,5 +27,5 @@ sed '/^            for (int RS3Dindex = 0; RS3Dindex < 100; RS3Dindex++) {/s/for
 diff -u "$run/stock.cpp" "$run/nerdss.cpp" >"$run/guard.diff" || test "$?" -eq 1
 test "$(grep -c '^+ ' "$run/guard.diff")" = 1
 cat "$run/guard.diff"
-g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) "$run/nerdss.cpp" "$ref"/obj/*/*.o $(gsl-config --libs) -o "$run/nerdss"
+g++ -std=c++0x -O0 -I"$run/legacy/include" $(gsl-config --cflags) "$run/nerdss.cpp" "$ref"/obj/*/*.o $(gsl-config --libs) -o "$run/nerdss"
 python3 -B rust/pbs/free_sphere.py "$run" "$run/nerdss"

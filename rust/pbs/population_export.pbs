@@ -11,6 +11,8 @@ mkdir -p "$run/tmp" "$run/source/rust"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
+groove_extract_cpp "$run/legacy" HEAD include
 ref="$PWD/target/pbs/${SOURCE_JOB:?supply original serial reference build ID}"
 pop="$PWD/target/pbs/${TRACE_JOB:?supply a completed independent.pbs job ID}"
 grep -qx 'exit=0' "$ref/job.log"
@@ -33,7 +35,7 @@ if [[ "${CONTROL_ONLY:-0}" != 1 ]]; then
         if [[ "$obj" != */io/read_restart.o ]]; then objects+=("$obj"); fi
     done
     git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
-    g++ -std=c++0x -O0 -Iinclude $(gsl-config --cflags) "$run/stock.cpp" "$run/reader.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/reader"
+    g++ -std=c++0x -O0 -I"$run/legacy/include" $(gsl-config --cflags) "$run/stock.cpp" "$run/reader.cpp" "${objects[@]}" $(gsl-config --libs) -o "$run/reader"
 fi
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/population_export.pbs "$run/source"
 cp -R rust/src "$run/source/rust"

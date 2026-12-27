@@ -11,10 +11,10 @@ run="$root/${PBS_JOBID:?}"
 mkdir "$run"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 ulimit -c 0
 mkdir "$run/source"
-git archive HEAD Makefile include src EXEs | tar -x -C "$run/source"
-cp --parents EXEs/nerdss.cpp EXEs/serial_ids.hpp include/io/io.hpp src/io/write_restart.cpp "$run/source/"
+groove_extract_cpp "$run/source" HEAD
 (cd "$run/source";make -j4 serial CFLAGS="-O2 -ffp-contract=off" >../build.log 2>&1)
 cpp="$run/source/bin/nerdss"
 rc=0

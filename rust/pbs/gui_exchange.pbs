@@ -11,6 +11,7 @@ mkdir -p "$run"/{source,tmp,inputs}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 rev=${REVISION:?supply the solver revision}
 driver=${DRIVER:-$rev}
 [[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
@@ -30,7 +31,7 @@ cp "$ref/cpp" "$run/"
 if [[ ${EXTENDED:-0} == 1 ]]; then
     cmp "$ref/cpp" "$ref/reference/bin/nerdss"
     cp -a "$ref/reference" "$run/reference"
-    git archive "$rev" Makefile EXEs/{nerdss.cpp,serial_ids.hpp} |tar -xf - -C "$run/reference"
+    groove_extract_cpp "$run/reference" "$rev" Makefile EXEs/{nerdss.cpp,serial_ids.hpp}
     (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
     grep -Fqx 'Compiling EXEs/nerdss.cpp' "$run/build.log"
     cp "$run/reference/bin/nerdss" "$run/peer"

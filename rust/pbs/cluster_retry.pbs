@@ -12,6 +12,8 @@ mkdir -p "$run/tmp" "$run/source/rust"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
+groove_extract_cpp "$run/legacy" HEAD
 ulimit -c 0
 for job in "${SOURCE_JOB:?}" "${CLUSTER_JOB:?}" "${MULTI_JOB:?}";do
     [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
@@ -24,7 +26,7 @@ git rev-parse HEAD
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/cluster_retry.{py,pbs} "$run/source"
 cp -R rust/src "$run/source/rust/"
 base=sweep_separation_complex_rot_memtest_cluster_box
-cp "src/trajectory_functions/$base.cpp" "$run/source/original.cpp"
+cp "$run/legacy/src/trajectory_functions/$base.cpp" "$run/source/original.cpp"
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/original.sha256"
 python3 -B rust/pbs/cluster_retry.py instrument
@@ -34,7 +36,7 @@ for obj in "$ref"/obj/*/*.o;do
     if [[ $obj != */"$base.o" ]];then objs+=("$obj");fi
 done
 git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
-g++ -std=c++0x -O0 -Iinclude "$run/stock.cpp" "$run/source/trace.cpp" "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+g++ -std=c++0x -O0 -I"$run/legacy/include" "$run/stock.cpp" "$run/source/trace.cpp" "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
 cd "$run/source"
 cargo build --offline --locked --release -j1 --bin nerdss-rs
 python3 -B -u rust/pbs/cluster_retry.py "$run" "$ref/bin/nerdss" "$root/$CLUSTER_JOB" "$root/$MULTI_JOB"

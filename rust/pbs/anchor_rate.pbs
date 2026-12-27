@@ -13,6 +13,8 @@ mkdir -p "$run/tmp"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
+groove_extract_cpp "$run/legacy" HEAD
 ulimit -c 0
 for job in "${SOURCE_JOB:?}" "${ANCHOR_JOB:?}";do
     [[ $job =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
@@ -22,7 +24,7 @@ ref="$root/$SOURCE_JOB"
 cases="$root/$ANCHOR_JOB"
 grep -Fq "$(sha256sum "$ref/bin/nerdss")" "$cases/job.log"
 cp rust/pbs/anchor_rate.pbs "$run/"
-src=src/reactions/functions_implicitlipid.cpp
+src="$run/legacy"/src/reactions/functions_implicitlipid.cpp
 test "$(grep -c 'double eps1 = 1.0e-5;' "$src")" = 2
 # With kb=0 both sides of the radius bisection are exactly zero.
 # Skip only its unused integrals. Keep all bisection steps and the final integral.
@@ -34,7 +36,7 @@ for obj in "$ref"/obj/*/*.o;do
     if [[ $obj != */reactions/functions_implicitlipid.o ]];then objects+=("$obj");fi
 done
 git -C "$PBS_O_WORKDIR" show 8159fc9:EXEs/nerdss.cpp >"$run/stock.cpp"
-g++ -std=c++0x -O0 -Iinclude "$run/stock.cpp" "$run/trace.cpp" "${objects[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+g++ -std=c++0x -O0 -I"$run/legacy/include" "$run/stock.cpp" "$run/trace.cpp" "${objects[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
 cd "$run"
 # Rebuild the four stock controls when only the standard suite is retained.
 # Accept its original 1000 rate and the earlier 10000000 stress inputs.

@@ -13,14 +13,16 @@ exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 ulimit -c 0
 export TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
+groove_extract_cpp "$run/legacy" HEAD
 git rev-parse HEAD
-cp rust/pbs/cluster_guard.pbs EXEs/nerdss.cpp "$run/"
+cp rust/pbs/cluster_guard.pbs "$run/legacy/EXEs/nerdss.cpp" "$run/"
 cd "$run"
 sha256sum cluster_guard.pbs nerdss.cpp
 if [[ -n ${FULL_JOB:-} ]];then
     cp "$root/$FULL_JOB/nerdss" .
 else
-    g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" nerdss.cpp "$root/${OBJ_JOB:-315694.bcm11}/source"/obj/*/*.o -lgsl -lgslcblas -lm -o nerdss
+    g++ -std=c++0x -O0 -I"$run/legacy/include" nerdss.cpp "$root/${OBJ_JOB:-315694.bcm11}/source"/obj/*/*.o -lgsl -lgslcblas -lm -o nerdss
 fi
 python3 -u - "$root/${PAIR_JOB:-315633.bcm11}" "$root/${RUST_JOB:-315710.bcm11}" <<'PY'
 import sys,subprocess,shutil

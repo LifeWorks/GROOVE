@@ -12,6 +12,7 @@ mkdir -p "$run"/{source/rust,tmp}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo" PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 git rev-parse HEAD
 git archive 8159fc9 include src EXEs Makefile |tar -x -C "$run/source"
 cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/plane_extended.{pbs,py} "$run/source"
@@ -20,9 +21,9 @@ cp "$root/${LONG_JOB:-315647.bcm11}/source/"{cpp.inp,*.mol} "$run/source/"
 cd "$run/source"
 sed -i -e 's/nItr = 101$/nItr = 201/' -e 's/restartWrite = 100$/restartWrite = 200/' -e 's/checkPoint = 10$/checkPoint = 20/' cpp.inp
 if [[ ${GUARD:-0} == 1 ]];then
-    cp "$PBS_O_WORKDIR/src/reactions/associate_box.cpp" src/reactions/
+    groove_extract_cpp "$run/source" HEAD src/reactions/associate_box.cpp
     if [[ ${HISTORY:-1} == 1 ]];then
-        cp "$PBS_O_WORKDIR/src/reactions/determine_2D_bimolecular_reaction_probability.cpp" src/reactions/
+        groove_extract_cpp "$run/source" HEAD src/reactions/determine_2D_bimolecular_reaction_probability.cpp
     fi
 fi
 python3 -B rust/pbs/plane_extended.py instrument

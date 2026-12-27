@@ -13,6 +13,7 @@ exec >"$run/job.log" 2>&1
 trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
 trap 'exit 143' TERM
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 rev=${REVISION:?supply full revision}
 driver_rev=${DRIVER:-$rev}
 [[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver_rev" =~ ^[0-9a-f]{40}$ ]]
@@ -97,7 +98,7 @@ elif [[ ${REBUILD_RELEASE:-0} == 1 ]]; then
     grep -F "  $ref/reference/$unit" "$ref/job.log" | sha256sum -c -
     cmp "$ref/cpp" "$ref/reference/bin/nerdss"
     cp -a "$ref/reference" "$run/reference"
-    git show "$rev:$unit" >"$run/reference/$unit"
+    groove_extract_cpp "$run/reference" "$rev" "$unit"
     (cd "$run/reference"; make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
     cp "$run/reference/bin/nerdss" "$run/cpp"
     sha256sum "$run/reference/$unit"

@@ -13,6 +13,7 @@ exec >"$run/job.log" 2>&1
 trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
 trap 'exit 143' TERM
 export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 rev=${REVISION:?}
 driver=${DRIVER:-$rev}
 [[ "$rev" =~ ^[0-9a-f]{40}$ && "$driver" =~ ^[0-9a-f]{40}$ ]]
@@ -27,8 +28,8 @@ ref="$PWD/target/pbs/316507.bcm11"
 cmp "$src/cpp" "$ref/cpp"
 cmp "$ref/cpp" "$ref/reference/bin/nerdss"
 git archive "$driver" rust/pbs/resident_contact_selector.{py,pbs} rust/pbs/resident_contact_index.py \
-    rust/pbs/point_{mixed,contact}_exchange.py rust/reports/9vs/{plane.tsv,plane.zip} rust/reports/9vx/protocol.md \
-    src/reactions/find_which_reaction.cpp |tar -xf - -C "$run/source"
+    rust/pbs/point_{mixed,contact}_exchange.py rust/reports/9vs/{plane.tsv,plane.zip} rust/reports/9vx/protocol.md |tar -xf - -C "$run/source"
+groove_extract_cpp "$run/source" "$driver" src/reactions/find_which_reaction.cpp
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 selector=src/reactions/find_which_reaction.cpp

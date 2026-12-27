@@ -12,6 +12,8 @@ mkdir -p "$run"/{tmp,source/rust,case}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
+groove_extract_cpp "$run/legacy" HEAD include
 ulimit -c 0
 git rev-parse HEAD
 ref="$root/${SOURCE_JOB:-311340.bcm11}"
@@ -52,7 +54,7 @@ cd "$run/case"
 sed -e 's/^numItr = 101$/numItr = 17/' -e 's/^checkPoint = 10$/checkPoint = 1/' "$plane/source/RESTARTS/restart10.dat" >restart.dat
 cp "$plane/source/RESTARTS/rng_state10" rng_state
 (
-g++ -std=c++0x -O0 -I"$PBS_O_WORKDIR/include" ../source/*.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
+g++ -std=c++0x -O0 -I"$run/legacy/include" ../source/*.cpp "${objs[@]}" -lgsl -lgslcblas -lm -o "$run/probe"
 "$run/probe" -r restart.dat -s 123 >cpp.log 2>&1
 ) &
 pid=$!

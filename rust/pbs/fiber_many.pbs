@@ -13,13 +13,14 @@ exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 ulimit -c 0
 export LC_ALL=C PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo"
+source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 git rev-parse HEAD
 python3 -B -c 'import ast,pathlib; ast.parse(pathlib.Path("rust/pbs/fiber_many.py").read_text())'
 prior="$root/${REFERENCE_JOB:?}"
 (cd "$prior/source";sha256sum --quiet -c "$prior/manifest.sha256")
 if [[ ${REBUILD_RELEASE:-0} == 1 ]];then
     cp -a "$prior/source" "$run/reference"
-    cp src/reactions/{break_interaction,check_for_unimolecular_reactions_population}.cpp "$run/reference/src/reactions/"
+    groove_extract_cpp "$run/reference" HEAD src/reactions/{break_interaction,check_for_unimolecular_reactions_population}.cpp
     (cd "$run/reference";make -j2 serial CFLAGS="-O2 -ffp-contract=off") >"$run/build.log" 2>&1
     sha256sum "$run/reference/src/reactions/"{break_interaction,check_for_unimolecular_reactions_population}.cpp
     cp "$run/reference/bin/nerdss" "$run/cpp"
