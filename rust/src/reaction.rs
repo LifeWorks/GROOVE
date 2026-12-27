@@ -1018,7 +1018,7 @@ impl PairRule {
 
     // A reversible switch has two contact channels. A zero reverse rate
     // removes its channel so the inactive state has no encounter history.
-    fn directions(mut row: Reaction, out: &mut Vec<(Reaction, bool)>) -> Result<()> {
+    pub(crate) fn directions(mut row: Reaction, out: &mut Vec<(Reaction, bool)>) -> Result<()> {
         let Some((left, right)) = row
             .expression
             .split_once("<->")

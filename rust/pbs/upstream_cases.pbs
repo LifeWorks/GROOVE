@@ -86,6 +86,18 @@ if [[ $case == quadrature ]]; then
     cargo test "${build[@]}" --lib -- --ignored --nocapture high_rate_anchor_flux_against_refined_quadrature
     exit 0
 fi
+if [[ $case == facilitated ]]; then
+    if [[ ${PROBE:-0} == 1 ]]; then
+        cargo build "${build[@]}" --bin nerdss-rs
+    else
+        cargo build "${build[@]}" --release --bin nerdss-rs
+    fi
+    python3 -B -u rust/tools/upstream_cases/facilitated.py
+    cargo test "${build[@]}" --test assembly --test space -- reject_reactive_center \
+        multisite_spectators contact_directions shared_observable_count
+    cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
+    exit 0
+fi
 if [[ $case == chemistry ]]; then
     cargo build "${build[@]}" --release --bin nerdss-rs
     python3 -B -u rust/tools/upstream_cases/chemistry.py

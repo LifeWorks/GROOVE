@@ -29,6 +29,8 @@ impl Surface {
                 .map(|c| crate::site_rules::ContactChange {
                     side: 1,
                     target: c.target,
+                    reverse: false,
+                    reversible: false,
                 }),
             cpp_plane_order: false,
             endpoints: [

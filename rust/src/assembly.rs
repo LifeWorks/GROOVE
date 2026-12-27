@@ -1081,7 +1081,11 @@ impl Simulation<'_> {
         let slot = self.slot(end.particle);
         if !self.model.state_plane() || self.model.tracks_plane_conversions() {
             if let Some(label) = label {
-                crate::simulation::population::apply_delta(&mut self.sites.switches, label, 1)?;
+                crate::simulation::population::apply_delta(
+                    &mut self.sites.switches,
+                    label,
+                    if change.reverse { -1 } else { 1 },
+                )?;
             }
         }
         self.particles[slot].states[end.site] = change.target;

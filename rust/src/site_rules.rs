@@ -31,6 +31,10 @@ pub(crate) struct Assembly {
 pub(crate) struct ContactChange {
     pub side: usize,
     pub target: usize,
+    /// A conjugate encounter consumes the forward product and subtracts
+    /// from the same observable. Neither direction stores a bond.
+    pub reverse: bool,
+    pub reversible: bool,
 }
 
 pub(crate) fn conversion(row: &mut Reaction, t: &[Template], plane: bool) -> Result<ContactChange> {
@@ -61,7 +65,12 @@ pub(crate) fn conversion(row: &mut Reaction, t: &[Template], plane: bool) -> Res
     // product does not enter the stored graph or the bound species list.
     let bound = |s: &str| format!("{}!1)", s.trim_end_matches(')'));
     row.expression = format!("{left}<->{}.{}", bound(a), bound(b));
-    Ok(ContactChange { side, target })
+    Ok(ContactChange {
+        side,
+        target,
+        reverse: false,
+        reversible: false,
+    })
 }
 
 #[derive(Debug)]
@@ -257,6 +266,17 @@ impl Product {
         local: bool,
         prior: &[Product],
     ) -> Result<Self> {
+        Self::compile_geometry(row, templates, dt, local, prior, false)
+    }
+
+    fn compile_geometry(
+        row: Reaction,
+        templates: &[Template],
+        dt: f64,
+        local: bool,
+        prior: &[Product],
+        optimized: bool,
+    ) -> Result<Self> {
         let (left, product) = row
             .expression
             .split_once("<->")
@@ -368,7 +388,14 @@ impl Product {
         {
             return Err("invalid observable label".into());
         }
-        if at_center {
+        let centered_bulk = optimized
+            && !local
+            && (0..2).all(|i| {
+                templates[kinds[i]]
+                    .numerics
+                    .same_point(templates[kinds[i]].sites[sites[i]].offset, [0.; 3])
+            });
+        if at_center && !centered_bulk {
             let two_centers = inactive_plane
                 && kinds == [1, 2]
                 && (0..2).all(|i| {
@@ -405,6 +432,11 @@ impl Product {
         } else {
             parse_geometry(&mut fields)?
         };
+        if centered_bulk
+            && (angles.theta != [None; 2] || angles.phi != [None; 2] || angles.omega.is_some())
+        {
+            return Err("centered encounters require unconstrained association angles".into());
+        }
         let planar_first = local && templates[0].planar && kinds == [0, 1];
         let conversion_first = plane_state_rule && kinds[0] == 0 && kinds[1] >= 2;
         let surface =
@@ -1520,7 +1552,8 @@ impl Assembly {
                 || t.mass <= 0.
                 || !(1..=64).contains(&t.sites.len())
                 || (!transfer_only
-                    && ((t.sites.len() == 1 && !optimized)
+                    && !optimized
+                    && (t.sites.len() == 1
                         || (t.sites.len() <= 2 && t.sites.iter().any(|s| s.offset == [0.; 3]))))
                 || t.d[0] <= 0.
                 || t.d != [t.d[0]; 3]
@@ -1545,8 +1578,24 @@ impl Assembly {
         // Several products may release the same stateful site. Compile the
         // free change once, but resolve each endpoint and kcat separately.
         let mut referenced = std::collections::BTreeSet::new();
-        for mut row in rows {
+        let mut channels = Vec::with_capacity(rows.len());
+        for row in rows {
+            if optimized {
+                crate::reaction::PairRule::directions(row, &mut channels)?;
+            } else {
+                channels.push((row, false));
+            }
+        }
+        for (mut row, reverse) in channels {
             let line = row.line;
+            let reversible = optimized
+                && row
+                    .expression
+                    .split_once("<->")
+                    .is_some_and(|(_, rhs)| rhs.contains('+'));
+            if reversible {
+                row.expression = row.expression.replacen("<->", "->", 1);
+            }
             let coupling = if let Some(label) = row.fields.remove("coupledrxnlabel") {
                 let (name, change) = labels.get_key_value(&label).ok_or_else(|| {
                     format!("reaction line {line}: unknown state change label {label}")
@@ -1570,9 +1619,14 @@ impl Assembly {
             if change.is_some() && coupling.is_some() {
                 return Err("a transient contact cannot have a release reaction".into());
             }
-            let mut product = Product::compile(row, templates, dt, false, &products)
-                .map_err(|e| format!("reaction line {line}: {e}"))?;
-            product.contact_change = change;
+            let mut product =
+                Product::compile_geometry(row, templates, dt, false, &products, optimized)
+                    .map_err(|e| format!("reaction line {line}: {e}"))?;
+            product.contact_change = change.map(|c| ContactChange {
+                reverse,
+                reversible: reversible || reverse,
+                ..c
+            });
             if let Some((mut change, mut fields)) = coupling {
                 // The same declaration was validated as a free switch.
                 let observable = change.fields.remove("observelabel");
