@@ -1,0 +1,29 @@
+n049
+GROOVE 6b20ef723ad417f958b7258f33b4976847e68d10 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case cpu_profile
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+n049
+Architecture:                            x86_64
+CPU(s):                                  128
+Model name:                              AMD EPYC 7662 64-Core Processor
+Thread(s) per core:                      1
+Core(s) per socket:                      64
+CPU(s) scaling MHz:                      63%
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+11.5.0
+Pinned core 0 repeated False
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376251.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.53s
+Pinned core 0 repeated False
+PASS planar exit 0
+MATCH planar all 14 data files 2000 steps 0 CPU
+PASS sphere exit 0
+MATCH sphere all 14 data files 1000 steps 0 CPU
+PASS catalyst exit 0
+MATCH catalyst all 14 data files 12000 steps 0 CPU
+exit=0
