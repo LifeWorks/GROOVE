@@ -1,0 +1,29 @@
+n049
+GROOVE d659dc04c02c44e494ac9e30e4e2928df4c2e6b5 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case gathered
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376214.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 10.61s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376214.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376214.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.99s
+PASS upstream exit 0
+MATCH unqualified upstream stream RESTARTS 2 35ae4aa8a3e66d3727ee78d9a3d8f990d0dc39a7461319b062d68827f00dcf54
+MATCH unqualified upstream stream DATA 2 434a4376dfe6bcd844021b8b66b0019c2b9f9f8c0243674512e4749363270dc4
+PASS upstream_replay exit 0
+MATCH two original ranks restored their tagged streams independently
+PASS serial exit 0
+PASS parallel exit 0
+PASS tail exit 0
+MATCH Rust gathered import and two-rank continuation rng_state 2 2d1674d3d97d80400f92a02738158646954c9b028015bdc3e2aee7098ba8dccb
+MATCH Rust gathered import and two-rank continuation restart.rsdat 2 8176c709df46bb7d8f1d39590102eadf4e559aa77692c84ba8e72bf60a56274b
+MATCH Rust gathered import and two-rank continuation final_coords.xyz 2 3b8ce198a9b2bc38c4cc23bc9250283735797501ddbec7ec808e344277ccf510
+PASS global restart at 6, native cut at 8, serial and deterministic MPI through 10
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376214.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.92s
+exit=0

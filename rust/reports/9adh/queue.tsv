@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376214	gathered	capybara	rust/pbs/upstream_cases.pbs	REVISION=d659dc04c02c44e494ac9e30e4e2928df4c2e6b5,CASE=gathered,SERIAL=376070,LEGACY=376072,MPI=376071

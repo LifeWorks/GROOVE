@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9adh
+
+[MPI checkpoint streams](reports/9adh/README.md) passed on PBS 376214. Both upstream ranks recovered their tagged streams. The Rust serial and deterministic MPI replays agreed on the final archive, coordinates and state. Continue the sphere and bond review.
+
 ## 0.2.0 · 9adg
 
 [Deterministic MPI rank tables](reports/9adg/README.md) passed PBS 376213 on the two-rank saturated state cycle and the original trimer with a step-500 cut. Preserve the Python interruption in 376212. Check the original rank streams separately.

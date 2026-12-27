@@ -186,3 +186,7 @@ Optimized restarts can add the supplied B and both product species to the origin
 ## Deterministic MPI rank tables
 
 Optimized deterministic MPI with `--rank-output` writes six more families and their global counterparts. Live counts follow whole components and the coordinator retains cumulative decisions. See [partitioned output](mpi/README.md#partitioned-output). See [evidence](reports/9adg/README.md).
+
+## MPI checkpoint streams
+
+Keep the original gathered restart with all its sidecars. The deterministic bridge uses the unqualified rank-zero stream or an explicit companion. Sharded execution has a separate seed and key contract. See [MPI usage](mpi/README.md). See [evidence](reports/9adh/README.md).
