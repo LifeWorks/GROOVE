@@ -1,5 +1,26 @@
 # Verification guide
 
+## 0.2.0 candidate
+
+The [1.4 compatibility register](UPSTREAM_TRACKING.tsv) and [source inventory](reports/9acl/README.md)
+use pinned revisions. From a full clone, check the inventory with
+`python3 -B rust/tools/upstream.py --check-git` after fetching the
+[upstream history](UPSTREAM.md). With only the committed reports use
+`python3 -B rust/tools/upstream.py --check`.
+
+Use the [queue selection rules](#queue-selection) and one immutable revision
+for the candidate. The [driver](pbs/upstream_cases.pbs) exports fresh trees
+under `target/pbs/<job>.bcm11`. Its `candidate` mode runs the
+[13 named checks](tools/upstream_cases/candidate.py), including both
+MPI modes and a four-runner comparison of the same catalyst input.
+The archive controls use [the pinned 11 models](reports/9acr/README.md).
+The `planar_values` mode loads [the independent reference tables](reports/9adm/README.md).
+In `cpu_review`, set `MEASURE=1` for a warmup and three measurements per
+supported combination. Preserve the [pilot](reports/9adp/README.md),
+[profile](reports/9adq/README.md) and [paired optimization comparison](reports/9adr/README.md).
+Use separate PBS jobs for installation and package verification. Keep
+the original acceptance evidence below for the earlier scope.
+
 Run commands from the repository root. The default suite needs Rust, the repository's sample inputs and the small reference text files under rust/tests/fixtures. It runs without GSL, Python, network access, a C++ build or retained PBS output.
 
 ## Frozen 7a1c86ea candidate

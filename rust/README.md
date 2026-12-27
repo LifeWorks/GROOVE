@@ -1,11 +1,44 @@
 # Native NERDSS in Rust
 
+## Try the 1.4 profile
+
+GROOVE 0.2.0 supports a reviewed set of changes from the optimized NERDSS
+1.4 development line at `64827a11`. The original execution profile is still
+the default. On a development machine build from the checkout root.
+Use PBS for builds and simulations on Kodiak.
+
+```bash
+cargo build --locked --offline --release --bins --target-dir target
+bin=target/release
+input=rust/tests/fixtures/pair/short.inp
+out=$(mktemp -d target/near-contact.XXXXXX)
+"$bin/nerdss-rs" --nerdss-1.4 -f "$input" -s 123 --until 4 --export-cpp --out "$out/first"
+"$bin/nerdss-rs" --nerdss-1.4 -f "$input" -r "$out/first/restart.rsdat" --out "$out/last"
+"$bin/nerdss-data" counts "$out/last/copy_numbers_time.dat"
+```
+
+In a binary package use `bin=bin`, `input=example/short.inp` and a fresh
+output directory outside the package. Keep the profile and model on a
+native restart. For supported serial exchanges, `--export-cpp` also
+produces `restart.json` with `rng_state` under the 1.4 profile. Keep
+these files together. Use `nerdss-rs -r restart.json --out continued`
+to load the archive declarations and companion stream directly. Keep the
+native file for exact continuation within GROOVE.
+
+See [compatibility notes](UPSTREAM_COMPATIBILITY.md) for model directories,
+coordinates, disabled periods, state labels, numerical controls, archive
+limits and rank output. The [register](UPSTREAM_TRACKING.tsv) links each
+decision to the source and the available evidence. For future upstream
+changes follow [the review guide](UPSTREAM.md).
+
+## Historical references
+
 Rust is the maintained implementation on `main`. Start with the [short
 serial example](../README.md#build-and-run). The [legacy C++ guide](../docs/legacy-cpp.md)
 explains the archived builds and reference revisions. The serial Rust
 workspace builds from a source archive without Git history or a C++ engine.
 
-The [maintenance report](POST_REWRITE_REPORT.md) links the latest
+The [maintenance report](POST_REWRITE_REPORT.md) links the 0.1.0
 [package checks](reports/9ack/README.md), [CPU measurements](reports/9ach/README.md)
 and [optional MPI comparison](reports/9aci/README.md).
 The [CUDA probe](cuda/README.md) is a separate experiment. The packaged

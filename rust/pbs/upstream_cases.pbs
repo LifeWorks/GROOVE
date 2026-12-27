@@ -36,6 +36,13 @@ export CARGO_BUILD_JOBS=8 RUST_TEST_THREADS=4 CARGO_PROFILE_DEV_DEBUG=0
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples,mpi,tools/upstream_cases} \
     ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
     ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |tar -xf - -C "$run/source"
+if [[ $case == candidate ]]; then
+    mkdir -p "$run/upstream"
+    git archive "$rev" rust/{rayon,hybrid} |tar -xf - -C "$run/source"
+    git archive "$upstream" sample_inputs/VALIDATE_SUITE/{hetTrimer,unimol_state_change_reversible} \
+        benchmarks/nerdss_optimized/regression |tar -xf - -C "$run/upstream"
+    git show "$upstream:run_code_tests/lipid_lookup_check.cpp" > "$run/upstream/lipid_lookup_check.cpp"
+fi
 if [[ $case == outputs || $case == chemistry || $case == rotations ]]; then
     mkdir -p "$run/upstream"
     git archive "$upstream" sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible \
@@ -116,9 +123,20 @@ fi
 cd "$run/source"
 cargo fmt --all --check
 build=(--locked --offline)
-if [[ $case == mapping || $case == imports || $case == exchange ]]; then
+if [[ $case == mapping || $case == imports || $case == exchange || $case == candidate ]]; then
     export GROOVE_ARCHIVES="$PBS_O_WORKDIR/target/pbs/${ARCHIVES:?}.bcm11"
     (cd "$GROOVE_ARCHIVES" && sha256sum --strict --check --quiet archives.sha256)
+fi
+if [[ $case == candidate ]]; then
+    export GROOVE_GATHERED="$run/cases/outputs/upmpi_on"
+    cargo build "${build[@]}" --release --bins
+    cargo build "${build[@]}" --release --manifest-path rust/mpi/Cargo.toml --bin nerdss-rs-mpi
+    cargo build "${build[@]}" --release --manifest-path rust/rayon/Cargo.toml --features rayon
+    cargo test "${build[@]}" --release --manifest-path rust/rayon/Cargo.toml --features rayon --lib
+    cargo build "${build[@]}" --release --manifest-path rust/hybrid/Cargo.toml
+    sha256sum "$CARGO_TARGET_DIR"/release/nerdss-{data,rs,rs-{mpi,rayon,hybrid}} |tee "$run/binaries.sha256"
+    python3 -B -u rust/tools/upstream_cases/candidate.py
+    exit 0
 fi
 if [[ $case == mapping ]]; then
     cargo test "${build[@]}" --lib -- --include-ignored --nocapture archive::

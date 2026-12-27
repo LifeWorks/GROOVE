@@ -1,7 +1,16 @@
 # Rust compatibility and release evidence
 
-The candidate is on `rust-rewrite`. No default branch change or production
-release has been made. The [final evidence](reports/9va/README.md) uses
+The 0.2.0 candidate on `rust-rewrite` adds the [opt-in 1.4 profile](UPSTREAM_COMPATIBILITY.md).
+Use `--nerdss-1.4` on fresh runs and native continuations that use that profile.
+The [record of tested behavior](UPSTREAM_TRACKING.tsv) identifies the
+upstream changes and limitations. The default profile retains earlier
+input and output conventions. For comparisons with an older snapshot,
+keep the source model, flags and schedule together with the archive.
+Two solvers can use different stochastic streams even with the same seed.
+
+## Original 0.1.0 scope
+
+The [final evidence](reports/9va/README.md) uses
 Rust `7a1c86ea` and the original C++ reference `8159fc90`. Keep separate
 output directories. Check the [input register](reports/9va/inputs.tsv),
 [functional audit](FEATURE_PARITY_AUDIT.md) and

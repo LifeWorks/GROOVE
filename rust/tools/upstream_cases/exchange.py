@@ -148,7 +148,8 @@ for row in (src/"upstream/cases.tsv").read_text().splitlines():
     if row and not row.startswith("#"):
         name = row.split("\t")[0]
         check(name,export_original,ref/name)
-check("gathered",export_original, RUN.parent/"376095.bcm11/cases/upmpi_on")
+gathered = Path(os.environ.get("GROOVE_GATHERED", RUN.parent/"376095.bcm11/cases/upmpi_on"))
+check("gathered",export_original,gathered)
 (RUN/"exchange.tsv").write_text("path\tresult\tdetail\n"+"".join("\t".join(row)+"\n" for row in rows))
 assert len(rows)==17 and not problems, problems
 print("PASS serial 1.4 JSON, positional, historical, gathered and external exchange")
