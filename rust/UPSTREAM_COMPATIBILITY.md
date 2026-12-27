@@ -109,3 +109,36 @@ In the parameters block, each of the [17 numerical settings](reports/9acp/README
 ## Whole-box bonded snapshots
 
 With `--distributed` and a positive `bondedComplexWrite`, the 1.4 switch adds `COMPLEXES/STEP.json`. Ordered global groups include all owners, and empty frames contain `[]`. Retain the local files as an alternative representation of the same step. [MPI usage](mpi/README.md) covers both layouts. See [evidence](reports/9acq/README.md).
+
+## JSON and positional exchange
+
+Use `--nerdss-1.4 --export-cpp` to write `DATA/restart.json` and
+`DATA/rng_state`. With `legacyRestartFormat=true` the external file
+is a version-3 `.dat`. Use `--export-cpp-json` for an explicit JSON
+export with either numerical policy. Ordinary runs still write
+`DATA/restart.rsdat`. Without the optimized flag or a format override,
+`--export-cpp` keeps the original positional writer.
+
+```bash
+nerdss-rs --nerdss-1.4 -f parms.inp -s 17 --until 4 --export-cpp --out first
+nerdss-rs -r first/restart.json --out from-json
+nerdss-rs --nerdss-1.4 -f parms.inp --import-cpp first/restart.json --cpp-rng first/rng_state --out paired
+nerdss-rs --nerdss-1.4 -f parms.inp -r first/restart.rsdat --out resumed
+```
+
+The input must allow the selected endpoint. Numbered files are under
+`DATA/RESTARTS/` by default. The standalone reader looks for
+`rng_state<N>` beside `restart<N>.json` or `restart<N>.dat`. With
+no such companion it uses seed 1. Pass `-s` explicitly to start a new
+stream. To use a Rust-native cut made from external declarations, supply
+`--cpp-model original.json -r restart.rsdat`. To continue in the
+upstream program, copy the selected archive and its matching stream
+into a fresh run directory as `restart.json` and `rng_state`, then run
+`nerdss -r restart.json -s 1`. The existing stream replaces the seed.
+
+The versioned JSON field `groove` can carry Rust-specific declaration or
+history details. A trip through another writer can remove those details.
+The positional 1.4 writer rejects histories it cannot represent.
+Use the native format to preserve complete Rust history. An upstream
+gathered file supplies global state. It does not recreate all per-rank
+random streams or guarantee identical paths under another solver. See [evidence](reports/9acu/README.md).

@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9acu
+
+[JSON and positional exchange](reports/9acu/README.md) passed on `74a7e8ae`. PBS 376138 verified 17 cases including upstream continuation. PBS 376140 verified all [33 import paths](reports/9act/README.md) and exact next-step results across three native cuts. Earlier failures remain attached to both reports. Only the tested serial and gathered formats are covered. Continue with the official optimized solver reproducers and the nine remaining source reviews.
+
 ## 0.2.0 · 9acq
 
 [Whole-box bonded snapshots](reports/9acq/README.md) passed on PBS 376110 at `049c9183`. Preserve both the shard contract and the new whole-box output. Next handle JSON restart transfer under #582 and complete the pending source reviews.

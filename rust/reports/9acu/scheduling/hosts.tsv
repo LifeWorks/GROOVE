@@ -1,0 +1,5 @@
+job	test	queue	host	idle_cpus	selection
+376131	exchange	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376132	exchange	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376135	exchange	craven	n045	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376138	exchange	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb

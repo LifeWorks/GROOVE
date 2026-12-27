@@ -1,0 +1,131 @@
+n049
+GROOVE 74a7e8aeeb5ffbf5931fb029e0b92477d783419b NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case exchange
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376138.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 11.12s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376138.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376138.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.80s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376138.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.19s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376138.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 2 tests
+test archive::tests::reference_archives ... ignored, requires the pinned NERDSS 1.4 conversions and a PBS work directory
+test archive::json::tests::exchange_values_preserve_integer_counters_and_character_codes ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 203 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376138.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 0.76s
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376138.bcm11/cargo/debug/build/nerdss-rs/9a23abf68dc23caa/out/serial-9a23abf68dc23caa)
+
+running 2 tests
+test cpp_import_reseeds_and_can_resume_natively ... ok
+test restart_matches_continuous_for_both_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.08s
+
+PASS json exit 0
+PASS json_convert exit 0
+PASS json_peer exit 0
+PASS json_end exit 0
+PASS json_again exit 0
+MATCH json final streams 2 431ddca91c552dcc7f04b6f9a9cf16961bc8746405707157aa7eac555a9088e2
+PASS original exit 0
+PASS original_read exit 0
+PASS original_model exit 0
+MATCH original split streams 2 8561354549bed89bbffabcca2756391b76de33de83f6ed9f8c5d0d0efda627ec
+PASS positional exit 0
+PASS positional_convert exit 0
+PASS positional_peer exit 0
+PASS positional_end exit 0
+PASS positional_again exit 0
+MATCH positional final streams 2 431ddca91c552dcc7f04b6f9a9cf16961bc8746405707157aa7eac555a9088e2
+PASS forced exit 0
+PASS forced_convert exit 0
+PASS forced_peer exit 0
+PASS forced_end exit 0
+PASS forced_again exit 0
+MATCH forced final streams 2 9b738c488c2fe0a7eb4fc0ed7c940fa844bed757f3c5442f7481d17453fe6117
+PASS historical exit 0
+PASS historical_again exit 0
+MATCH historical final streams 2 9b738c488c2fe0a7eb4fc0ed7c940fa844bed757f3c5442f7481d17453fe6117
+PASS populated exit 0
+PASS populated_peer exit 0
+PASS populated_again exit 0
+PASS rev_3D_write exit 0
+PASS rev_3D_convert exit 0
+PARAMETERS AND COUNTERS rev_3D 16.696938456699066
+PASS rev_3D_back exit 0
+RELOADED rev_3D 1999 2000
+PASS michaelis_menten_write exit 0
+PASS michaelis_menten_convert exit 0
+PARAMETERS AND COUNTERS michaelis_menten 33.863353450309965
+PASS michaelis_menten_back exit 0
+RELOADED michaelis_menten 19999 117
+PASS create_destroy_write exit 0
+PASS create_destroy_convert exit 0
+LIVE HEADER 2432 1 6192
+PARAMETERS AND COUNTERS create_destroy 40.0
+PASS create_destroy_back exit 0
+RELOADED create_destroy 999 2432
+PASS compartment_write exit 0
+PASS compartment_convert exit 0
+PARAMETERS AND COUNTERS compartment 28.35062167285644
+PASS compartment_back exit 0
+RELOADED compartment 1999 100
+PASS implicit_lipid_write exit 0
+PASS implicit_lipid_convert exit 0
+PARAMETERS AND COUNTERS implicit_lipid 12.796306597212155
+PASS implicit_lipid_back exit 0
+RELOADED implicit_lipid 1999 201
+PASS two_site_write exit 0
+PASS two_site_convert exit 0
+PARAMETERS AND COUNTERS two_site 9.932032607662448
+COUNTERS two_site 224 0
+PASS fresh_arms exit 0
+FRESH ARMS 29 12
+PASS two_site_back exit 0
+RELOADED two_site 1999 201
+PASS sphere_write exit 0
+PASS sphere_convert exit 0
+PARAMETERS AND COUNTERS sphere 9.770429251254134
+PASS sphere_back exit 0
+RELOADED sphere 1999 501
+PASS unimol_state_change_write exit 0
+PASS unimol_state_change_convert exit 0
+PARAMETERS AND COUNTERS unimol_state_change 13.392304845413264
+PASS unimol_state_change_back exit 0
+RELOADED unimol_state_change 1999 400
+PASS secretion_kd10_write exit 0
+PASS secretion_kd10_convert exit 0
+PARAMETERS AND COUNTERS secretion_kd10 32.063019595012676
+COUNTERS secretion_kd10 139 2
+PASS secretion_kd10_back exit 0
+RELOADED secretion_kd10 1999 201
+PASS puckered_clathrin_write exit 0
+PASS puckered_clathrin_convert exit 0
+PARAMETERS AND COUNTERS puckered_clathrin 28.35062167285644
+PASS puckered_clathrin_back exit 0
+RELOADED puckered_clathrin 999 100
+PASS pucadyil_write exit 0
+PASS pucadyil_convert exit 0
+PARAMETERS AND COUNTERS pucadyil 76.25364501630563
+PASS pucadyil_back exit 0
+RELOADED pucadyil 999 7
+PASS gathered_write exit 0
+PASS gathered_convert exit 0
+PARAMETERS AND COUNTERS gathered 16.696938456699066
+PASS gathered_back exit 0
+RELOADED gathered 10 2
+PASS serial 1.4 JSON, positional, historical, gathered and external exchange
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376138.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 8.98s
+exit=0

@@ -1,0 +1,5 @@
+job	test	queue	script	variables
+376131	exchange	capybara	rust/pbs/upstream_cases.pbs	REVISION=012a86c181edb36f9df0021623e66dc67483b40e,CASE=exchange,SERIAL=376070,LEGACY=376072,MPI=376071,ARCHIVES=376111
+376132	exchange	capybara	rust/pbs/upstream_cases.pbs	REVISION=09a51ea1f35d8f89746e39d85cb605a6d77a2e5f,CASE=exchange,SERIAL=376070,LEGACY=376072,MPI=376071,ARCHIVES=376111
+376135	exchange	craven	rust/pbs/upstream_cases.pbs	REVISION=a68c323bd018876f270a8e190fa88278db1f4717,CASE=exchange,SERIAL=376070,LEGACY=376072,MPI=376071,ARCHIVES=376111
+376138	exchange	capybara	rust/pbs/upstream_cases.pbs	REVISION=74a7e8aeeb5ffbf5931fb029e0b92477d783419b,CASE=exchange,SERIAL=376070,LEGACY=376072,MPI=376071,ARCHIVES=376111

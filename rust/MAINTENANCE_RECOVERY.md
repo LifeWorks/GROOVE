@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.2.0 · 9acu
+
+[验证证据](reports/9acu/README.md)覆盖 376138 和 376140，两项都用 `74a7e8ae`。11 个上游模型的 33 条导入路径及 17 项双向验证通过，包括双位点、可逆状态和分泌。保留 376111 的原始存档、376095 的汇总文件和 376070–376072 参考程序。恢复时先读 [9act](reports/9act/README.md) 和 [兼容性](UPSTREAM_COMPATIBILITY.md)，再查看 376141 的 inventory.tsv，继续剩余 1.4 分组。
+
 ## 0.2.0 · 9acs
 
 [9acr](reports/9acr/README.md) 的 376111 生成上游 11 组存档和 33 个校验值，[9acs](reports/9acs/README.md) 的 376112 核对 `3ac2d5c0` 中的双向字段映射。此时 `archive` 仅由测试调用。#582 还需接入模拟器，验证正式导入、导出和两边续跑，不能仅据格式检查关闭。按 [UPSTREAM_TRACKING](UPSTREAM_TRACKING.tsv) 继续。

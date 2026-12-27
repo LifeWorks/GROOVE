@@ -1,0 +1,18 @@
+path	result	detail
+json	pass	-
+positional	pass	-
+forced	pass	-
+historical	pass	-
+populated	pass	-
+rev_3D	pass	-
+michaelis_menten	pass	-
+create_destroy	pass	-
+compartment	pass	-
+implicit_lipid	pass	-
+two_site	fail	AssertionError(('two_site_write', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: invalid attached pose\n'))
+sphere	pass	-
+unimol_state_change	pass	-
+secretion_kd10	fail	AssertionError(('secretion_kd10_write', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: invalid attached pose\n'))
+puckered_clathrin	pass	-
+pucadyil	pass	-
+gathered	pass	-

@@ -1,0 +1,109 @@
+n049
+GROOVE 09a51ea1f35d8f89746e39d85cb605a6d77a2e5f NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case exchange
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376132.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 10.42s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376132.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376132.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.84s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376132.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.12s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376132.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 2 tests
+test archive::tests::reference_archives ... ignored, requires the pinned NERDSS 1.4 conversions and a PBS work directory
+test archive::json::tests::exchange_values_preserve_integer_counters_and_character_codes ... ok
+
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 203 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376132.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 0.79s
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376132.bcm11/cargo/debug/build/nerdss-rs/9a23abf68dc23caa/out/serial-9a23abf68dc23caa)
+
+running 2 tests
+test cpp_import_reseeds_and_can_resume_natively ... ok
+test restart_matches_continuous_for_both_cases ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 44 filtered out; finished in 0.08s
+
+PASS json exit 0
+PASS json_convert exit 0
+PASS json_peer exit 0
+PASS json_end exit 0
+PASS json_again exit 0
+MATCH json final streams 2 431ddca91c552dcc7f04b6f9a9cf16961bc8746405707157aa7eac555a9088e2
+PASS original exit 0
+PASS original_read exit 0
+PASS original_model exit 0
+MATCH original split streams 2 8561354549bed89bbffabcca2756391b76de33de83f6ed9f8c5d0d0efda627ec
+PASS positional exit 0
+PASS positional_convert exit 0
+PASS positional_peer exit 0
+PASS positional_end exit 0
+PASS positional_again exit 0
+MATCH positional final streams 2 431ddca91c552dcc7f04b6f9a9cf16961bc8746405707157aa7eac555a9088e2
+PASS forced exit 0
+PASS forced_convert exit 0
+PASS forced_peer exit 0
+PASS forced_end exit 0
+PASS forced_again exit 0
+MATCH forced final streams 2 9b738c488c2fe0a7eb4fc0ed7c940fa844bed757f3c5442f7481d17453fe6117
+PASS historical exit 0
+PASS historical_again exit 0
+MATCH historical final streams 2 9b738c488c2fe0a7eb4fc0ed7c940fa844bed757f3c5442f7481d17453fe6117
+PASS populated exit 0
+PASS populated_peer exit 0
+PASS populated_again exit 0
+PASS rev_3D_write exit 0
+PASS rev_3D_convert exit 0
+PASS rev_3D_back exit 0
+RELOADED rev_3D 1999 2000
+PASS michaelis_menten_write exit 0
+PASS michaelis_menten_convert exit 0
+PASS michaelis_menten_back exit 0
+RELOADED michaelis_menten 19999 117
+PASS create_destroy_write exit 0
+PASS create_destroy_convert exit 0
+PASS create_destroy_back exit 0
+RELOADED create_destroy 999 2432
+PASS compartment_write exit 0
+PASS compartment_convert exit 0
+PASS compartment_back exit 0
+RELOADED compartment 1999 100
+PASS implicit_lipid_write exit 0
+PASS implicit_lipid_convert exit 0
+PASS implicit_lipid_back exit 0
+RELOADED implicit_lipid 1999 201
+FAILED two_site AssertionError(('two_site_write', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: invalid attached pose\n'))
+PASS sphere_write exit 0
+PASS sphere_convert exit 0
+PASS sphere_back exit 0
+RELOADED sphere 1999 501
+PASS unimol_state_change_write exit 0
+PASS unimol_state_change_convert exit 0
+PASS unimol_state_change_back exit 0
+RELOADED unimol_state_change 1999 400
+FAILED secretion_kd10 AssertionError(('secretion_kd10_write', 1, 'Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.\nnerdss-rs: invalid attached pose\n'))
+PASS puckered_clathrin_write exit 0
+PASS puckered_clathrin_convert exit 0
+PASS puckered_clathrin_back exit 0
+RELOADED puckered_clathrin 999 100
+PASS pucadyil_write exit 0
+PASS pucadyil_convert exit 0
+PASS pucadyil_back exit 0
+RELOADED pucadyil 999 7
+PASS gathered_write exit 0
+PASS gathered_convert exit 0
+PASS gathered_back exit 0
+RELOADED gathered 10 2
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376132.bcm11/source/rust/tools/upstream_cases/exchange.py", line 127, in <module>
+    assert len(rows)==17 and not problems, problems
+AssertionError: ['two_site', 'secretion_kd10']
+exit=1
