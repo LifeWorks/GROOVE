@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## CPU pilot · 9adp
+
+[CPU pilot](reports/9adp/README.md) passed all eight processes on 376250 after the endpoint check in #632. Keep 376243 and profile the same three workloads before deciding on optimizations.
+
 ## Implicit disk endpoints · 9ado
 
 [Implicit disk endpoints](reports/9ado/README.md) passed on 376238. Both integrals and the precise selected areas passed at 1e-8 on all 14 keys. Preserve the upstream release exception #631. Measure the three named CPU workloads before freezing the release candidate.

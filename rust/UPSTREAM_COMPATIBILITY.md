@@ -214,3 +214,7 @@ Eight finite-rate keys and the ideal absorbing Green function meet the upstream 
 ## Implicit disk endpoints
 
 The optimized numerical path bounds capture using both radial endpoints. A sub-threshold positive reverse rate and an exactly zero reverse rate have different blocking limits. The independently checked stable release is retained. See [evidence](reports/9ado/README.md).
+
+## CPU pilot
+
+The upstream peer can repeat a scheduled last count row at shutdown. The benchmark verifies every field in both copies. Rust emits that row once. See [evidence](reports/9adp/README.md).

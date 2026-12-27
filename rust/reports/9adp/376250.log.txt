@@ -1,0 +1,44 @@
+n049
+GROOVE 54e402c125e6ea11ef579b867d6e775f1c50fd1a NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case cpu_review
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+n049
+Architecture:                            x86_64
+CPU(s):                                  128
+Model name:                              AMD EPYC 7662 64-Core Processor
+Thread(s) per core:                      1
+Core(s) per socket:                      64
+CPU(s) scaling MHz:                      64%
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+11.5.0
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376250.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.16s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376250.bcm11/baseline/rust)
+    Finished `release` profile [optimized] target(s) in 22.84s
+Pinned core 0 repeated False
+RUN planar 1 cpp 0 1.216246407
+MATCH duplicate scheduled endpoint planar ['0.0002', '354', '354', '446']
+RUN planar 1 rust 0 2.668176072
+RUN planar 1 old 0 2.617681022
+RESULT planar cpp 1.216246407 1.0
+RESULT planar rust 2.668176072 0.4558343880538331
+RESULT planar old 2.617681022 0.4646274304539768
+RUN sphere 1 cpp 0 0.865548985
+MATCH duplicate scheduled endpoint sphere ['0.0001', '436', '148', '136', '200', '199', '199', '64', '26', '1', '0']
+RUN sphere 1 rust 0 1.319714615
+RUN sphere 1 old 0 4.122394098
+RESULT sphere cpp 0.865548985 1.0
+RESULT sphere rust 1.319714615 0.6558607256160454
+RESULT sphere old 4.122394098 0.20996269750626836
+RUN catalyst 1 cpp 0 4.619853344
+MATCH duplicate scheduled endpoint catalyst ['0.0012', '100', '100', '167', '33', '0']
+RUN catalyst 1 rust 0 15.337088214
+RESULT catalyst cpp 4.619853344 1.0
+RESULT catalyst rust 15.337088214 0.3012210192403344
+PASS representative CPU times and repeatability
+exit=0
