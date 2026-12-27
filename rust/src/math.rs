@@ -107,6 +107,18 @@ impl Rng {
             }
         })
     }
+    /// Uniform on the unit three-sphere. Antipodal unit quaternions
+    /// describe the same rotation. Draw in the 1.4 order and store w first.
+    pub(crate) fn uniform_rotation(&mut self) -> [f64; 4] {
+        let u = self.uniform();
+        let (sa, ca) = (std::f64::consts::TAU * self.uniform()).sin_cos();
+        let (sb, cb) = (std::f64::consts::TAU * self.uniform()).sin_cos();
+        let r = (1. - u).sqrt();
+        let s = u.sqrt();
+        [s * cb, r * sa, r * ca, s * sb]
+    }
+
+    /// Historical 0.1.0 stream. Selected only for older inputs.
     pub fn orientation(&mut self) -> [f64; 4] {
         loop {
             let q: [f64; 4] = std::array::from_fn(|_| 2. * self.uniform() - 1.);
@@ -274,6 +286,46 @@ pub(crate) fn reflect(x: f64, lo: f64, hi: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn uniform_rotation_moments_and_cursor() {
+        let mut rng = Rng::new(123);
+        let mut cursor = rng.clone();
+        let mut q4 = [0.; 4];
+        let mut diag = [[0.; 3]; 3];
+        const N: usize = 65_536;
+        for _ in 0..N {
+            let q = rng.uniform_rotation();
+            let v = rotate(q, [1., 0., 0.]);
+            assert!((q.iter().map(|x| x * x).sum::<f64>() - 1.).abs() < 9e-16);
+            assert!((v.iter().map(|x| x * x).sum::<f64>() - 1.).abs() < 4e-15);
+            for (m, x) in q4.iter_mut().zip(q) {
+                *m += x.powi(4);
+            }
+            for (moments, x) in diag.iter_mut().zip(v) {
+                moments[0] += x;
+                moments[1] += x * x;
+                moments[2] += x.powi(4);
+            }
+        }
+        cursor.skip_uniforms(3 * N);
+        assert_eq!(cursor.uniform(), rng.uniform());
+        // Uniform S^3 component E[q^4]=1/8. Each projection on S^2
+        // is uniform in [-1,1]. Use bounds of at least six standard errors.
+        for sum in q4 {
+            assert!((sum / N as f64 - 0.125).abs() < 0.005);
+        }
+        for [m, v, k] in diag {
+            assert!((m / N as f64).abs() < 0.014);
+            assert!((v / N as f64 - 1. / 3.).abs() < 0.008);
+            assert!((k / N as f64 - 0.2).abs() < 0.007);
+        }
+        println!(
+            "orientation draws={N}, component fourth moments={:?}, axis moments={:?}",
+            q4.map(|s| s / N as f64),
+            diag.map(|row| row.map(|s| s / N as f64))
+        );
+    }
+
     #[test]
     fn remote_draws_preserve_cursor_and_twists() {
         let mut serial = Rng::new(948);

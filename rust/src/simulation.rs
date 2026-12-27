@@ -269,7 +269,19 @@ impl Particle {
             {
                 continue;
             }
-            let offsets = if model.serial_rod_pose(kind) {
+            let offsets = if model.optimized {
+                let q = rng.uniform_rotation();
+                t.sites
+                    .iter()
+                    .map(|site| {
+                        // Rotate about the sampled center before any user translation.
+                        let local =
+                            std::array::from_fn(|k| (center[k] + site.offset[k]) - center[k]);
+                        let rotated = rotate(q, local);
+                        std::array::from_fn(|k| (center[k] + rotated[k]) - center[k])
+                    })
+                    .collect()
+            } else if model.serial_rod_pose(kind) {
                 // The serial catalyst is rotated about its sampled center,
                 // before translation to any supplied contact coordinates.
                 crate::angles::rod::initial_offsets(center, t, rng)
