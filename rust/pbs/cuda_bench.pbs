@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N groove-g2
+#PBS -l select=1:ncpus=32:ngpus=1:mem=36gb
+#PBS -l walltime=00:40:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,runs}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+export PATH="/usr/local/cuda-12.9/bin:$HOME/.cargo/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/cuda-12.9/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,cuda} \
+    rust/pbs/{cuda_bench.pbs,cuda_bench.py,acceptance_speed.py} \
+    rust/reports/9ach/{files.tsv,inputs.sha256} \
+    ':(glob)sample_inputs/VALIDATE_SUITE/**/*.inp' ':(glob)sample_inputs/VALIDATE_SUITE/**/*.mol' |
+    tar -xf - -C "$run/source"
+cd "$run"
+rustc -V
+nvcc -V
+nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv
+lscpu >hardware.txt
+python3 -B source/rust/pbs/cuda_bench.py prepare
+find source inputs -type f -print0 |sort -z|xargs -0 sha256sum >manifest.sha256
+sha256sum --check --strict --quiet source/rust/reports/9ach/inputs.sha256
+crate=source/rust/cuda/Cargo.toml
+cargo fmt --manifest-path "$crate" --check
+nvcc -O3 -arch=compute_80 --ptx --fmad=false source/rust/cuda/src/search.cu -o search.ptx
+cargo build --manifest-path "$crate" --offline --release --locked -j8
+cargo clippy --manifest-path "$crate" --offline --release --locked -j8 -- -D warnings
+binary=cargo/release/nerdss-rs-cuda-probe
+sha256sum "$binary" search.ptx >binaries.sha256
+cpus=$(python3 -B -c 'import os; a=sorted(os.sched_getaffinity(0)); assert len(a)>=32; print(",".join(map(str,a[:32])))')
+echo "CPUs $cpus"
+taskset -c "$cpus" "$binary"
+python3 -B source/rust/pbs/cuda_bench.py check
+sha256sum --check --strict --quiet manifest.sha256 binaries.sha256
+cat summary.tsv
+trap - EXIT
+echo exit=0
