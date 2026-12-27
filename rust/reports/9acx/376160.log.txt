@@ -1,0 +1,48 @@
+n049
+GROOVE fd77d46f537ff12533aa36a2d6c3e9fb05954eee NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case facilitated
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376160.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.75s
+PASS bimol_state_change_rates exit 0
+PASS bimol_state_change_rates_cut exit 0
+PASS bimol_state_change_rates_back exit 0
+MATCH bimol_state_change_rates native cut 2 eb16ac5089f3e8dcab215359cfe5bb88fbfa93cdfcf33168de35c6c43065d2e0
+Time (s),K(k),K(kd),A(a~X),A(a~Y),K(kd!1).K(kd!1)
+0,100,100,200,0,0
+2.02e-05,100,100,194,6,0
+
+PASS bimol_state_change exit 0
+PASS bimol_state_change_cut exit 0
+PASS bimol_state_change_back exit 0
+MATCH bimol_state_change native cut 2 e8850e8e2306d488ebb2ce9064df5e561c7c83ace45feffcbaa1f50a0e85cdca
+Time (s),K(k),K(kd),A(a~X),A(a~Y),K(kd!1).K(kd!1)
+0,30,30,200,0,0
+2.02e-05,30,30,196,4,0
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376160.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 1.93s
+     Running tests/assembly.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376160.bcm11/cargo/debug/build/nerdss-rs/69b9b76aa83b010c/out/assembly-69b9b76aa83b010c)
+
+running 3 tests
+test multisite_spectators_permutations_and_center_exclusion ... ok
+test reject_reactive_center_and_ambiguous_observables ... ok
+test shared_observable_counts_survive_split_and_release ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.03s
+
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376160.bcm11/cargo/debug/build/nerdss-rs/0f821b6032dd4f84/out/space-0f821b6032dd4f84)
+
+running 1 test
+test contact_directions_and_signed_history_resume_on_different_owners ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.20s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376160.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.39s
+exit=0

@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9acx
+
+[Catalyst equilibrium](reports/9acx/README.md) passed both full inputs in PBS 376161 with initial native splits in 376160. Preserve the runtime difference for the bounded performance comparison. Next #609 and #606.
+
 ## 0.2.0 · 9acw
 
 [Optimized placement](reports/9acw/README.md) passed on PBS 376159 for displaced contacts, matching rules and movement. The direction review captured all 18 PDBs, including two impossible centers (#608). Continue #603 and #606.

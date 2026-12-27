@@ -146,3 +146,7 @@ random streams or guarantee identical paths under another solver. See [evidence]
 ## Optimized placement
 
 With `--nerdss-1.4` a supplied bulk center is retained. If a randomized assembly pose crosses the wall, the simulation retries its orientation at that center. Out-of-domain centers, two conflicting fixed particles and unresolved crowding are errors. The upstream file_direction control includes two out-of-domain centers (#608). See [evidence](reports/9acw/README.md).
+
+## Catalyst equilibrium
+
+With `--nerdss-1.4`, free-site conversions on rigid bulk bodies accept reversible intrinsic rates. An unconstrained pair of centered sites can react. The unchanged catalyst keeps its other binding site, and the reverse direction updates the same signed observable. See [evidence](reports/9acx/README.md).

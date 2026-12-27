@@ -5,8 +5,10 @@
 [Archive exchange](reports/9acu/README.md) passed on `74a7e8ae` with the
 [import checks](reports/9act/README.md). [The supplied reproducer inventory](reports/9acv/README.md)
 split three work items out of the original review groups. It does not add
-models outside the upstream regression set. Resolve #604 and #605, then
-#603 and #606. Keep the remaining implicit role, restart-add, MPI,
+models outside the upstream regression set. [Placement](reports/9acw/README.md)
+and [catalyst equilibrium](reports/9acx/README.md) passed. Check exchange
+of conjugate IDs (#609) and crowded creation (#606). Include the centered
+catalyst cost signal in the bounded CPU review. Keep the implicit role, restart-add, MPI,
 transition, bond, sphere and planar cost checks in
 [the register](UPSTREAM_TRACKING.tsv). Repeat only affected controls
 and the final bounded candidate. Keep 0.1.0 and its earlier evidence intact.
