@@ -1,0 +1,28 @@
+n049
+GROOVE 98cf5fbf8b9aa78202a4423d6a5fcc9b34f3f26d NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case chemistry
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376096.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 22.65s
+official sha256 9ce9b26258a7de489c0e6951aa0a48f2c31fed1947db95a3cb7870921d3011a6
+PASS long_rust exit 0
+EQUILIBRIUM rust A(ser~P) rows 100 min 39 max 55 fraction 0.24075 target 0.25 tolerance 0.06
+EQUILIBRIUM rust B(thr~P) rows 100 min 34 max 49 fraction 0.2195 target 0.25 tolerance 0.06
+PASS tag remains U and both reverse channels fire rust
+PASS long_cpp exit 0
+EQUILIBRIUM cpp A(ser~P) rows 100 min 38 max 54 fraction 0.22915 target 0.25 tolerance 0.06
+EQUILIBRIUM cpp B(thr~P) rows 100 min 42 max 62 fraction 0.26915 target 0.25 tolerance 0.06
+PASS tag remains U and both reverse channels fire cpp
+PASS lipid_plain exit 0
+PASS lipid_flag exit 0
+PASS implicit surface pool and anchor names 11 frames
+PASS archives_on exit 0
+PASS export checkpoint schedule on ['restart6.dat']
+PASS archives_off exit 0
+PASS export checkpoint schedule off []
+exit=0

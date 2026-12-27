@@ -1,5 +1,15 @@
 # NERDSS follow-up status
 
+## Output and state increment · PBS 376094–376096
+
+[Resolved histograms, output periods and reversible changes](reports/9acn/README.md)
+passed at `98cf5fbf` and its indicated parents. #593 fixes an additional
+Rust error. #594 splits the new free-change input out of the broader
+reaction review, bringing the register to 27 groups without changing the
+415-commit inventory. Keep #582, #587–#590 and the remaining source
+reviews open. The candidate must repeat the affected equilibrium check
+after the new orientation sampler lands.
+
 ## Input increment · PBS 376086
 
 [Coordinates, model directory lookup and step counts](reports/9acm/README.md)

@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+376092	outputs	capybara	rust/pbs/upstream_cases.pbs	REVISION=aafe8a3d177c7919cf0144a2ce239e5a30bb2c4a,CASE=outputs,SERIAL=376070,LEGACY=376072,MPI=376071
+376093	history	capybara	rust/pbs/upstream_cases.pbs	REVISION=2e55a196c7bf1931d5adbdd48dbf2ec477ff6a17,CASE=history,SERIAL=376070,LEGACY=376072,MPI=376071
+376094	history	capybara	rust/pbs/upstream_cases.pbs	REVISION=85c152fe9a1e74dea5c7a6288353be949ec1912b,CASE=history,SERIAL=376070,LEGACY=376072,MPI=376071
+376095	outputs	capybara	rust/pbs/upstream_cases.pbs	REVISION=6761d55bbf3702c4871aada204bf085a5ce316c1,CASE=outputs,SERIAL=376070,LEGACY=376072,MPI=376071
+376096	chemistry	capybara	rust/pbs/upstream_cases.pbs	REVISION=98cf5fbf8b9aa78202a4423d6a5fcc9b34f3f26d,CASE=chemistry,SERIAL=376070,LEGACY=376072,MPI=376071

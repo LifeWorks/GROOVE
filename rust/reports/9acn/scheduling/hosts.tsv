@@ -1,0 +1,6 @@
+job	test	queue	host	idle_cpus	selection
+376092	outputs	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376093	history	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376094	history	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376095	outputs	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376096	chemistry	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb

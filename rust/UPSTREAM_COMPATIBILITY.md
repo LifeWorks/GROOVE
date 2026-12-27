@@ -60,3 +60,40 @@ nerdss-rs --parmfile case.inp --coordinate centers.csv --mol-dir flat -s 123
 * An integral decimal such as `2.5e6` is interpreted exactly. The original
   native unsigned range remains available. Fractional counts and malformed
   options are errors even where an upstream optional field falls back.
+
+## Selecting 1.4 conventions
+
+Use `--nerdss-1.4` (Rust API `Model::load_optimized`) on the initial run
+and every native continuation. This choice enters the model fingerprint.
+Omit it to replay a 0.1.0 input. The [output comparison](reports/9acn/README.md)
+records #583, #586, #593 and #594 and the upstream sample's equilibrium test.
+
+| Parameter in 1.4 mode | Nonpositive setting |
+|---|---|
+| timeWrite | Write initial and final statistics only. |
+| restartWrite | Save the final restart while suppressing periodic updates. |
+| trajWrite | Suppress the trajectory, including initial and final trajectory frames. Separate start and final coordinates remain available. |
+| pdbWrite, bondedComplexWrite | Suppress the corresponding file family including rank CIF for disabled PDB. |
+| checkPoint, transitionWrite | Use the integer quotient nItr / 10 for -1. Zero or any other negative value suppresses periodic output. The initial transition section remains. |
+
+Positive periods retain the established native endpoint behavior. Use
+`--export-cpp` for numbered positional checkpoints. The upstream MPI writer
+can omit intermediate trajectory frames and a final CIF between periods.
+The deterministic Rust output retains the serial frames.
+
+With `histogramMolStates=true` in the parameters or an add schedule,
+composition entries use the multi-state interfaces in template order.
+The implicit surface stays a plain name. Repeat schedule files in order
+on a native continuation. Only the input model identifies a native
+snapshot, so output-only schedules can be changed. Match the whole label,
+including internal commas, for example
+
+```bash
+nerdss-data histogram --composition 'pair:A(ser~P,tag~U)=1,B(thr~U)=1' DATA/histogram_complexes_time.dat
+```
+
+The 1.4 mode accepts a reversible free change such as
+`A(ser~U) <-> A(ser~P)` with `rate` and `offRatekb` in inverse seconds.
+For multi-site bulk association it uses overlapSepLimit=0.1 and
+scaleMaxDisplace=100 when those fields are absent. A point that changes
+to a different encounter radius starts a new encounter in either mode.

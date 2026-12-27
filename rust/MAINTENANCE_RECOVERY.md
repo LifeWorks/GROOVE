@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 输出与状态阶段
+
+见[9acn](reports/9acn/README.md)和[逐次提交及参数](reports/9acn/queue.tsv)。376092、376093 保留，376094–376096 已结束并通过。指定 1.4 时，原生续跑沿用 `--nerdss-1.4`。下一步处理 #588、#589、#587、#582 和 #590，并完成其余源代码审查。
+
 ## 2026-12-27 UTC · 输入阶段
 
 输入阶段使用 `7e2a9769`，[9acm](reports/9acm/README.md) 有 PBS 命令、回执和两次失败的原始原因。先执行 `python3 -B rust/tools/upstream.py --check-git`，按登记的修复提交核对分支和 Issue 状态。下一步验证 #583 和 #586，随后接续科学修正与 JSON 续跑。恢复时以 [UPSTREAM_STATUS](UPSTREAM_STATUS.md) 的新记录为准。

@@ -1,0 +1,55 @@
+n049
+GROOVE 2e55a196c7bf1931d5adbdd48dbf2ec477ff6a17 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case history
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 10.02s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.34s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 1.83s
+     Running tests/gui_pairs.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/cargo/debug/build/nerdss-rs/4f94f1138a38a21e/out/gui_pairs-4f94f1138a38a21e)
+
+running 5 tests
+test contact_changes_preserve_the_participants_and_select_a_single_site ... ok
+test contact_changes_state_without_adding_bonds_and_recovers_between_directions ... ok
+test crowded_contact_origins_are_valid_at_every_serial_restart ... ok
+test free_switch_across_capture_radii_restarts_at_each_step ... ok
+test free_and_contact_changes_share_forward_numbers_but_reverse_the_product_list ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.15s
+
+     Running tests/rate_restart.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/cargo/debug/build/nerdss-rs/fbe36e9f83e9134f/out/rate_restart-fbe36e9f83e9134f)
+
+running 1 test
+test axial_rate_change_preserves_previous_survival_across_immediate_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.01s
+
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/cargo/debug/build/nerdss-rs/0f821b6032dd4f84/out/space-0f821b6032dd4f84)
+
+running 2 tests
+test reverted_switch_drops_trials_with_a_different_encounter_radius ... ok
+test ordered_rate_restarts_keep_old_contact_survival_and_retire_disabled_channels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 0.21s
+
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/source/rust/tools/upstream_cases/history.py", line 2, in <module>
+    from outputs import states
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/source/rust/tools/upstream_cases/outputs.py", line 12, in <module>
+    model = (sample / "uni_state_rev.inp").read_text()
+  File "/usr/lib64/python3.9/pathlib.py", line 1194, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+  File "/usr/lib64/python3.9/pathlib.py", line 1180, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/usr/lib64/python3.9/pathlib.py", line 1038, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376093.bcm11/upstream/sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible/uni_state_rev.inp'
+exit=1

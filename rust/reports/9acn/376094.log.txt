@@ -1,0 +1,58 @@
+n049
+GROOVE 85c152fe9a1e74dea5c7a6288353be949ec1912b NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case history
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376094.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.98s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376094.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376094.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.31s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376094.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 1.88s
+     Running tests/gui_pairs.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376094.bcm11/cargo/debug/build/nerdss-rs/4f94f1138a38a21e/out/gui_pairs-4f94f1138a38a21e)
+
+running 5 tests
+test contact_changes_preserve_the_participants_and_select_a_single_site ... ok
+test contact_changes_state_without_adding_bonds_and_recovers_between_directions ... ok
+test crowded_contact_origins_are_valid_at_every_serial_restart ... ok
+test free_switch_across_capture_radii_restarts_at_each_step ... ok
+test free_and_contact_changes_share_forward_numbers_but_reverse_the_product_list ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 48 filtered out; finished in 0.15s
+
+     Running tests/rate_restart.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376094.bcm11/cargo/debug/build/nerdss-rs/fbe36e9f83e9134f/out/rate_restart-fbe36e9f83e9134f)
+
+running 1 test
+test axial_rate_change_preserves_previous_survival_across_immediate_writes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.01s
+
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376094.bcm11/cargo/debug/build/nerdss-rs/0f821b6032dd4f84/out/space-0f821b6032dd4f84)
+
+running 2 tests
+test reverted_switch_drops_trials_with_a_different_encounter_radius ... ok
+test ordered_rate_restarts_keep_old_contact_survival_and_retire_disabled_channels ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 0.33s
+
+PASS full exit 0
+PASS workers exit 0
+PASS prefix exit 0
+PASS suffix exit 0
+MATCH state continuation 3 376fe4b0c4474bfa890bd1368e45c815ed5c83571ce41ad40182e454c5184cd3
+MATCH state histograms 2 28ecdcc70cb1481f7e1bf517e791561dcefffb16c4d3c5584a3232461519e62a
+MATCH populated state frames 25 initial [((('A(x~H)', '1'),), 2), ((('A(x~L)', '1'),), 2), ((('B', '1'),), 4)]
+PASS plain exit 0
+PASS scheduled exit 0
+MATCH schedule enabled 18 frames
+PASS domains exit 0
+MATCH independent domains 25 frames conserve eight particles
+PASS state history comparisons
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376094.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.35s
+exit=0

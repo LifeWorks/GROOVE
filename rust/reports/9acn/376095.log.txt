@@ -1,0 +1,107 @@
+n049
+GROOVE 6761d55bbf3702c4871aada204bf085a5ce316c1 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case outputs
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.96s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.36s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 0.53s
+     Running tests/bonded.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/cargo/debug/build/nerdss-rs/34550839c08c3922/out/bonded-34550839c08c3922)
+
+running 5 tests
+test decode_all_serial_bonded_snapshots ... ignored, serial JSON fixture comparison needs Python 3.8+
+test zero_length_segment_includes_parallel_edges_and_local_indices ... ok
+test rejects_unsupported_intervals_before_creating_output ... ok
+test cpp_export_records_interval_and_schedule_can_disable_snapshots ... ok
+test output_schedule_is_absolute_and_does_not_change_the_continuation ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/schedule.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/cargo/debug/build/nerdss-rs/f83565f69a39b860/out/schedule-f83565f69a39b860)
+
+running 9 tests
+test optimized_automatic_periods_below_ten_and_invalid_values ... ok
+test molecules_block_aligns_restart_period_but_does_not_change_table_interval ... ok
+test optimized_disabled_writers_preserve_endpoints_and_restart_identity ... ok
+test output_only_override_keeps_original_duration_and_required_model_sections ... ok
+test invalid_schedules_and_wrong_model_fail_before_writing ... ok
+test original_automatic_periods_and_template_recording_follow_the_final_deadline ... ok
+test schedules_around_a_surface_addition_do_not_repeat_placement ... ok
+test successive_pair_extensions_change_only_output_and_deadline ... ok
+test canceled_point_join_keeps_both_visits_and_resumes_on_both_formats ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 0.73s
+     Running tests/data.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/cargo/debug/build/nerdss-rs/bf3761c303684450/out/data-bf3761c303684450)
+
+running 5 tests
+test labeled_compositions_match_whole_complexes_in_one_pass ... ok
+test histogram_state_labels_keep_interface_order_and_internal_commas ... ok
+test generated_pair_products_match_histogram ... ok
+test combines_exact_compositions_and_handles_empty_frames ... ok
+test reject_ambiguous_histogram_fields_before_writing ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.03s
+
+PASS rust_off exit 0
+OUTPUT rust off {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": [], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 10], "restart*": ["restart.rsdat"], "transition_matrix_time.dat": [0]}
+PASS rust_on exit 0
+OUTPUT rust on {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": ["10.json", "4.json", "8.json"], "PDB/*": ["0.pdb", "10.pdb", "3.pdb", "6.pdb", "9.pdb"], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 3, 6, 9, 10], "restart*": ["restart.rsdat"], "trajectory.xyz": [0, 4, 8, 10], "transition_matrix_time.dat": [0, 3, 6, 9, 10]}
+PASS workers_off exit 0
+OUTPUT workers off {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": [], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 10], "restart*": ["restart.rsdat"], "transition_matrix_time.dat": [0]}
+PASS workers_on exit 0
+OUTPUT workers on {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": ["10.json", "4.json", "8.json"], "PDB/*": ["0.pdb", "0_0.cif", "0_10.cif", "0_3.cif", "0_6.cif", "0_9.cif", "10.pdb", "1_0.cif", "1_10.cif", "1_3.cif", "1_6.cif", "1_9.cif", "3.pdb", "6.pdb", "9.pdb"], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 3, 6, 9, 10], "restart*": ["restart.rsdat"], "trajectory.xyz": [0, 4, 8, 10], "transition_matrix_time.dat": [0, 3, 6, 9, 10]}
+PASS cpp_off exit 0
+OUTPUT cpp off {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": [], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 10], "restart*": ["restart.json"], "transition_matrix_time.dat": [0]}
+PASS cpp_on exit 0
+OUTPUT cpp on {"../PDB/*": ["0.pdb", "10.pdb", "3.pdb", "6.pdb", "9.pdb"], "../RESTARTS/*": ["restart6.json"], "COMPLEXES/*": ["10.json", "4.json", "8.json"], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time.dat": [0, 3, 6, 9, 10], "restart*": ["restart.json"], "trajectory.xyz": [0, 4, 8, 10], "transition_matrix_time.dat": [0, 3, 6, 9, 10]}
+PASS upmpi_off exit 0
+OUTPUT upmpi off {"../PDB/*": [], "../RESTARTS/*": [], "COMPLEXES/*": [], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time_0.dat": [0, 10], "copy_numbers_time_1.dat": [0, 10], "restart*": ["restart.json"], "transition_matrix_time_0.dat": [0], "transition_matrix_time_1.dat": [0]}
+PASS upmpi_on exit 0
+OUTPUT upmpi on {"../PDB/*": ["0_0.cif", "0_3.cif", "0_6.cif", "0_9.cif", "1_0.cif", "1_3.cif", "1_6.cif", "1_9.cif"], "../RESTARTS/*": ["restart6.json"], "COMPLEXES/*": ["10.json", "4.json", "8.json"], "PDB/*": [], "RESTARTS/*": [], "copy_numbers_time_0.dat": [0, 3, 6, 9, 10], "copy_numbers_time_1.dat": [0, 3, 6, 9, 10], "restart*": ["restart.json"], "trajectory_0.xyz": [0], "trajectory_1.xyz": [0], "transition_matrix_time_0.dat": [0, 3, 6, 9, 10], "transition_matrix_time_1.dat": [0, 3, 6, 9, 10]}
+MATCH off native 2 b18a7b49bd847580d993abc41d93c3a5f6e52fdae970d44d8faea6ab22945e9b
+MATCH on native 2 153f6eb1de46cce0458e5706ee0c6cc991969a7d9caa9c984d0837a58311671d
+PASS domains_off exit 0
+DOMAIN ['DATA', 'events-0.tsv', 'events-1.tsv', 'restart-10', 'traffic-0.tsv', 'traffic-1.tsv', 'transition_matrix_time.dat']
+PASS full exit 0
+PASS workers exit 0
+PASS prefix exit 0
+PASS suffix exit 0
+MATCH state continuation 3 376fe4b0c4474bfa890bd1368e45c815ed5c83571ce41ad40182e454c5184cd3
+MATCH state histograms 2 28ecdcc70cb1481f7e1bf517e791561dcefffb16c4d3c5584a3232461519e62a
+MATCH populated state frames 25 initial [((('A(x~H)', '1'),), 2), ((('A(x~L)', '1'),), 2), ((('B', '1'),), 4)]
+PASS plain exit 0
+PASS scheduled exit 0
+MATCH schedule enabled 18 frames
+PASS domains exit 0
+MATCH independent domains 25 frames conserve eight particles
+OFFICIAL_LOAD 0 native input valid, last iteration 19999
+ Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+
+PASS official_cpp exit 0
+REFERENCE multi-site first [((('A(ser~U,tag~U)', '1'),), 200), ((('B(thr~U)', '1'),), 200)]
+PASS official_rust exit 0
+MATCH official initial multi-site census
+PASS cycle_cpp exit 0
+cpp A(ser~P) {0: 0, 1: 200, 2: 0, 3: 200, 4: 0}
+cpp B(thr~P) {0: 0, 1: 200, 2: 0, 3: 200, 4: 0}
+PASS cycle_rust exit 0
+rust A(ser~P) {0: 0, 1: 200, 2: 0, 3: 200, 4: 0}
+rust B(thr~P) {0: 0, 1: 200, 2: 0, 3: 200, 4: 0}
+PASS cycle_first exit 0
+PASS cycle_last exit 0
+MATCH multi-site reverse continuation 2 1474665c574a452076711073a86e0ca20dc36421afd3555ee1a963d9defc0f5a
+PASS output checks
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376095.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.48s
+exit=0

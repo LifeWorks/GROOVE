@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376092	outputs	F	capybara	1	00:20:00	00:00:28	8	Sun Dec 27 09:56:26 2026	Sun Dec 27 09:56:59 2026
+376093	history	F	capybara	1	00:20:00	00:00:26	8	Sun Dec 27 10:00:05 2026	Sun Dec 27 10:00:36 2026
+376094	history	F	capybara	0	00:20:00	00:00:35	8	Sun Dec 27 10:01:08 2026	Sun Dec 27 10:01:47 2026
+376095	outputs	F	capybara	0	00:20:00	00:00:37	8	Sun Dec 27 10:02:32 2026	Sun Dec 27 10:03:13 2026
+376096	chemistry	F	capybara	0	00:20:00	00:00:58	8	Sun Dec 27 10:03:53 2026	Sun Dec 27 10:04:55 2026
