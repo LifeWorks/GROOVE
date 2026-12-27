@@ -1,0 +1,141 @@
+n049
+GROOVE 2848ae7873f3fcf07f01be85ea04712b56f73b97 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case planar_reference
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+key sigma=2 Dtot=4 ka=100 deltaT=0.1: RMax=6.42719, 352 radii, k/(2 pi a D)=1.989
+  cost: norm 0 instr 0.019 s | surv 0 instr 0.164 s | pir 0 instr 0.109 s
+  surv: 51 entries, max |table - ref| 3.89e-08 at r0=2.08854, 0 over 1e-6
+  surv references: max |refA - refB| 2.16e-13
+  pir: 256 entries, max |table - ref| 2.78e-17 (max |pir| 0.02644), 0 over 1e-6, max asymmetry 0
+key sigma=1 Dtot=0.96 ka=10 deltaT=0.1: RMax=3.16887, 352 radii, k/(2 pi a D)=1.658
+  cost: norm 0 instr 0.019 s | surv 0 instr 0.083 s | pir 0 instr 0.108 s
+  surv: 51 entries, max |table - ref| 3.56e-08 at r0=1.04338, 0 over 1e-6
+  surv references: max |refA - refB| 1.84e-12
+  pir: 256 entries, max |table - ref| 1.94e-16 (max |pir| 0.1357), 0 over 1e-6, max asymmetry 0
+key sigma=1 Dtot=0.48 ka=0.25 deltaT=0.1: RMax=2.53362, 352 radii, k/(2 pi a D)=0.08289
+  cost: norm 0 instr 0.018 s | surv 0 instr 0.057 s | pir 0 instr 0.109 s
+  surv: 51 entries, max |table - ref| 2.03e-09 at r0=1.03067, 0 over 1e-6
+  surv references: max |refA - refB| 5.48e-14
+  pir: 256 entries, max |table - ref| 5e-16 (max |pir| 0.3324), 0 over 1e-6, max asymmetry 0
+key sigma=1 Dtot=1.09 ka=0.44874 deltaT=3: RMax=13.6582, 352 radii, k/(2 pi a D)=0.06552
+  cost: norm 0 instr 0.020 s | surv 0 instr 0.137 s | pir 0 instr 0.108 s
+  surv: 51 entries, max |table - ref| 7.07e-10 at r0=1.25316, 0 over 1e-6
+  surv references: max |refA - refB| 4.86e-15
+  pir: 256 entries, max |table - ref| 2.26e-17 (max |pir| 0.01581), 0 over 1e-6, max asymmetry 0
+key sigma=20 Dtot=1 ka=4.6 deltaT=3: RMax=32.1244, 352 radii, k/(2 pi a D)=0.03661
+  cost: norm 0 instr 0.020 s | surv 0 instr 0.052 s | pir 0 instr 0.108 s
+  surv: 51 entries, max |table - ref| 6.14e-09 at r0=20.2425, 0 over 1e-6
+  surv references: max |refA - refB| 3.65e-12
+  pir: 256 entries, max |table - ref| 2.39e-18 (max |pir| 0.002159), 0 over 1e-6, max asymmetry 0
+key sigma=0.5 Dtot=0.3 ka=10 deltaT=0.1: RMax=1.71244, 351 radii, k/(2 pi a D)=10.61
+  cost: norm 0 instr 0.018 s | surv 0 instr 0.233 s | pir 0 instr 0.108 s
+  surv: 51 entries, max |table - ref| 2.54e-08 at r0=0.524249, 0 over 1e-6
+  surv references: max |refA - refB| 2.14e-13
+  pir: 256 entries, max |table - ref| 8.33e-16 (max |pir| 0.3484), 0 over 1e-6, max asymmetry 0
+key sigma=1 Dtot=0.01 ka=1 deltaT=0.01: RMax=1.07, 352 radii, k/(2 pi a D)=15.92
+  cost: norm 0 instr 0.021 s | surv 0 instr 0.370 s | pir 0 instr 0.110 s
+  surv: 51 entries, max |table - ref| 4.63e-08 at r0=1.0014, 0 over 1e-6
+  surv references: max |refA - refB| 1.44e-12
+  pir: 256 entries, max |table - ref| 2.31e-14 (max |pir| 6.913), 0 over 1e-6, max asymmetry 0
+key sigma=1 Dtot=10 ka=1 deltaT=10: RMax=71, 351 radii, k/(2 pi a D)=0.01592
+  cost: norm 0 instr 0.023 s | surv 0 instr 0.434 s | pir 0 instr 0.106 s
+  surv: 51 entries, max |table - ref| 2.76e-10 at r0=1, 0 over 1e-6
+  surv references: max |refA - refB| 7.84e-15
+  pir: 256 entries, max |table - ref| 1.08e-18 (max |pir| 0.0007124), 0 over 1e-6, max asymmetry 0
+key sigma=1 Dtot=1 ka=inf deltaT=0.1: RMax=3.21359, 352 radii, k/(2 pi a D)=inf
+  cost: norm 0 instr 0.018 s | surv 0 instr 0.000 s | pir 0 instr 0.108 s
+  pir: 256 entries, max |table - ref| 2.36e-16 (max |pir| 0.08761), 0 over 1e-6, max asymmetry 0
+table_2d_accuracy_check: all keys within 1e-6
+PASS table keys 9 rows 2721 9a80171e512240bbfd0e6456f1040f9b503831584da2840d3d8ec21e30532774  table.dat
+key sigma=1 Dtot=1.09 ka=6.6333333e-05 kb=0.03 dt=3 area=1000000 Na=3 Nlipid=8999: Rmax=11.8499, rmax=59.2494, ka/h=9.686e-06, pOff=8.99985e-08
+  cost: 0 instructions, 0.0020 s
+  reference: interior R2D, p = 0.000198996577253456 (rho p = 1.79077e-06 at density 0.008999)
+  pimplicitlipid_2D: p = 0.000198996577253456, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 0.00019899828116547 ref 0.000198998281165474 | 4 ka I(Rmax): sim 1.16588e-09 ref 1.16588e-09 | max error / I(sigma) 8.33e-14
+  references: max 4 ka |refA - refB| 4.85e-08, allowed 5.51e-07 (refB cancels 1.1e+04)
+key sigma=1 Dtot=0.51 ka=0.00022133333 kb=0.2 dt=3 area=1000000 Na=3 Nlipid=6999: Rmax=8.42159, rmax=42.108, ka/h=6.907e-05, pOff=5.99922e-07
+  cost: 0 instructions, 0.0015 s
+  reference: interior R2D, p = 0.000663913209391076 (rho p = 4.64673e-06 at density 0.006999)
+  pimplicitlipid_2D: p = 0.000663913209391076, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 0.000663968875664917 ref 0.000663968875664887 | 4 ka I(Rmax): sim 3.42392e-09 ref 3.42392e-09 | max error / I(sigma) 6.55e-14
+  references: max 4 ka |refA - refB| 2.89e-09, allowed 2.78e-07 (refB cancels 5.57e+03)
+key sigma=1 Dtot=1.12 ka=13.611791 kb=11.710315 dt=1 area=490000 Na=13 Nlipid=9988: Rmax=7.3498, rmax=36.749, ka/h=1.934, pOff=3.14945e-06
+  cost: 0 instructions, 0.0024 s
+  reference: interior R2D, p = 3.6608442770311 (rho p = 0.0746215 at density 0.0203837)
+  pimplicitlipid_2D: p = 3.6608442770311, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 6.11860368957109 ref 6.11860368957708 | 4 ka I(Rmax): sim 4.39501e-05 ref 4.39501e-05 | max error / I(sigma) 9.79e-13
+  references: max 4 ka |refA - refB| 2.65e-12, allowed 2.12e-07 (refB cancels 4.24e+03)
+key sigma=1 Dtot=0.58 ka=0.018496238 kb=1.0034871 dt=1 area=490000 Na=72 Nlipid=9947: Rmax=5.56946, rmax=27.8473, ka/h=0.005075, pOff=9.96371e-07
+  cost: 0 instructions, 0.0010 s
+  reference: interior R2D, p = 0.0183650758580286 (rho p = 0.000372811 at density 0.0203)
+  pimplicitlipid_2D: p = 0.0183650758580286, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 0.0184528150863342 ref 0.0184528150863409 | 4 ka I(Rmax): sim 8.05686e-08 ref 8.05686e-08 | max error / I(sigma) 5.31e-13
+  references: max 4 ka |refA - refB| 2.22e-11, allowed 1.22e-07 (refB cancels 2.43e+03)
+key sigma=1 Dtot=0.53 ka=2.5 kb=1.002 dt=3 area=122500 Na=18 Nlipid=9983: Rmax=8.56571, rmax=42.8286, ka/h=0.7507, pOff=1.81371e-06
+  cost: 0 instructions, 0.0015 s
+  reference: interior R2D, p = 4.52521800664419 (rho p = 0.368778 at density 0.0814939)
+  pimplicitlipid_2D: p = 4.52521800664419, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 4.89704955519296 ref 4.89704955519866 | 4 ka I(Rmax): sim 3.16127e-05 ref 3.16127e-05 | max error / I(sigma) 2.63e-12
+  references: max 4 ka |refA - refB| 1.56e-12, allowed 2.88e-07 (refB cancels 5.76e+03)
+key sigma=1 Dtot=0.99 ka=0.277 kb=1.002 dt=3 area=122500 Na=72 Nlipid=9980: Rmax=11.3402, rmax=56.7011, ka/h=0.04453, pOff=2.89317e-06
+  cost: 0 instructions, 0.0019 s
+  reference: interior R2D, p = 0.79980782586097 (rho p = 0.0651599 at density 0.0814694)
+  pimplicitlipid_2D: p = 0.79980782586097, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 0.800186452878189 ref 0.800186452878263 | 4 ka I(Rmax): sim 4.70817e-06 ref 4.70817e-06 | max error / I(sigma) 9.24e-14
+  references: max 4 ka |refA - refB| 3.72e-12, allowed 5.05e-07 (refB cancels 1.01e+04)
+key sigma=1 Dtot=0.95 ka=86.795 kb=0.01 dt=0.1 area=61575.216 Na=200 Nlipid=458: Rmax=2.84932, rmax=14.2466, ka/h=14.54, pOff=3.56597e-11
+  cost: 0 instructions, 0.0072 s
+  reference: interior R2D, p = 0.309508343732112 (rho p = 0.00230214 at density 0.00743806)
+  pimplicitlipid_2D: p = 0.309508343732112, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 1.97884769189982 ref 1.97884769190013 | 4 ka I(Rmax): sim 1.2591e-05 ref 1.2591e-05 | max error / I(sigma) 1.58e-13
+  references: max 4 ka |refA - refB| 2.45e-13, allowed 3.18e-08 (refB cancels 634)
+key sigma=1 Dtot=0.99 ka=1.6693 kb=1.00526 dt=0.1 area=220900 Na=1330 Nlipid=3622: Rmax=2.88786, rmax=14.4393, ka/h=0.2684, pOff=7.16747e-08
+  cost: 0 instructions, 0.0006 s
+  reference: interior R2D, p = 0.11902049860011 (rho p = 0.00195153 at density 0.0163966)
+  pimplicitlipid_2D: p = 0.11902049860011, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 0.157777263858718 ref 0.157777263857764 | 4 ka I(Rmax): sim 5.32574e-07 ref 5.32569e-07 | max error / I(sigma) 3.03e-11
+  references: max 4 ka |refA - refB| 7.24e-13, allowed 3.26e-08 (refB cancels 652)
+key sigma=1 Dtot=0.11 ka=0.085277697 kb=0 dt=0.1 area=110224 Na=200 Nlipid=4984: Rmax=1.62929, rmax=8.14643, ka/h=0.1234, pOff=0
+  cost: 0 instructions, 0.0006 s
+  reference: R2D = sigma, p = 0.0084481847048703 (rho p = 0.000382002 at density 0.045217)
+  pimplicitlipid_2D: p = 0.00844818470488554, relative error 1.8e-12 (1.8e-12 of 4 ka I(sigma))
+  4 ka I(sigma): sim 0.00844818470488554 ref 0.0084481847048703 | 4 ka I(Rmax): sim 2.11726e-08 ref 2.11726e-08 | max error / I(sigma) 5.2e-12
+  references: max 4 ka |refA - refB| 2.44e-13, allowed 1.03e-08 (refB cancels 205)
+key sigma=5 Dtot=1 ka=3 kb=1 dt=0.5 area=1000000 Na=10 Nlipid=10000: Rmax=9.24264, rmax=46.2132, ka/h=0.09549, pOff=3.91332e-07
+  cost: 0 instructions, 0.0005 s
+  reference: interior R2D, p = 1.17399535792817 (rho p = 0.01174 at density 0.01)
+  pimplicitlipid_2D: p = 1.17399535792817, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 1.43020641181674 ref 1.43020641185938 | 4 ka I(Rmax): sim 3.8982e-06 ref 3.89836e-06 | max error / I(sigma) 1.15e-10
+  references: max 4 ka |refA - refB| 1.47e-12, allowed 3.32e-07 (refB cancels 6.63e+03)
+key sigma=1 Dtot=0.2 ka=300 kb=100 dt=0.1 area=100000 Na=10 Nlipid=1000: Rmax=1.84853, rmax=9.24264, ka/h=238.7, pOff=2.42581e-08
+  cost: 0 instructions, 0.0779 s
+  reference: interior R2D, p = 0.0727744151607368 (rho p = 0.000727744 at density 0.01)
+  pimplicitlipid_2D: p = 0.0727744151607368, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 1.03403406533633 ref 1.03403406533632 | 4 ka I(Rmax): sim 7.46863e-06 ref 7.46863e-06 | max error / I(sigma) 1.45e-14
+  references: max 4 ka |refA - refB| 1.29e-13, allowed 1.33e-08 (refB cancels 265)
+key sigma=1 Dtot=10 ka=1 kb=10 dt=10 area=1000000 Na=10 Nlipid=10000: Rmax=61, rmax=305, ka/h=0.01592, pOff=9.73269e-05
+  cost: 0 instructions, 0.0095 s
+  reference: R2D = sigma, p = 9.65276763664729 (rho p = 0.0965277 at density 0.01)
+  pimplicitlipid_2D: p = 9.65276763664648, relative error -8.37e-14 (8.37e-14 of 4 ka I(sigma))
+  4 ka I(sigma): sim 9.65276763664648 ref 9.65276763664729 | 4 ka I(Rmax): sim 8.87967e-05 ref 8.87967e-05 | max error / I(sigma) 8.37e-14
+  references: max 4 ka |refA - refB| 4.03e-10, allowed 1.46e-05 (refB cancels 2.92e+05)
+key sigma=1 Dtot=0.01 ka=1 kb=10 dt=0.01 area=100000 Na=10 Nlipid=10000: Rmax=1.06, rmax=5.3, ka/h=15.92, pOff=7.18493e-09
+  cost: 0 instructions, 0.0036 s
+  reference: interior R2D, p = 0.000718493498030881 (rho p = 7.18493e-05 at density 0.1)
+  pimplicitlipid_2D: p = 0.000718493498030881, relative error 0 (0 of 4 ka I(sigma))
+  4 ka I(sigma): sim 0.00892155441308754 ref 0.00892155441326759 | 4 ka I(Rmax): sim 1.93132e-08 ref 1.93143e-08 | max error / I(sigma) 1.23e-10
+  references: max 4 ka |refA - refB| 7.34e-14, allowed 4.26e-09 (refB cancels 85.1)
+key sigma=1 Dtot=1 ka=1 kb=1e-10 dt=0.1 area=100000 Na=10 Nlipid=1000: Rmax=2.89737, rmax=14.4868, ka/h=0.1592, pOff=0
+  cost: 0 instructions, 0.0006 s
+  reference: R2D = Rmax, p = 3.22434162276239e-07 (rho p = 3.22434e-09 at density 0.01)
+  pimplicitlipid_2D: p = 3.22435231926143e-07, relative error 3.32e-06 (1.11e-11 of 4 ka I(sigma))
+  4 ka I(sigma): sim 0.0966665150890649 ref 0.0966665150894536 | 4 ka I(Rmax): sim 3.22435e-07 ref 3.22434e-07 | max error / I(sigma) 1.11e-11
+  references: max 4 ka |refA - refB| 7.61e-13, allowed 3.28e-08 (refB cancels 656)
+implicit_lipid_2d_accuracy_check: all keys within 1e-8 of the reference
+PASS implicit_lipid keys 14 rows 14 7a74b5d3a5e772795f6e51f055a0b489f9d441b49cbadba14ed81e6f0a5e4c72  implicit_lipid.dat
+exit=0

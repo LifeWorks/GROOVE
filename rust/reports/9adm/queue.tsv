@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376230	planar_reference	capybara	rust/pbs/upstream_cases.pbs	REVISION=2848ae7873f3fcf07f01be85ea04712b56f73b97,CASE=planar_reference,SERIAL=376070,LEGACY=376072,MPI=376071
