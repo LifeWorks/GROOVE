@@ -9,7 +9,6 @@ import subprocess
 from runner import CASES, CPP, CPP_MPI, RUST, MPI, TEST, RUN, DATA, identical, invoke
 
 sample = RUN / "upstream/sample_inputs/VALIDATE_SUITE/unimol_state_change_reversible"
-model = (sample / "uni_state_rev.inp").read_text()
 hist = "histogram_complexes_time.dat"
 hflag = "    histogramMolStates = true"
 mode = ["--nerdss-1.4"]
@@ -134,6 +133,7 @@ def sum_pairs(a,b):
 
 
 def official():
+    model = (sample / "uni_state_rev.inp").read_text()
     probe = subprocess.run([RUST, *mode, "-f", sample/"uni_state_rev.inp", "--check"],
                            cwd=CASES, capture_output=True, text=True)
     print("OFFICIAL_LOAD", probe.returncode, probe.stdout[:250], probe.stderr[:400])
