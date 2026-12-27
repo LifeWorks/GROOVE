@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Cluster partner sites · 9adk
+
+[Cluster partner sites](reports/9adk/README.md) passed the multi-arm trimer threshold, site identities and prior controls in 376220. Retain 376219. Verify the independent transmission path under #628.
+
 ## Current loop distance · 9adj
 
 [Current loop distance](reports/9adj/README.md) failed on 376216 and passed on 376217 with 34 focused tests. Continue the multi-arm contact review in #627.

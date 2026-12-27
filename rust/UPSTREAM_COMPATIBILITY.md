@@ -198,3 +198,7 @@ The CPU implementation indexes Cartesian sites, uses a pole-aware tangent frame 
 ## Current loop distance
 
 Both standard and optimized solvers now reject stale encounters outside the current strict same-component cutoff before committing an in-place bond. The optimized spherical surface uses the mean-radius arc. See [evidence](reports/9adj/README.md).
+
+## Cluster partner sites
+
+The optimized serial comparison counts each physical pair once, including multi-arm implicit clusters. Two distinct sites on one partner remain distinct. The historical directed path remains available. See [evidence](reports/9adk/README.md).
