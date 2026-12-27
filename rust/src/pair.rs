@@ -41,14 +41,19 @@ fn fraction_values(x: f64, tail: f64) -> (f64, f64) {
     (0.5 * FRAC_2_SQRT_PI / (x + tail), tail / (x + tail))
 }
 
-// Two independent continued fractions can make progress at the same
-// time. Start the longer one first so each argument keeps exactly the
-// scalar depth and order of operations, including near the series switch.
-fn scaled_pair(x: f64, y: f64) -> ((f64, f64), (f64, f64)) {
+type ScaledPair = ((f64, f64), (f64, f64));
+
+fn scaled_pair(x: f64, y: f64) -> ScaledPair {
     if x < 1. || y < 1. {
         return (scaled(x), scaled(y));
     }
-    let (nx, ny) = (fraction_depth(x), fraction_depth(y));
+    let (a, b) = fraction_tails(x, y, fraction_depth(x), fraction_depth(y), 0);
+    (fraction_values(x, a), fraction_values(y, b))
+}
+
+// Start the longer fraction first so each argument keeps the scalar
+// depth and order of operations. A caller can finish both below stop.
+fn fraction_tails(x: f64, y: f64, nx: usize, ny: usize, stop: usize) -> (f64, f64) {
     let common = nx.min(ny);
     let start = |v: f64, n| {
         let mut tail = 0.;
@@ -58,21 +63,44 @@ fn scaled_pair(x: f64, y: f64) -> ((f64, f64), (f64, f64)) {
         tail
     };
     let (mut a, mut b) = (start(x, nx), start(y, ny));
-    for i in (1..=common).rev() {
+    for i in (stop + 1..=common).rev() {
         let numerator = 0.5 * i as f64;
         a = numerator / (x + a);
         b = numerator / (y + b);
     }
-    (fraction_values(x, a), fraction_values(y, b))
+    (a, b)
+}
+
+// A continuing encounter needs two scaled functions for the density and
+// two for the new association. Group the gap with the previous outer
+// distance, then interleave the common part of all four recurrences.
+fn scaled_encounter(y: f64, outer: f64, shift: f64, image: f64) -> (ScaledPair, ScaledPair) {
+    if y < 1. || outer < 1. {
+        return (scaled_pair(y, shift), scaled_pair(image, outer));
+    }
+    let [ny, no, ns, ni] = [y, outer, shift, image].map(fraction_depth);
+    let common = ny.min(no).min(ns).min(ni);
+    let (mut a, mut b) = fraction_tails(y, outer, ny, no, common);
+    let (mut c, mut d) = fraction_tails(shift, image, ns, ni, common);
+    for i in (1..=common).rev() {
+        let numerator = 0.5 * i as f64;
+        a = numerator / (y + a);
+        b = numerator / (outer + b);
+        c = numerator / (shift + c);
+        d = numerator / (image + d);
+    }
+    (
+        (fraction_values(y, a), fraction_values(shift, c)),
+        (fraction_values(image, d), fraction_values(outer, b)),
+    )
 }
 
 fn difference(x: f64, b: f64) -> f64 {
-    difference_terms(x, b).0
+    difference_terms(x, b, scaled_pair(x, x + b)).0
 }
 
 // Return the difference and the first erfcx value for the next encounter.
-fn difference_terms(x: f64, b: f64) -> (f64, f64) {
-    let (start, end) = scaled_pair(x, x + b);
+fn difference_terms(x: f64, b: f64, (start, end): ScaledPair) -> (f64, f64) {
     if b <= 0.001 * (1. + x) {
         // Simpson integration of -erfcx' avoids subtracting close values.
         let mid = scaled(x + 0.5 * b).1;
@@ -245,16 +273,21 @@ impl PairKernel3D {
 
     /// Single-step probability before history correction (C++ passocF).
     pub fn association(self, distance: f64) -> Result<f64> {
-        Ok(self.association_terms(distance)?.0)
+        Ok(self.association_terms(distance, None)?.0)
     }
 
-    fn association_terms(self, distance: f64) -> Result<(f64, Option<f64>)> {
+    fn association_terms(
+        self,
+        distance: f64,
+        values: Option<ScaledPair>,
+    ) -> Result<(f64, Option<f64>)> {
         let x = self.gap(distance)?;
         if x >= 28. || self.fraction == 0. {
             return Ok((0., None));
         }
         let factor = (-x * x).exp();
-        let (diff, start) = difference_terms(x, self.b);
+        let values = values.unwrap_or_else(|| scaled_pair(x, x + self.b));
+        let (diff, start) = difference_terms(x, self.b, values);
         let p = self.fraction * (self.radius / distance) * factor * diff;
         if !(0. ..=1.).contains(&p) {
             return Err("invalid association probability".into());
@@ -265,7 +298,9 @@ impl PairKernel3D {
     /// Irreversible density divided by the free density conditioned on
     /// surviving the previous step (C++ pirr_pfree_ratio_psF).
     pub fn density_ratio(self, previous: f64, current: f64, survival: f64) -> Result<f64> {
-        self.density_ratio_with_gap(previous, current, survival, None)
+        self.density_ratio_with_gap(previous, current, survival, None, |a, outer, _| {
+            scaled_pair(a, outer)
+        })
     }
 
     fn density_ratio_with_gap(
@@ -274,6 +309,7 @@ impl PairKernel3D {
         current: f64,
         survival: f64,
         gap_erfc: Option<f64>,
+        values: impl FnOnce(f64, f64, f64) -> ScaledPair,
     ) -> Result<f64> {
         if !(survival > 0. && survival <= 1.) {
             return Err("invalid survival probability".into());
@@ -293,7 +329,7 @@ impl PairKernel3D {
         );
         let a = x + y;
         let outer = u + z;
-        let ((value, h), (outer_scaled, _)) = scaled_pair(a + self.b, outer);
+        let ((value, h), (outer_scaled, _)) = values(a + self.b, outer, y);
         let outer_erfc = (-outer * outer).exp() * outer_scaled;
         // Divide both densities by the direct Gaussian, leaving an image
         // term exp(-4xy). Use expm1 when either point is close to contact.
@@ -317,14 +353,21 @@ impl PairKernel3D {
     /// A catalyst can change rate or rotational mobility between visits.
     /// Only the radius and diffusion length determine the old scaled gap.
     pub(crate) fn updated_weight(self, old: Encounter, distance: f64) -> Result<f64> {
+        self.weight_with(old, distance, |a, outer, _| scaled_pair(a, outer))
+    }
+
+    fn weight_with(
+        self,
+        old: Encounter,
+        distance: f64,
+        values: impl FnOnce(f64, f64, f64) -> ScaledPair,
+    ) -> Result<f64> {
         let gap = old
             .kernel
             .filter(|k| k.radius == self.radius && k.length == self.length)
             .and(old.gap_erfc);
-        Ok(
-            old.weight
-                * self.density_ratio_with_gap(old.distance, distance, old.survival(), gap)?,
-        )
+        Ok(old.weight
+            * self.density_ratio_with_gap(old.distance, distance, old.survival(), gap, values)?)
     }
 
     /// Advance the history of a single pair. Pass None on first entry.
@@ -372,18 +415,34 @@ impl PairKernel3D {
 
     /// Evaluate a live contact after applying the previous substrate's
     /// survival correction. A value above one means certain selection.
-    pub(crate) fn weighted_selection(self, distance: f64, weight: f64) -> Result<Encounter> {
-        self.evaluate(distance, weight, true)
+    pub(crate) fn reweighted_selection(self, distance: f64, old: Encounter) -> Result<Encounter> {
+        let mut association = None;
+        let weight = self.weight_with(old, distance, |image, outer, y| {
+            let (next, density) = scaled_encounter(y, outer, y + self.b, image);
+            association = Some(next);
+            density
+        })?;
+        self.evaluate_with(distance, weight, true, association)
     }
 
     // In a live point scan the reference compares U directly with the
     // reweighted threshold. A finite threshold above one is certain.
     // Stored survivors and the public probability API remain strict.
     fn evaluate(self, distance: f64, weight: f64, selecting: bool) -> Result<Encounter> {
+        self.evaluate_with(distance, weight, selecting, None)
+    }
+
+    fn evaluate_with(
+        self,
+        distance: f64,
+        weight: f64,
+        selecting: bool,
+        values: Option<ScaledPair>,
+    ) -> Result<Encounter> {
         if self.fraction == 0. || distance >= self.cutoff {
             return Err("history outside reaction zone".into());
         }
-        let (association, gap_erfc) = self.association_terms(distance)?;
+        let (association, gap_erfc) = self.association_terms(distance, values)?;
         let probability = weight * association;
         if !weight.is_finite()
             || weight <= 0.
@@ -510,6 +569,36 @@ mod point_selection_tests {
             let (a, b) = scaled_pair(x, y);
             assert_eq!(bits(a), bits(scaled(x)));
             assert_eq!(bits(b), bits(scaled(y)));
+        }
+    }
+
+    #[test]
+    fn continuing_catalyst_matches_separate_density_and_association() {
+        let earlier = PairKernel3D::new(50., 0.1, 1., 10.).unwrap();
+        let later = PairKernel3D::new(50., 0.1, 1., 50.).unwrap();
+        let event = earlier.weighted(9., 1.2).unwrap();
+        let imported = Encounter::transferred(
+            &Kernel::Bulk(earlier),
+            event.distance,
+            event.probability,
+            event.weight,
+        )
+        .unwrap();
+        for old in [event, imported] {
+            for r in [1., 1. + later.length, 12., later.cutoff().next_down()] {
+                let weight = old.weight
+                    * later
+                        .density_ratio(old.distance, r, old.survival())
+                        .unwrap();
+                let expected = later.evaluate(r, weight, true).unwrap();
+                let found = later.reweighted_selection(r, old).unwrap();
+                assert_eq!(found.weight.to_bits(), expected.weight.to_bits());
+                assert_eq!(found.probability.to_bits(), expected.probability.to_bits());
+                assert_eq!(
+                    found.gap_erfc.map(f64::to_bits),
+                    expected.gap_erfc.map(f64::to_bits)
+                );
+            }
         }
     }
 

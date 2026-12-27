@@ -1526,14 +1526,13 @@ impl Simulation<'_> {
                             || (changed_mobility && (bulk || self.before_capture(key, old))))
                     {
                         let r = r.max(kernel.radius());
-                        let w = kernel.updated_weight(prev, r)?;
                         // Rotating a catalyst can round its lever arm
                         // differently. Do not require the length in the
                         // prior kernel to equal the new length bit-for-bit.
                         let event = if product.contact_change.is_some() {
-                            kernel.weighted_selection(r, w)?
+                            kernel.reweighted_selection(r, prev)?
                         } else {
-                            kernel.weighted(r, w)?
+                            kernel.weighted(r, kernel.updated_weight(prev, r)?)?
                         };
                         trial.sites.history.insert(key, (d, event));
                         continue;
