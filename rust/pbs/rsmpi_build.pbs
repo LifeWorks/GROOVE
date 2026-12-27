@@ -19,9 +19,11 @@ hostname
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C CARGO_NET_OFFLINE=true
 git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/{Cargo.toml,src,mpi,rayon,hybrid,rsmpi} \
     rust/pbs/{rsmpi_build.pbs,rsmpi_env.sh} rust/tests/common/{sparse,space}_contract.rs \
+    rust/tools/{rsmpi_profiles,test_rsmpi_profiles}.py \
     rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} |tar -xf - -C "$run/source"
 cd "$run/source"
 source rust/pbs/rsmpi_env.sh
+python3 -B rust/tools/test_rsmpi_profiles.py
 echo "$rev" >"$run/revision"
 echo "$BACKEND" >"$run/backend"
 {
@@ -63,8 +65,10 @@ grep -F "=> $prefix/lib/libmpi" "$run/links.txt"
 for ranks in 1 4; do
     if [[ $BACKEND == ompi ]]; then
         launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+        rank_var=OMPI_COMM_WORLD_RANK
     else
         launch=(mpiexec -launcher fork)
+        rank_var=PMI_RANK
     fi
     timeout -k 10s 90s "${launch[@]}" -n "$ranks" "$bin/examples/contract"
 done
@@ -72,9 +76,24 @@ args=(-f rust/tests/fixtures/rigid/box.inp -s 17 --until 10)
 "$bin/nerdss-rs" "${args[@]}" --out "$run/serial"
 export RAYON_NUM_THREADS=2 NERDSS_MPI_PROFILE=1
 for exe in nerdss-rs-rsmpi nerdss-rs-rsmpi-hybrid; do
-    timeout -k 10s 90s "${launch[@]}" -n 4 "$bin/$exe" "${args[@]}" --out "$run/$exe"
+    # Capture stderr before the launcher can interleave partial rank writes (#637).
+    dir="$run/profiles/$exe"
+    mkdir -p "$dir"
+    status=0
+    timeout -k 10s 90s "${launch[@]}" -n 4 bash -c '
+        set -eu
+        dir=$1
+        rank=${!2}
+        shift 2
+        [[ $rank =~ ^[0-3]$ ]]
+        exec "$@" 2>"$dir/$rank.stderr"
+    ' rank-log "$dir" "$rank_var" "$bin/$exe" "${args[@]}" --out "$run/$exe" || status=$?
+    cat "$dir"/*.stderr >&2
+    ((status == 0)) || exit "$status"
     diff -qr "$run/serial" "$run/$exe"
 done
+python3 -B rust/tools/rsmpi_profiles.py "$run/profiles" >"$run/collectives.tsv"
+echo "Verified 40 collective records across two four-rank adapters"
 sha256sum --quiet --strict -c "$run/manifest.sha256"
 (cd "$bin" && sha256sum --quiet --strict -c "$run/binaries.sha256")
 trap - EXIT
