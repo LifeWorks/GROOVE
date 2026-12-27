@@ -108,8 +108,13 @@ Pass `--rank-output` for additional files beneath the output directory. This wor
 | --- | --- |
 | `DATA/copy_numbers_time_R.dat` | Rank R's contribution to each column at every reported time |
 | `DATA/histogram_complexes_time_R.dat` | Counts of component compositions owned by rank R |
-| `mergeOUT/copy_numbers_time.dat`, `mergeOUT/histogram_complexes_time.dat` | Copies of the corresponding global tables after successful completion |
+| `DATA/{bound_pair,mono_dimer,observables}_time_R.dat` | Optimized mode. Bonds, cluster sizes and labels on complete components |
+| `DATA/{event_counters,transition_matrix}_time_R.dat` | Optimized mode. Cumulative counters and scheduled matrices with lifetime lists |
+| `DATA/assoc_dissoc_time_R.dat` | Optimized mode, when enabled. A change belongs to the first endpoint still present at that step |
+| `mergeOUT/*_time.dat` | Global versions of the enabled partitioned tables after successful completion |
 | `PDB/R_I.cif` | Rank R's centers and sites at iteration I, including the initial frame and the PDB schedule when enabled |
+
+The additional six families use `--nerdss-1.4 --rank-output` in the deterministic solver. The coordinator owns the decision history. Cumulative event counters, transitions, state-change history and lifetimes appear once on rank zero, with zeros or empty lists on other ranks. An event without a surviving endpoint belongs to the coordinator. Instantaneous counts add across ranks. Global files retain the serial order of same-step events. See the [split replay](../reports/9adg/README.md). The separate sharded output contract is described under distributed execution below.
 
 The CIF rows follow the C++ MPI convention. Atom numbers start at one within each file, entity IDs are stable zero-based particle IDs, labels use the first three characters and positions are shifted by half the container width on each axis. Row order is physical slot order. Empty ranks still have headers. This output deliberately excludes ghosts. It is written centrally and may be expensive for large rank counts.
 

@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.2.0 · Rank output and remaining checks
+
+[Transitions](reports/9ade/README.md), [two-leg additions](reports/9adf/README.md) and [deterministic MPI rank tables](reports/9adg/README.md) passed. Inspect original MPI restart streams, the remaining bond and sphere changes and the bounded planar cost comparison. Preserve the original 0.1.0 results. Recheck the affected free equilibrium with the packaged candidate.
+
 ## 0.2.0 · Remaining upstream controls
 
 [Implicit order and conversion](reports/9adb/README.md), [stateful selection](reports/9adc/README.md) and [the same input's archive exchange](reports/9add/README.md) passed. Keep the failed attempts. Review the original transition totals (#621), both add-file examples and the remaining source groups in [the register](UPSTREAM_TRACKING.tsv). Finish the bounded cost comparison and check the combined 0.2.0 candidate. Preserve the existing 0.1.0 and legacy references.

@@ -1,5 +1,9 @@
 # C++ 与 Rust 功能对等性审计
 
+## 1.4 已复核的行为 · 9adg
+
+[入口差异](reports/9acv/README.md)中的放置、可逆状态反应及静止创建见 [9acw](reports/9acw/README.md)、[9acx](reports/9acx/README.md)、[9acy](reports/9acy/README.md) 和 [9acz](reports/9acz/README.md)。[隐式脂质](reports/9adb/README.md)、[多状态条件](reports/9adc/README.md)与[交换](reports/9add/README.md)已验证。对同流串行和双进程续跑执行逐字节核对。对跨求解器状态平衡保留原阈值。分表证据见 [9adg](reports/9adg/README.md)，追加输入和采样器差异见 [9adf](reports/9adf/README.md)。实际范围与待核对项目以[增量清单](UPSTREAM_TRACKING.tsv)为准。
+
 ## 0.2.0 兼容性审计
 
 原表以 8159fc90 为基线。新基线 64827a11 的差额按[独立清单](UPSTREAM_TRACKING.tsv)逐项审计。[存档导入](reports/9act/README.md)与[交换](reports/9acu/README.md)均通过。[9acv](reports/9acv/README.md) 首次实测的九个入口差异划入增量 D 类，由 #603–#606 跟进，保留最初记录并以新验收结果更新结论。

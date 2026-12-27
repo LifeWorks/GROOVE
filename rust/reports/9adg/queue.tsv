@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+376212	rank_tables	capybara	rust/pbs/upstream_cases.pbs	REVISION=6812d84b66c2daa3a5044773f33a4c7bd852cab0,CASE=rank_tables,SERIAL=376070,LEGACY=376072,MPI=376071
+376213	rank_tables	capybara	rust/pbs/upstream_cases.pbs	REVISION=a8bb8364db7a33b15583838e54ffbcbc32518edf,CASE=rank_tables,SERIAL=376070,LEGACY=376072,MPI=376071

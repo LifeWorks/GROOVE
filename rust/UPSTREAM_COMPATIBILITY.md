@@ -182,3 +182,7 @@ The optimized profile reports tracked populations and counts only live groups in
 ## Optimized restart additions
 
 Optimized restarts can add the supplied B and both product species to the original box and sphere examples. GSL Ziggurat and polar sampling produce different paths at an identical uniform stream position. Preserve the seed and solver identity for reproducibility. See [evidence](reports/9adf/README.md).
+
+## Deterministic MPI rank tables
+
+Optimized deterministic MPI with `--rank-output` writes six more families and their global counterparts. Live counts follow whole components and the coordinator retains cumulative decisions. See [partitioned output](mpi/README.md#partitioned-output). See [evidence](reports/9adg/README.md).

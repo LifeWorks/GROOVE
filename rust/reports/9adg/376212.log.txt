@@ -1,0 +1,26 @@
+n049
+GROOVE 6812d84b66c2daa3a5044773f33a4c7bd852cab0 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case rank_tables
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376212.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.38s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376212.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376212.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.46s
+PASS cycle_one exit 0
+PASS cycle_two exit 0
+MATCH one change per role serial and MPI 2 5341dfe3205ff6ce8adaf704f9b02679231d5023fd1037fe62e46e32ac790550
+PASS mpi exit 0
+MATCH mpi four tables, rank AB series [[0, 5, 16, 25, 34, 41], [0, 2, 6, 9, 14, 18], [0, 3, 10, 16, 20, 23]]
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376212.bcm11/source/rust/tools/upstream_cases/rank_tables.py", line 123, in <module>
+    check(a)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376212.bcm11/source/rust/tools/upstream_cases/rank_tables.py", line 94, in check
+    assert row==[sum(values) for values in zip(*(m[key] for m,_ in parts),strict=True)]
+TypeError: zip() takes no keyword arguments
+exit=1
