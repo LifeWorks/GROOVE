@@ -40,10 +40,15 @@ for label, exe in [("rust", RUST), ("rust_mpi", MPI), ("cpp", CPP), ("cpp_mpi", 
         coords = (out / "initial_crds.xyz").read_text().splitlines()[2:]
         centers = {row.split()[0]: list(map(float, row.split()[1:4])) for row in coords}
         assert centers == {"A": [-5, 0, 0], "R": [5, 0, 0]}, (label, centers)
-    for entry in ["initial_crds.xyz", "trajectory.xyz", "copy_numbers_time.dat"]:
+    entries = ["initial_crds.xyz"]
+    for suffix in (["_0", "_1"] if exe == CPP_MPI else [""]):
+        entries.extend(["trajectory" + suffix + ".xyz", "copy_numbers_time" + suffix + ".dat"])
+    for entry in entries:
         identical([d / entry for d in files], label + " " + entry)
     results[label] = files
 
+identical([d / "initial_crds.xyz" for runs in results.values() for d in runs],
+          "initial positions across engines and formats")
 for entry in ["restart.rsdat", "trajectory.xyz", "histogram_complexes_time.dat"]:
     # Input text is part of a native snapshot. The mapped case is intentionally distinct.
     identical([d / entry for key in ("rust", "rust_mpi") for i, d in enumerate(results[key])
