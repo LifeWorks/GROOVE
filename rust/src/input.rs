@@ -2370,11 +2370,17 @@ impl Model {
         // NERDSS default. Determine the solver from the actual templates
         // so this does not redirect point, membrane or fiber inputs.
         let geometry = geometry.or_else(|| {
+            let two_anchors = !spherical
+                && templates.len() == 2
+                && templates[0].implicit
+                && templates[1].sites.len() == 2
+                && doc.reactions.iter().filter(|r| r.is_pair()).count() == 2;
             (optimized
-                && templates
-                    .iter()
-                    .all(|t| !t.planar && !t.implicit && !t.fiber && t.sites.len() >= 2)
-                && doc.reactions.iter().any(Reaction::is_pair))
+                && (two_anchors
+                    || (templates
+                        .iter()
+                        .all(|t| !t.planar && !t.implicit && !t.fiber && t.sites.len() >= 2)
+                        && doc.reactions.iter().any(Reaction::is_pair))))
             .then_some((0.1, 100.))
         });
         if templates.iter().any(|t| t.transitions.is_some()) {
@@ -2715,6 +2721,7 @@ impl Model {
     pub(crate) fn rod_assembly(&self) -> bool {
         self.reservoir().is_some()
             && !self.two_sources()
+            && !self.multi_anchor()
             && self.templates.iter().skip(1).all(|t| t.sites.len() == 2)
     }
     pub(crate) fn explicit_plane(&self) -> bool {
@@ -2756,6 +2763,9 @@ impl Model {
     }
     pub(crate) fn changing_assembly(&self) -> bool {
         self.multi_anchor() || self.bulk_population() || self.two_sources()
+    }
+    pub(crate) fn two_anchors(&self) -> bool {
+        self.multi_anchor() && self.templates[1].sites.len() == 2
     }
     pub(crate) fn multi_anchor(&self) -> bool {
         self.reservoir().is_some_and(|r| r.multi())
@@ -2800,7 +2810,7 @@ impl Model {
         self.sphere_radius().is_some() && self.wide_sites() && self.reservoir().is_some()
     }
     pub(crate) fn surface_network(&self) -> bool {
-        self.wide_sites()
+        (self.wide_sites() || self.two_anchors())
             && self.uses_localization()
             && (self.templates.len() >= 3
                 || self.side_anchor()

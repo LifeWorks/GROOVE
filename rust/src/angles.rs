@@ -799,6 +799,7 @@ impl Simulation<'_> {
             let product = &self.model.assembly.as_ref().unwrap().products[idx];
             (target, product.radius, product.angles)
         };
+        let carrier_first = self.model.multi_anchor() && !self.model.two_anchors();
         let origin = [p.center[0] + 0.1, p.center[1] - 0.1, floor];
         let virtual_partner = Particle {
             id: p.id,
@@ -813,7 +814,7 @@ impl Simulation<'_> {
                     particle: p.id,
                     site,
                 },
-                self.model.multi_anchor().then_some(angles.normals[1]),
+                carrier_first.then_some(angles.normals[1]),
             )?,
             Group {
                 absolute_turn: false,
@@ -872,7 +873,7 @@ impl Simulation<'_> {
             }
             p.center = center;
         }
-        if self.model.multi_anchor() {
+        if carrier_first {
             bodies.swap(0, 1);
             angles.orient(&mut bodies, |_| {})?;
             bodies.swap(0, 1);
@@ -915,7 +916,7 @@ impl Simulation<'_> {
             floor - pivot[2]
         };
         let gap = bodies[0].anchor()[2] + change[2] - floor;
-        if gap < shift && !self.model.multi_anchor() {
+        if gap < shift && !carrier_first {
             change[2] += 2. * (shift - gap);
         }
         let [mut body, _] = bodies;

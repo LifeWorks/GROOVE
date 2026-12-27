@@ -439,7 +439,14 @@ impl Product {
             {
                 return Err("unsupported carrier-first geometry".into());
             }
-        } else if radial && surface {
+        } else if surface
+            && (radial
+                || (local
+                    && templates.len() == 2
+                    && templates[0].implicit
+                    && templates[1].sites.len() == 2
+                    && angles.theta == [Some(PI); 2]))
+        {
             if angles.theta != [Some(PI); 2] || angles.phi != [None; 2] || angles.omega.is_some() {
                 return Err("expected radial attachment".into());
             }
@@ -988,7 +995,7 @@ impl Assembly {
             || m.d[0] <= 0.
             || m.d != [m.d[0], m.d[0], 0.]
             || m.dr != [0., 0., m.dr[2]]
-            || !(3..=64).contains(&t.sites.len()) && !(adapter && t.sites.len() == 2)
+            || !(3..=64).contains(&t.sites.len()) && !((adapter || multi) && t.sites.len() == 2)
             || t.d[0] <= m.d[0]
             || t.d != [t.d[0]; 3]
             || t.dr != [t.dr[0]; 3]
@@ -1004,7 +1011,7 @@ impl Assembly {
             return Err("expected a stateless isotropic body and a planar carrier".into());
         }
         let offsets: Vec<_> = t.sites.iter().map(|s| s.offset).collect();
-        if t.sites.len() == 2 {
+        if t.sites.len() == 2 && !multi {
             crate::angles::validate_axis(t, &offsets)?;
         } else {
             crate::angles::validate_pose(t, &offsets)?;
@@ -1020,7 +1027,32 @@ impl Assembly {
         {
             return Err("unexpected carrier-first product".into());
         }
-        if multi {
+        if multi && offsets.len() == 2 {
+            // A first capture points one of the two perpendicular arms
+            // directly down. Later planar contacts preserve that pose.
+            let length = crate::spatial::distance(offsets[0], [0.; 3]);
+            let perpendicular = (0..3).map(|k| offsets[0][k] * offsets[1][k]).sum::<f64>();
+            if products.len() != 2
+                || products[0].sites[0] == products[1].sites[0]
+                || perpendicular.abs() > 1e-10 * length * length
+                || (crate::spatial::distance(offsets[1], [0.; 3]) - length).abs() > 1e-10 * length
+                || products.iter().any(|p| {
+                    p.kinds != [1, 0]
+                        || p.angles.theta != [Some(PI); 2]
+                        || p.angles.phi != [None; 2]
+                        || p.angles.omega.is_some()
+                        || p.rates.len() != 1
+                        || !p.rates[0].unconditional()
+                        || !p.can_bind()
+                        || p.radius != anchor.radius
+                        || p.surface_length != anchor.surface_length
+                        || p.base_rate() != anchor.base_rate()
+                        || p.observable.is_some()
+                })
+            {
+                return Err("expected two equivalent perpendicular capture arms".into());
+            }
+        } else if multi {
             if offsets.len() != 7 || products.len() != 10 {
                 return Err("expected a seven-site body with three surface targets".into());
             }

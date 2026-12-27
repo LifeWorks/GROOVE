@@ -1087,6 +1087,16 @@ impl Simulation<'_> {
         let height = p.center[2] + p.offsets[site][2] - plane.floor;
         // A second capture can inherit the first site's height.
         let offset = self.model.templates[0].sites[0].offset[2];
+        if self.model.two_anchors() {
+            // After the first bond is released the other site may keep the
+            // original pose. Check both orientations against the wall.
+            return plane.contacts[0].iter().any(|c| {
+                let v = p.offsets[c.site];
+                let leg = distance(self.model.templates[p.kind].sites[c.site].offset, [0.; 3]);
+                distance(v, [0., 0., -leg]) <= 1e-7
+                    && valid_height(p.center[2] + v[2] - plane.floor, c.shift, offset)
+            });
+        }
         if plane.multi() {
             return plane.contacts[0].iter().all(|c| {
                 let v = p.offsets[c.site];

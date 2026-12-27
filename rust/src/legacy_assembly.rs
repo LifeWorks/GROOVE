@@ -224,7 +224,7 @@ impl Model {
         // v15 records the three competing contacts in attachment order.
         // The header carries the initial number of bodies. Additional
         // contiguous slots can follow any number of initial bodies.
-        let multi = layout == (2, 10) && self.multi_anchor();
+        let multi = matches!(layout, (2, 2 | 10)) && self.multi_anchor();
         let dual = matches!(layout.0, 4 | 5) && a.products.iter().any(|p| p.kinds == [2, 0]);
         let indirect = self.surface_network()
             && (dual || extended || matches!(layout, (3, 5 | 11) | (4, 7)))
@@ -322,7 +322,7 @@ impl Model {
                 // Carrier-first declarations retain the original angles.
                 // Only the internal endpoint indices were swapped.
                 endpoints: [0, 1].map(|slot| {
-                    let i = if (slab || multi) && p.kinds == [1, 0] {
+                    let i = if (slab || multi && !self.two_anchors()) && p.kinds == [1, 0] {
                         1 - slot
                     } else {
                         slot
