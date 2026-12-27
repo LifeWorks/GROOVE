@@ -130,6 +130,12 @@ if [[ $case == facilitated ]]; then
     cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi
+if [[ $case == add_cross ]]; then
+    [[ ${ADD_SOURCE:?} =~ ^[0-9]+$ ]]
+    cargo build "${build[@]}" --release --bin nerdss-rs
+    python3 -B -u rust/tools/upstream_cases/add_cross.py
+    exit 0
+fi
 if [[ $case == transitions || $case == addition ]]; then
     cargo build "${build[@]}" --release --bin nerdss-rs
     python3 -B -u rust/tools/upstream_cases/"$case".py
