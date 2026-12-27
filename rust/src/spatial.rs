@@ -146,13 +146,21 @@ fn probe<I: Iterator<Item = Point>>(
     } else {
         probe_span(point.position[2], z, width, radius)
     };
+    // Discard distant corners before computing two hypots. Leave a margin
+    // for rounding the squared products and sums. Squaring a very small
+    // or very large cutoff falls back to the ordinary distance comparison.
+    let limit = (radius * radius).max(f64::MIN_POSITIVE) * (1. + 32. * f64::EPSILON);
     for i in x0..=x1 {
         for j in y0..=y1 {
             for k in z0..=z1 {
                 for other in earlier([i, j, k]) {
-                    if point.owner == other.owner
-                        || (0..3).any(|d| (point.position[d] - other.position[d]).abs() > radius)
-                    {
+                    if point.owner == other.owner {
+                        continue;
+                    }
+                    let x = point.position[0] - other.position[0];
+                    let y = point.position[1] - other.position[1];
+                    let z = point.position[2] - other.position[2];
+                    if x * x + y * y + z * z > limit {
                         continue;
                     }
                     let r = distance(point.position, other.position);
@@ -282,10 +290,16 @@ fn collect_matching<F: Fn(usize) -> u64 + Sync>(
     let cells = CellList::new(&points, width, |i| tag(role(i)));
     let one_layer = cells.keys.iter().all(|key| key[2] == cells.keys[0][2]);
     let scan = |begin: usize, end: usize, hits: &mut Vec<Contact>| {
+        // Only the first chunk knows the exact prefix. Other chunks must
+        // also consider all earlier chunks, including sites in the halo.
+        let mut seen = if begin == 0 { 0 } else { u64::MAX };
         for i in begin..end {
             let p = points[i];
-            let partner = role(i).rotate_left(32);
-            if partner == 0
+            let mask = role(i);
+            let partner = mask.rotate_left(32);
+            let earlier = seen;
+            seen |= mask;
+            if partner & earlier == 0
                 || p.key.particle.0 < prefix
                 || region.is_some_and(|r| !r.owns(p.position[0]))
             {
@@ -606,6 +620,27 @@ mod tests {
         actual.sort();
         assert_eq!(actual, expected);
     }
+    #[test]
+    fn diagonal_cutoffs_match_the_full_distance_comparison() {
+        for scale in [1e-170, 1., 1e170] {
+            let diagonal = [3., 4., 12.].map(|x| x * scale);
+            let radius = distance(diagonal, [0.; 3]);
+            let sites = points(vec![[0.; 3], diagonal, [10. * scale; 3]]);
+            for cutoff in [radius.next_down(), radius, radius.next_up()] {
+                compare(&sites, cutoff);
+                let hits =
+                    collect_region(sites.iter().copied(), cutoff, 0, None, None, |_| true).unwrap();
+                let pair = hits
+                    .iter()
+                    .find(|hit| hit.a == sites[0].key && hit.b == sites[1].key);
+                assert_eq!(
+                    pair.map(|c| c.distance),
+                    (cutoff >= radius).then_some(radius)
+                );
+            }
+        }
+    }
+
     #[test]
     fn single_layer_preserves_height_cutoffs_and_visit_order() {
         for z in [0., -2., -0.01] {
