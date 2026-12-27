@@ -43,9 +43,10 @@ wait "$peer_pid"
 sha256sum --check --quiet manifest.sha256
 sha256sum peer/bin/nerdss cargo/debug/nerdss-rs
 cp source/rust/tests/fixtures/pair/{*.mol,contact.txt} model/
-sed 's/restartWrite = 1000000/restartWrite = 10\n    checkPoint = 1/' source/rust/tests/fixtures/pair/short.inp >model/pair.inp
-sed '/^start parameters$/a\    RNGwrite = true' model/pair.inp >model/cpp.inp
-(cd model && timeout 60 ../peer/bin/nerdss -f cpp.inp -c contact.txt -s 123 >cpp.log 2>&1)
+sed 's/restartWrite = 1000000/restartWrite = 10\n    checkPoint = 1\n    RNGwrite = true/' \
+    source/rust/tests/fixtures/pair/short.inp >model/pair.inp
+sha256sum model/pair.inp
+(cd model && timeout 60 ../peer/bin/nerdss -f pair.inp -c contact.txt -s 123 >cpp.log 2>&1)
 cargo/debug/nerdss-rs -f model/pair.inp -c model/contact.txt -s 123 --out result
 python3 -B source/rust/pbs/compare_short.py model result
 echo "Matched ten steps, five tables and ten random generator checkpoints"
