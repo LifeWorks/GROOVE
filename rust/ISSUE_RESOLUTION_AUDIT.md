@@ -1,12 +1,12 @@
 # GitHub issue resolution audit
 
 **27 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
-and [GitHub reconciliation](reports/maintenance/upstream-020-final.txt).
+and [GitHub reconciliation](reports/maintenance/rsmpi-637-final.txt).
 
-Of the 635 issues in the audit, **558 were completed**, **57 were closed
+Of the 636 issues in the audit, **559 were completed**, **57 were closed
 as not planned** and **20 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has no open delivery gates. The readback covers 635 states, 626 sets of
-review comments and labels, and 2,568 distinct source and evidence paths
+has no open delivery gates. The readback covers 636 states, 627 sets of
+review comments and labels, and 2,579 distinct source and evidence paths
 at their recorded commits.
 The 0.1.0 acceptance remains separate. The [original delivery snapshot](reports/9abu/README.md)
 records the earlier 496 completed and 76 open. The subsequent
@@ -26,18 +26,18 @@ The original audit, comments and test results remain available.
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 63 | 63 | 1 | 57 | 5 |
-| E | Test infrastructure or validation | 208 | 208 | 204 | 0 | 4 |
+| E | Test infrastructure or validation | 209 | 209 | 205 | 0 | 4 |
 | F | Enhancement or scheduled work | 13 | 13 | 12 | 0 | 1 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 391 completed, 51 not planned and 16 open.
-The 177 later issues have 167 completed, 6 not planned and 4 open.
+The 178 later issues have 168 completed, 6 not planned and 4 open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- Completed items include 341 verified fixes, 204 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
+- Completed items include 341 verified fixes, 205 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
 - Active development of the [C++ simulator](../docs/legacy-cpp.md)
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
@@ -53,6 +53,7 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
   [combined run](reports/9adw/README.md), [distribution](reports/9adx/README.md),
   [timing correction](reports/9adz/README.md) and the
   [register correction](reports/maintenance/register-020.md).
+- After the [0.2.0 readback](reports/maintenance/upstream-020-final.txt), [#637](https://github.com/LifeWorks/GROOVE/issues/637#issuecomment-8131386130) fixed the rsmpi test driver on `rust-rewrite`. The original merged console in 376513 lost complete records. [376517 and 376518](reports/9aev/README.md) recovered all 80 records from individual rank logs on Open MPI and MPICH. The simulation output was unchanged. The fix is pending release.
 - The eleven reviewed open issues below remain distinct from those
   nine. See [maintenance priorities](REMAINING_WORK.md) and the
   [original acceptance criteria](DEFINITION_OF_DONE.md).
