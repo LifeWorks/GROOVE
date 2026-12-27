@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Single-surface lipid changes · 9adb
+
+[Single-surface lipid changes](reports/9adb/README.md) passed the two geometries, two orders, two reaction types and both JSON modes on PBS 376183. Keep #615 as an upstream-only observation. Continue #614.
+
 ## Implicit lipid review · 9ada
 
 [Implicit lipid review](reports/9ada/README.md) identified three distinct tasks (#612–#614) and one peer startup failure (#615) on PBS 376172. See the report for the acceptance checks.

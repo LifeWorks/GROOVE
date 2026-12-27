@@ -1,0 +1,86 @@
+n049
+GROOVE 1cbbdc9f4d2104a7af7b174ca3db9e7dfe276701 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case lipid
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376182.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.79s
+PASS sphere_change_protein exit 0
+COUNTS sphere_change_protein ['Time (s)', 'IL(m~U)', 'IL(m~P)', 'A(a)'] 11 [0, 15000, 1] [1, 14999, 1] range [0, 15000, 1] [1, 14999, 1]
+CUT sphere_change_protein 8
+PASS sphere_change_protein_cut exit 0
+PASS sphere_change_protein_back exit 0
+MATCH sphere_change_protein native split 2 6a36226a0aaf61c794dc5a46225abdfc1659cfa866744580ce0aa8eb8be7388a
+PASS sphere_change_protein_paired exit 0
+MATCH sphere_change_protein JSON stream 2 633631a218a5d1909e364f2edb77b4e4436c8f9e379614275e123b82c47c4317
+PASS sphere_change_protein_alone exit 0
+MATCH sphere_change_protein JSON stream 2 633631a218a5d1909e364f2edb77b4e4436c8f9e379614275e123b82c47c4317
+PASS sphere_change_lipid exit 0
+COUNTS sphere_change_lipid ['Time (s)', 'IL(m~U)', 'IL(m~P)', 'A(a)'] 11 [0, 15000, 1] [1, 14999, 1] range [0, 15000, 1] [1, 14999, 1]
+CUT sphere_change_lipid 8
+PASS sphere_change_lipid_cut exit 0
+PASS sphere_change_lipid_back exit 0
+MATCH sphere_change_lipid native split 2 de2b40b4a33393990930f33fd7a3e837ecc5681e5af1b87deea97514552852f3
+PASS sphere_change_lipid_paired exit 0
+MATCH sphere_change_lipid JSON stream 2 633631a218a5d1909e364f2edb77b4e4436c8f9e379614275e123b82c47c4317
+PASS sphere_change_lipid_alone exit 0
+MATCH sphere_change_lipid JSON stream 2 633631a218a5d1909e364f2edb77b4e4436c8f9e379614275e123b82c47c4317
+MATCH sphere_change order-invariant counts and positions
+PASS sphere_bind_protein exit 0
+COUNTS sphere_bind_protein ['Time (s)', 'IL(m)', 'A(a)', 'A(a!1).IL(m!1)'] 11 [15000, 1, 0] [15000, 1, 0] range [14999, 0, 1] [15000, 1, 0]
+CUT sphere_bind_protein 1
+PASS sphere_bind_protein_cut exit 0
+PASS sphere_bind_protein_back exit 0
+MATCH sphere_bind_protein native split 2 92d059e6a84cf1feeb2f3255aaf11f02f930b61ec054c08209256035e93d55b5
+PASS sphere_bind_protein_paired exit 0
+MATCH sphere_bind_protein JSON stream 2 2d29c788519f03837056d81f665980e921d2d443b332adfb4846313ace10d196
+PASS sphere_bind_protein_alone exit 0
+MATCH sphere_bind_protein JSON stream 2 2d29c788519f03837056d81f665980e921d2d443b332adfb4846313ace10d196
+PASS sphere_bind_lipid exit 0
+COUNTS sphere_bind_lipid ['Time (s)', 'IL(m)', 'A(a)', 'IL(m!1).A(a!1)'] 11 [15000, 1, 0] [15000, 1, 0] range [14999, 0, 1] [15000, 1, 0]
+PASS sphere_bind_lipid_cpp exit 0
+PEER sphere_bind_lipid bound frames 3
+CUT sphere_bind_lipid 1
+PASS sphere_bind_lipid_cut exit 0
+PASS sphere_bind_lipid_back exit 0
+MATCH sphere_bind_lipid native split 2 efbcf76bb188c8e3683a6c12734edb91256d25589113f6b629618353de5ec3c7
+PASS sphere_bind_lipid_paired exit 0
+MATCH sphere_bind_lipid JSON stream 2 2d29c788519f03837056d81f665980e921d2d443b332adfb4846313ace10d196
+PASS sphere_bind_lipid_alone exit 0
+MATCH sphere_bind_lipid JSON stream 2 2d29c788519f03837056d81f665980e921d2d443b332adfb4846313ace10d196
+MATCH sphere_bind order-invariant counts and positions
+PASS box_change_protein_dense exit 1
+PASS box_change_protein exit 0
+COUNTS box_change_protein ['Time (s)', 'IL(m~U)', 'IL(m~P)', 'A(a)'] 1001 [0, 15000, 1] [23, 14977, 1] range [0, 15000, 1] [23, 14977, 1]
+CUT box_change_protein 37
+PASS box_change_protein_cut exit 0
+PASS box_change_protein_back exit 0
+MATCH box_change_protein native split 2 7564d9487f1cd64f5e9cccf51096755024d86288118a5cfdbd71c9d73942bb08
+PASS box_change_protein_paired exit 0
+MATCH box_change_protein JSON stream 2 febaabafff20ffca80376709884f94f0659dee39a28d6dd8c1e6c670dcfa4f47
+PASS box_change_protein_alone exit 0
+MATCH box_change_protein JSON stream 2 febaabafff20ffca80376709884f94f0659dee39a28d6dd8c1e6c670dcfa4f47
+PASS box_change_lipid exit 0
+COUNTS box_change_lipid ['Time (s)', 'IL(m~U)', 'IL(m~P)', 'A(a)'] 1001 [0, 15000, 1] [23, 14977, 1] range [0, 15000, 1] [23, 14977, 1]
+CUT box_change_lipid 37
+PASS box_change_lipid_cut exit 0
+PASS box_change_lipid_back exit 0
+MATCH box_change_lipid native split 2 b02282ab543c53923daf3576ccf499f25c9672d6bd24b1c189750013fd3c34f3
+PASS box_change_lipid_paired exit 0
+MATCH box_change_lipid JSON stream 2 febaabafff20ffca80376709884f94f0659dee39a28d6dd8c1e6c670dcfa4f47
+PASS box_change_lipid_alone exit 0
+MATCH box_change_lipid JSON stream 2 febaabafff20ffca80376709884f94f0659dee39a28d6dd8c1e6c670dcfa4f47
+MATCH box_change order-invariant counts and positions
+PASS box_bind_protein_dense exit 1
+PASS box_bind_protein exit 0
+COUNTS box_bind_protein ['Time (s)', 'IL(m)', 'A(a)', 'A(a!1).IL(m!1)'] 1001 [15000, 1, 0] [15000, 1, 0] range [14999, 0, 1] [15000, 1, 0]
+FAILED (False, False)
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376182.bcm11/source/rust/tools/upstream_cases/lipid.py", line 105, in <module>
+    assert not failures,failures
+AssertionError: ['(False, False)']
+exit=1

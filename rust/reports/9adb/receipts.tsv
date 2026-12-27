@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376174	lipid	F	capybara	1	00:20:00	00:00:16	8	Sun Dec 27 11:42:23 2026	Sun Dec 27 11:42:44 2026
+376181	lipid	F	capybara	1	00:20:00	00:00:15	8	Sun Dec 27 11:44:18 2026	Sun Dec 27 11:44:38 2026
+376182	lipid	F	capybara	1	00:20:00	00:00:16	8	Sun Dec 27 11:45:10 2026	Sun Dec 27 11:45:30 2026
+376183	lipid	F	capybara	0	00:20:00	00:00:28	8	Sun Dec 27 11:45:57 2026	Sun Dec 27 11:46:30 2026

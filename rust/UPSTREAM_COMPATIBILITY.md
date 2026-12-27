@@ -162,3 +162,7 @@ In optimized mode an entirely stationary system of free centered points with int
 ## Implicit lipid review
 
 In the 1.4 peer a nonempty forward list containing only bimolecular state changes can produce a zero spatial search radius. See #615. The independent placement and conservation checks are retained. See [evidence](reports/9ada/README.md).
+
+## Single-surface lipid changes
+
+A single implicit lipid may be listed first or second in the optimized reaction. A reversible conversion draws against the actual reactant state in each direction. Its observable is signed. The original one-way behavior remains supported. Standalone conversion archives lacking an observable use the current pool as an unobserved origin. See [evidence](reports/9adb/README.md).
