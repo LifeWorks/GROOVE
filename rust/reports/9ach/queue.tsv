@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+375880	cpu_before	craven	rust/pbs/cpu_stages.pbs	REVISION=1aae781f413aaafd7df0f3ccb1444148783f07bb,DRIVER=0f9bf7229a5055b5dad278e9117494731fbed302
+375882	grid_checks	capybara	rust/pbs/serial_ci.pbs	REVISION=07bd936814bead18feddf91b3317a9b710e25fff
+375883	grid_profile	craven	rust/pbs/cpu_stages.pbs	REVISION=07bd936814bead18feddf91b3317a9b710e25fff
+375884	repaired_checks	capybara	rust/pbs/serial_ci.pbs	REVISION=0ea5f2681a63e961d56a6bf6819f0e7b2ce4a9a2
+375885	role_profile	craven	rust/pbs/cpu_stages.pbs	REVISION=efbfcb5718043c1d5ac4b23100e83682e8be251d

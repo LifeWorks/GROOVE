@@ -1,0 +1,63 @@
+Solver 1aae781f413aaafd7df0f3ccb1444148783f07bb, driver 0f9bf7229a5055b5dad278e9117494731fbed302
+n045
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/375880.bcm11/source/rust)
+warning: unused variable: `phase`
+    --> rust/src/assembly.rs:1705:13
+     |
+1705 |         let phase = crate::cpu_clock::watch(14);
+     |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_phase`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `phase`
+    --> rust/src/binding.rs:1056:13
+     |
+1056 |         let phase = crate::cpu_clock::watch(7);
+     |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_phase`
+
+warning: unused variable: `phase`
+   --> rust/src/implicit.rs:522:13
+    |
+522 |         let phase = crate::cpu_clock::watch(17);
+    |             ^^^^^ help: if this is intentional, prefix it with an underscore: `_phase`
+
+warning: `nerdss-rs` (lib) generated 3 warnings (run `cargo fix --lib -p nerdss-rs` to apply 3 suggestions)
+    Finished `release` profile [optimized] target(s) in 29.91s
+8e72d123e682c5cb4c2b0572da5c5bd6e2f270a1cf58fbb6b26273ee6d9484e7  out-free/restart.rsdat
+076724eee029465e0f54681020cc5f1bbd3f4ec285540eda62299c648ad0136c  out-pair/restart.rsdat
+cb60de7493dac8735c4e2022dd1d82056e5a31d945cc3106ac193b9f606d393e  out-rigid/restart.rsdat
+8d98a6a9b8e8a3518006bddb9c5d6a388c88a1a12408e8e9dd00457cf0df2fc6  out-surface/restart.rsdat
+case	cpu	phase	calls	nanoseconds	fraction_of_step
+free	0	step	9999	201435150	1.000000
+free	0	process	1	265000773	-
+pair	0	pair	1999	2765409840	0.994405
+pair	0	pair.candidates	1999	784199244	0.281988
+pair	0	pair.components	1999	169354631	0.060898
+pair	0	pair.finish	1999	144816887	0.052074
+pair	0	pair.selection_motion	1999	746364754	0.268383
+pair	0	pair.stage	1999	292828777	0.105297
+pair	0	pair.sweep	1999	620309207	0.223055
+pair	0	pair_candidates	1999	784046266	0.281933
+pair	0	pair_conflicts	1999	603273675	0.216929
+pair	0	pair_search	3998	1374074558	0.494099
+pair	0	step	1999	2780968998	1.000000
+pair	0	process	1	2868238655	-
+rigid	0	assembly	999	5165183232	0.999973
+rigid	0	assembly.candidates	999	2226396271	0.431028
+rigid	0	assembly.history_commit	999	35415411	0.006856
+rigid	0	assembly.probabilities	999	2290623330	0.443462
+rigid	0	assembly.selection_motion	999	394650832	0.076404
+rigid	0	assembly.stage	999	66911705	0.012954
+rigid	0	assembly.sweep	999	136649431	0.026455
+rigid	0	assembly_candidates	999	2226321364	0.431013
+rigid	0	assembly_resolve	999	111431794	0.021573
+rigid	0	assembly_search	2067	1631069324	0.315773
+rigid	0	step	999	5165322249	1.000000
+rigid	0	process	1	5221050475	-
+surface	0	implicit	1999	145943092	0.824182
+surface	0	implicit.capture_motion	1999	144632048	0.816778
+surface	0	implicit.release	1999	1066627	0.006024
+surface	0	step	1999	177076268	1.000000
+surface	0	process	1	215682338	-
+exit=0

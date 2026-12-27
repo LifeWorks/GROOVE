@@ -1,0 +1,22 @@
+Testing 07bd936814bead18feddf91b3317a9b710e25fff
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+test result: ok. 178 passed; 0 failed; 10 ignored; 0 measured; 0 filtered out; finished in 14.65s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test mapped::cli_uses_working_directory_and_rejects_ambiguous_mapping ... ok
+test mapped::file_contents_and_declared_name_are_checked ... FAILED
+test mapped::explicit_file_matches_conventional_serial_lookup ... ok
+---- mapped::file_contents_and_declared_name_are_checked stdout ----
+thread 'mapped::file_contents_and_declared_name_are_checked' (2005739) panicked at rust/tests/coupled.rs:9183:9:
+assertion failed: Model::load_with_template(Path::new(PLANE).join("parmsMacroRate.inp"), "pip2",
+            Path::new(PLANE).join("macro/pip2.mol")).unwrap_err().contains("reaction line 184: inconsistent release rates")
+test result: FAILED. 355 passed; 1 failed; 41 ignored; 0 measured; 0 filtered out; finished in 28.92s
+error: test failed, to rerun pass `--test coupled`
+exit=101
