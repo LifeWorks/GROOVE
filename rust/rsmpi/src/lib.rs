@@ -73,7 +73,10 @@ impl Exchange for World {
             }
         });
         let n = Count::try_from(u64::from_le_bytes(header)).map_err(|_| "invalid work size")?;
-        let mut packet = vec![0_u8; n as usize];
+        // Open MPI 4 still validates the receive argument when a rank
+        // has no work (#578). The advertised byte count remains zero.
+        let mut packet = vec![0_u8; (n as usize).max(1)];
+        packet.truncate(n as usize);
         if sender {
             let data = layout.pack(tasks);
             let send = Partition::new(&data[..], layout.counts, layout.offsets);
@@ -90,6 +93,12 @@ impl Exchange for World {
     fn collect_work(&mut self, reply: Vec<u8>) -> Result<Vec<Vec<u8>>> {
         let sink = self.comm.process_at_rank(0);
         let header = (reply.len() as u64).to_le_bytes();
+        let idle = [0_u8];
+        let reply = if reply.is_empty() {
+            &idle[..0]
+        } else {
+            &reply[..]
+        };
         Count::try_from(reply.len()).map_err(|_| "invalid work reply size")?;
         if self.rank() == 0 {
             let mut headers = vec![0_u8; 8 * self.size()];
@@ -100,14 +109,13 @@ impl Exchange for World {
             let mut data = layout.buffer();
             let mut recv =
                 PartitionMut::new(&mut data[..], &layout.counts[..], &layout.offsets[..]);
-            self.timings.call(GATHER, || {
-                sink.gather_varcount_into_root(&reply[..], &mut recv)
-            });
+            self.timings
+                .call(GATHER, || sink.gather_varcount_into_root(reply, &mut recv));
             Ok(layout.unpack(&data))
         } else {
             self.timings.call(GATHER, || sink.gather_into(&header[..]));
             self.timings
-                .call(GATHER, || sink.gather_varcount_into(&reply[..]));
+                .call(GATHER, || sink.gather_varcount_into(reply));
             Ok(Vec::new())
         }
     }
@@ -186,6 +194,8 @@ impl Exchange for World {
             return Err("MPI rank length disagreement".into());
         }
         let mut recv = PartitionMut::new(&mut data[..], &layout.counts[..], &layout.offsets[..]);
+        let idle = [0_u8];
+        let local = if local.is_empty() { &idle[..0] } else { local };
         timings::exchange!(
             self.timings,
             ALL_GATHER,
