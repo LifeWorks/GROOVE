@@ -1,5 +1,5 @@
 //! Connected encounter sweep for attached complexes in a box or on a sphere.
-use super::{Assembly, Candidates, Key, Result, Simulation, Visit};
+use super::{Assembly, Candidates, Key, Result, Simulation};
 use crate::simulation::Particle;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -326,7 +326,7 @@ impl Simulation<'_> {
             for &j in &members {
                 done[j] = true;
                 for &visit in &lists[j].pairs {
-                    let Visit::Reaction(key, _, _) = visit else {
+                    let Some(key) = visit.reaction() else {
                         continue;
                     };
                     let [x, y] = key.map(|e| self.slot(e.particle));
@@ -431,7 +431,7 @@ impl Simulation<'_> {
                         carrier_visits += lists[i].surface_visits;
                     }
                     for visit in &lists[i].pairs {
-                        let Visit::Reaction(key, _, _) = *visit else {
+                        let Some(key) = visit.reaction() else {
                             continue;
                         };
                         let [a, b] = key.map(owner);
@@ -524,6 +524,7 @@ impl Simulation<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::assembly::Visit;
     use crate::{Endpoint, Model};
 
     fn test_dir(case: &str) -> std::path::PathBuf {
@@ -1182,6 +1183,19 @@ mod tests {
             lists[0].surface_visits = extra;
             let mut sim = before.clone();
             assert!(sim.sweep_clusters(&before, rule, &lists, &fixed).unwrap());
+            // Once a probability has been evaluated, the original contact
+            // must still count towards the same sweep and retry threshold.
+            let mut evaluated = lists.clone();
+            for &slot in &members {
+                for visit in &mut evaluated[slot].pairs {
+                    *visit = Visit::Evaluated(visit.endpoints(), 0.);
+                }
+            }
+            let mut replay = before.clone();
+            assert!(replay
+                .sweep_clusters(&before, rule, &evaluated, &fixed)
+                .unwrap());
+            assert_eq!(replay.snapshot(), sim.snapshot());
             assert_eq!(before.rng.next == sim.rng.next, extra <= 2);
             for (i, &immobile) in fixed.iter().enumerate() {
                 assert_eq!(

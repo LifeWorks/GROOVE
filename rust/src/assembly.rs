@@ -118,13 +118,23 @@ struct Candidates {
 #[derive(Clone, Copy)]
 enum Visit {
     Reaction(Key, f64, f64),
+    // The first endpoint has just computed the shared encounter. Its
+    // partner may still need the history if the first proposal fails.
+    Evaluated(Key, f64),
     Exclusion(Key),
 }
 
 impl Visit {
     fn endpoints(self) -> Key {
         match self {
-            Self::Reaction(key, ..) | Self::Exclusion(key) => key,
+            Self::Reaction(key, ..) | Self::Evaluated(key, _) | Self::Exclusion(key) => key,
+        }
+    }
+
+    fn reaction(self) -> Option<Key> {
+        match self {
+            Self::Reaction(key, ..) | Self::Evaluated(key, _) => Some(key),
+            Self::Exclusion(_) => None,
         }
     }
 }
@@ -1498,9 +1508,9 @@ impl Simulation<'_> {
         // The serial neighbor pass computes every encounter before any
         // selection. A cancelled join may keep weights even for contacts
         // beyond the first selected site. The two visits share one value.
-        for (i, contacts) in lists.iter().enumerate() {
-            for &visit in &contacts.pairs {
-                let Visit::Reaction(key, r, d) = visit else {
+        for (i, contacts) in lists.iter_mut().enumerate() {
+            for visit in &mut contacts.pairs {
+                let Visit::Reaction(key, r, d) = *visit else {
                     continue;
                 };
                 let [x, y] = key.map(|e| trial.slot(e.particle));
@@ -1534,6 +1544,7 @@ impl Simulation<'_> {
                         } else {
                             kernel.weighted(r, kernel.updated_weight(prev, r)?)?
                         };
+                        *visit = Visit::Evaluated(key, event.probability());
                         trial.sites.history.insert(key, (d, event));
                         continue;
                     }
@@ -1565,6 +1576,7 @@ impl Simulation<'_> {
                     _ => k.encounter(r, prior),
                 };
                 if let Some(event) = next? {
+                    *visit = Visit::Evaluated(key, event.probability());
                     trial.sites.history.insert(key, (d, event));
                 }
             }
@@ -1627,7 +1639,7 @@ impl Simulation<'_> {
                 // Clearing a candidate after its partner binds suppresses
                 // its reaction probability but leaves the random draw.
                 let draw = scan.draw(&mut trial.rng);
-                let Visit::Reaction(key, _, d) = visit else {
+                let Some(key) = visit.reaction() else {
                     continue;
                 };
                 let [a, b] = key;
@@ -1639,7 +1651,9 @@ impl Simulation<'_> {
                 {
                     continue;
                 }
-                let prob = if d == 0. {
+                let prob = if let Visit::Evaluated(_, probability) = visit {
+                    probability
+                } else if matches!(visit, Visit::Reaction(_, _, 0.)) {
                     let product = rule.lookup(&trial, key).ok_or("unknown reaction sites")?;
                     let Some(rate) = product.rate(&trial, key) else {
                         continue;
@@ -1854,7 +1868,7 @@ impl Simulation<'_> {
                     continue;
                 }
                 for &visit in &list.pairs {
-                    let Visit::Reaction(key, _, _) = visit else {
+                    let Some(key) = visit.reaction() else {
                         continue;
                     };
                     let [a, b] = key.map(|e| self.slot(e.particle));
