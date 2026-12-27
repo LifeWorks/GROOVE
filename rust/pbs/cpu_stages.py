@@ -66,7 +66,7 @@ def instrument():
     timed("implicit.rs", "advance_implicit_by", "implicit", [
         ("", "release"),
         ("let (mut available, mut products) = if let Some(c)", "capture_motion")])
-    timed("spatial.rs", "nearby_region", "pair_search")
+    timed("spatial.rs", "point_region", "pair_search")
     timed("spatial.rs", "assembly_region", "assembly_search")
     timed("binding.rs", "conflicts", "pair_conflicts")
     timed("assembly.rs", "resolve_overlaps", "assembly_resolve")

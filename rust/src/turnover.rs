@@ -409,14 +409,14 @@ impl Simulation<'_> {
     pub(crate) fn step_pair(
         &mut self,
         rules: &PairRules,
-        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+        search: impl FnOnce(&Self, f64, &[bool]) -> Result<Vec<crate::Contact>>,
     ) -> Result<()> {
         self.step_pair_by(rules, search, None)
     }
     pub(crate) fn step_pair_by(
         &mut self,
         rules: &PairRules,
-        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+        search: impl FnOnce(&Self, f64, &[bool]) -> Result<Vec<crate::Contact>>,
         decide: Option<crate::binding::Batch<'_>>,
     ) -> Result<()> {
         if rules.stationary() {

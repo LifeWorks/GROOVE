@@ -572,7 +572,7 @@ impl<'a> Simulation<'a> {
         }
         self.bond_changes.clear();
         if let Some(rule) = &model.rules.pair {
-            return self.step_pair(rule, Self::nearby_sites);
+            return self.step_pair(rule, Self::free_pair_contacts);
         }
         if let Some(rule) = &model.assembly {
             return self.step_sites(rule, Self::assembly_contacts);

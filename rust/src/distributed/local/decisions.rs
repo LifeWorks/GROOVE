@@ -222,8 +222,9 @@ pub(super) fn dispatch(
         }
         Ok(values)
     };
-    let search =
-        |state: &Simulation<'_>, cutoff| state.routed_contacts(cutoff, domain, *team.borrow_mut());
+    let search = |state: &Simulation<'_>, cutoff, _: &[bool]| {
+        state.routed_contacts(cutoff, domain, *team.borrow_mut())
+    };
     let mut resolve =
         |slot, rows: &[(f64, f64)]| contests::dispatch(m, step, *team.borrow_mut(), slot, rows);
     let batch = Some(Batch {
@@ -318,7 +319,7 @@ mod tests {
                 distributed
                     .step_pair_by(
                         rules,
-                        Simulation::nearby_sites,
+                        |s, cutoff, _| s.nearby_sites(cutoff),
                         Some(Batch {
                             resolve: Some(&mut |_, rows| Ok(contests::winner(rows))),
                             competing: true,

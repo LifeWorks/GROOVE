@@ -477,6 +477,40 @@ impl Simulation<'_> {
         cutoff: f64,
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
+        self.point_region(self.sites(), cutoff, region)
+    }
+
+    // The point solver has one site per molecule. Retained dimers and
+    // deleted slots take no part in the free-site scan. A released site
+    // still participates, including its zero-probability visits.
+    pub(crate) fn free_pair_contacts(
+        &self,
+        cutoff: f64,
+        occupied: &[bool],
+    ) -> Result<Vec<Contact>> {
+        debug_assert_eq!(occupied.len(), self.population());
+        let points = self
+            .particles
+            .iter()
+            .zip(occupied)
+            .filter(|(_, busy)| !**busy)
+            .map(|(p, _)| Point {
+                key: Endpoint {
+                    particle: p.id,
+                    site: 0,
+                },
+                owner: ComplexId(p.id),
+                position: p.contact_position(),
+            });
+        self.point_region(points, cutoff, None)
+    }
+
+    fn point_region(
+        &self,
+        points: impl Iterator<Item = Point>,
+        cutoff: f64,
+        region: Option<crate::distributed::Slab>,
+    ) -> Result<Vec<Contact>> {
         // The prototype handles complete local batches only. Assembly
         // visits and halo ownership keep their established enumeration.
         #[cfg(feature = "candidate-search")]
@@ -487,14 +521,14 @@ impl Simulation<'_> {
                 .as_deref()
                 .and_then(|w| w.candidate_search())
             {
-                return batch::contacts(&self.sites().collect::<Vec<_>>(), cutoff, search);
+                return batch::contacts(&points.collect::<Vec<_>>(), cutoff, search);
             }
         }
         let mut pairs = if self.model.rules.pair.is_some() && self.population() <= 128 {
-            direct_contacts(&self.sites().collect::<Vec<_>>(), cutoff, region)?
+            direct_contacts(&points.collect::<Vec<_>>(), cutoff, region)?
         } else {
             collect_region(
-                self.sites(),
+                points,
                 cutoff,
                 0,
                 region,

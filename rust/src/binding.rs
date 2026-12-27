@@ -149,19 +149,27 @@ impl Simulation<'_> {
     fn slots(&self, a: Endpoint, b: Endpoint) -> (usize, usize) {
         (self.slot(a.particle), self.slot(b.particle))
     }
+
+    fn bound_points(&self) -> Vec<bool> {
+        let mut occupied = vec![false; self.population()];
+        for &i in self.complexes.groups.iter().flatten() {
+            occupied[i] = true;
+        }
+        occupied
+    }
     // Check compatible free sites after proposals and releases.
     fn conflicts(&self, removed: &[bool]) -> Result<Vec<(usize, usize)>> {
         let rule = self.model.rules.pair.as_ref().expect("pair model");
         let mut conflicts = Vec::new();
-        for c in self.nearby_sites(rule.max_radius)? {
+        let mut unavailable = self.bound_points();
+        for (busy, &dead) in unavailable.iter_mut().zip(removed) {
+            *busy |= dead;
+        }
+        for c in self.free_pair_contacts(rule.max_radius, &unavailable)? {
             let (i, j) = self.slots(c.a, c.b);
-            if !removed.get(i).copied().unwrap_or(false)
-                && !removed.get(j).copied().unwrap_or(false)
-                && rule
-                    .lookup(&self.particles[i], &self.particles[j])
-                    .is_some_and(|r| r.kernel.overlaps(c.distance))
-                && !self.complexes.linked(c.a.particle)
-                && !self.complexes.linked(c.b.particle)
+            if rule
+                .lookup(&self.particles[i], &self.particles[j])
+                .is_some_and(|r| r.kernel.overlaps(c.distance))
             {
                 conflicts.push((i, j));
             }
@@ -630,10 +638,10 @@ impl Simulation<'_> {
         &self,
         occupied: &[bool],
         cutoff: f64,
-        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+        search: impl FnOnce(&Self, f64, &[bool]) -> Result<Vec<crate::Contact>>,
     ) -> Result<Vec<Vec<Contact>>> {
         let rule = self.model.rules.pair.as_ref().expect("pair model");
-        let mut contacts = search(self, cutoff)?;
+        let mut contacts = search(self, cutoff, occupied)?;
         contacts.retain(|c| {
             let (i, j) = self.slots(c.a, c.b);
             !occupied[i]
@@ -667,7 +675,7 @@ impl Simulation<'_> {
         &mut self,
         rules: &PairRules,
         mut frozen: Vec<bool>,
-        search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
+        search: impl FnOnce(&Self, f64, &[bool]) -> Result<Vec<crate::Contact>>,
         decide: Option<Batch<'_>>,
     ) -> Result<()> {
         // Stage all RNG draws and moves so a numerical error leaves a
@@ -692,11 +700,7 @@ impl Simulation<'_> {
             history: History::new(),
             associations: self.associations,
         };
-        let mut occupied: Vec<_> = self
-            .particles
-            .iter()
-            .map(|p| self.complexes.linked(p.id))
-            .collect();
+        let mut occupied = self.bound_points();
         let mut removed = vec![false; self.population()];
         for &i in &self.sites.point_slots.retired {
             removed[i] = true;
@@ -1213,7 +1217,7 @@ mod tests {
             before.particles[2].center = [3., 0., -5.];
             let cutoff = model.rules.pair.as_ref().unwrap().cutoff;
             let candidates = before
-                .candidates(&[false; 3], cutoff, Simulation::nearby_sites)
+                .candidates(&[false; 3], cutoff, Simulation::free_pair_contacts)
                 .unwrap();
             assert_eq!(candidates[2].len(), 1);
             let mut trial = before.clone();
@@ -1254,7 +1258,7 @@ mod tests {
             sim.particles[0].center = [20.3412, 0., 0.];
             sim.particles[1].center = [32.3565, 0., 0.];
             let lists = sim
-                .candidates(&[false; 2], rules.cutoff, Simulation::nearby_sites)
+                .candidates(&[false; 2], rules.cutoff, Simulation::free_pair_contacts)
                 .unwrap();
             assert!(lists.iter().all(|list| list.len() == usize::from(!serial)));
         }
@@ -1279,7 +1283,7 @@ mod tests {
         }
         let cutoff = model.rules.pair.as_ref().unwrap().cutoff;
         let lists = before
-            .candidates(&[false; 3], cutoff, Simulation::nearby_sites)
+            .candidates(&[false; 3], cutoff, Simulation::free_pair_contacts)
             .unwrap();
         assert_eq!(lists[0].len(), 2);
         let peer = |c: &Contact| {
@@ -1314,6 +1318,36 @@ mod tests {
     }
 
     #[test]
+    fn free_point_grid_matches_filtering_after_all_site_search() {
+        let model = Model::load(
+            "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp",
+        )
+        .unwrap();
+        let mut sim = Simulation::new(&model, 17).unwrap();
+        let rules = model.rules.pair.as_ref().unwrap();
+        let mut full = sim.clone();
+        for _ in 0..8 {
+            sim.step().unwrap();
+            full.step_pair(rules, |s, r, _| s.nearby_sites(r)).unwrap();
+            assert_eq!(sim.snapshot(), full.snapshot());
+        }
+        let mut busy = sim.bound_points();
+        assert!(busy.contains(&true));
+        for (i, p) in sim.particles.iter().enumerate() {
+            assert_eq!(busy[i], sim.complexes.linked(p.id));
+        }
+        // Include a retired slot as well as the retained dimers.
+        busy[0] = true;
+        let mut expected = sim.nearby_sites(rules.cutoff).unwrap();
+        expected.retain(|c| !busy[sim.slot(c.a.particle)] && !busy[sim.slot(c.b.particle)]);
+        assert!(!expected.is_empty());
+        assert_eq!(
+            sim.free_pair_contacts(rules.cutoff, &busy).unwrap(),
+            expected
+        );
+    }
+
+    #[test]
     fn serial_grid_width_includes_the_stationary_planar_axis() {
         let model = Model::load(
             "../sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp",
@@ -1337,7 +1371,7 @@ mod tests {
         trial.model = &narrow;
         trial.particles[0].center = [0.; 3];
         let candidates = before
-            .candidates(&[false; 2], 3., Simulation::nearby_sites)
+            .candidates(&[false; 2], 3., Simulation::free_pair_contacts)
             .unwrap();
         let mut expected = trial.rng.clone();
         // Ten rounds at the first point redraw both. At the second point

@@ -400,7 +400,7 @@ mod tests {
             );
             assert_eq!(trial.sites.switches["sinks"], 0);
             trial
-                .move_pairs(rules, frozen, Simulation::nearby_sites, None)
+                .move_pairs(rules, frozen, |s, cutoff, _| s.nearby_sites(cutoff), None)
                 .unwrap();
             reference.step().unwrap();
             assert_eq!(trial.snapshot(), reference.snapshot());
@@ -448,7 +448,7 @@ mod tests {
             assert!(apply(&mut trial.clone(), checksum(bytes) ^ 1, &reply).is_err());
             let frozen = apply(&mut trial, checksum(bytes), &reply).unwrap();
             trial
-                .move_pairs(rules, frozen, Simulation::nearby_sites, None)
+                .move_pairs(rules, frozen, |s, cutoff, _| s.nearby_sites(cutoff), None)
                 .unwrap();
             reference.step().unwrap();
             assert_eq!(trial.snapshot(), reference.snapshot());

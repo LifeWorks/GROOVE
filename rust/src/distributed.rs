@@ -337,7 +337,7 @@ impl Simulation<'_> {
         let mut trial = self.clone();
         trial.bond_changes.clear();
         if let Some(rule) = &self.model.rules.pair {
-            trial.step_pair(rule, |s, r| s.collect_contacts(r, false, world))?;
+            trial.step_pair(rule, |s, r, _| s.collect_contacts(r, false, world))?;
         } else if let Some(rule) = &self.model.assembly {
             trial.step_sites(rule, |s, r| s.collect_contacts(r, true, world))?;
         } else if let Some(rule) = &self.model.implicit {
