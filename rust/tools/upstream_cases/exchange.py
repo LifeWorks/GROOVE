@@ -98,6 +98,21 @@ def export_original(name, root):
     assert result["parameters"]["simItr"] == step
     assert len(result["molecules"]["list"])==len(tree["molecules"]["list"])
     assert result["parameters"]["numerics"]==tree["parameters"]["numerics"]
+    if name in {"two_site", "secretion_kd10"}:
+        for k,v in tree["counterArrays"].items():
+            if k!="bindPairList":
+                assert result["counterArrays"][k]==v,(name,k,v,result["counterArrays"][k])
+        print("COUNTERS",name,tree["counterArrays"]["nAssocSuccess"],
+              tree["counterArrays"]["nCancelDisplace3Dto2D"])
+    if name=="two_site":
+        occupied=lambda doc:[m["bndlist"] for m in doc["molecules"]["list"][1:]]
+        assert occupied(result)==occupied(tree)
+        assert sum(map(len,occupied(result)))==183
+        fresh=invoke("fresh_arms",RUST,*mode,"-f",root/"parms.inp","-m",root,
+                     "-s","12345","--until","100","--export-cpp")
+        arms=occupied(load(fresh/"DATA/restart.json"))
+        assert {i for sites in arms for i in sites}=={0,1}
+        print("FRESH ARMS",sum(map(len,arms)),sum(len(a)==2 for a in arms))
     # Check the original reaction assignments in both directions, including
     # asymmetric relative indices and explicit state-change endpoints.
     for direction in ("forward","back"):

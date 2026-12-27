@@ -1093,8 +1093,11 @@ impl Simulation<'_> {
             return plane.contacts[0].iter().any(|c| {
                 let v = p.offsets[c.site];
                 let leg = distance(self.model.templates[p.kind].sites[c.site].offset, [0.; 3]);
-                distance(v, [0., 0., -leg]) <= 1e-7
-                    && valid_height(p.center[2] + v[2] - plane.floor, c.shift, offset)
+                // Both polar angles are pi. The two opposed sites are
+                // separated by sigma plus the reflecting offset, before
+                // any small upward carrier displacement at the wall.
+                let delta = p.center[2] + v[2] - plane.floor - offset - c.radius - c.shift;
+                distance(v, [0., 0., -leg]) <= 1e-7 && (-1e-6..=0.010001).contains(&delta)
             });
         }
         if plane.multi() {
