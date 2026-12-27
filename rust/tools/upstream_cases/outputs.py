@@ -51,7 +51,7 @@ def inventory(d):
                          ("transition_matrix_time*.dat", "transition")]:
         for p in sorted(d.glob(pattern)):
             result[p.name] = ticks(p, key)
-    for pattern in ["PDB/*", "COMPLEXES/*", "restart*", "RESTARTS/*", "../RESTARTS/*"]:
+    for pattern in ["PDB/*", "../PDB/*", "COMPLEXES/*", "restart*", "RESTARTS/*", "../RESTARTS/*"]:
         result[pattern] = sorted(p.name for p in d.glob(pattern))
     return result
 
@@ -79,6 +79,19 @@ def schedules():
                     assert sorted(int(p.stem) for p in (d/"COMPLEXES").glob("*.json")) == [4,8,10]
             else:
                 assert (d / "restart.json").stat().st_size
+                expected = [0, 3, 6, 9, 10] if key == "on" else [0, 10]
+                for suffix in (["_0","_1"] if exe == CPP_MPI else [""]):
+                    assert files["copy_numbers_time" + suffix + ".dat"] == expected
+                    assert files["transition_matrix_time" + suffix + ".dat"] == (expected if key=="on" else [0])
+                    name = "trajectory" + suffix + ".xyz"
+                    if key=="off":
+                        assert name not in files
+                    else:
+                        assert files[name] == ([0] if exe == CPP_MPI else [0,4,8,10])
+                assert files["COMPLEXES/*"] == (["10.json","4.json","8.json"] if key=="on" else [])
+                assert files["../RESTARTS/*"] == (["restart6.json"] if key=="on" else [])
+                assert sorted(set(int(Path(f).stem.split("_")[-1]) for f in files["../PDB/*"])) == (
+                    [0,3,6,9,10] if key=="on" and exe==CPP else [0,3,6,9] if key=="on" else [])
     for key in ["off", "on"]:
         identical([CASES/(tag+"_"+key)/"DATA/restart.rsdat" for tag in ("rust","workers")], key + " native")
     d = invoke("domains_off", MPI, *mode, "--distributed", "2x1x1", "--rank-output", "-s","123",
@@ -147,6 +160,22 @@ def official():
     d = invoke("official_rust",RUST,*mode,*args,inputs={"case.inp":case})/"DATA"
     assert bins(d/hist)[0] == first and any("tag~" in label for key in first for label,_ in key)
     print("MATCH official initial multi-site census")
+    # A zero-rate irreversible declaration precedes two reversible changes.
+    # In the saturation limit the expected state alternates each step.
+    cycle=case.replace("timeWrite = 100","timeWrite = 1").replace("rate = 1000.0","rate = 1e10").replace(
+        "offRatekb = 3000.0","offRatekb = 1e10")
+    for label,exe in [("cpp",CPP),("rust",RUST)]:
+        output=invoke("cycle_"+label,exe,*(mode if exe==RUST else []),*args,inputs={"case.inp":cycle})/"DATA"
+        rows=list(csv.DictReader((output/"copy_numbers_time.dat").read_text().splitlines()))
+        expected={i:200*(i%2) for i in range(5)}
+        for field in ["A(ser~P)","B(thr~P)"]:
+            values={round(float(r["Time (s)"])*1e7):int(r[field]) for r in rows}
+            print(label,field,values)
+            assert values==expected and all(int(r["A(tag~P)"])==0 for r in rows)
+    prefix=invoke("cycle_first",RUST,*mode,*args,"--until","1",inputs={"case.inp":cycle})/"DATA"
+    suffix=invoke("cycle_last",RUST,*mode,"-f","case.inp","-m",sample,"-r",prefix/"restart.rsdat",
+                  inputs={"case.inp":cycle})/"DATA"
+    identical([suffix/"restart.rsdat",output/"restart.rsdat"],"multi-site reverse continuation")
 
 
 if __name__ == "__main__":

@@ -177,6 +177,45 @@ impl Document {
     pub fn parse(text: &str) -> Result<Self> {
         Self::parse_blocks(text, Syntax::Standard)
     }
+    // A reversible free change has one independent reverse rate. It does
+    // not occupy a binding product slot. Build the two state lookups from
+    // this declaration, without assuming forward and reverse indices match.
+    fn expand_free_changes(&mut self, optimized: bool) -> Result<()> {
+        if !optimized {
+            return Ok(());
+        }
+        let mut expanded = Vec::with_capacity(self.reactions.len());
+        for mut row in std::mem::take(&mut self.reactions) {
+            if !row.expression.contains(['+', '!', '.']) {
+                if let Some((from, to)) = row.expression.split_once("<->") {
+                    if from.contains('~') && to.contains('~') {
+                        let back = row.fields.remove("offratekb").ok_or_else(|| {
+                            format!(
+                                "reaction line {}: missing offRatekb for reversible change",
+                                row.line
+                            )
+                        })?;
+                        let mut reverse = Reaction {
+                            line: row.line,
+                            expression: format!("{to}->{from}"),
+                            fields: Fields::from([("rate".into(), back)]),
+                        };
+                        if let Some(obs) = row.fields.get("observelabel") {
+                            reverse.fields.insert("observelabel".into(), obs.clone());
+                        }
+                        row.expression = format!("{from}->{to}");
+                        expanded.push(row);
+                        expanded.push(reverse);
+                        continue;
+                    }
+                }
+            }
+            expanded.push(row);
+        }
+        self.reactions = expanded;
+        Ok(())
+    }
+
     /// Parse the structure of an add file without requiring a population.
     /// Use Model::load_with_add to check the declarations against a base.
     pub fn parse_add(text: &str) -> Result<Self> {
@@ -1365,7 +1404,8 @@ impl Model {
             return Self::from_cpp_in(path, additions, options);
         }
         let text = read(path)?;
-        let doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        let mut doc = Document::parse(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        doc.expand_free_changes(options.optimized)?;
         let rows = doc.reactions.clone();
         Self::compile_resolved(path, text, doc, options, None)?
             .apply_additions(rows, additions, options)
@@ -1390,7 +1430,8 @@ impl Model {
         let content = read(path)?;
         let mut archive = crate::legacy::model::reconstruct(&content)
             .map_err(|e| format!("{}: {e}", path.display()))?;
-        let doc = Document::parse(&archive.input)?;
+        let mut doc = Document::parse(&archive.input)?;
+        doc.expand_free_changes(options.optimized)?;
         let rows = doc.reactions.clone();
         let mut model =
             Self::compile_with_templates(archive.input, doc, options.optimized, |name| {
@@ -1416,6 +1457,7 @@ impl Model {
         for file in additions {
             let raw = read(file.as_ref())?;
             let mut extra = Document::parse_add(&raw)?;
+            extra.expand_free_changes(options.optimized)?;
             extra.resolve(file.as_ref(), &options.templates)?;
             // A new binding condition can inherit the resident product's
             // geometry. An exact expression still selects the rate editor.
@@ -2066,6 +2108,9 @@ impl Model {
         options: &InputOptions,
         mapped: Option<(&str, &Path)>,
     ) -> Result<Self> {
+        if mapped.is_some() {
+            doc.expand_free_changes(options.optimized)?;
+        }
         doc.resolve(path, &options.templates)?;
         let mut files = std::mem::take(&mut doc.mol_files);
         if let Some((name, file)) = mapped {
@@ -2239,7 +2284,7 @@ impl Model {
                 name,
                 &num,
                 &raw,
-                geometry.is_some() || possible_plane,
+                geometry.is_some() || possible_plane || optimized,
                 allow_implicit && templates.is_empty(),
                 boundary.as_mut(),
             )
@@ -2274,6 +2319,17 @@ impl Model {
             && templates.iter().all(|t| {
                 !t.implicit && !t.fiber && t.sites.len() == 1 && t.sites[0].offset == [0.; 3]
             });
+        // An omitted overlap or displacement parameter still has its
+        // NERDSS default. Determine the solver from the actual templates
+        // so this does not redirect point, membrane or fiber inputs.
+        let geometry = geometry.or_else(|| {
+            (optimized
+                && templates
+                    .iter()
+                    .all(|t| !t.planar && !t.implicit && !t.fiber && t.sites.len() >= 2)
+                && doc.reactions.iter().any(Reaction::is_pair))
+            .then_some((0.1, 100.))
+        });
         if templates.iter().any(|t| t.transitions.is_some()) {
             if geometry.is_none() && !explicit && !centered_points {
                 return Err("transition settings require centered points or rigid assembly".into());
