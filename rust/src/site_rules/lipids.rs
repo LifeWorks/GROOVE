@@ -300,6 +300,7 @@ mod tests {
     fn upstream_lipid_matrix() -> Result<()> {
         let mut model = Model::load_optimized(std::env::var("GROOVE_LIPID_MATRIX").unwrap())?;
         model.force_events(true, true);
+        model.exchange = crate::archive::Format::Json;
         let rule = model.assembly.as_ref().unwrap();
         let mut sim = Simulation::new(&model, 123)?;
         let rates = |sim: &Simulation<'_>, i: usize| {
@@ -384,6 +385,22 @@ mod tests {
         assert!(cut.starts_with("NERDSS-RS 56 "));
         let mut restored = Simulation::decode(&model, &cut)?;
         assert_eq!(restored.snapshot(), cut);
+        let dir = std::path::PathBuf::from(std::env::var_os("GROOVE_LIPID_MATRIX").unwrap())
+            .with_file_name("bound");
+        std::fs::create_dir(&dir).map_err(|e| e.to_string())?;
+        sim.publish_cpp(&dir, false).map_err(|e| e.to_string())?;
+        let mut archive = Simulation::import_cpp_with_rng(
+            &model,
+            dir.join("restart.json"),
+            dir.join("rng_state"),
+        )?;
+        assert_eq!(archive.sites.lipid_products, sim.sites.lipid_products);
+        assert_eq!(archive.sites.free_lipids, sim.sites.free_lipids);
+        archive.release_anchors(model.reservoir().unwrap(), &mut frozen)?;
+        assert_eq!(archive.sites.free_lipids, [0, 100, 0]);
+        assert_eq!(archive.surface_bound(), 0);
+        archive.validate_lipid_pools()?;
+        println!("JSON preserved a bound P when the same site also recognizes U and Q");
         restored.release_anchors(model.reservoir().unwrap(), &mut frozen)?;
         assert_eq!(restored.sites.free_lipids, [0, 100, 0]);
         assert_eq!(restored.surface_bound(), 0);

@@ -48,4 +48,11 @@ check("alone",lambda:from_peer("alone"))
 check("outgoing",towards_peer)
 if not problems:
     identical([CASES/p/"DATA/rng_state" for p in ("paired","alone")],"matrix incoming streams")
+    ref,alone,generated=[json.loads((CASES/c/"DATA/restart.json").read_bytes())
+                         for c in ("paired","alone","rust")]
+    for key in ("molecules","complexes","reactions","counterArrays"):
+        assert ref[key]==alone[key], key
+    expected=json.loads(given.read_bytes())
+    assert expected["reactions"]==generated["reactions"]
+    print("Matched incoming state, clocks, counters and every declared outgoing reaction field")
 assert not problems, problems
