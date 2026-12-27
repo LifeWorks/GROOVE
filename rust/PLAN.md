@@ -1,5 +1,23 @@
 # Rust migration plan
 
+## After the merge on 27 December 2026 UTC
+
+Rust is maintained on `main`. Commit [0b2fe8e9](https://github.com/LifeWorks/GROOVE/commit/0b2fe8e9f0bf6c094efadc820ae33c0540df8092)
+was merged by fast-forward and tagged [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tree/legacy-cpp-final).
+Both [Rust checks](https://github.com/LifeWorks/GROOVE/actions/runs/52056566123)
+and [legacy builds](https://github.com/LifeWorks/GROOVE/actions/runs/52056566178)
+passed at that revision. See [C++ status](../docs/legacy-cpp.md) and
+[issue dispositions](reports/legacy-cpp/README.md). The 57 maintenance
+closures add no technical fixes. The original 17 packages are complete.
+
+The [maintenance priorities](REMAINING_WORK.md) distinguish shared input
+issues, cluster reliability and optional performance work. The transport
+proposal #98 and CUDA evaluation #102 remain independent. No new backend,
+release or source removal is part of this transition. The earlier
+branch and acceptance instructions below are historical.
+
+## Original migration scope
+
 Baseline is commit `8159fc9`. The checkout is named GROOVE. Its build targets are NERDSS serial and MPI. The inventory includes 278 C++ translation units and headers under EXEs, include and src, 96 tracked .inp and 185 .mol files (including historical backups). The notebooks are reference material. The existing CI compiles both binaries. The validation README explicitly asks for both fresh and restarted runs.
 
 ## Design and release rules

@@ -1,12 +1,12 @@
 # Rust 重写完成条件
 
-本文件按 2026-12-25 的交付要求执行，覆盖旧的定时回归安排。核心问题是原版 NERDSS 能执行的必要模拟，Rust 能否正确、可靠地完成。交付停在 `rust-rewrite` 分支。是否取代默认版本、合并或发布由用户决定。
+本文件按 2026-12-25 的交付要求执行，覆盖旧的定时回归安排。核心问题是原版 NERDSS 能执行的必要模拟，Rust 能否正确、可靠地完成。原交付完成于 `rust-rewrite` 分支，随后获准合入 `main`。Rust 现为维护版本，发布决策单独处理。
 
 ## 2026-12-27 验收索引
 
 [源代码审计](FEATURE_PARITY_AUDIT.md)、[逐输入清单](reports/9va/inputs.tsv)、[功能及统计回放](reports/9va/README.md)、[P0–P11](reports/9aca/README.md)、[串行性能](reports/9abm/README.md)、[GitHub 状态](ISSUE_RESOLUTION_AUDIT.md)和[交付报告](FINAL_ACCEPTANCE_REPORT.md)对应下方九项。按最新远端状态判断交付手续。GitHub 上发表验收结论和关闭 Issue 分别回读，已发表的结论不得重复添加。
 
-[远端归档证据](reports/9acc/README.md)通过后，17 个技术工作包全部通过。[#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530) 的五阶段验收结论已逐项记录，GitHub 已[确认关闭](reports/9abu/close-101.json)。[实际回读](reports/9abu/remote.tsv)未发现阻碍交付的开放项。分支切换与合并均须另行决定。
+[远端归档证据](reports/9acc/README.md)通过后，17 个技术工作包全部通过。[#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530) 的五阶段验收结论已逐项记录，GitHub 已[确认关闭](reports/9abu/close-101.json)。[实际回读](reports/9abu/remote.tsv)未发现阻碍交付的开放项。该交付版本随后已合并到 `main`。详见[后续维护记录](reports/legacy-cpp/README.md)。
 
 ## 功能边界与判定
 
@@ -44,6 +44,8 @@ B、C、H 保持开放，D 按原版缺陷本身处理。F 中 #101 属必要交
 #98、#102 延后。新增缺陷查重后单独建英文 Issue，在修复提交引用编号。
 正式交付要求真实交付阻碍归零，不以开放问题总数为目标。新增待办仅按有证据的
 功能缺口进入原工作包，不能重复估算。
+
+合并后 C++ 进入[历史维护状态](../docs/legacy-cpp.md)。保留原始审计分类。GitHub 的 `NOT_PLANNED` 只表示停止维护，不能作为缺陷修复证据。历史交付数据与后续处置分别核对。
 
 ## 回归触发条件
 

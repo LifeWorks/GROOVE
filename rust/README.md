@@ -1,5 +1,10 @@
 # Native NERDSS in Rust
 
+Rust is the maintained implementation on `main`. Start with the [short
+serial example](../README.md#build-and-run). The [legacy C++ guide](../docs/legacy-cpp.md)
+explains the archived builds and reference revisions. Existing C++
+executables retain their names. Use `nerdss-rs` to select Rust.
+
 For the original MPI loop's final iteration, pass `--mpi-inclusive` on the initial run and on restart. The default last iteration on every runner is `nItr - 1`. The [MPI entry point guide](mpi/LEGACY_ENTRY.md) explains rank files and the [downstream guide](DOWNSTREAM.md#serial-checkpoint-fragments) covers serial fragment editing.
 
 Start with the [acceptance report](FINAL_ACCEPTANCE_REPORT.md),
@@ -32,7 +37,7 @@ a bonded component on a different grid.
 
 See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
 
-The `nerdss-rs` package is experimental. It runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
+The `nerdss-rs` package runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
 See the [optional Open MPI runner](mpi/README.md) for distributed independent and fixed-group motion, parallel contact searches with optional worker-local site data for point pairs and rigid assemblies, native checkpoint exchange and scheduled tests.
 
@@ -48,7 +53,7 @@ the least busy eligible one before each submission.
 Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
 
 ```bash
-rev=$(git rev-parse 13921dc)
+rev=$(git rev-parse HEAD)
 qsub -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1 rust/pbs/package.pbs
 qsub -q "$Q" -v REVISION="$rev" rust/pbs/thread_package.pbs
 ```

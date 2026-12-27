@@ -11,6 +11,9 @@ RUST = Path(__file__).resolve().parents[1]
 ROOT = RUST.parent
 REPO = "LifeWorks/GROOVE"
 LINK = f"https://github.com/{REPO}"
+LEGACY_LABEL = "legacy-cpp"
+LEGACY_SNAPSHOT = LINK + "/tree/legacy-cpp-final"
+SHARED_INPUTS = {459, 529, 530}
 LABELS = dict(zip("ABCDEFGH", (
     "verified", "pending verification", "rust bug", "cpp upstream",
     "validation", "enhancement", "duplicate", "needs evidence",
@@ -28,6 +31,50 @@ def records(path):
 def run(*args, data=None):
     return subprocess.run(args, cwd=ROOT, input=data, check=True,
                           stdout=subprocess.PIPE, text=True).stdout
+
+
+def maintenance_snapshot(original, closures):
+    """Apply the separately recorded maintenance decisions to the frozen audit."""
+    current = dict(original)
+    for n, event in closures.items():
+        prior = original[n]
+        assert n not in SHARED_INPUTS, n
+        assert prior["state"] == "OPEN" and prior["classification"] == "D", n
+        assert prior["metadata"] == "verified" and prior["resolution_markers"] == "0", n
+        assert event["state"] == "CLOSED" and event["state_reason"] == "NOT_PLANNED", n
+        assert event["maintenance_label"] == LEGACY_LABEL, n
+        assert prior["checked_update"] <= event["closed_at"] <= event["checked_update"], n
+        assert int(event["comments"]) == int(prior["comments"]) + 1, n
+        url = event["maintenance_url"]
+        assert url.startswith(f"{LINK}/issues/{n}#issuecomment-") and url != prior["comment_url"], n
+        # Preserve the original audit label, review URL, marker count and prior history.
+        current[n] = {**prior, **{k: event[k] for k in (
+            "state", "state_reason", "closed_at", "checked_update", "comments",
+            "maintenance_label", "maintenance_url",
+        )}}
+    return current
+
+
+def verify_maintenance_note(n, row, obs, item, labels, comments):
+    """A maintenance decision has its own marker, separate from a verified fix."""
+    notes = [c for c in comments if "<!-- groove-legacy-cpp-" in c["body"]]
+    if row["resolution_stage"] != "not-planned":
+        assert not notes and item["stateReason"] != "NOT_PLANNED", n
+        if n in SHARED_INPUTS:
+            assert LEGACY_LABEL not in labels, n
+        if row["resolution_stage"] == "closed":
+            expected = "DUPLICATE" if row["classification"] == "G" else "COMPLETED"
+            assert item["stateReason"] == expected, n
+        return
+    assert item["stateReason"] == obs["state_reason"] == "NOT_PLANNED", n
+    assert item["closedAt"] == obs["closed_at"] and LEGACY_LABEL in labels, n
+    assert len(notes) == 1 and notes[0]["url"] == obs["maintenance_url"], n
+    body = notes[0]["body"]
+    assert body.count("<!-- groove-legacy-cpp-") == 1, n
+    assert f"<!-- groove-legacy-cpp-{n}-not-planned -->" in body, n
+    assert "not planned" in body.lower() and LEGACY_SNAPSHOT in body, n
+    assert row["resolution_url"] in body, n
+    assert f'{LINK}/blob/{row["evidence_revision"]}/rust/{row["reports"].split()[0]}' in body, n
 
 
 def git_evidence(rows, ref):
@@ -72,7 +119,7 @@ def github(rows, checked):
     for offset in range(0, len(ids), 18):
         batch = ids[offset:offset+18]
         parts = [f'i{n}:issue(number:{n})' +
-                 '{state labels(first:50){totalCount nodes{name}} comments(last:40){totalCount nodes{url body}}}'
+                 '{state stateReason closedAt labels(first:50){totalCount nodes{name}} comments(last:40){totalCount nodes{url body}}}'
                  for n in batch]
         query = ('query Review {repository(owner:"LifeWorks",name:"GROOVE"){' +
                  ' '.join(parts) + '} rateLimit{remaining resetAt}}')
@@ -91,6 +138,7 @@ def github(rows, checked):
             assert item["state"] == r["current_status"], n
             comments = item["comments"]["nodes"]
             assert len(comments) == item["comments"]["totalCount"] == int(obs["comments"]), n
+            verify_maintenance_note(n, r, obs, item, labels, comments)
             markers = [c for c in comments if f"<!-- groove-review-{n}-" in c["body"]]
             assert len(markers) == int(obs["resolution_markers"]), n
             note, = [c for c in comments if c["url"] == r["resolution_url"]]
@@ -108,8 +156,13 @@ def verify_resolution(record, readback):
     stage = record["resolution_stage"]
     status = record["current_status"]
     assert status == readback["state"]
-    assert stage in ("closed", "resolution-posted", "review-note")
-    assert (stage == "closed") == (status == "CLOSED")
+    assert stage in ("closed", "not-planned", "resolution-posted", "review-note")
+    assert (stage in ("closed", "not-planned")) == (status == "CLOSED")
+    assert (stage == "not-planned") == (readback.get("state_reason") == "NOT_PLANNED")
+    if stage == "not-planned":
+        assert record["classification"] == "D" and record["blocks_delivery"] == "no"
+        assert readback["maintenance_label"] == LEGACY_LABEL
+        assert readback["maintenance_url"] != record["resolution_url"]
     published = stage in ("closed", "resolution-posted")
     assert int(readback["resolution_markers"]) == int(published)
     if stage == "resolution-posted":
@@ -147,18 +200,25 @@ def validate(rows, checked):
         assert all(r[k] != "-" for k in ("component","root_cause","verification_evidence",
                                           "source_paths","reports","remaining_work")), n
         verify_resolution(r, proof)
-        if s == "CLOSED":
+        if r["resolution_stage"] == "not-planned":
+            assert n not in SHARED_INPUTS and c == "D", n
+            assert proof["maintenance_url"] in r["remaining_work"], n
+        elif s == "CLOSED":
             assert c in ("A","E","G") or (n == 101 and c == "F")
             assert r["blocks_delivery"] == "no"
         else:
             assert c != "A" and r["blocks_delivery"] in ("yes","no")
-    counts = Counter((r["classification"],r["current_status"]) for r in rows.values())
-    print("Class   total   closed   open")
+    counts = Counter((r["classification"], r["resolution_stage"]) for r in rows.values())
+    print("Class   total   completed   not planned   open")
     for c in LABELS:
-        opened, closed = counts[c,"OPEN"], counts[c,"CLOSED"]
-        print(f"{c:5s} {opened+closed:7d} {closed:8d} {opened:6d}")
+        total = sum(r["classification"] == c for r in rows.values())
+        done, retired = counts[c, "closed"], counts[c, "not-planned"]
+        print(f"{c:5s} {total:7d} {done:11d} {retired:13d} {total-done-retired:6d}")
     blockers = [n for n,r in rows.items() if r["current_status"] == "OPEN" and r["blocks_delivery"] == "yes"]
-    print(f"{len(rows)} records, {sum(r['current_status']=='CLOSED' for r in rows.values())} closures, "
+    done = sum(counts[c, "closed"] for c in LABELS)
+    retired = sum(counts[c, "not-planned"] for c in LABELS)
+    print(f"{len(rows)} records, {done+retired} closures ({done} completed, "
+          f"{retired} not planned), {len(rows)-done-retired} open, "
           f"{len(blockers)} open delivery gates", *blockers)
 
 
@@ -170,7 +230,8 @@ if __name__ == "__main__":
     parser.add_argument("--live", action="store_true", help="also read GitHub via gh without writing changes")
     args = parser.parse_args()
     issues = records(RUST / "ISSUE_RESOLUTION_AUDIT.tsv")
-    snapshot = records(RUST / "reports/9abu/remote.tsv")
+    snapshot = maintenance_snapshot(records(RUST / "reports/9abu/remote.tsv"),
+                                    records(RUST / "reports/legacy-cpp/closures.tsv"))
     validate(issues, snapshot)
     if args.git:
         git_evidence(issues, args.git)

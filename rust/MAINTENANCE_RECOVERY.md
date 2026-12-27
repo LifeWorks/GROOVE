@@ -1,5 +1,25 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 合并后的维护入口
+
+当前维护版本是 `main` 上的 Rust。原重写已验收，`0b2fe8e9` 合并完成，标签 `legacy-cpp-final` 指向同一提交。它保留了部分修正后的 C++，原始参照仍为 `8159fc90`，求解器验收版本为 `7a1c86ea`。历史运行必须按对应报告选取版本。[维护说明](../docs/legacy-cpp.md)列出恢复办法及原版依赖。
+
+先读[维护优先级](REMAINING_WORK.md)、[当前审计](ISSUE_RESOLUTION_AUDIT.md)和[停止维护记录](reports/legacy-cpp/README.md)。496 项完成，另有 57 项 `NOT_PLANNED`，19 项仍开放。保留 [9abu 原记录](reports/9abu/remote.tsv)和[补充表](reports/legacy-cpp/closures.tsv)。无需重复评论、关闭、运行综合回归或删除源码。未发布新的二进制版本。保留独立的 PBS 文件和日志。
+
+在仓库根目录核对。若后续新增或编辑了 Issue，线上校验会报告差异，先核实变更。除非有新的复现或单独安排，不启动新一轮开发。
+
+```bash
+git status --short --branch
+git fetch origin main
+git fetch origin tag legacy-cpp-final
+git log -1 --format='%H %s' origin/main -- rust/reports/legacy-cpp/closures.tsv
+git rev-parse 'legacy-cpp-final^{commit}'
+python3 -B rust/tools/test_issue_resolution.py
+python3 -B rust/tools/issue_resolution.py --git origin/main --live
+```
+
+以下内容是合并前的存档。原有的分支限制、尚未合并状态和开放项数量只描述当时的情况。
+
 ## 2026-12-27 UTC · #101 已关闭，冻结范围交付完成
 
 [最终报告](FINAL_ACCEPTANCE_REPORT.md)、[完成条件](DEFINITION_OF_DONE.md)、[功能审计](FEATURE_PARITY_AUDIT.md)、[剩余工作](REMAINING_WORK.md)及 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md)已对齐。[#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530) 的五项结果和[关闭状态](reports/9abu/close-101.json)均已回读。GitHub 确认 496 项关闭、76 项开放、没有已知交付阻因。无需再次评论、关闭或重跑模拟。

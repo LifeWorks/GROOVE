@@ -1,5 +1,11 @@
 # 断点恢复记录
 
+## 2026-12-27 UTC · 合并后转入 Rust 维护
+
+`main` 已快进到 `0b2fe8e9`，该版本的 [Rust 工作流](https://github.com/LifeWorks/GROOVE/actions/runs/52056566123) 和 [C++ 工作流](https://github.com/LifeWorks/GROOVE/actions/runs/52056566178) 均通过。此版本也是 [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tree/legacy-cpp-final)。[维护说明](../docs/legacy-cpp.md)区分历史基准和最后保留的原版源码。原程序和测试证据保留，后续开发使用 Rust。
+
+[维护台账](reports/legacy-cpp/README.md)已核实 572 项，其中 496 项完成、57 项按停止维护关闭、19 项开放。新增的 57 条决定均保留类别 D 和原始审查链接，不计入修复。#459、#529、#530 保持开放。新手示例使用已有的 PBS 373466 程序核对，分段和连续运行的第 39 步存档一致。参考[后续建议](REMAINING_WORK.md)和[恢复命令](MAINTENANCE_RECOVERY.md)。下方保留各时间点的记录。
+
 ## 2026-12-27 UTC · #101 已关闭，冻结范围交付完成
 
 [GitHub 回读](reports/9abu/close-101.json)确认 [#101](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530) 于 04:15:13 UTC 关闭，原因是完成。保留两条原有评论。共核实 572 个状态及 561 组标签、评论。累计关闭 496 项，其中 309 项实现修复、186 项验证修复和 1 项并行验收。开放的 76 项中没有已知交付阻因。各项保留原因见[审计记录](ISSUE_RESOLUTION_AUDIT.md)。

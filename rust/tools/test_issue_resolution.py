@@ -1,7 +1,8 @@
 """Local, read-only tests of the GitHub ledger state transitions."""
 import unittest
 
-from issue_resolution import verify_resolution
+from issue_resolution import (LEGACY_LABEL, LEGACY_SNAPSHOT, LINK, SHARED_INPUTS,
+                              maintenance_snapshot, verify_maintenance_note, verify_resolution)
 
 
 class ResolutionStages(unittest.TestCase):
@@ -35,6 +36,65 @@ class ResolutionStages(unittest.TestCase):
         self.row.update(resolution_stage="review-note", correction="-", fix_commit="-")
         self.observed.update(resolution_markers="0")
         verify_resolution(self.row, self.observed)
+
+
+class LegacyMaintenance(unittest.TestCase):
+    def setUp(self):
+        review = f"{LINK}/issues/2#issuecomment-123"
+        url = f"{LINK}/issues/2#issuecomment-456"
+        self.prior = dict(state="OPEN", classification="D", metadata="verified",
+                          checked_update="2026-12-26T09:00:00Z", comments="1",
+                          comment_url=review, resolution_markers="0")
+        self.event = dict(state="CLOSED", state_reason="NOT_PLANNED", comments="2",
+                          maintenance_url=url, maintenance_label=LEGACY_LABEL,
+                          closed_at="2026-12-27T09:00:00Z", checked_update="2026-12-27T09:00:00Z")
+        self.row = dict(current_status="CLOSED", classification="D", blocks_delivery="no",
+                        resolution_url=review, resolution_stage="not-planned",
+                        reports="reports/example/README.md", evidence_revision="a" * 40)
+        self.obs = maintenance_snapshot({2: self.prior}, {2: self.event})[2]
+        self.item = dict(stateReason="NOT_PLANNED", closedAt=self.event["closed_at"])
+        self.note = dict(url=url, body=(
+            f"Closing as **not planned**. {review} {LEGACY_SNAPSHOT} "
+            f"{LINK}/blob/{'a' * 40}/rust/reports/example/README.md "
+            "<!-- groove-legacy-cpp-2-not-planned -->"))
+
+    def test_legacy_closure_preserves_review_without_a_fix(self):
+        self.assertEqual(self.prior["state"], "OPEN")
+        self.assertEqual(self.obs["comment_url"], self.row["resolution_url"])
+        self.assertEqual(self.obs["resolution_markers"], "0")
+        verify_resolution(self.row, self.obs)
+        verify_maintenance_note(2, self.row, self.obs, self.item, {LEGACY_LABEL}, [self.note])
+
+    def test_wrong_reason_class_or_evidence(self):
+        for change in (dict(state_reason="COMPLETED"), dict(state="OPEN"), dict(comments="1"),
+                       dict(maintenance_label="other"), dict(maintenance_url=self.prior["comment_url"]),
+                       dict(checked_update="2026-12-25T09:00:00Z")):
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                maintenance_snapshot({2: self.prior}, {2: {**self.event, **change}})
+        for change in (dict(classification="A"), dict(resolution_stage="closed"),
+                       dict(blocks_delivery="yes"), dict(current_status="OPEN")):
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                verify_resolution({**self.row, **change}, self.obs)
+        with self.assertRaises(AssertionError):
+            verify_resolution(self.row, dict(self.obs, resolution_markers="1"))
+
+    def test_shared_samples_are_excluded(self):
+        for n in SHARED_INPUTS:
+            event = dict(self.event, maintenance_url=f"{LINK}/issues/{n}#issuecomment-456")
+            with self.subTest(number=n), self.assertRaises(AssertionError):
+                maintenance_snapshot({n: self.prior}, {n: event})
+
+    def test_live_note_requires_one_distinct_marker_and_original_links(self):
+        labels = {LEGACY_LABEL}
+        for item, tags, notes in (
+                (dict(self.item, stateReason="COMPLETED"), labels, [self.note]),
+                (self.item, set(), [self.note]),
+                (self.item, labels, []),
+                (self.item, labels, [self.note, self.note]),
+                (self.item, labels, [dict(self.note, body=self.note["body"].replace("123", "789"))]),
+                (self.item, labels, [dict(self.note, body=self.note["body"].replace("example", "wrong"))])):
+            with self.subTest(item=item, labels=tags, count=len(notes)), self.assertRaises(AssertionError):
+                verify_maintenance_note(2, self.row, self.obs, item, tags, notes)
 
 
 if __name__ == "__main__":

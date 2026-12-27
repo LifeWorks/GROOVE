@@ -1,11 +1,27 @@
-# 剩余交付工作
+# Rust 维护与后续工作
+
+## 合并后的建议顺序
+
+原重写已按[完成条件](DEFINITION_OF_DONE.md)交付。[最新 Issue 台账](ISSUE_RESOLUTION_AUDIT.md)的 19 项开放记录包含 3 项共享数据、4 项验证、1 项缺失对照、9 项范围保留和 2 项后续提案。下面是建议顺序，按实际工作负载选择。项目没有新增交付门槛。
+
+| 顺序 | 工作 | 何时需要、如何验收 |
+|---|---|---|
+| 1 | 修整共享样例 #529、#530 | 由模型作者确认 `clathrin_pioneer` 的 `pip2.mol` 来源及解离速率。当前[输入表](reports/9va/inputs.tsv)中 `parms.inp` 显式给出模板后可运行，`parmsMacroRate.inp` 仍有冲突。保留原件，独立验证修正输入的结合、释放与续跑。 |
+| 2 | 支持实际用户部署 | 在目标机器验证串行安装、短例与续跑。需要并行时核对实际 MPI 实现和构建方式。若要分发，再确定 Rust 版本号、支持平台和发布包。 |
+| 3 | 关注运行中断 #246、#247、#403 | 下次在正常负载下复现时，保存 PBS 回执、节点、MPI 版本、退出情况和命令耗时。需要定位原因或证明处置有效。#403 的收集脚本已修正，仍缺调度器说明。 |
+| 4 | 按需补充历史资料 #459、#232、#452 | #459 先找对应版本的旧读入器或可信来源。#232 仅在需要该参考轨迹时补对照。#452 仅在重访诊断副本时补全。既有不完整结果保留，避免重复新建大规模测试。 |
+| 5 | 按需求评估性能与扩展 | 有刚体或多位点性能需求时，先复核[已知实测差异](FINAL_ACCEPTANCE_REPORT.md)。若需要跨 MPI 实现部署，评估 [#98](https://github.com/LifeWorks/GROOVE/issues/98)。若有 GPU 需求，可先做 [#102](https://github.com/LifeWorks/GROOVE/issues/102) 的 G0–G2，在同机比较端到端性能后再决定后续阶段。 |
+
+9 项按原定范围保留，未作技术判断。若未来决定从当前树移出 C++，先按[依赖清单](../docs/legacy-cpp.md#before-removing-c-from-the-active-tree)分离原版构建、PBS 对照、MPI 测试用程序和历史引用，再在全新目录完成独立验证。
+
+## 原重写交付范围
 
 本清单按 [功能对等性审计](FEATURE_PARITY_AUDIT.md) 在 2026-12-25 冻结。结论必须同时满足 [完成条件](DEFINITION_OF_DONE.md)。初始为 16 个工作包、48 单位，含 9 单位已知 D、33 单位功能查证和 6 单位正式验收与交付。W04、W01、W14、W08、W07、W10、W03、W05 已关闭。原有 R09a 因 368683 的直接反例重开为 W17，沿用原有 4 单位。W17 经 9zd、9zf、9zi 关闭。W06 经 9zm、9zn、9zo、9zp 关闭。W09、W02 已关闭。W11 的 R09b 和 O01c 已关闭。W12 已关闭。W13 已关闭。[374483](reports/9aca/README.md) 和 [374486](reports/9acb/README.md) 完成 W15 的技术核对。[报告归档及远端核实](reports/9acc/README.md)完成 W16。17 个工作包的技术验收结束，225/225 单位，D 及关键待验证均为零。[#101 阶段结论](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530)已发布，并于 2026-12-27 [确认关闭](reports/9abu/close-101.json)。优先级 1 先解决实际失败和无法替代的入口，2 核实其他原版可用路径，3 冻结候选后执行。所有未关闭工作包均阻止交付。
 
 <!-- ISSUE-GATES-BEGIN -->
 ## GitHub 交付门槛
 
-[逐项审计](ISSUE_RESOLUTION_AUDIT.md)覆盖首次 458 项和新增 114 项。GitHub 已[回读](reports/9abu/final.log.txt) 496 项关闭、76 项开放。没有已知的开放交付门槛。仍开放的 60 项原版问题、4 项验证问题、10 项证据不足或按范围保留的记录以及 #98、#102 均列入[台账](ISSUE_RESOLUTION_AUDIT.tsv)。
+[合并前归档](reports/9abu/final.log.txt)有 496 项完成、76 项开放。合并后 [57 项停止维护](reports/legacy-cpp/closures.tsv)，[回读](reports/legacy-cpp/live.log.txt)确认 496 项完成、57 项不再计划修复、19 项开放。冻结范围内无已知交付阻因。原始证据和每条停止维护说明分别保留。
 
 <!-- ISSUE-GATES-END -->
 
