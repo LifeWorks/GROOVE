@@ -2498,7 +2498,9 @@ impl Model {
             let assembly = crate::site_rules::Assembly::surface_pair(
                 products, &templates, dt, size, limit, scale,
             )?;
-            let population = if assembly.reservoir.as_ref().is_some_and(|r| r.multi()) {
+            let population = if templates[1].sites.len() > 2
+                && assembly.reservoir.as_ref().is_some_and(|r| r.multi())
+            {
                 body_population(changes, &templates, 1, dt, volume, true)?
             } else if changes.is_empty() {
                 Rules::default()
@@ -2762,7 +2764,7 @@ impl Model {
         self.editable_bulk_assembly() && self.compartment.is_none()
     }
     pub(crate) fn changing_assembly(&self) -> bool {
-        self.multi_anchor() || self.bulk_population() || self.two_sources()
+        (self.multi_anchor() && !self.two_anchors()) || self.bulk_population() || self.two_sources()
     }
     pub(crate) fn two_anchors(&self) -> bool {
         self.multi_anchor() && self.templates[1].sites.len() == 2
