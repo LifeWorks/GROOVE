@@ -186,6 +186,14 @@ if [[ $case == transitions || $case == addition ]]; then
     cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi
+if [[ $case == cluster_sites ]]; then
+    cargo test "${build[@]}" --lib -- --nocapture fixed_partners_and_virtual_visits \
+        optimized_populated_ring loop_geometry_and_release_correction \
+        thirty_one_contacts sphere_cluster_substeps cluster_pair_fallback projected_distance_and_immovable
+    cargo test "${build[@]}" --test coupled -- transit::
+    cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
+    exit 0
+fi
 if [[ $case == closures ]]; then
     cargo test "${build[@]}" --lib -- --nocapture pending_encounter_must_still_fit \
         chain_end_recovers optimized_loop optimized_populated_ring loop_geometry_and_release_correction \

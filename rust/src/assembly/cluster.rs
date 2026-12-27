@@ -1109,13 +1109,16 @@ mod tests {
 
     #[test]
     fn fixed_partners_and_virtual_visits_at_trimer_threshold() {
-        let model = Model::load_with_template_dir(
-            "tests/fixtures/reversible/trimer-18-6975.inp",
-            "../sample_inputs/clathrin_invitro_invivo/invitro",
-        )
-        .unwrap()
-        .with_serial_neighbors()
-        .unwrap();
+        let load = || {
+            Model::load_with_template_dir(
+                "tests/fixtures/reversible/trimer-18-6975.inp",
+                "../sample_inputs/clathrin_invitro_invivo/invitro",
+            )
+            .unwrap()
+            .with_serial_neighbors()
+            .unwrap()
+        };
+        let model = load();
         let before = Simulation::restore(
             &model,
             "tests/fixtures/reversible/trimer-18-6975-before.rsdat",
@@ -1172,6 +1175,40 @@ mod tests {
                     crate::spatial::distance(s.particles[0].center, s.particles[k].center)
                 };
                 assert!((distance(&before) - distance(&sim)).abs() < 1e-9);
+            }
+        }
+        // Reuse the same 28 physical contacts with reciprocal visits
+        // present. Historical multi-arm comparisons keep both directions.
+        for j in [1, 3, 4, 5] {
+            lists[j].cleared = false;
+            for visit in &mut lists[j].pairs {
+                if let Visit::Reaction(key, _, _) = visit {
+                    key.reverse();
+                }
+            }
+        }
+        let mut optimized = load();
+        optimized.optimized = true;
+        for profile in [&model, &optimized] {
+            let mut start = before.clone();
+            start.model = profile;
+            let rules = profile.assembly.as_ref().unwrap();
+            for extra in [2, 3] {
+                lists[0].surface_visits = extra;
+                let mut sim = start.clone();
+                assert!(sim.sweep_clusters(&start, rules, &lists, &fixed).unwrap());
+                let substeps = sim.rng.next != start.rng.next;
+                println!(
+                    "optimized={} reciprocal=28 carrier={extra} substeps={substeps}",
+                    profile.optimized
+                );
+                assert_eq!(substeps, !profile.optimized || extra == 3);
+                for (i, &immobile) in fixed.iter().enumerate() {
+                    assert_eq!(
+                        start.particles[i].center == sim.particles[i].center,
+                        immobile || !substeps
+                    );
+                }
             }
         }
     }
