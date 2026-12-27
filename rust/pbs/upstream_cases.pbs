@@ -56,6 +56,14 @@ if [[ $case == lipid* ]]; then
     mkdir -p "$run/upstream"
     git show "$upstream:run_code_tests/lipid_lookup_check.cpp" > "$run/upstream/lipid_lookup_check.cpp"
 fi
+if [[ $case == planar_reference ]]; then
+    mkdir -p "$run/upstream"
+    git archive "$upstream" run_code_tests/table_2d_accuracy_check.cpp \
+        run_code_tests/implicit_lipid_2d_accuracy_check.cpp |tar -xf - -C "$run/upstream"
+    cd "$run/source"
+    python3 -B -u rust/tools/upstream_cases/planar_reference.py
+    exit 0
+fi
 if [[ $case == schema ]]; then
     fix=benchmarks/nerdss_optimized/regression/restart_format/cases.tsv
     mkdir -p "$run/upstream"
