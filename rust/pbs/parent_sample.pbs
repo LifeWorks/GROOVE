@@ -31,7 +31,7 @@ old="$run/archive/$p"
 test ! -e "$old/pip2.mol"
 for file in parms.inp parmsMacroRate.inp p.mol ap2.mol clat.mol; do cmp "$p/$file" "$old/$file"; done
 sha256sum "$p"/{parms.inp,parmsMacroRate.inp,p.mol,pip2.mol} "$p"/*/pip2.mol
-for file in "$p"/*/pip2.mol; do diff -Z "$p/pip2.mol" "$file"; done
+for file in "$p"/*/pip2.mol; do cmp "$p/pip2.mol" "$file"; done
 cargo test --locked --offline --test serial -j4 parent_pip2_uses_the_documented_template | tee "$run/test.log"
 grep -q '1 passed; 0 failed' "$run/test.log"
 cargo build --locked --offline -j4 --bin nerdss-rs --example secondary
@@ -47,7 +47,7 @@ cat "$run/diagnostic"
 "$bin" -f "$p/parms.inp" -s 123 --until 100 --out "$run/full"
 "$bin" -f "$old/parms.inp" --template "pip2=$old/macro/pip2.mol" -s 123 --until 100 --out "$run/mapped"
 diff -qr "$run/full" "$run/mapped"
-"$bin" -f "$p/parms.inp" -s 123 --until 50 --out "$run/start"
+"$bin" -f "$old/parms.inp" --template "pip2=$old/macro/pip2.mol" -s 123 --until 50 --out "$run/start"
 "$bin" -f "$p/parms.inp" -r "$run/start/restart.rsdat" --until 100 --out "$run/resumed"
 cmp "$run/full/restart.rsdat" "$run/resumed/restart.rsdat"
 sha256sum "$run"/{full,mapped,resumed}/restart.rsdat

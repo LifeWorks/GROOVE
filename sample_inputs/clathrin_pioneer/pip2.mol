@@ -2,7 +2,7 @@
 # pip2 molecule information file
 ##
 
-Name    = pip2
+Name    = pip2 
 isImplicitLipid = true
 checkOverlap = false
 

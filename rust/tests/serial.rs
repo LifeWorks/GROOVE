@@ -21,7 +21,11 @@ fn parent_pip2_uses_the_documented_template_and_retains_the_rate_diagnostic() {
         pip2,
         definition("p.mol").replacen("Name = p", "Name = pip2", 1)
     );
-    assert_eq!(pip2, definition("macro/pip2.mol"));
+    // Native restart identity includes the exact bytes of the mapped file.
+    assert_eq!(
+        fs::read(parent.join("pip2.mol")).unwrap(),
+        fs::read(parent.join("macro/pip2.mol")).unwrap()
+    );
     Model::load(parent.join("parms.inp")).unwrap();
     let err = Model::load(parent.join("parmsMacroRate.inp")).unwrap_err();
     assert!(err.contains("reaction line 184: inconsistent release rates"));
