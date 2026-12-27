@@ -1,5 +1,52 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · 当前恢复入口
+
+主线使用 Rust。原重写、P0–P11 和 #101 已验收。先读[合并后的交接](POST_REWRITE_REPORT.md)、[待办清单](REMAINING_WORK.md)和[审计](ISSUE_RESOLUTION_AUDIT.md)。以下命令适用于完整 Git 克隆。历史章节中的待办、维护时间和提交指令只描述当时的状态。
+
+```bash
+git status --short --branch
+git fetch origin main rust-rewrite
+git fetch origin tag legacy-cpp-final
+git rev-parse origin/main origin/rust-rewrite 'legacy-cpp-final^{commit}'
+git log -1 --format='%H %s' origin/rust-rewrite -- rust/POST_REWRITE_REPORT.md
+git merge-base --is-ancestor 3117c93cdd03b7b36909d80e27a0767fce20d07a origin/rust-rewrite
+qstat -u fengs
+```
+
+在 `rust-rewrite` 工作。保留原有独立 PBS 修改、脚本及历史输出，逐文件暂存。默认分支为 `main`。旧源码由 `legacy-cpp-final` 固定在 `0b2fe8e9`，原始对照为 `8159fc90`。最新模拟器分发候选为 `5ee2b402aef00e7e90b4d307259fb24b308985e3`。后续独立 GPU 原型为 `72752b2e`，报告为 `a46b9ad3`。Issue 台账回读提交为 `0f427f9c`，分发验证记录为 `3117c93c`。用上面的 Git 命令取得含本交接文件的准确提交。
+
+[34 个作业](reports/maintenance/jobs.tsv)均已结束，无待收集作业。原始日志在 `target/pbs/<job>.bcm11/job.log`，关键证据保存在对应的报告目录。下列命令复核已有证据，不会启动模拟。
+
+```bash
+python3 -B rust/tools/feature_matrix.py --check
+python3 -B rust/reports/9ace/check.py
+cmp sample_inputs/clathrin_pioneer/{,macro/}pip2.mol
+python3 -B rust/reports/9ach/check.py
+python3 -B rust/reports/9aci/check.py
+python3 -B rust/reports/9acj/check.py
+python3 -B rust/reports/9ack/check.py
+python3 -B -m unittest discover -s rust/tools -p test_issue_resolution.py
+bash rust/pbs/check_output.sh
+python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
+```
+
+如需与线上比对，先查看 API 额度。579 项状态及 570 组已审查标签、评论的上次结果见[核对记录](reports/maintenance/reconciliation.txt)。线上后续变化应先审查再更新。#98 已关闭，#102 已发布 G2 结论且仍开放，无需重复评论。#530 等待模型作者判断，#459 等待旧存档版本资料。
+
+```bash
+gh api rate_limit
+python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite --live
+gh api repos/LifeWorks/GROOVE/releases/499321569 --jq '{draft,tag_name,target_commitish,assets:[.assets[]|{name,digest}]}'
+```
+
+草稿 499321569 为早期 `1aae781f`，尚未公开。新版候选另存于 `target/post-rewrite/5ee2b402aef0/`。仅在有本地包的机器运行下一条命令。缺失时按[恢复步骤](reports/9ack/README.md#verify-or-recover-the-artifacts)从 375914–375916 原包恢复，测试见 375917。发布决定前保留草稿及两套包，不混用清单。
+
+```bash
+python3 -B rust/reports/9ack/check.py --archives target/post-rewrite/5ee2b402aef0
+```
+
+后续只为实际变化提交必要作业，按 [PBS 说明](TESTING.md#queue-selection)从五个队列按实时资源和积压选择，输出保留在 `target/pbs-logs/` 和作业目录。下方均为历史记录。
+
 ## 2026-12-27 UTC · 可选传输评估
 
 运行 `python3 -B rust/reports/9ach/check.py` 核对 [CPU 证据](reports/9ach/README.md)。#577 已关闭。#98 独立工作区位于 `rust/rsmpi`。先核对 375891、375892 两次首次启动和 375894、375895 两次修正作业的 `target/pbs/<job>.bcm11/job.log`。在 `rust/reports/9aci/queue.tsv` 查看版本与实现名称。#578 为 Open MPI 空分配，#579 为 MPICH 在 Kodiak 上的通信配置。确认两种版本均已通过离线构建和通信验证后，再使用相同输入进行单节点与双节点的换进程数续跑及计时。

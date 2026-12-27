@@ -5,6 +5,12 @@ serial example](../README.md#build-and-run). The [legacy C++ guide](../docs/lega
 explains the archived builds and reference revisions. The serial Rust
 workspace builds from a source archive without Git history or a C++ engine.
 
+The [maintenance report](POST_REWRITE_REPORT.md) links the latest
+[package checks](reports/9ack/README.md), [CPU measurements](reports/9ach/README.md)
+and [optional MPI comparison](reports/9aci/README.md).
+The [CUDA probe](cuda/README.md) is a separate experiment. The packaged
+runners use the CPU.
+
 For the original MPI loop's final iteration, pass `--mpi-inclusive` on the initial run and on restart. The default last iteration on every runner is `nItr - 1`. The [MPI entry point guide](mpi/LEGACY_ENTRY.md) explains rank files and the [downstream guide](DOWNSTREAM.md#serial-checkpoint-fragments) covers serial fragment editing.
 
 Start with the [acceptance report](FINAL_ACCEPTANCE_REPORT.md),

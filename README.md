@@ -70,6 +70,11 @@ guides before importing historical files.
 
 ## Evidence and maintenance
 
+- The [post-merge report](rust/POST_REWRITE_REPORT.md) covers the
+  [tested packages](rust/reports/9ack/README.md), updated
+  [CPU performance](rust/reports/9ach/README.md), [MPI comparison](rust/reports/9aci/README.md)
+  and [GPU evaluation](rust/reports/9acj/README.md). The GPU prototype is
+  separate from the packaged runners.
 - The [acceptance report](rust/FINAL_ACCEPTANCE_REPORT.md) records the
   tested revision, speed comparisons, differences and known limitations.
   The [feature audit](rust/FEATURE_PARITY_AUDIT.md) maps these to the code.

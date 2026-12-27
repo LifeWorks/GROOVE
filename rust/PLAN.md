@@ -1,14 +1,25 @@
 # Rust migration plan
 
-## Bounded CPU comparison and optional backends
+## Maintenance decision on 27 December 2026 UTC
 
-The [fixed CPU comparison](reports/9ach/README.md) at `21ac3f8e` is complete.
-The [sample inventory checks](reports/9ach/template.md) preserve the original
-missing-template cases. The next stage is the standalone [rsmpi crate](rsmpi/Cargo.toml)
-for #98. Retain the Open MPI 4 entry points. Use the existing migration,
-conflict, checkpoint and profile workloads for the transport comparison.
-For #102, keep the four workload profiles as G0 and compare the conservative
-batch prototype with serial and Rayon before considering any later work.
+The [post-merge handoff](POST_REWRITE_REPORT.md) supersedes earlier task
+lists below. The original [P0–P11 and #101 scope](FINAL_ACCEPTANCE_REPORT.md)
+is closed. The new work used focused checks. No scheduled revalidation,
+default backend change or further C++ development is pending.
+
+| Work | Result | Follow-up |
+|---|---|---|
+| C++ retirement | [Archived engine and offline Rust build](reports/9ace/README.md). Preserve legacy comparisons and inputs. | Use [the tag or the original commit](../docs/legacy-cpp.md) as required by each report. |
+| Shared samples | [#529 and #576](reports/9acg/README.md) plus [#577](reports/9ach/template.md) closed. | #530 needs model intent. #459 needs historical evidence. |
+| CPU | [Three fixed workloads](reports/9ach/README.md) measured at `21ac3f8e`. | Retain the residual rigid trimer result. Reopen only for a concrete workload. |
+| Optional MPI | [#98](reports/9aci/README.md) completed after the Open MPI 4 and MPICH comparisons. | Keep [rsmpi](rsmpi/README.md) optional. |
+| GPU | [#102 G0–G2](reports/9acj/README.md) completed. Both reacting cases matched CPU outputs. | Defer G3–G9. Setup removed the large case's warm advantage for a standalone run. |
+| Distribution | [Clean installation and three verified archives](reports/9ack/README.md) at `5ee2b402`. | Keep publication pending. The earlier draft targets `1aae781f`. |
+| Issue audit | [GitHub readback](reports/maintenance/reconciliation.txt) verified 579 states and 570 reviews. | 17 open. Follow [the maintenance list](REMAINING_WORK.md). |
+
+Use the [recovery guide](MAINTENANCE_RECOVERY.md) for exact commands. The
+following sections preserve the sequence of earlier plans and their original
+acceptance criteria.
 
 ## Rust distribution after archiving the engine
 

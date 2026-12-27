@@ -1,18 +1,19 @@
 # Rust 维护与后续工作
 
-## 合并后的建议顺序
+## 2026-12-27 UTC · 当前待办
 
-原重写已按[完成条件](DEFINITION_OF_DONE.md)交付。[最新 Issue 台账](ISSUE_RESOLUTION_AUDIT.md)的 18 项开放记录包含 2 项共享数据、4 项验证、1 项缺失对照、9 项范围保留和 2 项后续提案。下面是建议顺序，按实际工作负载选择。项目没有新增交付门槛。
+原重写已按[完成条件](DEFINITION_OF_DONE.md)交付。[合并后的维护报告](POST_REWRITE_REPORT.md)记录归档、修复、性能、可选后端和分发验证。[最新台账](ISSUE_RESOLUTION_AUDIT.md)的 17 项开放记录含 2 项共享数据、4 项验证、1 项缺失对照、9 项范围保留和 1 项增强。没有已知的 Rust 交付阻因。
 
-| 顺序 | 工作 | 何时需要、如何验收 |
+| 优先级 | 事项 | 下一步及验收条件 |
 |---|---|---|
-| 1 | #530 需要模型作者确认 | [#529 与 #576](reports/9acg/README.md) 已修复。保留父目录宏观速率输入原件与第 184 行错误。确认应使用的速率后才可独立验证修正输入的结合、释放与续跑。 |
-| 2 | 首个分发版本 | [0.1.0 分发包](reports/9acf/README.md) 和 [独立安装](reports/9ace/README.md) 已通过。GitHub 草稿的目标为 `1aae781f`，早于模板修复。 |
-| 3 | 关注运行中断 #246、#247、#403 | 下次在正常负载下复现时，保存 PBS 回执、节点、MPI 版本、退出情况和命令耗时。需要定位原因或证明处置有效。#403 的收集脚本已修正，仍缺调度器说明。 |
-| 4 | 按需补充历史资料 #459、#232、#452 | #459 先找对应版本的旧读入器或可信来源。#232 仅在需要该参考轨迹时补对照。#452 仅在重访诊断副本时补全。既有不完整结果保留，避免重复新建大规模测试。 |
-| 5 | 按需求评估性能与扩展 | 有刚体或多位点性能需求时，先复核[已知实测差异](FINAL_ACCEPTANCE_REPORT.md)。若需要跨 MPI 实现部署，评估 [#98](https://github.com/LifeWorks/GROOVE/issues/98)。若有 GPU 需求，可先做 [#102](https://github.com/LifeWorks/GROOVE/issues/102) 的 G0–G2，在同机比较端到端性能后再决定后续阶段。 |
+| 发布决定 | v0.1.0 | 建议采用 [5ee2b402](reports/9ack/README.md)，包含样例修复和 CPU 优化。现有 GitHub 草稿仍为 [1aae781f](reports/9acf/README.md)。公开前先确定版本，核对目标提交、三份附件、校验清单和[发布说明](reports/9ack/release.md)。 |
+| 需要作者判断 | [#530](https://github.com/LifeWorks/GROOVE/issues/530) | `sample_inputs/clathrin_pioneer/parmsMacroRate.inp` 第 184 行按两条规则换算的释放速率为 10.001708261418417 和 11.018049633069186 每秒。保留[诊断](reports/9acg/macro.txt)。确认模型含义后单独验证修正输入的结合、释放及续跑。 |
+| 需要原始资料 | [#459](https://github.com/LifeWorks/GROOVE/issues/459) | [三个存档](reports/9wm/historical.tsv)缺少可唯一识别版本及字段值的资料。找到匹配的历史读入器或可信来源后，核实状态和后续轨迹。 |
+| 复现时处理 | #246、#247、#403 | 只在正常负载下复现或收到调度器记录时调查。保存节点、启动器、退出情况与命令耗时。#403 收集脚本已修正，仍缺调度器说明。 |
+| 按需 | #232、#452 | #232 只在需要该历史参考时补全对照。#452 的 19/32 项诊断结果保留，不作为验收依据。 |
+| 暂缓 | [#102](https://github.com/LifeWorks/GROOVE/issues/102#issuecomment-8116671897) | [G0–G2](reports/9acj/README.md) 已完成。只有实际应用能摊薄启动成本并明确受益时，再讨论 G3–G9。 |
 
-9 项按原定范围保留，未作技术判断。原版引擎已移至 [legacy-cpp-final](../docs/legacy-cpp.md#comparison-jobs-after-the-archive)。PBS 375854 用归档源码和相同输入核对了 5 张表与 10 份随机数状态。独立构建、续跑、并行安装与分发包按[维护计划](PLAN.md)验收。
+[共享模板 #529 和 #576](reports/9acg/README.md)、[映射回归 #577](reports/9ach/template.md) 及 [#98 与 #578–#580](reports/9aci/README.md) 均已完成关闭。9 项按原范围保留，未作技术判断。历史 C++ 原版的 57 项维护关闭不计为修复。以下内容记录原重写的冻结清单。
 
 ## 原重写交付范围
 

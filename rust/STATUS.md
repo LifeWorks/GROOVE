@@ -1,5 +1,13 @@
 # 断点恢复记录
 
+## 2026-12-27 UTC · 合并后维护计划已执行
+
+[当前交接](POST_REWRITE_REPORT.md)和[待办](REMAINING_WORK.md)优先于以下历史记录。[34 个维护作业](reports/maintenance/jobs.tsv)均已结束，6 次非零退出全部保留并有对应的成功复验。[GitHub 核对](reports/maintenance/reconciliation.txt)覆盖 579 条 Issue、570 组已审查标签和评论。505 条完成，57 条按停止维护关闭，17 条仍开放，已知 Rust 交付阻因 0。
+
+- [#98](reports/9aci/README.md) 已关闭。375894、375895、375902、375905 验证 Open MPI 4.1.8 与 MPICH 4.1.1，单、双节点共 159 次启动，支持跨实现 4→2 进程续跑。#578、#579、#580 已关闭，默认 MPI 入口保持原样。
+- [#102](reports/9acj/README.md) 的 G0–G2 由 375898、375906、375912、375913 完成。[结果已回写](https://github.com/LifeWorks/GROOVE/issues/102#issuecomment-8116671897)。10 万粒子预热后 GPU 比 32 线程少用 14.1% 时间，计入初始化后单次没有明确优势。保持原有 CPU 默认，G3–G9 暂缓。
+- [新候选](reports/9ack/README.md) `5ee2b402` 的三份分发包与干净安装由 375914–375917 验证。1,020 项通过，59 项按原配置跳过。分发证据提交 `3117c93c`，GPU 报告提交 `a46b9ad3`。GitHub 草稿 499321569 仍指向早期 `1aae781f`，尚未发布。#530、#459 等待原始信息。
+
 ## 2026-12-27 UTC · CPU 对照与可选 MPI
 
 [#577](reports/9ach/template.md) 由 375884 与 GitHub CI 复核后关闭。CPU 求解器 `21ac3f8e` 的 [375889 三方计时](reports/9ach/README.md)复用了 9abm 全部输入。点粒子耗时减少 20.95%，刚体减少 28.77%。刚体比同机 C++ 多用 10.4% 时间，已知的 #2 轨迹差异保留。两版 Rust 37 个文件一致。375888 通过 1,020 项，59 项按原安排跳过，375890 确认离线并行包。#98 独立工作区的首次启动遇到 #578 和 #579，复核见 [9aci 作业](reports/9aci/queue.tsv)。
