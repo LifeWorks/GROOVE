@@ -130,6 +130,11 @@ if [[ $case == facilitated ]]; then
     cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi
+if [[ $case == add_trace ]]; then
+    [[ ${ADD_SOURCE:?} =~ ^[0-9]+$ && ${ADDED:?} =~ ^[0-9]+$ ]]
+    python3 -B -u rust/tools/upstream_cases/add_trace.py
+    exit 0
+fi
 if [[ $case == add_cross ]]; then
     [[ ${ADD_SOURCE:?} =~ ^[0-9]+$ ]]
     cargo build "${build[@]}" --release --bin nerdss-rs
