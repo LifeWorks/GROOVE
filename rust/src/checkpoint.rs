@@ -939,7 +939,15 @@ impl<'a> Simulation<'a> {
         let plane_layout;
         let version = if plane_displacements {
             let layout = tokens.get::<u8>()?;
-            if !model.explicit_plane() || !matches!(layout, 9 | 16 | 19 | 49 | 50) {
+            // The nested layout still passes all of its own model checks.
+            // Implicit assemblies can also reject a mixed or planar move.
+            let compatible = if model.explicit_plane() {
+                matches!(layout, 9 | 16 | 19 | 49 | 50)
+            } else {
+                model.reservoir().is_some()
+                    && matches!(layout, 10 | 11 | 14 | 15 | 20 | 21 | 23 | 40 | 41 | 42)
+            };
+            if !compatible {
                 return Err("unexpected plane displacement layout".into());
             }
             plane_layout = format!("NERDSS-RS {layout}");

@@ -1148,11 +1148,9 @@ impl Simulation<'_> {
             for &idx in group {
                 let p = &trial.particles[idx];
                 if distance(self.particles[idx].center, p.center) > limit + 1e-12 {
-                    let dimension = if self.model.explicit_plane() {
-                        self.surface_count(key)
-                    } else {
-                        0
-                    };
+                    // Classify both partners before the proposed join. A virtual
+                    // surface bond constrains motion just like an explicit one.
+                    let dimension = self.surface_count(key);
                     self.sites.rejected[3 + dimension] += 1;
                     return Ok(());
                 }

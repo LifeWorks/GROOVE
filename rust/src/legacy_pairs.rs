@@ -1007,7 +1007,7 @@ pub(super) fn counters(
     let is_assembly = matches!(target, Counters::Assembly(..));
     let plane_displacements = match &target {
         Counters::Points(_) => true,
-        Counters::Assembly(_, _, m) => m.explicit_plane(),
+        Counters::Assembly(_, _, m) => m.uses_localization(),
         Counters::Surface => false,
     };
     if let Counters::Assembly(state, loops, model) = target {
