@@ -25,7 +25,7 @@ See [submissions](queue.tsv) and [receipts](receipts.tsv).
 
 ## Serial option consumers
 
-* [Parameters](../../../src/classes/class_Parameters.cpp) reads 20 keys.
+* [Parameters](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/classes/class_Parameters.cpp) reads 20 keys.
   The interval, frame, RNG, bond and association writers, physical step,
   deadline, cluster check and both association limits are runtime settings.
   `fromRestart` in the input is read after the command-line choice of a
@@ -35,7 +35,7 @@ See [submissions](queue.tsv) and [receipts](receipts.tsv).
   type and species totals. Its initial complex count adds supplied copies
   to a nonzero declared total. That offset is reported as a warning in
   Rust and is excluded from the actual inventory.
-* [Boundary parsing](../../../src/parser/parse_input.cpp) recognizes 11
+* [Boundary parsing](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/parser/parse_input.cpp) recognizes 11
   keys. Box sizes, sphere and compartment flags or radii, compartment
   diffusion and density, and the template-confirmed implicit reservoir
   have active consumers. The three wall names describe reflecting walls.

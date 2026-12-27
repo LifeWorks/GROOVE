@@ -20,12 +20,12 @@ with no C–B reverse activity reproduces the stock reader on every affected
 frame, 396 per reverse index. A different generator can change positions before
 it changes any count. The active results above retain those differences.
 
-In [find_which_reaction.cpp](../../../src/reactions/find_which_reaction.cpp#L52)
+In [find_which_reaction.cpp](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/find_which_reaction.cpp#L52)
 the reverse gate drops index zero ([#130](https://github.com/LifeWorks/GROOVE/issues/130)).
 At index one the single-rate branch sets the forward relative reaction number
 and the reverse flag, leaving the rate unset
 ([#451](https://github.com/LifeWorks/GROOVE/issues/451)).
-[The caller](../../../src/reactions/check_bimolecular_reactions.cpp#L107)
+[The caller](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/check_bimolecular_reactions.cpp#L107)
 requires both values. This explains the same omission in both groups.
 [9vx](../9vx/README.md) separates the gates and the modified selector's
 label defect. [9wy](../9wy/README.md) checks the other direction.

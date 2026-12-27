@@ -1,6 +1,6 @@
 # Original MPI options and the inclusive end of a run
 
-The original [MPI main](../../../EXEs/nerdss_mpi.cpp) executes through `simItr <= nItr`. The [serial main](../../../EXEs/nerdss.cpp) stops at `simItr < nItr`. The new [model option](../../src/input.rs) changes only the horizon, including earlier edit stages. [The CLI](../../src/cli.rs) enables it with `--mpi-inclusive`. The value of `nItr`, periods derived from it, the default serial prefix and the checkpoint identity are unchanged. This does not enable the duplicate trials of [#389](../9ox/README.md).
+The original [MPI main](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/EXEs/nerdss_mpi.cpp) executes through `simItr <= nItr`. The [serial main](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/EXEs/nerdss.cpp) stops at `simItr < nItr`. The new [model option](../../src/input.rs) changes only the horizon, including earlier edit stages. [The CLI](../../src/cli.rs) enables it with `--mpi-inclusive`. The value of `nItr`, periods derived from it, the default serial prefix and the checkpoint identity are unchanged. This does not enable the duplicate trials of [#389](../9ox/README.md).
 
 ## What ran
 

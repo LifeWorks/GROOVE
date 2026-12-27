@@ -1,5 +1,28 @@
 # Rust migration plan
 
+## Rust distribution after archiving the engine
+
+1. Decouple old comparisons and move the C++ simulator, Make, CMake and
+   development image definition to [legacy-cpp-final](../docs/legacy-cpp.md).
+   Preserve all reports, inputs and small comparison peers. PBS 375854
+   matched all five tables and ten generator checkpoints from the two builds.
+2. Export a clean tree, check serial installation, downstream tools,
+   checkpoint compatibility and parallel packages. Verify the source and
+   binary archives for version 0.1.0 before distribution. Keep binary
+   requirements explicit. Only fast-forward main after the checks pass.
+3. Review the three shared inputs against their recorded provenance. Keep
+   model choices with the author. Profile the two slower CPU workloads
+   from [the original comparison](reports/9abm/README.md) and check
+   behavior before accepting changes. Reuse free motion as a control.
+4. Track the portable MPI proposal [#98](https://github.com/LifeWorks/GROOVE/issues/98)
+   separately from the existing system transport. Limit the initial
+   [GPU assessment](https://github.com/LifeWorks/GROOVE/issues/102) to
+   G0–G2 and publish its stop or proceed decision.
+
+Keep the original acceptance fixed. Validate affected functionality on
+PBS and monitor new incidents when they occur. The sections below
+document the earlier decisions at their original revisions.
+
 ## After the merge on 27 December 2026 UTC
 
 Rust is maintained on `main`. Commit [0b2fe8e9](https://github.com/LifeWorks/GROOVE/commit/0b2fe8e9f0bf6c094efadc820ae33c0540df8092)

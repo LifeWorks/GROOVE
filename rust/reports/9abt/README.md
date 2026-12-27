@@ -14,7 +14,7 @@ For [#4](https://github.com/LifeWorks/GROOVE/issues/4), `a4b71da0` restores the 
 
 The non-cubic control takes the existing 311750 deletion and replacement input and changes only the box from 1000³ to 1000 × 900 × 1100 nm. Seeds 17 and 123 each resume at step 3. All eight suffixes at steps 4–7 match the continuous run. [Live A centers](reuse.tsv) occupy both sides of the box and no sampled center is on x = 0. These runs also exercise ordinary reloads without a virtual carrier. Compare the independent [growth and reuse splits](../567d38852001/turnover.tsv).
 
-The C++ MPI entry retains its [separate rank-local intervals](../../../src/mpi/prepare.cpp). The serial change does not override them. Distributed Rust placement is checked independently in [317347](../9dw/README.md) and 374260 in [the frozen ledger](../9va/receipts.tsv). The latter ran 270 birth and restart segments. The old C++ ownership discrepancy remains open as [#14](https://github.com/LifeWorks/GROOVE/issues/14).
+The C++ MPI entry retains its [separate rank-local intervals](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/mpi/prepare.cpp). The serial change does not override them. Distributed Rust placement is checked independently in [317347](../9dw/README.md) and 374260 in [the frozen ledger](../9va/receipts.tsv). The latter ran 270 birth and restart segments. The old C++ ownership discrepancy remains open as [#14](https://github.com/LifeWorks/GROOVE/issues/14).
 
 ## Reproduction
 

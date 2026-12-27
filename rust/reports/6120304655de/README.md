@@ -37,7 +37,7 @@ In `dual5`, step 2, the pair `1:2-2:1` occurs at C++ index 5 and Rust
 index 3. Both redraws advance from 111 to 143. C++ includes entries
 for virtual slot 0. The lists also differ in reverse visits when one
 side is fixed. The reference checks an uninitialized local `i2` in
-[class_Cluster.cpp](../../../src/classes/class_Cluster.cpp).
+[class_Cluster.cpp](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/classes/class_Cluster.cpp).
 The 32 directed entries in the original prefix case trigger ten
 substeps on this build. Counting the 16 distinct contacts would
 trigger one. These comparisons apply to this reference build and

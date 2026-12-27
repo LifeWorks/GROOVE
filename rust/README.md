@@ -2,8 +2,8 @@
 
 Rust is the maintained implementation on `main`. Start with the [short
 serial example](../README.md#build-and-run). The [legacy C++ guide](../docs/legacy-cpp.md)
-explains the archived builds and reference revisions. Existing C++
-executables retain their names. Use `nerdss-rs` to select Rust.
+explains the archived builds and reference revisions. The serial Rust
+workspace builds from a source archive without Git history or a C++ engine.
 
 For the original MPI loop's final iteration, pass `--mpi-inclusive` on the initial run and on restart. The default last iteration on every runner is `nItr - 1`. The [MPI entry point guide](mpi/LEGACY_ENTRY.md) explains rank files and the [downstream guide](DOWNSTREAM.md#serial-checkpoint-fragments) covers serial fragment editing.
 

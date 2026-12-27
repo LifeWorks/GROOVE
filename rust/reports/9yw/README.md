@@ -6,4 +6,4 @@
 - A free A target with a disabled A sink binds the initial A and R on step 1. The original supplies one A on step 2. Unlike #483, the original maintains the free list here.
 - Without a pair, a near-certain A sink is followed by a target source and a target R sink precedes ordinary R creation. Both original target inputs execute without a compartment. The Rust parser currently rejects the sentinel in both (#482).
 
-These paths use the original [source](../../../src/reactions/check_for_zeroth_order_creation.cpp) and [sink](../../../src/reactions/check_for_unimolecular_reactions_population.cpp) before a contact trial. Each performs its ordinary draw before overriding the number of target events.
+These paths use the original [source](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/check_for_zeroth_order_creation.cpp) and [sink](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/check_for_unimolecular_reactions_population.cpp) before a contact trial. Each performs its ordinary draw before overriding the number of target events.

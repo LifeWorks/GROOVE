@@ -11,5 +11,5 @@ the 7 nm minimum. Seed 832 at 1 nm shows the same rejection at
 Both contacts are cd2–cd2. C++ tries 4→3 on the second visit, and
 the new reflection moves both partners further inward. Rust tries
 3→4 twice and then binds particle 5. See
-[perform_bimolecular_reactions.cpp](../../../src/reactions/perform_bimolecular_reactions.cpp)
+[perform_bimolecular_reactions.cpp](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/perform_bimolecular_reactions.cpp)
 and [the retry protocol](../9kn/protocol.md).

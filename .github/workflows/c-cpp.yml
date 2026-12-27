@@ -1,29 +1,20 @@
-name: C/C++ CI
-
+name: Archived C++ build (manual)
 on:
-  push:
-    branches: [ "main" ]
-  pull_request:
-    branches: [ "main" ]
-
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    
     steps:
-    - uses: actions/checkout@v3
-    
-    - name: Install dependencies (GSL and MPI)
-      run: sudo apt-get update && sudo apt-get install -y openmpi-bin libopenmpi-dev libgsl-dev
-
-    - name: Clean before serial build
-      run: make clean
-    
-    - name: make serial
-      run: make serial
-    
-    - name: Clean before MPI build
-      run: make clean
-    
-    - name: make mpi
-      run: make mpi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 0b2fe8e9f0bf6c094efadc820ae33c0540df8092 # legacy-cpp-final
+      - name: Install GSL and MPI
+        run: sudo apt-get update && sudo apt-get install -y openmpi-bin libopenmpi-dev libgsl-dev
+      - name: Build archived serial and MPI executables
+        run: |
+          make clean
+          make serial
+          make clean
+          make mpi

@@ -1,6 +1,6 @@
 # Serial fragment edits and two independent readers
 
-The original helper workflow depends on a literal twelve-decimal mass, six-line complexes and fixed header and tail lengths. The current [writer](../../../src/io/write_restart.cpp) has variable site and partner rows, six encounter lists, nine lines per complex and two counter sections. See [9abf](../9abf/README.md) for the historical fragments. The current [reader](../../src/bin/nerdss-data/restart.rs) edits section records, retaining precision, template order, monomer order, reciprocal indices, encounter records, reverse pools and the absolute clock. [User commands and limits](../../DOWNSTREAM.md#serial-checkpoint-fragments).
+The original helper workflow depends on a literal twelve-decimal mass, six-line complexes and fixed header and tail lengths. The current [writer](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/io/write_restart.cpp) has variable site and partner rows, six encounter lists, nine lines per complex and two counter sections. See [9abf](../9abf/README.md) for the historical fragments. The current [reader](../../src/bin/nerdss-data/restart.rs) edits section records, retaining precision, template order, monomer order, reciprocal indices, encounter records, reverse pools and the absolute clock. [User commands and limits](../../DOWNSTREAM.md#serial-checkpoint-fragments).
 
 | PBS | Revision and driver | Result |
 |---|---|---|

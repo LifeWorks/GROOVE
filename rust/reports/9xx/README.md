@@ -16,7 +16,7 @@ in [367735](../9xv/367735.log.txt) under #477.
   existing types, an extra template and separate reservoir pairs.
   The immediate cut preserves pre-existing bonds, side assignments and
   serial channels. A new pair becomes active on the next step.
-  [The C++ add reader](../../../src/parser/parse_input_for_add_file.cpp)
+  [The C++ add reader](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/parser/parse_input_for_add_file.cpp)
   passes a local transmission list to the parser. This result describes
   the Rust continuation and makes no claim that C++ retains that local list.
   Stateful sites and changing populations are assessed separately in W05.

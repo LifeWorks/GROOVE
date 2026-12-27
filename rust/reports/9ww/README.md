@@ -19,7 +19,7 @@ two-dimensional mean squared displacement of 3.112 nm² after 1 µs.
 Dividing by 3.112 gives expectation one. The normalized sum of two
 independent squared standard normals divided by two has variance one.
 
-- The original [translation rule](../../../src/trajectory_functions/create_complex_propagation_vectors.cpp)
+- The original [translation rule](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/trajectory_functions/create_complex_propagation_vectors.cpp)
   and [serial Rust propagation](../../src/rigid.rs) use a draw for
   each nonzero diffusivity. [Rng::scale_normals](../../src/math.rs)
   multiplies each such normal by the square root of 2 D dt. No z draw

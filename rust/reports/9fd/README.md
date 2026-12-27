@@ -56,8 +56,8 @@ thresholds. All flat measurements match byte for byte across attempts.
   identical to 317883, before stopping at seed 20067. On step eight the
   distance was 2.4736465969348123 nm, weight 4.498082280643518 and
   threshold 1.1859062237867308. The reference stores the product in
-  [the 3D encounter routine](../../../src/reactions/determine_3D_bimolecular_reaction_probability.cpp)
-  and [compares a draw](../../../src/reactions/determine_if_reaction_occurs.cpp)
+  [the 3D encounter routine](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/determine_3D_bimolecular_reaction_probability.cpp)
+  and [compares a draw](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/determine_if_reaction_occurs.cpp)
   directly with that product. [#207](https://github.com/LifeWorks/GROOVE/issues/207)
   at 08c7187 selects the live contact with certainty if visited.
   No saturated encounter is retained for reweighting. Standalone

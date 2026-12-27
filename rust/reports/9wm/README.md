@@ -22,7 +22,7 @@ For [#459](https://github.com/LifeWorks/GROOVE/issues/459), each of the
 [three older archives](historical.tsv) in the fourth sample stage has five
 geometry fields, seven template flags and no association, generator or
 bond-output schedules. Both `8159fc9` and the current
-[reader](../../../src/io/read_restart.cpp) require seven fields, eleven flags
+[reader](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/io/read_restart.cpp) require seven fields, eleven flags
 and those three schedules. The isolated control removes fields from a
 copy of a supported archive and checks for the diagnostic before output.
 These are not successful executions of the historical sample. Preserve

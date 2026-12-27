@@ -5,8 +5,8 @@ with [ce718109](queue.tsv). All [three selections](selection.tsv)
 agree with stock on label order, 33 count rows and 33 XYZ frames,
 30 generator states and all nine continuation checks. Each case
 includes a native split, original import and C++ return from a Rust
-export. A [distinct ancillary list](../../../src/classes/class_bngl_parser_functions.cpp#L734)
-adds a rate to one product. [The serial forward selector](../../../src/reactions/find_which_reaction.cpp#L103)
+export. A [distinct ancillary list](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/classes/class_bngl_parser_functions.cpp#L734)
+adds a rate to one product. [The serial forward selector](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/find_which_reaction.cpp#L103)
 uses the most required ancillary sites and takes the first tie. A
 symmetric product tries reversed participants only after no direct match.
 [The live and pre-join selectors](../../src/site_rules.rs) now share that

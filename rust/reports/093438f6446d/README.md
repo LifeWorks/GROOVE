@@ -55,7 +55,7 @@ of bodies 8 and 14 lie in cells 164 and 365, with zero-based z indices
 1 and 3. They occupy C++ slots 9 and 15 because slot zero is the
 implicit carrier. Their d sites are only 3.931453 nm apart.
 
-The [serial loop](../../../EXEs/nerdss.cpp) visits only the same
+The [serial loop](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/EXEs/nerdss.cpp) visits only the same
 and adjacent cells. Neither d site has a contact with the other
 in the [recorded sweep input](probe.tsv). The original step 10
 leaves those sites 0.857508 nm apart inside a 1 nm exclusion.

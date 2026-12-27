@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-27 UTC · 发布准备和源码归档
+
+原版已在 `legacy-cpp-final` 保留，活动树以 Rust 为主。PBS 375853 因两端输入设置不一致缺少输出。[#575](https://github.com/LifeWorks/GROOVE/issues/575) 修正后，375854 完成 10 步对照，5 张表和 10 份随机数状态一致。功能矩阵生成器 [#574](https://github.com/LifeWorks/GROOVE/issues/574) 已逐字核对。后续按 [PLAN](PLAN.md) 做独立安装、续跑和并行分发测试。以下为先前记录。
+
 ## 2026-12-27 UTC · 合并后转入 Rust 维护
 
 `main` 已快进到 `0b2fe8e9`，该版本的 [Rust 工作流](https://github.com/LifeWorks/GROOVE/actions/runs/52056566123) 和 [C++ 工作流](https://github.com/LifeWorks/GROOVE/actions/runs/52056566178) 均通过。此版本也是 [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tree/legacy-cpp-final)。[维护说明](../docs/legacy-cpp.md)区分历史基准和最后保留的原版源码。原程序和测试证据保留，后续开发使用 Rust。

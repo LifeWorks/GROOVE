@@ -2,9 +2,9 @@
 
 [PBS 367520](367520.log.txt) at [48b2f2cd](queue.tsv) passed all
 33 [rigid rate tests](../../tests/rigid_rates.rs), including the two
-failures from [9xn](../9xn/README.md). The [original parameter reader](../../../src/parser/parse_input.cpp)
+failures from [9xn](../9xn/README.md). The [original parameter reader](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/parser/parse_input.cpp)
 handles the reactions independently of the newly declared templates.
-[Initial placement](../../../src/system_setup/generate_coordinates_for_restart.cpp)
+[Initial placement](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/system_setup/generate_coordinates_for_restart.cpp)
 iterates all new templates. [extend_bodies](../../src/input.rs) now
 counts only newly declared binding products in the first pass, then
 validates the complete model including every new template.

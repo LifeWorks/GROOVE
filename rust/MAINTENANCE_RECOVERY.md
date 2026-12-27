@@ -1,5 +1,22 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-27 UTC · Rust 独立分发
+
+在 `rust-rewrite` 继续。按 [PLAN](PLAN.md) 顶部顺序执行，原始引擎从 [固定归档](../docs/legacy-cpp.md) 获取。先检查 `git status --short --branch`、`git log -5 --oneline` 和 `qstat -u fengs`。工作区已有其他 PBS 设置、脚本与输出，按文件和改动块暂存，保留这些独立修改。运行 `python3 -B rust/tools/feature_matrix.py --check`。在 `target/pbs/<job>.bcm11/job.log` 查看进度，375853 失败记录由 375854 复验。依据五个队列实时资源选择 `QUEUE`，只补交缺少的作业。先查队列和已有回执。
+
+```bash
+git branch --show-current
+git rev-parse 'legacy-cpp-final^{commit}'
+qstat -Q maggard craven capybara kevlishvili zeke
+mkdir -p target/pbs-logs
+rev=$(git rev-parse HEAD)
+qsub -o target/pbs-logs/ -q "${QUEUE:?}" -v REVISION="$rev" rust/pbs/release_check.pbs
+qsub -o target/pbs-logs/ -q "${QUEUE:?}" -v REVISION="$rev",INCLUDE_MPI=1 rust/pbs/package.pbs
+qsub -o target/pbs-logs/ -q "${QUEUE:?}" -v REVISION="$rev" rust/pbs/thread_package.pbs
+```
+
+以下保留维护前后的历史状态。
+
 ## 2026-12-27 UTC · 合并后的维护入口
 
 当前维护版本是 `main` 上的 Rust。原重写已验收，`0b2fe8e9` 合并完成，标签 `legacy-cpp-final` 指向同一提交。它保留了部分修正后的 C++，原始参照仍为 `8159fc90`，求解器验收版本为 `7a1c86ea`。历史运行必须按对应报告选取版本。[维护说明](../docs/legacy-cpp.md)列出恢复办法及原版依赖。

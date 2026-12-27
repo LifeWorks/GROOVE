@@ -33,12 +33,12 @@ runs and two expected diagnostics. Keep the following distinctions.
   the cd1–cd2 channel at lines 100 and 184 uses 0.167 and 18.18 with
   a common macroscopic off rate of 10. [The clat template](../../../sample_inputs/clathrin_pioneer/clat.mol)
   gives a summed diffusion of 26. With declared radius 5 on the first
-  row and [parser default](../../../include/classes/class_Rxns.hpp) 1
-  on the second, [the 3D conversion](../../../src/parser/parse_reaction.cpp)
+  row and [parser default](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/include/classes/class_Rxns.hpp) 1
+  on the second, [the 3D conversion](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/parser/parse_reaction.cpp)
   gives `10 * 0.602214706 / k / (0.602214076 / k - 1 / (4 * pi * r * 26))`.
   These are 10.001708261418417 and 11.018049633069186 per second.
   The difference relative to the first is 10.16168%. The
-  [stock population loop](../../../src/reactions/check_for_unimolecular_reactions_population.cpp)
+  [stock population loop](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/check_for_unimolecular_reactions_population.cpp)
   exits once the product is present and the difference exceeds 1%.
   [Product::merge](../../src/site_rules.rs) checks the same criterion
   on load (#530). An unoccupied product in a shortened run would not

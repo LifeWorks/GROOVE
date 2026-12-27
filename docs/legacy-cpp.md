@@ -2,7 +2,7 @@
 
 GROOVE maintains the [Rust implementation on main](../README.md).
 Routine C++ fixes and new C++ features ended on 27 December 2026 UTC.
-Existing C++ commands are still available to reproduce previous results.
+The original command names and build files are available in the tagged checkout.
 The tag records a repository snapshot and makes no release or correctness claim.
 
 ## Which revision to use
@@ -68,24 +68,38 @@ requires an authoritative interpretation of three older archives.
 author to resolve conflicting release rates in the other case. Preserve
 the originals and check any corrected inputs independently.
 
-## Before removing C++ from the active tree
+## Comparison jobs after the archive
 
-The [offline serial build](../rust/pbs/serial_offline.pbs) used a Rust-only
-source subset in PBS 373645. The [Rust MPI adapter](../rust/mpi/build.rs)
-uses system Open MPI 4. The old C++ solver is not required to run either.
-Removing files today would still disrupt other workflows.
+Rust simulations, tests and installations use the current source tree.
+For a historical comparison, use a full Git clone on the shared filesystem.
+Fetch the tag and history on the submission host before submitting a job.
+For a shallow checkout, first run `git fetch --unshallow origin`. Check the
+two reference objects from the repository root.
 
-1. Decide where the original Make and CMake targets and
-   [C++ build checks](../.github/workflows/c-cpp.yml) will run. Point
-   legacy builds to an explicit revision before retiring those paths.
-2. Separate comparisons that already extract [the original revision](../rust/pbs/reference.pbs)
-   from jobs that copy [current C++ sources](../rust/pbs/fiber_many.pbs).
-   Preserve each reference revision and any diagnostic patches. Ensure
-   compute jobs can access those sources in an offline checkout.
-3. Retain the small [MPI comparison programs](../rust/pbs/legacy_domains.pbs)
-   and their headers separately from the retired simulator. Check links
-   to original sources in documentation and historical reports.
-4. Verify a fresh Rust-only checkout with the serial and optional parallel
-   runners, native restarts, legacy import fixtures and downstream tools.
-   Reproduce a pinned C++ comparison independently before removing the
-   active copy. Keep archived reference outputs and the tag available.
+```bash
+git fetch origin tag legacy-cpp-final
+git cat-file -e 8159fc90acb159941f596a2b47c04492925f24e6:EXEs/nerdss.cpp
+git cat-file -e 0b2fe8e9f0bf6c094efadc820ae33c0540df8092:EXEs/nerdss.cpp
+mkdir -p target/pbs-logs
+```
+
+Select a [PBS queue](../rust/TESTING.md#queue-selection) with free resources.
+Set `QUEUE` to its name and submit the [short comparison](../rust/pbs/legacy_smoke.pbs).
+
+```bash
+qsub -o target/pbs-logs/ -q "${QUEUE:?set QUEUE}" -v REVISION="$(git rev-parse HEAD)" rust/pbs/legacy_smoke.pbs
+```
+
+[Source selection](../rust/pbs/legacy_source.sh) preserves commits that
+contain the engine. For newer revisions it extracts the final combined
+sources at `0b2fe8e9` into the job directory. Scripts explicitly using the
+stock reference continue to use `8159fc90`. Compute nodes need no network
+access. A downloaded Rust source archive cannot run these historical
+comparisons on its own. Older diagnostic jobs may also need the inputs and
+build products named in their original reports.
+
+The remaining C++ files under `rust/pbs` and `rust/tests` are comparison
+programs or test fixtures. The [manual GitHub workflow](../.github/workflows/c-cpp.yml)
+checks out the fixed archive to build both historical executables. The old
+Make, CMake and development container files live in that archive. Generated
+C++ documentation and the original sample data are retained for reference.

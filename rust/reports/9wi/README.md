@@ -6,9 +6,9 @@ See [queue and options](queue.tsv) and [receipt](receipts.tsv).
 
 [#458](https://github.com/LifeWorks/GROOVE/issues/458) affects a file
 whose elapsed time is inconsistent with extending the current timestep
-back to iteration zero. [read_restart](../../../src/io/read_restart.cpp)
+back to iteration zero. [read_restart](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/io/read_restart.cpp)
 restores the step and elapsed seconds independently. The original
-[writer](../../../src/io/write_restart.cpp) adds the time spent after this
+[writer](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/io/write_restart.cpp) adds the time spent after this
 cut to the loaded time. On the earlier Rust implementation the absolute
 iteration was multiplied by the current step duration.
 

@@ -28,7 +28,7 @@ same cut reproduces C++ in all five fields, at most 2.23e−16 nm. The
   listing, index and rate. Opening index zero alone changes none of 32.
   Selecting the single rate changes eight of 32. With the product listed,
   index one and equal rates, the four physical paths agree with active Rust.
-  Two free-first labels still differ. [The reverse observable lookup](../../../src/reactions/perform_bimolecular_state_change_box.cpp#L406)
+  Two free-first labels still differ. [The reverse observable lookup](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/reactions/perform_bimolecular_state_change_box.cpp#L406)
   uses the forward relative index in the reverse list. Keep
   [#453](https://github.com/LifeWorks/GROOVE/issues/453) open and retain
   [#452](https://github.com/LifeWorks/GROOVE/issues/452)'s incomplete 19/32

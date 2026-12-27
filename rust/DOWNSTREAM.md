@@ -23,7 +23,7 @@ need separate validation.
 
 ## Serial checkpoint fragments
 
-[The original writer](../src/io/write_restart.cpp) places the particle and complex sections between the reaction definitions and the observables. The two counts after each heading are followed by records and finally a vacant-slot list. Current complexes have nine lines each. Site and encounter records vary in length. The mass, number of header rows and number of observable rows cannot locate the section boundaries.
+[The original writer](https://github.com/LifeWorks/GROOVE/blob/0b2fe8e9f0bf6c094efadc820ae33c0540df8092/src/io/write_restart.cpp) places the particle and complex sections between the reaction definitions and the observables. The two counts after each heading are followed by records and finally a vacant-slot list. Current complexes have nine lines each. Site and encounter records vary in length. The mass, number of header rows and number of observable rows cannot locate the section boundaries.
 
 Use the [Rust command](src/bin/nerdss-data/restart.rs) with a serial text file. With no selection it writes `crds.inp` including the particle trailer, `complex1.inp` including the complex trailer and `complex.inp` without that trailer. Standard output gives the number of complex lines in the last file. For a supported edit it also writes both original-to-new ordinal maps, the replacement sections and a complete `new_restart.inp`. An existing output file stops the command. Keep the source and companion random stream together.
 

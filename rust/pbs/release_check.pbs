@@ -1,0 +1,63 @@
+#!/bin/bash
+#PBS -N gr-release
+#PBS -l select=1:ncpus=8:mem=12gb
+#PBS -l walltime=00:45:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Reproduce the serial checks and installation in an exported checkout.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,home}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; if ((status == 0)); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
+trap 'exit 143' TERM
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
+export CARGO_HOME="$run/home" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$run/target"
+export CARGO_BUILD_JOBS=8 RUSTDOCFLAGS="-D warnings"
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+rustc -V
+cargo -V
+repo=$(git rev-parse --absolute-git-dir)
+git archive "$rev" | tar -xf - -C "$run/source"
+cd "$run/source"
+for path in src EXEs include mpi_proto Makefile Makefile_old CMakeLists.txt .git target; do
+    test ! -e "$path"
+done
+# Historical checks need the local Git object store only. The build below
+# and its tests run with neither Git metadata nor a Cargo registry.
+GIT_DIR="$repo" GIT_WORK_TREE="$PWD" python3 -B rust/tools/feature_matrix.py --check
+export PBS_O_WORKDIR="$PWD"
+source rust/pbs/legacy_source.sh
+GIT_DIR="$repo" GIT_WORK_TREE="$PWD" groove_extract_cpp "$run/old" "$rev" EXEs/nerdss.cpp
+git --git-dir="$repo" show 0b2fe8e9f0bf6c094efadc820ae33c0540df8092:EXEs/nerdss.cpp | cmp - "$run/old/EXEs/nerdss.cpp"
+unset PBS_O_WORKDIR
+test -z "$(ls -A "$CARGO_HOME")"
+bash rust/pbs/check_output.sh
+sha256sum Cargo.lock >"$run/lock.sha256"
+cargo fmt --all --check
+cargo clippy --locked --offline --all-targets -- -D warnings
+cargo test --locked --offline >"$run/tests.log" 2>&1
+grep '^test result:' "$run/tests.log"
+cargo doc --locked --offline --no-deps
+cargo install --path rust --root "$run/install" --bins --offline --locked
+sha256sum --check "$run/lock.sha256"
+bin="$run/install/bin"
+sha256sum "$bin"/nerdss-{rs,data}
+model=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
+"$bin/nerdss-rs" -f "$model" --check
+"$bin/nerdss-rs" -f "$model" -s 123 --until 39 --out "$run/continuous"
+"$bin/nerdss-rs" -f "$model" -s 123 --until 17 --out "$run/first"
+"$bin/nerdss-rs" -f "$model" -r "$run/first/restart.rsdat" --until 39 --out "$run/second"
+cmp "$run/continuous/restart.rsdat" "$run/second/restart.rsdat"
+"$bin/nerdss-data" counts "$run/second/copy_numbers_time.dat"
+"$bin/nerdss-data" join counts "$run"/{first,second}/copy_numbers_time.dat >"$run/counts.csv"
+test -s "$run/counts.csv"
+sha256sum "$run"/{continuous,second}/restart.rsdat
+echo 'Clean checkout, installed simulation, split restart and analysis passed'
+trap - EXIT
+echo exit=0

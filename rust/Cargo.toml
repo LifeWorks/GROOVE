@@ -5,7 +5,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "GPL-3.0-only"
-description = "Experimental native serial NERDSS engine"
+description = "Native NERDSS simulation engine and analysis tools"
 
 [lints.rust]
 unsafe_code = "forbid"

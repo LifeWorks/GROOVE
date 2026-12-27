@@ -8,9 +8,10 @@ GROOVE runs structure-resolved reaction–diffusion simulations using NERDSS
 models. NERDSS originated in the Johnson Lab at Johns Hopkins University.
 
 **Rust is the maintained implementation on `main`.** Use `nerdss-rs` for
-serial simulations and `nerdss-data` for analysis. The original C++ programs
-are retained for reproducibility. Their [maintenance status and build
-instructions](docs/legacy-cpp.md) include known limitations.
+serial simulations and `nerdss-data` for analysis. The original C++ engine and its build
+files are archived at [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tree/legacy-cpp-final).
+The [reproduction guide](docs/legacy-cpp.md) explains how to recover the
+exact source used for historical comparisons.
 
 ## Build and run
 

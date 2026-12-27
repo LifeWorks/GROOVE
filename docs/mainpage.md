@@ -1,6 +1,10 @@
 \mainpage
 \tableofcontents
 
+**Historical C++ guide.** These build commands apply to the
+[archived tree](https://github.com/LifeWorks/GROOVE/tree/legacy-cpp-final).
+For the maintained Rust implementation see the [current guide](../README.md).
+
 See \ref changelog for a list of changes.
 
 ---

@@ -12,7 +12,7 @@
 | 4 | 按需补充历史资料 #459、#232、#452 | #459 先找对应版本的旧读入器或可信来源。#232 仅在需要该参考轨迹时补对照。#452 仅在重访诊断副本时补全。既有不完整结果保留，避免重复新建大规模测试。 |
 | 5 | 按需求评估性能与扩展 | 有刚体或多位点性能需求时，先复核[已知实测差异](FINAL_ACCEPTANCE_REPORT.md)。若需要跨 MPI 实现部署，评估 [#98](https://github.com/LifeWorks/GROOVE/issues/98)。若有 GPU 需求，可先做 [#102](https://github.com/LifeWorks/GROOVE/issues/102) 的 G0–G2，在同机比较端到端性能后再决定后续阶段。 |
 
-9 项按原定范围保留，未作技术判断。若未来决定从当前树移出 C++，先按[依赖清单](../docs/legacy-cpp.md#before-removing-c-from-the-active-tree)分离原版构建、PBS 对照、MPI 测试用程序和历史引用，再在全新目录完成独立验证。
+9 项按原定范围保留，未作技术判断。原版引擎已移至 [legacy-cpp-final](../docs/legacy-cpp.md#comparison-jobs-after-the-archive)。PBS 375854 用归档源码和相同输入核对了 5 张表与 10 份随机数状态。独立构建、续跑、并行安装与分发包按[维护计划](PLAN.md)验收。
 
 ## 原重写交付范围
 
