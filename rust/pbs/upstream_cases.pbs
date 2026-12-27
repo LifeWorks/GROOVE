@@ -1,0 +1,52 @@
+#!/bin/bash
+#PBS -N gr-up-cases
+#PBS -l select=1:ncpus=8:mpiprocs=2:mem=16gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Exercise a bounded compatibility change with immutable reference binaries.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,cases}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+case=${CASE:?}
+upstream=64827a11f86a2fa13a4e40499dbbb7d33f4d6f41
+[[ $rev =~ ^[a-f0-9]{40}$ && $case =~ ^[a-z0-9_]+$ ]]
+git show "$rev:rust/pbs/upstream_cases.pbs" >"$run/driver.pbs"
+cmp "$run/driver.pbs" rust/pbs/upstream_cases.pbs
+hostname
+echo "GROOVE $rev NERDSS $upstream case $case"
+for id in "${SERIAL:?}" "${MPI:?}" "${LEGACY:?}"; do
+    [[ $id =~ ^[0-9]+$ ]]
+    ref="$PWD/target/pbs/$id.bcm11"
+    [[ $(cat "$ref/upstream.txt") == "$upstream" ]]
+    (cd "$ref/peer" && sha256sum --strict --quiet --check ../binaries.sha256)
+    echo "Reference $id"
+    cat "$ref/binaries.sha256"
+done
+export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true LC_ALL=C
+export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
+export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH" LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_BUILD_JOBS=8 RUST_TEST_THREADS=4 CARGO_PROFILE_DEV_DEBUG=0
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples,mpi,tools/upstream_cases} \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |tar -xf - -C "$run/source"
+cd "$run/source"
+cargo fmt --all --check
+build=(--locked --offline)
+cargo build "${build[@]}" --bins
+cargo build "${build[@]}" --manifest-path rust/mpi/Cargo.toml --bin nerdss-rs-mpi
+case "$case" in
+    inputs)
+        cargo test "${build[@]}" --lib coordinates:: input::steps::
+        cargo test "${build[@]}" --test serial coordinate_input mol_directories parent_pip2
+        ;;
+    *) exit 2 ;;
+esac
+python3 -B -u "rust/tools/upstream_cases/$case.py"
+cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
