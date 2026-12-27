@@ -56,16 +56,28 @@ if [[ $case == lipid* ]]; then
     mkdir -p "$run/upstream"
     git show "$upstream:run_code_tests/lipid_lookup_check.cpp" > "$run/upstream/lipid_lookup_check.cpp"
 fi
-if [[ $case == cpu_review ]]; then
-    mkdir -p "$run"/{upstream,baseline}
-    old=375b942d89066283fe59853596978ea3d5f8d55f
-    git archive "$old" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/baseline"
+if [[ $case == cpu_review || $case == cpu_profile ]]; then
+    mkdir -p "$run/upstream"
+    if [[ $case == cpu_profile ]]; then
+        [[ ${PILOT:?} =~ ^[0-9]+$ ]]
+        git archive "$rev" rust/pbs/{cpu_stages,acceptance_speed}.py |tar -xf - -C "$run/source"
+    else
+        mkdir -p "$run/baseline"
+        old=375b942d89066283fe59853596978ea3d5f8d55f
+        git archive "$old" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/baseline"
+    fi
     git archive "$upstream" sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D \
         sample_inputs/gagsphere benchmarks/nerdss_optimized/regression/bimol_state_change_rates \
         |tar -xf - -C "$run/upstream"
     export CARGO_PROFILE_RELEASE_OPT_LEVEL=3 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
     cd "$run/source"
     { hostname; lscpu |grep -E '^(Model name|Thread|Core|CPU\(s\)|Architecture)'; rustc -V; g++ -dumpfullversion; } |tee "$run/hardware.txt"
+    if [[ $case == cpu_profile ]]; then
+        python3 -B -u rust/tools/upstream_cases/cpu_profile.py instrument
+        cargo build --release --locked --offline --bin nerdss-rs
+        python3 -B -u rust/tools/upstream_cases/cpu_profile.py
+        exit 0
+    fi
     cargo build --release --locked --offline --bin nerdss-rs
     cargo build --release --locked --offline --bin nerdss-rs --manifest-path "$run/baseline/Cargo.toml" --target-dir "$run/old"
     python3 -B -u rust/tools/upstream_cases/cpu_review.py

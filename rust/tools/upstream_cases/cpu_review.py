@@ -63,7 +63,9 @@ def validate(case, folder, steps, tag):
             a,r,ar=values
             assert a+ar==r+ar==800
         else:
-            assert len(values)>=4
+            lipid,homo,mem,rna,het1,het2,ads,hh,h12,rr=values
+            assert lipid+ads==500 and mem+ads==200
+            assert homo+2*hh==rna+2*rr==het1+h12==het2+h12==200
     final=(data/"final_coords.xyz").read_bytes()
     lines=final.splitlines()
     assert int(lines[0])==len(lines)-2>0
@@ -118,4 +120,6 @@ def main():
                 print("RESULT",case,tag,typical,ratio)
             h.flush()
     print("PASS representative CPU times and repeatability")
-main()
+
+if __name__=="__main__":
+    main()

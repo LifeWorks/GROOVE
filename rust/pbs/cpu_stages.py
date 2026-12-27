@@ -43,6 +43,11 @@ def timed(path, method, label, stages=()):
 
 def prepare():
     bench.prepare_inputs()
+    instrument()
+
+
+def instrument():
+    """Add phase clocks to a PBS snapshot, independently of its inputs."""
     timed("simulation.rs", "step", "step")
     timed("binding.rs", "move_pairs", "pair", [
         ("", "stage"),
@@ -60,14 +65,18 @@ def prepare():
         ("if self.model.cluster_overlap && self.model.serial_neighbors", "sweep")])
     timed("implicit.rs", "advance_implicit_by", "implicit", [
         ("", "release"),
-        ("let mut available = if let Some(c)", "capture_motion")])
+        ("let (mut available, mut products) = if let Some(c)", "capture_motion")])
     timed("spatial.rs", "nearby_region", "pair_search")
     timed("spatial.rs", "assembly_region", "assembly_search")
     timed("binding.rs", "conflicts", "pair_conflicts")
     timed("assembly.rs", "resolve_overlaps", "assembly_resolve")
     timed("assembly.rs", "overlap_except", "assembly_final_search")
     timed("binding.rs", "candidates", "pair_candidates")
-    timed("assembly.rs", "find_candidates", "assembly_candidates")
+    timed("assembly.rs", "find_candidates", "assembly_candidates", [
+        ("", "mobility"),
+        ("let mut contacts = search(self, cutoff)?;", "contacts"),
+        ("let cell = self.assembly_cell_width(rule);", "order"),
+        ("// Each molecule pair is scanned for free sites", "visits")])
     with (src / "lib.rs").open("a") as lib:
         lib.write(r'''
 mod cpu_clock {
