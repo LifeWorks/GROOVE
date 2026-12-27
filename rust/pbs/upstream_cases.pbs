@@ -99,12 +99,18 @@ if [[ $case == scope || $case == placement ]]; then
     fi
     exit 0
 fi
-if [[ $case == planar_values ]]; then
+if [[ $case == planar_values || $case == planar_tables ]]; then
     [[ ${VALUES:?} =~ ^[0-9]+$ ]]
     ref="$PBS_O_WORKDIR/target/pbs/$VALUES.bcm11"
     (cd "$ref" && sha256sum --strict --check reference.sha256)
     export GROOVE_TABLE_VALUES="$ref/table.dat" GROOVE_LIPID_VALUES="$ref/implicit_lipid.dat"
-    cargo test "${build[@]}" --release --lib -- --ignored --nocapture --test-threads=1 upstream_planar_
+    export GROOVE_DECIMAL="$run/release_precision.txt"
+    python3 -B -u rust/tools/upstream_cases/release_precision.py
+    filter=upstream_planar_
+    if [[ $case == planar_tables ]]; then filter=upstream_planar_kernel; fi
+    cargo test "${build[@]}" --release --lib -- --ignored --nocapture --test-threads=1 "$filter"
+    cargo test "${build[@]}" --release --lib -- plane::tests:: reservoir::tests::
+    cargo clippy "${build[@]}" --lib --bins --tests -- -D warnings
     exit 0
 fi
 if [[ $case == quadrature ]]; then

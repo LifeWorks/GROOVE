@@ -70,6 +70,7 @@ fn contour(i: usize) -> (Z, Z) {
 impl Term {
     fn new(s: Z, w: Z, a: f64, sink: f64, sub: usize, extent: usize) -> Self {
         let h = 1. / (SCALE * sub as f64);
+        let absorbing = sink == f64::INFINITY;
         // Reflecting outer boundary 13 diffusion lengths beyond the
         // encounter zone. The inner half-cell loses mass at rate k/D.
         let n = extent * sub;
@@ -92,7 +93,11 @@ impl Term {
                 2. * PI * r * h
             };
             let diagonal = s * volume + Z(inward + outward + if i == 0 { sink } else { 0. }, 0.);
-            let pivot = (diagonal - lower * inward).inverse();
+            let pivot = if i == 0 && absorbing {
+                Z(0., 0.)
+            } else {
+                (diagonal - lower * inward).inverse()
+            };
             inverse.push(pivot);
             lower = pivot * outward;
             ratio.push(lower);
@@ -106,7 +111,18 @@ impl Term {
         let mut row = Vec::with_capacity(LAST + 1);
         let mut column = Vec::with_capacity(LAST + 1);
         let mut product = Z(1., 0.);
-        for i in 0..=LAST * sub {
+        // Dirichlet limit. The first Green row is zero but its flux
+        // stays finite. Scale the columns by the sink in the limit:
+        // sink * G00 -> 1 and sink * ratio[0] -> outward[0].
+        let first = if absorbing {
+            row.push(Z(0., 0.));
+            column.push(w);
+            product = Z(2. * PI * (a + h * 0.5) / h, 0.);
+            1
+        } else {
+            0
+        };
+        for i in first..=LAST * sub {
             if i % sub == 0 {
                 row.push(product.inverse());
                 column.push(w * inverse[i] * product);
@@ -116,7 +132,11 @@ impl Term {
         Self {
             row,
             column,
-            flux: s.inverse() * sink,
+            flux: if absorbing {
+                s.inverse()
+            } else {
+                s.inverse() * sink
+            },
         }
     }
 }
@@ -273,7 +293,7 @@ impl Plane {
         if ![radius, d, dt, scale]
             .into_iter()
             .all(|v| v.is_finite() && v > 0.)
-            || !sink.is_finite()
+            || (!sink.is_finite() && k != f64::INFINITY)
             || sink < 0.
             || !(0.1..=10000.).contains(&a)
             || !(radius + 7. * scale).is_finite()
@@ -583,6 +603,10 @@ mod tests {
                 }
             };
             let elapsed = started.elapsed();
+            if k.is_infinite() {
+                assert!((table.probabilities[0] - 1.).abs() < 1e-9);
+                assert!((0..=LAST).all(|j| table.density(0, j) == 0.));
+            }
             let mut worst = [0_f64; 2];
             let mut checked = [0; 2];
             for line in lines {
