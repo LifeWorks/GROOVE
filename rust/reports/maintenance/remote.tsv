@@ -42,7 +42,15 @@ number	state	classification	verified_label	comment_url	comments	resolution_marke
 611	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/611#issuecomment-8126322316	1	1	2026-12-27T17:33:29Z	0	verified
 612	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/612#issuecomment-8126604237	2	1	2026-12-27T17:47:36Z	0	verified
 613	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/613#issuecomment-8126612857	2	1	2026-12-27T17:48:06Z	0	verified
-614	OPEN	C	audit: rust bug	https://github.com/LifeWorks/GROOVE/issues/614#issuecomment-8126471900	1	0	2026-12-27T17:40:48Z	0	verified
+614	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/614#issuecomment-8126830103	2	1	2026-12-27T17:59:07Z	0	verified
 615	OPEN	D	audit: cpp upstream	https://github.com/LifeWorks/GROOVE/issues/615#issuecomment-8126476874	1	0	2026-12-27T17:41:03Z	0	verified
 616	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/616#issuecomment-8126622346	1	1	2026-12-27T17:48:30Z	0	verified
 617	CLOSED	E	audit: validation	https://github.com/LifeWorks/GROOVE/issues/617#issuecomment-8126629587	1	1	2026-12-27T17:48:53Z	0	verified
+618	CLOSED	E	audit: validation	https://github.com/LifeWorks/GROOVE/issues/618#issuecomment-8126836540	1	1	2026-12-27T17:59:27Z	0	verified
+619	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/619#issuecomment-8126974784	1	1	2026-12-27T18:06:19Z	0	verified
+620	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/620#issuecomment-8126981250	1	1	2026-12-27T18:06:37Z	0	verified
+621	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/621#issuecomment-8127080077	1	1	2026-12-27T18:11:34Z	0	verified
+622	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/622#issuecomment-8127086352	1	1	2026-12-27T18:11:54Z	0	verified
+623	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/623#issuecomment-8127410439	1	1	2026-12-27T18:28:09Z	0	verified
+624	CLOSED	E	audit: validation	https://github.com/LifeWorks/GROOVE/issues/624#issuecomment-8127336588	1	1	2026-12-27T18:24:20Z	0	verified
+625	CLOSED	E	audit: validation	https://github.com/LifeWorks/GROOVE/issues/625#issuecomment-8127416215	1	1	2026-12-27T18:28:26Z	0	verified
