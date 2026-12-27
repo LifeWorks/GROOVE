@@ -97,3 +97,7 @@ The 1.4 mode accepts a reversible free change such as
 For multi-site bulk association it uses overlapSepLimit=0.1 and
 scaleMaxDisplace=100 when those fields are absent. A point that changes
 to a different encounter radius starts a new encounter in either mode.
+
+## Placement orientations and ring opening
+
+`--nerdss-1.4` samples a uniform three-draw bulk rotation and uses the reverse Poisson correction only when breaking a bond leaves its endpoints connected. Preserve the launch mode on native resume. Historical input without the switch retains the prior draw count and closing-only factor. A common seed does not imply identical later trajectories across modes. See [evidence](reports/9aco/README.md).

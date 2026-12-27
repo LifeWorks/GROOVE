@@ -1,0 +1,58 @@
+n049
+GROOVE 6864e5368235e0cd777853912bfa333ca7532d13 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case rotations
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376099.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.96s
+   Compiling nerdss-rs-mpi v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376099.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376099.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.36s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376099.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.62s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376099.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 5 tests
+test assembly::tests::optimized_loop_uses_both_poisson_factors ... ok
+test assembly::tests::loop_geometry_and_release_correction ... ok
+test assembly::tests::opening_a_ring_skips_the_immediate_closure_draw ... ok
+ring remaining bonds and draw cursor historical=(2, 5) optimized=(1, 4)
+test assembly::tests::optimized_populated_ring_and_ordinary_release ... ok
+orientation draws=65536, component fourth moments=[0.12385508527239636, 0.12504640021834518, 0.12505589404315223, 0.1252914842315055], axis moments=[[-0.0021689959906409507, 0.332864714929195, 0.19966021909162596], [-0.0025943400109710957, 0.3353643259586488, 0.2019153333201737], [-0.0003627693650983791, 0.3317709591121523, 0.19899644597157823]]
+test math::tests::uniform_rotation_moments_and_cursor ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 192 filtered out; finished in 0.06s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376099.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 1.03s
+     Running tests/gui_pairs.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376099.bcm11/cargo/debug/build/nerdss-rs/4f94f1138a38a21e/out/gui_pairs-4f94f1138a38a21e)
+
+running 1 test
+test free_switch_across_capture_radii_restarts_at_each_step ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.08s
+
+PASS historical_peer exit 0
+PASS historical_rust exit 0
+PASS historical_mpi exit 0
+PASS historical_prefix exit 0
+PASS historical_resumed exit 0
+PASS historical_other exit 1
+MATCH historical restart 3 3758d7aa83b2a4c7a5c4540b6a292b4cd8df04ca7ff1b35ccacee7e4950ee6e2
+historical initial coordinates 63 max_abs_nm 0.0
+PASS optimized_peer exit 0
+PASS optimized_rust exit 0
+PASS optimized_mpi exit 0
+PASS optimized_prefix exit 0
+PASS optimized_resumed exit 0
+PASS optimized_other exit 1
+MATCH optimized restart 3 f0cb0e2e7cecc29186c2415f5e2b0249a29c8bdeb1805b5b3c7877e6f0ee74e9
+optimized initial coordinates 63 max_abs_nm 0.0
+PASS distinct samplers, six centers, 15 sites, MPI and continuation
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376099.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.57s
+exit=0

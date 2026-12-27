@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Placement orientations and ring opening · 9aco
+
+[Placement orientations and ring opening](reports/9aco/README.md) passed at `6864e536` on PBS 376099. The initial frames match both upstream builds. Ring opening, a bridge control and native continuation passed. Continue with #587, #590, #582 and the remaining source reviews.
+
 ## Output and state increment · PBS 376094–376096
 
 [Resolved histograms, output periods and reversible changes](reports/9acn/README.md)

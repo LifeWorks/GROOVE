@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9aco
+
+[Placement orientations and ring opening](reports/9aco/README.md) passed at `6864e536` on PBS 376099. The initial frames match both upstream builds. Ring opening, a bridge control and native continuation passed. Continue with #587, #590, #582 and the remaining source reviews.
+
 ## 2026-12-27 UTC · 1.4 输出和可逆状态
 
 [9acn](reports/9acn/README.md) 记录 #583、#586、#593、#594、#595。376092 发现相遇半径和上游多位点输入两个缺口，376093 发现脚本依赖。376094–376096 已通过原条件复验、分片汇总、可逆方向、完整上游平衡测试及隐式膜计数。随机取向变更后须在候选版本复验受影响部分。

@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376099	rotations	capybara	rust/pbs/upstream_cases.pbs	REVISION=6864e5368235e0cd777853912bfa333ca7532d13,CASE=rotations,SERIAL=376070,LEGACY=376072,MPI=376071

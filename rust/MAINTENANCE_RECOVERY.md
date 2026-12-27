@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.2.0 · 9aco
+
+[验证证据](reports/9aco/README.md)中的 PBS 376099 在 `6864e536` 通过。两种采样各自与上游初始坐标吻合，环形解离和续跑已核验。按 [跟踪表](UPSTREAM_TRACKING.tsv) 接续 #587、#590、#582 和其余源码审查。恢复前用 `python3 -B rust/tools/upstream.py --check-git` 检查引用。
+
 ## 2026-12-27 UTC · 输出与状态阶段
 
 见[9acn](reports/9acn/README.md)和[逐次提交及参数](reports/9acn/queue.tsv)。376092、376093 保留，376094–376096 已结束并通过。指定 1.4 时，原生续跑沿用 `--nerdss-1.4`。下一步处理 #588、#589、#587、#582 和 #590，并完成其余源代码审查。
