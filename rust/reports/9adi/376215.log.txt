@@ -1,0 +1,48 @@
+n049
+GROOVE 5ee9dc92979f1c8e0af94f6b16cf01f3871726a6 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case spherical
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376215.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.41s
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376215.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 11.42s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376215.bcm11/cargo/debug/build/nerdss-rs/69da518899c1d8d3/out/nerdss_rs-69da518899c1d8d3)
+
+running 8 tests
+test sphere::tests::point_crosses_more_than_the_iteration_limit ... ok
+test sphere::tests::poles_zero_motion_and_rotation_symmetry ... ok
+test angles::rod::tests::carrier_and_bound_motion_at_both_poles ... ok
+test sphere::tests::reflection_covers_multiple_diameters ... ok
+test sphere::tests::serial_encounter_arc_uses_both_site_radii ... ok
+test sphere::tests::tilted_capture_transport_and_release ... ok
+test assembly::localization_tests::sphere_pair_binding_transport_and_release ... ok
+test assembly::cluster::tests::cluster_pair_fallback_on_sphere_uses_chord ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 198 filtered out; finished in 0.01s
+
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376215.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.62s
+     Running tests/assembly.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376215.bcm11/cargo/debug/build/nerdss-rs/69b9b76aa83b010c/out/assembly-69b9b76aa83b010c)
+
+running 3 tests
+test spherical_assembly_rejects_impossible_spans_and_exterior_sites ... ok
+test spherical_assembly_rejects_a_projected_site_at_the_wall ... ok
+test spherical_checkpoint_consistency_and_invalid_model ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.02s
+
+PASS optimized exit 0
+PASS optimized initial points 900 max 73.39339664696166 median 57.69602173766441
+PASS optimized final points 900 max 73.44256887960334 median 56.82423887141913
+PASS optimized six conserved site totals and three pair columns [0, 4, 9, 13, 18, 21, 18, 22, 20]
+PASS rust exit 0
+PASS rust initial points 900 max 73.39339664696166 median 57.69602173766441
+PASS rust final points 900 max 73.40619832936432 median 56.42728803320601
+PASS rust six conserved site totals and three pair columns [0, 11, 21, 23, 27, 26, 32, 30, 33]
+MATCH original 8000-step input, all headers and scheduled frames
+exit=0

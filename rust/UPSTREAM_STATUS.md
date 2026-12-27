@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Spherical transport · 9adi
+
+[Spherical transport](reports/9adi/README.md) passed the unchanged 8,000-step control and 11 focused checks in PBS 376215. The follow-up review found a stale loop candidate in #626. Keep PBS 376216 and repeat the control after fixing the bond path.
+
 ## MPI checkpoint streams · 9adh
 
 [MPI checkpoint streams](reports/9adh/README.md) passed on PBS 376214. Both upstream ranks recovered their tagged streams. The Rust serial and deterministic MPI replays agreed on the final archive, coordinates and state. Continue the sphere and bond review.

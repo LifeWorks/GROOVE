@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+376215	spherical	capybara	rust/pbs/upstream_cases.pbs	REVISION=5ee9dc92979f1c8e0af94f6b16cf01f3871726a6,CASE=spherical,SERIAL=376070,LEGACY=376072,MPI=376071

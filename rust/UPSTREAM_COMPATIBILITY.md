@@ -190,3 +190,7 @@ Optimized deterministic MPI with `--rank-output` writes six more families and th
 ## MPI checkpoint streams
 
 Keep the original gathered restart with all its sidecars. The deterministic bridge uses the unqualified rank-zero stream or an explicit companion. Sharded execution has a separate seed and key contract. See [MPI usage](mpi/README.md). See [evidence](reports/9adh/README.md).
+
+## Spherical transport
+
+The CPU implementation indexes Cartesian sites, uses a pole-aware tangent frame and handles a soluble spherical trimer without a surface carrier. The single trajectory verifies exact accounting and geometric bounds. See [evidence](reports/9adi/README.md).
