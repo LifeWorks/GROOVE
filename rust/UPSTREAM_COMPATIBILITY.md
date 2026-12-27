@@ -210,3 +210,7 @@ Optimized transmission removes all visits tied to the departing species before s
 ## Planar density tables
 
 Eight finite-rate keys and the ideal absorbing Green function meet the upstream table thresholds. Tiny releases retain the stable formula. The exact upstream discrepancy on the spherical key is recorded in #631. See [evidence](reports/9adn/README.md).
+
+## Implicit disk endpoints
+
+The optimized numerical path bounds capture using both radial endpoints. A sub-threshold positive reverse rate and an exactly zero reverse rate have different blocking limits. The independently checked stable release is retained. See [evidence](reports/9ado/README.md).

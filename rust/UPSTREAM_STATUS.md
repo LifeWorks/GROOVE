@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Implicit disk endpoints · 9ado
+
+[Implicit disk endpoints](reports/9ado/README.md) passed on 376238. Both integrals and the precise selected areas passed at 1e-8 on all 14 keys. Preserve the upstream release exception #631. Measure the three named CPU workloads before freezing the release candidate.
+
 ## Planar density tables · 9adn
 
 [Planar density tables](reports/9adn/README.md) passed all 2,712 samples on 376237. Retain 376234. The independent release calculation separates upstream #631 from the unresolved area bounds in #630.
