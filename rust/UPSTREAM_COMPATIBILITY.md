@@ -166,3 +166,7 @@ In the 1.4 peer a nonempty forward list containing only bimolecular state change
 ## Single-surface lipid changes
 
 A single implicit lipid may be listed first or second in the optimized reaction. A reversible conversion draws against the actual reactant state in each direction. Its observable is signed. The original one-way behavior remains supported. Standalone conversion archives lacking an observable use the current pool as an unobserved origin. See [evidence](reports/9adb/README.md).
+
+## Multi-state lipid lookup
+
+For the optimized centered implicit carrier in a box, a single membrane-facing protein site can select distinct lipid states and auxiliary-site conditions. Native v56 carries the free state counts and the bound channel. The checked profile uses unrestricted capture angles and unlabelled lipid conversions. Previous native layouts are unchanged. See [evidence](reports/9adc/README.md).

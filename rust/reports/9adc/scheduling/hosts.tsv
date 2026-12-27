@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+376188	lipid_matrix	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376191	lipid_matrix	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb

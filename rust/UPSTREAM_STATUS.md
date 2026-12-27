@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Multi-state lipid lookup · 9adc
+
+[Multi-state lipid lookup](reports/9adc/README.md) passed the original embedded input, active partner selection and native v56 continuation on PBS 376191. Retain 376188 for #618. Review exchange of this model separately.
+
 ## Single-surface lipid changes · 9adb
 
 [Single-surface lipid changes](reports/9adb/README.md) passed the two geometries, two orders, two reaction types and both JSON modes on PBS 376183. Keep #615 as an upstream-only observation. Continue #614.
