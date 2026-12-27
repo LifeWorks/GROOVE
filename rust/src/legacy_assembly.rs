@@ -13,6 +13,30 @@ use crate::{
 };
 use std::collections::BTreeMap;
 
+impl crate::site_rules::Product {
+    fn serial_forward(&self) -> bool {
+        !self.contact_change.is_some_and(|c| c.reverse)
+    }
+
+    fn serial_backward(&self) -> bool {
+        self.contact_change
+            .is_none_or(|c| c.reversible && !c.reverse)
+    }
+
+    // Both substrate states share a forward ID. The catalyst lists
+    // both as possible partners, even when the reverse rate vanishes.
+    pub(super) fn serial_side(&self, kind: usize, site: usize, state: usize) -> Option<usize> {
+        (0..2).find(|&i| {
+            self.serial_forward()
+                && (self.kinds[i], self.sites[i]) == (kind, site)
+                && (self.states[i].unwrap_or(0) == state
+                    || self
+                        .contact_change
+                        .is_some_and(|c| c.reversible && c.side == i && c.target == state))
+        })
+    }
+}
+
 impl Model {
     pub(crate) fn serial_compartment_flags(&self, kind: usize) -> String {
         let Some(c) = &self.compartment else {
@@ -72,14 +96,18 @@ impl Model {
             .assembly
             .iter()
             .flat_map(|a| &a.products)
-            .filter(|p| p.line < line && p.contact_change.is_none())
+            .filter(|p| p.line < line && p.serial_backward())
             .count();
         Some(bound + self.serial_switches_before(line))
     }
 
     pub(crate) fn serial_back_product(&self, id: usize) -> usize {
-        self.serial_product(id)
-            + self.serial_switches_before(self.assembly.as_ref().unwrap().products[id].line)
+        let products = &self.assembly.as_ref().unwrap().products;
+        products[..id]
+            .iter()
+            .filter(|p| p.serial_backward())
+            .count()
+            + self.serial_switches_before(products[id].line)
     }
 
     // The forward, reverse and bound-species lists have distinct numbering.
@@ -87,12 +115,16 @@ impl Model {
         let Some(a) = &self.assembly else {
             return id;
         };
-        id + self
-            .rules
-            .changes
+        a.products[..id]
             .iter()
-            .filter(|s| s.line < a.products[id].line)
+            .filter(|p| p.serial_forward())
             .count()
+            + self
+                .rules
+                .changes
+                .iter()
+                .filter(|s| s.line < a.products[id].line)
+                .count()
             - self.serial_switches_before(a.products[id].line)
     }
 
@@ -104,7 +136,7 @@ impl Model {
             .iter()
             .flat_map(|a| &a.products)
             .filter(|p| p.line < line)
-            .map(|p| 1 + usize::from(p.contact_change.is_none()))
+            .map(|p| usize::from(p.serial_forward()) + usize::from(p.serial_backward()))
             .sum::<usize>();
         products
             + self.rules.changes.iter().filter(|s| s.line < line).count()
@@ -129,7 +161,7 @@ impl Model {
             .assembly
             .iter()
             .flat_map(|a| &a.products)
-            .filter(|p| p.line < line)
+            .filter(|p| p.line < line && p.serial_forward())
             .count();
         let index = id - usize::from(self.serial_reverse_change(id));
         (
@@ -150,10 +182,17 @@ impl Model {
         let mut indices = Vec::new();
         if let Some(a) = &self.assembly {
             for (id, p) in a.products.iter().enumerate() {
-                if let Some(side) = (0..2).find(|&k| {
-                    (p.kinds[k], p.sites[k], p.states[k].unwrap_or(0)) == (kind, site, state)
-                }) {
-                    partners.push(self.assembly_species(p, side ^ 1));
+                if let Some(side) = p.serial_side(kind, site, state) {
+                    let other = side ^ 1;
+                    partners.push(self.assembly_species(p, other));
+                    if let Some(c) = p.contact_change.filter(|c| c.reversible && c.side == other) {
+                        let k = p.kinds[other];
+                        partners.push(
+                            self.templates[k]
+                                .serial_site_base(self.assembly_offset(k), p.sites[other])
+                                + c.target,
+                        );
+                    }
                     indices.push(self.serial_forward_product(id));
                 }
             }
@@ -356,7 +395,7 @@ impl Model {
             return Err("different actions on one state require native checkpoints".into());
         }
         let mut rules = Vec::new();
-        for p in &a.products {
+        for (id, p) in a.products.iter().enumerate() {
             if p.switch_on_release
                 .as_ref()
                 .is_some_and(|c| c.label.contains('#') || c.label.contains(char::is_whitespace))
@@ -386,7 +425,17 @@ impl Model {
                 length: p.surface_length,
                 rates: p
                     .serial_rates()
-                    .map(|(values, auxiliary)| binary::Rate { values, auxiliary })
+                    .map(|(mut values, auxiliary)| {
+                        if p.contact_change.is_some_and(|c| c.reversible && !c.reverse) {
+                            // A zero reverse rate still needs an archive record.
+                            values[1] = a
+                                .products
+                                .get(id + 1)
+                                .filter(|q| q.line == p.line && !q.serial_forward())
+                                .map_or(0., |q| q.base_rate());
+                        }
+                        binary::Rate { values, auxiliary }
+                    })
                     .collect(),
                 angles: [
                     angles.theta[0],

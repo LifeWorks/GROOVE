@@ -92,7 +92,10 @@ impl Rule<'_> {
     }
 
     pub(super) fn records(model: &Model, rules: &[Self]) -> String {
-        let n = rules.len();
+        let n = rules
+            .iter()
+            .filter(|r| !r.contact_change.is_some_and(|c| c.reverse))
+            .count();
         let changes = &model.rules.changes;
         let switches = (0..changes.len())
             .filter(|&i| model.serial_reverse_change(i))
@@ -100,7 +103,11 @@ impl Rule<'_> {
         let forward = n + changes.len() - switches;
         let first = model.serial_species_count();
         let bound = rules.iter().filter(|r| r.contact_change.is_none()).count();
-        let back = bound + switches;
+        let conjugates = rules
+            .iter()
+            .filter(|r| r.contact_change.is_some_and(|c| c.reversible && !c.reverse))
+            .count();
+        let back = bound + switches + conjugates;
         let edits = model.rules.population_rows.len();
         let transfers = model
             .compartment
@@ -117,6 +124,9 @@ impl Rule<'_> {
         let mut reverse = vec![String::new(); back];
         let mut product = first;
         for (i, rule) in rules.iter().enumerate() {
+            if rule.contact_change.is_some_and(|c| c.reverse) {
+                continue;
+            }
             let rel = model.serial_forward_product(i);
             // Product positions survive a rate replacement even when the
             // new input file starts its own line numbering (#226).
@@ -129,8 +139,10 @@ impl Rule<'_> {
                 .map_or(product - first, |_| model.serial_back_product(i));
             let abs = rel + rev + extra;
             rule.write_record(model, &mut entries[rel], product, (i, rel), false, abs);
-            if rule.contact_change.is_none() {
+            if rule.contact_change.is_none_or(|c| c.reversible) {
                 rule.write_record(model, &mut reverse[rev], product, (i, rel), true, abs);
+            }
+            if rule.contact_change.is_none() {
                 product += 1;
             }
         }
@@ -239,18 +251,28 @@ impl Rule<'_> {
         let observed = u8::from(self.observable.is_some());
         let name = self.observable.unwrap_or("");
         if back {
+            let class = if converts {
+                "2 0 0 1".to_owned()
+            } else {
+                format!("1 {symmetric} 0 0")
+            };
             writeln!(
                 out,
-                "{} {rev}\n1 {symmetric} 0 0\n{observed} {name}\n{i}\n{coupling}",
+                "{} {rev}\n{class}\n{observed} {name}\n{i}\n{coupling}",
                 absolute + 1
             )
             .unwrap();
         } else {
             writeln!(out, "{absolute} {i} nonspecified").unwrap();
-            if converts {
+            if let Some(change) = self.contact_change {
+                let conjugate = if change.reversible {
+                    format!("1 {rev}")
+                } else {
+                    "0 -1".to_owned()
+                };
                 writeln!(
                     out,
-                    "2 0 0 1\n{observed} {name} twoStates\n0 -1 0 {:.20e} {:.20e}",
+                    "2 0 0 1\n{observed} {name} twoStates\n{conjugate} 0 {:.20e} {:.20e}",
                     self.range, self.cooperation
                 )
                 .unwrap();

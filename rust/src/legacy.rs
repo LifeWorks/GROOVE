@@ -273,14 +273,14 @@ impl Model {
         };
         if let Some(a) = &self.assembly {
             for (id, p) in a.products.iter().enumerate() {
-                if p.contact_change.is_some()
-                    && (0..2).any(|i| {
-                        p.kinds[i] == kind
-                            && p.sites[i] == site
-                            && p.states[i].unwrap_or(0) == state
-                    })
+                if let Some(change) = p
+                    .contact_change
+                    .filter(|_| p.serial_side(kind, site, state).is_some())
                 {
-                    indices.push((self.serial_forward_product(id), None));
+                    indices.push((
+                        self.serial_forward_product(id),
+                        change.reversible.then(|| self.serial_back_product(id)),
+                    ));
                 }
             }
             indices.sort_unstable();
