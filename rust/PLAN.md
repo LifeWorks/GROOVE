@@ -1,5 +1,25 @@
 # Rust migration plan
 
+## After v0.2.0 · Extended checks and measured CPU changes
+
+Work on `rust-rewrite` from [v0.2.0](releases/v0.2.0.md). Keep the release,
+`main` and independent PBS edits intact. This follow-up has three objectives.
+
+1. Reconcile the 63 named tests skipped by the [default suite](reports/9adx/tests.log.txt).
+   Use the original fixtures and numerical thresholds. Keep each failure
+   with its reproduction, issue and focused rerun. Reuse the accepted checks
+   for unaffected functionality.
+2. Start with the centered catalyst in [376277](reports/9adz/README.md).
+   Use the existing planar and sphere inputs to check other shared paths.
+   Compare optimized release builds on one core with the same inputs, seed,
+   output schedule and runner flags. Preserve candidate order, random draws
+   and exact native continuation. Check every output against the release.
+   Retain changes supported by reproducible measurements and regressions.
+3. Review the open verification records against their original requirements.
+   Keep incomplete historical diagnostics and upstream differences separate.
+   Confirm the affected serial and parallel paths on the final development
+   commit and refresh the handoff. Keep further performance research bounded.
+
 ## 0.2.0 · Release on main, 2026-12-27 UTC
 
 The [finite review](UPSTREAM_TRACKING.tsv) and the checks in “Freeze and

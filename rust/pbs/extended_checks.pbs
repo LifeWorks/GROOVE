@@ -1,0 +1,52 @@
+#!/bin/bash
+#PBS -N gr-extended
+#PBS -l select=1:ncpus=12:mem=24gb
+#PBS -l walltime=01:30:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Run the ignored serial tests with their original data and record each outcome.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,lipid,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ && ${ARCHIVES:?} =~ ^[0-9]+$ ]]
+git show "$driver:rust/pbs/extended_checks.pbs" > "$run/driver.pbs"
+cmp "$run/driver.pbs" rust/pbs/extended_checks.pbs
+echo "Solver $rev driver $driver archives $ARCHIVES"
+hostname
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
+export CARGO_TARGET_DIR="$run/target" CARGO_HOME="$run/home" CARGO_NET_OFFLINE=true
+export CARGO_BUILD_JOBS=12 RUST_TEST_THREADS=10
+export GROOVE_ARCHIVES="$PWD/target/pbs/$ARCHIVES.bcm11"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples} sample_inputs run_code_tests |
+    tar -xf - -C "$run/source"
+git archive "$driver" rust/tools/{extended_checks.py,upstream_cases/release_precision.py} \
+    rust/reports/{9adx/tests.log.txt,9acr/archives.sha256,9adm} |tar -xf - -C "$run/source"
+upstream=64827a11f86a2fa13a4e40499dbbb7d33f4d6f41
+git show "$upstream:benchmarks/nerdss_optimized/regression/restart_format/cases.tsv" |
+    cmp - "$GROOVE_ARCHIVES/upstream/cases.tsv"
+git show "$upstream:run_code_tests/lipid_lookup_check.cpp" > "$run/lipid_lookup_check.cpp"
+cd "$run/source"
+cmp rust/reports/9acr/archives.sha256 "$GROOVE_ARCHIVES/archives.sha256"
+(cd "$GROOVE_ARCHIVES" && sha256sum --strict --check --quiet archives.sha256)
+(cd rust/reports/9adm && sha256sum --strict --check reference.sha256)
+export GROOVE_TABLE_VALUES="$PWD/rust/reports/9adm/table.dat"
+export GROOVE_LIPID_VALUES="$PWD/rust/reports/9adm/implicit_lipid.dat"
+export GROOVE_DECIMAL="$run/release_precision.txt" GROOVE_LIPID_MATRIX="$run/lipid/parms.inp"
+python3 -B rust/tools/upstream_cases/release_precision.py
+python3 -B rust/tools/extended_checks.py --stage "$run"
+rustc -V
+cargo -V
+status=0
+cargo test --release --locked --offline --no-fail-fast --lib --tests -- --ignored \
+    > "$run/tests.log" 2>&1 || status=$?
+cat "$run/tests.log"
+python3 -B rust/tools/extended_checks.py "$run/tests.log" > "$run/results.tsv"
+cat "$run/results.tsv"
+exit "$status"
