@@ -44,6 +44,7 @@ def table(name, columns):
 runs = table("runs", "case engine nodes ranks threads rep elapsed_ns slowest_rank_collectives_ns files digest")
 collectives = table("calls", "case engine nodes ranks threads rep rank operation calls ns")
 placement = table("placement", "ranks threads rank host cpus")
+audit = table("host_check", "case engine ranks threads rep rank physical inherited")
 events = table("events", "case engine ranks proposals cross releases migrations frames_sha256 events_sha256 histories_sha256")
 exchange = table("exchange", "case engine rank steps alltoall_calls allgather_calls idle_routes pack_ns post_ns wait_ns unpack_ns")
 files = table("files", "case file sha256")
@@ -124,8 +125,9 @@ def run(case, engine, ranks, threads, rep, options, dest):
     mapping = []
     by_host = defaultdict(set)
     for rank in range(ranks):
-        number, host, mask = (log / f"{rank}.place").read_text().split()
+        number, host, mask, inherited = (log / f"{rank}.place").read_text().split()
         host = host.split(".")[0]
+        audit.writerow([case, engine, ranks, threads, rep, rank, host, inherited])
         cpus = set(mask.split(","))
         assert int(number) == rank and len(cpus) == threads and not (cpus & by_host[host])
         by_host[host].update(cpus)
@@ -141,6 +143,7 @@ def run(case, engine, ranks, threads, rep, options, dest):
             counts.append((rank, kind, int(calls)))
         assert set(totals) == {"alltoall", "allgather", "scatter", "gather", "broadcast"}
         total_ns.append(sum(totals.values()))
+    assert set(by_host) == {h.split(".")[0] for h in hosts}
     assert len(by_host) == nodes and all(len(v) == ppn * threads for v in by_host.values())
     key = ranks, threads
     if key not in placements:

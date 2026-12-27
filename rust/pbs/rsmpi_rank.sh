@@ -23,5 +23,8 @@ first=$(((rank % ppn) * threads))
 cpus=("${available[@]:first:threads}")
 ((${#cpus[@]} == threads))
 mask=$(IFS=,;echo "${cpus[*]}")
-echo "$rank $HOSTNAME $mask" >"$logs/$rank.place"
+# MPI launchers may forward HOSTNAME from the leading host. Read the
+# kernel name here and retain the inherited value for comparison (#580).
+read -r physical </proc/sys/kernel/hostname
+echo "$rank $physical $mask ${HOSTNAME:-unset}" >"$logs/$rank.place"
 exec taskset -c "$mask" "$@"
