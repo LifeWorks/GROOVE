@@ -976,8 +976,15 @@ fn links(mut rows: Rows<'_>, slots: &[Slot], model: &Model) -> Result<Vec<(Endpo
 
 impl Simulation<'_> {
     pub(crate) fn serial_component_radius(&self, members: &[usize], center: [f64; 3]) -> f64 {
-        if members.len() == 1 && self.model.compartment.is_some() {
-            // C++ copies the template radius (including its 0.0001 floor) on transfer.
+        if members.len() == 1
+            && (self.model.compartment.is_some()
+                || (self.model.optimized
+                    && self.model.templates[self.particles[members[0]].kind]
+                        .serial_shape()
+                        .1))
+        {
+            // Transfers and optimized monomer points carry the template radius,
+            // including the serial minimum of 0.0001 nm.
             self.model.templates[self.particles[members[0]].kind].serial_radius()
         } else {
             self.component_radius(members, center)
@@ -1195,7 +1202,7 @@ fn groups(
         let valid_radius = (radius - sim.serial_component_radius(&members, body.center)).abs()
             <= 1e-7
             || (members.len() == 1
-                && sim.model.compartment.is_some()
+                && (sim.model.compartment.is_some() || sim.model.optimized)
                 && (radius - sim.component_radius(&members, body.center)).abs() <= 1e-7);
         if index(bound)?
             != if sim.model.explicit_plane() {
@@ -1490,8 +1497,9 @@ fn prior_bulk_conversions(prior: &mut Simulation<'_>, old: &History, source: &Mo
         return Ok(());
     }
     let mut changes = BTreeMap::new();
-    for &key in old.keys() {
-        if rules.lookup(prior, key).is_some() {
+    for (&key, &[r, w, survival]) in old {
+        let current = rules.lookup(prior, key);
+        if current.is_some_and(|p| !p.contact_change.is_some_and(|c| c.reversible)) {
             continue;
         }
         for product in &rules.products {
@@ -1512,6 +1520,29 @@ fn prior_bulk_conversions(prior: &mut Simulation<'_>, old: &History, source: &Mo
             let [a, b] = ends.map(|e| prior.position(e));
             if (distance(a, b) / product.radius - 1.).abs() > 1e-7 {
                 continue;
+            }
+            if let Some(active) = current {
+                // A conjugate is a valid rule on the saved state, but the
+                // encounter occurred before the conversion. Require both a
+                // product pose and the survival of the other direction.
+                if !change.reversible || product.line != active.line {
+                    continue;
+                }
+                let d = prior.encounter_mobility(key)?;
+                let compatible = |p: &crate::site_rules::Product| {
+                    prior
+                        .history_kernel(p, key, d, p.base_rate())
+                        .ok()
+                        .and_then(|k| k.weighted(r, w).ok())
+                        .is_some_and(|e| {
+                            pairs::compatible_survival(false, e.probability(), survival)
+                        })
+                };
+                if !compatible(product)
+                    || compatible(active) && product.base_rate() != active.base_rate()
+                {
+                    continue;
+                }
             }
             let origin = product.states[i].ok_or("missing contact source state")?;
             if changes
