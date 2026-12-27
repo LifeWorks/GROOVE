@@ -192,10 +192,13 @@ impl Simulation<'_> {
             .fold(0., f64::max)
     }
     fn mobility(&self, indices: &[usize]) -> Result<Mobility> {
-        let body = self.component_body(indices)?;
+        Ok(self.body_mobility(indices, self.component_body(indices)?))
+    }
+
+    fn body_mobility(&self, indices: &[usize], body: Body) -> Mobility {
         let n = self.anchors(indices);
         let planar = n > 0;
-        Ok(Mobility {
+        Mobility {
             planar,
             flat_rotation: self.model.templates[0].numerics.flat(
                 if planar { 0. } else { body.d[2] },
@@ -211,7 +214,7 @@ impl Simulation<'_> {
                 body.d[0]
             },
             dr: body.dr[2],
-        })
+        }
     }
     fn surface_count(&self, key: Key) -> usize {
         if !self.model.uses_localization() {
@@ -909,13 +912,17 @@ impl Simulation<'_> {
         let mut start = Vec::with_capacity(self.population());
         let mut speeds = Vec::with_capacity(self.particles.iter().map(|p| p.offsets.len()).sum());
         let mut maximum = 0f64;
+        let mut monomers = crate::rigid::Monomers::new(self.model);
+        let no_carrier = self.model.reservoir().is_none();
         for (i, p) in self.particles.iter().enumerate() {
             // Groups are in ID order. A singleton has no stored group.
             let group = self
                 .complexes
                 .members(p.id)
                 .unwrap_or(std::slice::from_ref(&i));
-            let m = if i == group[0] {
+            let m = if no_carrier && group.len() == 1 {
+                self.body_mobility(group, monomers.body(p)?)
+            } else if i == group[0] {
                 self.mobility(group)?
             } else {
                 mobilities[group[0]]
@@ -1583,6 +1590,7 @@ impl Simulation<'_> {
         }
         let mut moves = Vec::new();
         let mut point_moves = Vec::new();
+        let mut monomers = crate::rigid::Monomers::new(trial.model);
         let free_box = self.model.reservoir().is_none()
             && self.model.compartment.is_none()
             && self.model.sphere_radius().is_none();
@@ -1714,7 +1722,7 @@ impl Simulation<'_> {
             if !selected[i] && !visited[i] && !frozen[i] {
                 if free_box && !trial.complexes.linked(trial.particles[i].id) {
                     if let Some(center) = crate::rigid::centered_step(
-                        trial.model,
+                        &mut monomers,
                         &trial.particles[i],
                         &mut trial.rng,
                     )? {

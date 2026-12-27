@@ -41,16 +41,48 @@ impl Body {
                 rotational[i] += angular_drag[i];
             }
         }
-        let center = center.map(|v| v / mass);
-        if !mass.is_finite() || !center.iter().all(|v| v.is_finite()) {
-            return Err("invalid rigid body center".into());
-        }
+        let center = Self::center(center, mass)?;
         let mobile = |value: f64| if value < 1e-50 { 0. } else { value };
         Ok(Self {
             center,
             d: drag.map(|v| mobile(v.recip())),
             dr: rotational.map(|v| mobile(v.recip().powi(3))),
         })
+    }
+
+    fn center(weighted: Vec3, mass: f64) -> Result<Vec3> {
+        let center = weighted.map(|v| v / mass);
+        if !mass.is_finite() || !center.iter().all(|v| v.is_finite()) {
+            return Err("invalid rigid body center".into());
+        }
+        Ok(center)
+    }
+}
+
+// Monomers of one template have the same unconstrained drag. Keep the
+// last template only, within one pass over an immutable model.
+pub(crate) struct Monomers<'a> {
+    model: &'a Model,
+    last: Option<(usize, Vec3, Vec3)>,
+}
+
+impl<'a> Monomers<'a> {
+    pub(crate) fn new(model: &'a Model) -> Self {
+        Self { model, last: None }
+    }
+
+    pub(crate) fn body(&mut self, p: &Particle) -> Result<Body> {
+        let t = &self.model.templates[p.kind];
+        if let Some((kind, d, dr)) = self.last {
+            if p.kind == kind {
+                // Preserve the accumulation and division in Body::properties.
+                let center = Body::center(p.center.map(|x| 0. + t.mass * x), t.mass)?;
+                return Ok(Body { center, d, dr });
+            }
+        }
+        let body = Body::properties(std::iter::once((p.center, t.mass, t.d, t.dr)))?;
+        self.last = Some((p.kind, body.d, body.dr));
+        Ok(body)
     }
 }
 
@@ -176,16 +208,30 @@ pub(crate) fn move_component(
 // An isolated molecule with all sites exactly at its center in a box
 // only needs a proposed position. Keep both draws in the rigid-body order.
 pub(crate) fn centered_step(
-    model: &Model,
+    monomers: &mut Monomers<'_>,
     particle: &Particle,
     rng: &mut Rng,
 ) -> Result<Option<Vec3>> {
     if particle.offsets.iter().flatten().any(|v| v.to_bits() != 0) {
         return Ok(None);
     }
-    let body = component(model, std::slice::from_ref(particle), &[0])?;
+    let model = monomers.model;
+    let mut body = monomers.body(particle)?;
+    if model.templates[particle.kind].planar {
+        body.constrain_to_plane();
+    }
     let step = rng.displacement(body.d, model.dt);
-    let angles = rng.displacement(body.dr, model.dt);
+    let angles = if body.center == particle.center
+        && step != [0.; 3]
+        && body.dr.iter().all(|&v| (2. * model.dt * v).is_finite())
+    {
+        // Rotating a zero vector cannot change the proposal. Still draw
+        // each accepted polar pair, including any rejected attempts.
+        rng.skip_motion([0.; 3], body.dr);
+        [0.; 3]
+    } else {
+        rng.displacement(body.dr, model.dt)
+    };
     if step == [0.; 3] && angles == [0.; 3] {
         return Ok(Some(particle.center));
     }
@@ -301,6 +347,31 @@ mod tests {
     use crate::ParticleId;
 
     #[test]
+    fn monomer_drag_follows_template_changes_and_recomputes_each_center() {
+        let mut model = Model::load("tests/fixtures/rigid/box.inp").unwrap();
+        model.templates[0].mass = 0.0001;
+        model.templates[1].dr[0] = 0.;
+        let mut monomers = Monomers::new(&model);
+        for (i, kind) in [0, 0, 1, 1, 0].into_iter().enumerate() {
+            let particle = Particle {
+                id: ParticleId(i as u64),
+                kind,
+                center: [i as f64 - 2., -0., 1.1 + i as f64],
+                offsets: vec![[0.; 3]],
+                states: vec![0],
+            };
+            let expected = component(&model, std::slice::from_ref(&particle), &[0]).unwrap();
+            let actual = monomers.body(&particle).unwrap();
+            assert_eq!(
+                actual.center.map(f64::to_bits),
+                expected.center.map(f64::to_bits)
+            );
+            assert_eq!(actual.d.map(f64::to_bits), expected.d.map(f64::to_bits));
+            assert_eq!(actual.dr.map(f64::to_bits), expected.dr.map(f64::to_bits));
+        }
+    }
+
+    #[test]
     fn translating_a_point_dimer_matches_the_full_transform_at_walls() {
         let mut points = [-1.7, 0.3].map(|x| Particle {
             id: ParticleId(u64::from(x > 0.)),
@@ -338,8 +409,11 @@ mod tests {
         let mut fast = reference.clone();
         for mass in [1., 0.0001] {
             model.templates[0].mass = mass;
+            let mut monomers = Monomers::new(&model);
             for _ in 0..32 {
-                let next = centered_step(&model, &p, &mut fast).unwrap().unwrap();
+                let next = centered_step(&mut monomers, &p, &mut fast)
+                    .unwrap()
+                    .unwrap();
                 propagate(&model, std::slice::from_mut(&mut p), &[0], &mut reference).unwrap();
                 assert_eq!(p.center.map(f64::to_bits), next.map(f64::to_bits));
                 assert!(p.offsets.iter().flatten().all(|x| x.to_bits() == 0));
@@ -348,7 +422,9 @@ mod tests {
             }
         }
         p.offsets[1][0] = 0.25;
-        assert!(centered_step(&model, &p, &mut fast).unwrap().is_none());
+        assert!(centered_step(&mut Monomers::new(&model), &p, &mut fast)
+            .unwrap()
+            .is_none());
         assert_eq!(fast.next, reference.next);
         assert_eq!(fast.words, reference.words);
     }
