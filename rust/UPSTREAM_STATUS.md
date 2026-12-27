@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## Conjugate checkpoint exchange · 9acy
+
+[Conjugate checkpoint exchange](reports/9acy/README.md) passed on PBS 376169 after the retained 376168 failure. The final streams and states agree exactly for both continuations. Next #606 and the remaining source reviews.
+
 ## Catalyst equilibrium · 9acx
 
 [Catalyst equilibrium](reports/9acx/README.md) passed both full inputs in PBS 376161 with initial native splits in 376160. Preserve the runtime difference for the bounded performance comparison. Next #609 and #606.

@@ -1,0 +1,52 @@
+n049
+GROOVE 4efa88f8f40243ad0e0ac75a220b5924e93f883c NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case conjugates
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376169.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.75s
+PASS bimol_state_change_rates_cpp exit 0
+PASS bimol_state_change_rates_load exit 0
+PASS bimol_state_change_rates_paired exit 0
+PASS bimol_state_change_rates_write exit 0
+MATCH bimol_state_change_rates all template states and reaction records 2 2 conjugate 0
+PASS bimol_state_change_rates_peer exit 0
+PASS bimol_state_change_rates_self exit 0
+PASS bimol_state_change_rates_direct exit 0
+MATCH bimol_state_change_rates next stream 2 ebffb93f45bbf8d11fbc5514865bbdc6d733ea5a59e02a93ccbfa1f7f92add1c
+REPLAY bimol_state_change_rates centers 0.0 states match
+PASS bimol_state_change_cpp exit 0
+PASS bimol_state_change_load exit 0
+PASS bimol_state_change_paired exit 0
+PASS bimol_state_change_write exit 0
+MATCH bimol_state_change all template states and reaction records 3 2 conjugate 1
+PASS bimol_state_change_peer exit 0
+PASS bimol_state_change_self exit 0
+PASS bimol_state_change_direct exit 0
+MATCH bimol_state_change next stream 2 0e7a0f52d888764dc72451706a4558331ae6c15872cb880b24dd67e1362b27a4
+REPLAY bimol_state_change centers 3.552713678800501e-14 states match
+PASS reversible rigid contact archive exchange
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376169.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 3.84s
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376169.bcm11/cargo/debug/build/nerdss-rs/8a495973c97c99ce/out/coupled-8a495973c97c99ce)
+
+running 2 tests
+test mixed_body::soluble_contact_changes_only_the_declared_free_site ... ok
+test coupled_state_changes_round_trip_all_numbered_serial_restarts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 395 filtered out; finished in 0.63s
+
+     Running tests/standalone.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376169.bcm11/cargo/debug/build/nerdss-rs/c0b187cc34249ecb/out/standalone-c0b187cc34249ecb)
+
+running 1 test
+test point_population_edits_share_the_archive_with_contact_and_release_rules ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.18s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376169.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 8.02s
+exit=0

@@ -150,3 +150,7 @@ With `--nerdss-1.4` a supplied bulk center is retained. If a randomized assembly
 ## Catalyst equilibrium
 
 With `--nerdss-1.4`, free-site conversions on rigid bulk bodies accept reversible intrinsic rates. An unconstrained pair of centered sites can react. The unchanged catalyst keeps its other binding site, and the reverse direction updates the same signed observable. See [evidence](reports/9acx/README.md).
+
+## Conjugate checkpoint exchange
+
+Optimized rigid contacts have a single forward declaration and a separate conjugate record. A preceding free change can shift their relative positions. Restore of an active conversion verifies the prior channel against the saved survival and contact geometry. See [evidence](reports/9acy/README.md).

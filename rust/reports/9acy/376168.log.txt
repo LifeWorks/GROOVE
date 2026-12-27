@@ -1,0 +1,30 @@
+n049
+GROOVE 9a084f4e974cb72a4355e075ad32a862ba179a07 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case conjugates
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376168.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 9.79s
+PASS bimol_state_change_rates_cpp exit 0
+FAILED bimol_state_change_rates_load ('bimol_state_change_rates_load', 1, 'Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.\nnerdss-rs: inconsistent assembly component properties\n')
+FAILED bimol_state_change_rates_paired ('bimol_state_change_rates_paired', 1, 'Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.\nnerdss-rs: inconsistent assembly component properties\n')
+PASS bimol_state_change_rates_write exit 0
+MATCH bimol_state_change_rates all template states and reaction records 2 2 conjugate 0
+PASS bimol_state_change_rates_peer exit 0
+FAILED bimol_state_change_rates_self ('bimol_state_change_rates_self', 1, 'Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.\nnerdss-rs: invalid assembly encounter survival\n')
+PASS bimol_state_change_cpp exit 0
+PASS bimol_state_change_load exit 0
+PASS bimol_state_change_paired exit 0
+PASS bimol_state_change_write exit 0
+MATCH bimol_state_change all template states and reaction records 3 2 conjugate 1
+PASS bimol_state_change_peer exit 0
+PASS bimol_state_change_self exit 0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376168.bcm11/source/rust/tools/upstream_cases/conjugates.py", line 65, in <module>
+    assert not errors,errors
+AssertionError: ['bimol_state_change_rates_load', 'bimol_state_change_rates_paired', 'bimol_state_change_rates_self']
+exit=1
