@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.2.0 · 9ade
+
+[Transition accounting](reports/9ade/README.md) passed the upstream 20,000-step run on PBS 376200. Keep 376199 for #622. Both final R totals match the exact clock identity. Continue add-file and parallel checks.
+
 ## 0.2.0 · 9add
 
 [Multi-state lipid exchange](reports/9add/README.md) passed both JSON directions and the controlled bound-state cut on PBS 376196 and 376198. This is one additional exchange entry for the same upstream input. Continue with the transition and add-file controls.

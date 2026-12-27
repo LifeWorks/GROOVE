@@ -1,0 +1,43 @@
+n049
+GROOVE e22b618b42034838f343afe83f93387649f7e5e4 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case transitions
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376200.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 25.03s
+PASS peer exit 0
+peer matrix totals in write order [[0, 0], [0, 1987000], [0, 3998000], [0, 5970000], [0, 7963000], [0, 9995000], [0, 11957000], [0, 13940000], [0, 15994000], [0, 17979000], [0, 19931000]]
+peer records 11 last updates [0, 19931] totals [0, 19931000]
+PASS peer two template advisories
+PASS rust exit 0
+rust matrix totals in write order [[0, 0], [0, 1998000], [0, 3995000], [0, 5995000], [0, 7955000], [0, 9989000], [0, 11993000], [0, 13924000], [0, 15873000], [0, 17963000], [0, 19969000]]
+rust records 11 last updates [0, 19969] totals [0, 19969000]
+PASS rust two template advisories
+PASS transition accounting with independent clocks [0, 19931000] [0, 19969000]
+PASS creation_False exit 0
+PASS creation_True exit 0
+PASS parent-dependent creation, independent A unchanged, prior mode unchanged
+   Compiling nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376200.bcm11/source/rust)
+    Finished `test` profile [unoptimized] target(s) in 10.64s
+     Running tests/assembly.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376200.bcm11/cargo/debug/build/nerdss-rs/69b9b76aa83b010c/out/assembly-69b9b76aa83b010c)
+
+running 1 test
+test transition_clocks_counts_and_durations_are_checked ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.02s
+
+     Running tests/gui_pairs.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376200.bcm11/cargo/debug/build/nerdss-rs/4f94f1138a38a21e/out/gui_pairs-4f94f1138a38a21e)
+
+running 2 tests
+test additional_points_inherit_or_replace_the_transition_interval ... ok
+test parent_creation_exchanges_the_rule_and_empty_transition_tables ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 0.08s
+
+    Checking nerdss-rs v0.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/376200.bcm11/source/rust)
+    Finished `dev` profile [unoptimized] target(s) in 7.86s
+exit=0

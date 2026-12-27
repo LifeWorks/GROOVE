@@ -174,3 +174,7 @@ For the optimized centered implicit carrier in a box, a single membrane-facing p
 ## Multi-state lipid exchange
 
 In the same centered lookup profile, a JSON restart retains the free pools, occupied product and omitted state labels. Later conditional rates inherit the same geometry. Both paired and standalone incoming modes are verified on the original checkpoint. See [evidence](reports/9add/README.md).
+
+## Transition accounting
+
+The optimized profile reports tracked populations and counts only live groups in transition stays. The historical comparison can overcount a merged component on the diagonal. Use the optimized profile for the corrected time totals. See [evidence](reports/9ade/README.md).
