@@ -1,0 +1,17 @@
+Testing 9916c3515182ccf35b734e7fdd049a3ef34dfb15 with driver ff033581507800296487f4bebdd9774480045c1c for verify
+ompi4 377097.bcm11
+ompi5 377095.bcm11
+mpich 377098.bcm11
+n048
+8 n048
+8 n049
+TCP interface eth0
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377114.bcm11/source/rust/pbs/mpi_matrix.py", line 6, in <module>
+    import rsmpi_compare as suite
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377114.bcm11/source/rust/pbs/rsmpi_compare.py", line 119, in <module>
+    cpu_plan = allocated_cpus()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377114.bcm11/source/rust/pbs/rsmpi_compare.py", line 109, in allocated_cpus
+    [values] = {path.read_text() for path in probe.glob(host + "-*")}
+ValueError: not enough values to unpack (expected 1, got 0)
+exit=1

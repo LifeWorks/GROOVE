@@ -1,0 +1,35 @@
+Testing 9916c3515182ccf35b734e7fdd049a3ef34dfb15 with driver 876413c086b01862e9576452030ddf4aa2365826 for verify
+ompi4 377097.bcm11
+ompi5 377095.bcm11
+mpich 377098.bcm11
+n100
+8 n100
+8 n097
+TCP interface eth1
+ompi4 /cm/shared/apps/openmpi4/gcc/4.1.8/bin/mpicc vader
+ompi5 /usr/local/openmpi/5.0.8/bin/mpicc sm
+mpich /cm/shared/apps/mpich/ge/gcc/64/4.1.1/bin/mpicc tcp
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/serial/contact
+contact ompi4 1 1 1 0 547835778 25700 11
+contact ompi5 1 1 1 0 647328934 39400 11
+contact ompi4 1 2 1 0 513400179 22988559 11
+contact ompi5 1 2 1 0 641344474 23043699 11
+contact ompi4 1 4 1 0 514176569 23269669 11
+contact ompi5 1 4 1 0 689372132 23783799 11
+contact ompi4 1 8 1 0 536127348 23510409 11
+contact ompi5 1 8 1 0 654211623 24026539 11
+contact ompi4 1 4 2 0 512635769 23478939 11
+contact ompi5 1 4 2 0 655620143 24336959 11
+/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/logs/contact-ompi4-2-2-1-0/launch.log
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/source/rust/pbs/mpi_matrix.py", line 84, in <module>
+    (verify if suite.matrix == "verify" else benchmark)()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/source/rust/pbs/mpi_matrix.py", line 35, in verify
+    suite.run("contact", engine, ranks, threads, 0, ["--local-contacts", *args], dest, nodes)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/source/rust/pbs/rsmpi_compare.py", line 153, in run
+    proc.check_returncode()
+  File "/usr/lib64/python3.9/subprocess.py", line 460, in check_returncode
+    raise CalledProcessError(self.returncode, self.args, self.stdout,
+subprocess.CalledProcessError: Command '['timeout', '-k', '15s', '150s', 'mpiexec', '-np', '2', '--map-by', 'ppr:1:node', '--bind-to', 'none', '--mca', 'pml', 'ob1', '--mca', 'btl', 'self,vader,tcp', 'bash', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/source/rust/pbs/rsmpi_rank.sh'), '1', '1', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/logs/contact-ompi4-2-2-1-0'), PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377097.bcm11/cargo/release/nerdss-rs-mpi'), '--local-contacts', '-f', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/source/sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/parms3d.inp'), '-s', '123', '--until', '4', '--out', PosixPath('/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377103.bcm11/contact/ompi4-2-2-1')]' returned non-zero exit status 124.
+exit=1

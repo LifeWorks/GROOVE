@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+377103	verify	F	maggard	1	00:50:00	00:00:00	16	Sun Dec 27 22:48:02 2026	Sun Dec 27 22:50:47 2026
+377111	verify_alternate_pair	F	capybara	1	00:50:00	00:00:00	16	Sun Dec 27 22:49:09 2026	Sun Dec 27 22:49:41 2026
+377114	verify_pbs_cores	F	capybara	1	00:50:00	00:00:00	16	Sun Dec 27 22:51:26 2026	Sun Dec 27 22:51:40 2026
+377116	verify_tm_cores	F	capybara	0	00:50:00	00:00:00	16	Sun Dec 27 22:52:15 2026	Sun Dec 27 22:53:04 2026

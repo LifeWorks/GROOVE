@@ -1,0 +1,58 @@
+Testing 9916c3515182ccf35b734e7fdd049a3ef34dfb15 with driver fc317c2ebb2a465fb844653747344dc2a2c91aba for verify
+ompi4 377097.bcm11
+ompi5 377095.bcm11
+mpich 377098.bcm11
+n048
+8 n048
+8 n049
+TCP interface eth0
+ompi4 /cm/shared/apps/openmpi4/gcc/4.1.8/bin/mpicc vader
+ompi5 /usr/local/openmpi/5.0.8/bin/mpicc sm
+mpich /cm/shared/apps/mpich/ge/gcc/64/4.1.1/bin/mpicc tcp
+PBS cores n048 0 1 2 3 4 5 6 7
+PBS cores n049 64 65 66 67 68 69 70 71
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377116.bcm11/serial/contact
+contact ompi4 1 1 1 0 426234518 21109 11
+contact ompi5 1 1 1 0 611038086 26440 11
+contact ompi4 1 2 1 0 416963080 30632036 11
+contact ompi5 1 2 1 0 666676864 32112072 11
+contact ompi4 1 4 1 0 431728700 31446382 11
+contact ompi5 1 4 1 0 659066471 31958604 11
+contact ompi4 1 8 1 0 493740607 32039093 11
+contact ompi5 1 8 1 0 675746314 32425089 11
+contact ompi4 1 4 2 0 469128397 32024125 11
+contact ompi5 1 4 2 0 661642725 32300832 11
+contact ompi4 2 2 1 0 1021405681 44295524 11
+contact ompi5 2 2 1 0 1165988691 46696964 11
+contact ompi4 2 4 1 0 1005812823 46423488 11
+contact ompi5 2 4 1 0 1170295840 48474191 11
+contact ompi4 2 8 1 0 1005713603 48026267 11
+contact ompi5 2 8 1 0 1185900176 51290750 11
+contact ompi4 2 4 2 0 1001637433 46174592 11
+contact ompi5 2 4 2 0 1162307563 49380175 11
+four ompi4 2 4 1 0 1116721983 77551596 36
+four ompi5 2 4 1 0 1510997437 84106159 36
+four rsmpi4 2 4 1 0 1141673626 77698377 36
+four rsmpi5 2 4 1 0 1663829189 78241658 36
+four mpich 2 4 1 0 1618518184 86577730 36
+resume ompi4 2 2 2 0 1068071686 56383232 17
+resume ompi5 2 2 2 0 1242999944 45473247 17
+resume rsmpi4 2 2 2 0 1304309551 49949498 17
+resume rsmpi5 2 2 2 0 1229153250 56158008 17
+resume mpich 2 2 2 0 1414823476 57821407 17
+iteration 19, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377116.bcm11/serial/free
+iteration 39, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377116.bcm11/serial/free_resume
+iteration 39, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377116.bcm11/serial/full
+free ompi4 2 4 1 0 982575344 27343453 11
+free ompi5 2 4 1 0 1147270228 24950806 11
+free rsmpi4 2 4 1 0 981201553 21583167 11
+free rsmpi5 2 4 1 0 1149299198 24963993 11
+free mpich 2 4 1 0 1310633760 23115283 11
+free_resume ompi4 2 2 2 0 952248395 20351602 11
+free_resume ompi5 2 2 2 0 1136145906 21650489 11
+free_resume rsmpi4 2 2 2 0 958266289 21407218 11
+free_resume rsmpi5 2 2 2 0 1132382049 21800617 11
+free_resume mpich 2 2 2 0 1292979925 14886544 11
+Matched CPUs cpu-n048.txt cpu-n049.txt model name	: AMD EPYC 7662 64-Core Processor
+exit=0

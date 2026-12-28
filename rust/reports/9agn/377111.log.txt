@@ -1,0 +1,46 @@
+Testing 9916c3515182ccf35b734e7fdd049a3ef34dfb15 with driver 876413c086b01862e9576452030ddf4aa2365826 for verify
+ompi4 377097.bcm11
+ompi5 377095.bcm11
+mpich 377098.bcm11
+n048
+8 n048
+8 n049
+TCP interface eth0
+ompi4 /cm/shared/apps/openmpi4/gcc/4.1.8/bin/mpicc vader
+ompi5 /usr/local/openmpi/5.0.8/bin/mpicc sm
+mpich /cm/shared/apps/mpich/ge/gcc/64/4.1.1/bin/mpicc tcp
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377111.bcm11/serial/contact
+contact ompi4 1 1 1 0 427721100 19520 11
+contact ompi5 1 1 1 0 619863512 45440 11
+contact ompi4 1 2 1 0 411953754 31173622 11
+contact ompi5 1 2 1 0 617523752 31126381 11
+contact ompi4 1 4 1 0 432529820 32715285 11
+contact ompi5 1 4 1 0 659622988 31928807 11
+contact ompi4 1 8 1 0 485628983 31163479 11
+contact ompi5 1 8 1 0 670850281 33247675 11
+contact ompi4 1 4 2 0 467955969 32932040 11
+contact ompi5 1 4 2 0 667917100 34901099 11
+contact ompi4 2 2 1 0 1060578166 43338631 11
+contact ompi5 2 2 1 0 1167323024 45893073 11
+contact ompi4 2 4 1 0 972956109 46850729 11
+contact ompi5 2 4 1 0 1145349751 48082241 11
+contact ompi4 2 8 1 0 1011411586 47006076 11
+contact ompi5 2 8 1 0 1213312500 49890086 11
+contact ompi4 2 4 2 0 991562321 47773643 11
+contact ompi5 2 4 2 0 1142338352 49177409 11
+four ompi4 2 4 1 0 1113144648 90826241 36
+four ompi5 2 4 1 0 1292731100 75956372 36
+four rsmpi4 2 4 1 0 1116837147 80223507 36
+four rsmpi5 2 4 1 0 1289307938 92562849 36
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377111.bcm11/source/rust/pbs/mpi_matrix.py", line 84, in <module>
+    (verify if suite.matrix == "verify" else benchmark)()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377111.bcm11/source/rust/pbs/mpi_matrix.py", line 36, in verify
+    suite.domains()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377111.bcm11/source/rust/pbs/rsmpi_compare.py", line 234, in domains
+    run(case, engine, ranks, threads, 0, args, dest)
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377111.bcm11/source/rust/pbs/rsmpi_compare.py", line 201, in run
+    assert placements.setdefault(key, mapping) == mapping, (key, engine, "placement mismatch")
+AssertionError: ((2, 4, 1), 'mpich', 'placement mismatch')
+exit=1
