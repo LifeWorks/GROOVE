@@ -1,5 +1,22 @@
 # Rust migration plan
 
+## Post-0.4.0 user workflow
+
+Work on `feature/research-workflow` from the verified documentation revision
+`c605c742`. Keep the default solver and the 0.4.0 installation intact.
+This increment ends after these user tasks have been tested and documented.
+
+1. Query the program version and command syntax, and recover from an existing
+   output directory. Check all runner names with [the CLI job](pbs/groove_commands.pbs).
+2. Install a verified published binary package into a new private directory
+   and check its programs and MPI runtime without editing shell startup files.
+3. Save a self-contained model, seed and run settings. Run and resume a
+   deterministic example with separate outputs. Check the checkpoint and
+   combined counts against the uninterrupted run and retain failed attempts.
+
+Use focused PBS jobs and existing fixtures. The release version, solver,
+random streams, file formats and performance study remain unchanged.
+
 ## 0.4.0 · Released on 28 December 2026
 
 The maintainer selected `groove`, rsmpi and Open MPI 5 as the defaults for new MPI installations. [PBS 377356](reports/9ahb/README.md) verified the [current 9d047caa4739 archives](reports/9aha/README.md), including the Open MPI 4 build, direct fallbacks, old command names and separate serial runner. The [command checks](reports/9agz/README.md), [compatibility review](reports/9ahb/377352.log.txt) and [issue register](ISSUE_RESOLUTION_AUDIT.md) close the added work.

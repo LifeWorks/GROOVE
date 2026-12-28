@@ -17,6 +17,7 @@ rev=${REVISION:?}
 echo "Testing $rev"
 hostname
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi,hybrid,rsmpi,rayon,cuda} \
+    rust/tests/command_ux.rs rust/tests/fixtures/pair/{A.mol,R.mol,short.inp,contact.txt} \
     rust/tests/common/{sparse,space}_contract.rs rust/pbs/{groove_commands.pbs,rsmpi_env.sh} rust/tests/fixtures/rigid/{A.mol,B.mol,box.inp} |
     tar -xf - -C "$run/src"
 cd "$run/src"
@@ -43,6 +44,9 @@ for manifest in Cargo.toml rust/{mpi,hybrid,rsmpi,rayon,cuda}/Cargo.toml; do
     cargo clippy "${args[@]}" --no-deps -- -D warnings
     cargo build "${args[@]}"
 done
+cargo test --locked --offline --test command_ux
+version=$(awk -F'"' '/^version = /{print $2; exit}' rust/Cargo.toml)
+test -n "$version"
 sha256sum --check "$run/locks.sha256"
 bin="$CARGO_TARGET_DIR/debug"
 export RAYON_NUM_THREADS=2
@@ -60,6 +64,8 @@ check_pair() {
         esac
         timeout -k 10s 60s "${cmd[@]}" "$bin/$exe" --help >"$run/$exe.help"
         test "$(grep -c "^$canonical " "$run/$exe.help")" -eq 3
+        timeout -k 10s 60s "${cmd[@]}" "$bin/$exe" --version >"$run/$exe.version"
+        printf '%s %s\n' "$canonical" "$version" | cmp - "$run/$exe.version"
         timeout -k 10s 60s "${cmd[@]}" "$bin/$exe" "${args[@]}" --out "$run/$exe"
         diff -qr "$run/reference" "$run/$exe"
         printf '%s\t%s\t%s\n' "$exe" "$canonical" "$(sha256sum "$run/$exe/restart.rsdat"|cut -d' ' -f1)" >>"$run/commands.tsv"

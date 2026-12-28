@@ -1,0 +1,75 @@
+use std::process::Command;
+
+const GROOVE: &str = env!("CARGO_BIN_EXE_groove");
+const DATA: &str = env!("CARGO_BIN_EXE_nerdss-data");
+
+fn query(program: &str, args: &[&str]) -> String {
+    let output = Command::new(program).args(args).output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    String::from_utf8(output.stdout).unwrap()
+}
+
+#[test]
+fn version_uses_the_canonical_name_and_preserves_legacy_verbosity() {
+    for (binary, canonical) in [
+        (GROOVE, "groove"),
+        (env!("CARGO_BIN_EXE_nerdss-rs"), "groove"),
+        (DATA, "nerdss-data"),
+    ] {
+        let expected = format!("{canonical} {}\n", env!("CARGO_PKG_VERSION"));
+        for flag in ["-V", "--version"] {
+            assert_eq!(query(binary, &[flag]), expected);
+        }
+    }
+    let check = ["-f", "tests/fixtures/pair/short.inp", "--check"];
+    assert_eq!(
+        query(GROOVE, &check),
+        query(GROOVE, &["-v", check[0], check[1], check[2]])
+    );
+}
+
+#[test]
+fn help_covers_restart_and_the_reader_can_show_one_command() {
+    let help = query(GROOVE, &["--help"]);
+    assert!(help.contains("-r first/restart.rsdat --until 10 --out second"));
+    assert!(!help.contains("--distributed"));
+    let all = query(DATA, &["--help"]);
+    for line in all.lines().filter(|line| line.starts_with("nerdss-data ")) {
+        let name = line.split_whitespace().nth(1).unwrap();
+        assert_eq!(query(DATA, &[name, "--help"]).trim_end(), line);
+    }
+    assert!(query(DATA, &["join", "-h"]).starts_with("nerdss-data join counts|"));
+    assert!(!Command::new(DATA)
+        .args(["unlisted", "--help"])
+        .output()
+        .unwrap()
+        .status
+        .success());
+}
+
+#[test]
+fn existing_directory_and_missing_parent_give_different_actions() {
+    let absent = format!("missing-parent-{}/segment", std::process::id());
+    for (path, hint) in [
+        (".", "Choose a new --out directory"),
+        (absent.as_str(), "Create the parent directory"),
+    ] {
+        let out = Command::new(GROOVE)
+            .args([
+                "-f",
+                "tests/fixtures/pair/short.inp",
+                "-c",
+                "tests/fixtures/pair/contact.txt",
+                "--until",
+                "1",
+                "--out",
+                path,
+            ])
+            .output()
+            .unwrap();
+        assert!(!out.status.success());
+        let err = String::from_utf8(out.stderr).unwrap();
+        assert!(err.contains(hint), "{err}");
+    }
+}

@@ -28,6 +28,7 @@ nerdss-data xyz-pdb --model INPUT --step ITER TRAJECTORY
 nerdss-data centers --ranks N [--id ID] PDB_DIR
 nerdss-data merge-cif --ranks N --step ITER PDB_DIR
 nerdss-data join counts|observables|histogram|xyz FIRST NEXT [MORE...]
+Use -V or --version to print the version. Use COMMAND --help for the command syntax.
 Label each composition when selecting several in the same table.
 Use join for consecutive segments with a shared endpoint.
 Other table commands combine simultaneous observations from different ranks.
@@ -81,6 +82,15 @@ fn run() -> Result<()> {
     let mut out = io::BufWriter::new(io::stdout().lock());
     match mode.as_str() {
         "-h" | "--help" => writeln!(out, "{HELP}")?,
+        "-V" | "--version" => writeln!(out, "nerdss-data {}", env!("CARGO_PKG_VERSION"))?,
+        _ if matches!(args, [arg] if arg == "--help" || arg == "-h") => {
+            let prefix = format!("nerdss-data {mode} ");
+            let syntax = HELP
+                .lines()
+                .find(|line| line.starts_with(&prefix))
+                .ok_or(HELP)?;
+            writeln!(out, "{syntax}")?;
+        }
         "counts" | "observables" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
         "domains" | "changes" | "dimer-events" => domains::run(mode, args, &mut out)?,
         "mpi-wire" => mpi_wire(args, &mut out)?,

@@ -411,7 +411,18 @@ impl Simulation<'_> {
         }
         let io_err = |e: io::Error| format!("{}: {e}", dir.display());
         let setup = crate::phases::measure("output_setup");
-        fs::create_dir(dir).map_err(io_err)?;
+        fs::create_dir(dir).map_err(|e| match e.kind() {
+            io::ErrorKind::AlreadyExists => {
+                format!(
+                    "{}. Choose a new --out directory for each segment",
+                    io_err(e)
+                )
+            }
+            io::ErrorKind::NotFound => {
+                format!("{}. Create the parent directory of --out first", io_err(e))
+            }
+            _ => io_err(e),
+        })?;
         if self.model.rng_write {
             fs::create_dir(dir.join("RESTARTS")).map_err(io_err)?;
         }

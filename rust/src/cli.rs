@@ -6,46 +6,86 @@ use crate::{
 };
 use std::{fs, path::PathBuf};
 
-const HELP: &str =
-    "{program} -f FILE [--nerdss-1.4] [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR | -m DIR | -M DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp | --export-cpp-json] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
-{program} -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
-{program} --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
-  --nerdss-1.4    Select optimized 1.4 conventions for new and continued runs
-  --inspect       Parse input blocks only, without loading molecule files
-  --check         Validate native support without running
-  --describe      Print the compiled schedule, templates, site states and reactions
-  --legacy-copies NAME=N  Supply the missing count for one historical assembly type
-  --template NAME=FILE  Supply one missing molecule file by path
-  --template-dir DIR  Read molecule files from DIR
-  -m, --mol-dir DIR  Search DIR for molecule files in the input and additions
+const HELP: &str = "{program} -f FILE [--check | --describe | --inspect]
+{program} -f FILE [-s SEED | -r SNAPSHOT] [--until ITER] [--out DIR]
+{program} -r CPP_FILE [--cpp-rng FILE | -s SEED] [--until ITER] [--out DIR]
+
+First run and restart
+  -f, --parmfile FILE     Read a model and its molecule templates
+  -s, --seed N            Unsigned 32-bit seed for a new run (default 1)
+  -c, --coordinate FILE   Set centered COM positions in nm from PDB, XYZ or CSV
+  --links FILE            Fixed links for a new run, one pair of endpoints per row
+  --until ITER            Absolute last step, inclusive (default nItr - 1)
+  --out DIR               Create a new output directory (default DATA)
+  -r, --restart FILE      Resume a native snapshot with -f, or load a standalone C++ archive
+  -a, --add FILE          Repeat in order for schedules, rates, bulk types or surface rods
+  --nerdss-1.4            Select the 1.4 profile on the first run and every continuation
+  --mpi-inclusive         Use the original MPI endpoint nItr, including on restart
+
+  {program} -f model.inp --check
+  {program} -f model.inp -s 123 --until 3 --out first
+  {program} -f model.inp -r first/restart.rsdat --until 10 --out second
+
+Input and inspection
+  --inspect               Parse input blocks without loading molecule files
+  --check                 Validate native support without running
+  --describe              Print the schedule, templates, site states and reactions
+  --legacy-copies NAME=N  Supply a missing count for a historical assembly type
+  --template NAME=FILE    Supply one missing molecule file by path
+  --template-dir DIR      Read molecule files from DIR
+  -m, --mol-dir DIR       Search DIR for molecule files in the input and additions
   -M, --mol-dir-recursive DIR  Search subdirectories too. molFiles entries take precedence
-  --independent-fibers  Distinct fixed y,z coordinates identify independent axial tracks
-  --serial-neighbors  C++ pair and assembly comparison only, may omit reachable contacts
-  -s, --seed      Unsigned 32-bit seed for a new run (default 1)
-  -c, --coordinate  Set centered COM positions in nm from PDB, XYZ or CSV
-  --links         Fixed links for a new run, one pair of endpoints per row
-  -r, --restart   Native snapshot with -f, or a self-contained C++ restart without -f
-  --cpp-model     Use declarations from a serial archive for a later native restart
-  -a, --add       Repeat for schedules, reversible rates, bulk types or surface rods
-  --serial-add  Historical rod placement comparison, reuse draws, x=0 in boxes
-  --serial-add-current  Current rod placement comparison, reuse draws with full box width
-  --finish-serial-add  Read with the specified placement mode, then resume ordinary motion
-  --import-cpp    Import supported C++ points, bodies, assemblies, surfaces or compartments
-  --cpp-rng       Use the matching GSL MT19937 file with --import-cpp
-  --cpp-free-counts FILE  Independently recorded free subtotals for unmarked point contacts
-  --cpp-stage N   Rigid or contact writer, 0 for the base model, count species and rate files only
-  --export-cpp    Write serial checkpoints (JSON in 1.4 mode, DAT with legacyRestartFormat)
-  --export-cpp-json  Force 1.4 JSON exchange and matching RNG files, retaining native snapshots
-  --debug-force-assoc   Debug only. Select the first contact if it has positive probability
-  --debug-force-dissoc  Debug only. Force implicit surface release
-  -v, -vv         Accept the legacy verbosity flags (no effect)
-  --print-system-info  Write particle and complex reports alongside count tables
-  --contacts NM   List nearby sites across components at the starting iteration and exit
-  --until         Absolute final iteration, inclusive (default nItr - 1)
-  --mpi-inclusive Use the original MPI endpoint nItr, including on restart
-  --out           New output directory (default DATA)
-  -h, --help      Print help
-Experimental serial engine. Use PBS for large runs.";
+  --independent-fibers    Distinct fixed y,z coordinates identify independent axial tracks
+
+C++ exchange
+  --cpp-model CPP_FILE    Use archive declarations with -r SNAPSHOT instead of -f
+  --import-cpp FILE       Import supported C++ points, bodies, assemblies, surfaces or compartments
+  --cpp-rng FILE          Use the matching GSL MT19937 file with --import-cpp
+  --cpp-free-counts FILE  Recorded free subtotals for unmarked point contacts
+  --cpp-stage N           Rigid or contact writer, 0 for base, count only species and rate files
+  --export-cpp            Serial checkpoints (JSON in 1.4, DAT with legacyRestartFormat)
+  --export-cpp-json       Force 1.4 JSON and matching RNG files, retaining native snapshots
+  --serial-add            Historical rod placement comparison, reuse draws, x=0 in boxes
+  --serial-add-current    Current rod placement comparison, reuse draws with full box width
+  --finish-serial-add     Read with the chosen placement mode, then resume ordinary motion
+  --serial-neighbors      C++ pair and assembly comparison only, may omit reachable contacts
+
+Diagnostics
+  --print-system-info     Write particle and complex reports alongside count tables
+  --contacts NM           List nearby sites across components at the starting iteration and exit
+  --debug-force-assoc     Debug only. Select the first contact if it has positive probability
+  --debug-force-dissoc    Debug only. Force implicit surface release
+  -v, -vv, --verbose      Accept the legacy verbosity flags (no effect)
+  -V, --version           Print the program name and version
+  -h, --help              Print help";
+
+const MPI_HELP: &str = "
+MPI execution
+  --local-contacts        Distribute site searches without worker population replicas
+  --resident-motion       Migrate independent populations directly between owners
+  --local-motion          Keep assigned motion on workers for free, fixed and implicit models
+  --rank-output           Add partitioned count, histogram and CIF files
+  --distributed XxYxZ     Experimental point and rigid domains with independent random streams
+  --import-native FILE    With --distributed, use a serial snapshot and a new seed
+                          Origins accept repeated -a FILE. Point text uses PC1 or --cpp-stage N
+                          (unmarked default 0)
+  --rebalance N           Repartition distributed components every N steps
+  --rebalance-hierarchical N  Split y by x slab and z by column every N steps
+  --profile-exchange      Time per-step distributed packing, posting, waiting and unpacking
+  --profile-startup observe|sync  Measure initial output and optionally synchronize around it";
+
+fn command_name(mpi: bool, threaded: bool) -> &'static str {
+    let exe = std::env::args_os().next().map(PathBuf::from);
+    let name = exe.as_deref().and_then(|p| p.file_stem()?.to_str());
+    match name {
+        Some("groove-mpi-native" | "nerdss-rs-mpi") => "groove-mpi-native",
+        Some("groove-hybrid-native" | "nerdss-rs-hybrid") => "groove-hybrid-native",
+        _ if mpi && threaded => "groove-hybrid",
+        _ if mpi => "groove-mpi",
+        _ if threaded => "groove-rayon",
+        _ => "groove",
+    }
+}
 
 // Match the optimized startup report once on the writing rank. A
 // population can occupy many small complexes even for a narrow table.
@@ -165,29 +205,19 @@ pub fn run_with_workers(
                 .ok_or_else(|| format!("missing value for {flag}"))
         };
         match flag.as_str() {
-            "-h" | "--help" => {
+            "-h" | "--help" | "-V" | "--version" => {
                 if writer {
-                    let exe = std::env::args_os().next().map(PathBuf::from);
-                    let name = exe.as_deref().and_then(|p| p.file_stem()?.to_str());
-                    let program = match name {
-                        Some("groove-mpi-native" | "nerdss-rs-mpi") => "groove-mpi-native",
-                        Some("groove-hybrid-native" | "nerdss-rs-hybrid") => "groove-hybrid-native",
-                        _ if world.is_some() && workers.is_some() => "groove-hybrid",
-                        _ if world.is_some() => "groove-mpi",
-                        _ if workers.is_some() => "groove-rayon",
-                        _ => "groove",
-                    };
-                    let help = HELP.replace("{program}", program);
-                    if world.is_some() {
-                        println!(
-                            "{}",
-                            help.replace(
-                                "Experimental serial engine. Use PBS for large runs.",
-                                "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  Origins accept repeated -a FILE. Point text uses PC1 or --cpp-stage N (unmarked default 0)\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --profile-startup observe|sync  Measure initial output, optionally synchronize before and after it\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
-                            )
-                        );
+                    let program = command_name(world.is_some(), workers.is_some());
+                    if matches!(flag.as_str(), "-V" | "--version") {
+                        println!("{program} {}", env!("CARGO_PKG_VERSION"));
                     } else {
-                        println!("{help}");
+                        println!("{}", HELP.replace("{program}", program));
+                        if world.is_some() {
+                            println!("{MPI_HELP}");
+                            println!("Experimental MPI engine. Use PBS for all MPI runs.");
+                        } else {
+                            println!("Experimental serial engine. Use PBS for large runs.");
+                        }
                     }
                 }
                 return Ok(());
