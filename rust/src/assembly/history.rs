@@ -61,7 +61,7 @@ impl History {
             if id < self.rows.len() as u64 {
                 let row = &mut self.rows[id as usize];
                 let n = self.entries.len();
-                if row.is_empty() {
+                if row.start == row.end {
                     *row = n..n;
                 }
                 for (k, v) in &mut self.entries[row.clone()] {
@@ -100,7 +100,7 @@ impl History {
             self.rows.fill(0..0);
             for (i, (key, _)) in self.entries.iter().enumerate() {
                 let row = &mut self.rows[key[0].particle.0 as usize];
-                if row.is_empty() {
+                if row.start == row.end {
                     row.start = i;
                 }
                 row.end = i + 1;
@@ -119,6 +119,16 @@ impl History {
         self.map
             .iter_mut()
             .chain(self.entries.iter_mut().map(|(k, v)| (&*k, v)))
+    }
+}
+
+// Imported or remapped records can arrive in any order.
+impl FromIterator<(Key, Record)> for History {
+    fn from_iter<T: IntoIterator<Item = (Key, Record)>>(iter: T) -> Self {
+        Self {
+            map: iter.into_iter().collect(),
+            ..Self::default()
+        }
     }
 }
 
@@ -175,6 +185,21 @@ mod tests {
             assert_eq!(copy.insert(extra, v), expected.insert(extra, v));
             assert!(copy.rows.is_empty());
             assert_eq!(copy.into_iter().collect::<HashMap<_, _>>(), expected);
+        }
+        let remapped: History = rows
+            .clone()
+            .into_iter()
+            .map(|(mut k, v)| {
+                k[0].particle.0 += 1;
+                (k, v)
+            })
+            .collect();
+        assert_eq!(remapped.len(), reference.len());
+        for (&[a, b], value) in &reference {
+            assert_eq!(
+                remapped.get(&pair(a.particle.0 + 1, b.particle.0)),
+                Some(value)
+            );
         }
         let key = pair(2, 41);
         assert_eq!(rows.remove(&key), reference.remove(&key));

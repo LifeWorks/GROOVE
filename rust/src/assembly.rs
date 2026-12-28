@@ -11,6 +11,7 @@ use crate::{
     spatial::distance,
     Encounter, Endpoint, PairKernel3D, ParticleId, Result, Simulation,
 };
+pub(crate) use history::History;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) type Key = [Endpoint; 2];
@@ -68,7 +69,7 @@ pub(crate) struct SiteState {
     pub anchor_sites: Vec<Vec<usize>>,
     pub added_at: u64,
     pub transitions: crate::transitions::Transitions,
-    pub history: history::History,
+    pub history: History,
     // All pending contacts came from the same step. Preserve its original
     // rule table across edits until the next step consumes the survival.
     pub prior_rates: Option<u64>,
