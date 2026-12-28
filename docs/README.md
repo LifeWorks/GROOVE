@@ -1,0 +1,57 @@
+# GROOVE documentation
+
+[Project home](../README.md) · [v0.4.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0) · [Release notes](../rust/releases/v0.4.0.md)
+
+New to GROOVE? [Run the two-molecule example](getting-started.md) and
+verify that a checkpoint reproduces the uninterrupted result. On Kodiak,
+use [the PBS walkthrough](kodiak.md) to continue a serial simulation with MPI.
+
+## Set up a simulation
+
+| Task | Start here |
+|---|---|
+| Install a binary, build from source or troubleshoot the example | [Getting started](getting-started.md) |
+| Look up flags or validate a model | [Command reference](../rust/README.md#quick-start) · [Inputs and computation](../rust/README.md#input-and-computation) |
+| Check supported reactions, geometry and output | [Workflow guide](../rust/COMPATIBILITY.md#choosing-a-workflow) · [Limits and differences](../rust/COMPATIBILITY.md#differences-that-affect-interpretation) |
+| Find a working example | [Sample inputs](../sample_inputs/) · [Validation suite](../sample_inputs/VALIDATE_SUITE/) · [Input requirements](../rust/reports/9va/inputs.tsv) |
+| Use the opt-in NERDSS 1.4 profile | [Short run](../rust/README.md#try-the-14-profile) · [Supported behavior](../rust/UPSTREAM_COMPATIBILITY.md) |
+
+## Continue and analyze
+
+| Task | Guide |
+|---|---|
+| Resume a GROOVE run | [Compare segments](getting-started.md#resume-and-compare) · [Files and restart behavior](../rust/README.md#files-and-restart-behavior) |
+| Change a schedule or reaction rate | [Output schedule](../rust/README.md#change-a-native-restart-schedule) · [Point pairs](../rust/README.md#change-reversible-point-pair-rates-on-restart) · [Rigid bodies](../rust/README.md#change-soluble-rigid-body-rates-on-restart) |
+| Import an earlier C++ run | [Serial exchange](../rust/SERIAL_EXCHANGE.md) · [MPI archives](../rust/mpi/LEGACY_ENTRY.md) · [Checkpoint versions](../rust/CHECKPOINT_MATRIX.md) |
+| Read time series and trajectories | [Data reader](../rust/DOWNSTREAM.md#rust-data-reader) · [Join segments](../rust/DOWNSTREAM.md#joining-consecutive-restart-segments) · [Convert a frame to PDB](../rust/DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) |
+| Read distributed data | [Spatial output](../rust/DOWNSTREAM.md#files-from-spatial-owners) · [Load a sharded restart](../rust/mpi/README.md#distributed-checkpoints-output-and-load-balancing) |
+
+## Choose an execution mode
+
+Start with a serial reference. For deterministic execution, preserve the
+input, seed, profile and output schedule when comparing runs. Distributed
+models use separate random streams and require physical and statistical checks.
+
+- [Runner names and aliases](../rust/MPI_COMPATIBILITY.md#command-names) · [Resource selection](../rust/MPI_TUNING_GUIDE.md) · [Scaling results](../rust/PARALLEL_SCALING_REPORT.md)
+- [Rayon](../rust/rayon/README.md) · [MPI with rsmpi](../rust/rsmpi/README.md) · [MPI with Rayon](../rust/hybrid/README.md) · [MPI modes and direct fallback](../rust/mpi/README.md)
+- [MPI installation](../rust/RSMPI_INSTALLATION.md) · [Backend decision](../rust/MPI_BACKEND_DECISION.md) · [Transport and runtime compatibility](../rust/MPI_COMPATIBILITY.md)
+
+## Develop and reproduce results
+
+See the [verification guide](../rust/TESTING.md), [PBS logging](../rust/pbs/README.md),
+[feature audit](../rust/FEATURE_PARITY_AUDIT.md), [issue ledger](../rust/ISSUE_RESOLUTION_AUDIT.md)
+and [NERDSS tracking procedure](../rust/UPSTREAM.md).
+
+| Release | Evidence |
+|---|---|
+| [0.4.0](../rust/releases/v0.4.0.md) | [Packages](../rust/reports/9ahb/README.md) · [Correctness](../rust/reports/9agw/README.md) · [Performance](../rust/PERFORMANCE_OPTIMIZATION_REPORT.md) · [Raw measurements](../rust/reports/9agv/README.md) |
+| [0.3.1](../rust/releases/v0.3.1.md) | [Packages](../rust/reports/9agq/README.md) · [Open MPI 4 and 5](../rust/MPI_BENCHMARK_REPORT.md) |
+| [0.3.0](../rust/releases/v0.3.0.md) | [Packages](../rust/reports/9agk/README.md) · [Functional checks](../rust/reports/9agi/README.md) · [Single-core measurements](../rust/reports/9agj/README.md) |
+| [0.2.0](../rust/releases/v0.2.0.md) | [Packages](../rust/reports/9adx/README.md) · [Compatibility](../rust/reports/9adw/README.md) · [CPU measurements](../rust/reports/9adz/README.md) |
+| [0.1.0](../rust/POST_REWRITE_REPORT.md) | [Rewrite acceptance](../rust/FINAL_ACCEPTANCE_REPORT.md) · [Packages](../rust/reports/9ack/README.md) · [GPU feasibility study](../rust/reports/9acj/README.md) |
+
+The original NERDSS manuals, generated API pages and C++ build notes in
+this directory describe the historical implementation. See [archived C++ sources](legacy-cpp.md)
+to reproduce those builds. For upstream development and external analysis,
+visit [NERDSS](https://github.com/JohnsonBiophysicsLab/NERDSS) and
+[ioNERDSS](https://github.com/JohnsonBiophysicsLab/ionerdss).

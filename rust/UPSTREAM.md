@@ -9,8 +9,8 @@ is a source of input and downstream interface changes.
 
 ## Last reviewed version
 
-The [0.3.0 release](releases/v0.3.0.md) retains the [reviewed](FINAL_ACCEPTANCE_REPORT.md)
-scope through `64827a11` on `nerdss-optimized-1.4`. The [latest comparison](reports/9agk/upstream-refs.txt)
+[GROOVE 0.4.0](releases/v0.4.0.md) keeps the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md)
+through `64827a11` on `nerdss-optimized-1.4`. The [0.3.0 comparison](reports/9agk/upstream-refs.txt)
 checked master and the optimized 1.3 and 1.4 branches. The [previous inspection](reports/9adw/upstream-refs.txt)
 records all eight branch heads and the tags then visible. Use the
 [register](UPSTREAM_TRACKING.tsv) to check earlier decisions, including
@@ -71,7 +71,7 @@ A PR title or a matching commit message is insufficient.
    `deferred` for optional improvements and `reserved` for existing scope
    reservations. Never count a deferred or reserved entry as verified.
 4. Search GROOVE issues before opening a separate English tracking issue.
-   Implement behavior on `rust-rewrite`, cite the issue in the commit,
+   Implement changes on a dedicated branch from `main`, cite the issue in the commit,
    and verify the smallest relevant named workload. Follow the
    [queue policy](TESTING.md#queue-selection) for all builds and simulations.
    Keep original outputs. Compare identical streams exactly and use
@@ -89,10 +89,12 @@ Before committing a register update run both checks on the same worktree.
 
 ```bash
 python3 -B rust/tools/upstream.py --check
-python3 -B rust/tools/issue_resolution.py --git origin/rust-rewrite
+python3 -B rust/tools/issue_resolution.py --git origin/main
 ```
 
 The first check works offline without a separate NERDSS clone. The second
-uses the local tracking ref after fetching GROOVE. Use `--frozen` with
+checks the published baseline against the local `origin/main` ref after
+fetching GROOVE. If the ledger includes fixes on a development branch,
+use its pushed tracking ref for `--git` instead. Use `--frozen` with
 `upstream.py` to print the original ranges. Preserve both for future
 reviews and record the new pair of exact commits independently.

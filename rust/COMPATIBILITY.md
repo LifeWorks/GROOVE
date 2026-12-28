@@ -1,6 +1,12 @@
 # Rust compatibility and release evidence
 
-[GROOVE 0.3.0](https://github.com/LifeWorks/GROOVE/blob/v0.3.0/rust/releases/v0.3.0.md) retains the default behavior and the [opt-in 1.4 profile](UPSTREAM_COMPATIBILITY.md) introduced in [0.2.0](releases/v0.2.0.md).
+For [GROOVE 0.4.0](releases/v0.4.0.md), start with [choosing a workflow](#choosing-a-workflow)
+and [differences that affect interpretation](#differences-that-affect-interpretation).
+The [current MPI matrix](MPI_BACKEND_FEATURE_MATRIX.md) covers runner and
+restart combinations. Earlier evidence below identifies the versions that
+established each behavior.
+
+The [opt-in 1.4 profile](UPSTREAM_COMPATIBILITY.md) was introduced in [0.2.0](releases/v0.2.0.md).
 Use `--nerdss-1.4` on fresh runs and native continuations that use that profile.
 The [record of tested behavior](UPSTREAM_TRACKING.tsv) identifies the
 upstream changes and limitations. The default profile retains earlier

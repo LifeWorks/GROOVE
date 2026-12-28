@@ -8,6 +8,12 @@ Kodiak supplies three different UCX installations in this study. The [measured p
 
 ## Command names
 
+If you have a binary archive, [verify the installation](../docs/getting-started.md#verify-and-extract-one-binary-package)
+and run the [single-host PBS example](../docs/kodiak.md). Both Open MPI
+archives contain the serial tools and all four MPI executables. Build the
+standalone `groove-rayon` [from source](rayon/README.md). The compatibility
+names below preserve the adapter selected by older scripts.
+
 | Use | Current command | Compatibility command | Cargo source |
 |---|---|---|---|
 | Serial | `groove` | `nerdss-rs` | `rust` |

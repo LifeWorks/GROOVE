@@ -5,7 +5,17 @@ This separate Cargo workspace depends on the serial library. Its
 `groove-rayon` executable. It uses the shared CLI and checkpoint
 code. The default root workspace has no registry dependencies.
 
-Prepare the optional Cargo cache once from the repository root.
+The [binary releases](../releases/v0.4.0.md) ship the serial solver and,
+in MPI packages, hybrid runners. Build `groove-rayon` separately for a
+single process with a thread pool. It needs no MPI installation.
+
+For an offline build, use the [vendored parallel source](../RSMPI_INSTALLATION.md)
+or the `src/` directory of an extracted Open MPI package. Start in the
+directory containing `.cargo/config.toml` and `vendor/` so Cargo finds
+the locked dependencies. Skip `cargo fetch` in that case. The full
+checkout contains the `sample_inputs` used below.
+
+For a connected checkout, prepare the Cargo cache once from the repository root.
 
 ```bash
 cargo fetch --locked --manifest-path rust/rayon/Cargo.toml

@@ -1,23 +1,83 @@
-# GROOVE in Rust
+# GROOVE command and model reference
 
-**[Download GROOVE v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0)** for serial, Open MPI 4, Open MPI 5 or offline source builds. The [release notes](releases/v0.4.0.md) include the package checksums and a short example. The [optimization report](PERFORMANCE_OPTIMIZATION_REPORT.md) and [scaling tables](PARALLEL_SCALING_REPORT.md) explain reduced contact work and smaller temporary halos. Use the [tuning guide](MPI_TUNING_GUIDE.md) for model selection, CPU layout and Bash, Fish and PBS examples. Use `groove` for serial and `groove-rayon` for threads. The [rsmpi adapter](RSMPI_INSTALLATION.md) supplies `groove-mpi` and `groove-hybrid`. Open MPI 5.0.8 is the default in a clean Kodiak environment. The [command table](MPI_COMPATIBILITY.md#command-names) lists direct fallbacks and all compatibility names. The [evaluation](RSMPI_EVALUATION_REPORT.md) and [decision](MPI_BACKEND_DECISION.md) distinguish the MPI implementation, the Rust interface and the actual network. No MPI development files are needed for the serial build.
+[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.4.0](releases/v0.4.0.md)
 
-The previous [GROOVE Rust 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) includes separate serial, Open MPI 4 and Open MPI 5 archives for Linux x86-64 and offline parallel source. For new builds see the [version selector and PBS examples](MPI_COMPATIBILITY.md), [timing comparison](MPI_BENCHMARK_REPORT.md) and [release notes](releases/v0.3.1.md). The 0.3.1 release uses `nerdss-rs` and defaults to Open MPI 4.1.8 on Kodiak. Both 4.1.8 and 5.0.8 are supported with their matching runtime.
+The serial `groove` executable reads NERDSS models. Use `nerdss-data` to
+inspect results. Both build offline without external crates or MPI.
+For prebuilt applications, start with the [package walkthrough](../docs/getting-started.md#choose-a-package).
+This reference uses a full source checkout.
 
-[GROOVE Rust 0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) includes the optimized CPU solver,
-Linux x86-64 packages for serial and Open MPI 4 runs, and an offline
-parallel source bundle. See the [download and verification instructions](https://github.com/LifeWorks/GROOVE/blob/v0.3.0/rust/releases/v0.3.0.md).
+| I want to… | Go to |
+|---|---|
+| Check an input | [Quick start](#quick-start) · [Flags](#command-options) · [Input format](#input-and-computation) |
+| Check support for a model | [Compatibility](COMPATIBILITY.md#choosing-a-workflow) · [Point pairs](#experimental-reversible-point-pairs) · [Assemblies](#assemblies-with-different-site-counts) · [Surfaces](#implicit-plane) · [Compartments](#spherical-compartment-inside-a-box) |
+| Continue a simulation | [Native files](#files-and-restart-behavior) · [Rate edits](#change-reversible-point-pair-rates-on-restart) · [C++ archives](#continue-from-a-c-archive-without-the-input) · [NERDSS 1.4](#try-the-14-profile) |
+| Run in parallel | [Choose a layout](MPI_TUNING_GUIDE.md) · [MPI commands](MPI_COMPATIBILITY.md#command-names) · [PBS submission](#pbs-on-this-cluster) |
+| Analyze a run | [Time series](DOWNSTREAM.md#extracting-multiple-series) · [Trajectory frames](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) · [Bond events](#bond-event-log) |
+| Build and test a distribution | [Local archives](#local-release-archives) · [Verification](TESTING.md) · [Earlier versions](#historical-references) |
 
-The [single-core comparison](reports/9agj/README.md) measured 45.63%, 44.57%
-and 68.58% less elapsed time than 0.2.0 for the planar, sphere and catalyst
-examples. These results apply to the three recorded models. The
-[functional checks](reports/9agi/README.md) cover restart, numerical behavior
-and parallel execution.
+## Quick start
+
+Use Rust and Cargo from the checkout root. Release testing used Rust
+1.100.0. Run builds and simulations on a development machine or in a
+[Kodiak allocation](../docs/kodiak.md). This example checks a reversible
+state change from the validation suite. **Keep both `--until` limits.**
+The input requests 20 million iterations.
+
+```bash
+cargo build --locked --offline -j 1 --bins --target-dir target
+exe=target/debug/groove
+input=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
+"$exe" -f "$input" --check
+work=$(mktemp -d target/demo.XXXXXX)
+"$exe" -f "$input" -s 123 --until 17 --out "$work/first"
+"$exe" -f "$input" -r "$work/first/restart.rsdat" --until 39 --out "$work/second"
+"$exe" -f "$input" -s 123 --until 39 --out "$work/full"
+cmp "$work/full/restart.rsdat" "$work/second/restart.rsdat"
+```
+
+A successful `cmp` prints nothing. The two runs reach the same checkpoint
+at step 39. The split also records step 17, outside the regular 500-step
+output interval. See [joining consecutive segments](DOWNSTREAM.md#joining-consecutive-restart-segments)
+before comparing time series.
+
+Each invocation creates one new output directory. The default is `DATA`
+in the current directory. Create the parent, leave the final directory
+absent and check the exit status before using results.
+
+### Command options
+
+| Option | Meaning |
+| --- | --- |
+| `-f FILE` | Model input for new runs. GROOVE resolves `.mol` files relative to its directory. |
+| `--inspect` | Read block structure and count declarations. No template loading, rule validation or simulation. |
+| `--describe` | Print the effective model after loading templates and additions. Includes site and state indices, rate conditions, compartment transfers and output periods. No placement, draws or simulation files. |
+| `--template NAME=FILE` | [Supply one missing template](#supplying-a-missing-template). |
+| `--template-dir DIR` | [Select a complete template directory](#selecting-a-complete-template-directory). |
+| `--legacy-copies NAME=N` | Supply the missing population of a historical single-type assembly input. |
+| `--check` | Compile the supported model and exit before initializing particles or creating output. |
+| `-s`, `--seed` | Unsigned 32-bit seed. Fresh runs default to 1. Zero selects the GSL MT19937 convention. |
+| `-c`, `--coordinate` | Supply centered COM positions for a fresh run. |
+| `--serial-neighbors` | Restrict point and rigid assembly candidates to neighboring serial cells for comparisons. This can omit reachable contacts. Also reproduce the projected mixed-pair sweep described below. |
+| `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
+| `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
+| `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
+| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported centered points and fixed rigid assemblies. A finite implicit surface accepts several rod types per file and repeated files in chronological order. Validate with `--check`. |
+| `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
+| `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
+| `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
+| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, v18 turnover with RX1, tested clock, stateful plane, two-source and spherical models, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
+| `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
+| `--cpp-stage N` | Select the writer for an ambiguous serial rigid assembly or point conversion. Count species and rate files applied before the save, starting at 0. [MPI point import](mpi/README.md#point-imports-with-pending-edits) recognizes PC1 automatically. |
+| `--cpp-free-counts FILE` | Supply [independent free counts](#independent-free-counts-for-shared-point-observables) for unmarked point contacts. |
+| `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
+| `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
+| `--out DIR` | Create a new directory for this segment. |
 
 ## Try the 1.4 profile
 
-GROOVE 0.3.0 keeps the reviewed set of changes from the optimized NERDSS
-1.4 development line at `64827a11`. The original execution profile is still
+GROOVE supports the reviewed changes from the optimized NERDSS 1.4
+development line at `64827a11`. The original execution profile is still
 the default. On a development machine build from the checkout root.
 Use PBS for builds and simulations on Kodiak.
 
@@ -44,154 +104,7 @@ coordinates, disabled periods, state labels, numerical controls, archive
 limits and rank output. The [register](UPSTREAM_TRACKING.tsv) links each
 decision to the source and the available evidence. For future upstream
 changes follow [the review guide](UPSTREAM.md). See the [acceptance report](FINAL_ACCEPTANCE_REPORT.md)
-and [package checks](https://github.com/LifeWorks/GROOVE/blob/v0.3.0/rust/reports/9agk/README.md) for the tested revisions.
-
-## Historical references
-
-Rust is the maintained implementation on `main`. Start with the [short
-serial example](../README.md#build-and-run). The [legacy C++ guide](../docs/legacy-cpp.md)
-explains the archived builds and reference revisions. The serial Rust
-workspace builds from a source archive without Git history or a C++ engine.
-
-The [maintenance report](POST_REWRITE_REPORT.md) links the 0.1.0
-[package checks](reports/9ack/README.md), [CPU measurements](reports/9ach/README.md)
-and [optional MPI comparison](reports/9aci/README.md).
-The [CUDA probe](cuda/README.md) is a separate experiment. The packaged
-runners use the CPU.
-
-For the original MPI loop's final iteration, pass `--mpi-inclusive` on the initial run and on restart. The default last iteration on every runner is `nItr - 1`. The [MPI entry point guide](mpi/LEGACY_ENTRY.md) explains rank files and the [downstream guide](DOWNSTREAM.md#serial-checkpoint-fragments) covers serial fragment editing.
-
-Start with the [acceptance report](FINAL_ACCEPTANCE_REPORT.md),
-[source audit](FEATURE_PARITY_AUDIT.md), [compatibility notes](COMPATIBILITY.md)
-and [checkpoint versions](CHECKPOINT_MATRIX.md). The [frozen candidate](reports/9va/README.md)
-has an [input register](reports/9va/inputs.tsv), [P0–P11 index](reports/9va/priorities.tsv)
-and [parallel results](reports/9aca/README.md). For specific regressions,
-see the [verification guide](TESTING.md) and [issue ledger](ISSUE_RESOLUTION_AUDIT.md).
-
-Choose the [serial runner](#quick-start) for a dependency-free reference.
-The [Rayon adapter](rayon/README.md) uses a private thread pool.
-The [hybrid runner](hybrid/README.md) combines that pool with Open MPI 4 or 5.
-Use PBS for parallel runs and measurements on Kodiak.
-
-For supported point models in boxes and spheres, [distributed MPI](mpi/README.md#opt-in-distributed-point-runs)
-is a separate opt-in mode with independent random streams, rank-local
-output and sharded restarts. Use [exchange timing](mpi/README.md#exchange-timing)
-for per-step costs on each rank. Use the deterministic runners for exact
-comparisons with serial MT19937 trajectories.
-
-The [rigid spatial solver](reports/9iq/README.md) supports successive
-rate changes, [added soluble templates](mpi/README.md#adding-soluble-rigid-templates),
-[turnover of a selected rigid type](mpi/README.md#sources-and-removal-of-soluble-rigid-bodies),
-ordered worker proposals and cross-rank restarts on supported models.
-See the [two-node timings](reports/9va/rigid/summary.tsv).
-For spatial point and rigid runs, `--rebalance-hierarchical N`
-[adapts cuts within each slab](mpi/README.md#conditional-cuts).
-The [512-particle test](reports/9iu/README.md) includes restoring
-a bonded component on a different grid.
-
-See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
-
-The `groove` package runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
-
-See the [MPI runner](mpi/README.md) for distributed independent and fixed-group motion, parallel contact searches with optional worker-local site data for point pairs and rigid assemblies, native checkpoint exchange and scheduled tests.
-
-The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executable for combining rank tables, [extracting multiple series](DOWNSTREAM.md#extracting-multiple-series), joining consecutive restart segments, reading trajectories and [extracting a PDB frame](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb).
-
-### Optional MPI implementation
-
-The [rsmpi workspace](rsmpi/README.md) builds ordinary MPI and MPI + Rayon
-executables against Open MPI 4, Open MPI 5 or MPICH. See the [0.3.1
-cross-version checks](reports/9agn/README.md) and the [earlier portable
-comparison](reports/9aci/README.md).
-
-## Local release archives
-
-See the [candidate archive digests](reports/9aca/selected/packages.sha256),
-[package checks](reports/9aca/README.md) and the earlier
-[upgrade test](reports/8c938223ce1d/README.md). Compare the [six preferred PBS queues](TESTING.md#queue-selection) and set Q to
-the least busy eligible one before each submission.
-
-Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
-
-```bash
-rev=$(git rev-parse HEAD)
-mkdir -p target/pbs-logs
-qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=0 rust/pbs/package.pbs
-qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1,GROOVE_OPENMPI=4 rust/pbs/package.pbs
-qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1,GROOVE_OPENMPI=5 rust/pbs/package.pbs
-qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",GROOVE_OPENMPI=5 rust/pbs/thread_package.pbs
-```
-
-To rebuild the optional runners from source without registry access,
-use the last command after preparing the optional cache. The separate source archive contains all five CPU workspaces, the
-locked dependency sources and their licenses, a test input and
-`REBUILD.md`. It requires a local Rust toolchain and Open MPI 4 or 5 for
-the MPI binaries. Keep the extracted directory as the working directory
-so Cargo can find the vendored source configuration.
-
-All three binary variants include release binaries for the serial solver and reader, their build sources, the license, eight small examples and the Rust library API. The two MPI variants add `groove-mpi` and `groove-hybrid` with rsmpi plus the `-native` fallbacks. Each includes locked vendored sources for both adapters. Load the matching major version on every host and run `bash check-mpi.sh` from the extracted root before using it. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
-
-The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports planar and rotating multi-site C++ checkpoints with their RNG files and checks native and C++ continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
-
-```bash
-run="target/pbs/${SERIAL_JOB:?set the completed serial package job including its server suffix}"
-(cd "$run" && sha256sum --check *.tar.gz.sha256)
-dest=$(mktemp -d target/try-archive.XXXXXX)
-tar -xzf "$run"/*.tar.gz -C "$dest"
-(
-    cd "$dest"/groove-*
-    sha256sum --check --quiet SHA256SUMS
-    bin/groove -f example/short.inp -c example/contact.txt -s 123 --out demo
-    bin/nerdss-data counts demo/copy_numbers_time.dat
-)
-```
-
-Use PBS for large runs, recompilation and all MPI operations. The checksums detect changes to a trusted local build. They do not authenticate an archive from a third party.
-
-## Quick start
-
-Run from the repository root with Rust and Cargo on PATH. Tested with Rust 1.100.0. These small checks are suitable for a login node. Keep the explicit iteration limits in the example. The original input requests twenty million iterations.
-
-```bash
-cargo build --locked --offline -j 1
-exe=target/debug/groove
-input=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
-"$exe" -f "$input" --check
-work=$(mktemp -d target/demo.XXXXXX)
-"$exe" -f "$input" -s 123 --until 17 --out "$work/first"
-"$exe" -f "$input" -r "$work/first/restart.rsdat" --until 39 --out "$work/second"
-"$exe" -f "$input" -s 123 --until 39 --out "$work/full"
-cmp "$work/full/restart.rsdat" "$work/second/restart.rsdat"
-```
-
-A successful comparison prints nothing. The default output is a new directory named `DATA` in the current working directory. Its parent must exist. A pre-existing directory, even an empty one, causes an error to avoid destroying a prior run. Errors go to stderr and return a failure exit code. Each invocation creates a separate segment.
-
-| Option | Meaning |
-| --- | --- |
-| `-f FILE` | Required .inp file. Resolve .mol files relative to its directory. |
-| `--inspect` | Read block structure and count declarations. No template loading, rule validation or simulation. |
-| `--describe` | Print the effective model after loading templates and additions. Includes site and state indices, rate conditions, compartment transfers and output periods. No placement, draws or simulation files. |
-| `--template NAME=FILE` | [Supply one missing template](#supplying-a-missing-template). |
-| `--template-dir DIR` | [Select a complete template directory](#selecting-a-complete-template-directory). |
-| `--legacy-copies NAME=N` | Supply the missing population of a historical single-type assembly input. |
-| `--check` | Compile the supported model and exit before initializing particles or creating output. |
-| `-s`, `--seed` | Unsigned 32-bit seed. Fresh runs default to 1. Zero selects the GSL MT19937 convention. |
-| `-c`, `--coordinate` | Supply centered COM positions for a fresh run. |
-| `--serial-neighbors` | Restrict point and rigid assembly candidates to neighboring serial cells for comparisons. This can omit reachable contacts. Also reproduce the projected mixed-pair sweep described below. |
-| `--links FILE` | Connect sites into fixed rigid groups on a fresh run. |
-| `--contacts NM` | Write inter-component site pairs within the cutoff to stdout and exit at the starting iteration. |
-| `-r`, `--restart` | Resume from native `restart.rsdat` with the saved random stream. |
-| `-a`, `--add FILE` | Repeat for schedules and for rate or species changes on supported centered points and fixed rigid assemblies. A finite implicit surface accepts several rod types per file and repeated files in chronological order. Validate with `--check`. |
-| `--debug-force-assoc` | Diagnostic only. Choose the first contact if it has positive probability. |
-| `--debug-force-dissoc` | Diagnostic only. Force release of bound implicit surface sites. |
-| `--print-system-info` | Write a detailed `system_information.dat` at the start, every count sample and the end. |
-| `--export-cpp` | Write a serial text restart and paired GSL state for supported points, independent bodies, reversible pairs, selected fixed multisite and rod assemblies, v18 turnover with RX1, tested clock, stateful plane, two-source and spherical models, single-rule implicit surfaces, fixed implicit dimers and selected v14 networks. |
-| `--import-cpp FILE --cpp-rng FILE` | Restore those serial models with their GSL stream. |
-| `--cpp-stage N` | Select the writer for an ambiguous serial rigid assembly or point conversion. Count species and rate files applied before the save, starting at 0. [MPI point import](mpi/README.md#point-imports-with-pending-edits) recognizes PC1 automatically. |
-| `--cpp-free-counts FILE` | Supply [independent free counts](#independent-free-counts-for-shared-point-observables) for unmarked point contacts. |
-| `--import-cpp FILE -s SEED` | Import limited legacy state using a new random stream. |
-| `--until N` | Stop at absolute iteration N inclusive. The initial state is 0. Default end is nItr minus one. |
-| `--out DIR` | Create a new directory for this segment. |
+and [0.4.0 package checks](reports/9aha/README.md) for the tested revisions.
 
 ## Continue from a C++ archive without the input
 
@@ -2341,27 +2254,53 @@ cmp "$work/full/rng_state" "$work/out/rng_state"
 
 ## PBS on this cluster
 
-Use qsub from the repository root. pbsnodes reports resources and qstat reports jobs. All scripts use one job directory per PBS_JOBID. Cargo release builds, ensembles, full inputs, C++ builds and MPI belong on compute nodes.
+For the **prebuilt package**, use the [Kodiak two-rank example](../docs/kodiak.md)
+from a study directory. For a **source checkout**, the following example
+builds and runs the serial solver. Submit it from the repository root.
+[Check the queues](TESTING.md#queue-selection) and set `Q` to an available
+queue before each submission.
 
 ```bash
-qsub rust/pbs/validation.pbs
-qsub rust/pbs/reference.pbs
+mkdir -p target/pbs-logs
 input=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
-job=$(qsub -v INPUT="$input",SEED=123,UNTIL=1000 rust/pbs/run.pbs)
-qstat "$job"
-tail "target/pbs/$job/job.log"
+job=$(qsub -q "${Q:?choose an available queue}" -o target/pbs-logs/ \
+  -v "INPUT=$input,SEED=123,UNTIL=1000" rust/pbs/run.pbs)
+echo "$job"
 ```
 
-Use `EXPORT_CPP=1` with run.pbs to export checkpoints from a supported independent point run. To resume a serial checkpoint supply `IMPORT_CPP` and `CPP_RNG` together with INPUT. Omit SEED, RESTART, LINKS and COORDINATES. ADD can supply a supported rate change. Both checkpoint paths must refer to the same iteration. The following example uses a completed export regression job ID.
+The [run script](pbs/run.pbs) requests one CPU, 4 GB and one hour by
+default. Adjust resources for your model. Keep the full job ID including
+its server suffix. After completion check `qstat -xf "$job"` and
+`target/pbs/$job/job.log` for a successful exit and any warnings.
+The output directory is `target/pbs/$job/DATA`. Save research results
+outside build directories before cleanup.
+
+| Run type | Variables for `qsub -v` alongside `INPUT` |
+|---|---|
+| New run | `SEED` and optional `LINKS` or `COORDINATES` |
+| Native continuation | `RESTART=target/pbs/JOBID/DATA/restart.rsdat` and a later `UNTIL`. Omit the initial state and seed. |
+| Import a C++ checkpoint | `IMPORT_CPP` and `CPP_RNG` from the same iteration. Omit `SEED`, `RESTART`, `LINKS` and `COORDINATES`. |
+| Export a supported C++ checkpoint | `EXPORT_CPP=1` |
+| Apply restart edits | `ADD` or an ordered [`ADD_LIST`](pbs/README.md#ordered-input-changes) |
+
+An omitted `UNTIL` runs to the model's final step. Set `restartWrite` in
+the input to match the interval you can afford to repeat.
+
+For example, to reproduce the historical import from job `311722.bcm11`,
+set `d` to the equivalent export directory on your system.
 
 ```bash
 d=target/pbs/311722.bcm11/1
-qsub -v INPUT="$d/short.inp",IMPORT_CPP="$d/out/RESTARTS/restart17.dat",CPP_RNG="$d/out/RESTARTS/rng_state17",EXPORT_CPP=1,UNTIL=39 rust/pbs/run.pbs
+qsub -q "${Q:?choose an available queue}" -o target/pbs-logs/ \
+  -v "INPUT=$d/short.inp,IMPORT_CPP=$d/out/RESTARTS/restart17.dat,CPP_RNG=$d/out/RESTARTS/rng_state17,EXPORT_CPP=1,UNTIL=39" \
+  rust/pbs/run.pbs
 ```
 
-These are independent jobs. The reference script also builds Rust in release mode and runs the paired 24-seed comparison. It needs Python 3, GSL and /usr/bin/time. Use `validation.pbs` for the routine suite against the checked-in references. For fresh population traces, run [the population comparison](TESTING.md#population-and-symmetric-pair-references) after the reference job finishes. Submit only the ones needed. The run script uses a single CPU, 4 GB and a one-hour wall limit by default. Adjust resources with qsub for the actual workload. New jobs can also use `LINKS` and `COORDINATES` for initial geometry. Omit both on restart. For a continuation supply `RESTART=target/pbs/JOBID/DATA/restart.rsdat` instead of SEED and raise UNTIL. Set restartWrite in the original input to fit the expected interruption window. An omitted UNTIL runs to the input's last iteration. Inspect job.log for exit=0 and warnings. Preserve important results outside target before using cargo clean. Routine tests use only checked-in inputs and compact reference records.
-
-See [TESTING.md](TESTING.md) for reproduction and acceptance criteria.
+The separate [validation job](pbs/validation.pbs) checks stored references.
+The [reference job](pbs/reference.pbs) builds the archived C++ solver and
+runs a 24-seed comparison using Python 3, GSL and `/usr/bin/time`.
+For new population traces follow the [population comparison](TESTING.md#population-and-symmetric-pair-references)
+after the reference job finishes. See [testing](TESTING.md) for acceptance criteria.
 
 ### Spherical compartment inside a box
 
@@ -2970,3 +2909,70 @@ the first declaration chooses its initial value. Native v38 retains
 [free and release-coupled changes](reports/9df/README.md). Native v36
 and v37 retain [independent changes alongside edits](reports/9dg/README.md),
 including changes made before the last contributing point was removed.
+
+## Local release archives
+
+To run a published version use the [installation walkthrough](../docs/getting-started.md).
+For a local build, select one command below for the desired variant.
+Check [queue availability](TESTING.md#queue-selection) and set `Q` before
+each submission. Compare the [published digests](reports/9aha/SHA256SUMS)
+and [verification procedure](reports/9ahb/README.md) when reproducing 0.4.0.
+
+Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
+
+```bash
+rev=$(git rev-parse HEAD)
+mkdir -p target/pbs-logs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=0 rust/pbs/package.pbs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1,GROOVE_OPENMPI=4 rust/pbs/package.pbs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1,GROOVE_OPENMPI=5 rust/pbs/package.pbs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",GROOVE_OPENMPI=5 rust/pbs/thread_package.pbs
+```
+
+To rebuild the optional runners from source without registry access,
+use the last command after preparing the optional cache. The separate source archive contains all five CPU workspaces, the
+locked dependency sources and their licenses, a test input and
+`REBUILD.md`. It requires a local Rust toolchain and Open MPI 4 or 5 for
+the MPI binaries. Keep the extracted directory as the working directory
+so Cargo can find the vendored source configuration.
+
+All three binary variants include release binaries for the serial solver and reader, their build sources, the license, eight small examples and the Rust library API. The two MPI variants add `groove-mpi` and `groove-hybrid` with rsmpi plus the `-native` fallbacks. Each includes locked vendored sources for both adapters. Load the matching major version on every host and run `bash check-mpi.sh` from the extracted root before using it. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
+
+The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports planar and rotating multi-site C++ checkpoints with their RNG files and checks native and C++ continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
+
+```bash
+run="target/pbs/${SERIAL_JOB:?set the completed serial package job including its server suffix}"
+(cd "$run" && sha256sum --check *.tar.gz.sha256)
+dest=$(mktemp -d target/try-archive.XXXXXX)
+tar -xzf "$run"/*.tar.gz -C "$dest"
+(
+    cd "$dest"/groove-*
+    sha256sum --check --quiet SHA256SUMS
+    bin/groove -f example/short.inp -c example/contact.txt -s 123 --out demo
+    bin/nerdss-data counts demo/copy_numbers_time.dat
+)
+```
+
+Use PBS for large runs, recompilation and all MPI operations. The checksums detect changes to a trusted local build. They do not authenticate an archive from a third party.
+
+## Historical references
+
+Rust is the maintained implementation on `main`. The [archived C++ guide](../docs/legacy-cpp.md)
+identifies the original source and build tools. The [release index](../docs/README.md#develop-and-reproduce-results)
+links historical package checks, benchmarks and upgrade results.
+See the [migration audit](FEATURE_PARITY_AUDIT.md), [acceptance report](FINAL_ACCEPTANCE_REPORT.md),
+[checkpoint versions](CHECKPOINT_MATRIX.md) and [issue ledger](ISSUE_RESOLUTION_AUDIT.md)
+for the original comparison and known differences.
+
+Older MPI runs may require `--mpi-inclusive` on both the first segment
+and subsequent restarts to include the original MPI loop's final step.
+The default last iteration is `nItr - 1`. See [rank files](mpi/LEGACY_ENTRY.md)
+and the [serial fragment guide](DOWNSTREAM.md#serial-checkpoint-fragments).
+
+The [0.3.1 release](releases/v0.3.1.md) used the direct adapter and Open
+MPI 4.1.8 by default. For 0.4.0, [rsmpi](rsmpi/README.md) provides
+`groove-mpi` and `groove-hybrid`. A clean Kodiak job selects Open MPI
+5.0.8. Both [direct commands](MPI_COMPATIBILITY.md#command-names) remain
+available. See the [backend decision](MPI_BACKEND_DECISION.md) and
+[matched timings](PARALLEL_SCALING_REPORT.md). The [CUDA probe](cuda/README.md)
+is a separate experiment.

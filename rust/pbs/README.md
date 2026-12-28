@@ -1,9 +1,27 @@
 # PBS job output
 
-Submit scripts from the repository root. Read the job's combined output in
-`target/pbs/<PBS_JOBID>/job.log`, including the server suffix in the ID.
-OpenPBS reads directives at submission time, so previously submitted jobs
-can still leave files in the submission directory.
+Submit scripts in `rust/pbs/` from the repository root. For a prebuilt
+installation, use [the standalone package example](../../docs/kodiak.md)
+from a study directory. Both routes use the same output layout.
+
+1. [Check current resources](../TESTING.md#queue-selection) and set `Q`
+   to an eligible queue.
+2. Run `mkdir -p target/pbs-logs` in the submission directory. Keep the
+   directory in place until every job finishes.
+3. Include `-q "$Q" -o target/pbs-logs/` before the script name, including
+   for historical scripts that omit the output directive.
+
+| Location | What to inspect |
+|---|---|
+| `target/pbs/<PBS_JOBID>/job.log` | Program output and final exit status. Include the server suffix in the ID. |
+| `target/pbs/<PBS_JOBID>/` | Files written by the job, including any simulation results |
+| `target/pbs-logs/` | Scheduler output retained after setup errors or nonzero exits |
+
+OpenPBS reads directives at submission time. Changes affect future
+submissions only. See [the source checkout example](../README.md#pbs-on-this-cluster)
+for a bounded run with `rust/pbs/run.pbs`.
+
+## Write a job script
 
 For new jobs, copy the following header and logging setup. Adjust the job
 name and resource requests as needed. Keep all PBS directives above the
@@ -11,10 +29,11 @@ first shell command.
 
 ```bash
 #!/bin/bash
-#PBS -N nerdss-example
+#PBS -N groove-example
 #PBS -l select=1:ncpus=1:mem=2gb
 #PBS -l walltime=00:05:00
 #PBS -j oe
+#PBS -o target/pbs-logs/
 #PBS -R oe
 set -euo pipefail
 cd "${PBS_O_WORKDIR:?}"

@@ -1,5 +1,13 @@
 # Verification guide
 
+[Documentation index](../docs/README.md) · [Quick checks](#quick-checks) · [Acceptance criteria](#what-the-tests-establish) · [Queue selection](#queue-selection) · [Where job output goes](pbs/README.md)
+
+For a fresh installation, [compare a split run with a continuous one](../docs/getting-started.md#resume-and-compare)
+or [run the two-rank PBS example](../docs/kodiak.md). For a change to the
+solver, start with the affected checks below. Older entries record the
+commands and job IDs used for previous releases. Use the [command map](MPI_COMPATIBILITY.md#command-names)
+and select a queue from current availability when reproducing them.
+
 ## 0.4.0 release commands and defaults
 
 Use [the command check](reports/9agz/README.md) to verify `groove`, the four MPI names, the local Rayon command and their historical entry points. [Deployment checks](reports/9aha/README.md) cover the updated archives. To reproduce the packaging jobs use `REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23`. The [release notes](releases/v0.4.0.md) distinguish the build revision from the tagged repository. Run the [Bash, Fish and PBS guide driver](pbs/mpi_examples.pbs) in its ordinary mode and with `TEST_TUNING=1` for the two tuning layouts. A clean Kodiak shell selects rsmpi with Open MPI 5. Explicit Open MPI 4 and the direct adapter tests are retained. Historical regression drivers that explicitly request the previous command names keep testing the original adapters. For the renamed archives use [the 377356 readback](reports/9ahb/README.md) from [the revision and dependency check](pbs/groove_receipt.pbs) and `python3 -B rust/reports/9aha/check.py`. The old `evidence.pbs` is specific to historical serial and `-mpi` archive pairs. It predates separate Open MPI 4 and 5 packages.
@@ -360,6 +368,8 @@ binding logs before interpreting wall time.
 
 ## Quick checks
 
+Run these from the repository root on a development machine or in a PBS allocation on Kodiak.
+
 ```bash
 cargo fmt --all --check
 cargo clippy --locked --offline --all-targets -j 1 -- -D warnings
@@ -367,7 +377,7 @@ cargo test --locked --offline -j 1 -- --test-threads=1
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps -j 1
 ```
 
-The Rust workflow also runs these checks. Multi-seed, population and long-running tests are ignored by default on the login node. The full release suite runs through `qsub rust/pbs/validation.pbs`. The job copies the Rust sources, fixtures and input models into its own source directory. It writes manifest.sha256 and verifies the files again after testing. To compare a checkout with the tested files, run `sha256sum --check --quiet target/pbs/JOBID/manifest.sha256` from the repository root. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
+The Rust workflow also runs these checks. Multi-seed, population and long-running tests are ignored by default. For the full release suite, [choose a queue](#queue-selection), create `target/pbs-logs` and use `qsub -q "$Q" -o target/pbs-logs/ rust/pbs/validation.pbs`. The job copies the Rust sources, fixtures and input models into its own source directory. It writes manifest.sha256 and verifies the files again after testing. To compare a checkout with the tested files, run `sha256sum --check --quiet target/pbs/JOBID/manifest.sha256` from the repository root. See [the PBS instructions](README.md#pbs-on-this-cluster) for output paths and status checks.
 
 ## What the tests establish
 

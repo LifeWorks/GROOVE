@@ -1,6 +1,21 @@
-# Downstream compatibility
+# Analyze GROOVE output
 
-Keep the original consumers available during migration. The serial Rust runner writes to the new directory supplied with `--out`. The Rust MPI runner writes the same files and can add [rank tables and CIF files](mpi/README.md#partitioned-output). Use the native checkpoint for Rust continuations.
+Use `nerdss-data` from the same installation as the solver. For a first
+run, [read the counts and join a restart](../docs/getting-started.md#resume-and-compare).
+Keep the original model and checkpoints with the output.
+
+| Input | Task |
+|---|---|
+| `copy_numbers_time.dat` or `histogram_complexes_time.dat` | [Select time series](#extracting-multiple-series) |
+| Consecutive segments of one run | [Join counts, histograms or XYZ frames](#joining-consecutive-restart-segments) |
+| `trajectory.xyz` and a model | [Extract a PDB frame](#converting-a-trajectory-frame-to-pdb) |
+| [Rank tables and CIF files](mpi/README.md#partitioned-output) | [Combine a rank frame](#combining-a-rank-frame) |
+| A distributed run directory | [Read spatial owner data](#files-from-spatial-owners) |
+| A serial C++ text checkpoint | [Extract or edit fragments](#serial-checkpoint-fragments) |
+
+The serial runner writes to the directory supplied with `--out`.
+Deterministic MPI can also emit rank files. Combine simultaneous rank
+data separately from consecutive time segments.
 
 ## Inventory at the C++ baseline
 

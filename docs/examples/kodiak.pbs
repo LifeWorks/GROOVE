@@ -1,0 +1,50 @@
+#!/bin/bash
+#PBS -N groove-first
+#PBS -l select=1:ncpus=2:mpiprocs=2:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Submit from the study directory. See docs/kodiak.md for qsub options.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p target/pbs
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+
+# GROOVE_PREFIX is the extracted Open MPI package, visible on the compute node.
+prefix=${GROOVE_PREFIX:?set GROOVE_PREFIX to an absolute package path}
+[[ $prefix = /* ]] || { echo "GROOVE_PREFIX must be absolute" >&2; exit 2; }
+prefix=$(cd -P "$prefix" && pwd)
+export GROOVE_OPENMPI
+read -r GROOVE_OPENMPI <"$prefix/OPENMPI_MAJOR"
+source "$prefix/src/rust/mpi/openmpi.sh"
+bash "$prefix/check-mpi.sh"
+bin="$prefix/bin"
+hostname
+echo "Package $prefix"
+cp "$prefix/BUILD.txt" "$run/"
+cp "$PBS_NODEFILE" "$run/hosts.txt"
+
+# These four files form one example. Copy them to retain the exact inputs.
+model=${PAIR_DIR:-$prefix/example}
+mkdir "$run/input"
+cp "$model"/{short.inp,A.mol,R.mol,contact.txt} "$run/input/"
+cd "$run"
+sha256sum input/* > inputs.sha256
+"$bin/groove" -f input/short.inp --check
+"$bin/groove" -f input/short.inp -c input/contact.txt -s 123 --until 3 --out first
+
+# Resume a deterministic serial checkpoint on two local rsmpi ranks.
+mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 \
+    --mca btl "self,$GROOVE_OMPI_SHM" -n 2 "$bin/groove-mpi" \
+    -f input/short.inp -r first/restart.rsdat --until 10 --out second
+"$bin/nerdss-data" join counts first/copy_numbers_time.dat \
+    second/copy_numbers_time.dat > counts.csv
+test -s second/restart.rsdat
+test -s counts.csv
+echo "Joined counts in $run/counts.csv"
+echo "Final checkpoint in $run/second/restart.rsdat"
