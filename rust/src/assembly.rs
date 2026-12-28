@@ -87,9 +87,16 @@ struct Mobility {
     dr: f64,
 }
 pub(crate) fn rotational_diffusion(r: f64, dr: f64, dt: f64, planar: bool) -> f64 {
+    rotation_by_radius(dr, dt, planar)(r)
+}
+
+// All sites on one body share the angle. Keep the multiplications and
+// division in their original order for each different lever arm.
+fn rotation_by_radius(dr: f64, dt: f64, planar: bool) -> impl Fn(f64) -> f64 {
     let dimensions = if planar { 2. } else { 3. };
     let angle = (2. * (dimensions - 1.) * dr * dt).sqrt();
-    2. * r * r * (1. - angle.cos()) / (2. * dimensions * dt)
+    let change = 1. - angle.cos();
+    move |r| 2. * r * r * change / (2. * dimensions * dt)
 }
 
 impl Mobility {
@@ -103,6 +110,18 @@ impl Mobility {
     }
     fn diffuse(self, r: f64, dt: f64) -> f64 {
         self.d + rotational_diffusion(r, self.dr, dt, self.flat_rotation)
+    }
+
+    fn site_diffusion(self, dt: f64) -> impl Fn(Vec3) -> f64 {
+        let rotation = rotation_by_radius(self.dr, dt, self.flat_rotation);
+        move |pos| {
+            let radius = if pos == self.center {
+                0.
+            } else {
+                distance(pos, self.center)
+            };
+            self.d + rotation(radius)
+        }
     }
 }
 
@@ -949,7 +968,9 @@ impl Simulation<'_> {
         for (i, p) in self.particles.iter().enumerate() {
             // Groups are in ID order. A singleton has no stored group.
             let group = self.member_slice(&i);
-            let m = if no_carrier && group.len() == 1 {
+            // An unanchored monomer has no virtual contribution to drag,
+            // even in a model with a reservoir.
+            let m = if group.len() == 1 && (no_carrier || self.anchors(group) == 0) {
                 self.body_mobility(group, monomers.body(p)?)
             } else if i == group[0] {
                 self.mobility(group)?
@@ -958,9 +979,10 @@ impl Simulation<'_> {
             };
             mobilities.push(m);
             start.push(speeds.len());
+            let diffuse = m.site_diffusion(dt);
             for offset in &p.offsets {
                 let pos = std::array::from_fn(|k| p.center[k] + offset[k]);
-                let speed = m.diffuse(distance(pos, m.center), dt);
+                let speed = diffuse(pos);
                 maximum = maximum.max(speed);
                 speeds.push(speed);
             }
@@ -2381,6 +2403,30 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::Model;
+
+    #[test]
+    fn site_diffusion_keeps_the_original_lever_and_rotation_order() {
+        let center = [-1.25, 0., 3.5];
+        for (flat_rotation, dimensions) in [(false, 3.), (true, 2.)] {
+            for dr in [0., 0.01, 2.5] {
+                let dt = 0.1;
+                let m = Mobility {
+                    planar: false,
+                    flat_rotation,
+                    center,
+                    d: 0.05,
+                    dr,
+                };
+                let diffuse = m.site_diffusion(dt);
+                for pos in [center, [-1.25, -0., 3.5], [0.1, 2., 0.5], [5., 9., -7.]] {
+                    let r = distance(pos, center);
+                    let angle = (2. * (dimensions - 1.) * dr * dt).sqrt();
+                    let expected = m.d + 2. * r * r * (1. - angle.cos()) / (2. * dimensions * dt);
+                    assert_eq!(diffuse(pos).to_bits(), expected.to_bits());
+                }
+            }
+        }
+    }
 
     #[test]
     fn candidate_rows_reuse_space_without_reusing_visits_or_surface_cursors() {
