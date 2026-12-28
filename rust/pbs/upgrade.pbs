@@ -14,7 +14,8 @@ exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export LC_ALL=C
 ulimit -c 0
-cp rust/pbs/upgrade.pbs "$run/"
+cp rust/pbs/{upgrade.pbs,serial_package.sh} "$run/"
+source "$run/serial_package.sh"
 hostname
 for id in "${OLD_LONG:?}" "${NEW_LONG:?}" "${SERIAL_PACKAGE:?}"; do
     [[ $id =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
@@ -24,13 +25,13 @@ old="$root/$OLD_LONG"
 new="$root/$NEW_LONG"
 pkg="$root/$SERIAL_PACKAGE"
 (cd "$pkg" && sha256sum --strict --check *.tar.gz.sha256)
-archives=("$pkg"/nerdss-rs-*.tar.gz)
-test "${#archives[@]}" -eq 1
+groove_serial_package "$pkg"
 mkdir "$run/package"
-tar -xzf "${archives[0]}" -C "$run/package"
-dist="$run/package/$(basename "${archives[0]}" .tar.gz)"
+tar -xzf "$serial_archive" -C "$run/package"
+dist="$run/package/$(basename "$serial_archive" .tar.gz)"
 (cd "$dist" && sha256sum --strict --check --quiet SHA256SUMS)
 rev=$(awk '/^Source revision /{print $3}' "$dist/BUILD.txt")
+[[ ${rev:0:12} == "$serial_revision" && -x $dist/bin/$serial_tool ]]
 prior=$(awk '/^Testing /{print $2}' "$old/job.log")
 [[ $rev =~ ^[0-9a-f]{40}$ && $prior =~ ^[0-9a-f]{40}$ && $rev != "$prior" ]]
 grep -Fx "Testing $rev from $SERIAL_PACKAGE" "$new/job.log"
@@ -77,7 +78,7 @@ while IFS=$'\t' read -r file seed status seconds digest; do
     dest="$run/$count"
     echo "$count $file $seed"
     if [[ $review == 0 ]];then cmp "$checkpoint" "$new/$dir/first/restart.rsdat";fi
-    timeout --kill-after=5s 180s "$dist/bin/nerdss-rs" -f "sample_inputs/VALIDATE_SUITE/$file" \
+    timeout --kill-after=5s 180s "$dist/bin/$serial_tool" -f "sample_inputs/VALIDATE_SUITE/$file" \
         -r "$checkpoint" --until 200 --out "$dest" </dev/null
     for result in restart.rsdat final_coords.xyz copy_numbers_time.dat; do
         if [[ $review == 0 || $result != restart.rsdat ]];then
