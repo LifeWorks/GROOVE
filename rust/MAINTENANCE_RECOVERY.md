@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.3.1 · MPI 验证完成，准备候选包
+
+新工作树为原目录下的 `target/worktrees/openmpi5`。确认 `git branch --show-current` 为 `feature/openmpi5`。未改动原工作树。构建 9916c351 的作业为 377095、377097、377098，验证驱动 fc317c2e，数据见 [377116](reports/9agn/README.md) 和 [377122](reports/9ago/README.md)。运行 `python3 -B rust/reports/9agn/check.py`、`python3 -B rust/reports/9ago/check.py` 核对。原始结果按作业号存于工作树下 `target/pbs/<ID>.bcm11`。默认选 4.1.8。#640、#642 已关闭，保留 [#641](reports/9agp/README.md)。检查 `qstat -Q zeke maggard rose craven capybara kevlishvili`、`pbsnodes -av -F json` 再决定每次提交的队列。不得自动合并、打标签或发布。
+
 ## 0.3.1 · feature/openmpi5
 
 从 `v0.3.0` 建立的工作树位于原仓库 `target/worktrees/openmpi5`，在该工作树根目录运行命令。原目录仍为 `rust-rewrite`，已有独立修改保持原样。`git status -sb` 与 `git log -3 --oneline` 核对分支。见 [MPI 审计](MPI_COMPATIBILITY.md)、[固定计时方案](MPI_BENCHMARK_REPORT.md)和 [377088](reports/9agl/README.md)。所有作业以专用工作树为 `PBS_O_WORKDIR`。完成候选交付后等待批准，不合并、不发布。

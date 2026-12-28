@@ -1,5 +1,47 @@
 # Verification guide
 
+## MPI compatibility for 0.3.1
+
+See the [installation and launch guide](MPI_COMPATIBILITY.md), [measurements](MPI_BENCHMARK_REPORT.md) and [candidate notes](releases/v0.3.1.md). GROOVE 0.3.0 remains the published version. The comparisons keep its simulation source and the original P11 thresholds.
+
+| Coverage | Evidence |
+|---|---|
+| Modules, compiler, runtime, PBS and two-host collectives | [377088](reports/9agl/README.md) |
+| Open MPI 4 and 5 selection, direct and optional builds, MPICH, hybrid and original P11 intervals | [377095, 377097–377100](reports/9agm/README.md) |
+| Contact agreement over 1, 2, 4 and 8 ranks, distributed physical frames, changed-rank restart and downstream output | [377116 and interrupted attempts](reports/9agn/README.md) |
+| One warmup and three measured launches per configuration, including local controls | [377122](reports/9ago/README.md) |
+| Separate native startup interruption on n100 and n097 and the working assigned-host alternative | [377126, 377134 and 377136](reports/9agp/README.md) |
+
+Run the archived checks first. They need Python 3 and Bash, with no MPI launch or Cargo compilation.
+
+```bash
+bash rust/mpi/check_selection.sh
+bash rust/pbs/check_output.sh
+python3 -B rust/reports/9agn/check.py
+python3 -B rust/reports/9ago/check.py
+```
+
+The CI job also tests the compiler banner parser. To repeat the hardware checks when relevant, prepare the [optional Cargo dependencies](rsmpi/README.md), create `target/pbs-logs` and [choose Q](#queue-selection) separately for each request. Keep each full job ID including its server suffix. All examples start in a clean checkout root. This first block builds the three backends with their own target directories. Change the queue between requests as needed.
+
+```bash
+mkdir -p target/pbs-logs
+rev=$(git rev-parse HEAD)
+qsub -q "$Q" -o target/pbs-logs/ -v "REVISION=$rev,BACKEND=ompi4" rust/pbs/rsmpi_build.pbs
+qsub -q "$Q" -o target/pbs-logs/ -v "REVISION=$rev,BACKEND=ompi5" rust/pbs/rsmpi_build.pbs
+qsub -q "$Q" -o target/pbs-logs/ -v "REVISION=$rev,BACKEND=mpich" rust/pbs/rsmpi_build.pbs
+```
+
+Set `b4`, `b5` and `bm` to the successful job IDs respectively. Each must have an `exit=0` marker and the same full revision. For example, [the recorded verification](reports/9agn/queue.tsv) used `377097.bcm11`, `377095.bcm11` and `377098.bcm11` at build `9916c351` with a later driver. The driver rechecks executable hashes. To test a new checkout use one revision for both values.
+
+```bash
+vars="REVISION=$rev,DRIVER=$rev,OMPI4_BUILD=$b4,OMPI5_BUILD=$b5,MPICH_BUILD=$bm"
+qsub -q "$Q" -o target/pbs-logs/ -v "$vars,MODE=verify" rust/pbs/mpi_matrix.pbs
+```
+
+For a new compatible candidate with a reason to remeasure, use `MODE=benchmark` only after verification. Both modes require two distinct hosts with eight CPU slots each. The job restricts MPI to the allocated hosts and compares every effective CPU mask with a common physical-core list. CPU discovery, process startup and mode propagation errors are retained as failures. The deterministic check compares the complete directory with serial. The distributed check compares physical frames, proposal order, bonds, ownership, histories and continuation against the frozen reference. Only pre-existing diagnostic timing columns differ by design.
+
+The unchanged statistical test runs with `qsub -q "$Q" -o target/pbs-logs/ -v "REVISION=$rev,GROOVE_OPENMPI=5" rust/pbs/domain_rotation.pbs`. Repeat with 4 only when the affected code warrants it. Match all three metrics files to [9fb](reports/9fb/metrics.tsv) and require all 17 equivalence intervals. For documentation checks use [mpi_examples.pbs](pbs/mpi_examples.pbs) with `REVISION` set. Archive testing uses [package.pbs](pbs/package.pbs), [thread_package.pbs](pbs/thread_package.pbs) and the [clean install job](pbs/release_check.pbs).
+
 ## 0.3.0 release
 
 The [package report](reports/9agk/README.md) covers five PBS jobs on `666a5f32`. Run `python3 -B rust/reports/9agk/check.py` to verify the committed records. Use [the download check](reports/9agk/README.md#verify) to verify all three archives. The unpacked release solver reproduced the 42 files from the original single-core workloads. The development tests below use the same solver source at `2d0def16`.
@@ -279,8 +321,8 @@ directories before finalizing the archive and its SHA-256 checksum.
 
 ## MPI and Rayon together
 
-Submit `qsub rust/pbs/hybrid.pbs` from the repository root. This uses
-Open MPI 4 and the same cached crates as the Rayon runner. The script
+Submit `qsub -o target/pbs-logs/ -q "$Q" -v GROOVE_OPENMPI=5 rust/pbs/hybrid.pbs` from the repository root. This uses
+Open MPI 5 and the same cached crates as the Rayon runner. Use `GROOVE_OPENMPI=4` for Open MPI 4. The script
 runs Clippy and transport tests, then compares the serial directories
 against replicated, routed and resident runs. It switches rank and thread
 counts on restart and ends each case in pure MPI. The 48-particle case
@@ -8235,7 +8277,7 @@ end, per-class event count and four output digests.
 
 ## Combined dimer classes and membrane additions
 
-Choose a queue from the five project queues using current availability.
+Choose a queue from the six preferred queues using current availability.
 Use the archived [9tu inputs](reports/9tu/README.md) directly. Set
 `queue` before running the following from the repository root.
 
@@ -8369,7 +8411,7 @@ Run `python3 -B rust/reports/9vo/check.py` to verify the saved
 comparisons and the 42 one-step controls. Use each directory's
 `queue.tsv` for the original solver, driver, arguments and PBS file.
 For a self-contained [replay](reports/9vo/README.md) choose an idle
-queue from the five project queues and run from the repository root.
+queue from the six preferred queues and run from the repository root.
 
 ```sh
 mkdir -p target/pbs-logs

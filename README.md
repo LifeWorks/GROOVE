@@ -18,6 +18,11 @@ for Linux x86-64, with optional Open MPI 4, or get the offline parallel
 source bundle. The [release notes](rust/releases/v0.3.0.md) cover package
 selection, checksums and a short restart example.
 
+The [0.3.1 candidate](rust/releases/v0.3.1.md) on `feature/openmpi5`
+supports [Open MPI 4 and 5](rust/MPI_COMPATIBILITY.md) with matching builds.
+On Kodiak we recommend 4.1.8 for the [two measured workloads](rust/MPI_BENCHMARK_REPORT.md).
+Use 5.0.8 where that module is needed. The published 0.3.0 MPI binary targets 4.x.
+
 GROOVE 0.3.0 reduces CPU time for contact searches, reactions and diffusion.
 On three [single-core workloads](rust/reports/9agj/README.md) the optimized
 solver took 45.63%, 44.57% and 68.58% less time than 0.2.0 for planar,
@@ -74,7 +79,7 @@ additional files, options or model corrections.
 |---|---|
 | Serial simulation, input checks and restarts | [Rust guide](rust/README.md) |
 | Shared-memory execution | [Rayon](rust/rayon/README.md) |
-| Multiple processes | [Open MPI 4](rust/mpi/README.md) |
+| Multiple processes | [Open MPI 4 and 5](rust/mpi/README.md) |
 | Optional MPI transport | [rsmpi with Open MPI or MPICH](rust/rsmpi/README.md) |
 | Threads within each MPI rank | [MPI with Rayon](rust/hybrid/README.md) |
 | Combining output segments and analyzing trajectories | [Data tools](rust/DOWNSTREAM.md) |

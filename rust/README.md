@@ -1,5 +1,7 @@
 # Native NERDSS in Rust
 
+**0.3.1 candidate on `feature/openmpi5`.** For new builds see the [version selector and PBS examples](MPI_COMPATIBILITY.md), [timing comparison](MPI_BENCHMARK_REPORT.md) and [candidate notes](releases/v0.3.1.md). Kodiak defaults to Open MPI 4.1.8 when no module is selected. Both 4.1.8 and 5.0.8 are supported with their matching runtime.
+
 [GROOVE Rust 0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) includes the optimized CPU solver,
 Linux x86-64 packages for serial and Open MPI 4 runs, and an offline
 parallel source bundle. See the [download and verification instructions](https://github.com/LifeWorks/GROOVE/blob/v0.3.0/rust/releases/v0.3.0.md).
@@ -66,7 +68,7 @@ see the [verification guide](TESTING.md) and [issue ledger](ISSUE_RESOLUTION_AUD
 
 Choose the [serial runner](#quick-start) for a dependency-free reference.
 The [Rayon adapter](rayon/README.md) uses a private thread pool.
-The [hybrid runner](hybrid/README.md) combines that pool with Open MPI 4.
+The [hybrid runner](hybrid/README.md) combines that pool with Open MPI 4 or 5.
 Use PBS for parallel runs and measurements on Kodiak.
 
 For supported point models in boxes and spheres, [distributed MPI](mpi/README.md#opt-in-distributed-point-runs)
@@ -96,33 +98,36 @@ The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executab
 ### Optional MPI implementation
 
 The [rsmpi workspace](rsmpi/README.md) builds ordinary MPI and MPI + Rayon
-executables against Open MPI 4 or MPICH. The [matched timing and restart
-report](reports/9aci/README.md) explains the recommendation to keep the
-existing default transport.
+executables against Open MPI 4, Open MPI 5 or MPICH. See the [0.3.1
+cross-version checks](reports/9agn/README.md) and the [earlier portable
+comparison](reports/9aci/README.md).
 
 ## Local release archives
 
 See the [candidate archive digests](reports/9aca/selected/packages.sha256),
 [package checks](reports/9aca/README.md) and the earlier
-[upgrade test](reports/8c938223ce1d/README.md). Compare the [five PBS queues](TESTING.md#queue-selection) and set Q to
+[upgrade test](reports/8c938223ce1d/README.md). Compare the [six preferred PBS queues](TESTING.md#queue-selection) and set Q to
 the least busy eligible one before each submission.
 
 Submit from the repository root. Set `REVISION` to a full commit hash to pin the archive. Without this option the build uses the checked-out commit at **job start**. Uncommitted files are excluded. The archive is local to the PBS run and leaves the existing C++ installation and default commands unchanged.
 
 ```bash
 rev=$(git rev-parse HEAD)
-qsub -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1 rust/pbs/package.pbs
-qsub -q "$Q" -v REVISION="$rev" rust/pbs/thread_package.pbs
+mkdir -p target/pbs-logs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=0 rust/pbs/package.pbs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1,GROOVE_OPENMPI=4 rust/pbs/package.pbs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",INCLUDE_MPI=1,GROOVE_OPENMPI=5 rust/pbs/package.pbs
+qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",GROOVE_OPENMPI=5 rust/pbs/thread_package.pbs
 ```
 
 To rebuild the optional runners from source without registry access,
-use the second command after preparing the optional cache. The separate source archive contains all four workspaces, the
+use the last command after preparing the optional cache. The separate source archive contains all four workspaces, the
 locked dependency sources and their licenses, a test input and
-`REBUILD.md`. It requires a local Rust toolchain and Open MPI 4 for
+`REBUILD.md`. It requires a local Rust toolchain and Open MPI 4 or 5 for
 the MPI binaries. Keep the extracted directory as the working directory
 so Cargo can find the vendored source configuration.
 
-Both binary variants include release binaries for the serial solver and reader, their build sources, the license, eight small examples and the Rust library API. The second also includes the MPI binary and needs the system Open MPI 4 runtime. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
+All three binary variants include release binaries for the serial solver and reader, their build sources, the license, eight small examples and the Rust library API. The two MPI variants add the direct MPI binary. Load the matching major version on every host and run `bash check-mpi.sh` from the extracted root before using it. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
 
 The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports planar and rotating multi-site C++ checkpoints with their RNG files and checks native and C++ continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
 

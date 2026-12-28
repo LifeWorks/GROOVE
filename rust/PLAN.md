@@ -2,7 +2,7 @@
 
 ## Open MPI compatibility · 0.3.1 candidate
 
-Work only on `feature/openmpi5` from the [published 0.3.0](releases/v0.3.0.md). The [environment audit](reports/9agl/README.md) covers all six modules. Next verify wrapper and launcher selection, the 4.x and 5.x direct and optional adapters, native and distributed restarts, changed rank count, downstream consumers and the unchanged P11 protocol. Follow the [fixed timing plan](MPI_BENCHMARK_REPORT.md) and [compatibility notes](MPI_COMPATIBILITY.md). Finish with serial, both MPI distributions and offline parallel source. Stop at a tested candidate pending approval.
+The [published 0.3.0](releases/v0.3.0.md) is the base for `feature/openmpi5`. The [environment audit](reports/9agl/README.md), [builds and unchanged P11 test](reports/9agm/README.md), [cross-version checks](reports/9agn/README.md), [measurements](MPI_BENCHMARK_REPORT.md) and [maggard follow-up](reports/9agp/README.md) are complete. Preserve Open MPI 4.1.8 as the default on Kodiak with 5.0.8 available. Verify serial, both prebuilt MPI variants and one portable offline source archive. Stop at the [candidate](releases/v0.3.1.md) pending approval. Follow [the compatibility guide](MPI_COMPATIBILITY.md) for deployment.
 
 ## GROOVE 0.3.0 · Release on main, 2026-12-28 UTC
 

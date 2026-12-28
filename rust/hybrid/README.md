@@ -1,6 +1,6 @@
 # Open MPI with Rayon per rank
 
-The hybrid executable uses the same solver, argument parser, Open MPI 4
+The hybrid executable uses the same solver, argument parser, Open MPI 4 or 5
 transport and native checkpoint formats as the other runners. It requests
 `MPI_THREAD_FUNNELED` before creating the rank's private pool. Only the
 initializing thread communicates. A weaker runtime thread level aborts the
@@ -8,15 +8,18 @@ job. The original MPI-only executable continues to call `MPI_Init`.
 
 Prepare the optional cache with
 `cargo fetch --locked --manifest-path rust/hybrid/Cargo.toml`.
-Submit `qsub rust/pbs/hybrid.pbs` from the repository root. This job builds
+[Select a queue](../TESTING.md#queue-selection) and create `target/pbs-logs`. For Open MPI 5 submit
+`qsub -o target/pbs-logs/ -q "$Q" -v GROOVE_OPENMPI=5 rust/pbs/hybrid.pbs`
+from the repository root. Use `GROOVE_OPENMPI=4` for the Kodiak default. This job builds
 the executables and tests one rank with four workers, two ranks with two
 workers each, and four ranks with one worker each.
 
 For a custom run in a PBS allocation with four CPUs on one node and the
-Open MPI 4 environment from that job, the following example uses two
+[selected Open MPI environment](../MPI_COMPATIBILITY.md), the following example uses two
 ranks with two workers per rank. Build from the repository root.
 
 ```bash
+source rust/mpi/openmpi.sh
 cargo build --manifest-path rust/hybrid/Cargo.toml --locked --offline --release -j1
 export RAYON_NUM_THREADS=2
 mpiexec -np 2 --map-by slot:PE=2 --bind-to core --report-bindings \

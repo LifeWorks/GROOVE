@@ -1,6 +1,8 @@
-# Experimental Open MPI runner
+# Open MPI runner
 
-`nerdss-rs-mpi` distributes the motion of independent particles and fixed groups in reflecting boxes and spheres. It also supports the isolated planar and spherical surface models. It divides the main contact search for point pairs and rigid assemblies among the ranks. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
+`nerdss-rs-mpi` distributes the motion of independent particles and fixed groups in reflecting boxes and spheres. It also supports the isolated planar and spherical surface models. It divides the main contact search for point pairs and rigid assemblies among the ranks. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 or 5 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
+
+The [compatibility guide](../MPI_COMPATIBILITY.md) covers matching `mpicc`, `mpirun`, `mpiexec` and `libmpi`, native and hybrid launchers, Bash, Fish and PBS. Use `GROOVE_OPENMPI=4` or `5` in a Kodiak job to select an installation. Use different Cargo target directories when switching MPI. The [0.3.1 comparison](../MPI_BENCHMARK_REPORT.md) supports retaining 4.1.8 as the default.
 
 See the [P5–P11 review](../reports/9gc/README.md) for the tested models,
 remaining differences, processor placement and scaling. The
@@ -13,12 +15,13 @@ from the commit containing each test driver.
 
 For the 23 original validation models use [the full input smoke test](../TESTING.md#all-validation-inputs-at-original-population-sizes). The ten-step job exercises both local modes and switches rank counts at restart.
 
-From the repository root on the login node, submit `qsub rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of five expected failures. Run MPI only inside the scheduler allocation.
+From the repository root on the login node, [choose Q](../TESTING.md#queue-selection), create `target/pbs-logs` and submit `qsub -o target/pbs-logs/ -q "$Q" -v GROOVE_OPENMPI=5 rust/pbs/mpi.pbs`. It requests a single host with four CPU slots. Inspect `target/pbs/JOB_ID/job.log` using the returned PBS job ID. A successful run ends with `exit=0`. It stores the exact inputs and source code in `source`, a SHA-256 manifest, the generated models in `models`, output directories under `results` and logs of five expected failures. Run MPI only inside the scheduler allocation.
 
 For a custom job, use the environment and launch options in [mpi.pbs](../pbs/mpi.pbs). The example below runs inside such an allocation with the checkout as the working directory and `run` pointing to the job directory. Both output directories must be new.
 
 ```bash
-export CARGO_TARGET_DIR="$run/cargo"
+source rust/mpi/openmpi.sh
+export CARGO_TARGET_DIR="$run/cargo-$GROOVE_OMPI_VERSION"
 cargo build --manifest-path rust/mpi/Cargo.toml --offline --locked -j1
 exe="$CARGO_TARGET_DIR/debug/nerdss-rs-mpi"
 input=rust/tests/fixtures/rigid/box.inp
@@ -86,7 +89,7 @@ Use `--local-motion` for independent particles, fixed components and isolated im
 
 The default path replicates memory and performs a global exchange every step. The combined payload must fit a signed 32-bit MPI byte count. No scaling benefit has been established. The C++ MPI restart and trajectory shards are unsupported. The default regression compares to native Rust serial trajectories. The separate C++ MPI comparison has known discrepancies.
 
-The binding targets Open MPI 4 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The cluster job uses Open MPI 4.1.8 and limits communication to its allocated host.
+The binding targets Open MPI 4 and 5 on Linux. It uses that implementation's exported predefined handles, checks the wrapper version and obtains the linker search path from mpicc. MPICH uses a different handle ABI. Keep mpicc, libmpi and mpiexec from the same installation. The single-host job uses the selected Open MPI installation and limits communication to its allocated host. Use the [portable adapter](../rsmpi/README.md) with MPICH.
 
 See the [C++ MPI comparison](../TESTING.md#c-mpi-reference) for the separate reference job. The original four-rank state-only example reports a growing population. The Rust runner preserves the original 108 particles through all 40 updates. The ownership diagnostic found 16 duplicated IDs across partitions at step 40. The underlying C++ exchange error remains under investigation.
 

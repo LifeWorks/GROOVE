@@ -1,10 +1,9 @@
 # Optional portable MPI transport
 
 Use this workspace when the system MPI implementation differs from the
-[default Open MPI 4 backend](../mpi/README.md). It shares the Rust solver,
+[direct Open MPI backend](../mpi/README.md). It shares the Rust solver,
 the `Exchange` contract, collective operations and files with that backend.
-The [comparison](../reports/9aci/README.md) covers Open MPI 4.1.8 and MPICH
-4.1.1. Production defaults are unchanged. This is an opt-in source build.
+The [0.3.1 checks](../reports/9agn/README.md) cover Open MPI 4.1.8, Open MPI 5.0.8 and MPICH 4.1.1, including cross-version restarts. The [earlier evaluation](../reports/9aci/README.md) covers Open MPI 4 and MPICH. This is an opt-in source build.
 
 ## Prepare dependencies
 
@@ -66,5 +65,4 @@ On Kodiak, use PBS for builds and launches. Follow the [verified build
 procedure](../reports/9aci/build.md) and [queue selection](../TESTING.md#queue-selection).
 The cluster MPICH jobs set `FI_PROVIDER=tcp` in their own environments
 because the default device could not be initialized. This setting is
-specific to that test configuration. No Open MPI 5 or Intel MPI installation
-was available in the evaluated environment.
+specific to that test configuration. See the [0.3.1 build and job variables](../TESTING.md#mpi-compatibility-for-031) for `BACKEND=ompi4`, `ompi5` and `mpich`. The earlier `ompi` value remains available. Intel MPI is unverified.

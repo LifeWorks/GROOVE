@@ -3,6 +3,7 @@
 #PBS -l select=1:ncpus=2:mpiprocs=2:mem=4gb
 #PBS -l walltime=00:10:00
 #PBS -j oe
+#PBS -o target/pbs-logs/
 #PBS -R oe
 # Build a local distribution from a single commit. No publish or install.
 set -euo pipefail
@@ -30,8 +31,10 @@ name="nerdss-rs-${rev:0:12}-$host"
 case "${INCLUDE_MPI:-0}" in
     0) ;;
     1)
-        name+=-mpi
-        source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
+        git show "$rev:rust/mpi/openmpi.sh" > "$run/openmpi.sh"
+        source "$run/openmpi.sh"
+        major=${GROOVE_OMPI_VERSION%%.*}
+        name+="-ompi$major"
         ;;
     *) echo "INCLUDE_MPI must be 0 or 1" >&2;exit 2 ;;
 esac
@@ -42,8 +45,8 @@ mkdir -p "$pkg/src" "$pkg/bin"
 # Include everything required to rebuild the binaries, excluding test
 # snapshots, other checkouts, generated files and untracked local edits.
 git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
-    rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md} \
-    rust/{README,TESTING,DOWNSTREAM,COMPATIBILITY}.md \
+    rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md,openmpi.sh} \
+    rust/{README,TESTING,DOWNSTREAM,COMPATIBILITY,MPI_COMPATIBILITY,MPI_BENCHMARK_REPORT}.md rust/releases \
     rust/tests/fixtures/point_types/{states.inp,A.mol,B.mol,C.mol} \
     rust/tests/fixtures/rigid/labeled/{model.inp,A.mol,B.mol,frame.txt,frame.bin} \
     rust/tests/fixtures/independent/reuse.inp \
@@ -81,7 +84,13 @@ cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol "$pkg/ex
     echo "Source revision $rev"
     rustc -vV
     cargo -V
-    if [[ "${INCLUDE_MPI:-0}" == 1 ]];then mpicc --showme:version;fi
+    if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
+        echo "MPI runtime Open MPI $major (tested with $GROOVE_OMPI_VERSION)"
+        "$MPICC" --showme:version
+        mpiexec --version
+    else
+        echo "MPI runtime none"
+    fi
 } >"$pkg/BUILD.txt"
 cargo build --locked --offline --release -j1 --bins
 cargo doc --locked --offline --no-deps -j1 --lib
@@ -106,6 +115,20 @@ BUILD
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     bash "$pkg/build-mpi.sh" "$run/mpi-workspace"
     install -m 755 "$run/cargo/release/nerdss-rs-mpi" "$pkg/bin/"
+    echo "$major" >"$pkg/OPENMPI_MAJOR"
+    cat >"$pkg/check-mpi.sh" <<'CHECK'
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+source src/rust/mpi/openmpi.sh
+read -r expected <OPENMPI_MAJOR
+if [[ ${GROOVE_OMPI_VERSION%%.*} != "$expected" ]]; then
+    echo "This package requires Open MPI $expected. Selected $GROOVE_OMPI_VERSION." >&2
+    exit 2
+fi
+groove_mpi_link bin/nerdss-rs-mpi
+echo "Verified Open MPI $GROOVE_OMPI_VERSION and bin/nerdss-rs-mpi"
+CHECK
 fi
 sha256sum --check --quiet "$run/manifest.sha256"
 if grep -aFq "$run/" "$pkg/bin/"*; then
@@ -147,12 +170,26 @@ See src/rust/COMPATIBILITY.md for scope and limitations, src/rust/DOWNSTREAM.md
 for the reader and api/nerdss_rs/index.html for the Rust API.
 Rebuild the serial binaries from src with
     cargo build --release --locked --offline -j1 --bins
-For the optional MPI binary use Open MPI 4 and run from the package root
+For an optional MPI rebuild load Open MPI 4 or 5 and run from the package root
     bash build-mpi.sh /path/to/new-workspace
 The MPI builder groups both crates in a private copy and keeps src unchanged.
 The MPI runtime is external. Use the scheduler on a cluster. The full test
 suite and reference models are in the repository at the recorded revision.
 TXT
+if [[ "${INCLUDE_MPI:-0}" == 1 ]]; then
+    cat >>README.txt <<TXT
+
+The bundled bin/nerdss-rs-mpi requires Open MPI $major on Linux x86-64.
+Tested with $GROOVE_OMPI_VERSION. Load that installation on every host.
+Verify mpicc, mpiexec, mpirun and the resolved libmpi in your job with
+    bash check-mpi.sh
+Run within a two-CPU single-host allocation using a fresh output path.
+    mpiexec -n 2 bin/nerdss-rs-mpi -f example/short.inp -c example/contact.txt -s 123 --local-contacts --out demo-mpi
+See src/rust/MPI_COMPATIBILITY.md for the matching runtime module.
+TXT
+else
+    echo "The serial package has no MPI runtime requirement." >>README.txt
+fi
 find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
 cd "$run"
 archive="$name.tar.gz"
@@ -161,6 +198,22 @@ tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owne
 tar -xzf "$archive.pending" -C unpack
 cd "$run/unpack/$name"
 sha256sum --check --quiet SHA256SUMS
+if [[ "${INCLUDE_MPI:-0}" == 1 ]]; then
+    bash check-mpi.sh
+    ldd bin/nerdss-rs-mpi | grep 'libmpi\.so' |sed -E 's/ \(0x[0-9a-f]+\)//g'
+    if [[ ${CHECK_OTHER_MPI:-0} == 1 ]]; then
+        other=5
+        if [[ $major == 5 ]]; then other=4; fi
+        if GROOVE_OPENMPI=$other bash check-mpi.sh >"$run/mismatch.txt" 2>&1; then exit 1; fi
+        grep -F "This package requires Open MPI $major." "$run/mismatch.txt"
+    fi
+else
+    test ! -e bin/nerdss-rs-mpi
+    for exe in bin/nerdss-rs bin/nerdss-data; do
+        if ldd "$exe" |grep 'libmpi\.so'; then exit 1; fi
+    done
+    echo 'Verified serial binaries without MPI'
+fi
 # All paths below are relative to the extracted archive, outside the build tree.
 # Run the example from the release notes against the unpacked executable.
 profile=(--nerdss-1.4 -f example/short.inp)
@@ -202,6 +255,19 @@ if [[ -n "${REPLAY_REPORT:-}" ]]; then
 fi
 args=(-f example/short.inp -c example/contact.txt -s 123)
 bin/nerdss-rs "${args[@]}" --out "$run/full"
+if [[ ${CHECK_FISH:-0} == 1 ]]; then
+    test "$major" = 5
+    # Run the documented package commands in a private copy of the example.
+    fish=${FISH_EXE:-$HOME/.linuxbrew/bin/fish}
+    "$fish" --version
+    awk '/^```fish$/{n++; block=1; next} /^```$/{block=0} block && n==2' \
+        src/rust/MPI_COMPATIBILITY.md > "$run/package.fish"
+    test -s "$run/package.fish"
+    "$fish" --no-config -n "$run/package.fish"
+    timeout -k 10s 90s "$fish" --no-config "$run/package.fish"
+    diff -qr "$run/full" "target/pbs/$PBS_JOBID/fish"
+    echo "PASS Fish package example matches serial"
+fi
 bin/nerdss-rs "${args[@]}" --until 3 --out "$run/first"
 resume=(-f example/short.inp -r "$run/first/restart.rsdat")
 bin/nerdss-rs "${resume[@]}" --out "$run/last"
@@ -323,6 +389,7 @@ if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     bin/nerdss-data centers --ranks 1 "$run/merged" > "$run/frame.csv"
     test "$(wc -l <"$run/frame.csv")" -eq 3
     bin/nerdss-data centers --ranks 2 "$run/plane-mpi/PDB" | awk 'NR==1 || /^1,/' | cmp - "$run/frame.csv"
+    echo "PASS Open MPI $GROOVE_OMPI_VERSION package replay, restart, rank counts, histogram and CIF merge"
 fi
 sha256sum --check --quiet SHA256SUMS
 cd "$run"
