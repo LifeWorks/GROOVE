@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N groove-io-entry
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Build a standalone reader and run the optional Python launch example.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp"
+export CARGO_HOME="$run/home" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$run/target"
+export CARGO_BUILD_JOBS=4
+rev=${REVISION:?set REVISION to the full commit}
+[[ $rev =~ ^[a-f0-9]{40}$ ]]
+: "${REFERENCE_PYTHON:?interpreter with ioNERDSS analysis dependencies}"
+: "${IONERDSS_SRC:?separate ioNERDSS 2.2.5 checkout}"
+: "${GROOVE_BIN:?absolute path to a v0.4.1 serial executable}"
+test "$(git -C "$IONERDSS_SRC" rev-parse HEAD:ionerdss)" = 8e43ce737c4ed866e5ae378302b5ba90deeff3da
+git -C "$IONERDSS_SRC" diff --exit-code HEAD -- ionerdss
+echo "Testing $rev"
+"$GROOVE_BIN" --version | grep -Fx 'groove 0.4.1'
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,examples,tests/fixtures/sites/replay} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+rustc -V
+cargo build --release --locked --offline --bin nerdss-data
+export PYTHONPATH="$IONERDSS_SRC" MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/matplotlib"
+export PYTHONNOUSERSITE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+"$REFERENCE_PYTHON" -B rust/examples/ionerdss_workflow.py \
+    --groove "$GROOVE_BIN" --reader "$run/target/release/nerdss-data" --out "$run/workflow"
+cd "$run"
+sha256sum target/release/nerdss-data workflow/*.csv workflow/nerdss_output/1/DATA/restart.rsdat |
+    tee results.sha256
