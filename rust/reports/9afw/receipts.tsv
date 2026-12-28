@@ -1,0 +1,2 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+377038	cpu_compare	F	capybara	0	00:20:00	00:02:34	8	Sun Dec 27 21:55:51 2026	Sun Dec 27 21:58:29 2026
