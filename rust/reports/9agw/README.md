@@ -2,6 +2,8 @@
 
 [Queue, solver and driver versions](queue.tsv) · [scheduling](scheduling/decisions.tsv) · [hosts](scheduling/hosts.tsv) · [PBS receipts](receipts.tsv). The [source counts](count.tsv) and [reproduction script](count.py) support the [adapter audit](../../MPI_BACKEND_AUDIT.md). The measured solver is [8b817a1d](https://github.com/LifeWorks/GROOVE/commit/8b817a1d23339aba301298cb9468bb51ce942ab7). Full job contents are retained under `target/pbs/<job>.bcm11`.
 
+Run `python3 -B rust/reports/9agw/check.py` from a checkout to [verify the recorded results](check.py) without MPI. This checks all three exit codes including the original exit 1, each positive case digest, the restart ring and reader digests, the original cross-domain and statistical references, the merged population outputs and the expected error cases.
+
 ## Positive checks and retained failure
 
 [377239](377239.log.txt) ran [c2510aa2](https://github.com/LifeWorks/GROOVE/commit/c2510aa2f979d91e7d8ce0742435f5516fafa297) on [n046 and n045](377239.placement.txt). It completed [43 ordinary runs](377239.runs.tsv) across [154 rank placements](377239.clocks.tsv), [770 collective records](377239.calls.tsv), [149 reference files](377239.files.tsv) and [36 analysis reads and joins](377239.readers.tsv). The final exception was in the newly added failure test below. We keep exit 1 on record. We separately verified the [export manifest](377239.manifest.sha256) and the matching EPYC 7662 CPU records after that interruption.

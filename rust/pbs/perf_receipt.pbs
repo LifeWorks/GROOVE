@@ -16,7 +16,8 @@ rev=${REVISION:?}
 [[ $rev =~ ^[0-9a-f]{40}$ && ${ARCHIVES:?} = /* ]]
 echo "Verifying $rev and $ARCHIVES"
 hostname
-git archive "$rev" rust/reports/{9agv,9agx} rust/reports/9agj/377057.agreement.tsv \
+git archive "$rev" rust/reports/{9agv,9agw,9agx} rust/reports/9agj/377057.agreement.tsv \
+    rust/reports/9dj/rules.tsv rust/reports/9fb/{intervals,metrics}.tsv \
     rust/reports/9agq/377147.{counts.csv,tests.log.txt} \
     rust/reports/9agq/377152.{planar,sphere,catalyst}.sha256 \
     rust/tools/extended_checks.py rust/pbs/{perf_plan.py,perf_receipt.pbs} |tar -xf - -C "$run/source"
@@ -34,6 +35,7 @@ git show 8b817a1d23339aba301298cb9468bb51ce942ab7:rust/rsmpi/Cargo.toml |cmp - "
 echo "PASS frozen production sources, manifests and locks"
 cd "$run/source"
 python3 -B rust/reports/9agv/analyze.py
+python3 -B rust/reports/9agw/check.py
 python3 -B rust/reports/9agx/check.py --archives "$ARCHIVES"
 (cd "$ARCHIVES" && sha256sum --check --strict SHA256SUMS)
 echo "PASS local candidates verified"
