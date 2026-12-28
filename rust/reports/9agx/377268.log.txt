@@ -1,0 +1,36 @@
+Testing 6c5255e3fc01e50ba10fed888170525214078fca
+      4 n045
+      4 n046
+Open MPI 4 ob1 1 worker(s)
+   Compiling nerdss-rs-mpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377268.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377268.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 33.14s
+[n046:1229689] MCW rank 2 bound to socket 0[core 2[hwt 0]]: [././B/.][]
+[n046:1229689] MCW rank 3 bound to socket 0[core 3[hwt 0]]: [./././B][]
+[n046:1229689] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././.][]
+[n046:1229689] MCW rank 1 bound to socket 0[core 1[hwt 0]]: [./B/./.][]
+[n045:2846757] MCW rank 4 bound to socket 0[core 0[hwt 0]]: [B/././.][]
+[n045:2846757] MCW rank 5 bound to socket 0[core 1[hwt 0]]: [./B/./.][]
+[n045:2846757] MCW rank 6 bound to socket 0[core 2[hwt 0]]: [././B/.][]
+[n045:2846757] MCW rank 7 bound to socket 0[core 3[hwt 0]]: [./././B][]
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+Open MPI 5 ucx 2 worker(s)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377268.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377268.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377268.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 34.13s
+[n046:1230034] Rank 0 bound to package[0][core:0-1]
+[n046:1230034] Rank 1 bound to package[0][core:2-3]
+[n045:2846822] Rank 2 bound to package[0][core:0-1]
+[n045:2846822] Rank 3 bound to package[0][core:2-3]
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+PASS both printed tuning layouts and Bash/Fish syntax
+exit=0

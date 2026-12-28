@@ -1,0 +1,3 @@
+job	test	queue	host	idle_cpus	selection
+377266	tuning	craven	n046+n045	128+62	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046+1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 walltime=default
+377268	tuning_export	craven	n046+n045	128+62	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046+1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 walltime=default

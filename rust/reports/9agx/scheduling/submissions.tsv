@@ -1,0 +1,3 @@
+job	qsub
+377266	qsub -o target/pbs-logs/ -q craven -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046+1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 -v REVISION=8dc5dbb3db53c452ac423442a21e61a58e1aec2d,TEST_TUNING=1 rust/pbs/mpi_examples.pbs
+377268	qsub -o target/pbs-logs/ -q craven -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046+1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 -v REVISION=6c5255e3fc01e50ba10fed888170525214078fca,TEST_TUNING=1 rust/pbs/mpi_examples.pbs

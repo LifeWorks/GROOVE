@@ -1,0 +1,13 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+377266	tuning	craven	2	maggard	3	564	576	0	4	prior-start-failures
+377266	tuning	craven	2	zeke	1	184	192	0	1	insufficient
+377266	tuning	craven	2	capybara	4	490	512	0	4	occupied-by-comparison
+377266	tuning	craven	2	rose	1	172	192	0	3	insufficient
+377266	tuning	craven	2	craven	3	318	384	0	2	resource-match
+377266	tuning	craven	2	kevlishvili	1	32	96	4	8	insufficient
+377268	tuning_export	craven	2	maggard	3	564	576	0	4	prior-start-failures
+377268	tuning_export	craven	2	zeke	1	184	192	0	1	insufficient
+377268	tuning_export	craven	2	capybara	4	490	512	0	4	occupied-by-comparison
+377268	tuning_export	craven	2	rose	1	172	192	0	3	insufficient
+377268	tuning_export	craven	2	craven	3	318	384	0	2	resource-match
+377268	tuning_export	craven	2	kevlishvili	1	32	96	4	8	insufficient
