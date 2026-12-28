@@ -1,0 +1,62 @@
+#!/bin/bash
+#PBS -N groove-mpi-doc
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=8gb
+#PBS -l place=scatter
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Execute the documented Bash and PBS examples from one revision.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+export TMPDIR="$run/tmp" CARGO_NET_OFFLINE=true PATH="$HOME/.cargo/bin:$PATH"
+echo "Testing $rev"
+sort "$PBS_NODEFILE" |uniq -c |tee "$run/allocation.txt"
+awk '$1!=4{exit 1} END{if(NR!=2)exit 1}' "$run/allocation.txt"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid,MPI_COMPATIBILITY.md} \
+    rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} rust/pbs/mpi_examples.pbs |tar -xf - -C "$run/source"
+cd "$run/source"
+# Detect a loaded installation without relying on MPI_HOME.
+for version in openmpi4/gcc/4.1.8 openmpi/5.0.8; do
+    (
+        set +u
+        source /etc/profile.d/z_bcm_lmod.sh
+        module use --append /cm/shared/modulefiles
+        module load gcc/11.5.0 "$version"
+        unset MPICC GROOVE_MPI_PREFIX
+        export GROOVE_OPENMPI=auto
+        set -u
+        source rust/mpi/openmpi.sh
+        [[ $GROOVE_OMPI_VERSION == "${version##*/}" ]]
+        echo "PASS auto $version $MPICC $GROOVE_OMPI_SHM"
+    )
+done
+python3 -B - "$run" <<'PY'
+import re, sys
+from pathlib import Path
+guide = Path("rust/MPI_COMPATIBILITY.md").read_text()
+for lang in ["bash", "fish"]:
+    blocks = re.findall(r"^```" + lang + r"\n(.*?)^```$", guide, re.M | re.S)
+    assert len(blocks) == 2
+    for i, block in enumerate(blocks):
+        (Path(sys.argv[1]) / f"{i}.{lang}").write_text(block)
+PY
+for f in "$run"/*.bash; do bash -n "$f"; done
+for f in "$run"/*.fish; do "${FISH_EXE:-$HOME/.linuxbrew/bin/fish}" --no-config -n "$f"; done
+export PBS_O_WORKDIR="$PWD"
+out="$PWD/target/pbs/$PBS_JOBID"
+bash "$run/0.bash"
+echo "PASS Bash direct 4 to 2"
+export GROOVE_OPENMPI=5
+bash "$run/1.bash" || { cat "$out/job.log"; exit 1; }
+cat "$out/job.log"
+grep -qx 'exit=0' "$out/job.log"
+cmp "$out/rest/restart.rsdat" "$out/hybrid/restart.rsdat"
+sha256sum "$out"/{rest,hybrid}/restart.rsdat
+echo "PASS two-host PBS hybrid and direct restart match"

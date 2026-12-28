@@ -2,7 +2,18 @@
 
 ## Scope
 
-This branch starts at [v0.3.0](releases/v0.3.0.md). Only MPI discovery, launch, measurement and packaging are in scope. The original [deterministic and distributed contracts](mpi/README.md) and [P11 references](reports/9aca/README.md) stay in force. The default on Kodiak remains Open MPI 4 until the matched comparison is complete.
+This branch starts at [v0.3.0](releases/v0.3.0.md). Only MPI discovery, launch, measurement and packaging are in scope. The original [deterministic and distributed contracts](mpi/README.md) and [P11 references](reports/9aca/README.md) stay in force. **Use Open MPI 4.1.8 by default on Kodiak.** Both 4.1.8 and 5.0.8 passed the [functional comparison](reports/9agn/README.md). The [matched benchmarks](MPI_BENCHMARK_REPORT.md) favor 4.1.8. When a valid module is already active the selector respects it. The choice affects the optional MPI binaries only. Serial and Rayon remain independent of MPI.
+
+| Path | Open MPI 4.1.8 | Open MPI 5.0.8 | MPICH 4.1.1 |
+|---|---|---|---|
+| Direct `nerdss-rs-mpi` and `nerdss-rs-hybrid` | Verified | Verified | Use rsmpi |
+| Optional `nerdss-rs-rsmpi` and `nerdss-rs-rsmpi-hybrid` | Verified | Verified | Verified with OFI TCP |
+| Native and distributed restart, switching from four ranks to two with two workers each | Verified | Verified | Verified through rsmpi |
+| Native scheduler launch on n048 and n049 | Verified | Verified | Hydra uses assigned hosts |
+| Native launch on n100 and n097 | Startup timeout | Startup timeout | Outside this diagnostic |
+| Alternative PBS host launcher on n100 and n097 | Two-rank replay passed | Two-rank replay passed | Outside this diagnostic |
+
+The [build and P11 comparison](reports/9agm/README.md) and [two-host exception](reports/9agp/README.md) describe exact scope. No other releases in the supported major series were qualified on hardware. For published **0.3.0** MPI archives continue to load Open MPI 4.
 
 ## Kodiak inventory
 
@@ -23,3 +34,101 @@ The [module and runtime log](reports/9agl/377088.log.txt) records the actual pat
 * The [5.0 change log](https://docs.open-mpi.org/en/v5.0.8/release-notes/changelog/v5.0.x.html) and [transport guide](https://docs.open-mpi.org/en/v5.0.8/tuning-apps/networking/shared-memory.html) document the transition from `vader` to `sm`. The native launch settings use each version's canonical name.
 * The [MCA migration guide](https://docs.open-mpi.org/en/v5.0.8/mca.html) and [launcher options](https://docs.open-mpi.org/en/v5.0.8/man-openmpi/man1/mpirun.1.html) distinguish Open MPI parameters from PRRTE and PMIx settings. Keep PML and BTL settings in the MPI layer. Use PRRTE settings for its runtime.
 * Follow the [PBS guide](https://docs.open-mpi.org/en/v5.0.8/launching-apps/tm.html) to inspect the scheduler components. On Kodiak `ompi_info` reports the Open MPI 4 runtime components and `prte_info` reports the 5.0.8 components. The latter shows `ras: pbs` alongside `plm: tm`. Do not edit `PBS_NODEFILE`.
+
+## Selection and installation
+
+1. Use the serial package without MPI. For a direct Linux x86-64 MPI binary, choose the `-ompi4` or `-ompi5` archive that matches your runtime. Verify its external checksum, extract into a new directory, then run `sha256sum --check --strict --quiet SHA256SUMS` inside it. In the active module environment use `bash check-mpi.sh`. This preflight uses the installation's wrapper and launchers as well as the resolved library. The runner itself needs a matching runtime on **every** node.
+2. For source builds use [the shared Bash selector](mpi/openmpi.sh) in the job or a subshell. `GROOVE_OPENMPI=auto` (the default) examines `MPICC` or `mpicc` on PATH. Without a wrapper it tries the Kodiak 4.1.8 tree. `GROOVE_OPENMPI=4` or `5` selects that Kodiak installation if present, otherwise the matching active installation. `GROOVE_MPI_PREFIX=/absolute/path` chooses an explicit installation. Start a clean job or subshell for each choice. Never stack incompatible modules. The helper changes only the calling process environment.
+3. The selector expects the same bin directory and release for the C wrapper, `mpiexec` and `mpirun`, including the OpenRTE banner used by 4.1.8. The [common Cargo build script](mpi/build.rs) also validates the C wrapper, requested major, MPI library and link directories for the direct and hybrid workspaces. Run `groove_mpi_link PATH_TO_RUNNER` in Bash after a build. A shared `libmpi.so.40` name alone cannot establish the version.
+4. For Rayon and hybrid builds prepare locked dependencies or use the offline archive's `REBUILD.md`. Use the full checkout and [separate rsmpi instructions](rsmpi/README.md) for MPICH. The existing rsmpi adapter generates installation-specific bindings and needs libclang at build time.
+
+## Bash on an allocated single host
+
+Run in a fresh four-CPU PBS allocation from the checkout. The example builds the direct executable and continues with fewer ranks. A clean Bash environment with `module load openmpi/5.0.8` and `GROOVE_OPENMPI=auto` also selects 5.0.8. Select `openmpi4/gcc/4.1.8` for the default.
+
+```bash
+(
+  set -euo pipefail
+  export PATH="$HOME/.cargo/bin:$PATH" GROOVE_OPENMPI=5
+  source rust/mpi/openmpi.sh
+  run="$PWD/target/pbs/${PBS_JOBID:?}"
+  mkdir -p "$run"
+  export CARGO_TARGET_DIR="$run/ompi-$GROOVE_OMPI_VERSION"
+  cargo build -j4 --locked --offline --release --manifest-path rust/mpi/Cargo.toml
+  exe="$CARGO_TARGET_DIR/release/nerdss-rs-mpi"
+  groove_mpi_link "$exe"
+  model=rust/tests/fixtures/rigid/box.inp
+  launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
+  "${launch[@]}" -n 4 "$exe" -f "$model" -s 123 --until 3 --out "$run/start"
+  "${launch[@]}" -n 2 "$exe" -f "$model" -r "$run/start/restart.rsdat" --until 10 --out "$run/rest"
+)
+```
+
+## Fish
+
+From the checkout on the login node select an eligible queue using the [current availability procedure](TESTING.md#queue-selection). The example uses capybara when available. The Bash job handles MPI selection, so Fish does not need to source a Bash initialization file.
+
+```fish
+begin
+    set -l queue capybara
+    set -l revision (git rev-parse HEAD)
+    mkdir -p target/pbs-logs
+    qsub -o target/pbs-logs/ -q $queue -v "REVISION=$revision,GROOVE_OPENMPI=5" rust/pbs/hybrid.pbs
+end
+```
+
+For a package already extracted inside an allocation, the following checks the 5.x installation and runs its example. Set the prefix to the 4.x tree for an `-ompi4` archive.
+
+```fish
+begin
+    set -l prefix /usr/local/openmpi/5.0.8
+    set -lx PATH $prefix/bin $PATH
+    set -lx LD_LIBRARY_PATH $prefix/lib $LD_LIBRARY_PATH
+    set -lx GROOVE_MPI_PREFIX $prefix
+    set -q PBS_JOBID; or exit 2
+    set -l run "$PWD/target/pbs/$PBS_JOBID"
+    mkdir -p "$run"
+    bash check-mpi.sh
+    and mpiexec -n 2 bin/nerdss-rs-mpi -f example/short.inp -c example/contact.txt -s 123 --local-contacts --out "$run/fish"
+end
+```
+
+## PBS with two hosts
+
+For a literal two-host Bash job save the following script outside the checkout. Submit it from the checkout after creating `target/pbs-logs` with `qsub -o target/pbs-logs/ -q "$Q" -v GROOVE_OPENMPI=4 /path/to/job.pbs`. Use 5 for the alternative. The sample uses the cluster's shared working directory. Use a new output directory per job. The [comparison driver](pbs/mpi_matrix.pbs) includes an example of selecting the interface routed to the PBS peer.
+
+```bash
+#!/bin/bash
+#PBS -N groove-example
+#PBS -l select=2:ncpus=2:mpiprocs=2:mem=6gb
+#PBS -l place=scatter
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH"
+peer=$(awk -v me="$(hostname -s)" '{split($1,h,"."); if(h[1]!=me){print $1; exit}}' "$PBS_NODEFILE")
+address=$(getent ahostsv4 "$peer" | awk 'NR==1{print $1}')
+iface=$(ip -o route get "$address" | awk '{for(i=1;i<NF;i++) if($i=="dev"){print $(i+1);exit}}')
+export OMPI_MCA_btl_tcp_if_include="${iface:?}"
+source rust/mpi/openmpi.sh
+export CARGO_TARGET_DIR="$run/build" RAYON_NUM_THREADS=2
+cargo build -j2 --locked --offline --release --manifest-path rust/hybrid/Cargo.toml
+exe="$CARGO_TARGET_DIR/release/nerdss-rs-hybrid"
+groove_mpi_link "$exe"
+timeout -k 15s 150s mpiexec -n 2 --map-by ppr:1:node:PE=2 --bind-to core \
+  --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp" -x RAYON_NUM_THREADS \
+  "$exe" -f rust/tests/fixtures/rigid/box.inp -s 123 --until 10 --out "$run/hybrid"
+```
+
+Use the default PBS-native launcher first. For the documented n100/n097 limitation, prefer the verified n048/n049 pair when available. [#641](https://github.com/LifeWorks/GROOVE/issues/641) stays open. If site policy permits it, the [bounded diagnostic](pbs/mpi_bootstrap.pbs) uses only the two PBS-assigned hosts with the alternative process launcher. It sets each worker variable explicitly inside the wrapper ([#642](https://github.com/LifeWorks/GROOVE/issues/642)). Do not assume a remote process inherits the lead node's environment. For a known common interface, set `GROOVE_MPI_IFACE` before sourcing the helper to select the OB1 TCP and corresponding ORTE or PRRTE interface. This alone did not resolve the native startup issue on that pair.
+
+## Profiling
+
+`NERDSS_MPI_PROFILE=1` retains the existing per-rank collective records. Optional `NERDSS_MPI_STARTUP=1` adds one `mpi_startup` and one `mpi_solve` record on each rank's stderr. The defaults leave solver files and CLI behavior unchanged. See the [benchmark methodology](MPI_BENCHMARK_REPORT.md) for timing definitions.
