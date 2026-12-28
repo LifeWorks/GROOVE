@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## ioNERDSS numerical analysis
+
+Develop the [first ioNERDSS milestone](IONERDSS.md) on `feature/ionerdss`
+from v0.4.1. The reference is ioNERDSS 2.2.5. Use the same two existing
+inputs and [PBS 377792](reports/ionerdss/377792.log.txt) for the comparison.
+Resolve [#652](https://github.com/LifeWorks/GROOVE/issues/652) by separating
+the named tables. Keep optional reference dependencies outside the reader.
+
 ## 0.4.1 release
 
 The [release checks](reports/release-041/README.md) cover the serial,

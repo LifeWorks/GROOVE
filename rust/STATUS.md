@@ -1,5 +1,11 @@
 # 断点恢复记录
 
+## 2026-12-28 · ioNERDSS 2.2.5 数值分析
+
+[v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) 于 18:42 UTC 正式发布。`main` 与标签均指向 [ad7fbb33](https://github.com/LifeWorks/GROOVE/commit/ad7fbb332f5481da308f79bd25c9ea7147220a04)。[主分支 CI](https://github.com/LifeWorks/GROOVE/actions/runs/52360256144) 和[标签 CI](https://github.com/LifeWorks/GROOVE/actions/runs/52360256515) 均通过。377788 复核公开下载和跨版本续跑，377789 复核 Bash、Fish 与历史研究，377790 的两次存档和计数表与 377699 一致。
+
+[新分支范围](IONERDSS.md)限定在现有输出的数值分析。[377787](reports/ionerdss/377787.log.txt) 在独立环境加载上游分析器。[377792](reports/ionerdss/377792.log.txt) 保存单类型基线与双类型差异，[#652](https://github.com/LifeWorks/GROOVE/issues/652) 跟踪分类型读取。
+
 ## 0.4.1 · 科研工作流发布（2026-12-28 UTC）
 
 维护者已授权将 `feature/research-workflow` 快进合入 `main`，并发布 [v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)。正式提交可用 `git rev-parse 'v0.4.1^{commit}'` 查询。[构建提交](https://github.com/LifeWorks/GROOVE/commit/d6493a2a1a0cb7f150a77594b10125b3aa224341)与标签之间的改动只涉及说明和验证记录。发行内容见[版本说明](releases/v0.4.1.md)。

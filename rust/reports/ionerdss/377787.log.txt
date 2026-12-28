@@ -1,0 +1,7 @@
+Python 3.12.8
+<reference>/ionerdss/analysis/processing/transitions.py
+   size  growth_prob  shrink_prob
+0     1          1.0          0.0
+1     2          0.0          1.0
+PASS imported ioNERDSS v2.2.5 analyzer, simulation, parser, transition functions
+exit=0

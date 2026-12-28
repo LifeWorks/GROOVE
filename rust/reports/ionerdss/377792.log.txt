@@ -1,0 +1,33 @@
+groove 0.4.1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output <checkout>/target/pbs/377792.bcm11/one/DATA
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 16 particles, output <checkout>/target/pbs/377792.bcm11/two/DATA
+c3ff65af71427779a9064f699a6c13cf44362909edafcf0d9ca679e96795f708  one/DATA/transition_matrix_time.dat
+d34eda166dd5d66e6b5aa09cac28c78a81f592e9c79d38be802802c4337ba415  two/DATA/transition_matrix_time.dat
+40cff65e532b7618163eb64db170c310f7009055d58b0898323e6a8e51b698ec  one/DATA/histogram_complexes_time.dat
+56a7934790a850aff5ead5e7b4e3845e2ed89d43a05bd1e0fbe9d623e3dee092  two/DATA/histogram_complexes_time.dat
+0b1fefcb1eb66cc2f39a0ae9caf8d6b7513c370c1e947c3f3a5c50cb707498e5  one/DATA/copy_numbers_time.dat
+2e4886ae26b2c076ef518f8c5dbdbf3795a27eafe8751ed2f575331d7f65352c  two/DATA/copy_numbers_time.dat
+one transition frames [(0.0, (20, 20), 0), (3e-07, (20, 20), 4), (6e-07, (20, 20), 7), (9e-07, (20, 20), 11), (1.2e-06, (20, 20), 14)]
+largest (array([0.0e+00, 3.0e-07, 6.0e-07, 9.0e-07, 1.2e-06]), array([1., 2., 1., 2., 1.]))
+mass-weighted average (array([0.0e+00, 3.0e-07, 6.0e-07, 9.0e-07, 1.2e-06]), array([1.        , 1.66666667, 1.        , 1.66666667, 1.        ]))
+histogram compositions [{'A': 1}, {'A': 2}]
+   size  count  probability  free_energy
+0     1     10     0.714286     0.336472
+1     2      4     0.285714     1.252763
+2     3      0     0.000000          NaN
+3     4      0     0.000000          NaN
+   size  growth_prob  shrink_prob
+0     1          1.0          0.0
+1     2          0.0          1.0
+2     3          NaN          NaN
+3     4          NaN          NaN
+lifetimes [3e-07, 3e-07, 3e-07, 3e-07] [3e-07, 3e-07]
+two transition frames [(0.0, (32, 16), 0), (5e-07, (32, 16), 0), (1e-06, (32, 16), 0)]
+largest (array([0.e+00, 1.e-07, 2.e-07, 3.e-07, 4.e-07, 5.e-07, 6.e-07, 7.e-07,
+       8.e-07, 9.e-07, 1.e-06]), array([1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1.]))
+mass-weighted average (array([0.e+00, 1.e-07, 2.e-07, 3.e-07, 4.e-07, 5.e-07, 6.e-07, 7.e-07,
+       8.e-07, 9.e-07, 1.e-06]), array([1., 1., 1., 1., 1., 1., 1., 1., 1., 1., 1.]))
+histogram compositions [{'A': 1}, {'B': 1}]
+exit=0

@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-28 · ioNERDSS 独立开发
+
+正式版为 [v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)，提交 `ad7fbb332f5481da308f79bd25c9ea7147220a04`。GitHub 正式附件通过 377788 验证，本地安装和双进程示例通过 377789、377790。保留旧安装和旧研究。`feature/ionerdss` 从正式标签开始，先读[范围与版本固定方法](IONERDSS.md)。对照用 Python 包目录在 `v2.2.5` 与 `d2149a42` 完全一致。历史对照环境在 `target/pbs/377787.bcm11/python`，原始样本在 `target/pbs/377792.bcm11/{one,two}/DATA`。保留[输入摘要](reports/ionerdss/377792.files.sha256)和[调度回执](reports/ionerdss/reference.tsv)。
+
 ## 0.4.1 · 科研工作流发布与恢复（2026-12-28 UTC）
 
 维护者授权将 `feature/research-workflow` 快进合入 `main` 并发布 [v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)。[构建提交](https://github.com/LifeWorks/GROOVE/commit/d6493a2a1a0cb7f150a77594b10125b3aa224341)固定四个包的源码。正式标签补充下载地址与验收记录。[377753–377758、377760、377767](reports/release-041/README.md) 通过，包括跨版本续跑。以下命令在独立仓库核对标签和远端附件，不切换工作树。
