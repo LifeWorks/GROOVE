@@ -1,5 +1,9 @@
 # NERDSS follow-up status
 
+## 2026-12-28 UTC · GROOVE Rust 0.3.0
+
+[Three upstream heads](reports/9agk/upstream-refs.txt) still match the revisions below. The new release uses the same [1.4 scope](UPSTREAM_COMPATIBILITY.md). See the [functional results](reports/9agi/README.md), [timings](reports/9agj/README.md), [package checks](reports/9agk/README.md) and [release notes](releases/v0.3.0.md).
+
 ## 2026-12-27 UTC · GROOVE Rust 0.2.0
 
 The [release notes](releases/v0.2.0.md) link the three distributions and their checksums.

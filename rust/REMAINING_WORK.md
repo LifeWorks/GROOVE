@@ -2,7 +2,7 @@
 
 ## 2026-12-28 UTC · 单核优化已结束
 
-[七项功能与数值验证作业](reports/9agi/README.md)和[四版本同机计时](reports/9agj/README.md)均已完成。当前没有待补跑的测试和阻碍交付的 Rust 缺陷。本轮保留的十项改动位于 `rust-rewrite`，尚未发布。
+[七项功能与数值验证作业](reports/9agi/README.md)和[四版本同机计时](reports/9agj/README.md)均已完成。当前没有待补跑的测试和阻碍交付的 Rust 缺陷。本轮保留的十项改动已纳入 [0.3.0](releases/v0.3.0.md)，[五项分发验证](reports/9agk/README.md)均已通过。
 
 | 事项 | 当前结果 |
 |---|---|
@@ -10,7 +10,7 @@
 | 历史验证 | [七个作业的调度回查](reports/9aeg/README.md)未确定原始原因。#246 在 [377052](reports/9agi/377052.log.txt) 再次通过。#246、#247、#403 如在正常作业中重现，保留节点、调度回执、命令和日志。#452 保留原始 19/32 的结果，完整重现或明确原因后再处理。已关闭的 [#637](reports/9aev/README.md) 在 377053 再次通过独立进程记录核验。 |
 | GPU | [#102 的 G0–G2](reports/9acj/README.md)已有结论。377056 验证了 CPU 参考接口。实际负载能够摊薄设备启动成本时再考虑 G3–G9。 |
 
-发布版依据见 [376277](reports/9adz/README.md)。此前三轮开发版的同机比较见 [376469](reports/9ael/README.md)、[376516](reports/9aeu/README.md) 和 [376869](reports/9afj/README.md)。
+0.2.0 发布版依据见 [376277](reports/9adz/README.md)。此前三轮开发版的同机比较见 [376469](reports/9ael/README.md)、[376516](reports/9aeu/README.md) 和 [376869](reports/9afj/README.md)。
 
 ## 2026-12-27 UTC · 0.2.0 验收后
 

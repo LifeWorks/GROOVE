@@ -1,5 +1,20 @@
 # C++ 与 Rust 功能对等性审计
 
+## 0.3.0 · 如何判断一个 C++ 模型能否迁移
+
+**原版已定义的必要模拟流程已完成迁移。** 审计以 `8159fc90` 的串行和 MPI 程序为起点，按输入、运动与反应、存档、输出、并行和下游消费逐项核查。读下文时以每行的支持范围和验收条件为准。原版 92 行中 52 行完整复现、18 行经数值或统计等价验收、18 行保留有独立依据的 C++ 错误修正、4 行属于额外增强。没有已登记的 D 项和关键待验项。225/225 衡量的是冻结工作包，无法推算任意新模型的成功率。
+
+[上游分支核对](reports/9agk/upstream-refs.txt)显示，2026-12-28 UTC 的 `master` 和 `nerdss-optimized-1.4` 仍分别为 `8159fc90` 和 `64827a11`。1.4 的[43 组增量审查](UPSTREAM_TRACKING.tsv)单独统计。启用 `--nerdss-1.4` 才采用[对应配置](UPSTREAM_COMPATIBILITY.md)。0.3.0 保持这个范围，更新 CPU 求解速度。见[功能核验](reports/9agi/README.md)和[分发验收](reports/9agk/README.md)。
+
+| 使用情形 | 可以依据什么判断 |
+|---|---|
+| 新输入、旧样例 | 先用 `nerdss-rs -f model.inp --check` 验证声明和模型分派。1.4 模型需同时传入 `--nerdss-1.4`。通过解析只说明能构造模型。另核对短程事件、守恒量和续跑结果。[历史输入清单](reports/9va/inputs.tsv)中 89 份执行成功，5 份备份未独立运行，2 份受阻。[#530](reports/9acg/README.md) 的冲突解离率和 [#459](reports/9wm/historical.tsv) 的旧档缺字段仍需原始资料。 |
+| 自定义膜反应和刚体 | 旧版 [C++ 隐式脂质结合](https://github.com/LifeWorks/GROOVE/blob/8159fc90acb159941f596a2b47c04492925f24e6/src/reactions/associate_ImplicitLipid_box.cpp#L113) 按反应读取角度。Rust 根据[模型类型分派](src/input.rs#L2522)。例如 `Assembly::surface_pair` [只接受 2–5 个模板](src/site_rules.rs#L940)，[部分膜网络](src/site_rules.rs#L493)要求特定的法向和结合角。其他分派有各自的条件。不能据此推断某个未试过的组合在 C++ 一定成功。 |
+| 续跑和跨语言对照 | 原生续跑保留模型、运行选项和 `restart.rsdat`。[串行旧档](SERIAL_EXCHANGE.md)需要相应模型信息与配套随机状态。[MPI 旧档](mpi/LEGACY_ENTRY.md)需检查进程文件是否足以恢复全局状态。相同种子不保证跨引擎的逐粒子轨迹一致。 |
+| 并行模型 | 串行、Rayon、确定性 MPI 和混合执行以串行顺序为参照。独立分布式执行使用单独的随机流和分片存档，见[支持的模型](mpi/README.md#opt-in-distributed-rigid-assemblies)和[不兼容的选项组合](src/cli.rs#L367)。[P0–P11 和 #101](reports/9aca/README.md)按相应契约验收。 |
+
+仓库仍包含原有 Python GUI、MATLAB 及其他分析脚本。交付要求覆盖其数据契约和操作，[下游工具指南](DOWNSTREAM.md)列出对应命令。末尾的原版参考、初期缺口和历次修复记录按当时状态保留。
+
 ## 0.2.0 审计结论 · 2026-12-27 UTC
 
 以 [NERDSS 1.4 开发版](reports/9acl/README.md) `64827a11` 为本轮上游截点。[变更登记](UPSTREAM_TRACKING.tsv)列出源码路径、Rust 实现、提交、作业和证据。31 组增量验证、7 组沿用既有证据、4 组上游参考及 1 组保留范围均有结论。这里的分组与原版 A–E 功能分类分别计数。未把上游特有实现、保留项或未发布的后续变化算作已移植功能。

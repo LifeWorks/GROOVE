@@ -1,5 +1,11 @@
 # 断点恢复记录
 
+## 2026-12-28 UTC · GROOVE Rust 0.3.0
+
+[正式分发](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0)使用 `main` 的 `v0.3.0` 标签。求解器为 `2d0def16`，版本和打包提交为 `666a5f32`，[验收材料](https://github.com/LifeWorks/GROOVE/commit/2eb0e27808c6dcd52a7c8593ef2466eee571b7d7)为 `2eb0e278`。变更以快进方式从 `rust-rewrite` 合入。原有独立改动没有纳入发布。
+
+[377070–377074](reports/9agk/README.md) 退出码均为 0。包括安装、1,075 项默认测试、两个二进制包、离线并行重建和可选 rsmpi 验证。发布程序按既有三例复现全部 42 份输出。详见[验收报告](FINAL_ACCEPTANCE_REPORT.md)、[原版功能范围](FEATURE_PARITY_AUDIT.md)和[恢复指南](MAINTENANCE_RECOVERY.md)。下方“未发布”等状态保留为当时记录。
+
 ## 2026-12-28 UTC · 本轮 CPU 优化已收尾
 
 从 `8fb33ad5` 到 [2d0def16](https://github.com/LifeWorks/GROOVE/commit/2d0def1663029a685d517b34128f9b92e81082f1) 共保留十项改动，集中在接触搜索、历史记录、反应筛选和自由单体运动。[377014](reports/9afq/README.md) 的通用三轴采样令平面模型慢 3.48%，已撤回。未启动下一轮优化。

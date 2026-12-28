@@ -1,6 +1,6 @@
 # GROOVE 合并后的维护与分发结论
 
-> **当前版本 [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)**　见 [1.4 增量验收](FINAL_ACCEPTANCE_REPORT.md)、[三个包的验证](reports/9adx/README.md)和[发布说明](releases/v0.2.0.md)。下文保留早先 0.1.0 的维护与分发记录。
+> **当前版本 [v0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0)**　见[版本验收](FINAL_ACCEPTANCE_REPORT.md)、[三个包的验证](reports/9agk/README.md)及[发布说明](releases/v0.3.0.md)。下文保留早先 0.1.0 的维护与分发记录。
 
 2026-12-27 UTC · 默认分支 `main` · 分发候选 [5ee2b402](https://github.com/LifeWorks/GROOVE/commit/5ee2b402aef00e7e90b4d307259fb24b308985e3)
 

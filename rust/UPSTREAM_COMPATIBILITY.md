@@ -1,6 +1,6 @@
 # Compatibility with NERDSS after the original rewrite
 
-[GROOVE 0.2.0](releases/v0.2.0.md) passed the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md)
+[GROOVE 0.3.0](releases/v0.3.0.md) retains the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md) of [0.2.0](releases/v0.2.0.md)
 for the [1.4 development snapshot](reports/9acl/README.md) at `64827a11`.
 Use `--nerdss-1.4` on the initial run and each native continuation for this
 profile. Keep the original settings when continuing older simulations.
@@ -8,8 +8,8 @@ The [register](UPSTREAM_TRACKING.tsv) distinguishes the 31 groups tested
 in this increment, seven supported by existing evidence, four reference
 groups and one reserved group. It covers this pinned revision only.
 
-See the [combined checks](reports/9adw/README.md), [tested packages](reports/9adx/README.md)
-and [single-core timings](reports/9adz/README.md). The [open upstream differences](ISSUE_RESOLUTION_AUDIT.md#remaining-reviewed-exceptions)
+See the [combined checks](reports/9agi/README.md), [tested packages](reports/9agk/README.md)
+and [single-core timings](reports/9agj/README.md). The [open upstream differences](ISSUE_RESOLUTION_AUDIT.md#remaining-reviewed-exceptions)
 include external centers (#608), state-change search radius (#615) and
 release precision (#631). The Rust corrections are retained.
 

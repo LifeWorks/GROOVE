@@ -1,5 +1,9 @@
 # Verification guide
 
+## 0.3.0 release
+
+The [package report](reports/9agk/README.md) covers five PBS jobs on `666a5f32`. Run `python3 -B rust/reports/9agk/check.py` to verify the committed records. Use [the download check](reports/9agk/README.md#verify) to verify all three archives. The unpacked release solver reproduced the 42 files from the original single-core workloads. The development tests below use the same solver source at `2d0def16`.
+
 ## Development checks after 0.2.0
 
 Hardware-intensive checks run in PBS on exported commits. Choose from the five [eligible queues](#queue-selection) at submission. Keep scheduler output in `target/pbs-logs/` and the job tree in `target/pbs/$PBS_JOBID/`. The commands below read committed results only.

@@ -1,5 +1,11 @@
 # Rust migration plan
 
+## GROOVE 0.3.0 · Release on main, 2026-12-28 UTC
+
+The owner approved merging the optimized CPU solver and publishing [v0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0). [Build 666a5f32](https://github.com/LifeWorks/GROOVE/commit/666a5f326b9992c4dff231b829eb34122cac1f21) packages the [validated solver](reports/9agi/README.md). All [five release jobs](reports/9agk/README.md) passed. The serial package reproduced the 42 files from the [single-core comparison](reports/9agj/README.md). [Model support](FEATURE_PARITY_AUDIT.md) and the [1.4 profile](UPSTREAM_COMPATIBILITY.md) retain their documented scope. This closes the CPU work. No further optimization is scheduled.
+
+The sections below record previous decisions at the time each version was tested.
+
 ## CPU optimization from 8fb33ad5 · closed on rust-rewrite
 
 The [frozen solver 2d0def16](https://github.com/LifeWorks/GROOVE/commit/2d0def1663029a685d517b34128f9b92e81082f1) closes this round. Ten changes passed paired comparisons. [One trial](reports/9afq/README.md) was reverted because the planar case slowed down. The two build failures [#638](reports/9afn/README.md) and [#639](reports/9afr/README.md) have verified fixes. The [issue ledger](ISSUE_RESOLUTION_AUDIT.md) records their closure.

@@ -1,5 +1,18 @@
 # GROOVE Rust 重写验收报告
 
+## 0.3.0 正式版验收 · 2026-12-28 UTC
+
+**原定 C++ 功能范围的验收继续有效。** [迁移判断指南](FEATURE_PARITY_AUDIT.md)说明模型组合、历史文件与并行模式的限制。[上游核对](reports/9agk/upstream-refs.txt)覆盖原版 `8159fc90`、优化版 1.3 和 1.4 的分支头。0.3.0 沿用 1.4 的已审查范围。原版 [P0–P11 与 #101](reports/9aca/README.md)及[96 份输入](reports/9va/inputs.tsv)的完整清单沿用原始记录。
+
+| 证据 | 版本与结果 |
+|---|---|
+| [功能、科学与并行检查](reports/9agi/README.md) | 求解器 [2d0def16](https://github.com/LifeWorks/GROOVE/commit/2d0def1663029a685d517b34128f9b92e81082f1) 通过 1,075 项默认测试、63 项扩展测试和 16 项可选搜索测试。13 组兼容性、33 项导入、17 项交换、独立数值、续跑与并行检查通过。 |
+| [同机单核测量](reports/9agj/README.md) | PBS 377057 的平面、球面和催化中位用时为 1.0686、0.7263 和 4.5495 秒。相对 0.2.0 分别节省 45.63%、44.57% 和 68.58%。与同核优化版 C++ 相比，用时分别少 5.95%、13.02% 和 0.86%。结论限于这三例。 |
+| [打包和验证](reports/9agk/README.md) | [666a5f32](https://github.com/LifeWorks/GROOVE/commit/666a5f326b9992c4dff231b829eb34122cac1f21) 更新版本号和打包流程，求解器源码不变。377070–377074 全部通过。新二进制摘要随构建改变，解压后的发行程序单独复现了 42 个文件。1,075 项默认测试在打包提交上重新通过。 |
+| [正式分发](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) | [发布说明](releases/v0.3.0.md)提供两个 Linux x86-64 二进制包、离线并行源码包和[校验值](reports/9agk/SHA256SUMS)。[证据提交](https://github.com/LifeWorks/GROOVE/commit/2eb0e27808c6dcd52a7c8593ef2466eee571b7d7)与发布标签的区别仅涉及文档。 |
+
+下文按版本保留旧结论。特别是旧版性能与当时的合并状态仅描述各自的历史截点。
+
 ## 0.2.0 正式版验收 · 2026-12-27 UTC
 
 **在登记范围内通过。** GROOVE 保留原有默认配置，增加 `--nerdss-1.4`。仓库所有者已批准将 `rust-rewrite` 快进合入 `main` 并发布 [v0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0)。见[发布说明](releases/v0.2.0.md)及[分发校验值](reports/9adx/SHA256SUMS)。

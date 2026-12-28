@@ -1,5 +1,22 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-28 UTC · GROOVE 0.3.0
+
+[正式版](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0)基于 `rust-rewrite` 快进合入 `main` 的提交。程序源自 `2d0def16`，包由 [666a5f32](https://github.com/LifeWorks/GROOVE/commit/666a5f326b9992c4dff231b829eb34122cac1f21) 构建。版本标签增加[发布说明](releases/v0.3.0.md)、[归档证据](reports/9agk/README.md)和维护文档。五个发布作业 377070–377074 均成功。没有待续跑的发布或调优作业。工作区原有独立修改与发布分开保留。此前的开发记录描述合入前的状态。
+
+在完整仓库根目录核对精确提交号和远端备份。新克隆需有 `v0.3.0` 标签。
+
+```bash
+git rev-parse 'v0.3.0^{commit}'
+git ls-remote origin refs/heads/main refs/heads/rust-rewrite 'refs/tags/v0.3.0^{}'
+git diff --exit-code 666a5f326b9992c4dff231b829eb34122cac1f21 v0.3.0 -- Cargo.toml Cargo.lock rust/src rust/tests rust/pbs rust/tools 'rust/**/Cargo.*' rust/Cargo.toml
+python3 -B rust/reports/9agi/check.py
+python3 -B rust/reports/9agj/check.py
+python3 -B rust/reports/9agk/check.py
+```
+
+原件在 `target/post-rewrite/666a5f326b99/`。如本地文件已过期，从 GitHub [下载并核验三个包](reports/9agk/README.md#verify)。新模型先核对[功能边界](FEATURE_PARITY_AUDIT.md)。后续上游审查仍从 [64827a11](UPSTREAM_STATUS.md) 开始。
+
 ## 2026-12-28 UTC · 本轮优化已结束，无待续跑作业
 
 在 `rust-rewrite` 保留求解器 [2d0def16](https://github.com/LifeWorks/GROOVE/commit/2d0def1663029a685d517b34128f9b92e81082f1)。本轮开始于 `8fb33ad5874a210c585d7078c44b7a10a8f364d9`，[376869](reports/9afj/README.md) 提供起点程序的校验值，四个程序的本轮计时均来自 377057。本轮没有安排后续优化。当前工作目录另有一批独立修改，不属于这次提交。

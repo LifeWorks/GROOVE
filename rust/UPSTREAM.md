@@ -9,8 +9,9 @@ is a source of input and downstream interface changes.
 
 ## Last reviewed version
 
-The [0.2.0 release](releases/v0.2.0.md) covers the [reviewed](FINAL_ACCEPTANCE_REPORT.md)
-changes through `64827a11` on `nerdss-optimized-1.4`. The [last inspection](reports/9adw/upstream-refs.txt)
+The [0.3.0 release](releases/v0.3.0.md) retains the [reviewed](FINAL_ACCEPTANCE_REPORT.md)
+scope through `64827a11` on `nerdss-optimized-1.4`. The [latest comparison](reports/9agk/upstream-refs.txt)
+checked master and the optimized 1.3 and 1.4 branches. The [previous inspection](reports/9adw/upstream-refs.txt)
 records all eight branch heads and the tags then visible. Use the
 [register](UPSTREAM_TRACKING.tsv) to check earlier decisions, including
 the three [known peer differences](ISSUE_RESOLUTION_AUDIT.md#remaining-reviewed-exceptions).
