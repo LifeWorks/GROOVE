@@ -1,0 +1,5 @@
+job	test	queue	host	idle_cpus	selection
+377224	build_ompi5	capybara	n049	128	select=1:ncpus=8:mpiprocs=4:mem=16gb:host=n049 walltime=default
+377225	build_ompi4	maggard	n097	192	select=1:ncpus=8:mpiprocs=4:mem=16gb:host=n097 walltime=default
+377227	build_mpich	capybara	n050	128	select=1:ncpus=8:mpiprocs=4:mem=16gb:host=n050 walltime=default
+377229	retry_ompi4	capybara	n049	128	select=1:ncpus=8:mpiprocs=4:mem=16gb:host=n049 walltime=default

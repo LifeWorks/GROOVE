@@ -1,0 +1,5 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+377224	build_ompi5	F	capybara	0	00:35:00	00:01:18	8	Mon Dec 28 00:09:59 2026	Mon Dec 28 00:11:21 2026
+377225	build_ompi4	F	maggard	-3	00:35:00	-	8	Mon Dec 28 00:12:16 2026	Mon Dec 28 00:12:21 2026
+377227	build_mpich	F	capybara	0	00:35:00	00:01:11	8	Mon Dec 28 00:10:11 2026	Mon Dec 28 00:11:27 2026
+377229	retry_ompi4	F	capybara	0	00:35:00	00:01:16	8	Mon Dec 28 00:11:52 2026	Mon Dec 28 00:13:13 2026

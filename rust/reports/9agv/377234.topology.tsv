@@ -1,0 +1,2 @@
+host	cpu_model	cpus	sockets	numa	ports
+n098	AMD EPYC 9654 96-Core Processor	0,1	0,0	node0,node0	mlx5_0:1 4: ACTIVE 100 Gb/sec (2X HDR)

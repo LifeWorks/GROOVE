@@ -1,0 +1,7 @@
+job	test	queue	host	idle_cpus	selection
+377210	o1build	capybara	n049	128	select=1:ncpus=8:mpiprocs=4:mem=16gb
+377212	o1unit	maggard	n098	186	select=1:ncpus=8:mem=12gb
+377214	o2build	maggard	n098	186	select=1:ncpus=8:mpiprocs=4:mem=16gb
+377215	o2unit	maggard	n100	186	select=1:ncpus=8:mem=12gb
+377220	o3build	capybara	n049	128	select=1:ncpus=8:mpiprocs=4:mem=16gb
+377221	o3unit	maggard	n098	186	select=1:ncpus=8:mem=12gb

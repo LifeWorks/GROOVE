@@ -1,0 +1,59 @@
+Testing 3dfd1e87b83b38f525eef890428c00753405b9b9 routed
+n098
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377212.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.67s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377212.bcm11/cargo/debug/build/nerdss-rs/5bcf656b5cff7350/out/nerdss_rs-5bcf656b5cff7350)
+
+running 44 tests
+test distributed::contacts::tests::assembly_partition_matches_unfiltered_serial_grid ... ok
+test distributed::contacts::routed::tests::inclusive_halo_rebuilds_after_motion_and_checks_every_record ... ok
+test distributed::contacts::routed::tests::routed_pairs_use_post_release_occupancy_in_storage_order ... ok
+test distributed::contacts::tests::no_stale_halo_after_an_owner_change ... ok
+test distributed::local::decisions::contests::tests::earliest_hit_wins_across_worker_partitions ... ok
+test distributed::contacts::tests::reject_duplicate_records_and_wrong_keys ... ok
+test distributed::local::decisions::tests::batched_fresh_and_weighted_probabilities_reject_misrouting ... ok
+test distributed::local::population::tests::rotating_deletions_preserve_the_live_bond_and_next_visit_order ... ok
+test distributed::local::resident::blocks::tests::disjoint_and_empty_normal_ranges ... ok
+test distributed::contacts::tests::halo_boundaries_exact_cutoffs_and_reordered_ids ... ok
+test distributed::local::resident::blocks::tests::normal_blocks_match_serial_across_empty_ranks_and_refills ... ok
+test distributed::local::population::tests::rotating_edits_preserve_native_stream_and_survivor_order ... ok
+test distributed::local::decisions::tests::competing_candidates_preserve_selection_and_releases ... ok
+test distributed::local::resident::population::tests::pool_records_reject_out_of_range_ids_and_bad_permutations ... ok
+test distributed::local::resident::tests::collect_only_at_scheduled_output_or_end ... ok
+test distributed::local::resident::tests::invalid_start_and_corrupt_or_incomplete_frames_are_rejected ... ok
+test distributed::local::resident::tests::linked_packets_must_contain_whole_groups_in_order ... ok
+test distributed::local::resident::tests::partitioned_decisions_keep_serial_labels_and_rng ... ok
+test distributed::local::resident::polar::tests::uneven_blocks_and_mt_refills_preserve_local_samples ... ok
+test distributed::local::resident::tests::scattered_switch_starts_match_serial_and_validate_destination ... ok
+test distributed::local::resident::tests::three_state_switch_rejects_bad_cursor_without_commit ... ok
+test distributed::local::resident::population::tests::independent_owners_restore_exact_slot_and_removal_order ... ok
+test distributed::local::tests::contact_workers_match_serial_and_roll_back_on_bad_replies ... ok
+test distributed::local::tests::routed_motion_matches_serial_and_rolls_back_on_failure ... ok
+test distributed::local::tests::validate_component_lengths_members_and_ownership ... ok
+test distributed::local::tests::validate_work_identity_count_target_and_displacements ... ok
+test distributed::metrics::tests::count_payload_and_headers_separately_including_empty_ranks ... ok
+test spatial::tests::assembly_roles_retain_the_order_of_the_unfiltered_search ... ok
+test spatial::tests::compact_and_sparse_roles_preserve_order_with_missing_partners ... ok
+test distributed::local::tests::local_groups_cross_slabs_and_preserve_serial_member_order ... ok
+test spatial::tests::compact_axis_intersections_match_the_ordered_cell_scan ... ok
+test spatial::tests::diagonal_cutoffs_match_the_full_distance_comparison ... ok
+test spatial::tests::dilute_overlap_query_restores_fine_cell_order_and_exact_cutoff ... ok
+test distributed::local::resident::blocks::tests::resident_blocks_replay_compacted_slots_and_whole_rigid_groups ... ok
+test spatial::tests::nonreacting_prefix_keeps_every_mixed_pair ... ok
+test spatial::tests::probes_keep_touching_faces_on_both_sides_of_zero ... ok
+test spatial::tests::reactant_buckets_preserve_order_for_shared_and_distinct_sites ... ok
+test spatial::tests::shared_buckets_keep_lattice_order_and_prefix_filter ... ok
+test spatial::tests::signed_cells_duplicates_extremes_and_exact_cutoff ... ok
+test spatial::tests::single_layer_preserves_height_cutoffs_and_visit_order ... ok
+test spatial::tests::terminal_reactants_visit_all_earlier_partners_in_order ... ok
+test spatial::tests::grid_agrees_with_all_pairs ... ok
+test distributed::local::resident::tests::residents_send_only_migrants_and_reassemble_serial_frames ... ok
+test spatial::tests::direct_and_grid_return_the_same_order_across_the_population_threshold ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 202 filtered out; finished in 0.20s
+
+    Checking nerdss-rs v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377212.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.87s
+exit=0

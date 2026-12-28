@@ -1,0 +1,26 @@
+Driver 5c8fd640aa3d06085b7f6289eeda2b2aae48b87f mode o2
+n048
+8 n048
+8 n049
+TCP interface eth0
+Assigned cores {'n048': ['4', '5', '6', '7', '8', '9', '10', '11'], 'n049': ['0', '1', '2', '3', '4', '5', '6', '7']}
+Verified network ompi4 1.20.0 /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0 rc_mlx5/mlx5_0:1
+Start D-8192-24-o1-ompi4-ucx-2-8-1-0
+PASS D-8192-24-o1-ompi4-ucx-2-8-1-0 1.8015 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-o2-ompi4-ucx-2-8-1-0
+PASS D-8192-24-o2-ompi4-ucx-2-8-1-0 1.5657 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-o2-ompi4-ucx-2-8-1-1
+PASS D-8192-24-o2-ompi4-ucx-2-8-1-1 1.616 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-o1-ompi4-ucx-2-8-1-1
+PASS D-8192-24-o1-ompi4-ucx-2-8-1-1 1.7925 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-o1-ompi4-ucx-2-8-1-2
+PASS D-8192-24-o1-ompi4-ucx-2-8-1-2 1.7609 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-o2-ompi4-ucx-2-8-1-2
+PASS D-8192-24-o2-ompi4-ucx-2-8-1-2 1.5407 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-o2-ompi4-ucx-2-8-1-3
+PASS D-8192-24-o2-ompi4-ucx-2-8-1-3 1.5461 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-o1-ompi4-ucx-2-8-1-3
+PASS D-8192-24-o1-ompi4-ucx-2-8-1-3 1.8121 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Number of comparable reference results 1
+All launched programs, reference digests, placements and inputs verified
+exit=0

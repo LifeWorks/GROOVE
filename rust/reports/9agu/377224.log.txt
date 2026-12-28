@@ -1,0 +1,199 @@
+Testing 8b817a1d23339aba301298cb9468bb51ce942ab7 with ompi5
+n049
+Open MPI selection checks passed
+
+running 2 tests
+test tests::other_abis_and_ambiguous_versions ... ok
+test tests::supported_wrappers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+mpicc: Open MPI 5.0.8 (Language: C)
+mpirun (Open MPI) 5.0.8
+
+Report bugs to https://www.open-mpi.org/community/help/
+
+Shared transport sm
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.020s
+
+OK
+/usr/local/openmpi/5.0.8
+FI_PROVIDER=default
+/usr/local/openmpi/5.0.8/bin/mpicc
+/usr/local/openmpi/5.0.8/bin/mpiexec
+gcc -I/usr/local/openmpi/5.0.8/include -L/usr/local/openmpi/5.0.8/lib -Wl,-rpath -Wl,/usr/local/openmpi/5.0.8/lib -Wl,--enable-new-dtags -lmpi
+mpiexec (Open MPI) 5.0.8
+
+Report bugs to https://www.open-mpi.org/community/help/
+
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+clang version 22.1.8 (RESF 22.1.8-1.el9)
+Target: x86_64-redhat-linux-gnu
+Thread model: posix
+InstalledDir: /usr/bin
+Configuration file: /etc/clang/x86_64-redhat-linux-gnu-clang.cfg
+lrwxrwxrwx 1 root root       16 Sep 12 11:59 /usr/lib64/libclang.so -> libclang.so.22.1
+lrwxrwxrwx 1 root root       18 Sep 12 11:59 /usr/lib64/libclang.so.22.1 -> libclang.so.22.1.8
+-rwxr-xr-x 1 root root 41103224 Sep 12 12:01 /usr/lib64/libclang.so.22.1.8
+   Compiling proc-macro2 v1.0.112
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4
+   Compiling libc v0.2.192
+   Compiling cfg-if v1.0.5
+   Compiling minimal-lexical v0.2.1
+   Compiling memchr v2.8.4
+   Compiling regex-syntax v0.8.12
+   Compiling libloading v0.8.9
+   Compiling crossbeam-utils v0.8.23
+   Compiling pkg-config v0.3.34
+   Compiling shell-words v1.1.1
+   Compiling clang-sys v1.9.1
+   Compiling bindgen v0.72.1
+   Compiling nom v7.1.3
+   Compiling either v1.19.0
+   Compiling build-probe-mpi v0.1.6
+   Compiling bitflags v2.13.2
+   Compiling itertools v0.13.0
+   Compiling rustc-hash v2.1.5
+   Compiling crossbeam-epoch v0.9.21
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v1.3.0
+   Compiling syn v2.0.119
+   Compiling cc v1.16.0
+   Compiling regex-automata v0.4.19
+   Compiling crossbeam-deque v0.8.8
+   Compiling cexpr v0.6.0
+   Compiling rayon-core v1.13.0
+   Compiling syn v3.0.10
+   Compiling thiserror v2.0.24
+   Compiling mpi v0.8.2
+   Compiling regex v1.13.2
+   Compiling custom_derive v0.1.7
+   Compiling rayon v1.12.0
+   Compiling conv v0.3.3
+   Compiling once_cell v1.21.4
+   Compiling nerdss-rs v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust)
+   Compiling smallvec v1.16.7
+   Compiling thiserror-impl v2.0.24
+   Compiling mpi-sys v0.2.4
+   Compiling nerdss-rs-rayon v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/rayon)
+   Compiling nerdss-rs-rsmpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 29.41s
+   Compiling nerdss-rs-rsmpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 0.42s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/cargo/release/build/nerdss-rs-rsmpi/241470fc5d7517e4/out/nerdss_rs_rsmpi-241470fc5d7517e4)
+
+running 1 test
+test layout::tests::little_endian_headers_and_sparse_rank_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking crossbeam-utils v0.8.23
+    Checking either v1.19.0
+    Checking custom_derive v0.1.7
+    Checking thiserror v2.0.24
+    Checking nerdss-rs v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust)
+    Checking smallvec v1.16.7
+    Checking once_cell v1.21.4
+    Checking mpi-sys v0.2.4
+    Checking conv v0.3.3
+    Checking crossbeam-epoch v0.9.21
+    Checking mpi v0.8.2
+    Checking crossbeam-deque v0.8.8
+    Checking rayon-core v1.13.0
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/rayon)
+    Checking nerdss-rs-rsmpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 5.81s
+    Checking nerdss-rs-rsmpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 0.20s
+   Compiling nerdss-rs v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 27.01s
+   Compiling nerdss-rs-mpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 1.77s
+   Compiling nerdss-rs-mpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 0.28s
+   Compiling nerdss-rs-hybrid v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/hybrid)
+    Finished `release` profile [optimized] target(s) in 3.24s
+   Compiling nerdss-rs-hybrid v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/hybrid)
+    Finished `release` profile [optimized] target(s) in 0.30s
+   Compiling nerdss-rs-rayon v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 1.90s
+	linux-vdso.so.1 (0x0000155555519000)
+	libmpi.so.40 => /usr/local/openmpi/5.0.8/lib/libmpi.so.40 (0x0000155554c04000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x0000155554bc8000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000155554aeb000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155554800000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+	libgpfs.so => /lib64/libgpfs.so (0x0000155554400000)
+	libopen-pal.so.80 => /usr/local/openmpi/5.0.8/lib/libopen-pal.so.80 (0x00001555546f9000)
+	libucp.so.0 => /lib64/libucp.so.0 (0x0000155554314000)
+	libucs.so.0 => /lib64/libucs.so.0 (0x0000155554170000)
+	libucm.so.0 => /lib64/libucm.so.0 (0x0000155554acd000)
+	libuct.so.0 => /lib64/libuct.so.0 (0x0000155554a8d000)
+	libxpmem.so.0 => /lib64/libxpmem.so.0 (0x0000155554a86000)
+	libpmix.so.2 => /usr/local/openmpi/5.0.8/lib/libpmix.so.2 (0x0000155553f45000)
+	libevent_core-2.1.so.7 => /usr/local/openmpi/5.0.8/lib/libevent_core-2.1.so.7 (0x0000155554a50000)
+	libevent_pthreads-2.1.so.7 => /usr/local/openmpi/5.0.8/lib/libevent_pthreads-2.1.so.7 (0x0000155554a4b000)
+	libhwloc.so.15 => /usr/local/openmpi/5.0.8/lib/libhwloc.so.15 (0x00001555546a0000)
+	libudev.so.1 => /lib64/libudev.so.1 (0x0000155554a1a000)
+	libz.so.1 => /lib64/libz.so.1 (0x0000155554686000)
+	libmpi.so.40 => /usr/local/openmpi/5.0.8/lib/libmpi.so.40 (0x0000155554c04000)
+contract passed ranks=1 rounds=6 profiled_rounds=6
+contract passed ranks=4 rounds=6 profiled_rounds=6
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/serial
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/nerdss-rs-rsmpi
+collective_profile 0 scatter 0 0
+collective_profile 0 gather 0 0
+collective_profile 0 alltoall 0 0
+collective_profile 0 allgather 26 294305
+collective_profile 0 broadcast 0 0
+collective_profile 1 scatter 0 0
+collective_profile 1 gather 0 0
+collective_profile 1 alltoall 0 0
+collective_profile 1 allgather 26 8523150
+collective_profile 1 broadcast 0 0
+collective_profile 2 scatter 0 0
+collective_profile 2 gather 0 0
+collective_profile 2 alltoall 0 0
+collective_profile 2 allgather 26 8396161
+collective_profile 2 broadcast 0 0
+collective_profile 3 scatter 0 0
+collective_profile 3 gather 0 0
+collective_profile 3 alltoall 0 0
+collective_profile 3 allgather 26 8490490
+collective_profile 3 broadcast 0 0
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377224.bcm11/nerdss-rs-rsmpi-hybrid
+collective_profile 0 scatter 0 0
+collective_profile 0 gather 0 0
+collective_profile 0 alltoall 0 0
+collective_profile 0 allgather 26 423986
+collective_profile 0 broadcast 0 0
+collective_profile 1 scatter 0 0
+collective_profile 1 gather 0 0
+collective_profile 1 alltoall 0 0
+collective_profile 1 allgather 26 10098314
+collective_profile 1 broadcast 0 0
+collective_profile 2 scatter 0 0
+collective_profile 2 gather 0 0
+collective_profile 2 alltoall 0 0
+collective_profile 2 allgather 26 10025416
+collective_profile 2 broadcast 0 0
+collective_profile 3 scatter 0 0
+collective_profile 3 gather 0 0
+collective_profile 3 alltoall 0 0
+collective_profile 3 allgather 26 10086235
+collective_profile 3 broadcast 0 0
+Verified 40 collective records across two four-rank adapters
+exit=0

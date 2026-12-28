@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.4.0 · 恢复联合比较
+
+在下方专用工作树确认 `git branch --show-current` 为 `feature/parallel-performance`。已选择三项改动，详见 [9agt](reports/9agt/README.md)。[9agu](reports/9agu/README.md) 在 8b817a1d 构建 377229、377224、377227。不要重投 377225。驱动 6196b605 从一次预热、三次正式运行的[共用清单](pbs/perf_plan.py)生成每批 `plan.tsv`。执行 `cat rust/reports/9agv/queue.tsv`、`qstat -u fengs`、`for n in 377230 377231 377233 377234; do tail -3 target/pbs/$n.bcm11/job.log; done`。保留原始结果。377230 是 D 类传输筛选，377231、377233、377234 依次为 A、B、C。待筛选后提交一次同构扩展与混合并行对照。离线和验收工作使用同一求解器。旧版构建位于相邻 `../openmpi5/target/pbs`，C++ 在 `../../pbs`。
+
 ## 0.4.0 · 性能与后端联合审计
 
 在专用目录 `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance` 操作。执行 `git status -sb`、`git log -3 --oneline`、`git merge-base --is-ancestor v0.3.1 HEAD`、`qstat -u fengs`。确认当前分支为 `feature/parallel-performance`。从[范围与停止条件](PARALLEL_OPTIMIZATION_PLAN.md)、[部署证据](reports/9agr/README.md)和 STATUS 顶部恢复。v0.3.1 已获授权正式发布并通过下载复核。保留原工作树、Open MPI 开发工作树及所有 `target/pbs` 原始记录。不要合并或发布 0.4.0，不切换默认后端，不删除原生实现。

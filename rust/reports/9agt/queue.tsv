@@ -1,0 +1,10 @@
+job	test	queue	script	variables
+377210	o1build	capybara	rust/pbs/rsmpi_build.pbs	REVISION=ffa5a81584a86970961c2ae08ece16aa481368af,BACKEND=ompi4
+377212	o1unit	maggard	rust/pbs/perf_checks.pbs	REVISION=3dfd1e87b83b38f525eef890428c00753405b9b9,CHANGE=routed
+377213	o1diag	capybara	rust/pbs/perf_suite.pbs	REVISION=3dfd1e87b83b38f525eef890428c00753405b9b9,MODE=o1,AUDIT_OMPI4=377197,O1_OMPI4=377210
+377214	o2build	maggard	rust/pbs/rsmpi_build.pbs	REVISION=5c8fd640aa3d06085b7f6289eeda2b2aae48b87f,BACKEND=ompi4
+377215	o2unit	maggard	rust/pbs/perf_checks.pbs	REVISION=5c8fd640aa3d06085b7f6289eeda2b2aae48b87f,CHANGE=domain
+377217	o2diag	capybara	rust/pbs/perf_suite.pbs	REVISION=5c8fd640aa3d06085b7f6289eeda2b2aae48b87f,MODE=o2,O1_OMPI4=377210,O2_OMPI4=377214
+377220	o3build	capybara	rust/pbs/rsmpi_build.pbs	REVISION=36e76c89cb50abc936d7c9d55467c01705e7e03b,BACKEND=ompi4
+377221	o3unit	maggard	rust/pbs/perf_checks.pbs	REVISION=36e76c89cb50abc936d7c9d55467c01705e7e03b,CHANGE=domain
+377222	o3diag	capybara	rust/pbs/perf_suite.pbs	REVISION=50f4396830b6386e5ad757abbc1e2f3756ef7dc5,MODE=o3,O2_OMPI4=377214,O3_OMPI4=377220

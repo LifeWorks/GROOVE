@@ -1,0 +1,42 @@
+Testing 5c8fd640aa3d06085b7f6289eeda2b2aae48b87f domain
+n100
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377215.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.95s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377215.bcm11/cargo/debug/build/nerdss-rs/5bcf656b5cff7350/out/nerdss_rs-5bcf656b5cff7350)
+
+running 27 tests
+test distributed::space::assemblies::tests::rigid_compartment_piece_rejects_a_label_on_the_other_side ... ok
+test distributed::space::assemblies::additions::tests::conflicting_added_sites_redraw_the_later_member_once_and_preserve_both_old_poses ... ok
+test distributed::space::dynamics::tracking::tests::metered_step_only_agrees_on_single_bytes_until_the_last_active_pair ... ok
+test distributed::space::groups::tests::bonded_packets_sort_by_member_and_reject_duplicate_owners ... ok
+test distributed::space::assemblies::tests::rigid_trial_with_a_new_neighbor_replays_only_committed_events ... ok
+test distributed::space::tests::a_new_dimer_retires_the_captured_peers_other_encounters ... ok
+test distributed::space::tests::hierarchical_halos_visit_both_sides_of_a_partial_face ... ok
+test distributed::space::tests::canceled_contact_keeps_the_original_survival_on_either_endpoint ... ok
+test distributed::space::tests::indexed_free_contacts_match_full_search_then_filter ... ok
+test distributed::space::tests::selected_site_outside_the_trial_halo_still_notifies_its_old_neighbor ... ok
+test distributed::space::tests::imported_network_histories_stay_with_the_lower_id_before_the_first_move ... ok
+test spatial::tests::compact_and_sparse_roles_preserve_order_with_missing_partners ... ok
+test spatial::tests::compact_axis_intersections_match_the_ordered_cell_scan ... ok
+test spatial::tests::diagonal_cutoffs_match_the_full_distance_comparison ... ok
+test spatial::tests::dilute_overlap_query_restores_fine_cell_order_and_exact_cutoff ... ok
+test distributed::space::assemblies::tests::reversed_worker_ranges_commit_only_the_final_region_proposals ... ok
+test spatial::tests::assembly_roles_retain_the_order_of_the_unfiltered_search ... ok
+test spatial::tests::nonreacting_prefix_keeps_every_mixed_pair ... ok
+test spatial::tests::probes_keep_touching_faces_on_both_sides_of_zero ... ok
+test spatial::tests::reactant_buckets_preserve_order_for_shared_and_distinct_sites ... ok
+test spatial::tests::shared_buckets_keep_lattice_order_and_prefix_filter ... ok
+test spatial::tests::signed_cells_duplicates_extremes_and_exact_cutoff ... ok
+test spatial::tests::single_layer_preserves_height_cutoffs_and_visit_order ... ok
+test spatial::tests::terminal_reactants_visit_all_earlier_partners_in_order ... ok
+test distributed::space::assemblies::tests::rigid_connected_region_matches_serial_kernel_after_exact_pose_import ... ok
+test spatial::tests::grid_agrees_with_all_pairs ... ok
+test spatial::tests::direct_and_grid_return_the_same_order_across_the_population_threshold ... ok
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 220 filtered out; finished in 0.13s
+
+    Checking nerdss-rs v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377215.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.17s
+exit=0

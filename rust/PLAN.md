@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.4.0 · Frozen solver
+
+[Three independent checks](reports/9agt/README.md) retained each change. The [frozen source and three builds](reports/9agu/README.md) are shared across the remaining performance and parity work. Complete the [single measurement plan](pbs/perf_plan.py), then report the backend decision and scaling data. Verify the release archives, deployment, compatibility and one integrated regression. No more optimization directions are planned.
+
 ## 0.4.0 · Parallel performance and MPI backend evaluation
 
 Follow the [bounded plan](PARALLEL_OPTIMIZATION_PLAN.md). The [deployment check](reports/9agr/README.md) records the original UCX warning and the verified per-implementation paths. The separate optional rsmpi evaluation shares the same benchmarks and allocations.

@@ -1,0 +1,12 @@
+Job Id: 377225.bcm11
+    Job_Name = groove-rsmpi
+    job_state = R
+    queue = maggard
+    exec_host = n097/0*8
+    Hold_Types = n
+    Resource_List.select = 1:ncpus=8:mpiprocs=4:mem=16gb:host=n097
+    substate = 41
+    comment = Job was sent for execution at Mon Dec 28 at 00:11 on (n097:ncpus=
+    etime = Mon Dec 28 00:10:04 2026
+    run_count = 11
+    Exit_status = -3
