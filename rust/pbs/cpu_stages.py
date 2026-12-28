@@ -21,7 +21,8 @@ def timed(path, method, label, stages=()):
     text = (src / path).read_text()
     start = text.index(f"fn {method}(")
     begin = text.index("{\n", start) + 2
-    indent = "    " if text[start - 1] == " " else ""
+    line = text[text.rfind("\n", 0, start) + 1:start]
+    indent = re.match(r"[ \t]*", line)[0]
     end = text.index("\n" + indent + "}", begin)
     body = text[begin:end]
     offset = len(names)
@@ -55,10 +56,17 @@ def instrument():
             ("", "prepare"),
             ("scaled_batch(", "scaled"),
             ("let mut values = values.into_iter();", "save")])
+    compact = (src / "spatial/compact.rs").is_file()
+    if compact:
+        timed("spatial/compact.rs", "contacts", "compact", [
+            ("", "locations"),
+            ("let mut start = 0;", "index"),
+            ("let span =", "intersections")])
     if "fn collect_matching<F: Fn(usize) -> u64 + Sync>(" in (src / "spatial.rs").read_text():
         timed("spatial.rs", "collect_matching<F: Fn(usize) -> u64 + Sync>", "grid", [
             ("", "points"),
             ("let (role, disjoint) = prepare(&points);", "roles"),
+            *([("if disjoint && workers.is_none()", "dispatch")] if compact else []),
             ("let cells = CellList::new(", "index"),
             ("let scan = |begin:", "probe")])
     timed("simulation.rs", "step", "step")
