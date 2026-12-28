@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+377088	mpi_environment	capybara	rust/pbs/mpi_environment.pbs	REVISION=5966be2325b92a1300a21281530a30cca4e1829f

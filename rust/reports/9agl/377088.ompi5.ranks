@@ -1,0 +1,4 @@
+rank=0 size=4 host=n048 sum=6 thread=1
+rank=1 size=4 host=n048 sum=6 thread=1
+rank=2 size=4 host=n049 sum=6 thread=1
+rank=3 size=4 host=n049 sum=6 thread=1

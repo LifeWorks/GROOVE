@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## Open MPI compatibility · 0.3.1 candidate
+
+Work only on `feature/openmpi5` from the [published 0.3.0](releases/v0.3.0.md). The [environment audit](reports/9agl/README.md) covers all six modules. Next verify wrapper and launcher selection, the 4.x and 5.x direct and optional adapters, native and distributed restarts, changed rank count, downstream consumers and the unchanged P11 protocol. Follow the [fixed timing plan](MPI_BENCHMARK_REPORT.md) and [compatibility notes](MPI_COMPATIBILITY.md). Finish with serial, both MPI distributions and offline parallel source. Stop at a tested candidate pending approval.
+
 ## GROOVE 0.3.0 · Release on main, 2026-12-28 UTC
 
 The owner approved merging the optimized CPU solver and publishing [v0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0). [Build 666a5f32](https://github.com/LifeWorks/GROOVE/commit/666a5f326b9992c4dff231b829eb34122cac1f21) packages the [validated solver](reports/9agi/README.md). All [five release jobs](reports/9agk/README.md) passed. The serial package reproduced the 42 files from the [single-core comparison](reports/9agj/README.md). [Model support](FEATURE_PARITY_AUDIT.md) and the [1.4 profile](UPSTREAM_COMPATIBILITY.md) retain their documented scope. This closes the CPU work. No further optimization is scheduled.

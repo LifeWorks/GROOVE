@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-28 UTC · 0.3.1 开发分支
+
+0.3.0 的三个远端引用均指向 `e392eb6f`，发布件已重新下载核对。独立工作树 `feature/openmpi5` 从正式标签开始。双节点环境作业 [377088](reports/9agl/README.md) 在三种 MPI 上通过。功能、性能与候选包仍待验证。
+
 ## 2026-12-28 UTC · GROOVE Rust 0.3.0
 
 [正式分发](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0)使用 `main` 的 `v0.3.0` 标签。求解器为 `2d0def16`，版本和打包提交为 `666a5f32`，[验收材料](https://github.com/LifeWorks/GROOVE/commit/2eb0e27808c6dcd52a7c8593ef2466eee571b7d7)为 `2eb0e278`。变更以快进方式从 `rust-rewrite` 合入。原有独立改动没有纳入发布。

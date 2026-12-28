@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.3.1 · feature/openmpi5
+
+从 `v0.3.0` 建立的工作树位于原仓库 `target/worktrees/openmpi5`，在该工作树根目录运行命令。原目录仍为 `rust-rewrite`，已有独立修改保持原样。`git status -sb` 与 `git log -3 --oneline` 核对分支。见 [MPI 审计](MPI_COMPATIBILITY.md)、[固定计时方案](MPI_BENCHMARK_REPORT.md)和 [377088](reports/9agl/README.md)。所有作业以专用工作树为 `PBS_O_WORKDIR`。完成候选交付后等待批准，不合并、不发布。
+
 ## 2026-12-28 UTC · GROOVE 0.3.0
 
 [正式版](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0)基于 `rust-rewrite` 快进合入 `main` 的提交。程序源自 `2d0def16`，包由 [666a5f32](https://github.com/LifeWorks/GROOVE/commit/666a5f326b9992c4dff231b829eb34122cac1f21) 构建。版本标签增加[发布说明](releases/v0.3.0.md)、[归档证据](reports/9agk/README.md)和维护文档。五个发布作业 377070–377074 均成功。没有待续跑的发布或调优作业。工作区原有独立修改与发布分开保留。此前的开发记录描述合入前的状态。
