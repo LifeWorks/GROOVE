@@ -81,9 +81,19 @@ for major in 4 5; do
                 shift
                 read -r physical </proc/sys/kernel/hostname
                 echo "${physical%%.*}" >"$dir/$OMPI_COMM_WORLD_RANK.host"
+                # A remote launcher can inherit a different environment (#642).
+                {
+                    echo "inherited ${NERDSS_MPI_CONTACTS:-unset} ${NERDSS_MPI_PROFILE:-unset} ${RAYON_NUM_THREADS:-unset}"
+                    export NERDSS_MPI_CONTACTS=1 NERDSS_MPI_PROFILE=1 RAYON_NUM_THREADS=1
+                    echo "effective $NERDSS_MPI_CONTACTS $NERDSS_MPI_PROFILE $RAYON_NUM_THREADS"
+                } >"$dir/$OMPI_COMM_WORLD_RANK.mode"
                 exec "$@" >"$dir/$OMPI_COMM_WORLD_RANK.out" 2>"$dir/$OMPI_COMM_WORLD_RANK.err"
             ' rank "$run/logs/$major" "$exe" --local-contacts "${args[@]}" --out "$run/ompi$major"
         diff -u <(awk '{split($2,h,".");print h[1]}' allocation.txt |sort) <(sort "logs/$major/"*.host)
+        for rank in 0 1; do
+            grep -x 'effective 1 1 1' "logs/$major/$rank.mode"
+            test "$(grep -c "^collective_profile $rank " "logs/$major/$rank.err")" -eq 5
+        done
         diff -qr serial "ompi$major"
         (cd "ompi$major" && sha256sum --quiet --strict --check ../expected.sha256)
         echo "PASS Open MPI $major"
