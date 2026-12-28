@@ -467,8 +467,8 @@ impl Simulation<'_> {
                 );
             }
         }
-        let start = self.iteration;
         drop(setup);
+        let start = self.iteration;
         loop {
             let writing = crate::phases::measure("output");
             let i = self.iteration;

@@ -1,0 +1,27 @@
+Issue #644. Text preparation only, before compilation. Same driver and inputs at v0.3.1.
+C++ source 8159fc90acb159941f596a2b47c04492925f24e6
+Before at 4cc51124941f50aaf4b482d62206a4da98c46e38 (exit 1)
+/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/review/anchor.4gjlxk
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/review/anchor.4gjlxk/source/rust/pbs/acceptance_speed.py", line 207, in <module>
+    prepare()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/review/anchor.4gjlxk/source/rust/pbs/acceptance_speed.py", line 55, in prepare
+    instrument(Path("source/rust/src/output.rs"), [
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/review/anchor.4gjlxk/source/rust/pbs/acceptance_speed.py", line 35, in instrument
+    assert changed.count(old) == 1, old
+AssertionError:         let start = self.iteration;
+        loop {
+
+After moving the end of output_setup before the original preamble (exit 0)
+/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/review/anchor.J55Bfe
+inputs/free/A.mol: OK
+inputs/free/model.inp: OK
+inputs/pair/A.mol: OK
+inputs/pair/R.mol: OK
+inputs/pair/model.inp: OK
+inputs/rigid/A.mol: OK
+inputs/rigid/B.mol: OK
+inputs/rigid/C.mol: OK
+inputs/rigid/model.inp: OK
+2
+The final number counts clock writes in clocks.diff (C++ and Rust). All nine inputs matched rust/reports/9abm/manifest.sha256.
