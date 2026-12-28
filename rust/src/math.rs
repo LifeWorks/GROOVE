@@ -85,6 +85,21 @@ impl Rng {
     pub(crate) fn pose_draws(&mut self) -> [(f64, f64); 6] {
         let mut terms = [(0., 0.); 6];
         let mut n = 0;
+        // Even with no rejections the first twelve words will be consumed.
+        // Convert them together when they belong to a single generator block.
+        if let Some(words) = self.words[self.next..].first_chunk::<12>() {
+            self.next += 12;
+            let draws = words.map(|word| {
+                // (w - 2^31) / 2^31 is exactly 2 * (w / 2^32) - 1.
+                let centered = (Self::temper(word) ^ (1 << 31)) as i32;
+                f64::from(centered) / 2147483648.
+            });
+            for &[x, y] in draws.as_chunks::<2>().0 {
+                let r = x * x + y * y;
+                terms[n] = (x, r);
+                n += usize::from((r > 0.) & (r < 1.));
+            }
+        }
         while n < terms.len() {
             let [x, y] = self.uniforms().map(|u| 2. * u - 1.);
             let r = x * x + y * y;
