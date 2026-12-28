@@ -1458,7 +1458,7 @@ impl Simulation<'_> {
     pub(crate) fn step_with_placed_bodies(&mut self, first_new: u64) -> Result<()> {
         let existing = self.particles.partition_point(|p| p.id.0 < first_new);
         let rule = self.model.assembly.as_ref().unwrap();
-        self.propagate_sites(rule, existing, Self::assembly_contacts, false)
+        self.propagate_sites(rule, existing, Self::assembly_candidates, false)
     }
 
     // Post-release source placement sees sites exposed by this step's releases.
@@ -1584,8 +1584,11 @@ impl Simulation<'_> {
                 let Visit::Reaction(key, r, d) = *visit else {
                     continue;
                 };
-                let [x, y] = key.map(|e| trial.slot(e.particle));
-                if i != x || d == 0. || blocked(x, &frozen) || blocked(y, &frozen) {
+                if trial.particles[i].id != key[0].particle
+                    || d == 0.
+                    || blocked(i, &frozen)
+                    || blocked(trial.slot(key[1].particle), &frozen)
+                {
                     continue;
                 }
                 let product = rule.lookup(&trial, key).ok_or("unknown reaction sites")?;
@@ -2423,6 +2426,29 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::Model;
+
+    #[test]
+    fn inactive_free_sites_are_filtered_before_any_draw() {
+        let mut model =
+            Model::load("../sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp").unwrap();
+        for product in &mut model.assembly.as_mut().unwrap().products {
+            let site = &mut model.templates[product.kinds[0]].sites[product.sites[0]];
+            site.states = vec!["U".into(), "P".into()];
+            product.states[0] = Some(1);
+            product.exclude_bound = false;
+        }
+        let mut fast = Simulation::new(&model, 123).unwrap();
+        let rule = model.assembly.as_ref().unwrap();
+        assert!(!fast.assembly_candidates(24.).unwrap().is_empty());
+        assert!(fast.assembly_contacts(24.).unwrap().is_empty());
+        let mut eager = fast.clone();
+        eager
+            .step_sites(rule, Simulation::assembly_contacts)
+            .unwrap();
+        fast.step_sites(rule, Simulation::assembly_candidates)
+            .unwrap();
+        assert_eq!(fast.snapshot(), eager.snapshot());
+    }
 
     #[test]
     fn encounter_export_keeps_endpoint_order_across_replacements_and_deletions() {

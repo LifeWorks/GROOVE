@@ -619,7 +619,7 @@ impl<'a> Simulation<'a> {
             return self.step_pair(rule, Self::free_pair_contacts);
         }
         if let Some(rule) = &model.assembly {
-            return self.step_sites(rule, Self::assembly_contacts);
+            return self.step_sites(rule, Self::assembly_candidates);
         }
         if let Some(rule) = &model.implicit {
             let mut trial = self.clone();

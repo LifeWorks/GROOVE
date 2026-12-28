@@ -470,6 +470,22 @@ impl Simulation<'_> {
         radius: f64,
         region: Option<crate::distributed::Slab>,
     ) -> Result<Vec<Contact>> {
+        self.assembly_query(radius, region, false)
+    }
+
+    // The serial candidate pass matches the rule after ordering. It can
+    // defer the state check for free sites to that lookup. Overlap and
+    // distributed searches require a fully filtered list at return.
+    pub(crate) fn assembly_candidates(&self, radius: f64) -> Result<Vec<Contact>> {
+        self.assembly_query(radius, None, true)
+    }
+
+    fn assembly_query(
+        &self,
+        radius: f64,
+        region: Option<crate::distributed::Slab>,
+        candidates: bool,
+    ) -> Result<Vec<Contact>> {
         let rules = self.model.assembly.as_ref().ok_or("missing site rules")?;
         if rules.products.is_empty() {
             return Ok(Vec::new());
@@ -539,7 +555,7 @@ impl Simulation<'_> {
                 }
                 (points, move |i| roles[i], disjoint)
             },
-            |pair| self.accept_assembly_pair(pair, include_bound),
+            |pair| (candidates && !include_bound) || self.accept_assembly_pair(pair, include_bound),
         )?;
         let fine = cell_width(radius);
         if grid.width != fine {

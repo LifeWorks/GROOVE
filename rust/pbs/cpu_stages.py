@@ -92,7 +92,8 @@ def instrument():
         ("", "release"),
         ("let (mut available, mut products) = if let Some(c)", "capture_motion")])
     timed("spatial.rs", "point_region", "pair_search")
-    timed("spatial.rs", "assembly_region", "assembly_search")
+    timed("spatial.rs", "assembly_query" if "fn assembly_query(" in spatial else "assembly_region",
+          "assembly_search")
     timed("binding.rs", "conflicts", "pair_conflicts")
     timed("assembly.rs", "resolve_overlaps", "assembly_resolve")
     timed("assembly.rs", "overlap_except", "assembly_final_search")
