@@ -8,6 +8,65 @@ solver, start with the affected checks below. Older entries record the
 commands and job IDs used for previous releases. Use the [command map](MPI_COMPATIBILITY.md#command-names)
 and select a queue from current availability when reproducing them.
 
+## ioNERDSS analysis
+
+The [reader](IONERDSS.md) builds with the Rust standard library and the
+existing workspace. From a full checkout, submit the focused checks with
+the [usual queue selection](#queue-selection). These tests include
+multi-type data, repeated times, distinct event weights and empty frames.
+
+```bash
+mkdir -p target/pbs-logs
+rev=$(git rev-parse HEAD)
+qsub -q "${Q:?select an available queue}" -o target/pbs-logs/ \
+  -v "REVISION=$rev" rust/pbs/ionerdss.pbs
+```
+
+The optional [reference comparison](reports/ionerdss/README.md) uses
+Python 3.12.8 and a separate ioNERDSS 2.2.5 checkout. For the original
+environment use the job's virtual environment and the six files identified
+by [digest](reports/ionerdss/377792.files.sha256). To regenerate them, run
+the following on a compute node from a full checkout of this branch.
+Use the serial `groove` from the [v0.4.1 downloads](releases/v0.4.1.md) and
+an empty directory visible on compute nodes. The dependency list is only
+for running the reference calculations.
+
+```bash
+set -eu
+export SAMPLES="$PWD/target/pbs/${PBS_JOBID:?}/io-samples"
+mkdir -p "$SAMPLES/one" "$SAMPLES/two"
+test "$(groove --version)" = 'groove 0.4.1'
+fixture=rust/tests/fixtures
+groove -f "$fixture/sites/replay/model.inp" -c "$fixture/sites/replay/coords.txt" \
+  -s 123 --out "$SAMPLES/one/DATA"
+groove -f "$fixture/gui/bind.inp" -s 207 --out "$SAMPLES/two/DATA"
+manifest="$PWD/rust/reports/ionerdss/377792.files.sha256"
+(cd "$SAMPLES" && sha256sum --strict --check "$manifest")
+python3.12 -m venv "$SAMPLES/venv"
+export REFERENCE_PYTHON="$SAMPLES/venv/bin/python"
+"$REFERENCE_PYTHON" -m pip install --only-binary=:all: \
+  -r rust/reports/ionerdss/reference.txt
+printf '%s\n' "$SAMPLES" "$REFERENCE_PYTHON"
+```
+
+Set `SAMPLES` and `REFERENCE_PYTHON` in the submission shell to the printed
+paths. Set `IONERDSS_SRC` to the absolute checkout root containing the
+[reference package](IONERDSS.md#reference). Pass the module library path if
+the Python interpreter needs it. For example, on Kodiak with Python 3.12.8
+and the corresponding library directory, use the following from Bash.
+
+```bash
+mkdir -p target/pbs-logs
+qsub -q "${Q:?select an available queue}" -o target/pbs-logs/ \
+  -v "REVISION=$(git rev-parse HEAD),REFERENCE_PYTHON=${REFERENCE_PYTHON:?},IONERDSS_SRC=${IONERDSS_SRC:?},SAMPLES=${SAMPLES:?},LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib" \
+  rust/pbs/ionerdss.pbs
+```
+
+For an existing allocated shell, run the [script](tools/ionerdss_reference.py)
+with the built reader, sample root and a fresh comparison directory.
+The reports distinguish the 15 ioNERDSS calculations from two raw matrix
+checks for [#652](https://github.com/LifeWorks/GROOVE/issues/652).
+
 ## Study driver and command checks
 
 For the [study workflow](../docs/studies.md), see the [recorded results](reports/workflow/README.md)

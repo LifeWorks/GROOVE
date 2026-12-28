@@ -1,0 +1,6 @@
+job	queue	host	state	exit	walltime
+377787.bcm11	capybara	n048	F	0	00:00:32
+377792.bcm11	capybara	n048	F	0	00:00:07
+377795.bcm11	capybara	n048	F	1	00:00:04
+377796.bcm11	capybara	n048	F	0	00:00:29
+377798.bcm11	capybara	n048	F	0	00:00:34
