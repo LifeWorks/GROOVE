@@ -52,6 +52,35 @@ pub(crate) fn cell_width(radius: f64) -> f64 {
 pub(crate) fn cell_index(position: Vec3, width: f64) -> [i64; 3] {
     position.map(|x| ((x / width).floor() as i64).clamp(i64::MIN + 1, i64::MAX - 1))
 }
+
+#[derive(Clone, Copy)]
+struct Grid {
+    radius: f64,
+    width: f64,
+}
+
+impl Grid {
+    fn new(radius: f64) -> Self {
+        Self {
+            radius,
+            width: cell_width(radius),
+        }
+    }
+
+    // Overlap sweeps have a much shorter cutoff than reaction searches.
+    // In a dilute box, wider cells reduce probes of empty neighbors.
+    fn overlap(radius: f64, size: Vec3, population: usize) -> Self {
+        let mut grid = Self::new(radius);
+        let wider = 4. * grid.width;
+        if wider.is_finite()
+            && size.iter().all(|&d| d >= wider)
+            && size.iter().map(|d| d / wider).product::<f64>() >= population as f64
+        {
+            grid.width = wider;
+        }
+        grid
+    }
+}
 fn visit(
     points: impl Iterator<Item = Point>,
     radius: f64,
@@ -98,7 +127,7 @@ pub(crate) fn visit_region(
         if !probe(
             point,
             cell,
-            radius,
+            Grid::new(radius),
             false,
             |key| cells.get(&key).into_iter().flatten().copied(),
             &mut emit,
@@ -131,12 +160,11 @@ fn probe_span(position: f64, key: i64, width: f64, radius: f64) -> (i64, i64) {
 fn probe<I: Iterator<Item = Point>>(
     point: Point,
     [x, y, z]: [i64; 3],
-    radius: f64,
+    Grid { radius, width }: Grid,
     one_layer: bool,
     earlier: impl Fn([i64; 3]) -> I,
     emit: &mut impl FnMut(Contact) -> bool,
 ) -> bool {
-    let width = cell_width(radius);
     let (x0, x1) = probe_span(point.position[0], x, width, radius);
     let (y0, y1) = probe_span(point.position[1], y, width, radius);
     // Only a complete index can prove that both adjacent layers are empty.
@@ -249,7 +277,7 @@ pub(crate) fn collect_region(
 ) -> Result<Vec<Contact>> {
     collect_matching(
         points,
-        radius,
+        Grid::new(radius),
         prefix,
         region,
         workers,
@@ -260,17 +288,17 @@ pub(crate) fn collect_region(
 
 fn collect_matching<F: Fn(usize) -> u64 + Sync>(
     points: impl Iterator<Item = Point>,
-    radius: f64,
+    grid: Grid,
     prefix: u64,
     region: Option<crate::distributed::Slab>,
     workers: Option<&dyn crate::workers::Workers>,
     prepare: impl FnOnce(&[Point]) -> (F, bool),
     accept: impl Fn(Contact) -> bool + Sync,
 ) -> Result<Vec<Contact>> {
+    let Grid { radius, width } = grid;
     if !radius.is_finite() || radius <= 0. {
         return Err("site cutoff must be positive and finite".into());
     }
-    let width = cell_width(radius);
     let points: Vec<_> = points
         .filter(|p| region.is_none_or(|r| r.visible(p.position[0], radius)))
         .collect();
@@ -309,7 +337,7 @@ fn collect_matching<F: Fn(usize) -> u64 + Sync>(
             probe(
                 p,
                 cells.keys[i],
-                radius,
+                grid,
                 one_layer,
                 |key| cells.earlier(key, target, &points, i, |j| partner & role(j) != 0),
                 &mut |hit| {
@@ -420,9 +448,14 @@ impl Simulation<'_> {
             return Ok(Vec::new());
         }
         let (prefix, include_bound) = self.model.assembly_filter()?;
-        collect_matching(
+        let grid = if radius == rules.radius {
+            Grid::overlap(radius, self.model.size, self.population())
+        } else {
+            Grid::new(radius)
+        };
+        let mut pairs = collect_matching(
             self.assembly_points(include_bound),
-            radius,
+            grid,
             prefix,
             region,
             self.model
@@ -460,7 +493,17 @@ impl Simulation<'_> {
                 (move |i| roles[i], disjoint)
             },
             |pair| self.accept_assembly_pair(pair, include_bound),
-        )
+        )?;
+        let fine = cell_width(radius);
+        if grid.width != fine {
+            // Assembly points are in endpoint order. Within each later
+            // endpoint, restore the original lattice order for redraws.
+            // A fine cell lies inside one wider cell, so ties are stable.
+            for group in pairs.chunk_by_mut(|a, b| a.b == b.b) {
+                group.sort_by_key(|c| cell_index(self.position(c.a), fine));
+            }
+        }
+        Ok(pairs)
     }
 
     pub(crate) fn assembly_points(&self, include_bound: bool) -> impl Iterator<Item = Point> + '_ {
@@ -684,6 +727,43 @@ mod tests {
     }
 
     #[test]
+    fn dilute_overlap_query_restores_fine_cell_order_and_exact_cutoff() {
+        let mut model =
+            crate::Model::load("../sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp").unwrap();
+        for (t, n) in model.templates.iter_mut().zip([3, 1, 1]) {
+            t.copies = n;
+            t.groups[0].0 = n;
+        }
+        let mut sim = Simulation::new(&model, 123).unwrap();
+        let radius = model.assembly.as_ref().unwrap().radius;
+        assert_eq!(radius, 1.);
+        assert_eq!(
+            Grid::overlap(radius, model.size, sim.population()).width,
+            8.
+        );
+        assert_eq!(Grid::overlap(radius, [4.; 3], sim.population()).width, 2.);
+        for boundary in [2., -2., 8.] {
+            // The first A belongs to the later fine cell. The second
+            // touches B at the exact cutoff. The third is tied by cell.
+            for (p, dx) in sim.particles.iter_mut().zip([0.25, -1., -0.5, 0., 12.]) {
+                p.center = [boundary + dx, 0., 0.];
+                p.offsets.fill([0.; 3]);
+            }
+            let hits = sim.assembly_contacts(radius).unwrap();
+            let expected = collect_region(sim.assembly_points(false), radius, 0, None, None, |c| {
+                sim.accept_assembly_pair(c, false)
+            })
+            .unwrap();
+            assert_eq!(hits, expected);
+            assert_eq!(
+                hits.iter().map(|c| c.a.particle.0).collect::<Vec<_>>(),
+                [1, 2, 0]
+            );
+            assert_eq!(hits[0].distance, radius);
+        }
+    }
+
+    #[test]
     fn reactant_buckets_preserve_order_for_shared_and_distinct_sites() {
         let data = points(vec![
             [-0.25, 0., 0.],
@@ -724,7 +804,7 @@ mod tests {
             let query = |workers: Option<&dyn crate::workers::Workers>| {
                 collect_matching(
                     data.iter().copied(),
-                    1.,
+                    Grid::new(1.),
                     1,
                     None,
                     workers,
@@ -768,7 +848,7 @@ mod tests {
             ] {
                 let hits = collect_matching(
                     data.iter().copied(),
-                    1.,
+                    Grid::new(1.),
                     3,
                     None,
                     workers,
