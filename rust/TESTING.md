@@ -8,13 +8,20 @@ Hardware-intensive checks run in PBS on exported commits. Choose from the five [
 * The [point backend comparison](reports/9aeh/README.md) needs `candidate-search`. Use `rust/pbs/batch_cpu.pbs` for this optional feature. The reference backend exercises the local site batches without requiring a device.
 * [Per-change performance runs](reports/9aeb/README.md) use `CASE=cpu_compare` in `rust/pbs/upstream_cases.pbs`. The measured blocks alternate order after warmup. Compare the elapsed medians only within each job. Separate jobs can have different CPUs. The [earlier three-way comparison](reports/9ael/README.md) uses `CASE=cpu_review,MEASURE=1,RELEASE_REV=6139f18217fd2c162c96b1689edbff50105455f8` and rotates upstream 1.4, the development solver and v0.2.0. Both Rust builds use `--nerdss-1.4`. Each file must match the [reference manifest](reports/9adr/376254.agreement.tsv). Compare the upstream counts and final coordinates with their own [earlier outputs](reports/9adz/README.md).
 
-* The [four-program comparison](reports/9afj/README.md) sets `START_REV=d9d617fb8c992ce424a3c7ce5719beea11ce0128` and `START_REPORT=9aeu/376516`. The latter selects the recorded digest of the starting build. The driver verifies the executable against that digest before measuring. The [previous comparison](reports/9aeu/queue.tsv) uses the default `9ael/376469` manifest. Keep the [full job variables](reports/9afj/queue.tsv), select an idle CPU host and rotate the four programs through all positions after warmup. The three Rust programs must match all 630 scheduled files. The upstream run must match its earlier raw counts and coordinates, including the repeated endpoint.
+* The [four-program comparison](reports/9agj/README.md) sets `START_REV=8fb33ad5874a210c585d7078c44b7a10a8f364d9` and `START_REPORT=9afj/376869`. The driver checks the starting executable against the digest from the [previous comparison](reports/9afj/README.md) before timing. Keep the [full job variables](reports/9agj/queue.tsv), select an idle CPU host and rotate the four programs through all positions after warmup. The three Rust programs must match all 630 scheduled files. The upstream run must match its earlier raw counts and coordinates, including the repeated endpoint.
 * For the rsmpi box fixture, run the [two backend requests](reports/9aev/queue.tsv) with the corrected [PBS driver](pbs/rsmpi_build.pbs). Rebuild the profile table with `python3 -B rust/tools/rsmpi_profiles.py target/pbs/JOB.bcm11/profiles` using the numeric job ID. Use the individual rank streams for all totals. The merged output from 376513 failed this check even though its simulation files matched. See [#637](reports/9aev/README.md).
 
-The first two commands after `set` verify the [frozen development solver](reports/9afi/README.md) and the [four-program measurements](reports/9afj/README.md). They use the individual rsmpi rank logs and match the solver executable across jobs. The remaining commands preserve the earlier results and replay the separate experiments, including [376814](reports/9aex/README.md) and [376853](reports/9aff/README.md), both excluded from the solver.
+The first two commands after `set` verify the [frozen development solver](reports/9agi/README.md) and the [four-program measurements](reports/9agj/README.md). They reconcile individual rsmpi rank logs and the executable digests across jobs. The loop includes the [reverted batch trial](reports/9afq/README.md). [376994](reports/9afn/README.md) and [377023](reports/9afr/README.md) failed during development builds and have no timing data. The earlier reports and controls are retained below.
 
 ```bash
 set -eo pipefail
+python3 -B rust/reports/9agi/check.py
+python3 -B rust/reports/9agj/check.py
+cmp rust/reports/9afk/376983.agreement.tsv rust/reports/9afu/377032.agreement.tsv
+diff -u rust/reports/9adr/376254.agreement.tsv <(cut -f1,3,4 rust/reports/9afu/377032.agreement.tsv)
+for stage in 9af{k,n,r,u} 9ag{i,j}; do
+    (cd "rust/reports/$stage" && sha256sum --check --strict --quiet logs.sha256)
+done
 python3 -B rust/reports/9afi/check.py
 python3 -B rust/reports/9afj/check.py
 diff -u rust/reports/9adr/376254.agreement.tsv <(cut -f1,3,4 rust/reports/9aew/376811.agreement.tsv)
@@ -26,7 +33,8 @@ diff -u rust/reports/9adr/376254.agreement.tsv <(cut -f1,3,4 rust/reports/9aem/3
 python3 -B rust/reports/9aek/check.py
 python3 -B rust/reports/9ael/check.py
 python3 -B rust/tools/extended_checks.py rust/reports/9aea/376427.log.txt | diff -u rust/reports/9aea/376427.results.tsv -
-for stage in 9aeb 9aec 9aed 9aee 9aef 9aei 9aej 9aen 9aeo 9aep 9aeq 9aer 9aes 9aex 9aey 9aez 9afa 9afb 9afc 9afd 9afe 9aff; do
+for stage in 9aeb 9aec 9aed 9aee 9aef 9aei 9aej 9aen 9aeo 9aep 9aeq 9aer 9aes 9aex 9aey 9aez 9afa 9afb 9afc 9afd 9afe 9aff \
+    9afl 9afm 9afo 9afp 9afq 9afs 9aft 9afv 9afw 9afx 9afy; do
     dir="rust/reports/$stage"
     python3 -B rust/tools/check_cpu_changes.py "$dir" | diff -u "$dir"/*.summary.tsv -
     (cd "$dir" && sha256sum --check --strict --quiet logs.sha256)

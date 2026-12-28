@@ -1,10 +1,16 @@
 # Rust migration plan
 
-## CPU work from 8fb33ad5 · in progress
+## CPU optimization from 8fb33ad5 · closed on rust-rewrite
 
-The [four-program comparison](reports/9afj/README.md) placed catalyst time at 1.425 times the upstream median. [Batch measurements](reports/9afk/README.md) located costs in search, bulk contact history and motion. Keep the three fixed inputs, seed, 42 output hashes, numerical checks and restart and parallel controls.
+The [frozen solver 2d0def16](https://github.com/LifeWorks/GROOVE/commit/2d0def1663029a685d517b34128f9b92e81082f1) closes this round. Ten changes passed paired comparisons. [One trial](reports/9afq/README.md) was reverted because the planar case slowed down. The two build failures [#638](reports/9afn/README.md) and [#639](reports/9afr/README.md) have verified fixes. The [issue ledger](ISSUE_RESOLUTION_AUDIT.md) records their closure.
 
-[Draw order](reports/9afl/README.md), [encounter lookup](reports/9afm/README.md), [compact site searches](reports/9afo/README.md) and [cleared visits](reports/9afp/README.md) have passed paired comparisons. Retain the original [build failure](reports/9afn/README.md) and [reverted diffusion trial](reports/9afq/README.md). The [legacy conversion correction](reports/9afr/README.md) is under test. Compare ordered history rows and fully mobile centered monomers next. Re-profile after the next accepted changes, then run the fixed controls and the four-program measurement on the same final revision.
+| Objective | Evidence |
+|---|---|
+| Reduce time spent on catalyst reactions | [Starting profile](reports/9afk/README.md), [intermediate profile](reports/9afu/README.md) and [trial results](reports/9agj/README.md#individual-changes). The four-program comparison measured 6.5510 s at the start and 4.5495 s at the end, a 30.55% reduction. The final median was within 0.86% of optimized C++. |
+| Preserve scientific and execution behavior | [Seven PBS jobs](reports/9agi/README.md) passed 1,075 default tests, 63 extended tests, 16 optional search tests, 13 compatibility groups, numerical controls, restart and parallel checks. |
+| Compare with the released and upstream builds | [377057](reports/9agj/README.md) rotated four programs on a single core and verified all 630 Rust file comparisons against the 42 original digests. |
+
+Development stops at this measurement. No additional tuning or repeat run is scheduled. The results apply to the three recorded CPU workloads. The default branch and [v0.2.0](releases/v0.2.0.md) are unchanged.
 
 ## Contact search and catalyst probability · verified on rust-rewrite
 

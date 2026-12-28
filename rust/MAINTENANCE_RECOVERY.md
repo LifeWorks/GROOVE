@@ -1,17 +1,26 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-## 2026-12-28 UTC · CPU 优化继续进行
+## 2026-12-28 UTC · 本轮优化已结束，无待续跑作业
 
-分支 `rust-rewrite`，起点 `8fb33ad5874a210c585d7078c44b7a10a8f364d9`。保留独立修改，按 [日志](STATUS.md) 和各轮的 `queue.tsv` 续接。最后确认保留的版本为 `fb691da3bbb58c49499af4f5e6dad98d89f9bba6`，见 [377010](reports/9afp/README.md)。检查 [#639](https://github.com/LifeWorks/GROOVE/issues/639) 的 377027 后再判断是否采用接触历史分组。所有重计算只通过 PBS 在五个队列中按实时空闲资源安排。最终四版本计时使用 `START_REPORT=9afj/376869`。
+在 `rust-rewrite` 保留求解器 [2d0def16](https://github.com/LifeWorks/GROOVE/commit/2d0def1663029a685d517b34128f9b92e81082f1)。本轮开始于 `8fb33ad5874a210c585d7078c44b7a10a8f364d9`，[376869](reports/9afj/README.md) 提供起点程序的校验值，四个程序的本轮计时均来自 377057。本轮没有安排后续优化。当前工作目录另有一批独立修改，不属于这次提交。
+
+- [功能证据 45ddc848](https://github.com/LifeWorks/GROOVE/commit/45ddc848db01c7792a58be247e8a859c851a8e0a) 保存[七个作业](reports/9agi/receipts.tsv)的测试、续跑、数值和并行结果。默认、扩展、可选测试分别通过 1,075、63 和 16 项。P11 的 1、2、4 进程结果均复现 8,192 行基准。
+- [计时证据 bd346fef](https://github.com/LifeWorks/GROOVE/commit/bd346fef7176881cc97a734b6727ab7a5cdb6c76) 保存[377057](reports/9agj/README.md)的四版本同核计时、各次观测值和 630 项输出比对。催化耗时从 6.5510 秒降至 4.5495 秒。
+- 本轮所有作业已完成。[376994](reports/9afn/README.md) 和 [377023](reports/9afr/README.md) 均在构建阶段退出，修复和复测见 [#638、#639 的审计记录](ISSUE_RESOLUTION_AUDIT.md)。[剩余记录](REMAINING_WORK.md)保留已知限制和上游差异。默认分支与发布版均未更改。
+
+以下命令在仓库根目录核对最新提交、备份和证据。最后两条命令只读取归档结果，无需重新跑模拟。
 
 ```bash
 git branch --show-current
 git status --short
-git log -5 --oneline
-qstat -u fengs
-tail -10 target/pbs/377027.bcm11/job.log
-gh issue view 639 --repo LifeWorks/GROOVE --comments
+git log -1 --oneline
+git ls-remote origin refs/heads/rust-rewrite refs/heads/main 'refs/tags/v0.2.0^{}'
+git diff --stat 2d0def1663029a685d517b34128f9b92e81082f1 HEAD -- Cargo.toml Cargo.lock rust/src rust/tests rust/pbs rust/tools
+python3 -B rust/reports/9agi/check.py
+python3 -B rust/reports/9agj/check.py
 ```
+
+[逐项复核](TESTING.md#development-checks-after-020)包含前后计时和文件摘要。未来如需独立复测，按[实时资源](TESTING.md#queue-selection)选择 PBS 队列，参照[功能作业](reports/9agi/queue.tsv)和[计时作业](reports/9agj/queue.tsv)，将新证据另存。
 
 ## 2026-12-28 UTC · 位点搜索和催化反应第二轮优化已结束
 
