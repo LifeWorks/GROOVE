@@ -15,7 +15,7 @@ trap 'echo "exit=$?"' EXIT
 rev=${REVISION:?}
 driver=${DRIVER:-$rev}
 [[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
-[[ ${MODE:?} == verify || $MODE == benchmark ]]
+[[ ${MODE:?} == verify || $MODE == benchmark || $MODE == parity ]]
 echo "Testing $rev with driver $driver for $MODE"
 export PBS_ROOT="$PWD/target/pbs" LC_ALL=C NODES=2 GROOVE_MPI_MATRIX="$MODE"
 # Keep PRRTE's node-local session directories off the shared filesystem.
@@ -38,6 +38,11 @@ git archive "$rev" rust/tests/fixtures/pair/{distributed_many.inp,distributed_ma
     sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{parms3d.inp,A.mol,R.mol} \
     sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_reverse.inp,A.mol} |
     tar -xf - -C "$run/source"
+if [[ $MODE == parity ]]; then
+    git archive "$driver" rust/pbs/{backend_cases,domain_population,domain_states}.py |
+        tar -xf - -C "$run/source"
+    git archive "$rev" rust/tests/fixtures/point_types/{A,B}.mol |tar -xf - -C "$run/source"
+fi
 cd "$run"
 hostname
 lscpu >hardware.txt

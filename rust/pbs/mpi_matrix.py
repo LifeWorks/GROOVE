@@ -79,9 +79,15 @@ def benchmark():
 
 
 if __name__ == "__main__":
-    assert __debug__ and suite.matrix in ("verify", "benchmark")
+    assert __debug__ and suite.matrix in ("verify", "benchmark", "parity")
     try:
-        (verify if suite.matrix == "verify" else benchmark)()
+        if suite.matrix == "benchmark":
+            benchmark()
+        else:
+            verify()
+            if suite.matrix == "parity":
+                import backend_cases
+                backend_cases.verify()
         hosts = list(suite.root.glob("cpu-*.txt"))
         assert len(hosts) == 2 and len({path.read_text() for path in hosts}) == 1, hosts
         print("Matched CPUs", *(p.name for p in hosts), hosts[0].read_text().strip())

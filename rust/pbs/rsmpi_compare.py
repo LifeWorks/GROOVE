@@ -30,6 +30,9 @@ engines = (["ompi4", "ompi5", "rsmpi4", "rsmpi5", "mpich"] if matrix
 
 
 def predecessor(index):
+    if matrix == "parity":
+        # Include both direct/portable directions in the same MPI matrix.
+        return ["ompi5", "rsmpi5", "ompi4", "mpich", "rsmpi4"][index]
     if matrix:
         return ["ompi5", "ompi4", "mpich", "rsmpi4", "rsmpi5"][index]
     return engines[index-1]
