@@ -1,0 +1,7 @@
+job	test	queue	host	idle_cpus	selection
+377147	install	capybara	n049	128	select=1:ncpus=8:mem=12gb
+377148	ompi5	maggard	n100	192	select=1:ncpus=2:mpiprocs=2:mem=4gb
+377149	source4	maggard	n100	190	select=1:ncpus=2:mpiprocs=2:mem=5gb
+377150	ompi4	capybara	n050	128	select=1:ncpus=2:mpiprocs=2:mem=4gb
+377151	source5	maggard	n100	188	select=1:ncpus=2:mpiprocs=2:mem=5gb
+377152	serial	capybara	n051	128	select=1:ncpus=2:mpiprocs=2:mem=4gb

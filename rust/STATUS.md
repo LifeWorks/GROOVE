@@ -1,16 +1,18 @@
 # 断点恢复记录
 
-## 2026-12-28 UTC · Open MPI 交叉验证和默认选择
+## 2026-12-28 UTC · GROOVE 0.3.1 候选版已验收，等待批准
 
-[377116](reports/9agn/README.md) 在 n048 和 n049 完成 38 次启动及 36 项下游检查。保留 377103、377111、377114 的中断记录。CPU 绑定问题 [#640](https://github.com/LifeWorks/GROOVE/issues/640) 已推送、复验并关闭。GitHub 回读 639 条、20 条仍开放，无交付阻断。独立[性能作业 377122](MPI_BENCHMARK_REPORT.md) 通过 216 次文件对比。18 组相同配置下 5.0.8 的总耗时中位数高出 6.47% 至 48.85%，故保留 4.1.8 作为 Kodiak 默认版本。
+正式版 [v0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) 与 `main` 保持在 `e392eb6f`。独立分支 `feature/openmpi5` 的[候选构建 87ceb397](reports/9agq/README.md) 已通过安装、使用和分发验证。无待完成作业，未合并、未打标签、未正式发布 0.3.1。恢复步骤见 [MAINTENANCE_RECOVERY](MAINTENANCE_RECOVERY.md)。
 
-## 2026-12-28 UTC · MPI 构建和 P11
+| 范围 | 已核实证据 |
+|---|---|
+| 环境与构建 | [377088](reports/9agl/README.md) 双节点模块核查。[377095、377097、377098](reports/9agm/README.md) 验证 Open MPI 4.1.8、5.0.8、MPICH 4.1.1 以及相应的混合与可选后端。 |
+| 确定性与统计 | 377099 和 377100 的 6 份、每份 8,192 行记录与历史结果完全一致，原 17 项判据均通过。[377116](reports/9agn/README.md) 完成 38 次启动、134 条绑定和 36 项分析检查，包括原生与分布式跨版本变进程数续跑。 |
+| 性能 | [377122](MPI_BENCHMARK_REPORT.md) 共 216 次运行。相同工作量下 18 组总耗时中位数，5.0.8 高出 6.47% 至 48.85%，保留 4.1.8 为默认。 |
+| 发布候选 | [377143、377147–377152](reports/9agq/README.md) 全部成功。默认测试 1,075 通过、0 失败、原有 63 项单列。串行包复现 42 个原始输出，两个 MPI 包拒绝错配，离线源码包在两种环境中生成相同的 SHA256。 |
+| 问题 | [#640](https://github.com/LifeWorks/GROOVE/issues/640) 和 [#642](https://github.com/LifeWorks/GROOVE/issues/642) 已关闭。[#641](reports/9agp/README.md) 保留 n100 与 n097 原生启动超时这一部署限制。备用启动在原节点通过，n048 与 n049 原生启动通过。[审计](ISSUE_RESOLUTION_AUDIT.md) 641 条，21 条开放，无未解决的交付阻断。 |
 
-[9agm](reports/9agm/README.md) 保存 377095、377097、377098 的离线构建、原生链接、rsmpi 和混合验证。377099、377100 的六份 8,192 行数据与 9fb 完全相同，沿用原 17 项判据。后续选队列按新增要求比较 zeke、maggard、rose、craven、capybara 和 kevlishvili。
-
-## 2026-12-28 UTC · 0.3.1 开发分支
-
-0.3.0 的三个远端引用均指向 `e392eb6f`，发布件已重新下载核对。独立工作树 `feature/openmpi5` 从正式标签开始。双节点环境作业 [377088](reports/9agl/README.md) 在三种 MPI 上通过。功能、性能与候选包仍待验证。
+模拟源码、输入、物理、随机数、续跑及科学输出沿用已发布版本。性能结论只适用于所测机器、模型和步数。
 
 ## 2026-12-28 UTC · GROOVE Rust 0.3.0
 

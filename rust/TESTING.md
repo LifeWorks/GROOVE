@@ -12,6 +12,8 @@ See the [installation and launch guide](MPI_COMPATIBILITY.md), [measurements](MP
 | One warmup and three measured launches per configuration, including local controls | [377122](reports/9ago/README.md) |
 | Separate native startup interruption on n100 and n097 and the working assigned-host alternative | [377126, 377134 and 377136](reports/9agp/README.md) |
 
+The [candidate archive report](reports/9agq/README.md) records the clean installation, unchanged default test inventory, 42 original output files, package selection and offline rebuilds. Use `python3 -B rust/reports/9agq/check.py` for the archived results, optionally adding `--archives PATH` for a copy of all four candidate archives and their SHA256SUMS.
+
 Run the archived checks first. They need Python 3 and Bash, with no MPI launch or Cargo compilation.
 
 ```bash

@@ -1,0 +1,8 @@
+job	test	queue	script	variables
+377143	mpi_examples	capybara	rust/pbs/mpi_examples.pbs	REVISION=8fd8a646817cb19163c4557d6b42aa79192208a6
+377147	install	capybara	rust/pbs/release_check.pbs	REVISION=87ceb397f9e5754ccc2fbaf519a85d7d76ee469e
+377148	ompi5	maggard	rust/pbs/package.pbs	REVISION=87ceb397f9e5754ccc2fbaf519a85d7d76ee469e,INCLUDE_MPI=1,GROOVE_OPENMPI=5,CHECK_OTHER_MPI=1,CHECK_FISH=1
+377149	source4	maggard	rust/pbs/thread_package.pbs	REVISION=87ceb397f9e5754ccc2fbaf519a85d7d76ee469e,GROOVE_OPENMPI=4
+377150	ompi4	capybara	rust/pbs/package.pbs	REVISION=87ceb397f9e5754ccc2fbaf519a85d7d76ee469e,INCLUDE_MPI=1,GROOVE_OPENMPI=4,CHECK_OTHER_MPI=1
+377151	source5	maggard	rust/pbs/thread_package.pbs	REVISION=87ceb397f9e5754ccc2fbaf519a85d7d76ee469e,GROOVE_OPENMPI=5
+377152	serial	capybara	rust/pbs/package.pbs	REVISION=87ceb397f9e5754ccc2fbaf519a85d7d76ee469e,INCLUDE_MPI=0,REPLAY_REPORT=9agj/377057

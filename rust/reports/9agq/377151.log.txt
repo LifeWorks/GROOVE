@@ -1,0 +1,54 @@
+n100
+Testing 87ceb397f9e5754ccc2fbaf519a85d7d76ee469e
+mpicc: Open MPI 5.0.8 (Language: C)
+   Vendoring crossbeam-deque v0.8.8 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.8) to vendor/crossbeam-deque-0.8.8
+   Vendoring crossbeam-epoch v0.9.21 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-epoch-0.9.21) to vendor/crossbeam-epoch-0.9.21
+   Vendoring crossbeam-utils v0.8.23 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-utils-0.8.23) to vendor/crossbeam-utils-0.8.23
+   Vendoring either v1.19.0 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/either-1.19.0) to vendor/either-1.19.0
+   Vendoring rayon v1.12.0 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-1.12.0) to vendor/rayon-1.12.0
+   Vendoring rayon-core v1.13.0 (/home/fengs/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0) to vendor/rayon-core-1.13.0
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+   Compiling nerdss-rs v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/unpack/nerdss-parallel-87ceb397f9e5/rust)
+    Finished `release` profile [optimized] target(s) in 1m 18s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/unpack/nerdss-parallel-87ceb397f9e5/rust)
+   Compiling nerdss-rs-rayon v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/unpack/nerdss-parallel-87ceb397f9e5/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 1m 15s
+   Compiling nerdss-rs-mpi v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/unpack/nerdss-parallel-87ceb397f9e5/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 11.48s
+   Compiling nerdss-rs-hybrid v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/unpack/nerdss-parallel-87ceb397f9e5/rust/hybrid)
+   Compiling nerdss-rs-rayon v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/unpack/nerdss-parallel-87ceb397f9e5/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 5.78s
+   Compiling nerdss-rs-mpi v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/unpack/nerdss-parallel-87ceb397f9e5/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 0.27s
+     Running unittests src/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/cargo/release/build/nerdss-rs-mpi/23158bde12818da8/out/nerdss_rs_mpi-23158bde12818da8)
+
+running 2 tests
+test transport::tests::nonuniform_lengths_and_overflow ... ok
+test transport::tests::sparse_work_keeps_rank_order_and_live_empty_buffers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling nerdss-rs-hybrid v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/unpack/nerdss-parallel-87ceb397f9e5/rust/hybrid)
+    Finished `release` profile [optimized] target(s) in 0.29s
+     Running unittests src/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/cargo/release/build/nerdss-rs-hybrid/12b58b189a3e7491/out/nerdss_rs_hybrid-12b58b189a3e7491)
+
+running 2 tests
+test transport::tests::nonuniform_lengths_and_overflow ... ok
+test transport::tests::sparse_work_keeps_rank_order_and_live_empty_buffers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/serial
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/threaded
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/mpi
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377151.bcm11/hybrid
+PASS offline serial, Rayon, MPI and hybrid directories with Open MPI 5.0.8
+68c021540f4136b948e964e17ba04f9557cc52500dd22c0dbb016a7f0699e11f  nerdss-parallel-87ceb397f9e5.tar.gz
+exit=0

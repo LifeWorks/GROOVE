@@ -1,0 +1,5 @@
+Installer, 1075 passed tests, 42 original outputs, documented examples and package replays verified
+Verified nerdss-parallel-87ceb397f9e5.tar.gz 462 files
+Verified nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu-ompi4.tar.gz 534 files
+Verified nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu-ompi5.tar.gz 534 files
+Verified nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu.tar.gz 531 files

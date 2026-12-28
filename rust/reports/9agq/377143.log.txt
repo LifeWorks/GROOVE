@@ -1,0 +1,27 @@
+Testing 8fd8a646817cb19163c4557d6b42aa79192208a6
+      4 n048
+      4 n049
+PASS auto openmpi4/gcc/4.1.8 /cm/shared/apps/openmpi4/gcc/4.1.8/bin/mpicc vader
+PASS auto openmpi/5.0.8 /usr/local/openmpi/5.0.8/bin/mpicc sm
+   Compiling nerdss-rs-mpi v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/rust/mpi)
+   Compiling nerdss-rs v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 32.59s
+iteration 3, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/target/pbs/377143.bcm11/start
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/target/pbs/377143.bcm11/rest
+PASS Bash direct 4 to 2
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/rust)
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.3.1 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 52.63s
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/target/pbs/377143.bcm11/hybrid
+exit=0
+9028b7711a58c0e017e9dc4ab0d677f51329b2ad1fb3dafbaa9e8d30b8bcdbd6  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/target/pbs/377143.bcm11/rest/restart.rsdat
+9028b7711a58c0e017e9dc4ab0d677f51329b2ad1fb3dafbaa9e8d30b8bcdbd6  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377143.bcm11/source/target/pbs/377143.bcm11/hybrid/restart.rsdat
+PASS two-host PBS hybrid and direct restart match
+exit=0
