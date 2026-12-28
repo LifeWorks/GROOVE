@@ -681,15 +681,33 @@ impl<'a> Dynamics<'a> {
         } else {
             d.radius
         };
+        // Switch, population and transition commits can still inspect
+        // trial sites. Keep the complete halo for those paths. Otherwise
+        // only free conflicts consume it before the migration refresh.
+        let trial = (rules.0.free_changes.is_empty()
+            && !rules.0.contact_switches()
+            && rules.0.entries.iter().all(|entry| entry.coupling.is_none())
+            && self.population.is_none()
+            && self.transitions.0.is_empty())
+        .then(|| {
+            let lever = self
+                .model
+                .templates
+                .iter()
+                .flat_map(|t| t.sites[0].offset)
+                .map(f64::abs)
+                .fold(0., f64::max);
+            (radius + 2. * lever).min(d.radius)
+        });
         let mut restored = BTreeSet::new();
         let mut occupied = BTreeSet::new();
         for retry in
             1..=12 + team.size() + self.model.templates.iter().map(|t| t.copies).sum::<usize>()
         {
             if retry == 1 {
-                occupied = d.halo_with_votes(team, votes.keys().copied())?;
+                occupied = d.halo_with_votes(team, votes.keys().copied(), trial)?;
             } else {
-                d.halo(team)?;
+                d.halo_with_votes(team, std::iter::empty(), trial)?;
             }
             let mut conflicts = BTreeSet::new();
             let mut mail = Mail::new();

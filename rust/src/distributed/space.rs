@@ -447,7 +447,8 @@ impl Domain {
         self.halo(team)
     }
     fn halo(&mut self, team: &mut dyn Exchange) -> Result<()> {
-        self.halo_with_votes(team, std::iter::empty()).map(drop)
+        self.halo_with_votes(team, std::iter::empty(), None)
+            .map(drop)
     }
 
     // On the first trial, report each mutually selected endpoint to
@@ -457,6 +458,7 @@ impl Domain {
         &mut self,
         team: &mut dyn Exchange,
         selected: impl Iterator<Item = u64>,
+        free_trial_radius: Option<f64>,
     ) -> Result<BTreeSet<u64>> {
         // A regular site uses bits 0 (free) and 1 (state). A selection
         // is just an ID and this tag, in the same neighbor exchange.
@@ -475,6 +477,10 @@ impl Domain {
                     }
                 });
         }
+        // Old votes use the full previous halo above. A plain overlap
+        // trial needs only free endpoints close to the new owner of a
+        // potential conflict. Refresh always rebuilds the full halo.
+        let radius = free_trial_radius.unwrap_or(self.radius);
         self.sites.clear();
         let mut ids = BTreeSet::new();
         for g in self.owned.values() {
@@ -482,7 +488,10 @@ impl Domain {
                 if !ids.insert(point.id) {
                     return Err("repeated owned ID".into());
                 }
-                self.grid.visit(point.position, self.radius, |dst| {
+                if free_trial_radius.is_some() && g.members.len() != 1 {
+                    continue;
+                }
+                self.grid.visit(point.position, radius, |dst| {
                     if dst == self.rank {
                         self.sites.insert(
                             point.id,

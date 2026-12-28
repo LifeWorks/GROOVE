@@ -86,6 +86,11 @@ fn indexed_free_contacts_match_full_search_then_filter() {
         assert_eq!(found, filtered);
     }
     assert_eq!(d.contacts(None).unwrap(), all);
+    d.halo_with_votes(&mut One, std::iter::empty(), Some(2.))
+        .unwrap();
+    assert_eq!(d.sites.keys().copied().collect::<Vec<_>>(), [0, 3, 4]);
+    d.refresh(&mut One).unwrap();
+    assert_eq!(d.contacts(None).unwrap(), all);
 }
 
 #[test]
@@ -208,15 +213,30 @@ fn selected_site_outside_the_trial_halo_still_notifies_its_old_neighbor() {
     left.halo(&mut peer).unwrap();
     let two_sites = peer.packet.len();
     left.owned.get_mut(&4).unwrap().members[0].position[0] = -3.;
-    let local = left.halo_with_votes(&mut peer, [4].into_iter()).unwrap();
+    let local = left
+        .halo_with_votes(&mut peer, [4].into_iter(), None)
+        .unwrap();
     assert_eq!(local, BTreeSet::from([4]));
     assert_eq!(peer.calls, 2);
     assert_eq!(peer.packet.len(), two_sites / 2 + 9);
     peer.rank = 1;
     let remote = right
-        .halo_with_votes(&mut peer, std::iter::empty())
+        .halo_with_votes(&mut peer, std::iter::empty(), None)
         .unwrap();
     assert_eq!(peer.calls, 3);
     assert_eq!(remote, local);
     assert_eq!(right.ghost_ids().collect::<Vec<_>>(), [5]);
+
+    // The narrow trial no longer sends site 5, but its old neighbor
+    // must still drop every history involving that selected endpoint.
+    peer.rank = 0;
+    left.halo_with_votes(&mut peer, [5].into_iter(), Some(0.1))
+        .unwrap();
+    assert_eq!(peer.packet.len(), 9);
+    peer.rank = 1;
+    let votes = right
+        .halo_with_votes(&mut peer, std::iter::empty(), Some(0.1))
+        .unwrap();
+    assert_eq!(votes, BTreeSet::from([5]));
+    assert_eq!(right.ghost_ids().count(), 0);
 }
