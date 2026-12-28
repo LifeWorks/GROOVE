@@ -20,7 +20,13 @@ installer uses `tar` and `sha256sum`. Open MPI packages also need Bash and
 the matching external MPI installation. Running the Rust executables
 directly requires no Python.
 
-Download one [binary package and SHA256SUMS](getting-started.md#choose-a-package)
+**Already unpacked a development package?** In the directory containing
+`BUILD.txt` and `bin/groove-study`, set `prefix="$PWD"` and
+`driver="$prefix/bin/groove-study"` in Bash. Run `"$driver" doctor` in
+the allocation and skip to [Start and resume](#start-and-resume).
+The package keeps the guides and PBS templates together under `src/docs/`.
+
+**Installing a published v0.4.0 package?** Download one [binary package and SHA256SUMS](getting-started.md#choose-a-package)
 from the same trusted release into a directory. The following Bash commands
 start at the development checkout root. Use PBS for installation, verification
 and simulation on Kodiak. Set `downloads` to the directory with the two files.
@@ -97,7 +103,8 @@ enough CPU cores for all workers and enough `mpiprocs` for all ranks.
 
 ## Submit separate PBS jobs
 
-From the checkout root in Bash, set `prefix`, `inputs` and `base` to
+From the checkout root in Bash (or the `src/` directory inside a
+development package), set `prefix`, `inputs` and `base` to
 absolute paths on shared storage. Use a new study name. Check
 [queue availability](kodiak.md#prepare-a-study-directory) before each job.
 The supplied template requests two cores on one host. Adjust its resource
@@ -145,6 +152,16 @@ recheck the input snapshot, recorded executables and latest successful
 checkpoint. The driver checks those files before continuing and checks
 each count table before joining it. Store the entire study and keep the
 recorded installation path available.
+
+In Fish, the installed driver can read the same study. Set the two paths
+to the installed directory and the study created above.
+
+```fish
+set prefix "$HOME/Apps/GROOVE/ompi5-study"
+read -P 'Full study path ' study
+"$prefix/bin/groove-study" status "$study"
+"$prefix/bin/groove-study" counts "$study" | sed -n '1,12p'
+```
 
 Only one process may write a study at a time. If a continuation fails,
 read the latest attempt's log, correct the job settings and run `resume`

@@ -17,12 +17,12 @@ export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
 export PATH="$HOME/.cargo/bin:$PATH"
 export RUSTDOCFLAGS="-D warnings"
 ulimit -c 0
-cp rust/pbs/package.pbs "$run/"
 if [[ -n "${REVISION:-}" && ! $REVISION =~ ^[0-9a-f]{40}$ ]]; then
     echo "Use a full commit ID for REVISION" >&2
     exit 2
 fi
 rev=$(git rev-parse --verify "${REVISION:-HEAD}^{commit}")
+git show "$rev:rust/pbs/package.pbs" > "$run/package.pbs"
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
 host=$(rustc -vV | awk '$1 == "host:" {print $2}')
@@ -63,8 +63,16 @@ git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     tar -xf - -C "$pkg/src"
 # Older pinned revisions predate the optional study driver and its guide.
 if git cat-file -e "$rev:docs/studies.md" 2>/dev/null; then
-    git archive "$rev" rust/tools/groove-study docs/{studies.md,examples/study.pbs} |
-        tar -xf - -C "$pkg/src"
+    git archive "$rev" README.md docs/{README,getting-started,kodiak,studies}.md \
+        docs/examples/{kodiak,study}.pbs rust/tools/groove-study \
+        rust/{UPSTREAM_COMPATIBILITY,SERIAL_EXCHANGE}.md | tar -xf - -C "$pkg/src"
+    if git cat-file -e "$rev:rust/tools/package_guides.py" 2>/dev/null; then
+        git show "$rev:rust/tools/package_guides.py" > "$run/package_guides.py"
+    else
+        # The first development preview predates the package guide check.
+        cp rust/tools/package_guides.py "$run/"
+    fi
+    python3 -B "$run/package_guides.py" --prepare "$rev" "$pkg/src"
     install -m 755 "$pkg/src/rust/tools/groove-study" "$pkg/bin/"
 fi
 cd "$pkg/src"
@@ -211,9 +219,13 @@ if [[ -x bin/groove-study ]]; then
 Optional Linux study driver (Python 3.9+ with the standard library)
     bin/groove-study doctor
     bin/groove-study --help
-See src/docs/studies.md and src/docs/examples/study.pbs for installation,
-deterministic runs, restart and count tables. The native binaries work
-independently of Python.
+Read src/docs/README.md for the local guides. From this package root set
+    prefix="$PWD"
+    driver="$prefix/bin/groove-study"
+Follow src/docs/studies.md to start a new study, resume and join count
+tables. Both PBS templates are under src/docs/examples/. References to
+omitted reports and full sample collections open the exact revision on
+GitHub and require network access. The native programs work without Python.
 TXT
 fi
 find . \( -type f -o -type l \) ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
@@ -225,7 +237,9 @@ tar -xzf "$archive.pending" -C unpack
 cd "$run/unpack/$name"
 sha256sum --check --quiet SHA256SUMS
 test bin/groove -ef bin/nerdss-rs
-if [[ -e src/docs/studies.md ]]; then
+if [[ -e "$run/package_guides.py" ]]; then
+    python3 -B "$run/package_guides.py" src
+    bash -n src/docs/examples/kodiak.pbs
     cmp src/rust/tools/groove-study bin/groove-study
     bash -n src/docs/examples/study.pbs
     bin/groove-study doctor
