@@ -1,0 +1,11 @@
+Testing 1d6f639b48cd82c564d59ee974f98bf16183eeb4
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+error: couldn't find file `<checkout>/target/pbs/377795.bcm11/source/rust/tests/../examples/inventory.rs`
+ --> <checkout>/target/pbs/377795.bcm11/source/rust/tests/inventory.rs:2:1
+  |
+2 | mod repository;
+  | ^^^^^^^^^^^^^^^
+
+Error writing files: failed to resolve mod `repository`: <checkout>/target/pbs/377795.bcm11/source/rust/tests/../examples/inventory.rs does not exist
+stopped at line 27
+exit=1

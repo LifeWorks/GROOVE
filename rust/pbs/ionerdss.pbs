@@ -21,7 +21,7 @@ rev=${REVISION:?set REVISION to the full commit}
 [[ $rev =~ ^[a-f0-9]{40}$ ]]
 echo "Testing $rev"
 rustc -V
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,tools,reports/ionerdss} |
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,examples,tests,tools,reports/ionerdss} |
     tar -xf - -C "$run/source"
 cd "$run/source"
 cargo fmt --all --check
