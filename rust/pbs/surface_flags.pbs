@@ -24,7 +24,7 @@ grep -F "  $ref/cpp" "$ref/job.log" |sha256sum -c -
 cp "$ref/cpp" "$run/cpp"
 sha256sum "$run/cpp"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/source"
-git archive "$driver" rust/pbs/{transfer_site,surface_actions,surface_flags}.py \
+git archive "$driver" rust/pbs/{transfer_site,surface_actions,surface_flags,serial_diagnostic}.py \
     rust/tests/fixtures/{compartment/transit,slab/surface3.inp,two_sources/both.case} \
     rust/reports/{e5cf4c2768ad/cluster_growth.inp,6120304655de/small_chain_held.inp} \
     ':(glob)sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/*.mol' \

@@ -14,7 +14,7 @@ trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" LC_ALL=C
 [[ ${PROBE_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
 ref="$root/$PROBE_JOB"
-cp rust/pbs/cluster_scan.pbs "$run/"
+cp rust/pbs/{cluster_scan.pbs,serial_diagnostic.py} "$run/"
 cd "$run"
 test "$(tail -1 "$ref/job.log")" = exit=0
 case ${SCAN:-dual} in
@@ -26,6 +26,7 @@ cp "$ref/$folder"/{cpp.inp,*.mol} .
 sha256sum "$ref/cargo/release/nerdss-rs"
 python3 -B - "$ref" "$folder" <<'PY'
 from pathlib import Path
+from serial_diagnostic import serial_diagnostic
 import sys
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -49,8 +50,8 @@ def check(job):
     events = [s for s in lines if s.startswith("retry ")]
     # At 14 nm two initial orientations overlap before any sweep.
     if folder == "dual1" and gap == 14 and seed in (5, 7):
-        message = "nerdss-rs: overlapping free sites in supplied coordinates"
-        if status.returncode != 1 or events or message not in lines:
+        message = "overlapping free sites in supplied coordinates"
+        if status.returncode != 1 or events or message not in map(serial_diagnostic, lines):
             raise ValueError((dest, "expected initial overlap"))
     else:
         status.check_returncode()

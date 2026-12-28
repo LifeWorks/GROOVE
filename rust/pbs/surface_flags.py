@@ -3,6 +3,7 @@ import csv
 import os
 from pathlib import Path
 import shutil
+from serial_diagnostic import serial_diagnostic
 from transfer_site import root, run, cpp, rust
 from surface_actions import configure
 
@@ -149,7 +150,7 @@ def declarations():
                 else:
                     reason = (d / "altered.log").read_text().splitlines()[-1]
                     table.writerow([name, 1, 0, before.split()[0].decode(), rc, reason])
-                    assert rc == 1 and reason.startswith("nerdss-rs: ")
+                    assert rc == 1 and serial_diagnostic(reason) is not None
 
 
 if os.environ.get("VERIFY_JOB"):

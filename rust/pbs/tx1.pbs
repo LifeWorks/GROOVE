@@ -16,7 +16,7 @@ source "$PBS_O_WORKDIR/rust/pbs/legacy_source.sh"
 ulimit -c 0
 git rev-parse HEAD
 trace="$root/${TRACE_JOB:-312172.bcm11}"
-cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/tx1.{pbs,py} "$run/source"
+cp --parents Cargo.toml Cargo.lock rust/Cargo.toml rust/pbs/tx1.{pbs,py} rust/pbs/serial_diagnostic.py "$run/source"
 cp -R rust/src "$run/source/rust/"
 groove_extract_cpp "$run/source" HEAD
 cd "$run/source"

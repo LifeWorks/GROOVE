@@ -3,17 +3,20 @@ from pathlib import Path
 import subprocess
 import shutil
 import sys
+from serial_diagnostic import serial_diagnostic
 
 run, trace, plane = map(Path, sys.argv[1:])
 cpp = run/"nerdss"
 rust = run/"cargo/release/nerdss-rs"
 
 
-def execute(folder, args, reason=None):
+def execute(folder, args, reason=None, *, reject_serial=False):
     with (folder/"log").open("w") as output:
         rc = subprocess.run(args, cwd=folder, stdout=output, stderr=output, timeout=180).returncode
     log = (folder/"log").read_text(errors="replace")
-    if reason:
+    if reject_serial:
+        assert args[0] == rust and rc > 0 and any(map(serial_diagnostic, log.splitlines())), (folder,rc,log[-200:])
+    elif reason:
         assert rc > 0 and reason in log, (folder,rc,log[-200:])
     else:
         assert rc == 0 and (args[0]!=cpp or "End simulation" in log), (folder,rc,log[-200:])
@@ -114,7 +117,7 @@ def check(src, legacy):
             corrupted.write_text("".join(rows))
             staged(folder/f"bad-{i}",corrupted,rng,reason="Invalid compartment restart")
             execute(folder,[*args,"--import-cpp",corrupted,"--cpp-rng",rng,
-                            "--out",folder/f"rust-bad-{i}"],"nerdss-rs:")
+                            "--out",folder/f"rust-bad-{i}"],reject_serial=True)
     print(src.name,"legacy" if legacy else "TX1","ok",sep="\t",file=out,flush=True)
 
 

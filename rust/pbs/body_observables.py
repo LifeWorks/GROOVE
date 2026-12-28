@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+from serial_diagnostic import serial_diagnostic
 from site_switch import cpp, rust, root, exchange
 
 inputs=Path('sample_inputs')
@@ -159,8 +160,8 @@ def run(tag,case,seed,style,cut):
     args=['-f','model.inp']
     if not invoke('rust',[rust,*args,*start,'--out','rs']):
         assert seed!=123 and case in ('equal','distinct','held','cycle'),d
-        assert (d/'rust.log').read_text().splitlines()[-1]==(
-            'nerdss-rs: overlapping free sites in supplied coordinates'),d
+        line = (d/'rust.log').read_text().splitlines()[-1]
+        assert serial_diagnostic(line) == 'overlapping free sites in supplied coordinates', d
         return ['overlap']+['-']*7
     assert invoke('cpp',[cpp,*args,*start])
     result=exchange(d,seed,coordinates,step=cut)

@@ -340,7 +340,7 @@ case "${SUITE:-sites}" in
                 rust/pbs/{compartment_states,wide_states,population_rates,unary_rates}.py);;
     body_observables)
         driver=body_observables
-        inputs=(rust/pbs/body_observables.py rust/tests/fixtures/{bulk_population,two_sources,multi_anchor}
+        inputs=(rust/pbs/{body_observables,serial_diagnostic}.py rust/tests/fixtures/{bulk_population,two_sources,multi_anchor}
             sample_inputs/gag_coat/solution/{parms.inp,gag.mol}
             sample_inputs/RefinedGagSphere/R65/{parm_R65.inp,A_R65.mol}
             sample_inputs/gagLatticeRemodeling/1-initialAssemblyInSolution/{parm.inp,IL.mol,gag.mol,pol.mol}
