@@ -886,12 +886,13 @@ impl Simulation<'_> {
             let mut scan = crate::selection::Selection::new(self.model.force_assoc);
             for (position, c) in contacts.iter().enumerate() {
                 let (i, j) = self.slots(c.a, c.b);
-                let draw = scan.draw(&mut trial.rng);
                 // A visited or freshly released site consumes a draw even
                 // though its probability has been cleared.
                 if !first(i, j) || frozen[i] || frozen[j] {
+                    scan.skip(&mut trial.rng);
                     continue;
                 }
+                let draw = scan.draw(&mut trial.rng);
                 let key = (c.a.particle, c.b.particle);
                 let rule = rules
                     .lookup(&trial.particles[i], &trial.particles[j])

@@ -1591,6 +1591,7 @@ impl Simulation<'_> {
                     continue;
                 };
                 if rate.on == 0. {
+                    *visit = Visit::Evaluated(key, 0.);
                     continue;
                 }
                 let k = trial.site_kernel(product, key, d, rate.on)?;
@@ -1728,19 +1729,25 @@ impl Simulation<'_> {
                 }
                 // Clearing a candidate after its partner binds suppresses
                 // its reaction probability but leaves the random draw.
-                let draw = scan.draw(&mut trial.rng);
-                let Some(key) = visit.reaction() else {
+                if matches!(visit, Visit::Exclusion(_) | Visit::Evaluated(_, 0.)) {
+                    scan.skip(&mut trial.rng);
                     continue;
-                };
-                let [a, b] = key;
-                let (x, y) = (trial.slot(a.particle), trial.slot(b.particle));
-                if (i != x && !selected[x])
-                    || (bulk && (cleared[x] || cleared[y]))
+                }
+                let key @ [a, b] = visit.endpoints();
+                let x = trial.slot(a.particle);
+                if i != x && !selected[x] {
+                    scan.skip(&mut trial.rng);
+                    continue;
+                }
+                let y = trial.slot(b.particle);
+                if (bulk && (cleared[x] || cleared[y]))
                     || blocked(x, &frozen)
                     || blocked(y, &frozen)
                 {
+                    scan.skip(&mut trial.rng);
                     continue;
                 }
+                let draw = scan.draw(&mut trial.rng);
                 let prob = if let Visit::Evaluated(_, probability) = visit {
                     probability
                 } else if matches!(visit, Visit::Reaction(_, _, 0.)) {
