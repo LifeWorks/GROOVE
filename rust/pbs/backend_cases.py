@@ -46,42 +46,61 @@ def dynamic():
 
 
 def failures():
-    # Rank one alone rejects the CLI. Other ranks enter the normal solver.
-    # A timeout or launcher-only error cannot count as propagation.
-    records = suite.table("aborts", "engine rank exit elapsed_ns origin")
+    # #645. Agreement precedes parsing. A bad local pool setting is a
+    # separate failure in which the other rank has no input error.
+    records = suite.table("aborts", "engine fault exit elapsed_ns reporting_ranks expected")
+    tests = {"disagree": "ranks disagree on command arguments",
+             "parse": "unknown or repeated argument --backend-invalid-option",
+             "workers": "unsupported Rayon thread count"}
     for engine in suite.engines:
         backend = engine.replace("rsmpi", "ompi")
         env = suite.envs[backend]
-        cmd = ["mpiexec"]
+        launch = ["mpiexec"]
         if backend == "mpich":
-            cmd += ["-launcher", "ssh", "-hosts", ",".join(suite.hosts), "-ppn", "1"]
+            launch += ["-launcher", "ssh", "-hosts", ",".join(suite.hosts), "-ppn", "1"]
         else:
-            cmd += ["--map-by", "ppr:1:node", "--bind-to", "none", "--mca", "pml", "ob1",
-                    "--mca", "btl", "self,"+env["GROOVE_OMPI_SHM"]+",tcp"]
-        exe = "nerdss-rs-mpi" if engine.startswith("ompi") else "nerdss-rs-rsmpi"
-        folder = suite.root / "rejected" / engine
-        folder.mkdir(parents=True)
-        dispatch = r'''
+            launch += ["--map-by", "ppr:1:node", "--bind-to", "none", "--mca", "pml", "ob1",
+                       "--mca", "btl", "self,"+env["GROOVE_OMPI_SHM"]+",tcp"]
+        for fault, message in tests.items():
+            if engine.startswith("ompi"):
+                exe = "nerdss-rs-hybrid" if fault == "workers" else "nerdss-rs-mpi"
+            else:
+                exe = "nerdss-rs-rsmpi-hybrid" if fault == "workers" else "nerdss-rs-rsmpi"
+            folder = suite.root / "rejected" / engine / fault
+            folder.mkdir(parents=True)
+            dispatch = r'''
+set -eu
 rank=${OMPI_COMM_WORLD_RANK:-${PMI_RANK:?}}
 folder=$1
-shift
-if [ "$rank" = 1 ]; then set -- "$@" --backend-invalid-option; fi
+fault=$2
+shift 2
+read -r physical </proc/sys/kernel/hostname
+if [ ! -f "$PWD/cpu-$physical.txt" ]; then
+    grep -m1 '^model name' /proc/cpuinfo >"$PWD/cpu-$physical.txt"
+fi
+export RAYON_NUM_THREADS=1
+case "$fault:$rank" in
+    disagree:1|parse:*) set -- "$@" --backend-invalid-option ;;
+    workers:1) export RAYON_NUM_THREADS=0 ;;
+esac
 exec "$@" 2>"$folder/$rank.stderr"
 '''
-        cmd += ["-n", "2", "bash", "-c", dispatch, "rank", folder, suite.builds[backend]/exe,
-                "-f", suite.free, "-s", "123", "--until", "4", "--out", folder/"output"]
-        start = time.monotonic_ns()
-        with (folder/"launcher.log").open("w") as log:
-            status = subprocess.run(["timeout", "-k", "10s", "60s", *cmd], env=env,
-                                    stdin=subprocess.DEVNULL, stdout=log, stderr=log).returncode
-        elapsed = time.monotonic_ns()-start
-        message = "rank 1: unknown or repeated argument --backend-invalid-option"
-        origin = (folder/"1.stderr").read_text(errors="replace")
-        records.writerow([engine, 1, status, elapsed, message if message in origin else "missing"])
-        assert status not in (0, 124, 125, 126, 127, 137) and elapsed < 60_000_000_000
-        assert message in origin, (engine, status, origin)
-        assert not (folder/"output/restart.rsdat").exists()
-    print("PASS single-rank CLI errors terminate all five jobs before timeout")
+            cmd = [*launch, "-n", "2", "bash", "-c", dispatch, "rank", folder, fault,
+                   suite.builds[backend]/exe, "-f", suite.free, "-s", "123",
+                   "--until", "4", "--out", folder/"output"]
+            start = time.monotonic_ns()
+            with (folder/"launcher.log").open("w") as log:
+                status = subprocess.run(["timeout", "-k", "10s", "60s", *cmd], env=env,
+                                        stdin=subprocess.DEVNULL, stdout=log, stderr=log).returncode
+            elapsed = time.monotonic_ns()-start
+            sources = [str(r) for r in (0, 1) if f"rank {r}: {message}" in
+                       (folder/f"{r}.stderr").read_text(errors="replace")]
+            records.writerow([engine, fault, status, elapsed, ",".join(sources) or "-", message])
+            assert status not in (0, 124, 125, 126, 127, 137) and elapsed < 60_000_000_000
+            assert sources and (fault != "workers" or sources == ["1"]), (engine, fault, status, sources)
+            assert not (folder/"output/restart.rsdat").exists()
+            print("PASS rejected", engine, fault, status, elapsed)
+    print("PASS all five stacks reject inconsistent, invalid and rank-local inputs")
 
 
 def verify():

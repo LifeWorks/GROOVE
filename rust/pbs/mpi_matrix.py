@@ -79,10 +79,13 @@ def benchmark():
 
 
 if __name__ == "__main__":
-    assert __debug__ and suite.matrix in ("verify", "benchmark", "parity")
+    assert __debug__ and suite.matrix in ("verify", "benchmark", "parity", "errors")
     try:
         if suite.matrix == "benchmark":
             benchmark()
+        elif suite.matrix == "errors":
+            import backend_cases
+            backend_cases.failures()
         else:
             verify()
             if suite.matrix == "parity":
