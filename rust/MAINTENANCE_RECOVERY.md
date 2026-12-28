@@ -1,10 +1,30 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-## 2026-12-28 UTC · 位点搜索和催化计算恢复点
+## 2026-12-28 UTC · 位点搜索和催化反应第二轮优化已结束
 
-在 `rust-rewrite` 继续。起点 `d9d617fb8c992ce424a3c7ce5719beea11ce0128`，最近通过比较的版本 `2e30e641c099914b0efc4c9842dd4c7cf4e7cc81`。保留独立改动。先检查 `target/pbs/376853.bcm11/job.log` 和 `rust/reports/9aff/queue.tsv`，确认最后一项索引改动 `480913c5` 的取舍。已完成的比较见 `rust/reports/9aex` 至 `9afe`，其中 [376814](reports/9aex/README.md) 已排除。
+工作分支为 `rust-rewrite`。以下记录优先于下方历史交接。默认分支 `main` 和发布版 `v0.2.0` 仍对应 `6139f18217fd2c162c96b1689edbff50105455f8`。保留本地独立修改。没有需要续投的作业。
 
-冻结后检查 `rust/reports/9afi/queue.tsv` 和 `rust/reports/9afj/queue.tsv`。已有编号先查 PBS 状态和日志，避免重投。功能按 [376509–376515](reports/9aet/queue.tsv) 的变量并使用[修正后的 MPI 驱动](reports/9aev/README.md)。四版本计时沿用 [376516](reports/9aeu/queue.tsv) 的三个模型，指定 `START_REV=d9d617fb8c992ce424a3c7ce5719beea11ce0128,START_REPORT=9aeu/376516`。
+| 项目 | 恢复依据 |
+|---|---|
+| 版本 | 本轮从 `d9d617fb8c992ce424a3c7ce5719beea11ce0128` 开始。冻结提交为 [e77683dd](https://github.com/LifeWorks/GROOVE/commit/e77683dd06d4b61d26679fd2dbddddfe0cada682)。其求解器与 [376848](reports/9afe/README.md) 的二进制摘要一致，另外保留了对列表末尾反应物访问顺序的测试。 |
+| 过程 | [376811](reports/9aew/README.md) 为起点。376820、376829、376831、376835、376838、376842、376848 的改动已保留。376814 和 376853 的两项索引试验已撤回。全部记录见[改动清单](reports/9afj/README.md#retained-changes)。 |
+| 功能 | [c5fdc68b](https://github.com/LifeWorks/GROOVE/commit/c5fdc68b5e32b32d6a9315d36062caca74baf6f3) 保存 [376862–376868](reports/9afi/receipts.tsv)。默认 1,067 项、扩展 63 项、可选 15 项、13 组兼容性和独立数值检查均通过。P11 原始数据与 17 个区间保持一致，8 份进程日志齐全。 |
+| 性能 | [304b5de0](https://github.com/LifeWorks/GROOVE/commit/304b5de004c99d467c5422d29de786b9717f45ca) 保存 [376869](reports/9afj/README.md)。60 次运行共比对 630 份 Rust 文件。催化中位耗时下降 19.10%，仍为优化版 C++ 的 1.425 倍。 |
+| 后续 | 本轮 18 项 PBS 作业全部结束，退出码均为 0。GitHub 仍有 20 项开放，交付阻塞为 0。见[已知限制](REMAINING_WORK.md)和[上游跟进起点](UPSTREAM_STATUS.md)。本轮改动尚未合并或发布。 |
+
+在仓库根目录执行以下命令，核实当前分支、最新提交、远端备份和已归档结果。结果复核仅需仓库文件和 Python 3，核对远端提交需要网络。后续开发可能已更改求解器，先核对下方差异。
+
+```bash
+git branch --show-current
+git status --short
+git log -1 --oneline
+git ls-remote origin refs/heads/rust-rewrite refs/heads/main 'refs/tags/v0.2.0^{}'
+git diff --stat e77683dd06d4b61d26679fd2dbddddfe0cada682 HEAD -- Cargo.toml Cargo.lock rust/src rust/tests rust/pbs rust/tools
+python3 -B rust/reports/9afi/check.py
+python3 -B rust/reports/9afj/check.py
+```
+
+[逐项复核](TESTING.md#development-checks-after-020)包含九项比较的计时和文件摘要。重跑只在有新技术原因时进行。先检查[队列](TESTING.md#queue-selection)，沿用[功能作业变量](reports/9afi/queue.tsv)和[计时作业变量](reports/9afj/queue.tsv)，分别保存新证据。四版本计时的起点摘要来自 `START_REPORT=9aeu/376516`。
 
 ## 2026-12-27 UTC · 催化反应优化与 #637 验证已结束
 

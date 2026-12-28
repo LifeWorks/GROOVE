@@ -8,13 +8,17 @@ Hardware-intensive checks run in PBS on exported commits. Choose from the five [
 * The [point backend comparison](reports/9aeh/README.md) needs `candidate-search`. Use `rust/pbs/batch_cpu.pbs` for this optional feature. The reference backend exercises the local site batches without requiring a device.
 * [Per-change performance runs](reports/9aeb/README.md) use `CASE=cpu_compare` in `rust/pbs/upstream_cases.pbs`. The measured blocks alternate order after warmup. Compare the elapsed medians only within each job. Separate jobs can have different CPUs. The [earlier three-way comparison](reports/9ael/README.md) uses `CASE=cpu_review,MEASURE=1,RELEASE_REV=6139f18217fd2c162c96b1689edbff50105455f8` and rotates upstream 1.4, the development solver and v0.2.0. Both Rust builds use `--nerdss-1.4`. Each file must match the [reference manifest](reports/9adr/376254.agreement.tsv). Compare the upstream counts and final coordinates with their own [earlier outputs](reports/9adz/README.md).
 
-* The [four-program comparison](reports/9aeu/README.md) adds `START_REV=734566d319de80daf72be61a80099e79661b5ad7` to those measurement variables. This selects the development build recorded by 376469 as an additional control. Use [376516](reports/9aeu/queue.tsv) for the exact command variables. Each program runs once in each of the four timed positions after warmup. The driver compares all 630 Rust files and retains upstream raw counts and coordinates.
+* The [four-program comparison](reports/9afj/README.md) sets `START_REV=d9d617fb8c992ce424a3c7ce5719beea11ce0128` and `START_REPORT=9aeu/376516`. The latter selects the recorded digest of the starting build. The driver verifies the executable against that digest before measuring. The [previous comparison](reports/9aeu/queue.tsv) uses the default `9ael/376469` manifest. Keep the [full job variables](reports/9afj/queue.tsv), select an idle CPU host and rotate the four programs through all positions after warmup. The three Rust programs must match all 630 scheduled files. The upstream run must match its earlier raw counts and coordinates, including the repeated endpoint.
 * For the rsmpi box fixture, run the [two backend requests](reports/9aev/queue.tsv) with the corrected [PBS driver](pbs/rsmpi_build.pbs). Rebuild the profile table with `python3 -B rust/tools/rsmpi_profiles.py target/pbs/JOB.bcm11/profiles` using the numeric job ID. Use the individual rank streams for all totals. The merged output from 376513 failed this check even though its simulation files matched. See [#637](reports/9aev/README.md).
 
-The first two checks below verify the [current development solver](reports/9aet/README.md), all [replacement MPI evidence](reports/9aev/README.md) and the four-program results. The remaining commands cover the earlier milestone and the individual comparisons.
+The first two commands after `set` verify the [frozen development solver](reports/9afi/README.md) and the [four-program measurements](reports/9afj/README.md). They use the individual rsmpi rank logs and match the solver executable across jobs. The remaining commands preserve the earlier results and replay the separate experiments, including [376814](reports/9aex/README.md) and [376853](reports/9aff/README.md), both excluded from the solver.
 
 ```bash
 set -eo pipefail
+python3 -B rust/reports/9afi/check.py
+python3 -B rust/reports/9afj/check.py
+diff -u rust/reports/9adr/376254.agreement.tsv <(cut -f1,3,4 rust/reports/9aew/376811.agreement.tsv)
+(cd rust/reports/9aew && sha256sum --check --strict --quiet logs.sha256)
 python3 -B rust/reports/9aet/check.py
 python3 -B rust/reports/9aeu/check.py
 python3 -B rust/tools/test_rsmpi_profiles.py
@@ -22,7 +26,7 @@ diff -u rust/reports/9adr/376254.agreement.tsv <(cut -f1,3,4 rust/reports/9aem/3
 python3 -B rust/reports/9aek/check.py
 python3 -B rust/reports/9ael/check.py
 python3 -B rust/tools/extended_checks.py rust/reports/9aea/376427.log.txt | diff -u rust/reports/9aea/376427.results.tsv -
-for stage in 9aeb 9aec 9aed 9aee 9aef 9aei 9aej 9aen 9aeo 9aep 9aeq 9aer 9aes; do
+for stage in 9aeb 9aec 9aed 9aee 9aef 9aei 9aej 9aen 9aeo 9aep 9aeq 9aer 9aes 9aex 9aey 9aez 9afa 9afb 9afc 9afd 9afe 9aff; do
     dir="rust/reports/$stage"
     python3 -B rust/tools/check_cpu_changes.py "$dir" | diff -u "$dir"/*.summary.tsv -
     (cd "$dir" && sha256sum --check --strict --quiet logs.sha256)

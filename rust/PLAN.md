@@ -1,8 +1,16 @@
 # Rust migration plan
 
-## Contact search and catalyst probability · follow-up from d9d617fb
+## Contact search and catalyst probability · verified on rust-rewrite
 
-Use [376811](reports/9aew/README.md) to choose work on the common assembly search, continuing catalyst probability and spherical motion. Compare consecutive optimized executables on the same core with the three [376516 workloads](reports/9aeu/README.md). Retain exact output, draw order and numerical criteria. Recheck affected serial and parallel paths and compare the retained revision directly with d9d617fb, v0.2.0 and upstream. Keep the published packages unchanged.
+The [frozen revision e77683dd](https://github.com/LifeWorks/GROOVE/commit/e77683dd06d4b61d26679fd2dbddddfe0cada682) completes this follow-up from [d9d617fb](https://github.com/LifeWorks/GROOVE/commit/d9d617fb8c992ce424a3c7ce5719beea11ce0128). The published [v0.2.0](releases/v0.2.0.md) packages and default branch remain unchanged.
+
+| Objective | Evidence |
+|---|---|
+| Reduce the measured costs of catalyst encounters and spherical motion | [376811](reports/9aew/README.md) identified the main costs. The [seven retained changes](reports/9afj/README.md#retained-changes) preserve all 42 reference outputs. Two indexing experiments, [376814](reports/9aex/README.md) and [376853](reports/9aff/README.md), increased all three elapsed medians and are excluded. |
+| Verify numerical behavior, continuation and parallel output together | [376862–376868](reports/9afi/README.md) preserved the 1,058 preceding passes, added nine tests, ran all 63 extended cases and passed 13 compatibility groups. P11 reproduced the original 8,192 rows at each rank count. All 40 rsmpi collective records were verified directly from rank logs. |
+| Compare the retained build directly against the starting, released and upstream programs | [376869](reports/9afj/README.md) completed 60 runs with 630 Rust file checks. Compared with the preceding solver, median elapsed times fell 0.73% for planar, 16.19% for sphere and 19.10% for catalyst. The planar ranges overlap. The catalyst took 1.425 times as long as optimized C++ on this host. |
+
+This closes the planned work on the three fixed models. Keep the [offline checks](TESTING.md#development-checks-after-020) and the [remaining limitations](REMAINING_WORK.md) for later changes to these paths.
 
 ## Catalyst follow-up · completed on rust-rewrite
 
