@@ -61,6 +61,12 @@ git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol \
     rust/tests/fixtures/pair/{short.inp,A.mol,R.mol,contact.txt} |
     tar -xf - -C "$pkg/src"
+# Older pinned revisions predate the optional study driver and its guide.
+if git cat-file -e "$rev:docs/studies.md" 2>/dev/null; then
+    git archive "$rev" rust/tools/groove-study docs/{studies.md,examples/study.pbs} |
+        tar -xf - -C "$pkg/src"
+    install -m 755 "$pkg/src/rust/tools/groove-study" "$pkg/bin/"
+fi
 cd "$pkg/src"
 if [[ ${INCLUDE_MPI:-0} == 1 ]]; then
     mkdir .cargo
@@ -199,6 +205,17 @@ TXT
 else
     echo "The serial package needs no MPI. Optional MPI rebuilds need a prepared Cargo cache or the offline parallel source." >>README.txt
 fi
+if [[ -x bin/groove-study ]]; then
+    cat >> README.txt <<'TXT'
+
+Optional Linux study driver (Python 3.9+ with the standard library)
+    bin/groove-study doctor
+    bin/groove-study --help
+See src/docs/studies.md and src/docs/examples/study.pbs for installation,
+deterministic runs, restart and count tables. The native binaries work
+independently of Python.
+TXT
+fi
 find . \( -type f -o -type l \) ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
 cd "$run"
 archive="$name.tar.gz"
@@ -208,6 +225,11 @@ tar -xzf "$archive.pending" -C unpack
 cd "$run/unpack/$name"
 sha256sum --check --quiet SHA256SUMS
 test bin/groove -ef bin/nerdss-rs
+if [[ -e src/docs/studies.md ]]; then
+    cmp src/rust/tools/groove-study bin/groove-study
+    bash -n src/docs/examples/study.pbs
+    bin/groove-study doctor
+fi
 bin/groove --help >"$run/help.txt"
 bin/nerdss-rs --help | cmp - "$run/help.txt"
 grep -q '^groove -f ' "$run/help.txt"
@@ -218,6 +240,7 @@ if [[ "${INCLUDE_MPI:-0}" == 1 ]]; then
     test bin/groove-mpi-native -ef bin/nerdss-rs-mpi
     test bin/groove-hybrid-native -ef bin/nerdss-rs-hybrid
     for exe in bin/groove-*; do
+        if [[ $exe == bin/groove-study ]]; then continue; fi
         ldd "$exe" >"$run/${exe##*/}.ldd"
         if grep -Eq 'not found|libclang' "$run/${exe##*/}.ldd"; then exit 1; fi
     done

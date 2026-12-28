@@ -1,0 +1,41 @@
+#!/bin/bash
+#PBS -N groove-segment
+#PBS -l select=1:ncpus=2:mpiprocs=2:mem=3gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# One invocation creates one segment. See docs/studies.md before submission.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p target/pbs
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+
+tool="${GROOVE_PREFIX:?set the installed package path}/bin/groove-study"
+args=("${STUDY:?set a study directory}" --until "${UNTIL:?set the absolute end step}")
+if [[ -n ${RANKS:-} ]]; then args+=(--ranks "$RANKS"); fi
+if [[ -n ${WORKERS:-} ]]; then args+=(--workers "$WORKERS"); fi
+case "${ACTION:?choose start or resume}" in
+    start)
+        args+=(--inputs "${INPUTS:?set the model directory}" -f "${MODEL:-model.inp}" -s "${SEED:?set a seed}")
+        if [[ -n ${COORDS:-} ]]; then args+=(-c "$COORDS"); fi
+        case "${PROFILE:-original}" in
+            original) ;;
+            1.4) args+=(--nerdss-1.4) ;;
+            *) echo "Choose PROFILE=original or PROFILE=1.4" >&2; exit 2 ;;
+        esac
+        ;;
+    resume)
+        if [[ -n ${INPUTS:-}${MODEL:-}${SEED:-}${COORDS:-}${PROFILE:-} ]]; then
+            echo "Resume uses the original study settings. Omit INPUTS, MODEL, SEED, COORDS and PROFILE." >&2
+            exit 2
+        fi
+        ;;
+    *) echo "Choose ACTION=start or ACTION=resume" >&2; exit 2 ;;
+esac
+"$tool" "$ACTION" "${args[@]}"
+"$tool" status "$STUDY" --json > "$run/status.json"

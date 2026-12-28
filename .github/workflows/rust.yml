@@ -20,6 +20,11 @@ jobs:
       - name: Measure anchor replay differences
         run: cargo test --locked --offline --lib long_anchor_replays -- --nocapture
       - run: cargo test --locked --offline
+      - name: Verify deterministic study workflows
+        run: |
+          bash -n docs/examples/kodiak.pbs
+          bash -n docs/examples/study.pbs
+          python3 -B rust/tools/test_groove_study.py -v
       - run: cargo doc --locked --offline --no-deps
         env:
           RUSTDOCFLAGS: -D warnings

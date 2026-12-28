@@ -18,6 +18,12 @@ This reference uses a full source checkout.
 
 ## Quick start
 
+In this development checkout, `groove --version` and `nerdss-data -V` show
+the Cargo package version. For exact provenance also record the checkout
+commit or `BUILD.txt`. Try `nerdss-data join --help` for command-specific
+syntax. Published v0.4.0 binaries predate those queries. The optional
+[study driver](../docs/studies.md) also works with the published packages.
+
 Use Rust and Cargo from the checkout root. Release testing used Rust
 1.100.0. Run builds and simulations on a development machine or in a
 [Kodiak allocation](../docs/kodiak.md). This example checks a reversible

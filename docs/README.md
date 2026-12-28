@@ -11,6 +11,7 @@ use [the PBS walkthrough](kodiak.md) to continue a serial simulation with MPI.
 | Task | Start here |
 |---|---|
 | Install a binary, build from source or troubleshoot the example | [Getting started](getting-started.md) |
+| Preserve inputs, commands and checkpoints | [Study driver](studies.md) · [PBS segment template](examples/study.pbs) |
 | Look up flags or validate a model | [Command reference](../rust/README.md#quick-start) · [Inputs and computation](../rust/README.md#input-and-computation) |
 | Check supported reactions, geometry and output | [Workflow guide](../rust/COMPATIBILITY.md#choosing-a-workflow) · [Limits and differences](../rust/COMPATIBILITY.md#differences-that-affect-interpretation) |
 | Find a working example | [Sample inputs](../sample_inputs/) · [Validation suite](../sample_inputs/VALIDATE_SUITE/) · [Input requirements](../rust/reports/9va/inputs.tsv) |

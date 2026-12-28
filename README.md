@@ -11,6 +11,12 @@ run a simulation and `nerdss-data` to read the results.
 [Documentation](docs/README.md) ·
 [Release notes](rust/releases/v0.4.0.md)
 
+**Development preview** · [Run a reproducible study](docs/studies.md)
+with the optional `groove-study` driver. Install a verified v0.4.0 package,
+save the input and seed, resume the last successful segment and join its
+count tables. The driver is available in this checkout. Published v0.4.0
+archives predate it.
+
 ## Build and run
 
 For Linux x86-64, [verify and unpack a release](docs/getting-started.md#choose-a-package)
