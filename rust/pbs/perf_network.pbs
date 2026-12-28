@@ -1,0 +1,94 @@
+#!/bin/bash
+#PBS -N groove-fabric
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=6gb
+#PBS -l place=scatter
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Record actual rank-to-rank paths independently of the timed launches.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR=/tmp LC_ALL=C
+echo "Testing ${REVISION:?}"
+git archive "$REVISION" rust/mpi/openmpi.sh rust/pbs/{perf_network.pbs,rsmpi_env.sh,mpi_environment.pbs} |
+    tar -xf - -C "$run/source"
+cd "$run"
+sort "${PBS_NODEFILE:?}" |uniq -c |tee allocation.txt
+awk '$1!=4{exit 1} END{if (NR!=2)exit 1}' allocation.txt
+mapfile -t hosts < <(awk '{print $2}' allocation.txt)
+peer=$(awk -v me="$(hostname -s)" '{split($2,h,"."); if(h[1]!=me) print $2}' allocation.txt)
+address=$(getent ahostsv4 "$peer" |awk 'NR==1{print $1}')
+device=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $(i+1);exit}}')
+test -n "$device"
+echo "TCP interface $device"
+sed -n '/^#include <mpi.h>/,/^C$/p' source/rust/pbs/mpi_environment.pbs |sed '$d' >probe.c
+cat >inventory.sh <<'SCRIPT'
+set -e
+host=$(hostname -s)
+exec >"node-$host.txt" 2>&1
+hostname
+lscpu |grep -E 'name:|NUMA|socket|Thread'
+taskset -pc "$$"
+ip -br link
+for item in /sys/class/net/*; do
+    echo "${item##*/} $(cat "$item/operstate") $(cat "$item/speed" 2>/dev/null || echo unknown) Mbps"
+done
+ls /sys/class/infiniband || true
+for port in /sys/class/infiniband/*/ports/*; do
+    if [[ -f $port/state ]]; then echo "$port"; cat "$port"/{state,rate,link_layer}; fi
+done
+command -v ibv_devinfo >/dev/null && ibv_devinfo || true
+ucx=/cm/local/apps/ucx/1.18.0
+export LD_LIBRARY_PATH=$ucx/lib:$LD_LIBRARY_PATH
+"$ucx/bin/ucx_info" -v
+"$ucx/bin/ucx_info" -d |grep -E '^# +[Tt]ransport:|^# +Device:'
+SCRIPT
+(
+    export BACKEND=ompi4 OMPI_MCA_btl_tcp_if_include="$device"
+    source source/rust/pbs/rsmpi_env.sh
+    timeout -k 8s 60s mpiexec -n 2 --map-by ppr:1:node --bind-to none \
+        --mca pml ob1 --mca btl self,vader,tcp bash "$run/inventory.sh"
+)
+test "$(find . -name 'node-*.txt' | wc -l)" = 2
+for mode in ompi4-ob1 ompi5-ob1 ompi4-ucx ompi5-ucx mpich-ofi; do
+    rc=0
+    (
+        set -e
+        export BACKEND=${mode%-*}
+        source source/rust/pbs/rsmpi_env.sh
+        mpicc -show
+        mpicc -O2 probe.c -o "$mode"
+        if [[ $BACKEND == mpich ]]; then
+            export FI_LOG_LEVEL=info FI_TCP_IFACE="$device"
+            launch=(mpiexec -launcher ssh -hosts "${hosts[0]},${hosts[1]}" -ppn 2 -bind-to none)
+        else
+            launch=(mpiexec --map-by ppr:2:node --bind-to none --mca pml_base_verbose 10)
+            if [[ $mode == *-ob1 ]]; then
+                export OMPI_MCA_btl_tcp_if_include="$device"
+                launch+=(--mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp" --mca btl_base_verbose 50)
+            else
+                export LD_LIBRARY_PATH=/cm/local/apps/ucx/1.18.0/lib:$LD_LIBRARY_PATH
+                export UCX_LOG_LEVEL=info UCX_PROTO_INFO=y
+                launch+=(--mca pml ucx --mca pml_ucx_tls any --mca pml_ucx_devices any)
+                for so in "$prefix"/lib/{openmpi/mca_pml_ucx,libmpi}.so; do
+                    if [[ -e $so ]]; then ldd "$so" |grep -E 'libuc[psmt]' || true; fi
+                done
+            fi
+        fi
+        printf '%q ' "${launch[@]}"
+        echo
+        timeout -k 8s 60s "${launch[@]}" -n 4 "$run/$mode"
+    ) >"$mode.log" 2>&1 || rc=$?
+    grep '^rank=' "$mode.log" |sort >"$mode.ranks" || true
+    awk '$1!=("rank=" (NR-1)) || $2!="size=4" || $4!="sum=6"{exit 1} END{if (NR!=4)exit 1}' "$mode.ranks" || rc=1
+    awk '{print $3}' "$mode.ranks" |cut -d= -f2 |cut -d. -f1 |sort |
+        diff -u <(awk '{split($2,h,".");print h[1];print h[1]}' allocation.txt |sort) - || rc=1
+    printf '%s\t%d\n' "$mode" "$rc" |tee -a paths.tsv
+done
+sha256sum node-*.txt {ompi[45]-*,mpich-ofi}.{log,ranks} >probe.sha256
+awk '$1!~/-ucx$/ && $2!=0{exit 1} END{if(NR!=5)exit 1}' paths.tsv
