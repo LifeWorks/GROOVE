@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+377352	compat	zeke	rust/pbs/groove_compat.pbs	REVISION=7f78c8b4a8d846558120024956f758a57a845dde,OLD_PACKAGE=377318.bcm11,SERIAL_PACKAGE=377348.bcm11

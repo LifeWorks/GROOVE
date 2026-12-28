@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+377352	compat	zeke	gpu015	192	select=1:ncpus=1:mpiprocs=1:mem=3gb:host=gpu015 walltime=default

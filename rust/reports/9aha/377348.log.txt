@@ -1,0 +1,84 @@
+9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+gpu014
+   Compiling groove v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/groove-9d047caa4739-x86_64-unknown-linux-gnu/src/rust)
+    Finished `release` profile [optimized] target(s) in 1m 47s
+ Documenting groove v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/groove-9d047caa4739-x86_64-unknown-linux-gnu/src/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.12s
+   Generated /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/cargo/doc/nerdss_rs/index.html
+Verified serial binaries without MPI
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/profile-first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/profile-last
+Time (s),A(a),R(r),A(a!1).R(r!1)
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/profile-full
+PASS packaged 1.4 continuation from step 4
+52f1eff9d72b024e36a503f8a48567856ad7389f57434d1f10d4db603abd86e0  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/unpack/groove-9d047caa4739-x86_64-unknown-linux-gnu/bin/groove
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 2000, 1600 particles, output DATA
+PASS packaged planar 14 files from 9agj/377057
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+iteration 1000, 200 particles, output DATA
+PASS packaged sphere 14 files from 9agj/377057
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 12000, 300 particles, output DATA
+PASS packaged catalyst 14 files from 9agj/377057
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/last
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/rotating
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 5, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/rotating-first
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 5 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/rotating-last
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/planar
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 4, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/planar-prefix
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/planar-native
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/planar-legacy
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 1 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/surface
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 1 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/released
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/assembly
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/assembly-release
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 3 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/chain
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 3 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/ring
+iteration 10, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/states
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 12 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/states-suffix
+The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.
+iteration 7, 68 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/reuse
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.
+iteration 7, 68 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377348.bcm11/reuse-suffix
+23bc4cf03b412884b0590c2be4b269ef66b67e024b925dcd0cf5c9e1ed87b349  groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz
+exit=0

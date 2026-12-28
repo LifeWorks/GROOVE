@@ -1,0 +1,25 @@
+Testing 7f78c8b4a8d846558120024956f758a57a845dde
+gpu015
+nerdss-rs-8031d65bfe19-x86_64-unknown-linux-gnu.tar.gz: OK
+PASS 377318.bcm11 nerdss-rs 8031d65bfe19c26cb4f5c0113f0c8ca4456de72b
+groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz: OK
+PASS 377348.bcm11 groove 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+Expected a single serial archive in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377352.bcm11/empty
+Expected a single serial archive in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377352.bcm11/multiple
+Expected a GROOVE serial archive, found groove-parallel-abcdef123456.tar.gz
+Expected a GROOVE serial archive, found groove-abcdef123456-x86_64-unknown-linux-gnu-ompi5.tar.gz
+Expected a GROOVE serial archive, found nerdss-rs-abcdef123456-x86_64-unknown-linux-gnu-mpi.tar.gz
+PASS missing, ambiguous, source-only and two MPI variants rejected
+PASS old/dist/bin/nerdss-rs 1 nerdss-rs: unknown or repeated argument --unknown-option
+PASS current/dist/bin/groove 1 groove: unknown or repeated argument --unknown-option
+PASS current/dist/bin/nerdss-rs 1 groove: unknown or repeated argument --unknown-option
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output resumed
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output full
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  full/restart.rsdat
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  resumed/restart.rsdat
+PASS historical checkpoint to groove, coordinates and joined copy counts
+exit=0

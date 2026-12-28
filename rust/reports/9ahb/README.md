@@ -1,0 +1,10 @@
+# Compatibility checks for the revised 0.4.0 candidate
+
+## Earlier command names and packages
+
+[PBS 377352](377352.log.txt) ran the [compatibility driver](../../pbs/groove_compat.pbs) at [7f78c8b4](https://github.com/LifeWorks/GROOVE/commit/7f78c8b4a8d846558120024956f758a57a845dde). It used the actual serial tarballs from [377318](../9agx/377318.log.txt) and [377348](../9aha/377348.log.txt). The builds were `8031d65bfe19` and `9d047caa4739`. Both outer and inner manifests passed.
+
+* [#647](https://github.com/LifeWorks/GROOVE/issues/647) · The live Python consumers now [separate the command name from the diagnostic](../../pbs/serial_diagnostic.py). Both names handle the exact site rejection and preserve changes to the reason. The archived program, new program and new alias each rejected the same unsupported flag with status 1 and the same reason. Unrelated programs and empty messages were rejected by the parser. The old comparison tables are unchanged. [Fix 5dc92124](https://github.com/LifeWorks/GROOVE/commit/5dc921244a0e155ffcb2dc3b2dbfe92dc9003343).
+* [#648](https://github.com/LifeWorks/GROOVE/issues/648) · The [upgrade driver](../../pbs/upgrade.pbs) uses the [serial archive selector](../../pbs/serial_package.sh) to identify the solver and revision. The five expected refusals in the log cover an empty directory, two archives, the offline bundle and two MPI variants. The previous executable wrote step 3 of the short pair case. `groove` resumed through step 10. The checkpoint and coordinates matched a single run with `groove`. `nerdss-data join counts` reproduced its complete count file. [Fix f455ea29](https://github.com/LifeWorks/GROOVE/commit/f455ea299da80f1fea370ffb6f18f88649b7c27e).
+
+These checks cover the changed validators and the package handoff. The recorded long simulation campaigns remain at their original commits. See [submission](scheduling/submissions.tsv), [queue selection](scheduling/decisions.tsv), [hosts](scheduling/hosts.tsv) and [PBS accounting](receipts.tsv).
