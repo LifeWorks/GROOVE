@@ -1,5 +1,21 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.4.1 · 科研工作流发布与恢复（2026-12-28 UTC）
+
+维护者授权将 `feature/research-workflow` 快进合入 `main` 并发布 [v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)。[构建提交](https://github.com/LifeWorks/GROOVE/commit/d6493a2a1a0cb7f150a77594b10125b3aa224341)固定四个包的源码。正式标签补充下载地址与验收记录。[377753–377758、377760、377767](reports/release-041/README.md) 通过，包括跨版本续跑。以下命令在独立仓库核对标签和远端附件，不切换工作树。
+
+```bash
+git fetch --no-tags origin main refs/tags/v0.4.1:refs/tags/v0.4.1
+git rev-parse 'v0.4.1^{commit}'
+git merge-base --is-ancestor v0.4.1 origin/main
+git show v0.4.1:rust/reports/release-041/README.md
+gh release view v0.4.1 --repo LifeWorks/GROOVE --json isDraft,isPrerelease,publishedAt,assets
+```
+
+在[安装指南](../docs/getting-started.md)选择与本机运行环境一致的包，核对 [SHA256SUMS](reports/release-041/SHA256SUMS)。需要复核下载时，按[验收步骤](reports/release-041/README.md#reproduce)提交 `verify.pbs`。将 `REVISION` 设为 `git rev-parse 'v0.4.1^{commit}'` 的结果。
+
+保留旧安装和每个研究的完整目录。在计算节点运行 `groove-study status "$study" --verify`，核对 `history.json` 以及最后成功的存档后，按[分段提交步骤](../docs/studies.md#submit-separate-pbs-jobs)继续。不要重跑已完成的示例。以下记录保留开发期间的版本和环境信息。
+
 ## 2026-12-28 · 正式版以后的科研工作流
 
 本轮在 `feature/research-workflow` 上完成。该分支包含 `docs/getting-started`，首次双作业示例使用 [2a53c27743e3](https://github.com/LifeWorks/GROOVE/commit/2a53c27743e35695a2223ca44bb1d718ad787984) 构建。补齐指南的预览版使用 [a969d4aa13df](https://github.com/LifeWorks/GROOVE/commit/a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f)，[校验值和作业回执](reports/workflow/README.md#packaged-guides)已保存。保留旧安装供原研究使用。`main` 和 `v0.4.0` 的发布基线为 `1989a226ce15fdeaf133b5e4a6965e3f6aa4638c`。正式下载不含新工具。未合并或重新发布。

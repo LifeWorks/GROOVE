@@ -1,0 +1,63 @@
+Verifying 1fdced609684c2615434eabf3e1e3fc43af05321 with archives built from d6493a2a1a0cb7f150a77594b10125b3aa224341
+PASS four release digests
+PASS exact release links on all three pages
+groove-d6493a2a1a0c-x86_64-unknown-linux-gnu.tar.gz: OK
+groove 0.4.1
+Source revision d6493a2a1a0cb7f150a77594b10125b3aa224341
+PASS 5 guides, 2 PBS templates and 106 local links (49 section links)
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/377767.bcm11/tmp/groove.8UKPjUb6/full
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-07,1,1,0
+2e-07,1,1,0
+3e-07,1,1,0
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Example output in <checkout>/target/pbs/377767.bcm11/tmp/groove.8UKPjUb6/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/377767.bcm11/tmp/groove.8UKPjUb6/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/377767.bcm11/tmp/groove.8UKPjUb6/second
+Source revision 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/377767.bcm11/old
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/377767.bcm11/upgrade
+PASS README, serial archive, split restart, v0.4.0 to v0.4.1 and merged counts
+Source revision d6493a2a1a0cb7f150a77594b10125b3aa224341
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Installed <checkout>/target/pbs/377767.bcm11/home/Apps/GROOVE/ompi5-study
+Verify with <checkout>/target/pbs/377767.bcm11/home/Apps/GROOVE/ompi5-study/bin/groove-study doctor
+Package <checkout>/target/pbs/377767.bcm11/home/Apps/GROOVE/ompi5-study
+Source revision d6493a2a1a0cb7f150a77594b10125b3aa224341
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Step 3 complete with groove
+Checkpoint <checkout>/target/pbs/377767.bcm11/home/groove-study.4VZYkill/trial/segments/0001/output/restart.rsdat
+<checkout>/target/pbs/377767.bcm11/home/groove-study.4VZYkill/trial
+Model short.inp    Seed 123
+Completed segments 1    Step 3
+Checkpoint <checkout>/target/pbs/377767.bcm11/home/groove-study.4VZYkill/trial/segments/0001/output/restart.rsdat
+Latest attempt 1 (complete)    Log <checkout>/target/pbs/377767.bcm11/home/groove-study.4VZYkill/trial/segments/0001/run.log
+Verified the input snapshot, programs and last available checkpoint
+Step 10 complete with groove
+Checkpoint <checkout>/target/pbs/377767.bcm11/home/groove-study.4VZYkill/trial/segments/0002/output/restart.rsdat
+<checkout>/target/pbs/377767.bcm11/home/groove-study.4VZYkill/trial
+Model short.inp    Seed 123
+Completed segments 2    Step 10
+Checkpoint <checkout>/target/pbs/377767.bcm11/home/groove-study.4VZYkill/trial/segments/0002/output/restart.rsdat
+Latest attempt 2 (complete)    Log <checkout>/target/pbs/377767.bcm11/home/groove-study.4VZYkill/trial/segments/0002/run.log
+Verified the input snapshot, programs and last available checkpoint
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  <checkout>/target/pbs/377767.bcm11/restart.rsdat
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  <checkout>/target/pbs/377767.bcm11/counts.csv
+PASS documented Open MPI 5 package installation and study example
+exit=0

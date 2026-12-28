@@ -17,6 +17,11 @@ retains the original failed attempts, corrected tests and package guide checks.
 | [377757](377757.log.txt) | Current and historical commands | All [12 versions](377757.versions.tsv) and [12 output directories](377757.commands.tsv) matched their expected results |
 | [377758](377758.log.txt) | Exported source and private installation | 1,082 tests passed, none failed, 63 ignored. Identical checkpoints with and without a split at step 17 |
 | [377760](377760.log.txt) | Install all three CPU archives with `groove-study` | Six tests passed. Serial, two Rayon workers, two Open MPI 4 ranks and two Open MPI 5 ranks with two workers each matched the uninterrupted checkpoint and [counts](377760.counts.csv) |
+| [377767](377767.log.txt) | Read back all four digests and run the published examples | Serial and Open MPI 5 installation passed. A v0.4.0 checkpoint at step 3 continued to step 10 with byte-identical final checkpoint and combined count table |
+
+Job 377767 used the [documentation revision](https://github.com/LifeWorks/GROOVE/commit/1fdced609684c2615434eabf3e1e3fc43af05321) with the four original archives.
+The [script](verify.pbs) checks that the executable sources, manifests,
+packaging scripts and PBS templates still match the build revision.
 
 For 377760, the bundled contact model used seed 123 and a serial checkpoint
 at step 3. Every layout continued to step 10. The combined CSV matched
@@ -28,7 +33,8 @@ archives provide the hybrid runners. There is no new performance claim.
 
 Check [current queue availability](../../TESTING.md#queue-selection) before
 each submission. Work from a full checkout. Submit the scripts listed in
-[jobs.tsv](jobs.tsv) under `rust/pbs/` with the indicated build revision.
+[jobs.tsv](jobs.tsv) with the indicated revisions. Short script names refer
+to `rust/pbs/<name>.pbs`. Use the full path listed for the readback.
 Use `-o target/pbs-logs/` and create that directory first. For the workflow
 test set `ARCHIVES` to the absolute directory containing the four archives
 and `SHA256SUMS`. Set `RAYON_PREFIX` to the directory containing the

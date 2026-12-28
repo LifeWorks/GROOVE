@@ -1,5 +1,13 @@
 # 断点恢复记录
 
+## 0.4.1 · 科研工作流发布（2026-12-28 UTC）
+
+维护者已授权将 `feature/research-workflow` 快进合入 `main`，并发布 [v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)。正式提交可用 `git rev-parse 'v0.4.1^{commit}'` 查询。[构建提交](https://github.com/LifeWorks/GROOVE/commit/d6493a2a1a0cb7f150a77594b10125b3aa224341)与标签之间的改动只涉及说明和验证记录。发行内容见[版本说明](releases/v0.4.1.md)。
+
+[377753–377758、377760、377767](reports/release-041/README.md) 全部通过。四个发行包、12 个命令、离线构建及独立安装均已验证。串行测试 1,082 项通过、0 失败、原有 63 项忽略。`groove-study` 的 6 项测试通过，四种运行布局的最终存档和计数表与连续运行一致。升级示例从 v0.4.0 第 3 步存档续跑至第 10 步，结果逐字节匹配。
+
+[科研工作流](../docs/studies.md)需要 Linux 和 Python 3.9 或更高版本，支持单机确定性研究。多节点与分布式模拟仍由原运行器执行。默认后端、求解算法与存档格式保持不变。此前的开发预览和旧版记录保留在下方。
+
 ## 2026-12-28 · 科研工作流开发预览
 
 [文档导航](../docs/README.md)与[上手示例](../docs/getting-started.md)位于 `docs/getting-started` 的 `c605c742`。`feature/research-workflow` 包含这些改动和[科研工作流](../docs/studies.md)。首个开发包的源码提交为 [2a53c27743e3](https://github.com/LifeWorks/GROOVE/commit/2a53c27743e35695a2223ca44bb1d718ad787984)。正式版仍是 v0.4.0，原有程序和默认后端保持不变。

@@ -2,10 +2,11 @@
 
 ## 0.4.1 release
 
-Publish the reviewed study workflow after matching the version on the
-CPU commands, verifying the serial and two Open MPI binaries and the
-offline source, and checking the uploaded files against their manifest.
-The original solver, MPI defaults and checkpoint contracts stay in force.
+The [release checks](reports/release-041/README.md) cover the serial,
+Open MPI 4, Open MPI 5 and offline source packages, the twelve command
+names, and a v0.4.0 to v0.4.1 restart. Use the [release notes](releases/v0.4.1.md)
+and compare the published archives with the [manifest](reports/release-041/SHA256SUMS).
+The solver, MPI defaults and checkpoint contracts remain unchanged.
 Keep any future ioNERDSS migration separate from this release.
 
 ## Post-0.4.0 user workflow

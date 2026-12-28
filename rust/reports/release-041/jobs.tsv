@@ -6,3 +6,4 @@ job	kind	queue	script	variables
 377757.bcm11	commands	zeke	groove_commands	REVISION=d6493a2a1a0cb7f150a77594b10125b3aa224341
 377758.bcm11	checks	capybara	release_check	REVISION=d6493a2a1a0cb7f150a77594b10125b3aa224341
 377760.bcm11	workflow	zeke	study_check	REVISION=d6493a2a1a0cb7f150a77594b10125b3aa224341,ARCHIVES=assets,BUILD_REVISION=d6493a2a1a0cb7f150a77594b10125b3aa224341,RAYON_PREFIX=rayon
+377767.bcm11	readback	zeke	rust/reports/release-041/verify.pbs	REVISION=1fdced609684c2615434eabf3e1e3fc43af05321,ARCHIVES=assets,PREVIOUS=v0.4.0
