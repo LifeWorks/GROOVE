@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.4.0 · 离线分发与启动示例
+
+[377268](reports/9agx/README.md) 在 n045 和 n046 上执行指南中的 Bash 作业。Open MPI 4 的 8×1 与 Open MPI 5 的 4×2 均成功，33 个时点的事件汇总一致。保留导出失败的 377266。修复和验证已推送，[#646](https://github.com/LifeWorks/GROOVE/issues/646) 已关闭。[GitHub 回读](reports/maintenance/performance-646.txt) 核对 645 个状态，21 项开放，无交付阻塞。离线源码新增可选 rsmpi 的依赖和[独立安装驱动](pbs/rsmpi_deploy.pbs)，实际安装验收应以候选包为准。
+
 ## 0.4.0 · 后端生产功能验收
 
 [9agw](reports/9agw/README.md) 记录 377239 的 43 次正常启动、两种方向的跨后端续跑、分层负载分配和五组动态种群验证，保留最后异常测试的非零退出。377243 单独重跑 15 个异常路径，全通过。[#645](https://github.com/LifeWorks/GROOVE/issues/645) 已关闭并完成 [GitHub 核对](reports/maintenance/performance-645.txt)。377241 原生和 rsmpi 混合实现完整复现 P11 的 8,192 组试验和 17 个区间。[功能矩阵](MPI_BACKEND_FEATURE_MATRIX.md) 没有待验证的必要功能差异。性能与安装决策仍需剩余实测。

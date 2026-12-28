@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.4.0 · 文档启动检查完成
+
+从专用工作树 `target/worktrees/performance` 的 `feature/parallel-performance` 继续，保留外层工作树。先查 377231 与 377257，见下节。[377268](reports/9agx/README.md) 已通过，勿再运行 377266。最终候选应从同一个提交构建三个二进制包与并行源码，在 4 和 5 下比对源码包，再用 [rsmpi_deploy.pbs](pbs/rsmpi_deploy.pbs) 在 ompi4、ompi5、mpich 下从压缩包全新安装，`SOURCE_JOB` 含 `.bcm11` 后缀。仅保留本地候选与 Git 证据。
+
 ## 0.4.0 · 扩展排期
 
 [9agv](reports/9agv/README.md) 的 377230、377233、377234 已完成。377231 为长程 A。377257 通过 `afterok:377231.bcm11` 等待该作业释放重叠节点，计划使用 n050、n051、n049、n048 上的 Open MPI 5 + UCX。依赖等待和 [377225](reports/9agu/377225.held.txt) 的系统挂起原因不同。执行 `qstat -xf 377231 377257`，检查 `target/pbs/<job>.bcm11/job.log` 和运行行数。以[原始提交参数](reports/9agv/scheduling/submissions.tsv)为记录，勿重复提交。生产求解器 8b817a1d，额外示例仅共享 P11 试验。待完成离线安装、归档与整体验收报告。

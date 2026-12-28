@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.4.0 · Deployment gates
+
+Keep the four planned archives. Ship optional rsmpi in the offline source with its locked dependencies. Use [fresh prefixes on three MPI installations](RSMPI_INSTALLATION.md), a relocated runner pair, a Bash-to-Fish restart and the [two-host example evidence](reports/9agx/README.md). Compare the build cost for the two executables within each Open MPI job. These checks share the frozen solver and require no new performance sweep.
+
 ## 0.4.0 · Frozen solver
 
 [Three independent checks](reports/9agt/README.md) retained each change. The [frozen source and three builds](reports/9agu/README.md) are shared across the remaining performance and parity work. Complete the [single measurement plan](pbs/perf_plan.py), then report the backend decision and scaling data. Verify the release archives, deployment, compatibility and one integrated regression. No more optimization directions are planned.
