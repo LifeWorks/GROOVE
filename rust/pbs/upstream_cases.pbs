@@ -84,7 +84,9 @@ if [[ $case == cpu_review || $case == cpu_profile || $case == cpu_compare ]]; th
                 [[ $START_REV =~ ^[0-9a-f]{40}$ ]]
                 mkdir -p "$run/initial"
                 git archive "$START_REV" Cargo.toml Cargo.lock rust/{Cargo.toml,src} |tar -xf - -C "$run/initial"
-                git archive "$rev" rust/reports/9ael/376469.input-hashes.tsv |tar -xf - -C "$run/source"
+                export START_REPORT=${START_REPORT:-9ael/376469}
+                [[ $START_REPORT =~ ^9[a-z0-9]+/[0-9]+$ ]]
+                git archive "$rev" "rust/reports/$START_REPORT.input-hashes.tsv" |tar -xf - -C "$run/source"
             fi
         fi
         [[ $old =~ ^[a-f0-9]{40}$ ]]

@@ -150,7 +150,9 @@ class ReleaseCheck:
         if "START_REV" in os.environ:
             print("Starting revision", os.environ["START_REV"])
             engines["initial"] = [RUN / "start/release/nerdss-rs", "--nerdss-1.4"]
-            with (reports / "9ael/376469.input-hashes.tsv").open() as f:
+            start_report = os.environ.get("START_REPORT", "9ael/376469")
+            print("Starting measurement", start_report)
+            with (reports / (start_report + ".input-hashes.tsv")).open() as f:
                 previous = {(r["group"], r["file"]): r["sha256"]
                             for r in csv.DictReader(f, delimiter="\t")}
             assert digest(engines["initial"][0].read_bytes()) == previous["engine", "rust"]
