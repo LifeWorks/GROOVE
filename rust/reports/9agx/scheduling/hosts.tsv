@@ -1,3 +1,13 @@
 job	test	queue	host	idle_cpus	selection
 377266	tuning	craven	n046+n045	128+62	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046+1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 walltime=default
 377268	tuning_export	craven	n046+n045	128+62	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046+1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 walltime=default
+377309	install	capybara	n050	128	select=1:ncpus=8:mpiprocs=8:mem=12gb:host=n050 walltime=default
+377310	source4	maggard	n098	186	select=1:ncpus=2:mpiprocs=2:mem=5gb:host=n098 walltime=default
+377311	source5	maggard	n100	184	select=1:ncpus=2:mpiprocs=2:mem=5gb:host=n100 walltime=default
+377312	ompi4	capybara	n051	128	select=1:ncpus=2:mpiprocs=2:mem=4gb:host=n051 walltime=default
+377313	ompi5	capybara	n049	126	select=1:ncpus=2:mpiprocs=2:mem=4gb:host=n049 walltime=default
+377314	serial	zeke	gpu015	184	select=1:ncpus=2:mpiprocs=2:mem=4gb:host=gpu015 walltime=default
+377318	serial_replay	capybara	n050	128	select=1:ncpus=2:mpiprocs=2:mem=4gb:host=n050 walltime=default
+377319	deploy_ompi4	capybara	n051	128	select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n051 walltime=default
+377320	deploy_ompi5	maggard	n098	186	select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n098 walltime=default
+377321	deploy_mpich	capybara	n048	122	select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n048 walltime=default

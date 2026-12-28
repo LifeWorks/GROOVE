@@ -2,6 +2,12 @@
 
 The candidate targets two measured costs in reaction–diffusion simulations. Ordered contact routing was dominated by already occupied slots and the resulting merge. Distributed reaction searches were repeatedly indexing particles and exchanging trial positions that could not participate in a conflict. [Profiling and the call paths](PERFORMANCE_AUDIT.md) explain why simply adding ranks did little for the ordered writer. The large independent model still requires global RNG stream advancement for deterministic reproduction.
 
+## Result and scope
+
+**The largest gains are in spatial reactions and ordered contact routing.** With 32,768 particles on two hosts, eight direct Open MPI 5 ranks and UCX, total time fell from 31.261 to 6.576 s. For the same problem on four hosts with 128 ranks, the candidate improved the old wall time by 27.9% but still lost to one host with 32 ranks. A faster solver makes communication a larger fraction of a step. Hardware, rank count and the choice of algorithm matter more here than the Rust interface.
+
+The [pilot, PBS 377201](reports/9ags/README.md) set the four workloads. [377230, 377231, 377233, 377234 and 377257](reports/9agv/receipts.tsv) ran one common comparison of 85 layouts. The [340 launches](reports/9agv/README.md) include one warmup and three measured samples per layout. Tables use medians of complete runs. The [83 comparisons](reports/9agv/comparisons.tsv) preserve both directions of change. Each pair used the same assigned hardware, CPU masks, model, step count, seed and output policy. [Build and timing details](PERFORMANCE_BASELINE.md) distinguish the optimized C++ controls from the two Rust builds. The [candidate source](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b) is separate from later evidence commits.
+
 ## Changes and independent controls
 
 Each row compares the indicated implementation to its immediate predecessor on n048 and n049. Each side has one warmup and three timed repetitions. Percentage savings apply only to that row. The three improvements cannot be added or multiplied to predict performance. [Full evidence and input records](reports/9agt/README.md).
@@ -33,6 +39,31 @@ The [0.3.1 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) is 
 The 20% large-model target was exceeded on D. Absolute MPI waiting fell on the matched two-host D runs. Its fraction of elapsed step time grew where local computation shrank faster than waiting. Changing the candidate from TCP to UCX on the same Open MPI 5 installation reduced that fraction from 15.88% to 9.12%. Ordered binding is still a poor fit for excess ranks. Serial B took 3.644 s, substantially less than any of its MPI configurations.
 
 The [optimized C++ controls](reports/9agv/README.md#optimized-c-controls) cover only comparable one-core workloads. Rust used 3.73% less wall time for B than the archived original and 5.82% more for C than the optimized 1.4 peer. Neither comparison supports a universal language ranking. C retained the same Rust outputs as the earlier 1.4 test. Its timing changed by +0.11% relative to 0.3.1. No serial path was optimized for a particular benchmark.
+
+## Scaling and the six performance goals
+
+[377257](reports/9agv/377257.runs.tsv) used n050, n051, n049 and n048, all EPYC 7662. The table compares fixed-work D runs with Open MPI 5 and UCX. Version ratios divide the old wall time by the candidate time on the **same layout**. Scaling ratios divide the candidate's one-rank spatial time by the candidate time on each layout. The one-rank run uses the spatial algorithm.
+
+| Hosts / ranks | v0.3.1 s | Candidate s | Version ratio | Scaling ratio | Wall efficiency |
+|---|---:|---:|---:|---:|---:|
+| 1 / 1 | 280.992 | 43.448 | 6.47× | 1.00× | 100% |
+| 1 / 32 | 9.683 | 2.715 | 3.57× | 16.00× | 50.01% |
+| 2 / 64 | 8.259 | 4.026 | 2.05× | 10.79× | 16.86% |
+| 4 / 128 | 8.255 | 5.951 | 1.39× | 7.30× | 5.70% |
+
+![Measured strong speedup relative to each version's single MPI rank](reports/9agv/speedup.svg)
+![Measured strong efficiency](reports/9agv/efficiency.svg)
+
+| Goal | Finding |
+|---|---|
+| ≥20% faster on a large workload | **Met.** D was faster even at 128 ranks. A, the independent-motion control, stayed close to the release. |
+| Lower communication or wait share | **Mixed.** In [377230](reports/9agv/377230.traffic.tsv), mean wait per rank fell from 1.679 to 0.435 s on 5 + UCX. Its share grew from 5.72% to 9.12% against the old release. For the candidate, switching 5 from TCP to UCX cut exchange share from 19.17% to 11.26%. |
+| Better multi-host efficiency | **Missed.** The one-host run improved more. At 1,024 particles/rank, four-host [weak efficiency](reports/9agv/weak.svg) fell from 75.90% to 51.97% despite a 2.63× absolute speedup. Strong efficiency also fell. |
+| Advantage for hybrid | **Missed.** At 32 cores [16 ranks × 2 workers](reports/9agv/workers.svg) led the hybrids. It took 22.13% longer on one host and 10.10% longer on two than direct 32×1. |
+| Choose implementation and transport | **Met.** Keep native Open MPI 4 as the baseline. For D, 5 + UCX saved 4.17% wall and 8.10% solver time versus 5 + TCP, but 4 + UCX was within 0.1% in wall time. [Verified providers](reports/9agv/377230.transports.tsv) include the MPICH OFI/TCP control. |
+| Avoid material unexplained losses | No large repeatable loss observed on the measured main layouts. [A](reports/9agv/377231.runs.tsv) retained losses of up to 2.44%. The separate [adapter assessment](RSMPI_EVALUATION_REPORT.md) retains the uncertain four-host rsmpi result. |
+
+Use eight local ranks for near-linear scaling on D (95.35% wall efficiency), 16 for a compromise or 32 for the shortest elapsed time. If D must span nodes, the best tested native layouts used 32 total ranks on two hosts (3.751 s) or four (3.946 s). With 128 ranks exchange occupied 86.71% of step time, including 70.16% wait. More ranks increase the domain surface relative to local work and retain the count and convergence collectives. [Rank phases](reports/9agv/phases.tsv) and [all layouts](reports/9agv/medians.tsv) include throughput, CPU cost and imbalance. The [practical guide](MPI_TUNING_GUIDE.md) covers each model class.
 
 ## Correctness and follow-up boundaries
 

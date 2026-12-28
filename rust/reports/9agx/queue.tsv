@@ -1,3 +1,13 @@
 job	test	queue	script	variables
 377266	tuning	craven	rust/pbs/mpi_examples.pbs	REVISION=8dc5dbb3db53c452ac423442a21e61a58e1aec2d,TEST_TUNING=1
 377268	tuning_export	craven	rust/pbs/mpi_examples.pbs	REVISION=6c5255e3fc01e50ba10fed888170525214078fca,TEST_TUNING=1
+377309	install	capybara	rust/pbs/release_check.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b
+377310	source4	maggard	rust/pbs/thread_package.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,GROOVE_OPENMPI=4
+377311	source5	maggard	rust/pbs/thread_package.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,GROOVE_OPENMPI=5
+377312	ompi4	capybara	rust/pbs/package.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,INCLUDE_MPI=1,GROOVE_OPENMPI=4,CHECK_OTHER_MPI=1
+377313	ompi5	capybara	rust/pbs/package.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,INCLUDE_MPI=1,GROOVE_OPENMPI=5,CHECK_OTHER_MPI=1,CHECK_FISH=1
+377314	serial	zeke	rust/pbs/package.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,INCLUDE_MPI=0,REPLAY_REPORT=9agj/377057
+377318	serial_replay	capybara	rust/pbs/package.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,INCLUDE_MPI=0,REPLAY_REPORT=9agj/377057
+377319	deploy_ompi4	capybara	rust/pbs/rsmpi_deploy.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,BACKEND=ompi4,SOURCE_JOB=377310.bcm11
+377320	deploy_ompi5	maggard	rust/pbs/rsmpi_deploy.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,BACKEND=ompi5,SOURCE_JOB=377311.bcm11
+377321	deploy_mpich	capybara	rust/pbs/rsmpi_deploy.pbs	REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,BACKEND=mpich,SOURCE_JOB=377310.bcm11

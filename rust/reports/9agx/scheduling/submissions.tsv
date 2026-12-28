@@ -1,3 +1,13 @@
 job	qsub
 377266	qsub -o target/pbs-logs/ -q craven -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046+1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 -v REVISION=8dc5dbb3db53c452ac423442a21e61a58e1aec2d,TEST_TUNING=1 rust/pbs/mpi_examples.pbs
 377268	qsub -o target/pbs-logs/ -q craven -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046+1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 -v REVISION=6c5255e3fc01e50ba10fed888170525214078fca,TEST_TUNING=1 rust/pbs/mpi_examples.pbs
+377309	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=8:mpiprocs=8:mem=12gb:host=n050 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b rust/pbs/release_check.pbs
+377310	qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=2:mpiprocs=2:mem=5gb:host=n098 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,GROOVE_OPENMPI=4 rust/pbs/thread_package.pbs
+377311	qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=2:mpiprocs=2:mem=5gb:host=n100 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,GROOVE_OPENMPI=5 rust/pbs/thread_package.pbs
+377312	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=2:mpiprocs=2:mem=4gb:host=n051 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,INCLUDE_MPI=1,GROOVE_OPENMPI=4,CHECK_OTHER_MPI=1 rust/pbs/package.pbs
+377313	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=2:mpiprocs=2:mem=4gb:host=n049 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,INCLUDE_MPI=1,GROOVE_OPENMPI=5,CHECK_OTHER_MPI=1,CHECK_FISH=1 rust/pbs/package.pbs
+377314	qsub -o target/pbs-logs/ -q zeke -l select=1:ncpus=2:mpiprocs=2:mem=4gb:host=gpu015 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,INCLUDE_MPI=0,REPLAY_REPORT=9agj/377057 rust/pbs/package.pbs
+377318	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=2:mpiprocs=2:mem=4gb:host=n050 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,INCLUDE_MPI=0,REPLAY_REPORT=9agj/377057 rust/pbs/package.pbs
+377319	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n051 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,BACKEND=ompi4,SOURCE_JOB=377310.bcm11 rust/pbs/rsmpi_deploy.pbs
+377320	qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n098 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,BACKEND=ompi5,SOURCE_JOB=377311.bcm11 rust/pbs/rsmpi_deploy.pbs
+377321	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n048 -v REVISION=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b,BACKEND=mpich,SOURCE_JOB=377310.bcm11 rust/pbs/rsmpi_deploy.pbs

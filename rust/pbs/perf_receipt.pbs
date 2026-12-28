@@ -21,7 +21,7 @@ git archive "$rev" rust/reports/{9agv,9agw,9agx} rust/reports/9agj/377057.agreem
     rust/reports/9agq/377147.{counts.csv,tests.log.txt} \
     rust/reports/9agq/377152.{planar,sphere,catalyst}.sha256 \
     rust/tools/extended_checks.py rust/pbs/{perf_plan.py,perf_receipt.pbs} |tar -xf - -C "$run/source"
-build=$(awk -F '\t' '$2=="serial"{split($5,a,",");print substr(a[1],10)}' "$run/source/rust/reports/9agx/queue.tsv")
+build=$(awk -F '\t' '$2=="serial_replay"{split($5,a,",");print substr(a[1],10)}' "$run/source/rust/reports/9agx/queue.tsv")
 [[ $build =~ ^[0-9a-f]{40}$ ]]
 echo "Candidate $build"
 # The post-measurement changes include an optional experiment target. Check

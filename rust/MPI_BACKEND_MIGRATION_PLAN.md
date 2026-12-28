@@ -10,6 +10,8 @@ The [architecture audit](MPI_BACKEND_AUDIT.md) identifies a shared production so
 | 0.5.0 decision point | Consider a portable default only after a favorable assessment **and separate authorization**. Preserve native executables, CLI names or documented aliases, fallback packages, lockfiles, launcher checks and test coverage throughout at least one full released cycle. |
 | 0.6.0 or later decision point | Only after practical adoption, repeat an independent capability, deployment and performance audit. Require a migration guide and explicit approval before any native removal. Preserve all tags, archives and historic reproduction instructions. |
 
+The [0.4.0 result is B](MPI_BACKEND_DECISION.md). No migration project has started. The following conditions apply if a later release reopens that decision.
+
 ## Evidence needed to change the recommendation
 
 * Require all production A/B gates including abnormal exit and cross-adapter restart. Compare wall and solver time on the same implementation, provider, CPU mask and workload. Require representative regressions within 5%, accounting for sample variability, and no substantial isolated model loss. Keep evidence of slower layouts.

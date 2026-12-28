@@ -32,6 +32,7 @@ def hashes(text):
 
 def accounting():
     out = {}
+    missing_inputs = None
     receipts = {r["job"]: r for r in records("receipts.tsv")}
     choices = records("scheduling/decisions.tsv")
     submitted = {r["job"]: r["qsub"] for r in records("scheduling/submissions.tsv")}
@@ -46,7 +47,18 @@ def accounting():
         if job == "377266":
             assert status["exit"] == "2" and "pathspec 'rust/MPI_TUNING_GUIDE.md'" in log
             continue
+        if job == "377314":
+            # Keep the failed attempt. It produced no accepted distribution.
+            assert label == "serial" and status["exit"] == "1"
+            assert "PASS packaged 1.4 continuation from step 4" in log
+            assert "377057.bcm11/cases/planar_rust_0/model.inp" in log
+            assert "No such file or directory" in log and "PASS packaged planar" not in log
+            missing_inputs = q["script"], q["variables"]
+            continue
         assert status["exit"] == "0", job
+        if label == "serial_replay":
+            assert missing_inputs == (q["script"], q["variables"])
+            label = "serial"
         if label == "tuning_export":
             assert "PASS both printed tuning layouts and Bash/Fish syntax" in log
             a, b = [[list(r.values())[3:] for r in records(f"{job}.events.tsv") if r["stack"] == stack]
@@ -56,7 +68,7 @@ def accounting():
         variables = dict(item.split("=", 1) for item in q["variables"].split(","))
         assert label not in out and variables["REVISION"] in log
         out[label] = job, variables, log
-    assert not receipts and not submitted
+    assert missing_inputs and not receipts and not submitted
     return out
 
 
@@ -97,9 +109,14 @@ def verify():
     tools = installation(jobs["install"][0], jobs["install"][2])
     archives = hashes((HERE / "SHA256SUMS").read_text())
     assert set(archives) == set(files.values())
+    sizes = {r["job"]: r for r in records("archive-sizes.tsv")}
+    assert sizes["377314"]["status"] == "not distributed"
+    assert sizes["377314"]["sha256"] == archives[files["serial"]]
     for kind, name in files.items():
         job, variables, log = jobs[kind]
         assert archives[name] + "  " + name in log.splitlines()
+        assert sizes[job]["file"] == name and sizes[job]["sha256"] == archives[name]
+        assert sizes[job]["status"] == "v0.4.0 candidate"
         if kind.startswith("source"):
             version = RUNTIMES["ompi" + kind[-1]]
             assert "PASS offline serial, Rayon, MPI and hybrid directories with Open MPI " + version in log
@@ -125,7 +142,18 @@ def verify():
         assert vars_["BACKEND"] == stack and version in log and source in log
         assert vars_["SOURCE_JOB"] in {jobs[k][0] + ".bcm11" for k in ("source4", "source5")}
         assert "PASS fresh offline install, relocated plain and hybrid executables, Bash/Fish restart and two contact paths" in log
+        assert "Vendored directories 44" in log
+        assert f'{sizes[vars_["SOURCE_JOB"].split(".")[0]]["bytes"]} bytes ' in log
+        assert set(hashes((HERE / f"{job}.binaries.sha256").read_text())) == {
+            "bin/nerdss-rs-rsmpi", "bin/nerdss-rs-rsmpi-hybrid"}
+        assert "nerdss-rs-rsmpi-hybrid" in (HERE / f"{job}.resume.fish").read_text()
         timings = records(f"{job}.install.tsv")
+        linked = sorted(HERE.glob(f"{job}.*.ldd.txt"))
+        assert len(linked) == 2 * len(timings)
+        for path in linked:
+            libraries = path.read_text()
+            assert f"/{version}/lib/libmpi.so." in libraries
+            assert "libclang" not in libraries and "not found" not in libraries
         assert {t["adapter"] for t in timings} == ({"portable"} if stack == "mpich" else {"native", "portable"})
         for t in timings:
             assert t["backend"] == stack and min(int(t[k]) for k in ("elapsed_ns", "binary_bytes")) > 0
@@ -139,6 +167,8 @@ def distribution(folder, rev, tools, digests):
     for name, expected in digests.items():
         path = folder / name
         assert sha256(path.read_bytes()).hexdigest() == expected
+        sizes = [int(r["bytes"]) for r in records("archive-sizes.tsv") if r["file"] == name]
+        assert sizes and set(sizes) == {path.stat().st_size}
         root = name[:-len(".tar.gz")] + "/"
         checksums, docs = {}, {}
         with tarfile.open(path, "r:gz") as archive:

@@ -1,3 +1,13 @@
 job	test	state	queue	exit	limit	elapsed	cores	started	ended
 377266	tuning	F	craven	2	00:15:00	00:00:00	8	Mon Dec 28 00:36:41 2026	Mon Dec 28 00:36:48 2026
 377268	tuning_export	F	craven	0	00:15:00	00:00:00	8	Mon Dec 28 00:37:44 2026	Mon Dec 28 00:39:01 2026
+377309	install	F	capybara	0	00:45:00	00:02:09	8	Mon Dec 28 01:58:24 2026	Mon Dec 28 02:00:38 2026
+377310	source4	F	maggard	0	00:15:00	00:03:02	2	Mon Dec 28 01:58:30 2026	Mon Dec 28 02:01:34 2026
+377311	source5	F	maggard	0	00:15:00	00:03:02	2	Mon Dec 28 01:58:37 2026	Mon Dec 28 02:01:44 2026
+377312	ompi4	F	capybara	0	00:10:00	00:03:20	2	Mon Dec 28 01:58:43 2026	Mon Dec 28 02:02:08 2026
+377313	ompi5	F	capybara	0	00:10:00	00:03:22	2	Mon Dec 28 01:58:48 2026	Mon Dec 28 02:02:15 2026
+377314	serial	F	zeke	1	00:10:00	00:01:08	2	Mon Dec 28 01:58:54 2026	Mon Dec 28 02:00:07 2026
+377318	serial_replay	F	capybara	0	00:10:00	00:01:51	2	Mon Dec 28 02:02:06 2026	Mon Dec 28 02:04:01 2026
+377319	deploy_ompi4	F	capybara	0	00:30:00	00:01:26	4	Mon Dec 28 02:02:22 2026	Mon Dec 28 02:03:53 2026
+377320	deploy_ompi5	F	maggard	0	00:30:00	00:01:12	4	Mon Dec 28 02:02:26 2026	Mon Dec 28 02:03:40 2026
+377321	deploy_mpich	F	capybara	0	00:30:00	00:00:49	4	Mon Dec 28 02:02:33 2026	Mon Dec 28 02:03:27 2026
