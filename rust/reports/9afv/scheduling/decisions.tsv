@@ -1,0 +1,6 @@
+job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiting	running	eligibility
+377034	cpu_compare	capybara	1	capybara	2	256	512	0	1	resource-match
+377034	cpu_compare	capybara	1	maggard	1	192	576	0	3	resource-match
+377034	cpu_compare	capybara	1	craven	1	128	384	0	1	resource-match
+377034	cpu_compare	capybara	1	zeke	0	0	192	0	1	insufficient
+377034	cpu_compare	capybara	1	kevlishvili	0	0	96	0	3	insufficient

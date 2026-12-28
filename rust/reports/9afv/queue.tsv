@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+377034	cpu_compare	capybara	rust/pbs/upstream_cases.pbs	REVISION=449bc03e6c658e02e0a4e0f25b9228cead72d376,CASE=cpu_compare,SERIAL=376070,LEGACY=376072,MPI=376071,BASE_REV=ae3d02c61abe9f49c3e223c0482c0af6bbbce371
