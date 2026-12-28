@@ -1,0 +1,101 @@
+#!/bin/bash
+#PBS -N groove-mpi-env
+#PBS -l select=2:ncpus=4:mpiprocs=4:mem=6gb
+#PBS -l place=scatter
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Inspect installed toolchains in the allocation. All module loads are local to subshells.
+set -eo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/tmp"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export TMPDIR="$run/tmp" LC_ALL=C
+echo "Testing ${REVISION:?}"
+hostname
+git show "$REVISION:rust/pbs/mpi_environment.pbs" > "$run/mpi_environment.pbs"
+cd "$run"
+sort "${PBS_NODEFILE:?}" | uniq -c | tee allocation.txt
+awk '$1!=4{exit 1} END{if (NR!=2) exit 1}' allocation.txt
+mapfile -t hosts < <(awk '{print $2}' allocation.txt)
+lead=$(hostname -s)
+peer=$(awk -v me="$lead" '{split($2,h,"."); if(h[1]!=me) print $2}' allocation.txt)
+address=$(getent ahostsv4 "$peer" | awk 'NR==1{print $1}')
+device=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++) if ($i=="dev"){print $(i+1); exit}}')
+test -n "$device"
+echo "PBS interface $device"
+if [[ -r /etc/profile.d/z_bcm_lmod.sh ]]; then source /etc/profile.d/z_bcm_lmod.sh; fi
+type -t module
+module use --append /cm/shared/modulefiles
+for name in gcc/11.5.0 gcc/15.2.0 ucx openmpi4/gcc/4.1.8 openmpi/5.0.8 mpich/ge/gcc/64/4.1.1; do
+    echo "MODULE $name"
+    module show "$name" 2>&1
+done
+for compiler in gcc/11.5.0 gcc/15.2.0; do
+    (module load "$compiler"; command -v gcc; gcc -dumpfullversion)
+done
+(module load ucx; command -v ucx_info; ucx_info -v; ucx_info -d | awk '/^# +Transport:/{print $NF}' | sort -u)
+cat >probe.c <<'C'
+#include <mpi.h>
+#include <stdio.h>
+int main(int argc, char **argv) {
+    int provided, rank, n, total, length;
+    char host[MPI_MAX_PROCESSOR_NAME];
+    MPI_Init_thread(&argc, &argv, MPI_THREAD_FUNNELED, &provided);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    MPI_Comm_size(MPI_COMM_WORLD, &n);
+    MPI_Get_processor_name(host, &length);
+    MPI_Allreduce(&rank, &total, 1, MPI_INT, MPI_SUM, MPI_COMM_WORLD);
+    printf("rank=%d size=%d host=%.*s sum=%d thread=%d\n", rank, n, length, host, total, provided);
+    MPI_Finalize();
+    return n != 4 || total != 6 || provided < MPI_THREAD_FUNNELED;
+}
+C
+inspect() (
+    backend=$1
+    module load gcc/11.5.0 "$2"
+    echo "BACKEND $backend"
+    command -v mpicc mpiexec mpirun gcc
+    mpiexec --version
+    mpirun --version
+    mpicc -show
+    if [[ $backend == mpich ]]; then
+        mpichversion
+        export FI_PROVIDER=tcp FI_TCP_IFACE="$device"
+        launcher=(mpiexec -launcher ssh -hosts "${hosts[0]},${hosts[1]}" -ppn 2 -bind-to none)
+    else
+        mpicc --showme:version
+        mpicc --showme:libdirs
+        ompi_info | grep -E 'Open MPI:|C compiler|MCA (pml|btl|ras|plm|pmix):'
+        transport=vader
+        if [[ $backend == ompi5 ]]; then
+            transport=sm
+            prte_info | grep -E '^ +(PRTE:|PMIx:|MCA (plm|ras):)'
+        fi
+        export OMPI_MCA_btl_tcp_if_include="$device"
+        launcher=(mpiexec --map-by ppr:2:node --bind-to none --mca pml ob1 --mca btl "self,$transport,tcp")
+    fi
+    mpicc -O2 probe.c -o "$backend"
+    ldd "$backend" | sed -E 's/ \(0x[0-9a-f]+\)//g'
+    ldd "$(command -v mpiexec)" | sed -E 's/ \(0x[0-9a-f]+\)//g'
+    timeout -k 10s 75s "${launcher[@]}" -n 4 "$run/$backend" | sort | tee "$backend.ranks"
+    awk '$1!=("rank=" (NR-1)) || $2!="size=4" || $4!="sum=6"{exit 1} END{if (NR!=4)exit 1}' "$backend.ranks"
+    awk '{print $3}' "$backend.ranks" | cut -d= -f2 | cut -d. -f1 | sort |
+        diff -u <(awk '{split($2,h,".");print h[1];print h[1]}' allocation.txt |sort) -
+    echo "PASS $backend"
+)
+status=0
+for item in ompi4:openmpi4/gcc/4.1.8 ompi5:openmpi/5.0.8 mpich:mpich/ge/gcc/64/4.1.1; do
+    name=${item%:*}
+    set +e
+    (set -e; inspect "$name" "${item#*:}") > "$name.log" 2>&1
+    rc=$?
+    set -e
+    cat "$name.log"
+    echo "$name status=$rc"
+    if ((rc)); then status=1; fi
+done
+exit "$status"
