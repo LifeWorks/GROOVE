@@ -1,17 +1,18 @@
 # Native NERDSS in Rust
 
-[GROOVE Rust 0.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.2.0) includes Linux x86-64
-packages for serial and Open MPI 4 runs and a parallel source bundle for
-offline builds. See the [download and verification instructions](releases/v0.2.0.md).
+[GROOVE Rust 0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) includes the optimized CPU solver,
+Linux x86-64 packages for serial and Open MPI 4 runs, and an offline
+parallel source bundle. See the [download and verification instructions](https://github.com/LifeWorks/GROOVE/blob/v0.3.0/rust/releases/v0.3.0.md).
 
-The `rust-rewrite` branch includes CPU optimizations added after 0.2.0.
-See the [development checks](reports/9agi/README.md) and
-[single-core comparison](reports/9agj/README.md) for results on three
-fixed models. The published packages still contain the 0.2.0 solver.
+The [single-core comparison](reports/9agj/README.md) measured 45.63%, 44.57%
+and 68.58% less elapsed time than 0.2.0 for the planar, sphere and catalyst
+examples. These results apply to the three recorded models. The
+[functional checks](reports/9agi/README.md) cover restart, numerical behavior
+and parallel execution.
 
 ## Try the 1.4 profile
 
-GROOVE 0.2.0 supports a reviewed set of changes from the optimized NERDSS
+GROOVE 0.3.0 keeps the reviewed set of changes from the optimized NERDSS
 1.4 development line at `64827a11`. The original execution profile is still
 the default. On a development machine build from the checkout root.
 Use PBS for builds and simulations on Kodiak.
@@ -38,8 +39,8 @@ See [compatibility notes](UPSTREAM_COMPATIBILITY.md) for model directories,
 coordinates, disabled periods, state labels, numerical controls, archive
 limits and rank output. The [register](UPSTREAM_TRACKING.tsv) links each
 decision to the source and the available evidence. For future upstream
-changes follow [the review guide](UPSTREAM.md). See the [0.2.0 report](FINAL_ACCEPTANCE_REPORT.md)
-and [package checks](reports/9adx/README.md) for the tested revisions.
+changes follow [the review guide](UPSTREAM.md). See the [acceptance report](FINAL_ACCEPTANCE_REPORT.md)
+and [package checks](https://github.com/LifeWorks/GROOVE/blob/v0.3.0/rust/reports/9agk/README.md) for the tested revisions.
 
 ## Historical references
 

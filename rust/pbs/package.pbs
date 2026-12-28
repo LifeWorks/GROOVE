@@ -116,7 +116,7 @@ if grep -aFq "$run/" "$pkg/bin/"*; then
 fi
 cd "$pkg"
 cat >README.txt <<'TXT'
-Experimental Rust NERDSS build
+GROOVE Rust for NERDSS simulations
 
 Verify the extracted files from this directory with
     sha256sum --check --quiet SHA256SUMS
@@ -164,6 +164,44 @@ tar -xzf "$archive.pending" -C unpack
 cd "$run/unpack/$name"
 sha256sum --check --quiet SHA256SUMS
 # All paths below are relative to the extracted archive, outside the build tree.
+# Run the example from the release notes against the unpacked executable.
+profile=(--nerdss-1.4 -f example/short.inp)
+bin/nerdss-rs "${profile[@]}" -s 123 --until 4 --export-cpp --out "$run/profile-first"
+test -s "$run/profile-first/restart.json"
+test -s "$run/profile-first/rng_state"
+bin/nerdss-rs "${profile[@]}" -r "$run/profile-first/restart.rsdat" --out "$run/profile-last"
+bin/nerdss-data counts "$run/profile-last/copy_numbers_time.dat"
+bin/nerdss-rs "${profile[@]}" -s 123 --out "$run/profile-full"
+cmp "$run/profile-full/restart.rsdat" "$run/profile-last/restart.rsdat"
+echo "PASS packaged 1.4 continuation from step 4"
+# Optionally reproduce the untimed files from a retained four-program run.
+if [[ -n "${REPLAY_REPORT:-}" ]]; then
+    [[ $REPLAY_REPORT =~ ^[a-z0-9]+/[0-9]+$ ]]
+    previous="$PBS_O_WORKDIR/target/pbs/${REPLAY_REPORT##*/}.bcm11/cases"
+    report="$rev:rust/reports/$REPLAY_REPORT"
+    git -C "$PBS_O_WORKDIR" show "$report.input-hashes.tsv" > "$run/inputs.tsv"
+    git -C "$PBS_O_WORKDIR" show "$report.agreement.tsv" > "$run/outputs.tsv"
+    solver="$PWD/bin/nerdss-rs"
+    sha256sum "$solver"
+    for model in planar sphere catalyst; do
+        (
+            mkdir "$run/replay-$model"
+            cd "$run/replay-$model"
+            cp "$previous/${model}_rust_0/"{model.inp,*.mol} .
+            awk -F '\t' -v model="$model" '$1==model {print $3 "  " $2}' "$run/inputs.tsv" |
+                LC_ALL=C sort > expected.inputs
+            sha256sum model.inp *.mol | LC_ALL=C sort | cmp expected.inputs -
+            "$solver" --nerdss-1.4 -f model.inp -s 20260810
+            cd DATA
+            awk -F '\t' -v model="$model" '$1==model && $2=="rust" && $3==0 {print $5 "  " $4}' \
+                "$run/outputs.tsv" | LC_ALL=C sort > "$run/$model.expected"
+            test "$(wc -l < "$run/$model.expected")" -eq 14
+            find . -type f -printf '%P\0' | xargs -0 sha256sum | LC_ALL=C sort > "$run/$model.sha256"
+            cmp "$run/$model.expected" "$run/$model.sha256"
+            echo "PASS packaged $model 14 files from $REPLAY_REPORT"
+        )
+    done
+fi
 args=(-f example/short.inp -c example/contact.txt -s 123)
 bin/nerdss-rs "${args[@]}" --out "$run/full"
 bin/nerdss-rs "${args[@]}" --until 3 --out "$run/first"
