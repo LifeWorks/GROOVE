@@ -1,8 +1,8 @@
-# Native NERDSS in Rust
+# GROOVE in Rust
 
-**[0.4.0 candidate](releases/v0.4.0.md)** on `feature/parallel-performance` keeps the existing execution modes. The [optimization report](PERFORMANCE_OPTIMIZATION_REPORT.md) and [scaling tables](PARALLEL_SCALING_REPORT.md) explain reduced contact work and smaller temporary halos. Use the [tuning guide](MPI_TUNING_GUIDE.md) for model selection, CPU layout and Bash, Fish and PBS examples. The [optional portable adapter](RSMPI_INSTALLATION.md) is included in the offline source. The [evaluation](RSMPI_EVALUATION_REPORT.md) and [decision](MPI_BACKEND_DECISION.md) distinguish the MPI implementation, the Rust interface and the actual network. No MPI development files are needed for the serial build.
+**[0.4.0 candidate](releases/v0.4.0.md)** on `feature/parallel-performance` keeps the existing execution modes. The [optimization report](PERFORMANCE_OPTIMIZATION_REPORT.md) and [scaling tables](PARALLEL_SCALING_REPORT.md) explain reduced contact work and smaller temporary halos. Use the [tuning guide](MPI_TUNING_GUIDE.md) for model selection, CPU layout and Bash, Fish and PBS examples. Use `groove` for serial and `groove-rayon` for threads. The [rsmpi adapter](RSMPI_INSTALLATION.md) supplies `groove-mpi` and `groove-hybrid`. Open MPI 5.0.8 is the default in a clean Kodiak environment. The [command table](MPI_COMPATIBILITY.md#command-names) lists direct fallbacks and all compatibility names. The [evaluation](RSMPI_EVALUATION_REPORT.md) and [decision](MPI_BACKEND_DECISION.md) distinguish the MPI implementation, the Rust interface and the actual network. No MPI development files are needed for the serial build.
 
-**[GROOVE Rust 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1)** includes separate serial, Open MPI 4 and Open MPI 5 archives for Linux x86-64 and offline parallel source. For new builds see the [version selector and PBS examples](MPI_COMPATIBILITY.md), [timing comparison](MPI_BENCHMARK_REPORT.md) and [release notes](releases/v0.3.1.md). Kodiak defaults to Open MPI 4.1.8 when no module is selected. Both 4.1.8 and 5.0.8 are supported with their matching runtime.
+**[GROOVE Rust 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1)** includes separate serial, Open MPI 4 and Open MPI 5 archives for Linux x86-64 and offline parallel source. For new builds see the [version selector and PBS examples](MPI_COMPATIBILITY.md), [timing comparison](MPI_BENCHMARK_REPORT.md) and [release notes](releases/v0.3.1.md). The 0.3.1 release uses `nerdss-rs` and defaults to Open MPI 4.1.8 on Kodiak. Both 4.1.8 and 5.0.8 are supported with their matching runtime.
 
 [GROOVE Rust 0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) includes the optimized CPU solver,
 Linux x86-64 packages for serial and Open MPI 4 runs, and an offline
@@ -26,8 +26,8 @@ cargo build --locked --offline --release --bins --target-dir target
 bin=target/release
 input=rust/tests/fixtures/pair/short.inp
 out=$(mktemp -d target/near-contact.XXXXXX)
-"$bin/nerdss-rs" --nerdss-1.4 -f "$input" -s 123 --until 4 --export-cpp --out "$out/first"
-"$bin/nerdss-rs" --nerdss-1.4 -f "$input" -r "$out/first/restart.rsdat" --out "$out/last"
+"$bin/groove" --nerdss-1.4 -f "$input" -s 123 --until 4 --export-cpp --out "$out/first"
+"$bin/groove" --nerdss-1.4 -f "$input" -r "$out/first/restart.rsdat" --out "$out/last"
 "$bin/nerdss-data" counts "$out/last/copy_numbers_time.dat"
 ```
 
@@ -35,7 +35,7 @@ In a binary package use `bin=bin`, `input=example/short.inp` and a fresh
 output directory outside the package. Keep the profile and model on a
 native restart. For supported serial exchanges, `--export-cpp` also
 produces `restart.json` with `rng_state` under the 1.4 profile. Keep
-these files together. Use `nerdss-rs -r restart.json --out continued`
+these files together. Use `groove -r restart.json --out continued`
 to load the archive declarations and companion stream directly. Keep the
 native file for exact continuation within GROOVE.
 
@@ -91,9 +91,9 @@ a bonded component on a different grid.
 
 See the [compatibility and release evidence](COMPATIBILITY.md) for tested workflows and outstanding differences.
 
-The `nerdss-rs` package runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
+The `groove` package runs independent particles, fixed rigid groups, reversible point pairs and restricted rigid assembly models in a reflecting rectangular box. Independent particles, fixed groups, soluble point pairs, bulk rigid assemblies and a finite implicit surface also support spherical containers. It has no third-party Rust dependencies, GSL calls or C++ subprocesses. The Makefile, CMake build and MPI targets remain separate. See [PLAN.md](PLAN.md) for sequencing and [STATUS.md](STATUS.md) for current evidence and how to resume development.
 
-See the [optional Open MPI runner](mpi/README.md) for distributed independent and fixed-group motion, parallel contact searches with optional worker-local site data for point pairs and rigid assemblies, native checkpoint exchange and scheduled tests.
+See the [MPI runner](mpi/README.md) for distributed independent and fixed-group motion, parallel contact searches with optional worker-local site data for point pairs and rigid assemblies, native checkpoint exchange and scheduled tests.
 
 The [downstream guide](DOWNSTREAM.md) covers the separate `nerdss-data` executable for combining rank tables, [extracting multiple series](DOWNSTREAM.md#extracting-multiple-series), joining consecutive restart segments, reading trajectories and [extracting a PDB frame](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb).
 
@@ -123,25 +123,25 @@ qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$rev",GROOVE_OPENMPI=5 rust/pbs/th
 ```
 
 To rebuild the optional runners from source without registry access,
-use the last command after preparing the optional cache. The separate source archive contains all four workspaces, the
+use the last command after preparing the optional cache. The separate source archive contains all five CPU workspaces, the
 locked dependency sources and their licenses, a test input and
 `REBUILD.md`. It requires a local Rust toolchain and Open MPI 4 or 5 for
 the MPI binaries. Keep the extracted directory as the working directory
 so Cargo can find the vendored source configuration.
 
-All three binary variants include release binaries for the serial solver and reader, their build sources, the license, eight small examples and the Rust library API. The two MPI variants add the direct MPI binary. Load the matching major version on every host and run `bash check-mpi.sh` from the extracted root before using it. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
+All three binary variants include release binaries for the serial solver and reader, their build sources, the license, eight small examples and the Rust library API. The two MPI variants add `groove-mpi` and `groove-hybrid` with rsmpi plus the `-native` fallbacks. Each includes locked vendored sources for both adapters. Load the matching major version on every host and run `bash check-mpi.sh` from the extracted root before using it. Use a compatible Linux host. Check the target, compiler and revision in `BUILD.txt`. The complete regression suite and larger sample data stay in the checkout.
 
 The job extracts a private copy and verifies a short serial run, a split run, and joined counts and trajectory. It then imports planar and rotating multi-site C++ checkpoints with their RNG files and checks native and C++ continuations. The MPI build also tests a replicated continuation, a local contact search and merging rank coordinates. The archive includes a worked command in `README.txt` for each example. Only successful runs produce the final archive and checksum. To verify and try the serial archive, substitute a completed job ID below. Use a fresh destination.
 
 ```bash
-run=target/pbs/313584.bcm11
+run="target/pbs/${SERIAL_JOB:?set the completed serial package job including its server suffix}"
 (cd "$run" && sha256sum --check *.tar.gz.sha256)
 dest=$(mktemp -d target/try-archive.XXXXXX)
 tar -xzf "$run"/*.tar.gz -C "$dest"
 (
-    cd "$dest"/nerdss-rs-*
+    cd "$dest"/groove-*
     sha256sum --check --quiet SHA256SUMS
-    bin/nerdss-rs -f example/short.inp -c example/contact.txt -s 123 --out demo
+    bin/groove -f example/short.inp -c example/contact.txt -s 123 --out demo
     bin/nerdss-data counts demo/copy_numbers_time.dat
 )
 ```
@@ -154,7 +154,7 @@ Run from the repository root with Rust and Cargo on PATH. Tested with Rust 1.100
 
 ```bash
 cargo build --locked --offline -j 1
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 input=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
 "$exe" -f "$input" --check
 work=$(mktemp -d target/demo.XXXXXX)
@@ -203,8 +203,8 @@ the following commands continue to step five and then step ten.
 
 ```bash
 case_dir=rust/tests/fixtures/labeled_pair
-target/debug/nerdss-rs -r "$case_dir/bound.txt" --cpp-rng "$case_dir/bound.bin" --until 5 --out first
-target/debug/nerdss-rs --cpp-model "$case_dir/bound.txt" -r first/restart.rsdat --until 10 --out second
+target/debug/groove -r "$case_dir/bound.txt" --cpp-rng "$case_dir/bound.bin" --until 5 --out first
+target/debug/groove --cpp-model "$case_dir/bound.txt" -r first/restart.rsdat --until 10 --out second
 ```
 
 Keep the original archive as the declaration source for future native
@@ -220,7 +220,7 @@ The file must include all information needed by the physical model.
 The [inventory](reports/9wu/README.md) includes TX1 transfers, conditions,
 parked surface contacts and subsequent edits. Four unmarked compartment
 cuts lack the selected site and wall data. For those files use
-`nerdss-rs -f MODEL.inp --import-cpp CUT --cpp-rng STATE --out next`.
+`groove -f MODEL.inp --import-cpp CUT --cpp-rng STATE --out next`.
 Supply the original model and edits for a marked history that references
 earlier schedules. Use the same neighbor mode, and supply
 `--cpp-free-counts` when a separate free-count table is required.
@@ -230,7 +230,7 @@ sample stage omit schedule and geometry fields required by the current
 C++ reader ([#459](https://github.com/LifeWorks/GROOVE/issues/459)).
 Keep the originals. To apply this edit first obtain a compatible complete
 cut and its generator from the same model, then run
-`nerdss-rs -r CUT --cpp-rng STATE -a newRates.inp --out next`.
+`groove -r CUT --cpp-rng STATE -a newRates.inp --out next`.
 The edit does not supply missing template or trajectory information.
 
 ## Input and computation
@@ -313,7 +313,7 @@ model still require exactly one planar participant. See the
 The example below uses two points initially at contact. It exercises native v4 restart. The original rev_3D validation input has 2,000 points and 700,000 iterations. Use PBS for that input.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 case_dir=rust/tests/fixtures/pair
 work=$(mktemp -d target/pair.XXXXXX)
 "$exe" -f "$case_dir/short.inp" -s 123 -c "$case_dir/contact.txt" --until 3 --out "$work/first"
@@ -326,7 +326,7 @@ cmp "$work/full/trajectory.xyz" "$case_dir/ordinary-frames.txt"
 A symmetric example uses a single type and a single site. Run it from the same repository root.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 d=rust/tests/fixtures/symmetric
 work=$(mktemp -d target/symmetric.XXXXXX)
 "$exe" -f "$d/short.inp" -s 123 -c "$d/contact.txt" --until 4 --out "$work/first"
@@ -345,7 +345,7 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
   center at contact. The next direction may need the previous encounter
   history. Use a native restart. Coupled actions and observables on
   these rules are unsupported. See the [reference differences](reports/9cx/README.md).
-- The alternative pair of fields is onRate3DMacro in µM⁻¹ s⁻¹ and offRateMacro in s⁻¹. Always use both macro fields together. For a symmetric pair, the radial calculation doubles the intrinsic on-rate. When using macro rates it instead doubles the macro on-rate before the distinct-type conversion. Supply the original input rates without any manual adjustment. Rust rejects rates at or above the diffusion limit, where a finite intrinsic rate cannot be inferred. Check a complete example with `target/debug/nerdss-rs -f run_code_tests/BimolecularTest3D/parms3d.inp --check`. Use PBS for its full population.
+- The alternative pair of fields is onRate3DMacro in µM⁻¹ s⁻¹ and offRateMacro in s⁻¹. Always use both macro fields together. For a symmetric pair, the radial calculation doubles the intrinsic on-rate. When using macro rates it instead doubles the macro on-rate before the distinct-type conversion. Supply the original input rates without any manual adjustment. Rust rejects rates at or above the diffusion limit, where a finite intrinsic rate cannot be inferred. Check a complete example with `target/debug/groove -f run_code_tests/BimolecularTest3D/parms3d.inp --check`. Use PBS for its full population.
 - `PairKernel3D` uses relative diffusion D equal to the sum of the two diffusivities. The encounter zone ends at `sigma + 3 sqrt(6 D dt)`. A surviving pair carries its previous separation and accumulated density ratio into the next calculation. Leaving the zone or binding drops this history. A probability outside [0,1] fails the step and preserves the previous state.
 - Within the pair pass, dissociation is sampled first. Newly released and newly bound points skip diffusion that step. Association moves the endpoints along their connecting line to sigma in proportion to their diffusivities. Existing dimers undergo rigid translation and rotate when rotational diffusion is enabled. On release the first endpoint moves 1e-9 nm along x away from its partner, limited by the wall. Free sites that can react must stay apart by sigma, allowing 1e-10 relative roundoff. Initial placement scans ordered pairs and updates the grid after each relocation. Remaining conflicts after 50 passes fail explicitly.
 - Candidates use serial cell and neighbor order. Particle visits follow storage order. Existing dimers draw their displacement at their first member. The public `--contacts` query still sorts by stable ID.
@@ -359,7 +359,7 @@ Use the bulk rules above with `isSphere = true` and positive `sphereR`. Each con
 The following six-particle comparison requires the restricted neighborhood to match the serial grid. Omit the option consistently for ordinary runs. Even in comparison mode the final overlap check covers all compatible free points.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 work=$(mktemp -d target/sphere-pair.XXXXXX)
 cp rust/tests/fixtures/pair/*.mol "$work/"
 cp rust/tests/fixtures/sphere_pair/many.inp "$work/"
@@ -372,7 +372,7 @@ cmp "$work/full/bound_pair_time.dat" rust/tests/fixtures/sphere_pair/many-pairs.
 
 ### Independent points on the lower plane
 
-For one or more independent point types with fixed copy counts, use `isLipid = true`, equal positive x and y diffusion, zero z diffusion and no rotation. The single site must be centered. Internal state changes are supported. Centers stay at z = −Lz/2. Off-plane input, incompatible checkpoints, sources and removal are rejected. Try `target/debug/nerdss-rs -f rust/tests/fixtures/flat_free/states.inp -s 123 --out planar-run`. The same input works in replicated MPI and local motion mode.
+For one or more independent point types with fixed copy counts, use `isLipid = true`, equal positive x and y diffusion, zero z diffusion and no rotation. The single site must be centered. Internal state changes are supported. Centers stay at z = −Lz/2. Off-plane input, incompatible checkpoints, sources and removal are rejected. Try `target/debug/groove -f rust/tests/fixtures/flat_free/states.inp -s 123 --out planar-run`. The same input works in replicated MPI and local motion mode.
 
 ### Independent mixed point populations
 
@@ -388,7 +388,7 @@ types and resumes the serial step 5 checkpoint.
 work=$(mktemp -d)
 base=rust/tests/fixtures/flat_many
 cp "$base/A.mol" "$base/C.mol" rust/tests/fixtures/point_types/B.mol "$work/"
-target/debug/nerdss-rs -f "$base/states.inp" --template-dir "$work" --import-cpp "$base/mixed-5.txt" --cpp-rng "$base/mixed-5.bin" --export-cpp --out "$work/out"
+target/debug/groove -f "$base/states.inp" --template-dir "$work" --import-cpp "$base/mixed-5.txt" --cpp-rng "$base/mixed-5.bin" --export-cpp --out "$work/out"
 ```
 
 See [mixed independent controls](TESTING.md#independent-bulk-and-planar-points).
@@ -399,7 +399,7 @@ For association across the interface use the explicit mixed pair rules below.
 The original planar validation example can be checked without allocating its 1,600 particles. Use PBS for the simulation.
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/parms2D.inp --check
 ```
 
 Set isLipid to true, D to [d,d,0] with positive d and Dr to zero for each template. Use one centered site and reversible intrinsic rates. With fixed counts, explicit states support [free or release-triggered changes](reports/9ib/README.md). The center remains on the lower box face at z = −Lz/2, including in centered COM input and native restarts. The surface rate equals the intrinsic on-rate divided by length3Dto2D in nm, which defaults to twice sigma. Identical reactants double this rate. These pairs exclude sources, removal, implicit sites and planar macro rates.
@@ -426,7 +426,7 @@ See the [step 95 comparison](TESTING.md#planar-point-selection-and-longer-contin
 
 ### Explicit solution-to-plane pairs
 
-Use `target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp --check` for the 3,850-particle example. A mixed bond connects one explicit planar point to one solution point. Both have a single site at the center. Either partner can carry an explicit state for free or release-triggered changes. Use intrinsic rates without a length conversion for this bond.
+Use `target/debug/groove -f sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3Dto2D/parms3dto2d.inp --check` for the 3,850-particle example. A mixed bond connects one explicit planar point to one solution point. Both have a single site at the center. Either partner can carry an explicit state for free or release-triggered changes. Use intrinsic rates without a length conversion for this bond.
 
 The same box can include solution pairs and pairs on the lower face.
 Each rule uses the geometry of its two endpoints. The
@@ -445,7 +445,7 @@ The mixed encounter uses the radial 3D kernel with the three-axis mean relative 
 The partial release fixture uses two different radii, two off-rates and a shared particle type. Each point can bind only once. The encounter search uses the largest cutoff, then checks the applicable rule for each pair. Dissociation samples each product population separately in input order. Within a population the order follows bond formation.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 d=rust/tests/fixtures/network
 work=$(mktemp -d target/network.XXXXXX)
 "$exe" -f "$d/partial.inp" -s 123 -c "$d/partial.txt" --until 3 --out "$work/first"
@@ -459,7 +459,7 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 The original michaelis_menten example uses one state-specific binding rule and a labeled state change. A release can change the state of one partner. That endpoint then stops participating in the original rule. Each state has its own free-count column. Use short segments on the login node. The original file requests 20 million iterations.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 d=sample_inputs/VALIDATE_SUITE/michaelis_menten
 work=$(mktemp -d target/coupled.XXXXXX)
 "$exe" -f "$d/michaelis.inp" -s 123 --until 4 --out "$work/first"
@@ -504,9 +504,9 @@ To reproduce a controlled two-point trajectory from the repository root, run
 work=$(mktemp -d)
 cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work/"
 cp rust/tests/fixtures/state_pair/chance.{inp,txt} "$work/"
-target/debug/nerdss-rs -f "$work/chance.inp" -c "$work/chance.txt" -s 123 --until 3 --out "$work/first"
-target/debug/nerdss-rs -f "$work/chance.inp" -r "$work/first/restart.rsdat" --out "$work/rest"
-target/debug/nerdss-rs -f "$work/chance.inp" -c "$work/chance.txt" -s 123 --out "$work/full"
+target/debug/groove -f "$work/chance.inp" -c "$work/chance.txt" -s 123 --until 3 --out "$work/first"
+target/debug/groove -f "$work/chance.inp" -r "$work/first/restart.rsdat" --out "$work/rest"
+target/debug/groove -f "$work/chance.inp" -c "$work/chance.txt" -s 123 --out "$work/full"
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
@@ -530,7 +530,7 @@ counter and `coupledRxnLabel` for a release action. See the
 The `clock_model` input exercises several pair types, creation and loss. Its original duration is 20 million iterations. Use PBS for longer work. This small example tests restart from the unmodified input.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 d=sample_inputs/VALIDATE_SUITE/clock_model
 work=$(mktemp -d target/clock.XXXXXX)
 "$exe" -f "$d/clock_model.inp" -s 123 --until 5 --out "$work/first"
@@ -558,7 +558,7 @@ cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 The following five-particle example uses a Rust-specific link file. It demonstrates a homodimer, a heterodimer and a singleton. Its links constrain the initial arrangement throughout the run. They do not imply a binding rate, alignment step, equilibrium distribution or dissociation event.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 case_dir=rust/tests/fixtures/rigid
 work=$(mktemp -d target/rigid.XXXXXX)
 "$exe" -f "$case_dir/box.inp" --links "$case_dir/pairs.links" -s 41 --until 23 --out "$work/first"
@@ -600,12 +600,12 @@ The operation moves every member of both components, preserves existing links an
 ## Experimental two-site assembly
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/homoTrimer/parmTri6.inp --check
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/closed_homoTrimer/parmTri6.inp --check
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/hexamer/parms_phex.inp --check
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/hetTrimer/parm_autodiff_hetTri.inp --check
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/trimer/parm_autodiff_hetTri.inp --check
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/homoTrimer/parmTri6.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/closed_homoTrimer/parmTri6.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/hexamer/parms_phex.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/hetTrimer/parm_autodiff_hetTri.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/trimer/parm_autodiff_hetTri.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/trimer/parm_hetTri.inp --check
 ```
 
 These examples request up to a billion iterations. Submit simulations through PBS. The measured comparisons cover ten steps.
@@ -626,7 +626,7 @@ These examples request up to a billion iterations. Submit simulations through PB
 ## Assemblies with different site counts
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon1uM.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/clathrin/parms_clath_kon1uM.inp --check
 ```
 
 Each bulk template may have two sites or 3 to 64 sites on a non-collinear 3D body, including spectator sites. It retains the overlap and displacement checks above. The seven-site examples use three binding sites, three spectator sites and a zero-rate exclusion site at COM. Symmetric and distinct-site rules accept paired macroscopic rates. For identical sites, convert twice the macroscopic association rate and halve the result to obtain the per-orientation intrinsic rate. The bulk encounter kernel doubles this intrinsic rate. An explicit offRatekb stays in inverse seconds. A zero-rate center exclusion still requires an intrinsic rate. A center rule requires two copies of the same site with zero on rate and defaults to a 1 nm exclusion radius.
@@ -644,7 +644,7 @@ A two-site rod and a seven-site body can share one model. The engine uses each e
 This ten-step example alternates binding and release. The full source input requests 500 million iterations. Run that model only through PBS.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 work=$(mktemp -d)
 cp sample_inputs/clathrin_invitro_invivo/curved_clathrin_solution/*.mol "$work/"
 d=rust/tests/fixtures/mixed_body
@@ -658,7 +658,7 @@ cmp "$work/full/restart.rsdat" "$work/second/restart.rsdat"
 For a bulk assembly, a listed auxiliary site must be free unless it carries `!*`, in which case it must be occupied. An omitted site can be in either state. Write the same site list in the product and add `!1` to just the active site. The first declaration defines the product geometry. A later conditional variant of the same active pair may supply only rates and inherit the geometry, observation label and loop settings. This includes [two-site bulk partners](reports/9kv/README.md) in either order. Repeat any catalytic rate and coupled action on each branch. Population sampling uses the first off rate. Later rates must match it within 1% and an initial zero requires an exact match. [Selection](reports/9xb/README.md) favors the matching row with the most auxiliary sites. The first row wins a tie. Identical conditions are rejected. Interchangeable endpoints are tested in both orders.
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms.inp --check
+target/debug/groove -f sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms.inp --check
 ```
 
 This sample combines 45 declarations into six bound products and one shared observable. The first condition must supply full geometry. Auxiliary conditions are unavailable for membrane networks.
@@ -766,7 +766,7 @@ The two `parms_kd100_*.inp` examples in the cooperative flat model directory omi
 ```bash
 work=$(mktemp -d)
 file=sample_inputs/clathrin_coat/cooperative_flat_clat.dir/parms_kd100_10x.inp
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 "$exe" -f "$file" --inspect
 "$exe" -f "$file" --legacy-copies clat=100 --check
 "$exe" -f "$file" --legacy-copies clat=100 -s 123 --until 5 --out "$work/before"
@@ -780,7 +780,7 @@ This mode accepts a single bare template name and reversible bulk multisite rule
 ## Implicit plane
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/implicit_lipid/parms.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/implicit_lipid/parms.inp --check
 ```
 
 The two-site box model supports one finite implicit plane followed by one soluble rod type. The plane template has one upward site, no rotation and equal lateral diffusion. The rod has two opposed sites on the local z axis, isotropic diffusion and faster translation than the plane. The single reversible rule binds the negative leg to the plane. The validated geometry uses two right angles, unconstrained phi angles and omega of π. Supply intrinsic rates. The plane is uniform, with area equal to the product of the box widths. Density times the integrated reaction area must be at most one per step.
@@ -794,9 +794,9 @@ work=$(mktemp -d)
 d=rust/tests/fixtures/surface_body
 cp "$d"/{M.mol,capture.inp,wall.txt} "$work/"
 cp "$d/rotating-2.mol" "$work/A.mol"
-target/debug/nerdss-rs -f "$work/capture.inp" -s 123 -c "$work/wall.txt" --until 1 --out "$work/first"
-target/debug/nerdss-rs -f "$work/capture.inp" -r "$work/first/restart.rsdat" --out "$work/rest"
-target/debug/nerdss-rs -f "$work/capture.inp" -s 123 -c "$work/wall.txt" --out "$work/full"
+target/debug/groove -f "$work/capture.inp" -s 123 -c "$work/wall.txt" --until 1 --out "$work/first"
+target/debug/groove -f "$work/capture.inp" -r "$work/first/restart.rsdat" --out "$work/rest"
+target/debug/groove -f "$work/capture.inp" -s 123 -c "$work/wall.txt" --out "$work/full"
 cmp "$work/full/restart.rsdat" "$work/rest/restart.rsdat"
 ```
 
@@ -811,10 +811,10 @@ The two copies of `clathrin_pioneer/ffl/parmsffl.inp` describe the same four-sit
 ```bash
 work=$(mktemp -d)
 input=sample_inputs/clathrin_pioneer/ffl/parmsffl.inp
-target/debug/nerdss-rs -f "$input" --check
-target/debug/nerdss-rs -f "$input" -s 123 --until 5 --out "$work/start"
-target/debug/nerdss-rs -f "$input" -r "$work/start/restart.rsdat" --until 10 --out "$work/rest"
-target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/full"
+target/debug/groove -f "$input" --check
+target/debug/groove -f "$input" -s 123 --until 5 --out "$work/start"
+target/debug/groove -f "$input" -r "$work/start/restart.rsdat" --until 10 --out "$work/rest"
+target/debug/groove -f "$input" -s 123 --until 10 --out "$work/full"
 cmp "$work/rest/restart.rsdat" "$work/full/restart.rsdat"
 ```
 
@@ -831,9 +831,9 @@ The inputs `sample_inputs/clathrin_pioneer/fel/parmsfel.inp` and `sample_inputs/
 ```bash
 work=$(mktemp -d)
 input=sample_inputs/clathrin_pioneer/fel/parmsfel.inp
-target/debug/nerdss-rs -f "$input" -s 123 --until 5 --out "$work/start"
-target/debug/nerdss-rs -f "$input" -r "$work/start/restart.rsdat" --until 10 --out "$work/rest"
-target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/full"
+target/debug/groove -f "$input" -s 123 --until 5 --out "$work/start"
+target/debug/groove -f "$input" -r "$work/start/restart.rsdat" --until 10 --out "$work/rest"
+target/debug/groove -f "$input" -s 123 --until 10 --out "$work/full"
 cmp "$work/rest/restart.rsdat" "$work/full/restart.rsdat"
 ```
 
@@ -853,8 +853,8 @@ When two freely moving components in a mixed network join close to a box wall, t
 
 ```sh
 input=sample_inputs/clathrin_pioneer/ap2cla/parms.inp
-target/debug/nerdss-rs -f "$input" --check
-target/debug/nerdss-rs -f "$input" -s 123 --serial-neighbors --until 10 --out "$work/adapter"
+target/debug/groove -f "$input" --check
+target/debug/groove -f "$input" -s 123 --serial-neighbors --until 10 --out "$work/adapter"
 ```
 
 For C++ checkpoint exchange see [conditional adapter restarts](#conditional-adapter-restarts).
@@ -930,9 +930,9 @@ The example files under `sample_inputs/pucadyil`, `sample_inputs/#pucadyil#` and
 
 ```sh
 input=sample_inputs/clathrin_invitro_invivo/invitro/parms.inp
-target/debug/nerdss-rs -f "$input" --check
+target/debug/groove -f "$input" --check
 work=$(mktemp -d)
-target/debug/nerdss-rs -f "$input" -s 123 --until 10 --out "$work/short"
+target/debug/groove -f "$input" -s 123 --until 10 --out "$work/short"
 ```
 
 For growth from one original body, see [multi-anchor serial exchange](#multi-anchor-serial-restarts). Native v15 stores the occupied sites in attachment order for each body, separately from free-site ranks. Each release uses the rate of that site. The original long runs, turnover in crowded assemblies and large-rate planar capture are experimental. See [the serial comparison notes](TESTING.md#multiple-carrier-sites-and-changing-populations) before using the model for quantitative work.
@@ -945,8 +945,8 @@ A new attachment can change the mobility of a surviving pair. For an adapter cap
 
 ```sh
 d=sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir
-target/debug/nerdss-rs -f "$d/parms_clath_ap_pip.inp" --check
-target/debug/nerdss-rs -f "$d/parms.inp" --check
+target/debug/groove -f "$d/parms_clath_ap_pip.inp" --check
+target/debug/groove -f "$d/parms.inp" --check
 qsub rust/pbs/explicit_scale.pbs
 ```
 
@@ -974,8 +974,8 @@ Both examples under `run_code_tests/PropagationOnSphereTest` support one offset 
 
 ```bash
 d=run_code_tests/PropagationOnSphereTest
-target/debug/nerdss-rs -f "$d/ParticleDiffusionOnFlatMembrane/parms.inp" --check
-target/debug/nerdss-rs -f "$d/SingleParticleBindingToImplicitLipid/parms.inp" --check
+target/debug/groove -f "$d/ParticleDiffusionOnFlatMembrane/parms.inp" --check
+target/debug/groove -f "$d/SingleParticleBindingToImplicitLipid/parms.inp" --check
 ```
 
 ## Spherical confinement
@@ -983,7 +983,7 @@ target/debug/nerdss-rs -f "$d/SingleParticleBindingToImplicitLipid/parms.inp" --
 Use positive `sphereR` in nm in place of the waterBox entry. The radius implies `isSphere = true` when the flag is omitted. The origin is the center. An implicit surface is optional. This example uses independent state changes, saves paired checkpoints and resumes natively.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 work=$(mktemp -d target/sphere.XXXXXX)
 cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work/"
 cp rust/tests/fixtures/free_sphere/states.inp "$work/short.inp"
@@ -1002,7 +1002,7 @@ Independent models use v2 or v12 native checkpoints. Serial import checks the sp
 The bulk assembly rules also accept a spherical container. All template sites count for confinement, including nonreactive sites. A group rotates about its mass center and reflects as one body. By default, a trial join that puts a member outside the sphere is rejected with the span counter. The original bond graph stays intact. With `--serial-neighbors` a soluble pair first tries a [shared translation](reports/9jl/README.md) before the span decision. This mode also reflects changing soluble populations at a [box wall](reports/9jm/README.md). In both modes the proposed sites are checked against other particles even if their centers are outside the separation limit. A contact distance or template span at least as large as the diameter fails validation. Smaller spans still require successful placement.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 work=$(mktemp -d target/assembly.XXXXXX)
 cp sample_inputs/VALIDATE_SUITE/clathrin/clat.mol "$work/"
 cp rust/tests/fixtures/sphere_assembly/seven{.inp,-bounce.txt} "$work/"
@@ -1017,7 +1017,7 @@ The example starts two seven-site bodies near the wall. A site reaches the wall 
 ## Spherical container with implicit surface
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/sphere/parms_sphere.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/sphere/parms_sphere.inp --check
 ```
 
 Set isSphere = true with positive sphereR in place of WaterBox. Declare the implicit surface first. For a soluble particle with one offset site, both association angles are π. The box and sphere use the same finite reservoir accounting and v8 layout. The input fingerprint distinguishes their geometries. The Cartesian bounding cube in visualization metadata does not define the reflecting boundary.
@@ -1027,14 +1027,14 @@ Coordinates and initial placements must fit the sphere including the site. Free 
 The two pre-add inputs under `sample_inputs/testAdd/sphere` use nonrotating rods with two opposed sites and an immobile rotational axis on the surface partner. The rod binds through its negative-z template site. Both polar angles are π/2 and omega is π. During capture the virtual partner rotates back to the local inward normal. The binding site is projected onto the wall. The resulting tilt is transported along a great circle and release shifts the whole rod along the site radius. Both ends participate in reflection. For this geometry Rust applies the serial quaternion operations to absolute coordinates and retains the temporary partner's position between steps. Across 64 seeded 1,000-step trajectories, occupancy, event totals, terminal random streams and all printed coordinates matched C++ during both repeated release and sustained binding. This checks six decimal places on the tested seeds. See the [long-run comparison](TESTING.md#long-spherical-trajectories-and-alignment) before using these trajectories.
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/testAdd/sphere/1/parms.inp --check
-target/debug/nerdss-rs -f sample_inputs/testAdd/sphere/parms.inp --check
+target/debug/groove -f sample_inputs/testAdd/sphere/1/parms.inp --check
+target/debug/groove -f sample_inputs/testAdd/sphere/parms.inp --check
 ```
 
 ## Membrane localization
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/EL/parms.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/EL/parms.inp --check
 ```
 
 For the explicit surface, list two soluble types followed by the planar type. Each soluble template has equal and opposite sites, isotropic translation and zero rotational diffusion. The positive legs bind each other. The negative legs bind upward-facing sites on the plane. Use equal contact radii, right angles, unconstrained phi, omega zero for the soluble pair and π for attachment. Intrinsic rates and paired macroscopic rates are supported.
@@ -1044,8 +1044,8 @@ A component with one or more planar members diffuses laterally. The number of an
 For the implicit form, declare the shared surface first, followed by two or more soluble types. Each rod must have one attachment and at least one soluble partner. Use each distinct pair once and put the surface last in each attachment. The rules may appear in any order. Each rod may list its downward-facing anchor first or last. The copy-number table follows the declared site and rule order, and the bond log uses the corresponding zero-based site indices. Only the rods appear in the trajectory. The first copy-number column after time gives free surface sites. Each attachment consumes one. An attached dimer can occupy two sites. The explicit graph stores the soluble bond. V10 additionally stores the occupancy flags and validates the contact pose and event counts on restore.
 
 ```bash
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL/parms.inp --check
-target/debug/nerdss-rs -f sample_inputs/VALIDATE_SUITE/mem_localization/LargeBox/IL/parms.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/mem_localization/SmallBox/FastDsol/IL/parms.inp --check
+target/debug/groove -f sample_inputs/VALIDATE_SUITE/mem_localization/LargeBox/IL/parms.inp --check
 ```
 
 The planar capture rate for an already anchored pair uses the finite-density escape relation and the integrated disk flux. The approximation and tested tolerances are in [TESTING.md](TESTING.md). Both original populations remained unbound during the first ten steps at seed 123. Denser probes exercise binding and repeated release. Simultaneous competition, long runs and general reaction networks still require validation.
@@ -1059,9 +1059,9 @@ work=$(mktemp -d)
 cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work"
 cp rust/tests/fixtures/rng/1-short.inp "$work/base.inp"
 cp rust/tests/fixtures/rng/schedule.inp "$work/schedule.inp"
-target/debug/nerdss-rs -f "$work/base.inp" -s 123 --out "$work/first"
-target/debug/nerdss-rs -f "$work/base.inp" -a "$work/schedule.inp" --check
-target/debug/nerdss-rs -f "$work/base.inp" -r "$work/first/restart.rsdat" -a "$work/schedule.inp" --out "$work/second"
+target/debug/groove -f "$work/base.inp" -s 123 --out "$work/first"
+target/debug/groove -f "$work/base.inp" -a "$work/schedule.inp" --check
+target/debug/groove -f "$work/base.inp" -r "$work/first/restart.rsdat" -a "$work/schedule.inp" --out "$work/second"
 cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng59.bin
 ```
 
@@ -1079,7 +1079,7 @@ Run this short example from the repository root after a debug build.
 work=$(mktemp -d)
 cp rust/tests/fixtures/pair/{A.mol,R.mol,contact.txt} "$work/"
 cp rust/tests/fixtures/rate_restart/pair-release.{inp,add} "$work/"
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 "$exe" -f "$work/pair-release.inp" -c "$work/contact.txt" -s 123 --until 1 --out "$work/before"
 "$exe" -f "$work/pair-release.inp" -r "$work/before/restart.rsdat" -a "$work/pair-release.add" --until 5 --out "$work/changed"
 "$exe" -f "$work/pair-release.inp" -r "$work/changed/restart.rsdat" -a "$work/pair-release.add" --out "$work/rest"
@@ -1463,7 +1463,7 @@ are supported. Existing products keep their relative order. A schedule
 can change nItr or the output intervals in the same file.
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 work=$(mktemp -d)
 cp sample_inputs/testAdd/box/*.mol "$work/"
 cp rust/tests/fixtures/add/occupied-before.inp "$work/base.inp"
@@ -1528,8 +1528,8 @@ work=$(mktemp -d)
 cp sample_inputs/testAdd/sphere/1/*.mol "$work/"
 cp rust/tests/fixtures/sphere_rod/small-capture.inp "$work/base.inp"
 cp rust/tests/fixtures/add/sphere-1.inp "$work/add.inp"
-target/debug/nerdss-rs -f "$work/base.inp" -c rust/tests/fixtures/sphere_rod/small-capture.txt -s 123 --out "$work/start"
-target/debug/nerdss-rs -f "$work/base.inp" -a "$work/add.inp" -r "$work/start/restart.rsdat" --out "$work/added"
+target/debug/groove -f "$work/base.inp" -c rust/tests/fixtures/sphere_rod/small-capture.txt -s 123 --out "$work/start"
+target/debug/groove -f "$work/base.inp" -a "$work/add.inp" -r "$work/start/restart.rsdat" --out "$work/added"
 ```
 
 The sphere uses its physical surface area for the shared site density. Rejection sampling checks the center and both ends of every new rod. In the experimental pair geometry, two parallel rods on the surface have their outer sites at opposite ends of a chord of length sigma. A shared rotation about the sphere center moves the pair. The short serial addition traces test occupancy and single-rod transport. They do not establish C++ parity for joined pairs, which have separate geometric and conservation tests. The default disk encounter kernel uses 3D site separation as a local approximation. The [serial comparison](#cluster-checks-for-rods-on-a-shared-implicit-surface) uses an arc.
@@ -1543,7 +1543,7 @@ work=$(mktemp -d target/events.XXXXXX)
 cp rust/tests/fixtures/pair/*.mol "$work/"
 cp rust/tests/fixtures/bonded/pair/start.txt "$work/"
 sed '/start parameters/a\    assocDissocWrite = true' rust/tests/fixtures/bonded/pair/short.inp > "$work/short.inp"
-target/debug/nerdss-rs -f "$work/short.inp" -s 123 -c "$work/start.txt" --out "$work/out"
+target/debug/groove -f "$work/short.inp" -s 123 -c "$work/start.txt" --out "$work/out"
 head -2 "$work/out/assoc_dissoc_time.dat"
 ```
 
@@ -1559,7 +1559,7 @@ Set `bondedComplexWrite = 3` under parameters to write snapshots every third ste
 work=$(mktemp -d)
 cp rust/tests/fixtures/pair/*.mol "$work/"
 cp rust/tests/fixtures/bonded/pair/{short.inp,start.txt} "$work/"
-target/debug/nerdss-rs -f "$work/short.inp" -c "$work/start.txt" -s 123 --out "$work/out"
+target/debug/groove -f "$work/short.inp" -c "$work/start.txt" -s 123 --out "$work/out"
 cat "$work/out/COMPLEXES/3.json"
 ```
 
@@ -1597,7 +1597,7 @@ An independent removal rule samples its count from a binomial distribution. It t
 A v12 checkpoint adds one row to v2 when the sampling order differs from the physical row order. The row is a permutation of all zero-based live slots. The reader checks the full permutation. Ordinary v1 and v2 snapshots load in storage order. These older formats cannot recover a different historical selection order. Exact continuation across sampler changes is not guaranteed. Use the same revision for comparisons. For combined population and state declarations see the [independent records](reports/9dh/README.md) and [rigid population paths](reports/9abd/README.md).
 
 ```bash
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 work=$(mktemp -d target/source.XXXXXX)
 cp sample_inputs/VALIDATE_SUITE/create_destroy/*.mol "$work/"
 cp rust/tests/fixtures/independent/reuse.inp "$work/"
@@ -1644,7 +1644,7 @@ the matched fixture files from the repository root.
 
 ```bash
 case_dir=rust/tests/fixtures/labeled_pair
-target/debug/nerdss-rs -f "$case_dir/short.inp" --import-cpp "$case_dir/bound.txt" \
+target/debug/groove -f "$case_dir/short.inp" --import-cpp "$case_dir/bound.txt" \
     --cpp-rng "$case_dir/bound.bin" --out labeled --export-cpp
 ```
 
@@ -1654,7 +1654,7 @@ From the repository root, resume a case with four live bonds at step 5. The two 
 cargo build --offline --locked -j1
 work=$(mktemp -d)
 d=rust/tests/fixtures/serial_pairs
-target/debug/nerdss-rs -f rust/tests/fixtures/network/partial.inp --import-cpp "$d/partial-5.txt" --cpp-rng "$d/partial-5.bin" --out "$work/out"
+target/debug/groove -f rust/tests/fixtures/network/partial.inp --import-cpp "$d/partial-5.txt" --cpp-rng "$d/partial-5.bin" --out "$work/out"
 ```
 
 Keep the matching GSL file with its text restart. The stream contains no step identifier. The C++ text contains null bytes in stateless labels and must be copied byte for byte. For subsequent Rust runs use the new restart.rsdat, which includes the complete stream and input fingerprint.
@@ -1665,7 +1665,7 @@ For a spherical container the radius must agree with the input. Points must lie 
 work=$(mktemp -d)
 cp rust/tests/fixtures/pair/*.mol rust/tests/fixtures/sphere_pair/many.inp "$work/"
 d=rust/tests/fixtures/serial_sphere_pairs
-target/debug/nerdss-rs -f "$work/many.inp" --serial-neighbors --import-cpp "$d/many-3.txt" --cpp-rng "$d/many-3.bin" --export-cpp --out "$work/out"
+target/debug/groove -f "$work/many.inp" --serial-neighbors --import-cpp "$d/many-3.txt" --cpp-rng "$d/many-3.bin" --export-cpp --out "$work/out"
 ```
 
 ### Planar and mixed pair checkpoints
@@ -1680,7 +1680,7 @@ for key in plane mixed; do
     mkdir "$work/$key"
     cp "sample_inputs/VALIDATE_SUITE/bimolecular_reversible/$dir/"*.mol "$work/$key/"
     d=rust/tests/fixtures/serial_plane_pairs
-    target/debug/nerdss-rs -f "rust/tests/fixtures/$key/cycle.inp" --template-dir "$work/$key" \
+    target/debug/groove -f "rust/tests/fixtures/$key/cycle.inp" --template-dir "$work/$key" \
         --import-cpp "$d/$key-1.txt" --cpp-rng "$d/$key-1.bin" --export-cpp --out "$work/$key/suffix"
 done
 ```
@@ -1703,8 +1703,8 @@ work=$(mktemp -d target/reuse.XXXXX)
 cp sample_inputs/VALIDATE_SUITE/create_destroy/*.mol "$work/"
 cp rust/tests/fixtures/independent/reuse.inp "$work/short.inp"
 d=rust/tests/fixtures/independent
-target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$d/reuse-restart3.txt" --cpp-rng "$d/reuse-rng3.bin" --out "$work/out"
-target/debug/nerdss-rs -f "$work/short.inp" -s 123 --out "$work/full"
+target/debug/groove -f "$work/short.inp" --import-cpp "$d/reuse-restart3.txt" --cpp-rng "$d/reuse-rng3.bin" --out "$work/out"
+target/debug/groove -f "$work/short.inp" -s 123 --out "$work/full"
 cmp "$work/out/rng_state" "$work/full/rng_state"
 cmp "$work/out/final_coords.xyz" "$work/full/final_coords.xyz"
 ```
@@ -1718,7 +1718,7 @@ work=$(mktemp -d)
 d=rust/tests/fixtures/rng
 cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work/"
 cp "$d/1-short.inp" "$work/short.inp"
-target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$d/1-restart17.txt" --cpp-rng "$d/1-rng17.bin" --out "$work/out"
+target/debug/groove -f "$work/short.inp" --import-cpp "$d/1-restart17.txt" --cpp-rng "$d/1-rng17.bin" --out "$work/out"
 cmp "$work/out/RESTARTS/rng_state34" "$d/1-rng34.bin"
 cmp "$work/out/rng_state" "$d/1-rng39.bin"
 ```
@@ -1752,7 +1752,7 @@ For example, resume the supplied iteration 1 serial file through step 10.
 ```bash
 d=rust/tests/fixtures/rigid
 work=$(mktemp -d)
-target/debug/nerdss-rs -f "$d/short.inp" --import-cpp "$d/serial/frame.txt" --cpp-rng "$d/serial/frame.bin" --export-cpp --out "$work/continued"
+target/debug/groove -f "$d/short.inp" --import-cpp "$d/serial/frame.txt" --cpp-rng "$d/serial/frame.bin" --export-cpp --out "$work/continued"
 ```
 
 For a labeled example, use `-f "$d/labeled/model.inp"` with the matching
@@ -1788,9 +1788,9 @@ work=$(mktemp -d)
 d=rust/tests/fixtures/serial_assembly
 model=rust/tests/fixtures/sites/hexamer-cycle.inp
 templates=sample_inputs/VALIDATE_SUITE/hexamer
-target/debug/nerdss-rs -f "$model" --template-dir "$templates" \
+target/debug/groove -f "$model" --template-dir "$templates" \
     --import-cpp "$d/hexamer-1.txt" --cpp-rng "$d/hexamer-1.bin" --until 2 --export-cpp --out "$work/capture"
-target/debug/nerdss-rs -f "$model" --template-dir "$templates" \
+target/debug/groove -f "$model" --template-dir "$templates" \
     --import-cpp "$work/capture/restart.dat" --cpp-rng "$work/capture/rng_state" --out "$work/release"
 ```
 
@@ -1799,7 +1799,7 @@ checks the mobility, pose, reciprocal links, counts and contact records.
 For example, resume an open chain at step 4 and close a ring on step 5.
 
 ```bash
-target/debug/nerdss-rs -f rust/tests/fixtures/bound_volume/third-false.inp \
+target/debug/groove -f rust/tests/fixtures/bound_volume/third-false.inp \
     --template-dir sample_inputs/VALIDATE_SUITE/homoTrimer \
     --import-cpp "$d/false-22-4.txt" --cpp-rng "$d/false-22-4.bin" \
     --export-cpp --out "$work/chain"
@@ -1825,7 +1825,7 @@ which bond gets the next random draw.
 ```bash
 work=$(mktemp -d)
 d=rust/tests/fixtures/serial_assembly
-target/debug/nerdss-rs -f rust/tests/fixtures/trimers/intrinsic-cycle.inp \
+target/debug/groove -f rust/tests/fixtures/trimers/intrinsic-cycle.inp \
     --template-dir sample_inputs/VALIDATE_SUITE/hetTrimer --serial-neighbors \
     --import-cpp "$d/cb-1.txt" --cpp-rng "$d/cb-1.bin" \
     --until 2 --export-cpp --out "$work/release"
@@ -1858,7 +1858,7 @@ weight and survival probability.
 ```bash
 work=$(mktemp -d)
 d=rust/tests/fixtures/serial_assembly
-target/debug/nerdss-rs -f rust/tests/fixtures/trimers/conditional-join.inp \
+target/debug/groove -f rust/tests/fixtures/trimers/conditional-join.inp \
     --template-dir sample_inputs/VALIDATE_SUITE/trimer --serial-neighbors \
     --import-cpp "$d/conditional-1.txt" --cpp-rng "$d/conditional-1.bin" \
     --until 2 --export-cpp --out "$work/next"
@@ -1875,7 +1875,7 @@ that just bound. This check expires after the step.
 ```bash
 work=$(mktemp -d)
 d=rust/tests/fixtures/serial_assembly
-target/debug/nerdss-rs -f rust/tests/fixtures/trimers/shared-cycle.inp \
+target/debug/groove -f rust/tests/fixtures/trimers/shared-cycle.inp \
     --template-dir sample_inputs/VALIDATE_SUITE/hetTrimer --serial-neighbors \
     --import-cpp "$d/shared-both-1.txt" --cpp-rng "$d/shared-both-1.bin" \
     --until 2 --export-cpp --out "$work/next"
@@ -1904,9 +1904,9 @@ d=rust/tests/fixtures/serial_implicit
 work=$(mktemp -d)
 input=rust/tests/fixtures/implicit/cycle.inp
 templates=sample_inputs/VALIDATE_SUITE/implicit_lipid
-target/debug/nerdss-rs -f "$input" --template-dir "$templates" \
+target/debug/groove -f "$input" --template-dir "$templates" \
     --import-cpp "$d/box-1.txt" --cpp-rng "$d/box-1.bin" --export-cpp --until 5 --out "$work/first"
-target/debug/nerdss-rs -f "$input" --template-dir "$templates" \
+target/debug/groove -f "$input" --template-dir "$templates" \
     --import-cpp "$work/first/restart.dat" --cpp-rng "$work/first/rng_state" --out "$work/last"
 ```
 
@@ -1952,7 +1952,7 @@ d=rust/tests/fixtures/serial_implicit
 model=rust/tests/fixtures/surface_pair/cycle.inp
 templates=sample_inputs/clathrin_pioneer/ffl
 work=$(mktemp -d)/resume
-target/debug/nerdss-rs -f "$model" --template-dir "$templates" --serial-neighbors \
+target/debug/groove -f "$model" --template-dir "$templates" --serial-neighbors \
     --import-cpp "$d/cycle-1.txt" --cpp-rng "$d/cycle-1.bin" \
     --until 2 --export-cpp --out "$work"
 cmp "$d/cycle-2.bin" "$work/rng_state"
@@ -1991,7 +1991,7 @@ d=rust/tests/fixtures/serial_network
 model=rust/tests/fixtures/surface_network/carry.inp
 templates=sample_inputs/clathrin_pioneer/fel
 work=$(mktemp -d)/resume
-target/debug/nerdss-rs -f "$model" --template-dir "$templates" --serial-neighbors \
+target/debug/groove -f "$model" --template-dir "$templates" --serial-neighbors \
     --import-cpp "$d/carry-5.txt" --cpp-rng "$d/carry-5.bin" \
     --until 6 --export-cpp --out "$work"
 cmp "$d/carry-6.bin" "$work/rng_state"
@@ -2027,7 +2027,7 @@ Run from the repository root after `cargo build --locked --offline -j1`.
 ```bash
 d=rust/tests/fixtures/serial_network
 work=$(mktemp -d)/resume
-target/debug/nerdss-rs -f rust/reports/09c49ae179c4/arm1held_2.inp \
+target/debug/groove -f rust/reports/09c49ae179c4/arm1held_2.inp \
     --template-dir sample_inputs/clathrin_pioneer/ap2cla --serial-neighbors \
     --import-cpp "$d/arm1held_2-1.txt" --cpp-rng "$d/arm1held_2-1.bin" \
     --until 2 --export-cpp --out "$work"
@@ -2073,7 +2073,7 @@ templates=sample_inputs/clathrin_pioneer/test
 cp "$templates"/{p,f,e,ap2}.mol "$work/"
 sed 's/transitionMatrixSize = 500/transitionMatrixSize = 4/' "$templates/clat.mol" >"$work/clat.mol"
 d=rust/tests/fixtures/serial_cross
-target/debug/nerdss-rs -f rust/reports/ccdd768ba5fc/join12.inp \
+target/debug/groove -f rust/reports/ccdd768ba5fc/join12.inp \
     --template-dir "$work" --serial-neighbors \
     --import-cpp "$d/join12-1.txt" --cpp-rng "$d/join12-1.bin" \
     --until 2 --export-cpp --out "$work/resume"
@@ -2110,7 +2110,7 @@ templates=sample_inputs/secretion_catalyzed_assembly/membrane/kd1
 cp "$templates/l.mol" "$work/"
 sed 's/transitionMatrixSize = 500/transitionMatrixSize = 4/' "$templates/s.mol" >"$work/s.mol"
 d=rust/tests/fixtures/serial_slab
-target/debug/nerdss-rs -f rust/tests/fixtures/slab/surface3.inp \
+target/debug/groove -f rust/tests/fixtures/slab/surface3.inp \
     --template-dir "$work" --serial-neighbors \
     --import-cpp "$d/surface3-1.txt" --cpp-rng "$d/surface3-1.bin" \
     --until 2 --export-cpp --out "$work/resume"
@@ -2139,10 +2139,10 @@ To reproduce one attachment from a paired C++ checkpoint, build the
 debug CLI and run from the repository root.
 
 ```bash
-cargo build --locked --offline -j1 --bin nerdss-rs
+cargo build --locked --offline -j1 --bin groove
 work=$(mktemp -d)
 d=rust/tests/fixtures/serial_anchor
-target/debug/nerdss-rs -f rust/reports/14afba39b3c8/legacy_held1.inp \
+target/debug/groove -f rust/reports/14afba39b3c8/legacy_held1.inp \
     --template-dir 'sample_inputs/#pucadyil#' --serial-neighbors \
     --import-cpp "$d/legacy_held1-1.txt" --cpp-rng "$d/legacy_held1-1.bin" \
     --until 2 --export-cpp --out "$work/resume"
@@ -2160,7 +2160,7 @@ continue through two births from three bodies, use the supplied pair.
 ```bash
 work=$(mktemp -d)
 d=rust/tests/fixtures/serial_cluster
-target/debug/nerdss-rs -f rust/reports/e5cf4c2768ad/cluster_growth.inp \
+target/debug/groove -f rust/reports/e5cf4c2768ad/cluster_growth.inp \
     --template-dir sample_inputs/clathrin_invitro_invivo/invitro --serial-neighbors \
     --import-cpp "$d/cluster_growth-2.txt" --cpp-rng "$d/cluster_growth-2.bin" \
     --until 3 --export-cpp --out "$work/resume"
@@ -2210,10 +2210,10 @@ update. Both the printed coordinates and all 5,000 RNG bytes should
 match the original run.
 
 ```bash
-cargo build --locked --offline -j1 --bin nerdss-rs
+cargo build --locked --offline -j1 --bin groove
 work=$(mktemp -d)
 d=rust/tests/fixtures/serial_explicit
-target/debug/nerdss-rs -f rust/reports/6120304655de/small_chain_held.inp \
+target/debug/groove -f rust/reports/6120304655de/small_chain_held.inp \
     --template-dir sample_inputs/clathrin_coat/flat_clat-ap2-pip2.dir \
     --serial-neighbors --import-cpp "$d/small_chain_held.txt" \
     --cpp-rng "$d/small_chain_held-1.bin" --export-cpp --until 2 --out "$work/resume"
@@ -2298,8 +2298,8 @@ From the repository root, export the reversible pair example and continue from i
 ```bash
 work=$(mktemp -d)
 d=rust/tests/fixtures/network
-target/debug/nerdss-rs -f "$d/partial.inp" -s 123 -c "$d/partial.txt" --export-cpp --out "$work/out"
-target/debug/nerdss-rs -f "$d/partial.inp" --import-cpp "$work/out/RESTARTS/restart5.dat" --cpp-rng "$work/out/RESTARTS/rng_state5" --out "$work/back"
+target/debug/groove -f "$d/partial.inp" -s 123 -c "$d/partial.txt" --export-cpp --out "$work/out"
+target/debug/groove -f "$d/partial.inp" --import-cpp "$work/out/RESTARTS/restart5.dat" --cpp-rng "$work/out/RESTARTS/rng_state5" --out "$work/back"
 cmp "$work/out/restart.rsdat" "$work/back/restart.rsdat"
 ```
 
@@ -2309,8 +2309,8 @@ The final output directory gets `restart.dat` and its matching `rng_state` even 
 work=$(mktemp -d target/roundtrip.XXXXXX)
 cp sample_inputs/VALIDATE_SUITE/unimolecular_reverse/A.mol "$work"
 cp rust/tests/fixtures/rng/1-short.inp "$work/short.inp"
-target/debug/nerdss-rs -f "$work/short.inp" -s 123 --until 17 --out "$work/first" --export-cpp
-target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$work/first/restart.dat" --cpp-rng "$work/first/rng_state" --out "$work/second"
+target/debug/groove -f "$work/short.inp" -s 123 --until 17 --out "$work/first" --export-cpp
+target/debug/groove -f "$work/short.inp" --import-cpp "$work/first/restart.dat" --cpp-rng "$work/first/rng_state" --out "$work/second"
 cmp "$work/second/rng_state" rust/tests/fixtures/rng/1-rng39.bin
 ```
 
@@ -2332,9 +2332,9 @@ The serial driver beginning at `a4b71da` restores the box placement bounds after
 work=$(mktemp -d target/population.XXXXXX)
 cp sample_inputs/VALIDATE_SUITE/create_destroy/*.mol "$work/"
 cp rust/tests/fixtures/independent/reuse.inp "$work/short.inp"
-target/debug/nerdss-rs -f "$work/short.inp" -s 123 --export-cpp --out "$work/full"
+target/debug/groove -f "$work/short.inp" -s 123 --export-cpp --out "$work/full"
 d="$work/full/RESTARTS"
-target/debug/nerdss-rs -f "$work/short.inp" --import-cpp "$d/restart3.dat" --cpp-rng "$d/rng_state3" --export-cpp --out "$work/out"
+target/debug/groove -f "$work/short.inp" --import-cpp "$d/restart3.dat" --cpp-rng "$d/rng_state3" --export-cpp --out "$work/out"
 cmp "$work/full/final_coords.xyz" "$work/out/final_coords.xyz"
 cmp "$work/full/rng_state" "$work/out/rng_state"
 ```
@@ -2524,14 +2524,14 @@ Pre-fix binaries crash even on their own compartment text
   See the [exchange matrix](reports/7a44d4797da7/README.md) and [100-step plane audit](reports/a8ac1ce55014/README.md). A restart from step 10 diverges from stock C++ at step 15.
 
 ```bash
-cargo build --locked --offline -j1 --bin nerdss-rs
+cargo build --locked --offline -j1 --bin groove
 work=$(mktemp -d)
 d=rust/tests/fixtures/serial_compartment
 sed -e 's/nItr = .*/nItr = 11/' -e 's/timeWrite = .*/timeWrite = 1/' \
     -e 's/trajWrite = .*/trajWrite = 1/' -e 's/restartWrite = .*/restartWrite = 10/' \
     -e 's/checkPoint = .*/checkPoint = 1/' -e 's/clatComp : 100/clatComp : 1/' \
     sample_inputs/compartment/clath_compartment.inp > "$work/model.inp"
-target/debug/nerdss-rs -f "$work/model.inp" --template-dir sample_inputs/compartment \
+target/debug/groove -f "$work/model.inp" --template-dir sample_inputs/compartment \
     --serial-neighbors --import-cpp "$d/inside.txt" --cpp-rng "$d/inside-1.bin" \
     --until 2 --export-cpp --out "$work/resume"
 cmp "$d/inside-2.bin" "$work/resume/rng_state"
@@ -2544,9 +2544,9 @@ The default lookup requires a sibling named `NAME.mol`. Use `--template NAME=FIL
 
 ```bash
 p=sample_inputs/RefinedGagSphere/R50
-target/debug/nerdss-rs -f "$p/parm_R50.inp" --template "A=$p/A_R50.mol" --check
+target/debug/groove -f "$p/parm_R50.inp" --template "A=$p/A_R50.mol" --check
 p=sample_inputs/clathrin_pioneer
-target/debug/nerdss-rs -f "$p/parms.inp" --check
+target/debug/groove -f "$p/parms.inp" --check
 ```
 
 The second example uses the [restored local template](../sample_inputs/clathrin_pioneer/pip2.mol). It matches the parent directory's documented `p.mol` with the molecule name `pip2`. In a checkout predating the repair, supply `--template "pip2=$p/macro/pip2.mol"` only when `$p/pip2.mol` is missing. The separate parent `parmsMacroRate.inp` fails at line 184 with either lookup. [The independent conversion](reports/9aaw/README.md) explains [#529](https://github.com/LifeWorks/GROOVE/issues/529) and [#530](https://github.com/LifeWorks/GROOVE/issues/530). Its converted release rates differ by more than 1% for one product. The serial executable checks this only when that product is present. Use the same template contents on restart. A schedule-only add file can be combined with the mapping.
@@ -2557,7 +2557,7 @@ Use `--template-dir DIR` or `Model::load_with_template_dir(input, directory)` to
 
 ```bash
 p=sample_inputs/clathrin_pioneer
-target/debug/nerdss-rs -f "$p/parmscross.inp" --template-dir "$p/test" --check
+target/debug/groove -f "$p/parmscross.inp" --template-dir "$p/test" --check
 ```
 
 This selects the complete test variant intentionally. Its input is byte-identical to the parent input. The test directory changes both the sites on one type and transition recording on another. Choosing this set makes the command equivalent to loading `test/parmscross.inp` with its siblings. The actual template contents enter the restart fingerprint, so a relocated copy works and a changed file invalidates the checkpoint.
@@ -2745,7 +2745,7 @@ The two source declarations and both inactive contacts are required. Additional 
 
 ### Rotating bodies with a spherical carrier
 
-`sample_inputs/gagsphere/parms.inp` combines a finite spherical surface with one isotropic, five-site rigid type. This path accepts the explicit historical `implicitLipid = true` boundary flag together with a spherical container, a radial carrier template, one radial capture rule and a set of separate soluble contacts. The sample declares three. Unused sites can remain free without placeholder reactions. It uses v21 native checkpoints. Run a validation check without allocating any particles using `target/debug/nerdss-rs --check -f sample_inputs/gagsphere/parms.inp`.
+`sample_inputs/gagsphere/parms.inp` combines a finite spherical surface with one isotropic, five-site rigid type. This path accepts the explicit historical `implicitLipid = true` boundary flag together with a spherical container, a radial carrier template, one radial capture rule and a set of separate soluble contacts. The sample declares three. Unused sites can remain free without placeholder reactions. It uses v21 native checkpoints. Run a validation check without allocating any particles using `target/debug/groove --check -f sample_inputs/gagsphere/parms.inp`.
 
 Free components translate and rotate around their mass center before wall reflection. Capture aligns the contacting site with a temporary surface partner and carries its neighbors through the same rigid transform. An attached component moves along the sphere. On release of the last anchor the whole component follows the displaced site. A proposed join that violates the wall or an existing anchor is rejected. Spherical transport of an attached pair has native invariant tests. Serial comparison covers free dimers and isolated capture and release. The full million-step input remains unverified.
 
@@ -2758,7 +2758,7 @@ For fixed populations of independent planar points, the serial C++ import and ex
 ```bash
 work=$(mktemp -d target/planar.XXXXXX)
 fixture=rust/tests/fixtures/flat_many
-exe=target/debug/nerdss-rs
+exe=target/debug/groove
 "$exe" -f "$fixture/states.inp" -s 123 --export-cpp --out "$work/direct"
 "$exe" -f "$fixture/states.inp" --import-cpp "$fixture/states-5.txt" --cpp-rng "$fixture/states-5.bin" --out "$work/rest"
 cmp "$work/direct/restart.rsdat" "$work/rest/restart.rsdat"

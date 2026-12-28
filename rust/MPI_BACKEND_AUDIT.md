@@ -1,5 +1,7 @@
 # MPI adapter audit for GROOVE 0.4.0
 
+The [current command table](MPI_COMPATIBILITY.md#command-names) maps the measured executables to the `groove` commands. New MPI launches default to rsmpi with Open MPI 5 on a clean Kodiak installation. The [maintainer decision](MPI_BACKEND_DECISION.md) keeps both adapters. The original audit and its source counts refer to the measured revisions.
+
 The [0.3.1 tag](https://github.com/LifeWorks/GROOVE/tree/v0.3.1) and [measured solver](https://github.com/LifeWorks/GROOVE/tree/8b817a1d23339aba301298cb9468bb51ce942ab7) have the same production split. [Issue #98](https://github.com/LifeWorks/GROOVE/issues/98) introduced the optional adapter. Its [159-launch record](reports/9aci/README.md) and the [0.3.1 comparison](reports/9agn/README.md) remain evidence. We did not rerun either historical timing matrix. See the [capability matrix](MPI_BACKEND_FEATURE_MATRIX.md), [dependency evaluation](RSMPI_EVALUATION_REPORT.md) and [migration gates](MPI_BACKEND_MIGRATION_PLAN.md).
 
 ## From launch to MPI

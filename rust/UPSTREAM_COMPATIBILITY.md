@@ -38,8 +38,8 @@ deterministic workers from independently advancing ranks.
 Rust CLI. Examples assume the model declares the named types.
 
 ```bash
-nerdss-rs -f case.inp -c centers.xyz -M library -s 123
-nerdss-rs --parmfile case.inp --coordinate centers.csv --mol-dir flat -s 123
+groove -f case.inp -c centers.xyz -M library -s 123
+groove --parmfile case.inp --coordinate centers.csv --mol-dir flat -s 123
 ```
 
 * Use one centered position per molecule in nm. Assignment follows file
@@ -128,10 +128,10 @@ export with either numerical policy. Ordinary runs still write
 `--export-cpp` keeps the original positional writer.
 
 ```bash
-nerdss-rs --nerdss-1.4 -f parms.inp -s 17 --until 4 --export-cpp --out first
-nerdss-rs -r first/restart.json --out from-json
-nerdss-rs --nerdss-1.4 -f parms.inp --import-cpp first/restart.json --cpp-rng first/rng_state --out paired
-nerdss-rs --nerdss-1.4 -f parms.inp -r first/restart.rsdat --out resumed
+groove --nerdss-1.4 -f parms.inp -s 17 --until 4 --export-cpp --out first
+groove -r first/restart.json --out from-json
+groove --nerdss-1.4 -f parms.inp --import-cpp first/restart.json --cpp-rng first/rng_state --out paired
+groove --nerdss-1.4 -f parms.inp -r first/restart.rsdat --out resumed
 ```
 
 The input must allow the selected endpoint. Numbered files are under

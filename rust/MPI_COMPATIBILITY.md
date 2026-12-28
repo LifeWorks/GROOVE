@@ -2,18 +2,30 @@
 
 ## 0.4.0 candidate
 
-The supported combinations in the table below continue to use the same installer names and CLI options. The [current adapter matrix](MPI_BACKEND_FEATURE_MATRIX.md) and [cross-adapter continuations](reports/9agw/README.md) cover different MPI implementations, rank counts and solver modes. See [fresh installs](RSMPI_INSTALLATION.md) and the [backend decision](MPI_BACKEND_DECISION.md). The [tuning guide](MPI_TUNING_GUIDE.md) includes a two-host UCX example and measured CPU layouts. Keep native Open MPI as the default adapter. Portable and direct MPI binaries each require their own matching runtime.
+Use `groove-mpi` or `groove-hybrid` with rsmpi. The default in a fresh Kodiak environment is Open MPI 5.0.8. The solver options and checkpoint formats have not changed. The [current adapter matrix](MPI_BACKEND_FEATURE_MATRIX.md) and [cross-adapter continuations](reports/9agw/README.md) cover different MPI implementations, rank counts and solver modes. See [fresh installs](RSMPI_INSTALLATION.md) and the [backend decision](MPI_BACKEND_DECISION.md). The [tuning guide](MPI_TUNING_GUIDE.md) includes a two-host UCX example and measured CPU layouts. The direct Open MPI programs are fallbacks. Portable and direct MPI binaries each require their own matching runtime.
 
 Kodiak supplies three different UCX installations in this study. The [measured paths](reports/9agv/377230.transports.tsv) for Open MPI 4 and 5 use 1.20.0 and 1.21.0 respectively. Both selected `rc_mlx5/mlx5_0:1`. Forcing the separate 1.18.0 module with the 5.0.8 build produced the [incompatibility recorded in 377190](reports/9agr/README.md). Prefer the qualified library of the selected MPI installation. Use OB1 and TCP if a matching UCX installation or working fast port is unavailable. A shared library or an active port alone does not establish the route.
 
-## Released 0.3.1 baseline
+## Command names
 
-[Version 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) builds on [v0.3.0](releases/v0.3.0.md). Only MPI discovery, launch, measurement and packaging are in scope. The original [deterministic and distributed contracts](mpi/README.md) and [P11 references](reports/9aca/README.md) stay in force. **Use Open MPI 4.1.8 by default on Kodiak.** Both 4.1.8 and 5.0.8 passed the [functional comparison](reports/9agn/README.md). The [matched benchmarks](MPI_BENCHMARK_REPORT.md) favor 4.1.8. When a valid module is already active the selector respects it. The choice affects the optional MPI binaries only. Serial and Rayon remain independent of MPI.
+| Use | Current command | Compatibility command | Cargo source |
+|---|---|---|---|
+| Serial | `groove` | `nerdss-rs` | `rust` |
+| Local workers | `groove-rayon` | `nerdss-rs-rayon` | `rust/rayon` with `rayon` |
+| MPI default | `groove-mpi` | `nerdss-rs-rsmpi` | `rust/rsmpi` |
+| Hybrid default | `groove-hybrid` | `nerdss-rs-rsmpi-hybrid` | `rust/rsmpi` with `hybrid` |
+| Direct Open MPI | `groove-mpi-native` | `nerdss-rs-mpi` | `rust/mpi` |
+| Direct hybrid | `groove-hybrid-native` | `nerdss-rs-hybrid` | `rust/hybrid` |
+| Analysis | `nerdss-data` | Unchanged | `rust` |
+
+Historical names keep their original adapter. To adopt rsmpi, change the executable path in a previous direct job to `groove-mpi` or `groove-hybrid`. Direct and portable programs can coexist. The package identifier for the core changed to `groove`, so change `cargo -p nerdss-rs` selections to `-p groove`. Existing `nerdss_rs` library imports and `NERDSS_*` environment settings still work.
+
+[Version 0.3.1](releases/v0.3.1.md) shipped the historical commands and used a direct Open MPI 4 baseline. The [matched benchmarks](MPI_BENCHMARK_REPORT.md) document where 4 still has a startup advantage. The [maintainer decision](MPI_BACKEND_DECISION.md) for 0.4.0 favors a common interface across installations. Rebuild or select a matching package for each MPI implementation. Do not mix libraries across ranks. Serial and Rayon remain independent of MPI.
 
 | Path | Open MPI 4.1.8 | Open MPI 5.0.8 | MPICH 4.1.1 |
 |---|---|---|---|
-| Direct `nerdss-rs-mpi` and `nerdss-rs-hybrid` | Verified | Verified | Use rsmpi |
-| Optional `nerdss-rs-rsmpi` and `nerdss-rs-rsmpi-hybrid` | Verified | Verified | Verified with OFI TCP |
+| Direct `groove-mpi-native` and `groove-hybrid-native` | Verified | Verified | Use rsmpi |
+| Default `groove-mpi` and `groove-hybrid` | Verified | Verified | Verified with OFI TCP |
 | Native and distributed restart, switching from four ranks to two with two workers each | Verified | Verified | Verified through rsmpi |
 | Native scheduler launch on n048 and n049 | Verified | Verified | Hydra uses assigned hosts |
 | Native launch on n100 and n097 | Startup timeout | Startup timeout | Outside this diagnostic |
@@ -43,25 +55,28 @@ The [module and runtime log](reports/9agl/377088.log.txt) records the actual pat
 
 ## Selection and installation
 
-1. Use the serial package without MPI. For a direct Linux x86-64 MPI binary, choose the `-ompi4` or `-ompi5` archive that matches your runtime. Verify its external checksum, extract into a new directory, then run `sha256sum --check --strict --quiet SHA256SUMS` inside it. In the active module environment use `bash check-mpi.sh`. This preflight uses the installation's wrapper and launchers as well as the resolved library. The runner itself needs a matching runtime on **every** node.
-2. For source builds use [the shared Bash selector](mpi/openmpi.sh) in the job or a subshell. `GROOVE_OPENMPI=auto` (the default) examines `MPICC` or `mpicc` on PATH. Without a wrapper it tries the Kodiak 4.1.8 tree. `GROOVE_OPENMPI=4` or `5` selects that Kodiak installation if present, otherwise the matching active installation. `GROOVE_MPI_PREFIX=/absolute/path` chooses an explicit installation. Start a clean job or subshell for each choice. Never stack incompatible modules. The helper changes only the calling process environment.
-3. The selector expects the same bin directory and release for the C wrapper, `mpiexec` and `mpirun`, including the OpenRTE banner used by 4.1.8. The [common Cargo build script](mpi/build.rs) also validates the C wrapper, requested major, MPI library and link directories for the direct and hybrid workspaces. Run `groove_mpi_link PATH_TO_RUNNER` in Bash after a build. A shared `libmpi.so.40` name alone cannot establish the version.
+1. Use the serial package without MPI. For Linux x86-64 MPI binaries, choose the `-ompi4` or `-ompi5` archive that matches your runtime. Verify its external checksum, extract into a new directory, then run `sha256sum --check --strict --quiet SHA256SUMS` inside it. In the active module environment use `bash check-mpi.sh`. This preflight uses the installation's wrapper and launchers as well as the resolved library. The runner itself needs a matching runtime on **every** node.
+2. For source builds use [the shared Bash selector](mpi/openmpi.sh) in the job or a subshell. `GROOVE_OPENMPI=auto` (the default) examines `MPICC` or `mpicc` on PATH. Without a wrapper it selects the Kodiak 5.0.8 tree. `GROOVE_OPENMPI=4` or `5` selects that Kodiak installation if present, otherwise the matching active installation. `GROOVE_MPI_PREFIX=/absolute/path` chooses an explicit installation. Start a clean job or subshell for each choice. Never stack incompatible modules. The helper changes only the calling process environment.
+3. The selector expects the same bin directory and release for the C wrapper, `mpiexec` and `mpirun`, including the OpenRTE banner used by 4.1.8. The [direct Cargo build script](mpi/build.rs) also validates the C wrapper, requested major, MPI library and link directories for the direct and hybrid workspaces. Run `groove_mpi_link PATH_TO_RUNNER` in Bash after a build. A shared `libmpi.so.40` name alone cannot establish the version.
 4. For Rayon and hybrid builds prepare locked dependencies or use the offline archive's `REBUILD.md`. For MPICH follow the [rsmpi instructions](RSMPI_INSTALLATION.md) in the 0.4.0 offline tree or full checkout. The 0.3.1 offline bundle lacks the rsmpi dependencies. The existing rsmpi adapter generates installation-specific bindings and needs libclang at build time.
+
+5. The [Open MPI installer](mpi/install.sh) accepts a new prefix. Run `bash rust/mpi/install.sh /path/to/new/prefix` from the checkout or the offline source. Its default `GROOVE_MPI_BACKEND=rsmpi` builds both portable commands. Set `GROOVE_MPI_BACKEND=native` for the direct pair or `both` for all four. Copy the whole `bin/` directory to relocate the programs and their relative links. This setting controls installation only. The executable name selects the adapter at runtime. The MPICH procedure is [separate](RSMPI_INSTALLATION.md).
 
 ## Bash on an allocated single host
 
-Run in a fresh four-CPU PBS allocation from the checkout. The example builds the direct executable and continues with fewer ranks. A clean Bash environment with `module load openmpi/5.0.8` and `GROOVE_OPENMPI=auto` also selects 5.0.8. Select `openmpi4/gcc/4.1.8` for the default.
+Run in a fresh four-CPU PBS allocation from the checkout. The example builds the default rsmpi executable from a prepared Cargo cache or vendored source and continues with fewer ranks. A clean Bash environment with `module load openmpi/5.0.8` and `GROOVE_OPENMPI=auto` also selects 5.0.8. Explicitly load `openmpi4/gcc/4.1.8` for the older runtime.
 
 ```bash
 (
   set -euo pipefail
-  export PATH="$HOME/.cargo/bin:$PATH" GROOVE_OPENMPI=5
+  export PATH="$HOME/.cargo/bin:$PATH"
   source rust/mpi/openmpi.sh
   run="$PWD/target/pbs/${PBS_JOBID:?}"
   mkdir -p "$run"
   export CARGO_TARGET_DIR="$run/ompi-$GROOVE_OMPI_VERSION"
-  cargo build -j4 --locked --offline --release --manifest-path rust/mpi/Cargo.toml
-  exe="$CARGO_TARGET_DIR/release/nerdss-rs-mpi"
+  cargo build -j4 --locked --offline --release --manifest-path rust/rsmpi/Cargo.toml --bin groove-mpi
+  exe="$CARGO_TARGET_DIR/release/groove-mpi"
+  echo "rsmpi $GROOVE_OMPI_VERSION groove-mpi" >"$run/selection.txt"
   groove_mpi_link "$exe"
   model=rust/tests/fixtures/rigid/box.inp
   launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
@@ -79,7 +94,7 @@ begin
     set -l queue capybara
     set -l revision (git rev-parse HEAD)
     mkdir -p target/pbs-logs
-    qsub -o target/pbs-logs/ -q $queue -v "REVISION=$revision,GROOVE_OPENMPI=5" rust/pbs/hybrid.pbs
+    qsub -o target/pbs-logs/ -q $queue -v "REVISION=$revision" rust/pbs/mpi_examples.pbs
 end
 ```
 
@@ -95,13 +110,13 @@ begin
     set -l run "$PWD/target/pbs/$PBS_JOBID"
     mkdir -p "$run"
     bash check-mpi.sh
-    and mpiexec -n 2 bin/nerdss-rs-mpi -f example/short.inp -c example/contact.txt -s 123 --local-contacts --out "$run/fish"
+    and mpiexec -n 2 bin/groove-mpi -f example/short.inp -c example/contact.txt -s 123 --local-contacts --out "$run/fish"
 end
 ```
 
 ## PBS with two hosts
 
-For a literal two-host Bash job save the following script outside the checkout. Submit it from the checkout after creating `target/pbs-logs` with `qsub -o target/pbs-logs/ -q "$Q" -v GROOVE_OPENMPI=4 /path/to/job.pbs`. Use 5 for the alternative. The sample uses the cluster's shared working directory. Use a new output directory per job. The [comparison driver](pbs/mpi_matrix.pbs) includes an example of selecting the interface routed to the PBS peer.
+For a literal two-host Bash job save the following script outside the checkout. Submit it from the checkout after creating `target/pbs-logs` with `qsub -o target/pbs-logs/ -q "$Q" /path/to/job.pbs`. Add `-v GROOVE_OPENMPI=4` before the path for the other supported installation. The sample uses the cluster's shared working directory. Use a new output directory per job. The [comparison driver](pbs/mpi_matrix.pbs) includes an example of selecting the interface routed to the PBS peer.
 
 ```bash
 #!/bin/bash
@@ -125,8 +140,9 @@ iface=$(ip -o route get "$address" | awk '{for(i=1;i<NF;i++) if($i=="dev"){print
 export OMPI_MCA_btl_tcp_if_include="${iface:?}"
 source rust/mpi/openmpi.sh
 export CARGO_TARGET_DIR="$run/build" RAYON_NUM_THREADS=2
-cargo build -j2 --locked --offline --release --manifest-path rust/hybrid/Cargo.toml
-exe="$CARGO_TARGET_DIR/release/nerdss-rs-hybrid"
+cargo build -j2 --locked --offline --release --manifest-path rust/rsmpi/Cargo.toml --features hybrid --bin groove-hybrid
+exe="$CARGO_TARGET_DIR/release/groove-hybrid"
+echo "rsmpi $GROOVE_OMPI_VERSION groove-hybrid"
 groove_mpi_link "$exe"
 timeout -k 15s 150s mpiexec -n 2 --map-by ppr:1:node:PE=2 --bind-to core \
   --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp" -x RAYON_NUM_THREADS \

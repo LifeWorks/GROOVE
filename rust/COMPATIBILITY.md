@@ -129,7 +129,7 @@ for package checksums, inventory rows and a checkpoint upgrade test.
 ## Choosing a workflow
 
 A current self-contained C++ serial file can supply the original declarations
-with `nerdss-rs -r restart.dat --cpp-rng rng_state --out next`. For a later
+with `groove -r restart.dat --cpp-rng rng_state --out next`. For a later
 native segment, retain the serial file and pass `--cpp-model restart.dat`
 with `-r next/restart.rsdat`. See the [commands and limits](README.md#continue-from-a-c-archive-without-the-input),
 [paired C++ comparison](reports/9wm/README.md) and [remaining cases](reports/9wu/README.md).
@@ -138,12 +138,12 @@ stream from exact continuation.
 
 | Task | Rust entry point | Scope |
 | --- | --- | --- |
-| Inspect an input | `nerdss-rs -f FILE --inspect` | Reads blocks without loading templates. |
-| Validate an executable model | `nerdss-rs -f FILE --check` | Loads templates and compiles supported rules. Check historical overrides in the [serial guide](README.md). |
-| Run a serial segment | `nerdss-rs -f FILE -s 123 --until 10 --out first` | Iteration 0 is the initial frame. Choose an endpoint no later than nItr minus one. Use a new output directory. |
-| Resume native state | `nerdss-rs -f FILE -r first/restart.rsdat --until 20 --out next` | Includes the random stream and model fingerprint. Repeat dynamics flags. Certain schedule, rate and species changes are supported with `-a`. |
+| Inspect an input | `groove -f FILE --inspect` | Reads blocks without loading templates. |
+| Validate an executable model | `groove -f FILE --check` | Loads templates and compiles supported rules. Check historical overrides in the [serial guide](README.md). |
+| Run a serial segment | `groove -f FILE -s 123 --until 10 --out first` | Iteration 0 is the initial frame. Choose an endpoint no later than nItr minus one. Use a new output directory. |
+| Resume native state | `groove -f FILE -r first/restart.rsdat --until 20 --out next` | Includes the random stream and model fingerprint. Repeat dynamics flags. Certain schedule, rate and species changes are supported with `-a`. |
 | Exchange state with serial C++ | `--import-cpp FILE --cpp-rng FILE` or `--export-cpp` | [Supported point models](README.md#exporting-a-serial-restart), [independent rigid bodies](README.md#independent-rigid-restarts), [two-site chains and rings](README.md#two-site-assembly-restarts), [single-rule implicit surfaces](README.md#single-rule-implicit-surface-restarts), [fixed implicit dimers](README.md#implicit-dimer-restarts) and selected v14 networks with [indirect and axial partners](README.md#indirect-and-axial-restarts) or [conditional adapters](README.md#conditional-adapter-restarts), including the [five-type network](README.md#five-type-serial-restarts) and [six-site thin box](README.md#six-site-serial-restarts). See also the [v15 multi-anchor controls](README.md#multi-anchor-serial-restarts), [v16 explicit plane](README.md#explicit-plane-serial-restarts) and [v17 compartments](README.md#spherical-compartment-inside-a-box). Keep the text and binary files from the same step together. The GSL file lacks an iteration ID. |
-| Run with MPI | `nerdss-rs-mpi` | [Open MPI 4 on Linux](mpi/README.md). Use PBS for all MPI runs. Restart through the shared Rust checkpoint. |
+| Run with MPI | `groove-mpi` | [rsmpi with Open MPI 5 or 4, or MPICH](MPI_COMPATIBILITY.md). Use PBS for all MPI runs. Restart through the shared Rust checkpoint. |
 | Combine outputs | `nerdss-data` | [Counts, histograms, XYZ and rank CIF](DOWNSTREAM.md). Join consecutive segments in time order. Sum rank contributions at a common time. [Extract a PDB frame](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) using the model. |
 | Inspect individual sites | `--print-system-info` | Stable Rust IDs, reciprocal partners and explicit components. [Diagnostic event flags](README.md#forcing-events-for-diagnostics) change the dynamics. |
 

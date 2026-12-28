@@ -1,7 +1,7 @@
 #!/bin/bash
-#PBS -N nerdss-package
-#PBS -l select=1:ncpus=2:mpiprocs=2:mem=4gb
-#PBS -l walltime=00:10:00
+#PBS -N groove-package
+#PBS -l select=1:ncpus=4:mpiprocs=2:mem=8gb
+#PBS -l walltime=00:20:00
 #PBS -j oe
 #PBS -o target/pbs-logs/
 #PBS -R oe
@@ -27,7 +27,7 @@ export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
 host=$(rustc -vV | awk '$1 == "host:" {print $2}')
 test -n "$host"
-name="nerdss-rs-${rev:0:12}-$host"
+name="groove-${rev:0:12}-$host"
 case "${INCLUDE_MPI:-0}" in
     0) ;;
     1)
@@ -45,7 +45,7 @@ mkdir -p "$pkg/src" "$pkg/bin"
 # Include everything required to rebuild the binaries, excluding test
 # snapshots, other checkouts, generated files and untracked local edits.
 git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
-    rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md,openmpi.sh} \
+    rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md,openmpi.sh,install.sh} rust/{rayon,hybrid,rsmpi} \
     rust/{README,TESTING,DOWNSTREAM,COMPATIBILITY,MPI_COMPATIBILITY,MPI_BENCHMARK_REPORT,MPI_TUNING_GUIDE,RSMPI_INSTALLATION}.md rust/releases \
     rust/tests/fixtures/point_types/{states.inp,A.mol,B.mol,C.mol} \
     rust/tests/fixtures/rigid/labeled/{model.inp,A.mol,B.mol,frame.txt,frame.bin} \
@@ -62,6 +62,14 @@ git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     rust/tests/fixtures/pair/{short.inp,A.mol,R.mol,contact.txt} |
     tar -xf - -C "$pkg/src"
 cd "$pkg/src"
+if [[ ${INCLUDE_MPI:-0} == 1 ]]; then
+    mkdir .cargo
+    cargo vendor --locked --offline --versioned-dirs --manifest-path rust/rsmpi/Cargo.toml \
+        --sync rust/hybrid/Cargo.toml --sync rust/rayon/Cargo.toml vendor >.cargo/config.toml
+    test -s .cargo/config.toml
+    export CARGO_HOME="$run/empty" CARGO_NET_OFFLINE=true
+    mkdir "$CARGO_HOME"
+fi
 find . -type f -print0 | sort -z | xargs -0 sha256sum >"$run/manifest.sha256"
 cp LICENSE "$pkg/"
 cp -R rust/tests/fixtures/pair "$pkg/example"
@@ -86,6 +94,7 @@ cp sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_2D/{A,R}.mol "$pkg/ex
     cargo -V
     if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
         echo "MPI runtime Open MPI $major (tested with $GROOVE_OMPI_VERSION)"
+        echo "MPI backend rsmpi (default), native (explicit fallback)"
         "$MPICC" --showme:version
         mpiexec --version
     else
@@ -96,25 +105,18 @@ cargo build --locked --offline --release -j1 --bins
 cargo doc --locked --offline --no-deps -j1 --lib
 cp -R "$run/cargo/doc" "$pkg/api"
 test -s "$pkg/api/nerdss_rs/index.html"
-install -m 755 "$run/cargo/release/"{nerdss-rs,nerdss-data} "$pkg/bin/"
-# Keep both crates under the same temporary workspace root. Cargo
-# hashes the absolute path of dependencies outside the workspace.
+install -m 755 "$run/cargo/release/"{groove,nerdss-data} "$pkg/bin/"
+ln -s groove "$pkg/bin/nerdss-rs"
 cat >"$pkg/build-mpi.sh" <<'BUILD'
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$0")"
-dest=${1:?Supply a new directory for a private build workspace}
-mkdir -- "$dest"
-cp -R src/rust "$dest/"
-sed 's/^members = \["rust"\]$/members = ["rust", "rust\/mpi"]/' src/Cargo.toml > "$dest/Cargo.toml"
-sed '/^\[workspace\]$/d' src/rust/mpi/Cargo.toml > "$dest/rust/mpi/Cargo.toml"
-cp src/rust/mpi/Cargo.lock "$dest/Cargo.lock"
-cd "$dest"
-cargo build --locked --offline --release -j1 -p nerdss-rs-mpi
+exec bash "$(dirname "$0")/src/rust/mpi/install.sh" "$@"
 BUILD
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
-    bash "$pkg/build-mpi.sh" "$run/mpi-workspace"
-    install -m 755 "$run/cargo/release/nerdss-rs-mpi" "$pkg/bin/"
+    # Remap build-only paths, including generated bindings, before distribution.
+    export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }--remap-path-prefix=$run=/groove"
+    CARGO_BUILD_JOBS=4 GROOVE_MPI_BACKEND=both bash "$pkg/build-mpi.sh" "$run/mpi-workspace"
+    cp -a "$run/mpi-workspace/bin/." "$pkg/bin/"
     echo "$major" >"$pkg/OPENMPI_MAJOR"
     cat >"$pkg/check-mpi.sh" <<'CHECK'
 #!/bin/bash
@@ -126,8 +128,10 @@ if [[ ${GROOVE_OMPI_VERSION%%.*} != "$expected" ]]; then
     echo "This package requires Open MPI $expected. Selected $GROOVE_OMPI_VERSION." >&2
     exit 2
 fi
-groove_mpi_link bin/nerdss-rs-mpi
-echo "Verified Open MPI $GROOVE_OMPI_VERSION and bin/nerdss-rs-mpi"
+for binary in groove-mpi groove-hybrid groove-mpi-native groove-hybrid-native; do
+    groove_mpi_link "bin/$binary"
+done
+echo "Verified Open MPI $GROOVE_OMPI_VERSION and bin/groove-mpi (rsmpi), hybrid and native fallbacks"
 CHECK
 fi
 sha256sum --check --quiet "$run/manifest.sha256"
@@ -143,54 +147,59 @@ Verify the extracted files from this directory with
     sha256sum --check --quiet SHA256SUMS
 Check the target and toolchain in BUILD.txt.
 Run a short example from this directory using a new output directory.
-    bin/nerdss-rs -f example/short.inp -c example/contact.txt -s 123 --out demo
+    bin/groove -f example/short.inp -c example/contact.txt -s 123 --out demo
     bin/nerdss-data counts demo/copy_numbers_time.dat
     bin/nerdss-data histogram --composition free:A=1 --composition pair:A=1,R=1 demo/histogram_complexes_time.dat
 Resume the planar example from a matching C++ checkpoint and random state.
 The text checkpoint contains zero bytes. Copy the file without conversion.
     p=example/plane
-    bin/nerdss-rs -f "$p/cycle.inp" --import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin" --export-cpp --out planar
+    bin/groove -f "$p/cycle.inp" --import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin" --export-cpp --out planar
 Resume a bound pair of two-site bodies from a serial file.
     a=example/assembly
-    bin/nerdss-rs -f "$a/hexamer-cycle.inp" --import-cpp "$a/hexamer-1.txt" --cpp-rng "$a/hexamer-1.bin" --export-cpp --out assembly
+    bin/groove -f "$a/hexamer-cycle.inp" --import-cpp "$a/hexamer-1.txt" --cpp-rng "$a/hexamer-1.bin" --export-cpp --out assembly
 Resume a chain at step 4. The third bond closes the ring at step 5.
     c=example/chain
-    bin/nerdss-rs -f "$c/third-false.inp" --import-cpp "$c/false-22-4.txt" --cpp-rng "$c/false-22-4.bin" --export-cpp --out chain
+    bin/groove -f "$c/third-false.inp" --import-cpp "$c/false-22-4.txt" --cpp-rng "$c/false-22-4.bin" --export-cpp --out chain
 Resume the single-rule implicit surface at its first capture.
     d=example/implicit
-    bin/nerdss-rs -f "$d/cycle.inp" --import-cpp "$d/box-1.txt" --cpp-rng "$d/box-1.bin" --export-cpp --out surface
+    bin/groove -f "$d/cycle.inp" --import-cpp "$d/box-1.txt" --cpp-rng "$d/box-1.bin" --export-cpp --out surface
 Resume an independent rigid body example with labels on multiple sites.
     r=example/rigid
-    bin/nerdss-rs -f "$r/model.inp" --import-cpp "$r/frame.txt" --cpp-rng "$r/frame.bin" --export-cpp --out rotating
+    bin/groove -f "$r/model.inp" --import-cpp "$r/frame.txt" --cpp-rng "$r/frame.bin" --export-cpp --out rotating
     bin/nerdss-data xyz-pdb --model "$r/model.inp" --step 10 rotating/trajectory.xyz >rotating.pdb
 Inspect internal state changes or a growing and shrinking population with
-    bin/nerdss-rs -f example/point_types/states.inp -s 123 --print-system-info --out states
-    bin/nerdss-rs -f example/population/reuse.inp -s 123 --export-cpp --out population
+    bin/groove -f example/point_types/states.inp -s 123 --print-system-info --out states
+    bin/groove -f example/population/reuse.inp -s 123 --export-cpp --out population
 See src/rust/COMPATIBILITY.md for scope and limitations, src/rust/DOWNSTREAM.md
 for the reader and api/nerdss_rs/index.html for the Rust API.
 Rebuild the serial binaries from src with
     cargo build --release --locked --offline -j1 --bins
-For an optional MPI rebuild load Open MPI 4 or 5 and run from the package root
-    bash build-mpi.sh /path/to/new-workspace
-The MPI builder groups both crates in a private copy and keeps src unchanged.
+The historical bin/nerdss-rs command points to bin/groove.
 The MPI runtime is external. Use the scheduler on a cluster. The full test
 suite and reference models are in the repository at the recorded revision.
 TXT
 if [[ "${INCLUDE_MPI:-0}" == 1 ]]; then
     cat >>README.txt <<TXT
 
-The bundled bin/nerdss-rs-mpi requires Open MPI $major on Linux x86-64.
+The bundled bin/groove-mpi requires Open MPI $major on Linux x86-64.
 Tested with $GROOVE_OMPI_VERSION. Load that installation on every host.
 Verify mpicc, mpiexec, mpirun and the resolved libmpi in your job with
     bash check-mpi.sh
 Run within a two-CPU single-host allocation using a fresh output path.
-    mpiexec -n 2 bin/nerdss-rs-mpi -f example/short.inp -c example/contact.txt -s 123 --local-contacts --out demo-mpi
-See src/rust/MPI_COMPATIBILITY.md for the matching runtime module.
+    mpiexec -n 2 bin/groove-mpi -f example/short.inp -c example/contact.txt -s 123 --local-contacts --out demo-mpi
+Use groove-mpi and groove-hybrid for rsmpi. For the direct implementation
+use groove-mpi-native or groove-hybrid-native. Historical nerdss-rs-mpi and
+nerdss-rs-hybrid still use the direct implementation. The MPI runtime must
+match this archive. See src/rust/MPI_COMPATIBILITY.md for module setup.
+To rebuild both MPI adapters with Rust, a C compiler, MPI headers and libclang
+    GROOVE_MPI_BACKEND=both bash build-mpi.sh /absolute/new/prefix
+Omitting GROOVE_MPI_BACKEND installs rsmpi. Use native for the direct pair.
+Cargo reads the matching locked dependencies from src/vendor.
 TXT
 else
-    echo "The serial package has no MPI runtime requirement." >>README.txt
+    echo "The serial package needs no MPI. Optional MPI rebuilds need a prepared Cargo cache or the offline parallel source." >>README.txt
 fi
-find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
+find . \( -type f -o -type l \) ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
 cd "$run"
 archive="$name.tar.gz"
 tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
@@ -198,9 +207,21 @@ tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owne
 tar -xzf "$archive.pending" -C unpack
 cd "$run/unpack/$name"
 sha256sum --check --quiet SHA256SUMS
+test bin/groove -ef bin/nerdss-rs
+bin/groove --help >"$run/help.txt"
+bin/nerdss-rs --help | cmp - "$run/help.txt"
+grep -q '^groove -f ' "$run/help.txt"
 if [[ "${INCLUDE_MPI:-0}" == 1 ]]; then
     bash check-mpi.sh
-    ldd bin/nerdss-rs-mpi | grep 'libmpi\.so' |sed -E 's/ \(0x[0-9a-f]+\)//g'
+    test bin/groove-mpi -ef bin/nerdss-rs-rsmpi
+    test bin/groove-hybrid -ef bin/nerdss-rs-rsmpi-hybrid
+    test bin/groove-mpi-native -ef bin/nerdss-rs-mpi
+    test bin/groove-hybrid-native -ef bin/nerdss-rs-hybrid
+    for exe in bin/groove-*; do
+        ldd "$exe" >"$run/${exe##*/}.ldd"
+        if grep -Eq 'not found|libclang' "$run/${exe##*/}.ldd"; then exit 1; fi
+    done
+    ldd bin/groove-mpi | grep 'libmpi\.so' |sed -E 's/ \(0x[0-9a-f]+\)//g'
     if [[ ${CHECK_OTHER_MPI:-0} == 1 ]]; then
         other=5
         if [[ $major == 5 ]]; then other=4; fi
@@ -208,8 +229,8 @@ if [[ "${INCLUDE_MPI:-0}" == 1 ]]; then
         grep -F "This package requires Open MPI $major." "$run/mismatch.txt"
     fi
 else
-    test ! -e bin/nerdss-rs-mpi
-    for exe in bin/nerdss-rs bin/nerdss-data; do
+    test ! -e bin/groove-mpi
+    for exe in bin/groove bin/nerdss-data; do
         if ldd "$exe" |grep 'libmpi\.so'; then exit 1; fi
     done
     echo 'Verified serial binaries without MPI'
@@ -217,12 +238,12 @@ fi
 # All paths below are relative to the extracted archive, outside the build tree.
 # Run the example from the release notes against the unpacked executable.
 profile=(--nerdss-1.4 -f example/short.inp)
-bin/nerdss-rs "${profile[@]}" -s 123 --until 4 --export-cpp --out "$run/profile-first"
+bin/groove "${profile[@]}" -s 123 --until 4 --export-cpp --out "$run/profile-first"
 test -s "$run/profile-first/restart.json"
 test -s "$run/profile-first/rng_state"
-bin/nerdss-rs "${profile[@]}" -r "$run/profile-first/restart.rsdat" --out "$run/profile-last"
+bin/groove "${profile[@]}" -r "$run/profile-first/restart.rsdat" --out "$run/profile-last"
 bin/nerdss-data counts "$run/profile-last/copy_numbers_time.dat"
-bin/nerdss-rs "${profile[@]}" -s 123 --out "$run/profile-full"
+bin/groove "${profile[@]}" -s 123 --out "$run/profile-full"
 cmp "$run/profile-full/restart.rsdat" "$run/profile-last/restart.rsdat"
 echo "PASS packaged 1.4 continuation from step 4"
 # Optionally reproduce the untimed files from a retained four-program run.
@@ -232,7 +253,7 @@ if [[ -n "${REPLAY_REPORT:-}" ]]; then
     report="$rev:rust/reports/$REPLAY_REPORT"
     git -C "$PBS_O_WORKDIR" show "$report.input-hashes.tsv" > "$run/inputs.tsv"
     git -C "$PBS_O_WORKDIR" show "$report.agreement.tsv" > "$run/outputs.tsv"
-    solver="$PWD/bin/nerdss-rs"
+    solver="$PWD/bin/groove"
     sha256sum "$solver"
     for model in planar sphere catalyst; do
         (
@@ -254,7 +275,7 @@ if [[ -n "${REPLAY_REPORT:-}" ]]; then
     done
 fi
 args=(-f example/short.inp -c example/contact.txt -s 123)
-bin/nerdss-rs "${args[@]}" --out "$run/full"
+bin/groove "${args[@]}" --out "$run/full"
 if [[ ${CHECK_FISH:-0} == 1 ]]; then
     test "$major" = 5
     # Run the documented package commands in a private copy of the example.
@@ -268,9 +289,9 @@ if [[ ${CHECK_FISH:-0} == 1 ]]; then
     diff -qr "$run/full" "target/pbs/$PBS_JOBID/fish"
     echo "PASS Fish package example matches serial"
 fi
-bin/nerdss-rs "${args[@]}" --until 3 --out "$run/first"
+bin/groove "${args[@]}" --until 3 --out "$run/first"
 resume=(-f example/short.inp -r "$run/first/restart.rsdat")
-bin/nerdss-rs "${resume[@]}" --out "$run/last"
+bin/groove "${resume[@]}" --out "$run/last"
 cmp "$run/full/restart.rsdat" "$run/last/restart.rsdat"
 bin/nerdss-data join counts "$run"/{first,last}/copy_numbers_time.dat |
     cmp - "$run/full/copy_numbers_time.dat"
@@ -285,12 +306,12 @@ bin/nerdss-data join xyz "$run"/{first,last}/trajectory.xyz |
 r=example/rigid
 rigid=(-f "$r/model.inp" --export-cpp --print-system-info)
 frame=(--import-cpp "$r/frame.txt" --cpp-rng "$r/frame.bin")
-bin/nerdss-rs "${rigid[@]}" "${frame[@]}" --out "$run/rotating"
-bin/nerdss-rs "${rigid[@]}" "${frame[@]}" --until 5 --out "$run/rotating-first"
+bin/groove "${rigid[@]}" "${frame[@]}" --out "$run/rotating"
+bin/groove "${rigid[@]}" "${frame[@]}" --until 5 --out "$run/rotating-first"
 bin/nerdss-data xyz-pdb --model "$r/model.inp" --step 10 "$run/rotating/trajectory.xyz" >"$run/rotating.pdb"
 sed -E '/^ATOM /s/^(.{60}).{6}/\1      /' "$run/rotating/PDB/10.pdb" | cmp - "$run/rotating.pdb"
 base="$run/rotating-first"
-bin/nerdss-rs "${rigid[@]}" --import-cpp "$base/restart.dat" --cpp-rng "$base/rng_state" --out "$run/rotating-last"
+bin/groove "${rigid[@]}" --import-cpp "$base/restart.dat" --cpp-rng "$base/rng_state" --out "$run/rotating-last"
 for file in rng_state final_coords.xyz;do
     cmp "$run/rotating/$file" "$run/rotating-last/$file"
 done
@@ -300,80 +321,80 @@ bin/nerdss-data join xyz "$run"/rotating-{first,last}/trajectory.xyz |
     cmp - "$run/rotating/trajectory.xyz"
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
-        ./bin/nerdss-rs-mpi "${rigid[@]}" "${frame[@]}" --resident-motion --out "$run/rotating-mpi"
+        ./bin/groove-mpi "${rigid[@]}" "${frame[@]}" --resident-motion --out "$run/rotating-mpi"
     diff -qr "$run/rotating" "$run/rotating-mpi"
 fi
 p=example/plane
 plane=(-f "$p/cycle.inp" --template-dir "$p" --export-cpp)
 start=(--import-cpp "$p/plane-1.txt" --cpp-rng "$p/plane-1.bin")
-bin/nerdss-rs "${plane[@]}" "${start[@]}" --out "$run/planar"
-bin/nerdss-rs "${plane[@]}" "${start[@]}" --until 4 --out "$run/planar-prefix"
-bin/nerdss-rs "${plane[@]}" -r "$run/planar-prefix/restart.rsdat" --out "$run/planar-native"
-bin/nerdss-rs "${plane[@]}" --import-cpp "$run/planar-prefix/restart.dat" \
+bin/groove "${plane[@]}" "${start[@]}" --out "$run/planar"
+bin/groove "${plane[@]}" "${start[@]}" --until 4 --out "$run/planar-prefix"
+bin/groove "${plane[@]}" -r "$run/planar-prefix/restart.rsdat" --out "$run/planar-native"
+bin/groove "${plane[@]}" --import-cpp "$run/planar-prefix/restart.dat" \
     --cpp-rng "$run/planar-prefix/rng_state" --out "$run/planar-legacy"
 diff -qr "$run/planar-native" "$run/planar-legacy"
 cmp "$run/planar/restart.rsdat" "$run/planar-native/restart.rsdat"
 d=example/implicit
 surface=(-f "$d/cycle.inp" --export-cpp)
 bound=(--import-cpp "$d/box-1.txt" --cpp-rng "$d/box-1.bin")
-bin/nerdss-rs "${surface[@]}" "${bound[@]}" --out "$run/surface"
+bin/groove "${surface[@]}" "${bound[@]}" --out "$run/surface"
 checkpoint="$run/surface/RESTARTS"
-bin/nerdss-rs "${surface[@]}" --import-cpp "$checkpoint/restart2.dat" \
+bin/groove "${surface[@]}" --import-cpp "$checkpoint/restart2.dat" \
     --cpp-rng "$checkpoint/rng_state2" --out "$run/released"
 for file in final_coords.xyz rng_state;do cmp "$run/surface/$file" "$run/released/$file";done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
-        ./bin/nerdss-rs-mpi "${surface[@]}" "${bound[@]}" --local-motion --out "$run/surface-mpi"
+        ./bin/groove-mpi "${surface[@]}" "${bound[@]}" --local-motion --out "$run/surface-mpi"
     diff -qr "$run/surface" "$run/surface-mpi"
 fi
 a=example/assembly
 assembly=(-f "$a/hexamer-cycle.inp" --export-cpp)
 bound=(--import-cpp "$a/hexamer-1.txt" --cpp-rng "$a/hexamer-1.bin")
-bin/nerdss-rs "${assembly[@]}" "${bound[@]}" --out "$run/assembly"
+bin/groove "${assembly[@]}" "${bound[@]}" --out "$run/assembly"
 checkpoint="$run/assembly/RESTARTS"
-bin/nerdss-rs "${assembly[@]}" --import-cpp "$checkpoint/restart2.dat" \
+bin/groove "${assembly[@]}" --import-cpp "$checkpoint/restart2.dat" \
     --cpp-rng "$checkpoint/rng_state2" --out "$run/assembly-release"
 for file in final_coords.xyz rng_state;do cmp "$run/assembly/$file" "$run/assembly-release/$file";done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
-        ./bin/nerdss-rs-mpi "${assembly[@]}" "${bound[@]}" --local-contacts --out "$run/assembly-mpi"
+        ./bin/groove-mpi "${assembly[@]}" "${bound[@]}" --local-contacts --out "$run/assembly-mpi"
     diff -qr "$run/assembly" "$run/assembly-mpi"
 fi
 c=example/chain
 chain=(-f "$c/third-false.inp" --export-cpp)
 start_chain=(--import-cpp "$c/false-22-4.txt" --cpp-rng "$c/false-22-4.bin")
-bin/nerdss-rs "${chain[@]}" "${start_chain[@]}" --out "$run/chain"
+bin/groove "${chain[@]}" "${start_chain[@]}" --out "$run/chain"
 checkpoint="$run/chain/RESTARTS"
-bin/nerdss-rs "${chain[@]}" --import-cpp "$checkpoint/restart5.dat" \
+bin/groove "${chain[@]}" --import-cpp "$checkpoint/restart5.dat" \
     --cpp-rng "$checkpoint/rng_state5" --out "$run/ring"
 for file in final_coords.xyz rng_state;do cmp "$run/chain/$file" "$run/ring/$file";done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
-        ./bin/nerdss-rs-mpi "${chain[@]}" "${start_chain[@]}" --local-contacts --out "$run/chain-mpi"
+        ./bin/groove-mpi "${chain[@]}" "${start_chain[@]}" --local-contacts --out "$run/chain-mpi"
     diff -qr "$run/chain" "$run/chain-mpi"
 fi
 for model in point_types/states population/reuse;do
     key=${model##*/}
     opts=(-f "example/$model.inp" --export-cpp --print-system-info)
-    bin/nerdss-rs "${opts[@]}" -s 123 --out "$run/$key"
+    bin/groove "${opts[@]}" -s 123 --out "$run/$key"
     test -s "$run/$key/system_information.dat"
     base="$run/$key/RESTARTS"
-    bin/nerdss-rs "${opts[@]}" --import-cpp "$base/restart3.dat" --cpp-rng "$base/rng_state3" --out "$run/$key-suffix"
+    bin/groove "${opts[@]}" --import-cpp "$base/restart3.dat" --cpp-rng "$base/rng_state3" --out "$run/$key-suffix"
     for file in restart.dat rng_state final_coords.xyz;do
         cmp "$run/$key/$file" "$run/$key-suffix/$file"
     done
     if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
         mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
-            ./bin/nerdss-rs-mpi "${opts[@]}" -s 123 --resident-motion --out "$run/$key-mpi"
+            ./bin/groove-mpi "${opts[@]}" -s 123 --resident-motion --out "$run/$key-mpi"
         diff -qr "$run/$key" "$run/$key-mpi"
     fi
 done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
-        ./bin/nerdss-rs-mpi "${resume[@]}" --out "$run/resumed-mpi"
+        ./bin/groove-mpi "${resume[@]}" --out "$run/resumed-mpi"
     diff -qr "$run/last" "$run/resumed-mpi"
     mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
-        ./bin/nerdss-rs-mpi "${plane[@]}" "${start[@]}" --local-contacts --rank-output --out "$run/plane-mpi"
+        ./bin/groove-mpi "${plane[@]}" "${start[@]}" --local-contacts --rank-output --out "$run/plane-mpi"
     for file in restart.rsdat restart.dat rng_state trajectory.xyz copy_numbers_time.dat;do
         cmp "$run/planar/$file" "$run/plane-mpi/$file"
     done
@@ -389,6 +410,18 @@ if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
     bin/nerdss-data centers --ranks 1 "$run/merged" > "$run/frame.csv"
     test "$(wc -l <"$run/frame.csv")" -eq 3
     bin/nerdss-data centers --ranks 2 "$run/plane-mpi/PDB" | awk 'NR==1 || /^1,/' | cmp - "$run/frame.csv"
+    # Check a continuation in each direction between installed adapters.
+    launch=(mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
+    export RAYON_NUM_THREADS=2
+    for pair in "groove-mpi groove-hybrid-native" "groove-mpi-native groove-hybrid"; do
+        read -r first last <<<"$pair"
+        "${launch[@]}" -np 2 "bin/$first" "${args[@]}" --until 3 --out "$run/$first"
+        "${launch[@]}" -np 1 "bin/$last" -f example/short.inp -r "$run/$first/restart.rsdat" --out "$run/$last"
+        diff -qr "$run/first" "$run/$first"
+        diff -qr "$run/last" "$run/$last"
+        cmp "$run/full/restart.rsdat" "$run/$last/restart.rsdat"
+        echo "PASS installed $first to $last 2 ranks to 1"
+    done
     echo "PASS Open MPI $GROOVE_OMPI_VERSION package replay, restart, rank counts, histogram and CIF merge"
 fi
 sha256sum --check --quiet SHA256SUMS

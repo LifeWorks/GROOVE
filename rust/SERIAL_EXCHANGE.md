@@ -9,7 +9,7 @@
 以下示例在仓库根目录使用同一编译版本，输出目录在 `target` 下。先按[构建说明](README.md)准备可执行文件，在 PBS 作业中执行计算。保留每段日志和所有原始档。所有路径变量指向同一步的输入、文本检查点、GSL 文件和对应的原生检查点。按需选择其中一个入口。
 
 ```bash
-exe=target/release/nerdss-rs
+exe=target/release/groove
 out=$(mktemp -d target/exchange.XXXXXX)
 "$exe" -f "$input" --import-cpp "$text" --cpp-rng "$rng" --export-cpp --out "$out/paired"
 "$exe" -r "$text" --cpp-rng "$rng" --until "$cut" --export-cpp --out "$out/standalone"

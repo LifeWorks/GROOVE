@@ -1,5 +1,7 @@
 # Production MPI feature parity
 
+The [current command table](MPI_COMPATIBILITY.md#command-names) maps the measured executables to the `groove` commands. New MPI launches default to rsmpi with Open MPI 5 on a clean Kodiak installation. The [maintainer decision](MPI_BACKEND_DECISION.md) keeps both adapters. The original audit and its source counts refer to the measured revisions.
+
 This matrix compares the two GROOVE adapters. It is separate from the historical C++ migration audit. A means supported and verified, B means accepted numerical or statistical equivalence, C means implemented with a specific verification gap, D means a real missing capability or discrepancy, E means an enhancement beyond both adapters. Source locations are detailed in the [architecture audit](MPI_BACKEND_AUDIT.md). The evidence for each family includes the actual execution path. Solver availability alone does not establish identical deployment behavior.
 
 | Capability | Common behavior and relevant difference | Status | Evidence or required check |

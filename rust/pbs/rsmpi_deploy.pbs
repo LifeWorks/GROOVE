@@ -19,7 +19,7 @@ source_job=${SOURCE_JOB:?}
 echo "Testing $rev with driver $driver on ${BACKEND:?}"
 hostname
 lscpu >"$run/hardware.txt"
-name="nerdss-parallel-${rev:0:12}"
+name="groove-parallel-${rev:0:12}"
 artifacts="$PWD/target/pbs/$source_job"
 test "$(tail -1 "$artifacts/job.log")" = exit=0
 (cd "$artifacts" && sha256sum --strict --check "$name.tar.gz.sha256")
@@ -50,16 +50,18 @@ install_stack() {
     mkdir "$CARGO_HOME"
     test ! -e "$CARGO_TARGET_DIR"
     start=$(date +%s%N)
-    if [[ $kind == native ]]; then
-        cargo install --path rust/mpi "${opts[@]}"
-        cargo install --path rust/hybrid "${opts[@]}"
-    else
+    if [[ $BACKEND == mpich ]]; then
         cargo install --path rust/rsmpi --features hybrid "${opts[@]}"
+    elif [[ $kind == native ]]; then
+        CARGO_BUILD_JOBS=4 GROOVE_MPI_BACKEND=native bash rust/mpi/install.sh "$dest"
+    else
+        unset GROOVE_MPI_BACKEND
+        CARGO_BUILD_JOBS=4 bash rust/mpi/install.sh "$dest"
     fi
     end=$(date +%s%N)
-    bytes=$(stat -c '%s' "$dest"/bin/nerdss-rs-* |awk '{s+=$1}END{print s}')
+    bytes=$(stat -c '%s' "$dest"/bin/groove-* |awk '{s+=$1}END{print s}')
     printf '%s\t%s\t%s\t%s\n' "$BACKEND" "$kind" "$((end-start))" "$bytes" | tee -a "$run/install.tsv"
-    for exe in "$dest"/bin/nerdss-rs-*; do
+    for exe in "$dest"/bin/groove-*; do
         ldd "$exe" >"$run/$(basename "$exe").ldd"
         grep -F "=> $prefix/lib/libmpi" "$run/$(basename "$exe").ldd"
         if grep -Eq 'not found|libclang' "$run/$(basename "$exe").ldd"; then exit 1; fi
@@ -84,11 +86,11 @@ else
 fi
 # The same Fish block is shipped to users. It resumes a Bash segment.
 model=rust/tests/fixtures/rigid/box.inp
-serial="$artifacts/cargo/release/nerdss-rs"
+serial="$artifacts/cargo/release/groove"
 "$serial" -f "$model" -s 17 --until 10 --out "$run/full"
 "$serial" -f "$model" -s 17 --until 4 --out "$run/first"
 "$serial" -f "$model" -r "$run/first/restart.rsdat" --until 10 --out "$run/last"
-timeout -k 10s 90s "${launch[@]}" "$GROOVE_RS_PREFIX/bin/nerdss-rs-rsmpi" \
+timeout -k 10s 90s "${launch[@]}" "$GROOVE_RS_PREFIX/bin/groove-mpi" \
     -f "$model" -s 17 --until 4 --out "$GROOVE_STUDY/start"
 diff -qr "$run/first" "$GROOVE_STUDY/start"
 awk '/^```fish$/{block=1;next} /^```$/{block=0} block' rust/RSMPI_INSTALLATION.md >"$run/resume.fish"
@@ -103,7 +105,7 @@ args=(-f "$input/mixed.inp" -c "$input/mixed.txt" -s 1)
 "$serial" "${args[@]}" --out "$run/mixed"
 for mode in 0 4; do
     timeout -k 10s 90s "${launch[@]}" env NERDSS_MPI_CONTACTS="$mode" \
-        "$GROOVE_RS_PREFIX/bin/nerdss-rs-rsmpi-hybrid" --local-contacts "${args[@]}" --out "$run/mixed-$mode"
+        "$GROOVE_RS_PREFIX/bin/groove-hybrid" --local-contacts "${args[@]}" --out "$run/mixed-$mode"
     diff -qr "$run/mixed" "$run/mixed-$mode"
 done
 sha256sum --strict --quiet -c SHA256SUMS

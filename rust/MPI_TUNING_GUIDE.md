@@ -34,13 +34,13 @@ The effective number of particles per rank and local interaction work matter. Th
 
 ## Kodiak transport
 
-Use a fresh job for each implementation. Keep the default direct adapter and Open MPI 4.1.8 for continuity. Open MPI 5.0.8 is available with a matching executable. The [installation guide](MPI_COMPATIBILITY.md) covers prebuilt packages and the [portable guide](RSMPI_INSTALLATION.md) covers rsmpi on both Open MPI versions and MPICH. Set `FI_PROVIDER=tcp` for the qualified MPICH 4.1.1 setup. A TCP control is not a measurement of a verbs provider.
+Use a fresh job for each implementation. The 0.4.0 defaults are rsmpi and, on a clean Kodiak shell, Open MPI 5.0.8. For a controlled direct comparison install the `-native` binaries. Set `GROOVE_OPENMPI=4` to select 4.1.8. Use a separate target directory for each build. The [installation guide](MPI_COMPATIBILITY.md) covers prebuilt packages and the [default adapter guide](RSMPI_INSTALLATION.md) covers rsmpi on both Open MPI versions and MPICH. Set `FI_PROVIDER=tcp` for the qualified MPICH 4.1.1 setup. A TCP control is not a measurement of a verbs provider.
 
 For one host, OB1 with `self,vader` on 4 or `self,sm` on 5 is sufficient. Add `tcp` for the OB1 cross-host baseline. Compare UCX only where all nodes have a compatible active port. On the measured Kodiak nodes, Open MPI 4 resolved UCX 1.20.0 and 5 resolved 1.21.0. Both used [rc_mlx5 on mlx5_0 port 1](reports/9agv/377230.transports.tsv). Do not preload the separate UCX 1.18.0 module on top of either installation. The [failed probe and corrected measurements](reports/9agr/README.md) explain why. The MPI launcher can use TCP even when the solver uses InfiniBand.
 
 ### Two-host PBS example
 
-Save this Bash script outside the source directory. Run from a full checkout or extracted parallel source. The example uses the supplied small pair input for launch verification. Set `MODEL` to an absolute input path with its molecule files for an actual supported spatial calculation. For a hybrid comparison on these same eight CPUs, set `WORKERS=2` or `4` and use matching MPI development libraries and vendored dependencies. Set `PML=ucx` only after checking the site installation. Set `UCX_LOG_LEVEL=info` in a short verification run and inspect the reported inter-node endpoint before drawing conclusions. Keep extra diagnostics off for routine work.
+Save this Bash script outside the source directory. Run from a full checkout or extracted parallel source. The example needs the locked rsmpi sources and libclang. It uses the supplied small pair input for launch verification. Set `MODEL` to an absolute input path with its molecule files for an actual supported spatial calculation. For a hybrid comparison on these same eight CPUs, set `WORKERS=2` or `4` and use matching MPI development libraries and vendored dependencies. Set `PML=ucx` only after checking the site installation. Set `UCX_LOG_LEVEL=info` in a short verification run and inspect the reported inter-node endpoint before drawing conclusions. Keep extra diagnostics off for routine work.
 
 ```bash
 #!/bin/bash
@@ -57,17 +57,18 @@ out="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$out"
 exec >"$out/job.log" 2>&1
 export PATH="$HOME/.cargo/bin:$PATH" CARGO_TARGET_DIR="$out/build"
-export GROOVE_OPENMPI="${GROOVE_OPENMPI:-4}" RAYON_NUM_THREADS="${WORKERS:-1}"
+export RAYON_NUM_THREADS="${WORKERS:-1}"
 source rust/mpi/openmpi.sh
 case "$RAYON_NUM_THREADS" in
-    1) runner=mpi ;;
-    2|4) runner=hybrid ;;
+    1) runner=groove-mpi ;;
+    2|4) runner=groove-hybrid ;;
     *) exit 2 ;;
 esac
 ppn=$((4 / RAYON_NUM_THREADS))
 ranks=$((2 * ppn))
-cargo build --locked --offline --release -j4 --manifest-path "rust/$runner/Cargo.toml" --bins
-exe="$CARGO_TARGET_DIR/release/nerdss-rs-$runner"
+cargo build --locked --offline --release -j4 --manifest-path rust/rsmpi/Cargo.toml --features hybrid --bin "$runner"
+exe="$CARGO_TARGET_DIR/release/$runner"
+echo "rsmpi $GROOVE_OMPI_VERSION $runner"
 groove_mpi_link "$exe"
 case "${PML:-ob1}" in
     ob1) net=(--mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp") ;;
@@ -83,11 +84,11 @@ mpiexec -n "$ranks" --map-by "ppr:$ppn:node:PE=$RAYON_NUM_THREADS" \
 
 Use `qstat -Q` and the [queue procedure](TESTING.md#queue-selection) to choose the least busy suitable queue with two matched nodes. Set `queue` and `script` to that queue name and the absolute job script path. Do not edit `PBS_NODEFILE`. Check [#641](https://github.com/LifeWorks/GROOVE/issues/641) if PBS cannot start the launcher on a particular host pair.
 
-From Bash, submit the Open MPI 4 baseline.
+From Bash, submit the default MPI job. Insert `-v GROOVE_OPENMPI=4` before the script to use 4.1.8.
 
 ```bash
 mkdir -p target/pbs-logs
-qsub -q "$queue" -o target/pbs-logs/ -v GROOVE_OPENMPI=4,PML=ob1,WORKERS=1 "$script"
+qsub -q "$queue" -o target/pbs-logs/ "$script"
 ```
 
 From Fish, submit the Open MPI 5 hybrid example on an allocation with verified UCX support.

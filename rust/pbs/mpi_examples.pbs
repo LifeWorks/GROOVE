@@ -23,7 +23,7 @@ extra=()
 if [[ ${TEST_TUNING:-0} == 1 ]]; then
     extra=(rust/{MPI_TUNING_GUIDE.md,RSMPI_INSTALLATION.md} rust/tests/fixtures/pair/{distributed.inp,A.mol,R.mol})
 fi
-git archive "$rev" "${extra[@]}" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid,MPI_COMPATIBILITY.md} \
+git archive "$rev" "${extra[@]}" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid,rsmpi,MPI_COMPATIBILITY.md} \
     rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} rust/pbs/mpi_examples.pbs |tar -xf - -C "$run/source"
 cd "$run/source"
 # Check the new two-host job script exactly as printed. The launch commands
@@ -85,11 +85,12 @@ for f in "$run"/*.fish; do "${FISH_EXE:-$HOME/.linuxbrew/bin/fish}" --no-config 
 export PBS_O_WORKDIR="$PWD"
 out="$PWD/target/pbs/$PBS_JOBID"
 bash "$run/0.bash"
-echo "PASS Bash direct 4 to 2"
-export GROOVE_OPENMPI=5
+grep -qx 'rsmpi 5.0.8 groove-mpi' "$out/selection.txt"
+echo "PASS default Bash rsmpi Open MPI 5 from 4 ranks to 2"
 bash "$run/1.bash" || { cat "$out/job.log"; exit 1; }
 cat "$out/job.log"
 grep -qx 'exit=0' "$out/job.log"
 cmp "$out/rest/restart.rsdat" "$out/hybrid/restart.rsdat"
 sha256sum "$out"/{rest,hybrid}/restart.rsdat
-echo "PASS two-host PBS hybrid and direct restart match"
+grep -q 'rsmpi 5.0.8 groove-hybrid' "$out/job.log"
+echo "PASS two-host PBS rsmpi hybrid and rank-changing restart match"

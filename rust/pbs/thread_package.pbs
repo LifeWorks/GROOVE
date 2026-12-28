@@ -1,6 +1,6 @@
 #!/bin/bash
-#PBS -N nerdss-offpack
-#PBS -l select=1:ncpus=2:mpiprocs=2:mem=5gb
+#PBS -N groove-offpack
+#PBS -l select=1:ncpus=4:mpiprocs=2:mem=8gb
 #PBS -l walltime=00:15:00
 #PBS -j oe
 #PBS -o target/pbs-logs/
@@ -18,7 +18,7 @@ ulimit -c 0
 rev=${REVISION:-$(git rev-parse HEAD)}
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 stamp=$(git show -s --format=%ct "$rev")
-name="nerdss-parallel-${rev:0:12}"
+name="groove-parallel-${rev:0:12}"
 hostname
 echo "Testing $rev"
 mkdir -p "$run/$name/.cargo"
@@ -40,28 +40,28 @@ test -s .cargo/config.toml
 cat >REBUILD.md <<'DOC'
 # Offline build
 
-Use the extracted root as the working directory so Cargo reads
-.cargo/config.toml. Supply Rust and, for MPI executables, Open MPI 4 or 5
-with matching mpicc, mpiexec, mpirun and libmpi. See rust/MPI_COMPATIBILITY.md.
-The vendored crates retain their own licenses. Build on a compute node.
-Use a new Cargo target directory for each installation. The optional
-rsmpi adapter also supports MPICH. It needs MPI development headers, a C
-compiler and libclang during the build. See rust/RSMPI_INSTALLATION.md.
-Serial and Rayon users may skip all MPI commands.
+Run from the extracted root so Cargo reads .cargo/config.toml. Check
+the archive contents first. No registry or MPI is needed for serial.
 
     sha256sum --check --strict --quiet SHA256SUMS
     cargo build --locked --offline --release -j1 --bins
     cargo build --locked --offline --release -j1 --manifest-path rust/rayon/Cargo.toml --features rayon
+
+The new command is groove. The reader remains nerdss-data. Use groove-rayon
+for threads. See rust/MPI_COMPATIBILITY.md for PBS usage. On Kodiak a
+clean environment selects Open MPI 5.0.8. A loaded MPI installation or an
+explicit GROOVE_OPENMPI=4 takes precedence. Use a clean shell and a new
+prefix for each MPI build.
+
     source rust/mpi/openmpi.sh
-    cargo build --locked --offline --release -j1 --manifest-path rust/mpi/Cargo.toml --bins --examples
-    cargo build --locked --offline --release -j1 --manifest-path rust/hybrid/Cargo.toml
+    bash rust/mpi/install.sh "$PWD/target/openmpi-$GROOVE_OMPI_VERSION"
 
-For portable MPI, start a fresh shell with the selected MPI on PATH.
-Run from the same extracted root and use a separate target directory.
-
-    export MPICC="$(command -v mpicc)"
-    export CARGO_TARGET_DIR="$PWD/target/portable"
-    cargo build --locked --offline --release -j1 --manifest-path rust/rsmpi/Cargo.toml --features hybrid --bins
+The default rsmpi programs are groove-mpi and groove-hybrid. Supply Rust,
+a C compiler, MPI headers, mpicc, a matching runtime and libclang. Set
+GROOVE_MPI_BACKEND=both to include groove-mpi-native and groove-hybrid-native,
+or native to build only the direct adapters without libclang. The historical
+names keep their original adapters. MPICH uses the dedicated instructions in
+rust/RSMPI_INSTALLATION.md. The vendored crates retain their own licenses.
 
 Use rust/tests/fixtures/rigid/box.inp for a short test. Additional
 sample files, reports and PBS scripts referenced by the development
@@ -76,27 +76,28 @@ cd "unpack/$name"
 sha256sum --check --quiet --strict SHA256SUMS
 export CARGO_HOME="$run/empty"
 test -z "$(ls -A "$CARGO_HOME")"
-args=(--locked --offline --release -j1)
+args=(--locked --offline --release -j4)
 cargo build "${args[@]}" --bins
 cargo build "${args[@]}" --manifest-path rust/rayon/Cargo.toml --features rayon
 cargo build "${args[@]}" --manifest-path rust/mpi/Cargo.toml --bins --examples
 cargo build "${args[@]}" --manifest-path rust/hybrid/Cargo.toml
+cargo build "${args[@]}" --manifest-path rust/rsmpi/Cargo.toml --features hybrid --bins
 for crate in mpi hybrid; do
     cargo test "${args[@]}" --manifest-path "rust/$crate/Cargo.toml" --bins
 done
 bin="$CARGO_TARGET_DIR/release"
 args=(-f rust/tests/fixtures/rigid/box.inp -s 17 --until 10)
 export RAYON_NUM_THREADS=2
-"$bin/nerdss-rs" "${args[@]}" --out "$run/serial"
-"$bin/nerdss-rs-rayon" "${args[@]}" --out "$run/threaded"
+"$bin/groove" "${args[@]}" --out "$run/serial"
+"$bin/groove-rayon" "${args[@]}" --out "$run/threaded"
 export RAYON_NUM_THREADS=1
-for mode in mpi hybrid;do
-    groove_mpi_link "$bin/nerdss-rs-$mode"
+for mode in mpi hybrid mpi-native hybrid-native;do
+    groove_mpi_link "$bin/groove-$mode"
     mpiexec --host "$(hostname):2" -np 2 --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" \
-        "$bin/nerdss-rs-$mode" "${args[@]}" --out "$run/$mode"
+        "$bin/groove-$mode" "${args[@]}" --out "$run/$mode"
 done
-for mode in threaded mpi hybrid;do diff -qr "$run/serial" "$run/$mode";done
-echo "PASS offline serial, Rayon, MPI and hybrid directories with Open MPI $GROOVE_OMPI_VERSION"
+for mode in threaded mpi hybrid mpi-native hybrid-native;do diff -qr "$run/serial" "$run/$mode";done
+echo "PASS offline groove, Rayon, rsmpi, native and hybrid directories with Open MPI $GROOVE_OMPI_VERSION"
 sha256sum --check --quiet --strict SHA256SUMS
 cd "$run"
 mv "$name.tar.gz.pending" "$name.tar.gz"

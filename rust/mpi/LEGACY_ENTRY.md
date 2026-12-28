@@ -18,7 +18,7 @@ Inside a PBS allocation with the two executables built, the following uses the e
 
 ```bash
 repo=$PWD
-exe=$CARGO_TARGET_DIR/debug/nerdss-rs-mpi
+exe=$CARGO_TARGET_DIR/debug/groove-mpi
 work=$(mktemp -d "$repo/target/mpi-origin.XXXXXX")
 unzip -q "$repo/rust/reports/9ou/rank_inputs.zip" -d "$work"
 cd "$work/stock"

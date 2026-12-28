@@ -7,8 +7,8 @@
 GROOVE runs structure-resolved reaction–diffusion simulations using NERDSS
 models. NERDSS originated in the Johnson Lab at Johns Hopkins University.
 
-**Rust is the maintained implementation on `main`.** Use `nerdss-rs` for
-serial simulations and `nerdss-data` for analysis. The original C++ engine and its build
+**On this 0.4.0 candidate use `groove` for simulations and `nerdss-data` for analysis.**
+The released 0.3.1 uses `nerdss-rs`. The candidate keeps that command for existing scripts. The original C++ engine and its build
 files are archived at [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tree/legacy-cpp-final).
 The [reproduction guide](docs/legacy-cpp.md) explains how to recover the
 exact source used for historical comparisons.
@@ -21,7 +21,7 @@ cover package selection, checksums and a short example.
 **0.4.0 candidate on `feature/parallel-performance`.** The [performance report](rust/PERFORMANCE_OPTIMIZATION_REPORT.md) covers three search and communication changes. See [scaling and timings](rust/PARALLEL_SCALING_REPORT.md) for measured limits and [the tuning guide](rust/MPI_TUNING_GUIDE.md) to choose serial, Rayon, MPI or hybrid execution. Only approved releases appear on the download page.
 
 Match your [Open MPI installation](rust/MPI_COMPATIBILITY.md) to the build.
-Kodiak keeps 4.1.8 as the fallback when no module is selected. Open MPI 5.0.8 is also supported. The default MPI adapter stays native. The [optional rsmpi installation](rust/RSMPI_INSTALLATION.md) also supports MPICH. See the [backend decision](rust/MPI_BACKEND_DECISION.md) and [candidate notes](rust/releases/v0.4.0.md).
+The default MPI commands use [rsmpi](rust/RSMPI_INSTALLATION.md). A clean Kodiak job selects Open MPI 5.0.8. An explicitly selected 4.1.8 installation still works. MPICH requires a build against MPICH. The direct Open MPI adapter remains available. See the [backend decision](rust/MPI_BACKEND_DECISION.md) and [candidate notes](rust/releases/v0.4.0.md).
 
 GROOVE 0.3.0 reduces CPU time for contact searches, reactions and diffusion.
 On three [single-core workloads](rust/reports/9agj/README.md) the optimized
@@ -48,9 +48,10 @@ instructions](rust/TESTING.md#queue-selection).
 cargo build --release --locked --offline --bins --target-dir target
 ```
 
-This produces `target/release/nerdss-rs` and `target/release/nerdss-data`.
-For a user installation, copy these two executables to a directory on
-your `PATH`. The example below uses the binaries in the checkout.
+This builds `target/release/groove` and `target/release/nerdss-data`.
+The compatibility entry point `target/release/nerdss-rs` runs the same simulation code.
+For a user installation, copy `groove` and `nerdss-data` to a directory on
+your `PATH`. Include `nerdss-rs` if you run older scripts. The example below uses the binaries in the checkout.
 
 The example input requests 20 million iterations. Keep the limits below
 for a short trial. Use a new output directory for each segment.
@@ -59,9 +60,9 @@ for a short trial. Use a new output directory for each segment.
 bin=target/release
 input=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
 work=$(mktemp -d target/nerdss.XXXXXX)
-"$bin/nerdss-rs" -f "$input" --check
-"$bin/nerdss-rs" -f "$input" -s 123 --until 17 --out "$work/first"
-"$bin/nerdss-rs" -f "$input" -r "$work/first/restart.rsdat" --until 39 --out "$work/second"
+"$bin/groove" -f "$input" --check
+"$bin/groove" -f "$input" -s 123 --until 17 --out "$work/first"
+"$bin/groove" -f "$input" -r "$work/first/restart.rsdat" --until 39 --out "$work/second"
 "$bin/nerdss-data" counts "$work/second/copy_numbers_time.dat"
 ```
 
@@ -75,13 +76,22 @@ additional files, options or model corrections.
 
 ## Choose a runner
 
+The [command migration table](rust/MPI_COMPATIBILITY.md#command-names) maps previous names to their original adapters. For an MPI installation in a PBS allocation with a prepared Cargo cache or the offline source, start at the source root.
+
+```bash
+source rust/mpi/openmpi.sh
+bash rust/mpi/install.sh "$PWD/target/pbs/${PBS_JOBID:?}/install"
+```
+
+This builds `groove-mpi` and `groove-hybrid`. Set `GROOVE_MPI_BACKEND=both` for both adapter pairs. See [MPI setup](rust/MPI_COMPATIBILITY.md) for runtime matching, Bash and Fish.
+
 | Use case | Guide |
 |---|---|
 | Serial simulation, input checks and restarts | [Rust guide](rust/README.md) |
-| Shared-memory execution | [Rayon](rust/rayon/README.md) |
-| Multiple processes | [Open MPI 4 and 5](rust/mpi/README.md) |
-| Optional MPI transport | [rsmpi with Open MPI or MPICH](rust/rsmpi/README.md) |
-| Threads within each MPI rank | [MPI with Rayon](rust/hybrid/README.md) |
+| Shared-memory execution, `groove-rayon` | [Rayon](rust/rayon/README.md) |
+| MPI, `groove-mpi` | [rsmpi with Open MPI or MPICH](rust/rsmpi/README.md) |
+| Direct fallback, `groove-mpi-native` | [Open MPI 4 and 5](rust/mpi/README.md) |
+| Threads within each MPI rank, `groove-hybrid` or `groove-hybrid-native` | [MPI with Rayon](rust/hybrid/README.md) |
 | Combining output segments and analyzing trajectories | [Data tools](rust/DOWNSTREAM.md) |
 
 Use deterministic execution when comparing with the serial random

@@ -1,11 +1,11 @@
-# Optional portable MPI transport
+# Default GROOVE MPI transport
 
-For the 0.4.0 candidate use [offline installation and shell examples](../RSMPI_INSTALLATION.md). The source bundle includes the locked portable dependencies. The [adapter matrix](../MPI_BACKEND_FEATURE_MATRIX.md), [audit](../MPI_BACKEND_AUDIT.md), [performance comparison](../PARALLEL_SCALING_REPORT.md) and [decision](../MPI_BACKEND_DECISION.md) document the supported production paths and the remaining differences. Select MPI separately for each clean build. Direct MPI remains available and is the default.
+For the 0.4.0 candidate use [offline installation and shell examples](../RSMPI_INSTALLATION.md). The source bundle includes the locked portable dependencies. The [adapter matrix](../MPI_BACKEND_FEATURE_MATRIX.md), [audit](../MPI_BACKEND_AUDIT.md), [performance comparison](../PARALLEL_SCALING_REPORT.md) and [decision](../MPI_BACKEND_DECISION.md) document the supported production paths and the remaining differences. Select MPI separately for each clean build. `groove-mpi` and `groove-hybrid` use rsmpi by default. Direct MPI remains available via the `-native` programs.
 
-Use this workspace when the system MPI implementation differs from the
+This workspace supports Open MPI 4 and 5 and MPICH. Compare the
 [direct Open MPI backend](../mpi/README.md). It shares the Rust solver,
 the `Exchange` contract, collective operations and files with that backend.
-The [0.3.1 checks](../reports/9agn/README.md) cover Open MPI 4.1.8, Open MPI 5.0.8 and MPICH 4.1.1, including cross-version restarts. The [earlier evaluation](../reports/9aci/README.md) covers Open MPI 4 and MPICH. This is an opt-in source build.
+The [0.3.1 checks](../reports/9agn/README.md) cover Open MPI 4.1.8, Open MPI 5.0.8 and MPICH 4.1.1, including cross-version restarts. The [earlier evaluation](../reports/9aci/README.md) covers Open MPI 4 and MPICH. On Kodiak use Open MPI 5.0.8 unless another installation has been selected.
 
 ## Prepare dependencies
 
@@ -24,7 +24,9 @@ cargo fetch --locked --manifest-path rust/rsmpi/Cargo.toml
 
 For a disconnected compute host, either use this prepared Cargo cache or
 transfer a copy of the source tree containing `rust/src`, `rust/rsmpi`,
-`rust/rayon`, the root and Rust manifests, lock files and license. In a
+`rust/rayon`, `rust/mpi/openmpi.sh`, the root and Rust manifests, lock files
+and license. For the examples below include `rust/hybrid/examples/rotation`,
+`rust/tests/common/sparse_contract.rs` and the input model directory as well. In a
 fresh staging copy run
 
 ```bash
@@ -39,20 +41,20 @@ the configuration. The separate serial workspace needs no MPI or registry.
 
 ## Build inside a compute allocation
 
-The following example uses the installation on PATH. Set `LIBCLANG_PATH`
+The following example uses Open MPI from a full checkout. For MPICH use the [separate setup](../RSMPI_INSTALLATION.md). Set `LIBCLANG_PATH`
 to the directory containing libclang if auto-detection fails.
 
 ```bash
-export MPICC="$(command -v mpicc)"
-export CARGO_TARGET_DIR="$PWD/target/rsmpi-openmpi4"
+source rust/mpi/openmpi.sh
+export CARGO_TARGET_DIR="$PWD/target/rsmpi-openmpi-$GROOVE_OMPI_VERSION"
 cargo build --release --locked --offline --manifest-path rust/rsmpi/Cargo.toml \
   --features hybrid --bins --examples
 mpiexec -n 4 "$CARGO_TARGET_DIR/release/examples/contract"
 input=sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/parms3d.inp
-mpiexec -n 4 "$CARGO_TARGET_DIR/release/nerdss-rs-rsmpi" \
+mpiexec -n 4 "$CARGO_TARGET_DIR/release/groove-mpi" \
   -f "$input" -s 123 --until 32 --out target/rsmpi-first
 export RAYON_NUM_THREADS=2
-mpiexec -n 2 "$CARGO_TARGET_DIR/release/nerdss-rs-rsmpi-hybrid" \
+mpiexec -n 2 "$CARGO_TARGET_DIR/release/groove-hybrid" \
   -f "$input" -r target/rsmpi-first/restart.rsdat --until 64 --out target/rsmpi-next
 ```
 

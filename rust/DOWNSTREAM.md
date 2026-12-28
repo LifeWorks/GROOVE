@@ -29,7 +29,7 @@ Use the [Rust command](src/bin/nerdss-data/restart.rs) with a serial text file. 
 
 ```bash
 reader=$PWD/target/release/nerdss-data
-exe=$PWD/target/release/nerdss-rs
+exe=$PWD/target/release/groove
 text=$PWD/rust/tests/fixtures/flat_free/states-5.txt
 stream=$PWD/rust/tests/fixtures/flat_free/states-5.bin
 work=$(mktemp -d target/serial-edit.XXXXXX)
@@ -149,7 +149,7 @@ root and writes a frame to a new temporary directory.
 ```bash
 work=$(mktemp -d)
 input=rust/tests/fixtures/rigid/short.inp
-target/debug/nerdss-rs -f "$input" -s 123 --out "$work/run"
+target/debug/groove -f "$input" -s 123 --out "$work/run"
 target/debug/nerdss-data xyz-pdb --model "$input" --step 7 "$work/run/trajectory.xyz" >"$work/7.pdb"
 ```
 

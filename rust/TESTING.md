@@ -1,5 +1,9 @@
 # Verification guide
 
+## Revised 0.4.0 commands and defaults
+
+Use [the command check](reports/9agz/README.md) to verify `groove`, the four MPI names, the local Rayon command and their historical entry points. [Deployment checks](reports/9aha/README.md) cover the updated archives. Set `REVISION` to the full candidate SHA. Run the [Bash, Fish and PBS guide driver](pbs/mpi_examples.pbs) in its ordinary mode and with `TEST_TUNING=1` for the two tuning layouts. A clean Kodiak shell selects rsmpi with Open MPI 5. Explicit Open MPI 4 and the direct adapter tests are retained. Historical regression drivers that explicitly request the previous command names keep testing the original adapters.
+
 ## 0.4.0 bounded acceptance
 
 The [protocol](PERFORMANCE_BASELINE.md) and [fixture schedule](pbs/perf_plan.py) apply to the native and rsmpi studies together. Check the existing results first. The [adapter comparison](MPI_BACKEND_FEATURE_MATRIX.md) distinguishes direct functionality, inherited behavior and future proposals. All simulation, build and package jobs on Kodiak use PBS. Use a clean checkout of `feature/parallel-performance` and select eligible nodes from zeke, maggard, rose, craven, capybara and kevlishvili by current load. No queue is preferred over a less busy suitable allocation.
@@ -12,7 +16,7 @@ The [protocol](PERFORMANCE_BASELINE.md) and [fixture schedule](pbs/perf_plan.py)
 | P11 | [377241 historical rotation table and intervals](reports/9agw/README.md) and [scaling protocol](PERFORMANCE_BASELINE.md) |
 | Installation and distributions | [Two-host documentation test and candidate evidence](reports/9agx/README.md), [portable private install](RSMPI_INSTALLATION.md) and [package selection](releases/v0.4.0.md) |
 
-The [integrated report](reports/9agw/README.md) retains the 377239 driver failure. Run `python3 -B rust/reports/9agw/check.py` for a readback of the positive runs, statistical oracle and error cases. The corrective 377243 job tests only error propagation. [377266 and 377268](reports/9agx/README.md) distinguish a guide export error from two successful example runs. Keep the archived 0.3.1 results and original scientific tolerances. Replaying the archived tables with `python3 -B rust/reports/9agv/analyze.py` requires only Python 3.9+ and the full checkout. The program checks, without rewriting, the schedule, repetitions, placements, references, tables and plots. Use `--write` only to regenerate derived files from the recorded samples. The package proof uses `python3 -B rust/reports/9agx/check.py` and can include the four local archives via `--archives DIR`. See the [readback job](pbs/perf_receipt.pbs).
+The [integrated report](reports/9agw/README.md) retains the 377239 driver failure. Run `python3 -B rust/reports/9agw/check.py` for a readback of the positive runs, statistical oracle and error cases. The corrective 377243 job tests only error propagation. [377266 and 377268](reports/9agx/README.md) distinguish a guide export error from two successful example runs. Keep the archived 0.3.1 results and original scientific tolerances. Replaying the archived tables with `python3 -B rust/reports/9agv/analyze.py` requires only Python 3.9+ and the full checkout. The program checks, without rewriting, the schedule, repetitions, placements, references, tables and plots. Use `--write` only to regenerate derived files from the recorded samples. The first candidate's package proof uses `python3 -B rust/reports/9agx/check.py` and can include the four local archives via `--archives DIR`. See the [readback job](pbs/perf_receipt.pbs).
 
 ## MPI compatibility for 0.3.1
 
@@ -834,7 +838,7 @@ The GSL tests resume both numbered checkpoint pairs at steps 17 and 34 for each 
 The quick suite checks absolute cadence, restart schedule changes, no output on invalid intervals, C++ export metadata, empty arrays, parallel bonds and local indexing across components. The pose test reconstructs points, collinear and nonplanar templates, including an exact half-turn. The full suite uses Python 3.8+ with its standard library to parse 12 snapshots and compare them with unmodified C++ output from job 311759.bcm11. To repeat the comparison locally after a debug build, use the first command below. To regenerate the fixtures, run the following two commands with a successful serial build ID and the resulting completed job ID respectively.
 
 ```bash
-python3 -B rust/tests/check_bonded.py target/debug/nerdss-rs
+python3 -B rust/tests/check_bonded.py target/debug/groove
 qsub -v SOURCE_JOB=311340.bcm11 rust/pbs/bonded.pbs
 python3 -B rust/tests/check_bonded.py --extract target/pbs/311759.bcm11
 ```
