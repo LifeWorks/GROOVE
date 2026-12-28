@@ -1,12 +1,16 @@
 # GitHub issue resolution audit
 
 **28 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
-and [GitHub reconciliation](reports/maintenance/performance-649.txt).
+and [release reconciliation through #649](reports/maintenance/performance-649.txt).
+The next [review of #650](https://github.com/LifeWorks/GROOVE/issues/650#issuecomment-8159060505)
+covers CLI validation on `feature/research-workflow`. [377708](reports/workflow/377708.log.txt)
+retains the failed assertion. [377709](reports/workflow/377709.log.txt) confirms
+three passing tests and [12 matching outputs](reports/workflow/377709.commands.tsv).
 
-Of the 648 issues in the audit, **570 were completed**, **57 were closed
+Of the 649 issues in the audit, **571 were completed**, **57 were closed
 as not planned** and **21 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has no open delivery gates. The readback covers 648 states, 639 sets of
-review comments and labels, and 2,667 distinct source and evidence paths
+has no open delivery gates. The readback covers 649 states, 640 sets of
+review comments and labels, and 2,673 distinct source and evidence paths
 at their recorded commits. On `feature/parallel-performance`, [#643](https://github.com/LifeWorks/GROOVE/issues/643) records the UCX installation check and [#644](https://github.com/LifeWorks/GROOVE/issues/644) the [serial driver preparation](reports/9ags/insertion.txt).
 [#645](https://github.com/LifeWorks/GROOVE/issues/645) separates inter-rank agreement from CLI and worker errors. [377243](reports/9agw/377243.aborts.tsv) verified the corrected driver across five stacks.
 [#646](https://github.com/LifeWorks/GROOVE/issues/646) fixes the root for the example export. [377268](reports/9agx/README.md) passed both documented two-host runs.
@@ -31,18 +35,18 @@ The original audit, comments and test results remain available.
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 63 | 63 | 1 | 57 | 5 |
-| E | Test infrastructure or validation | 219 | 219 | 214 | 0 | 5 |
+| E | Test infrastructure or validation | 220 | 220 | 215 | 0 | 5 |
 | F | Enhancement or scheduled work | 13 | 13 | 12 | 0 | 1 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 391 completed, 51 not planned and 16 open.
-The 190 later issues have 179 completed, 6 not planned and 5 open.
+The 191 later issues have 180 completed, 6 not planned and 5 open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- Completed items include 343 verified fixes, 214 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
+- Completed items include 343 verified fixes, 215 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
 - Active development of the [C++ simulator](../docs/legacy-cpp.md)
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
