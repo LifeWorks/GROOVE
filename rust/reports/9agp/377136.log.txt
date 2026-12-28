@@ -1,0 +1,22 @@
+Testing 9916c3515182ccf35b734e7fdd049a3ef34dfb15 with driver 960372be2e1e00675116f1a4d8032a9abe391300
+      8 n097
+      8 n100
+Lead n100, peer n097, TCP interface eth1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5/target/pbs/377136.bcm11/serial
+Open MPI 4.1.8, vader
+             MCA oob tcp: parameter "oob_tcp_if_include" (current value: "eth1", data source: environment, level: 2 user/detail, type: string, synonyms: oob_tcp_include)
+Launcher mpiexec --host n100,n097 --prefix /cm/shared/apps/openmpi4/gcc/4.1.8 --mca plm rsh --mca plm_rsh_agent ssh
+effective 1 1 1
+effective 1 1 1
+PASS Open MPI 4
+ompi4 exit=0
+Open MPI 5.0.8, sm
+                MCA prte: "prte_if_include" (current value: "eth1", data
+                          source: environment, type: string, synonyms:
+Launcher mpiexec --host n100,n097 --prefix /usr/local/openmpi/5.0.8 --prtemca plm ssh
+effective 1 1 1
+effective 1 1 1
+PASS Open MPI 5
+ompi5 exit=0
+exit=0

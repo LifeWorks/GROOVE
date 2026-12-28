@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+377126	routed_bootstrap	maggard	rust/pbs/mpi_bootstrap.pbs	REVISION=9916c3515182ccf35b734e7fdd049a3ef34dfb15,DRIVER=d9822bd4af2a31945a1a35615b25b4cc87ec796f,OMPI4_BUILD=377097.bcm11,OMPI5_BUILD=377095.bcm11
+377134	allocated_host_launcher	maggard	rust/pbs/mpi_bootstrap.pbs	REVISION=9916c3515182ccf35b734e7fdd049a3ef34dfb15,DRIVER=2390e51de8eacc6d53dc1528ca9225d8765280ba,OMPI4_BUILD=377097.bcm11,OMPI5_BUILD=377095.bcm11,PBS_HOST_LAUNCH=ssh
+377136	explicit_contact_mode	maggard	rust/pbs/mpi_bootstrap.pbs	REVISION=9916c3515182ccf35b734e7fdd049a3ef34dfb15,DRIVER=960372be2e1e00675116f1a4d8032a9abe391300,OMPI4_BUILD=377097.bcm11,OMPI5_BUILD=377095.bcm11,PBS_HOST_LAUNCH=ssh

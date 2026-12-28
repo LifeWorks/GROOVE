@@ -1,0 +1,21 @@
+n100
+inherited 1 1 1
+effective 1 1 1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+isolated_contacts 1 20
+reweighted_contacts 1 0
+contact_batches 1 1
+isolated_contacts 2 20
+reweighted_contacts 2 17
+contact_batches 2 1
+isolated_contacts 3 19
+reweighted_contacts 3 15
+contact_batches 3 1
+isolated_contacts 4 22
+reweighted_contacts 4 15
+contact_batches 4 1
+collective_profile 0 scatter 16 174743
+collective_profile 0 gather 16 3672967
+collective_profile 0 alltoall 0 0
+collective_profile 0 allgather 6 11067642
+collective_profile 0 broadcast 0 0

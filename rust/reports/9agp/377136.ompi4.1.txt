@@ -1,0 +1,8 @@
+n097
+inherited unset unset unset
+effective 1 1 1
+collective_profile 1 scatter 16 17176525
+collective_profile 1 gather 16 112000
+collective_profile 1 alltoall 0 0
+collective_profile 1 allgather 6 16203734
+collective_profile 1 broadcast 0 0

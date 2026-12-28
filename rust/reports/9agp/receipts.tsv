@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+377126	routed_bootstrap	F	maggard	1	00:08:00	00:00:00	16	Sun Dec 27 22:56:48 2026	Sun Dec 27 23:02:12 2026
+377134	allocated_host_launcher	F	maggard	1	00:08:00	00:00:00	16	Sun Dec 27 23:03:17 2026	Sun Dec 27 23:03:34 2026
+377136	explicit_contact_mode	F	maggard	0	00:08:00	00:00:00	16	Sun Dec 27 23:04:38 2026	Sun Dec 27 23:04:50 2026

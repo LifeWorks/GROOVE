@@ -1,0 +1,1 @@
+qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=8:mpiprocs=8:mem=16gb:host=n100+1:ncpus=8:mpiprocs=8:mem=16gb:host=n097 -v REVISION=9916c3515182ccf35b734e7fdd049a3ef34dfb15,DRIVER=d9822bd4af2a31945a1a35615b25b4cc87ec796f,OMPI4_BUILD=377097.bcm11,OMPI5_BUILD=377095.bcm11 rust/pbs/mpi_bootstrap.pbs
