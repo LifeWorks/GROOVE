@@ -2,7 +2,9 @@
 
 ## 2026-12-28 UTC · 对照优化版 C++ 继续缩短 CPU 耗时
 
-起点为 `8fb33ad5`。新计时见 [376983](reports/9afk/README.md)，随机数序列优化作业 376985 已通过。继续核对接触历史和位点搜索，不增加新模拟模型。
+从 `8fb33ad5` 出发，[376983](reports/9afk/README.md) 定位耗时。已保留 [376985](reports/9afl/README.md)、[376990](reports/9afm/README.md)、[376996](reports/9afo/README.md)、[377010](reports/9afp/README.md) 四项改动，均与冻结的 42 个摘要一致。最近保留的求解器为 `fb691da3`。未使用的类型别名导致 376994 停在 Clippy，修正并复测后已关闭 [#638](https://github.com/LifeWorks/GROOVE/issues/638)。[377014](reports/9afq/README.md) 在平面模型上慢了 3.48%，已撤回通用三轴采样改动。
+
+[377023](reports/9afr/README.md) 因旧存档转换未适配分组记录而退出。已创建 [#639](https://github.com/LifeWorks/GROOVE/issues/639)，修复版 `68a3794a` 在 377027 已通过 273 项针对性测试和 Clippy，等待计时与输出核对。
 
 ## 2026-12-28 UTC · 位点搜索和催化反应第二轮优化已验证
 

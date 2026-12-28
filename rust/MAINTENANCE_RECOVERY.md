@@ -2,7 +2,16 @@
 
 ## 2026-12-28 UTC · CPU 优化继续进行
 
-在 `rust-rewrite` 继续，起点为 `8fb33ad5874a210c585d7078c44b7a10a8f364d9`，三例基准见 [376869](reports/9afj/README.md)。请保留已有独立修改，先核对 `rust/reports/9af*/queue.tsv` 最新作业及对应的 `target/pbs/<编号>.bcm11/job.log`，避免重投。新计时 [376983](reports/9afk/README.md) 已完成，376985 的改动已通过三例输出比对。最终四版本计时将使用 `START_REPORT=9afj/376869`。
+分支 `rust-rewrite`，起点 `8fb33ad5874a210c585d7078c44b7a10a8f364d9`。保留独立修改，按 [日志](STATUS.md) 和各轮的 `queue.tsv` 续接。最后确认保留的版本为 `fb691da3bbb58c49499af4f5e6dad98d89f9bba6`，见 [377010](reports/9afp/README.md)。检查 [#639](https://github.com/LifeWorks/GROOVE/issues/639) 的 377027 后再判断是否采用接触历史分组。所有重计算只通过 PBS 在五个队列中按实时空闲资源安排。最终四版本计时使用 `START_REPORT=9afj/376869`。
+
+```bash
+git branch --show-current
+git status --short
+git log -5 --oneline
+qstat -u fengs
+tail -10 target/pbs/377027.bcm11/job.log
+gh issue view 639 --repo LifeWorks/GROOVE --comments
+```
 
 ## 2026-12-28 UTC · 位点搜索和催化反应第二轮优化已结束
 

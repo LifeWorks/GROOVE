@@ -2,7 +2,9 @@
 
 ## CPU work from 8fb33ad5 · in progress
 
-The [four-program comparison](reports/9afj/README.md) placed the catalyst median at 1.425 times the optimized upstream time. Use the [new phase measurements](reports/9afk/README.md) to reduce time in site queries, bulk history, selection and motion. Keep the three fixed models, seed and 42 exact output hashes. Compare on one core, retain successful changes, then check the resulting commit against the existing numerical, restart and parallel controls and measure it against the starting, released and upstream programs.
+The [four-program comparison](reports/9afj/README.md) placed catalyst time at 1.425 times the upstream median. [Batch measurements](reports/9afk/README.md) located costs in search, bulk contact history and motion. Keep the three fixed inputs, seed, 42 output hashes, numerical checks and restart and parallel controls.
+
+[Draw order](reports/9afl/README.md), [encounter lookup](reports/9afm/README.md), [compact site searches](reports/9afo/README.md) and [cleared visits](reports/9afp/README.md) have passed paired comparisons. Retain the original [build failure](reports/9afn/README.md) and [reverted diffusion trial](reports/9afq/README.md). The [legacy conversion correction](reports/9afr/README.md) is under test. Compare ordered history rows and fully mobile centered monomers next. Re-profile after the next accepted changes, then run the fixed controls and the four-program measurement on the same final revision.
 
 ## Contact search and catalyst probability · verified on rust-rewrite
 
