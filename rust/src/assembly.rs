@@ -10,7 +10,7 @@ use crate::{
     spatial::distance,
     Encounter, Endpoint, PairKernel3D, ParticleId, Result, Simulation,
 };
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 pub(crate) type Key = [Endpoint; 2];
 
@@ -67,7 +67,7 @@ pub(crate) struct SiteState {
     pub anchor_sites: Vec<Vec<usize>>,
     pub added_at: u64,
     pub transitions: crate::transitions::Transitions,
-    pub history: BTreeMap<Key, (f64, Encounter)>,
+    pub history: HashMap<Key, (f64, Encounter)>,
     // All pending contacts came from the same step. Preserve its original
     // rule table across edits until the next step consumes the survival.
     pub prior_rates: Option<u64>,
@@ -76,6 +76,16 @@ pub(crate) struct SiteState {
     // Partner, system, span, then displacement in the same dimension
     // order as successful events (bulk, mixed, plane).
     pub rejected: [u64; 6],
+}
+
+impl SiteState {
+    // The probability and selection passes look up contacts by key. Only
+    // checkpoints, exports and distributed fragments need canonical order.
+    pub(crate) fn ordered_history(&self) -> Vec<(&Key, &(f64, Encounter))> {
+        let mut entries: Vec<_> = self.history.iter().collect();
+        entries.sort_unstable_by_key(|(key, _)| *key);
+        entries
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -1655,6 +1665,7 @@ impl Simulation<'_> {
                 }
             }
         }
+        trial.sites.history.reserve(bulk_visits.len());
         PairKernel3D::reweight_contacts(bulk_visits, |(visit, key, d), event| {
             *visit = Visit::Evaluated(key, event.probability());
             trial.sites.history.insert(key, (d, event));
@@ -2376,7 +2387,7 @@ impl Simulation<'_> {
         if self.overlap_except(rule, |key, p, r| self.touches_after_split(key, p, r))? {
             return Err("overlapping assembly sites in checkpoint".into());
         }
-        for (&[a, b], &(d, event)) in &self.sites.history {
+        for (&[a, b], &(d, event)) in self.sites.ordered_history() {
             if self.iteration == 0
                 || a.particle >= b.particle
                 || b.particle.0 >= self.next_id
@@ -2403,6 +2414,22 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::Model;
+
+    #[test]
+    fn encounter_export_keeps_endpoint_order_across_replacements_and_deletions() {
+        let mut sites = SiteState::default();
+        let mut ordered = BTreeMap::new();
+        let kernel = PairKernel3D::new(10., 0.1, 1., 2.).unwrap();
+        for (a, b, site) in [(7, 9, 0), (1, 6, 2), (1, 4, 2), (1, 9, 0), (1, 4, 2)] {
+            let key = [Endpoint::new(a, site), Endpoint::new(b, 1)];
+            let weight = 1. + 0.01 * ordered.len() as f64;
+            let entry = (10., kernel.weighted(1.5, weight).unwrap());
+            assert_eq!(sites.history.insert(key, entry), ordered.insert(key, entry));
+        }
+        let removed = [Endpoint::new(1, 2), Endpoint::new(6, 1)];
+        assert_eq!(sites.history.remove(&removed), ordered.remove(&removed));
+        assert_eq!(sites.ordered_history(), ordered.iter().collect::<Vec<_>>());
+    }
 
     #[test]
     fn site_diffusion_keeps_the_original_lever_and_rotation_order() {

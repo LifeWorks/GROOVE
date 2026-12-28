@@ -118,7 +118,7 @@ impl Simulation<'_> {
         let slots = n + offset;
         let mut lists = vec![Vec::new(); self.model.serial_product_count()];
         let mut history_by_slot = vec![vec![]; n];
-        for (&[x, y], &(_, event)) in &self.sites.history {
+        for (&[x, y], &(_, event)) in self.sites.ordered_history() {
             history_by_slot[self.slot(x.particle)].push((
                 self.slot(y.particle) + offset,
                 x.site,

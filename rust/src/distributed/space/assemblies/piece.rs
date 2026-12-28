@@ -179,7 +179,7 @@ impl Piece {
                 .edges
                 .push((a, b));
         }
-        for (&key, &(diffusion, event)) in &sim.sites.history {
+        for (&key, &(diffusion, event)) in sim.sites.ordered_history() {
             parts
                 .get_mut(&owner(key[0].particle))
                 .unwrap()

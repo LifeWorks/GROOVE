@@ -1585,7 +1585,7 @@ fn recover_contacts(
     slots: &[Slot],
     source: &Model,
 ) -> Result<()> {
-    let mut recovered = BTreeMap::new();
+    let mut recovered = std::collections::HashMap::new();
     let mut prior = sim.clone();
     let mut frozen = vec![false; sim.population()];
     for (i, slot) in slots.iter().enumerate() {

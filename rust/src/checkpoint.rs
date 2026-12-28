@@ -370,7 +370,7 @@ impl<'a> Simulation<'a> {
                 }
                 body.push('\n');
             }
-            for ([a, b], (d, event)) in &self.sites.history {
+            for ([a, b], (d, event)) in self.sites.ordered_history() {
                 if plane_probabilities {
                     write!(body, "{} ", event.probability()).unwrap();
                 }
