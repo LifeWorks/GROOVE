@@ -27,7 +27,12 @@ pub(in crate::distributed) fn idle(m: &Model, step: u64, domain: Partition) -> V
         .collect()
 }
 
-fn requests(s: &Simulation<'_>, domain: Partition, cutoff: f64) -> Result<Vec<Vec<u8>>> {
+fn requests(
+    s: &Simulation<'_>,
+    domain: Partition,
+    cutoff: f64,
+    occupied: Option<&[bool]>,
+) -> Result<Vec<Vec<u8>>> {
     if !cutoff.is_finite() || cutoff <= 0. {
         return Err("invalid routed contact cutoff".into());
     }
@@ -65,6 +70,11 @@ fn requests(s: &Simulation<'_>, domain: Partition, cutoff: f64) -> Result<Vec<Ve
     };
     if assembly {
         s.assembly_points(include_bound).for_each(&mut send);
+    } else if let Some(busy) = occupied {
+        if busy.len() != s.population() {
+            return Err("wrong routed occupancy count".into());
+        }
+        s.free_pair_points(busy).for_each(&mut send);
     } else {
         s.sites().for_each(&mut send);
     }
@@ -169,9 +179,10 @@ impl Simulation<'_> {
         cutoff: f64,
         domain: Partition,
         team: &mut dyn Exchange,
+        occupied: Option<&[bool]>,
     ) -> Result<Vec<Contact>> {
         let req = crate::phases::measure("requests");
-        let out = requests(self, domain, cutoff)?;
+        let out = requests(self, domain, cutoff, occupied)?;
         drop(req);
         let packets =
             crate::distributed::local::route_work(self.model, self.iteration, domain, team, out)?;
@@ -195,13 +206,53 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     #[test]
+    fn routed_pairs_use_post_release_occupancy_in_storage_order() {
+        let m = Model::load("tests/fixtures/pair/short.inp").unwrap();
+        let mut s = Simulation::new(&m, 123).unwrap();
+        s.particles.swap(0, 1);
+        s.particles[0].center = [-0.25, 0., 0.];
+        s.particles[1].center = [0.25, 0., 0.];
+        let d = Partition::new(4, 4).unwrap();
+        for mask in [[true, true], [true, false], [false, true], [false, false]] {
+            let tasks = requests(&s, d, 1., Some(&mask)).unwrap();
+            for (rank, row) in tasks.iter().enumerate() {
+                let n = if rank == 1 || rank == 2 {
+                    mask.iter().filter(|&&busy| !busy).count()
+                } else {
+                    0
+                };
+                assert_eq!(row.len(), tasks[0].len() + 48 * n);
+                if n == 1 {
+                    let slot = mask.iter().position(|&busy| !busy).unwrap();
+                    let start = head(&m, 0, d, rank, 0).len() + 8;
+                    let id = take(&mut &row[start..]).unwrap();
+                    assert_eq!(id, s.particles[slot].id.0);
+                }
+            }
+            let messages = tasks
+                .iter()
+                .enumerate()
+                .map(|(r, t)| search(&m, 0, d, r, t).unwrap())
+                .collect();
+            let slab = Slab {
+                rank: 0,
+                ranks: 4,
+                width: m.size[0],
+            };
+            let hits = s.merge_contacts(slab, 1., false, messages).unwrap();
+            assert_eq!(hits, s.free_pair_contacts(1., &mask).unwrap());
+        }
+        assert!(requests(&s, d, 1., Some(&[])).is_err());
+    }
+
+    #[test]
     fn inclusive_halo_rebuilds_after_motion_and_checks_every_record() {
         let m = Model::load("tests/fixtures/pair/short.inp").unwrap();
         let mut s = Simulation::new(&m, 123).unwrap();
         let d = Partition::new(4, 4).unwrap();
         s.particles[0].center = [-1., 0., 0.];
         s.particles[1].center = [0., 0., 0.];
-        let tasks = requests(&s, d, 1.).unwrap();
+        let tasks = requests(&s, d, 1., None).unwrap();
         assert_eq!(tasks[0].len(), tasks[3].len());
         assert_eq!(tasks[2].len(), tasks[3].len() + 2 * 48);
         let apply = |b: &[u8]| search(&m, 0, d, 2, b);
@@ -222,9 +273,9 @@ mod tests {
         assert_eq!(pairs.len(), 1);
         assert_eq!(pairs[0].distance, 1.);
         s.particles.swap(0, 1);
-        assert_eq!(process(&s, &requests(&s, d, 1.).unwrap()), pairs);
+        assert_eq!(process(&s, &requests(&s, d, 1., None).unwrap()), pairs);
         s.particles[0].center[0] = 200.;
-        assert!(process(&s, &requests(&s, d, 1.).unwrap()).is_empty());
+        assert!(process(&s, &requests(&s, d, 1., None).unwrap()).is_empty());
         let msg = &tasks[2];
         assert!(search(&m, 1, d, 2, msg).is_err());
         assert!(search(&m, 0, d, 1, msg).is_err());

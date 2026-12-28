@@ -351,17 +351,17 @@ impl Simulation<'_> {
 
     fn dispatch_search(&mut self, team: &mut dyn Exchange, domain: Partition) -> Result<()> {
         let mut searched = false;
-        let mut search = |s: &Self, cutoff: f64| {
+        let mut search = |s: &Self, cutoff: f64, occupied: Option<&[bool]>| {
             searched = true;
-            s.routed_contacts(cutoff, domain, team)
+            s.routed_contacts(cutoff, domain, team, occupied)
         };
         let mut trial = self.clone();
         if let Some(pair) = &self.model.rules.pair {
-            trial.step_pair(pair, |s, r, _| search(s, r))?;
+            trial.step_pair(pair, |s, r, busy| search(s, r, Some(busy)))?;
         } else {
             trial.step_sites(
                 self.model.assembly.as_ref().ok_or("missing assembly")?,
-                search,
+                |s, r| search(s, r, None),
             )?;
         }
         if !searched {

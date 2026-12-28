@@ -609,9 +609,17 @@ impl Simulation<'_> {
         cutoff: f64,
         occupied: &[bool],
     ) -> Result<Vec<Contact>> {
+        self.point_region(self.free_pair_points(occupied), cutoff, None)
+    }
+
+    // The pair solver marks occupied slots after releases and edits.
+    // Serial and routed searches use the same remaining sites in storage order.
+    pub(crate) fn free_pair_points<'s>(
+        &'s self,
+        occupied: &'s [bool],
+    ) -> impl Iterator<Item = Point> + 's {
         debug_assert_eq!(occupied.len(), self.population());
-        let points = self
-            .particles
+        self.particles
             .iter()
             .zip(occupied)
             .filter(|(_, busy)| !**busy)
@@ -622,8 +630,7 @@ impl Simulation<'_> {
                 },
                 owner: ComplexId(p.id),
                 position: p.contact_position(),
-            });
-        self.point_region(points, cutoff, None)
+            })
     }
 
     fn point_region(

@@ -222,8 +222,8 @@ pub(super) fn dispatch(
         }
         Ok(values)
     };
-    let search = |state: &Simulation<'_>, cutoff, _: &[bool]| {
-        state.routed_contacts(cutoff, domain, *team.borrow_mut())
+    let search = |state: &Simulation<'_>, cutoff, busy: &[bool]| {
+        state.routed_contacts(cutoff, domain, *team.borrow_mut(), Some(busy))
     };
     let mut resolve =
         |slot, rows: &[(f64, f64)]| contests::dispatch(m, step, *team.borrow_mut(), slot, rows);
