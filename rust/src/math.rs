@@ -20,12 +20,27 @@ impl Rng {
     }
     fn refill(&mut self) {
         if self.next == WORDS {
-            for i in 0..WORDS {
-                let y = (self.words[i] & 0x80000000) | (self.words[(i + 1) % WORDS] & 0x7fffffff);
-                self.words[i] = self.words[(i + 397) % WORDS] ^ (y >> 1) ^ ((y & 1) * 0x9908b0df);
-            }
+            self.twist();
             self.next = 0;
         }
+    }
+    // The second part of the recurrence reads words already produced by
+    // this twist. Split at the wrap so both loops use fixed displacements.
+    #[inline(never)]
+    fn twist(&mut self) {
+        const WRAP: usize = WORDS - 397;
+        let mix = |a: u32, b: u32| {
+            let y = (a & 0x80000000) | (b & 0x7fffffff);
+            (y >> 1) ^ ((y & 1) * 0x9908b0df)
+        };
+        let w = &mut self.words;
+        for i in 0..WRAP {
+            w[i] = w[i + 397] ^ mix(w[i], w[i + 1]);
+        }
+        for i in WRAP..WORDS - 1 {
+            w[i] = w[i - WRAP] ^ mix(w[i], w[i + 1]);
+        }
+        w[WORDS - 1] = w[396] ^ mix(w[WORDS - 1], w[0]);
     }
     pub(crate) fn skip_uniforms(&mut self, mut count: usize) {
         while count > 0 {
@@ -37,8 +52,11 @@ impl Rng {
     }
     fn word(&mut self) -> u32 {
         self.refill();
-        let mut y = self.words[self.next];
+        let y = self.words[self.next];
         self.next += 1;
+        Self::temper(y)
+    }
+    fn temper(mut y: u32) -> u32 {
         y ^= y >> 11;
         y ^= (y << 7) & 0x9d2c5680;
         y ^= (y << 15) & 0xefc60000;
@@ -47,10 +65,17 @@ impl Rng {
     pub fn uniform(&mut self) -> f64 {
         f64::from(self.word()) / 4294967296.
     }
+    pub(crate) fn uniforms(&mut self) -> [f64; 2] {
+        if self.next >= WORDS - 1 {
+            return [self.uniform(), self.uniform()];
+        }
+        let i = self.next;
+        self.next += 2;
+        [self.words[i], self.words[i + 1]].map(|y| f64::from(Self::temper(y)) / 4294967296.)
+    }
     // Like GaussV in src/math/rand_gsl.cpp, discard the other polar variate.
     pub(crate) fn polar_candidate(&mut self) -> Option<(f64, f64)> {
-        let x = 2. * self.uniform() - 1.;
-        let y = 2. * self.uniform() - 1.;
+        let [x, y] = self.uniforms().map(|u| 2. * u - 1.);
         let r = x * x + y * y;
         (r > 0. && r < 1.).then_some((x, r))
     }
@@ -346,6 +371,33 @@ mod tests {
             assert_eq!(serial.words, remote.words);
         }
     }
+    #[test]
+    fn paired_draws_match_the_original_stream_and_checkpoint_state() {
+        let mut rng = Rng::new(5489);
+        let mut words = rng.words;
+        let mut next = WORDS;
+        for turn in 0..2 * WORDS {
+            let mut draw = || {
+                if next == WORDS {
+                    for i in 0..WORDS {
+                        let y = (words[i] & 0x80000000) | (words[(i + 1) % WORDS] & 0x7fffffff);
+                        words[i] = words[(i + 397) % WORDS] ^ (y >> 1) ^ ((y & 1) * 0x9908b0df);
+                    }
+                    next = 0;
+                }
+                let v = f64::from(Rng::temper(words[next])) / 4294967296.;
+                next += 1;
+                v
+            };
+            if turn % WORDS == 100 {
+                assert_eq!(rng.uniform(), draw());
+            }
+            assert_eq!(rng.uniforms(), [draw(), draw()]);
+            assert_eq!(rng.next, next);
+            assert_eq!(rng.words, words);
+        }
+    }
+
     #[test]
     fn mt_reference() {
         let mut r = Rng::new(5489);

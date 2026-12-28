@@ -24,7 +24,8 @@ impl<T> Selection<T> {
     // Call even for a zeroed contact. Out-of-range pairs never enter the list.
     pub fn draw(&mut self, rng: &mut Rng) -> f64 {
         self.visits += 1;
-        rng.uniform() + rng.uniform() / 4294967296.
+        let [high, low] = rng.uniforms();
+        high + low / 4294967296.
     }
 
     // Record the eventual choice. Return whether the ordinary scan stops here.

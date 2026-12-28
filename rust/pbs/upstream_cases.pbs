@@ -111,7 +111,7 @@ if [[ $case == cpu_review || $case == cpu_profile || $case == cpu_compare ]]; th
     if [[ $case == cpu_compare ]]; then
         cargo test --locked --offline --lib -- spatial:: complex:: point_selection_tests:: binding::tests:: \
             serial_order:: rigid:: assembly:: site_rules:: turnover:: distributed:: sphere:: reservoir:: \
-            catalyst_gap contact_change
+            math::tests:: selection::tests:: catalyst_gap contact_change
         cargo test --locked --offline --test gui_pairs --test bond_events --test rate_restart \
             --test pair --test fiber --test surface
         cargo clippy --locked --offline --lib --bins --tests -- -D warnings
