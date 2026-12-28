@@ -1,0 +1,62 @@
+Testing 666a5f326b9992c4dff231b829eb34122cac1f21
+n049
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+278 reference files, 2 bridge headers and P0–P11 on 9gc and 9ta accounted for
+C++ source 0b2fe8e9f0bf6c094efadc820ae33c0540df8092 (EXEs/nerdss.cpp)
+    Checking nerdss-rs v0.3.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.26s
+test result: ok. 230 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 9.82s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 356 passed; 0 failed; 41 ignored; 0 measured; 0 filtered out; finished in 9.22s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.94s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 45 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.49s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.70s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 30 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
+ Documenting nerdss-rs v0.3.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/source/rust)
+    Checking nerdss-rs v0.3.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.78s
+   Generated /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/target/doc/nerdss_rs/index.html and 1 other file
+  Installing nerdss-rs v0.3.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/source/rust)
+   Compiling nerdss-rs v0.3.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 26.61s
+  Installing /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/install/bin/nerdss-data
+  Installing /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/install/bin/nerdss-rs
+   Installed package `nerdss-rs v0.3.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/source/rust)` (executables `nerdss-data`, `nerdss-rs`)
+warning: be sure to add `/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/install/bin` to your PATH to be able to run the installed binaries
+Cargo.lock: OK
+cbb822e6bbd97b131cc671e4541ae3ad2204d1baa8194f1f4a5dd49634a84104  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/install/bin/nerdss-rs
+dd503c7305a450d59bf10534d2b3f7282e74a4115824fc0a6004ab7a1bff648e  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/install/bin/nerdss-data
+native input valid, last iteration 19999999
+iteration 39, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/continuous
+iteration 17, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/first
+iteration 39, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/second
+Time (s),A(ser~U),A(ser~P)
+1.7e-06,108,0
+3.9e-06,108,0
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/continuous/restart.rsdat
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  /data/fengs/workspace/BioJazz/GROOVE/target/pbs/377070.bcm11/second/restart.rsdat
+Clean checkout, installed simulation, split restart and analysis passed
+exit=0

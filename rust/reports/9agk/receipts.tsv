@@ -1,0 +1,6 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+377070	installation	F	capybara	0	00:45:00	00:02:04	8	Sun Dec 27 22:20:29 2026	Sun Dec 27 22:22:39 2026
+377071	serial_package	F	maggard	0	00:10:00	00:01:27	2	Sun Dec 27 22:20:35 2026	Sun Dec 27 22:22:08 2026
+377072	mpi_package	F	maggard	0	00:10:00	00:02:40	2	Sun Dec 27 22:20:39 2026	Sun Dec 27 22:23:24 2026
+377073	parallel_source	F	capybara	0	00:15:00	00:03:36	2	Sun Dec 27 22:20:45 2026	Sun Dec 27 22:24:26 2026
+377074	rsmpi	F	maggard	0	00:35:00	00:00:58	8	Sun Dec 27 22:20:50 2026	Sun Dec 27 22:21:53 2026
