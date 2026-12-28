@@ -220,18 +220,35 @@ pub(crate) fn centered_step(
     if model.templates[particle.kind].planar {
         body.constrain_to_plane();
     }
-    let step = rng.displacement(body.d, model.dt);
-    let angles = if body.center == particle.center
+    let pose = body
+        .d
+        .iter()
+        .chain(&body.dr)
+        .all(|&v| v != 0.)
+        .then(|| rng.pose_draws());
+    let sample = |rng: &mut Rng, d: Vec3, start: usize| {
+        if let Some(terms) = &pose {
+            std::array::from_fn(|i| (2. * model.dt * d[i]).sqrt() * Rng::normal(terms[start + i]))
+        } else {
+            rng.displacement(d, model.dt)
+        }
+    };
+    let step = sample(rng, body.d, 0);
+    let mut lo = model.size.map(|w| -0.5 * w);
+    let mut hi = model.size.map(|w| 0.5 * w);
+    if body.center == particle.center
         && step != [0.; 3]
         && body.dr.iter().all(|&v| (2. * model.dt * v).is_finite())
     {
-        // Rotating a zero vector cannot change the proposal. Still draw
-        // each accepted polar pair, including any rejected attempts.
-        rng.skip_motion([0.; 3], body.dr);
-        [0.; 3]
-    } else {
-        rng.displacement(body.dr, model.dt)
-    };
+        // Rotating a zero vector leaves all three wall intervals intact.
+        // Preserve the final addition of the zero residual for signed zero.
+        if pose.is_none() {
+            rng.skip_motion([0.; 3], body.dr);
+        }
+        let origin = translated_origin(body.center, step, lo, hi)?;
+        return Ok(Some(origin.map(|x| x + 0.)));
+    }
+    let angles = sample(rng, body.dr, 3);
     if step == [0.; 3] && angles == [0.; 3] {
         return Ok(Some(particle.center));
     }
@@ -245,8 +262,6 @@ pub(crate) fn centered_step(
             std::array::from_fn(|k| particle.center[k] - body.center[k]),
         )
     };
-    let mut lo = model.size.map(|w| -0.5 * w);
-    let mut hi = model.size.map(|w| 0.5 * w);
     if !constrain(model.size, relative, &mut lo, &mut hi)? {
         return Ok(Some(particle.center));
     }
@@ -407,8 +422,13 @@ mod tests {
         };
         let mut reference = Rng::new(17);
         let mut fast = reference.clone();
-        for mass in [1., 0.0001] {
+        for (mass, dr) in [
+            (1., [0.5, 1., 2.]),
+            (0.0001, [0.5, 1., 2.]),
+            (1., [0., 1., 0.]),
+        ] {
             model.templates[0].mass = mass;
+            model.templates[0].dr = dr;
             let mut monomers = Monomers::new(&model);
             for _ in 0..32 {
                 let next = centered_step(&mut monomers, &p, &mut fast)

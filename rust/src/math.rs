@@ -79,6 +79,21 @@ impl Rng {
         let r = x * x + y * y;
         (r > 0. && r < 1.).then_some((x, r))
     }
+    // A freely translating and rotating monomer needs exactly six
+    // accepted pairs. Each rejection overwrites the same position and
+    // the cursor stops immediately after the sixth success.
+    pub(crate) fn pose_draws(&mut self) -> [(f64, f64); 6] {
+        let mut terms = [(0., 0.); 6];
+        let mut n = 0;
+        while n < terms.len() {
+            let [x, y] = self.uniforms().map(|u| 2. * u - 1.);
+            let r = x * x + y * y;
+            terms[n] = (x, r);
+            n += usize::from((r > 0.) & (r < 1.));
+        }
+        terms
+    }
+
     fn polar(&mut self) -> (f64, f64) {
         loop {
             if let Some(pair) = self.polar_candidate() {
@@ -371,6 +386,21 @@ mod tests {
             assert_eq!(serial.words, remote.words);
         }
     }
+    #[test]
+    fn free_pose_draws_match_each_serial_rejection_and_stop_position() {
+        let mut scalar = Rng::new(518);
+        scalar.skip_uniforms(WORDS - 3);
+        let mut fast = scalar.clone();
+        for _ in 0..512 {
+            for (x, r) in fast.pose_draws() {
+                let (a, b) = scalar.polar();
+                assert_eq!([x.to_bits(), r.to_bits()], [a.to_bits(), b.to_bits()]);
+            }
+            assert_eq!(scalar.next, fast.next);
+            assert_eq!(scalar.words, fast.words);
+        }
+    }
+
     #[test]
     fn paired_draws_match_the_original_stream_and_checkpoint_state() {
         let mut rng = Rng::new(5489);
