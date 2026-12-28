@@ -13,6 +13,7 @@ The analysis branch changes only the reader, documentation and checks.
 | [377795](377795.log.txt) | [1d6f639b](https://github.com/LifeWorks/GROOVE/commit/1d6f639b48cd82c564d59ee974f98bf16183eeb4) | Exit 1 before tests. The source export lacked `rust/examples/inventory.rs`, which the inventory tests import |
 | [377796](377796.log.txt) | [254654a1](https://github.com/LifeWorks/GROOVE/commit/254654a1a21aad5ecf0c87bd8829f6b6a184ef18) | Export fixed for [#653](https://github.com/LifeWorks/GROOVE/issues/653). Formatting, Clippy, 52 data and 3 command tests passed |
 | [377798](377798.log.txt) | [8162ba42](https://github.com/LifeWorks/GROOVE/commit/8162ba42bb7e9bc662f3c4790b346288d9d6dd80) | Formatting, Clippy, 54 data and 3 command tests passed. All 17 table comparisons passed |
+| [377799](377799.log.txt) | [2562af7e](https://github.com/LifeWorks/GROOVE/commit/2562af7efccec5d5a0d782b58308419f842b96e6) | The Python launcher and the published `groove` agreed with a direct seed 1 run. The [optimized reader](377799.results.sha256) agreed with `Analyzer` |
 
 ## What was compared
 
@@ -42,6 +43,16 @@ in each output, including sizes never observed.
   identifies the comparison side, including these two direct extractions.
   [Reader tests](../../tests/data/ionerdss.rs) also use unequal widths,
   nonzero entries and reversed lifetime labels. The external package is unchanged.
+
+## Optional Python launch
+
+[377799](377799.log.txt) used [the same replay model](../../tests/fixtures/sites/replay)
+with the launcher's default settings. The final native checkpoint, transition,
+histogram and copy-number files matched an explicit direct seed 1 run byte
+for byte. Both readers returned 20 size rows, no completed lifetimes and
+five histogram frames. The independent seed 123 reference in 377798
+covers nonempty lifetimes. See [the launch script](../../examples/ionerdss_workflow.py)
+and [seed handling](../../IONERDSS.md#use-the-python-launcher-with-groove).
 
 ## Reproduce
 

@@ -85,8 +85,14 @@ For structure preparation and interactive analysis, keep
 It offers [coarse-graining from atomic structures](https://johnsonbiophysicslab.github.io/NERDSS/get_mol_from_PDB.html)
 and additional modeling and visualization tools. Check exported inputs with
 `groove -f model.inp --check` and compare a short run before scaling up.
-[`nerdss-data`](rust/DOWNSTREAM.md) covers selected file operations.
-GROOVE does not implement the entire ioNERDSS Python API.
+The [Python launch example](rust/IONERDSS.md#use-the-python-launcher-with-groove)
+uses `groove` as the executable for a fresh serial run.
+
+**Development branch** · [Native analysis](rust/IONERDSS.md) adds
+`nerdss-data transitions`, `lifetimes` and `sizes` to the
+[existing reader](rust/DOWNSTREAM.md). The v0.4.1 downloads predate these
+three commands. The [coverage table](rust/IONERDSS.md#scope-by-public-entry-point)
+lists the ioNERDSS workflows that still need Python.
 
 ## Bringing an existing model
 

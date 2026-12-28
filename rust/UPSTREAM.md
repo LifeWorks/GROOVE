@@ -5,7 +5,9 @@ separate. Preserve the [original reference](../docs/legacy-cpp.md) and
 the [0.1.0 distribution](reports/9ack/README.md). New comparisons use
 pinned upstream Git objects extracted into individual PBS job directories.
 The optional [ioNERDSS project](https://github.com/JohnsonBiophysicsLab/ionerdss)
-is a source of input and downstream interface changes.
+is a source of input and downstream interface changes. See the
+[reference package tree](IONERDSS.md#reference) and
+[reader comparisons](reports/ionerdss/README.md) before changing baselines.
 
 ## Last reviewed version
 

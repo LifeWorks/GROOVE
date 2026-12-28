@@ -25,6 +25,7 @@ use [the PBS walkthrough](kodiak.md) to continue a serial simulation with MPI.
 | Change a schedule or reaction rate | [Output schedule](../rust/README.md#change-a-native-restart-schedule) · [Point pairs](../rust/README.md#change-reversible-point-pair-rates-on-restart) · [Rigid bodies](../rust/README.md#change-soluble-rigid-body-rates-on-restart) |
 | Import an earlier C++ run | [Serial exchange](../rust/SERIAL_EXCHANGE.md) · [MPI archives](../rust/mpi/LEGACY_ENTRY.md) · [Checkpoint versions](../rust/CHECKPOINT_MATRIX.md) |
 | Read time series and trajectories | [Data reader](../rust/DOWNSTREAM.md#rust-data-reader) · [Join segments](../rust/DOWNSTREAM.md#joining-consecutive-restart-segments) · [Convert a frame to PDB](../rust/DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) |
+| Calculate sizes, lifetimes and transition statistics from a source build | [Rust reader](../rust/IONERDSS.md#use-the-rust-commands) · [Python launch example](../rust/IONERDSS.md#use-the-python-launcher-with-groove) |
 | Read distributed data | [Spatial output](../rust/DOWNSTREAM.md#files-from-spatial-owners) · [Load a sharded restart](../rust/mpi/README.md#distributed-checkpoints-output-and-load-balancing) |
 
 ## Choose an execution mode

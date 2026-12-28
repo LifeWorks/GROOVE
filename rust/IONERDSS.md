@@ -5,6 +5,158 @@ The first milestone covers numerical analysis of existing output files with
 `nerdss-data`. Keep the solver, run settings, checkpoint formats and Python
 installation independent of the reader.
 
+## Use the Rust commands
+
+These commands are available in a source build of `feature/ionerdss`.
+The [v0.4.1 binaries](releases/v0.4.1.md) predate them. The package
+version still reads `0.4.1` during development. Use `nerdss-data transitions --help`
+to check the installed command set.
+
+Build on a compute node or workstation from this branch. Direct the
+example to an empty scratch directory. Python is optional for these steps.
+
+```bash
+set -eu
+cargo build --release --locked --offline --bin groove --bin nerdss-data
+bin="$PWD/target/release"
+example="$PWD/rust/tests/fixtures/sites/replay"
+study=$(mktemp -d "${TMPDIR:-/tmp}/groove-analysis.XXXXXXXX")
+"$bin/groove" -f "$example/model.inp" -c "$example/coords.txt" -s 123 --out "$study/DATA"
+data="$study/DATA"
+"$bin/nerdss-data" transitions "$data/transition_matrix_time.dat" > "$study/full.csv"
+"$bin/nerdss-data" transitions --type A --window 3e-7 9e-7 --temperature 2 --no-symmetry \
+  "$data/transition_matrix_time.dat" > "$study/window.csv"
+"$bin/nerdss-data" transitions --matrix "$data/transition_matrix_time.dat" > "$study/matrix.csv"
+"$bin/nerdss-data" lifetimes --size 2 "$data/transition_matrix_time.dat" > "$study/dimers.csv"
+"$bin/nerdss-data" sizes --include A --count A "$data/histogram_complexes_time.dat" > "$study/sizes.csv"
+printf 'Results in %s\n' "$study"
+```
+
+For Fish, set `data` to an existing directory with the two output tables.
+The following commands run in the same source checkout.
+
+```fish
+set reader "$PWD/target/release/nerdss-data"
+"$reader" transitions --type A "$data/transition_matrix_time.dat"
+"$reader" lifetimes --type A --size 2 "$data/transition_matrix_time.dat"
+"$reader" sizes --include A --count A "$data/histogram_complexes_time.dat"
+```
+
+### Interpreting a transition file
+
+Use a single **global** `transition_matrix_time.dat` with transition
+recording enabled for the molecule of interest. Select the exact name
+with `--type` when more than one type is recorded. If there is only one
+type, selection is automatic. The file records the number of copies of
+that type per complex. A complex with 2 A and 3 B has size 2 for A,
+size 3 for B and total size 5 in an unfiltered histogram.
+
+| Output | Definition |
+|---|---|
+| `transitions --matrix` | Integer counts with destination size in rows and origin size in columns. First column `to_size` labels the rows. |
+| `size,count,probability` | Destination size, row total including stays, and its fraction of all entries. An all-zero table gives zero probabilities. |
+| `free_energy` | `−kT ln(probability)`, undefined for zero probability. `--temperature` sets a positive kT multiplier, default 1. This is a transformation of observed frequencies. It does not establish equilibrium. |
+| `growth_prob,shrink_prob` | Conditional probabilities among changes from a given size. Exclude the diagonal. Halve counts when the destination doubles or halves the starting size. `--no-symmetry` uses the original event weights. Both probabilities are `NaN` with no changes. |
+| `lifetimes` | `size,lifetime_s` from the final cumulative observations. Omit `--size` to include all sizes. Equal observations remain separate events. |
+
+The default uses only the last cumulative matrix. `--window START END`
+uses the last matrix inside the closed interval minus the first inside
+it, in seconds. Equal printed timestamps retain their order. Different
+matrix widths are zero-padded for subtraction. The command reports an
+error if there are fewer than two records or if a cumulative count
+decreases. ioNERDSS returns an empty array for too few observations.
+Never sum successive snapshots or treat a continued segment's last
+cumulative table as counts specific to that segment.
+
+The reader accepts the labeled NERDSS and GROOVE sections, including
+the older `transion matrix` spelling. It requires square matrices. For
+`lifetimes`, each size heading is followed by its observation line,
+possibly blank. The reader rejects ambiguous labels and malformed counts.
+The [multi-type comparison](reports/ionerdss/README.md#what-was-compared)
+documents why distinct matrix and lifetime tables stay separate.
+
+### Measuring sizes from histograms
+
+`sizes` reads one global histogram or simultaneous rank histograms using
+the [existing merge rules](DOWNSTREAM.md#rust-data-reader). It writes
+`Time (s),largest_size,mass_weighted_average`. With `n` complexes of
+size `s` for each composition, the mean is `sum(n × s²) / sum(n × s)`.
+
+- Repeat `--include TYPE` to require every named type in each complex.
+- Repeat `--exclude TYPE` to omit any complex containing an excluded type.
+- Repeat `--count TYPE` to count only those copies after selecting the
+  complexes. With no `--count` option, count all molecules in a complex.
+  Labels match exactly, including state annotations.
+
+An absent population gives maximum size zero. If the selection matches
+a composition in the series but its mass is zero in a frame, the mean
+is `NaN`. If no composition ever matches, ioNERDSS returns two zero
+series. GROOVE follows that convention. GROOVE retains empty frames,
+sums repeated composition rows and preserves state labels. These are the
+existing GROOVE histogram rules. For the exact number of A₂B complexes,
+use `nerdss-data histogram --composition A=2,B=1 FILE`.
+
+The [reference results](reports/ionerdss/README.md) include 5 frames.
+The largest size alternates between 1 and 2. With a monomer and a
+dimer present the mass-weighted mean is 5/3. Row counts in the full
+matrix sum to 14, compared with 7 in the selected window.
+
+## Use the Python launcher with GROOVE
+
+The optional [Python example](examples/ionerdss_workflow.py) runs an
+existing model through the official `Simulation` interface. It checks
+the resulting checkpoint and three tables against direct execution,
+then checks the output with both `Analyzer` and the Rust reader. The
+[verification guide](TESTING.md#ionerdss-analysis) includes a PBS submission.
+
+For an existing ioNERDSS project, use an **absolute executable path**.
+The directory form of `nerdss_path` searches for the NERDSS executable
+names. The following fragment expects an unused output location, a working
+directory containing `parms.inp` and its `.mol` files, and the two paths
+in the environment. Use a single run here.
+
+```python
+import os
+from pathlib import Path
+from ionerdss import Analyzer, Simulation
+
+project = Path(os.environ["MODEL_DIR"]).resolve()
+solver = Path(os.environ["GROOVE_BIN"]).resolve(strict=True)
+outputs = project / "nerdss_output"
+if outputs.exists():
+    raise FileExistsError(f"Use a fresh output directory for {outputs}")
+Simulation(str(project)).run_new_simulations(
+    nerdss_path=str(solver), sim_dir=str(outputs),
+    sim_indices=[1], verbose=False, progress=False,
+)
+run = Analyzer(outputs).get_simulation("1")
+print(run.data.copy_numbers.head())
+```
+
+For fixed starting coordinates, place them in `fixCoordinates.pdb` in
+the project's input directory and pass `coordinate=True`. The upstream
+[launcher](https://github.com/JohnsonBiophysicsLab/ionerdss/blob/v2.2.5/ionerdss/nerdss_simulation/simulation.py)
+copies `.inp`, `.mol` and `.pdb` files. It supplies `-f` and optionally
+`-c`. It does **not** pass a random seed. GROOVE uses seed 1 by default.
+Changing the simulation index alone does not provide independent replicas.
+For an explicit seed, other run flags, or a custom layout, call GROOVE
+directly and keep a `DATA` subdirectory for discovery by `Analyzer`.
+
+```bash
+set -eu
+run=$(mktemp -d "${TMPDIR:-/tmp}/groove-run.XXXXXXXX")
+"$GROOVE_BIN" -f "$MODEL_DIR/parms.inp" -s 123 --out "$run/DATA"
+printf 'Analyzer root %s\n' "$run"
+```
+
+Use a distinct recorded seed per independent run. For a native continuation
+use [GROOVE restart commands](../docs/getting-started.md#resume-and-compare).
+The Python `run_restart_simulations` path expects a different checkpoint
+layout. Launching multiple Python subprocesses also differs from splitting
+one simulation across [MPI ranks](mpi/README.md). For the standard
+[study driver](../docs/studies.md), use the Rust commands directly on
+each segment's `output/` files and respect cumulative counts.
+
 ## Reference
 
 The [official release](https://github.com/JohnsonBiophysicsLab/ionerdss/releases/tag/v2.2.5)
@@ -39,7 +191,7 @@ It does not imply Python API, graphical interface or notebook compatibility.
 | Upstream entry points | GROOVE starting point | Migration boundary |
 |---|---|---|
 | `Analyzer` | [counts, histogram, clusters and coordinates](DOWNSTREAM.md#rust-data-reader) | First milestone covers transition statistics, lifetimes and filtered size series. Keep plotting and directory discovery separate. |
-| `Simulation` | [Running a study](../docs/studies.md), [parallel runs](mpi/README.md) | Direct execution and restart are available. Python discovery, management and object APIs remain external. |
+| `Simulation` | [Running a study](../docs/studies.md), [parallel runs](mpi/README.md) | The [launch example](#use-the-python-launcher-with-groove) uses the upstream Python driver with the GROOVE executable. The Python object API remains external. |
 | `System`, `platonic_solid_generator`, `build_system_from_plat` | Read existing model files and validate them with `groove --check` | Model construction, geometry generation and serialization need independent exported-input comparisons. |
 | `build_system_from_pdb` | Accept exported NERDSS decks within [documented model support](COMPATIBILITY.md) | Structure preparation and coarse graining remain upstream. |
 | `prepare_structure_validation_for_system`, `compare_structure_to_design`, `StructureValidationConfig`, `StructureValidationArtifacts`, `StructureAlignmentResult` | No equivalent validation pipeline | Treat structure validation as its own workflow with independent acceptance examples. |
@@ -47,6 +199,8 @@ It does not imply Python API, graphical interface or notebook compatibility.
 | `convert_simularium`, `visualize_trajectory_ovito`, `render_trajectory_movie` | [XYZ, PDB and CIF operations](DOWNSTREAM.md) | Conversion to Simularium, interactive visualization and rendering remain external. |
 
 ## First milestone
+
+[Validated operations and original evidence](reports/ionerdss/README.md) cover this list.
 
 1. Read the labeled transition and lifetime sections produced by
    [GROOVE](src/transitions.rs) and [NERDSS](https://github.com/JohnsonBiophysicsLab/NERDSS/blob/64827a11f86a2fa13a4e40499dbbb7d33f4d6f41/src/io/write_transition.cpp).

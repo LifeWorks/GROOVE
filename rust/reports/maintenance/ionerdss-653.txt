@@ -1,0 +1,15 @@
+2026-12-28 UTC, feature/ionerdss
+python3 -B rust/tools/issue_resolution.py --git 65368fde3e8ac5019b243ede49dfc097df9e882d --live
+
+Class   total   completed   not planned   open
+A         345         345             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          63           1            57      5
+E         221         216             0      5
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+652 records, 631 closures (574 completed, 57 not planned), 21 open, 0 open delivery gates
+Checked 2697 distinct source and evidence paths at their pinned revisions on 65368fde3e8ac5019b243ede49dfc097df9e882d
+Reconciled 652 GitHub states and 643 sets of reviewed labels and comments

@@ -13,7 +13,7 @@ This reference uses a full source checkout.
 | Check support for a model | [Compatibility](COMPATIBILITY.md#choosing-a-workflow) · [Point pairs](#experimental-reversible-point-pairs) · [Assemblies](#assemblies-with-different-site-counts) · [Surfaces](#implicit-plane) · [Compartments](#spherical-compartment-inside-a-box) |
 | Continue a simulation | [Native files](#files-and-restart-behavior) · [Rate edits](#change-reversible-point-pair-rates-on-restart) · [C++ archives](#continue-from-a-c-archive-without-the-input) · [NERDSS 1.4](#try-the-14-profile) |
 | Run in parallel | [Choose a layout](MPI_TUNING_GUIDE.md) · [MPI commands](MPI_COMPATIBILITY.md#command-names) · [PBS submission](#pbs-on-this-cluster) |
-| Analyze a run | [Time series](DOWNSTREAM.md#extracting-multiple-series) · [Trajectory frames](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) · [Bond events](#bond-event-log) |
+| Analyze a run | [ioNERDSS analysis in this branch](IONERDSS.md) · [Time series](DOWNSTREAM.md#extracting-multiple-series) · [Trajectory frames](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) · [Bond events](#bond-event-log) |
 | Build and test a distribution | [Local archives](#local-release-archives) · [Verification](TESTING.md) · [Earlier versions](#historical-references) |
 
 ## Quick start

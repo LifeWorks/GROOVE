@@ -6,6 +6,10 @@
 
 [新分支范围](IONERDSS.md)限定在现有输出的数值分析。[377787](reports/ionerdss/377787.log.txt) 在独立环境加载上游分析器。[377792](reports/ionerdss/377792.log.txt) 保存单类型基线与双类型差异，[#652](https://github.com/LifeWorks/GROOVE/issues/652) 跟踪分类型读取。
 
+`feature/ionerdss` 上的 [三个新命令](IONERDSS.md#use-the-rust-commands)可由 Rust 独立运行。[377795 和 377796](reports/ionerdss/driver.tsv) 分别保留首次导出问题与修复结果。[377798](reports/ionerdss/377798.log.txt) 通过 54 项读取器测试、3 项命令行测试和 [17 组表格对照](reports/ionerdss/comparison.tsv)。其中 15 组直接核对 Python，2 组按原文件的类型标签核对，有限数值的最大绝对差均为 0。[377799](reports/ionerdss/377799.log.txt) 验证 `Simulation` 调用已发布的 `groove` 并用 `Analyzer` 和 Rust 分析同一结果。启动器不传种子，独立重复实验应显式指定不同种子。
+
+[#652](https://github.com/LifeWorks/GROOVE/issues/652#issuecomment-8161021171) 和 [#653](https://github.com/LifeWorks/GROOVE/issues/653#issuecomment-8160914706) 已解决并关闭。[最新台账](reports/maintenance/ionerdss-653.txt) 有 652 条记录，21 条开放，0 条交付阻断。上游 Python 包未改动。新命令未合并或发布，`v0.4.1` 包不含这些入口。
+
 ## 0.4.1 · 科研工作流发布（2026-12-28 UTC）
 
 维护者已授权将 `feature/research-workflow` 快进合入 `main`，并发布 [v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)。正式提交可用 `git rev-parse 'v0.4.1^{commit}'` 查询。[构建提交](https://github.com/LifeWorks/GROOVE/commit/d6493a2a1a0cb7f150a77594b10125b3aa224341)与标签之间的改动只涉及说明和验证记录。发行内容见[版本说明](releases/v0.4.1.md)。

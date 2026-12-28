@@ -18,8 +18,8 @@ retain the original differences and the corrected checks. These two changes are 
 
 Of the 652 issues in the audit, **574 were completed**, **57 were closed
 as not planned** and **21 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has no open delivery gates. The readback through #651 covered 650 states, 641 sets of
-review comments and labels, and 2,682 distinct source and evidence paths
+has no open delivery gates. The [readback through #653](reports/maintenance/ionerdss-653.txt) covered
+652 states, 643 sets of review comments and labels, and 2,697 distinct source and evidence paths
 at their recorded commits. On `feature/parallel-performance`, [#643](https://github.com/LifeWorks/GROOVE/issues/643) records the UCX installation check and [#644](https://github.com/LifeWorks/GROOVE/issues/644) the [serial driver preparation](reports/9ags/insertion.txt).
 [#645](https://github.com/LifeWorks/GROOVE/issues/645) separates inter-rank agreement from CLI and worker errors. [377243](reports/9agw/377243.aborts.tsv) verified the corrected driver across five stacks.
 [#646](https://github.com/LifeWorks/GROOVE/issues/646) fixes the root for the example export. [377268](reports/9agx/README.md) passed both documented two-host runs.

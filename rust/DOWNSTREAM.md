@@ -89,6 +89,14 @@ run=DATA
 
 Use stdout for data and stderr for errors. The reader streams results and may already have emitted earlier rows when a later one fails. Check the exit status before publishing redirected output. Use PBS for large data sets.
 
+### ioNERDSS calculations
+
+[Analysis commands](IONERDSS.md#use-the-rust-commands) in `feature/ionerdss`
+add `sizes` for filtered histogram statistics and `transitions` and `lifetimes`
+for a single cumulative transition file. The v0.4.1 release predates these
+commands. Use the name of the tracked molecule when several occur in a file.
+See [the comparison with ioNERDSS 2.2.5](reports/ionerdss/README.md).
+
 ### Legacy XYZ
 
 For a serial trajectory with stale lengths after removal (#7) or

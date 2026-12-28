@@ -67,6 +67,21 @@ with the built reader, sample root and a fresh comparison directory.
 The reports distinguish the 15 ioNERDSS calculations from two raw matrix
 checks for [#652](https://github.com/LifeWorks/GROOVE/issues/652).
 
+To exercise the Python launcher with the existing serial release and a
+fresh optimized build of the new Rust reader, set `GROOVE_BIN` to the
+absolute path to the v0.4.1 serial executable. Use the same checkout
+and Python environment. This job needs no saved sample output.
+
+```bash
+mkdir -p target/pbs-logs
+qsub -q "${Q:?select an available queue}" -o target/pbs-logs/ \
+  -v "REVISION=$(git rev-parse HEAD),REFERENCE_PYTHON=${REFERENCE_PYTHON:?},IONERDSS_SRC=${IONERDSS_SRC:?},GROOVE_BIN=${GROOVE_BIN:?},LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib" \
+  rust/pbs/ionerdss_entry.pbs
+```
+
+[This example](examples/ionerdss_workflow.py) compares the default
+seed against explicit seed 1. See the [launch caveats](IONERDSS.md#use-the-python-launcher-with-groove).
+
 ## Study driver and command checks
 
 For the [study workflow](../docs/studies.md), see the [recorded results](reports/workflow/README.md)
