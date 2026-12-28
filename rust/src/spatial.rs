@@ -219,12 +219,7 @@ struct CellList {
 }
 
 impl CellList {
-    fn new(
-        points: &[Point],
-        width: f64,
-        role: impl Fn(usize) -> u64,
-        tag: impl Fn(u64) -> usize,
-    ) -> Self {
+    fn new(points: &[Point], width: f64, tag: impl Fn(usize) -> usize) -> Self {
         let n = points.len();
         let mut cells = Self {
             keys: points
@@ -234,17 +229,8 @@ impl CellList {
             heads: vec![n; (4 * n).next_power_of_two()],
             next: vec![n; n],
         };
-        // Only a later site can query this entry. Keep all positions and
-        // original indices for the forward scan, including halo sites.
-        let mut needed = 0;
         for i in (0..n).rev() {
-            let mask = role(i);
-            let requested = mask & needed != 0;
-            needed |= mask.rotate_left(32);
-            if !requested {
-                continue;
-            }
-            let bucket = cells.bucket(cells.keys[i], tag(mask));
+            let bucket = cells.bucket(cells.keys[i], tag(i));
             cells.next[i] = std::mem::replace(&mut cells.heads[bucket], i);
         }
         cells
@@ -329,7 +315,7 @@ fn collect_matching<F: Fn(usize) -> u64 + Sync>(
             0
         }
     };
-    let cells = CellList::new(&points, width, &role, tag);
+    let cells = CellList::new(&points, width, |i| tag(role(i)));
     let one_layer = cells.keys.iter().all(|key| key[2] == cells.keys[0][2]);
     let scan = |begin: usize, end: usize, hits: &mut Vec<Contact>| {
         // Only the first chunk knows the exact prefix. Other chunks must
@@ -902,18 +888,12 @@ mod tests {
         }
     }
     #[test]
-    fn terminal_reactants_query_earlier_partners_without_entering_the_index() {
+    fn terminal_reactants_visit_all_earlier_partners_in_order() {
         let data = points(vec![[0.; 3]; 7]);
         let a = 1_u64;
         let b = 2_u64;
         let masks = [a, b, a | b, b << 32, 0, a << 32, a << 32];
         let role = |i: usize| masks[i];
-        let list = CellList::new(&data, cell_width(1.), role, |_| 0);
-        let indexed: Vec<_> = list
-            .earlier([0; 3], 0, &data, data.len(), |_| true)
-            .map(|p| p.key.particle.0)
-            .collect();
-        assert_eq!(indexed, [0, 1, 2]);
         let expected = collect_region(data.iter().copied(), 1., 3, None, None, |pair| {
             role(pair.a.particle.0 as usize).rotate_left(32) & role(pair.b.particle.0 as usize) != 0
         })
@@ -947,7 +927,7 @@ mod tests {
             [64.25, 0., 0.],
             [0.25, 0., 0.],
         ]);
-        let list = CellList::new(&data, cell_width(1.), |_| u64::MAX, |_| 0);
+        let list = CellList::new(&data, cell_width(1.), |_| 0);
         assert_eq!(list.bucket(list.keys[0], 0), list.bucket(list.keys[2], 0));
         let mut expected = vec![];
         visit_after(data.iter().copied(), 1., 2, |c| {
