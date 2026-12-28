@@ -1,0 +1,82 @@
+#!/bin/bash
+#PBS -N groove-041
+#PBS -l select=1:ncpus=2:mpiprocs=2:mem=4gb
+#PBS -l walltime=00:06:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Check the release manifest, the documented commands and a previous checkpoint.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,home,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?commit containing the release notes}
+dist=${ARCHIVES:?directory with all four release archives and SHA256SUMS}
+old=${PREVIOUS:?unpacked v0.4.0 package}
+build=d6493a2a1a0cb7f150a77594b10125b3aa224341
+[[ $rev =~ ^[a-f0-9]{40}$ && $dist = /* && $old = /* ]]
+git merge-base --is-ancestor "$build" "$rev"
+git diff --exit-code "$build" "$rev" -- Cargo.toml Cargo.lock rust/{Cargo.toml,src,tools,mpi,rsmpi,rayon,hybrid,cuda,pbs} docs/examples
+echo "Verifying $rev with archives built from $build"
+git archive "$rev" README.md docs/{getting-started,studies}.md rust/releases/v0.4.1.md \
+    rust/tools/{groove-study,package_guides.py} rust/reports/release-041/SHA256SUMS |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+cmp rust/reports/release-041/SHA256SUMS "$dist/SHA256SUMS"
+(cd "$dist" && sha256sum --quiet --strict --check SHA256SUMS)
+echo "PASS four release digests"
+python3 -B - "$run" "$dist" <<'PY'
+import re, sys
+from pathlib import Path
+run, dist = map(Path, sys.argv[1:])
+assets = {line.split()[1] for line in (dist / "SHA256SUMS").read_text().splitlines()}
+assert len(assets) == 4
+assets.add("SHA256SUMS")
+base = "https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/"
+for page in ["README.md", "docs/getting-started.md", "rust/releases/v0.4.1.md"]:
+    text = Path(page).read_text()
+    names = set(re.findall(re.escape(base) + r"([^)\s]+)", text))
+    assert names == assets, (page, names, assets)
+print("PASS exact release links on all three pages")
+def bash(file):
+    return re.findall(r"^`{3}bash\n(.*?)^`{3}$", Path(file).read_text(), re.M | re.S)
+steps = bash("docs/getting-started.md")
+assert len(steps) == 4 and bash("README.md") == steps[1:3]
+for name, script in zip(["extract", "build", "run", "resume"], steps):
+    (run / (name + ".sh")).write_text(script)
+for name, script in zip(["install", "study"], bash("docs/studies.md")[:2]):
+    (run / (name + ".sh")).write_text(script)
+PY
+export HOME="$run/home" TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1
+ln -s "$dist" "$HOME/Downloads"
+for script in "$run"/*.sh; do bash -n "$script"; done
+(
+    cd "$dist"
+    source "$run/extract.sh"
+    test "$("$bin/groove" --version)" = "groove 0.4.1"
+    test "$("$bin/nerdss-data" --version)" = "nerdss-data 0.4.1"
+    grep -Fx "Source revision $build" "$prefix/BUILD.txt"
+    python3 -B "$run/source/rust/tools/package_guides.py" "$prefix/src"
+    source "$run/run.sh"
+    source "$run/resume.sh"
+    grep -Fx "Source revision 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23" "$old/BUILD.txt"
+    "$old/bin/groove" -f "$model/short.inp" -c "$model/contact.txt" -s 123 --until 3 --out "$run/old"
+    cmp "$run/old/restart.rsdat" "$work/first/restart.rsdat"
+    "$bin/groove" -f "$model/short.inp" -r "$run/old/restart.rsdat" --until 10 --out "$run/upgrade"
+    cmp "$run/upgrade/restart.rsdat" "$work/full/restart.rsdat"
+    "$bin/nerdss-data" join counts "$run/old/copy_numbers_time.dat" "$run/upgrade/copy_numbers_time.dat" |
+        cmp - "$work/counts.csv"
+    cp "$work/full/restart.rsdat" "$work/counts.csv" "$run/"
+)
+echo "PASS README, serial archive, split restart, v0.4.0 to v0.4.1 and merged counts"
+source "$run/install.sh"
+source "$run/study.sh"
+"$driver" status "$study" --verify
+cmp "$study/segments/0002/output/restart.rsdat" "$run/restart.rsdat"
+cmp "$base/counts.csv" "$run/counts.csv"
+test "$(wc -l < "$run/counts.csv")" = 12
+sha256sum "$run/restart.rsdat" "$run/counts.csv"
+echo "PASS documented Open MPI 5 package installation and study example"

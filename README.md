@@ -9,7 +9,8 @@ run a simulation and `nerdss-data` to read the results.
 [Installation and first run](docs/getting-started.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
 [Documentation](docs/README.md) ·
-[Release notes](rust/releases/v0.4.1.md)
+[Release notes](rust/releases/v0.4.1.md) ·
+[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/SHA256SUMS)
 
 **New in v0.4.1** · [Run a reproducible study](docs/studies.md)
 with `groove-study`, included in all three CPU packages. Preserve a model
@@ -55,16 +56,16 @@ joined counts with this uninterrupted run. Use persistent storage for research d
 
 | Goal | Command | Where to get it |
 |---|---|---|
-| Check a model or establish a serial reference | `groove` | [Serial package](docs/getting-started.md#choose-a-package) or either MPI package |
+| Check a model or establish a serial reference | `groove` | [Serial package](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/groove-d6493a2a1a0c-x86_64-unknown-linux-gnu.tar.gz) or either MPI package |
 | Use threads on one host | `groove-rayon` | [Build the standalone Rayon runner](rust/rayon/README.md) |
-| Use MPI processes | `groove-mpi` | [Open MPI 5 package](docs/getting-started.md#choose-a-package) or [Open MPI 4 package](docs/getting-started.md#choose-a-package) |
+| Use MPI processes | `groove-mpi` | [Open MPI 5 package](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/groove-d6493a2a1a0c-x86_64-unknown-linux-gnu-ompi5.tar.gz) or [Open MPI 4 package](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/groove-d6493a2a1a0c-x86_64-unknown-linux-gnu-ompi4.tar.gz) |
 | Run a thread pool per MPI rank | `groove-hybrid` | Either MPI package. [Size the allocation](rust/MPI_TUNING_GUIDE.md#selecting-a-layout) for ranks × workers. |
 | Read counts, join segments or extract a frame | `nerdss-data` | All binary packages. See [analysis commands](rust/DOWNSTREAM.md). |
 
 The default MPI commands use **rsmpi**. Clean Kodiak jobs select **Open MPI
 5.0.8**. Match the runtime to the package on every node. Both MPI packages
 also include the direct `-native` runners. For MPICH or an offline build,
-use the [vendored source](docs/getting-started.md#choose-a-package)
+use the [vendored source](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/groove-parallel-d6493a2a1a0c.tar.gz)
 and [installation guide](rust/RSMPI_INSTALLATION.md).
 
 Choose the execution mode before comparing times. Deterministic runs follow
@@ -100,7 +101,8 @@ GROOVE does not implement the entire ioNERDSS Python API.
 
 ## Evidence and maintenance
 
-Read the [study checks](rust/reports/workflow/README.md),
+Read the [v0.4.1 release checks](rust/reports/release-041/README.md),
+[study checks](rust/reports/workflow/README.md),
 [correctness results](rust/reports/9agw/README.md),
 [scaling measurements](rust/PARALLEL_SCALING_REPORT.md) and
 [0.4.0 verification](rust/reports/9ahb/README.md).

@@ -18,10 +18,10 @@ need to check a model, run one process or read output.
 
 | Download | Contents and prerequisites |
 |---|---|
-| [Serial](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) | `groove`, `nerdss-data` and examples. No MPI required. |
-| [Open MPI 5](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) | Serial tools, MPI and hybrid runners. Tested with Open MPI 5.0.8. |
-| [Open MPI 4](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) | Same commands, built against Open MPI 4.1.8. |
-| [Offline parallel source](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) | Locked dependencies and `REBUILD.md`. Follow [source installation](../rust/RSMPI_INSTALLATION.md) for MPICH or a custom MPI installation. |
+| [Serial](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/groove-d6493a2a1a0c-x86_64-unknown-linux-gnu.tar.gz) | `groove`, `nerdss-data` and examples. No MPI required. |
+| [Open MPI 5](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/groove-d6493a2a1a0c-x86_64-unknown-linux-gnu-ompi5.tar.gz) | Serial tools, MPI and hybrid runners. Tested with Open MPI 5.0.8. |
+| [Open MPI 4](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/groove-d6493a2a1a0c-x86_64-unknown-linux-gnu-ompi4.tar.gz) | Same commands, built against Open MPI 4.1.8. |
+| [Offline parallel source](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/groove-parallel-d6493a2a1a0c.tar.gz) | Locked dependencies and `REBUILD.md`. Follow [source installation](../rust/RSMPI_INSTALLATION.md) for MPICH or a custom MPI installation. |
 
 Each binary package includes the optional [study driver](studies.md), the
 local documentation index at `src/docs/README.md` and two PBS templates.

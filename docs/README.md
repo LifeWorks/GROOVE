@@ -45,7 +45,7 @@ and [NERDSS tracking procedure](../rust/UPSTREAM.md).
 
 | Release | Evidence |
 |---|---|
-| [0.4.1](../rust/releases/v0.4.1.md) | [Study guide](studies.md) · [Command and workflow evidence](../rust/reports/workflow/README.md) |
+| [0.4.1](../rust/releases/v0.4.1.md) | [Release checks](../rust/reports/release-041/README.md) · [Study guide](studies.md) · [Command and workflow evidence](../rust/reports/workflow/README.md) |
 | [0.4.0](../rust/releases/v0.4.0.md) | [Packages](../rust/reports/9ahb/README.md) · [Correctness](../rust/reports/9agw/README.md) · [Performance](../rust/PERFORMANCE_OPTIMIZATION_REPORT.md) · [Raw measurements](../rust/reports/9agv/README.md) |
 | [0.3.1](../rust/releases/v0.3.1.md) | [Packages](../rust/reports/9agq/README.md) · [Open MPI 4 and 5](../rust/MPI_BENCHMARK_REPORT.md) |
 | [0.3.0](../rust/releases/v0.3.0.md) | [Packages](../rust/reports/9agk/README.md) · [Functional checks](../rust/reports/9agi/README.md) · [Single-core measurements](../rust/reports/9agj/README.md) |

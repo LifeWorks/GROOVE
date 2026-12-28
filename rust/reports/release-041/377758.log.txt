@@ -1,0 +1,65 @@
+Testing d6493a2a1a0cb7f150a77594b10125b3aa224341
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+278 reference files, 2 bridge headers and P0–P11 on 9gc and 9ta accounted for
+C++ source 0b2fe8e9f0bf6c094efadc820ae33c0540df8092 (EXEs/nerdss.cpp)
+    Checking groove v0.4.1 (<checkout>/target/pbs/377758.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.21s
+test result: ok. 233 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 10.16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 356 passed; 0 failed; 41 ignored; 0 measured; 0 filtered out; finished in 8.88s
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.04s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.51s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.73s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.70s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 30 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+ Documenting groove v0.4.1 (<checkout>/target/pbs/377758.bcm11/source/rust)
+    Checking groove v0.4.1 (<checkout>/target/pbs/377758.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.14s
+   Generated <checkout>/target/pbs/377758.bcm11/target/doc/nerdss_rs/index.html and 2 other files
+  Installing groove v0.4.1 (<checkout>/target/pbs/377758.bcm11/source/rust)
+   Compiling groove v0.4.1 (<checkout>/target/pbs/377758.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 27.81s
+  Installing <checkout>/target/pbs/377758.bcm11/install/bin/groove
+  Installing <checkout>/target/pbs/377758.bcm11/install/bin/nerdss-data
+  Installing <checkout>/target/pbs/377758.bcm11/install/bin/nerdss-rs
+   Installed package `groove v0.4.1 (<checkout>/target/pbs/377758.bcm11/source/rust)` (executables `groove`, `nerdss-data`, `nerdss-rs`)
+warning: be sure to add `<checkout>/target/pbs/377758.bcm11/install/bin` to your PATH to be able to run the installed binaries
+Cargo.lock: OK
+49982b4cc60bb16da2c9aea364d5286e831a1f9baa3f498bf3a24840583160dd  <checkout>/target/pbs/377758.bcm11/install/bin/groove
+d314621c691ddd16885e5afdc4defa112e4e0c5b126bd44eb16eddaf108a71b2  <checkout>/target/pbs/377758.bcm11/install/bin/nerdss-rs
+606127be49885a8d5d69db2a8294078d482be4838333ef232abae84316fcab94  <checkout>/target/pbs/377758.bcm11/install/bin/nerdss-data
+native input valid, last iteration 19999999
+iteration 39, 108 particles, output <checkout>/target/pbs/377758.bcm11/continuous
+iteration 17, 108 particles, output <checkout>/target/pbs/377758.bcm11/first
+iteration 39, 108 particles, output <checkout>/target/pbs/377758.bcm11/second
+Time (s),A(ser~U),A(ser~P)
+1.7e-06,108,0
+3.9e-06,108,0
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  <checkout>/target/pbs/377758.bcm11/continuous/restart.rsdat
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  <checkout>/target/pbs/377758.bcm11/second/restart.rsdat
+Clean checkout, installed simulation, split restart and analysis passed
+exit=0
