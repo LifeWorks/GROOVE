@@ -23,7 +23,7 @@ CONVERT = peer("SERIAL", "restart_convert")
 LEGACY = peer("LEGACY", "nerdss_legacy")
 CPP_MPI = peer("MPI", "nerdss_mpi")
 LAUNCH = ["mpiexec", "--host", socket.gethostname() + ":2", "--bind-to", "none",
-          "--mca", "pml", "ob1", "--mca", "btl", "self,vader", "-np", "2"]
+          "--mca", "pml", "ob1", "--mca", "btl", "self," + os.environ.get("GROOVE_OMPI_SHM", "vader"), "-np", "2"]
 
 
 def invoke(case, exe, *args, bad=False, inputs=None, timeout=90):

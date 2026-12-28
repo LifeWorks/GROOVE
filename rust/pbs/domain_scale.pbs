@@ -12,9 +12,8 @@ mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
 trap 'status=$?; if (( status == 0 )); then status=1; fi; echo "exit=$status"; exit "$status"' EXIT
 trap 'exit 143' TERM
-export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:-$(git rev-parse HEAD)}
 [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
@@ -64,7 +63,7 @@ awk '$1!=4{exit 1}END{if(NR!=2)exit 1}' "$run/allocation"
 first=$(head -1 "$PBS_NODEFILE")
 echo "Reading hardware for both allocated nodes"
 timeout --kill-after=5s 90s mpiexec --hostfile "$PBS_NODEFILE" -np 2 --map-by ppr:1:node --bind-to none \
-    --mca pml ob1 --mca btl self,vader,tcp \
+    --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp" \
     bash -c 'echo "$(hostname) $(lscpu |grep -m1 "Model name")"' |sort >"$run/hardware" || {
     status=$?
     echo "Hardware probe failed before sampling (exit $status)" >&2
@@ -90,7 +89,7 @@ for rep in 1 2 3;do
             if [[ $threads == 2 ]];then exe="$bin/nerdss-rs-hybrid";fi
             mapping=(--host "$first:4" --map-by "slot:PE=$threads")
             if [[ $ranks == 4 ]];then mapping=(--hostfile "$PBS_NODEFILE" --map-by "ppr:2:node:PE=$threads");fi
-            mpi=(timeout 100s mpiexec "${mapping[@]}" --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader,tcp
+            mpi=(timeout 100s mpiexec "${mapping[@]}" --bind-to core --report-bindings --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp"
                 -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -np "$ranks")
             "${mpi[@]}" bash -c 'echo "$OMPI_COMM_WORLD_RANK $(hostname)"' 2>"$run/binding-$ranks-$threads" |sort -n |cut -d' ' -f2 >"$run/placement-$ranks-$threads"
             for kind in strong weak;do

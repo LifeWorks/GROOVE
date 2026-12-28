@@ -217,7 +217,7 @@ def parallel():
             env = dict(os.environ, NERDSS_MPI_CONTACTS='0' if label == 'full' else '4',
                        RAYON_NUM_THREADS=str(threads))
             args = ['mpiexec', '--host', socket.gethostname()+':4', '--bind-to', 'none', '--mca',
-                    'pml','ob1','--mca','btl','self,vader','-np',str(ranks),'-x','NERDSS_MPI_CONTACTS',
+                    'pml','ob1','--mca','btl',"self," + os.environ.get("GROOVE_OMPI_SHM", "vader"),'-np',str(ranks),'-x','NERDSS_MPI_CONTACTS',
                     '-x','NERDSS_MPI_BLOCKS','-x','RAYON_NUM_THREADS',binary,'-f',folder/'parms.inp',
                     '-r', parent/rst, *updates([str(folder/key) for key in edits]), *options,
                     '--until',until,'--out',base/name]

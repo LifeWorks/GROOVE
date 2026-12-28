@@ -12,7 +12,7 @@ def deterministic(d, mode):
     invoke(d,"serial",args,10)
     invoke(d,"start",args,0)
     cmd = ["mpiexec","--host",socket.gethostname()+":4","--bind-to","none",
-           "--mca","pml","ob1","--mca","btl","self,vader","-np","4",
+           "--mca","pml","ob1","--mca","btl","self," + os.environ.get("GROOVE_OMPI_SHM", "vader"),"-np","4",
            "-x","NERDSS_MPI_CONTACTS",str(BIN/"nerdss-rs-mpi"),"-f","model.inp",
            *args,mode,"--out","writer","--until","10"]
     with (d/"writer.log").open("w") as out:

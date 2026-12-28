@@ -1,5 +1,6 @@
 """Compare the MPI caller's iteration with the parser and a one-line control."""
 import csv
+import os
 from hashlib import sha256
 from pathlib import Path
 import re
@@ -15,7 +16,7 @@ original = Path("bin/nerdss_mpi").resolve()
 rng = "state_{}.gsl"
 saved = "frame_{}.dat"
 launch = ["mpiexec", "--host", socket.gethostname()+":4", "--bind-to", "none",
-          "--mca", "pml", "ob1", "--mca", "btl", "self,vader", "-np", "1"]
+          "--mca", "pml", "ob1", "--mca", "btl", "self," + os.environ.get("GROOVE_OMPI_SHM", "vader"), "-np", "1"]
 
 
 def build():

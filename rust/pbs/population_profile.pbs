@@ -12,9 +12,8 @@ run="$root/${PBS_JOBID:?}"
 mkdir -p "$run/tmp"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export TMPDIR="$run/tmp" LC_ALL=C OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 new="$root/${HYBRID_JOB:?}"
 for ref in "$new";do
@@ -62,7 +61,7 @@ for rep in 1 2 3;do
         else
             mpi=(timeout --kill-after=5s 130s mpiexec --hostfile "$run/host$nodes" -np "$ranks"
                 --map-by "ppr:$((ranks/nodes)):node:PE=$threads" --bind-to core --report-bindings
-                --mca pml ob1 --mca btl self,vader,tcp -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR -x NERDSS_MPI_BLOCKS)
+                --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp" -x RAYON_NUM_THREADS -x NERDSS_MPI_PROFILE -x NERDSS_MPI_POLAR -x NERDSS_MPI_BLOCKS)
             if ((rep==1));then
                 "${mpi[@]}" hostname >"$dest.hosts"
                 sort "$dest.hosts" | uniq -c | awk -v n="$nodes" -v k="$((ranks/nodes))" '$1!=k{exit 1}END{if(NR!=n)exit 1}'

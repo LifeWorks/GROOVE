@@ -10,9 +10,8 @@ run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:-$(git rev-parse HEAD)}
 [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
@@ -25,7 +24,7 @@ git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi} rust/tests/fi
 cd "$run/source"
 find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
 cargo build --locked --offline -j2 --manifest-path rust/mpi/Cargo.toml --example wire_migration
-launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
 printf 'ranks\tstep\trank\towned\tghosts\tarrivals\tdimer_owner\tdimer_ghost\tmolecules\n' >"$run/migration.tsv"
 printf 'ranks\tstep\trank\tproducer\tfree_owned\tfree_ghosts\tmolecules\n' >"$run/events.tsv"
 for n in 2 3 4; do

@@ -10,9 +10,8 @@ run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:-$(git rev-parse HEAD)}
 [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
@@ -29,7 +28,7 @@ mpic++ -std=c++17 -O2 -Dmpi_ -Iinclude $(gsl-config --cflags) rust/tests/legacy_
 cargo build -j2 --offline --locked --manifest-path rust/mpi/Cargo.toml --example legacy_peer
 printf 'ranks\tpeer\tstep\tmolecules\tcomplexes\tbytes\n' >"$run/peer.tsv"
 for n in 1 2 3;do
-    timeout 45s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader \
+    timeout 45s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" \
         -np 1 "$CARGO_TARGET_DIR/debug/examples/legacy_peer" : -np "$n" "$run/peer" >>"$run/peer.tsv"
 done
 test "$(wc -l <"$run/peer.tsv")" -eq 25

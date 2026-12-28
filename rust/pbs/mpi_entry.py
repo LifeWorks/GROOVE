@@ -1,5 +1,6 @@
 """Check effective MPI paths, coordinate delivery and the two terminal 9ou origins."""
 import csv
+import os
 from hashlib import sha256
 from pathlib import Path
 import shutil
@@ -18,7 +19,7 @@ def invoke(directory, tag, ranks, command, expected=0):
     prefix = []
     if ranks:
         prefix = ["mpiexec", "--host", socket.gethostname() + ":4", "--bind-to", "none",
-                  "--mca", "pml", "ob1", "--mca", "btl", "self,vader", "-np", str(ranks)]
+                  "--mca", "pml", "ob1", "--mca", "btl", "self," + os.environ.get("GROOVE_OMPI_SHM", "vader"), "-np", str(ranks)]
     with (directory / (tag + ".log")).open("w") as log:
         result = subprocess.run([*prefix, *command], cwd=directory, stdout=log,
                                 stderr=log, timeout=60)

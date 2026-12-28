@@ -13,9 +13,7 @@ mkdir -p "$run/tmp"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" LC_ALL=C
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 [[ ${HYBRID_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
 ref="$root/$HYBRID_JOB"
@@ -38,7 +36,7 @@ mpi_switch() {
     shift 3
     export RAYON_NUM_THREADS=$threads
     timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads" \
-        --bind-to core --mca pml ob1 --mca btl self,vader -np "$ranks" \
+        --bind-to core --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np "$ranks" \
         "$bin/nerdss-rs-$exe" -f switch.inp --resident-motion "$@"
 }
 "$bin/nerdss-rs" -f switch.inp -s 123 --until 19 --out prefix
@@ -78,7 +76,7 @@ for rep in 1 2 3;do
         else
         /usr/bin/time -f '%e' -o seconds timeout --kill-after=5s 100s mpiexec --host "$(hostname):4" \
             --map-by "slot:PE=$threads" --bind-to core --report-bindings \
-            --mca pml ob1 --mca btl self,vader -np "$ranks" "$exe" \
+            --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np "$ranks" "$exe" \
             "${args[@]}" --resident-motion --out "$dest"
         fi
         diff -qr serial "$dest"

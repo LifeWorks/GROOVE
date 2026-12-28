@@ -54,7 +54,7 @@ def launch(label, shape, threads, method, start=0):
     exe = bin_dir/("nerdss-rs-hybrid" if threads == 2 else "nerdss-rs-mpi")
     command = ["mpiexec", "--host", socket.gethostname()+":8", "-np", str(n),
                "--map-by", f"slot:PE={threads}", "--bind-to", "core", "--report-bindings",
-               "--mca", "pml", "ob1", "--mca", "btl", "self,vader", "-x", "RAYON_NUM_THREADS",
+               "--mca", "pml", "ob1", "--mca", "btl", "self," + os.environ.get("GROOVE_OMPI_SHM", "vader"), "-x", "RAYON_NUM_THREADS",
                "-x", "NERDSS_MPI_PROFILE", "--output-filename", root/(label+"-log"),
                exe, "-f", folder/"model.inp", "--out", dest, "--distributed", shape,
                "--rank-output", "--profile-exchange"]

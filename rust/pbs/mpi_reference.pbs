@@ -10,9 +10,8 @@ run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run/tmp" "$run/source"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export TMPDIR="$run/tmp" OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 hostname
 mpicxx --showme:version
@@ -28,7 +27,7 @@ find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum >"$run/manifest.s
 make -j4 mpi CFLAGS=-O0 >"$run/build.log" 2>&1
 exe="$run/source/bin/nerdss_mpi"
 test -x "$exe"
-launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
 for ranks in 1 2 4;do
     mkdir "$run/rank$ranks"
     (

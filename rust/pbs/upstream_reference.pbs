@@ -13,8 +13,8 @@ mkdir -p "$run"/{peer,tmp}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 trap 'exit 143' TERM
-export LC_ALL=C TMPDIR="$run/tmp" OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$OPAL_PREFIX/bin:$PATH" LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 rev=${REVISION:?}
 up=${UPSTREAM:?}
 [[ $rev =~ ^[a-f0-9]{40}$ && $up =~ ^[a-f0-9]{40}$ ]]

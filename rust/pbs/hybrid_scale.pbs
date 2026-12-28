@@ -13,9 +13,7 @@ mkdir -p "$run/tmp"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" LC_ALL=C
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 [[ ${HYBRID_JOB:?} =~ ^[0-9]+([.][a-zA-Z0-9_-]+)*$ ]]
 ref="$root/$HYBRID_JOB"
@@ -54,7 +52,7 @@ for rep in 1 2 3;do
         dir="$run/r$rep-$ranks"
         /usr/bin/time -f '%e' -o seconds timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" \
             --map-by "slot:PE=$RAYON_NUM_THREADS" --bind-to core --report-bindings \
-            --mca pml ob1 --mca btl self,vader -np "$ranks" -x RAYON_NUM_THREADS \
+            --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np "$ranks" -x RAYON_NUM_THREADS \
             bash "$run/placement.sh" "$run/affinity-$rep-$ranks" "$bin/nerdss-rs-hybrid" \
             "${args[@]}" --resident-motion --out "$dir"
         diff -qr serial "$dir"

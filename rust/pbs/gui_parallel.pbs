@@ -10,9 +10,8 @@ run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:?supply a solver revision}
 driver=${DRIVER:-$rev}
@@ -51,7 +50,7 @@ for app in mpi hybrid; do
     cargo build --offline --locked -j2 --manifest-path "rust/$app/Cargo.toml"
 done
 bin="$CARGO_TARGET_DIR/debug"
-launch=(timeout 60s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+launch=(timeout 60s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
 export NERDSS_MPI_PROFILE=0 NERDSS_MPI_POLAR=0
 table="$run/parallel.tsv"
 printf 'case\tmode\tsegment\tranks\tthreads\tfiles\trestart_sha256\n' >"$table"

@@ -12,9 +12,8 @@ run="$root/${PBS_JOBID:?}"
 mkdir -p "$run/tmp"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export TMPDIR="$run/tmp" LC_ALL=C OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export TMPDIR="$run/tmp" LC_ALL=C
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 new="$root/${HYBRID_JOB:?}"
 for ref in "$new";do
@@ -66,7 +65,7 @@ PY
                 exe="$bin/nerdss-rs-mpi"
                 if ((threads>1));then exe="$bin/nerdss-rs-hybrid";fi
                 cmd=(mpiexec --hostfile "host$nodes" -np "$ranks" --map-by "ppr:$((ranks/nodes)):node:PE=$threads"
-                     --bind-to core --mca pml ob1 --mca btl self,vader,tcp
+                     --bind-to core --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp"
                      -x RAYON_NUM_THREADS -x NERDSS_MPI_CONTACTS -x NERDSS_MPI_PROFILE
                      --output-filename "$run/$dest-logs" "$exe" --local-contacts)
             fi

@@ -14,9 +14,7 @@ mkdir -p "$run/tmp"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" LC_ALL=C
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 hostname
 git rev-parse HEAD
@@ -123,7 +121,7 @@ for name in "${cases[@]}";do
                 else ranks=2;threads=2;exe=$hybrid;fi
                 export RAYON_NUM_THREADS=$threads
                 command=(timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads"
-                    --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader -np "$ranks" "$exe" --local-contacts) ;;
+                    --bind-to core --report-bindings --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np "$ranks" "$exe" --local-contacts) ;;
         esac
         dst="$dir/$mode"
         mkdir "$dst"

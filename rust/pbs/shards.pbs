@@ -10,9 +10,8 @@ run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:-$(git rev-parse HEAD)}
 [[ "$rev" =~ ^[0-9a-f]{40}$ ]]
@@ -31,7 +30,7 @@ done
 bin="$CARGO_TARGET_DIR/debug"
 base=rust/tests/fixtures/pair/distributed
 export NERDSS_MPI_PROFILE=1
-launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
 run_segment(){
     local label=${prefix}$1 mode=$2 n=$3 grid=$4
     shift 4

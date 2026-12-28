@@ -47,7 +47,7 @@ def launcher(work,scenario,folder,edits,options):
         prefix=[]
         if n:
             prefix=['mpiexec','--host',socket.gethostname()+':4','--map-by',f'slot:PE={threads}',
-                    '--bind-to','core','--mca','pml','ob1','--mca','btl','self,vader','-np',str(n)]
+                    '--bind-to','core','--mca','pml','ob1','--mca','btl',"self," + os.environ.get("GROOVE_OMPI_SHM", "vader"),'-np',str(n)]
             for name in ('RAYON_NUM_THREADS','NERDSS_MPI_CONTACTS','NERDSS_MPI_PROFILE','NERDSS_MPI_POLAR','NERDSS_MPI_BLOCKS'):
                 prefix+=['-x',name]
         command=[*prefix,work/'cargo/debug'/('nerdss-rs'+suffix),'-f','model.inp',*source,*options,

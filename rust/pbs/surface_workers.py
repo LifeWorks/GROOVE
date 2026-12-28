@@ -72,7 +72,7 @@ def run(work):
                 prefix = []
                 if ranks:
                     prefix = ["mpiexec","--host",f"{socket.gethostname()}:4","--map-by",f"slot:PE={threads}",
-                              "--bind-to","core","--mca","pml","ob1","--mca","btl","self,vader",
+                              "--bind-to","core","--mca","pml","ob1","--mca","btl","self," + os.environ.get("GROOVE_OMPI_SHM", "vader"),
                               "-np",str(ranks),"-x","RAYON_NUM_THREADS"]
                 binary = bin_dir/("nerdss-rs"+("-"+engine if engine!="serial" else ""))
                 path = d/label

@@ -28,7 +28,7 @@ def invoke(folder, engine, args, name, end):
     cmd = []
     if ranks:
         cmd = ["mpiexec", "--host", socket.gethostname()+":4", "--map-by", f"slot:PE={threads}",
-               "--bind-to", "core", "--mca", "pml", "ob1", "--mca", "btl", "self,vader", "-np", str(ranks)]
+               "--bind-to", "core", "--mca", "pml", "ob1", "--mca", "btl", "self," + os.environ.get("GROOVE_OMPI_SHM", "vader"), "-np", str(ranks)]
         for key in settings:
             cmd += ["-x", key]
     cmd += [ROOT/"cargo/debug"/("nerdss-rs"+suffix), "-f", "model.inp",

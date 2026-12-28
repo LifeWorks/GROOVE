@@ -10,9 +10,8 @@ run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 export CARGO_TARGET_DIR="$run/cargo" TMPDIR="$run/tmp" LC_ALL=C
 rev=${REVISION:?supply the full revision}
 [[ "$rev" =~ ^[0-9a-f]{40}$ ]]

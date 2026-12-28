@@ -31,9 +31,7 @@ case "${INCLUDE_MPI:-0}" in
     0) ;;
     1)
         name+=-mpi
-        export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-        export PATH="$OPAL_PREFIX/bin:$PATH"
-        export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+        source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
         ;;
     *) echo "INCLUDE_MPI must be 0 or 1" >&2;exit 2 ;;
 esac
@@ -235,7 +233,7 @@ bin/nerdss-data join counts "$run"/rotating-{first,last}/copy_numbers_time.dat |
 bin/nerdss-data join xyz "$run"/rotating-{first,last}/trajectory.xyz |
     cmp - "$run/rotating/trajectory.xyz"
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
-    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
         ./bin/nerdss-rs-mpi "${rigid[@]}" "${frame[@]}" --resident-motion --out "$run/rotating-mpi"
     diff -qr "$run/rotating" "$run/rotating-mpi"
 fi
@@ -258,7 +256,7 @@ bin/nerdss-rs "${surface[@]}" --import-cpp "$checkpoint/restart2.dat" \
     --cpp-rng "$checkpoint/rng_state2" --out "$run/released"
 for file in final_coords.xyz rng_state;do cmp "$run/surface/$file" "$run/released/$file";done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
-    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
         ./bin/nerdss-rs-mpi "${surface[@]}" "${bound[@]}" --local-motion --out "$run/surface-mpi"
     diff -qr "$run/surface" "$run/surface-mpi"
 fi
@@ -271,7 +269,7 @@ bin/nerdss-rs "${assembly[@]}" --import-cpp "$checkpoint/restart2.dat" \
     --cpp-rng "$checkpoint/rng_state2" --out "$run/assembly-release"
 for file in final_coords.xyz rng_state;do cmp "$run/assembly/$file" "$run/assembly-release/$file";done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
-    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
         ./bin/nerdss-rs-mpi "${assembly[@]}" "${bound[@]}" --local-contacts --out "$run/assembly-mpi"
     diff -qr "$run/assembly" "$run/assembly-mpi"
 fi
@@ -284,7 +282,7 @@ bin/nerdss-rs "${chain[@]}" --import-cpp "$checkpoint/restart5.dat" \
     --cpp-rng "$checkpoint/rng_state5" --out "$run/ring"
 for file in final_coords.xyz rng_state;do cmp "$run/chain/$file" "$run/ring/$file";done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
-    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
         ./bin/nerdss-rs-mpi "${chain[@]}" "${start_chain[@]}" --local-contacts --out "$run/chain-mpi"
     diff -qr "$run/chain" "$run/chain-mpi"
 fi
@@ -299,16 +297,16 @@ for model in point_types/states population/reuse;do
         cmp "$run/$key/$file" "$run/$key-suffix/$file"
     done
     if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
-        mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+        mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
             ./bin/nerdss-rs-mpi "${opts[@]}" -s 123 --resident-motion --out "$run/$key-mpi"
         diff -qr "$run/$key" "$run/$key-mpi"
     fi
 done
 if [[ "${INCLUDE_MPI:-0}" == 1 ]];then
-    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
         ./bin/nerdss-rs-mpi "${resume[@]}" --out "$run/resumed-mpi"
     diff -qr "$run/last" "$run/resumed-mpi"
-    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl self,vader -np 2 \
+    mpiexec --host "$(hostname):2" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np 2 \
         ./bin/nerdss-rs-mpi "${plane[@]}" "${start[@]}" --local-contacts --rank-output --out "$run/plane-mpi"
     for file in restart.rsdat restart.dat rng_state trajectory.xyz copy_numbers_time.dat;do
         cmp "$run/planar/$file" "$run/plane-mpi/$file"

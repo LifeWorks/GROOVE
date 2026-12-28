@@ -11,9 +11,8 @@ ref="$PWD/target/pbs/${SOURCE_JOB:?supply the successful MPI reference job ID}"
 mkdir -p "$run/tmp" "$run/source"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export TMPDIR="$run/tmp" OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 hostname
 git rev-parse HEAD
@@ -21,7 +20,7 @@ grep -qx 'exit=0' "$ref/job.log"
 cp "$ref/source/bin/nerdss_mpi" "$ref/rank1/"{short.inp,A.mol} rust/pbs/mpi_ownership.pbs "$run/source/"
 cd "$run/source"
 sha256sum * >"$run/manifest.sha256"
-launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
 for ranks in 1 2 4;do
     work="$run/rank$ranks"
     mkdir "$work"

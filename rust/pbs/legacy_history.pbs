@@ -11,9 +11,8 @@ run="$PWD/target/pbs/${PBS_JOBID:?}"
 mkdir -p "$run"/{source,tmp}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
-export PATH="$HOME/.cargo/bin:/cm/shared/apps/openmpi4/gcc/4.1.8/bin:$PATH"
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 export CARGO_TARGET_DIR="$run/cargo" LC_ALL=C TMPDIR="$run/tmp"
 rev=${REVISION:?}
 solver=7a1c86ea24b90a72f7442249af3c839e76d18c6e
@@ -46,7 +45,7 @@ for name in before fixed; do
         mkdir "$run/$name-$n"
         (
             cd "$run/$name-$n"
-            timeout 45s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader \
+            timeout 45s mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" \
                 -np 1 "$CARGO_TARGET_DIR/debug/examples/legacy_peer" : -np "$n" "$run/$name" >>"$run/$name.tsv"
             for ((rank=1; rank<=n; ++rank)); do
                 printf '%s\t' "$name" >>"$run/history.tsv"

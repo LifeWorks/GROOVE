@@ -13,7 +13,7 @@ def compare(case, report):
     invoke(d,"serial",args,5)
     invoke(d,"bound",args,1)
     cmd=["mpiexec","--host",socket.gethostname()+":4","--bind-to","none",
-         "--mca","pml","ob1","--mca","btl","self,vader","-np","4",
+         "--mca","pml","ob1","--mca","btl","self," + os.environ.get("GROOVE_OMPI_SHM", "vader"),"-np","4",
          "-x","NERDSS_MPI_CONTACTS",str(BIN/"nerdss-rs-mpi"),"-f","model.inp",
          *args,"--local-contacts","--out","writer","--until","5"]
     with (d/"writer.log").open("w") as out:

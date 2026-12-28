@@ -26,7 +26,7 @@ def launch(n, label, mode, start, stop, parent, writer, axes):
     dest = root/f"{n}-{label}"
     dest.mkdir()
     args = ["mpiexec", "--host", socket.gethostname()+":8", "--bind-to", "none",
-            "--mca", "pml", "ob1", "--mca", "btl", "self,vader", "-np", n, exe, "diffusion",
+            "--mca", "pml", "ob1", "--mca", "btl", "self," + os.environ.get("GROOVE_OMPI_SHM", "vader"), "-np", n, exe, "diffusion",
             mode, start, stop, dest, root/f"{n}-{parent}", ":", "-np", n, root/"diffusion-peer",
             mode, start, stop]
     print(n, label, mode, start, stop)

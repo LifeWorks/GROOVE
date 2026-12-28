@@ -30,8 +30,8 @@ for id in "${SERIAL:?}" "${MPI:?}" "${LEGACY:?}"; do
     cat "$ref/binaries.sha256"
 done
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true LC_ALL=C
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH" LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 export CARGO_BUILD_JOBS=8 RUST_TEST_THREADS=4 CARGO_PROFILE_DEV_DEBUG=0
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples,mpi,tools/upstream_cases} \
     ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \

@@ -11,9 +11,8 @@ mkdir -p "$run"/{tmp,source}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1 LC_ALL=C
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 rev=${REVISION:-$(git rev-parse HEAD)}
 driver=${DRIVER:-$(git rev-parse HEAD)}
@@ -48,7 +47,7 @@ launch() {
     test "$((ranks * threads))" -le 4
     export RAYON_NUM_THREADS=$threads
     timeout --kill-after=5s 90s mpiexec --host "$(hostname):4" --map-by "slot:PE=$threads" \
-        --bind-to core --report-bindings --mca pml ob1 --mca btl self,vader -np "$ranks" -x RAYON_NUM_THREADS "$@"
+        --bind-to core --report-bindings --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -np "$ranks" -x RAYON_NUM_THREADS "$@"
 }
 printf 'case\tranks\tthreads\tsha256\n' >"$run/results.tsv"
 base=sample_inputs/VALIDATE_SUITE

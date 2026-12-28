@@ -11,9 +11,8 @@ mkdir -p "$run/tmp" "$run/source/rust" "$run/models" "$run/results"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" RUST_TEST_THREADS=1
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 hostname
 git rev-parse HEAD
@@ -45,7 +44,7 @@ serial="$run/cargo/debug/nerdss-rs"
 reader="$run/cargo/debug/nerdss-data"
 parallel="$run/cargo/debug/nerdss-rs-mpi"
 # One PBS chunk. Only launch on the assigned host.
-launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
 for name in flat-mixed flat-many flat-states flat-wall cycle population large-cycle point bound_parent hexamer-cycle homoTrimer-contact rigid linked linked_sphere ring growth zero reuse free wall states source removal;do
     model="$run/models/$name"
     mkdir "$model"

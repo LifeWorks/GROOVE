@@ -64,7 +64,7 @@ def run(folder, start, stop, label, shape, threads, resume=None, edits=(), hiera
     dest = folder / label
     program = exe / ("nerdss-rs-mpi" if threads == 1 else "nerdss-rs-hybrid")
     command = ["mpiexec", "--host", socket.gethostname() + ":4", "--bind-to", "none",
-               "--mca", "pml", "ob1", "--mca", "btl", "self,vader", "-np", str(n),
+               "--mca", "pml", "ob1", "--mca", "btl", "self," + os.environ.get("GROOVE_OMPI_SHM", "vader"), "-np", str(n),
                "-x", "RAYON_NUM_THREADS", program, "-f", folder / "model.inp",
                "--rank-output", "--profile-exchange", "--distributed", shape,
                "--until", str(stop), "--out", dest]

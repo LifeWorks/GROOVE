@@ -11,9 +11,8 @@ mkdir -p "$run/tmp" "$run/source/rust" "$run/results"
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" LC_ALL=C
-export OPAL_PREFIX=/cm/shared/apps/openmpi4/gcc/4.1.8
-export PATH="$HOME/.cargo/bin:$OPAL_PREFIX/bin:$PATH"
-export LD_LIBRARY_PATH="$OPAL_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$HOME/.cargo/bin:$PATH"
+source "$PBS_O_WORKDIR/rust/mpi/openmpi.sh"
 ulimit -c 0
 hostname
 mpicc --showme:version
@@ -40,7 +39,7 @@ cargo build --release --locked --offline -j1 --bins
 cargo build --release --locked --offline -j1 --manifest-path rust/mpi/Cargo.toml
 serial="$run/cargo/release/nerdss-rs"
 parallel="$run/cargo/release/nerdss-rs-mpi"
-launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl self,vader)
+launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
 limit=(timeout --kill-after=5s 90s)
 inventory=rust/tests/fixtures/inventory/validation.tsv
 printf 'input\tworker_mode\texit\n' > "$run/results.tsv"
