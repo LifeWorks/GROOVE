@@ -127,7 +127,22 @@ def git_evidence(rows, ref):
     print(f"Checked {len(paths)} distinct source and evidence paths at their pinned revisions on {ref}")
 
 
+def verify_fix_note(number, row, body, branch=None):
+    """Match the recorded branch disclosure without changing historical reviews."""
+    if branch is None:
+        # The original rewrite notes predate the structured Branch field.
+        assert "rust-rewrite" in body, number
+    else:
+        declared = re.findall(r"^- Branch: (.+)$", body, re.MULTILINE)
+        assert declared == [branch], (number, declared, branch)
+    assert "production release" in body, number
+    for commit in row["fix_commit"].split():
+        assert LINK+"/commit/"+commit in body, number
+
+
 def github(rows, checked):
+    branches = {n: r["branch"] for n, r in records(RUST / "reports/maintenance/branches.tsv").items()}
+    assert branches.keys() <= rows.keys()
     # Fetch metadata first. This bound is deliberately larger than the
     # audited set, so a new issue cannot silently disappear at the limit.
     fresh = json.loads(run("gh", "issue", "list", "--repo", REPO, "--state", "all",
@@ -168,9 +183,7 @@ def github(rows, checked):
             if r["resolution_stage"] in ("closed", "resolution-posted"):
                 assert markers == [note], n
                 if r["classification"] != "G":
-                    assert "rust-rewrite" in note["body"] and "production release" in note["body"]
-                    for commit in r["fix_commit"].split():
-                        assert LINK+"/commit/"+commit in note["body"], n
+                    verify_fix_note(n, r, note["body"], branches.get(n))
     print(f"Reconciled {len(rows)} GitHub states and {len(ids)} sets of reviewed labels and comments")
 
 

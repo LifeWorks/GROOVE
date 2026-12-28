@@ -6,7 +6,35 @@ import unittest
 from issue_resolution import (LEGACY_LABEL, LEGACY_SNAPSHOT, LINK, SHARED_INPUTS,
                               maintenance_snapshot, subsequent_reviews, verify_maintenance_note,
                               verify_portable_evaluation, verify_registered_evidence,
-                              verify_resolution, verify_upstream_delivery)
+                              verify_fix_note, verify_resolution, verify_upstream_delivery)
+
+
+class FixDisclosure(unittest.TestCase):
+    def setUp(self):
+        self.row = {"fix_commit": "a"*40}
+        self.branch = "feature/parallel-performance"
+        self.link = LINK + "/commit/" + self.row["fix_commit"]
+        self.note = f"- Branch: {self.branch}\n{self.link}\nNot in a production release."
+
+    def test_structured_disclosure_requires_the_recorded_branch(self):
+        verify_fix_note(1, self.row, self.note, self.branch)
+        for note in (self.note.replace(self.branch, "rust-rewrite"),
+                     self.note.replace(self.branch, self.branch + "-other"),
+                     self.note.replace("- Branch: ", ""), self.note + "\n- Branch: rust-rewrite"):
+            with self.subTest(note=note), self.assertRaises(AssertionError):
+                verify_fix_note(1, self.row, note, self.branch)
+
+    def test_historical_disclosure_is_still_required(self):
+        verify_fix_note(1, self.row, self.note.replace(self.branch, "rust-rewrite"))
+        with self.assertRaises(AssertionError):
+            verify_fix_note(1, self.row, self.note)
+
+    def test_release_and_commit_checks_apply_to_both_formats(self):
+        for branch in (None, self.branch):
+            note = self.note if branch else self.note.replace(self.branch, "rust-rewrite")
+            for missing in ("production release", self.link):
+                with self.subTest(branch=branch, missing=missing), self.assertRaises(AssertionError):
+                    verify_fix_note(1, self.row, note.replace(missing, ""), branch)
 
 
 class UpstreamEvidence(unittest.TestCase):
