@@ -29,6 +29,7 @@ cargo clippy --locked --offline --bin nerdss-data --test data --test command_ux 
 cargo test --locked --offline --test data --test command_ux 2>&1 | tee "$run/tests.log"
 "$run/target/debug/nerdss-data" transitions --help
 "$run/target/debug/nerdss-data" lifetimes --help
+"$run/target/debug/nerdss-data" sizes --help
 if [[ -n ${REFERENCE_PYTHON:-} || -n ${IONERDSS_SRC:-} ]]; then
     : "${REFERENCE_PYTHON:?use the interpreter with analysis dependencies}"
     : "${IONERDSS_SRC:?use a separate ioNERDSS checkout}"
