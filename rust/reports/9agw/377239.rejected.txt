@@ -1,0 +1,6 @@
+rejected/ompi4/0.stderr
+mpi_startup 0 1798438916638172622 199990807
+nerdss-rs-mpi: rank 0: ranks disagree on command arguments
+rejected/ompi4/1.stderr
+mpi_startup 1 1798438916638247999 188979498
+nerdss-rs-mpi: rank 1: ranks disagree on command arguments

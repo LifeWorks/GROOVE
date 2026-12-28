@@ -1,0 +1,4 @@
+job	test	queue	script	variables
+377239	restart_parity	craven	rust/pbs/mpi_matrix.pbs	REVISION=8b817a1d23339aba301298cb9468bb51ce942ab7,DRIVER=c2510aa2f979d91e7d8ce0742435f5516fafa297,MODE=parity,OMPI4_BUILD=377229.bcm11,OMPI5_BUILD=377224.bcm11,MPICH_BUILD=377227.bcm11
+377241	rotation5	maggard	rust/pbs/domain_rotation.pbs	REVISION=dae3160afe12aa6780954fb321c896ede38db225,GROOVE_OPENMPI=5,PORTABLE=1
+377243	abort_cases	craven	rust/pbs/mpi_matrix.pbs	REVISION=8b817a1d23339aba301298cb9468bb51ce942ab7,DRIVER=3e92997f236e0f127d08b55b2d6e62add133ed61,MODE=errors,OMPI4_BUILD=377229.bcm11,OMPI5_BUILD=377224.bcm11,MPICH_BUILD=377227.bcm11

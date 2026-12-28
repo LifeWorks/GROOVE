@@ -1,0 +1,31 @@
+Testing 8b817a1d23339aba301298cb9468bb51ce942ab7 with driver 3e92997f236e0f127d08b55b2d6e62add133ed61 for errors
+ompi4 377229.bcm11
+ompi5 377224.bcm11
+mpich 377227.bcm11
+n046
+8 n046
+8 n045
+TCP interface eth0
+ompi4 /cm/shared/apps/openmpi4/gcc/4.1.8/bin/mpicc vader
+ompi5 /usr/local/openmpi/5.0.8/bin/mpicc sm
+mpich /cm/shared/apps/mpich/ge/gcc/64/4.1.1/bin/mpicc tcp
+PBS cores n046 0 1 2 3 4 5 6 7
+PBS cores n045 2 3 6 7 8 9 10 11
+PASS rejected ompi4 disagree 1 3934117384
+PASS rejected ompi4 parse 1 3926266913
+PASS rejected ompi4 workers 1 3893959977
+PASS rejected ompi5 disagree 1 1354719254
+PASS rejected ompi5 parse 1 1385864657
+PASS rejected ompi5 workers 1 1326674374
+PASS rejected rsmpi4 disagree 1 3987613819
+PASS rejected rsmpi4 parse 1 3906688536
+PASS rejected rsmpi4 workers 1 3894658848
+PASS rejected rsmpi5 disagree 1 1344464282
+PASS rejected rsmpi5 parse 1 1340099781
+PASS rejected rsmpi5 workers 1 1339359500
+PASS rejected mpich disagree 1 1942233213
+PASS rejected mpich parse 1 1697453808
+PASS rejected mpich workers 1 1677880697
+PASS all five stacks reject inconsistent, invalid and rank-local inputs
+Matched CPUs cpu-n045.txt cpu-n046.txt model name	: AMD EPYC 7662 64-Core Processor
+exit=0

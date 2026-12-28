@@ -1,0 +1,4 @@
+job	test	queue	host	idle_cpus	selection
+377239	restart_parity	craven	n046+n045	120+52	select=1:ncpus=8:mpiprocs=8:mem=16gb:host=n046+1:ncpus=8:mpiprocs=8:mem=16gb:host=n045 walltime=default
+377241	rotation5	maggard	n098	186	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n098 walltime=default
+377243	abort_cases	craven	n046+n045	128+60	select=1:ncpus=8:mpiprocs=8:mem=16gb:host=n046+1:ncpus=8:mpiprocs=8:mem=16gb:host=n045 walltime=default

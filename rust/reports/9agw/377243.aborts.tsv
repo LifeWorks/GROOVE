@@ -1,0 +1,16 @@
+engine	fault	exit	elapsed_ns	reporting_ranks	expected
+ompi4	disagree	1	3934117384	0,1	ranks disagree on command arguments
+ompi4	parse	1	3926266913	0,1	unknown or repeated argument --backend-invalid-option
+ompi4	workers	1	3893959977	1	unsupported Rayon thread count
+ompi5	disagree	1	1354719254	0,1	ranks disagree on command arguments
+ompi5	parse	1	1385864657	0,1	unknown or repeated argument --backend-invalid-option
+ompi5	workers	1	1326674374	1	unsupported Rayon thread count
+rsmpi4	disagree	1	3987613819	0,1	ranks disagree on command arguments
+rsmpi4	parse	1	3906688536	0,1	unknown or repeated argument --backend-invalid-option
+rsmpi4	workers	1	3894658848	1	unsupported Rayon thread count
+rsmpi5	disagree	1	1344464282	0,1	ranks disagree on command arguments
+rsmpi5	parse	1	1340099781	0,1	unknown or repeated argument --backend-invalid-option
+rsmpi5	workers	1	1339359500	1	unsupported Rayon thread count
+mpich	disagree	1	1942233213	0,1	ranks disagree on command arguments
+mpich	parse	1	1697453808	0,1	unknown or repeated argument --backend-invalid-option
+mpich	workers	1	1677880697	1	unsupported Rayon thread count

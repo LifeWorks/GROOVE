@@ -1,0 +1,96 @@
+Testing dae3160afe12aa6780954fb321c896ede38db225
+n098
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+mpicc: Open MPI 5.0.8 (Language: C)
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+    Checking either v1.19.0
+    Checking nerdss-rs v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/source/rust)
+   Compiling nerdss-rs-hybrid v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/source/rust/hybrid)
+    Checking rayon v1.12.0
+    Checking nerdss-rs-rayon v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.85s
+   Compiling crossbeam-utils v0.8.23
+   Compiling either v1.19.0
+   Compiling nerdss-rs-hybrid v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/source/rust/hybrid)
+   Compiling nerdss-rs v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/source/rust)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling rayon v1.12.0
+   Compiling nerdss-rs-rayon v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/source/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 26.00s
+b9d0b1c5deae60364e28b312a59da721127362fc836a5bdfd218a29831bd1900  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/metrics-1.tsv
+b9d0b1c5deae60364e28b312a59da721127362fc836a5bdfd218a29831bd1900  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/metrics-2.tsv
+b9d0b1c5deae60364e28b312a59da721127362fc836a5bdfd218a29831bd1900  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/metrics-4.tsv
+   Compiling proc-macro2 v1.0.112
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4
+   Compiling libc v0.2.192
+   Compiling memchr v2.8.4
+   Compiling clang-sys v1.9.1
+   Compiling minimal-lexical v0.2.1
+   Compiling regex-syntax v0.8.12
+   Compiling cfg-if v1.0.5
+   Compiling libloading v0.8.9
+   Compiling nom v7.1.3
+   Compiling bindgen v0.72.1
+   Compiling either v1.19.0
+   Compiling pkg-config v0.3.34
+   Compiling regex-automata v0.4.19
+   Compiling shell-words v1.1.1
+   Compiling build-probe-mpi v0.1.6
+   Compiling cexpr v0.6.0
+   Compiling itertools v0.13.0
+   Compiling syn v2.0.119
+   Compiling shlex v2.0.1
+   Compiling regex v1.13.2
+   Compiling bitflags v2.13.2
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.18
+   Compiling rustc-hash v2.1.5
+   Compiling cc v1.16.0
+   Compiling syn v3.0.10
+   Compiling thiserror v2.0.24
+   Compiling mpi v0.8.2
+    Checking custom_derive v0.1.7
+    Checking conv v0.3.3
+    Checking once_cell v1.21.4
+    Checking smallvec v1.16.7
+   Compiling thiserror-impl v2.0.24
+   Compiling mpi-sys v0.2.4
+    Checking nerdss-rs-rsmpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/source/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 7.38s
+   Compiling custom_derive v0.1.7
+   Compiling thiserror v2.0.24
+   Compiling mpi-sys v0.2.4
+   Compiling once_cell v1.21.4
+   Compiling conv v0.3.3
+   Compiling smallvec v1.16.7
+   Compiling mpi v0.8.2
+   Compiling nerdss-rs-rsmpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/source/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 1.53s
+b9d0b1c5deae60364e28b312a59da721127362fc836a5bdfd218a29831bd1900  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377241.bcm11/metrics-rsmpi.tsv
+PASS portable 2x2 and direct 1/2/4 reproduce the original paired table
+metric	method	serial	distributed	delta	lower	upper	margin	pass
+first	paired	0.998291016	0.998413086	0.000122070	-0.001812646	0.002056787	0.060000000	1
+mean	paired	0.989624023	0.989953613	0.000329590	-0.001925714	0.002584893	0.060000000	1
+last	paired	0.990722656	0.988525391	-0.002197266	-0.006964933	0.002570402	0.060000000	1
+continuous	paired	0.913208008	0.913818359	0.000610352	-0.012798941	0.014019645	0.060000000	1
+associations	paired	1.078491211	1.074584961	-0.003906250	-0.017069699	0.009257199	0.120000000	1
+x	paired	-0.005383799	-0.000622863	0.004760936	-0.007656346	0.017178218	0.040000000	1
+x	serial	-0.005383799	-0.000622863	-0.005383799	-0.014184810	0.003417213	0.040000000	1
+x	distributed	-0.005383799	-0.000622863	-0.000622863	-0.009321116	0.008075391	0.040000000	1
+y	paired	0.007013189	-0.005346009	-0.012359198	-0.033601352	0.008882956	0.040000000	1
+y	serial	0.007013189	-0.005346009	0.007013189	-0.008098776	0.022125153	0.040000000	1
+y	distributed	0.007013189	-0.005346009	-0.005346009	-0.020494522	0.009802504	0.040000000	1
+z	paired	0.003111024	0.001518508	-0.001592516	-0.023274360	0.020089329	0.040000000	1
+z	serial	0.003111024	0.001518508	0.003111024	-0.012215633	0.018437680	0.040000000	1
+z	distributed	0.003111024	0.001518508	0.001518508	-0.013596848	0.016633863	0.040000000	1
+translation	paired	0.008299338	0.002509488	-0.005789851	-0.042630191	0.031050489	0.080000000	1
+translation	serial	0.008299338	0.002509488	0.008299338	-0.017461280	0.034059956	0.080000000	1
+translation	distributed	0.008299338	0.002509488	0.002509488	-0.023727987	0.028746963	0.080000000	1
+exit=0

@@ -1,0 +1,4 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+377239	restart_parity	F	craven	1	00:50:00	00:00:00	16	Mon Dec 28 00:21:02 2026	Mon Dec 28 00:22:05 2026
+377241	rotation5	F	maggard	0	01:00:00	00:00:57	4	Mon Dec 28 00:21:30 2026	Mon Dec 28 00:22:30 2026
+377243	abort_cases	F	craven	0	00:50:00	00:00:00	16	Mon Dec 28 00:23:24 2026	Mon Dec 28 00:24:10 2026

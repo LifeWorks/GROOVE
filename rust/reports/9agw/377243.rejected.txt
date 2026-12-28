@@ -1,0 +1,90 @@
+rejected/mpich/disagree/0.stderr
+mpi_startup 0 1798439042192206250 1722476477
+rank 0: ranks disagree on command arguments
+Abort(1) on node 0 (rank 0 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 0
+rejected/mpich/disagree/1.stderr
+mpi_startup 1 1798439042192054582 838376554
+rank 1: ranks disagree on command arguments
+Abort(1) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 1
+rejected/mpich/parse/0.stderr
+mpi_startup 0 1798439043899643662 1468059295
+rank 0: unknown or repeated argument --backend-invalid-option
+Abort(1) on node 0 (rank 0 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 0
+rejected/mpich/parse/1.stderr
+mpi_startup 1 1798439043899534463 906020861
+rank 1: unknown or repeated argument --backend-invalid-option
+Abort(1) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 1
+rejected/mpich/workers/0.stderr
+mpi_startup 0 1798439045586450847 1453385062
+rejected/mpich/workers/1.stderr
+mpi_startup 1 1798439045586359623 895599251
+rank 1: unsupported Rayon thread count
+Abort(1) on node 1 (rank 1 in comm 0): application called MPI_Abort(MPI_COMM_WORLD, 1) - process 1
+rejected/ompi4/disagree/0.stderr
+mpi_startup 0 1798439009433874787 221767895
+nerdss-rs-mpi: rank 0: ranks disagree on command arguments
+rejected/ompi4/disagree/1.stderr
+mpi_startup 1 1798439009433899957 205979586
+nerdss-rs-mpi: rank 1: ranks disagree on command arguments
+rejected/ompi4/parse/0.stderr
+mpi_startup 0 1798439013368570672 203550111
+nerdss-rs-mpi: rank 0: unknown or repeated argument --backend-invalid-option
+rejected/ompi4/parse/1.stderr
+mpi_startup 1 1798439013368614973 194538911
+nerdss-rs-mpi: rank 1: unknown or repeated argument --backend-invalid-option
+rejected/ompi4/workers/0.stderr
+mpi_startup 0 1798439017283854245 197061029
+rejected/ompi4/workers/1.stderr
+mpi_startup 1 1798439017283702977 188403238
+nerdss-rs-mpi: rank 1: unsupported Rayon thread count
+rejected/ompi5/disagree/0.stderr
+mpi_startup 0 1798439021376786223 49257314
+nerdss-rs-mpi: rank 0: ranks disagree on command arguments
+rejected/ompi5/disagree/1.stderr
+mpi_startup 1 1798439021376789548 19472665
+nerdss-rs-mpi: rank 1: ranks disagree on command arguments
+rejected/ompi5/parse/0.stderr
+mpi_startup 0 1798439022781935834 87812637
+nerdss-rs-mpi: rank 0: unknown or repeated argument --backend-invalid-option
+rejected/ompi5/parse/1.stderr
+mpi_startup 1 1798439022781947469 60594778
+nerdss-rs-mpi: rank 1: unknown or repeated argument --backend-invalid-option
+rejected/ompi5/workers/0.stderr
+mpi_startup 0 1798439024127195466 43277952
+rejected/ompi5/workers/1.stderr
+mpi_startup 1 1798439024127218394 18728793
+nerdss-rs-mpi: rank 1: unsupported Rayon thread count
+rejected/rsmpi4/disagree/0.stderr
+mpi_startup 0 1798439025356985528 290030648
+rank 0: ranks disagree on command arguments
+rejected/rsmpi4/disagree/1.stderr
+mpi_startup 1 1798439025357071465 192998176
+rank 1: ranks disagree on command arguments
+rejected/rsmpi4/parse/0.stderr
+mpi_startup 0 1798439029272212343 198392499
+rank 0: unknown or repeated argument --backend-invalid-option
+rejected/rsmpi4/parse/1.stderr
+mpi_startup 1 1798439029272206366 190717572
+rank 1: unknown or repeated argument --backend-invalid-option
+rejected/rsmpi4/workers/0.stderr
+mpi_startup 0 1798439033184781353 200194942
+rejected/rsmpi4/workers/1.stderr
+mpi_startup 1 1798439033184865526 193147254
+rank 1: unsupported Rayon thread count
+rejected/rsmpi5/disagree/0.stderr
+mpi_startup 0 1798439037283048811 51428803
+rank 0: ranks disagree on command arguments
+rejected/rsmpi5/disagree/1.stderr
+mpi_startup 1 1798439037283022418 19036960
+rank 1: ranks disagree on command arguments
+rejected/rsmpi5/parse/0.stderr
+mpi_startup 0 1798439038628517211 44490325
+rank 0: unknown or repeated argument --backend-invalid-option
+rejected/rsmpi5/parse/1.stderr
+mpi_startup 1 1798439038628359312 18721514
+rank 1: unknown or repeated argument --backend-invalid-option
+rejected/rsmpi5/workers/0.stderr
+mpi_startup 0 1798439039985446293 50501586
+rejected/rsmpi5/workers/1.stderr
+mpi_startup 1 1798439039985427120 18517626
+rank 1: unsupported Rayon thread count

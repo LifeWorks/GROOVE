@@ -1,0 +1,6 @@
+writer	reader	from_ranks	to_ranks	workers
+ompi5	ompi4	4	2	2
+rsmpi5	ompi5	4	2	2
+ompi4	rsmpi4	4	2	2
+mpich	rsmpi5	4	2	2
+rsmpi4	mpich	4	2	2

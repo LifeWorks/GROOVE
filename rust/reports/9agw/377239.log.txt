@@ -1,0 +1,71 @@
+Testing 8b817a1d23339aba301298cb9468bb51ce942ab7 with driver c2510aa2f979d91e7d8ce0742435f5516fafa297 for parity
+ompi4 377229.bcm11
+ompi5 377224.bcm11
+mpich 377227.bcm11
+n046
+8 n046
+8 n045
+TCP interface eth0
+ompi4 /cm/shared/apps/openmpi4/gcc/4.1.8/bin/mpicc vader
+ompi5 /usr/local/openmpi/5.0.8/bin/mpicc sm
+mpich /cm/shared/apps/mpich/ge/gcc/64/4.1.1/bin/mpicc tcp
+PBS cores n046 0 1 2 3 4 5 6 7
+PBS cores n045 2 3 6 7 8 9 10 11
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2000 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377239.bcm11/serial/contact
+contact ompi4 1 1 1 0 433736614 21300 11
+contact ompi5 1 1 1 0 685285573 31870 11
+contact ompi4 1 2 1 0 420164238 32910683 11
+contact ompi5 1 2 1 0 689311562 34629998 11
+contact ompi4 1 4 1 0 433291130 31898760 11
+contact ompi5 1 4 1 0 695582868 33798901 11
+contact ompi4 1 8 1 0 495059069 33153500 11
+contact ompi5 1 8 1 0 705982081 33462134 11
+contact ompi4 1 4 2 0 470770525 35322068 11
+contact ompi5 1 4 2 0 706521243 33981968 11
+contact ompi4 2 2 1 0 1017895870 47462831 11
+contact ompi5 2 2 1 0 1225079328 49980017 11
+contact ompi4 2 4 1 0 1009413428 47754521 11
+contact ompi5 2 4 1 0 1240552475 48941343 11
+contact ompi4 2 8 1 0 1044968113 49582478 11
+contact ompi5 2 8 1 0 1249011943 49983501 11
+contact ompi4 2 4 2 0 1622933728 47661821 11
+contact ompi5 2 4 2 0 1250717351 52212212 11
+four ompi4 2 4 1 0 1138691660 76015131 36
+four ompi5 2 4 1 0 1409279937 95135835 36
+four rsmpi4 2 4 1 0 1199976849 143262170 36
+four rsmpi5 2 4 1 0 1351598242 79215971 36
+four mpich 2 4 1 0 1942392429 100369905 36
+resume ompi4 2 2 2 0 1075988522 45708183 17
+resume ompi5 2 2 2 0 1270167092 39468309 17
+resume rsmpi4 2 2 2 0 1071486319 49164565 17
+resume rsmpi5 2 2 2 0 1319689360 41509831 17
+resume mpich 2 2 2 0 1482259244 39592978 17
+iteration 19, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377239.bcm11/serial/free
+iteration 39, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377239.bcm11/serial/free_resume
+iteration 39, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377239.bcm11/serial/full
+free ompi4 2 4 1 0 990473733 28051484 11
+free ompi5 2 4 1 0 1175122696 26181284 11
+free rsmpi4 2 4 1 0 973626748 23088316 11
+free rsmpi5 2 4 1 0 1214514502 25187629 11
+free mpich 2 4 1 0 1424560521 23652477 11
+free_resume ompi4 2 2 2 0 1028231211 21456290 11
+free_resume ompi5 2 2 2 0 1153360785 22383782 11
+free_resume rsmpi4 2 2 2 0 963624007 26978000 11
+free_resume rsmpi5 2 2 2 0 1172359140 22356133 11
+free_resume mpich 2 2 2 0 1354644175 15945531 11
+population ompi4 2 4 2 0 1138405799 90451677 63
+population ompi5 2 4 2 0 1800431901 195028248 63
+population rsmpi4 2 4 2 0 1151324951 85738100 63
+population rsmpi5 2 4 2 0 1304207510 83328572 63
+population mpich 2 4 2 0 1631771265 94460522 63
+PASS mixed population, hierarchical partitioning and rank readers
+Traceback (most recent call last):
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377239.bcm11/source/rust/pbs/mpi_matrix.py", line 90, in <module>
+    backend_cases.verify()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377239.bcm11/source/rust/pbs/backend_cases.py", line 92, in verify
+    failures()
+  File "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377239.bcm11/source/rust/pbs/backend_cases.py", line 82, in failures
+    assert message in origin, (engine, status, origin)
+AssertionError: ('ompi4', 1, 'mpi_startup 1 1798438916638247999 188979498\nnerdss-rs-mpi: rank 1: ranks disagree on command arguments\n')
+exit=1
