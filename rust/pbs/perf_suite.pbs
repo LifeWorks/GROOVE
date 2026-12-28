@@ -1,0 +1,47 @@
+#!/bin/bash
+#PBS -N groove-scaling
+#PBS -l select=2:ncpus=8:mpiprocs=8:mem=16gb
+#PBS -l place=scatter
+#PBS -l walltime=01:00:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,logs,models,results,pbs-cpus}
+exec >"$run/job.log" 2>&1
+trap 'status=$?; echo "exit=$status"' EXIT
+trap 'exit 143' TERM
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Driver $rev mode ${MODE:?}"
+export LC_ALL=C TMPDIR=/tmp PBS_ROOT="$PWD/target/pbs"
+export OLD_ROOT=${OLD_ROOT:-"$PWD/../openmpi5/target/pbs"}
+export CPP_ROOT=${CPP_ROOT:-"$PWD/../../pbs"}
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+git archive "$rev" rust/mpi/openmpi.sh rust/pbs/{perf_suite.pbs,rsmpi_{cpus.py,env.sh,rank.sh}} ':(glob)rust/pbs/perf_*.py' \
+    rust/reports/{9ach/binaries.sha256,9agj/377057.input-hashes.tsv,9agm} \
+    rust/tests/fixtures/pair/{distributed.inp,A.mol,R.mol} \
+    sample_inputs/VALIDATE_SUITE/{unimolecular_reverse/{uni_reverse.inp,A.mol},bimolecular_reversible/rev_3D/{parms3d.inp,A.mol,R.mol}} |
+    tar -xf - -C "$run/source"
+git diff --exit-code 9916c351 v0.3.1 -- Cargo.toml Cargo.lock rust/Cargo.toml 'rust/**/Cargo.*' 'rust/**/*.rs'
+cd "$run"
+hostname
+lscpu >hardware.txt
+awk '!seen[$1]++{host[++n]=$1} END{for(i=1;i<=n;i++)print seen[host[i]],host[i]}' \
+    "${PBS_NODEFILE:?}" |tee allocation
+test "$(hostname -s)" = "$(awk 'NR==1{split($2,h,".");print h[1]}' allocation)"
+if [[ $(wc -l <allocation) -gt 1 ]]; then
+    peer=$(awk 'NR==2{print $2}' allocation)
+    address=$(getent ahostsv4 "$peer" |awk 'NR==1{print $1}')
+    iface=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $(i+1);exit}}')
+    test -n "$iface"
+    echo "TCP interface $iface"
+    export OMPI_MCA_btl_tcp_if_include="$iface" FI_TCP_IFACE="$iface"
+fi
+find source -type f -print0 |sort -z|xargs -0 sha256sum >source.sha256
+python3 -Bu source/rust/pbs/perf_suite.py
+sha256sum --quiet --strict -c source.sha256
+sha256sum --quiet --strict -c executables.sha256
+echo "All launched programs, reference digests, placements and inputs verified"
