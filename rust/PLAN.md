@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## Contact search and catalyst probability · follow-up from d9d617fb
+
+Use [376811](reports/9aew/README.md) to choose work on the common assembly search, continuing catalyst probability and spherical motion. Compare consecutive optimized executables on the same core with the three [376516 workloads](reports/9aeu/README.md). Retain exact output, draw order and numerical criteria. Recheck affected serial and parallel paths and compare the retained revision directly with d9d617fb, v0.2.0 and upstream. Keep the published packages unchanged.
+
 ## Catalyst follow-up · completed on rust-rewrite
 
 [Development solver dcbc1e3f](https://github.com/LifeWorks/GROOVE/commit/dcbc1e3f59550130d8e1c85190c8021e0f190085) completed the performance work started at [734566d3](https://github.com/LifeWorks/GROOVE/commit/734566d319de80daf72be61a80099e79661b5ad7). The published [v0.2.0](releases/v0.2.0.md) and default branch remain unchanged. Earlier measurements below describe their own revisions.

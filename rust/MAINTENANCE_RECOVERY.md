@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-28 UTC · 新一轮性能验证起点
+
+`rust-rewrite` 从 `d9d617fb8c992ce424a3c7ce5719beea11ce0128` 开始。保留本地独立工作。[376811](reports/9aew/README.md) 已完成。先核对后续的 `rust/reports/9ae*/queue.tsv` 及 `rust/reports/9af*/queue.tsv` 和作业目录，避免重复提交。三模型的上一轮时间和可执行文件摘要见 [376516](reports/9aeu/README.md)。
+
 ## 2026-12-27 UTC · 催化反应优化与 #637 验证已结束
 
 当前工作分支为 `rust-rewrite`。本轮求解器、PBS 修复、证据和文档仅供开发分支使用。正式版 `main` 和 `v0.2.0` 保持在 `6139f18217fd2c162c96b1689edbff50105455f8`。已有本地 PBS 修改和未跟踪文件独立保留。以下信息优先于下方各次历史交接。
