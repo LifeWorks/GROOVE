@@ -13,13 +13,12 @@ files are archived at [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tre
 The [reproduction guide](docs/legacy-cpp.md) explains how to recover the
 exact source used for historical comparisons.
 
-**[Download GROOVE Rust 0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0)**
-for Linux x86-64, with optional Open MPI 4, or get the offline parallel
-source bundle. The [release notes](rust/releases/v0.3.0.md) cover package
-selection, checksums and a short restart example.
+**[Download GROOVE Rust 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1)**
+for Linux x86-64, with separate serial, Open MPI 4 and Open MPI 5 builds,
+or get the offline parallel source bundle. The [release notes](rust/releases/v0.3.1.md)
+cover package selection, checksums and a short example.
 
-The [0.3.1 candidate](rust/releases/v0.3.1.md) on `feature/openmpi5`
-supports [Open MPI 4 and 5](rust/MPI_COMPATIBILITY.md) with matching builds.
+Match your [Open MPI installation](rust/MPI_COMPATIBILITY.md) to the build.
 On Kodiak we recommend 4.1.8 for the [two measured workloads](rust/MPI_BENCHMARK_REPORT.md).
 Use 5.0.8 where that module is needed. The published 0.3.0 MPI binary targets 4.x.
 
@@ -93,6 +92,7 @@ guides before importing historical files.
 
 ## Evidence and maintenance
 
+- For 0.3.1 see the [package checks](rust/reports/9agq/README.md) and [MPI comparison](rust/MPI_BENCHMARK_REPORT.md).
 - For 0.3.0 see the [package checks](rust/reports/9agk/README.md),
   [functional results](rust/reports/9agi/README.md) and
   [single-core measurements](rust/reports/9agj/README.md).

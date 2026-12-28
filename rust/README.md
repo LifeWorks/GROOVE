@@ -1,6 +1,6 @@
 # Native NERDSS in Rust
 
-**0.3.1 candidate on `feature/openmpi5`.** For new builds see the [version selector and PBS examples](MPI_COMPATIBILITY.md), [timing comparison](MPI_BENCHMARK_REPORT.md) and [candidate notes](releases/v0.3.1.md). Kodiak defaults to Open MPI 4.1.8 when no module is selected. Both 4.1.8 and 5.0.8 are supported with their matching runtime.
+**[GROOVE Rust 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1)** includes separate serial, Open MPI 4 and Open MPI 5 archives for Linux x86-64 and offline parallel source. For new builds see the [version selector and PBS examples](MPI_COMPATIBILITY.md), [timing comparison](MPI_BENCHMARK_REPORT.md) and [release notes](releases/v0.3.1.md). Kodiak defaults to Open MPI 4.1.8 when no module is selected. Both 4.1.8 and 5.0.8 are supported with their matching runtime.
 
 [GROOVE Rust 0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) includes the optimized CPU solver,
 Linux x86-64 packages for serial and Open MPI 4 runs, and an offline

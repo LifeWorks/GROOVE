@@ -1,14 +1,16 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-## 0.3.1 · 候选交付完成，等待维护者决定
+## 0.3.1 · 正式发布与下载验证
 
-正式版 [v0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) 与默认分支 `main` 都在 `e392eb6feebfde3f22aeb8fadc62880d45ec194a`。从标签创建的 `feature/openmpi5` 使用专用工作树。原目录保持 `rust-rewrite`，保留 382 项独立修改。请在下列专用目录核对证据。新克隆可直接检出远端 `feature/openmpi5` 并在克隆根目录执行 Git 与报告检查。无须聊天历史，也无待继续的 PBS 作业。
+[正式版 v0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) 采用 `feature/openmpi5` 快进合入 `main` 的附注标签。该开发分支从 v0.3.0 创建，使用专用工作树。原目录保持 `rust-rewrite`，保留 382 项独立修改。请在下列专用目录核对证据。新克隆可直接检出远端 `feature/openmpi5` 并在克隆根目录执行 Git 与报告检查。无须聊天历史，也无待继续的 PBS 作业。
 
 ```bash
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/openmpi5
 git status -sb
 git log -3 --oneline
-git ls-remote origin refs/heads/main refs/heads/feature/openmpi5 'refs/tags/v0.3.0^{}' refs/tags/v0.3.1
+git ls-remote origin refs/heads/main refs/heads/feature/openmpi5 'refs/tags/v0.3.0^{}' 'refs/tags/v0.3.1^{}'
+git rev-parse 'v0.3.1^{commit}'
+git merge-base --is-ancestor v0.3.1 origin/main
 git rev-parse HEAD
 git merge-base --is-ancestor v0.3.0 HEAD
 build=87ceb397f9e5754ccc2fbaf519a85d7d76ee469e
@@ -20,7 +22,7 @@ python3 -B rust/reports/9agq/check.py
 python3 -B rust/tools/issue_resolution.py --git origin/feature/openmpi5
 ```
 
-[候选构建与发布清单](releases/v0.3.1.md)使用 `87ceb397f9e5754ccc2fbaf519a85d7d76ee469e`，后续提交仅整理证据与说明。以 `git rev-parse HEAD` 与远端分支的相同值识别交付记录提交。候选归档位于 Kodiak 共享工作目录，未上传到 GitHub Releases。原始作业结果保存在此工作树的 `target/pbs/<ID>.bcm11`，调度日志位于 `target/pbs-logs`。377152 输入复用原工作树的 377057 存档。
+[正式构建与发布清单](releases/v0.3.1.md)使用 `87ceb397f9e5754ccc2fbaf519a85d7d76ee469e`，后续提交仅整理证据与说明。使用 `git rev-parse v0.3.1^{commit}` 定位发布记录。可使用 `gh release download v0.3.1 --repo LifeWorks/GROOVE --dir "$archives"` 下载至全新目录，再执行下方两项校验。原始作业结果保存在此工作树的 `target/pbs/<ID>.bcm11`，调度日志位于 `target/pbs-logs`。377152 输入复用原工作树的 377057 存档。
 
 ```bash
 archives=/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/87ceb397f9e5
@@ -30,7 +32,7 @@ python3 -B rust/reports/9agq/check.py --archives "$archives"
 
 恢复文件时，依次从 377152、377150、377148 和 377149 的作业目录复制各自唯一的 `*.tar.gz`，再从 `rust/reports/9agq/SHA256SUMS` 复制外部校验表。377151 的离线源码包与 377149 完全相同。不要从后续文档提交重建候选包。见 [7 项分发与示例回执](reports/9agq/receipts.tsv)及[兼容性操作说明](MPI_COMPATIBILITY.md)。
 
-[构建 9916c351](reports/9agm/README.md) 和驱动 fc317c2e 的 [377116](reports/9agn/README.md)、[377122](reports/9ago/README.md) 与候选使用相同的 Rust 代码和依赖。保留 4.1.8 默认版本。#640 和 #642 已关闭。#641 记录 [377103、377126 的超时与 377134、377136 备用启动对照](reports/9agp/README.md)。不重跑已通过矩阵。以后若另有获批的任务，按 `qstat -Q zeke maggard rose craven capybara kevlishvili`、`pbsnodes -av -F json` 实时选择队列，保留 `-o target/pbs-logs/` 与作业独立目录。本轮到此停止，未获新批准前不合并、不打 0.3.1 标签、不正式发布。
+[构建 9916c351](reports/9agm/README.md) 和驱动 fc317c2e 的 [377116](reports/9agn/README.md)、[377122](reports/9ago/README.md) 与候选使用相同的 Rust 代码和依赖。保留 4.1.8 默认版本。#640 和 #642 已关闭。#641 记录 [377103、377126 的超时与 377134、377136 备用启动对照](reports/9agp/README.md)。不重跑已通过矩阵。以后若另有获批的任务，按 `qstat -Q zeke maggard rose craven capybara kevlishvili`、`pbsnodes -av -F json` 实时选择队列，保留 `-o target/pbs-logs/` 与作业独立目录。本次授权仅覆盖 v0.3.1。
 
 ## 2026-12-28 UTC · GROOVE 0.3.0
 

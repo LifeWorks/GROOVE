@@ -1,8 +1,8 @@
 # 断点恢复记录
 
-## 2026-12-28 UTC · GROOVE 0.3.1 候选版已验收，等待批准
+## 2026-12-28 UTC · GROOVE 0.3.1 正式发布
 
-正式版 [v0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) 与 `main` 保持在 `e392eb6f`。独立分支 `feature/openmpi5` 的[候选构建 87ceb397](reports/9agq/README.md) 已通过安装、使用和分发验证。无待完成作业，未合并、未打标签、未正式发布 0.3.1。恢复步骤见 [MAINTENANCE_RECOVERY](MAINTENANCE_RECOVERY.md)。
+维护者已授权将 `feature/openmpi5` 快进合入 `main`，以 [v0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) 发布[构建 87ceb397](reports/9agq/README.md) 的四个包和 SHA256SUMS。[验收提交 0a5cf462](https://github.com/LifeWorks/GROOVE/commit/0a5cf4627b3040053171a5ff3844f8ece8d81d99) 之后仅更新发布说明。恢复步骤见 [MAINTENANCE_RECOVERY](MAINTENANCE_RECOVERY.md)。
 
 | 范围 | 已核实证据 |
 |---|---|

@@ -2,7 +2,7 @@
 
 ## Scope
 
-This branch starts at [v0.3.0](releases/v0.3.0.md). Only MPI discovery, launch, measurement and packaging are in scope. The original [deterministic and distributed contracts](mpi/README.md) and [P11 references](reports/9aca/README.md) stay in force. **Use Open MPI 4.1.8 by default on Kodiak.** Both 4.1.8 and 5.0.8 passed the [functional comparison](reports/9agn/README.md). The [matched benchmarks](MPI_BENCHMARK_REPORT.md) favor 4.1.8. When a valid module is already active the selector respects it. The choice affects the optional MPI binaries only. Serial and Rayon remain independent of MPI.
+[Version 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) builds on [v0.3.0](releases/v0.3.0.md). Only MPI discovery, launch, measurement and packaging are in scope. The original [deterministic and distributed contracts](mpi/README.md) and [P11 references](reports/9aca/README.md) stay in force. **Use Open MPI 4.1.8 by default on Kodiak.** Both 4.1.8 and 5.0.8 passed the [functional comparison](reports/9agn/README.md). The [matched benchmarks](MPI_BENCHMARK_REPORT.md) favor 4.1.8. When a valid module is already active the selector respects it. The choice affects the optional MPI binaries only. Serial and Rayon remain independent of MPI.
 
 | Path | Open MPI 4.1.8 | Open MPI 5.0.8 | MPICH 4.1.1 |
 |---|---|---|---|
