@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-28 UTC · CPU 优化继续进行
+
+在 `rust-rewrite` 继续，起点为 `8fb33ad5874a210c585d7078c44b7a10a8f364d9`，三例基准见 [376869](reports/9afj/README.md)。请保留已有独立修改，先核对 `rust/reports/9af*/queue.tsv` 最新作业及对应的 `target/pbs/<编号>.bcm11/job.log`，避免重投。新计时 [376983](reports/9afk/README.md) 已完成，376985 的改动已通过三例输出比对。最终四版本计时将使用 `START_REPORT=9afj/376869`。
+
 ## 2026-12-28 UTC · 位点搜索和催化反应第二轮优化已结束
 
 工作分支为 `rust-rewrite`。以下记录优先于下方历史交接。默认分支 `main` 和发布版 `v0.2.0` 仍对应 `6139f18217fd2c162c96b1689edbff50105455f8`。保留本地独立修改。没有需要续投的作业。

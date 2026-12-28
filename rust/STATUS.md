@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-28 UTC · 对照优化版 C++ 继续缩短 CPU 耗时
+
+起点为 `8fb33ad5`。新计时见 [376983](reports/9afk/README.md)，随机数序列优化作业 376985 已通过。继续核对接触历史和位点搜索，不增加新模拟模型。
+
 ## 2026-12-28 UTC · 位点搜索和催化反应第二轮优化已验证
 
 `rust-rewrite` 使用 [e77683dd](https://github.com/LifeWorks/GROOVE/commit/e77683dd06d4b61d26679fd2dbddddfe0cada682) 作为本轮验证版本。18 个 PBS 作业均已完成，退出码均为 0。默认分支和 `v0.2.0` 保持不变。

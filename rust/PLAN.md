@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## CPU work from 8fb33ad5 · in progress
+
+The [four-program comparison](reports/9afj/README.md) placed the catalyst median at 1.425 times the optimized upstream time. Use the [new phase measurements](reports/9afk/README.md) to reduce time in site queries, bulk history, selection and motion. Keep the three fixed models, seed and 42 exact output hashes. Compare on one core, retain successful changes, then check the resulting commit against the existing numerical, restart and parallel controls and measure it against the starting, released and upstream programs.
+
 ## Contact search and catalyst probability · verified on rust-rewrite
 
 The [frozen revision e77683dd](https://github.com/LifeWorks/GROOVE/commit/e77683dd06d4b61d26679fd2dbddddfe0cada682) completes this follow-up from [d9d617fb](https://github.com/LifeWorks/GROOVE/commit/d9d617fb8c992ce424a3c7ce5719beea11ce0128). The published [v0.2.0](releases/v0.2.0.md) packages and default branch remain unchanged.
