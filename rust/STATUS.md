@@ -1,5 +1,13 @@
 # 断点恢复记录
 
+## 0.4.0 · 已完成候选验收，等待维护者决定
+
+[377325](reports/9agy/README.md) 从已推送的 [06ccdacaa52f](https://github.com/LifeWorks/GROOVE/commit/06ccdacaa52f1a488a30b2c34c72473dc9ff2496) 复核了[候选源码 8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b)、性能统计、正确性证据和四个本地包。计时使用的 [8b817a1d2333](https://github.com/LifeWorks/GROOVE/commit/8b817a1d23339aba301298cb9468bb51ce942ab7) 与候选版的生产代码、依赖版本一致。38 项 PBS 作业均已结束，[4 项非零退出](reports/9agy/README.md#accounting-and-stop-point)保留原记录及处理结果。安装测试 1,078 项通过，63 项沿用原有默认跳过设置。
+
+[性能报告](PERFORMANCE_OPTIMIZATION_REPORT.md)保留两个未达目标。空间分解 D 的多节点绝对耗时降低，但相对扩展效率下降。混合布局中 16×2 最快，仍慢于等核纯 MPI。[rsmpi 评估](RSMPI_EVALUATION_REPORT.md)选择[方案 B](MPI_BACKEND_DECISION.md)。三套独立离线安装全部通过。继续使用原生 MPI 默认配置，保留 rsmpi 选项。[Issue 台账](reports/maintenance/performance-646.txt)与远端 21 项开放问题一致，没有开放的交付阻塞项。
+
+本轮工作到此停止。[恢复说明](MAINTENANCE_RECOVERY.md)和[分发清单](reports/9agx/README.md)列出位置与复核指令。未合并、打标签或发布 0.4.0。以下各节按时间倒序保留历史工作状态。
+
 ## 0.4.0 · 性能矩阵完成，冻结候选
 
 [377257](reports/9agv/377257.runs.tsv) 已通过，四台同型号主机、42 个布局、168 次运行。五个性能作业共 340 次启动，生成 [85 组中位数](reports/9agv/medians.tsv)、[83 组匹配对照](reports/9agv/comparisons.tsv)和[扩展曲线](PARALLEL_SCALING_REPORT.md)。空间分解 D 在单节点 32 进程下由 9.683 s 降至 2.715 s，双节点 64 进程和四节点 128 进程分别为 4.026 s、5.951 s。原生与 rsmpi 在相同实现下的 25 个对照有一组墙钟中位数增加 6.65%，保留全部样本。停止性能实验，转入候选包与部署验收。

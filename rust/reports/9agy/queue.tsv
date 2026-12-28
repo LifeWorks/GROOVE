@@ -1,0 +1,2 @@
+job	test	queue	script	variables
+377325	receipt	capybara	rust/pbs/perf_receipt.pbs	REVISION=06ccdacaa52f1a488a30b2c34c72473dc9ff2496,ARCHIVES=/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/8031d65bfe19

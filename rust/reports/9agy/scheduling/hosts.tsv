@@ -1,0 +1,2 @@
+job	test	queue	host	idle_cpus	selection
+377325	receipt	capybara	n050	128	select=1:ncpus=1:mpiprocs=1:mem=3gb:host=n050 walltime=default

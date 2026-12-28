@@ -2,6 +2,8 @@
 
 **Recommendation B — retain the direct implementation as default and keep rsmpi available.** Do not schedule a 0.5.0 default switch or plan native removal on this evidence. The independent decisions are which Rust adapter to maintain, which MPI library to load and which network provider to use. No setting changes as a side effect of this assessment.
 
+The [final readback](reports/9agy/README.md) verifies the candidate builds, matching simulation code, deployment and performance evidence together.
+
 ## Decision rule and evidence
 
 * **A** requires complete production coverage, accepted deterministic and statistical behavior, cross-backend restart, multi-node and hybrid stability, a competitive sustained solver with representative wall regressions within 5% after considering variability, straightforward deployment and a clear maintenance saving.

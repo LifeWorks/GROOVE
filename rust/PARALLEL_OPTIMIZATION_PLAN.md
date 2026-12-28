@@ -1,5 +1,11 @@
 # GROOVE 0.4.0 parallel performance and MPI backend evaluation
 
+## Outcome on 28 December 2026
+
+**Candidate verified.** The [final receipt](reports/9agy/README.md) ties the [three changes](PERFORMANCE_OPTIMIZATION_REPORT.md) to the [fixed suite](PERFORMANCE_BASELINE.md) and the [same-stack backend assessment](RSMPI_EVALUATION_REPORT.md). There was one implementation attempt per selected change, one set of 85 timed configurations and one integrated regression. The candidate exceeds the large-workload time target. [Weak efficiency and hybrid comparisons](PARALLEL_SCALING_REPORT.md) fell short. [Decision B](MPI_BACKEND_DECISION.md) keeps both adapters and the existing defaults. No further work or publication is scheduled.
+
+## Original constraints
+
 Base [v0.3.1](https://github.com/LifeWorks/GROOVE/tree/v0.3.1), commit `c1ee8ac96ae0a88aa818e14bf66d8ca2bc3b3de7`. Only `feature/parallel-performance` is in development. The release authorization applied to 0.3.1. Keep native MPI as default and rsmpi optional. Both remain supported. Default changes, backend removal, a merge, tag or release require explicit approval. No 0.5 or 0.6 implementation here.
 
 1. Audit actual ownership, movement, ordered decisions, local and replicated work, communication, output, timings, build and installation. Reuse [#98](https://github.com/LifeWorks/GROOVE/issues/98), [9aci](reports/9aci/README.md), [377057](reports/9agj/README.md), [377116](reports/9agn/README.md) and [377122](MPI_BENCHMARK_REPORT.md). Distinguish application phase samples from overlapping MPI counters. Report the audit before selecting changes.

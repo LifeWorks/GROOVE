@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.4.0 · Candidate review complete
+
+[377325](reports/9agy/README.md) reproduced the combined evidence for [8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b). Read the [performance outcome](PERFORMANCE_OPTIMIZATION_REPORT.md), [verified files](reports/9agx/README.md) and [B decision](MPI_BACKEND_DECISION.md). One comparison campaign and one integrated regression are complete. No work remains in this bounded plan. Stop at `feature/parallel-performance`. The maintainer decides on release and merge. Keep both MPI adapters, the current defaults and the [conditional roadmap](MPI_BACKEND_MIGRATION_PLAN.md). The earlier entries below record past checkpoints.
+
 ## 0.4.0 · Measurement freeze
 
 The [one comparison](reports/9agv/README.md) completed all 85 layouts. The [strong and weak scaling analysis](PARALLEL_SCALING_REPORT.md) retains the loss of relative efficiency and the slower hybrid layouts. Freeze the build from this point and complete the single [packaging and deployment workflow](reports/9agx/README.md). Run the [combined readback](pbs/perf_receipt.pbs) against the archived measurements and installed binaries. Leave release and merge decisions to the maintainer.

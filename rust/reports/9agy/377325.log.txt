@@ -1,0 +1,17 @@
+Verifying 06ccdacaa52f1a488a30b2c34c72473dc9ff2496 and /data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/8031d65bfe19
+n050
+Candidate 8031d65bfe19c26cb4f5c0113f0c8ca4456de72b
+PASS frozen production sources, manifests and locks
+PASS 340 launches, 85 medians, 83 matched contrasts, 6 Rust reference outputs and 10 derived files
+PASS 43 positive runs, 5 restart edges, 36 reads, 8192 seed pairs, 17 intervals, 15 errors
+PASS 1078 tests, installed restart, 42 reference files, two guides and three portable installations
+PASS nerdss-parallel-8031d65bfe19.tar.gz 6020455 bytes 2432 regular files checked
+PASS nerdss-rs-8031d65bfe19-x86_64-unknown-linux-gnu-ompi4.tar.gz 10363139 bytes 562 regular files checked
+PASS nerdss-rs-8031d65bfe19-x86_64-unknown-linux-gnu-ompi5.tar.gz 10363219 bytes 562 regular files checked
+PASS nerdss-rs-8031d65bfe19-x86_64-unknown-linux-gnu.tar.gz 7695842 bytes 559 regular files checked
+nerdss-parallel-8031d65bfe19.tar.gz: OK
+nerdss-rs-8031d65bfe19-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+nerdss-rs-8031d65bfe19-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+nerdss-rs-8031d65bfe19-x86_64-unknown-linux-gnu.tar.gz: OK
+PASS local candidates verified
+exit=0

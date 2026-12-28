@@ -2,6 +2,8 @@
 
 The candidate targets two measured costs in reaction–diffusion simulations. Ordered contact routing was dominated by already occupied slots and the resulting merge. Distributed reaction searches were repeatedly indexing particles and exchanging trial positions that could not participate in a conflict. [Profiling and the call paths](PERFORMANCE_AUDIT.md) explain why simply adding ranks did little for the ordered writer. The large independent model still requires global RNG stream advancement for deterministic reproduction.
 
+**Ready for the maintainer's decision.** [PBS 377325](reports/9agy/README.md) verified the [candidate 8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b) using [evidence 06ccdacaa52f](https://github.com/LifeWorks/GROOVE/commit/06ccdacaa52f1a488a30b2c34c72473dc9ff2496). [Four package digests](reports/9agx/SHA256SUMS) are available. All 38 PBS records are final and [four nonzero exits](reports/9agy/README.md#accounting-and-stop-point) are accounted for. [Decision B](MPI_BACKEND_DECISION.md) retains both adapters and existing defaults. Publication requires separate approval.
+
 ## Result and scope
 
 **The largest gains are in spatial reactions and ordered contact routing.** With 32,768 particles on two hosts, eight direct Open MPI 5 ranks and UCX, total time fell from 31.261 to 6.576 s. For the same problem on four hosts with 128 ranks, the candidate improved the old wall time by 27.9% but still lost to one host with 32 ranks. A faster solver makes communication a larger fraction of a step. Hardware, rank count and the choice of algorithm matter more here than the Rust interface.

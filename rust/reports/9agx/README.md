@@ -2,6 +2,8 @@
 
 [Task revisions](queue.tsv) · [placement](scheduling/hosts.tsv) · [queue snapshots](scheduling/decisions.tsv) · [submissions](scheduling/submissions.tsv) · [PBS accounting](receipts.tsv). Raw builds, example outputs and logs are retained under `target/pbs/<job>.bcm11` in the performance checkout.
 
+[Final receipt, PBS 377325](../9agy/README.md) confirmed every entry in the four archive manifests and the exact release binaries against the recorded evidence.
+
 ## Candidate inventory
 
 The [source revision 8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b) passed [GitHub CI](https://github.com/LifeWorks/GROOVE/actions/runs/52252317997). All four files were built from that revision. [SHA256SUMS](SHA256SUMS) is the external manifest. [File lengths and full hashes](archive-sizes.tsv) include the earlier release and the incomplete serial job. Only files named by that external manifest are candidates.

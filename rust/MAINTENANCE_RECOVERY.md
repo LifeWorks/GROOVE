@@ -1,5 +1,42 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.4.0 · 候选工作已停止
+
+截至 2026-12-28，维护者已授权的 [0.3.1 正式版](reports/9agr/v0.3.1.txt) 在 main。0.4.0 仅在 `feature/parallel-performance`。外层 `rust-rewrite` 工作树保留独立修改，不要在外层切换分支或整理这些文件。下方“数据冻结”等旧条目是历史记录，**无需再提交任何性能、综合回归或打包作业**。
+
+| 标识 | 位置或用途 |
+|---|---|
+| `8b817a1d23339aba301298cb9468bb51ce942ab7` | [正式计时版本](reports/9agu/README.md) |
+| `8031d65bfe19c26cb4f5c0113f0c8ca4456de72b` | [四个包的唯一源码](reports/9agx/README.md) |
+| `06ccdacaa52f1a488a30b2c34c72473dc9ff2496` | [377325 读取的证据](reports/9agy/377325.log.txt) |
+| `origin/feature/parallel-performance` | 包含最终回执与本记录。用下面的命令获取分支提交。 |
+
+在 Kodiak 的 Bash 中复核以下记录。仅在已获分配的计算节点上执行包内逐文件检查。已保存[同等复核的通过回执](reports/9agy/README.md)。
+
+```bash
+set -eu
+cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance
+test "$(git branch --show-current)" = feature/parallel-performance
+git status --short --branch
+git rev-parse HEAD origin/feature/parallel-performance
+git ls-remote origin refs/heads/main refs/heads/feature/parallel-performance
+git merge-base --is-ancestor 06ccdacaa52f1a488a30b2c34c72473dc9ff2496 HEAD
+git diff --exit-code 8031d65bfe19c26cb4f5c0113f0c8ca4456de72b HEAD -- Cargo.toml Cargo.lock rust/src rust/{mpi,hybrid,rayon,rsmpi}/src
+python3 -B rust/reports/9agv/analyze.py
+python3 -B rust/reports/9agw/check.py
+python3 -B rust/reports/9agx/check.py
+dist=/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/8031d65bfe19
+cmp rust/reports/9agx/SHA256SUMS "$dist/SHA256SUMS"
+(cd "$dist" && sha256sum --strict --check SHA256SUMS)
+if [[ -n ${PBS_JOBID:-} ]]; then
+    python3 -B rust/reports/9agx/check.py --archives "$dist"
+fi
+```
+
+[计时原始数据](reports/9agv/README.md)、[回归](reports/9agw/README.md)、[部署](reports/9agx/README.md)和[总回执](reports/9agy/README.md)都随分支推送。完整原始目录位于此工作树 `target/pbs/<作业号>.bcm11/`，PBS 外层输出在 `target/pbs-logs/`。377057 的输入保存在外层 `target/pbs/377057.bcm11/`。候选包仅位于上面的 `dist` 目录和各自的原始作业目录，未上传为正式发布附件。
+
+已归档 38 个作业和 4 个非零退出。[#641](https://github.com/LifeWorks/GROOVE/issues/641) 仍跟踪 n097 与 n100 的 MPI 启动问题。[当前审计](reports/maintenance/performance-646.txt)没有开放的交付阻塞项。见[性能报告](PERFORMANCE_OPTIMIZATION_REPORT.md)、[配置指南](MPI_TUNING_GUIDE.md)及[方案 B](MPI_BACKEND_DECISION.md)。后续合并、创建版本标签或发布均等待维护者授权。不得自行变更默认后端、删除原生实现或进入下一版本。
+
 ## 0.4.0 · 数据冻结
 
 377257 已结束，[全部性能作业](reports/9agv/receipts.tsv)退出 0。不要再提交性能或整体验证。复核 `python3 -B rust/reports/9agv/analyze.py` 与 `python3 -B rust/reports/9agw/check.py`。包任务见 [9agx](reports/9agx/queue.tsv)，已提交的先查 PBS，避免重复。以提交记录中的完整 REVISION 为候选标识。候选只放在 Kodiak 本地 `target/post-rewrite/<提交前12位>/`。核对提交与远端，禁止自动合并、打标签、发布或更换默认后端。

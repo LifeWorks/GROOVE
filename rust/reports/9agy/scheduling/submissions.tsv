@@ -1,0 +1,2 @@
+job	qsub
+377325	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=1:mpiprocs=1:mem=3gb:host=n050 -v REVISION=06ccdacaa52f1a488a30b2c34c72473dc9ff2496,ARCHIVES=/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/8031d65bfe19 rust/pbs/perf_receipt.pbs
