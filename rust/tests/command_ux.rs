@@ -22,11 +22,23 @@ fn version_uses_the_canonical_name_and_preserves_legacy_verbosity() {
             assert_eq!(query(binary, &[flag]), expected);
         }
     }
-    let check = ["-f", "tests/fixtures/pair/short.inp", "--check"];
-    assert_eq!(
-        query(GROOVE, &check),
-        query(GROOVE, &["-v", check[0], check[1], check[2]])
-    );
+    let validate = |extra: &[&str]| {
+        Command::new(GROOVE)
+            .args(extra)
+            .args(["-f", "tests/fixtures/pair/short.inp", "--check"])
+            .output()
+            .unwrap()
+    };
+    let normal = validate(&[]);
+    assert!(normal.status.success());
+    assert_eq!(normal.stdout, b"native input valid, last iteration 10\n");
+    assert!(String::from_utf8_lossy(&normal.stderr).contains("Experimental point pairs."));
+    for flag in ["-v", "-vv", "--verbose"] {
+        let verbose = validate(&[flag]);
+        assert_eq!(verbose.status, normal.status);
+        assert_eq!(verbose.stdout, normal.stdout);
+        assert_eq!(verbose.stderr, normal.stderr);
+    }
 }
 
 #[test]
