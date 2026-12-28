@@ -29,6 +29,7 @@ mod math;
 mod numerics;
 mod output;
 mod pair;
+pub mod phases;
 mod placement;
 mod plane;
 mod reaction;

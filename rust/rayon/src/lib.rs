@@ -38,6 +38,7 @@ impl Workers for Pool {
     }
 
     fn execute(&self, jobs: Vec<Job<'_>>) {
+        let _timer = nerdss_rs::phases::measure("rayon_jobs");
         self.0
             .install(|| jobs.into_par_iter().for_each(|job| job()));
     }

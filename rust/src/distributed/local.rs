@@ -206,12 +206,14 @@ pub(super) fn route_work(
     requests: Vec<Vec<u8>>,
 ) -> Result<Vec<Vec<u8>>> {
     let incoming = team.scatter_work(requests)?;
+    let worker = crate::phases::measure("worker_search");
     let reply = if m.rules.pair.is_some() || m.assembly.is_some() {
         routed::search(m, step, domain, team.rank(), &incoming)?
     } else {
         transform(m, step, domain, team.rank(), &incoming)?
     };
     drop(incoming);
+    drop(worker);
     let results = team.collect_work(reply)?;
     let expected = if team.rank() == 0 { domain.ranks } else { 0 };
     if results.len() != expected {

@@ -422,6 +422,7 @@ impl Domain {
     /// Route directly to the new owner, then build a fresh halo. Empty
     /// owners participate in both rounds and may receive new bodies.
     pub fn refresh(&mut self, team: &mut dyn Exchange) -> Result<()> {
+        let migration = crate::phases::measure("migration");
         if (team.rank(), team.size()) != (self.rank, self.grid.ranks) {
             return Err("wrong domain team".into());
         }
@@ -442,6 +443,7 @@ impl Domain {
                 self.insert(Group::unpack(&mut data)?)?;
             }
         }
+        drop(migration);
         self.halo(team)
     }
     fn halo(&mut self, team: &mut dyn Exchange) -> Result<()> {
@@ -458,6 +460,7 @@ impl Domain {
     ) -> Result<BTreeSet<u64>> {
         // A regular site uses bits 0 (free) and 1 (state). A selection
         // is just an ID and this tag, in the same neighbor exchange.
+        let _timer = crate::phases::measure("halo");
         const SELECTED: u8 = 4;
         let mut occupied = BTreeSet::new();
         let mut mail = Mail::new();

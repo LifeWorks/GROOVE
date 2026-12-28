@@ -757,6 +757,7 @@ impl<'a> Dynamics<'a> {
         self.step += 1;
         let mut events = Events::default();
         let mut changes = Changes::default();
+        let pop = crate::phases::measure("domain_population");
         let mut switches = match self.edit_population(team, &mut changes) {
             Ok(frozen) => Switches::with_frozen(frozen),
             Err(e) => {
@@ -764,6 +765,8 @@ impl<'a> Dynamics<'a> {
                 return Err(e);
             }
         };
+        drop(pop);
+        let proposing = crate::phases::measure("domain_proposals");
         let votes = match self.rules {
             Some(rules) => {
                 switches.select(rules, &mut self.domain, self.seed, self.step)?;
@@ -772,6 +775,8 @@ impl<'a> Dynamics<'a> {
             None => BTreeMap::new(),
         };
         let d = &mut self.domain;
+        drop(proposing);
+        let reacting = crate::phases::measure("domain_reactions");
         let original = std::mem::take(&mut d.owned);
         let mut splits = BTreeMap::new();
         let mut mobile = vec![];
@@ -854,6 +859,8 @@ impl<'a> Dynamics<'a> {
             }
             mobile.push(group);
         }
+        drop(reacting);
+        let moving = crate::phases::measure("domain_diffusion");
         let work = |_: usize, groups: &mut [Group]| {
             for g in groups {
                 Self::diffuse(self.model, self.seed, self.step, g, 0)?;
@@ -868,8 +875,11 @@ impl<'a> Dynamics<'a> {
         for g in mobile {
             d.owned.insert(g.id(), g);
         }
+        drop(moving);
         if let Some(rules) = self.rules {
+            let checking = crate::phases::measure("domain_resolve");
             self.resolve(team, rules, &original, &mut splits, &mut switches, &votes)?;
+            drop(checking);
             if self.population.is_some()
                 && rules.0.entries.iter().any(|entry| {
                     entry
@@ -994,6 +1004,7 @@ impl Dynamics<'_> {
         }
         let mut e = Events::default();
         loop {
+            let writing = crate::phases::measure("output");
             let t = self.step;
             if self
                 .model
@@ -1078,6 +1089,7 @@ impl Dynamics<'_> {
                     .and_then(|_| poses.as_mut().map_or(Ok(()), Write::flush))
                     .and_then(|_| counts.flush())
                     .map_err(|e| e.to_string())?;
+                let _saving = crate::phases::measure("checkpoint");
                 self.save(team, &dir.join(format!("restart-{t}")))?;
             }
             if t == first {
@@ -1085,6 +1097,7 @@ impl Dynamics<'_> {
                     timer.ready(team)?;
                 }
             }
+            drop(writing);
             if self.step == end {
                 break;
             }

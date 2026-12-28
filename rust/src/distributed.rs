@@ -7,6 +7,7 @@
 
 mod contacts;
 mod local;
+pub mod metrics;
 pub mod space;
 use crate::{checksum, simulation::Particle, Result, Simulation};
 pub(crate) use contacts::Slab;

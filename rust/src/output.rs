@@ -410,6 +410,7 @@ impl Simulation<'_> {
             return Err("target iteration out of range".into());
         }
         let io_err = |e: io::Error| format!("{}: {e}", dir.display());
+        let setup = crate::phases::measure("output_setup");
         fs::create_dir(dir).map_err(io_err)?;
         if self.model.rng_write {
             fs::create_dir(dir.join("RESTARTS")).map_err(io_err)?;
@@ -467,7 +468,9 @@ impl Simulation<'_> {
             }
         }
         let start = self.iteration;
+        drop(setup);
         loop {
+            let writing = crate::phases::measure("output");
             let i = self.iteration;
             let edge = i == start || i == end;
             let transition_due = transitions
@@ -565,6 +568,7 @@ impl Simulation<'_> {
                 {
                     self.rng.save_gsl(dir, "rng_state").map_err(io_err)?;
                 }
+                let _saving = crate::phases::measure("checkpoint");
                 self.save(dir).map_err(io_err)?;
             }
             if export_cpp && archive {
@@ -576,7 +580,10 @@ impl Simulation<'_> {
                 }
                 break;
             }
+            drop(writing);
+            let computing = crate::phases::measure("step");
             step(self)?;
+            drop(computing);
             events.record_changes(self).map_err(io_err)?;
         }
         if rank_count.is_some() {

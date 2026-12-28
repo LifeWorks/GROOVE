@@ -499,6 +499,7 @@ impl<'a> Resident<'a> {
         phase: u8,
         input: &[Particle],
     ) -> Result<Vec<Particle>> {
+        let pack = crate::phases::measure("resident_pack");
         let mut outgoing: Vec<_> = (0..self.domain.ranks)
             .map(|r| self.header(phase, self.rank, r))
             .collect();
@@ -512,7 +513,9 @@ impl<'a> Resident<'a> {
         for task in &mut outgoing {
             seal(task);
         }
+        drop(pack);
         let incoming = team.route(outgoing)?;
+        let _unpack = crate::phases::measure("resident_unpack");
         if incoming.len() != self.domain.ranks {
             return Err("missing resident sender".into());
         }

@@ -170,7 +170,9 @@ impl Simulation<'_> {
         domain: Partition,
         team: &mut dyn Exchange,
     ) -> Result<Vec<Contact>> {
+        let req = crate::phases::measure("requests");
         let out = requests(self, domain, cutoff)?;
+        drop(req);
         let packets =
             crate::distributed::local::route_work(self.model, self.iteration, domain, team, out)?;
         let slab = Slab {
@@ -179,6 +181,7 @@ impl Simulation<'_> {
             width: self.model.size[0],
         };
         let assembly = self.model.assembly.is_some();
+        let _timer = crate::phases::measure("contact_merge");
         let mut hits = self.merge_contacts(slab, cutoff, assembly, packets)?;
         if assembly {
             let (_, include) = self.model.assembly_filter()?;

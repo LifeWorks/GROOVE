@@ -10,9 +10,11 @@ use mpi::{
     traits::*,
     Count, Threading,
 };
+use nerdss_rs::distributed::metrics::{
+    Clock, Timings, ALL_GATHER, ALL_TO_ALL, BROADCAST, GATHER, SCATTER,
+};
 use nerdss_rs::distributed::{Exchange, ExchangeProfile};
 use std::process::ExitCode;
-use timings::{Timings, ALL_GATHER, ALL_TO_ALL, BROADCAST, GATHER, SCATTER};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -39,6 +41,9 @@ impl Exchange for World {
     }
 
     fn broadcast_from(&mut self, root: usize, mut packet: Vec<u8>) -> Result<Vec<u8>> {
+        if self.rank() == root {
+            self.timings.sent(BROADCAST, || (packet.len(), 1));
+        }
         if root >= self.size() || (self.rank() != root && !packet.is_empty()) {
             return Err("invalid broadcast producer".into());
         }
@@ -57,6 +62,8 @@ impl Exchange for World {
     }
 
     fn scatter_from(&mut self, root: usize, tasks: Vec<Vec<u8>>) -> Result<Vec<u8>> {
+        self.timings
+            .sent(SCATTER, || (tasks.iter().map(Vec::len).sum(), tasks.len()));
         let sender = self.rank() == root;
         if root >= self.size() || tasks.len() != if sender { self.size() } else { 0 } {
             return Err("only the designated producer supplies work packets".into());
@@ -91,6 +98,7 @@ impl Exchange for World {
     }
 
     fn collect_work(&mut self, reply: Vec<u8>) -> Result<Vec<Vec<u8>>> {
+        self.timings.sent(GATHER, || (reply.len(), 1));
         let sink = self.comm.process_at_rank(0);
         let header = (reply.len() as u64).to_le_bytes();
         let idle = [0_u8];
@@ -121,6 +129,9 @@ impl Exchange for World {
     }
 
     fn route(&mut self, outgoing: Vec<Vec<u8>>) -> Result<Vec<Vec<u8>>> {
+        self.timings.sent(ALL_TO_ALL, || {
+            (outgoing.iter().map(Vec::len).sum(), outgoing.len())
+        });
         let size = self.size();
         if outgoing.len() != size {
             return Err("expected one payload per rank".into());
@@ -167,6 +178,7 @@ impl Exchange for World {
     }
 
     fn gather(&mut self, local: &[u8]) -> Result<Vec<Vec<u8>>> {
+        self.timings.sent(ALL_GATHER, || (local.len(), 1));
         let (size, rank) = (self.size(), self.rank());
         let comm = &self.comm;
         let (header, mut headers) = self
@@ -211,8 +223,7 @@ impl Exchange for World {
 
 /// Run a solver entry point once. A failed peer terminates the whole group.
 pub fn run(threaded: bool, solve: impl FnOnce(&mut dyn Exchange) -> Result<()>) -> ExitCode {
-    let startup =
-        (std::env::var("NERDSS_MPI_STARTUP").as_deref() == Ok("1")).then(std::time::Instant::now);
+    let mut clock = Clock::start();
     let initialized = if threaded {
         mpi::initialize_with_threading(Threading::Funneled)
     } else {
@@ -224,33 +235,22 @@ pub fn run(threaded: bool, solve: impl FnOnce(&mut dyn Exchange) -> Result<()>) 
     };
     let mut world = World {
         comm: universe.world(),
-        timings: Timings::new(),
+        timings: Timings::configured(),
     };
     if threaded && provided < Threading::Funneled {
         eprintln!("hybrid execution requires MPI_THREAD_FUNNELED");
         world.comm.abort(1);
     }
-    // The driver compares only rank zero with its launcher on the same host.
-    let solving = startup.map(|start| {
-        let elapsed = start.elapsed().as_nanos();
-        let ready = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos();
-        eprintln!("mpi_startup {rank} {ready} {elapsed}", rank = world.rank());
-        std::time::Instant::now()
-    });
+    clock.ready(world.rank());
     if let Err(message) = solve(&mut world) {
         eprintln!("rank {}: {message}", world.rank());
         world.comm.abort(1);
     }
-    if let Some(start) = solving {
-        eprintln!(
-            "mpi_solve {rank} {}",
-            start.elapsed().as_nanos(),
-            rank = world.rank()
-        );
-    }
+    clock.solved();
     world.timings.report(world.rank());
+    clock.finalize(|| {
+        drop(world);
+        drop(universe);
+    });
     ExitCode::SUCCESS
 }

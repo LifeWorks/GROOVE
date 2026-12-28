@@ -700,6 +700,7 @@ impl Simulation<'_> {
             history: History::new(),
             associations: self.associations,
         };
+        let release = crate::phases::measure("dissociation_state");
         let mut occupied = self.bound_points();
         let mut removed = vec![false; self.population()];
         for &i in &self.sites.point_slots.retired {
@@ -755,7 +756,11 @@ impl Simulation<'_> {
         }
         // The staged graph is empty. The occupancy mask excludes retained
         // dimers, while both released sites take part in zero-rate visits.
+        drop(release);
+        let finding = crate::phases::measure("candidates");
         let candidates = trial.candidates(&occupied, rules.cutoff, search)?;
+        drop(finding);
+        let selection = crate::phases::measure("binding");
 
         // The first endpoint of a candidate can be visited only before
         // either participant moves. If another contact wins, its unused
@@ -1065,7 +1070,10 @@ impl Simulation<'_> {
             frozen[slot] = true;
         }
         trial.complexes = Complexes::build(self.model, &trial.particles, retained)?;
+        drop(selection);
+        let moving = crate::phases::measure("move_sweep");
         trial.sweep(self, &candidates, &frozen, &mut removed)?;
+        drop(moving);
         let tables = self.model.point_transitions();
         let unchanged = trial.bond_changes.is_empty() && !removed.contains(&true);
         if tables && !unchanged {

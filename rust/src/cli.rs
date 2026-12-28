@@ -90,6 +90,7 @@ pub fn run_with_workers(
     mut world: Option<&mut dyn Exchange>,
     workers: Option<std::sync::Arc<dyn crate::workers::Workers>>,
 ) -> Result<(), String> {
+    let _report = crate::phases::start(world.as_ref().map_or(0, |w| w.rank()));
     let args: Vec<_> = args.collect();
     let writer = world.as_ref().is_none_or(|w| w.rank() == 0);
     if let Some(team) = world.as_deref_mut() {

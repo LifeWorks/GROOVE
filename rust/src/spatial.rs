@@ -320,6 +320,7 @@ fn collect_prepared<F: Fn(usize) -> u64 + Sync>(
     prepare: impl FnOnce() -> (Vec<Point>, F, bool),
     accept: impl Fn(Contact) -> bool + Sync,
 ) -> Result<Vec<Contact>> {
+    let _timer = crate::phases::measure("neighbor_search");
     let Grid { radius, width } = grid;
     if !radius.is_finite() || radius <= 0. {
         return Err("site cutoff must be positive and finite".into());
