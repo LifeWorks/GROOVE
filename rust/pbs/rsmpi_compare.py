@@ -83,31 +83,21 @@ def allocated_cpus():
     """Record PBS affinity before invoking launchers with different inheritance (#640)."""
     probe = root / "pbs-cpus"
     probe.mkdir()
-    # pbsdsh may start one probe per slot. All copies on a host must agree.
-    code = """
-import os, sys
-from pathlib import Path
-host = os.uname().nodename.split(".")[0]
-allowed = sorted(os.sched_getaffinity(0))
-seen = set()
-chosen = []
-for cpu in allowed:
-    topology = Path("/sys/devices/system/cpu/cpu%d/topology" % cpu)
-    core = (topology / "thread_siblings_list").read_text().strip()
-    if core not in seen:
-        seen.add(core)
-        chosen.append(cpu)
-p = Path(sys.argv[1]) / ("%s-%s" % (host, os.getpid()))
-p.write_text(" ".join(map(str, chosen)))
-"""
-    subprocess.run(["pbsdsh", "--", "/usr/bin/python3", "-c", code, probe],
-                   stdin=subprocess.DEVNULL, check=True, timeout=60)
+    # Use one unbound process per host under Open MPI's native TM launch.
+    # The separate Hydra launcher must be able to use these same CPUs.
+    env = envs["ompi4" if matrix else "ompi"]
+    launch = ["mpiexec", "--bind-to", "none", "--map-by", "ppr:1:node", "-n", str(nodes),
+              "--mca", "pml", "ob1", "--mca", "btl", "self," + env["GROOVE_OMPI_SHM"]
+              + (",tcp" if nodes == 2 else ""), "python3", "-B", tools / "rsmpi_cpus.py", probe]
+    subprocess.run(["timeout", "-k", "10s", "60s", *launch], env=env,
+                   stdin=subprocess.DEVNULL, check=True)
     rows = table("cpu_plan", "host cpus")
     plan = {}
     for name in hosts:
         host = name.split(".")[0]
-        [values] = {path.read_text() for path in probe.glob(host + "-*")}
-        cpus = values.split()[:cores]
+        records = list(probe.glob(host + "-*"))
+        assert len(records) == 1, (host, records)
+        cpus = records[0].read_text().split()[:cores]
         assert len(set(cpus)) == cores, (name, cpus)
         (probe / (host + ".slots")).write_text(" ".join(cpus) + "\n")
         rows.writerow([host, ",".join(cpus)])
@@ -116,8 +106,8 @@ p.write_text(" ".join(map(str, chosen)))
     return plan
 
 
-cpu_plan = allocated_cpus()
 envs = {b: environment(b) for b in builds}
+cpu_plan = allocated_cpus()
 
 
 def digest(folder, case):

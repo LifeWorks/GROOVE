@@ -16,7 +16,7 @@ trap 'exit 143' TERM
 export NODES=2
 driver=${DRIVER:-${REVISION:?}}
 [[ $driver =~ ^[0-9a-f]{40}$ ]]
-git archive "$driver" rust/mpi/openmpi.sh rust/pbs/{rsmpi_multinode.pbs,rsmpi_compare.sh,rsmpi_rank.sh,rsmpi_compare.py,rsmpi_env.sh,domain_rules.py} \
+git archive "$driver" rust/mpi/openmpi.sh rust/pbs/{rsmpi_multinode.pbs,rsmpi_compare.sh,rsmpi_rank.sh,rsmpi_cpus.py,rsmpi_compare.py,rsmpi_env.sh,domain_rules.py} \
     rust/reports/9dj/rules.tsv |tar -xf - -C "$run/source"
 source "$run/source/rust/pbs/rsmpi_compare.sh"
 trap - EXIT

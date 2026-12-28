@@ -32,7 +32,7 @@ for backend in ompi4 ompi5 mpich; do
     echo "$backend $id"
 done
 git archive "$driver" rust/mpi/openmpi.sh \
-    rust/pbs/{mpi_matrix.pbs,mpi_matrix.py,rsmpi_rank.sh,rsmpi_compare.py,rsmpi_env.sh,domain_rules.py} \
+    rust/pbs/{mpi_matrix.pbs,mpi_matrix.py,rsmpi_rank.sh,rsmpi_cpus.py,rsmpi_compare.py,rsmpi_env.sh,domain_rules.py} \
     rust/reports/9dj/rules.tsv |tar -xf - -C "$run/source"
 git archive "$rev" rust/tests/fixtures/pair/{distributed_many.inp,distributed_many.txt,A.mol,R.mol} \
     sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{parms3d.inp,A.mol,R.mol} \
