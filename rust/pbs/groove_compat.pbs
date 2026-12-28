@@ -1,0 +1,90 @@
+#!/bin/bash
+#PBS -N groove-compat
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Targeted replay of the serial archive and live diagnostic gates (#647, #648).
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,old,current,empty,multiple,parallel}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+git archive "$rev" rust/pbs/{serial_package.sh,serial_diagnostic.py,upgrade.pbs,groove_compat.pbs,cluster_scan.pbs,site_switch.pbs,surface_flags.pbs,tx1.pbs,body_observables.py,surface_flags.py,tx1.py} |
+    tar -xf - -C "$run/source"
+cd "$run"
+for f in source/rust/pbs/*.pbs; do bash -n "$f"; done
+source source/rust/pbs/serial_package.sh
+for phase in old current; do
+    if [[ $phase == old ]]; then
+        job=${OLD_PACKAGE:?}
+        expected=nerdss-rs
+    else
+        job=${SERIAL_PACKAGE:?}
+        expected=groove
+    fi
+    [[ $job =~ ^[0-9]+[.]bcm11$ ]]
+    pkg="$root/$job"
+    test "$(tail -1 "$pkg/job.log")" = exit=0
+    (cd "$pkg" && sha256sum --strict --check *.tar.gz.sha256)
+    groove_serial_package "$pkg"
+    test "$serial_tool" = "$expected"
+    ln -s "$serial_archive" multiple/
+    tar -xzf "$serial_archive" -C "$phase"
+    dist="$run/$phase/$(basename "$serial_archive" .tar.gz)"
+    (cd "$dist" && sha256sum --strict --check --quiet SHA256SUMS)
+    build=$(awk '/^Source revision /{print $3}' "$dist/BUILD.txt")
+    [[ $build =~ ^[0-9a-f]{40}$ && ${build:0:12} == "$serial_revision" && -x $dist/bin/$serial_tool ]]
+    echo "PASS $job $serial_tool $build"
+    ln -s "$dist" "$phase/dist"
+done
+for dir in empty multiple; do
+    if groove_serial_package "$run/$dir"; then exit 1; fi
+done
+for f in groove-parallel-abcdef123456.tar.gz groove-abcdef123456-x86_64-unknown-linux-gnu-ompi5.tar.gz nerdss-rs-abcdef123456-x86_64-unknown-linux-gnu-mpi.tar.gz; do
+    mkdir "parallel/$f.d"
+    touch "parallel/$f.d/$f"
+    if groove_serial_package "$run/parallel/$f.d"; then exit 1; fi
+done
+echo "PASS missing, ambiguous, source-only and two MPI variants rejected"
+python3 -B - <<'PY'
+from pathlib import Path
+import subprocess
+import sys
+sys.path.insert(0, "source/rust/pbs")
+from serial_diagnostic import serial_diagnostic
+
+for p in Path("source/rust/pbs").glob("*.py"):
+    compile(p.read_text(), str(p), "exec")
+for cli in ("groove", "nerdss-rs"):
+    body = "overlapping free sites in supplied coordinates"
+    assert serial_diagnostic(f"{cli}: {body}") == body
+    assert serial_diagnostic(f"{cli}: {body} (other)") != body
+for message in ("unrelated: data", "groove-hybrid: failure", "mpi: groove: error", "groove: ", "nerdss-rs:"):
+    assert serial_diagnostic(message) is None
+for exe in ("old/dist/bin/nerdss-rs", "current/dist/bin/groove", "current/dist/bin/nerdss-rs"):
+    run = subprocess.run([exe, "--unknown-option"], capture_output=True, text=True)
+    expected = "unknown or repeated argument --unknown-option"
+    tool = "nerdss-rs" if exe.startswith("old/") else "groove"
+    assert run.returncode == 1 and run.stderr.splitlines() == [f"{tool}: {expected}"], run
+    assert serial_diagnostic(run.stderr.strip()) == expected
+    print("PASS", exe, run.returncode, run.stderr.strip())
+PY
+args=(-f current/dist/example/short.inp -c current/dist/example/contact.txt -s 123)
+old/dist/bin/nerdss-rs "${args[@]}" --until 3 --out first
+current/dist/bin/groove -f current/dist/example/short.inp -r first/restart.rsdat --out resumed
+current/dist/bin/groove "${args[@]}" --out full
+for result in restart.rsdat final_coords.xyz; do
+    cmp "full/$result" "resumed/$result"
+done
+current/dist/bin/nerdss-data join counts first/copy_numbers_time.dat resumed/copy_numbers_time.dat |
+    cmp - full/copy_numbers_time.dat
+sha256sum {full,resumed}/restart.rsdat
+echo "PASS historical checkpoint to groove, coordinates and joined copy counts"
