@@ -4,6 +4,27 @@
 
 All primary layouts run once for warmup and three times for measurement. Times below are medians of seconds, with the slowest rank supplying each MPI solver sample. The same job, hardware, per-rank CPU lists, build mode, input, starting state, output cadence and seed apply to each head-to-head comparison. The C++ and local Rust controls use one CPU unless noted. Full wall time includes process launch, initialization, output and exit. No timing discounts the cost of regular output or checkpoint writes.
 
+## Long independent motion and state changes
+
+[A, 377231](reports/9agv/377231.runs.tsv) simulated 65,536 particles for 6,000 steps. The serial and Rayon controls used n048. MPI assigned half the ranks to each of [n048 and n049](reports/9agv/377231.topology.tsv) using eight physical cores in total, OB1 with TCP and the same deterministic resident mode. The entire Rust output tree including the native checkpoint was identical for all 64 launches.
+
+| Solver, ranks × workers | 0.3.1 wall | Candidate wall (min–max) | Candidate solver | Core-hours | Wall change |
+|---|---:|---:|---:|---:|---:|
+| Serial | 70.329 | 69.920 (69.897–69.945) | 69.902 | 0.0194 | −0.58% |
+| Rayon 1×8 | 66.619 | 65.919 (65.872–66.117) | 65.904 | 0.1465 | −1.05% |
+| Native 4 8×1 | 38.294 | 39.048 (38.810–39.597) | 38.053 | 0.0868 | +1.97% |
+| Native 4 4×2 | 46.685 | 47.824 (47.121–48.189) | 46.867 | 0.1063 | +2.44% |
+| rsmpi 4 8×1 | — | 38.688 (38.534–38.802) | 37.537 | 0.0860 | — |
+| rsmpi 4 4×2 | — | 47.571 (47.228–47.691) | 46.513 | 0.1057 | — |
+| Native 5 8×1 | 38.978 | 38.603 (38.556–38.803) | 37.387 | 0.0858 | −0.96% |
+| Native 5 4×2 | 46.899 | 47.891 (47.723–48.468) | 46.728 | 0.1064 | +2.11% |
+| rsmpi 5 8×1 | — | 38.789 (38.781–38.869) | 37.640 | 0.0862 | — |
+| rsmpi 5 4×2 | — | 47.867 (47.858–47.906) | 46.768 | 0.1064 | — |
+
+The fastest measured layout delivered 10.19 million particle updates/s, 1.81× serial speed at 22.64% efficiency against that serial baseline. Serial consumed the fewest core-hours. Rayon took 5.72% less wall time than serial. Native 5 took 1.14% less time than native 4 at eight ranks, but 0.14% more at four ranks with two workers each. On rsmpi those two changes were +0.26% and +0.62%. One small gain in a long job does not generalize to a new MPI default.
+
+Both hybrids regressed slightly against the release. Their [resident motion](reports/9agv/377231.resident.tsv) phase increased by about 1.1 s per rank. Native 4 with eight ranks also spent about 1.0 s more on motion. The three contact changes do not apply to A. The candidate records additional phases and byte counts during these measurements, so the data cannot isolate their contribution. We retain the observed losses. The same work at four ranks with two workers each took 22.48–24.06% longer than pure MPI across all four candidate stacks. On native 5, mean motion rose from 26.44 to 32.28 s and migration from 6.95 to 10.42 s, despite a drop from 67,196 to 36,803 logical bytes per step. Coordination and replicated stream advancement still matter.
+
 ## Dense and complex controls
 
 | Workload | Implementation | 0.3.1 wall | Candidate wall | Candidate solver | Wall change |

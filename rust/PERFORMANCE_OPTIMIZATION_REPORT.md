@@ -20,6 +20,9 @@ The [0.3.1 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) is 
 
 | Problem and setting | v0.3.1 | v0.4.0 | Old time / new time |
 |---|---:|---:|---:|
+| A, 65,536 × 6,000, native 4 TCP, 8 ranks on two hosts | 38.294 s | 39.048 s | 0.98× |
+| A, same layout, native 5 TCP | 38.978 s | 38.603 s | 1.01× |
+| A, native 5 TCP, 4 ranks with 2 workers each | 46.899 s | 47.891 s | 0.98× |
 | B, 2,000 × 4,000, native 4 TCP, 8 ranks on two hosts | 28.529 s | 9.060 s | 3.15× |
 | B, same model and placement, native 5 TCP | 29.162 s | 9.491 s | 3.07× |
 | D, 32,768 × 480, native 4 TCP, 8 ranks on two hosts | 31.779 s | 6.684 s | 4.75× |

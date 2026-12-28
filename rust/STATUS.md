@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.4.0 · 长程对照通过，四节点计时中
+
+[377231](reports/9agv/377231.runs.tsv) 结束，16 种布局、64 次启动的输出摘要相同。65,536 个粒子、6,000 步，串行 69.92 s，双节点 8 个原生 Open MPI 5 进程 38.60 s，同样核数的 4×2 混合 47.89 s。新旧版本的独立运动耗时变化为 −1.05% 至 +2.44%，[报告](PARALLEL_SCALING_REPORT.md) 保留所有退化。[377257](reports/9agv/queue.tsv) 已在 4 台 EPYC 7662 上运行并核实 UCX 实际路径。其余三组与本组共完成 43 种布局。候选包等待四节点数据写入配置指南。
+
 ## 0.4.0 · 离线分发与启动示例
 
 [377268](reports/9agx/README.md) 在 n045 和 n046 上执行指南中的 Bash 作业。Open MPI 4 的 8×1 与 Open MPI 5 的 4×2 均成功，33 个时点的事件汇总一致。保留导出失败的 377266。修复和验证已推送，[#646](https://github.com/LifeWorks/GROOVE/issues/646) 已关闭。[GitHub 回读](reports/maintenance/performance-646.txt) 核对 645 个状态，21 项开放，无交付阻塞。离线源码新增可选 rsmpi 的依赖和[独立安装驱动](pbs/rsmpi_deploy.pbs)，实际安装验收应以候选包为准。

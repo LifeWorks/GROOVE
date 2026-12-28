@@ -31,3 +31,9 @@ The vendored mpi, mpi-sys and build-probe-mpi manifests offer MIT or Apache-2.0.
 ## Evidence trail
 
 The [original assessment](reports/9aci/README.md) measured a wall-time change between −2.54% and +3.47% on Open MPI 4. That finding described those older workloads only. [377116](reports/9agn/README.md) and [377122](MPI_BENCHMARK_REPORT.md) separated version and placement effects. [Current parity checks](reports/9agw/README.md) include restart in both adapter directions and the original statistical reference. Use the [joint scaling report](PARALLEL_SCALING_REPORT.md) for the current comparisons. They share the [same finite matrix](pbs/perf_plan.py).
+
+## Same-stack observations
+
+In [377231](reports/9agv/377231.runs.tsv) the independent model used 65,536 particles over 6,000 steps. With the same MPI, launcher, nodes, seed, binding and providers, rsmpi changed end-to-end time by −0.92% and −0.53% on 4.1.8 and +0.48% and −0.05% on 5.0.8 for eight pure and four hybrid ranks respectively. The corresponding solver changes were −1.36%, −0.76%, +0.68% and +0.08%. The hybrid slowdown relative to pure MPI was over 22% on *both* adapters. The effect of process layout was much larger than the interface change.
+
+On [dense contacts](reports/9agv/377233.runs.tsv) wall time rose by 3.10% and 1.74% for portable 4 and 5, with overlapping ranges. On the [eight-rank spatial screen](reports/9agv/377230.runs.tsv) the change ranged from −2.69% to +0.56%. rsmpi and the native adapter both benefited from using UCX in [377230](reports/9agv/377230.transports.tsv). The launcher and library are matched within each pair. The portable MPICH/OFI timing has no direct MPICH comparator and is excluded from the adapter ratios.

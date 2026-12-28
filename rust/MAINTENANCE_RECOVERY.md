@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.4.0 · 377257 运行中
+
+377231 已通过，详见[长程对照](PARALLEL_SCALING_REPORT.md)。后续仅待 377257 的 42 种布局，共 168 次启动。执行 `qstat -xf 377257`，也可看 `tail -n 4 target/pbs/377257.bcm11/job.log` 和 `wc -l target/pbs/377257.bcm11/runs.tsv`。保留所有原始数据。成功后归档各 TSV、程序摘要、硬件与网络记录、模型和最终日志到 [9agv](reports/9agv/README.md) 的 377257 前缀，刷新回执。运行 `python3 -B rust/reports/9agv/analyze.py --write` 生成表图，再去掉参数复核。更新各报告并从同一提交构建候选包。部署后由 [perf_receipt.pbs](pbs/perf_receipt.pbs) 回读完整性。不得重跑已通过的综合验证或自动发布。
+
 ## 0.4.0 · 文档启动检查完成
 
 从专用工作树 `target/worktrees/performance` 的 `feature/parallel-performance` 继续，保留外层工作树。先查 377231 与 377257，见下节。[377268](reports/9agx/README.md) 已通过，勿再运行 377266。最终候选应从同一个提交构建三个二进制包与并行源码，在 4 和 5 下比对源码包，再用 [rsmpi_deploy.pbs](pbs/rsmpi_deploy.pbs) 在 ompi4、ompi5、mpich 下从压缩包全新安装，`SOURCE_JOB` 含 `.bcm11` 后缀。仅保留本地候选与 Git 证据。
