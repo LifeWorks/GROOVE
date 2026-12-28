@@ -1,5 +1,6 @@
 //! Experimental assembly in a reflecting box or sphere.
 mod cluster;
+mod history;
 mod population;
 use crate::events::Action;
 use crate::{
@@ -10,7 +11,7 @@ use crate::{
     spatial::distance,
     Encounter, Endpoint, PairKernel3D, ParticleId, Result, Simulation,
 };
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) type Key = [Endpoint; 2];
 
@@ -67,7 +68,7 @@ pub(crate) struct SiteState {
     pub anchor_sites: Vec<Vec<usize>>,
     pub added_at: u64,
     pub transitions: crate::transitions::Transitions,
-    pub history: HashMap<Key, (f64, Encounter)>,
+    pub history: history::History,
     // All pending contacts came from the same step. Preserve its original
     // rule table across edits until the next step consumes the survival.
     pub prior_rates: Option<u64>,
@@ -1666,7 +1667,7 @@ impl Simulation<'_> {
                 }
             }
         }
-        trial.sites.history.reserve(bulk_visits.len());
+        trial.sites.history.reserve_bulk(bulk_visits.len());
         PairKernel3D::reweight_contacts(bulk_visits, |(visit, key, d), event| {
             *visit = Visit::Evaluated(key, event.probability());
             trial.sites.history.insert(key, (d, event));

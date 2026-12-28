@@ -662,8 +662,8 @@ mod tests {
                 *v = r;
             }
         }
-        for (key, entry) in &mut measured.sites.history {
-            let &(diffusion, event) = &reference.sites.history[key];
+        for (key, entry) in measured.sites.history.iter_mut() {
+            let &(diffusion, event) = reference.sites.history.get(key).unwrap();
             compare(entry.0, diffusion);
             compare(entry.1.distance(), event.distance());
             compare(entry.1.weight(), event.weight());

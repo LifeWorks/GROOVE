@@ -167,7 +167,7 @@ impl<'a> Simulation<'a> {
         let plane_displacements = self.model.uses_assembly() && self.sites.rejected[4..] != [0; 2];
         let plane_probabilities = self.model.state_plane()
             && self.model.assembly.as_ref().is_some_and(|rule| {
-                self.sites.history.keys().any(|&key| {
+                self.sites.history.iter().any(|(&key, _)| {
                     rule.lookup(self, key)
                         .and_then(|p| rule.preceding_plane_step(p))
                         .is_some()
