@@ -3,17 +3,18 @@
 groove_openmpi() {
     local request=${GROOVE_OPENMPI:-auto} root=${GROOVE_MPI_PREFIX:-}
     local wrapper banner version major launcher text field directory
+    local kodiak5=/usr/local/openmpi/5.0.8
     case $request in
         4|5|auto) ;;
         *) echo "Expected GROOVE_OPENMPI=auto, 4 or 5" >&2; return 2 ;;
     esac
     if [[ -z $root ]]; then
         case $request in
-            5) directory=/usr/local/openmpi/5.0.8 ;;
+            5) directory=$kodiak5 ;;
             4) directory=/cm/shared/apps/openmpi4/gcc/4.1.8 ;;
             auto)
                 if [[ -z ${MPICC:-} ]] && ! command -v mpicc >/dev/null; then
-                    directory=/usr/local/openmpi/5.0.8
+                    directory=$kodiak5
                 fi ;;
         esac
         if [[ -n ${directory:-} && -x $directory/bin/mpicc ]]; then root=$directory; fi

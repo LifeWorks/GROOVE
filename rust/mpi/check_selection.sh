@@ -42,6 +42,13 @@ reject() {
     if check "$@" 2>"$scratch/error"; then echo "Unexpected success $*" >&2; exit 1; fi
     grep -Eq 'Unsupported mpicc|Incompatible mpi(exec|run)|Requested Open MPI' "$scratch/error"
 }
+# A selected prefix must win even if the Kodiak default is available.
+(
+    unset GROOVE_OPENMPI MPICC
+    export COMPILER=4.1.8 RUNTIME=OpenRTE EXEC_VERSION=4.1.8 RUN_VERSION=4.1.8
+    source "$helper"
+    [[ $GROOVE_OMPI_VERSION == 4.1.8 && $MPICC == "$scratch/bin/mpicc" ]]
+)
 check 4.1.8 OpenRTE 4.1.8 4.1.8 auto vader
 check 5.0.8 'Open MPI' 5.0.8 5.0.8 auto sm
 reject 5.0.8 'Open MPI' 4.1.8 5.0.8 auto sm

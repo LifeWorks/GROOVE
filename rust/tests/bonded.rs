@@ -153,11 +153,7 @@ fn rejects_unsupported_intervals_before_creating_output() {
 #[ignore = "serial JSON fixture comparison needs Python 3.8+"]
 fn decode_all_serial_bonded_snapshots() {
     assert!(Command::new("python3")
-        .args([
-            "-B",
-            "tests/check_bonded.py",
-            env!("CARGO_BIN_EXE_groove")
-        ])
+        .args(["-B", "tests/check_bonded.py", env!("CARGO_BIN_EXE_groove")])
         .status()
         .unwrap()
         .success());

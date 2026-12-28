@@ -1,0 +1,2 @@
+job	qsub
+377336	qsub -o target/pbs-logs/ -q zeke -l select=1:ncpus=4:mpiprocs=4:mem=10gb:host=gpu015 -v REVISION=34b0de7be174b8c6216866e218697dc414ebb8bf rust/pbs/groove_commands.pbs
