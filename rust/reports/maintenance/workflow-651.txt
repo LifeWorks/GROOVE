@@ -1,0 +1,16 @@
+2026-12-28 UTC, feature/research-workflow
+HEAD 76d80953f8f24524aa1b395351c0e2db3953a814 with the updated ledger through #651
+python3 -B rust/tools/issue_resolution.py --git HEAD --live
+
+Class   total   completed   not planned   open
+A         344         344             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          63           1            57      5
+E         220         215             0      5
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+650 records, 629 closures (572 completed, 57 not planned), 21 open, 0 open delivery gates
+Checked 2682 distinct source and evidence paths at their pinned revisions on HEAD
+Reconciled 650 GitHub states and 641 sets of reviewed labels and comments

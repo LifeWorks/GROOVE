@@ -6,7 +6,7 @@
 
 [验证记录](reports/workflow/README.md)覆盖命令帮助、版本查询、可选安装工具、输入快照、失败保留和续跑。377708 的测试假设已由 [#650](https://github.com/LifeWorks/GROOVE/issues/650) 跟踪，377709 通过并关闭该问题。377713 的六项测试及串行、Rayon、Open MPI 4 和 Open MPI 5 混合续跑均通过。377715 和 377718 验证开发包和离线 Rayon。377719、377720 分别运行至第 3、10 步，377721 核对两个存档和[合并后的计数表](reports/workflow/377721.counts.csv)。[开发包源码的 CI](https://github.com/LifeWorks/GROOVE/actions/runs/52352982304) 通过。
 
-[#651](https://github.com/LifeWorks/GROOVE/issues/651) 修复了预览包缺失的文档页面。当前预览包使用 [a969d4aa13df](https://github.com/LifeWorks/GROOVE/commit/a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f)。[377735 和 377740](reports/workflow/README.md#packaged-guides) 验证了串行及 Open MPI 5 包中的 5 个页面、2 个模板、97 个本地链接。377736 在调度阶段未能启动，保留了回执。377739 验证新工具能读回原研究，原程序路径仍然保留。
+[#651](https://github.com/LifeWorks/GROOVE/issues/651#issuecomment-8159777460) 对应的文档缺页问题已修复并关闭。当前预览包使用 [a969d4aa13df](https://github.com/LifeWorks/GROOVE/commit/a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f)。[377735 和 377740](reports/workflow/README.md#packaged-guides) 验证了串行及 Open MPI 5 包中的 5 个页面、2 个模板、97 个本地链接。377736 在调度阶段未能启动，保留了回执。377739 验证新工具能读回原研究，原程序路径仍然保留。
 
 `groove-study` 需要 Linux 和 Python 3.9 或更新版本，当前覆盖单机确定性运行。多节点、分布式及 C++ 存档导入继续使用原有命令。[恢复步骤](MAINTENANCE_RECOVERY.md)区分正式版与预览版。
 

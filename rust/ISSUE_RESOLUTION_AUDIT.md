@@ -2,15 +2,21 @@
 
 **28 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
 and [release reconciliation through #649](reports/maintenance/performance-649.txt).
-The next [review of #650](https://github.com/LifeWorks/GROOVE/issues/650#issuecomment-8159060505)
+The [review of #650](https://github.com/LifeWorks/GROOVE/issues/650#issuecomment-8159060505)
 covers CLI validation on `feature/research-workflow`. [377708](reports/workflow/377708.log.txt)
 retains the failed assertion. [377709](reports/workflow/377709.log.txt) confirms
 three passing tests and [12 matching outputs](reports/workflow/377709.commands.tsv).
+[Issue #651](https://github.com/LifeWorks/GROOVE/issues/651#issuecomment-8159777460)
+covers the missing installation and PBS pages in the first preview package.
+[The extracted archive checks](reports/workflow/README.md#packaged-guides)
+passed on the corrected serial and Open MPI 5 packages. Both fixes remain
+on the development branch. [GitHub readback](reports/maintenance/workflow-651.txt)
+covers the ledger through #651.
 
-Of the 649 issues in the audit, **571 were completed**, **57 were closed
+Of the 650 issues in the audit, **572 were completed**, **57 were closed
 as not planned** and **21 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has no open delivery gates. The readback covers 649 states, 640 sets of
-review comments and labels, and 2,673 distinct source and evidence paths
+has no open delivery gates. The readback covers 650 states, 641 sets of
+review comments and labels, and 2,682 distinct source and evidence paths
 at their recorded commits. On `feature/parallel-performance`, [#643](https://github.com/LifeWorks/GROOVE/issues/643) records the UCX installation check and [#644](https://github.com/LifeWorks/GROOVE/issues/644) the [serial driver preparation](reports/9ags/insertion.txt).
 [#645](https://github.com/LifeWorks/GROOVE/issues/645) separates inter-rank agreement from CLI and worker errors. [377243](reports/9agw/377243.aborts.tsv) verified the corrected driver across five stacks.
 [#646](https://github.com/LifeWorks/GROOVE/issues/646) fixes the root for the example export. [377268](reports/9agx/README.md) passed both documented two-host runs.
@@ -31,7 +37,7 @@ The original audit, comments and test results remain available.
 
 | Class | Basis | Total | Reviewed | Completed | Not planned | Open |
 |---|---|---:|---:|---:|---:|---:|
-| A | Fixed and verified | 343 | 343 | 343 | 0 | 0 |
+| A | Fixed and verified | 344 | 344 | 344 | 0 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 63 | 63 | 1 | 57 | 5 |
@@ -41,7 +47,7 @@ The original audit, comments and test results remain available.
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 391 completed, 51 not planned and 16 open.
-The 191 later issues have 180 completed, 6 not planned and 5 open.
+The 192 later issues have 181 completed, 6 not planned and 5 open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
