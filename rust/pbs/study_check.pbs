@@ -14,8 +14,9 @@ mkdir -p "$run"/{source,tmp,inputs}
 exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 rev=${REVISION:?set REVISION to the driver commit}
-dist=${ARCHIVES:?directory with downloaded 0.4.0 release files}
-[[ $rev =~ ^[0-9a-f]{40}$ && $dist = /* ]]
+dist=${ARCHIVES:?directory with CPU release files and SHA256SUMS}
+build=${BUILD_REVISION:-9d047caa4739c48b9f0135a1fbdb0d12a25dfd23}
+[[ $rev =~ ^[0-9a-f]{40}$ && $build =~ ^[0-9a-f]{40}$ && $dist = /* ]]
 hostname
 echo "Testing $rev"
 export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1
@@ -23,7 +24,10 @@ git archive "$rev" rust/tools/{groove-study,test_groove_study.py} rust/pbs/study
     rust/reports/9aha/SHA256SUMS rust/tests/fixtures/pair/{short.inp,A.mol,R.mol,contact.txt} |
     tar -xf - -C "$run/source"
 cd "$run/source"
-cmp rust/reports/9aha/SHA256SUMS "$dist/SHA256SUMS"
+echo "CPU archive source $build"
+if [[ $build == 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23 ]]; then
+    cmp rust/reports/9aha/SHA256SUMS "$dist/SHA256SUMS"
+fi
 cp rust/tests/fixtures/pair/* "$run/inputs/"
 tool="$PWD/rust/tools/groove-study"
 python3 -V
@@ -31,8 +35,14 @@ for mode in serial ompi4 ompi5; do
     prefix="$run/$mode"
     suffix="-$mode"
     if [[ $mode == serial ]]; then suffix=; fi
-    archive="$dist/groove-9d047caa4739-x86_64-unknown-linux-gnu$suffix.tar.gz"
+    archive="$dist/groove-${build:0:12}-x86_64-unknown-linux-gnu$suffix.tar.gz"
     "$tool" install "$archive" "$prefix"
+    grep -Fx "Source revision $build" "$prefix/BUILD.txt"
+    if [[ $build == "$rev" ]]; then
+        cmp "$tool" "$prefix/bin/groove-study"
+        "$prefix/bin/groove" --version
+        "$prefix/bin/nerdss-data" --version
+    fi
     "$prefix/bin/groove-study" doctor
     if [[ $mode == serial ]]; then
         "$prefix/bin/groove" -f "$run/inputs/short.inp" -c "$run/inputs/contact.txt" \

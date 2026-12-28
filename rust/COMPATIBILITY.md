@@ -1,6 +1,6 @@
 # Rust compatibility and release evidence
 
-For [GROOVE 0.4.0](releases/v0.4.0.md), start with [choosing a workflow](#choosing-a-workflow)
+For [GROOVE 0.4.1](releases/v0.4.1.md), start with [choosing a workflow](#choosing-a-workflow)
 and [differences that affect interpretation](#differences-that-affect-interpretation).
 The [current MPI matrix](MPI_BACKEND_FEATURE_MATRIX.md) covers runner and
 restart combinations. Earlier evidence below identifies the versions that

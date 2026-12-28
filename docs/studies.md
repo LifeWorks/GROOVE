@@ -2,10 +2,10 @@
 
 [Documentation](README.md) · [PBS template](examples/study.pbs) · [Native solver flags](../rust/README.md#command-options)
 
-**Development preview.** `groove-study` is an optional Linux driver for
+`groove-study` is an optional Linux driver for
 serial, Rayon and single-host deterministic Open MPI runs. It uses the
 installed Rust solver, native checkpoints and `nerdss-data`. You can use
-the driver with a published v0.4.0 package without rebuilding GROOVE.
+the driver bundled with v0.4.1 or add it to a v0.4.0 installation.
 
 Use it when you want a fixed input snapshot, separate output for every
 attempt and a record of the exact command, seed, executable and PBS job.
@@ -20,20 +20,20 @@ installer uses `tar` and `sha256sum`. Open MPI packages also need Bash and
 the matching external MPI installation. Running the Rust executables
 directly requires no Python.
 
-**Already unpacked a development package?** In the directory containing
+**Already unpacked a v0.4.1 binary package?** In the directory containing
 `BUILD.txt` and `bin/groove-study`, set `prefix="$PWD"` and
 `driver="$prefix/bin/groove-study"` in Bash. Run `"$driver" doctor` in
 the allocation and skip to [Start and resume](#start-and-resume).
 The package keeps the guides and PBS templates together under `src/docs/`.
 
-**Installing a published v0.4.0 package?** Download one [binary package and SHA256SUMS](getting-started.md#choose-a-package)
+**Installing from a source checkout?** Download one [binary package and SHA256SUMS](getting-started.md#choose-a-package)
 from the same trusted release into a directory. The following Bash commands
-start at the development checkout root. Use PBS for installation, verification
+start at the v0.4.1 checkout root and select Open MPI 5. Use PBS for installation, verification
 and simulation on Kodiak. Set `downloads` to the directory with the two files.
 
 ```bash
 downloads="$HOME/Downloads"
-archive=groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5.tar.gz
+archive=$(awk '$2 ~ /-x86_64-unknown-linux-gnu-ompi5[.]tar[.]gz$/ {print $2}' "$downloads/SHA256SUMS")
 prefix="$HOME/Apps/GROOVE/ompi5-study"
 python3 rust/tools/groove-study install "$downloads/$archive" "$prefix"
 driver="$prefix/bin/groove-study"
@@ -50,8 +50,7 @@ path to the checksum sidecar created by the packaging job.
 Already have an extracted v0.4.0 package? Set `driver="$PWD/rust/tools/groove-study"`
 in the checkout and `prefix` to the installation. Use `"$driver" doctor --prefix "$prefix"`.
 Published v0.4.0 archives omit the driver. The PBS template below expects
-the installation produced by `install` or a development package containing
-the driver.
+the installation produced by `install` or an unpacked v0.4.1 binary package.
 
 ## Start and resume
 
@@ -104,7 +103,7 @@ enough CPU cores for all workers and enough `mpiprocs` for all ranks.
 ## Submit separate PBS jobs
 
 From the checkout root in Bash (or the `src/` directory inside a
-development package), set `prefix`, `inputs` and `base` to
+v0.4.1 binary package), set `prefix`, `inputs` and `base` to
 absolute paths on shared storage. Use a new study name. Check
 [queue availability](kodiak.md#prepare-a-study-directory) before each job.
 The supplied template requests two cores on one host. Adjust its resource

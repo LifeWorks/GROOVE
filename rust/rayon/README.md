@@ -5,7 +5,7 @@ This separate Cargo workspace depends on the serial library. Its
 `groove-rayon` executable. It uses the shared CLI and checkpoint
 code. The default root workspace has no registry dependencies.
 
-The [binary releases](../releases/v0.4.0.md) ship the serial solver and,
+The [binary releases](../releases/v0.4.1.md) ship the serial solver and,
 in MPI packages, hybrid runners. Build `groove-rayon` separately for a
 single process with a thread pool. It needs no MPI installation.
 

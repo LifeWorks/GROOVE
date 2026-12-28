@@ -12,41 +12,49 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 
 ## Choose a package
 
-The [v0.4.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0)
+The [v0.4.1 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)
 provides Linux x86-64 binaries. Start with the serial archive if you only
 need to check a model, run one process or read output.
 
 | Download | Contents and prerequisites |
 |---|---|
-| [Serial](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz) | `groove`, `nerdss-data` and examples. No MPI required. |
-| [Open MPI 5](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5.tar.gz) | Serial tools, MPI and hybrid runners. Tested with Open MPI 5.0.8. |
-| [Open MPI 4](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi4.tar.gz) | Same commands, built against Open MPI 4.1.8. |
-| [Offline parallel source](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-parallel-9d047caa4739.tar.gz) | Locked dependencies and `REBUILD.md`. Follow [source installation](../rust/RSMPI_INSTALLATION.md) for MPICH or a custom MPI installation. |
+| [Serial](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) | `groove`, `nerdss-data` and examples. No MPI required. |
+| [Open MPI 5](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) | Serial tools, MPI and hybrid runners. Tested with Open MPI 5.0.8. |
+| [Open MPI 4](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) | Same commands, built against Open MPI 4.1.8. |
+| [Offline parallel source](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) | Locked dependencies and `REBUILD.md`. Follow [source installation](../rust/RSMPI_INSTALLATION.md) for MPICH or a custom MPI installation. |
+
+Each binary package includes the optional [study driver](studies.md), the
+local documentation index at `src/docs/README.md` and two PBS templates.
+The driver uses Python 3.9+ on Linux. The native programs need no Python.
 
 The standalone [Rayon executable](../rust/rayon/README.md) requires a source
 build. Both MPI archives already include the threaded `groove-hybrid` runner.
-The [release notes](../rust/releases/v0.4.0.md) explain why the binary build
+The [release notes](../rust/releases/v0.4.1.md) explain why the binary build
 revision in `BUILD.txt` precedes the release tag.
 
 ### Verify and extract one binary package
 
 Start in a directory containing your downloaded archive and the release
-[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/SHA256SUMS).
-Set `archive` to the exact filename. The example checks just that entry, so
-you can download a single package. The commands create a new installation
+[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/SHA256SUMS).
+The example selects the serial filename from the manifest. For an MPI
+package set `variant=-ompi5` or `variant=-ompi4` in the first line.
+Only the selected archive needs to be present. The commands create a new installation
 under `$HOME/Apps/GROOVE` and leave existing versions untouched.
 
 ```bash
-archive=groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz
-prefix="$HOME/Apps/GROOVE/${archive%.tar.gz}"
+variant=
+archive=$(awk -v suffix="$variant" '$2 ~ ("-x86_64-unknown-linux-gnu" suffix "[.]tar[.]gz$") {print $2}' SHA256SUMS)
+prefix="$HOME/Apps/GROOVE/v0.4.1$variant"
 (
   set -euo pipefail
+  test -f "$archive"
   awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum --check --strict
   mkdir -p "$HOME/Apps/GROOVE"
   mkdir "$prefix"
   tar -xzf "$archive" --strip-components=1 -C "$prefix"
   cd "$prefix"
   sha256sum --quiet --check --strict SHA256SUMS
+  bin/groove --version
 )
 bin="$prefix/bin"
 model="$prefix/example"

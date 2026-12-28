@@ -34,6 +34,11 @@ qsub -q "${Q:?}" -o target/pbs-logs/ \
   -v "REVISION=$rev,ARCHIVES=${archives:?}" rust/pbs/study_check.pbs
 ```
 
+For the v0.4.1 packages, use the matching download directory, including
+`SHA256SUMS`, and append `,BUILD_REVISION=$build` inside the second
+`-v` argument. Set `build` to the full commit from `BUILD.txt`. Omitting
+`BUILD_REVISION` selects the original v0.4.0 compatibility test.
+
 For the optional local Rayon comparison, append `,RAYON_PREFIX=$prefix`
 inside the second `-v` argument. The prefix needs `groove`, `groove-rayon`
 and `nerdss-data` together under `bin/`. The [two-job example](../docs/studies.md#submit-separate-pbs-jobs)

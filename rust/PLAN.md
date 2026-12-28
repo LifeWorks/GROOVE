@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## 0.4.1 release
+
+Publish the reviewed study workflow after matching the version on the
+CPU commands, verifying the serial and two Open MPI binaries and the
+offline source, and checking the uploaded files against their manifest.
+The original solver, MPI defaults and checkpoint contracts stay in force.
+Keep any future ioNERDSS migration separate from this release.
+
 ## Post-0.4.0 user workflow
 
 Completed on `feature/research-workflow` after the [documentation update](../docs/README.md)
@@ -20,7 +28,7 @@ identify the exact revisions and the test and package corrections.
 
 The preview is limited to single-host deterministic studies. The v0.4.0
 release, runner defaults, simulation behavior and file formats are unchanged.
-No merge, release, additional performance work or backend change is scheduled.
+The maintainer authorized merging and releasing this increment as 0.4.1.
 
 ## 0.4.0 · Released on 28 December 2026
 

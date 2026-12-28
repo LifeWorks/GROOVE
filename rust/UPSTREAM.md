@@ -9,7 +9,7 @@ is a source of input and downstream interface changes.
 
 ## Last reviewed version
 
-[GROOVE 0.4.0](releases/v0.4.0.md) keeps the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md)
+[GROOVE 0.4.1](releases/v0.4.1.md) keeps the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md)
 through `64827a11` on `nerdss-optimized-1.4`. The [0.3.0 comparison](reports/9agk/upstream-refs.txt)
 checked master and the optimized 1.3 and 1.4 branches. The [previous inspection](reports/9adw/upstream-refs.txt)
 records all eight branch heads and the tags then visible. Use the

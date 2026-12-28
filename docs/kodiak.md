@@ -20,7 +20,7 @@ archive extraction, MPI and simulations. On a login node you can inspect
 queues, prepare a job and read completed results.
 
 1. In a compute allocation, follow [Verify and extract](getting-started.md#verify-and-extract-one-binary-package)
-   with the `-ompi5.tar.gz` archive. The `-ompi4.tar.gz` archive works with
+   with `variant=-ompi5` and the `-ompi5.tar.gz` archive. The `-ompi4.tar.gz` archive works with
    the corresponding runtime. A serial archive has no `OPENMPI_MAJOR` file.
 2. Start at the repository root with [`kodiak.pbs`](examples/kodiak.pbs)
    available. The script needs the extracted package at run time. It does
@@ -41,7 +41,7 @@ script reads its MPI major version, selects the matching Kodiak runtime
 and checks the linked libraries. Start from a clean shell.
 
 ```bash
-prefix="$HOME/Apps/GROOVE/groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5"
+prefix="$HOME/Apps/GROOVE/v0.4.1-ompi5"
 script="$PWD/docs/examples/kodiak.pbs"
 study="$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"
@@ -59,7 +59,7 @@ scheduler runs the Bash script in either case. No Fish startup changes
 are required.
 
 ```fish
-set prefix "$HOME/Apps/GROOVE/groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5"
+set prefix "$HOME/Apps/GROOVE/v0.4.1-ompi5"
 set script "$PWD/docs/examples/kodiak.pbs"
 set study "$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"

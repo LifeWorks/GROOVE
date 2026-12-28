@@ -29,7 +29,15 @@ git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/{Cargo.toml,src,mpi,rayon,
     rust/tests/fixtures/point_types/{mixed.inp,mixed.txt,A.mol,B.mol} \
     rust/tests/fixtures/pair/{distributed.inp,A.mol,R.mol} \
     rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} | tar -xf - -C "$run/$name"
-cp rust/pbs/thread_package.pbs "$run/"
+git show "$rev:rust/pbs/thread_package.pbs" > "$run/thread_package.pbs"
+if git cat-file -e "$rev:rust/tools/package_guides.py" 2>/dev/null; then
+    git archive "$rev" README.md docs/{README,getting-started,kodiak,studies}.md \
+        docs/examples/{kodiak,study}.pbs rust/tools/{groove-study,test_groove_study.py} \
+        rust/{COMPATIBILITY,DOWNSTREAM,UPSTREAM_COMPATIBILITY,SERIAL_EXCHANGE}.md \
+        rust/tests/fixtures/pair/{short.inp,contact.txt} | tar -xf - -C "$run/$name"
+    git show "$rev:rust/tools/package_guides.py" > "$run/package_guides.py"
+    python3 -B "$run/package_guides.py" --prepare "$rev" "$run/$name"
+fi
 cd "$run/$name"
 source rust/mpi/openmpi.sh
 "$MPICC" --showme:version
@@ -67,6 +75,27 @@ Use rust/tests/fixtures/rigid/box.inp for a short test. Additional
 sample files, reports and PBS scripts referenced by the development
 documentation are in the full repository.
 DOC
+if [[ -f "$run/package_guides.py" ]]; then
+    cat >>REBUILD.md <<'DOC'
+
+The documentation index is docs/README.md. The optional Linux study
+driver requires Python 3.9+ and can install a matching CPU archive.
+
+    python3 rust/tools/groove-study --help
+
+For a local serial study after building the two serial programs above,
+create a fresh prefix and install the commands into its bin directory.
+
+    prefix=$(mktemp -d "$PWD/target/study.XXXXXXXX")
+    mkdir "$prefix/bin"
+    install -m 755 target/release/groove target/release/nerdss-data rust/tools/groove-study "$prefix/bin/"
+    driver="$prefix/bin/groove-study"
+
+Follow docs/studies.md with rust/tests/fixtures/pair as the source
+for the four input files. Package verification with doctor applies to
+prebuilt CPU archives. This source installation has no binary manifest.
+DOC
+fi
 find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >SHA256SUMS
 cd "$run"
 tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$stamp" -cf - "$name" |
@@ -86,6 +115,10 @@ for crate in mpi hybrid; do
     cargo test "${args[@]}" --manifest-path "rust/$crate/Cargo.toml" --bins
 done
 bin="$CARGO_TARGET_DIR/release"
+if [[ -f "$run/package_guides.py" ]]; then
+    python3 -B "$run/package_guides.py" .
+    GROOVE_TEST_BIN="$bin" python3 -B rust/tools/test_groove_study.py -v
+fi
 args=(-f rust/tests/fixtures/rigid/box.inp -s 17 --until 10)
 export RAYON_NUM_THREADS=2
 "$bin/groove" "${args[@]}" --out "$run/serial"

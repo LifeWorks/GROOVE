@@ -5,17 +5,17 @@ It reads NERDSS `.inp` and `.mol` files, moves molecules through space, and
 records reactions, trajectories and restart checkpoints. Use `groove` to
 run a simulation and `nerdss-data` to read the results.
 
-**[Download v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0)** ·
+**[Download v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)** ·
 [Installation and first run](docs/getting-started.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
 [Documentation](docs/README.md) ·
-[Release notes](rust/releases/v0.4.0.md)
+[Release notes](rust/releases/v0.4.1.md)
 
-**Development preview** · [Run a reproducible study](docs/studies.md)
-with the optional `groove-study` driver. Install a verified v0.4.0 package,
-save the input and seed, resume the last successful segment and join its
-count tables. The driver is available in this checkout. Published v0.4.0
-archives predate it.
+**New in v0.4.1** · [Run a reproducible study](docs/studies.md)
+with `groove-study`, included in all three CPU packages. Preserve a model
+and seed, resume from a successful checkpoint across PBS jobs and join
+the resulting count tables. The driver is optional and uses Python 3.9+
+on Linux. The native programs run without Python.
 
 ## Build and run
 
@@ -55,22 +55,37 @@ joined counts with this uninterrupted run. Use persistent storage for research d
 
 | Goal | Command | Where to get it |
 |---|---|---|
-| Check a model or establish a serial reference | `groove` | [Serial package](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz) or either MPI package |
+| Check a model or establish a serial reference | `groove` | [Serial package](docs/getting-started.md#choose-a-package) or either MPI package |
 | Use threads on one host | `groove-rayon` | [Build the standalone Rayon runner](rust/rayon/README.md) |
-| Use MPI processes | `groove-mpi` | [Open MPI 5 package](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5.tar.gz) or [Open MPI 4 package](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi4.tar.gz) |
+| Use MPI processes | `groove-mpi` | [Open MPI 5 package](docs/getting-started.md#choose-a-package) or [Open MPI 4 package](docs/getting-started.md#choose-a-package) |
 | Run a thread pool per MPI rank | `groove-hybrid` | Either MPI package. [Size the allocation](rust/MPI_TUNING_GUIDE.md#selecting-a-layout) for ranks × workers. |
 | Read counts, join segments or extract a frame | `nerdss-data` | All binary packages. See [analysis commands](rust/DOWNSTREAM.md). |
 
 The default MPI commands use **rsmpi**. Clean Kodiak jobs select **Open MPI
 5.0.8**. Match the runtime to the package on every node. Both MPI packages
 also include the direct `-native` runners. For MPICH or an offline build,
-use the [vendored source](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-parallel-9d047caa4739.tar.gz)
+use the [vendored source](docs/getting-started.md#choose-a-package)
 and [installation guide](rust/RSMPI_INSTALLATION.md).
 
 Choose the execution mode before comparing times. Deterministic runs follow
 the serial random sequence. [Distributed runs](rust/mpi/README.md#opt-in-distributed-point-runs)
 use separate random streams, rank-local output and sharded checkpoints.
 See the [tuning guide](rust/MPI_TUNING_GUIDE.md) for measured examples.
+
+## NERDSS and ioNERDSS
+
+GROOVE runs [supported NERDSS simulations](rust/FEATURE_PARITY_AUDIT.md)
+from existing model files. Verify unfamiliar combinations of reactions,
+membranes, restart formats and parallel modes against the
+[compatibility guide](rust/COMPATIBILITY.md#differences-that-affect-interpretation).
+
+For structure preparation and interactive analysis, keep
+[ioNERDSS](https://github.com/JohnsonBiophysicsLab/ionerdss) in your workflow.
+It offers [coarse-graining from atomic structures](https://johnsonbiophysicslab.github.io/NERDSS/get_mol_from_PDB.html)
+and additional modeling and visualization tools. Check exported inputs with
+`groove -f model.inp --check` and compare a short run before scaling up.
+[`nerdss-data`](rust/DOWNSTREAM.md) covers selected file operations.
+GROOVE does not implement the entire ioNERDSS Python API.
 
 ## Bringing an existing model
 
@@ -85,9 +100,10 @@ See the [tuning guide](rust/MPI_TUNING_GUIDE.md) for measured examples.
 
 ## Evidence and maintenance
 
-Read the [correctness results](rust/reports/9agw/README.md),
+Read the [study checks](rust/reports/workflow/README.md),
+[correctness results](rust/reports/9agw/README.md),
 [scaling measurements](rust/PARALLEL_SCALING_REPORT.md) and
-[release verification](rust/reports/9ahb/README.md).
+[0.4.0 verification](rust/reports/9ahb/README.md).
 The [documentation index](docs/README.md) links earlier releases, validation
 procedures and the [feature audit](rust/FEATURE_PARITY_AUDIT.md).
 

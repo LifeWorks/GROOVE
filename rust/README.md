@@ -1,6 +1,6 @@
 # GROOVE command and model reference
 
-[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.4.0](releases/v0.4.0.md)
+[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.4.1](releases/v0.4.1.md)
 
 The serial `groove` executable reads NERDSS models. Use `nerdss-data` to
 inspect results. Both build offline without external crates or MPI.
@@ -18,11 +18,11 @@ This reference uses a full source checkout.
 
 ## Quick start
 
-In this development checkout, `groove --version` and `nerdss-data -V` show
+Starting with v0.4.1, `groove --version` and `nerdss-data -V` show
 the Cargo package version. For exact provenance also record the checkout
 commit or `BUILD.txt`. Try `nerdss-data join --help` for command-specific
 syntax. Published v0.4.0 binaries predate those queries. The optional
-[study driver](../docs/studies.md) also works with the published packages.
+[study driver](../docs/studies.md) ships in each v0.4.1 binary package.
 
 Use Rust and Cargo from the checkout root. Release testing used Rust
 1.100.0. Run builds and simulations on a development machine or in a
