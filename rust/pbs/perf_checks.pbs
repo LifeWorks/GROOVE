@@ -1,0 +1,36 @@
+#!/bin/bash
+#PBS -N groove-perf-unit
+#PBS -l select=1:ncpus=8:mem=12gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C CARGO_TARGET_DIR="$run/cargo"
+export CARGO_BUILD_JOBS=8 RUST_TEST_THREADS=4
+rev=${REVISION:?}
+[[ "$rev" =~ ^[0-9a-f]{40}$ ]]
+case ${CHANGE:?} in
+    routed) filters=(distributed::contacts:: distributed::local:: spatial:: distributed::metrics::) ;;
+    domain) filters=(distributed::space:: spatial::) ;;
+    *) exit 2 ;;
+esac
+echo "Testing $rev $CHANGE"
+hostname
+rustc -V
+cargo -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples} \
+    ':(glob)sample_inputs/**/*.inp' ':(glob)sample_inputs/**/*.mol' \
+    ':(glob)run_code_tests/**/*.inp' ':(glob)run_code_tests/**/*.mol' |tar -xf - -C "$run/source"
+cd "$run/source"
+find . -type f -print0 |sort -z|xargs -0 sha256sum >"$run/manifest.sha256"
+cargo fmt --all --check
+cargo test --offline --locked --lib -- "${filters[@]}" |tee "$run/unit.txt"
+grep -Eq '^test result: ok\. [1-9][0-9]* passed' "$run/unit.txt"
+cargo clippy --locked --offline --lib --tests -- -D warnings
+sha256sum --quiet -c "$run/manifest.sha256"

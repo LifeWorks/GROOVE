@@ -269,7 +269,7 @@ def run(case, count, steps, name, engine, path, nodes, ranks, threads, rep):
             if name != "v031":
                 assert len(sizes) == 5 and end and meta["app"] > 0
         ranks_tsv([rid,rank,host,mask,ready-epoch-init if not local and rank==0 else "", init, solve, end,
-                   sum(collectives.values()), *([sum(a) for a in zip(*sizes.values())] if sizes else ["",""])])
+                   sum(collectives.values()), *([sum(a) for a in zip(*sizes.values())] if sizes else ["-","-"])])
     digest, final = evidence(case,count,steps,ranks,dest,folder/"nerdss-data",rid,engine=="cpp")
     runs([rid,case,count,steps,name,engine,path,nodes,ranks,threads,rep,wall,digest,final])
     print("PASS",rid,round(wall/1e9,4),final)
@@ -288,10 +288,26 @@ def pilot():
             run(case,n,steps,"audit",engine,path,nodes,ranks,threads,0)
 
 
+def paired_change(name):
+    # Diagnostics reuse the pilot size. The serial replay is an output oracle.
+    if name == "o1":
+        case, count, steps, before, path = "B", 2000, 600, "audit", "ob1"
+        run(case, count, steps, "v031", "serial", "local", 1, 1, 1, 0)
+    else:
+        assert name == "o2"
+        case, count, steps, before, path = "D", 8192, 24, "o1", "ucx"
+    for rep in range(4):
+        order = [before, name] if rep % 2 == 0 else [name, before]
+        for build in order:
+            run(case, count, steps, build, "ompi4", path, 2, 8, 1, rep)
+
+
 if __name__ == "__main__":
     plan = cpus()
     if mode == "pilot":
         pilot()
+    elif mode in ("o1", "o2"):
+        paired_change(mode)
     else:
         raise ValueError(mode)
     print("Number of comparable reference results", len(seen))
