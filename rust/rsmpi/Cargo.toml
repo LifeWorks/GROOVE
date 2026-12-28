@@ -25,3 +25,7 @@ path = "src/main.rs"
 name = "nerdss-rs-rsmpi-hybrid"
 path = "src/hybrid.rs"
 required-features = ["hybrid"]
+
+[[example]]
+name = "rsmpi_rotation"
+required-features = ["hybrid"]
