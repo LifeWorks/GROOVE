@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 #[cfg(feature = "candidate-search")]
 pub mod batch;
+mod compact;
 
 /// Distinct sites on different components, ordered by particle and site ID.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -306,6 +307,11 @@ fn collect_matching<F: Fn(usize) -> u64 + Sync>(
         return Ok(Vec::new());
     }
     let (role, disjoint) = prepare(&points);
+    if disjoint && workers.is_none() && region.is_none() {
+        if let Some(hits) = compact::contacts(&points, grid, prefix, &role, &accept) {
+            return Ok(hits);
+        }
+    }
     // When each site has only one possible partner role, index that
     // role along with the cell. The full mask still resolves collisions.
     let tag = |mask: u64| {
@@ -816,6 +822,50 @@ mod tests {
             assert_eq!(query(None), expected);
             assert_eq!(query(Some(&crate::workers::Reverse(3))), expected);
         }
+    }
+
+    #[test]
+    fn compact_axis_intersections_match_the_ordered_cell_scan() {
+        let mut sites = points(
+            (0..247)
+                .map(|i| {
+                    let k = i as f64;
+                    [
+                        (17. * k % 63.) / 16. - 1.9,
+                        (13. * k % 53.) / 16. - 1.5,
+                        (11. * k % 47.) / 16. - 1.6,
+                    ]
+                })
+                .collect(),
+        );
+        sites[0].position = [-1., 0., 0.];
+        sites[1].position = [0., 0., 0.];
+        sites[3].position = [-1.0f64.next_up(), 0., 0.];
+        sites[4].position = [-1.0f64.next_down(), 0., 0.];
+        sites[8].owner = sites[7].owner;
+        let roles = [1u64, 1 << 32, 2 | (2 << 32), 1, 1, 0, 2 | (2 << 32)];
+        let role = |i: usize| roles[i % roles.len()];
+        let accept = |c: Contact| !c.b.particle.0.is_multiple_of(5);
+        for r in [1., 1.25, 1.875] {
+            let grid = Grid::new(r);
+            let expected = collect_matching(
+                sites.iter().copied(),
+                grid,
+                1,
+                None,
+                Some(&crate::workers::Reverse(4)),
+                |_| (role, true),
+                accept,
+            )
+            .unwrap();
+            let compact = compact::contacts(&sites, grid, 1, &role, &accept).unwrap();
+            assert_eq!(compact, expected);
+            assert!(compact
+                .iter()
+                .any(|c| c.a.particle.0 == 0 && c.b.particle.0 == 1));
+        }
+        sites[0].position[2] = 1e12;
+        assert!(compact::contacts(&sites, Grid::new(1.), 1, &role, &accept).is_none());
     }
 
     #[test]
