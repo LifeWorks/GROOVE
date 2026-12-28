@@ -8,6 +8,37 @@ solver, start with the affected checks below. Older entries record the
 commands and job IDs used for previous releases. Use the [command map](MPI_COMPATIBILITY.md#command-names)
 and select a queue from current availability when reproducing them.
 
+## Study driver and command checks
+
+For the [study workflow](../docs/studies.md), see the [recorded results](reports/workflow/README.md)
+before scheduling a repeat. The [serial integration tests](tools/test_groove_study.py)
+use the real executables from `target/debug` after `cargo test --locked --offline`.
+To use a different build, set `GROOVE_TEST_BIN` to its absolute `bin` directory
+and run `python3 -B rust/tools/test_groove_study.py -v`.
+
+For the Kodiak checks, work from a clean development checkout with
+the [published v0.4.0 CPU archives](reports/9aha/SHA256SUMS) and their
+`SHA256SUMS` in one folder. The first job builds the commands from the
+selected revision. The second installs the three published packages using
+the driver from that revision. Select a queue with four available cores
+before each submission.
+
+```bash
+mkdir -p target/pbs-logs
+rev=$(git rev-parse HEAD)
+read -rp 'Selected queue for command tests ' Q
+qsub -q "${Q:?}" -o target/pbs-logs/ -v "REVISION=$rev" rust/pbs/groove_commands.pbs
+read -rp 'Absolute directory containing the release files ' archives
+read -rp 'Selected queue for package tests ' Q
+qsub -q "${Q:?}" -o target/pbs-logs/ \
+  -v "REVISION=$rev,ARCHIVES=${archives:?}" rust/pbs/study_check.pbs
+```
+
+For the optional local Rayon comparison, append `,RAYON_PREFIX=$prefix`
+inside the second `-v` argument. The prefix needs `groove`, `groove-rayon`
+and `nerdss-data` together under `bin/`. The [two-job example](../docs/studies.md#submit-separate-pbs-jobs)
+uses installed programs and persists the study outside both PBS output folders.
+
 ## 0.4.0 release commands and defaults
 
 Use [the command check](reports/9agz/README.md) to verify `groove`, the four MPI names, the local Rayon command and their historical entry points. [Deployment checks](reports/9aha/README.md) cover the updated archives. To reproduce the packaging jobs use `REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23`. The [release notes](releases/v0.4.0.md) distinguish the build revision from the tagged repository. Run the [Bash, Fish and PBS guide driver](pbs/mpi_examples.pbs) in its ordinary mode and with `TEST_TUNING=1` for the two tuning layouts. A clean Kodiak shell selects rsmpi with Open MPI 5. Explicit Open MPI 4 and the direct adapter tests are retained. Historical regression drivers that explicitly request the previous command names keep testing the original adapters. For the renamed archives use [the 377356 readback](reports/9ahb/README.md) from [the revision and dependency check](pbs/groove_receipt.pbs) and `python3 -B rust/reports/9aha/check.py`. The old `evidence.pbs` is specific to historical serial and `-mpi` archive pairs. It predates separate Open MPI 4 and 5 packages.

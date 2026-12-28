@@ -1,5 +1,13 @@
 # 断点恢复记录
 
+## 2026-12-28 · 科研工作流开发预览
+
+[文档导航](../docs/README.md)与[上手示例](../docs/getting-started.md)位于 `docs/getting-started` 的 `c605c742`。`feature/research-workflow` 包含这些改动和[科研工作流](../docs/studies.md)。开发包的源码提交为 [2a53c27743e3](https://github.com/LifeWorks/GROOVE/commit/2a53c27743e35695a2223ca44bb1d718ad787984)。正式版仍是 v0.4.0，原有程序和默认后端保持不变。
+
+[验证记录](reports/workflow/README.md)覆盖命令帮助、版本查询、可选安装工具、输入快照、失败保留和续跑。377708 的测试假设已由 [#650](https://github.com/LifeWorks/GROOVE/issues/650) 跟踪，377709 通过并关闭该问题。377713 的六项测试及串行、Rayon、Open MPI 4 和 Open MPI 5 混合续跑均通过。377715 和 377718 验证开发包和离线 Rayon。377719、377720 分别运行至第 3、10 步，377721 核对两个存档和[合并后的计数表](reports/workflow/377721.counts.csv)。[开发包源码的 CI](https://github.com/LifeWorks/GROOVE/actions/runs/52352982304) 通过。
+
+`groove-study` 需要 Linux 和 Python 3.9 或更新版本，当前覆盖单机确定性运行。多节点、分布式及 C++ 存档导入继续使用原有命令。[恢复步骤](MAINTENANCE_RECOVERY.md)区分正式版与预览版。
+
 ## 0.4.0 · 2026-12-28 合并并发布
 
 维护者已授权将 `feature/parallel-performance` 合入 `main` 并正式发布 [v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0)。四个压缩包和 [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/SHA256SUMS) 沿用已验收的版本。[发行说明](releases/v0.4.0.md)列出了安装示例、命令兼容性与已知限制。用 `git rev-parse 'v0.4.0^{commit}'` 取得正式版本提交。

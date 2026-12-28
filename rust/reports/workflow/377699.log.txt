@@ -1,0 +1,12 @@
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+gpu015
+Package <installations>/v0.4.0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output second
+Joined counts in <runs>/target/pbs/377699.bcm11/counts.csv
+Final checkpoint in <runs>/target/pbs/377699.bcm11/second/restart.rsdat
+exit=0

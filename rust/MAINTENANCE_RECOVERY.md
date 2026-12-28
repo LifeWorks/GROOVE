@@ -1,5 +1,22 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-28 · 正式版以后的科研工作流
+
+本轮在 `feature/research-workflow` 上完成。该分支包含 `docs/getting-started`，开发包使用 [2a53c27743e3](https://github.com/LifeWorks/GROOVE/commit/2a53c27743e35695a2223ca44bb1d718ad787984) 构建。后续报告提交不改变包内容。`main` 和 `v0.4.0` 的发布基线为 `1989a226ce15fdeaf133b5e4a6965e3f6aa4638c`。正式下载不含新工具。未合并或重新发布。
+
+在独立开发仓库查看分支及[已保存的验证结果](reports/workflow/README.md)。保留原始工作树、独立修改、所有历史作业和研究目录。下列命令不会切换工作树。
+
+```bash
+git fetch --no-tags origin main docs/getting-started feature/research-workflow
+branch=origin/feature/research-workflow
+git log -1 --oneline "$branch"
+git merge-base --is-ancestor 2a53c27743e35695a2223ca44bb1d718ad787984 "$branch"
+git show "$branch:rust/reports/workflow/README.md"
+git show "$branch:docs/studies.md"
+```
+
+已安装预览版的项目可用 `groove-study status "$study" --json` 查看状态。在计算节点加 `--verify` 核对输入、程序与最近的成功存档。保留整个研究目录和原程序路径。`history.json` 记录了每次尝试的 PBS 作业号和运行参数。按[分段模板](../docs/studies.md#submit-separate-pbs-jobs)提交续跑，目标步数为绝对值，失败目录留存。对已结束的示例无需继续提交。正式版恢复说明见下。
+
 ## 0.4.0 · 正式发布与恢复（2026-12-28 UTC）
 
 [v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0) 已获维护者授权合入 `main` 并发布。保留外层 `rust-rewrite` 上的独立修改。正式版采用 `groove`，默认 MPI 适配器为 rsmpi，Kodiak 未预选安装时默认 Open MPI 5.0.8。保留[命令别名、Open MPI 4 及原生回退](MPI_COMPATIBILITY.md#command-names)。本轮结束，无待完成的计算任务。无需重新提交打包、综合回归或计时任务。未授权删除原生后端或开启下一轮开发。

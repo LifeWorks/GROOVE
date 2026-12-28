@@ -1,0 +1,29 @@
+gpu015
+PASS both pages share the same source build and simulation
+groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz: OK
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <runs>/target/pbs/377701.bcm11/tmp/groove.6W8fIEQ4/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <runs>/target/pbs/377701.bcm11/tmp/groove.6W8fIEQ4/second
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-06,1,1,0
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  <runs>/target/pbs/377701.bcm11/tmp/groove.6W8fIEQ4/full/restart.rsdat
+PASS package fresh, restart, join and published example output
+   Compiling groove v0.4.0 (<runs>/target/pbs/377701.bcm11/src/rust)
+    Finished `release` profile [optimized] target(s) in 37.72s
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <runs>/target/pbs/377701.bcm11/tmp/groove.PHOg9SF3/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <runs>/target/pbs/377701.bcm11/tmp/groove.PHOg9SF3/second
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-06,1,1,0
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  <runs>/target/pbs/377701.bcm11/tmp/groove.PHOg9SF3/full/restart.rsdat
+PASS source fresh, restart, join and published example output
+PASS release archive and clean sources match the two-rank continuation
+exit=0

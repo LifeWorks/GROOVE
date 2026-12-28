@@ -1,0 +1,66 @@
+gpu015
+Testing f928ede75d024e30a6b8fec24127dc5f05003a7c
+Python 3.9.25
+Source revision 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+Serial package
+Package checks passed
+Installed <checkout>/target/pbs/377713.bcm11/serial
+Verify with <checkout>/target/pbs/377713.bcm11/serial/bin/groove-study doctor
+Package <checkout>/target/pbs/377713.bcm11/serial
+Source revision 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+Serial package
+Package checks passed
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/377713.bcm11/continuous
+<checkout>/target/pbs/377713.bcm11/continuous/restart.rsdat: OK
+test_continue_uses_snapshot_and_matches_continuous_run (__main__.Study) ... ok
+test_failed_continuation_leaves_last_success_available (__main__.Study) ... ok
+test_installer_checks_manifest_before_extraction (__main__.Study) ... ok
+test_invalid_setup_does_not_create_a_study (__main__.Study) ... ok
+test_profile_and_two_writers (__main__.Study) ... ok
+test_rejects_changed_inputs_checkpoint_program_and_counts (__main__.Study) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.087s
+
+OK
+Source revision 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+Verified Open MPI 4.1.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Installed <checkout>/target/pbs/377713.bcm11/ompi4
+Verify with <checkout>/target/pbs/377713.bcm11/ompi4/bin/groove-study doctor
+Package <checkout>/target/pbs/377713.bcm11/ompi4
+Source revision 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+Verified Open MPI 4.1.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Source revision 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Installed <checkout>/target/pbs/377713.bcm11/ompi5
+Verify with <checkout>/target/pbs/377713.bcm11/ompi5/bin/groove-study doctor
+Package <checkout>/target/pbs/377713.bcm11/ompi5
+Source revision 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Step 3 complete with groove
+Checkpoint <checkout>/target/pbs/377713.bcm11/study serial/segments/0001/output/restart.rsdat
+Step 10 complete with groove
+Checkpoint <checkout>/target/pbs/377713.bcm11/study serial/segments/0002/output/restart.rsdat
+PASS serial groove 0 1 ranks/workers, counts and checkpoint
+Step 3 complete with groove
+Checkpoint <checkout>/target/pbs/377713.bcm11/study ompi4/segments/0001/output/restart.rsdat
+Step 10 complete with groove-mpi
+Checkpoint <checkout>/target/pbs/377713.bcm11/study ompi4/segments/0002/output/restart.rsdat
+PASS ompi4 groove-mpi 2 1 ranks/workers, counts and checkpoint
+Step 3 complete with groove
+Checkpoint <checkout>/target/pbs/377713.bcm11/study ompi5/segments/0001/output/restart.rsdat
+Step 10 complete with groove-hybrid
+Checkpoint <checkout>/target/pbs/377713.bcm11/study ompi5/segments/0002/output/restart.rsdat
+PASS ompi5 groove-hybrid 2 2 ranks/workers, counts and checkpoint
+Step 3 complete with groove
+Checkpoint <checkout>/target/pbs/377713.bcm11/study rayon/segments/0001/output/restart.rsdat
+Step 10 complete with groove-rayon
+Checkpoint <checkout>/target/pbs/377713.bcm11/study rayon/segments/0002/output/restart.rsdat
+PASS rayon groove-rayon 0 2 ranks/workers, counts and checkpoint
+PASS verified installations and deterministic study workflows
+exit=0

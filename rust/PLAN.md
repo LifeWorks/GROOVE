@@ -2,20 +2,22 @@
 
 ## Post-0.4.0 user workflow
 
-Work on `feature/research-workflow` from the verified documentation revision
-`c605c742`. Keep the default solver and the 0.4.0 installation intact.
-This increment ends after these user tasks have been tested and documented.
+Completed on `feature/research-workflow` after the [documentation update](../docs/README.md)
+at `c605c742`. The [evidence and exit codes](reports/workflow/README.md)
+identify the exact revisions and the one corrected test.
 
-1. Query the program version and command syntax, and recover from an existing
-   output directory. Check all runner names with [the CLI job](pbs/groove_commands.pbs).
-2. Install a verified published binary package into a new private directory
-   and check its programs and MPI runtime without editing shell startup files.
-3. Save a self-contained model, seed and run settings. Run and resume a
-   deterministic example with separate outputs. Check the checkpoint and
-   combined counts against the uninterrupted run and retain failed attempts.
+1. [Command help and version queries](README.md#quick-start) and actionable
+   output path errors passed on current and historical names in PBS 377709.
+2. The optional [installation and study driver](../docs/studies.md) passed
+   against all three published CPU packages in 377713. The development
+   Open MPI 5 package from `2a53c27743e3` passed 377715 and 377718.
+3. [Separate PBS submissions](../docs/studies.md#submit-separate-pbs-jobs)
+   in 377719 and 377720 preserved the inputs and seed. Verification in
+   377721 matched both checkpoints and the uninterrupted count table.
 
-Use focused PBS jobs and existing fixtures. The release version, solver,
-random streams, file formats and performance study remain unchanged.
+The preview is limited to single-host deterministic studies. The v0.4.0
+release, runner defaults, simulation behavior and file formats are unchanged.
+No merge, release, additional performance work or backend change is scheduled.
 
 ## 0.4.0 · Released on 28 December 2026
 

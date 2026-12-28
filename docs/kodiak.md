@@ -8,6 +8,10 @@ joins the two count tables and retains the inputs. This is a short
 installation check. Use [measured layouts](../rust/MPI_TUNING_GUIDE.md#where-to-start)
 to choose resources for a longer study.
 
+To continue across separate jobs, use the [study driver and PBS segment template](studies.md#submit-separate-pbs-jobs).
+It records the exact inputs, seed, executable and job history and can join
+count tables after the last successful segment.
+
 ## Prepare a study directory
 
 Keep the checkout, the extracted package and the study in separate

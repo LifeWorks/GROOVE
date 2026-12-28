@@ -1,0 +1,37 @@
+gpu015
+Mon Dec 28 06:00:30 PM UTC 2026
+Source revision 2a53c27743e35695a2223ca44bb1d718ad787984
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Installed <runs>/target/pbs/377718.bcm11/preview
+Verify with <runs>/target/pbs/377718.bcm11/preview/bin/groove-study doctor
+Source revision 2a53c27743e35695a2223ca44bb1d718ad787984
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling groove v0.4.0 (<runs>/target/pbs/377718.bcm11/preview/src/rust)
+   Compiling rayon v1.12.0
+   Compiling groove-rayon v0.4.0 (<runs>/target/pbs/377718.bcm11/preview/src/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 21.33s
+groove 0.4.0
+groove-rayon 0.4.0
+nerdss-data join counts|observables|histogram|xyz FIRST NEXT [MORE...]
+Package <runs>/target/pbs/377718.bcm11/preview
+Source revision 2a53c27743e35695a2223ca44bb1d718ad787984
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <runs>/target/pbs/377718.bcm11/serial
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <runs>/target/pbs/377718.bcm11/rayon
+PASS offline Rayon and Bash. Checkpoint and counts match PBS 377699.
+groove 0.4.0
+PASS Fish activation and counts
+Package <installations>/dev-2a53c27743e3
+Source revision 2a53c27743e35695a2223ca44bb1d718ad787984
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+PASS <installations>/dev-2a53c27743e3 installed. Stable selection is unchanged.
+exit=0

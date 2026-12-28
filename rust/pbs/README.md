@@ -21,6 +21,11 @@ OpenPBS reads directives at submission time. Changes affect future
 submissions only. See [the source checkout example](../README.md#pbs-on-this-cluster)
 for a bounded run with `rust/pbs/run.pbs`.
 
+For a study spanning multiple jobs, follow the [segment example](../../docs/studies.md#submit-separate-pbs-jobs).
+It keeps each job's log here and places persistent inputs, attempt history
+and outputs in the study directory. The [developer checks](../TESTING.md#study-driver-and-command-checks)
+are separate from researcher submissions.
+
 ## Write a job script
 
 For new jobs, copy the following header and logging setup. Adjust the job

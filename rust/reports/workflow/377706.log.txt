@@ -1,0 +1,39 @@
+gpu015
+README.md: OK
+docs/README.md: OK
+docs/examples/kodiak.pbs: OK
+docs/getting-started.md: OK
+docs/kodiak.md: OK
+rust/COMPATIBILITY.md: OK
+rust/DOWNSTREAM.md: OK
+rust/MPI_COMPATIBILITY.md: OK
+rust/README.md: OK
+rust/TESTING.md: OK
+rust/UPSTREAM.md: OK
+rust/pbs/README.md: OK
+rust/rayon/README.md: OK
+415 commits, 184 integrations including 75 PRs, 43 review groups
+existing 7, reference 4, reserved 1, verified 31
+31 published closures matched their original evidence
+Class   total   completed   not planned   open
+A         343         343             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          63           1            57      5
+E         219         214             0      5
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+648 records, 627 closures (570 completed, 57 not planned), 21 open, 0 open delivery gates
+Checked 2667 distinct source and evidence paths at their pinned revisions on origin/main
+PASS upstream register and resolution ledger on origin/main
+   Compiling groove v0.4.0 (<runs>/target/pbs/377706.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.94s
+native input valid, last iteration 19999999
+iteration 17, 108 particles, output target/demo.m7TEkA/first
+iteration 39, 108 particles, output target/demo.m7TEkA/second
+iteration 39, 108 particles, output target/demo.m7TEkA/full
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  target/demo.m7TEkA/full/restart.rsdat
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  target/demo.m7TEkA/second/restart.rsdat
+PASS reference example, equal checkpoints and extra step-17 observation
+exit=0

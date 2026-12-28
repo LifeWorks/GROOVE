@@ -1,0 +1,18 @@
+PASS current distribution and local file digests
+PASS preview distribution and local file digests
+Development commit 2a53c27743e35695a2223ca44bb1d718ad787984
+<runs>/studies/pair-preview
+Model short.inp    Seed 123
+Completed segments 2    Step 10
+Checkpoint <runs>/studies/pair-preview/segments/0002/output/restart.rsdat
+Latest attempt 2 (complete)    Log <runs>/studies/pair-preview/segments/0002/run.log
+Verified the input snapshot, programs and last available checkpoint
+<installations>/dev-2a53c27743e3/bin/groove-study
+PASS Bash and Fish read the installed preview and saved study
+377719 groove 0 0 3 3d404be0ac7716d12ae911c436e976ebc1fa88fb0dd39859771edd3ef5f19315
+377720 groove-mpi 2 3 10 1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4
+PASS both checkpoints, joined counts and uninterrupted v0.4.0 run
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  results/pair-preview-377720.bcm11/counts.csv
+3d404be0ac7716d12ae911c436e976ebc1fa88fb0dd39859771edd3ef5f19315  studies/pair-preview/segments/0001/output/restart.rsdat
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  studies/pair-preview/segments/0002/output/restart.rsdat
+exit=0
