@@ -1,0 +1,78 @@
+#!/bin/bash
+#PBS -N groove-study
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=4gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Validate the optional study driver using the three published CPU packages.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,tmp,inputs}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?set REVISION to the driver commit}
+dist=${ARCHIVES:?directory with downloaded 0.4.0 release files}
+[[ $rev =~ ^[0-9a-f]{40}$ && $dist = /* ]]
+hostname
+echo "Testing $rev"
+export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1
+git archive "$rev" rust/tools/{groove-study,test_groove_study.py} rust/pbs/study_check.pbs \
+    rust/reports/9aha/SHA256SUMS rust/tests/fixtures/pair/{short.inp,A.mol,R.mol,contact.txt} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+cmp rust/reports/9aha/SHA256SUMS "$dist/SHA256SUMS"
+cp rust/tests/fixtures/pair/* "$run/inputs/"
+tool="$PWD/rust/tools/groove-study"
+python3 -V
+for mode in serial ompi4 ompi5; do
+    prefix="$run/$mode"
+    suffix="-$mode"
+    if [[ $mode == serial ]]; then suffix=; fi
+    archive="$dist/groove-9d047caa4739-x86_64-unknown-linux-gnu$suffix.tar.gz"
+    "$tool" install "$archive" "$prefix"
+    "$prefix/bin/groove-study" doctor
+    if [[ $mode == serial ]]; then
+        "$prefix/bin/groove" -f "$run/inputs/short.inp" -c "$run/inputs/contact.txt" \
+            -s 123 --until 10 --out "$run/continuous"
+        echo "1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  $run/continuous/restart.rsdat" |
+            sha256sum --check --strict
+        GROOVE_TEST_BIN="$prefix/bin" python3 -B rust/tools/test_groove_study.py -v
+    fi
+done
+
+compare_segments() {
+    local mode=$1 prefix=$2
+    shift 2
+    local study="$run/study $mode" driver="$prefix/bin/groove-study"
+    if [[ ! -x $driver ]]; then driver="$tool"; fi
+    "$driver" start "$study" --prefix "$prefix" --inputs "$run/inputs" \
+        -f short.inp -c contact.txt -s 123 --until 3
+    "$driver" resume "$study" --until 10 "$@"
+    "$driver" status "$study" --verify --json >"$run/$mode.json"
+    "$driver" counts "$study" >"$run/$mode.csv"
+    cmp "$run/continuous/copy_numbers_time.dat" "$run/$mode.csv"
+    cmp "$run/continuous/restart.rsdat" "$study/segments/0002/output/restart.rsdat"
+    python3 - "$run/$mode.json" "$mode" <<'PY'
+import json, os, sys
+with open(sys.argv[1]) as f:
+    record = json.load(f)
+expected = {"serial": "groove", "ompi4": "groove-mpi",
+            "ompi5": "groove-hybrid", "rayon": "groove-rayon"}
+last = record["latest"]
+assert record["completed"] == 2 and last["from"] == 3 and last["until"] == 10
+assert last["runner"] == expected[sys.argv[2]] and last["job"] == os.environ["PBS_JOBID"]
+assert last["checkpoint_sha256"] == "1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4"
+print("PASS", sys.argv[2], last["runner"], last["ranks"], last["workers"], "ranks/workers, counts and checkpoint")
+PY
+}
+
+compare_segments serial "$run/serial"
+compare_segments ompi4 "$run/ompi4" --ranks 2
+compare_segments ompi5 "$run/ompi5" --ranks 2 --workers 2
+if [[ -n ${RAYON_PREFIX:-} ]]; then
+    compare_segments rayon "$RAYON_PREFIX" --workers 2
+fi
+echo "PASS verified installations and deterministic study workflows"

@@ -1,0 +1,418 @@
+#!/usr/bin/env python3
+"""Optional Linux study driver for published GROOVE CPU packages (Python 3.9+)."""
+
+import argparse
+import datetime
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+
+def digest(path):
+    value = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            value.update(chunk)
+    return value.hexdigest()
+
+
+def store(path, data):
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as tmp:
+        json.dump(data, tmp, indent=2, sort_keys=True)
+        tmp.write("\n")
+    os.replace(tmp.name, path)
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+
+
+def package(path):
+    if path:
+        return path.resolve()
+    here = Path(__file__).resolve().parent
+    if here.name == "bin" and (here / "groove").is_file():
+        return here.parent
+    exe = shutil.which("groove")
+    if exe and Path(exe).parent.name == "bin":
+        return Path(exe).resolve().parent.parent
+    raise ValueError("Use --prefix with the extracted binary package directory")
+
+
+def runtime(root):
+    major = (root / "OPENMPI_MAJOR").read_text().strip()
+    if major not in ("4", "5"):
+        raise ValueError(f"Unsupported Open MPI package {major!r}")
+    return dict(os.environ, GROOVE_OPENMPI=major)
+
+
+def doctor(root):
+    install_record = root / "installation.json"
+    if install_record.is_file():
+        info = json.loads(install_record.read_text())
+        check_file(root / "bin/groove-study", info["driver_sha256"])
+    subprocess.run(["sha256sum", "--check", "--strict", "--quiet", "SHA256SUMS"],
+                   cwd=root, check=True)
+    print((root / "BUILD.txt").read_text().splitlines()[0], flush=True)
+    for name in ("groove", "nerdss-data"):
+        subprocess.run([root / "bin" / name, "--help"], stdout=subprocess.DEVNULL,
+                       check=True)
+    if (root / "OPENMPI_MAJOR").is_file():
+        subprocess.run(["bash", "check-mpi.sh"], cwd=root, env=runtime(root), check=True)
+    else:
+        print("Serial package")
+    print("Package checks passed")
+
+
+def install(archive, destination, checksums):
+    archive = archive.resolve()
+    dest = destination.absolute()
+    if dest.exists() or dest.is_symlink():
+        raise ValueError(f"{dest} already exists. Choose a new installation directory")
+    manifest = checksums or archive.with_name("SHA256SUMS")
+    matches = [parts[0] for line in manifest.read_text().splitlines()
+               if len(parts := line.split(maxsplit=1)) == 2 and parts[1] == archive.name]
+    if len(matches) != 1 or digest(archive) != matches[0]:
+        raise ValueError(f"Expected one matching digest for {archive.name} in {manifest}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".groove-", dir=dest.parent) as temp:
+        stage = Path(temp) / "package"
+        stage.mkdir()
+        subprocess.run(["tar", "-xzf", archive, "--strip-components=1", "-C", stage],
+                       check=True)
+        if not (stage / "bin/groove").is_file():
+            raise ValueError("Choose the serial or Open MPI binary archive")
+        doctor(stage)
+        tool = stage / "bin/groove-study"
+        if not tool.exists():
+            shutil.copyfile(__file__, tool)
+            tool.chmod(0o755)
+        store(stage / "installation.json", {
+            "archive": archive.name, "sha256": matches[0], "installed": now(),
+            "driver_sha256": digest(tool),
+        })
+        # Reserve a new, empty destination even if two installs finish together.
+        dest.mkdir()
+        stage.rename(dest)
+    print(f"Installed {dest}\nVerify with {shlex.quote(str(dest / 'bin/groove-study'))} doctor")
+
+
+def positive(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("expected a positive integer")
+    return number
+
+
+def nonnegative(value):
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError("expected a nonnegative integer")
+    return number
+
+
+def options():
+    parser = argparse.ArgumentParser(
+        prog="groove-study", description="Install GROOVE or run a deterministic study.",
+        epilog="On Kodiak use PBS for installation, verification and all simulations.")
+    commands = parser.add_subparsers(required=True, dest="action")
+    get = commands.add_parser("install", help="Verify a published binary archive and install it offline")
+    get.add_argument("archive", type=Path)
+    get.add_argument("destination", type=Path, help="new installation directory")
+    get.add_argument("--checksums", type=Path, help="default is SHA256SUMS beside the archive")
+    check = commands.add_parser("doctor", help="Verify a binary package and its MPI runtime")
+    check.add_argument("--prefix", type=Path, help="package directory containing bin/")
+    start = commands.add_parser("start", help="Copy an input directory and run the first segment")
+    start.add_argument("--prefix", type=Path, help="package directory containing bin/")
+    start.add_argument("--inputs", type=Path, required=True,
+                       help="dedicated self-contained directory to copy, including all .mol files")
+    start.add_argument("-f", "--model", default="model.inp", help="file relative to --inputs")
+    start.add_argument("-c", "--coordinates", help="initial positions relative to --inputs")
+    start.add_argument("-s", "--seed", required=True, type=nonnegative, help="explicit 32-bit seed")
+    start.add_argument("--nerdss-1.4", dest="optimized", action="store_true",
+                       help="use the 1.4 profile throughout this study")
+    resume = commands.add_parser("resume", help="Continue the last successful checkpoint")
+    status = commands.add_parser("status", help="Show the last successful segment and latest attempt")
+    counts = commands.add_parser("counts", help="Write joined counts from successful segments to stdout")
+    for cmd in (start, resume, status, counts):
+        cmd.add_argument("study", type=Path, help="study directory")
+    for cmd in (start, resume):
+        cmd.add_argument("--until", type=positive, required=True, help="absolute final step")
+        cmd.add_argument("--ranks", type=nonnegative,
+                         help="MPI ranks on one host, 0 for a local run. Resume inherits this")
+        cmd.add_argument("--workers", type=positive,
+                         help="workers per process, default 1. Resume inherits this")
+    status.add_argument("--json", action="store_true", help="print a machine-readable summary")
+    status.add_argument("--verify", action="store_true", help="recheck inputs, programs and latest output")
+    return parser.parse_args()
+
+
+def inventory(directory):
+    files = {}
+    for file in sorted(directory.rglob("*")):
+        if file.is_symlink() or not (file.is_file() or file.is_dir()):
+            raise ValueError(f"Include regular files and directories only in the input set: {file}")
+        if file.is_file():
+            files[str(file.relative_to(directory))] = digest(file)
+    return files
+
+
+def binaries(prefix):
+    names = ("groove", "nerdss-data", "groove-rayon", "groove-mpi", "groove-hybrid")
+    directory = prefix / "bin"
+    return {name: digest(directory / name) for name in names if (directory / name).is_file()}
+
+
+def create(args):
+    prefix = package(args.prefix)
+    inputs = args.inputs.resolve(strict=True)
+    study = args.study.resolve()
+    if not inputs.is_dir() or (inputs / ".git").exists() or study.is_relative_to(inputs):
+        raise ValueError("Use a dedicated input directory. Create the study outside it")
+    if args.seed > 4294967295:
+        raise ValueError("Seed must be between 0 and 4294967295")
+    for name in (args.model, args.coordinates):
+        if name is not None and (Path(name).is_absolute() or ".." in Path(name).parts
+                                 or not (inputs / name).is_file()):
+            raise ValueError(f"Expected a file relative to --inputs: {name}")
+    if study.exists():
+        raise ValueError(f"{study} already exists. Choose a new study or use resume")
+    programs = binaries(prefix)
+    if not {"groove", "nerdss-data"} <= programs.keys():
+        raise ValueError(f"Missing groove or nerdss-data under {prefix}/bin")
+    name, ranks, _ = layout(args, {})
+    if name not in programs:
+        raise ValueError(f"This installation does not include {name}")
+    if ranks:
+        runtime(prefix)
+    build = prefix / "BUILD.txt"
+    files = inventory(inputs)
+    study.mkdir(parents=True)
+    shutil.copytree(inputs, study / "inputs", symlinks=True)
+    if inventory(study / "inputs") != files:
+        raise ValueError("Inputs changed during the copy. Keep them fixed and start a new study")
+    (study / "segments").mkdir()
+    config = {
+        "format": 1, "created": now(), "model": args.model,
+        "coordinates": args.coordinates, "seed": args.seed, "nerdss_1_4": args.optimized,
+        "inputs": files, "prefix": str(prefix), "programs": programs,
+        "build": build.read_text().splitlines()[0] if build.is_file() else None,
+    }
+    store(study / "study.json", config)
+    store(study / "history.json", {"study_sha256": digest(study / "study.json"), "runs": []})
+
+
+def load(study):
+    history = json.loads((study / "history.json").read_text())
+    if digest(study / "study.json") != history["study_sha256"]:
+        raise ValueError("Study configuration changed. Restore study.json before continuing")
+    config = json.loads((study / "study.json").read_text())
+    if config["format"] != 1:
+        raise ValueError("Unsupported study format")
+    return config, history
+
+
+def completed(history):
+    return [row for row in history["runs"] if row["state"] == "complete"]
+
+
+def check_file(path, expected):
+    if not path.is_file() or digest(path) != expected:
+        raise ValueError(f"Missing or changed file: {path}")
+
+
+def verify(study, config, prior):
+    if inventory(study / "inputs") != config["inputs"]:
+        raise ValueError("Study inputs changed. Restore the snapshot or start a new study")
+    prefix = Path(config["prefix"])
+    for name, expected in config["programs"].items():
+        check_file(prefix / "bin" / name, expected)
+    if prior:
+        check_file(study / prior["checkpoint"], prior["checkpoint_sha256"])
+
+
+def layout(args, prior):
+    ranks = args.ranks if args.ranks is not None else prior.get("ranks", 0)
+    workers = args.workers if args.workers is not None else prior.get("workers", 1)
+    if os.environ.get("PBS_JOBID"):
+        if os.environ.get("NCPUS") and max(1, ranks) * workers > int(os.environ["NCPUS"]):
+            raise ValueError("Requested ranks and workers exceed the PBS CPU allocation")
+        if ranks and os.environ.get("PBS_NODEFILE"):
+            hosts = Path(os.environ["PBS_NODEFILE"]).read_text().split()
+            if len(set(hosts)) != 1 or ranks > len(hosts):
+                raise ValueError("Request one host with enough PBS mpiprocs for --ranks")
+    if ranks:
+        name = "groove-hybrid" if workers > 1 else "groove-mpi"
+    else:
+        name = "groove-rayon" if workers > 1 else "groove"
+    return name, ranks, workers
+
+
+def launch(prefix, name, ranks, workers):
+    exe = str(prefix / "bin" / name)
+    if not ranks:
+        return [exe], os.environ.copy()
+    if not (prefix / "OPENMPI_MAJOR").is_file():
+        raise ValueError("Use a matching Open MPI binary package for --ranks")
+    # All ranks stay on this host. Source the package's selector in a child shell.
+    env = runtime(prefix)
+    script = prefix / "src/rust/mpi/openmpi.sh"
+    return ["bash", "-c", 'source "$1" || exit 2; shift; exec mpiexec "$@"',
+            "groove-study", str(script), "--host", f"{socket.gethostname()}:{ranks * workers}",
+            "--bind-to", "none", "--mca", "pml", "ob1", "--mca", "btl",
+            "self,sm" if env["GROOVE_OPENMPI"] == "5" else "self,vader",
+            "-n", str(ranks), exe], env
+
+
+def execute(args, study):
+    config, history = load(study)
+    successes = completed(history)
+    prior = successes[-1] if successes else {}
+    if args.action == "resume" and not prior:
+        raise ValueError("No completed checkpoint. Keep the failed study and start a new one")
+    if args.action == "start" and history["runs"]:
+        raise ValueError("This study has already started. Use resume")
+    if args.until <= prior.get("until", 0):
+        raise ValueError(f"--until must exceed the current step {prior.get('until', 0)}")
+    verify(study, config, prior)
+    name, ranks, workers = layout(args, prior)
+    if name not in config["programs"]:
+        raise ValueError(f"This installation does not include {name}")
+    prefix = Path(config["prefix"])
+    cmd, env = launch(prefix, name, ranks, workers)
+    env["RAYON_NUM_THREADS"] = str(workers)
+    if history["runs"] and history["runs"][-1]["state"] == "started":
+        history["runs"][-1]["state"] = "interrupted"
+    attempt = len(history["runs"]) + 1
+    segment = Path("segments") / f"{attempt:04d}"
+    while (study / segment).exists():
+        attempt += 1
+        segment = Path("segments") / f"{attempt:04d}"
+    folder = study / segment
+    folder.mkdir()
+    output = segment / "output"
+    model = ["-f", str(Path("inputs") / config["model"])]
+    if config["nerdss_1_4"]:
+        model.append("--nerdss-1.4")
+    cmd.extend(model)
+    if prior:
+        cmd.extend(["-r", prior["checkpoint"]])
+    else:
+        cmd.extend(["-s", str(config["seed"])])
+        if config["coordinates"]:
+            cmd.extend(["-c", str(Path("inputs") / config["coordinates"])])
+    cmd.extend(["--until", str(args.until), "--out", str(output)])
+    row = {
+        "attempt": attempt, "state": "started", "started": now(),
+        "until": args.until, "from": prior.get("until", 0),
+        "runner": name, "ranks": ranks, "workers": workers, "command": cmd,
+        "job": os.getenv("PBS_JOBID"), "host": socket.gethostname(),
+        "log": str(segment / "run.log"), "driver_sha256": digest(Path(__file__)),
+    }
+    history["runs"].append(row)
+    store(study / "history.json", history)
+    start = time.monotonic()
+    try:
+        with (folder / "run.log").open("x") as log:
+            if not prior:
+                subprocess.run([prefix / "bin/groove", *model, "--check"], cwd=study,
+                               stdout=log, stderr=subprocess.STDOUT, check=True)
+            print(shlex.join(cmd), file=log, flush=True)
+            subprocess.run(cmd, env=env, cwd=study, stdout=log,
+                           stderr=subprocess.STDOUT, check=True)
+        checkpoint = output / "restart.rsdat"
+        if not (study / checkpoint).stat().st_size:
+            raise ValueError(f"Empty checkpoint in {output}")
+        row.update(checkpoint=str(checkpoint), checkpoint_sha256=digest(study / checkpoint))
+        counts = output / "copy_numbers_time.dat"
+        if (study / counts).is_file():
+            row.update(counts=str(counts), counts_sha256=digest(study / counts))
+        row.update(state="complete", exit_code=0)
+    except (OSError, ValueError, subprocess.CalledProcessError, KeyboardInterrupt) as exc:
+        row.update(state="failed", error=str(exc))
+        if isinstance(exc, subprocess.CalledProcessError):
+            row["exit_code"] = exc.returncode
+        raise ValueError(f"Attempt {attempt} failed. See {study / row['log']}") from exc
+    finally:
+        row.update(finished=now(), elapsed_seconds=round(time.monotonic() - start, 6))
+        store(study / "history.json", history)
+    print(f"Step {args.until} complete with {name}\nCheckpoint {study / checkpoint}")
+
+
+def inspect(args, study):
+    config, history = load(study)
+    successes = completed(history)
+    prior = successes[-1] if successes else {}
+    if args.action == "counts":
+        reader = Path(config["prefix"]) / "bin/nerdss-data"
+        check_file(reader, config["programs"]["nerdss-data"])
+        tables = []
+        for row in successes:
+            if not row.get("counts"):
+                raise ValueError(f"No count table for attempt {row['attempt']}")
+            path = study / row["counts"]
+            check_file(path, row["counts_sha256"])
+            tables.append(path)
+        if not tables:
+            raise ValueError("No completed segments")
+        mode = ["join", "counts"] if len(tables) > 1 else ["counts"]
+        subprocess.run([reader, *mode, *tables], check=True)
+        return
+    if args.verify:
+        verify(study, config, prior)
+    last = history["runs"][-1] if history["runs"] else {}
+    if args.json:
+        print(json.dumps({"study": str(study), "configuration": config,
+                          "latest": prior or None, "attempt": last or None,
+                          "completed": len(successes)}, indent=2))
+        return
+    print(f"{study}\nModel {config['model']}    Seed {config['seed']}")
+    print(f"Completed segments {len(successes)}    Step {prior.get('until', 0)}")
+    if prior:
+        print(f"Checkpoint {study / prior['checkpoint']}")
+    if last:
+        print(f"Latest attempt {last['attempt']} ({last['state']})    Log {study / last['log']}")
+    if args.verify:
+        print("Verified the input snapshot, programs and last available checkpoint")
+
+
+def main():
+    args = options()
+    if args.action == "install":
+        install(args.archive, args.destination, args.checksums)
+    elif args.action == "doctor":
+        root = package(args.prefix)
+        print(f"Package {root}", flush=True)
+        doctor(root)
+    else:
+        study = args.study.resolve()
+        if args.action in ("status", "counts"):
+            inspect(args, study)
+            return
+        if args.action == "start":
+            create(args)
+        elif not (study / "history.json").is_file():
+            raise ValueError(f"No study history in {study}")
+        with (study / ".writer").open("a") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise ValueError("Another segment is running for this study") from exc
+            execute(args, study)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
+        print(f"groove-study: {error}", file=sys.stderr)
+        sys.exit(1)
