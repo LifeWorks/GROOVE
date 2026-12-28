@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "nerdss-rs"
-version = "0.3.0"
+version = "0.3.1"
 
 [[package]]
 name = "nerdss-rs-mpi"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "nerdss-rs",
 ]

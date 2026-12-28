@@ -51,13 +51,13 @@ files = table("files", "case file sha256")
 
 
 def environment(backend):
-    exports = ("LD_LIBRARY_PATH PATH FI_PROVIDER MPICC OPAL_PREFIX OMP_NUM_THREADS OPENBLAS_NUM_THREADS").split()
+    exports = ("LD_LIBRARY_PATH PATH FI_PROVIDER MPICC OPAL_PREFIX GROOVE_OMPI_SHM PRTE_MCA_prte_tmpdir_base OMP_NUM_THREADS OPENBLAS_NUM_THREADS").split()
     env = dict(os.environ, BACKEND=backend)
     for name in exports:
         if name not in ("PATH", "LD_LIBRARY_PATH"):
             env.pop(name, None)
     output = subprocess.check_output(["bash", "-c",
-        'source "$0"; for k in "$@"; do printf "%s=%s\\n" "$k" "${!k-}"; done',
+        'set -e; source "$0"; for k in "$@"; do printf "%s=%s\\n" "$k" "${!k-}"; done',
         tools / "rsmpi_env.sh", *exports], text=True, env=env)
     env.update(dict(line.split("=", 1) for line in output.splitlines() if not line.endswith("=")))
     return env
@@ -105,7 +105,7 @@ def run(case, engine, ranks, threads, rep, options, dest):
     if backend == "ompi":
         launch = ["mpiexec", "--host", ",".join(f"{h}:{cores}" for h in hosts), "-np", str(ranks),
                   "--map-by", f"ppr:{ppn}:node", "--bind-to", "none",
-                  "--mca", "pml", "ob1", "--mca", "btl", "self,vader" + (",tcp" if nodes == 2 else "")]
+                  "--mca", "pml", "ob1", "--mca", "btl", f"self,{env['GROOVE_OMPI_SHM']}" + (",tcp" if nodes == 2 else "")]
     else:
         launcher = ["-launcher", "fork"] if nodes == 1 else ["-launcher", "ssh", "-hosts", ",".join(hosts)]
         launch = ["mpiexec", *launcher, "-bind-to", "none", "-ppn", str(ppn), "-n", str(ranks)]

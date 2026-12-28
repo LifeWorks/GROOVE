@@ -9,6 +9,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check PBS output handling
         run: bash rust/pbs/check_output.sh
+      - name: Check Open MPI toolchain selection
+        run: |
+          bash rust/mpi/check_selection.sh
+          rustc --edition=2021 --test rust/mpi/build.rs -o "$RUNNER_TEMP/check-mpi"
+          "$RUNNER_TEMP/check-mpi"
       - run: rustup component add rustfmt clippy
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --offline --all-targets -- -D warnings

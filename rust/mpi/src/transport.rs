@@ -1,4 +1,4 @@
-//! Main-thread Open MPI 4 binding. Each operation completes before returning.
+//! Main-thread Open MPI 4 and 5 binding. Each operation completes before returning.
 //! The optional exchange profiler times request initiation and completion separately.
 use nerdss_rs::distributed::{Exchange, ExchangeProfile};
 use std::{
@@ -247,7 +247,7 @@ impl World {
         check(issue(Some(&mut request)))?;
         let posted = Instant::now();
         // SAFETY: Complete this collective on its initiating thread before
-        // returning to the caller. Open MPI 4 defines MPI_STATUS_IGNORE as null.
+        // returning to the caller. Open MPI 4 and 5 define MPI_STATUS_IGNORE as null.
         check(unsafe { MPI_Wait(&mut request, ptr::null_mut()) })?;
         let done = Instant::now();
         if kind == 2 {
@@ -624,8 +624,10 @@ fn abort(message: &str) -> ! {
 
 /// Called once from main. The handle cannot escape or move to another thread.
 pub fn run(threaded: bool, f: impl FnOnce(&mut World) -> Result<()>) -> Result<()> {
+    let startup =
+        (std::env::var("NERDSS_MPI_STARTUP").as_deref() == Ok("1")).then(std::time::Instant::now);
     if threaded {
-        // Open MPI 4 mpi.h defines MPI_THREAD_FUNNELED as 1. Only
+        // Open MPI 4 and 5 define MPI_THREAD_FUNNELED as 1. Only
         // the initializing thread may call MPI at this support level.
         const FUNNELED: c_int = 1;
         let mut provided = 0;
@@ -662,8 +664,21 @@ pub fn run(threaded: bool, f: impl FnOnce(&mut World) -> Result<()>) -> Result<(
         rank: rank as usize,
         _main_thread: PhantomData,
     };
+    // The driver compares only rank zero with its launcher on the same host.
+    let solving = startup.map(|start| {
+        let elapsed = start.elapsed().as_nanos();
+        let ready = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        eprintln!("mpi_startup {rank} {ready} {elapsed}");
+        std::time::Instant::now()
+    });
     if let Err(e) = f(&mut team) {
         abort(&format!("rank {rank}: {e}"));
+    }
+    if let Some(start) = solving {
+        eprintln!("mpi_solve {rank} {}", start.elapsed().as_nanos());
     }
     if let Some(stats) = team.timings {
         for (name, s) in ["scatter", "gather", "alltoall", "allgather", "broadcast"]

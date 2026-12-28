@@ -211,6 +211,8 @@ impl Exchange for World {
 
 /// Run a solver entry point once. A failed peer terminates the whole group.
 pub fn run(threaded: bool, solve: impl FnOnce(&mut dyn Exchange) -> Result<()>) -> ExitCode {
+    let startup =
+        (std::env::var("NERDSS_MPI_STARTUP").as_deref() == Ok("1")).then(std::time::Instant::now);
     let initialized = if threaded {
         mpi::initialize_with_threading(Threading::Funneled)
     } else {
@@ -228,9 +230,26 @@ pub fn run(threaded: bool, solve: impl FnOnce(&mut dyn Exchange) -> Result<()>) 
         eprintln!("hybrid execution requires MPI_THREAD_FUNNELED");
         world.comm.abort(1);
     }
+    // The driver compares only rank zero with its launcher on the same host.
+    let solving = startup.map(|start| {
+        let elapsed = start.elapsed().as_nanos();
+        let ready = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_nanos();
+        eprintln!("mpi_startup {rank} {ready} {elapsed}", rank = world.rank());
+        std::time::Instant::now()
+    });
     if let Err(message) = solve(&mut world) {
         eprintln!("rank {}: {message}", world.rank());
         world.comm.abort(1);
+    }
+    if let Some(start) = solving {
+        eprintln!(
+            "mpi_solve {rank} {}",
+            start.elapsed().as_nanos(),
+            rank = world.rank()
+        );
     }
     world.timings.report(world.rank());
     ExitCode::SUCCESS

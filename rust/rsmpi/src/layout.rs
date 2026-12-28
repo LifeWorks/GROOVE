@@ -1,4 +1,4 @@
-//! Same 8-byte little-endian length headers as the Open MPI 4 transport.
+//! Same 8-byte little-endian length headers as the Open MPI transport.
 use super::Result;
 use mpi::Count;
 
