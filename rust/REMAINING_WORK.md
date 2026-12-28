@@ -1,5 +1,9 @@
 # Rust 维护与后续工作
 
+## 2026-12-28 UTC · Open MPI 兼容性
+
+[#640](reports/9agn/README.md) 和 [#642](reports/9agp/README.md) 的驱动问题已修复。保留 [#641](https://github.com/LifeWorks/GROOVE/issues/641)，涉及 maggard 上 n100 与 n097 的原生进程启动，待集群环境变化后在该节点对复核。两种 MPI 的 PBS 原生双节点验收在 n048 与 n049 完成。n100 与 n097 在限定 PBS 分配节点的备用启动方式下也通过了 11 文件对照。此项不阻断本轮候选包，不能据此承诺所有 Kodiak 节点组合可用。
+
 ## 2026-12-28 UTC · 单核优化已结束
 
 [七项功能与数值验证作业](reports/9agi/README.md)和[四版本同机计时](reports/9agj/README.md)均已完成。当前没有待补跑的测试和阻碍交付的 Rust 缺陷。本轮保留的十项改动已纳入 [0.3.0](releases/v0.3.0.md)，[五项分发验证](reports/9agk/README.md)均已通过。

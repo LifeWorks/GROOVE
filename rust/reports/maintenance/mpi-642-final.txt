@@ -1,0 +1,12 @@
+Class   total   completed   not planned   open
+A         343         343             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          63           1            57      5
+E         212         207             0      5
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+641 records, 620 closures (563 completed, 57 not planned), 21 open, 0 open delivery gates
+Checked 2624 distinct source and evidence paths at their pinned revisions on origin/feature/openmpi5
+Reconciled 641 GitHub states and 632 sets of reviewed labels and comments
