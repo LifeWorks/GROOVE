@@ -1,0 +1,9 @@
+n049
+Architecture:                            x86_64
+CPU(s):                                  128
+Model name:                              AMD EPYC 7662 64-Core Processor
+Thread(s) per core:                      1
+Core(s) per socket:                      64
+CPU(s) scaling MHz:                      64%
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+11.5.0
