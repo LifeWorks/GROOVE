@@ -23,3 +23,9 @@ job	test	selected	requested_nodes	queue	eligible_nodes	free_cpus	pool_cpus	waiti
 377234	c	maggard	1	rose	1	172	192	0	3	resource-match
 377234	c	maggard	1	craven	3	300	384	0	3	occupied-by-comparison
 377234	c	maggard	1	kevlishvili	1	72	96	0	3	resource-match
+377257	joint	capybara	4	maggard	3	564	576	0	4	insufficient
+377257	joint	capybara	4	zeke	1	184	192	0	1	insufficient
+377257	joint	capybara	4	capybara	4	490	512	0	4	resource-match
+377257	joint	capybara	4	rose	1	172	192	0	3	insufficient
+377257	joint	capybara	4	craven	3	316	384	0	3	insufficient
+377257	joint	capybara	4	kevlishvili	1	32	96	5	8	insufficient

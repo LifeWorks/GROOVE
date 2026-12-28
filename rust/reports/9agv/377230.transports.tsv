@@ -1,0 +1,6 @@
+backend	path	version	library	route
+ompi4	ob1	-	-	tcp/eth0
+ompi5	ob1	-	-	tcp/eth0
+ompi4	ucx	1.20.0	/cm/shared/apps/ucx/1.20.0/lib/libucp.so.0	rc_mlx5/mlx5_0:1
+ompi5	ucx	1.21.0	/lib64/libucp.so.0	rc_mlx5/mlx5_0:1
+mpich	ofi	-	-	tcp/eth0

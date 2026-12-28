@@ -1,0 +1,10 @@
+job	qsub
+377210	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=8:mpiprocs=4:mem=16gb:host=n049 -v REVISION=ffa5a81584a86970961c2ae08ece16aa481368af,BACKEND=ompi4 rust/pbs/rsmpi_build.pbs
+377212	qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=8:mem=12gb:host=n098 -v REVISION=3dfd1e87b83b38f525eef890428c00753405b9b9,CHANGE=routed rust/pbs/perf_checks.pbs
+377213	qsub -o target/pbs-logs/ -q capybara -W depend=afterok:377210.bcm11 -v REVISION=3dfd1e87b83b38f525eef890428c00753405b9b9,MODE=o1,AUDIT_OMPI4=377197,O1_OMPI4=377210 rust/pbs/perf_suite.pbs
+377214	qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=8:mpiprocs=4:mem=16gb:host=n098 -v REVISION=5c8fd640aa3d06085b7f6289eeda2b2aae48b87f,BACKEND=ompi4 rust/pbs/rsmpi_build.pbs
+377215	qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=8:mem=12gb:host=n100 -v REVISION=5c8fd640aa3d06085b7f6289eeda2b2aae48b87f,CHANGE=domain rust/pbs/perf_checks.pbs
+377217	qsub -o target/pbs-logs/ -q capybara -W depend=afterok:377214.bcm11 -v REVISION=5c8fd640aa3d06085b7f6289eeda2b2aae48b87f,MODE=o2,O1_OMPI4=377210,O2_OMPI4=377214 rust/pbs/perf_suite.pbs
+377220	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=8:mpiprocs=4:mem=16gb:host=n049 -v REVISION=36e76c89cb50abc936d7c9d55467c01705e7e03b,BACKEND=ompi4 rust/pbs/rsmpi_build.pbs
+377221	qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=8:mem=12gb:host=n098 -v REVISION=36e76c89cb50abc936d7c9d55467c01705e7e03b,CHANGE=domain rust/pbs/perf_checks.pbs
+377222	qsub -o target/pbs-logs/ -q capybara -W depend=afterok:377220.bcm11 -v REVISION=50f4396830b6386e5ad757abbc1e2f3756ef7dc5,MODE=o3,O2_OMPI4=377214,O3_OMPI4=377220 rust/pbs/perf_suite.pbs

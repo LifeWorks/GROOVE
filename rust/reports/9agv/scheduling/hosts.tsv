@@ -3,3 +3,4 @@ job	test	queue	host	idle_cpus	selection
 377231	a	capybara	n048+n049	120+120	select=1:ncpus=8:mpiprocs=8:mem=16gb:host=n048+1:ncpus=8:mpiprocs=8:mem=16gb:host=n049 walltime=02:30:00
 377233	b	craven	n046+n045	128+60	select=1:ncpus=8:mpiprocs=8:mem=16gb:host=n046+1:ncpus=8:mpiprocs=8:mem=16gb:host=n045 walltime=01:30:00
 377234	c	maggard	n098	186	select=1:ncpus=2:mpiprocs=2:mem=8gb:host=n098 walltime=00:30:00
+377257	joint	capybara	n050+n051+n049+n048	128+128+120+114	select=1:ncpus=32:mpiprocs=32:mem=32gb:host=n050+1:ncpus=32:mpiprocs=32:mem=32gb:host=n051+1:ncpus=32:mpiprocs=32:mem=32gb:host=n049+1:ncpus=32:mpiprocs=32:mem=32gb:host=n048 walltime=04:00:00

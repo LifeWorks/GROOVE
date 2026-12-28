@@ -1,0 +1,118 @@
+Driver 6196b6053a1541771b4aaa27e9d66453e144ed1e mode fabric
+n050
+8 n050
+8 n051
+TCP interface eth0
+Assigned cores {'n050': ['0', '1', '2', '3', '4', '5', '6', '7'], 'n051': ['0', '1', '2', '3', '4', '5', '6', '7']}
+Verified network ompi4 - - tcp/eth0
+Verified network ompi5 - - tcp/eth0
+Verified network ompi4 1.20.0 /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0 rc_mlx5/mlx5_0:1
+Verified network ompi5 1.21.0 /lib64/libucp.so.0 rc_mlx5/mlx5_0:1
+Verified network mpich - - tcp/eth0
+Start D-32768-480-v031-ompi4-ob1-2-8-1-0
+PASS D-32768-480-v031-ompi4-ob1-2-8-1-0 31.7511 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi4-ob1-2-8-1-0
+PASS D-32768-480-new-ompi4-ob1-2-8-1-0 7.0358 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi4-ob1-2-8-1-0
+PASS D-32768-480-new-rsmpi4-ob1-2-8-1-0 6.6421 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi5-ob1-2-8-1-0
+PASS D-32768-480-v031-ompi5-ob1-2-8-1-0 31.9057 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi5-ob1-2-8-1-0
+PASS D-32768-480-new-ompi5-ob1-2-8-1-0 6.8757 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi5-ob1-2-8-1-0
+PASS D-32768-480-new-rsmpi5-ob1-2-8-1-0 6.9573 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi4-ucx-2-8-1-0
+PASS D-32768-480-v031-ompi4-ucx-2-8-1-0 31.1464 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi4-ucx-2-8-1-0
+PASS D-32768-480-new-ompi4-ucx-2-8-1-0 6.4188 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi4-ucx-2-8-1-0
+PASS D-32768-480-new-rsmpi4-ucx-2-8-1-0 6.3351 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi5-ucx-2-8-1-0
+PASS D-32768-480-v031-ompi5-ucx-2-8-1-0 31.0996 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi5-ucx-2-8-1-0
+PASS D-32768-480-new-ompi5-ucx-2-8-1-0 7.3212 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi5-ucx-2-8-1-0
+PASS D-32768-480-new-rsmpi5-ucx-2-8-1-0 6.5381 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-mpich-ofi-2-8-1-0
+PASS D-32768-480-new-mpich-ofi-2-8-1-0 7.2854 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-mpich-ofi-2-8-1-1
+PASS D-32768-480-new-mpich-ofi-2-8-1-1 7.0369 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi5-ucx-2-8-1-1
+PASS D-32768-480-new-rsmpi5-ucx-2-8-1-1 7.0833 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi5-ucx-2-8-1-1
+PASS D-32768-480-new-ompi5-ucx-2-8-1-1 6.6024 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi5-ucx-2-8-1-1
+PASS D-32768-480-v031-ompi5-ucx-2-8-1-1 31.0669 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi4-ucx-2-8-1-1
+PASS D-32768-480-new-rsmpi4-ucx-2-8-1-1 6.405 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi4-ucx-2-8-1-1
+PASS D-32768-480-new-ompi4-ucx-2-8-1-1 6.933 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi4-ucx-2-8-1-1
+PASS D-32768-480-v031-ompi4-ucx-2-8-1-1 31.1417 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi5-ob1-2-8-1-1
+PASS D-32768-480-new-rsmpi5-ob1-2-8-1-1 6.786 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi5-ob1-2-8-1-1
+PASS D-32768-480-new-ompi5-ob1-2-8-1-1 6.8446 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi5-ob1-2-8-1-1
+PASS D-32768-480-v031-ompi5-ob1-2-8-1-1 31.8385 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi4-ob1-2-8-1-1
+PASS D-32768-480-new-rsmpi4-ob1-2-8-1-1 6.702 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi4-ob1-2-8-1-1
+PASS D-32768-480-new-ompi4-ob1-2-8-1-1 6.6962 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi4-ob1-2-8-1-1
+PASS D-32768-480-v031-ompi4-ob1-2-8-1-1 31.8239 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi4-ucx-2-8-1-2
+PASS D-32768-480-v031-ompi4-ucx-2-8-1-2 31.0347 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi4-ucx-2-8-1-2
+PASS D-32768-480-new-ompi4-ucx-2-8-1-2 6.4705 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi4-ucx-2-8-1-2
+PASS D-32768-480-new-rsmpi4-ucx-2-8-1-2 6.8351 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi5-ucx-2-8-1-2
+PASS D-32768-480-v031-ompi5-ucx-2-8-1-2 31.2612 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi5-ucx-2-8-1-2
+PASS D-32768-480-new-ompi5-ucx-2-8-1-2 6.5764 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi5-ucx-2-8-1-2
+PASS D-32768-480-new-rsmpi5-ucx-2-8-1-2 6.5854 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-mpich-ofi-2-8-1-2
+PASS D-32768-480-new-mpich-ofi-2-8-1-2 7.2734 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi4-ob1-2-8-1-2
+PASS D-32768-480-v031-ompi4-ob1-2-8-1-2 31.7792 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi4-ob1-2-8-1-2
+PASS D-32768-480-new-ompi4-ob1-2-8-1-2 6.6666 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi4-ob1-2-8-1-2
+PASS D-32768-480-new-rsmpi4-ob1-2-8-1-2 6.8746 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi5-ob1-2-8-1-2
+PASS D-32768-480-v031-ompi5-ob1-2-8-1-2 31.8922 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi5-ob1-2-8-1-2
+PASS D-32768-480-new-ompi5-ob1-2-8-1-2 6.8628 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi5-ob1-2-8-1-2
+PASS D-32768-480-new-rsmpi5-ob1-2-8-1-2 6.8152 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi4-ucx-2-8-1-3
+PASS D-32768-480-v031-ompi4-ucx-2-8-1-3 31.0851 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi5-ob1-2-8-1-3
+PASS D-32768-480-new-rsmpi5-ob1-2-8-1-3 6.8452 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi5-ob1-2-8-1-3
+PASS D-32768-480-new-ompi5-ob1-2-8-1-3 6.9084 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi5-ob1-2-8-1-3
+PASS D-32768-480-v031-ompi5-ob1-2-8-1-3 31.8524 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi4-ob1-2-8-1-3
+PASS D-32768-480-new-rsmpi4-ob1-2-8-1-3 6.7214 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi4-ob1-2-8-1-3
+PASS D-32768-480-new-ompi4-ob1-2-8-1-3 6.6842 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi4-ob1-2-8-1-3
+PASS D-32768-480-v031-ompi4-ob1-2-8-1-3 31.7141 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-mpich-ofi-2-8-1-3
+PASS D-32768-480-new-mpich-ofi-2-8-1-3 7.2755 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi5-ucx-2-8-1-3
+PASS D-32768-480-new-rsmpi5-ucx-2-8-1-3 6.5983 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi5-ucx-2-8-1-3
+PASS D-32768-480-new-ompi5-ucx-2-8-1-3 6.5613 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-v031-ompi5-ucx-2-8-1-3
+PASS D-32768-480-v031-ompi5-ucx-2-8-1-3 31.4119 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-rsmpi4-ucx-2-8-1-3
+PASS D-32768-480-new-rsmpi4-ucx-2-8-1-3 6.4004 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Start D-32768-480-new-ompi4-ucx-2-8-1-3
+PASS D-32768-480-new-ompi4-ucx-2-8-1-3 6.5823 4189a2921da3956d109abe1fb4baff266aaec66c95dd5b3af612fa2f5a47f381
+Number of comparable reference results 1
+All launched programs, reference digests, placements and inputs verified
+exit=0

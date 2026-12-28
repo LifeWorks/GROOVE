@@ -1,0 +1,108 @@
+{
+  "checked_utc": "2026-12-28",
+  "project": "https://github.com/rsmpi/rsmpi",
+  "default_branch": "main",
+  "last_push": "2026-12-26T02:42:40Z",
+  "tip": "cd3f897f7d24e7678571afe70c125885b5bbaffb",
+  "archived": false,
+  "forks": 69,
+  "open_issues": 21,
+  "open_prs": 4,
+  "tracked": [
+    {
+      "html_url": "https://github.com/rsmpi/rsmpi/issues/227",
+      "number": 227,
+      "state": "open",
+      "updated_at": "2026-11-15T23:01:37Z"
+    },
+    {
+      "html_url": "https://github.com/rsmpi/rsmpi/issues/178",
+      "number": 178,
+      "state": "open",
+      "updated_at": "2024-02-26T21:24:23Z"
+    },
+    {
+      "html_url": "https://github.com/rsmpi/rsmpi/issues/144",
+      "number": 144,
+      "state": "open",
+      "updated_at": "2024-04-15T19:31:41Z"
+    },
+    {
+      "html_url": "https://github.com/rsmpi/rsmpi/issues/142",
+      "number": 142,
+      "state": "open",
+      "updated_at": "2023-11-07T10:00:19Z"
+    }
+  ],
+  "github_releases": [
+    [
+      "mpi-0.8.2",
+      "2026-07-09T04:54:44Z"
+    ],
+    [
+      "mpi-0.8.1",
+      "2025-12-07T03:04:37Z"
+    ],
+    [
+      "mpi-0.8.0",
+      "2024-05-03T03:12:45Z"
+    ],
+    [
+      "mpi-0.7.0",
+      "2023-10-21T05:09:23Z"
+    ]
+  ],
+  "stable_crates": [
+    {
+      "num": "0.8.2",
+      "created_at": "2026-07-09T04:49:03.634971Z",
+      "license": "MIT OR Apache-2.0",
+      "rust_version": "1.78",
+      "yanked": false,
+      "by": "jedbrown"
+    },
+    {
+      "num": "0.8.1",
+      "created_at": "2025-12-07T02:55:02.060263Z",
+      "license": "MIT OR Apache-2.0",
+      "rust_version": "1.78",
+      "yanked": false,
+      "by": "jedbrown"
+    },
+    {
+      "num": "0.8.0",
+      "created_at": "2024-05-03T03:06:09.958378Z",
+      "license": "MIT OR Apache-2.0",
+      "rust_version": "1.70",
+      "yanked": false,
+      "by": "jedbrown"
+    }
+  ],
+  "owners": [
+    "bsteinb",
+    "AndrewGaspar",
+    "jedbrown"
+  ],
+  "contributors": [
+    [
+      "bsteinb",
+      "311"
+    ],
+    [
+      "AndrewGaspar",
+      "150"
+    ],
+    [
+      "jedbrown",
+      "108"
+    ]
+  ],
+  "endpoints": [
+    "https://crates.io/api/v1/crates/mpi",
+    "https://crates.io/api/v1/crates/mpi/owners",
+    "https://api.github.com/repos/rsmpi/rsmpi",
+    "https://api.github.com/repos/rsmpi/rsmpi/contributors",
+    "https://api.github.com/repos/rsmpi/rsmpi/issues?state=open&per_page=100",
+    "https://api.github.com/repos/rsmpi/rsmpi/releases"
+  ]
+}

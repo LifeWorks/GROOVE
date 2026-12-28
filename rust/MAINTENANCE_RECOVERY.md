@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.4.0 · 扩展排期
+
+[9agv](reports/9agv/README.md) 的 377230、377233、377234 已完成。377231 为长程 A。377257 通过 `afterok:377231.bcm11` 等待该作业释放重叠节点，计划使用 n050、n051、n049、n048 上的 Open MPI 5 + UCX。依赖等待和 [377225](reports/9agu/377225.held.txt) 的系统挂起原因不同。执行 `qstat -xf 377231 377257`，检查 `target/pbs/<job>.bcm11/job.log` 和运行行数。以[原始提交参数](reports/9agv/scheduling/submissions.tsv)为记录，勿重复提交。生产求解器 8b817a1d，额外示例仅共享 P11 试验。待完成离线安装、归档与整体验收报告。
+
+## 0.4.0 · 已完成功能矩阵
+
+先读 [STATUS](STATUS.md)、[MPI 功能矩阵](MPI_BACKEND_FEATURE_MATRIX.md)及 [9agw](reports/9agw/README.md)。377239 的前 43 次运行和 377241 的统计判定已有完整证据。377239 最后一个验证脚本问题由 377243 单独重验解决，勿再提交整轮。执行 `git diff --exit-code 8b817a1d -- rust/src rust/mpi/src rust/rsmpi/src rust/hybrid/src rust/rayon/src` 验证生产代码仍对应性能构建。读取 [9agv](reports/9agv/queue.tsv) 检查性能作业。
+
 ## 0.4.0 · 恢复联合比较
 
 在下方专用工作树确认 `git branch --show-current` 为 `feature/parallel-performance`。已选择三项改动，详见 [9agt](reports/9agt/README.md)。[9agu](reports/9agu/README.md) 在 8b817a1d 构建 377229、377224、377227。不要重投 377225。驱动 6196b605 从一次预热、三次正式运行的[共用清单](pbs/perf_plan.py)生成每批 `plan.tsv`。执行 `cat rust/reports/9agv/queue.tsv`、`qstat -u fengs`、`for n in 377230 377231 377233 377234; do tail -3 target/pbs/$n.bcm11/job.log; done`。保留原始结果。377230 是 D 类传输筛选，377231、377233、377234 依次为 A、B、C。待筛选后提交一次同构扩展与混合并行对照。离线和验收工作使用同一求解器。旧版构建位于相邻 `../openmpi5/target/pbs`，C++ 在 `../../pbs`。

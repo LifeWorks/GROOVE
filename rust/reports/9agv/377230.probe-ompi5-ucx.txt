@@ -1,0 +1,4 @@
+[1798438399.802662] [n050:1766732:0]     ucp_context.c:2504 UCX  INFO  Version 1.21.0 (loaded from /lib64/libucp.so.0)
+[1798438399.817062] [n051:1606989:0]     ucp_context.c:2504 UCX  INFO  Version 1.21.0 (loaded from /lib64/libucp.so.0)
+[1798438399.909506] [n050:1766732:0]      ucp_worker.c:1984 UCX  INFO    ucp_context_0 inter-node cfg#1 tag(rc_mlx5/mlx5_0:1)
+[1798438399.909526] [n051:1606989:0]      ucp_worker.c:1984 UCX  INFO    ucp_context_0 inter-node cfg#1 tag(rc_mlx5/mlx5_0:1)
