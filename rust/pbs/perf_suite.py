@@ -293,20 +293,22 @@ def paired_change(name):
     if name == "o1":
         case, count, steps, before, path = "B", 2000, 600, "audit", "ob1"
         run(case, count, steps, "v031", "serial", "local", 1, 1, 1, 0)
-    else:
-        assert name == "o2"
+    elif name == "o2":
         case, count, steps, before, path = "D", 8192, 24, "o1", "ucx"
+    else:
+        assert name == "o3"
+        case, count, steps, before, path = "D", 8192, 480, "o2", "ob1"
     for rep in range(4):
         order = [before, name] if rep % 2 == 0 else [name, before]
         for build in order:
-            run(case, count, steps, build, "ompi4", path, 2, 8, 1, rep)
+            run(case, count, steps, build, "ompi4", path, 2, 16 if name == "o3" else 8, 1, rep)
 
 
 if __name__ == "__main__":
     plan = cpus()
     if mode == "pilot":
         pilot()
-    elif mode in ("o1", "o2"):
+    elif mode in ("o1", "o2", "o3"):
         paired_change(mode)
     else:
         raise ValueError(mode)
