@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.4.0 · 性能审计与基准冻结
+
+[377197 和 377201](reports/9ags/README.md) 完成。原生与 rsmpi 共用计时，17 个试跑全部通过。按[源码和实测](PERFORMANCE_AUDIT.md)优先处理确定性接触传输与分布式搜索。已[冻结四类负载](PERFORMANCE_BASELINE.md)。[#643、#644 已验证并关闭](ISSUE_RESOLUTION_AUDIT.md)。
+
 ## 2026-12-28 UTC · 0.4.0 性能与后端联合审计
 
 已核对 [v0.3.1 正式发布文件](reports/9agr/v0.3.1.txt)。从标签创建 `feature/parallel-performance`，沿用原生默认后端。PBS [377190、377192](reports/9agr/README.md) 确认网络路径，保留 #643 的版本错配记录。正在按[本轮范围](PARALLEL_OPTIMIZATION_PLAN.md)复核已有运行时间、MPI 和 rsmpi 实现。

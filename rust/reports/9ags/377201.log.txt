@@ -1,0 +1,45 @@
+Driver 2914d709103aa88bcfc7ad06a72e14c38bd44dcc mode pilot
+n048
+8 n048
+8 n049
+TCP interface eth0
+Assigned cores {'n048': ['4', '5', '6', '7', '8', '9', '10', '11'], 'n049': ['0', '1', '2', '3', '4', '5', '6', '7']}
+Start A-65536-256-v031-serial-local-1-1-1-0
+PASS A-65536-256-v031-serial-local-1-1-1-0 3.5037 65502,34
+Start A-65536-256-audit-serial-local-1-1-1-0
+PASS A-65536-256-audit-serial-local-1-1-1-0 3.5584 65502,34
+Verified network ompi4 - - tcp/eth0
+Start A-65536-256-audit-ompi4-ob1-1-1-1-0
+PASS A-65536-256-audit-ompi4-ob1-1-1-1-0 4.2219 65502,34
+Start A-65536-256-audit-ompi4-ob1-1-8-1-0
+PASS A-65536-256-audit-ompi4-ob1-1-8-1-0 2.3613 65502,34
+Start A-65536-256-audit-ompi4-ob1-2-8-1-0
+PASS A-65536-256-audit-ompi4-ob1-2-8-1-0 3.5132 65502,34
+Verified network ompi4 1.20.0 /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0 rc_mlx5/mlx5_0:1
+Start A-65536-256-audit-rsmpi4-ucx-2-4-2-0
+PASS A-65536-256-audit-rsmpi4-ucx-2-4-2-0 3.4523 65502,34
+Start B-2000-600-v031-serial-local-1-1-1-0
+PASS B-2000-600-v031-serial-local-1-1-1-0 0.9448 144,144,856
+Start B-2000-600-audit-serial-local-1-1-1-0
+PASS B-2000-600-audit-serial-local-1-1-1-0 0.9431 144,144,856
+Start B-2000-600-v031-cpp-local-1-1-1-0
+PASS B-2000-600-v031-cpp-local-1-1-1-0 1.6582 144,144,856
+Start B-2000-600-audit-ompi4-ob1-1-1-1-0
+PASS B-2000-600-audit-ompi4-ob1-1-1-1-0 3.9047 144,144,856
+Start B-2000-600-audit-ompi4-ob1-1-8-1-0
+PASS B-2000-600-audit-ompi4-ob1-1-8-1-0 3.2244 144,144,856
+Start B-2000-600-audit-ompi4-ob1-2-8-1-0
+PASS B-2000-600-audit-ompi4-ob1-2-8-1-0 5.4311 144,144,856
+Start B-2000-600-audit-rsmpi4-ucx-2-4-2-0
+PASS B-2000-600-audit-rsmpi4-ucx-2-4-2-0 3.9433 144,144,856
+Start D-8192-24-audit-ompi4-ob1-1-1-1-0
+PASS D-8192-24-audit-ompi4-ob1-1-1-1-0 3.31 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-audit-ompi4-ob1-1-8-1-0
+PASS D-8192-24-audit-ompi4-ob1-1-8-1-0 0.9208 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-audit-ompi4-ob1-2-8-1-0
+PASS D-8192-24-audit-ompi4-ob1-2-8-1-0 1.94 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Start D-8192-24-audit-rsmpi4-ucx-2-4-2-0
+PASS D-8192-24-audit-rsmpi4-ucx-2-4-2-0 1.9443 6d36518ded880057260ff1f60de785bb53c091faa9c9b7007e3ed224cb644493
+Number of comparable reference results 3
+All launched programs, reference digests, placements and inputs verified
+exit=0

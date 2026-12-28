@@ -1,13 +1,13 @@
 # GitHub issue resolution audit
 
 **28 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
-and [GitHub reconciliation](reports/maintenance/mpi-642-final.txt).
+and [GitHub reconciliation](reports/maintenance/performance-644.txt).
 
-Of the 641 issues in the audit, **563 were completed**, **57 were closed
+Of the 643 issues in the audit, **565 were completed**, **57 were closed
 as not planned** and **21 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has no open delivery gates. The readback covers 641 states, 632 sets of
-review comments and labels, and 2,624 distinct source and evidence paths
-at their recorded commits.
+has no open delivery gates. The readback covers 643 states, 634 sets of
+review comments and labels, and 2,634 distinct source and evidence paths
+at their recorded commits. On `feature/parallel-performance`, [#643](https://github.com/LifeWorks/GROOVE/issues/643) records the UCX installation check and [#644](https://github.com/LifeWorks/GROOVE/issues/644) the [serial driver preparation](reports/9ags/insertion.txt).
 [Issue #640](https://github.com/LifeWorks/GROOVE/issues/640) was resolved on `feature/openmpi5` with [verified CPU placement](reports/9agn/README.md).
 The [#640 readback](reports/maintenance/mpi-640-final.txt) precedes the [maggard diagnostic](reports/9agp/README.md). [#641](https://github.com/LifeWorks/GROOVE/issues/641) tracks the default launch timeout on n100 and n097. The alternative launcher now forwards the same settings to each worker ([#642](https://github.com/LifeWorks/GROOVE/issues/642#issuecomment-8139824985)).
 The 0.1.0 acceptance remains separate. The [original delivery snapshot](reports/9abu/README.md)

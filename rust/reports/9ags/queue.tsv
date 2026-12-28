@@ -1,0 +1,3 @@
+job	test	queue	script	variables
+377197	profile_ompi4	capybara	rust/pbs/rsmpi_build.pbs	REVISION=4cc51124941f50aaf4b482d62206a4da98c46e38,BACKEND=ompi4
+377201	audit_pilot	capybara	rust/pbs/perf_suite.pbs	REVISION=2914d709103aa88bcfc7ad06a72e14c38bd44dcc,MODE=pilot,AUDIT_OMPI4=377197
