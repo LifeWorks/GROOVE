@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-28 UTC · Open MPI 交叉验证和默认选择
+
+[377116](reports/9agn/README.md) 在 n048 和 n049 完成 38 次启动及 36 项下游检查。保留 377103、377111、377114 的中断记录。CPU 绑定问题 [#640](https://github.com/LifeWorks/GROOVE/issues/640) 已推送、复验并关闭。GitHub 回读 639 条、20 条仍开放，无交付阻断。独立[性能作业 377122](MPI_BENCHMARK_REPORT.md) 通过 216 次文件对比。18 组相同配置下 5.0.8 的总耗时中位数高出 6.47% 至 48.85%，故保留 4.1.8 作为 Kodiak 默认版本。
+
 ## 2026-12-28 UTC · MPI 构建和 P11
 
 [9agm](reports/9agm/README.md) 保存 377095、377097、377098 的离线构建、原生链接、rsmpi 和混合验证。377099、377100 的六份 8,192 行数据与 9fb 完全相同，沿用原 17 项判据。后续选队列按新增要求比较 zeke、maggard、rose、craven、capybara 和 kevlishvili。
