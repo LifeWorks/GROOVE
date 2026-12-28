@@ -21,7 +21,8 @@ def timed(path, method, label, stages=()):
     text = (src / path).read_text()
     start = text.index(f"fn {method}(")
     begin = text.index("{\n", start) + 2
-    end = text.index("\n    }" if text[start - 1] == " " else "\n}", begin)
+    indent = "    " if text[start - 1] == " " else ""
+    end = text.index("\n" + indent + "}", begin)
     body = text[begin:end]
     offset = len(names)
     names.append(label)
@@ -29,7 +30,7 @@ def timed(path, method, label, stages=()):
     at = 0
     for index, (marker, phase) in enumerate(stages):
         if marker:
-            marker = "        " + marker
+            marker = indent + "    " + marker
             assert body.count(marker) == 1, (method, marker)
         stop = body.index(marker, at) if marker else 0
         lines += body[at:stop]
@@ -48,6 +49,18 @@ def prepare():
 
 def instrument():
     """Add phase clocks to a PBS snapshot, independently of its inputs."""
+    # Put clocks around batches, never inside the per-contact loops.
+    if "fn reweight_contacts<T>(" in (src / "pair.rs").read_text():
+        timed("pair.rs", "reweight_contacts<T>", "bulk", [
+            ("", "prepare"),
+            ("scaled_batch(", "scaled"),
+            ("let mut values = values.into_iter();", "save")])
+    if "fn collect_matching<F: Fn(usize) -> u64 + Sync>(" in (src / "spatial.rs").read_text():
+        timed("spatial.rs", "collect_matching<F: Fn(usize) -> u64 + Sync>", "grid", [
+            ("", "points"),
+            ("let (role, disjoint) = prepare(&points);", "roles"),
+            ("let cells = CellList::new(", "index"),
+            ("let scan = |begin:", "probe")])
     timed("simulation.rs", "step", "step")
     timed("binding.rs", "move_pairs", "pair", [
         ("", "stage"),
