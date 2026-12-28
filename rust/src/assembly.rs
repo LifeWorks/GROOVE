@@ -158,10 +158,13 @@ impl Simulation<'_> {
         }
     }
 
-    pub(crate) fn members(&self, i: usize) -> Vec<usize> {
+    pub(crate) fn member_slice<'a>(&'a self, i: &'a usize) -> &'a [usize] {
         self.complexes
-            .members(self.particles[i].id)
-            .map_or_else(|| vec![i], |m| m.to_vec())
+            .members(self.particles[*i].id)
+            .unwrap_or(std::slice::from_ref(i))
+    }
+    pub(crate) fn members(&self, i: usize) -> Vec<usize> {
+        self.member_slice(&i).to_vec()
     }
     pub(crate) fn component_body(&self, indices: &[usize]) -> Result<Body> {
         let members = indices.iter().map(|&i| {
@@ -221,7 +224,7 @@ impl Simulation<'_> {
             return 0;
         }
         key.into_iter()
-            .filter(|e| self.anchors(&self.members(self.slot(e.particle))) > 0)
+            .filter(|e| self.anchors(self.member_slice(&self.slot(e.particle))) > 0)
             .count()
     }
 
@@ -237,7 +240,7 @@ impl Simulation<'_> {
             2 => {
                 // Validate the mobility before using it to construct a table.
                 let [a, b] = key.map(|e| -> Result<f64> {
-                    let m = self.mobility(&self.members(self.slot(e.particle)))?;
+                    let m = self.mobility(self.member_slice(&self.slot(e.particle)))?;
                     Ok(m.diffuse(distance(m.center, self.position(e)), self.model.dt))
                 });
                 let expected = crate::plane::quantize(a? + b?);
@@ -916,10 +919,7 @@ impl Simulation<'_> {
         let no_carrier = self.model.reservoir().is_none();
         for (i, p) in self.particles.iter().enumerate() {
             // Groups are in ID order. A singleton has no stored group.
-            let group = self
-                .complexes
-                .members(p.id)
-                .unwrap_or(std::slice::from_ref(&i));
+            let group = self.member_slice(&i);
             let m = if no_carrier && group.len() == 1 {
                 self.body_mobility(group, monomers.body(p)?)
             } else if i == group[0] {

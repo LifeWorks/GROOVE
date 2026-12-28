@@ -71,7 +71,19 @@ pub(crate) fn transport(center: Vec3, next: Vec3) -> Result<[f64; 4]> {
 
 // Reflect all members together using the furthest center or site.
 // An extreme jump may require another reflection on the far side.
-pub(crate) fn reflect_group(group: &mut [Particle], mut step: Vec3, limit: f64) -> Result<()> {
+pub(crate) fn reflect_group(group: &mut [Particle], step: Vec3, limit: f64) -> Result<()> {
+    // Only sites near or beyond the wall can set a reflection direction.
+    // Keep the original norm and tie order there and at extreme scales.
+    let square = limit * limit;
+    let interior = if limit > 0. && square.is_normal() {
+        square * (1. - 32. * f64::EPSILON)
+    } else {
+        0.
+    };
+    reflect_sites(group, step, limit, interior)
+}
+
+fn reflect_sites(group: &mut [Particle], mut step: Vec3, limit: f64, interior: f64) -> Result<()> {
     for _ in 0..64 {
         let mut furthest = [0.; 3];
         let mut norm = 0.;
@@ -79,6 +91,10 @@ pub(crate) fn reflect_group(group: &mut [Particle], mut step: Vec3, limit: f64) 
             let center = plus(p.center, step);
             for v in std::iter::once([0.; 3]).chain(p.offsets.iter().copied()) {
                 let site = plus(center, v);
+                let [x, y, z] = site;
+                if x * x + y * y + z * z < interior {
+                    continue;
+                }
                 let extent = length(site);
                 if !extent.is_finite() {
                     return Err("non-finite spherical displacement".into());
@@ -382,6 +398,31 @@ mod tests {
             }
         }
     }
+    #[test]
+    fn interior_filter_matches_full_norm_for_translations_and_wall_contacts() {
+        for radius in [1e-170_f64, 1., 1e170] {
+            let particle = |id, x| Particle {
+                id: crate::ParticleId(id),
+                kind: 0,
+                center: [x, 0., 0.],
+                offsets: vec![[0.25 * radius, 0., 0.], [0., 0.125 * radius, 0.]],
+                states: vec![0; 2],
+            };
+            let wall = 0.5 * radius;
+            for shift in [0., wall.next_down(), wall, wall.next_up(), 0.8 * radius] {
+                let step = [shift, 0., 0.];
+                let mut actual = [particle(0, 0.), particle(1, 0.25 * radius)];
+                let mut reference = actual.clone();
+                reflect_sites(&mut reference, step, radius, 0.).unwrap();
+                reflect_group(&mut actual, step, radius).unwrap();
+                for (a, b) in actual.iter().zip(&reference) {
+                    assert_eq!(a.center.map(f64::to_bits), b.center.map(f64::to_bits));
+                    assert_eq!(a.offsets, b.offsets);
+                }
+            }
+        }
+    }
+
     #[test]
     fn point_crosses_more_than_the_iteration_limit() {
         let mut p = Particle {

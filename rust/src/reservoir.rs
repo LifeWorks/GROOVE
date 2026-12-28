@@ -834,11 +834,12 @@ impl Simulation<'_> {
         } else {
             (p.center[2] + leg[2] - plane.floor - self.model.templates[0].sites[0].offset[2]).abs()
         };
-        let group = self.members(i);
-        let n = self.anchors(&group);
+        let group = self.member_slice(&i);
+        let single = group.len() == 1;
+        let n = self.anchors(group);
         let lipid = &self.model.templates[0];
-        let d = self.reservoir_diffusion(&group, n);
-        let body = self.component_body(&group)?;
+        let d = self.reservoir_diffusion(group, n);
+        let body = self.component_body(group)?;
         let anchor = std::array::from_fn(|k| p.center[k] + leg[k]);
         let rotation = rotational_diffusion(
             distance(body.center, anchor),
@@ -870,7 +871,7 @@ impl Simulation<'_> {
         let probability = if n > 0 {
             contact.planar(plane, d + lipid.d[0] + rotation, free)?.0
         } else {
-            let kernel = if group.len() == 1 && carrier_d == lipid.d[0] {
+            let kernel = if single && carrier_d == lipid.d[0] {
                 contact.kernel
             } else {
                 SurfaceKernel3D::new(relative, plane.dt, contact.radius, contact.rate)?
@@ -1089,7 +1090,8 @@ impl Simulation<'_> {
         retry: Option<(f64, f64)>,
     ) -> Result<Vec<Particle>> {
         let mut proposed: Vec<_> = indices.iter().map(|&i| self.particles[i].clone()).collect();
-        let slots: Vec<_> = (0..indices.len()).collect();
+        // Spherical propagation works directly on the proposed group.
+        let slots = || (0..indices.len()).collect::<Vec<_>>();
         if let Some(plane) = self.model.reservoir() {
             let n = self.anchors(indices);
             let d = self.reservoir_diffusion(indices, n);
@@ -1170,13 +1172,14 @@ impl Simulation<'_> {
             let mut origin = body.center;
             origin[2] -= mid;
             let angles = draw(&mut self.rng, body.dr, dt);
-            crate::rigid::apply(&mut proposed, &slots, origin, size, step, angles)?;
+            crate::rigid::apply(&mut proposed, &slots(), origin, size, step, angles)?;
             for p in &mut proposed {
                 p.center[2] += mid;
             }
         } else if let Some((dt, _)) = retry {
             // Real membrane molecules contribute to the component's
             // mobility. Sample all axes, including those fixed by the plane.
+            let slots = slots();
             let body = crate::rigid::component(self.model, &proposed, &slots)?;
             let step = self.rng.cluster_displacement(body.d, dt);
             let angles = self.rng.cluster_displacement(body.dr, dt);
@@ -1189,7 +1192,7 @@ impl Simulation<'_> {
                 angles,
             )?;
         } else {
-            crate::rigid::propagate(self.model, &mut proposed, &slots, &mut self.rng)?;
+            crate::rigid::propagate(self.model, &mut proposed, &slots(), &mut self.rng)?;
         }
         Ok(proposed)
     }
