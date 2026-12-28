@@ -1512,6 +1512,7 @@ impl Simulation<'_> {
                 || (!bulk && frozen[i])
         };
         trial.sites.prior_rates = None;
+        let mut continuing = Vec::new();
         // The serial neighbor pass computes every encounter before any
         // selection. A cancelled join may keep weights even for contacts
         // beyond the first selected site. The two visits share one value.
@@ -1535,7 +1536,8 @@ impl Simulation<'_> {
                 let previous = self.sites.history.get(&key);
                 // The bulk survival probability belongs to the old kernel.
                 // Evaluate its density ratio at the new relative mobility.
-                if let (crate::pair::Kernel::Bulk(kernel), Some(&(old, prev))) = (&k, previous) {
+                if let (crate::pair::Kernel::Bulk(kernel), Some(&(old, ref prev))) = (&k, previous)
+                {
                     let changed_mobility = (old / d - 1.).abs() >= 1e-10;
                     if r < kernel.cutoff()
                         && (self.sites.prior_rates.is_some()
@@ -1546,11 +1548,11 @@ impl Simulation<'_> {
                         // Rotating a catalyst can round its lever arm
                         // differently. Do not require the length in the
                         // prior kernel to equal the new length bit-for-bit.
-                        let event = if product.contact_change.is_some() {
-                            kernel.reweighted_selection(r, prev)?
-                        } else {
-                            kernel.weighted(r, kernel.updated_weight(prev, r)?)?
-                        };
+                        if product.contact_change.is_some() {
+                            continuing.push((*kernel, r, prev, (visit, key, d)));
+                            continue;
+                        }
+                        let event = kernel.weighted(r, kernel.updated_weight(*prev, r)?)?;
                         *visit = Visit::Evaluated(key, event.probability());
                         trial.sites.history.insert(key, (d, event));
                         continue;
@@ -1588,6 +1590,10 @@ impl Simulation<'_> {
                 }
             }
         }
+        PairKernel3D::reweight_contacts(continuing, |(visit, key, d), event| {
+            *visit = Visit::Evaluated(key, event.probability());
+            trial.sites.history.insert(key, (d, event));
+        })?;
         let mut moves = Vec::new();
         let mut point_moves = Vec::new();
         let mut monomers = crate::rigid::Monomers::new(trial.model);

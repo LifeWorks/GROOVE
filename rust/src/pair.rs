@@ -33,7 +33,7 @@ fn scaled(x: f64) -> (f64, f64) {
     fraction_values(x, tail)
 }
 
-fn fraction_depth(x: f64) -> usize {
+const fn fraction_depth(x: f64) -> usize {
     12 + (230. / (x * x)) as usize
 }
 
@@ -93,6 +93,55 @@ fn scaled_encounter(y: f64, outer: f64, shift: f64, image: f64) -> (ScaledPair, 
         (fraction_values(y, a), fraction_values(shift, c)),
         (fraction_values(image, d), fraction_values(outer, b)),
     )
+}
+
+// Group independent continued fractions of similar depth. Only the
+// schedule changes. Each lane still starts with a zero tail and works
+// down from its original depth to one, exactly as in scaled().
+fn scaled_batch(values: &mut [(f64, f64)]) {
+    const LANES: usize = 8;
+    let mut heads = [usize::MAX; fraction_depth(1.) + 1];
+    let mut next = Vec::with_capacity(values.len());
+    for (i, value) in values.iter_mut().enumerate() {
+        let x = value.0;
+        if x < 1. {
+            *value = scaled(x);
+            next.push(usize::MAX);
+        } else {
+            next.push(std::mem::replace(&mut heads[fraction_depth(x)], i));
+        }
+    }
+    let mut batch = [(0, 0); LANES];
+    let mut used = 0;
+    for (depth, mut i) in heads.into_iter().enumerate().rev() {
+        while i != usize::MAX {
+            batch[used] = (i, depth);
+            used += 1;
+            i = next[i];
+            if used == LANES {
+                let x = batch.map(|(slot, _)| values[slot].0);
+                let mut tails = [0.; LANES];
+                for lane in 0..LANES {
+                    for k in (depth + 1..=batch[lane].1).rev() {
+                        tails[lane] = 0.5 * k as f64 / (x[lane] + tails[lane]);
+                    }
+                }
+                for k in (1..=depth).rev() {
+                    let numerator = 0.5 * k as f64;
+                    for lane in 0..LANES {
+                        tails[lane] = numerator / (x[lane] + tails[lane]);
+                    }
+                }
+                for lane in 0..LANES {
+                    values[batch[lane].0] = fraction_values(x[lane], tails[lane]);
+                }
+                used = 0;
+            }
+        }
+    }
+    for &(slot, _) in &batch[..used] {
+        values[slot] = scaled(values[slot].0);
+    }
 }
 
 fn difference(x: f64, b: f64) -> f64 {
@@ -415,14 +464,53 @@ impl PairKernel3D {
 
     /// Evaluate a live contact after applying the previous substrate's
     /// survival correction. A value above one means certain selection.
-    pub(crate) fn reweighted_selection(self, distance: f64, old: Encounter) -> Result<Encounter> {
+    fn reweighted_selection(self, distance: f64, old: Encounter) -> Result<Encounter> {
+        self.reweighted_with(distance, old, None)
+    }
+
+    fn reweighted_with(
+        self,
+        distance: f64,
+        old: Encounter,
+        scaled_values: Option<(ScaledPair, ScaledPair)>,
+    ) -> Result<Encounter> {
         let mut association = None;
         let weight = self.weight_with(old, distance, |image, outer, y| {
-            let (next, density) = scaled_encounter(y, outer, y + self.b, image);
+            let (next, density) =
+                scaled_values.unwrap_or_else(|| scaled_encounter(y, outer, y + self.b, image));
             association = Some(next);
             density
         })?;
         self.evaluate_with(distance, weight, true, association)
+    }
+
+    /// Reweight continuing bulk state changes before any encounter is selected.
+    /// The caller's visit order is also the order of the committed results.
+    pub(crate) fn reweight_contacts<T>(
+        contacts: Vec<(Self, f64, &Encounter, T)>,
+        mut save: impl FnMut(T, Encounter),
+    ) -> Result<()> {
+        if contacts.len() < 16 {
+            for (kernel, distance, old, slot) in contacts {
+                save(slot, kernel.reweighted_selection(distance, *old)?);
+            }
+            return Ok(());
+        }
+        let mut values = Vec::with_capacity(contacts.len());
+        for &(kernel, distance, old, _) in &contacts {
+            let y = kernel.gap(distance)?;
+            let x = kernel.gap(old.distance)?;
+            let outer = old.distance / kernel.length + kernel.radius / kernel.length;
+            values.push([y, y + kernel.b, x + y + kernel.b, outer].map(|v| (v, 0.)));
+        }
+        scaled_batch(values.as_flattened_mut());
+        for ((kernel, distance, old, slot), [a, b, c, d]) in contacts.into_iter().zip(values) {
+            save(
+                slot,
+                kernel.reweighted_with(distance, *old, Some(((a, b), (c, d))))?,
+            );
+        }
+        Ok(())
     }
 
     // In a live point scan the reference compares U directly with the
@@ -599,6 +687,49 @@ mod point_selection_tests {
                     expected.gap_erfc.map(f64::to_bits)
                 );
             }
+        }
+    }
+
+    #[test]
+    fn batched_reweighting_preserves_scalar_bits_and_visit_order() {
+        let first = PairKernel3D::new(50., 0.1, 1., 10.).unwrap();
+        let second = PairKernel3D::new(45., 0.1, 1., 50.).unwrap();
+        let local = first.weighted(9., 1.2).unwrap();
+        let remote = Encounter::transferred(
+            &Kernel::Bulk(first),
+            local.distance,
+            local.probability,
+            local.weight,
+        )
+        .unwrap();
+        for n in [1, 16, 27] {
+            let mut contacts = Vec::new();
+            let mut expected = Vec::new();
+            for i in 0..n {
+                let kernel = if i % 2 == 0 { first } else { second };
+                let old = if i % 3 == 0 { &remote } else { &local };
+                let r = [1., 1. + kernel.length, 12., kernel.cutoff().next_down()][i % 4];
+                let weight = old.weight
+                    * kernel
+                        .density_ratio(old.distance, r, old.survival())
+                        .unwrap();
+                expected.push(kernel.evaluate(r, weight, true).unwrap());
+                contacts.push((kernel, r, old, i));
+            }
+            let mut seen = 0;
+            PairKernel3D::reweight_contacts(contacts, |index, found| {
+                assert_eq!(index, seen);
+                let reference = expected[index];
+                assert_eq!(found.probability.to_bits(), reference.probability.to_bits());
+                assert_eq!(found.weight.to_bits(), reference.weight.to_bits());
+                assert_eq!(
+                    found.gap_erfc.map(f64::to_bits),
+                    reference.gap_erfc.map(f64::to_bits)
+                );
+                seen += 1;
+            })
+            .unwrap();
+            assert_eq!(seen, n);
         }
     }
 
