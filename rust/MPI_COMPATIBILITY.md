@@ -1,6 +1,12 @@
-# MPI compatibility for GROOVE 0.3.1
+# MPI compatibility for GROOVE
 
-## Scope
+## 0.4.0 candidate
+
+The supported combinations in the table below continue to use the same installer names and CLI options. The [current adapter matrix](MPI_BACKEND_FEATURE_MATRIX.md) and [cross-adapter continuations](reports/9agw/README.md) cover different MPI implementations, rank counts and solver modes. See [fresh installs](RSMPI_INSTALLATION.md) and the [backend decision](MPI_BACKEND_DECISION.md). The [tuning guide](MPI_TUNING_GUIDE.md) includes a two-host UCX example and measured CPU layouts. Keep native Open MPI as the default adapter. Portable and direct MPI binaries each require their own matching runtime.
+
+Kodiak supplies three different UCX installations in this study. The [measured paths](reports/9agv/377230.transports.tsv) for Open MPI 4 and 5 use 1.20.0 and 1.21.0 respectively. Both selected `rc_mlx5/mlx5_0:1`. Forcing the separate 1.18.0 module with the 5.0.8 build produced the [incompatibility recorded in 377190](reports/9agr/README.md). Prefer the qualified library of the selected MPI installation. Use OB1 and TCP if a matching UCX installation or working fast port is unavailable. A shared library or an active port alone does not establish the route.
+
+## Released 0.3.1 baseline
 
 [Version 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) builds on [v0.3.0](releases/v0.3.0.md). Only MPI discovery, launch, measurement and packaging are in scope. The original [deterministic and distributed contracts](mpi/README.md) and [P11 references](reports/9aca/README.md) stay in force. **Use Open MPI 4.1.8 by default on Kodiak.** Both 4.1.8 and 5.0.8 passed the [functional comparison](reports/9agn/README.md). The [matched benchmarks](MPI_BENCHMARK_REPORT.md) favor 4.1.8. When a valid module is already active the selector respects it. The choice affects the optional MPI binaries only. Serial and Rayon remain independent of MPI.
 
@@ -40,7 +46,7 @@ The [module and runtime log](reports/9agl/377088.log.txt) records the actual pat
 1. Use the serial package without MPI. For a direct Linux x86-64 MPI binary, choose the `-ompi4` or `-ompi5` archive that matches your runtime. Verify its external checksum, extract into a new directory, then run `sha256sum --check --strict --quiet SHA256SUMS` inside it. In the active module environment use `bash check-mpi.sh`. This preflight uses the installation's wrapper and launchers as well as the resolved library. The runner itself needs a matching runtime on **every** node.
 2. For source builds use [the shared Bash selector](mpi/openmpi.sh) in the job or a subshell. `GROOVE_OPENMPI=auto` (the default) examines `MPICC` or `mpicc` on PATH. Without a wrapper it tries the Kodiak 4.1.8 tree. `GROOVE_OPENMPI=4` or `5` selects that Kodiak installation if present, otherwise the matching active installation. `GROOVE_MPI_PREFIX=/absolute/path` chooses an explicit installation. Start a clean job or subshell for each choice. Never stack incompatible modules. The helper changes only the calling process environment.
 3. The selector expects the same bin directory and release for the C wrapper, `mpiexec` and `mpirun`, including the OpenRTE banner used by 4.1.8. The [common Cargo build script](mpi/build.rs) also validates the C wrapper, requested major, MPI library and link directories for the direct and hybrid workspaces. Run `groove_mpi_link PATH_TO_RUNNER` in Bash after a build. A shared `libmpi.so.40` name alone cannot establish the version.
-4. For Rayon and hybrid builds prepare locked dependencies or use the offline archive's `REBUILD.md`. Use the full checkout and [separate rsmpi instructions](rsmpi/README.md) for MPICH. The existing rsmpi adapter generates installation-specific bindings and needs libclang at build time.
+4. For Rayon and hybrid builds prepare locked dependencies or use the offline archive's `REBUILD.md`. For MPICH follow the [rsmpi instructions](RSMPI_INSTALLATION.md) in the 0.4.0 offline tree or full checkout. The 0.3.1 offline bundle lacks the rsmpi dependencies. The existing rsmpi adapter generates installation-specific bindings and needs libclang at build time.
 
 ## Bash on an allocated single host
 

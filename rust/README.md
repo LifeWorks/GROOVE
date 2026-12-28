@@ -1,5 +1,7 @@
 # Native NERDSS in Rust
 
+**[0.4.0 candidate](releases/v0.4.0.md)** on `feature/parallel-performance` keeps the existing execution modes. The [optimization report](PERFORMANCE_OPTIMIZATION_REPORT.md) and [scaling tables](PARALLEL_SCALING_REPORT.md) explain reduced contact work and smaller temporary halos. Use the [tuning guide](MPI_TUNING_GUIDE.md) for model selection, CPU layout and Bash, Fish and PBS examples. The [optional portable adapter](RSMPI_INSTALLATION.md) is included in the offline source. The [evaluation](RSMPI_EVALUATION_REPORT.md) and [decision](MPI_BACKEND_DECISION.md) distinguish the MPI implementation, the Rust interface and the actual network. No MPI development files are needed for the serial build.
+
 **[GROOVE Rust 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1)** includes separate serial, Open MPI 4 and Open MPI 5 archives for Linux x86-64 and offline parallel source. For new builds see the [version selector and PBS examples](MPI_COMPATIBILITY.md), [timing comparison](MPI_BENCHMARK_REPORT.md) and [release notes](releases/v0.3.1.md). Kodiak defaults to Open MPI 4.1.8 when no module is selected. Both 4.1.8 and 5.0.8 are supported with their matching runtime.
 
 [GROOVE Rust 0.3.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0) includes the optimized CPU solver,

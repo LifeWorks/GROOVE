@@ -18,9 +18,10 @@ for Linux x86-64, with separate serial, Open MPI 4 and Open MPI 5 builds,
 or get the offline parallel source bundle. The [release notes](rust/releases/v0.3.1.md)
 cover package selection, checksums and a short example.
 
+**0.4.0 candidate on `feature/parallel-performance`.** The [performance report](rust/PERFORMANCE_OPTIMIZATION_REPORT.md) covers three search and communication changes. See [scaling and timings](rust/PARALLEL_SCALING_REPORT.md) for measured limits and [the tuning guide](rust/MPI_TUNING_GUIDE.md) to choose serial, Rayon, MPI or hybrid execution. Only approved releases appear on the download page.
+
 Match your [Open MPI installation](rust/MPI_COMPATIBILITY.md) to the build.
-On Kodiak we recommend 4.1.8 for the [two measured workloads](rust/MPI_BENCHMARK_REPORT.md).
-Use 5.0.8 where that module is needed. The published 0.3.0 MPI binary targets 4.x.
+Kodiak keeps 4.1.8 as the fallback when no module is selected. Open MPI 5.0.8 is also supported. The default MPI adapter stays native. The [optional rsmpi installation](rust/RSMPI_INSTALLATION.md) also supports MPICH. See the [backend decision](rust/MPI_BACKEND_DECISION.md) and [candidate notes](rust/releases/v0.4.0.md).
 
 GROOVE 0.3.0 reduces CPU time for contact searches, reactions and diffusion.
 On three [single-core workloads](rust/reports/9agj/README.md) the optimized

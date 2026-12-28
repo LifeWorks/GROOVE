@@ -11,3 +11,10 @@ Base [v0.3.1](https://github.com/LifeWorks/GROOVE/tree/v0.3.1), commit `c1ee8ac9
 7. Evaluate the 20% improvement target and the 5% same-implementation backend criterion with measurement variability. Deliver the audit, baseline, scaling data, tuning guidance, backend matrix, migration proposal, decision, release notes and final reports. Stop at the candidate and await the maintainer.
 
 All heavy workloads use PBS on the least busy suitable hosts among zeke, maggard, rose, craven, capybara and kevlishvili. Use separate `target/pbs/<job>` directories and `target/pbs-logs/`. Preserve the original checkout and its independent edits. Deduplicate new faults, track each in English and record pushed fixes and verification before closure.
+
+## Execution record
+
+* [Runtime audit](reports/9agr/README.md), [pilot](reports/9ags/README.md) and [measured bottlenecks](PERFORMANCE_AUDIT.md) informed the [fixed four workloads](PERFORMANCE_BASELINE.md). The short 0.3.1 screen and earlier [#98 campaign](reports/9aci/README.md) remain distinct historical controls.
+* Three [individual changes](reports/9agt/README.md) succeeded in one pass each. The [measurement builds](reports/9agu/README.md) use 8b817a1d. No fourth solver project or second full matrix is scheduled.
+* [Production parity](MPI_BACKEND_FEATURE_MATRIX.md) and the [integrated checks](reports/9agw/README.md) cover the two adapters on the same solver. The [combined schedule](reports/9agv/queue.tsv) has 85 layouts including the multi-host and worker controls. Each on-disk row is used only once even when it contributes to both scaling and worker analyses.
+* [Candidate deployment](reports/9agx/README.md), [backend decision](MPI_BACKEND_DECISION.md), [application guidance](MPI_TUNING_GUIDE.md) and [performance report](PERFORMANCE_OPTIMIZATION_REPORT.md) complete the review. Keep the [future roadmap](MPI_BACKEND_MIGRATION_PLAN.md) separate from this release decision.

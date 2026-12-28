@@ -1,5 +1,19 @@
 # Verification guide
 
+## 0.4.0 bounded acceptance
+
+The [protocol](PERFORMANCE_BASELINE.md) and [fixture schedule](pbs/perf_plan.py) apply to the native and rsmpi studies together. Check the existing results first. The [adapter comparison](MPI_BACKEND_FEATURE_MATRIX.md) distinguishes direct functionality, inherited behavior and future proposals. All simulation, build and package jobs on Kodiak use PBS. Use a clean checkout of `feature/parallel-performance` and select eligible nodes from zeke, maggard, rose, craven, capybara and kevlishvili by current load. No queue is preferred over a less busy suitable allocation.
+
+| Affected requirement | Retained evidence and 0.4.0 checks |
+|---|---|
+| P0, P1, P2 | [Serial and 1.4 baselines](reports/9agi/README.md), [three targeted changes](reports/9agt/README.md), [optimized C++ controls](reports/9agv/controls.tsv) and [candidate installation](reports/9agx/README.md) |
+| P3, P4, P5, P6 | [Existing worker equivalence and migration](reports/9aca/README.md), [build contracts](reports/9agu/README.md), [contact and restart paths](reports/9agw/README.md) and [shared placement records](reports/9agv/README.md) |
+| P7, P8, P9, P10 | [Spatial and sparse contracts](reports/9agu/README.md), [changes in search reach](reports/9agt/README.md), [cross-domain event oracle and population output](reports/9agw/README.md) |
+| P11 | [377241 historical rotation table and intervals](reports/9agw/README.md) and [scaling protocol](PERFORMANCE_BASELINE.md) |
+| Installation and distributions | [Two-host documentation test and candidate evidence](reports/9agx/README.md), [portable private install](RSMPI_INSTALLATION.md) and [package selection](releases/v0.4.0.md) |
+
+The [integrated report](reports/9agw/README.md) retains the 377239 driver failure. The corrective 377243 job tests only error propagation. [377266 and 377268](reports/9agx/README.md) distinguish a guide export error from two successful example runs. Keep the archived 0.3.1 results and original scientific tolerances. Replaying the archived tables with `python3 -B rust/reports/9agv/analyze.py` requires only Python 3.9+ and the full checkout. The program checks, without rewriting, the schedule, repetitions, placements, references, tables and plots. Use `--write` only to regenerate derived files from the recorded samples. The package proof uses `python3 -B rust/reports/9agx/check.py` and can include the four local archives via `--archives DIR`. See the [readback job](pbs/perf_receipt.pbs).
+
 ## MPI compatibility for 0.3.1
 
 See the [installation and launch guide](MPI_COMPATIBILITY.md), [measurements](MPI_BENCHMARK_REPORT.md) and [release notes](releases/v0.3.1.md). The comparisons keep the 0.3.0 simulation source and the original P11 thresholds.

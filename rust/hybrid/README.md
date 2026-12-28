@@ -1,5 +1,7 @@
 # Open MPI with Rayon per rank
 
+Use the [0.4.0 tuning guide](../MPI_TUNING_GUIDE.md) and [equal-core comparison](../PARALLEL_SCALING_REPORT.md) before increasing threads. The [two-host PBS example](../reports/9agx/README.md) uses two ranks per host and two workers per rank. `RAYON_NUM_THREADS` counts workers per rank. Reserve separate physical cores for every pool. The optional [rsmpi hybrid build](../RSMPI_INSTALLATION.md) has the same worker and restart contract.
+
 The hybrid executable uses the same solver, argument parser, Open MPI 4 or 5
 transport and native checkpoint formats as the other runners. It requests
 `MPI_THREAD_FUNNELED` before creating the rank's private pool. Only the

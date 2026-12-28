@@ -1,5 +1,7 @@
 # Optional portable MPI transport
 
+For the 0.4.0 candidate use [offline installation and shell examples](../RSMPI_INSTALLATION.md). The source bundle includes the locked portable dependencies. The [adapter matrix](../MPI_BACKEND_FEATURE_MATRIX.md), [audit](../MPI_BACKEND_AUDIT.md), [performance comparison](../PARALLEL_SCALING_REPORT.md) and [decision](../MPI_BACKEND_DECISION.md) document the supported production paths and the remaining differences. Select MPI separately for each clean build. Direct MPI remains available and is the default.
+
 Use this workspace when the system MPI implementation differs from the
 [direct Open MPI backend](../mpi/README.md). It shares the Rust solver,
 the `Exchange` contract, collective operations and files with that backend.
@@ -11,7 +13,7 @@ Install Rust, a C toolchain, the development headers for the selected MPI
 implementation and libclang for bindgen. Select the matching `mpicc` and
 `mpiexec` on PATH. Use the corresponding library directory when resolving
 shared libraries. Build once per MPI installation in a separate target
-directory. An executable compiled for one implementation cannot be
+directory. For the rotation example include the shared module in `rust/hybrid/examples/rotation`. An executable compiled for one implementation cannot be
 assumed to work under a different launcher.
 
 From the repository root, on a connected machine with Cargo, run

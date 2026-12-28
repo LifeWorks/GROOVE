@@ -1,5 +1,9 @@
 # Open MPI runner
 
+For the 0.4.0 candidate, see [choosing a layout](../MPI_TUNING_GUIDE.md), [strong and weak scaling](../PARALLEL_SCALING_REPORT.md) and the [native and rsmpi comparison](../MPI_BACKEND_FEATURE_MATRIX.md). Both adapters use the same contact filtering, conflict searches, trial halos and [counters](../src/distributed/metrics.rs). The existing deterministic modes and the separate keyed spatial mode keep their own restart formats.
+
+Set `NERDSS_MPI_STARTUP=1` for rank readiness, solve and finalize durations, `NERDSS_MPI_PROFILE=1` for collective counters, `NERDSS_MPI_BYTES=1` for submitted payload and length fields and `NERDSS_PHASE_PROFILE=1` for inclusive solver phases. These write rank records to stderr. Use `--profile-exchange` in spatial mode for per-step files. See [units and denominators](../PERFORMANCE_BASELINE.md#deriving-the-comparison).
+
 `nerdss-rs-mpi` distributes the motion of independent particles and fixed groups in reflecting boxes and spheres. It also supports the isolated planar and spherical surface models. It divides the main contact search for point pairs and rigid assemblies among the ranks. It supports sources, removal, internal state changes, supplied starting centers and native restarts. Each rank uses the safe serial library. A separate Cargo workspace limits the Open MPI 4 or 5 dependency and the foreign function calls to this optional binary. The original C++ build and the default Rust workspace are unchanged.
 
 The [compatibility guide](../MPI_COMPATIBILITY.md) covers matching `mpicc`, `mpirun`, `mpiexec` and `libmpi`, native and hybrid launchers, Bash, Fish and PBS. Use `GROOVE_OPENMPI=4` or `5` in a Kodiak job to select an installation. Use different Cargo target directories when switching MPI. The [0.3.1 comparison](../MPI_BENCHMARK_REPORT.md) supports retaining 4.1.8 as the default.
