@@ -1,0 +1,12 @@
+job	test	queue	host	idle_cpus	selection
+377341	examples	capybara	n050+n051	128+128	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n050+1:ncpus=4:mpiprocs=4:mem=8gb:host=n051 walltime=default
+377342	tuning	capybara	n049+n048	126+122	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n049+1:ncpus=4:mpiprocs=4:mem=8gb:host=n048 walltime=default
+377343	install	maggard	n098	186	select=1:ncpus=8:mpiprocs=8:mem=12gb:host=n098 walltime=default
+377344	source4	rose	n102	188	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n102 walltime=default
+377345	source5	zeke	gpu015	192	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=gpu015 walltime=default
+377346	ompi4	craven	n046	128	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046 walltime=default
+377347	ompi5	craven	n045	60	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 walltime=default
+377348	serial	kevlishvili	gpu014	32	select=1:ncpus=4:mpiprocs=4:mem=8gb:host=gpu014 walltime=default
+377349	deploy_ompi4	zeke	gpu015	192	select=1:ncpus=4:mpiprocs=4:mem=12gb:host=gpu015 walltime=default
+377350	deploy_ompi5	capybara	n049	126	select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n049 walltime=default
+377351	deploy_mpich	rose	n102	188	select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n102 walltime=default

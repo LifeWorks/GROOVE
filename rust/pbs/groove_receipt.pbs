@@ -1,0 +1,103 @@
+#!/bin/bash
+#PBS -N groove-readback
+#PBS -l select=1:ncpus=1:mem=3gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Reconcile the deployment changes against the first verified candidate.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run/source"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ && ${ARCHIVES:?} = /* ]]
+echo "Verifying $rev and $ARCHIVES"
+hostname
+git archive "$rev" rust/reports/{9agz,9aha} rust/reports/9agx/377268.events.tsv \
+    rust/reports/9agx/377309.{counts.csv,log.txt,tests.log.txt} \
+    rust/reports/9agx/377318.{planar,sphere,catalyst}.sha256 \
+    rust/reports/9ahb/377352.log.txt rust/pbs/groove_receipt.pbs \
+    rust/tools/{extended_checks,issue_resolution,test_issue_resolution}.py |
+    tar -xf - -C "$run/source"
+candidate=$(awk -F '\t' '$2=="serial"{split($5,a,","); print substr(a[1],10)}' "$run/source/rust/reports/9aha/queue.tsv")
+original=8031d65bfe19c26cb4f5c0113f0c8ca4456de72b
+[[ $candidate =~ ^[0-9a-f]{40}$ ]]
+echo "Candidate $candidate"
+git merge-base --is-ancestor "$original" "$candidate"
+git merge-base --is-ancestor "$candidate" "$rev"
+git diff --exit-code "$candidate" "$rev" -- Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi,hybrid,rayon,rsmpi,cuda} \
+    rust/pbs/{rsmpi_env.sh,release_check.pbs,mpi_examples.pbs,package.pbs,thread_package.pbs,rsmpi_deploy.pbs}
+python3 -B - "$original" "$candidate" <<'PY'
+import re
+import subprocess
+import sys
+
+original, candidate = sys.argv[1:]
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], text=True)
+
+
+def read(ref, path):
+    return git("show", f"{ref}:{path}")
+
+
+aliases = {
+    "nerdss-rs-mpi": "groove-mpi-native",
+    "nerdss-rs-hybrid": "groove-hybrid-native",
+    "nerdss-rs-rsmpi": "groove-mpi",
+    "nerdss-rs-rayon": "groove-rayon",
+    "nerdss-rs-cuda-probe": "groove-cuda-probe",
+    "nerdss-rs": "groove",
+}
+
+
+def normalized_lock(ref, path):
+    # Cargo sorts packages by name. Normalize only quoted local identifiers.
+    data = read(ref, path)
+    for old, new in aliases.items():
+        data = data.replace(f'"{old}"', f'"{new}"')
+    return sorted(item.strip() for item in data.split("[[package]]"))
+
+
+workspaces = ("mpi", "rayon", "rsmpi", "hybrid", "cuda")
+for path in ["Cargo.lock"] + [f"rust/{w}/Cargo.lock" for w in workspaces]:
+    assert normalized_lock(original, path) == normalized_lock(candidate, path), path
+print("PASS six lockfiles after the local package rename")
+
+
+def normalized_source(ref, path):
+    text = read(ref, path)
+    if path == "rust/src/cli.rs":
+        text = text.replace("nerdss-rs -f FILE", "{program} -f FILE")
+        text = text.replace("nerdss-rs -r CPP", "{program} -r CPP")
+        text = text.replace("nerdss-rs --cpp-model", "{program} --cpp-model")
+        help_start = text.index('"-h" | "--help" => {')
+        help_end = text.index('"-v" | "-vv" | "--verbose"', help_start)
+        text = text[:help_start] + text[help_end:]
+    for old, new in aliases.items():
+        text = text.replace(f'eprintln!("{old}: ', f'eprintln!("{new}: ')
+    return re.sub(r"^//.*\n", "", text, flags=re.M)
+
+
+sources = ["rust/src", "rust/mpi/build.rs"] + [f"rust/{w}/src" for w in workspaces]
+changed = git("diff", "--name-only", original, candidate, "--", *sources).splitlines()
+for path in changed:
+    if "/compat_" in path:
+        target = "hybrid.rs" if path.endswith("compat_hybrid.rs") else "main.rs"
+        assert normalized_source(candidate, path).strip() == f'include!("{target}");', path
+    else:
+        assert normalized_source(original, path) == normalized_source(candidate, path), path
+print("PASS simulation and MPI paths after isolating help, diagnostic names, comments and entry points")
+PY
+cd "$run/source"
+python3 -B rust/tools/test_issue_resolution.py -v
+grep -Fx "PASS historical checkpoint to groove, coordinates and joined copy counts" rust/reports/9ahb/377352.log.txt
+test "$(tail -1 rust/reports/9ahb/377352.log.txt)" = exit=0
+python3 -B rust/reports/9aha/check.py --archives "$ARCHIVES"
+(cd "$ARCHIVES" && sha256sum --check --strict SHA256SUMS)
+echo "PASS revised GROOVE distributions"

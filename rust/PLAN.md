@@ -2,6 +2,8 @@
 
 ## 0.4.0 · Maintainer change after the first candidate
 
+[9d047caa4739](reports/9aha/README.md) passed packaging and deployment. Keep this build frozen. Use [the final PBS readback](pbs/groove_receipt.pbs) against the four new archives and verify the issue ledger. The [compatibility checks](reports/9ahb/README.md) are separate from the historical performance study.
+
 The maintainer selected rsmpi and Open MPI 5 as MPI defaults and requested the `groove` command name. Reopen only CLI, selection, packaging and their verification on `feature/parallel-performance`. Keep direct Open MPI, explicit 4, portable MPICH, previous commands and the independent serial workspace. Preserve the [first candidate](reports/9agy/README.md), timing data and recommendation as historical evidence. No new benchmark, physics change, merge, tag or publication.
 
 ## 0.4.0 · Candidate review complete

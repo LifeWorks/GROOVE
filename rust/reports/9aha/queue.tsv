@@ -1,0 +1,12 @@
+job	test	queue	script	variables
+377341	examples	capybara	rust/pbs/mpi_examples.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+377342	tuning	capybara	rust/pbs/mpi_examples.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,TEST_TUNING=1
+377343	install	maggard	rust/pbs/release_check.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+377344	source4	rose	rust/pbs/thread_package.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,GROOVE_OPENMPI=4
+377345	source5	zeke	rust/pbs/thread_package.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+377346	ompi4	craven	rust/pbs/package.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,INCLUDE_MPI=1,GROOVE_OPENMPI=4,CHECK_OTHER_MPI=1
+377347	ompi5	craven	rust/pbs/package.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,INCLUDE_MPI=1,CHECK_OTHER_MPI=1,CHECK_FISH=1
+377348	serial	kevlishvili	rust/pbs/package.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,INCLUDE_MPI=0,REPLAY_REPORT=9agj/377057
+377349	deploy_ompi4	zeke	rust/pbs/rsmpi_deploy.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,BACKEND=ompi4,SOURCE_JOB=377344.bcm11
+377350	deploy_ompi5	capybara	rust/pbs/rsmpi_deploy.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,BACKEND=ompi5,SOURCE_JOB=377345.bcm11
+377351	deploy_mpich	rose	rust/pbs/rsmpi_deploy.pbs	REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,BACKEND=mpich,SOURCE_JOB=377344.bcm11

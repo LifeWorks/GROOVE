@@ -1,0 +1,12 @@
+job	qsub
+377341	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n050+1:ncpus=4:mpiprocs=4:mem=8gb:host=n051 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23 rust/pbs/mpi_examples.pbs
+377342	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n049+1:ncpus=4:mpiprocs=4:mem=8gb:host=n048 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,TEST_TUNING=1 rust/pbs/mpi_examples.pbs
+377343	qsub -o target/pbs-logs/ -q maggard -l select=1:ncpus=8:mpiprocs=8:mem=12gb:host=n098 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23 rust/pbs/release_check.pbs
+377344	qsub -o target/pbs-logs/ -q rose -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n102 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,GROOVE_OPENMPI=4 rust/pbs/thread_package.pbs
+377345	qsub -o target/pbs-logs/ -q zeke -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=gpu015 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23 rust/pbs/thread_package.pbs
+377346	qsub -o target/pbs-logs/ -q craven -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n046 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,INCLUDE_MPI=1,GROOVE_OPENMPI=4,CHECK_OTHER_MPI=1 rust/pbs/package.pbs
+377347	qsub -o target/pbs-logs/ -q craven -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=n045 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,INCLUDE_MPI=1,CHECK_OTHER_MPI=1,CHECK_FISH=1 rust/pbs/package.pbs
+377348	qsub -o target/pbs-logs/ -q kevlishvili -l select=1:ncpus=4:mpiprocs=4:mem=8gb:host=gpu014 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,INCLUDE_MPI=0,REPLAY_REPORT=9agj/377057 rust/pbs/package.pbs
+377349	qsub -o target/pbs-logs/ -q zeke -l select=1:ncpus=4:mpiprocs=4:mem=12gb:host=gpu015 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,BACKEND=ompi4,SOURCE_JOB=377344.bcm11 rust/pbs/rsmpi_deploy.pbs
+377350	qsub -o target/pbs-logs/ -q capybara -l select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n049 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,BACKEND=ompi5,SOURCE_JOB=377345.bcm11 rust/pbs/rsmpi_deploy.pbs
+377351	qsub -o target/pbs-logs/ -q rose -l select=1:ncpus=4:mpiprocs=4:mem=12gb:host=n102 -v REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23,BACKEND=mpich,SOURCE_JOB=377344.bcm11 rust/pbs/rsmpi_deploy.pbs

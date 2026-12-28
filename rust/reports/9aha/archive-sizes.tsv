@@ -1,0 +1,6 @@
+status	job	bytes	sha256	file
+v0.4.0 candidate	377344	6023923	ccee709dfbbcfef3f6138f05b8a4ea2595eba7e23fe47696c49d79c69cad524b	groove-parallel-9d047caa4739.tar.gz
+v0.4.0 candidate	377345	6023923	ccee709dfbbcfef3f6138f05b8a4ea2595eba7e23fe47696c49d79c69cad524b	groove-parallel-9d047caa4739.tar.gz
+v0.4.0 candidate	377346	23642119	d65f97b4cca7c83e4b8917393bafc8ab8df52990f50b666c8e5076e1cca441eb	groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi4.tar.gz
+v0.4.0 candidate	377347	23641904	f672b1efacdc193e574b3567abe6ffd0aae34ac9f3264af0e0f2139b23000deb	groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5.tar.gz
+v0.4.0 candidate	377348	7724279	23bc4cf03b412884b0590c2be4b269ef66b67e024b925dcd0cf5c9e1ed87b349	groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz

@@ -1,0 +1,117 @@
+Testing 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+      4 n048
+      4 n049
+Open MPI 4 ob1 1 worker(s)
+   Compiling proc-macro2 v1.0.112
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4
+   Compiling libc v0.2.192
+   Compiling memchr v2.8.4
+   Compiling clang-sys v1.9.1
+   Compiling regex-syntax v0.8.12
+   Compiling minimal-lexical v0.2.1
+   Compiling cfg-if v1.0.5
+   Compiling libloading v0.8.9
+   Compiling nom v7.1.3
+   Compiling shell-words v1.1.1
+   Compiling either v1.19.0
+   Compiling bindgen v0.72.1
+   Compiling pkg-config v0.3.34
+   Compiling regex-automata v0.4.19
+   Compiling crossbeam-utils v0.8.23
+   Compiling cexpr v0.6.0
+   Compiling build-probe-mpi v0.1.6
+   Compiling itertools v0.13.0
+   Compiling syn v2.0.119
+   Compiling regex v1.13.2
+   Compiling shlex v2.0.1
+   Compiling shlex v1.3.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling find-msvc-tools v0.1.18
+   Compiling rustc-hash v2.1.5
+   Compiling bitflags v2.13.2
+   Compiling cc v1.16.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v3.0.10
+   Compiling thiserror v2.0.24
+   Compiling mpi v0.8.2
+   Compiling custom_derive v0.1.7
+   Compiling conv v0.3.3
+   Compiling rayon v1.12.0
+   Compiling once_cell v1.21.4
+   Compiling groove v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377342.bcm11/source/rust)
+   Compiling thiserror-impl v2.0.24
+   Compiling smallvec v1.16.7
+   Compiling mpi-sys v0.2.4
+   Compiling groove-rayon v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377342.bcm11/source/rust/rayon)
+   Compiling groove-mpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377342.bcm11/source/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 40.22s
+rsmpi 4.1.8 groove-mpi
+[n049:2364977] MCW rank 0 bound to socket 0[core 0[hwt 0]]: [B/././.][]
+[n049:2364977] MCW rank 1 bound to socket 0[core 1[hwt 0]]: [./B/./.][]
+[n049:2364977] MCW rank 2 bound to socket 0[core 2[hwt 0]]: [././B/.][]
+[n049:2364977] MCW rank 3 bound to socket 0[core 3[hwt 0]]: [./././B][]
+[n048:2547951] MCW rank 6 bound to socket 1[core 2[hwt 0]]: [][././B/.]
+[n048:2547951] MCW rank 7 bound to socket 1[core 3[hwt 0]]: [][./././B]
+[n048:2547951] MCW rank 4 bound to socket 1[core 0[hwt 0]]: [][B/././.]
+[n048:2547951] MCW rank 5 bound to socket 1[core 1[hwt 0]]: [][./B/./.]
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+Open MPI 5 ucx 2 worker(s)
+   Compiling proc-macro2 v1.0.112
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4
+   Compiling libc v0.2.192
+   Compiling minimal-lexical v0.2.1
+   Compiling clang-sys v1.9.1
+   Compiling cfg-if v1.0.5
+   Compiling memchr v2.8.4
+   Compiling regex-syntax v0.8.12
+   Compiling libloading v0.8.9
+   Compiling nom v7.1.3
+   Compiling pkg-config v0.3.34
+   Compiling regex-automata v0.4.19
+   Compiling shell-words v1.1.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling bindgen v0.72.1
+   Compiling either v1.19.0
+   Compiling build-probe-mpi v0.1.6
+   Compiling itertools v0.13.0
+   Compiling cexpr v0.6.0
+   Compiling regex v1.13.2
+   Compiling syn v2.0.119
+   Compiling find-msvc-tools v0.1.18
+   Compiling rustc-hash v2.1.5
+   Compiling bitflags v2.13.2
+   Compiling shlex v2.0.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling shlex v1.3.0
+   Compiling cc v1.16.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v3.0.10
+   Compiling thiserror v2.0.24
+   Compiling mpi v0.8.2
+   Compiling custom_derive v0.1.7
+   Compiling conv v0.3.3
+   Compiling rayon v1.12.0
+   Compiling thiserror-impl v2.0.24
+   Compiling smallvec v1.16.7
+   Compiling once_cell v1.21.4
+   Compiling groove v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377342.bcm11/source/rust)
+   Compiling mpi-sys v0.2.4
+   Compiling groove-rayon v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377342.bcm11/source/rust/rayon)
+   Compiling groove-mpi v0.4.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance/target/pbs/377342.bcm11/source/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 39.58s
+rsmpi 5.0.8 groove-hybrid
+[n049:2365929] Rank 0 bound to package[0][core:0-1]
+[n049:2365929] Rank 1 bound to package[0][core:2-3]
+[n048:2548047] Rank 3 bound to package[1][core:68-69]
+[n048:2548047] Rank 2 bound to package[1][core:64-65]
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Experimental distributed trajectory with independent random streams and rank-local output.
+PASS both printed tuning layouts and Bash/Fish syntax
+exit=0

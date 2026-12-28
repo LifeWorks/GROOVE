@@ -2,6 +2,8 @@
 
 ## 0.4.0 · 仅重新开启命名和 MPI 选择相关的验收
 
+新版候选为 [9d047caa4739](reports/9aha/README.md)。377341–377352 全部完成。先读 [排期](reports/9ahb/queue.tsv) 和 [回执](reports/9ahb/receipts.tsv)，避免重复提交。分发目录在原始工作区的 target/post-rewrite/9d047caa4739。仍然只在 feature/parallel-performance 工作。
+
 在下方记录的专用工作树继续。新的授权覆盖 `groove` 命令、更改默认 MPI 为 rsmpi 与 Open MPI 5，以及有关测试与候选分发。原生和 4.x 保留。保留 `8031d65bfe19` 的原始文件和全部历史测试，不追加性能矩阵。先核对 `rust/reports/9agz/queue.tsv` 与 `target/pbs/<job>.bcm11/job.log`。仍需单独授权合并和发布。
 
 ## 0.4.0 · 候选工作已停止
