@@ -1,0 +1,328 @@
+Solver 2d0def1663029a685d517b34128f9b92e81082f1 driver 2d0def1663029a685d517b34128f9b92e81082f1 archives 376111
+n100
+table.dat: OK
+implicit_lipid.dat: OK
+Release check 0 branch 1 relative to unblocked 2.373164e-10
+Release check 1 branch 1 relative to unblocked 5.947791e-11
+Release check 2 branch 1 relative to unblocked 6.889319e-12
+Release check 3 branch 1 relative to unblocked 3.809910e-11
+Release check 4 branch 1 relative to unblocked 1.808131e-11
+Release check 5 branch 1 relative to unblocked 1.265020e-11
+Exponent 3.5659744682120585337331955928336767957788960501868341255275241894923928076766962E-11 release 3.565974468148477664194249983734788614903135473532086839412215240677123E-11
+Direct 3.5659697417145253e-11 stable 3.5659744681484771e-11 reference 3.5659697417145253E-11
+Selected area 0.30950875396294712599568886363521630621901761089479470703305416887874456960943048 pinned 0.30950834373211222 normalized error 2.0730793814256779891561039578885564980329850170444240937950240577524890323354953E-7
+Release check 6 branch 1 relative to unblocked 2.073079e-7
+Release check 7 branch 1 relative to unblocked 3.723760e-10
+Release check 8 branch 0 relative to unblocked 0.000000e+6
+Release check 9 branch 1 relative to unblocked 8.452417e-11
+Release check 10 branch 1 relative to unblocked 9.924397e-11
+Release check 11 branch 0 relative to unblocked 0.000000e+6
+Release check 12 branch 1 relative to unblocked 1.931475e-10
+Release check 13 branch 2 relative to unblocked 0.000000e+1
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+   Compiling nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 40.38s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/90d225fa5fac0b1a/out/nerdss_rs-90d225fa5fac0b1a)
+
+running 14 tests
+test assembly::localization_tests::rotating_dimer_planar_displacement_and_spin ... ok
+test assembly::localization_tests::implicit_capture_ensemble ... ok
+test assembly::localization_tests::mixed_contact_ensemble ... ok
+test reservoir::tests::high_rate_anchor_flux_against_refined_quadrature ... ok
+test assembly::tests::ring_ensemble ... ok
+test plane::tests::upstream_planar_kernel_samples ... ok
+test site_rules::lipids::tests::upstream_lipid_matrix ... ok
+test binding::tests::coupled_release_ensemble ... ok
+test binding::tests::planar_ensemble ... ok
+test binding::tests::mixed_ensemble ... ok
+test rigid::ensemble::rigid_translation_msd ... ok
+test reservoir::tests::upstream_planar_lipid_samples ... ok
+test binding::tests::contact_ensemble ... ok
+test archive::tests::reference_archives ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 230 filtered out; finished in 0.39s
+
+     Running unittests src/bin/nerdss-data/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/6110c5d90454d973/out/nerdss_data-6110c5d90454d973)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/84eaaaab424f8bf5/out/nerdss_rs-84eaaaab424f8bf5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/assembly.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/9499046cfe80d79e/out/assembly-9499046cfe80d79e)
+
+running 1 test
+test unmodified_populations_resume ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.34s
+
+     Running tests/binding.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/502659c6420b37de/out/binding-502659c6420b37de)
+
+running 2 tests
+test original_population_restart ... ok
+test paired_cpp_ensemble ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.58s
+
+     Running tests/bond_events.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/6408f07a7ec9208e/out/bond_events-6408f07a7ec9208e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+     Running tests/bonded.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/4f11823a3f82ac65/out/bonded-4f11823a3f82ac65)
+
+running 1 test
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output out
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 2 particles, output out
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 10, 2 particles, output out
+test decode_all_serial_bonded_snapshots ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.09s
+
+     Running tests/complexes.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/88239d2f509efbbc/out/complexes-88239d2f509efbbc)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+
+     Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/183d9bd696d84260/out/coupled-183d9bd696d84260)
+
+running 41 tests
+test branches::original_clathrin_continuations ... ok
+test branches::cooperative_three_site_population ... ok
+test compartment::serial_compartment_population ... ok
+test add::original_population ... ok
+test assembly::hex_population ... ok
+test branches::clathrin_populations ... ok
+test branches::default_cooperation_populations ... ok
+test add::sphere_add_populations ... ok
+test implicit::original_implicit_continuation ... ok
+test implicit::original_sphere_continuation ... ok
+test implicit::implicit_population ... ok
+test implicit::spherical_population ... ok
+test assembly::homo_population ... ok
+test localization::original_implicit_continuation ... ok
+test cross::explicit_directory_reproduces_the_colocated_control ... ok
+test multi_anchor::corrupted_occupancy_even_with_valid_checksum ... ok
+test localization::implicit_population ... ok
+test free_sphere::spherical_population_ensemble ... ok
+test cross::five_type_population ... ok
+test localization::original_explicit_continuation ... ok
+test mixed_body::serial_population ... ok
+test plane::certain_contact_across_a_planar_restart ... ok
+test multi_anchor::serial_anchor_triple_and_partial_release ... ok
+test plane::planar_population ... ok
+test rotate_sphere::capture_release_and_transport ... ok
+test plane::mixed_population ... ok
+test multi_anchor::second_third_and_partial_release ... ok
+test sphere_assembly::long_rigid_reflection_and_restart ... ok
+test cluster::collinear_populations ... ok
+test state_pair::original_grouped_population ... ok
+test sphere_rod::population ... ok
+test sphere_rod::additional_spherical_replay ... ok
+test multi_anchor::captures_and_last_release ... ok
+test sphere_rod::long_spherical_replay ... ok
+test trimers::unmodified_trimers_resume_with_complete_search ... ok
+test binders::serial_population_placement ... ok
+test sphere_pair::contact_statistics_at_wall ... ok
+test state_plane::original_population ... ok
+test trimers::trimer_reference_populations ... ok
+test localization::explicit_population ... ok
+test slab::thin_box_populations ... ok
+
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 356 filtered out; finished in 1.99s
+
+     Running tests/data.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/a64c9a7c0bafba4b/out/data-a64c9a7c0bafba4b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.00s
+
+     Running tests/fiber.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/b77fcbcfe5971ea0/out/fiber-b77fcbcfe5971ea0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+     Running tests/gsl.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/662a684bb606e776/out/gsl-662a684bb606e776)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 19 filtered out; finished in 0.00s
+
+     Running tests/gui_pairs.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/e78b41d0af39a13d/out/gui_pairs-e78b41d0af39a13d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 53 filtered out; finished in 0.00s
+
+     Running tests/inventory.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/4c0d604b7541bef3/out/inventory-4c0d604b7541bef3)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/neighbors.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/d49622c01f37c326/out/neighbors-d49622c01f37c326)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+     Running tests/pair.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/a33ed7d1728f17e1/out/pair-a33ed7d1728f17e1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running tests/population.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/6d0eaf819a56a538/out/population-6d0eaf819a56a538)
+
+running 1 test
+test full_population_cpp_trace ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.13s
+
+     Running tests/rate_restart.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/5e1cae80e49a2e59/out/rate_restart-5e1cae80e49a2e59)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+     Running tests/rigid_rates.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/043598b20e44fe65/out/rigid_rates-043598b20e44fe65)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.00s
+
+     Running tests/schedule.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/fc2d7aa533e77bfa/out/schedule-fc2d7aa533e77bfa)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+     Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/19b57fd328720bd9/out/serial-19b57fd328720bd9)
+
+running 1 test
+test ensemble ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 45 filtered out; finished in 2.25s
+
+     Running tests/site_switch.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/a9dba80738061f12/out/site_switch-a9dba80738061f12)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/f65db71e901c9d7b/out/space-f65db71e901c9d7b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 75 filtered out; finished in 0.00s
+
+     Running tests/standalone.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/8806cb3a779de47b/out/standalone-8806cb3a779de47b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+     Running tests/surface.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/5f8c4ec4d51c5639/out/surface-5f8c4ec4d51c5639)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+     Running tests/surface_add.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/271c2ce85896ebb4/out/surface_add-271c2ce85896ebb4)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.00s
+
+     Running tests/system.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/b19e11a653a681de/out/system-b19e11a653a681de)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+
+     Running tests/turnover.rs (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377051.bcm11/target/release/build/nerdss-rs/c5600e6d69fbc33f/out/turnover-c5600e6d69fbc33f)
+
+running 2 tests
+test population_ensemble ... ok
+test longer_clock_samples ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 30 filtered out; finished in 0.13s
+
+Matched all 63 extended tests by target and name
+target	test	result
+src/lib.rs	archive::tests::reference_archives	ok
+src/lib.rs	assembly::localization_tests::implicit_capture_ensemble	ok
+src/lib.rs	assembly::localization_tests::mixed_contact_ensemble	ok
+src/lib.rs	assembly::localization_tests::rotating_dimer_planar_displacement_and_spin	ok
+src/lib.rs	assembly::tests::ring_ensemble	ok
+src/lib.rs	binding::tests::contact_ensemble	ok
+src/lib.rs	binding::tests::coupled_release_ensemble	ok
+src/lib.rs	binding::tests::mixed_ensemble	ok
+src/lib.rs	binding::tests::planar_ensemble	ok
+src/lib.rs	plane::tests::upstream_planar_kernel_samples	ok
+src/lib.rs	reservoir::tests::high_rate_anchor_flux_against_refined_quadrature	ok
+src/lib.rs	reservoir::tests::upstream_planar_lipid_samples	ok
+src/lib.rs	rigid::ensemble::rigid_translation_msd	ok
+src/lib.rs	site_rules::lipids::tests::upstream_lipid_matrix	ok
+tests/assembly.rs	unmodified_populations_resume	ok
+tests/binding.rs	original_population_restart	ok
+tests/binding.rs	paired_cpp_ensemble	ok
+tests/bonded.rs	decode_all_serial_bonded_snapshots	ok
+tests/coupled.rs	add::original_population	ok
+tests/coupled.rs	add::sphere_add_populations	ok
+tests/coupled.rs	assembly::hex_population	ok
+tests/coupled.rs	assembly::homo_population	ok
+tests/coupled.rs	binders::serial_population_placement	ok
+tests/coupled.rs	branches::clathrin_populations	ok
+tests/coupled.rs	branches::cooperative_three_site_population	ok
+tests/coupled.rs	branches::default_cooperation_populations	ok
+tests/coupled.rs	branches::original_clathrin_continuations	ok
+tests/coupled.rs	cluster::collinear_populations	ok
+tests/coupled.rs	compartment::serial_compartment_population	ok
+tests/coupled.rs	cross::explicit_directory_reproduces_the_colocated_control	ok
+tests/coupled.rs	cross::five_type_population	ok
+tests/coupled.rs	free_sphere::spherical_population_ensemble	ok
+tests/coupled.rs	implicit::implicit_population	ok
+tests/coupled.rs	implicit::original_implicit_continuation	ok
+tests/coupled.rs	implicit::original_sphere_continuation	ok
+tests/coupled.rs	implicit::spherical_population	ok
+tests/coupled.rs	localization::explicit_population	ok
+tests/coupled.rs	localization::implicit_population	ok
+tests/coupled.rs	localization::original_explicit_continuation	ok
+tests/coupled.rs	localization::original_implicit_continuation	ok
+tests/coupled.rs	mixed_body::serial_population	ok
+tests/coupled.rs	multi_anchor::captures_and_last_release	ok
+tests/coupled.rs	multi_anchor::corrupted_occupancy_even_with_valid_checksum	ok
+tests/coupled.rs	multi_anchor::second_third_and_partial_release	ok
+tests/coupled.rs	multi_anchor::serial_anchor_triple_and_partial_release	ok
+tests/coupled.rs	plane::certain_contact_across_a_planar_restart	ok
+tests/coupled.rs	plane::mixed_population	ok
+tests/coupled.rs	plane::planar_population	ok
+tests/coupled.rs	rotate_sphere::capture_release_and_transport	ok
+tests/coupled.rs	slab::thin_box_populations	ok
+tests/coupled.rs	sphere_assembly::long_rigid_reflection_and_restart	ok
+tests/coupled.rs	sphere_pair::contact_statistics_at_wall	ok
+tests/coupled.rs	sphere_rod::additional_spherical_replay	ok
+tests/coupled.rs	sphere_rod::long_spherical_replay	ok
+tests/coupled.rs	sphere_rod::population	ok
+tests/coupled.rs	state_pair::original_grouped_population	ok
+tests/coupled.rs	state_plane::original_population	ok
+tests/coupled.rs	trimers::trimer_reference_populations	ok
+tests/coupled.rs	trimers::unmodified_trimers_resume_with_complete_search	ok
+tests/population.rs	full_population_cpp_trace	ok
+tests/serial.rs	ensemble	ok
+tests/turnover.rs	longer_clock_samples	ok
+tests/turnover.rs	population_ensemble	ok
+exit=0

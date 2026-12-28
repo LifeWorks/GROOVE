@@ -1,0 +1,8 @@
+job	test	queue	script	variables
+377049	candidate	capybara	rust/pbs/upstream_cases.pbs	REVISION=2d0def1663029a685d517b34128f9b92e81082f1,CASE=candidate,SERIAL=376070,LEGACY=376072,MPI=376071,ARCHIVES=376111
+377050	installation	capybara	rust/pbs/release_check.pbs	REVISION=2d0def1663029a685d517b34128f9b92e81082f1
+377051	extended	maggard	rust/pbs/extended_checks.pbs	REVISION=2d0def1663029a685d517b34128f9b92e81082f1,ARCHIVES=376111
+377052	domain_rotation	maggard	rust/pbs/domain_rotation.pbs	REVISION=2d0def1663029a685d517b34128f9b92e81082f1
+377053	rsmpi	capybara	rust/pbs/rsmpi_build.pbs	REVISION=2d0def1663029a685d517b34128f9b92e81082f1,BACKEND=ompi
+377054	planar_values	maggard	rust/pbs/upstream_cases.pbs	REVISION=2d0def1663029a685d517b34128f9b92e81082f1,CASE=planar_values,SERIAL=376070,LEGACY=376072,MPI=376071,VALUES=376230
+377056	batch_cpu	zeke	rust/pbs/batch_cpu.pbs	REVISION=2d0def1663029a685d517b34128f9b92e81082f1
