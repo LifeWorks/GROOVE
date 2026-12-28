@@ -1,0 +1,37 @@
+Verifying 37bbb0926491743c721e859d244da46d13aa8f43 and /data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/9d047caa4739
+gpu015
+Candidate 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23
+PASS six lockfiles after the local package rename
+PASS simulation and MPI paths after isolating help, diagnostic names, comments and entry points
+test_historical_disclosure_is_still_required (__main__.FixDisclosure) ... ok
+test_release_and_commit_checks_apply_to_both_formats (__main__.FixDisclosure) ... ok
+test_structured_disclosure_requires_the_recorded_branch (__main__.FixDisclosure) ... ok
+test_legacy_closure_preserves_review_without_a_fix (__main__.LegacyMaintenance) ... ok
+test_live_note_requires_one_distinct_marker_and_original_links (__main__.LegacyMaintenance) ... ok
+test_shared_samples_are_excluded (__main__.LegacyMaintenance) ... ok
+test_wrong_reason_class_or_evidence (__main__.LegacyMaintenance) ... ok
+test_evaluation_needs_both_implementations_and_allocations (__main__.PortableEvaluation) ... ok
+test_closed_requires_readback (__main__.ResolutionStages) ... ok
+test_missing_and_duplicate_explanations (__main__.ResolutionStages) ... ok
+test_note_does_not_imply_resolution (__main__.ResolutionStages) ... ok
+test_posted_is_open (__main__.ResolutionStages) ... ok
+test_updates_require_later_evidence_and_leave_the_archive_intact (__main__.SubsequentReviews) ... ok
+test_feature_closure_needs_its_own_commit_sources_and_passed_job (__main__.UpstreamEvidence) ... ok
+test_later_passing_job_remains_separate_from_published_evidence (__main__.UpstreamEvidence) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.003s
+
+OK
+PASS historical checkpoint to groove, coordinates and joined copy counts
+PASS 12 CLI names, 1079 tests, installed restart, 42 reference files, two guides and three portable installations
+PASS groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi4.tar.gz 23642119 bytes, 2826 entries including 5 links
+PASS groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5.tar.gz 23641904 bytes, 2826 entries including 5 links
+PASS groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz 7724279 bytes, 607 entries including 1 links
+PASS groove-parallel-9d047caa4739.tar.gz 6023923 bytes, 2439 entries including 0 links
+groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-parallel-9d047caa4739.tar.gz: OK
+PASS revised GROOVE distributions
+exit=0
