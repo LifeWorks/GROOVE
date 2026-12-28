@@ -1,0 +1,8 @@
+job	test	state	queue	exit	limit	elapsed	cores	started	ended
+376862	candidate	F	capybara	0	00:20:00	00:04:25	8	Sun Dec 27 19:56:52 2026	Sun Dec 27 20:01:21 2026
+376863	installation	F	capybara	0	00:45:00	00:02:02	8	Sun Dec 27 19:56:57 2026	Sun Dec 27 19:59:04 2026
+376864	extended	F	capybara	0	01:30:00	00:01:04	12	Sun Dec 27 19:57:02 2026	Sun Dec 27 19:58:11 2026
+376865	domain_rotation	F	capybara	0	01:00:00	00:00:53	4	Sun Dec 27 19:57:10 2026	Sun Dec 27 19:58:06 2026
+376866	rsmpi	F	capybara	0	00:35:00	00:01:11	8	Sun Dec 27 19:57:15 2026	Sun Dec 27 19:58:31 2026
+376867	planar_values	F	zeke	0	00:20:00	00:00:28	8	Sun Dec 27 19:57:20 2026	Sun Dec 27 19:57:53 2026
+376868	batch_cpu	F	capybara	0	00:15:00	00:00:36	4	Sun Dec 27 19:57:25 2026	Sun Dec 27 19:58:05 2026

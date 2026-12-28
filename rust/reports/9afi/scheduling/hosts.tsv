@@ -1,0 +1,7 @@
+job	test	queue	host	idle_cpus	selection
+376862	candidate	capybara	n049	128	select=1:ncpus=8:mpiprocs=2:mem=16gb
+376863	installation	capybara	n050	128	select=1:ncpus=8:mem=12gb
+376864	extended	capybara	n051	128	select=1:ncpus=12:mem=24gb
+376865	domain_rotation	capybara	n049	120	select=1:ncpus=4:mpiprocs=4:mem=8gb
+376866	rsmpi	capybara	n050	120	select=1:ncpus=8:mpiprocs=4:mem=16gb
+376868	batch_cpu	capybara	n049	116	select=1:ncpus=4:mem=10gb
