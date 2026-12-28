@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 0.4.0 · 命令与 MPI 默认值调整
+
+首轮验收后，维护者批准改用 rsmpi 和 Open MPI 5 作为 MPI 默认配置，并将程序名改为 `groove`。保留命令别名和原生后端。先查 [CLI 验证驱动](pbs/groove_commands.pbs) 与 PBS 回执，再更新发行包和使用说明。以下历史结论仅涉及首轮候选。
+
 ## 0.4.0 · 已完成候选验收，等待维护者决定
 
 [377325](reports/9agy/README.md) 从已推送的 [06ccdacaa52f](https://github.com/LifeWorks/GROOVE/commit/06ccdacaa52f1a488a30b2c34c72473dc9ff2496) 复核了[候选源码 8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b)、性能统计、正确性证据和四个本地包。计时使用的 [8b817a1d2333](https://github.com/LifeWorks/GROOVE/commit/8b817a1d23339aba301298cb9468bb51ce942ab7) 与候选版的生产代码、依赖版本一致。38 项 PBS 作业均已结束，[4 项非零退出](reports/9agy/README.md#accounting-and-stop-point)保留原记录及处理结果。安装测试 1,078 项通过，63 项沿用原有默认跳过设置。

@@ -564,7 +564,7 @@ impl Exchange for World {
 }
 
 fn abort(message: &str) -> ! {
-    eprintln!("nerdss-rs-mpi: {message}");
+    eprintln!("groove-mpi-native: {message}");
     // SAFETY: Called only after successful initialization and before
     // finalization. No outstanding asynchronous requests exist.
     unsafe {

@@ -7,9 +7,9 @@ use crate::{
 use std::{fs, path::PathBuf};
 
 const HELP: &str =
-    "nerdss-rs -f FILE [--nerdss-1.4] [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR | -m DIR | -M DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp | --export-cpp-json] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
-nerdss-rs -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
-nerdss-rs --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
+    "{program} -f FILE [--nerdss-1.4] [--legacy-copies NAME=N | --template NAME=FILE | --template-dir DIR | -m DIR | -M DIR] [--inspect | --check | --describe | [[-s SEED] [-c COORDS] [--links FILE] | -r SNAPSHOT [-a FILE]... | --import-cpp FILE (-s SEED | --cpp-rng FILE) [--cpp-stage N] [--cpp-free-counts FILE] [-a FILE]...] [--contacts NM | [--until ITER] [--out DIR] [--export-cpp | --export-cpp-json] [--print-system-info] [--debug-force-assoc] [--debug-force-dissoc]]]
+{program} -r CPP_FILE [--cpp-rng FILE | -s SEED] [-a FILE]... [--until ITER] [--out DIR]
+{program} --cpp-model CPP_FILE -r SNAPSHOT [-a FILE]... [--until ITER] [--out DIR]
   --nerdss-1.4    Select optimized 1.4 conventions for new and continued runs
   --inspect       Parse input blocks only, without loading molecule files
   --check         Validate native support without running
@@ -167,16 +167,27 @@ pub fn run_with_workers(
         match flag.as_str() {
             "-h" | "--help" => {
                 if writer {
+                    let exe = std::env::args_os().next().map(PathBuf::from);
+                    let name = exe.as_deref().and_then(|p| p.file_stem()?.to_str());
+                    let program = match name {
+                        Some("groove-mpi-native" | "nerdss-rs-mpi") => "groove-mpi-native",
+                        Some("groove-hybrid-native" | "nerdss-rs-hybrid") => "groove-hybrid-native",
+                        _ if world.is_some() && workers.is_some() => "groove-hybrid",
+                        _ if world.is_some() => "groove-mpi",
+                        _ if workers.is_some() => "groove-rayon",
+                        _ => "groove",
+                    };
+                    let help = HELP.replace("{program}", program);
                     if world.is_some() {
                         println!(
                             "{}",
-                            HELP.replacen("nerdss-rs ", "nerdss-rs-mpi ", 1).replace(
+                            help.replace(
                                 "Experimental serial engine. Use PBS for large runs.",
                                 "  --distributed XxYxZ  Experimental point and rigid domains with independent random streams\n  --import-native FILE  With --distributed, use a serial point or rigid snapshot and a new seed\n  Origins accept repeated -a FILE. Point text uses PC1 or --cpp-stage N (unmarked default 0)\n  --rebalance N  Repartition distributed components every N steps\n  --rebalance-hierarchical N  Split y by x slab and z by column every N steps\n  --profile-exchange  Time per-step distributed packing, posting, waiting and unpacking\n  --profile-startup observe|sync  Measure initial output, optionally synchronize before and after it\n  --rank-output  Add partitioned count, histogram and CIF files\n  --local-contacts  Distribute site searches with no worker population replicas\n  --resident-motion  Migrate independent populations directly between owners\n  --local-motion  Keep only assigned motion on workers for free, fixed and implicit surface models\nExperimental MPI engine. Use PBS for all MPI runs."
                             )
                         );
                     } else {
-                        println!("{HELP}");
+                        println!("{help}");
                     }
                 }
                 return Ok(());

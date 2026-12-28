@@ -47,12 +47,12 @@ cargo doc --locked --offline --no-deps
 cargo install --path rust --root "$run/install" --bins --offline --locked
 sha256sum --check "$run/lock.sha256"
 bin="$run/install/bin"
-sha256sum "$bin"/nerdss-{rs,data}
+sha256sum "$bin"/{groove,nerdss-rs,nerdss-data}
 model=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
-"$bin/nerdss-rs" -f "$model" --check
-"$bin/nerdss-rs" -f "$model" -s 123 --until 39 --out "$run/continuous"
+"$bin/groove" -f "$model" --check
+"$bin/groove" -f "$model" -s 123 --until 39 --out "$run/continuous"
 "$bin/nerdss-rs" -f "$model" -s 123 --until 17 --out "$run/first"
-"$bin/nerdss-rs" -f "$model" -r "$run/first/restart.rsdat" --until 39 --out "$run/second"
+"$bin/groove" -f "$model" -r "$run/first/restart.rsdat" --until 39 --out "$run/second"
 cmp "$run/continuous/restart.rsdat" "$run/second/restart.rsdat"
 "$bin/nerdss-data" counts "$run/second/copy_numbers_time.dat"
 "$bin/nerdss-data" join counts "$run"/{first,second}/copy_numbers_time.dat >"$run/counts.csv"

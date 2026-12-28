@@ -1,0 +1,75 @@
+#!/bin/bash
+#PBS -N groove-cli
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=10gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# One installation, one existing input. Check the new and historical commands.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,src}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+[[ $rev =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev"
+hostname
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi,hybrid,rsmpi,rayon,cuda} \
+    rust/tests/common/{sparse,space}_contract.rs rust/pbs/{groove_commands.pbs,rsmpi_env.sh} rust/tests/fixtures/rigid/{A.mol,B.mol,box.inp} |
+    tar -xf - -C "$run/src"
+cd "$run/src"
+export CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$run/cargo" CARGO_BUILD_JOBS=4 TMPDIR="$run/tmp"
+export PATH="$HOME/.cargo/bin:/usr/bin:/bin" LC_ALL=C
+unset BACKEND GROOVE_OPENMPI GROOVE_MPI_PREFIX MPICC OPAL_PREFIX
+test -z "$(command -v mpicc || :)"
+bash rust/mpi/check_selection.sh
+source rust/pbs/rsmpi_env.sh
+test "$GROOVE_OMPI_VERSION" = 5.0.8
+test "$GROOVE_OMPI_SHM" = sm
+echo "PASS default $MPICC Open MPI $GROOVE_OMPI_VERSION"
+mpiexec --version
+rustc -V
+sha256sum Cargo.lock rust/{mpi,hybrid,rayon,rsmpi,cuda}/Cargo.lock >"$run/locks.sha256"
+for manifest in Cargo.toml rust/{mpi,hybrid,rsmpi,rayon,cuda}/Cargo.toml; do
+    cargo fmt --manifest-path "$manifest" --check
+    args=(--manifest-path "$manifest" --locked --offline --bins)
+    case "$manifest" in
+        rust/rsmpi/*) args+=(--features hybrid) ;;
+        rust/rayon/*) args+=(--features rayon) ;;
+        rust/cuda/*) cargo check "${args[@]}"; continue ;;
+    esac
+    cargo clippy "${args[@]}" --no-deps -- -D warnings
+    cargo build "${args[@]}"
+done
+sha256sum --check "$run/locks.sha256"
+bin="$CARGO_TARGET_DIR/debug"
+export RAYON_NUM_THREADS=2
+launch=(mpiexec --host "$(hostname):4" -n 2 --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM")
+args=(-f rust/tests/fixtures/rigid/box.inp -s 17 --until 10)
+cargo run --quiet --locked --offline -- "${args[@]}" --out "$run/reference"
+printf 'command\tcanonical\tcheckpoint\n' >"$run/commands.tsv"
+check_pair() {
+    local canonical=$1 old=$2 exe
+    local -a cmd=()
+    for exe in "$canonical" "$old"; do
+        case $canonical in
+            groove|groove-rayon) cmd=() ;;
+            *) groove_mpi_link "$bin/$exe"; cmd=("${launch[@]}") ;;
+        esac
+        timeout -k 10s 60s "${cmd[@]}" "$bin/$exe" --help >"$run/$exe.help"
+        test "$(grep -c "^$canonical " "$run/$exe.help")" -eq 3
+        timeout -k 10s 60s "${cmd[@]}" "$bin/$exe" "${args[@]}" --out "$run/$exe"
+        diff -qr "$run/reference" "$run/$exe"
+        printf '%s\t%s\t%s\n' "$exe" "$canonical" "$(sha256sum "$run/$exe/restart.rsdat"|cut -d' ' -f1)" >>"$run/commands.tsv"
+    done
+    cmp "$run/$canonical.help" "$run/$old.help"
+}
+check_pair groove nerdss-rs
+check_pair groove-rayon nerdss-rs-rayon
+check_pair groove-mpi nerdss-rs-rsmpi
+check_pair groove-hybrid nerdss-rs-rsmpi-hybrid
+check_pair groove-mpi-native nerdss-rs-mpi
+check_pair groove-hybrid-native nerdss-rs-hybrid
+echo "PASS 12 commands and default cargo run matched all files"

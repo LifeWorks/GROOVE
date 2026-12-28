@@ -25,13 +25,13 @@ git archive "$rev" Cargo.toml Cargo.lock rust/Cargo.toml rust/src \
 cp rust/pbs/serial_offline.pbs "$run/"
 cd "$run/source"
 sha256sum Cargo.lock >"$run/lock.sha256"
-cargo build -p nerdss-rs --locked --offline --no-default-features --bins -j1
+cargo build --locked --offline --no-default-features --bins -j1
 sha256sum --check "$run/lock.sha256"
 bin="$CARGO_TARGET_DIR/debug"
 pair=rust/tests/fixtures/pair
-"$bin/nerdss-rs" -f "$pair/short.inp" -c "$pair/contact.txt" -s 123 --out "$run/full"
-"$bin/nerdss-rs" -f "$pair/short.inp" -c "$pair/contact.txt" -s 123 --until 3 --out "$run/first"
-"$bin/nerdss-rs" -f "$pair/short.inp" -r "$run/first/restart.rsdat" --out "$run/last"
+"$bin/groove" -f "$pair/short.inp" -c "$pair/contact.txt" -s 123 --out "$run/full"
+"$bin/groove" -f "$pair/short.inp" -c "$pair/contact.txt" -s 123 --until 3 --out "$run/first"
+"$bin/groove" -f "$pair/short.inp" -r "$run/first/restart.rsdat" --out "$run/last"
 cmp "$run/full/restart.rsdat" "$run/last/restart.rsdat"
 "$bin/nerdss-data" join counts "$run"/{first,last}/copy_numbers_time.dat | cmp - "$run/full/copy_numbers_time.dat"
 echo 'Offline serial build and native continuation passed'

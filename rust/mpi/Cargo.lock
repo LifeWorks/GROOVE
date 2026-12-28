@@ -3,12 +3,12 @@
 version = 4
 
 [[package]]
-name = "nerdss-rs"
+name = "groove"
 version = "0.4.0"
 
 [[package]]
-name = "nerdss-rs-mpi"
+name = "groove-mpi-native"
 version = "0.4.0"
 dependencies = [
- "nerdss-rs",
+ "groove",
 ]

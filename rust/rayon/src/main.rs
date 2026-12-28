@@ -6,7 +6,7 @@ fn main() -> ExitCode {
     match run {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("nerdss-rs-rayon: {e}");
+            eprintln!("groove-rayon: {e}");
             ExitCode::FAILURE
         }
     }

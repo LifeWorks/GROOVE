@@ -1,4 +1,4 @@
-//! Only the initializing thread holds the MPI transport.
+// Only the initializing thread holds the MPI transport.
 #[path = "../../mpi/src/transport.rs"]
 mod transport;
 use std::{env, process::ExitCode};
@@ -9,7 +9,7 @@ fn main() -> ExitCode {
         nerdss_rs::cli::run_with_workers(env::args().skip(1), Some(world), Some(pool))
     });
     if let Err(error) = run {
-        eprintln!("nerdss-rs-hybrid: {error}");
+        eprintln!("groove-hybrid-native: {error}");
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS

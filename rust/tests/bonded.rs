@@ -156,7 +156,7 @@ fn decode_all_serial_bonded_snapshots() {
         .args([
             "-B",
             "tests/check_bonded.py",
-            env!("CARGO_BIN_EXE_nerdss-rs")
+            env!("CARGO_BIN_EXE_groove")
         ])
         .status()
         .unwrap()

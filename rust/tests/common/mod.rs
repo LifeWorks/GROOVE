@@ -80,7 +80,7 @@ impl Temp {
         fs::write(path, text.replace(old, new)).unwrap()
     }
     pub fn cmd(&self) -> Command {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_nerdss-rs"));
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_groove"));
         cmd.current_dir(&self.0);
         cmd
     }

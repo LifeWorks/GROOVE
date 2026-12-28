@@ -1,5 +1,5 @@
-//! Opt-in rsmpi transport. The solver, packet encoders and ownership rules
-//! live in nerdss-rs. Only the thread entering run calls MPI.
+//! GROOVE rsmpi transport. The solver, packet encoders and ownership rules
+//! live in the GROOVE core. Only the thread entering run calls MPI.
 mod layout;
 mod timings;
 

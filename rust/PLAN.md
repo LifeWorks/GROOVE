@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.4.0 · Maintainer change after the first candidate
+
+The maintainer selected rsmpi and Open MPI 5 as MPI defaults and requested the `groove` command name. Reopen only CLI, selection, packaging and their verification on `feature/parallel-performance`. Keep direct Open MPI, explicit 4, portable MPICH, previous commands and the independent serial workspace. Preserve the [first candidate](reports/9agy/README.md), timing data and recommendation as historical evidence. No new benchmark, physics change, merge, tag or publication.
+
 ## 0.4.0 · Candidate review complete
 
 [377325](reports/9agy/README.md) reproduced the combined evidence for [8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b). Read the [performance outcome](PERFORMANCE_OPTIMIZATION_REPORT.md), [verified files](reports/9agx/README.md) and [B decision](MPI_BACKEND_DECISION.md). One comparison campaign and one integrated regression are complete. No work remains in this bounded plan. Stop at `feature/parallel-performance`. The maintainer decides on release and merge. Keep both MPI adapters, the current defaults and the [conditional roadmap](MPI_BACKEND_MIGRATION_PLAN.md). The earlier entries below record past checkpoints.

@@ -7,6 +7,25 @@ use std::{
 };
 
 #[test]
+fn groove_and_previous_command_share_the_same_help() {
+    let help = |exe| {
+        let run = std::process::Command::new(exe)
+            .arg("--help")
+            .output()
+            .unwrap();
+        assert!(run.status.success());
+        String::from_utf8(run.stdout).unwrap()
+    };
+    let current = help(env!("CARGO_BIN_EXE_groove"));
+    assert_eq!(current, help(env!("CARGO_BIN_EXE_nerdss-rs")));
+    assert!(current
+        .lines()
+        .take(3)
+        .all(|line| line.starts_with("groove ")));
+    assert!(!current.contains("nerdss-rs"));
+}
+
+#[test]
 fn parent_pip2_uses_the_documented_template_and_retains_the_rate_diagnostic() {
     let parent = Path::new("../sample_inputs/clathrin_pioneer");
     let definition = |path: &str| {

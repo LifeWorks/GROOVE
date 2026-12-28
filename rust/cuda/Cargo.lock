@@ -49,6 +49,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
+name = "groove"
+version = "0.4.0"
+
+[[package]]
+name = "groove-cuda-probe"
+version = "0.1.0"
+dependencies = [
+ "cudarc",
+ "groove",
+ "groove-rayon",
+]
+
+[[package]]
+name = "groove-rayon"
+version = "0.4.0"
+dependencies = [
+ "groove",
+ "rayon",
+]
+
+[[package]]
 name = "libloading"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -56,27 +77,6 @@ checksum = "a1832accd5a4ca2795ace4d05d15c4039be15b62d3b950eff99746a990e3cc10"
 dependencies = [
  "cfg-if",
  "windows-link",
-]
-
-[[package]]
-name = "nerdss-rs"
-version = "0.4.0"
-
-[[package]]
-name = "nerdss-rs-cuda-probe"
-version = "0.1.0"
-dependencies = [
- "cudarc",
- "nerdss-rs",
- "nerdss-rs-rayon",
-]
-
-[[package]]
-name = "nerdss-rs-rayon"
-version = "0.4.0"
-dependencies = [
- "nerdss-rs",
- "rayon",
 ]
 
 [[package]]

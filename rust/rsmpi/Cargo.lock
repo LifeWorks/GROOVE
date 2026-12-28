@@ -140,6 +140,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"
 
 [[package]]
+name = "groove"
+version = "0.4.0"
+
+[[package]]
+name = "groove-mpi"
+version = "0.4.0"
+dependencies = [
+ "mpi",
+ "groove",
+ "groove-rayon",
+]
+
+[[package]]
+name = "groove-rayon"
+version = "0.4.0"
+dependencies = [
+ "groove",
+ "rayon",
+]
+
+[[package]]
 name = "itertools"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -199,27 +220,6 @@ dependencies = [
  "bindgen",
  "build-probe-mpi",
  "cc",
-]
-
-[[package]]
-name = "nerdss-rs"
-version = "0.4.0"
-
-[[package]]
-name = "nerdss-rs-rayon"
-version = "0.4.0"
-dependencies = [
- "nerdss-rs",
- "rayon",
-]
-
-[[package]]
-name = "nerdss-rs-rsmpi"
-version = "0.4.0"
-dependencies = [
- "mpi",
- "nerdss-rs",
- "nerdss-rs-rayon",
 ]
 
 [[package]]

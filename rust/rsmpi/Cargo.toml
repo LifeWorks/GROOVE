@@ -1,31 +1,48 @@
 [package]
-name = "nerdss-rs-rsmpi"
+name = "groove-mpi"
+default-run = "groove-mpi"
 version = "0.4.0"
 edition = "2021"
 publish = false
 license = "GPL-3.0-only"
-description = "Optional portable MPI transport for NERDSS"
+description = "GROOVE MPI and hybrid runners using rsmpi"
+
+[lib]
+name = "nerdss_rs_rsmpi"
 
 [workspace]
 
 [features]
 default = []
-hybrid = ["dep:nerdss-rs-rayon"]
+hybrid = ["dep:groove-rayon"]
 
 [dependencies]
-nerdss-rs = { path = ".." }
-nerdss-rs-rayon = { path = "../rayon", features = ["rayon"], optional = true }
+groove = { path = ".." }
+groove-rayon = { path = "../rayon", features = ["rayon"], optional = true }
 mpi = { version = "0.8.2", default-features = false }
 
 [[bin]]
-name = "nerdss-rs-rsmpi"
+name = "groove-mpi"
 path = "src/main.rs"
 
 [[bin]]
-name = "nerdss-rs-rsmpi-hybrid"
+name = "groove-hybrid"
 path = "src/hybrid.rs"
 required-features = ["hybrid"]
 
 [[example]]
 name = "rsmpi_rotation"
+required-features = ["hybrid"]
+
+[[bin]]
+name = "nerdss-rs-rsmpi"
+path = "src/compat_main.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "nerdss-rs-rsmpi-hybrid"
+path = "src/compat_hybrid.rs"
+test = false
+bench = false
 required-features = ["hybrid"]

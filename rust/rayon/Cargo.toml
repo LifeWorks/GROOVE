@@ -1,23 +1,27 @@
 [package]
-name = "nerdss-rs-rayon"
+name = "groove-rayon"
+default-run = "groove-rayon"
 version = "0.4.0"
 edition = "2021"
 publish = false
 license = "GPL-3.0-only"
 description = "Optional worker pool for the native NERDSS solver"
 
+[lib]
+name = "nerdss_rs_rayon"
+
 [workspace]
 
 [features]
 default = []
-rayon = ["dep:rayon", "dep:nerdss-rs"]
+rayon = ["dep:rayon", "dep:groove"]
 
 [dependencies]
-nerdss-rs = { path = "..", optional = true }
+groove = { path = "..", optional = true }
 rayon = { version = "1.12", optional = true }
 
 [[bin]]
-name = "nerdss-rs-rayon"
+name = "groove-rayon"
 path = "src/main.rs"
 required-features = ["rayon"]
 
@@ -26,4 +30,11 @@ unsafe_code = "forbid"
 
 [[example]]
 name = "scaling"
+required-features = ["rayon"]
+
+[[bin]]
+name = "nerdss-rs-rayon"
+path = "src/compat_main.rs"
+test = false
+bench = false
 required-features = ["rayon"]

@@ -1,20 +1,27 @@
 [package]
-name = "nerdss-rs-hybrid"
+name = "groove-hybrid-native"
+default-run = "groove-hybrid-native"
 version = "0.4.0"
 edition = "2021"
 publish = false
 license = "GPL-3.0-only"
 build = "../mpi/build.rs"
-description = "Open MPI with one private Rayon pool per rank"
+description = "GROOVE direct Open MPI runner with one Rayon pool per rank"
 
 [workspace]
 
 [dependencies]
-nerdss-rs = { path = ".." }
-nerdss-rs-rayon = { path = "../rayon", features = ["rayon"] }
+groove = { path = ".." }
+groove-rayon = { path = "../rayon", features = ["rayon"] }
 
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
 
 [lints.clippy]
 undocumented_unsafe_blocks = "deny"
+
+[[bin]]
+name = "nerdss-rs-hybrid"
+path = "src/compat_main.rs"
+test = false
+bench = false

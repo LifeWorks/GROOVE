@@ -1,4 +1,4 @@
-//! Bounded G2 evaluation. Run from the exported PBS job directory.
+// Bounded G2 evaluation. Run from the exported PBS job directory.
 mod device;
 use device::{Device, Stats};
 use nerdss_rs::{

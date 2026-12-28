@@ -1,5 +1,5 @@
 # Source in a Bash job or subshell. Leave an already loaded installation in
-# control in auto mode. An explicit major selects Kodiak's corresponding tree.
+# control in auto mode. Otherwise prefer Kodiak's Open MPI 5 installation.
 groove_openmpi() {
     local request=${GROOVE_OPENMPI:-auto} root=${GROOVE_MPI_PREFIX:-}
     local wrapper banner version major launcher text field directory
@@ -13,7 +13,7 @@ groove_openmpi() {
             4) directory=/cm/shared/apps/openmpi4/gcc/4.1.8 ;;
             auto)
                 if [[ -z ${MPICC:-} ]] && ! command -v mpicc >/dev/null; then
-                    directory=/cm/shared/apps/openmpi4/gcc/4.1.8
+                    directory=/usr/local/openmpi/5.0.8
                 fi ;;
         esac
         if [[ -n ${directory:-} && -x $directory/bin/mpicc ]]; then root=$directory; fi

@@ -4,7 +4,7 @@ fn main() -> ExitCode {
     match nerdss_rs::cli::run(env::args().skip(1), None) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("nerdss-rs: {e}");
+            eprintln!("groove: {e}");
             ExitCode::FAILURE
         }
     }

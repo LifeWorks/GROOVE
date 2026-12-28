@@ -1,10 +1,11 @@
 # Source this file inside a PBS allocation. Keep the implementation,
 # compiler wrapper, launch command and shared libraries together.
 export PATH="$HOME/.cargo/bin:$PATH"
-case "${BACKEND:?}" in
+export BACKEND=${BACKEND:-ompi}
+case "$BACKEND" in
     ompi|ompi4|ompi5)
         case "$BACKEND" in
-            ompi) export GROOVE_OPENMPI=${GROOVE_OPENMPI:-4} ;;
+            ompi) export GROOVE_OPENMPI=${GROOVE_OPENMPI:-auto} ;;
             *) export GROOVE_OPENMPI=${BACKEND#ompi} ;;
         esac
         source "$(dirname "${BASH_SOURCE[0]}")/../mpi/openmpi.sh" || return $?
