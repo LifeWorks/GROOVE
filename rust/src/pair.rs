@@ -188,6 +188,22 @@ pub struct Encounter {
     gap_erfc: Option<f64>,
 }
 
+#[derive(Clone, Copy)]
+pub(crate) enum BulkHistory<'a> {
+    First,
+    Continuing(&'a Encounter),
+    Catalyst(&'a Encounter),
+}
+
+impl<'a> BulkHistory<'a> {
+    fn prior(self) -> Option<&'a Encounter> {
+        match self {
+            Self::First => None,
+            Self::Continuing(old) | Self::Catalyst(old) => Some(old),
+        }
+    }
+}
+
 impl PartialEq for Encounter {
     fn eq(&self, other: &Self) -> bool {
         self.kernel == other.kernel
@@ -462,53 +478,69 @@ impl PairKernel3D {
         self.evaluate(distance, weight, false)
     }
 
-    /// Evaluate a live contact after applying the previous substrate's
-    /// survival correction. A value above one means certain selection.
-    fn reweighted_selection(self, distance: f64, old: Encounter) -> Result<Encounter> {
-        self.reweighted_with(distance, old, None)
+    // A transferred history or changed kernel needs the original
+    // reconstruction step before it can be used in a strict encounter.
+    pub(crate) fn can_reuse(self, event: &Encounter) -> bool {
+        event.kernel == Some(self) && event.gap_erfc.is_some() && event.probability < 1.
     }
 
     fn reweighted_with(
         self,
         distance: f64,
-        old: Encounter,
+        history: BulkHistory<'_>,
         scaled_values: Option<(ScaledPair, ScaledPair)>,
     ) -> Result<Encounter> {
+        let Some(old) = history.prior() else {
+            return self.evaluate_with(distance, 1., false, scaled_values.map(|v| v.0));
+        };
         let mut association = None;
-        let weight = self.weight_with(old, distance, |image, outer, y| {
+        let weight = self.weight_with(*old, distance, |image, outer, y| {
             let (next, density) =
                 scaled_values.unwrap_or_else(|| scaled_encounter(y, outer, y + self.b, image));
             association = Some(next);
             density
         })?;
-        self.evaluate_with(distance, weight, true, association)
+        self.evaluate_with(
+            distance,
+            weight,
+            matches!(history, BulkHistory::Catalyst(_)),
+            association,
+        )
     }
 
-    /// Reweight continuing bulk state changes before any encounter is selected.
+    /// Evaluate initial and continuing bulk contacts before selection.
     /// The caller's visit order is also the order of the committed results.
     pub(crate) fn reweight_contacts<T>(
-        contacts: Vec<(Self, f64, &Encounter, T)>,
+        contacts: Vec<(Self, f64, BulkHistory<'_>, T)>,
         mut save: impl FnMut(T, Encounter),
     ) -> Result<()> {
         if contacts.len() < 16 {
-            for (kernel, distance, old, slot) in contacts {
-                save(slot, kernel.reweighted_selection(distance, *old)?);
+            for (kernel, distance, history, slot) in contacts {
+                save(slot, kernel.reweighted_with(distance, history, None)?);
             }
             return Ok(());
         }
-        let mut values = Vec::with_capacity(contacts.len());
-        for &(kernel, distance, old, _) in &contacts {
+        let mut values = Vec::with_capacity(2 * contacts.len());
+        for &(kernel, distance, history, _) in &contacts {
             let y = kernel.gap(distance)?;
-            let x = kernel.gap(old.distance)?;
-            let outer = old.distance / kernel.length + kernel.radius / kernel.length;
-            values.push([y, y + kernel.b, x + y + kernel.b, outer].map(|v| (v, 0.)));
+            values.push([(y, 0.), (y + kernel.b, 0.)]);
+            if let Some(old) = history.prior() {
+                let x = kernel.gap(old.distance)?;
+                let outer = old.distance / kernel.length + kernel.radius / kernel.length;
+                values.push([(x + y + kernel.b, 0.), (outer, 0.)]);
+            }
         }
         scaled_batch(values.as_flattened_mut());
-        for ((kernel, distance, old, slot), [a, b, c, d]) in contacts.into_iter().zip(values) {
-            save(
-                slot,
-                kernel.reweighted_with(distance, *old, Some(((a, b), (c, d))))?,
-            );
+        let mut values = values.into_iter();
+        for (kernel, distance, history, slot) in contacts {
+            let [a, b] = values.next().expect("association terms");
+            let event = if history.prior().is_some() {
+                let [c, d] = values.next().expect("density terms");
+                kernel.reweighted_with(distance, history, Some(((a, b), (c, d))))?
+            } else {
+                kernel.evaluate_with(distance, 1., false, Some((a, b)))?
+            };
+            save(slot, event);
         }
         Ok(())
     }
@@ -604,7 +636,7 @@ impl Kernel {
     // kernel. A saturated selection may also exceed the strict bound.
     pub(crate) fn previous(&self, event: Encounter) -> Result<Encounter> {
         if let Self::Bulk(k) = self {
-            if event.kernel == Some(*k) && event.gap_erfc.is_some() && event.probability < 1. {
+            if k.can_reuse(&event) {
                 return Ok(event);
             }
         }
@@ -679,7 +711,9 @@ mod point_selection_tests {
                         .density_ratio(old.distance, r, old.survival())
                         .unwrap();
                 let expected = later.evaluate(r, weight, true).unwrap();
-                let found = later.reweighted_selection(r, old).unwrap();
+                let found = later
+                    .reweighted_with(r, BulkHistory::Catalyst(&old), None)
+                    .unwrap();
                 assert_eq!(found.weight.to_bits(), expected.weight.to_bits());
                 assert_eq!(found.probability.to_bits(), expected.probability.to_bits());
                 assert_eq!(
@@ -714,7 +748,7 @@ mod point_selection_tests {
                         .density_ratio(old.distance, r, old.survival())
                         .unwrap();
                 expected.push(kernel.evaluate(r, weight, true).unwrap());
-                contacts.push((kernel, r, old, i));
+                contacts.push((kernel, r, BulkHistory::Catalyst(old), i));
             }
             let mut seen = 0;
             PairKernel3D::reweight_contacts(contacts, |index, found| {
@@ -730,6 +764,39 @@ mod point_selection_tests {
             })
             .unwrap();
             assert_eq!(seen, n);
+        }
+    }
+
+    #[test]
+    fn mixed_bulk_contacts_keep_the_scalar_history_and_selection_rules() {
+        let k = PairKernel3D::new(50., 0.1, 1., 10.).unwrap();
+        let old = k.weighted(9., 1.2).unwrap();
+        let imported =
+            Encounter::transferred(&Kernel::Bulk(k), old.distance, old.probability, old.weight)
+                .unwrap();
+        assert!(k.can_reuse(&old));
+        assert!(!k.can_reuse(&imported));
+        let mut input = Vec::new();
+        let mut expected = Vec::new();
+        for i in 0..19 {
+            let r = 1. + i as f64 * 0.5;
+            let history = match i % 3 {
+                0 => BulkHistory::First,
+                1 => BulkHistory::Continuing(&old),
+                _ => BulkHistory::Catalyst(&imported),
+            };
+            expected.push(k.encounter(r, history.prior().copied()).unwrap().unwrap());
+            input.push((k, r, history, i));
+        }
+        let mut results = Vec::new();
+        PairKernel3D::reweight_contacts(input, |index, event| {
+            assert_eq!(results.len(), index);
+            results.push(event);
+        })
+        .unwrap();
+        assert_eq!(results, expected);
+        for (r, e) in results.iter().zip(expected) {
+            assert_eq!(r.gap_erfc.map(f64::to_bits), e.gap_erfc.map(f64::to_bits));
         }
     }
 

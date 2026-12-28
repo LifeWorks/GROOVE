@@ -1512,7 +1512,8 @@ impl Simulation<'_> {
                 || (!bulk && frozen[i])
         };
         trial.sites.prior_rates = None;
-        let mut continuing = Vec::new();
+        use crate::pair::{BulkHistory, Kernel};
+        let mut bulk_visits = Vec::new();
         // The serial neighbor pass computes every encounter before any
         // selection. A cancelled join may keep weights even for contacts
         // beyond the first selected site. The two visits share one value.
@@ -1536,8 +1537,7 @@ impl Simulation<'_> {
                 let previous = self.sites.history.get(&key);
                 // The bulk survival probability belongs to the old kernel.
                 // Evaluate its density ratio at the new relative mobility.
-                if let (crate::pair::Kernel::Bulk(kernel), Some(&(old, ref prev))) = (&k, previous)
-                {
+                if let (Kernel::Bulk(kernel), Some(&(old, ref prev))) = (&k, previous) {
                     let changed_mobility = (old / d - 1.).abs() >= 1e-10;
                     if r < kernel.cutoff()
                         && (self.sites.prior_rates.is_some()
@@ -1548,18 +1548,33 @@ impl Simulation<'_> {
                         // Rotating a catalyst can round its lever arm
                         // differently. Do not require the length in the
                         // prior kernel to equal the new length bit-for-bit.
-                        if product.contact_change.is_some() {
-                            continuing.push((*kernel, r, prev, (visit, key, d)));
-                            continue;
-                        }
-                        let event = kernel.weighted(r, kernel.updated_weight(*prev, r)?)?;
-                        *visit = Visit::Evaluated(key, event.probability());
-                        trial.sites.history.insert(key, (d, event));
+                        let history = if product.contact_change.is_some() {
+                            BulkHistory::Catalyst(prev)
+                        } else {
+                            BulkHistory::Continuing(prev)
+                        };
+                        bulk_visits.push((*kernel, r, history, (visit, key, d)));
+                        continue;
+                    }
+                }
+                let previous = previous.filter(|(old, _)| (old / d - 1.).abs() < 1e-10);
+                if let Kernel::Bulk(kernel) = &k {
+                    if (0. ..kernel.cutoff()).contains(&r)
+                        && previous.is_none_or(|(_, event)| kernel.can_reuse(event))
+                    {
+                        let history = previous.map_or(BulkHistory::First, |(_, event)| {
+                            BulkHistory::Continuing(event)
+                        });
+                        bulk_visits.push((
+                            *kernel,
+                            r.max(kernel.radius()),
+                            history,
+                            (visit, key, d),
+                        ));
                         continue;
                     }
                 }
                 let prior = previous
-                    .filter(|(old, _)| (old / d - 1.).abs() < 1e-10)
                     .map(|(_, v)| {
                         // For a planar rate change the old event carries
                         // the measured survival of this very encounter.
@@ -1590,7 +1605,7 @@ impl Simulation<'_> {
                 }
             }
         }
-        PairKernel3D::reweight_contacts(continuing, |(visit, key, d), event| {
+        PairKernel3D::reweight_contacts(bulk_visits, |(visit, key, d), event| {
             *visit = Visit::Evaluated(key, event.probability());
             trial.sites.history.insert(key, (d, event));
         })?;
