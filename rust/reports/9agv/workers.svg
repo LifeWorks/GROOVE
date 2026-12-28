@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="474" viewBox="0 0 1080 474"
+  role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">32 cores · elapsed time</title>
+<desc id="chart-desc">32,768 particles. More workers means fewer ranks at equal total cores. Lower is faster. Squares mark the measured 0.3.1 layouts. All values are three-sample medians. See scaling.tsv for data.</desc>
+<rect width="1080" height="474" rx="12" fill="#f8fafc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#182b43">
+<text x="28.00" y="37.00" font-size="22" font-weight="700" text-anchor="start" fill="#132a45">32 cores · elapsed time</text>
+<text x="28.00" y="65.00" font-size="15" font-weight="400" text-anchor="start" fill="#263d56">32,768 particles. More workers means fewer ranks at equal total cores. Lower is faster. Squares mark the measured 0.3.1 layouts.</text>
+<line x1="514.00" x2="546.00" y1="29.00" y2="29.00" stroke="#52627b" stroke-width="2.6" stroke-dasharray="7 5"/>
+<rect x="526.00" y="25.00" width="8" height="8" fill="#52627b"/>
+<text x="554.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#52627b">0.3.1 native</text>
+<line x1="695.00" x2="727.00" y1="29.00" y2="29.00" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="711.00" cy="29.00" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<text x="735.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#006d66">0.4.0 native</text>
+<line x1="876.00" x2="908.00" y1="29.00" y2="29.00" stroke="#b44b05" stroke-width="2.6" stroke-dasharray="3 4"/>
+<path d="M892.00 23.50l5.5 10h-11Z" fill="#b44b05"/>
+<text x="916.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#b44b05">0.4.0 rsmpi</text>
+<rect x="17" y="86" width="520" height="345" rx="8" fill="white"/>
+<text x="43.00" y="115.00" font-size="17" font-weight="700" text-anchor="start" fill="#263d56">One host</text>
+<line x1="89.00" x2="512.00" y1="358.00" y2="358.00" stroke="#93a7bb" stroke-width="1"/>
+<text x="78.00" y="363.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">0 s</text>
+<line x1="89.00" x2="512.00" y1="313.40" y2="313.40" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="318.40" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">5 s</text>
+<line x1="89.00" x2="512.00" y1="268.80" y2="268.80" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="273.80" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">10 s</text>
+<line x1="89.00" x2="512.00" y1="224.20" y2="224.20" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="229.20" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">15 s</text>
+<line x1="89.00" x2="512.00" y1="179.60" y2="179.60" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="184.60" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">20 s</text>
+<line x1="89.00" x2="512.00" y1="135.00" y2="135.00" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="140.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">25 s</text>
+<text x="89.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">1</text>
+<text x="230.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">2</text>
+<text x="371.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">4</text>
+<text x="512.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">8</text>
+<text x="300.50" y="412.00" font-size="14" font-weight="600" text-anchor="middle" fill="#263d56">Workers per rank</text>
+<line x1="89.00" x2="371.00" y1="271.63" y2="158.37" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<rect x="85.00" y="267.63" width="8" height="8" fill="#52627b"/>
+<rect x="367.00" y="154.37" width="8" height="8" fill="#52627b"/>
+<line x1="89.00" x2="230.00" y1="333.78" y2="328.42" stroke="#006d66" stroke-width="2.5"/>
+<line x1="230.00" x2="371.00" y1="328.42" y2="313.89" stroke="#006d66" stroke-width="2.5"/>
+<line x1="371.00" x2="512.00" y1="313.89" y2="270.90" stroke="#006d66" stroke-width="2.5"/>
+<circle cx="89.00" cy="333.78" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="230.00" cy="328.42" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="371.00" cy="313.89" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="512.00" cy="270.90" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<line x1="89.00" x2="230.00" y1="333.87" y2="328.52" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="230.00" x2="371.00" y1="328.52" y2="313.30" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="371.00" x2="512.00" y1="313.30" y2="270.80" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<path d="M89.00 328.37l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M230.00 323.02l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M371.00 307.80l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M512.00 265.30l5.5 10h-11Z" fill="#b44b05"/>
+<rect x="542" y="86" width="520" height="345" rx="8" fill="white"/>
+<text x="568.00" y="115.00" font-size="17" font-weight="700" text-anchor="start" fill="#263d56">Two hosts</text>
+<line x1="614.00" x2="1037.00" y1="358.00" y2="358.00" stroke="#93a7bb" stroke-width="1"/>
+<text x="603.00" y="363.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">0 s</text>
+<line x1="614.00" x2="1037.00" y1="313.40" y2="313.40" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="318.40" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">5 s</text>
+<line x1="614.00" x2="1037.00" y1="268.80" y2="268.80" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="273.80" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">10 s</text>
+<line x1="614.00" x2="1037.00" y1="224.20" y2="224.20" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="229.20" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">15 s</text>
+<line x1="614.00" x2="1037.00" y1="179.60" y2="179.60" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="184.60" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">20 s</text>
+<line x1="614.00" x2="1037.00" y1="135.00" y2="135.00" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="140.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">25 s</text>
+<text x="614.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">1</text>
+<text x="755.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">2</text>
+<text x="896.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">4</text>
+<text x="1037.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">8</text>
+<text x="825.50" y="412.00" font-size="14" font-weight="600" text-anchor="middle" fill="#263d56">Workers per rank</text>
+<rect x="892.00" y="146.05" width="8" height="8" fill="#52627b"/>
+<line x1="614.00" x2="755.00" y1="324.54" y2="321.16" stroke="#006d66" stroke-width="2.5"/>
+<line x1="755.00" x2="896.00" y1="321.16" y2="306.43" stroke="#006d66" stroke-width="2.5"/>
+<line x1="896.00" x2="1037.00" y1="306.43" y2="261.71" stroke="#006d66" stroke-width="2.5"/>
+<circle cx="614.00" cy="324.54" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="755.00" cy="321.16" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="896.00" cy="306.43" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="1037.00" cy="261.71" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<line x1="614.00" x2="755.00" y1="323.22" y2="320.42" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="755.00" x2="896.00" y1="320.42" y2="306.46" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="896.00" x2="1037.00" y1="306.46" y2="261.80" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<path d="M614.00 317.72l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M755.00 314.92l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M896.00 300.96l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M1037.00 256.30l5.5 10h-11Z" fill="#b44b05"/>
+<text x="28.00" y="458.00" font-size="13" font-weight="400" text-anchor="start" fill="#415a73">GROOVE   /   D   ·   Open MPI 5.0.8 + UCX   ·   One warmup and three timed runs   ·   Median   ·   Points are measured layouts</text>
+</g>
+</svg>

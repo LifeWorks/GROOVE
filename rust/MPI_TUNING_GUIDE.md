@@ -10,7 +10,20 @@ Use the serial program as the first reference for a new model. Fix the seed, ste
 | Medium, dense reversible contacts | Serial, then try a single-node Rayon run only when the work per step grows | For 2,000 particles in [377233](reports/9agv/377233.runs.tsv), serial took 3.64 s, eight workers 4.05 s and eight native ranks on two hosts at least 9.06 s. |
 | Complex reaction networks | Start serial and verify the input profile, including `--nerdss-1.4` when required | The 300-particle catalyst control measures serial performance only. A marginal gain on a simpler pair model cannot predict this cost. |
 | Large independent motion and state changes | Use `--resident-motion` on eight pure MPI ranks if wall time matters and the model supports it. Use serial for low core cost | For [65,536 particles over 6,000 steps](reports/9agv/377231.runs.tsv), native 5 took 38.60 s, versus 47.89 s for 4×2 hybrid, 65.92 s for eight Rayon workers and 69.92 s serial. Motion still advances the serial random sequence. |
-| Large, spatially distributed reversible model | Start with pure MPI and contiguous domains. Test one node before adding hosts | The two-host eight-rank D screen on EPYC 7662 used 6.58 s with native Open MPI 5 + UCX. See [scaling](PARALLEL_SCALING_REPORT.md) for the fixed-problem optimum and resource cost. |
+| Large, spatially distributed reversible model | Start with pure MPI and contiguous domains. Try 8–16 ranks for throughput per CPU or 32 for low latency on a similar EPYC 7662 host | For 32,768 particles over 480 steps, one host with 32 ranks was fastest. Two hosts with 32 total ranks beat 64. See the [measurements](PARALLEL_SCALING_REPORT.md). |
+
+### What 32 cores bought on Kodiak
+
+[377257](reports/9agv/377257.runs.tsv) used the same four EPYC 7662 nodes and Open MPI 5 + UCX for all scaling layouts. The following native timings apply to D with the same 32,768 particles, seed 123 and output cadence. At the 32-rank minimum, rsmpi took 2.705 s and native took 2.715 s. Their ranges overlap.
+
+| Resources | Measured recommendation |
+|---|---|
+| One node | With 8 ranks, 5.696 s at 95.3% wall efficiency versus one rank. With 16 ranks, 3.494 s at 77.7%. With 32 ranks, 2.715 s at 50.0%. Prefer 8 if core-hours dominate and 32 for minimum elapsed time. |
+| Two nodes required | Start with 16 ranks per host. The 32-rank run took 3.751 s versus 4.026 s at 64 ranks. Splitting a single 32-rank job over two hosts cost more than keeping all ranks local. |
+| Four nodes required | Eight ranks per host took 3.946 s. At 32 ranks per host the same work took 5.951 s and exchange consumed 86.7% of step time. Use multiple independent simulations instead when scientifically appropriate. |
+| Hybrid required | Two workers per rank gave the lowest hybrid time on both one and two hosts. Native 16×2 was still 22.1% and 10.1% slower than 32×1 respectively. Use pure MPI for this workload. |
+
+The effective number of particles per rank and local interaction work matter. These timings do not establish a universal particle threshold or an optimum on another CPU. For a new study, compare two plausible layouts on one representative segment including its regular output before committing a long allocation.
 
 ### Selecting a layout
 

@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.4.0 · 数据冻结
+
+377257 已结束，[全部性能作业](reports/9agv/receipts.tsv)退出 0。不要再提交性能或整体验证。复核 `python3 -B rust/reports/9agv/analyze.py` 与 `python3 -B rust/reports/9agw/check.py`。包任务见 [9agx](reports/9agx/queue.tsv)，已提交的先查 PBS，避免重复。以提交记录中的完整 REVISION 为候选标识。候选只放在 Kodiak 本地 `target/post-rewrite/<提交前12位>/`。核对提交与远端，禁止自动合并、打标签、发布或更换默认后端。
+
 ## 0.4.0 · 377257 运行中
 
 377231 已通过，详见[长程对照](PARALLEL_SCALING_REPORT.md)。后续仅待 377257 的 42 种布局，共 168 次启动。执行 `qstat -xf 377257`，也可看 `tail -n 4 target/pbs/377257.bcm11/job.log` 和 `wc -l target/pbs/377257.bcm11/runs.tsv`。保留所有原始数据。成功后归档各 TSV、程序摘要、硬件与网络记录、模型和最终日志到 [9agv](reports/9agv/README.md) 的 377257 前缀，刷新回执。运行 `python3 -B rust/reports/9agv/analyze.py --write` 生成表图，再去掉参数复核。更新各报告并从同一提交构建候选包。部署后由 [perf_receipt.pbs](pbs/perf_receipt.pbs) 回读完整性。不得重跑已通过的综合验证或自动发布。

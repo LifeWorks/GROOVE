@@ -4,6 +4,8 @@
 
 Keep the [377122 short comparison](reports/9ago/README.md) as evidence for startup-sensitive jobs. For long runs use the [joint timing and scaling report](PARALLEL_SCALING_REPORT.md) and [recorded samples](reports/9agv/README.md). The latter distinguish native and portable Rust calls within the same MPI, compare MPI versions over the same provider and then compare providers within one installation. For example, 377230 measured 6.582 s and 6.576 s with native 4 and 5 over their respective UCX stacks. The ranges overlap. Moving from TCP to UCX with native 5 reduced solver time by 8.10% on that distributed model. See the [qualified network paths](reports/9agv/377230.transports.tsv) and [layout advice](MPI_TUNING_GUIDE.md).
 
+[377231](reports/9agv/377231.runs.tsv) measured 6,000 steps of independent motion. At eight pure ranks, native Open MPI 5 took 38.603 s versus 39.048 s on 4. At four ranks with two workers it took 47.891 s versus 47.824 s. [377257](reports/9agv/377257.runs.tsv) used 5 + UCX for the common 1–128 core series. The distributed 32-rank single-node optimum does not compare MPI majors. Keep 4.1.8 as the default and use 5.0.8 with the matching provider where appropriate.
+
 ## 0.3.1 short comparison
 
 **Keep Open MPI 4.1.8 as the default on Kodiak and support 5.0.8 as an option.** All 18 matched end-to-end medians favored 4.1.8. Open MPI 5.0.8 took 6.47% to 48.85% longer for the same work. Relative throughput was 6.08% to 32.82% lower. This recommendation is specific to these two workloads, launch settings and machines. The run provides no estimate for an entire production-length trajectory.

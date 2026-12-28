@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.4.0 · Measurement freeze
+
+The [one comparison](reports/9agv/README.md) completed all 85 layouts. The [strong and weak scaling analysis](PARALLEL_SCALING_REPORT.md) retains the loss of relative efficiency and the slower hybrid layouts. Freeze the build from this point and complete the single [packaging and deployment workflow](reports/9agx/README.md). Run the [combined readback](pbs/perf_receipt.pbs) against the archived measurements and installed binaries. Leave release and merge decisions to the maintainer.
+
 ## 0.4.0 · Deployment gates
 
 Keep the four planned archives. Ship optional rsmpi in the offline source with its locked dependencies. Use [fresh prefixes on three MPI installations](RSMPI_INSTALLATION.md), a relocated runner pair, a Bash-to-Fish restart and the [two-host example evidence](reports/9agx/README.md). Compare the build cost for the two executables within each Open MPI job. These checks share the frozen solver and require no new performance sweep.

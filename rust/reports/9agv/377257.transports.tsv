@@ -1,0 +1,2 @@
+backend	path	version	library	route
+ompi5	ucx	1.21.0	/lib64/libucp.so.0	rc_mlx5/mlx5_0:1

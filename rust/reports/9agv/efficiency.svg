@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="474" viewBox="0 0 1080 474"
+  role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Strong scaling · efficiency</title>
+<desc id="chart-desc">Speedup divided by physical cores. A faster one-rank solver can lower relative efficiency at the same core count. All values are three-sample medians. See scaling.tsv for data.</desc>
+<rect width="1080" height="474" rx="12" fill="#f8fafc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#182b43">
+<text x="28.00" y="37.00" font-size="22" font-weight="700" text-anchor="start" fill="#132a45">Strong scaling · efficiency</text>
+<text x="28.00" y="65.00" font-size="15" font-weight="400" text-anchor="start" fill="#263d56">Speedup divided by physical cores. A faster one-rank solver can lower relative efficiency at the same core count.</text>
+<line x1="514.00" x2="546.00" y1="29.00" y2="29.00" stroke="#52627b" stroke-width="2.6" stroke-dasharray="7 5"/>
+<rect x="526.00" y="25.00" width="8" height="8" fill="#52627b"/>
+<text x="554.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#52627b">0.3.1 native</text>
+<line x1="695.00" x2="727.00" y1="29.00" y2="29.00" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="711.00" cy="29.00" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<text x="735.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#006d66">0.4.0 native</text>
+<line x1="876.00" x2="908.00" y1="29.00" y2="29.00" stroke="#b44b05" stroke-width="2.6" stroke-dasharray="3 4"/>
+<path d="M892.00 23.50l5.5 10h-11Z" fill="#b44b05"/>
+<text x="916.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#b44b05">0.4.0 rsmpi</text>
+<rect x="17" y="86" width="520" height="345" rx="8" fill="white"/>
+<text x="43.00" y="115.00" font-size="17" font-weight="700" text-anchor="start" fill="#263d56">End to end</text>
+<line x1="89.00" x2="512.00" y1="358.00" y2="358.00" stroke="#93a7bb" stroke-width="1"/>
+<text x="78.00" y="363.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">0%</text>
+<line x1="89.00" x2="512.00" y1="313.40" y2="313.40" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="318.40" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">25%</text>
+<line x1="89.00" x2="512.00" y1="268.80" y2="268.80" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="273.80" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">50%</text>
+<line x1="89.00" x2="512.00" y1="224.20" y2="224.20" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="229.20" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">75%</text>
+<line x1="89.00" x2="512.00" y1="179.60" y2="179.60" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="184.60" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">100%</text>
+<line x1="89.00" x2="512.00" y1="135.00" y2="135.00" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="140.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">125%</text>
+<line x1="89.00" x2="512.00" y1="179.60" y2="179.60" stroke="#7d91a5" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="89.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">1</text>
+<text x="149.43" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">2</text>
+<text x="209.86" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">4</text>
+<text x="270.29" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">8</text>
+<text x="330.71" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">16</text>
+<text x="391.14" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">32</text>
+<text x="451.57" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">64</text>
+<text x="512.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">128</text>
+<text x="300.50" y="412.00" font-size="14" font-weight="600" text-anchor="middle" fill="#263d56">MPI ranks</text>
+<line x1="89.00" x2="391.14" y1="179.60" y2="196.22" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="391.14" x2="451.57" y1="196.22" y2="263.17" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="451.57" x2="512.00" y1="263.17" y2="310.56" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<rect x="85.00" y="175.60" width="8" height="8" fill="#52627b"/>
+<rect x="387.14" y="192.22" width="8" height="8" fill="#52627b"/>
+<rect x="447.57" y="259.17" width="8" height="8" fill="#52627b"/>
+<rect x="508.00" y="306.56" width="8" height="8" fill="#52627b"/>
+<line x1="89.00" x2="149.43" y1="179.60" y2="183.49" stroke="#006d66" stroke-width="2.5"/>
+<line x1="149.43" x2="209.86" y1="183.49" y2="193.32" stroke="#006d66" stroke-width="2.5"/>
+<line x1="209.86" x2="270.29" y1="193.32" y2="187.90" stroke="#006d66" stroke-width="2.5"/>
+<line x1="270.29" x2="330.71" y1="187.90" y2="219.34" stroke="#006d66" stroke-width="2.5"/>
+<line x1="330.71" x2="391.14" y1="219.34" y2="268.78" stroke="#006d66" stroke-width="2.5"/>
+<line x1="391.14" x2="451.57" y1="268.78" y2="327.92" stroke="#006d66" stroke-width="2.5"/>
+<line x1="451.57" x2="512.00" y1="327.92" y2="347.82" stroke="#006d66" stroke-width="2.5"/>
+<circle cx="89.00" cy="179.60" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="149.43" cy="183.49" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="209.86" cy="193.32" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="270.29" cy="187.90" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="330.71" cy="219.34" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="391.14" cy="268.78" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="451.57" cy="327.92" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="512.00" cy="347.82" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<line x1="89.00" x2="270.29" y1="179.60" y2="188.99" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="270.29" x2="391.14" y1="188.99" y2="269.25" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="391.14" x2="451.57" y1="269.25" y2="329.05" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="451.57" x2="512.00" y1="329.05" y2="347.54" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<path d="M89.00 174.10l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M270.29 183.49l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M391.14 263.75l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M451.57 323.55l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M512.00 342.04l5.5 10h-11Z" fill="#b44b05"/>
+<rect x="542" y="86" width="520" height="345" rx="8" fill="white"/>
+<text x="568.00" y="115.00" font-size="17" font-weight="700" text-anchor="start" fill="#263d56">Solver</text>
+<line x1="614.00" x2="1037.00" y1="358.00" y2="358.00" stroke="#93a7bb" stroke-width="1"/>
+<text x="603.00" y="363.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">0%</text>
+<line x1="614.00" x2="1037.00" y1="313.40" y2="313.40" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="318.40" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">25%</text>
+<line x1="614.00" x2="1037.00" y1="268.80" y2="268.80" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="273.80" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">50%</text>
+<line x1="614.00" x2="1037.00" y1="224.20" y2="224.20" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="229.20" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">75%</text>
+<line x1="614.00" x2="1037.00" y1="179.60" y2="179.60" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="184.60" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">100%</text>
+<line x1="614.00" x2="1037.00" y1="135.00" y2="135.00" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="140.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">125%</text>
+<line x1="614.00" x2="1037.00" y1="179.60" y2="179.60" stroke="#7d91a5" stroke-width="1" stroke-dasharray="2 5"/>
+<text x="614.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">1</text>
+<text x="674.43" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">2</text>
+<text x="734.86" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">4</text>
+<text x="795.29" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">8</text>
+<text x="855.71" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">16</text>
+<text x="916.14" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">32</text>
+<text x="976.57" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">64</text>
+<text x="1037.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">128</text>
+<text x="825.50" y="412.00" font-size="14" font-weight="600" text-anchor="middle" fill="#263d56">MPI ranks</text>
+<line x1="614.00" x2="916.14" y1="179.60" y2="178.94" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="916.14" x2="976.57" y1="178.94" y2="238.78" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="976.57" x2="1037.00" y1="238.78" y2="296.90" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<rect x="610.00" y="175.60" width="8" height="8" fill="#52627b"/>
+<rect x="912.14" y="174.94" width="8" height="8" fill="#52627b"/>
+<rect x="972.57" y="234.78" width="8" height="8" fill="#52627b"/>
+<rect x="1033.00" y="292.90" width="8" height="8" fill="#52627b"/>
+<line x1="614.00" x2="674.43" y1="179.60" y2="180.01" stroke="#006d66" stroke-width="2.5"/>
+<line x1="674.43" x2="734.86" y1="180.01" y2="181.97" stroke="#006d66" stroke-width="2.5"/>
+<line x1="734.86" x2="795.29" y1="181.97" y2="165.05" stroke="#006d66" stroke-width="2.5"/>
+<line x1="795.29" x2="855.71" y1="165.05" y2="179.16" stroke="#006d66" stroke-width="2.5"/>
+<line x1="855.71" x2="916.14" y1="179.16" y2="222.21" stroke="#006d66" stroke-width="2.5"/>
+<line x1="916.14" x2="976.57" y1="222.21" y2="306.95" stroke="#006d66" stroke-width="2.5"/>
+<line x1="976.57" x2="1037.00" y1="306.95" y2="343.62" stroke="#006d66" stroke-width="2.5"/>
+<circle cx="614.00" cy="179.60" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="674.43" cy="180.01" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="734.86" cy="181.97" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="795.29" cy="165.05" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="855.71" cy="179.16" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="916.14" cy="222.21" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="976.57" cy="306.95" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="1037.00" cy="343.62" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<line x1="614.00" x2="795.29" y1="179.60" y2="166.18" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="795.29" x2="916.14" y1="166.18" y2="222.43" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="916.14" x2="976.57" y1="222.43" y2="305.05" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="976.57" x2="1037.00" y1="305.05" y2="342.76" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<path d="M614.00 174.10l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M795.29 160.68l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M916.14 216.93l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M976.57 299.55l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M1037.00 337.26l5.5 10h-11Z" fill="#b44b05"/>
+<text x="28.00" y="458.00" font-size="13" font-weight="400" text-anchor="start" fill="#415a73">GROOVE   /   D   ·   Open MPI 5.0.8 + UCX   ·   One warmup and three timed runs   ·   Median   ·   Points are measured layouts</text>
+</g>
+</svg>

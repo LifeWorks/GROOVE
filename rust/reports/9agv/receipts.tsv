@@ -3,4 +3,4 @@ job	test	state	queue	exit	limit	elapsed	cores	started	ended
 377231	a	F	capybara	0	02:30:00	00:00:00	16	Mon Dec 28 00:13:11 2026	Mon Dec 28 01:06:07 2026
 377233	b	F	craven	0	01:30:00	00:00:00	16	Mon Dec 28 00:13:11 2026	Mon Dec 28 00:21:05 2026
 377234	c	F	maggard	0	00:30:00	00:00:43	2	Mon Dec 28 00:13:15 2026	Mon Dec 28 00:14:00 2026
-377257	joint	R	capybara	-	04:00:00	00:00:11	128	Mon Dec 28 01:06:05 2026	-
+377257	joint	F	capybara	0	04:00:00	00:00:00	128	Mon Dec 28 01:06:05 2026	Mon Dec 28 01:54:26 2026

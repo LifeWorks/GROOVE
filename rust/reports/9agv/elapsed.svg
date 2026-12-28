@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="474" viewBox="0 0 1080 474"
+  role="img" aria-labelledby="chart-title chart-desc">
+<title id="chart-title">Strong scaling · elapsed time</title>
+<desc id="chart-desc">32,768 particles. Each vertical interval doubles elapsed seconds. Lower is faster. The minimum moved to 32 ranks. All values are three-sample medians. See scaling.tsv for data.</desc>
+<rect width="1080" height="474" rx="12" fill="#f8fafc"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#182b43">
+<text x="28.00" y="37.00" font-size="22" font-weight="700" text-anchor="start" fill="#132a45">Strong scaling · elapsed time</text>
+<text x="28.00" y="65.00" font-size="15" font-weight="400" text-anchor="start" fill="#263d56">32,768 particles. Each vertical interval doubles elapsed seconds. Lower is faster. The minimum moved to 32 ranks.</text>
+<line x1="514.00" x2="546.00" y1="29.00" y2="29.00" stroke="#52627b" stroke-width="2.6" stroke-dasharray="7 5"/>
+<rect x="526.00" y="25.00" width="8" height="8" fill="#52627b"/>
+<text x="554.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#52627b">0.3.1 native</text>
+<line x1="695.00" x2="727.00" y1="29.00" y2="29.00" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="711.00" cy="29.00" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<text x="735.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#006d66">0.4.0 native</text>
+<line x1="876.00" x2="908.00" y1="29.00" y2="29.00" stroke="#b44b05" stroke-width="2.6" stroke-dasharray="3 4"/>
+<path d="M892.00 23.50l5.5 10h-11Z" fill="#b44b05"/>
+<text x="916.00" y="34.00" font-size="14" font-weight="600" text-anchor="start" fill="#b44b05">0.4.0 rsmpi</text>
+<rect x="17" y="86" width="520" height="345" rx="8" fill="white"/>
+<text x="43.00" y="115.00" font-size="17" font-weight="700" text-anchor="start" fill="#263d56">End to end</text>
+<line x1="89.00" x2="512.00" y1="358.00" y2="358.00" stroke="#93a7bb" stroke-width="1"/>
+<text x="78.00" y="363.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">1 s</text>
+<line x1="89.00" x2="512.00" y1="333.22" y2="333.22" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="338.22" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">2 s</text>
+<line x1="89.00" x2="512.00" y1="308.44" y2="308.44" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="313.44" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">4 s</text>
+<line x1="89.00" x2="512.00" y1="283.67" y2="283.67" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="288.67" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">8 s</text>
+<line x1="89.00" x2="512.00" y1="258.89" y2="258.89" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="263.89" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">16 s</text>
+<line x1="89.00" x2="512.00" y1="234.11" y2="234.11" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="239.11" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">32 s</text>
+<line x1="89.00" x2="512.00" y1="209.33" y2="209.33" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="214.33" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">64 s</text>
+<line x1="89.00" x2="512.00" y1="184.56" y2="184.56" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="189.56" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">128 s</text>
+<line x1="89.00" x2="512.00" y1="159.78" y2="159.78" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="164.78" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">256 s</text>
+<line x1="89.00" x2="512.00" y1="135.00" y2="135.00" stroke="#dce5ef" stroke-width="1"/>
+<text x="78.00" y="140.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">512 s</text>
+<text x="89.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">1</text>
+<text x="149.43" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">2</text>
+<text x="209.86" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">4</text>
+<text x="270.29" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">8</text>
+<text x="330.71" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">16</text>
+<text x="391.14" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">32</text>
+<text x="451.57" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">64</text>
+<text x="512.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">128</text>
+<text x="300.50" y="412.00" font-size="14" font-weight="600" text-anchor="middle" fill="#263d56">MPI ranks</text>
+<line x1="89.00" x2="391.14" y1="156.45" y2="276.84" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="391.14" x2="451.57" y1="276.84" y2="282.53" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="451.57" x2="512.00" y1="282.53" y2="282.55" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<rect x="85.00" y="152.45" width="8" height="8" fill="#52627b"/>
+<rect x="387.14" y="272.84" width="8" height="8" fill="#52627b"/>
+<rect x="447.57" y="278.53" width="8" height="8" fill="#52627b"/>
+<rect x="508.00" y="278.55" width="8" height="8" fill="#52627b"/>
+<line x1="89.00" x2="149.43" y1="223.18" y2="247.17" stroke="#006d66" stroke-width="2.5"/>
+<line x1="149.43" x2="209.86" y1="247.17" y2="269.87" stroke="#006d66" stroke-width="2.5"/>
+<line x1="209.86" x2="270.29" y1="269.87" y2="295.81" stroke="#006d66" stroke-width="2.5"/>
+<line x1="270.29" x2="330.71" y1="295.81" y2="313.28" stroke="#006d66" stroke-width="2.5"/>
+<line x1="330.71" x2="391.14" y1="313.28" y2="322.30" stroke="#006d66" stroke-width="2.5"/>
+<line x1="391.14" x2="451.57" y1="322.30" y2="308.21" stroke="#006d66" stroke-width="2.5"/>
+<line x1="451.57" x2="512.00" y1="308.21" y2="294.24" stroke="#006d66" stroke-width="2.5"/>
+<circle cx="89.00" cy="223.18" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="149.43" cy="247.17" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="209.86" cy="269.87" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="270.29" cy="295.81" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="330.71" cy="313.28" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="391.14" cy="322.30" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="451.57" cy="308.21" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="512.00" cy="294.24" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<line x1="89.00" x2="270.29" y1="223.50" y2="295.90" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="270.29" x2="391.14" y1="295.90" y2="322.43" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="391.14" x2="451.57" y1="322.43" y2="307.16" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="451.57" x2="512.00" y1="307.16" y2="295.56" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<path d="M89.00 218.00l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M270.29 290.40l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M391.14 316.93l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M451.57 301.66l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M512.00 290.06l5.5 10h-11Z" fill="#b44b05"/>
+<rect x="542" y="86" width="520" height="345" rx="8" fill="white"/>
+<text x="568.00" y="115.00" font-size="17" font-weight="700" text-anchor="start" fill="#263d56">Solver</text>
+<line x1="614.00" x2="1037.00" y1="358.00" y2="358.00" stroke="#93a7bb" stroke-width="1"/>
+<text x="603.00" y="363.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">1 s</text>
+<line x1="614.00" x2="1037.00" y1="333.22" y2="333.22" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="338.22" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">2 s</text>
+<line x1="614.00" x2="1037.00" y1="308.44" y2="308.44" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="313.44" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">4 s</text>
+<line x1="614.00" x2="1037.00" y1="283.67" y2="283.67" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="288.67" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">8 s</text>
+<line x1="614.00" x2="1037.00" y1="258.89" y2="258.89" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="263.89" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">16 s</text>
+<line x1="614.00" x2="1037.00" y1="234.11" y2="234.11" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="239.11" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">32 s</text>
+<line x1="614.00" x2="1037.00" y1="209.33" y2="209.33" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="214.33" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">64 s</text>
+<line x1="614.00" x2="1037.00" y1="184.56" y2="184.56" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="189.56" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">128 s</text>
+<line x1="614.00" x2="1037.00" y1="159.78" y2="159.78" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="164.78" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">256 s</text>
+<line x1="614.00" x2="1037.00" y1="135.00" y2="135.00" stroke="#dce5ef" stroke-width="1"/>
+<text x="603.00" y="140.00" font-size="13" font-weight="400" text-anchor="end" fill="#263d56">512 s</text>
+<text x="614.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">1</text>
+<text x="674.43" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">2</text>
+<text x="734.86" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">4</text>
+<text x="795.29" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">8</text>
+<text x="855.71" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">16</text>
+<text x="916.14" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">32</text>
+<text x="976.57" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">64</text>
+<text x="1037.00" y="382.00" font-size="13" font-weight="400" text-anchor="middle" fill="#263d56">128</text>
+<text x="825.50" y="412.00" font-size="14" font-weight="600" text-anchor="middle" fill="#263d56">MPI ranks</text>
+<line x1="614.00" x2="916.14" y1="156.54" y2="280.56" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="916.14" x2="976.57" y1="280.56" y2="290.80" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<line x1="976.57" x2="1037.00" y1="290.80" y2="291.68" stroke="#52627b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<rect x="610.00" y="152.54" width="8" height="8" fill="#52627b"/>
+<rect x="912.14" y="276.56" width="8" height="8" fill="#52627b"/>
+<rect x="972.57" y="286.80" width="8" height="8" fill="#52627b"/>
+<rect x="1033.00" y="287.68" width="8" height="8" fill="#52627b"/>
+<line x1="614.00" x2="674.43" y1="223.79" y2="248.49" stroke="#006d66" stroke-width="2.5"/>
+<line x1="674.43" x2="734.86" y1="248.49" y2="272.87" stroke="#006d66" stroke-width="2.5"/>
+<line x1="734.86" x2="795.29" y1="272.87" y2="300.93" stroke="#006d66" stroke-width="2.5"/>
+<line x1="795.29" x2="855.71" y1="300.93" y2="322.99" stroke="#006d66" stroke-width="2.5"/>
+<line x1="855.71" x2="916.14" y1="322.99" y2="337.93" stroke="#006d66" stroke-width="2.5"/>
+<line x1="916.14" x2="976.57" y1="337.93" y2="327.74" stroke="#006d66" stroke-width="2.5"/>
+<line x1="976.57" x2="1037.00" y1="327.74" y2="307.22" stroke="#006d66" stroke-width="2.5"/>
+<circle cx="614.00" cy="223.79" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="674.43" cy="248.49" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="734.86" cy="272.87" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="795.29" cy="300.93" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="855.71" cy="322.99" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="916.14" cy="337.93" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="976.57" cy="327.74" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<circle cx="1037.00" cy="307.22" r="5" fill="white" stroke="#006d66" stroke-width="2.6"/>
+<line x1="614.00" x2="795.29" y1="224.16" y2="301.08" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="795.29" x2="916.14" y1="301.08" y2="338.23" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="916.14" x2="976.57" y1="338.23" y2="329.40" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<line x1="976.57" x2="1037.00" y1="329.40" y2="309.67" stroke="#b44b05" stroke-width="2.5" stroke-dasharray="3 4"/>
+<path d="M614.00 218.66l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M795.29 295.58l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M916.14 332.73l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M976.57 323.90l5.5 10h-11Z" fill="#b44b05"/>
+<path d="M1037.00 304.17l5.5 10h-11Z" fill="#b44b05"/>
+<text x="28.00" y="458.00" font-size="13" font-weight="400" text-anchor="start" fill="#415a73">GROOVE   /   D   ·   Open MPI 5.0.8 + UCX   ·   One warmup and three timed runs   ·   Median   ·   Points are measured layouts</text>
+</g>
+</svg>

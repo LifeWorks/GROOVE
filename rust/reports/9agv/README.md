@@ -6,7 +6,7 @@
 * [377231](377231.log.txt) covered the long independent-state control with 65,536 particles × 6,000 steps on [n048 and n049](377231.topology.tsv). All [64 launches](377231.runs.tsv) had the same file digest and endpoint (64,763 in state U and 773 in state P). [Rank costs](377231.ranks.tsv), [resident stages](377231.resident.tsv), [phase and collective times](377231.detail.tsv) and [network](377231.transports.tsv) separate motion and migration from startup.
 * [377233](377233.log.txt) ran B on [n046 and n045](377233.topology.tsv). [44 launches](377233.runs.tsv) include the original C++ control, new and old serial and Rayon and Open MPI 4/5. Both languages end at 33 free particles of each species and 967 dimers. [Rank timings](377233.ranks.tsv) and [detail](377233.detail.tsv).
 * [377234](377234.log.txt) ran C on [n098](377234.topology.tsv). [12 launches](377234.runs.tsv) include optimized C++ 1.4 and the two Rust versions. Rust outputs agree exactly. C++ ends at 33 converted molecules versus 36 in both Rust versions. This is an independent-trajectory performance control. See the [separate compatibility and equilibrium gates](../9agj/README.md). Do not compare absolute times across CPU models.
-* 377257 started on n050, n051, n049 and n048 with 32 cores per host following the 377231 dependency. The 42 layouts share pure-MPI controls between the worker and scaling series. The four EPYC 7662 hosts each reported an active 100 Gb/s port and the probe observed UCX 1.21 on mlx5_0 port 1.
+* [377257](377257.log.txt) ran after 377231 on [n050, n051, n049 and n048](377257.topology.tsv). Its [168 launches](377257.runs.tsv) cover 42 layouts, sharing pure-MPI controls between the worker and scaling series. The four EPYC 7662 hosts each reported an active 100 Gb/s port and the [probe](377257.probe-ompi5-ucx.txt) observed UCX 1.21 on mlx5_0 port 1. [4,292 verified placements and clocks](377257.ranks.tsv), [rank phases](377257.detail.tsv), [exchange](377257.traffic.tsv) and [events](377257.events.tsv) cover one through 128 processes. Each population size has one physical frame digest and one reaction-history digest, including the 32,768-particle comparison with 377230.
 
 ## Optimized C++ controls
 
@@ -15,3 +15,18 @@ The [56 output inventories](controls.tsv) link every B and C run to the digest o
 ## Reading the data
 
 The [driver](../../pbs/perf_suite.py) writes a record per process group, rank, measured phase and domain exchange aggregate. Rows with `rep=0` are the single warmup. Local `init_ns=0` and `collective_ns=0` are placeholders for non-MPI processes. Old C++ rows use `build=v031` to select the historical control group, with the precise digests and compiler versions in the [baseline](../../PERFORMANCE_BASELINE.md). The [analysis](analyze.py) validates the frozen layout list and constructs tables and [vector charts](plots.py) directly from these records. No additional simulation is involved.
+
+## Reproduce the result
+
+All five PBS jobs exited zero. The 85 unique layouts account for 340 launches, including 85 warmups. From a full checkout use `python3 -B rust/reports/9agv/analyze.py`. The command checks the [control outputs](controls.tsv), plans, build identities, rank masks, collective totals, network evidence, population totals, six Rust output references and all ten derived artifacts. Add `--write` to regenerate only the derived tables and figures. See the [field definitions](../../PERFORMANCE_BASELINE.md#deriving-the-comparison).
+
+| Data | Interpretation |
+|---|---|
+| [Medians](medians.tsv) | All wall and solver samples, clocks, throughput, core-hours, collective time, byte estimates, load and exchange costs. A dash means unavailable. |
+| [Phases](phases.tsv) | Rank mean, rank zero and maximum for each inclusive operation. |
+| [83 contrasts](comparisons.tsv) | Matched version, adapter, provider, worker and C++ controls. Positive time changes mean a slower test. Range overlap and individual paired changes are retained. |
+| [Scaling](scaling.tsv) | Strong, weak and fixed-32 layouts with their exact references. The same recorded control can answer more than one question. |
+| [Elapsed time](elapsed.svg) · [Speedup](speedup.svg) · [Efficiency](efficiency.svg) | Fixed 32,768 particles. The faster single-rank reference affects relative efficiency. |
+| [Weak](weak.svg) · [Workers](workers.svg) · [Adapter pairs](adapters.svg) | Constant work per rank, constant CPU count and the 25 same-implementation interface comparisons respectively. |
+
+The scheduler recorded zero usage time on some completed jobs. Use the parent and per-rank timers for durations and the receipts for job state, queue and exit. Retain all raw output trees on Kodiak even after copying these records.

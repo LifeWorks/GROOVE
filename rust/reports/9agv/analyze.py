@@ -289,7 +289,7 @@ def verify_controls():
 
 
 def main():
-    from plots import charts
+    from plots import adapter_plot, charts
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true", help="replace derived tables and charts only")
     args = parser.parse_args()
@@ -307,7 +307,7 @@ def main():
     assert len([r for r in series if r["series"] == "strong"]) == 17
     assert len([r for r in series if r["series"] == "weak"]) == 9
     derived = {"medians.tsv": tsv(rows), "phases.tsv": tsv(phases), "comparisons.tsv": tsv(deltas),
-               "scaling.tsv": tsv(series), **charts(series)}
+               "scaling.tsv": tsv(series), "adapters.svg": adapter_plot(deltas), **charts(series)}
     for name, data in derived.items():
         file = HERE / name
         if args.write:

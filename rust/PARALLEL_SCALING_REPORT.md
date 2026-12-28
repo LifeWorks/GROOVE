@@ -66,3 +66,66 @@ The [rank clocks](reports/9agv/377233.ranks.tsv) and [inclusive phase counters](
 * **Remaining cost.** In the [native 5 UCX counters](reports/9agv/377230.detail.tsv), proposals, conflict resolution and halos account for 38.9%, 19.6% and 25.9% of aggregate solver time respectively. They include nested operations. The neighbor search alone was 14.9%. The output and checkpoint measurements were 4.6% and 1.5%. No output changes were selected.
 
 The screen selected native 5 + UCX for the one shared scaling allocation. The 4 + UCX result was very close, and the rsmpi 4 + UCX wall median was the lowest in this screen. The 0.4.0 comparison uses a single fixed network path for scaling to avoid multiplying models, implementations and host layouts.
+
+## Strong scaling across 1–128 cores
+
+[377257](reports/9agv/377257.runs.tsv) used one allocation with [four EPYC 7662 hosts](reports/9agv/377257.topology.tsv). The lead host was n050. The second was n051 and the others were n049 and n048. A rank had one physical core in this series. The [4,292 rank records](reports/9agv/377257.ranks.tsv) also include the hybrid and weak series. The active ranks per host varied within the allocation. The [probe](reports/9agv/377257.probe-ompi5-ucx.txt) identified the UCX transport. D used an elongated box, fixed density, 480 steps and 32,768 particles for strong scaling.
+
+**One host with 32 pure ranks was fastest.** The native candidate ran in 2.715 s, down from 9.683 s for the same 0.3.1 layout. The two versions differed even more at one rank, 43.448 versus 280.992 s. Both measured strong series therefore show a clear absolute improvement alongside lower relative efficiency in the candidate. For 64 ranks the matched improvement was 8.259 → 4.026 s (2.05×). For 128 ranks it was 8.255 → 5.951 s (1.39×). Neither matched improvement justifies adding nodes to this fixed candidate workload.
+
+![Wall and solver time on a logarithmic axis](reports/9agv/elapsed.svg)
+
+### Native Open MPI 5 + UCX
+
+| Hosts | Ranks | Wall s | Solve s | Wall speedup | Wall efficiency | Steps/s | Updates/s/core | Core-hours | Exchange share | Wait share | Owned max/mean |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1 | 43.448 | 42.706 | 1.00× | 100% | 11.05 | 362,007 | 0.0121 | 0.07% | 0.02% | 1.000 |
+| 1 | 2 | 22.208 | 21.402 | 1.96× | 97.82% | 21.61 | 354,119 | 0.0123 | 2.89% | 1.89% | 1.001 |
+| 1 | 4 | 11.767 | 10.820 | 3.69× | 92.31% | 40.79 | 334,167 | 0.0131 | 5.93% | 4.40% | 1.006 |
+| 1 | 8 | 5.696 | 4.936 | 7.63× | 95.35% | 84.27 | 345,158 | 0.0127 | 6.86% | 5.79% | 1.023 |
+| 1 | 16 | 3.494 | 2.663 | 12.44× | 77.73% | 137.39 | 281,375 | 0.0155 | 12.89% | 9.82% | 1.043 |
+| 1 | 32 | 2.715 | 1.753 | 16.00× | 50.01% | 176.80 | 181,044 | 0.0241 | 24.48% | 15.68% | 1.054 |
+| 2 | 64 | 4.026 | 2.332 | 10.79× | 16.86% | 119.22 | 61,042 | 0.0716 | 60.68% | 39.37% | 1.103 |
+| 4 | 128 | 5.951 | 4.139 | 7.30× | 5.70% | 80.66 | 20,649 | 0.2116 | 86.71% | 70.16% | 1.132 |
+
+The [scaling data](reports/9agv/scaling.tsv) use each build's own one-rank MPI time. These are spatial runs, so a comparison to deterministic serial would change the algorithm. The solver-only ratio at eight ranks gives 108.16% efficiency. This is the observed ratio of medians, without clipping. It does not imply that every step scales linearly. The end-to-end ratio gives 95.35%. Sparse old and portable controls are connected only to make the measured points easier to follow.
+
+![Strong speedup](reports/9agv/speedup.svg)
+![Strong scaling efficiency](reports/9agv/efficiency.svg)
+
+### Why more ranks slowed D down
+
+From 32 to 128 ranks, the population per rank fell from 1,024 to 256 and the x slab narrowed from 64 to 16 nm. [Off-rank bytes per step](reports/9agv/377257.traffic.tsv) increased from 938,403 to 3,839,464. Step wait per rank over the run rose from 0.226 to 1.883 s. The max/mean noncommunication time ratio moved from 1.078 to 1.117. That imbalance cannot by itself explain a 70.16% wait share. The [phase records](reports/9agv/phases.tsv) show mean allgather time increasing from 0.058 to 1.105 s and all-to-all time from 0.293 to 1.692 s. At 128 ranks, per-rank transport packing and unpacking together took about 16 ms. The original convergence and count exchanges now have much less computation to amortize them.
+
+Rank-zero startup also grew from 0.564 to 1.071 s. Maximum initialization rose from 0.275 to 0.458 s and finalization from 0.113 to 0.202 s. Even excluding those clocks, the slowest solver got slower. At 128 ranks output and checkpoint phases individually accounted for about 16% of rank solver time, versus 4.9% and 2.4% on one host at 32 ranks. These inclusive times may overlap. High-rank output is a future consideration. No cadence or checkpoint change was made.
+
+### Weak scaling
+
+Keep 1,024 particles per rank and eight ranks per host. Scale the x dimension with the population. Wall efficiency is the one-host median divided by the current median. Each runtime has its own reference.
+
+| Hosts / ranks | Particles | 0.3.1 native wall / efficiency | Candidate native wall / efficiency | Candidate rsmpi wall / efficiency | Candidate solver efficiency, native / rsmpi |
+|---|---:|---:|---:|---:|---:|
+| 1 / 8 | 8,192 | 7.862 s / 100% | 2.051 s / 100% | 2.047 s / 100% | 100% / 100% |
+| 2 / 16 | 16,384 | 9.299 s / 84.55% | 3.299 s / 62.16% | 3.237 s / 63.24% | 65.70% / 67.68% |
+| 4 / 32 | 32,768 | 10.359 s / 75.90% | 3.946 s / 51.97% | 4.208 s / 48.64% | 50.37% / 48.66% |
+
+![Weak scaling efficiency](reports/9agv/weak.svg)
+
+Native throughput on four hosts was 2.08× the single-host reference with four times the work. At four hosts the new native run was 2.63× faster than the old one. Relative weak efficiency fell by 23.93 percentage points. The target of improving multi-node efficiency was missed. These are measured 480-step jobs. The separate solver ratio also degrades with scale, so a longer run alone cannot remove that loss.
+
+### Fixed 32 cores and hybrid choices
+
+For every row, `ranks × workers = 32`. Workers share a rank-local pool. Pure MPI uses the plain executable. The two-host columns split ranks equally. The PBS driver assigned disjoint CPU masks. The four-host row at eight ranks per host is shared with the last weak point.
+
+| Layout | Native one host | rsmpi one host | Native two hosts | rsmpi two hosts |
+|---|---:|---:|---:|---:|
+| 32×1 | 2.715 s | 2.705 s | 3.751 s | 3.899 s |
+| 16×2 | 3.316 s | 3.305 s | 4.130 s | 4.213 s |
+| 8×4 | 4.946 s | 5.011 s | 5.781 s | 5.779 s |
+| 4×8 | 9.765 s | 9.776 s | 10.795 s | 10.784 s |
+
+![MPI and hybrid layouts](reports/9agv/workers.svg)
+
+The best hybrid option was 16×2. Relative to the corresponding 32×1 layout, native took 22.13% longer on one host and 10.10% longer on two. The rsmpi increases were 22.18% and 8.07%. The new native 8×4 nevertheless reduced elapsed time versus 0.3.1 by 77.90% on one host and 75.20% on two. Preserving more local work per rank lowers the communication share, but the available worker tasks cannot replace all the lost MPI parallelism.
+
+At fixed problem size the best tested native multi-host wall times were 3.751 s on two hosts and 3.946 s on four, both at 32 total ranks. At the same core count one host remained better. Use the [per-layout medians](reports/9agv/medians.tsv) to distinguish wall time, solver time, throughput, per-core throughput, cost and imbalance, and the [paired changes](reports/9agv/comparisons.tsv) to isolate the adapter on identical hardware.
