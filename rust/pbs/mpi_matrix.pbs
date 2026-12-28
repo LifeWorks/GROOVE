@@ -1,0 +1,65 @@
+#!/bin/bash
+#PBS -N groove-mpi-5
+#PBS -l select=2:ncpus=8:mpiprocs=8:mem=16gb
+#PBS -l place=scatter
+#PBS -l walltime=00:50:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+[[ ${MODE:?} == verify || $MODE == benchmark ]]
+echo "Testing $rev with driver $driver for $MODE"
+export PBS_ROOT="$PWD/target/pbs" LC_ALL=C NODES=2 GROOVE_MPI_MATRIX="$MODE"
+# Keep PRRTE's node-local session directories off the shared filesystem.
+export TMPDIR=/tmp
+for backend in ompi4 ompi5 mpich; do
+    var="${backend^^}_BUILD"
+    id=${!var}
+    [[ $id =~ ^[0-9]+\.bcm11$ ]]
+    root="$PBS_ROOT/$id"
+    test "$(cat "$root/revision")" = "$rev"
+    test "$(cat "$root/backend")" = "$backend"
+    test "$(tail -1 "$root/job.log")" = exit=0
+    (cd "$root/cargo/release" && sha256sum --quiet --strict --check "$root/binaries.sha256")
+    echo "$backend $id"
+done
+git archive "$driver" rust/mpi/openmpi.sh \
+    rust/pbs/{mpi_matrix.pbs,mpi_matrix.py,rsmpi_rank.sh,rsmpi_compare.py,rsmpi_env.sh,domain_rules.py} \
+    rust/reports/9dj/rules.tsv |tar -xf - -C "$run/source"
+git archive "$rev" rust/tests/fixtures/pair/{distributed_many.inp,distributed_many.txt,A.mol,R.mol} \
+    sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{parms3d.inp,A.mol,R.mol} \
+    sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_reverse.inp,A.mol} |
+    tar -xf - -C "$run/source"
+cd "$run"
+hostname
+lscpu >hardware.txt
+# Preserve the scheduler's lead host, which must also be rank zero.
+awk '!seen[$1]++{host[++n]=$1} END{for(i=1;i<=n;i++)print seen[host[i]],host[i]}' \
+    "${PBS_NODEFILE:?}" |tee allocation
+awk '$1!=8{exit 1} END{if(NR!=2)exit 1}' allocation
+test "$(hostname -s)" = "$(awk 'NR==1{split($2,h,"."); print h[1]}' allocation)"
+peer=$(awk 'NR==2{print $2}' allocation)
+address=$(getent ahostsv4 "$peer" |awk 'NR==1{print $1}')
+iface=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $(i+1);exit}}')
+[[ -n $iface ]]
+echo "TCP interface $iface"
+export OMPI_MCA_btl_tcp_if_include="$iface" FI_TCP_IFACE="$iface"
+if [[ $MODE == benchmark ]]; then
+    dir=source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse
+    cp "$dir/A.mol" .
+    sed -e 's/A:108/A:65536/' -e 's/144.22/1800.0/g' "$dir/uni_reverse.inp" >large.inp
+    grep -q A:65536 large.inp
+    sha256sum A.mol large.inp >models.sha256
+fi
+find source -type f -print0 |sort -z|xargs -0 sha256sum >manifest.sha256
+python3 -Bu source/rust/pbs/mpi_matrix.py
+sha256sum --quiet --strict --check manifest.sha256
+if [[ $MODE == benchmark ]]; then sha256sum --quiet --strict --check models.sha256; fi

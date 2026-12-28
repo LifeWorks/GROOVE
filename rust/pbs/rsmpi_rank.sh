@@ -1,7 +1,7 @@
 #!/bin/bash
 # Use the same local CPU order for both MPI implementations.
 set -euo pipefail
-rank=${OMPI_COMM_WORLD_RANK:-${PMI_RANK:?}}
+rank=${GROOVE_LOCAL_RANK:-${OMPI_COMM_WORLD_RANK:-${PMI_RANK:?}}}
 threads=$1
 ppn=$2
 logs=$3
@@ -26,5 +26,8 @@ mask=$(IFS=,;echo "${cpus[*]}")
 # MPI launchers may forward HOSTNAME from the leading host. Read the
 # kernel name here and retain the inherited value for comparison (#580).
 read -r physical </proc/sys/kernel/hostname
+if [[ -n ${GROOVE_MPI_MATRIX:-} && $((rank % ppn)) == 0 && ! -f $PWD/cpu-$physical.txt ]]; then
+    grep -m1 '^model name' /proc/cpuinfo >"$PWD/cpu-$physical.txt"
+fi
 echo "$rank $physical $mask ${HOSTNAME:-unset}" >"$logs/$rank.place"
 exec taskset -c "$mask" "$@"

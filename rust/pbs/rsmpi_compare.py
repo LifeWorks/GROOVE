@@ -19,12 +19,20 @@ pair = suite / "bimolecular_reversible/rev_3D/parms3d.inp"
 free = suite / "unimolecular_reverse/uni_reverse.inp"
 nodes = int(os.environ["NODES"])
 hosts = [line.split()[1] for line in Path("allocation").read_text().splitlines()]
-cores = 64 // nodes
+matrix = os.environ.get("GROOVE_MPI_MATRIX")
+cores = 8 if matrix else 64 // nodes
 assert len(hosts) == nodes
 builds = {kind: Path(os.environ["PBS_ROOT"]) / os.environ[kind.upper()+"_BUILD"] / "cargo/release"
-          for kind in ("ompi", "mpich")}
-serial = builds["ompi"] / "nerdss-rs"
-engines = ["baseline", "rsmpi", "mpich"]
+          for kind in (("ompi4", "ompi5", "mpich") if matrix else ("ompi", "mpich"))}
+serial = builds["ompi4" if matrix else "ompi"] / "nerdss-rs"
+engines = (["ompi4", "ompi5", "rsmpi4", "rsmpi5", "mpich"] if matrix
+           else ["baseline", "rsmpi", "mpich"])
+
+
+def predecessor(index):
+    if matrix:
+        return ["ompi5", "ompi4", "mpich", "rsmpi4", "rsmpi5"][index]
+    return engines[index-1]
 captured = {}
 streams = []
 placements = {}
@@ -41,9 +49,12 @@ def table(name, columns):
     return out
 
 
+if matrix:
+    clocks = table("clocks", "case engine nodes ranks threads rep rank physical cpus ready_epoch_ns init_ns solve_ns")
+    timings = table("timings", "case engine nodes ranks threads rep start_epoch_ns startup_ns max_init_ns max_solve_ns")
 runs = table("runs", "case engine nodes ranks threads rep elapsed_ns slowest_rank_collectives_ns files digest")
 collectives = table("calls", "case engine nodes ranks threads rep rank operation calls ns")
-placement = table("placement", "ranks threads rank host cpus")
+placement = table("placement", ("nodes " if matrix else "") + "ranks threads rank host cpus")
 audit = table("host_check", "case engine ranks threads rep rank physical inherited")
 events = table("events", "case engine ranks proposals cross releases migrations frames_sha256 events_sha256 histories_sha256")
 exchange = table("exchange", "case engine rank steps alltoall_calls allgather_calls idle_routes pack_ns post_ns wait_ns unpack_ns")
@@ -60,6 +71,11 @@ def environment(backend):
         'set -e; source "$0"; for k in "$@"; do printf "%s=%s\\n" "$k" "${!k-}"; done',
         tools / "rsmpi_env.sh", *exports], text=True, env=env)
     env.update(dict(line.split("=", 1) for line in output.splitlines() if not line.endswith("=")))
+    if matrix:
+        env["NERDSS_MPI_STARTUP"] = "1"
+        if backend.startswith("ompi"):
+            assert env["GROOVE_OMPI_SHM"] == {"ompi4": "vader", "ompi5": "sm"}[backend]
+        print(backend, env["MPICC"], env.get("GROOVE_OMPI_SHM", env.get("FI_PROVIDER")))
     return env
 
 
@@ -93,26 +109,41 @@ def digest(folder, case):
     return len(result), hashlib.sha256(repr(result).encode()).hexdigest()
 
 
-def run(case, engine, ranks, threads, rep, options, dest):
-    backend = "mpich" if engine == "mpich" else "ompi"
-    env = envs[backend]
+def run(case, engine, ranks, threads, rep, options, dest, nodes=nodes):
+    local = engine in ("serial", "rayon")
+    backend = ("ompi4" if local else engine.replace("rsmpi", "ompi")) if matrix else (
+        "mpich" if engine == "mpich" else "ompi")
+    env = dict(os.environ, GROOVE_LOCAL_RANK="0") if local else envs[backend]
+    active = hosts[:nodes]
     ppn = ranks // nodes
     assert ppn * nodes == ranks and 0 < ppn * threads <= cores
-    exe = "nerdss-rs-" + (("hybrid" if threads > 1 else "mpi") if engine == "baseline"
-                          else ("rsmpi-hybrid" if threads > 1 else "rsmpi"))
-    log = root / "logs" / f"{case}-{engine}-{ranks}-{threads}-{rep}"
+    if local:
+        assert nodes == ranks == 1
+        exe = "nerdss-rs" if engine == "serial" else "nerdss-rs-rayon"
+    elif engine in ("baseline", "ompi4", "ompi5"):
+        exe = "nerdss-rs-hybrid" if threads > 1 else "nerdss-rs-mpi"
+    else:
+        exe = "nerdss-rs-rsmpi-hybrid" if threads > 1 else "nerdss-rs-rsmpi"
+    ident = [case, engine, nodes, ranks, threads, rep]
+    log = root / "logs" / ("-".join(map(str, ident)) if matrix else f"{case}-{engine}-{ranks}-{threads}-{rep}")
     log.mkdir(parents=True)
-    if backend == "ompi":
-        launch = ["mpiexec", "--host", ",".join(f"{h}:{cores}" for h in hosts), "-np", str(ranks),
+    if local:
+        launch = []
+    elif backend.startswith("ompi"):
+        affinity = [] if matrix and nodes == 2 else ["--host", ",".join(f"{h}:{cores}" for h in active)]
+        launch = ["mpiexec", *affinity, "-np", str(ranks),
                   "--map-by", f"ppr:{ppn}:node", "--bind-to", "none",
                   "--mca", "pml", "ob1", "--mca", "btl", f"self,{env['GROOVE_OMPI_SHM']}" + (",tcp" if nodes == 2 else "")]
     else:
-        launcher = ["-launcher", "fork"] if nodes == 1 else ["-launcher", "ssh", "-hosts", ",".join(hosts)]
+        launcher = ["-launcher", "fork"] if nodes == 1 else ["-launcher", "ssh", "-hosts", ",".join(active)]
         launch = ["mpiexec", *launcher, "-bind-to", "none", "-ppn", str(ppn), "-n", str(ranks)]
     dest.parent.mkdir(parents=True, exist_ok=True)
     cmd = ["timeout", "-k", "15s", "150s", *launch, "bash", tools / "rsmpi_rank.sh", str(threads),
            str(ppn), log, builds[backend] / exe, *options, "--out", dest]
+    if matrix:
+        (log / "argv.txt").write_text("\n".join(map(str, cmd)) + "\n")
     with (log / "launch.log").open("w") as out:
+        epoch = time.time_ns()
         start = time.monotonic_ns()
         proc = subprocess.run(cmd, stdout=out, stderr=out, env=env, stdin=subprocess.DEVNULL)
         elapsed = time.monotonic_ns()-start
@@ -121,6 +152,7 @@ def run(case, engine, ranks, threads, rep, options, dest):
             print(path, path.read_text(errors="replace")[-1100:])
         proc.check_returncode()
     total_ns = []
+    samples = []
     counts = []
     mapping = []
     by_host = defaultdict(set)
@@ -133,7 +165,20 @@ def run(case, engine, ranks, threads, rep, options, dest):
         by_host[host].update(cpus)
         mapping.append((rank, host, mask))
         totals = {}
-        for line in (log / f"{rank}.err").read_text().splitlines():
+        lines = (log / f"{rank}.err").read_text().splitlines()
+        if matrix:
+            assert host == active[rank // ppn].split(".")[0], (rank, host, active)
+            if local:
+                ready = init = solve = 0
+            else:
+                [init_line] = [s for s in lines if s.startswith("mpi_startup ")]
+                [solve_line] = [s for s in lines if s.startswith("mpi_solve ")]
+                source, ready, init = map(int, init_line.split()[1:])
+                solved, solve = map(int, solve_line.split()[1:])
+                assert source == solved == rank and min(ready, init, solve) > 0
+            samples.append((ready, init, solve))
+            clocks.writerow([*ident, rank, host, mask, ready, init, solve])
+        for line in lines:
             if not line.startswith("collective_profile "):
                 continue
             _, source, kind, calls, ns = line.split()
@@ -141,19 +186,24 @@ def run(case, engine, ranks, threads, rep, options, dest):
             collectives.writerow([case, engine, nodes, ranks, threads, rep, rank, kind, calls, ns])
             totals[kind] = int(ns)
             counts.append((rank, kind, int(calls)))
-        assert set(totals) == {"alltoall", "allgather", "scatter", "gather", "broadcast"}
+        assert set(totals) == (set() if local else {"alltoall", "allgather", "scatter", "gather", "broadcast"})
         total_ns.append(sum(totals.values()))
-    assert set(by_host) == {h.split(".")[0] for h in hosts}
+    if matrix:
+        startup = 0 if local else samples[0][0] - epoch
+        assert local or 0 < startup < elapsed, (ident, startup, elapsed)
+        timings.writerow([*ident, epoch, startup, max(s[1] for s in samples), max(s[2] for s in samples)])
+    assert set(by_host) == {h.split(".")[0] for h in active}
     assert len(by_host) == nodes and all(len(v) == ppn * threads for v in by_host.values())
-    key = ranks, threads
+    key = (nodes, ranks, threads) if matrix else (ranks, threads)
     if key not in placements:
         for item in mapping:
             placement.writerow([*key, *item])
     assert placements.setdefault(key, mapping) == mapping, (key, engine, "placement mismatch")
-    assert reference_calls.setdefault((case, key), counts) == counts, (case, key, "collective counts")
+    if not local:
+        assert reference_calls.setdefault((case, key), counts) == counts, (case, key, "collective counts")
     entries, signature = digest(dest, case)
     runs.writerow([case, engine, nodes, ranks, threads, rep, elapsed, max(total_ns), entries, signature])
-    print(case, engine, ranks, threads, rep, elapsed, max(total_ns), entries)
+    print(*ident, elapsed, max(total_ns), entries)
     return elapsed, max(total_ns)
 
 
@@ -177,7 +227,7 @@ def domains():
                     "--until", "32"]
             if first:
                 # Every backend consumes a checkpoint produced by another one.
-                source = root / "domains" / engines[index-1] / "three/1/four/restart-8/manifest"
+                source = root / "domains" / predecessor(index) / "three/1/four/restart-8/manifest"
                 args += ["-r", source]
             else:
                 args += ["-s", "1", "-c", fixtures / "distributed_many.txt"]
@@ -212,7 +262,7 @@ def native():
     for engine in engines:
         run("free", engine, 4, 1, 0, ["--resident-motion", *args], root / "free" / engine)
     for index, engine in enumerate(engines):
-        old = root / "free" / engines[index-1] / "restart.rsdat"
+        old = root / "free" / predecessor(index) / "restart.rsdat"
         run("free_resume", engine, 2, 2, 0, ["--resident-motion", "-f", free, "-r", old, "--until", "39"],
             root / "free_resume" / engine)
 
