@@ -1,8 +1,10 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-## 2026-12-28 UTC · 新一轮性能验证起点
+## 2026-12-28 UTC · 位点搜索和催化计算恢复点
 
-`rust-rewrite` 从 `d9d617fb8c992ce424a3c7ce5719beea11ce0128` 开始。保留本地独立工作。[376811](reports/9aew/README.md) 已完成。先核对后续的 `rust/reports/9ae*/queue.tsv` 及 `rust/reports/9af*/queue.tsv` 和作业目录，避免重复提交。三模型的上一轮时间和可执行文件摘要见 [376516](reports/9aeu/README.md)。
+在 `rust-rewrite` 继续。起点 `d9d617fb8c992ce424a3c7ce5719beea11ce0128`，最近通过比较的版本 `2e30e641c099914b0efc4c9842dd4c7cf4e7cc81`。保留独立改动。先检查 `target/pbs/376853.bcm11/job.log` 和 `rust/reports/9aff/queue.tsv`，确认最后一项索引改动 `480913c5` 的取舍。已完成的比较见 `rust/reports/9aex` 至 `9afe`，其中 [376814](reports/9aex/README.md) 已排除。
+
+冻结后检查 `rust/reports/9afi/queue.tsv` 和 `rust/reports/9afj/queue.tsv`。已有编号先查 PBS 状态和日志，避免重投。功能按 [376509–376515](reports/9aet/queue.tsv) 的变量并使用[修正后的 MPI 驱动](reports/9aev/README.md)。四版本计时沿用 [376516](reports/9aeu/queue.tsv) 的三个模型，指定 `START_REV=d9d617fb8c992ce424a3c7ce5719beea11ce0128,START_REPORT=9aeu/376516`。
 
 ## 2026-12-27 UTC · 催化反应优化与 #637 验证已结束
 
