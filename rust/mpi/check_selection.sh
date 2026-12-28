@@ -28,7 +28,14 @@ chmod +x "$scratch"/bin/*
 export GROOVE_MPI_PREFIX=$scratch
 check() (
     export COMPILER=$1 RUNTIME=$2 EXEC_VERSION=$3 RUN_VERSION=$4 GROOVE_OPENMPI=$5
+    export GROOVE_MPI_IFACE=eth0
     source "$helper" || exit $?
+    [[ $OMPI_MCA_btl_tcp_if_include == eth0 ]] || exit 1
+    if [[ $COMPILER == 4.* ]]; then
+        [[ $OMPI_MCA_oob_tcp_if_include == eth0 ]] || exit 1
+    else
+        [[ $PRTE_MCA_prte_if_include == eth0 ]] || exit 1
+    fi
     [[ $GROOVE_OMPI_VERSION == "$COMPILER" && $GROOVE_OMPI_SHM == "$6" ]]
 )
 reject() {

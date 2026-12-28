@@ -60,6 +60,16 @@ groove_openmpi() {
         export GROOVE_OMPI_SHM=sm
         export PRTE_MCA_prte_tmpdir_base=${PRTE_MCA_prte_tmpdir_base:-/tmp}
     fi
+    # Opt in only on multi-host allocations with a verified common interface.
+    # The runtime bootstrap and the MPI data transport have distinct settings.
+    if [[ -n ${GROOVE_MPI_IFACE:-} ]]; then
+        export OMPI_MCA_btl_tcp_if_include="$GROOVE_MPI_IFACE"
+        if [[ $major == 4 ]]; then
+            export OMPI_MCA_oob_tcp_if_include="$GROOVE_MPI_IFACE"
+        else
+            export PRTE_MCA_prte_if_include="$GROOVE_MPI_IFACE"
+        fi
+    fi
 }
 
 # Both supported releases can resolve as libmpi.so.40. Check the actual file.

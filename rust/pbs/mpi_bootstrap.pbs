@@ -1,0 +1,83 @@
+#!/bin/bash
+#PBS -N groove-mpi-tm
+#PBS -l select=2:ncpus=8:mpiprocs=8:mem=16gb
+#PBS -l place=scatter
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Targeted retry of the two-rank 377103 contact launch on the same host pair.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+root="$PWD/target/pbs"
+run="$root/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,logs}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+driver=${DRIVER:?}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
+echo "Testing $rev with driver $driver"
+git archive "$driver" rust/mpi/openmpi.sh rust/pbs/mpi_bootstrap.pbs |tar -xf - -C "$run/source"
+git archive "$rev" sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{parms3d.inp,A.mol,R.mol} |
+    tar -xf - -C "$run/source"
+cd "$run"
+export LC_ALL=C TMPDIR=/tmp
+sort "${PBS_NODEFILE:?}" |uniq -c |tee allocation.txt
+awk '$1!=8{exit 1} END{if (NR!=2) exit 1}' allocation.txt
+lead=$(hostname -s)
+peer=$(awk -v me="$lead" '{split($2,h,"."); if(h[1]!=me) print $2}' allocation.txt)
+address=$(getent ahostsv4 "$peer" |awk 'NR==1{print $1}')
+device=$(ip -o route get "$address" |awk '{for(i=1;i<NF;i++)if($i=="dev"){print $(i+1);exit}}')
+echo "Lead $lead, peer $peer, TCP interface ${device:?}"
+export GROOVE_MPI_IFACE="$device" NERDSS_MPI_CONTACTS=1 NERDSS_MPI_PROFILE=1 RAYON_NUM_THREADS=1
+args=(-f "$run/source/sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/parms3d.inp" -s 123 --until 4)
+for major in 4 5; do
+    var="OMPI${major}_BUILD"
+    id=${!var}
+    [[ $id =~ ^[0-9]+\.bcm11$ ]]
+    home="$root/$id"
+    test "$(cat "$home/revision")" = "$rev"
+    test "$(cat "$home/backend")" = "ompi$major"
+    test "$(tail -1 "$home/job.log")" = exit=0
+    (cd "$home/cargo/release" && sha256sum --quiet --check --strict "$home/binaries.sha256")
+done
+"$root/$OMPI4_BUILD/cargo/release/nerdss-rs" "${args[@]}" --out "$run/serial"
+(cd serial && sha256sum ./*) >expected.sha256
+status=0
+for major in 4 5; do
+    set +e
+    (
+        set -e
+        export GROOVE_OPENMPI=$major
+        source source/rust/mpi/openmpi.sh
+        echo "Open MPI $GROOVE_OMPI_VERSION, $GROOVE_OMPI_SHM"
+        if [[ $major == 4 ]]; then
+            ompi_info --param oob tcp --level 9 |grep 'parameter "oob_tcp_if_include"'
+        else
+            prte_info --all |grep -A1 'MCA prte: "prte_if_include"'
+        fi
+        var="OMPI${major}_BUILD"
+        exe="$root/${!var}/cargo/release/nerdss-rs-mpi"
+        groove_mpi_link "$exe"
+        mkdir "logs/$major"
+        timeout -k 15s 150s mpiexec -np 2 --map-by ppr:1:node --bind-to none \
+            --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp" bash -c '
+                set -eu
+                dir=$1
+                shift
+                read -r physical </proc/sys/kernel/hostname
+                echo "${physical%%.*}" >"$dir/$OMPI_COMM_WORLD_RANK.host"
+                exec "$@" >"$dir/$OMPI_COMM_WORLD_RANK.out" 2>"$dir/$OMPI_COMM_WORLD_RANK.err"
+            ' rank "$run/logs/$major" "$exe" --local-contacts "${args[@]}" --out "$run/ompi$major"
+        diff -u <(awk '{split($2,h,".");print h[1]}' allocation.txt |sort) <(sort "logs/$major/"*.host)
+        diff -qr serial "ompi$major"
+        (cd "ompi$major" && sha256sum --quiet --strict --check ../expected.sha256)
+        echo "PASS Open MPI $major"
+    )
+    rc=$?
+    set -e
+    echo "ompi$major exit=$rc"
+    if ((rc)); then status=1; fi
+done
+exit "$status"
