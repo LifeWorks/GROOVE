@@ -62,10 +62,14 @@ def instrument():
             ("", "locations"),
             ("let mut start = 0;", "index"),
             ("let span =", "intersections")])
-    if "fn collect_matching<F: Fn(usize) -> u64 + Sync>(" in (src / "spatial.rs").read_text():
-        timed("spatial.rs", "collect_matching<F: Fn(usize) -> u64 + Sync>", "grid", [
+    spatial = (src / "spatial.rs").read_text()
+    prepared = "fn collect_prepared<" in spatial
+    query = "collect_prepared" if prepared else "collect_matching"
+    method = query + "<F: Fn(usize) -> u64 + Sync>"
+    if f"fn {method}(" in spatial:
+        timed("spatial.rs", method, "grid", [
             ("", "points"),
-            ("let (role, disjoint) = prepare(&points);", "roles"),
+            *([] if prepared else [("let (role, disjoint) = prepare(&points);", "roles")]),
             *([("if disjoint && workers.is_none()", "dispatch")] if compact else []),
             ("let cells = CellList::new(", "index"),
             ("let scan = |begin:", "probe")])

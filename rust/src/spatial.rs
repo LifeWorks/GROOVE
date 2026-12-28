@@ -296,17 +296,38 @@ fn collect_matching<F: Fn(usize) -> u64 + Sync>(
     prepare: impl FnOnce(&[Point]) -> (F, bool),
     accept: impl Fn(Contact) -> bool + Sync,
 ) -> Result<Vec<Contact>> {
+    collect_prepared(
+        grid,
+        prefix,
+        region,
+        workers,
+        || {
+            let points: Vec<_> = points
+                .filter(|p| region.is_none_or(|r| r.visible(p.position[0], grid.radius)))
+                .collect();
+            let (role, disjoint) = prepare(&points);
+            (points, role, disjoint)
+        },
+        accept,
+    )
+}
+
+fn collect_prepared<F: Fn(usize) -> u64 + Sync>(
+    grid: Grid,
+    prefix: u64,
+    region: Option<crate::distributed::Slab>,
+    workers: Option<&dyn crate::workers::Workers>,
+    prepare: impl FnOnce() -> (Vec<Point>, F, bool),
+    accept: impl Fn(Contact) -> bool + Sync,
+) -> Result<Vec<Contact>> {
     let Grid { radius, width } = grid;
     if !radius.is_finite() || radius <= 0. {
         return Err("site cutoff must be positive and finite".into());
     }
-    let points: Vec<_> = points
-        .filter(|p| region.is_none_or(|r| r.visible(p.position[0], radius)))
-        .collect();
+    let (points, role, disjoint) = prepare();
     if points.is_empty() {
         return Ok(Vec::new());
     }
-    let (role, disjoint) = prepare(&points);
     if disjoint && workers.is_none() && region.is_none() {
         if let Some(hits) = compact::contacts(&points, grid, prefix, &role, &accept) {
             return Ok(hits);
@@ -459,8 +480,7 @@ impl Simulation<'_> {
         } else {
             Grid::new(radius)
         };
-        let mut pairs = collect_matching(
-            self.assembly_points(include_bound),
+        let mut pairs = collect_prepared(
             grid,
             prefix,
             region,
@@ -468,7 +488,7 @@ impl Simulation<'_> {
                 .workers
                 .as_deref()
                 .filter(|_| !self.sites.region_worker),
-            |points| {
+            || {
                 // Each product has a bit in each half of the word, one per
                 // reactant side. Rotating swaps the halves. Reusing bits
                 // beyond 32 products can only admit additional candidates.
@@ -489,14 +509,35 @@ impl Simulation<'_> {
                 let disjoint = rules.products.iter().all(|p| {
                     masks[p.kinds[0]][p.sites[0]].rotate_left(32) == masks[p.kinds[1]][p.sites[1]]
                 });
-                let roles: Vec<u64> = points
-                    .iter()
-                    .map(|p| {
-                        let kind = self.particles[self.slot(p.key.particle)].kind;
-                        masks[kind][p.key.site]
-                    })
-                    .collect();
-                (move |i| roles[i], disjoint)
+                // The particle already supplies its kind and owner. Pair the
+                // role with the point as it enters the visible part of the grid.
+                let count = self.particles.iter().map(|p| p.offsets.len()).sum();
+                let mut points = Vec::with_capacity(count);
+                let mut roles = Vec::with_capacity(count);
+                for p in &self.particles {
+                    let filter = !include_bound && self.complexes.linked(p.id);
+                    for (site, offset) in p.offsets.iter().enumerate() {
+                        let role = masks[p.kind][site];
+                        let key = Endpoint {
+                            particle: p.id,
+                            site,
+                        };
+                        if role == 0 || (filter && self.partner(key).is_some()) {
+                            continue;
+                        }
+                        let position = std::array::from_fn(|i| p.center[i] + offset[i]);
+                        if region.is_some_and(|r| !r.visible(position[0], radius)) {
+                            continue;
+                        }
+                        points.push(Point {
+                            key,
+                            owner: ComplexId(p.id),
+                            position,
+                        });
+                        roles.push(role);
+                    }
+                }
+                (points, move |i| roles[i], disjoint)
             },
             |pair| self.accept_assembly_pair(pair, include_bound),
         )?;
@@ -730,6 +771,22 @@ mod tests {
         .unwrap();
         assert!(!expected.is_empty());
         assert_eq!(sim.assembly_contacts(radius).unwrap(), expected);
+
+        let mut bound_sim = sim;
+        let first = expected[0];
+        bound_sim.complexes =
+            crate::complex::Complexes::build(&model, &bound_sim.particles, [(first.a, first.b)])
+                .unwrap();
+        let remaining = collect_region(
+            bound_sim.assembly_points(bound),
+            radius,
+            prefix,
+            None,
+            None,
+            |pair| bound_sim.accept_assembly_pair(pair, bound),
+        )
+        .unwrap();
+        assert_eq!(bound_sim.assembly_contacts(radius).unwrap(), remaining);
     }
 
     #[test]
