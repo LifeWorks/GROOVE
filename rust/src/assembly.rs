@@ -40,6 +40,7 @@ pub(crate) struct SiteState {
     // The enclosing worker already owns the entire contact region.
     pub region_worker: bool,
     pub trial_particles: crate::simulation::TrialParticles,
+    pub candidate_rows: CandidateRows,
     pub point_slots: crate::turnover::PointSlots,
     pub switches: BTreeMap<String, i64>,
     pub contact_counts: BTreeMap<String, i64>,
@@ -113,6 +114,32 @@ struct Candidates {
     surface_at: usize,
     surface_visits: usize,
     cleared: bool,
+}
+
+// Two consecutive searches often visit the same neighbors. Reuse the space
+// for their lists, but rebuild every visit and surface cursor from scratch.
+#[derive(Default)]
+pub(crate) struct CandidateRows(Vec<Candidates>);
+
+impl Clone for CandidateRows {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+impl CandidateRows {
+    fn prepare(&mut self, count: usize) -> Vec<Candidates> {
+        let mut rows = std::mem::take(&mut self.0);
+        rows.truncate(count);
+        for row in &mut rows {
+            row.pairs.clear();
+            row.surface_at = 0;
+            row.surface_visits = 0;
+            row.cleared = false;
+        }
+        rows.resize_with(count, Candidates::default);
+        rows
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -899,16 +926,18 @@ impl Simulation<'_> {
 
     #[cfg(test)]
     fn site_candidates(&self, rule: &Assembly) -> Result<Vec<Candidates>> {
-        self.find_candidates(rule, Self::assembly_contacts)
+        self.find_candidates(rule, &mut CandidateRows::default(), Self::assembly_contacts)
     }
     fn find_candidates(
         &self,
         rule: &Assembly,
+        rows: &mut CandidateRows,
         search: impl FnOnce(&Self, f64) -> Result<Vec<crate::Contact>>,
     ) -> Result<Vec<Candidates>> {
+        let mut lists = rows.prepare(self.population());
         if rule.products.is_empty() {
             // Each unbound monomer still visits its transmission channel.
-            return Ok(vec![Candidates::default(); self.population()]);
+            return Ok(lists);
         }
         let dt = self.model.dt;
         let mut mobilities = Vec::with_capacity(self.population());
@@ -936,7 +965,6 @@ impl Simulation<'_> {
                 speeds.push(speed);
             }
         }
-        let mut lists = vec![Candidates::default(); self.population()];
         if maximum == 0. {
             return Ok(lists);
         }
@@ -1501,7 +1529,7 @@ impl Simulation<'_> {
         // on acceptance and stop at the true capacity in both modes.
         let scanned_free =
             (self.model.serial_neighbors && self.model.rod_assembly()).then_some(free);
-        let mut lists = trial.find_candidates(rule, search)?;
+        let mut lists = trial.find_candidates(rule, &mut self.sites.candidate_rows, search)?;
         // The motion proposal belongs to the entire rigid group. In a
         // fixed bulk assembly only the two reacting particles consume
         // their visits. A third member can bind in the same step (#175).
@@ -1863,6 +1891,7 @@ impl Simulation<'_> {
         {
             // If retries failed or a long jump generated a new conflict,
             // reject the physical step and advance only time and RNG.
+            self.sites.candidate_rows.0 = lists;
             self.rng = trial.rng;
             self.iteration = trial.iteration;
             self.sites.history.clear();
@@ -1877,6 +1906,7 @@ impl Simulation<'_> {
                     && p.center.map(f64::to_bits) == pose
             });
         }
+        trial.sites.candidate_rows.0 = lists;
         self.commit_trial(trial);
         Ok(())
     }
@@ -2351,6 +2381,38 @@ impl Simulation<'_> {
 mod tests {
     use super::*;
     use crate::Model;
+
+    #[test]
+    fn candidate_rows_reuse_space_without_reusing_visits_or_surface_cursors() {
+        let key = [Endpoint::new(0, 0), Endpoint::new(1, 0)];
+        let mut pool = CandidateRows(vec![
+            Candidates {
+                pairs: vec![Visit::Evaluated(key, 0.25), Visit::Exclusion(key)],
+                surface_at: 1,
+                surface_visits: 2,
+                cleared: true,
+            };
+            3
+        ]);
+        assert!(pool.clone().0.is_empty());
+        let capacity = pool.0[0].pairs.capacity();
+        for count in [2, 4, 0, 1] {
+            let rows = pool.prepare(count);
+            assert_eq!(rows.len(), count);
+            if count >= 2 {
+                assert_eq!(rows[0].pairs.capacity(), capacity);
+            }
+            for row in &rows {
+                assert!(row.pairs.is_empty());
+                assert_eq!(
+                    (row.surface_at, row.surface_visits, row.cleared),
+                    (0, 0, false)
+                );
+            }
+            pool.0 = rows;
+        }
+    }
+
     #[test]
     fn serial_sphere_release_moves_the_whole_daughter_only_when_it_fits() {
         let model = Model::load_with_template_dir(
@@ -2695,7 +2757,7 @@ mod tests {
                 p.center = center;
             }
             let candidates = sim
-                .find_candidates(rule, |s, cutoff| {
+                .find_candidates(rule, &mut CandidateRows::default(), |s, cutoff| {
                     let pairs = s.assembly_contacts(cutoff)?;
                     assert_eq!(pairs.iter().any(|c| [c.a, c.b] == key), height == 0.);
                     Ok(pairs)
@@ -2761,9 +2823,7 @@ mod tests {
         let before =
             Simulation::with_coordinates(&model, 123, "tests/fixtures/trimers/shared-both.txt")
                 .unwrap();
-        let candidates = before
-            .find_candidates(rules, Simulation::assembly_contacts)
-            .unwrap();
+        let candidates = before.site_candidates(rules).unwrap();
         let mut joined = before.clone();
         joined.step().unwrap();
         let a = Endpoint::new(0, 0);
@@ -2775,9 +2835,7 @@ mod tests {
         joined.particles[1].center = std::array::from_fn(|i| target[i] - offset[i]);
         let frozen = [true, false, true];
         let mut later = joined.clone();
-        let after = joined
-            .find_candidates(rules, Simulation::assembly_contacts)
-            .unwrap();
+        let after = joined.site_candidates(rules).unwrap();
         assert!(later
             .resolve_overlaps(&joined, rules, &frozen, &after)
             .unwrap());
