@@ -1,0 +1,6 @@
+job	test	queue	script	variables
+377095	build_ompi5	maggard	rust/pbs/rsmpi_build.pbs	REVISION=9916c3515182ccf35b734e7fdd049a3ef34dfb15,BACKEND=ompi5
+377097	build_ompi4	capybara	rust/pbs/rsmpi_build.pbs	REVISION=9916c3515182ccf35b734e7fdd049a3ef34dfb15,BACKEND=ompi4
+377098	build_mpich	maggard	rust/pbs/rsmpi_build.pbs	REVISION=9916c3515182ccf35b734e7fdd049a3ef34dfb15,BACKEND=mpich
+377099	rotation_ompi4	capybara	rust/pbs/domain_rotation.pbs	REVISION=73734ca08229b9fffa978bc45d81156e5a9294c0,GROOVE_OPENMPI=4
+377100	rotation_ompi5	maggard	rust/pbs/domain_rotation.pbs	REVISION=73734ca08229b9fffa978bc45d81156e5a9294c0,GROOVE_OPENMPI=5

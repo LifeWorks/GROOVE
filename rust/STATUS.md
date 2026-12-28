@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-28 UTC · MPI 构建和 P11
+
+[9agm](reports/9agm/README.md) 保存 377095、377097、377098 的离线构建、原生链接、rsmpi 和混合验证。377099、377100 的六份 8,192 行数据与 9fb 完全相同，沿用原 17 项判据。后续选队列按新增要求比较 zeke、maggard、rose、craven、capybara 和 kevlishvili。
+
 ## 2026-12-28 UTC · 0.3.1 开发分支
 
 0.3.0 的三个远端引用均指向 `e392eb6f`，发布件已重新下载核对。独立工作树 `feature/openmpi5` 从正式标签开始。双节点环境作业 [377088](reports/9agl/README.md) 在三种 MPI 上通过。功能、性能与候选包仍待验证。

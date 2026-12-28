@@ -1,0 +1,6 @@
+job	test	queue	host	idle_cpus	selection
+377095	build_ompi5	maggard	n100	192	select=1:ncpus=8:mpiprocs=4:mem=16gb
+377097	build_ompi4	capybara	n049	128	select=1:ncpus=8:mpiprocs=4:mem=16gb
+377098	build_mpich	maggard	n098	186	select=1:ncpus=8:mpiprocs=4:mem=16gb
+377099	rotation_ompi4	capybara	n050	128	select=1:ncpus=4:mpiprocs=4:mem=8gb
+377100	rotation_ompi5	maggard	n100	184	select=1:ncpus=4:mpiprocs=4:mem=8gb

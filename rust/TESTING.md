@@ -142,11 +142,11 @@ qsub -o target/pbs-logs/ -q "$Q" -v REVISION="$REV",FOCUS=surface_add,CASE=zero_
 
 ## Queue selection
 
-For each new submission check all five preferred queues, including when
+For each new submission check all six preferred queues, including when
 repeating older examples with a queue name already filled in.
 
 ```bash
-qstat -Q maggard craven capybara kevlishvili zeke
+qstat -Q zeke maggard rose craven capybara kevlishvili
 pbsnodes -av -F json
 ```
 
