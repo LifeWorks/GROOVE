@@ -1,0 +1,2 @@
+job	queue	exec_host	request
+376869	craven	n046/0*8	1:ncpus=8:mpiprocs=2:mem=16gb:host=n046
