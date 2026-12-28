@@ -53,6 +53,42 @@ fn canceled_contact_keeps_the_original_survival_on_either_endpoint() {
 }
 
 #[test]
+fn indexed_free_contacts_match_full_search_then_filter() {
+    let member = |id, x| Member {
+        id,
+        kind: 0,
+        position: [x, 0., 0.],
+    };
+    let groups = [
+        Group::new(vec![member(0, -2.)]).unwrap(),
+        Group::new(vec![member(1, -1.), member(2, 1.)]).unwrap(),
+        Group::new(vec![member(3, 0.)]).unwrap(),
+        Group::new(vec![member(4, 1.5)]).unwrap(),
+    ];
+    let mut d = Domain::new(Grid::new([16.; 3], [1; 3]).unwrap(), 0, 5., groups).unwrap();
+    d.halo(&mut One).unwrap();
+    let all = d.contacts(None).unwrap();
+    assert!(all.iter().any(|c| !d.sites[&c.a.particle.0].free));
+    for (radius, expected) in [(5., 3), (2., 2), (1., 0)] {
+        let filtered: Vec<_> = all
+            .iter()
+            .copied()
+            .filter(|c| {
+                c.distance <= radius
+                    && d.sites[&c.a.particle.0].free
+                    && d.sites[&c.b.particle.0].free
+            })
+            .collect();
+        assert_eq!(filtered.len(), expected);
+        let found = d
+            .contacts_at(None, radius, |s| s.free, |p| p.position)
+            .unwrap();
+        assert_eq!(found, filtered);
+    }
+    assert_eq!(d.contacts(None).unwrap(), all);
+}
+
+#[test]
 fn hierarchical_halos_visit_both_sides_of_a_partial_face() {
     let mut grid = Grid::new([16.; 3], [2; 3]).unwrap();
     grid.cuts[1] = vec![vec![-3.], vec![3.]];

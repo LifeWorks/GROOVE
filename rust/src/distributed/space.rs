@@ -547,23 +547,29 @@ impl Domain {
         Ok(occupied)
     }
     pub fn contacts(&self, pool: Option<&dyn Workers>) -> Result<Vec<Contact>> {
-        self.contacts_at(pool, |point| point.position)
+        self.contacts_at(pool, self.radius, |_| true, |point| point.position)
     }
     // Ownership follows centers, even if the interface is across a slab.
     fn contacts_at(
         &self,
         pool: Option<&dyn Workers>,
+        radius: f64,
+        include: impl Fn(&Site) -> bool,
         position: impl Fn(Member) -> Vec3,
     ) -> Result<Vec<Contact>> {
         if !self.current {
             return Err("contact search requires fresh ghosts".into());
         }
-        let sites = self.sites.values().map(|s| spatial::Point {
-            key: Endpoint::new(s.point.id, 0),
-            owner: ComplexId(ParticleId(s.body)),
-            position: position(s.point),
-        });
-        let mut hits = spatial::collect_region(sites, self.radius, 0, None, pool, |c| {
+        let sites = self
+            .sites
+            .values()
+            .filter(|s| include(s))
+            .map(|s| spatial::Point {
+                key: Endpoint::new(s.point.id, 0),
+                owner: ComplexId(ParticleId(s.body)),
+                position: position(s.point),
+            });
+        let mut hits = spatial::collect_region(sites, radius, 0, None, pool, |c| {
             self.grid.owner(self.sites[&c.a.particle.0].point.position) == self.rank
         })?;
         hits.sort_by_key(|c| (c.a, c.b));

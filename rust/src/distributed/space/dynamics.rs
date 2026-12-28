@@ -114,7 +114,22 @@ impl Model {
 
 impl Domain {
     fn point_contacts(&self, model: &Model) -> Result<Vec<Contact>> {
-        self.contacts_at(model.workers.as_deref(), |p| p.site(model))
+        // Placement checks still need the complete set of blockers.
+        self.contacts_at(
+            model.workers.as_deref(),
+            self.radius,
+            |_| true,
+            |p| p.site(model),
+        )
+    }
+
+    fn free_point_contacts(&self, model: &Model, radius: f64) -> Result<Vec<Contact>> {
+        self.contacts_at(
+            model.workers.as_deref(),
+            radius,
+            |s| s.free,
+            |p| p.site(model),
+        )
     }
 }
 
@@ -446,14 +461,14 @@ impl<'a> Dynamics<'a> {
         changes: &mut Changes,
     ) -> Result<BTreeMap<u64, u64>> {
         let d = &mut self.domain;
-        let contacts = d.point_contacts(self.model)?;
+        let contacts = d.free_point_contacts(self.model, d.radius)?;
         let mut next = BTreeMap::new();
         let mut choices = Choice::new();
         let mut offers = Mail::new();
         for c in contacts {
             let (a, b) = (c.a.particle.0, c.b.particle.0);
             let (left, right) = (d.sites[&a], d.sites[&b]);
-            if !left.free || !right.free || switches.frozen(a) || switches.frozen(b) {
+            if switches.frozen(a) || switches.frozen(b) {
                 continue;
             }
             let Some(rule) = rules.contact(left, right) else {
@@ -659,6 +674,13 @@ impl<'a> Dynamics<'a> {
         votes: &BTreeMap<u64, u64>,
     ) -> Result<()> {
         let d = &mut self.domain;
+        // Only physical overlaps trigger a retry. The larger reaction cutoff
+        // remains in force for encounter history, halos and ownership.
+        let radius = if rules.0.max_radius > 0. {
+            rules.0.max_radius.min(d.radius)
+        } else {
+            d.radius
+        };
         let mut restored = BTreeSet::new();
         let mut occupied = BTreeSet::new();
         for retry in
@@ -671,12 +693,9 @@ impl<'a> Dynamics<'a> {
             }
             let mut conflicts = BTreeSet::new();
             let mut mail = Mail::new();
-            for c in d.point_contacts(self.model)? {
+            for c in d.free_point_contacts(self.model, radius)? {
                 let a = d.sites[&c.a.particle.0];
                 let b = d.sites[&c.b.particle.0];
-                if !a.free || !b.free {
-                    continue;
-                }
                 let Some(rule) = rules.contact(a, b) else {
                     continue;
                 };
