@@ -794,6 +794,17 @@ impl Product {
     }
 
     pub fn rate(&self, sim: &Simulation<'_>, key: Key) -> Option<&Rate> {
+        // The product lookup has already matched the reacting sites. A
+        // lone row with no ancillary requirements is orientation independent.
+        if let [only] = self.rates.as_slice() {
+            if only
+                .required
+                .iter()
+                .all(|c| c.checked == 0 && c.states.is_empty())
+            {
+                return Some(only);
+            }
+        }
         let ordered = self.order(sim, key);
         self.select_rate(|c, side| c.matches(sim, ordered[side]))
     }
@@ -1777,6 +1788,31 @@ mod tests {
             }
         }
         assert_eq!(counts, [18, 9]);
+    }
+
+    #[test]
+    fn single_rate_still_respects_an_ancillary_state_or_bond() {
+        let model = sample();
+        let sim = Simulation::new(&model, 123).unwrap();
+        let mut p = sample().assembly.unwrap().products.remove(0);
+        let a = Endpoint::new(0, p.sites[0]);
+        let b = Endpoint::new(1, p.sites[1]);
+        let aux = (a.site + 1) % 3;
+        p.rates.truncate(1);
+        p.rates[0].required = Default::default();
+        for key in [[a, b], [b, a]] {
+            assert_eq!(p.rate(&sim, key).unwrap().on, p.rates[0].on);
+        }
+        p.rates[0].required[0]
+            .states
+            .push((aux, sim.particles[0].states[aux] ^ 1));
+        assert!(p.rate(&sim, [a, b]).is_none());
+        p.rates[0].required[0] = Condition {
+            checked: 1 << aux,
+            occupied: 1 << aux,
+            ..Condition::default()
+        };
+        assert!(p.rate(&sim, [b, a]).is_none());
     }
 
     #[test]
