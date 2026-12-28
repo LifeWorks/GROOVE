@@ -1,3 +1,4 @@
+mod sizes;
 use super::{inputs, Input, Result, Write, HELP};
 use std::collections::BTreeMap;
 type Composition = BTreeMap<String, u64>;
@@ -5,6 +6,7 @@ type Frame = BTreeMap<Composition, u64>;
 
 pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<()> {
     let flag = match mode {
+        "sizes" => return sizes::run(args, out),
         "counts" | "observables" => "--column",
         "histogram" => "--composition",
         "clusters" => "--type",
@@ -210,6 +212,7 @@ enum View<'a> {
     All,
     Select(Vec<(&'a str, Composition)>),
     Clusters(&'a str),
+    Sizes(sizes::Sizes<'a>),
 }
 
 fn composition(text: &str, query: bool) -> Result<Composition> {
@@ -279,7 +282,7 @@ pub(super) fn entry(f: &Input, line: &str) -> Result<(Composition, u64)> {
 }
 
 pub(super) const TIME: &str = "Time (s): ";
-fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Result<()> {
+fn histograms(mut files: Vec<Input>, mut view: View<'_>, out: &mut impl Write) -> Result<()> {
     match &view {
         View::All => {}
         View::Select(queries) => {
@@ -289,6 +292,7 @@ fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Re
             }
             writeln!(out)?;
         }
+        View::Sizes(_) => writeln!(out, "Time (s),largest_size,mass_weighted_average")?,
         View::Clusters(_) => writeln!(out, "Time (s),complexes,max_copies")?,
     }
     let mut pending = vec![None; files.len()];
@@ -310,7 +314,8 @@ fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Re
                 add(frame.entry(key).or_default(), n)?;
             }
         }
-        match &view {
+        match &mut view {
+            View::Sizes(sizes) => sizes.write(stamp, &frame, out)?,
             View::All => {
                 writeln!(out, "{TIME}{stamp}")?;
                 for (types, n) in frame {
@@ -323,7 +328,7 @@ fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Re
             }
             View::Select(queries) => {
                 write!(out, "{stamp}")?;
-                for (_, key) in queries {
+                for (_, key) in queries.iter() {
                     write!(out, ",{}", frame.get(key).unwrap_or(&0))?;
                 }
                 writeln!(out)?;
@@ -342,5 +347,9 @@ fn histograms(mut files: Vec<Input>, view: View<'_>, out: &mut impl Write) -> Re
             }
         }
     }
-    clock.finish()
+    clock.finish()?;
+    if let View::Sizes(sizes) = &mut view {
+        sizes.flush_missing(0., out)?;
+    }
+    Ok(())
 }

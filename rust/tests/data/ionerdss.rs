@@ -145,3 +145,67 @@ fn uncertain_or_inconsistent_observations_do_not_produce_statistics() {
         bad(&dir, &["lifetimes", "tr"]);
     }
 }
+
+#[test]
+fn filtered_size_series_uses_mass_and_preserves_each_observation() {
+    let dir = Temp::new();
+    let a = "Time (s): 0\n3 A: 1.\nTime (s): 1\n2 A: 2. B: 1.\n2 B: 1.\nTime (s): 1\n5 A: 1.\n";
+    let b = "Time (s): 0\n1 A: 1.\nTime (s): 1\n1 B: 1. A: 2.\nTime (s): 1\n1 C: 2.\n";
+    fs::write(dir.0.join("a"), a).unwrap();
+    fs::write(dir.0.join("b"), b).unwrap();
+    let header = "Time (s),largest_size,mass_weighted_average\n";
+    assert_eq!(
+        ok(&dir, &["sizes", "a", "b"]),
+        format!("{header}0,1,1\n1,3,{}\n1,2,{}\n", 29. / 11., 9. / 7.)
+    );
+    assert_eq!(
+        ok(
+            &dir,
+            &[
+                "sizes",
+                "--include",
+                "A",
+                "--include",
+                "B",
+                "--count",
+                "A",
+                "a",
+                "b"
+            ]
+        ),
+        format!("{header}0,0,NaN\n1,2,2\n1,0,NaN\n")
+    );
+    assert_eq!(
+        ok(&dir, &["sizes", "--exclude", "A", "a", "b"]),
+        format!("{header}0,0,NaN\n1,1,1\n1,2,2\n")
+    );
+    assert_eq!(
+        ok(&dir, &["sizes", "--include", "Z", "a", "b"]),
+        format!("{header}0,0,0\n1,0,0\n1,0,0\n")
+    );
+    assert_eq!(
+        ok(&dir, &["sizes", "--include", "B", "--count", "Z", "a", "b"]),
+        format!("{header}0,0,NaN\n1,0,NaN\n1,0,NaN\n")
+    );
+    bad(&dir, &["sizes", "--include", "B", "--exclude", "B", "a"]);
+    bad(&dir, &["sizes", "--count", "B", "--count", "B", "b"]);
+    bad(&dir, &["sizes", "a", "a"]);
+}
+
+#[test]
+fn zero_populations_and_state_labels_in_size_series() {
+    let dir = Temp::new();
+    fs::write(
+        dir.0.join("hist"),
+        "Time (s): 0\n0 A(s~P,t~U): 3.\nTime (s): 1\n2 A(s~P,t~U): 1. B: 1.\nTime (s): 2\n",
+    )
+    .unwrap();
+    let csv = ok(
+        &dir,
+        &["sizes", "--count", "A(s~P,t~U)", "--count", "B", "hist"],
+    );
+    assert_eq!(
+        csv,
+        "Time (s),largest_size,mass_weighted_average\n0,0,NaN\n1,2,2\n2,0,NaN\n"
+    );
+}
