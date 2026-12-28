@@ -7,21 +7,15 @@
 GROOVE runs structure-resolved reaction–diffusion simulations using NERDSS
 models. NERDSS originated in the Johnson Lab at Johns Hopkins University.
 
-**On this 0.4.0 candidate use `groove` for simulations and `nerdss-data` for analysis.**
-The released 0.3.1 uses `nerdss-rs`. The candidate keeps that command for existing scripts. The original C++ engine and its build
-files are archived at [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tree/legacy-cpp-final).
-The [reproduction guide](docs/legacy-cpp.md) explains how to recover the
-exact source used for historical comparisons.
+**[Download GROOVE v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0)** for Linux x86-64. Choose [serial](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu.tar.gz), [Open MPI 5](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5.tar.gz), [Open MPI 4](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi4.tar.gz) or the [offline parallel source](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/groove-parallel-9d047caa4739.tar.gz). See the [checksums](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/SHA256SUMS) and [release notes](rust/releases/v0.4.0.md) for verification and a short example.
 
-**[Download GROOVE Rust 0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1)**
-for Linux x86-64, with separate serial, Open MPI 4 and Open MPI 5 builds,
-or get the offline parallel source bundle. The [release notes](rust/releases/v0.3.1.md)
-cover package selection, checksums and a short example.
+Use `groove` for simulations and `nerdss-data` for analysis. The previous `nerdss-rs` command still works. The [command table](rust/MPI_COMPATIBILITY.md#command-names) maps existing scripts to their original adapters.
 
-**0.4.0 candidate on `feature/parallel-performance`.** The [performance report](rust/PERFORMANCE_OPTIMIZATION_REPORT.md) covers three search and communication changes. See [scaling and timings](rust/PARALLEL_SCALING_REPORT.md) for measured limits and [the tuning guide](rust/MPI_TUNING_GUIDE.md) to choose serial, Rayon, MPI or hybrid execution. Only approved releases appear on the download page.
+The default MPI commands use [rsmpi](rust/RSMPI_INSTALLATION.md). A clean Kodiak job selects Open MPI 5.0.8. Match the [Open MPI installation](rust/MPI_COMPATIBILITY.md) to your archive on every node. Each MPI archive includes both the default and direct adapters. MPICH requires its own build from source.
 
-Match your [Open MPI installation](rust/MPI_COMPATIBILITY.md) to the build.
-The default MPI commands use [rsmpi](rust/RSMPI_INSTALLATION.md). A clean Kodiak job selects Open MPI 5.0.8. An explicitly selected 4.1.8 installation still works. MPICH requires a build against MPICH. The direct Open MPI adapter remains available. See the [backend decision](rust/MPI_BACKEND_DECISION.md) and [candidate notes](rust/releases/v0.4.0.md).
+The [performance report](rust/PERFORMANCE_OPTIMIZATION_REPORT.md) covers three search and communication changes. See [scaling and timings](rust/PARALLEL_SCALING_REPORT.md) and the [tuning guide](rust/MPI_TUNING_GUIDE.md) to choose serial, Rayon, MPI or hybrid execution. The [backend decision](rust/MPI_BACKEND_DECISION.md) explains the new defaults and measured tradeoffs.
+
+The original C++ engine and its build files are archived at [legacy-cpp-final](https://github.com/LifeWorks/GROOVE/tree/legacy-cpp-final). The [reproduction guide](docs/legacy-cpp.md) explains how to recover the exact source used for historical comparisons.
 
 GROOVE 0.3.0 reduces CPU time for contact searches, reactions and diffusion.
 On three [single-core workloads](rust/reports/9agj/README.md) the optimized
@@ -103,7 +97,8 @@ guides before importing historical files.
 
 ## Evidence and maintenance
 
-- For 0.3.1 see the [package checks](rust/reports/9agq/README.md) and [MPI comparison](rust/MPI_BENCHMARK_REPORT.md).
+- For 0.4.0 see the [package verification](rust/reports/9ahb/README.md), [correctness checks](rust/reports/9agw/README.md) and [parallel performance data](rust/reports/9agv/README.md).
+- For [0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) see the [package checks](rust/reports/9agq/README.md) and [MPI comparison](rust/MPI_BENCHMARK_REPORT.md).
 - For 0.3.0 see the [package checks](rust/reports/9agk/README.md),
   [functional results](rust/reports/9agi/README.md) and
   [single-core measurements](rust/reports/9agj/README.md).

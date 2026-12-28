@@ -2,7 +2,7 @@
 
 ## 2026-12-28 UTC · 新命令与 MPI 默认配置
 
-[候选包与命令变更](reports/9ahb/README.md)验收完成。无新增交付阻塞项。保留 [#641](https://github.com/LifeWorks/GROOVE/issues/641) 的节点启动限制、[四节点计时差异](MPI_BACKEND_DECISION.md)及源构建所需 libclang 的说明。原生后端继续保留。等待维护者决定是否发布 0.4.0。
+[发行包与命令变更](reports/9ahb/README.md)验收完成。无新增交付阻塞项。保留 [#641](https://github.com/LifeWorks/GROOVE/issues/641) 的节点启动限制、[四节点计时差异](MPI_BACKEND_DECISION.md)及源构建所需 libclang 的说明。原生后端继续保留。[0.4.0 已发布](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0)，本轮工作结束。
 
 ## 2026-12-28 UTC · Open MPI 兼容性
 

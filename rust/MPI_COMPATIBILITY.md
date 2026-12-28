@@ -1,6 +1,6 @@
 # MPI compatibility for GROOVE
 
-## 0.4.0 candidate
+## 0.4.0 release
 
 Use `groove-mpi` or `groove-hybrid` with rsmpi. The default in a fresh Kodiak environment is Open MPI 5.0.8. The solver options and checkpoint formats have not changed. The [current adapter matrix](MPI_BACKEND_FEATURE_MATRIX.md) and [cross-adapter continuations](reports/9agw/README.md) cover different MPI implementations, rank counts and solver modes. See [fresh installs](RSMPI_INSTALLATION.md) and the [backend decision](MPI_BACKEND_DECISION.md). The [tuning guide](MPI_TUNING_GUIDE.md) includes a two-host UCX example and measured CPU layouts. The direct Open MPI programs are fallbacks. Portable and direct MPI binaries each require their own matching runtime.
 

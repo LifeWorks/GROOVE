@@ -1,10 +1,10 @@
 # GROOVE command and deployment checks
 
-Use the [9d047caa4739 build](https://github.com/LifeWorks/GROOVE/commit/9d047caa4739c48b9f0135a1fbdb0d12a25dfd23) for the revised 0.4.0 candidate. The [earlier build](../9agx/README.md) and its checksums are preserved separately. The [adapter decision](../../MPI_BACKEND_DECISION.md) changed after the measured study. The new MPI programs use rsmpi. In a clean Kodiak job with no selected wrapper the default is Open MPI 5.0.8. A loaded Open MPI 4 or an explicit `GROOVE_OPENMPI=4` is supported. Use a matched runtime and launcher for each binary.
+Use the [9d047caa4739 build](https://github.com/LifeWorks/GROOVE/commit/9d047caa4739c48b9f0135a1fbdb0d12a25dfd23) for [v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0). The [earlier build](../9agx/README.md) and its checksums are preserved separately. The [adapter decision](../../MPI_BACKEND_DECISION.md) changed after the measured study. The new MPI programs use rsmpi. In a clean Kodiak job with no selected wrapper the default is Open MPI 5.0.8. A loaded Open MPI 4 or an explicit `GROOVE_OPENMPI=4` is supported. Use a matched runtime and launcher for each binary.
 
-## Candidate files
+## Release files
 
-The [outer SHA256SUMS](SHA256SUMS) and [sizes in bytes](archive-sizes.tsv) identify the four archives. They are staged on Kodiak in `/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/9d047caa4739`. No package has been published.
+The [outer SHA256SUMS](SHA256SUMS) and [sizes in bytes](archive-sizes.tsv) identify the four archives. They are staged on Kodiak in `/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/9d047caa4739`. The [GitHub assets](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0) carry these same file names and digests.
 
 | File | Bytes | PBS build | Contents |
 |---|---:|---|---|
@@ -13,7 +13,7 @@ The [outer SHA256SUMS](SHA256SUMS) and [sizes in bytes](archive-sizes.tsv) ident
 | `groove-9d047caa4739-x86_64-unknown-linux-gnu-ompi5.tar.gz` | 23,641,904 | [377347](377347.log.txt) | Serial tools and both adapter pairs, verified with 5.0.8. |
 | `groove-parallel-9d047caa4739.tar.gz` | 6,023,923 | [377344](377344.log.txt), [377345](377345.log.txt) | The same offline source and 44 vendored directories reproduced on n102 and gpu015. |
 
-Both Open MPI archives ship `groove-mpi` and `groove-hybrid`, the two `-native` fallbacks and five links for previous names. The [command table](../../MPI_COMPATIBILITY.md#command-names) includes the separate local Rayon program. The analysis tool and Rust library imports keep their original names. See [installation](../../RSMPI_INSTALLATION.md) and [candidate instructions](../../releases/v0.4.0.md).
+Both Open MPI archives ship `groove-mpi` and `groove-hybrid`, the two `-native` fallbacks and five links for previous names. The [command table](../../MPI_COMPATIBILITY.md#command-names) includes the separate local Rayon program. The analysis tool and Rust library imports keep their original names. See [installation](../../RSMPI_INSTALLATION.md) and [release instructions](../../releases/v0.4.0.md).
 
 ## Evidence
 

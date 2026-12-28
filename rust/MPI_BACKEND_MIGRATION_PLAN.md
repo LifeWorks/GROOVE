@@ -6,7 +6,7 @@ The [architecture audit](MPI_BACKEND_AUDIT.md) identifies a shared production so
 |---|---|
 | 0.3.0 | Rust reproduction and CPU work, [released](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.0). |
 | 0.3.1 | Direct Open MPI 4 and 5, optional rsmpi, [released](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1). |
-| 0.4.0 | Share useful instrumentation, perform a single comparison and verify offline deployment. Apply the authorized rsmpi and Open MPI 5 defaults, ship both adapters and keep compatibility commands. Stop at the candidate. |
+| 0.4.0 | Share useful instrumentation, perform a single comparison and verify offline deployment. Apply the authorized rsmpi and Open MPI 5 defaults, ship both adapters and keep compatibility commands. [Released as v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0). |
 | 0.5.0 decision point | Review practical experience with the portable default. Preserve native executables, CLI names or documented aliases, fallback packages, lockfiles, launcher checks and test coverage throughout at least one full released cycle. |
 | 0.6.0 or later decision point | Only after practical adoption, repeat an independent capability, deployment and performance audit. Require a migration guide and explicit approval before any native removal. Preserve all tags, archives and historic reproduction instructions. |
 

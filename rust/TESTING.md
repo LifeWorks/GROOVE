@@ -1,8 +1,8 @@
 # Verification guide
 
-## Revised 0.4.0 commands and defaults
+## 0.4.0 release commands and defaults
 
-Use [the command check](reports/9agz/README.md) to verify `groove`, the four MPI names, the local Rayon command and their historical entry points. [Deployment checks](reports/9aha/README.md) cover the updated archives. Set `REVISION` to the full candidate SHA. Run the [Bash, Fish and PBS guide driver](pbs/mpi_examples.pbs) in its ordinary mode and with `TEST_TUNING=1` for the two tuning layouts. A clean Kodiak shell selects rsmpi with Open MPI 5. Explicit Open MPI 4 and the direct adapter tests are retained. Historical regression drivers that explicitly request the previous command names keep testing the original adapters. For the renamed archives use [the 377356 readback](reports/9ahb/README.md) from [the revision and dependency check](pbs/groove_receipt.pbs) and `python3 -B rust/reports/9aha/check.py`. The old `evidence.pbs` is specific to historical serial and `-mpi` archive pairs. It predates separate Open MPI 4 and 5 packages.
+Use [the command check](reports/9agz/README.md) to verify `groove`, the four MPI names, the local Rayon command and their historical entry points. [Deployment checks](reports/9aha/README.md) cover the updated archives. To reproduce the packaging jobs use `REVISION=9d047caa4739c48b9f0135a1fbdb0d12a25dfd23`. The [release notes](releases/v0.4.0.md) distinguish the build revision from the tagged repository. Run the [Bash, Fish and PBS guide driver](pbs/mpi_examples.pbs) in its ordinary mode and with `TEST_TUNING=1` for the two tuning layouts. A clean Kodiak shell selects rsmpi with Open MPI 5. Explicit Open MPI 4 and the direct adapter tests are retained. Historical regression drivers that explicitly request the previous command names keep testing the original adapters. For the renamed archives use [the 377356 readback](reports/9ahb/README.md) from [the revision and dependency check](pbs/groove_receipt.pbs) and `python3 -B rust/reports/9aha/check.py`. The old `evidence.pbs` is specific to historical serial and `-mpi` archive pairs. It predates separate Open MPI 4 and 5 packages.
 
 ## 0.4.0 bounded acceptance
 
@@ -10,11 +10,11 @@ The [protocol](PERFORMANCE_BASELINE.md) and [fixture schedule](pbs/perf_plan.py)
 
 | Affected requirement | Retained evidence and 0.4.0 checks |
 |---|---|
-| P0, P1, P2 | [Serial and 1.4 baselines](reports/9agi/README.md), [three targeted changes](reports/9agt/README.md), [optimized C++ controls](reports/9agv/controls.tsv) and [candidate installation](reports/9aha/README.md) |
+| P0, P1, P2 | [Serial and 1.4 baselines](reports/9agi/README.md), [three targeted changes](reports/9agt/README.md), [optimized C++ controls](reports/9agv/controls.tsv) and [release installation](reports/9aha/README.md) |
 | P3, P4, P5, P6 | [Existing worker equivalence and migration](reports/9aca/README.md), [build contracts](reports/9agu/README.md), [contact and restart paths](reports/9agw/README.md) and [shared placement records](reports/9agv/README.md) |
 | P7, P8, P9, P10 | [Spatial and sparse contracts](reports/9agu/README.md), [changes in search reach](reports/9agt/README.md), [cross-domain event oracle and population output](reports/9agw/README.md) |
 | P11 | [377241 historical rotation table and intervals](reports/9agw/README.md) and [scaling protocol](PERFORMANCE_BASELINE.md) |
-| Installation and distributions | [Two-host documentation test and candidate evidence](reports/9aha/README.md), [portable private install](RSMPI_INSTALLATION.md) and [package selection](releases/v0.4.0.md) |
+| Installation and distributions | [Two-host documentation test and release evidence](reports/9aha/README.md), [portable private install](RSMPI_INSTALLATION.md) and [package selection](releases/v0.4.0.md) |
 
 The [integrated report](reports/9agw/README.md) retains the 377239 driver failure. Run `python3 -B rust/reports/9agw/check.py` for a readback of the positive runs, statistical oracle and error cases. The corrective 377243 job tests only error propagation. [377266 and 377268](reports/9agx/README.md) distinguish a guide export error from two successful example runs. Keep the archived 0.3.1 results and original scientific tolerances. Replaying the archived tables with `python3 -B rust/reports/9agv/analyze.py` requires only Python 3.9+ and the full checkout. The program checks, without rewriting, the schedule, repetitions, placements, references, tables and plots. Use `--write` only to regenerate derived files from the recorded samples. The first candidate's package proof uses `python3 -B rust/reports/9agx/check.py` and can include the four local archives via `--archives DIR`. See the [readback job](pbs/perf_receipt.pbs).
 

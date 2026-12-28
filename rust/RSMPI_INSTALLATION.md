@@ -75,4 +75,4 @@ qsub -q "$queue" -o target/pbs-logs/ \
   -v "REVISION=$revision,SOURCE_JOB=$source_job,BACKEND=ompi5" rust/pbs/rsmpi_deploy.pbs
 ```
 
-Each job checks the source archive, builds in empty Cargo homes, installs under private prefixes, records the link targets and timings, transfers the two compiled portable executables to another directory and exercises both shells. The temporary transfer archive is an installation test. The candidate distribution has three platform-specific archives plus the offline source and checksum file.
+Each job checks the source archive, builds in empty Cargo homes, installs under private prefixes, records the link targets and timings, transfers the two compiled portable executables to another directory and exercises both shells. The temporary transfer archive is an installation test. The [0.4.0 release](releases/v0.4.0.md) has three platform-specific archives plus the offline source and checksum file.

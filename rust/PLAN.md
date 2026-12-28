@@ -1,10 +1,10 @@
 # Rust migration plan
 
-## 0.4.0 · Revised candidate verified
+## 0.4.0 · Released on 28 December 2026
 
 The maintainer selected `groove`, rsmpi and Open MPI 5 as the defaults for new MPI installations. [PBS 377356](reports/9ahb/README.md) verified the [current 9d047caa4739 archives](reports/9aha/README.md), including the Open MPI 4 build, direct fallbacks, old command names and separate serial runner. The [command checks](reports/9agz/README.md), [compatibility review](reports/9ahb/377352.log.txt) and [issue register](ISSUE_RESOLUTION_AUDIT.md) close the added work.
 
-The performance measurements and the original B recommendation stay on record. This [explicit choice](MPI_BACKEND_DECISION.md) leaves provider selection independent. No further implementation, performance study, merge, tag or publication is scheduled. Wait for the maintainer to decide on this candidate. Entries below are historical.
+The performance measurements and the original B recommendation stay on record. This [explicit choice](MPI_BACKEND_DECISION.md) leaves provider selection independent. The maintainer approved the merge of `feature/parallel-performance` into `main` and publication of [v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0). See the [release notes](releases/v0.4.0.md) and [final readback](reports/9ahb/README.md). This closes the release scope. No further optimization or MPI retirement is scheduled. Entries below are historical.
 
 ## 0.4.0 · First candidate review
 

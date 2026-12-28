@@ -2,7 +2,7 @@
 
 **Selected by the maintainer for 0.4.0 · A with native fallback.** Use `groove-mpi` and `groove-hybrid` (rsmpi) for new MPI work. A fresh Kodiak environment uses Open MPI 5.0.8. An explicitly selected Open MPI 4 remains supported. The direct executables end in `-native`. Existing command names retain their original adapters. The [installation guide](RSMPI_INSTALLATION.md) covers all three stacks. This decision changes the adapter and clean-environment MPI selection only. Provider selection remains independent.
 
-**The measured recommendation was B.** Early adoption is a maintainer choice. The four-host timing uncertainty, libclang build dependency and cost of maintaining two backends remain. The switch does not establish a speed advantage or satisfy every criterion below. Native removal and publication require separate approval.
+**The measured recommendation was B.** Early adoption is a maintainer choice. The four-host timing uncertainty, libclang build dependency and cost of maintaining two backends remain. The switch does not establish a speed advantage or satisfy every criterion below. The [0.4.0 release](releases/v0.4.0.md) retains both adapters. Removing the direct implementation still requires a separate decision.
 
 The [first readback](reports/9agy/README.md) preserves the measured build and the original recommendation. The [command checks](reports/9agz/README.md) and [revised packages](reports/9aha/README.md) cover the new defaults. The [final readback](reports/9ahb/README.md) checks both precompiled runtimes, direct fallbacks and the previous serial package handoff.
 

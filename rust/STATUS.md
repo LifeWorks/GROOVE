@@ -1,12 +1,14 @@
 # 断点恢复记录
 
-## 0.4.0 · 已完成改名和 MPI 默认配置验收
+## 0.4.0 · 2026-12-28 合并并发布
+
+维护者已授权将 `feature/parallel-performance` 合入 `main` 并正式发布 [v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0)。四个压缩包和 [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.0/SHA256SUMS) 沿用已验收的版本。[发行说明](releases/v0.4.0.md)列出了安装示例、命令兼容性与已知限制。用 `git rev-parse 'v0.4.0^{commit}'` 取得正式版本提交。
 
 在 `feature/parallel-performance` 上，新命令为 `groove` 和 `groove-rayon`。默认 MPI 命令 `groove-mpi`、`groove-hybrid` 使用 rsmpi，Kodiak 空白环境选择 Open MPI 5.0.8。已预选的 Open MPI 4、MPICH 独立构建和两个 `-native` 程序继续可用。旧命令保留各自的后端。详见[名称对照](MPI_COMPATIBILITY.md#command-names)和[默认值决策](MPI_BACKEND_DECISION.md)。首轮测量支持保留双后端，维护者选择提前使用 rsmpi。现有数据未证明 Open MPI 5 普遍更快。
 
 [377336](reports/9agz/README.md)、[377341–377351](reports/9aha/README.md)、[377352 和 377356](reports/9ahb/README.md) 共 14 项 PBS 作业全部通过。串行安装测试 1,079 项通过、0 失败、原有 63 项忽略。新旧命令的 12 个入口、固定的 42 份结果文件、跨版本和跨后端续跑、双节点示例、三套离线安装以及 4 个候选包均有回执。求解器与通信路径沿用[首次综合验收](reports/9agy/README.md)。未重复计时。
 
-当前构建为 [9d047caa4739](https://github.com/LifeWorks/GROOVE/commit/9d047caa4739c48b9f0135a1fbdb0d12a25dfd23)，[最终回执](https://github.com/LifeWorks/GROOVE/commit/ac96c0bf57715d02dadfe682c0d1fa4980e4877a)和后续审计提交单独保存。[#647、#648、#649](ISSUE_RESOLUTION_AUDIT.md) 已关闭。详见[恢复说明](MAINTENANCE_RECOVERY.md)。等待维护者决定是否合并并发布，不启动下一轮研究。以下首轮默认配置与旧包记录仅供追溯。
+当前构建为 [9d047caa4739](https://github.com/LifeWorks/GROOVE/commit/9d047caa4739c48b9f0135a1fbdb0d12a25dfd23)，[最终回执](https://github.com/LifeWorks/GROOVE/commit/ac96c0bf57715d02dadfe682c0d1fa4980e4877a)和后续审计提交单独保存。[#647、#648、#649](ISSUE_RESOLUTION_AUDIT.md) 已关闭。详见[恢复说明](MAINTENANCE_RECOVERY.md)。本轮结束，保留原生后端，不启动下一轮研究。以下首轮默认配置与旧包记录仅供追溯。
 
 ## 0.4.0 · 首轮候选验收记录
 

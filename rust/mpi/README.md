@@ -1,6 +1,6 @@
 # GROOVE MPI commands
 
-For the 0.4.0 candidate, see [choosing a layout](../MPI_TUNING_GUIDE.md), [strong and weak scaling](../PARALLEL_SCALING_REPORT.md) and the [native and rsmpi comparison](../MPI_BACKEND_FEATURE_MATRIX.md). Both adapters use the same contact filtering, conflict searches, trial halos and [counters](../src/distributed/metrics.rs). The existing deterministic modes and the separate keyed spatial mode keep their own restart formats.
+For [0.4.0](../releases/v0.4.0.md), see [choosing a layout](../MPI_TUNING_GUIDE.md), [strong and weak scaling](../PARALLEL_SCALING_REPORT.md) and the [native and rsmpi comparison](../MPI_BACKEND_FEATURE_MATRIX.md). Both adapters use the same contact filtering, conflict searches, trial halos and [counters](../src/distributed/metrics.rs). The existing deterministic modes and the separate keyed spatial mode keep their own restart formats.
 
 Set `NERDSS_MPI_STARTUP=1` for rank readiness, solve and finalize durations, `NERDSS_MPI_PROFILE=1` for collective counters, `NERDSS_MPI_BYTES=1` for submitted payload and length fields and `NERDSS_PHASE_PROFILE=1` for inclusive solver phases. These write rank records to stderr. Use `--profile-exchange` in spatial mode for per-step files. See [units and denominators](../PERFORMANCE_BASELINE.md#deriving-the-comparison).
 

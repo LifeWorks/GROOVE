@@ -1,11 +1,12 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-## 0.4.0 · 新命令和默认 MPI 已验证，等待发布决定
+## 0.4.0 · 正式发布与恢复（2026-12-28 UTC）
 
-仅使用下方的专用工作树。保留外层 `rust-rewrite` 上的独立修改。当前候选已采用 `groove`、rsmpi 和 Open MPI 5.0.8，保留[命令别名及原生回退](MPI_COMPATIBILITY.md#command-names)。无待完成作业，无需再次提交打包、综合回归或计时任务。合并、打标签、发布以及删除原生后端均未授权。
+[v0.4.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0) 已获维护者授权合入 `main` 并发布。保留外层 `rust-rewrite` 上的独立修改。正式版采用 `groove`，默认 MPI 适配器为 rsmpi，Kodiak 未预选安装时默认 Open MPI 5.0.8。保留[命令别名、Open MPI 4 及原生回退](MPI_COMPATIBILITY.md#command-names)。本轮结束，无待完成的计算任务。无需重新提交打包、综合回归或计时任务。未授权删除原生后端或开启下一轮开发。
 
 | 标识 | 用途 |
 |---|---|
+| [`v0.4.0`](https://github.com/LifeWorks/GROOVE/tree/v0.4.0) | 正式版本，包含 [82d17984](https://github.com/LifeWorks/GROOVE/commit/82d17984fbc91514daf97fc1b5dee668938e6c74) 验收点和正式发布说明 |
 | `9d047caa4739c48b9f0135a1fbdb0d12a25dfd23` | [当前四个包的源版本](reports/9aha/README.md)和[校验清单](reports/9aha/SHA256SUMS) |
 | `7f78c8b4a8d846558120024956f758a57a845dde` | [377352](reports/9ahb/377352.log.txt) 验证旧程序到新命令的续跑和诊断 |
 | `37bbb0926491743c721e859d244da46d13aa8f43` | [377356](reports/9ahb/377356.log.txt) 已复核此提交中的证据与分发包 |
@@ -18,8 +19,10 @@ set -eu
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance
 test "$(git branch --show-current)" = feature/parallel-performance
 git status --short --branch
-git rev-parse HEAD origin/feature/parallel-performance
-git ls-remote origin refs/heads/main refs/heads/feature/parallel-performance refs/tags/v0.4.0
+git rev-parse HEAD origin/main origin/feature/parallel-performance 'v0.4.0^{commit}'
+git merge-base --is-ancestor 'v0.4.0^{commit}' origin/main
+gh release view v0.4.0 --repo LifeWorks/GROOVE --json url,tagName,isDraft,isPrerelease,assets
+git ls-remote origin refs/heads/main refs/heads/feature/parallel-performance 'refs/tags/v0.4.0*'
 git merge-base --is-ancestor ac96c0bf57715d02dadfe682c0d1fa4980e4877a HEAD
 git diff --exit-code 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23 HEAD -- Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi/src,hybrid/src,rayon/src,rsmpi/src}
 dist=/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/9d047caa4739
@@ -29,7 +32,7 @@ python3 -B rust/tools/issue_resolution.py --git origin/feature/parallel-performa
 cat rust/reports/{9agz,9aha,9ahb}/receipts.tsv
 ```
 
-[部署回执](reports/9aha/README.md)列出了源包、匹配的运行环境和 11 个作业的结果。旧包保留在 `target/post-rewrite/8031d65bfe19`。开发分支留存清单、日志、命令和测试，候选包只存放在 Kodiak。查看[最新审计记录](ISSUE_RESOLUTION_AUDIT.md)和[剩余限制](REMAINING_WORK.md)。以下均为历史记录。
+[部署回执](reports/9aha/README.md)列出了源包、匹配的运行环境和 11 个作业的结果。旧包保留在 `target/post-rewrite/8031d65bfe19`。正式包已上传至 [GitHub Releases](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.0)。若本地目录不存在，先在新目录运行 `gh release download v0.4.0 --repo LifeWorks/GROOVE`，再对照 [SHA256SUMS](reports/9aha/SHA256SUMS) 运行 `sha256sum --check --strict SHA256SUMS`。发布核对资料保存在 `/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/release-v0.4.0`。查看[最新审计记录](ISSUE_RESOLUTION_AUDIT.md)和[剩余限制](REMAINING_WORK.md)。以下均为历史记录。
 
 ## 0.4.0 · 首轮候选归档
 
