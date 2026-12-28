@@ -22,6 +22,37 @@ awk '$1!=4{exit 1} END{if(NR!=2)exit 1}' "$run/allocation.txt"
 git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,rayon,mpi,hybrid,MPI_COMPATIBILITY.md} \
     rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} rust/pbs/mpi_examples.pbs |tar -xf - -C "$run/source"
 cd "$run/source"
+# Check the new two-host job script exactly as printed. The launch commands
+# that submit it are parsed only. Do not submit child jobs from an allocation.
+if [[ ${TEST_TUNING:-0} == 1 ]]; then
+    git archive "$rev" rust/{MPI_TUNING_GUIDE.md,RSMPI_INSTALLATION.md} \
+        rust/tests/fixtures/pair/{distributed.inp,A.mol,R.mol} |tar -xf -
+    python3 -B - "$run" <<'PY'
+import re, sys
+from pathlib import Path
+for doc, counts in (("MPI_TUNING_GUIDE", (2, 1)), ("RSMPI_INSTALLATION", (4, 1))):
+    for lang, count in zip(("bash", "fish"), counts):
+        blocks = re.findall(r"^```" + lang + r"\n(.*?)^```$", Path(f"rust/{doc}.md").read_text(), re.M | re.S)
+        assert len(blocks) == count, (doc, lang, len(blocks))
+        for i, block in enumerate(blocks):
+            (Path(sys.argv[1]) / f"{doc}-{i}.{lang}").write_text(block)
+PY
+    for f in "$run"/*.bash; do bash -n "$f"; done
+    for f in "$run"/*.fish; do "${FISH_EXE:-$HOME/.linuxbrew/bin/fish}" --no-config -n "$f"; done
+    unset MODEL
+    for args in '4 ob1 1' '5 ucx 2'; do
+        read -r GROOVE_OPENMPI PML WORKERS <<<"$args"
+        export GROOVE_OPENMPI PML WORKERS PBS_O_WORKDIR="$PWD"
+        out="$PWD/target/pbs/$PBS_JOBID"
+        echo "Open MPI $GROOVE_OPENMPI $PML $WORKERS worker(s)"
+        bash "$run/MPI_TUNING_GUIDE-0.bash" || { cat "$out/job.log"; exit 1; }
+        mv "$out" "$run/ompi$GROOVE_OPENMPI"
+        cat "$run/ompi$GROOVE_OPENMPI/job.log"
+        test "$(find "$run/ompi$GROOVE_OPENMPI/domains" -name 'events-*.tsv' | wc -l)" -eq "$((8/WORKERS))"
+    done
+    echo 'PASS both printed tuning layouts and Bash/Fish syntax'
+    exit 0
+fi
 # Detect a loaded installation without relying on MPI_HOME.
 for version in openmpi4/gcc/4.1.8 openmpi/5.0.8; do
     (

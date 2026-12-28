@@ -22,10 +22,12 @@ name="nerdss-parallel-${rev:0:12}"
 hostname
 echo "Testing $rev"
 mkdir -p "$run/$name/.cargo"
-git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/{Cargo.toml,src,mpi,rayon,hybrid,README.md,TESTING.md,MPI_COMPATIBILITY.md,MPI_BENCHMARK_REPORT.md} \
+git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/{Cargo.toml,src,mpi,rayon,hybrid,rsmpi,README.md,TESTING.md,MPI_COMPATIBILITY.md,MPI_BENCHMARK_REPORT.md,RSMPI_INSTALLATION.md,MPI_TUNING_GUIDE.md} \
     rust/releases \
     rust/tests/common/{sparse,space}_contract.rs \
     rust/tests/fixtures/mpi_wire/wire-{0-Right,1-Left}-20.bin \
+    rust/tests/fixtures/point_types/{mixed.inp,mixed.txt,A.mol,B.mol} \
+    rust/tests/fixtures/pair/{distributed.inp,A.mol,R.mol} \
     rust/tests/fixtures/rigid/{box.inp,A.mol,B.mol} | tar -xf - -C "$run/$name"
 cp rust/pbs/thread_package.pbs "$run/"
 cd "$run/$name"
@@ -33,7 +35,7 @@ source rust/mpi/openmpi.sh
 "$MPICC" --showme:version
 printf '%s\n' "$rev" >REVISION
 cargo vendor --locked --offline --manifest-path rust/hybrid/Cargo.toml --sync rust/rayon/Cargo.toml \
-    --versioned-dirs vendor >.cargo/config.toml
+    --sync rust/rsmpi/Cargo.toml --versioned-dirs vendor >.cargo/config.toml
 test -s .cargo/config.toml
 cat >REBUILD.md <<'DOC'
 # Offline build
@@ -43,7 +45,9 @@ Use the extracted root as the working directory so Cargo reads
 with matching mpicc, mpiexec, mpirun and libmpi. See rust/MPI_COMPATIBILITY.md.
 The vendored crates retain their own licenses. Build on a compute node.
 Use a new Cargo target directory for each installation. The optional
-rsmpi adapter for MPICH requires the full repository and its own dependencies.
+rsmpi adapter also supports MPICH. It needs MPI development headers, a C
+compiler and libclang during the build. See rust/RSMPI_INSTALLATION.md.
+Serial and Rayon users may skip all MPI commands.
 
     sha256sum --check --strict --quiet SHA256SUMS
     cargo build --locked --offline --release -j1 --bins
@@ -51,6 +55,13 @@ rsmpi adapter for MPICH requires the full repository and its own dependencies.
     source rust/mpi/openmpi.sh
     cargo build --locked --offline --release -j1 --manifest-path rust/mpi/Cargo.toml --bins --examples
     cargo build --locked --offline --release -j1 --manifest-path rust/hybrid/Cargo.toml
+
+For portable MPI, start a fresh shell with the selected MPI on PATH.
+Run from the same extracted root and use a separate target directory.
+
+    export MPICC="$(command -v mpicc)"
+    export CARGO_TARGET_DIR="$PWD/target/portable"
+    cargo build --locked --offline --release -j1 --manifest-path rust/rsmpi/Cargo.toml --features hybrid --bins
 
 Use rust/tests/fixtures/rigid/box.inp for a short test. Additional
 sample files, reports and PBS scripts referenced by the development

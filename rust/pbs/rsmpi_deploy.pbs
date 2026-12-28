@@ -1,0 +1,110 @@
+#!/bin/bash
+#PBS -N groove-portable
+#PBS -l select=1:ncpus=4:mpiprocs=4:mem=12gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Test one release archive on one installed MPI. No user installation.
+set -euo pipefail
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,unpack,tmp,relocated}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+driver=${DRIVER:-$rev}
+source_job=${SOURCE_JOB:?}
+[[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ && $source_job =~ ^[0-9]+[.]bcm11$ ]]
+echo "Testing $rev with driver $driver on ${BACKEND:?}"
+hostname
+lscpu >"$run/hardware.txt"
+name="nerdss-parallel-${rev:0:12}"
+artifacts="$PWD/target/pbs/$source_job"
+test "$(tail -1 "$artifacts/job.log")" = exit=0
+(cd "$artifacts" && sha256sum --strict --check "$name.tar.gz.sha256")
+stat -c '%s bytes %n' "$artifacts/$name.tar.gz"
+tar -xzf "$artifacts/$name.tar.gz" -C "$run/unpack"
+git archive "$driver" rust/mpi/openmpi.sh rust/pbs/{rsmpi_env.sh,rsmpi_deploy.pbs} |
+    tar -xf - -C "$run/source"
+export TMPDIR="$run/tmp" LC_ALL=C CARGO_NET_OFFLINE=true
+source "$run/source/rust/pbs/rsmpi_env.sh"
+cd "$run/unpack/$name"
+test "$(cat REVISION)" = "$rev"
+sha256sum --quiet --strict -c SHA256SUMS
+rustc -V
+cargo -V
+mpicc -show
+mpiexec --version
+clang --version
+ls -l "$LIBCLANG_PATH"/libclang.so*
+echo "Vendored directories $(find vendor -mindepth 1 -maxdepth 1 -type d |wc -l)"
+fish=${FISH_EXE:-$HOME/.linuxbrew/bin/fish}
+"$fish" --version
+printf 'backend\tadapter\telapsed_ns\tbinary_bytes\n' >"$run/install.tsv"
+install_stack() {
+    local kind=$1 start end bytes
+    local dest="$run/$kind"
+    local opts=(--locked --offline -j4 --bins --root "$dest")
+    export CARGO_TARGET_DIR="$run/cargo-$kind" CARGO_HOME="$run/empty-$kind"
+    mkdir "$CARGO_HOME"
+    test ! -e "$CARGO_TARGET_DIR"
+    start=$(date +%s%N)
+    if [[ $kind == native ]]; then
+        cargo install --path rust/mpi "${opts[@]}"
+        cargo install --path rust/hybrid "${opts[@]}"
+    else
+        cargo install --path rust/rsmpi --features hybrid "${opts[@]}"
+    fi
+    end=$(date +%s%N)
+    bytes=$(stat -c '%s' "$dest"/bin/nerdss-rs-* |awk '{s+=$1}END{print s}')
+    printf '%s\t%s\t%s\t%s\n' "$BACKEND" "$kind" "$((end-start))" "$bytes" | tee -a "$run/install.tsv"
+    for exe in "$dest"/bin/nerdss-rs-*; do
+        ldd "$exe" >"$run/$(basename "$exe").ldd"
+        grep -F "=> $prefix/lib/libmpi" "$run/$(basename "$exe").ldd"
+        if grep -Eq 'not found|libclang' "$run/$(basename "$exe").ldd"; then exit 1; fi
+    done
+}
+# Reverse the build order across Open MPI versions. Compare only within a job.
+if [[ $BACKEND == ompi4 ]]; then install_stack native; fi
+install_stack portable
+if [[ $BACKEND == ompi5 ]]; then install_stack native; fi
+sha256sum --strict --quiet -c SHA256SUMS
+(cd "$run/portable" && sha256sum bin/* >"$run/binaries.sha256" && tar -czf "$run/transfer.tar.gz" bin)
+tar -xzf "$run/transfer.tar.gz" -C "$run/relocated"
+(cd "$run/relocated" && sha256sum --quiet --strict -c "$run/binaries.sha256")
+# Run installed binaries without Cargo, the build directory or libclang settings.
+unset CARGO_HOME CARGO_TARGET_DIR LIBCLANG_PATH MPICC
+export TMPDIR=/tmp RAYON_NUM_THREADS=2 GROOVE_RS_PREFIX="$run/relocated" GROOVE_STUDY="$run/replay"
+mkdir "$GROOVE_STUDY"
+if [[ $BACKEND == mpich ]]; then
+    launch=(mpiexec -launcher fork -n 2)
+else
+    launch=(mpiexec --host "$(hostname):4" --bind-to none --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM" -n 2)
+fi
+# The same Fish block is shipped to users. It resumes a Bash segment.
+model=rust/tests/fixtures/rigid/box.inp
+serial="$artifacts/cargo/release/nerdss-rs"
+"$serial" -f "$model" -s 17 --until 10 --out "$run/full"
+"$serial" -f "$model" -s 17 --until 4 --out "$run/first"
+"$serial" -f "$model" -r "$run/first/restart.rsdat" --until 10 --out "$run/last"
+timeout -k 10s 90s "${launch[@]}" "$GROOVE_RS_PREFIX/bin/nerdss-rs-rsmpi" \
+    -f "$model" -s 17 --until 4 --out "$GROOVE_STUDY/start"
+diff -qr "$run/first" "$GROOVE_STUDY/start"
+awk '/^```fish$/{block=1;next} /^```$/{block=0} block' rust/RSMPI_INSTALLATION.md >"$run/resume.fish"
+test -s "$run/resume.fish"
+"$fish" --no-config -n "$run/resume.fish"
+timeout -k 10s 90s "$fish" --no-config "$run/resume.fish"
+diff -qr "$run/last" "$GROOVE_STUDY/continued"
+cmp "$run/full/restart.rsdat" "$GROOVE_STUDY/continued/restart.rsdat"
+# Exercise ordered and delegated pair work against the serial reaction graph.
+input=rust/tests/fixtures/point_types
+args=(-f "$input/mixed.inp" -c "$input/mixed.txt" -s 1)
+"$serial" "${args[@]}" --out "$run/mixed"
+for mode in 0 4; do
+    timeout -k 10s 90s "${launch[@]}" env NERDSS_MPI_CONTACTS="$mode" \
+        "$GROOVE_RS_PREFIX/bin/nerdss-rs-rsmpi-hybrid" --local-contacts "${args[@]}" --out "$run/mixed-$mode"
+    diff -qr "$run/mixed" "$run/mixed-$mode"
+done
+sha256sum --strict --quiet -c SHA256SUMS
+echo "PASS fresh offline install, relocated plain and hybrid executables, Bash/Fish restart and two contact paths"

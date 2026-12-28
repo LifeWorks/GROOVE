@@ -46,7 +46,7 @@ mkdir -p "$pkg/src" "$pkg/bin"
 # snapshots, other checkouts, generated files and untracked local edits.
 git archive "$rev" Cargo.toml Cargo.lock LICENSE rust/Cargo.toml rust/src \
     rust/mpi/{Cargo.toml,Cargo.lock,build.rs,src,README.md,openmpi.sh} \
-    rust/{README,TESTING,DOWNSTREAM,COMPATIBILITY,MPI_COMPATIBILITY,MPI_BENCHMARK_REPORT}.md rust/releases \
+    rust/{README,TESTING,DOWNSTREAM,COMPATIBILITY,MPI_COMPATIBILITY,MPI_BENCHMARK_REPORT,MPI_TUNING_GUIDE,RSMPI_INSTALLATION}.md rust/releases \
     rust/tests/fixtures/point_types/{states.inp,A.mol,B.mol,C.mol} \
     rust/tests/fixtures/rigid/labeled/{model.inp,A.mol,B.mol,frame.txt,frame.bin} \
     rust/tests/fixtures/independent/reuse.inp \
