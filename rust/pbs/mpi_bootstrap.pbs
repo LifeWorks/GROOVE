@@ -18,6 +18,7 @@ rev=${REVISION:?}
 driver=${DRIVER:?}
 [[ $rev =~ ^[0-9a-f]{40}$ && $driver =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev with driver $driver"
+[[ ${PBS_HOST_LAUNCH:-native} == native || ${PBS_HOST_LAUNCH:-native} == ssh ]]
 git archive "$driver" rust/mpi/openmpi.sh rust/pbs/mpi_bootstrap.pbs |tar -xf - -C "$run/source"
 git archive "$rev" sample_inputs/VALIDATE_SUITE/bimolecular_reversible/rev_3D/{parms3d.inp,A.mol,R.mol} |
     tar -xf - -C "$run/source"
@@ -61,7 +62,19 @@ for major in 4 5; do
         exe="$root/${!var}/cargo/release/nerdss-rs-mpi"
         groove_mpi_link "$exe"
         mkdir "logs/$major"
-        timeout -k 15s 150s mpiexec -np 2 --map-by ppr:1:node --bind-to none \
+        # Keep the PBS resource allocation. Change only the remote daemon
+        # launcher and restrict it to the two assigned hosts (#641).
+        launch=()
+        if [[ ${PBS_HOST_LAUNCH:-native} == ssh ]]; then
+            launch=(--host "$lead,$peer" --prefix "$(dirname "$(dirname "$MPICC")")")
+            if [[ $major == 4 ]]; then
+                launch+=(--mca plm rsh --mca plm_rsh_agent ssh)
+            else
+                launch+=(--prtemca plm ssh)
+            fi
+        fi
+        echo "Launcher mpiexec ${launch[*]}"
+        timeout -k 15s 150s mpiexec "${launch[@]}" -np 2 --map-by ppr:1:node --bind-to none \
             --mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp" bash -c '
                 set -eu
                 dir=$1
