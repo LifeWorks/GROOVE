@@ -2,7 +2,7 @@
 
 ## 2026-12-28 · 正式版以后的科研工作流
 
-本轮在 `feature/research-workflow` 上完成。该分支包含 `docs/getting-started`，开发包使用 [2a53c27743e3](https://github.com/LifeWorks/GROOVE/commit/2a53c27743e35695a2223ca44bb1d718ad787984) 构建。后续报告提交不改变包内容。`main` 和 `v0.4.0` 的发布基线为 `1989a226ce15fdeaf133b5e4a6965e3f6aa4638c`。正式下载不含新工具。未合并或重新发布。
+本轮在 `feature/research-workflow` 上完成。该分支包含 `docs/getting-started`，首次双作业示例使用 [2a53c27743e3](https://github.com/LifeWorks/GROOVE/commit/2a53c27743e35695a2223ca44bb1d718ad787984) 构建。补齐指南的预览版使用 [a969d4aa13df](https://github.com/LifeWorks/GROOVE/commit/a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f)，[校验值和作业回执](reports/workflow/README.md#packaged-guides)已保存。保留旧安装供原研究使用。`main` 和 `v0.4.0` 的发布基线为 `1989a226ce15fdeaf133b5e4a6965e3f6aa4638c`。正式下载不含新工具。未合并或重新发布。
 
 在独立开发仓库查看分支及[已保存的验证结果](reports/workflow/README.md)。保留原始工作树、独立修改、所有历史作业和研究目录。下列命令不会切换工作树。
 
@@ -10,7 +10,7 @@
 git fetch --no-tags origin main docs/getting-started feature/research-workflow
 branch=origin/feature/research-workflow
 git log -1 --oneline "$branch"
-git merge-base --is-ancestor 2a53c27743e35695a2223ca44bb1d718ad787984 "$branch"
+git merge-base --is-ancestor a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f "$branch"
 git show "$branch:rust/reports/workflow/README.md"
 git show "$branch:docs/studies.md"
 ```

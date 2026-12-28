@@ -31,11 +31,39 @@ the joined CSV because the CSV spans both segments.
 | [377719](377719.log.txt) and [377720](377720.log.txt) | Two separate submissions of the unmodified segment template | Recorded the two PBS IDs, actual arguments and selected executables |
 | [377721](377721.log.txt) | Read both installations and the saved study from Bash and Fish | Identical JSON and CSV. Matched 377699 and the uninterrupted v0.4.0 run from 377713 |
 
-All jobs in the table other than 377708 exited successfully. The fix for
+All jobs in the first table other than 377708 exited successfully. The fix for
 #650 compares the two validation streams with and without the legacy flags
 and keeps strict checks on version queries. The [CI run](https://github.com/LifeWorks/GROOVE/actions/runs/52352982304)
 also exercised the driver against the debug executables built from the
 development checkout.
+
+## Packaged guides
+
+The first preview built in 377715 lacked three pages linked from
+`src/docs/studies.md`. [Issue #651](https://github.com/LifeWorks/GROOVE/issues/651)
+tracks the [packaging correction](https://github.com/LifeWorks/GROOVE/commit/a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f).
+It includes the guides and templates and links omitted material to the
+same Git revision on GitHub. The [checker](../../tools/package_guides.py)
+runs on the staged tree and again after extraction.
+
+| Job | Result |
+|---|---|
+| [377735](377735.log.txt) | Open MPI 5 development archive passed all package checks |
+| [377736](651.pbs.tsv) | PBS returned -3 before the serial packaging script started. After 21 attempts the scheduler held the job. It was removed before resubmission |
+| [377740](377740.log.txt) | Same serial packaging request on a different queue passed |
+| [377739](377739.log.txt) | Detected the missing guides in the prior installation, verified the new one and read the earlier study with identical JSON and CSV in Bash and matching CSV in Fish |
+
+Both archives contain five user guides and two PBS templates. All
+97 local links resolved, including 44 section links. The [job receipts](651.pbs.tsv)
+include the unsuccessful dispatch. [CI](https://github.com/LifeWorks/GROOVE/actions/runs/52354773431)
+passed on the same revision. These are local development packages.
+The Rust sources, driver and templates matched 377715. The earlier
+installation remains available for studies that recorded it.
+
+| Local package from `a969d4aa13df` | SHA-256 |
+|---|---|
+| Open MPI 5 | `4c2e8d8fab600cf42cf77bb49780f56d38c180d17b50489116e2fbef1a0a3575` |
+| Serial | `0b1c08b1add7dafc852739fcb64d8006f3835bb7c51caabd99846eae6fe364bc` |
 
 ## Reuse and limits
 

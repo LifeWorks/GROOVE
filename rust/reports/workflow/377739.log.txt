@@ -1,0 +1,20 @@
+PASS identical Rust sources, driver and templates
+Missing packaged guide or template README.md
+Previous preview missing src/docs/README.md
+Previous preview missing src/docs/getting-started.md
+Previous preview missing src/docs/kodiak.md
+Source revision a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Installed <installations>/dev-a969d4aa13df
+Verify with <installations>/dev-a969d4aa13df/bin/groove-study doctor
+Source revision a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f
+PASS 5 guides, 2 PBS templates and 97 local links (44 section links)
+Package <installations>/dev-a969d4aa13df
+Source revision a969d4aa13df0a98b8b34d9e2d35fcd0ba2ad94f
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+groove-rayon 0.4.0
+PASS guide links, templates, Bash, Fish, unchanged study metadata and CSV
+PASS preview selected. Previous study prefix and v0.4.0 retained.
+exit=0

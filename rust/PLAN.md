@@ -4,7 +4,7 @@
 
 Completed on `feature/research-workflow` after the [documentation update](../docs/README.md)
 at `c605c742`. The [evidence and exit codes](reports/workflow/README.md)
-identify the exact revisions and the one corrected test.
+identify the exact revisions and the test and package corrections.
 
 1. [Command help and version queries](README.md#quick-start) and actionable
    output path errors passed on current and historical names in PBS 377709.
@@ -14,6 +14,9 @@ identify the exact revisions and the one corrected test.
 3. [Separate PBS submissions](../docs/studies.md#submit-separate-pbs-jobs)
    in 377719 and 377720 preserved the inputs and seed. Verification in
    377721 matched both checkpoints and the uninterrupted count table.
+4. [Packaged guides](reports/workflow/README.md#packaged-guides) at
+   `a969d4aa13df` passed the CPU archive checks in 377735 and 377740.
+   377739 verified reading the existing study after the update.
 
 The preview is limited to single-host deterministic studies. The v0.4.0
 release, runner defaults, simulation behavior and file formats are unchanged.

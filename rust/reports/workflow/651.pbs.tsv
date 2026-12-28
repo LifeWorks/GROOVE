@@ -1,0 +1,5 @@
+job	queue	state	exit	attempts	walltime	comment
+377735.bcm11	zeke	F	0	1	00:01:52	Job run at Mon Dec 28 at 12:08 on (gpu015:ncpus=4:mem=8388608kb) and finished
+377736.bcm11	rose	F	-3	21	-	job held, too many failed attempts to run and terminated
+377739.bcm11	zeke	F	0	1	00:00:04	Job run at Mon Dec 28 at 12:10 on (gpu015:ncpus=1:mem=2097152kb) and finished
+377740.bcm11	zeke	F	0	1	00:01:11	Job run at Mon Dec 28 at 12:11 on (gpu015:ncpus=4:mem=8388608kb) and finished
