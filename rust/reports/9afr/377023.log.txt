@@ -1,0 +1,79 @@
+n049
+GROOVE 4b6b666c2a5bdadbb83bb5ba68b269283fc159a4 NERDSS 64827a11f86a2fa13a4e40499dbbb7d33f4d6f41 case cpu_compare
+Reference 376070
+38c8a9e1e070b7f2cce7b84ab50e88771bea4e26f45d38c8540b9793e84974d7  bin/nerdss
+f06fc8422148137dffe088e6c3485ac117e01868d3e81af7c5b20395a291040c  bin/restart_convert
+Reference 376071
+0c5aeb6d81de4cf413e5ac528fafd4118aed2f41cc1f38e30c805ed60fdd70fe  bin/nerdss_mpi
+Reference 376072
+40982f3c9b774651ddaeaadcbfb509e713fc3980d1c6e4576b6a8edab2f6071c  bin/nerdss_legacy
+n049
+Architecture:                            x86_64
+CPU(s):                                  128
+Model name:                              AMD EPYC 7662 64-Core Processor
+Thread(s) per core:                      1
+Core(s) per socket:                      64
+CPU(s) scaling MHz:                      63%
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+11.5.0
+   Compiling nerdss-rs v0.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/pbs/377023.bcm11/source/rust)
+warning: a method with this name may be added to the standard library in the future
+  --> rust/src/assembly/history.rs:64:24
+   |
+64 |                 if row.is_empty() {
+   |                        ^^^^^^^^
+   |
+   = help: call with fully qualified syntax `std::ops::Range::<Idx>::is_empty(...)` to keep using the current method
+   = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+   = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+   = note: `#[warn(unstable_name_collisions)]` (part of `#[warn(future_incompatible)]`) on by default
+
+warning: a method with this name may be added to the standard library in the future
+   --> rust/src/assembly/history.rs:103:24
+    |
+103 |                 if row.is_empty() {
+    |                        ^^^^^^^^
+    |
+    = help: call with fully qualified syntax `std::ops::Range::<Idx>::is_empty(...)` to keep using the current method
+    = warning: once this associated item is added to the standard library, the ambiguity may cause an error or change in behavior!
+    = note: for more information, see issue #48919 <https://github.com/rust-lang/rust/issues/48919>
+
+error[E0308]: mismatched types
+    --> rust/src/legacy_assembly.rs:1712:25
+     |
+1712 |     sim.sites.history = recovered;
+     |     -----------------   ^^^^^^^^^ expected `History`, found `HashMap<[Endpoint; 2], (f64, Encounter)>`
+     |     |
+     |     expected due to the type of this binding
+     |
+     = note: expected struct `history::History`
+                found struct `std::collections::HashMap<[complex::Endpoint; 2], (f64, pair::Encounter)>`
+
+error[E0277]: a value of type `history::History` cannot be built from an iterator over elements of type `([complex::Endpoint; 2], (f64, pair::Encounter))`
+    --> rust/src/legacy_assembly.rs:2362:10
+     |
+2362 |         .collect();
+     |          ^^^^^^^ value of type `history::History` cannot be built from `std::iter::Iterator<Item=([complex::Endpoint; 2], (f64, pair::Encounter))>`
+     |
+help: the trait `FromIterator<([complex::Endpoint; 2], (f64, pair::Encounter))>` is not implemented for `history::History`
+    --> rust/src/assembly/history.rs:9:1
+     |
+   9 | pub(crate) struct History {
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^
+note: the method call chain might not have had the expected associated types
+    --> rust/src/legacy_assembly.rs:2360:10
+     |
+2359 |     sim.sites.history = std::mem::take(&mut sim.sites.history)
+     |                         -------------------------------------- this expression has type `History`
+2360 |         .into_iter()
+     |          ^^^^^^^^^^^ `Iterator::Item` is `([Endpoint; 2], (f64, Encounter))` here
+2361 |         .map(|(k, v)| (k.map(remap), v))
+     |          ------------------------------- `Iterator::Item` remains `([Endpoint; 2], (f64, Encounter))` here
+note: required by a bound in `collect`
+    --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/iter/traits/iterator.rs:2087:4
+
+Some errors have detailed explanations: E0277, E0308.
+For more information about an error, try `rustc --explain E0277`.
+warning: `nerdss-rs` (lib test) generated 2 warnings
+error: could not compile `nerdss-rs` (lib test) due to 2 previous errors; 2 warnings emitted
+exit=101
