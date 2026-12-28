@@ -1,0 +1,24 @@
+rank=0 size=4 host=n048 sum=6 thread=1
+rank=1 size=4 host=n048 sum=6 thread=1
+rank=2 size=4 host=n049 sum=6 thread=1
+rank=3 size=4 host=n049 sum=6 thread=1
+[1798436651.670813] [n048:2519733:0]     ucp_context.c:2431 UCX  INFO  Version 1.20.0 (loaded from /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0)
+[1798436651.670813] [n048:2519732:0]     ucp_context.c:2431 UCX  INFO  Version 1.20.0 (loaded from /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0)
+[1798436651.679963] [n049:2327972:0]     ucp_context.c:2431 UCX  INFO  Version 1.20.0 (loaded from /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0)
+[1798436651.680255] [n049:2327971:0]     ucp_context.c:2431 UCX  INFO  Version 1.20.0 (loaded from /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0)
+[n048:2519732] selected ucx best priority 51
+[n048:2519733] selected ucx best priority 51
+[n049:2327972] selected ucx best priority 51
+[n049:2327971] selected ucx best priority 51
+[1798436651.781924] [n048:2519733:0]     ucp_context.c:2431 UCX  INFO  Version 1.20.0 (loaded from /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0)
+[1798436651.781924] [n048:2519732:0]     ucp_context.c:2431 UCX  INFO  Version 1.20.0 (loaded from /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0)
+[1798436651.781969] [n049:2327972:0]     ucp_context.c:2431 UCX  INFO  Version 1.20.0 (loaded from /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0)
+[1798436651.781969] [n049:2327971:0]     ucp_context.c:2431 UCX  INFO  Version 1.20.0 (loaded from /cm/shared/apps/ucx/1.20.0/lib/libucp.so.0)
+[1798436651.848377] [n048:2519732:0]      ucp_worker.c:1912 UCX  INFO    ucp_context_0 inter-node cfg#2 tag(rc_mlx5/mlx5_0:1)
+[1798436651.848431] [n048:2519733:0]      ucp_worker.c:1912 UCX  INFO    ucp_context_0 inter-node cfg#2 tag(rc_mlx5/mlx5_0:1)
+[1798436651.848651] [n048:2519732:0]   | ucp_context_0 inter-node cfg#2 | tagged message by ucp_tag_send* from host memory             |
+[1798436651.848706] [n048:2519733:0]   | ucp_context_0 inter-node cfg#2 | tagged message by ucp_tag_send* from host memory             |
+[1798436651.848788] [n048:2519732:0]   | ucp_context_0 inter-node cfg#2 | tagged message by ucp_tag_send*(fast-completion) from host memory    |
+[1798436651.848841] [n048:2519733:0]   | ucp_context_0 inter-node cfg#2 | tagged message by ucp_tag_send*(fast-completion) from host memory    |
+[1798436651.848981] [n049:2327971:0]      ucp_worker.c:1912 UCX  INFO    ucp_context_0 inter-node cfg#2 tag(rc_mlx5/mlx5_0:1)
+[1798436651.849038] [n049:2327972:0]      ucp_worker.c:1912 UCX  INFO    ucp_context_0 inter-node cfg#2 tag(rc_mlx5/mlx5_0:1)

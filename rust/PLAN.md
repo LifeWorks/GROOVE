@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.4.0 · Parallel performance and MPI backend evaluation
+
+Follow the [bounded plan](PARALLEL_OPTIMIZATION_PLAN.md). The [deployment check](reports/9agr/README.md) records the original UCX warning and the verified per-implementation paths. The separate optional rsmpi evaluation shares the same benchmarks and allocations.
+
 ## Open MPI compatibility · 0.3.1 release on main, 2026-12-28 UTC
 
 Work on `feature/openmpi5` started from the [published 0.3.0](releases/v0.3.0.md). The [environment audit](reports/9agl/README.md), [builds and P11 statistics](reports/9agm/README.md), [cross-version checks](reports/9agn/README.md), [measurements](MPI_BENCHMARK_REPORT.md), [maggard diagnostic](reports/9agp/README.md) and [package acceptance](reports/9agq/README.md) are complete. The [release](releases/v0.3.1.md) is built from `87ceb397f9e5754ccc2fbaf519a85d7d76ee469e`. Keep Open MPI 4.1.8 as the Kodiak default with 5.0.8 available. See [the deployment guide](MPI_COMPATIBILITY.md) for the specific host limitation in [#641](https://github.com/LifeWorks/GROOVE/issues/641). The maintainer authorized the fast-forward merge, annotated tag and [publication of the verified archives](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1).

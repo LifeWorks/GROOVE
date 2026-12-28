@@ -1,5 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.4.0 · 性能与后端联合审计
+
+在专用目录 `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance` 操作。执行 `git status -sb`、`git log -3 --oneline`、`git merge-base --is-ancestor v0.3.1 HEAD`、`qstat -u fengs`。确认当前分支为 `feature/parallel-performance`。从[范围与停止条件](PARALLEL_OPTIMIZATION_PLAN.md)、[部署证据](reports/9agr/README.md)和 STATUS 顶部恢复。v0.3.1 已获授权正式发布并通过下载复核。保留原工作树、Open MPI 开发工作树及所有 `target/pbs` 原始记录。不要合并或发布 0.4.0，不切换默认后端，不删除原生实现。
+
 ## 0.3.1 · 正式发布与下载验证
 
 [正式版 v0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) 采用 `feature/openmpi5` 快进合入 `main` 的附注标签。该开发分支从 v0.3.0 创建，使用专用工作树。原目录保持 `rust-rewrite`，保留 382 项独立修改。请在下列专用目录核对证据。新克隆可直接检出远端 `feature/openmpi5` 并在克隆根目录执行 Git 与报告检查。无须聊天历史，也无待继续的 PBS 作业。

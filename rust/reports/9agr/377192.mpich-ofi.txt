@@ -1,0 +1,24 @@
+rank=0 size=4 host=n048 sum=6 thread=1
+rank=1 size=4 host=n048 sum=6 thread=1
+rank=2 size=4 host=n049 sum=6 thread=1
+rank=3 size=4 host=n049 sum=6 thread=1
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: 192.168.1.48, iface name: eth0, speed: 1000
+libfabric:2519829:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000
+libfabric:2519828:1798436654:ofi_rxm:tcp:core:ofi_get_list_of_addr():2014<info> Available addr: fe80::1ac0:4dff:fe7c:11da, iface name: eth0, speed: 1000

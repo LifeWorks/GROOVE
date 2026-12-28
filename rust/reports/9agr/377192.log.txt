@@ -1,0 +1,10 @@
+Testing 2ecc6f7ea68f67d25e644032f1704dc00a150559
+      4 n048
+      4 n049
+TCP interface eth0
+ompi4-ob1	0
+ompi5-ob1	0
+ompi4-ucx	0
+ompi5-ucx	0
+mpich-ofi	0
+exit=0

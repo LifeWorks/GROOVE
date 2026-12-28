@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-28 UTC · 0.4.0 性能与后端联合审计
+
+已核对 [v0.3.1 正式发布文件](reports/9agr/v0.3.1.txt)。从标签创建 `feature/parallel-performance`，沿用原生默认后端。PBS [377190、377192](reports/9agr/README.md) 确认网络路径，保留 #643 的版本错配记录。正在按[本轮范围](PARALLEL_OPTIMIZATION_PLAN.md)复核已有运行时间、MPI 和 rsmpi 实现。
+
 ## 2026-12-28 UTC · GROOVE 0.3.1 正式发布
 
 维护者已授权将 `feature/openmpi5` 快进合入 `main`，以 [v0.3.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1) 发布[构建 87ceb397](reports/9agq/README.md) 的四个包和 SHA256SUMS。[验收提交 0a5cf462](https://github.com/LifeWorks/GROOVE/commit/0a5cf4627b3040053171a5ff3844f8ece8d81d99) 之后仅更新发布说明。恢复步骤见 [MAINTENANCE_RECOVERY](MAINTENANCE_RECOVERY.md)。

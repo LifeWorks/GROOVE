@@ -1,0 +1,2 @@
+ompi4-ucx.log	1.20.0	/cm/shared/apps/ucx/1.20.0/lib/libucp.so.0	rc_mlx5/mlx5_0:1
+ompi5-ucx.log	1.21.0	/lib64/libucp.so.0	rc_mlx5/mlx5_0:1

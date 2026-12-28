@@ -1,0 +1,46 @@
+n049
+Model name:                              AMD EPYC 7662 64-Core Processor
+Thread(s) per core:                      1
+Core(s) per socket:                      64
+NUMA node(s):                            2
+NUMA node0 CPU(s):                       0-63
+NUMA node1 CPU(s):                       64-127
+pid 2327873's current affinity list: 0-3
+eth0 up 1000 Mbps
+eth1 down -1 Mbps
+eth2 down -1 Mbps
+eth3 down -1 Mbps
+ib0 up 100000 Mbps
+ib1 down -1 Mbps
+mlx5_0
+mlx5_1
+/sys/class/infiniband/mlx5_0/ports/1
+4: ACTIVE
+100 Gb/sec (2X HDR)
+InfiniBand
+/sys/class/infiniband/mlx5_1/ports/1
+InfiniBand
+#      Transport: self
+#         Device: memory
+#      Transport: tcp
+#         Device: eth0
+#      Transport: tcp
+#         Device: ib0
+#      Transport: tcp
+#         Device: lo
+#      Transport: sysv
+#         Device: memory
+#      Transport: posix
+#         Device: memory
+#      Transport: rc_verbs
+#         Device: mlx5_0:1
+#      Transport: ud_verbs
+#         Device: mlx5_0:1
+#      Transport: dc_mlx5
+#         Device: mlx5_0:1
+#      Transport: rc_mlx5
+#         Device: mlx5_0:1
+#      Transport: ud_mlx5
+#         Device: mlx5_0:1
+#      Transport: cma
+#         Device: memory

@@ -1,0 +1,20 @@
+https://github.com/LifeWorks/GROOVE/releases/tag/v0.3.1 2026-12-28T05:40:21Z
+c1ee8ac96ae0a88aa818e14bf66d8ca2bc3b3de7	HEAD
+c1ee8ac96ae0a88aa818e14bf66d8ca2bc3b3de7	refs/heads/feature/openmpi5
+c1ee8ac96ae0a88aa818e14bf66d8ca2bc3b3de7	refs/heads/main
+b7fa55c0e773bcb49d0e1a5675907f2359dbcc22	refs/tags/v0.3.1
+c1ee8ac96ae0a88aa818e14bf66d8ca2bc3b3de7	refs/tags/v0.3.1^{}
+nerdss-parallel-87ceb397f9e5.tar.gz: OK
+nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu.tar.gz: OK
+a2e985a95d0bbe6966baafca59c46f2e541e9ce25864bb6fda12ea8c868e7f1b  SHA256SUMS
+68c021540f4136b948e964e17ba04f9557cc52500dd22c0dbb016a7f0699e11f  nerdss-parallel-87ceb397f9e5.tar.gz
+8490926a6d7ed3f9c2ea68bdd99c222b9d54c858b6977362cc2ba71f0303e7ef  nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu-ompi4.tar.gz
+edb7220912d6e28c30715e546bc515d6513ca3c3389b83dd5918b5470864ea01  nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu-ompi5.tar.gz
+2276e12497e65221388df5090e8af88d7cd91693310eb53883ef913ea5f96987  nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu.tar.gz
+Installer, 1075 passed tests, 42 original outputs, documented examples and package replays verified
+Verified nerdss-parallel-87ceb397f9e5.tar.gz 462 files
+Verified nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu-ompi4.tar.gz 534 files
+Verified nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu-ompi5.tar.gz 534 files
+Verified nerdss-rs-87ceb397f9e5-x86_64-unknown-linux-gnu.tar.gz 531 files
