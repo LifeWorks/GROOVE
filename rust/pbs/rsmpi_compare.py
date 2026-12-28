@@ -79,6 +79,44 @@ def environment(backend):
     return env
 
 
+def allocated_cpus():
+    """Record PBS affinity before invoking launchers with different inheritance (#640)."""
+    probe = root / "pbs-cpus"
+    probe.mkdir()
+    # pbsdsh may start one probe per slot. All copies on a host must agree.
+    code = """
+import os, sys
+from pathlib import Path
+host = os.uname().nodename.split(".")[0]
+allowed = sorted(os.sched_getaffinity(0))
+seen = set()
+chosen = []
+for cpu in allowed:
+    topology = Path("/sys/devices/system/cpu/cpu%d/topology" % cpu)
+    core = (topology / "thread_siblings_list").read_text().strip()
+    if core not in seen:
+        seen.add(core)
+        chosen.append(cpu)
+p = Path(sys.argv[1]) / ("%s-%s" % (host, os.getpid()))
+p.write_text(" ".join(map(str, chosen)))
+"""
+    subprocess.run(["pbsdsh", "--", "/usr/bin/python3", "-c", code, probe],
+                   stdin=subprocess.DEVNULL, check=True, timeout=60)
+    rows = table("cpu_plan", "host cpus")
+    plan = {}
+    for name in hosts:
+        host = name.split(".")[0]
+        [values] = {path.read_text() for path in probe.glob(host + "-*")}
+        cpus = values.split()[:cores]
+        assert len(set(cpus)) == cores, (name, cpus)
+        (probe / (host + ".slots")).write_text(" ".join(cpus) + "\n")
+        rows.writerow([host, ",".join(cpus)])
+        print("PBS cores", host, *cpus)
+        plan[host] = cpus
+    return plan
+
+
+cpu_plan = allocated_cpus()
 envs = {b: environment(b) for b in builds}
 
 
@@ -162,6 +200,8 @@ def run(case, engine, ranks, threads, rep, options, dest, nodes=nodes):
         audit.writerow([case, engine, ranks, threads, rep, rank, host, inherited])
         cpus = set(mask.split(","))
         assert int(number) == rank and len(cpus) == threads and not (cpus & by_host[host])
+        begin = (rank % ppn) * threads
+        assert mask.split(",") == cpu_plan[host][begin:begin + threads], (rank, host, mask)
         by_host[host].update(cpus)
         mapping.append((rank, host, mask))
         totals = {}
