@@ -188,18 +188,92 @@ struct CellList {
     keys: Vec<[i64; 3]>,
     heads: Vec<usize>,
     next: Vec<usize>,
+    grid: Option<RoleGrid>,
+}
+
+// Assign each complementary role its own block of cells if the occupied
+// rectangle is compact. One empty cell on each face covers neighbor probes.
+struct RoleGrid {
+    origin: [i64; 3],
+    strides: [usize; 2],
+    base: [usize; 65],
+    len: usize,
+}
+
+impl RoleGrid {
+    fn new(keys: &[[i64; 3]], tag: impl Fn(usize) -> usize) -> Option<Self> {
+        let mut lo = *keys.first()?;
+        let mut hi = lo;
+        for key in keys {
+            for axis in 0..3 {
+                lo[axis] = lo[axis].min(key[axis]);
+                hi[axis] = hi[axis].max(key[axis]);
+            }
+        }
+        let limit = 8 * keys.len();
+        let mut span = [0; 3];
+        for axis in 0..3 {
+            let width = hi[axis].abs_diff(lo[axis]);
+            if width >= limit as u64 {
+                return None;
+            }
+            span[axis] = width as usize + 3;
+        }
+        let row = span[2];
+        let plane = row.checked_mul(span[1])?;
+        let volume = plane.checked_mul(span[0])?;
+        if volume > limit {
+            return None;
+        }
+        let mut base = [usize::MAX; 65];
+        let mut len = 0;
+        for i in 0..keys.len() {
+            let entry = &mut base[tag(i)];
+            if *entry == usize::MAX {
+                if volume > limit - len {
+                    return None;
+                }
+                *entry = len;
+                len += volume;
+            }
+        }
+        Some(Self {
+            origin: lo.map(|x| x - 1),
+            strides: [plane, row],
+            base,
+            len,
+        })
+    }
+
+    fn bucket(&self, [x, y, z]: [i64; 3], tag: usize) -> usize {
+        let [a, b, c] = self.origin;
+        (x - a) as usize * self.strides[0]
+            + (y - b) as usize * self.strides[1]
+            + (z - c) as usize
+            + self.base[tag]
+    }
 }
 
 impl CellList {
-    fn new(points: &[Point], width: f64, tag: impl Fn(usize) -> usize) -> Self {
+    fn new(points: &[Point], width: f64, disjoint: bool, tag: impl Fn(usize) -> usize) -> Self {
         let n = points.len();
+        let keys: Vec<_> = points
+            .iter()
+            .map(|p| cell_index(p.position, width))
+            .collect();
+        let grid = if disjoint {
+            RoleGrid::new(&keys, &tag)
+        } else {
+            None
+        };
+        let count = grid
+            .as_ref()
+            .map_or_else(|| (4 * n).next_power_of_two(), |g| g.len);
         let mut cells = Self {
-            keys: points
-                .iter()
-                .map(|p| cell_index(p.position, width))
-                .collect(),
-            heads: vec![n; (4 * n).next_power_of_two()],
+            keys,
+            heads: vec![n; count],
             next: vec![n; n],
+            grid,
         };
         for i in (0..n).rev() {
             let bucket = cells.bucket(cells.keys[i], tag(i));
@@ -209,6 +283,9 @@ impl CellList {
     }
 
     fn bucket(&self, [x, y, z]: [i64; 3], tag: usize) -> usize {
+        if let Some(grid) = &self.grid {
+            return grid.bucket([x, y, z], tag);
+        }
         // Odd lattice strides spread rows and planes across a power-of-two table.
         let offset = (x as usize)
             .wrapping_add((y as usize).wrapping_mul(19_349_663))
@@ -230,7 +307,7 @@ impl CellList {
             while at < end {
                 let j = at;
                 at = self.next[j];
-                if self.keys[j] == key && eligible(j) {
+                if (self.grid.is_some() || self.keys[j] == key) && eligible(j) {
                     return Some(points[j]);
                 }
             }
@@ -287,7 +364,7 @@ fn collect_matching<F: Fn(usize) -> u64 + Sync>(
             0
         }
     };
-    let cells = CellList::new(&points, width, |i| tag(role(i)));
+    let cells = CellList::new(&points, width, disjoint, |i| tag(role(i)));
     let one_layer = cells.keys.iter().all(|key| key[2] == cells.keys[0][2]);
     let scan = |begin: usize, end: usize, hits: &mut Vec<Contact>| {
         // Only the first chunk knows the exact prefix. Other chunks must
@@ -306,6 +383,13 @@ fn collect_matching<F: Fn(usize) -> u64 + Sync>(
                 continue;
             }
             let target = tag(partner);
+            if cells
+                .grid
+                .as_ref()
+                .is_some_and(|grid| grid.base[target] == usize::MAX)
+            {
+                continue;
+            }
             probe(
                 p,
                 cells.keys[i],
@@ -739,6 +823,53 @@ mod tests {
     }
 
     #[test]
+    fn compact_role_blocks_preserve_lattice_order_and_skip_missing_partners() {
+        let mut data = points(
+            (0..128)
+                .map(|i| {
+                    [
+                        (i % 7) as f64 * 0.5 - 1.5,
+                        ((i / 7) % 5) as f64 * 0.5 - 1.,
+                        ((i / 35) % 3) as f64 - 1.,
+                    ]
+                })
+                .collect(),
+        );
+        let roles = [1u64, 1 << 32, 4 | (4 << 32), 1 << 31, 0];
+        let role = |i: usize| roles[i % roles.len()];
+        for compact in [true, false] {
+            if !compact {
+                data[5].position[1] = 1e12;
+            }
+            let index = CellList::new(&data, cell_width(1.), true, |i| {
+                role(i).trailing_zeros() as usize
+            });
+            assert_eq!(index.grid.is_some(), compact);
+            let expected = collect_region(data.iter().copied(), 1., 3, None, None, |c| {
+                role(c.a.particle.0 as usize).rotate_left(32) & role(c.b.particle.0 as usize) != 0
+            })
+            .unwrap();
+            assert!(!expected.is_empty());
+            for workers in [
+                None,
+                Some(&crate::workers::Reverse(4) as &dyn crate::workers::Workers),
+            ] {
+                let hits = collect_matching(
+                    data.iter().copied(),
+                    1.,
+                    3,
+                    None,
+                    workers,
+                    |_| (role, true),
+                    |_| true,
+                )
+                .unwrap();
+                assert_eq!(hits, expected);
+            }
+        }
+    }
+
+    #[test]
     fn probes_keep_touching_faces_on_both_sides_of_zero() {
         assert_eq!(probe_span(-3., -1, 4., 2.), (-2, -1));
         assert_eq!(probe_span(2., 0, 4., 2.), (-1, 1));
@@ -774,7 +905,7 @@ mod tests {
             [64.25, 0., 0.],
             [0.25, 0., 0.],
         ]);
-        let list = CellList::new(&data, cell_width(1.), |_| 0);
+        let list = CellList::new(&data, cell_width(1.), false, |_| 0);
         assert_eq!(list.bucket(list.keys[0], 0), list.bucket(list.keys[2], 0));
         let mut expected = vec![];
         visit_after(data.iter().copied(), 1., 2, |c| {
