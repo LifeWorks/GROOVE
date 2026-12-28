@@ -169,13 +169,15 @@ fn order(
             .map_or_else(|| position(&particles[i]), |c| c[i]);
         (coords, slots.rank(i))
     };
-    if serial_neighbors {
-        contacts.retain(|c| {
-            let a = index(c.a).0;
-            let b = index(c.b).0;
-            (0..3).all(|i| (a[i] - b[i]).abs() <= 1)
-        });
-    }
+    let filter_neighbors = |pairs: &mut Vec<Contact>| {
+        if serial_neighbors {
+            pairs.retain(|c| {
+                let a = index(c.a).0;
+                let b = index(c.b).0;
+                (0..3).all(|i| (a[i] - b[i]).abs() <= 1)
+            });
+        }
+    };
     let key = |c: &Contact| {
         let a = index(c.a);
         let b = index(c.b);
@@ -209,16 +211,38 @@ fn order(
         let cardinality = [dz, dy, dx, n, neighbors, n, width, width]
             .into_iter()
             .try_fold(1u64, u64::checked_mul);
-        if cardinality.is_some() {
-            contacts.sort_by_cached_key(|c| {
-                let (z, y, x, i, rank, j, s, t) = key(c);
+        if let Some(cardinality) = cardinality {
+            let packed = |(z, y, x, i, rank, j, s, t)| {
                 let cell = (z as u64 * dy + y as u64) * dx + x as u64;
                 let leading = (cell * n + i as u64) * neighbors + rank as u64;
                 ((leading * n + j as u64) * width + s as u64) * width + t as u64
-            });
+            };
+            // For a dense query each cell is already known. The forward
+            // neighbor table covers every admissible displacement once.
+            // Append the input index to break ties exactly as a stable sort.
+            let bits = usize::BITS - (contacts.len() - 1).leading_zeros();
+            if cells.is_some() && contacts.len() >= 32 && cardinality <= u64::MAX >> bits {
+                let mut order = Vec::with_capacity(contacts.len());
+                for (i, c) in contacts.iter().enumerate() {
+                    let tuple = key(c);
+                    if !serial_neighbors || tuple.4 < NEIGHBORS.len() {
+                        order.push((packed(tuple) << bits) | i as u64);
+                    }
+                }
+                order.sort_unstable();
+                let mask = (1_u64 << bits) - 1;
+                *contacts = order
+                    .into_iter()
+                    .map(|v| contacts[(v & mask) as usize])
+                    .collect();
+                return;
+            }
+            filter_neighbors(contacts);
+            contacts.sort_by_cached_key(|c| packed(key(c)));
             return;
         }
     }
+    filter_neighbors(contacts);
     contacts.sort_by_cached_key(key);
 }
 
@@ -263,6 +287,36 @@ mod tests {
         let mut sparse = vec![far, next];
         order_sites(&mut sparse, &particles, [100.; 3], 10., &ranks, true);
         assert_eq!(sparse, [next]);
+    }
+
+    #[test]
+    fn combined_neighbor_and_stable_index_sort_matches_tuple_order() {
+        let base = particles();
+        let ranks = vec![vec![0, 1], vec![1, 0], vec![0, 1], vec![0, 1]];
+        let mut sparse = base.clone();
+        let mut more_ranks = ranks.clone();
+        for id in 50..180 {
+            let mut spectator = base[0].clone();
+            spectator.id = crate::ParticleId(id);
+            sparse.push(spectator);
+            more_ranks.push(vec![0, 1]);
+        }
+        let mut input = Vec::new();
+        for i in 0..65 {
+            let a = 10 * (1 + i % 2);
+            let b = 10 * (3 + i / 3 % 2);
+            let mut c = contact(a, (i / 4 % 2) as usize, b, (i / 5 % 2) as usize);
+            c.distance = 1. + i as f64;
+            input.push(c);
+        }
+        for serial in [true, false] {
+            let mut actual = input.clone();
+            let mut expected = input.clone();
+            order_sites(&mut actual, &base, [100.; 3], 10., &ranks, serial);
+            order_sites(&mut expected, &sparse, [100.; 3], 10., &more_ranks, serial);
+            assert_eq!(actual, expected);
+            assert_eq!(actual.len() < input.len(), serial);
+        }
     }
 
     #[test]
