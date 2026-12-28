@@ -9,13 +9,16 @@ three passing tests and [12 matching outputs](reports/workflow/377709.commands.t
 [Issue #651](https://github.com/LifeWorks/GROOVE/issues/651#issuecomment-8159777460)
 covers the missing installation and PBS pages in the first preview package.
 [The extracted archive checks](reports/workflow/README.md#packaged-guides)
-passed on the corrected serial and Open MPI 5 packages. Both fixes remain
-on the development branch. [GitHub readback](reports/maintenance/workflow-651.txt)
+passed on the corrected serial and Open MPI 5 packages. Both fixes shipped in [v0.4.1](releases/v0.4.1.md). [GitHub readback](reports/maintenance/workflow-651.txt)
 covers the ledger through #651.
+On `feature/ionerdss`, [#652](https://github.com/LifeWorks/GROOVE/issues/652#issuecomment-8161021171)
+tracks the per-type reader and [#653](https://github.com/LifeWorks/GROOVE/issues/653#issuecomment-8160914706)
+the missing inventory example in the targeted export. [PBS records](reports/ionerdss/README.md)
+retain the original differences and the corrected checks. These two changes are separate from v0.4.1.
 
-Of the 650 issues in the audit, **572 were completed**, **57 were closed
+Of the 652 issues in the audit, **574 were completed**, **57 were closed
 as not planned** and **21 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has no open delivery gates. The readback covers 650 states, 641 sets of
+has no open delivery gates. The readback through #651 covered 650 states, 641 sets of
 review comments and labels, and 2,682 distinct source and evidence paths
 at their recorded commits. On `feature/parallel-performance`, [#643](https://github.com/LifeWorks/GROOVE/issues/643) records the UCX installation check and [#644](https://github.com/LifeWorks/GROOVE/issues/644) the [serial driver preparation](reports/9ags/insertion.txt).
 [#645](https://github.com/LifeWorks/GROOVE/issues/645) separates inter-rank agreement from CLI and worker errors. [377243](reports/9agw/377243.aborts.tsv) verified the corrected driver across five stacks.
@@ -37,22 +40,22 @@ The original audit, comments and test results remain available.
 
 | Class | Basis | Total | Reviewed | Completed | Not planned | Open |
 |---|---|---:|---:|---:|---:|---:|
-| A | Fixed and verified | 344 | 344 | 344 | 0 | 0 |
+| A | Fixed and verified | 345 | 345 | 345 | 0 | 0 |
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 63 | 63 | 1 | 57 | 5 |
-| E | Test infrastructure or validation | 220 | 220 | 215 | 0 | 5 |
+| E | Test infrastructure or validation | 221 | 221 | 216 | 0 | 5 |
 | F | Enhancement or scheduled work | 13 | 13 | 12 | 0 | 1 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 391 completed, 51 not planned and 16 open.
-The 192 later issues have 181 completed, 6 not planned and 5 open.
+The 194 later issues have 183 completed, 6 not planned and 5 open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- Completed items include 343 verified fixes, 215 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
+- Completed items include 345 verified fixes, 216 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
 - Active development of the [C++ simulator](../docs/legacy-cpp.md)
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
