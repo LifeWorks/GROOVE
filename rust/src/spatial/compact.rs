@@ -4,7 +4,6 @@ use super::{distance, Contact, Grid, Point};
 const WORDS: usize = 8;
 const BINS: usize = 64;
 const SUBDIVISIONS: usize = 16;
-type Bits = [u64; WORDS];
 
 struct Location {
     bins: [usize; 3],
