@@ -12,6 +12,7 @@ import time
 
 from perf_models import ROOT, SRC, prepare, records, sha, verify_counts, verify_cpp
 from perf_ucx import endpoint
+from perf_plan import layouts, schedule
 
 tools = SRC / "rust/pbs"
 allocation = [row.split() for row in Path("allocation").read_text().splitlines()]
@@ -130,15 +131,22 @@ def qualify(backend, path):
 def cpus():
     probe = Path("pbs-cpus")
     cmd = launcher("ompi4", "ob1", len(hosts), len(hosts))
-    subprocess.run(["timeout", "-k", "5s", "60s", *cmd, "python3", "-B", tools/"rsmpi_cpus.py", probe],
+    subprocess.run(["timeout", "-k", "5s", "60s", *cmd, "python3", "-B", tools/"rsmpi_cpus.py", probe, str(slots)],
                    stdin=subprocess.DEVNULL, env=runtime("ompi4"), check=True)
     seats = {}
+    topology = table("topology", "host cpu_model cpus sockets numa ports")
+    models = set()
     for host in hosts:
         [file] = probe.glob(host+"-*")
         numbers = file.read_text().split()[:slots]
         assert len(set(numbers)) == slots, (host, numbers, slots)
         (probe / (host+".slots")).write_text(" ".join(numbers)+"\n")
         seats[host] = numbers
+        row = (probe / (host+".topology")).read_text().strip().split("\t")
+        assert len(row) == 6 and row[0] == host and row[2].split(",") == numbers
+        topology(row)
+        models.add(row[1])
+    assert len(models) == 1, models
     print("Assigned cores", seats)
     return seats
 
@@ -311,7 +319,19 @@ if __name__ == "__main__":
     elif mode in ("o1", "o2", "o3"):
         paired_change(mode)
     else:
-        raise ValueError(mode)
+        rows = layouts(mode, os.environ.get("PATH_KIND", "ob1"),
+                       os.environ.get("MPI_KIND", "ompi4"), len(hosts))
+        manifest = table("plan", "model particles steps build engine path hosts ranks workers rep")
+        for row in schedule(rows):
+            manifest(row)
+            _, _, _, name, engine, path, nodes, ranks, threads, _ = row
+            assert nodes <= len(hosts) and ranks % nodes == 0 and ranks//nodes * threads <= slots
+            backend = "ompi4" if path == "local" else engine.replace("rsmpi", "ompi")
+            binary(name, backend)
+            if path != "local":
+                qualify(backend, path)
+        for row in schedule(rows):
+            run(*row)
     print("Number of comparable reference results", len(seen))
     for path in sorted((ROOT / "models").glob("*/*")):
         print(sha(path), " ", path, file=checksums, sep="")
