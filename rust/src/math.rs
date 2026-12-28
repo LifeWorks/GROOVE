@@ -74,10 +74,25 @@ impl Rng {
         [self.words[i], self.words[i + 1]].map(|y| f64::from(Self::temper(y)) / 4294967296.)
     }
     // Like GaussV in src/math/rand_gsl.cpp, discard the other polar variate.
-    pub(crate) fn polar_candidate(&mut self) -> Option<(f64, f64)> {
+    fn polar_terms(&mut self) -> (f64, f64) {
         let [x, y] = self.uniforms().map(|u| 2. * u - 1.);
-        let r = x * x + y * y;
+        (x, x * x + y * y)
+    }
+    pub(crate) fn polar_candidate(&mut self) -> Option<(f64, f64)> {
+        let (x, r) = self.polar_terms();
         (r > 0. && r < 1.).then_some((x, r))
+    }
+    // Fill the three mobile axes in order. A rejected pair writes the
+    // same slot again on the next turn. Never draw past the last success.
+    fn polar_triple(&mut self) -> [(f64, f64); 3] {
+        let mut terms = [(0., 0.); 3];
+        let mut used = 0;
+        while used < 3 {
+            let (x, r) = self.polar_terms();
+            terms[used] = (x, r);
+            used += usize::from((r > 0.) & (r < 1.));
+        }
+        terms
     }
     fn polar(&mut self) -> (f64, f64) {
         loop {
@@ -95,9 +110,15 @@ impl Rng {
     // Remote poses share the stream cursor, but only the owner needs
     // the logarithm, square root and diffusion scaling.
     pub(crate) fn skip_motion(&mut self, d: Vec3, dr: Vec3) {
-        for axis in d.into_iter().chain(dr) {
-            if axis != 0. {
-                self.polar();
+        for axes in [d, dr] {
+            if axes.iter().all(|&v| v != 0.) {
+                self.polar_triple();
+            } else {
+                for axis in axes {
+                    if axis != 0. {
+                        self.polar();
+                    }
+                }
             }
         }
     }
@@ -121,6 +142,10 @@ impl Rng {
         d.map(|x| (2. * dt * x).sqrt() * self.gaussian())
     }
     pub fn displacement(&mut self, d: Vec3, dt: f64) -> Vec3 {
+        if d.iter().all(|&v| v != 0.) {
+            let terms = self.polar_triple();
+            return std::array::from_fn(|i| (2. * dt * d[i]).sqrt() * Self::normal(terms[i]));
+        }
         Self::scale_normals(d, dt, || self.gaussian())
     }
     pub(crate) fn scale_normals(d: Vec3, dt: f64, mut next: impl FnMut() -> f64) -> Vec3 {
@@ -369,6 +394,27 @@ mod tests {
             }
             assert_eq!(serial.next, remote.next);
             assert_eq!(serial.words, remote.words);
+        }
+    }
+    #[test]
+    fn polar_triples_match_serial_rejection_and_skip_draws() {
+        let mut scalar = Rng::new(518);
+        scalar.skip_uniforms(WORDS - 3);
+        let mut fast = scalar.clone();
+        let mut remote = scalar.clone();
+        for i in 0..512 {
+            let d = [0.003, 25., 11.];
+            let dr = [0.02, (i % 2) as f64, 0.1];
+            for axes in [d, dr] {
+                let expected = Rng::scale_normals(axes, 0.1, || scalar.gaussian());
+                let actual = fast.displacement(axes, 0.1);
+                assert_eq!(actual.map(f64::to_bits), expected.map(f64::to_bits));
+            }
+            remote.skip_motion(d, dr);
+            for stream in [&fast, &remote] {
+                assert_eq!(scalar.next, stream.next);
+                assert_eq!(scalar.words, stream.words);
+            }
         }
     }
     #[test]
