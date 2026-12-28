@@ -1,4 +1,6 @@
 mod common;
+#[path = "data/ionerdss.rs"]
+mod ionerdss;
 use common::Temp;
 use std::{
     fs,

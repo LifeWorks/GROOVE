@@ -4,6 +4,7 @@ mod domains;
 mod join;
 mod restart;
 mod tables;
+mod transitions;
 use std::{
     collections::HashSet,
     env,
@@ -17,6 +18,8 @@ const HELP: &str = "nerdss-data counts [--column NAME]... FILE...
 nerdss-data observables [--column NAME]... FILE...
 nerdss-data histogram [--composition [LABEL:]TYPE=N[,TYPE=N...]]... FILE...
 nerdss-data clusters --type TYPE FILE...
+nerdss-data transitions [--type TYPE] [--window START END] [--matrix | [--temperature KT] [--no-symmetry]] FILE
+nerdss-data lifetimes [--type TYPE] [--size N] FILE
 nerdss-data domains --ranks N DIR
 nerdss-data changes --ranks N DIR
 nerdss-data dimer-events --ranks N DIR
@@ -31,7 +34,8 @@ nerdss-data join counts|observables|histogram|xyz FIRST NEXT [MORE...]
 Use -V or --version to print the version. Use COMMAND --help for the command syntax.
 Label each composition when selecting several in the same table.
 Use join for consecutive segments with a shared endpoint.
-Other table commands combine simultaneous observations from different ranks.
+Use transitions and lifetimes on one cumulative file. Select --type for multiple types.
+Counts, observables, histograms and clusters combine simultaneous rank observations.
 restart-edit writes new files under DIR and prints the complex fragment line count.
 Other results go to stdout.";
 
@@ -92,6 +96,7 @@ fn run() -> Result<()> {
             writeln!(out, "{syntax}")?;
         }
         "counts" | "observables" | "histogram" | "clusters" => tables::run(mode, args, &mut out)?,
+        "transitions" | "lifetimes" => transitions::run(mode, args, &mut out)?,
         "domains" | "changes" | "dimer-events" => domains::run(mode, args, &mut out)?,
         "mpi-wire" => mpi_wire(args, &mut out)?,
         "restart-edit" => restart::run(args, &mut out)?,

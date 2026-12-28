@@ -1,0 +1,38 @@
+#!/bin/bash
+#PBS -N groove-io
+#PBS -l select=1:ncpus=4:mem=8gb
+#PBS -l walltime=00:12:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# From a full checkout. See rust/IONERDSS.md for optional Python comparisons.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp"
+export CARGO_HOME="$run/home" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$run/target"
+export CARGO_BUILD_JOBS=4
+rev=${REVISION:?set REVISION to the full commit}
+[[ $rev =~ ^[a-f0-9]{40}$ ]]
+echo "Testing $rev"
+rustc -V
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,tools,reports/ionerdss} |
+    tar -xf - -C "$run/source"
+cd "$run/source"
+cargo fmt --all --check
+cargo clippy --locked --offline --bin nerdss-data --test data --test command_ux -- -D warnings
+cargo test --locked --offline --test data --test command_ux 2>&1 | tee "$run/tests.log"
+"$run/target/debug/nerdss-data" transitions --help
+"$run/target/debug/nerdss-data" lifetimes --help
+if [[ -n ${REFERENCE_PYTHON:-} || -n ${IONERDSS_SRC:-} ]]; then
+    : "${REFERENCE_PYTHON:?use the interpreter with analysis dependencies}"
+    : "${IONERDSS_SRC:?use a separate ioNERDSS checkout}"
+    export PYTHONPATH="$IONERDSS_SRC" MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/matplotlib"
+    export PYTHONNOUSERSITE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+    "$REFERENCE_PYTHON" -B rust/tools/ionerdss_reference.py "$run/target/debug/nerdss-data" "${SAMPLES:?reference directory}" "$run/comparison"
+fi
