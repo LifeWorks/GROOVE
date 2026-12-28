@@ -15,7 +15,7 @@ exec >"$run/job.log" 2>&1
 trap 'echo "exit=$?"' EXIT
 export TMPDIR=/tmp LC_ALL=C
 echo "Testing ${REVISION:?}"
-git archive "$REVISION" rust/mpi/openmpi.sh rust/pbs/{perf_network.pbs,rsmpi_env.sh,mpi_environment.pbs} |
+git archive "$REVISION" rust/mpi/openmpi.sh rust/pbs/{perf_network.pbs,perf_ucx.py,rsmpi_env.sh,mpi_environment.pbs} |
     tar -xf - -C "$run/source"
 cd "$run"
 sort "${PBS_NODEFILE:?}" |uniq -c |tee allocation.txt
@@ -72,7 +72,7 @@ for mode in ompi4-ob1 ompi5-ob1 ompi4-ucx ompi5-ucx mpich-ofi; do
                 export OMPI_MCA_btl_tcp_if_include="$device"
                 launch+=(--mca pml ob1 --mca btl "self,$GROOVE_OMPI_SHM,tcp" --mca btl_base_verbose 50)
             else
-                export LD_LIBRARY_PATH=/cm/local/apps/ucx/1.18.0/lib:$LD_LIBRARY_PATH
+                # Keep the runtime selected by the MPI installation (#643).
                 export UCX_LOG_LEVEL=info UCX_PROTO_INFO=y
                 launch+=(--mca pml ucx --mca pml_ucx_tls any --mca pml_ucx_devices any)
                 for so in "$prefix"/lib/{openmpi/mca_pml_ucx,libmpi}.so; do
@@ -88,7 +88,10 @@ for mode in ompi4-ob1 ompi5-ob1 ompi4-ucx ompi5-ucx mpich-ofi; do
     awk '$1!=("rank=" (NR-1)) || $2!="size=4" || $4!="sum=6"{exit 1} END{if (NR!=4)exit 1}' "$mode.ranks" || rc=1
     awk '{print $3}' "$mode.ranks" |cut -d= -f2 |cut -d. -f1 |sort |
         diff -u <(awk '{split($2,h,".");print h[1];print h[1]}' allocation.txt |sort) - || rc=1
+    if [[ $mode == *-ucx ]]; then
+        python3 -B source/rust/pbs/perf_ucx.py "$mode.log" >>runtime.tsv || rc=2
+    fi
     printf '%s\t%d\n' "$mode" "$rc" |tee -a paths.tsv
 done
 sha256sum node-*.txt {ompi[45]-*,mpich-ofi}.{log,ranks} >probe.sha256
-awk '$1!~/-ucx$/ && $2!=0{exit 1} END{if(NR!=5)exit 1}' paths.tsv
+awk '$2!=0{exit 1} END{if(NR!=5)exit 1}' paths.tsv
