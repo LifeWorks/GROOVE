@@ -1,16 +1,18 @@
 # 断点恢复记录
 
-## 0.4.0 · 命令与 MPI 默认值调整
+## 0.4.0 · 已完成改名和 MPI 默认配置验收
 
-[新版候选包](reports/9aha/README.md)使用 9d047caa4739。377341–377351 全部通过，377352 完成跨命名版本续跑。收尾只核对发行物、审计记录与远端状态。
+在 `feature/parallel-performance` 上，新命令为 `groove` 和 `groove-rayon`。默认 MPI 命令 `groove-mpi`、`groove-hybrid` 使用 rsmpi，Kodiak 空白环境选择 Open MPI 5.0.8。已预选的 Open MPI 4、MPICH 独立构建和两个 `-native` 程序继续可用。旧命令保留各自的后端。详见[名称对照](MPI_COMPATIBILITY.md#command-names)和[默认值决策](MPI_BACKEND_DECISION.md)。首轮测量支持保留双后端，维护者选择提前使用 rsmpi。现有数据未证明 Open MPI 5 普遍更快。
 
-首轮验收后，维护者批准改用 rsmpi 和 Open MPI 5 作为 MPI 默认配置，并将程序名改为 `groove`。保留命令别名和原生后端。先查 [CLI 验证驱动](pbs/groove_commands.pbs) 与 PBS 回执，再更新发行包和使用说明。以下历史结论仅涉及首轮候选。
+[377336](reports/9agz/README.md)、[377341–377351](reports/9aha/README.md)、[377352 和 377356](reports/9ahb/README.md) 共 14 项 PBS 作业全部通过。串行安装测试 1,079 项通过、0 失败、原有 63 项忽略。新旧命令的 12 个入口、固定的 42 份结果文件、跨版本和跨后端续跑、双节点示例、三套离线安装以及 4 个候选包均有回执。求解器与通信路径沿用[首次综合验收](reports/9agy/README.md)。未重复计时。
 
-## 0.4.0 · 已完成候选验收，等待维护者决定
+当前构建为 [9d047caa4739](https://github.com/LifeWorks/GROOVE/commit/9d047caa4739c48b9f0135a1fbdb0d12a25dfd23)，[最终回执](https://github.com/LifeWorks/GROOVE/commit/ac96c0bf57715d02dadfe682c0d1fa4980e4877a)和后续审计提交单独保存。[#647、#648、#649](ISSUE_RESOLUTION_AUDIT.md) 已关闭。详见[恢复说明](MAINTENANCE_RECOVERY.md)。等待维护者决定是否合并并发布，不启动下一轮研究。以下首轮默认配置与旧包记录仅供追溯。
+
+## 0.4.0 · 首轮候选验收记录
 
 [377325](reports/9agy/README.md) 从已推送的 [06ccdacaa52f](https://github.com/LifeWorks/GROOVE/commit/06ccdacaa52f1a488a30b2c34c72473dc9ff2496) 复核了[候选源码 8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b)、性能统计、正确性证据和四个本地包。计时使用的 [8b817a1d2333](https://github.com/LifeWorks/GROOVE/commit/8b817a1d23339aba301298cb9468bb51ce942ab7) 与候选版的生产代码、依赖版本一致。38 项 PBS 作业均已结束，[4 项非零退出](reports/9agy/README.md#accounting-and-stop-point)保留原记录及处理结果。安装测试 1,078 项通过，63 项沿用原有默认跳过设置。
 
-[性能报告](PERFORMANCE_OPTIMIZATION_REPORT.md)保留两个未达目标。空间分解 D 的多节点绝对耗时降低，但相对扩展效率下降。混合布局中 16×2 最快，仍慢于等核纯 MPI。[rsmpi 评估](RSMPI_EVALUATION_REPORT.md)选择[方案 B](MPI_BACKEND_DECISION.md)。三套独立离线安装全部通过。继续使用原生 MPI 默认配置，保留 rsmpi 选项。[Issue 台账](reports/maintenance/performance-646.txt)与远端 21 项开放问题一致，没有开放的交付阻塞项。
+[性能报告](PERFORMANCE_OPTIMIZATION_REPORT.md)保留两个未达目标。空间分解 D 的多节点绝对耗时降低，但相对扩展效率下降。混合布局中 16×2 最快，仍慢于等核纯 MPI。[rsmpi 评估](RSMPI_EVALUATION_REPORT.md)选择[方案 B](MPI_BACKEND_DECISION.md)。三套独立离线安装全部通过。当时采用原生 MPI，随后按维护者决定改用 rsmpi。[Issue 台账](reports/maintenance/performance-646.txt)与远端 21 项开放问题一致，没有开放的交付阻塞项。
 
 本轮工作到此停止。[恢复说明](MAINTENANCE_RECOVERY.md)和[分发清单](reports/9agx/README.md)列出位置与复核指令。未合并、打标签或发布 0.4.0。以下各节按时间倒序保留历史工作状态。
 

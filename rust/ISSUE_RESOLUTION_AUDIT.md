@@ -1,15 +1,16 @@
 # GitHub issue resolution audit
 
 **28 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
-and [GitHub reconciliation](reports/maintenance/performance-646.txt).
+and [GitHub reconciliation](reports/maintenance/performance-649.txt).
 
-Of the 645 issues in the audit, **567 were completed**, **57 were closed
+Of the 648 issues in the audit, **570 were completed**, **57 were closed
 as not planned** and **21 remain open**. The [1.4 increment](UPSTREAM_TRACKING.tsv)
-has no open delivery gates. The readback covers 645 states, 636 sets of
-review comments and labels, and 2,650 distinct source and evidence paths
+has no open delivery gates. The readback covers 648 states, 639 sets of
+review comments and labels, and 2,667 distinct source and evidence paths
 at their recorded commits. On `feature/parallel-performance`, [#643](https://github.com/LifeWorks/GROOVE/issues/643) records the UCX installation check and [#644](https://github.com/LifeWorks/GROOVE/issues/644) the [serial driver preparation](reports/9ags/insertion.txt).
 [#645](https://github.com/LifeWorks/GROOVE/issues/645) separates inter-rank agreement from CLI and worker errors. [377243](reports/9agw/377243.aborts.tsv) verified the corrected driver across five stacks.
 [#646](https://github.com/LifeWorks/GROOVE/issues/646) fixes the root for the example export. [377268](reports/9agx/README.md) passed both documented two-host runs.
+[#647](https://github.com/LifeWorks/GROOVE/issues/647) and [#648](https://github.com/LifeWorks/GROOVE/issues/648) cover serial command diagnostics and upgrade archive discovery. [377352](reports/9ahb/README.md) exercised both generations of the executable. [#649](https://github.com/LifeWorks/GROOVE/issues/649) fixed the historical branch assumption. [Six original GitHub comments](reports/maintenance/branch-649.txt) and [15 checks in 377356](reports/9ahb/377356.log.txt) verified the correction.
 [Issue #640](https://github.com/LifeWorks/GROOVE/issues/640) was resolved on `feature/openmpi5` with [verified CPU placement](reports/9agn/README.md).
 The [#640 readback](reports/maintenance/mpi-640-final.txt) precedes the [maggard diagnostic](reports/9agp/README.md). [#641](https://github.com/LifeWorks/GROOVE/issues/641) tracks the default launch timeout on n100 and n097. The alternative launcher now forwards the same settings to each worker ([#642](https://github.com/LifeWorks/GROOVE/issues/642#issuecomment-8139824985)).
 The 0.1.0 acceptance remains separate. The [original delivery snapshot](reports/9abu/README.md)
@@ -30,18 +31,18 @@ The original audit, comments and test results remain available.
 | B | Fixed, pending verification | 0 | 0 | 0 | 0 | 0 |
 | C | Unresolved Rust bug | 0 | 0 | 0 | 0 | 0 |
 | D | C++ upstream issue | 63 | 63 | 1 | 57 | 5 |
-| E | Test infrastructure or validation | 216 | 216 | 211 | 0 | 5 |
+| E | Test infrastructure or validation | 219 | 219 | 214 | 0 | 5 |
 | F | Enhancement or scheduled work | 13 | 13 | 12 | 0 | 1 |
 | G | Duplicate or superseded | 0 | 0 | 0 | 0 | 0 |
 | H | Insufficient evidence | 10 | 1 | 0 | 0 | 10 |
 
 The opening set of 458 has 391 completed, 51 not planned and 16 open.
-The 187 later issues have 176 completed, 6 not planned and 5 open.
+The 190 later issues have 179 completed, 6 not planned and 5 open.
 The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 
 ## Delivery impact
 
-- Completed items include 343 verified fixes, 211 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
+- Completed items include 343 verified fixes, 214 test or infrastructure corrections, 1 shared input repair and 12 enhancements. These include the [#98 portable MPI evaluation](reports/9aci/README.md) and the [#101 distributed checklist](https://github.com/LifeWorks/GROOVE/issues/101#issuecomment-8089804530). See [the original closure](reports/9abu/close-101.json) and [P0–P11 evidence](reports/9aca/README.md).
 - Active development of the [C++ simulator](../docs/legacy-cpp.md)
   ended after the Rust merge. The 57 records tagged `legacy-cpp` retain
   class D, the original review, source revisions and evidence. Their
@@ -61,7 +62,7 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 - Following the [#637 readback](reports/maintenance/rsmpi-637-final.txt), [#638](https://github.com/LifeWorks/GROOVE/issues/638#issuecomment-8138125050) removed an unused type alias from the compact site search on `rust-rewrite`. [376994](reports/9afn/README.md) stopped before timing. [376996](reports/9afo/README.md) passed the original Clippy settings, 271 targeted tests and all 42 output comparisons.
 - Following the [#638 readback](reports/maintenance/compact-638-final.txt), [#639](https://github.com/LifeWorks/GROOVE/issues/639#issuecomment-8138356917) corrected the legacy assembly reader for grouped site histories on `rust-rewrite`. [377023](reports/9afr/README.md) caught both missing conversions during compilation. [377027](reports/9afs/README.md) passed the build, 273 targeted tests including ID remapping, strict Clippy and 42 output checks.
 - [GROOVE 0.3.0](releases/v0.3.0.md) incorporates the fixes for #637, #638 and #639. [377070–377074](reports/9agk/README.md) verify the package build, including the separate MPI rank logs.
-- The eleven reviewed open issues below remain distinct from those
+- The twelve reviewed open issues below remain distinct from those
   nine. See [maintenance priorities](REMAINING_WORK.md) and the
   [original acceptance criteria](DEFINITION_OF_DONE.md).
 
@@ -80,12 +81,15 @@ The [functional audit](FEATURE_PARITY_AUDIT.md) uses its own A–E scale.
 | [#247](https://github.com/LifeWorks/GROOVE/issues/247) | E. Individual commands timed out before the PBS limits. | Establish the cause and keep the original logs and completed replacements. |
 | [#403](https://github.com/LifeWorks/GROOVE/issues/403) | E. The missing-log reviewer was fixed, the reason 349454 did not start remains unknown. | Scheduler evidence explaining exit −2. |
 | [#452](https://github.com/LifeWorks/GROOVE/issues/452) | E. The optional combined diagnostic stopped at 19 of 32 variants. | Keep the partial panel out of the verdict. The required claims use stock controls and the isolated panels. |
+| [#641](https://github.com/LifeWorks/GROOVE/issues/641) | E. The PBS-integrated MPI launcher timed out on n100 and n097. | Confirm the site cause and a clean native launch on the affected pair. See the [bounded diagnostic](reports/9agp/README.md) and the [verified two-host alternatives](reports/9aha/README.md). |
 
 ## Reading and resuming the audit
 
 The [original readback](reports/9abu/remote.tsv) is immutable. The
 [maintenance table](reports/legacy-cpp/closures.tsv) supplements it by
 issue number. Later changes are stored in [a separate file](reports/maintenance/remote.tsv).
+For each new structured resolution, add the actual development branch to the [branch register](reports/maintenance/branches.tsv). The single `- Branch:` field in the note must match it. Preserve earlier disclosures and use `--git` with the published ref to verify commit reachability.
+
 The [read-only verifier](tools/issue_resolution.py)
 combines them and compares the result with the ledger and optionally
 GitHub. Each `not-planned` entry keeps its earlier audit comment in

@@ -1,12 +1,37 @@
 # Kodiak 维护前保存与维护后恢复指南
 
-## 0.4.0 · 仅重新开启命名和 MPI 选择相关的验收
+## 0.4.0 · 新命令和默认 MPI 已验证，等待发布决定
 
-新版候选为 [9d047caa4739](reports/9aha/README.md)。377341–377352 全部完成。先读 [排期](reports/9ahb/queue.tsv) 和 [回执](reports/9ahb/receipts.tsv)，避免重复提交。分发目录在原始工作区的 target/post-rewrite/9d047caa4739。仍然只在 feature/parallel-performance 工作。
+仅使用下方的专用工作树。保留外层 `rust-rewrite` 上的独立修改。当前候选已采用 `groove`、rsmpi 和 Open MPI 5.0.8，保留[命令别名及原生回退](MPI_COMPATIBILITY.md#command-names)。无待完成作业，无需再次提交打包、综合回归或计时任务。合并、打标签、发布以及删除原生后端均未授权。
 
-在下方记录的专用工作树继续。新的授权覆盖 `groove` 命令、更改默认 MPI 为 rsmpi 与 Open MPI 5，以及有关测试与候选分发。原生和 4.x 保留。保留 `8031d65bfe19` 的原始文件和全部历史测试，不追加性能矩阵。先核对 `rust/reports/9agz/queue.tsv` 与 `target/pbs/<job>.bcm11/job.log`。仍需单独授权合并和发布。
+| 标识 | 用途 |
+|---|---|
+| `9d047caa4739c48b9f0135a1fbdb0d12a25dfd23` | [当前四个包的源版本](reports/9aha/README.md)和[校验清单](reports/9aha/SHA256SUMS) |
+| `7f78c8b4a8d846558120024956f758a57a845dde` | [377352](reports/9ahb/377352.log.txt) 验证旧程序到新命令的续跑和诊断 |
+| `37bbb0926491743c721e859d244da46d13aa8f43` | [377356](reports/9ahb/377356.log.txt) 已复核此提交中的证据与分发包 |
+| `ac96c0bf57715d02dadfe682c0d1fa4980e4877a` | [最终 PBS 回执](reports/9ahb/README.md)，随后只有审计记录与文档更新 |
 
-## 0.4.0 · 候选工作已停止
+在 Kodiak 上查看分支及已保存证据。包内逐文件复核已经由 [PBS 完成](pbs/groove_receipt.pbs)，无需在登录节点解包。
+
+```bash
+set -eu
+cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/performance
+test "$(git branch --show-current)" = feature/parallel-performance
+git status --short --branch
+git rev-parse HEAD origin/feature/parallel-performance
+git ls-remote origin refs/heads/main refs/heads/feature/parallel-performance refs/tags/v0.4.0
+git merge-base --is-ancestor ac96c0bf57715d02dadfe682c0d1fa4980e4877a HEAD
+git diff --exit-code 9d047caa4739c48b9f0135a1fbdb0d12a25dfd23 HEAD -- Cargo.toml Cargo.lock rust/{Cargo.toml,src,mpi/src,hybrid/src,rayon/src,rsmpi/src}
+dist=/data/fengs/workspace/BioJazz/GROOVE/target/post-rewrite/9d047caa4739
+cmp rust/reports/9aha/SHA256SUMS "$dist/SHA256SUMS"
+python3 -B rust/reports/9aha/check.py
+python3 -B rust/tools/issue_resolution.py --git origin/feature/parallel-performance
+cat rust/reports/{9agz,9aha,9ahb}/receipts.tsv
+```
+
+[部署回执](reports/9aha/README.md)列出了源包、匹配的运行环境和 11 个作业的结果。旧包保留在 `target/post-rewrite/8031d65bfe19`。开发分支留存清单、日志、命令和测试，候选包只存放在 Kodiak。查看[最新审计记录](ISSUE_RESOLUTION_AUDIT.md)和[剩余限制](REMAINING_WORK.md)。以下均为历史记录。
+
+## 0.4.0 · 首轮候选归档
 
 截至 2026-12-28，维护者已授权的 [0.3.1 正式版](reports/9agr/v0.3.1.txt) 在 main。0.4.0 仅在 `feature/parallel-performance`。外层 `rust-rewrite` 工作树保留独立修改，不要在外层切换分支或整理这些文件。下方“数据冻结”等旧条目是历史记录，**无需再提交任何性能、综合回归或打包作业**。
 

@@ -4,7 +4,7 @@
 
 **The measured recommendation was B.** Early adoption is a maintainer choice. The four-host timing uncertainty, libclang build dependency and cost of maintaining two backends remain. The switch does not establish a speed advantage or satisfy every criterion below. Native removal and publication require separate approval.
 
-The [first readback](reports/9agy/README.md) preserves the measured build and the original recommendation. The [command checks](reports/9agz/README.md) and [revised packages](reports/9aha/README.md) cover the new defaults.
+The [first readback](reports/9agy/README.md) preserves the measured build and the original recommendation. The [command checks](reports/9agz/README.md) and [revised packages](reports/9aha/README.md) cover the new defaults. The [final readback](reports/9ahb/README.md) checks both precompiled runtimes, direct fallbacks and the previous serial package handoff.
 
 ## Decision rule and evidence
 

@@ -1,14 +1,14 @@
 # Rust migration plan
 
-## 0.4.0 · Maintainer change after the first candidate
+## 0.4.0 · Revised candidate verified
 
-[9d047caa4739](reports/9aha/README.md) passed packaging and deployment. Keep this build frozen. Use [the final PBS readback](pbs/groove_receipt.pbs) against the four new archives and verify the issue ledger. The [compatibility checks](reports/9ahb/README.md) are separate from the historical performance study.
+The maintainer selected `groove`, rsmpi and Open MPI 5 as the defaults for new MPI installations. [PBS 377356](reports/9ahb/README.md) verified the [current 9d047caa4739 archives](reports/9aha/README.md), including the Open MPI 4 build, direct fallbacks, old command names and separate serial runner. The [command checks](reports/9agz/README.md), [compatibility review](reports/9ahb/377352.log.txt) and [issue register](ISSUE_RESOLUTION_AUDIT.md) close the added work.
 
-The maintainer selected rsmpi and Open MPI 5 as MPI defaults and requested the `groove` command name. Reopen only CLI, selection, packaging and their verification on `feature/parallel-performance`. Keep direct Open MPI, explicit 4, portable MPICH, previous commands and the independent serial workspace. Preserve the [first candidate](reports/9agy/README.md), timing data and recommendation as historical evidence. No new benchmark, physics change, merge, tag or publication.
+The performance measurements and the original B recommendation stay on record. This [explicit choice](MPI_BACKEND_DECISION.md) leaves provider selection independent. No further implementation, performance study, merge, tag or publication is scheduled. Wait for the maintainer to decide on this candidate. Entries below are historical.
 
-## 0.4.0 · Candidate review complete
+## 0.4.0 · First candidate review
 
-[377325](reports/9agy/README.md) reproduced the combined evidence for [8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b). Read the [performance outcome](PERFORMANCE_OPTIMIZATION_REPORT.md), [verified files](reports/9agx/README.md) and [B decision](MPI_BACKEND_DECISION.md). One comparison campaign and one integrated regression are complete. No work remains in this bounded plan. Stop at `feature/parallel-performance`. The maintainer decides on release and merge. Keep both MPI adapters, the current defaults and the [conditional roadmap](MPI_BACKEND_MIGRATION_PLAN.md). The earlier entries below record past checkpoints.
+[377325](reports/9agy/README.md) reproduced the combined evidence for [8031d65bfe19](https://github.com/LifeWorks/GROOVE/commit/8031d65bfe19c26cb4f5c0113f0c8ca4456de72b). Read the [performance outcome](PERFORMANCE_OPTIMIZATION_REPORT.md), [verified files](reports/9agx/README.md) and [B decision](MPI_BACKEND_DECISION.md). One comparison campaign and one integrated regression are complete. No work remains in this bounded plan. Stop at `feature/parallel-performance`. The maintainer decides on release and merge. The first candidate kept the previous defaults and both MPI adapters. See the [conditional roadmap](MPI_BACKEND_MIGRATION_PLAN.md). The earlier entries below record past checkpoints.
 
 ## 0.4.0 · Measurement freeze
 

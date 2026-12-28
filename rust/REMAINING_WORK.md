@@ -1,5 +1,9 @@
 # Rust 维护与后续工作
 
+## 2026-12-28 UTC · 新命令与 MPI 默认配置
+
+[候选包与命令变更](reports/9ahb/README.md)验收完成。无新增交付阻塞项。保留 [#641](https://github.com/LifeWorks/GROOVE/issues/641) 的节点启动限制、[四节点计时差异](MPI_BACKEND_DECISION.md)及源构建所需 libclang 的说明。原生后端继续保留。等待维护者决定是否发布 0.4.0。
+
 ## 2026-12-28 UTC · Open MPI 兼容性
 
 [#640](reports/9agn/README.md) 和 [#642](reports/9agp/README.md) 的驱动问题已修复。保留 [#641](https://github.com/LifeWorks/GROOVE/issues/641)，涉及 maggard 上 n100 与 n097 的原生进程启动，待集群环境变化后在该节点对复核。两种 MPI 的 PBS 原生双节点验收在 n048 与 n049 完成。n100 与 n097 在限定 PBS 分配节点的备用启动方式下也通过了 11 文件对照。此项不阻断本轮候选包，不能据此承诺所有 Kodiak 节点组合可用。
