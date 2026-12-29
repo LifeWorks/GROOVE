@@ -1,0 +1,12 @@
+378427.bcm11 on n048 revision c7a97192dd15934354b40e4f58e5063c671c62c1
+cpu c7a97192dd15934354b40e4f58e5063c671c62c1
+PASS 18 guides, 14 example and support files and 216 local links (56 section links)
+PASS 18 guides, 14 example and support files and 216 local links (56 section links)
+wheel c7a97192dd15934354b40e4f58e5063c671c62c1
+PASS 18 guides, 14 example and support files and 156 local links (30 section links)
+PASS 18 guides, 14 example and support files and 156 local links (30 section links)
+legacy d6493a2a1a0cb7f150a77594b10125b3aa224341
+PASS 5 guides, 2 example and support files and 105 local links (49 section links)
+PASS 5 guides, 2 example and support files and 105 local links (49 section links)
+PASS
+exit=0

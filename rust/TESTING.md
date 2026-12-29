@@ -8630,3 +8630,30 @@ Use the [9vz queue](reports/9vz/queue.tsv) for a run with
 tables. For the wrong-stage diagnostic see
 `point_contact_text_selects_its_writer_before_scatter` and the
 two negative MPI checks per input in `resident_contacts.py`.
+
+## 0.5.0 candidate jobs
+
+Submit from a checkout at the fixed build revision with
+`REVISION` set to its full SHA on every job. Use the per-job output
+rules and check the six queues before each batch. Every path below
+is relative to `rust/pbs`. Keep the five builder job IDs including
+the server suffix. The check and command jobs run alongside the builders.
+
+| Job | Driver | Additional PBS variables |
+|---|---|---|
+| Serial | `package.pbs` | `INCLUDE_MPI=0` |
+| Open MPI 4 | `package.pbs` | `INCLUDE_MPI=1,GROOVE_OPENMPI=4` |
+| Open MPI 5 | `package.pbs` | `INCLUDE_MPI=1,GROOVE_OPENMPI=5` |
+| Offline parallel source | `thread_package.pbs` | `GROOVE_OPENMPI=5` |
+| Python wheel and corresponding source | `io05_python_package.pbs` | Prepared local dependencies as above, omit `WHEEL_PROBE` |
+| Current and old entry points | `groove_commands.pbs` | None |
+| Clean serial tests and installation | `release_check.pbs` | None |
+| Private [assembly](pbs/io05_collect.pbs) | `io05_collect.pbs` | `SERIAL_JOB`, `OMPI4_JOB`, `OMPI5_JOB`, `PARALLEL_JOB` and `WHEEL_JOB` from the five builders |
+| [Independent readback](pbs/io05_accept.pbs) | `io05_accept.pbs` | `COLLECTION_JOB` for the assembly, `PREVIOUS` for an extracted 0.4.1 prefix if outside its original location |
+| Parallel study | `study_check.pbs` | `BUILD_REVISION` equal to `REVISION`, `ARCHIVES` and `RAYON_PREFIX` pointing to the assembly's absolute `packages` and `rayon` directories |
+
+The collector requires successful builders with matching revisions. Test
+the two last jobs after it completes. Use `X11_LIB`, `OVITO_ROOT` and
+`PYMOL_ROOT` to relocate the three optional display environments. All
+original job directories, including nonzero results, must remain available.
+A repeated diagnosis does not count as another accepted regression.

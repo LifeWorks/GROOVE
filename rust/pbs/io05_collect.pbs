@@ -1,0 +1,63 @@
+#!/bin/bash
+#PBS -N gr-collect
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:08:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run=$repo/target/pbs/${PBS_JOBID:?}
+mkdir -p "$run"/{tmp,home,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+[[ $rev == "$REVISION" ]]
+echo "$PBS_JOBID on $(hostname) revision $rev"
+export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+
+# Validate each builder's own digest before assembling the local staging directory.
+for job in "${SERIAL_JOB:?}" "${OMPI4_JOB:?}" "${OMPI5_JOB:?}" "${PARALLEL_JOB:?}" "${WHEEL_JOB:?}"; do
+    [[ $job =~ ^[0-9]+\.bcm11$ ]]
+    grep -Fq "$rev" "target/pbs/$job/job.log"
+    grep -Fxq 'exit=0' "target/pbs/$job/job.log"
+done
+prefix=groove-${rev:0:12}-x86_64-unknown-linux-gnu
+dist=$run/packages
+mkdir "$dist" "$run/rayon" "$run/rayon/bin"
+printf 'file\tjob\tbytes\trevision\n' > "$run/artifacts.tsv"
+collect() {
+    local job=$1 file=$2 path=$3
+    cp "$path/$file" "$dist/"
+    printf '%s\t%s\t%s\t%s\n' "$file" "$job" "$(stat -c '%s' "$dist/$file")" "$rev" >>"$run/artifacts.tsv"
+}
+archive() {
+    local job=$1 file=$2
+    local home="$repo/target/pbs/$job"
+    (cd "$home" && sha256sum -c --strict "$file.sha256")
+    collect "$job" "$file" "$home"
+    cat "$home/$file.sha256" >> "$dist/SHA256SUMS"
+}
+archive "$SERIAL_JOB" "$prefix.tar.gz"
+archive "$OMPI4_JOB" "$prefix-ompi4.tar.gz"
+archive "$OMPI5_JOB" "$prefix-ompi5.tar.gz"
+archive "$PARALLEL_JOB" "groove-parallel-${rev:0:12}.tar.gz"
+parallel=$repo/target/pbs/$PARALLEL_JOB
+install -m 755 "$parallel"/cargo/release/{groove,groove-rayon,nerdss-data} "$run/rayon/bin/"
+wheel=$repo/target/pbs/$WHEEL_JOB
+(cd "$wheel/artifacts" && sha256sum -c --strict SHA256SUMS)
+for file in "groove-python-${rev:0:12}.tar.gz" groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl; do
+    collect "$WHEEL_JOB" "$file" "$wheel/artifacts"
+done
+cat "$wheel/artifacts/SHA256SUMS" >> "$dist/SHA256SUMS"
+cd "$dist"
+test "$(wc -l < SHA256SUMS)" = 6
+sha256sum -c --strict SHA256SUMS
+sha256sum SHA256SUMS
+cat "$run/artifacts.tsv"
+printf '%s\n' "$WHEEL_JOB" > "$run/python-build.txt"
+printf '%s\n' "$rev" > "$run/revision.txt"
+echo "PASS local candidates only. The CPython dependency cache remains in the private wheel job."

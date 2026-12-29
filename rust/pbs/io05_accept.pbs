@@ -1,0 +1,159 @@
+#!/bin/bash
+#PBS -N gr-readback
+#PBS -l select=1:ncpus=6:mem=14gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run=$repo/target/pbs/${PBS_JOBID:?}
+mkdir -p "$run"/{tmp,home,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+[[ $rev == "$REVISION" ]]
+echo "$PBS_JOBID on $(hostname) revision $rev"
+export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+
+# A single readback uses only artifacts from this build, plus the published 0.4.1 control.
+collect="${COLLECTION_JOB:?}"
+[[ $collect =~ ^[0-9]+\.bcm11$ ]]
+area="$repo/target/pbs/$collect"
+grep -Fxq "$rev" "$area/revision.txt"
+read -r wheel_job <"$area/python-build.txt"
+[[ $wheel_job =~ ^[0-9]+\.bcm11$ ]]
+cache="$repo/target/pbs/$wheel_job/wheelhouse"
+dist="$area/packages"
+previous="${PREVIOUS:-$HOME/Apps/GROOVE/v0.4.1}"
+py="${PYTHON:-/usr/local/python/3.12.8/bin/python3}"
+export PATH="$(dirname "$py"):/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export HOME="$run/home" LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:${LD_LIBRARY_PATH:-}"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
+export MPLCONFIGDIR="$run/tmp/mpl" XDG_RUNTIME_DIR="$run/tmp/runtime" LIBGL_ALWAYS_SOFTWARE=1
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+git archive "$rev" rust/{python/tests,tests/fixtures,tools/io05_examples.py,tools/groove-study,tools/package_guides.py} \
+    rust/reports/{io05/audit/exports.tsv,ionerdss/377792.files.sha256} \
+    rust/pbs/io05_accept.pbs | tar -xf - -C "$run/source"
+(cd "$dist" && sha256sum -c --strict SHA256SUMS)
+(cd "$cache" && sha256sum -c --quiet --strict SHA256SUMS)
+cd "$run"
+pkg="$run/serial"
+export GROOVE_TEST_SERIAL="$dist/groove-${rev:0:12}-x86_64-unknown-linux-gnu.tar.gz"
+mkdir "$pkg"
+tar -xzf "$GROOVE_TEST_SERIAL" -C "$pkg" --strip-components=1
+(cd "$pkg" && sha256sum --check --strict --quiet SHA256SUMS)
+grep -Fx "Source revision $rev" "$pkg/BUILD.txt"
+grep -Fx "MPI runtime none" "$pkg/BUILD.txt"
+export PATH="$pkg/bin:$PATH" GROOVE_TEST_EXECUTABLE="$pkg/bin/groove"
+export GROOVE_DESKTOP_ENGINE="$GROOVE_TEST_EXECUTABLE"
+export GROOVE_TEST_FIXTURE="$pkg/src/rust/tests/fixtures/sites/replay"
+export GROOVE_PYTHON="$run/full/bin/python"
+"$py" -B source/rust/tools/package_guides.py "$pkg/src"
+bin="$pkg/bin"
+model="$pkg/example"
+# No Python, MPI or other executable can be found via PATH in this shell.
+(
+    export PATH="$run/no-tools"
+    "$bin/groove" --version
+    "$bin/groove" doctor
+    "$bin/groove" check "$model/short.inp"
+    "$bin/groove" run "$model/short.inp" -c "$model/contact.txt" -s 123 --until 10 --out "$run/full-run"
+    "$bin/groove" analyze counts "$run/full-run/copy_numbers_time.dat" > "$run/table.csv"
+    "$bin/nerdss-data" counts "$run/full-run/copy_numbers_time.dat" > "$run/old-table.csv"
+)
+test "$(groove --version)" = "groove 0.5.0"
+test "$(nerdss-data --version)" = "nerdss-data 0.5.0"
+cmp table.csv old-table.csv
+test "$(wc -l <table.csv)" -eq 12
+test "$("$previous/bin/groove" --version)" = "groove 0.4.1"
+head -1 "$previous/BUILD.txt"
+"$previous/bin/groove" -f "$model/short.inp" -c "$model/contact.txt" -s 123 --until 3 --out previous
+groove restart "$model/short.inp" -r previous/restart.rsdat --until 10 --out resumed
+cmp full-run/restart.rsdat resumed/restart.rsdat
+groove export join counts previous/copy_numbers_time.dat resumed/copy_numbers_time.dat | cmp - table.csv
+sha256sum full-run/restart.rsdat resumed/restart.rsdat table.csv
+echo "PASS serial isolation, old reader, published restart and combined counts"
+
+mkdir -p packages-check/source
+ln -s "$dist" packages-check/packages
+ln -s "$cache" packages-check/wheelhouse
+tar -xzf "$dist/groove-python-${rev:0:12}.tar.gz" --strip-components=1 -C packages-check/source
+(cd packages-check/source && sha256sum -c --quiet --strict SHA256SUMS)
+grep -Fx "$rev" packages-check/source/REVISION
+wheel="$dist/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl"
+"$py" -IB packages-check/source/rust/python/install.py "$wheel" "$run/full" \
+    --profile full --wheelhouse "$cache" >install.log 2>&1 || { tail -20 install.log; exit 1; }
+# The user workflow is tested first, before adding the test runner.
+"$GROOVE_PYTHON" -IBu source/rust/tools/io05_examples.py packages-check/source --installation \
+    >guides.log 2>&1 || { tail -25 guides.log; exit 1; }
+grep '^PASS ' guides.log
+echo "PASS guide examples from independent archives"
+
+"$GROOVE_PYTHON" -Im pip --isolated --disable-pip-version-check --no-cache-dir install \
+    --no-index --find-links "$cache" --only-binary=:all: --no-compile pytest >pytest-install.log 2>&1
+"$GROOVE_PYTHON" -Im pip --isolated check
+export PATH="$run/full/bin:$PATH"
+
+# These tests operate on independent directories. Collect every result on a failure.
+fail=0
+printf 'case\texit\n' > "$run/cases.tsv"
+check_case() {
+    local key=$1 folder=$2 result=0
+    shift 2
+    (cd "$folder" && timeout -k 10s 150s "$@") > "$run/$key.log" 2>&1 || result=$?
+    printf '%s\t%s\n' "$key" "$result" | tee -a "$run/cases.tsv"
+    if ((result)); then
+        tail -25 "$run/$key.log"
+        fail=1
+    else
+        grep -E '^PASS' "$run/$key.log" || tail -1 "$run/$key.log"
+    fi
+}
+for test in pyapi pyanalysis pymodel pyobjects pybatch pystop pynumerical pymedia pygui; do
+    folder="$run/case-$test"
+    mkdir "$folder"
+    ln -s "$run/source" "$folder/source"
+    if [[ $test == pyanalysis ]]; then
+        list="$run/source/rust/reports/ionerdss/377792.files.sha256"
+        while read -r digest file; do
+            dest="$folder/observations/$file"
+            mkdir -p "$(dirname "$dest")"
+            gzip -dc "$run/source/rust/tests/fixtures/io05/$file.gz" > "$dest"
+        done < "$list"
+        (cd "$folder/observations" && sha256sum -c --strict "$list")
+    fi
+    script="$run/source/rust/python/tests/$test.py"
+    if [[ $test == pygui ]]; then
+        x11="${X11_LIB:-$repo/target/pbs/378390.bcm11/x11/lib}"
+        for mode in tk qt; do
+            check_case "desktop-$mode" "$folder" env LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$x11" \
+                xvfb-run -a -s '-screen 0 1600x1024x24 +extension GLX' "$GROOVE_PYTHON" -IBu "$script" "$mode"
+        done
+    else
+        check_case "$test" "$folder" "$GROOVE_PYTHON" -IBu "$script"
+    fi
+done
+viewer="$run/source/rust/python/tests/pyviewers.py"
+viewroot="$run/case-pymedia/media"
+ovito="${OVITO_ROOT:-$repo/target/pbs/378368.bcm11/python}"
+pymol="${PYMOL_ROOT:-$repo/target/pbs/378369.bcm11/python}"
+wheel_site=$("$run/packages-check/base-env/bin/python" -Ic 'import sysconfig;print(sysconfig.get_path("purelib"))')
+extras=$("$GROOVE_PYTHON" -Ic 'import sysconfig;print(sysconfig.get_path("purelib"))')
+if [[ -d $viewroot/replicas/1 ]]; then
+    check_case ovito "$viewroot" env GROOVE_WHEEL_SITE="$wheel_site" \
+        xvfb-run -a -s '-screen 0 1024x768x24 +extension GLX' "$ovito/bin/python" -IBu "$viewer" ovito
+    check_case pymol "$viewroot" env -u LD_LIBRARY_PATH GROOVE_WHEEL_SITE="$wheel_site" GROOVE_DEPS_SITE="$extras" \
+        xvfb-run -a "$pymol/bin/python" -IBu "$viewer" pymol
+else
+    echo "No completed movie fixture for the optional viewers"
+    fail=1
+fi
+(cd "$dist" && sha256sum -c --strict SHA256SUMS)
+(cd "$pkg" && sha256sum -c --quiet --strict SHA256SUMS)
+(cd packages-check/source && sha256sum -c --quiet --strict SHA256SUMS)
+test "$fail" = 0
+echo "PASS installed CLI, upgrade, Python, user examples, desktop and viewer regression"

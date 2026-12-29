@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Candidate scope freeze
+
+Freeze the candidate after staging the local readback scripts. Run one integrated regression at this revision. Preserve each build log, read back the six artifacts, check the issue ledger and attach the evidence to P04, P05 and P08. No additional performance rounds, tag, merge or release.
+
 ## 0.5.0 · P06 completed
 
 P06 ends with [the two measured rounds](IONERDSS_PERFORMANCE_REPORT.md) and one optimized adapter. Prepare and verify the offline bundles (P04 and P05), user examples and the integrated candidate (P08). Do not run an additional timing round.

@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Candidate scope freeze
+
+活动分支 `feature/ionerdss`，最新证据提交 `c7a97192dd15934354b40e4f58e5063c671c62c1`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+预检全部结束，暂无运行中作业。#676 已关闭。`git log --oneline -6` 和 `cat target/verify05/jobs.tsv` 查看冻结点与提交历史。`bash rust/pbs/check_output.sh` 检查脚本。终验须固定完整 REVISION，提交 package.pbs 三个模式、thread_package.pbs、groove_commands.pbs、release_check.pbs、io05_python_package.pbs。五个包作业通过后由 io05_collect.pbs 合并摘要，io05_accept.pbs 和 study_check.pbs 进行安装回读。准确参数见 `rust/TESTING.md`。不重跑两轮性能对照。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 P06 completed
 
 活动分支 `feature/ionerdss`，最新证据提交 `d8ff7a720463ddfc3cac7c4f6802628fdcbe26dc`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
