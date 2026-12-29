@@ -1,0 +1,55 @@
+name: Studio native wheels
+on:
+  push:
+    branches: [feature/studio-independence]
+    paths:
+      - .github/workflows/studio-wheels.yml
+      - rust/python/ci_wheel.py
+      - rust/python/wheel-stage.txt
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheel:
+    if: github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            host: darwin-arm64
+          - runner: macos-15-intel
+            host: darwin-x86_64
+          - runner: windows-2025
+            host: windows-x86_64
+          - runner: ubuntu-24.04-arm
+            host: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 22
+    env:
+      STUDIO_RUNNER: ${{ matrix.runner }}
+      PYTHONUTF8: "1"
+      CARGO_TERM_COLOR: never
+      RUSTUP_TOOLCHAIN: 1.100.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: rustup toolchain install 1.100.0 --profile minimal
+      - name: Build from the event SHA and install offline in a new prefix
+        run: python -IB rust/python/ci_wheel.py build ${{ matrix.host }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Reinstall the same wheel on current CPython
+        run: python -IB rust/python/ci_wheel.py check ${{ matrix.host }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: studio-${{ matrix.host }}-${{ github.run_attempt }}
+          path: platform-evidence/
+          retention-days: 7
+          if-no-files-found: warn
