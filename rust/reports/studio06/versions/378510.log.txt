@@ -1,0 +1,13 @@
+378510.bcm11 on gpu015 revision c476dea304eaed8fde4a04843b4a41b850c3c366 stage versions
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378510.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.41s
+error: couldn't find file `<checkout>/target/pbs/378510.bcm11/source/rust/tests/../examples/inventory.rs`
+ --> <checkout>/target/pbs/378510.bcm11/source/rust/tests/inventory.rs:2:1
+  |
+2 | mod repository;
+  | ^^^^^^^^^^^^^^^
+
+Error writing files: failed to resolve mod `repository`: <checkout>/target/pbs/378510.bcm11/source/rust/tests/../examples/inventory.rs does not exist
+exit=1
