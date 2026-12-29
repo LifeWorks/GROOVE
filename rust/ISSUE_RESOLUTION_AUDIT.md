@@ -1,5 +1,15 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · editor readback
+
+[Save Copy](https://github.com/LifeWorks/GROOVE/issues/686#issuecomment-8199441821),
+[activity contrast](https://github.com/LifeWorks/GROOVE/issues/687#issuecomment-8199443867)
+and [control labels](https://github.com/LifeWorks/GROOVE/issues/688#issuecomment-8199445949)
+were reproduced on PBS 378725, fixed in 06c35b62, and verified by
+[external XTest](reports/studio07/editor/) on 378727. The three
+separate comments, labels and completed states were read back after
+push. The fixes remain on `feature/native-studio`.
+
 ## Studio 0.6.0 · hosted verification
 
 [#685](https://github.com/LifeWorks/GROOVE/issues/685#issuecomment-8196403900)
