@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · Desktop timing summary
+
+[#704](https://github.com/LifeWorks/GROOVE/issues/704#issuecomment-8201782650)
+[Measurements 378814 and independent verification 378820](reports/studio07/performance/) include all observations. The failed aggregation and 378819 delimiter check are preserved.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · Source, upgrade and vector controls
 
 [#701](https://github.com/LifeWorks/GROOVE/issues/701#issuecomment-8201710975), [#702](https://github.com/LifeWorks/GROOVE/issues/702#issuecomment-8201713173), [#703](https://github.com/LifeWorks/GROOVE/issues/703#issuecomment-8201715193)
