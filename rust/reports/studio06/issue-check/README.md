@@ -21,3 +21,15 @@ hosts, a cancelled job, mismatched commit or digest and a failed probe.
 The 683-record count in the PBS log belongs to the snapshot before the
 review of the checker itself. Keep that comparison separate from the
 subsequent live reconciliation. The saved driver omits unused local paths.
+
+[Before closure](posted.txt) the active reconciliation correctly counted
+the open review for #685. After closure [the live verifier](closed.txt)
+checked the ledger at 083de6c6 against 684 issue states and the contents
+of 675 completed reviews, including resolution links and branch fields.
+There were 21 other open issues, zero open delivery gates and 2,788
+evidence paths at pinned revisions. [Eight Studio reviews](studio-issues.tsv)
+have original fix commits and separate resolution notes.
+
+The Windows Actions run belongs to the GitHub job history. The `-` in
+the PBS column for #681 is intentional. The full historical register
+is [here](../../../ISSUE_RESOLUTION_AUDIT.tsv).

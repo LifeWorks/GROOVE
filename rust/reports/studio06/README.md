@@ -17,6 +17,9 @@ and cannot qualify a later artifact.
 | Where did the first native builds work? | [Platform pilots](platform/) and [Windows correction](windows/) |
 | What changed in deployment cost and analysis time? | [Paired observations](performance/) |
 | Which package checks ran before the freeze? | [Guide routing](guides/), [viewer](viewer-package/), [Linux wheel](wheel-package/) and [upgrade](upgrade/) |
+| What did the integrated candidate retain? | [Linux readback](delivery/), [44 original contracts](delivery/contracts.tsv) and [optional study dependency](study-driver/) |
+| Which native wheels passed? | [Hosted installations](platform-final/) and [x86-64 Linux](delivery/378597.log.txt) |
+| Are issue closures verified? | [Issue receipts](issue-check/) and [the branch register](../maintenance/branches.tsv) |
 
 Use the [recovery record](../../MAINTENANCE_RECOVERY.md) for the current
 build, the Kodiak paths and the hosted run history.

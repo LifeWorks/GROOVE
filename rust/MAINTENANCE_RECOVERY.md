@@ -1,5 +1,28 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Installed candidate verified on Kodiak
+
+Product revision `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`, [Linux readback](reports/studio06/delivery/), [44 historical contracts](reports/studio06/delivery/contracts.tsv), [hosted wheel records](reports/studio06/platform-final/) and [live issue review](reports/studio06/issue-check/). The 0.5.0-to-0.6.0 checkpoint and joined count table matched uninterrupted operation.
+
+Finish the current native run, then run [the local collector](pbs/studio_candidates.pbs) once with the frozen product SHA. Keep the candidate private. Finish S10 and S11 after verifying the combined inventory.
+
+Last commit before this checkpoint `083de6c6f358cff36ed4e7ba9d76fe2966576ac1`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+All Kodiak candidate builders 378593–378598, default tests 378599, staging 378600, readback 378602, studies 378603, guide jobs 378607–378608 and review checks 378601 and 378609 succeeded. Actions 52588745551 passed Windows, Linux ARM64 and Intel Mac. Apple Silicon was queued at this checkpoint. All eight issues #678 through #685 are closed, most recent live review at 083de6c6.
+
+Four native directions and one GUI prototype. One performance round and one complete candidate regression. Preserve all results and perform no additional suite or benchmark.
+
+```bash
+cd -P "$HOME/workspace/BioJazz/GROOVE/target/worktrees/studio06"
+git status -sb
+git rev-parse HEAD
+cat rust/STUDIO_REMAINING_WORK.md
+tail -16 target/verify06/jobs.tsv
+gh run view 52588745551 --repo LifeWorks/GROOVE --json createdAt,updatedAt,headSha,status,conclusion,url,jobs
+```
+
+Preserve the earlier staging areas under `target/pbs` and hosted records in `target/verify06`. The final collector needs `COLLECTION_JOB=378600.bcm11`, `INTEGRATION_JOB=378602.bcm11`, `CHECK_JOB=378599.bcm11`, `STUDY_JOB=378603.bcm11`, `ACTIONS_RUN=52588745551` and `REVISION=7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. Check for an existing handoff in the job file first. Follow the [recovery instructions](#studio-060-recovery).
+
 ## 0.6.0 · Native platform qualification
 
 [S05](PLATFORM_SUPPORT_MATRIX.md) has four installed pilot hosts and one documented service limitation. [Offline viewer](reports/studio06/viewer-package/), [Linux release wheel](reports/studio06/wheel-package/) and [upgrade](reports/studio06/upgrade/) rehearsals passed. Total verified weight is 84/100.

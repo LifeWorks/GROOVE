@@ -1,5 +1,13 @@
 # 断点恢复记录
 
+## 0.6.0 · Installed candidate verified on Kodiak
+
+Product revision `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`, [Linux readback](reports/studio06/delivery/), [44 historical contracts](reports/studio06/delivery/contracts.tsv), [hosted wheel records](reports/studio06/platform-final/) and [live issue review](reports/studio06/issue-check/). The 0.5.0-to-0.6.0 checkpoint and joined count table matched uninterrupted operation.
+
+Finish the current native run, then run [the local collector](pbs/studio_candidates.pbs) once with the frozen product SHA. Keep the candidate private. Finish S10 and S11 after verifying the combined inventory.
+
+Four native directions and one GUI prototype. One performance round and one complete candidate regression. Preserve all results and perform no additional suite or benchmark.
+
 ## 0.6.0 · Native platform qualification
 
 [S05](PLATFORM_SUPPORT_MATRIX.md) has four installed pilot hosts and one documented service limitation. [Offline viewer](reports/studio06/viewer-package/), [Linux release wheel](reports/studio06/wheel-package/) and [upgrade](reports/studio06/upgrade/) rehearsals passed. Total verified weight is 84/100.

@@ -20,6 +20,24 @@ form the local staging set before native wheels from other hosts are added.
 
 ## Coverage and provenance
 
+[All 44 earlier contracts](contracts.tsv) retain their criteria, original
+classes, source commits and 173 points. Paths in the evidence column are
+relative to this folder. Jobs include historical controls where indicated.
+The Studio dependency class describes the implementation route, not a
+pass or failure. Listed changes are the intersection of the dependency
+matrix source list and the diff from the 0.5.0 tag to the frozen product.
+A minus sign means those listed files have no diff. The workflow tests
+also cover changes in shared dispatch or packaging. For the two newer
+movie and interchange routes we retain both the original and independent
+comparisons. P08 includes the [issue check](../issue-check/). Final staging
+is a separate delivery condition.
+
+The [16 compatibility names](readback/pyapi.log.txt) retain the original
+14 object identities in a provider installation. The standalone checks
+in [the separate profiles](readback/studio.log.txt) cover the four
+independent names. A successful compatibility test alone cannot establish
+that the provider is absent.
+
 [The exact test list](serial-checks.tsv) compares target and name with
 [the 0.5.0 run](../../io05/delivery/default-suite.tsv). All 1,111 default
 cases passed. The same 63 opt-in cases remain excluded in both runs.
