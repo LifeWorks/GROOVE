@@ -1,0 +1,36 @@
+378828.bcm11 on gpu015 revision 50ea7ca2427a22bd1e595d4fc9a9f64ec825a480 stage chart_check
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+Model name:                              AMD EPYC 9655 96-Core Processor
+CPUs 0,1,2,3
+0 counts.csv 44978a0959fd0ae3e40506c0a910dcc35888fa98c51baeb5cb39b4e4996e0834
+0 counts.svg 939368566b94b2e69afbece0b06893a48346e1517a123385c87a7a4204b92700
+0 counts.png 08f55442d53e84194d340f45efd9e81151130605d59b9786b9af001379463baa
+1 counts.csv 44978a0959fd0ae3e40506c0a910dcc35888fa98c51baeb5cb39b4e4996e0834
+1 counts.svg 939368566b94b2e69afbece0b06893a48346e1517a123385c87a7a4204b92700
+1 counts.png 08f55442d53e84194d340f45efd9e81151130605d59b9786b9af001379463baa
+2 counts.csv 44978a0959fd0ae3e40506c0a910dcc35888fa98c51baeb5cb39b4e4996e0834
+2 counts.svg 939368566b94b2e69afbece0b06893a48346e1517a123385c87a7a4204b92700
+2 counts.png 08f55442d53e84194d340f45efd9e81151130605d59b9786b9af001379463baa
+3 counts.csv 44978a0959fd0ae3e40506c0a910dcc35888fa98c51baeb5cb39b4e4996e0834
+3 counts.svg 939368566b94b2e69afbece0b06893a48346e1517a123385c87a7a4204b92700
+3 counts.png 08f55442d53e84194d340f45efd9e81151130605d59b9786b9af001379463baa
+series median ms 50.634 all trials [48.434, 54.873, 50.634, 49.536]
+switch median ms 39.992 all trials [41.048, 41.045, 39.992, 39.984]
+add_curve median ms 49.534 all trials [50.609, 46.404, 50.666, 49.534]
+PASS every fixed-plot CSV, PNG and SVG matches the original timed export byte for byte
+../source/rust/reports/studio07/performance/desktop.png plateau y 282 644 pixels outside 256 253 crossings 90
+../trial-0/multicurve.png plateau y 282 644 pixels outside 0 0 crossings 142
+../trial-1/multicurve.png plateau y 282 644 pixels outside 0 0 crossings 142
+../trial-2/multicurve.png plateau y 282 644 pixels outside 0 0 crossings 142
+../trial-3/multicurve.png plateau y 282 644 pixels outside 0 0 crossings 142
+PASS binary source, visible crossings and no overshoot outside the measured stroke
+PASS workstation chart_check
+exit=0

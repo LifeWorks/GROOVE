@@ -1,0 +1,13 @@
+trial	metric	ms
+0	series	48.434
+0	switch	41.048
+0	add_curve	50.609
+1	series	54.873
+1	switch	41.045
+1	add_curve	46.404
+2	series	50.634
+2	switch	39.992
+2	add_curve	50.666
+3	series	49.536
+3	switch	39.984
+3	add_curve	49.534

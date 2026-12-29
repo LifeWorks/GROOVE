@@ -1,0 +1,47 @@
+Mapped at 60.408 ms GROOVE Studio
+0.060  expect Welcome
+0.076  wait 280
+0.356  move 1170 740
+0.506  key ctrl+o
+0.623  wait 170
+0.793  key ctrl+a
+0.909  type series
+1.056  pace 0
+1.056  time
+1.056  key enter
+1.062  expect Ready | box_bind_protein | Copy numbers | IL(m)
+1.111  elapsed series
+SAMPLE	series	0.054873
+1.111  wait 170
+1.281  time
+1.281  key f6
+1.287  expect Ready | box_bind_protein | Copy numbers | A(a)
+1.322  elapsed switch
+SAMPLE	switch	0.041045
+1.322  wait 220
+1.542  time
+1.542  key f7
+1.548  contains series/export-001/provenance.json "rows": 1001
+1.564  elapsed csv_svg_png
+SAMPLE	csv_svg_png	0.021936
+1.564  wait 150
+1.714  pace 100
+1.714  key alt+6
+1.821  key alt+c
+1.927  pace 0
+1.927  time
+1.927  key f7
+1.933  contains series/export-002/provenance.json "rows": 1001
+1.933  elapsed csv
+SAMPLE	csv	0.006165
+1.933  pace 100
+1.933  wait 150
+2.083  key alt+5
+2.190  pace 0
+2.190  time
+2.190  key alt+a
+2.196  expect Ready | box_bind_protein | Copy numbers | A(a!1).IL(m!1)
+2.236  elapsed add_curve
+SAMPLE	add_curve	0.046404
+2.236  shot multicurve
+2.520  key esc

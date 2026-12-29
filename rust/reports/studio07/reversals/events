@@ -1,0 +1,41 @@
+expect Welcome
+wait 280
+move 1170 740
+key ctrl+o
+wait 170
+key ctrl+a
+type series
+pace 0
+time
+key enter
+expect Ready | box_bind_protein | Copy numbers | IL(m)
+elapsed series
+wait 170
+time
+key f6
+expect Ready | box_bind_protein | Copy numbers | A(a)
+elapsed switch
+wait 220
+time
+key f7
+contains series/export-001/provenance.json "rows": 1001
+elapsed csv_svg_png
+wait 150
+pace 100
+key alt+6
+key alt+c
+pace 0
+time
+key f7
+contains series/export-002/provenance.json "rows": 1001
+elapsed csv
+pace 100
+wait 150
+key alt+5
+pace 0
+time
+key alt+a
+expect Ready | box_bind_protein | Copy numbers | A(a!1).IL(m!1)
+elapsed add_curve
+shot multicurve
+key esc

@@ -1,0 +1,129 @@
+378825.bcm11 on gpu015 revision eccc236d37ecdb6c5616de259b128992efd7f3f9 stage redraw
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378825.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 16.98s
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378825.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378825.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 18.78s
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378825.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 1.23s
+     Running unittests src/main.rs (<checkout>/target/verify07/optimized/release/build/groove-studio/da5822b3244486fe/out/groove_studio-da5822b3244486fe)
+
+running 7 tests
+test table::tests::all_count_columns_are_exact_and_cancellable ... ok
+test theme::tests::use_modifiers_from_the_matching_press_only ... ok
+test table::tests::exact_export_and_gaps ... ok
+test table::tests::empty_and_late_frames ... ok
+test table::tests::keep_file_order_for_repeated_times ... ok
+test figure::tests::display_selection_is_independent_of_full_resolution_data ... ok
+test figure::tests::vector_projection_and_raster_match_selection ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Checking groove v0.7.0 (<checkout>/target/pbs/378825.bcm11/source/rust)
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/378825.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 4.43s
+Model name:                              AMD EPYC 9655 96-Core Processor
+CPUs 0,1,2,3
+Mapped at 101.969 ms GROOVE Studio | Welcome
+0.102  expect Welcome
+0.102  move 1180 748
+0.252  key ctrl+o
+0.371  wait 180
+0.551  key ctrl+a
+0.667  type collection
+0.839  shot screens/chosen
+1.183  pace 10
+1.183  key enter
+1.199  expect Scanning project
+1.199  key esc
+1.215  expect Welcome
+1.215  pace 110
+1.215  wait 250
+1.465  shot screens/cancel-read
+1.821  key ctrl+o
+1.937  wait 180
+2.117  key ctrl+a
+2.233  type collection
+2.405  key enter
+2.521  expect Ready | r0000 | Copy numbers
+2.897  shot screens/collection
+3.245  click 105 278
+3.443  expect Ready | r0001 | Copy numbers
+3.443  key f5
+3.559  wait 100
+3.659  expect Ready | r0000 | Copy numbers
+3.857  key ctrl+o
+3.973  wait 170
+4.143  key ctrl+a
+4.260  type series
+4.406  key enter
+4.523  expect Ready | box_bind_protein | Copy numbers | IL(m)
+4.523  move 1180 748
+4.673  wait 230
+4.903  shot screens/series
+5.246  zoom 630 420
+5.657  move 1180 748
+5.807  wait 420
+6.227  shot screens/zoom
+6.589  drag 650 475 177 -80
+7.030  move 1180 748
+7.180  wait 370
+7.551  shot screens/pan
+7.891  click 295 127
+8.090  move 1180 748
+8.240  wait 370
+8.610  shot screens/reset
+8.971  key alt+g
+9.088  wait 190
+9.278  shot screens/log-positive
+9.682  key alt+g
+9.800  key f6
+9.916  expect Ready | box_bind_protein | Copy numbers | A(a)
+9.916  key alt+a
+10.033  expect Ready | box_bind_protein | Copy numbers | A(a!1).IL(m!1)
+10.033  wait 200
+10.233  shot screens/fast-counts
+10.621  key alt+t
+10.740  shot screens/style
+11.134  key alt+t
+11.255  key alt+4
+11.371  scroll 608 520 5
+11.569  scroll 608 520 5
+11.768  shot screens/scrolled
+12.124  key alt+6
+12.242  key alt+a
+12.358  key f7
+12.474  file series/export-001/provenance.json
+12.474  wait 380
+12.855  key alt+4
+12.971  key alt+p
+13.087  wait 200
+13.287  key ctrl+a
+13.403  type history/transition_matrix_time.dat
+13.720  key enter
+13.837  expect Ready | transition_matrix_time.dat | Transition matrix | From size 1
+13.837  scroll 630 592 5
+14.035  shot screens/large-matrix
+14.402  key alt+6
+14.520  key alt+c
+14.636  key f7
+14.753  file series/export-002/provenance.json
+14.753  wait 230
+14.983  key esc
+Plot RGB changes for zoom, pan, reset and round trip [275458, 234592, 288083, 0]
+PASS read cancellation, 1944 saved runs, projection and 1001 complete rows after zoom, pan and reset
+PASS 500 x 500 matrix and destination sizes match CLI in full
+source/rust/reports/studio07/performance/desktop.png plateau y 282 644 pixels outside 256 253 crossings 90
+screens/fast-counts.png plateau y 282 644 pixels outside 0 0 crossings 142
+PASS binary source, visible crossings and no overshoot outside the measured stroke
+PASS workstation redraw
+exit=0

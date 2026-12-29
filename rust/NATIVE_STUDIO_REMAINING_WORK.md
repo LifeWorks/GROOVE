@@ -21,7 +21,7 @@ weight only after its criteria pass. Existing workflows carry no new points.
 | N11 | 8 | Integrated acceptance | pending | H, regression, issues, guides, decision and handoff |
 
 PBS 378770 resolved the dialog and keyboard conditions in #695–697.
-PBS 378779 resolved #698. The [branch issues](ISSUE_RESOLUTION_AUDIT.md)
+PBS 378779 resolved #698. [Display check](reports/studio07/reversals/) 378825 and 378828 fixed and verified rapid reversals in #705. The [branch issues](ISSUE_RESOLUTION_AUDIT.md)
 include all earlier failures and their successful checks. N08 covers the
 installed journey. N10 still requires independently rebuilt, documented
 and licensed release archives from one candidate revision. The original
