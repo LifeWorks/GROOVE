@@ -132,7 +132,7 @@ PY
         awk -F'\t' 'NR>1 && $4>0 {print $1, $2, $3, $5}' raw.tsv |
             LC_ALL=C sort -k1,1 -k2,2 -k3,3 -k4,4n |
             awk 'NR%3==2 {print $1, $2, $3, $4}' > ordered
-        awk -F'\t' 'NR>1 {printf "%s %s %s %.0f\\n", $1,$2,$3,$4*1e6}' summary.tsv |
+        awk -F'\t' 'NR>1 {printf "%s %s %s %.0f\n", $1,$2,$3,$4*1e6}' summary.tsv |
             LC_ALL=C sort -k1,1 -k2,2 -k3,3 > medians
         cmp ordered medians
         test "$(wc -l < medians)" = 45
