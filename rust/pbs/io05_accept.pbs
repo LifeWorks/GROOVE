@@ -39,7 +39,7 @@ export MPLCONFIGDIR="$run/tmp/mpl" XDG_RUNTIME_DIR="$run/tmp/runtime" LIBGL_ALWA
 mkdir -m 700 "$XDG_RUNTIME_DIR"
 git archive "$rev" docs/{migration-examples,migration-tool.md} rust/{python/tests,tests/fixtures,tools/io05_examples.py,tools/groove-study,tools/package_guides.py} \
     rust/reports/{io05/audit/exports.tsv,ionerdss/377792.files.sha256} \
-    rust/pbs/{io05_accept.pbs,studio_readback.sh,studio_upgrade_wheel.sh} | tar -xf - -C "$run/source"
+    rust/pbs/{io05_accept.pbs,studio_readback.sh,studio_upgrade_wheel.sh,native_crosscheck.py} | tar -xf - -C "$run/source"
 (cd "$dist" && sha256sum -c --strict SHA256SUMS)
 (cd "$cache" && sha256sum -c --quiet --strict SHA256SUMS)
 cd "$run"
@@ -100,6 +100,11 @@ export X11_LIB="${X11_LIB:-$prior/378390.bcm11/x11/lib}"
 bash source/rust/pbs/studio_readback.sh "$rev" "$dist" "$cache" "$wheel" "$py" \
     >studio.log 2>&1 || { tail -35 studio.log; exit 1; }
 grep '^PASS' studio.log
+native_job=$(awk -F '\t' -v name="groove-studio-0.7.0-${rev:0:12}-linux-x86_64.tar.gz" \
+    '$1 == name {print $2}' "$area/artifacts.tsv")
+[[ $native_job =~ ^[0-9]+\.bcm11$ ]]
+"$GROOVE_PYTHON" -IBu source/rust/pbs/native_crosscheck.py \
+    "$repo/target/pbs/$native_job/installed" independent/case-desktop --public | tee crosscheck.log
 
 "$GROOVE_PYTHON" -Im pip --isolated --disable-pip-version-check --no-cache-dir install \
     --no-index --find-links "$cache" --only-binary=:all: --no-compile pytest >pytest-install.log 2>&1
