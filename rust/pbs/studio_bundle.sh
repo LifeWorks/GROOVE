@@ -121,18 +121,4 @@ bash source/rust/pbs/studio_native.sh "$app" "$CARGO_TARGET_DIR/release/examples
 (cd "unpack/$binary" && sha256sum -c --strict --quiet SHA256SUMS)
 (cd artifacts && sha256sum *.tar.gz | tee SHA256SUMS)
 bash source/rust/pbs/native_install.sh "$binary" "$CARGO_TARGET_DIR/release/examples"
-mkdir terminal
-(
-    cd terminal
-    ln -s ../artifacts/"$binary.tar.gz" .
-    ln -s ../artifacts/SHA256SUMS .
-    guide="$run/unpack/$binary/docs/studio-installation.md"
-    awk '/^```bash$/{in_block=1;next}/^```$/{in_block=0}in_block' "$guide" > check.sh
-    awk '/^```fish$/{in_block=1;next}/^```$/{in_block=0}in_block' "$guide" > check.fish
-    grep -F 'sha256sum --check --strict' check.sh
-    grep -F 'bin/groove studio --native --check-display' check.fish
-    xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash check.sh
-    cd desktop
-    xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' fish --no-config ../check.fish
-)
-echo "PASS native desktop package, offline source, independent X11 and literal Bash and Fish guides"
+echo "PASS native desktop and offline source archives"

@@ -53,6 +53,14 @@ endpoint and seed with every result. **Export run records** writes a
 new CSV containing the seeds, status, commands and locations. The
 numbered directories retain `run.json` and `output.log`.
 
+The replay example fixes the centers of the molecules. The solver still
+samples site orientations. The supplied close centers can lead to
+overlapping sites for some seeds. Use the tutorial seeds for that
+exercise. For independent runs starting from random positions, leave
+**Coordinates** empty. If an experiment requires fixed centers, retain
+the rejected run and report the initialization failure. Do not quietly
+replace a failed seed or change the initial conditions.
+
 ## Watch and stop
 
 Choose a replica to inspect the tail of its combined output and error

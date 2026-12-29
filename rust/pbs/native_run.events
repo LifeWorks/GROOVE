@@ -104,6 +104,9 @@ key alt+n
 key alt+r
 key ctrl+a
 type 2
+key alt+c
+key ctrl+a
+key back
 key alt+a
 key f8
 expect Ready to start

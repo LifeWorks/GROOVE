@@ -62,3 +62,21 @@ done
 cd "$install"
 sha256sum --check --strict --quiet SHA256SUMS
 echo "PASS external desktop installation, shipped example, cleared environment, X11 and 0.6.0 upgrade"
+cd "$run"
+if [[ -f "$install/docs/studio-installation.md" ]]; then
+    mkdir terminal
+    (
+        cd terminal
+        ln -s ../artifacts/"$folder.tar.gz" .
+        ln -s ../artifacts/SHA256SUMS .
+        guide="$install/docs/studio-installation.md"
+        awk '/^```bash$/{in_block=1;next}/^```$/{in_block=0}in_block' "$guide" > check.sh
+        awk '/^```fish$/{in_block=1;next}/^```$/{in_block=0}in_block' "$guide" > check.fish
+        grep -F 'sha256sum --check --strict' check.sh
+        grep -F 'bin/groove studio --native --check-display' check.fish
+        xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash check.sh
+        cd desktop
+        xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' fish --no-config ../check.fish
+    )
+    echo "PASS literal Bash and Fish guides"
+fi

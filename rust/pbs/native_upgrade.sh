@@ -16,6 +16,19 @@ cp -R source/rust/tests/fixtures/sites/replay deck
     "$here/$old/bin/groove" -f model.inp -c coords.txt -s 123 --out "$here/direct-060"
     "$here/bin/groove" -f model.inp -c coords.txt -s 123 --out "$here/direct-070"
 )
+# Preserve the actual close-contact rejection observed at PBS 378791 (#700).
+# Fixed centers do not fix the orientations sampled by the solver.
+(
+    cd deck
+    sed 's/nItr = 5/nItr = 7/' model.inp >model-edited.inp
+    for engine in "$here/$old/bin/groove" "$here/bin/groove"; do
+        version=$("$engine" --version | cut -d' ' -f2)
+        if "$engine" -f model-edited.inp -c coords.txt -s 1802606142 --out "$here/reject-$version" \
+            >"$here/reject-$version.log" 2>&1; then exit 1; else test $? -eq 1; fi
+        grep -Fx 'groove: overlapping free sites in supplied coordinates' "$here/reject-$version.log"
+    done
+)
+echo "PASS rejected orientation at seed 1802606142 with both the release and the candidate"
 sha256sum previous/1/{run.json,DATA/restart.rsdat} > parent.sha256
 bash source/rust/pbs/native_interactions.sh upgrade
 sha256sum --check --strict parent.sha256

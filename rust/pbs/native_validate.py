@@ -25,7 +25,17 @@ def runs():
     assert [receipt(p)["seed"] for p in replicas] == [123, 124]
     auto = [receipt(root / "runs-004" / i) for i in ("1", "2")]
     assert len({r["effective_seed"] for r in auto}) == 2 and all(r["seed"] for r in auto)
-    print("PASS two recorded automatic seeds", *(r["seed"] for r in auto))
+    # Close-contact replay coordinates are valid for specified streams only.
+    # Automatic seeds use the same deck with solver-selected initial placement.
+    for i, r in enumerate(auto, 1):
+        assert "-c" not in r["command"]
+        dest = Path(f"direct-auto-{i}").resolve()
+        subprocess.run([Path("bin/groove").resolve(), "-f", "model-edited.inp", "-s",
+                        str(r["seed"]), "--out", dest], cwd=root, check=True)
+        for name in ("restart.rsdat", "copy_numbers_time.dat", "transition_matrix_time.dat",
+                     "histogram_complexes_time.dat", "observables_time.dat"):
+            assert (root/"runs-004"/str(i)/"DATA"/name).read_bytes() == (dest/name).read_bytes(), name
+    print("PASS two recorded automatic seeds and exact CLI replay", *(r["seed"] for r in auto))
     assert receipt(root / "runs-005/1", "failed")["exit"] != 0
     assert receipt(Path("long/runs-001/1"), "cancelled")["error"] == "cancelled by user"
     assert receipt(Path("long/runs-002/1"))["exit"] == 0

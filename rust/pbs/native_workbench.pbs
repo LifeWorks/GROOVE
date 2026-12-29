@@ -141,6 +141,17 @@ PY
         grep 'calling init:' loader.log | sed 's/^.*calling init: //' | sort -u | tee graphics.txt
         if grep -iE '/lib(python|mpi|Qt)|/ionerdss/|/target/' graphics.txt; then exit 1; fi
         ;;
+    verify_archive)
+        # Reuse the original signed-off build inputs when only the test driver changed.
+        binary_rev=$(awk 'NR==1 {print $5}' "${SOURCE_RUN:?}/job.log")
+        git -C "$repo" diff --exit-code "$binary_rev" "$rev" -- rust/studio/src rust/src
+        cd "$run"
+        unset LD_LIBRARY_PATH
+        binary="groove-studio-0.7.0-${binary_rev:0:12}-linux-x86_64"
+        ln -s "$SOURCE_RUN/artifacts" artifacts
+        (cd artifacts && sha256sum --strict --check SHA256SUMS)
+        bash source/rust/pbs/native_install.sh "$binary" "$SOURCE_RUN/target/release/examples"
+        ;;
     install)
         # Check the external workstation workflow before freezing the distribution.
         binary_rev=$(awk 'NR==1 {print $5}' "${SOURCE_RUN:?}/job.log")
