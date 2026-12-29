@@ -1,6 +1,7 @@
 #!/bin/bash
 # Sourced by io05_python.sh. Viewer checks use separate Python installations.
 set -euo pipefail
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
 export HOME="$run/home" XDG_RUNTIME_DIR="$run/tmp/runtime" LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p -m 700 "$XDG_RUNTIME_DIR"
 if [[ $STAGE == pymedia ]]; then
