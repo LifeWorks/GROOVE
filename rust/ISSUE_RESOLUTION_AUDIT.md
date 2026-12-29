@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · keyboard and modal input
+
+[#695](https://github.com/LifeWorks/GROOVE/issues/695#issuecomment-8200598499), [#696](https://github.com/LifeWorks/GROOVE/issues/696#issuecomment-8200600536), [#697](https://github.com/LifeWorks/GROOVE/issues/697#issuecomment-8200602438)
+The [dialog evidence](reports/studio07/dialog/README.md) retains the failures from 378765 and 378767–378769 alongside the successful XTest session and seven tests in 378770.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · saved-run analysis
 
 [#694](https://github.com/LifeWorks/GROOVE/issues/694#issuecomment-8200361145)
