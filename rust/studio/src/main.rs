@@ -6,6 +6,7 @@ mod results;
 mod run;
 mod run_ui;
 mod shell;
+mod table;
 mod task;
 mod theme;
 use editor::{Draft, EditAction};
