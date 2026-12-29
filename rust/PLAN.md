@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · P06 completed
+
+P06 ends with [the two measured rounds](IONERDSS_PERFORMANCE_REPORT.md) and one optimized adapter. Prepare and verify the offline bundles (P04 and P05), user examples and the integrated candidate (P08). Do not run an additional timing round.
+
 ## 0.5.0 · Saved directory acceptance
 
 The [complete-directory check](reports/io05/schedules/) restores A09. Preserve both focused tests in the candidate. Finish P06 with two rounds at most, then P04, P05 and P08.

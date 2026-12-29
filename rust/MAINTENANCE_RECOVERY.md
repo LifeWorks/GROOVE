@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 P06 completed
+
+活动分支 `feature/ionerdss`，最新证据提交 `d8ff7a720463ddfc3cac7c4f6802628fdcbe26dc`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+本阶段作业均已结束。`cat rust/IONERDSS_PERFORMANCE_REPORT.md` 查看原始表及失败记录 #675。后续检查 P04/P05 离线打包和 P08 最终验收。保留 target/pbs/378345.bcm11、378346、378389、378390 中的本地依赖，编译和验证仍须通过 PBS。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Saved directory acceptance
 
 活动分支 `feature/ionerdss`，最新证据提交 `10eb6e2fc2b28cecd502a2341aa05e5b546cae56`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
