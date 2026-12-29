@@ -1,6 +1,6 @@
 # Native Studio evidence · 0.7.0
 
-[Verified candidate files](handoff/) · [Host outcomes](platforms/) · [SHA256SUMS](handoff/SHA256SUMS)
+[Acceptance report](../../NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Verified candidate files](handoff/) · [Host outcomes](platforms/) · [SHA256SUMS](handoff/SHA256SUMS)
 
 **Start with [the installed example](delivery/desktop/)**. It includes
 the input, edit, full-screen window captures, actual keystrokes,

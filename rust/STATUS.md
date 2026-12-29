@@ -3,16 +3,16 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `0367b881d162a01a0fa7763a0ee0aab706e57dc1`.
+Base `v0.6.0` (06935ab1). Last commit before this record `d4c8c437dca7643cd43de40e2eb44c87998a9f4e`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
-Verified engineering weight **92/100** in the
+Verified engineering weight **100/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
 [plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
 Candidate [9a1c17c7](https://github.com/LifeWorks/GROOVE/commit/9a1c17c726b7d7aeab192ebf62292dd839124ef9) passed all [29 operations](NATIVE_STUDIO_FEATURE_MATRIX.tsv), [A–H](NATIVE_STUDIO_WORKFLOW_REPORT.md), [44 earlier workflows](reports/studio07/delivery/contracts.tsv) and the [joint regression](NATIVE_STUDIO_REGRESSION_REPORT.md). [Actual screenshots, actions and files](reports/studio07/delivery/desktop/) cover an installed local study. [Decision B](GUI_DEFAULT_DECISION.md) recommends the native Linux application, preserving the current launchers.
 
-N10 is complete. For N11 complete the English acceptance report and reconcile it against the committed records and private package files using [the read-only PBS audit](reports/studio07/reconcile.pbs) with HANDOFF=378876.bcm11. Preserve the current product.
+[Acceptance report](NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) and [checklist](NATIVE_STUDIO_RELEASE_CHECKLIST.md) cover all eleven stages. Confirm the report, committed links and private files with [the read-only audit](reports/studio07/reconcile.pbs) and HANDOFF=378876.bcm11. Stop after the receipt.
 
 * PBS — [Scheduler records and logs](reports/studio07/jobs.tsv) cover the [Linux jobs](reports/studio07/delivery/). No active 0.7 workload. 378839 and 378842 never started on n050, 378844 and 378845 passed on other hosts. [378876](reports/studio07/jobs/378876.log.txt) verified the [eleven files](reports/studio07/handoff/inventory.tsv) under `target/pbs/378876.bcm11/packages/` and [manifest](reports/studio07/handoff/SHA256SUMS).
 * Hosted builds — [Actions 52628302765](reports/studio07/platforms/) completed with a failed aggregate. The three successful hosted wheels qualified. Both Apple Silicon attempts lacked a runner. No further requests. Windows required a newer OpenGL context. Intel Mac displayed a frame. ARM Linux displayed in 52629984455. Originals in target/verify07/platform-final-52628302765/.

@@ -23,3 +23,28 @@
 7. Record the final engineering estimate, technical recommendation,
    outstanding issues and the complete transfer instructions. Leave
    default selection, integration and release to the maintainer.
+
+## Qualification by requirement
+
+All staged files were built from
+[9a1c17c726b7d7aeab192ebf62292dd839124ef9](https://github.com/LifeWorks/GROOVE/commit/9a1c17c726b7d7aeab192ebf62292dd839124ef9).
+The [illustrated session](reports/studio07/delivery/desktop/) and
+[handoff directory](reports/studio07/handoff/) refer to these same files.
+
+| Acceptance items | Evidence |
+|---|---|
+| 1–2 · Audit, scope | [Call paths](NATIVE_STUDIO_AUDIT.md), [frozen definitions](NATIVE_STUDIO_DEFINITION_OF_DONE.md), [all 29 operations](NATIVE_STUDIO_FEATURE_MATRIX.tsv) |
+| 3–4 · Projects, models | [Edit, check, locate, preserve and reopen](NATIVE_MODEL_EDITOR_REPORT.md) |
+| 5–6 · Run, stop, seed, replay, restart | [Run manager](NATIVE_SIMULATION_MANAGER_REPORT.md), [receipts](reports/studio07/delivery/desktop/receipts/), [same-version checks](reports/studio07/delivery/desktop/checkpoints.sha256), [upgrade](reports/studio07/delivery/desktop/upgrade.sha256) |
+| 7–9 · Results, figures, export | [Analysis](NATIVE_ANALYSIS_REPORT.md), [figure checks](NATIVE_PLOTTING_REPORT.md), [actual exports](reports/studio07/delivery/desktop/joined/) |
+| 10–12 · Independence, interactions, images | [Isolation method](NATIVE_STUDIO_DEPENDENCY_REPORT.md), [A–H](NATIVE_STUDIO_WORKFLOW_REPORT.md), [20 installed captures](reports/studio07/delivery/desktop/screens/) |
+| 13–15 · Consistency and earlier workflows | [Scientific comparisons](NATIVE_STUDIO_SCIENTIFIC_VALIDATION.md), [44 contracts](reports/studio07/delivery/contracts.tsv), [parallel, solver and default checks](NATIVE_STUDIO_REGRESSION_REPORT.md) |
+| 16–17 · Cost and recommendation | [Paired study](NATIVE_STUDIO_PERFORMANCE_REPORT.md), [deployment](NATIVE_STUDIO_DEPLOYMENT_COMPARISON.md), [decision B](GUI_DEFAULT_DECISION.md) |
+| 18 · Documentation | [User index](../docs/README.md), [tutorial](../docs/studio-tutorial.md), [tested commands](reports/studio07/delivery/guides/) |
+| 19–20 · Installs and joint regression | [Local builds](reports/studio07/delivery/), [hosted records](reports/studio07/platforms/), [joint cases](reports/studio07/delivery/cases.tsv), [checksums](reports/studio07/handoff/SHA256SUMS) checked in [378876](reports/studio07/jobs/378876.log.txt) |
+| 21 and 23 · Issues | [Remediation and exclusions](reports/studio07/issues/). All 21 branch fixes have a verification record and closure. No outstanding delivery issue. |
+| 22 and 24 · Source and report | [Branch and exact report checkpoint](MAINTENANCE_RECOVERY.md), [evidence index](reports/studio07/), [acceptance report](NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) |
+
+No publication, registry submission, change of default or integration
+is authorized by the candidate checks. The staged desktop requires
+the documented system graphics libraries on Linux x86-64.
