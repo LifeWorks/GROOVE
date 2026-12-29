@@ -105,6 +105,13 @@ PY
             bin/groove studio --native --check-display | tee display.log
         grep -F "GROOVE Studio display ready" display.log
         ;;
+    source_review)
+        dir=$(git -C "$repo" rev-parse --absolute-git-dir)
+        # Confirm the earlier gate catches the adapter delta.
+        git --git-dir="$dir" diff --quiet 06935ab13558e8769b3fad7bcf8b5ace77acb8d6 "$rev" -- rust/src \
+            && exit 1 || test $? -eq 1
+        bash rust/pbs/native_sources.sh "$dir" "$rev"
+        ;;
     vectors)
         export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
         git -C "$repo" archive "$rev" rust/reports/io05/performance/observations.tar.gz | tar xf -
