@@ -1,0 +1,10 @@
+argcomplete==3.9.1
+click==8.5.1
+colorama==0.4.6
+filelock==4.5.3
+maturin==1.17.3
+packaging==26.4
+pip==26.3.1
+pipx==1.21.3
+platformdirs==4.14.10
+userpath==1.9.2

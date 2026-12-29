@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+2026-12-29T17:35:31.4028223Z   File "D:\a\GROOVE\GROOVE\rust\python\ci_wheel.py", line 72, in <module>
+2026-12-29T17:35:31.4028694Z     build(machine)
+2026-12-29T17:35:31.4029058Z   File "D:\a\GROOVE\GROOVE\rust\python\ci_wheel.py", line 51, in build
+2026-12-29T17:35:31.4029578Z     run("maturin", ["maturin", "build", "--locked", "--release", "--interpreter",
+2026-12-29T17:35:31.4030054Z   File "D:\a\GROOVE\GROOVE\rust\python\ci_wheel.py", line 22, in run
+2026-12-29T17:35:31.4030521Z     print((OUT / f"{name}.log").read_text(encoding="utf-8", errors="replace"), flush=True)
+2026-12-29T17:35:31.4032968Z   File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\encodings\cp1252.py", line 19, in encode
+2026-12-29T17:35:31.4090682Z     return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+2026-12-29T17:35:31.4091401Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-29T17:35:31.4091966Z UnicodeEncodeError: 'charmap' codec can't encode character '\U0001f379' in position 515: character maps to <undefined>

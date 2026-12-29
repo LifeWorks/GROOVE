@@ -1,0 +1,11 @@
+{
+  "revision": "a1aa089f43f4b9a926288c2368528e5276b4aaa5",
+  "host": "windows-x86_64",
+  "python": "3.12.10",
+  "os": "Windows-2025Server-10.0.26100-SP0",
+  "machine": "AMD64",
+  "run": "52576739393",
+  "attempt": "1",
+  "image": "20261213.340.1",
+  "label": "windows-2025"
+}
