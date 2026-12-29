@@ -46,7 +46,7 @@ def runs():
                         "--out", out], cwd=root, check=True)
         for name in ("restart.rsdat", "copy_numbers_time.dat", "transition_matrix_time.dat",
                      "histogram_complexes_time.dat", "observables_time.dat"):
-            ref = (out / "DATA" / name).read_bytes()
+            ref = (out / name).read_bytes()
             assert (actual / "DATA" / name).read_bytes() == ref, (seed, name)
             if seed == 123:
                 assert (root / "runs-003/1/DATA" / name).read_bytes() == ref, name
