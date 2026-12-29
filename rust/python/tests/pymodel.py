@@ -26,10 +26,18 @@ raw = deck.read_text()
 ref = ionerdss.Simulation(str(project))
 with redirect_stdout(io.StringIO()):
     expected = ref.pull_parameter_file_information(str(deck))
-    original_mol = ref.pull_mol_file_information(str(template))
+    # #657. Preserve the actual upstream error on this exact input.
+    with pytest.raises(ValueError, match=r"0\.010\.010\.01"):
+        ref.pull_mol_file_information(str(template))
+    spaced = (fixtures / "rigid/A.mol").resolve()
+    original_mol = ref.pull_mol_file_information(str(spaced))
     original_rx = ref.pull_reaction_information(str(deck))
 assert sim.pull_parameter_file_information(deck.resolve()) == expected
-assert sim.pull_mol_file_information("A.mol") == original_mol
+assert sim.pull_mol_file_information(spaced) == original_mol
+compact = sim.pull_mol_file_information("A.mol")
+assert compact == {"Name": "A", "checkOverlap": "true", "countTransition": "true",
+                   "transitionMatrixSize": "20", "D": [0.01, 0.01, 0.01], "Dr": [0., 0., 0.]}
+print("PASS #657 preserved upstream exception and verified compact and spaced vectors", compact)
 r = sim.pull_reaction_information("parms.inp")
 assert list(r) == list(original_rx)
 equation = next(iter(r))
