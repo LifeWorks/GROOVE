@@ -29,8 +29,9 @@ echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
 export SOURCE_DATE_EPOCH RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
 mkdir -p "$run/source"
-git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/Cargo.toml rust/src rust/tests rust/tools rust/pbs rust/python rust/reports/io05/audit/{exports,tutorials}.tsv docs | tar xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/Cargo.toml rust/src rust/tests rust/examples rust/tools rust/pbs rust/python rust/reports/io05/audit/{exports,tutorials}.tsv docs | tar xf - -C "$run/source"
 cd "$run/source"
+test -f rust/examples/inventory.rs
 rustc --version
 "$py" --version
 export GROOVE_TEST_FIXTURE="$run/source/rust/tests/fixtures/sites/replay"
