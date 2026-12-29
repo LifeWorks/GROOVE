@@ -8,11 +8,11 @@ use std::{
     io::Write,
     process::{Command, Stdio},
     sync::{
-        atomic::{AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         Mutex,
     },
     thread,
-    time::{Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 pub struct Outcome {
@@ -92,7 +92,7 @@ impl Plan {
         Ok(raw)
     }
 
-    fn execute(&self, batch: &Batch, exe: &Path) -> Result<Outcome> {
+    fn execute(&self, batch: &Batch, exe: &Path, stop: Option<&AtomicBool>) -> Result<Outcome> {
         let start = Instant::now();
         let mut event = Event {
             name: "running",
@@ -108,18 +108,45 @@ impl Plan {
         let log_path = self.dir.join("output.log");
         let launch = || {
             let log = fs::File::create(&log_path)?;
-            Command::new(exe)
+            let mut command = Command::new(exe);
+            command
                 .args(&self.args)
                 .current_dir(&self.dir)
                 .envs(&batch.environment)
                 .stdin(Stdio::null())
                 .stdout(log.try_clone()?)
-                .stderr(log)
-                .status()
+                .stderr(log);
+            let Some(stop) = stop else {
+                return command.status().map(Some);
+            };
+            if stop.load(Ordering::Relaxed) {
+                return Ok(None);
+            }
+            let mut child = command.spawn()?;
+            loop {
+                if let Some(status) = child.try_wait()? {
+                    return Ok(Some(status));
+                }
+                if stop.load(Ordering::Relaxed) {
+                    // The child may have exited between the poll and the request.
+                    let killed = child.kill();
+                    let exit = child.wait()?;
+                    if exit.code().is_some() {
+                        return Ok(Some(exit));
+                    }
+                    killed?;
+                    return Ok(None);
+                }
+                thread::sleep(Duration::from_millis(40));
+            }
         };
         event.name = "failed";
         match launch() {
-            Ok(exit) => {
+            Ok(None) => {
+                event.name = "cancelled";
+                event.error = Some("cancelled by user".to_owned());
+            }
+            Ok(Some(exit)) => {
                 event.code = exit.code();
                 if exit.success() {
                     event.name = "completed"
@@ -149,6 +176,12 @@ impl Batch {
     /// Return all outcomes in request order, including failed solver exits.
     /// Configuration or journal errors are returned separately.
     pub fn run(&self) -> Result<Vec<Outcome>> {
+        self.run_with_stop(None)
+    }
+
+    /// An optional stop request for the desktop runner. Each active child is
+    /// joined before its final receipt. A stopped queue never starts new jobs.
+    pub fn run_with_stop(&self, stop: Option<&AtomicBool>) -> Result<Vec<Outcome>> {
         let exe = resolve_file(&self.executable)?;
         let plans = snapshot::plan(self)?;
         fs::create_dir_all(&self.output).map_err(|e| format!("{}: {e}", self.output.display()))?;
@@ -170,7 +203,7 @@ impl Batch {
                 group.spawn(|| loop {
                     let i = next.fetch_add(1, Ordering::Relaxed);
                     let Some(plan) = plans.get(i) else { break };
-                    let result = plan.execute(self, &exe);
+                    let result = plan.execute(self, &exe, stop);
                     results.lock().unwrap().push((i, result));
                 });
             }

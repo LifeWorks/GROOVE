@@ -1,7 +1,28 @@
 use super::error;
 use nerdss_rs::batch::{self, Batch, Resume, Seeds};
 use pyo3::{exceptions::PyFileNotFoundError, prelude::*};
-use std::{collections::BTreeMap, path::PathBuf};
+use std::{
+    collections::BTreeMap,
+    path::PathBuf,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
+};
+
+#[pyclass(frozen, module = "groove._native")]
+struct Stop(Arc<AtomicBool>);
+
+#[pymethods]
+impl Stop {
+    #[new]
+    fn new() -> Self {
+        Self(Arc::new(AtomicBool::new(false)))
+    }
+    fn request(&self) {
+        self.0.store(true, Ordering::Relaxed);
+    }
+}
 
 #[pyfunction(signature=(program=None,prefix=None,legacy=false))]
 fn resolve(program: Option<PathBuf>, prefix: Option<PathBuf>, legacy: bool) -> PyResult<PathBuf> {
@@ -36,6 +57,7 @@ impl Launch {
         Self::default()
     }
 
+    #[pyo3(signature=(executable, output, indices, jobs, *, stop=None))]
     fn run(
         &self,
         py: Python<'_>,
@@ -43,6 +65,7 @@ impl Launch {
         output: PathBuf,
         indices: Vec<u32>,
         jobs: usize,
+        stop: Option<&Stop>,
     ) -> PyResult<Vec<String>> {
         let mut b = Batch::new(executable, output);
         b.input = self.input.clone();
@@ -63,8 +86,9 @@ impl Launch {
             name: name.clone(),
             legacy: self.legacy,
         });
+        let stop = stop.map(|button| Arc::clone(&button.0));
         py.detach(move || {
-            let records = b.run().map_err(error)?;
+            let records = b.run_with_stop(stop.as_deref()).map_err(error)?;
             Ok(records.into_iter().map(|r| r.receipt).collect())
         })
     }
@@ -72,6 +96,7 @@ impl Launch {
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Launch>()?;
+    m.add_class::<Stop>()?;
     m.add_function(wrap_pyfunction!(resolve, m)?)?;
     m.add_function(wrap_pyfunction!(status, m)?)?;
     Ok(())
