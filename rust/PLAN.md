@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## 0.6.0 · Paired installations and active guides
+
+[S09](STUDIO_PERFORMANCE_REPORT.md) passes. PBS 378582 retained 112 trials in one comparison. Desktop dependency count fell to 16 and movie to two. Saved tables match the control and directory summary. The work register is 72/100 with S05 remaining in qualification.
+
+S10 and S11 are preparing the same-commit freeze. [378584](reports/studio06/guides/) reproduced #678 in the original 0.5.0 archive. Require verified readback of the actual candidates before closing it.
+
+[Fixed scope](STUDIO_INDEPENDENCE_PLAN.md) · [Work register](STUDIO_REMAINING_WORK.md)
+
 ## 0.6.0 · Desktop choice and diagnostics
 
 S07 and S08 bring accepted work to 66/100. [Desktop evidence](reports/studio06/desktop/), [Rust explorer](reports/studio06/native/) and [doctor](reports/studio06/doctor/) use isolated jobs. #681 and #682 closed after verification on this branch. [Scope](STUDIO_GUI_DECISION.md) retains Qt, Tk and the native results preview. The independent operation count is 27/36.

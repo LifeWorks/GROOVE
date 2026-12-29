@@ -1,5 +1,29 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Paired installations and active guides
+
+[S09](STUDIO_PERFORMANCE_REPORT.md) passes. PBS 378582 retained 112 trials in one comparison. Desktop dependency count fell to 16 and movie to two. Saved tables match the control and directory summary. The work register is 72/100 with S05 remaining in qualification.
+
+S10 and S11 are preparing the same-commit freeze. [378584](reports/studio06/guides/) reproduced #678 in the original 0.5.0 archive. Require verified readback of the actual candidates before closing it.
+
+Last commit before this checkpoint `efba7e62116af4d8e289fec508ff21f2f6f60d42`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+378576 never started. 378581 exposed #683 before timing. 378582 succeeded. The hosted pilots cover Linux ARM and Windows. No runner was assigned to either Apple job in 52575373911. Follow standard retries 52580303681 and 52584111296.
+
+Native scope 4/4. One viewer prototype. One complete paired run of two allowed. Integrated regression 0/1.
+
+```bash
+git status -sb
+git log -3 --oneline
+cat rust/STUDIO_REMAINING_WORK.md
+gh run view 52580303681 --repo LifeWorks/GROOVE
+gh run view 52584111296 --repo LifeWorks/GROOVE
+cat target/pbs/378582.bcm11/summary.tsv
+```
+
+Continue with release builders in `rust/pbs`. Keep the 378445 control
+packages from the adjacent ionerdss05 worktree. See [Studio recovery](#studio-060-recovery).
+
 ## 0.6.0 · Desktop choice and diagnostics
 
 S07 and S08 bring accepted work to 66/100. [Desktop evidence](reports/studio06/desktop/), [Rust explorer](reports/studio06/native/) and [doctor](reports/studio06/doctor/) use isolated jobs. #681 and #682 closed after verification on this branch. [Scope](STUDIO_GUI_DECISION.md) retains Qt, Tk and the native results preview. The independent operation count is 27/36.

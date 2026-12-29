@@ -1,0 +1,13 @@
+378584.bcm11 on n048 revision efba7e62116af4d8e289fec508ff21f2f6f60d42
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz: OK
+Stale release target in README.md, got v0.4.1, expected v0.5.0
+PASS v0.6.0 release targets and installation prefixes
+PASS 23 guides, 21 example and support files and 240 local links (56 section links)
+PASS v0.6.0 release targets and installation prefixes
+PASS 23 guides, 21 example and support files and 240 local links (56 section links)
+Floating release target in README.md, expected v0.6.0
+Stale release target in README.md, got 0.5.0, expected 0.6.0
+Hardcoded archive revision in README.md, select it from SHA256SUMS
+Stale release target in README.md, got v0.5.0, expected v0.6.0
+PASS historical archive reproduced, current guides verified and four synthetic stale targets rejected
+exit=0

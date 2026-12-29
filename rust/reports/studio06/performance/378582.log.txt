@@ -1,0 +1,348 @@
+378582.bcm11 on gpu015 revision 89e8fca27a55be9b149502a574e4ca10f84b62fe
+PASS linked Tk sources in both comparison trees
+Tue Dec 29 06:16:51 PM UTC 2026
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p3  878G   69G  809G   8% /
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+Python 3.12.8
+maturin 1.17.3
+   Compiling proc-macro2 v1.0.112
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling libc v0.2.192
+   Compiling smallvec v1.16.7
+   Compiling autocfg v1.5.2
+   Compiling log v0.4.35
+   Compiling khronos_api v3.1.0
+   Compiling cfg_aliases v0.2.2
+   Compiling foldhash v0.2.0
+   Compiling arrayvec v0.7.9
+   Compiling stable_deref_trait v1.2.1
+   Compiling thiserror v2.0.24
+   Compiling rustix v1.1.7
+   Compiling xml-rs v0.8.29
+   Compiling linebender_resource_handle v0.1.1
+   Compiling polycool v0.4.0
+   Compiling parking_lot_core v0.9.12
+   Compiling linux-raw-sys v0.12.1
+   Compiling num-traits v0.2.19
+   Compiling pkg-config v0.3.34
+   Compiling zerocopy v0.8.66
+   Compiling version_check v0.9.5
+   Compiling kurbo v0.13.2
+   Compiling libloading v0.8.9
+   Compiling scopeguard v1.2.0
+   Compiling fearless_simd v1.4.0
+   Compiling ahash v0.8.17
+   Compiling unicode-general-category v1.1.0
+   Compiling gl_generator v0.14.0
+   Compiling syn v3.0.10
+   Compiling x11-dl v2.21.0
+   Compiling syn v2.0.119
+   Compiling euclid v0.22.14
+   Compiling lock_api v0.4.14
+   Compiling hashbrown v0.17.2
+   Compiling thiserror v1.0.69
+   Compiling rustix v0.38.44
+   Compiling simd-adler32 v0.3.10
+   Compiling parking_lot v0.12.5
+   Compiling guillotiere v0.7.0
+   Compiling linux-raw-sys v0.4.15
+   Compiling unicode-properties v0.1.5
+   Compiling either v1.19.0
+   Compiling adler2 v2.0.1
+   Compiling epaint_default_fonts v0.38.1
+   Compiling nohash-hasher v0.2.0
+   Compiling self_cell v1.3.0
+   Compiling crc32fast v1.5.6
+   Compiling profiling v1.0.18
+   Compiling unicode-segmentation v1.14.0
+   Compiling uuid v1.30.0
+   Compiling itertools v0.15.0
+   Compiling accesskit v0.25.2
+   Compiling glutin_glx_sys v0.6.1
+   Compiling thiserror-impl v1.0.69
+   Compiling glutin_egl_sys v0.7.1
+   Compiling synstructure v0.14.0
+   Compiling dlib v0.5.3
+   Compiling winit v0.30.13
+   Compiling x11rb-protocol v0.13.2
+   Compiling raw-window-handle v0.6.2
+   Compiling slab v0.4.12
+   Compiling xkeysym v0.2.1
+   Compiling pin-project-lite v0.2.19
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling tracing-core v0.1.37
+   Compiling miniz_oxide v0.9.1
+   Compiling glutin v0.32.3
+   Compiling xkbcommon-dl v0.4.2
+   Compiling tracing v0.1.45
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror-impl v2.0.24
+   Compiling fearless_simd_macros v0.1.0
+   Compiling gethostname v1.1.0
+   Compiling bytemuck v1.25.2
+   Compiling polling v3.12.0
+   Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
+   Compiling zerofrom v0.1.8
+   Compiling font-types v0.12.7
+   Compiling yoke v0.8.4
+   Compiling color v0.3.3
+   Compiling emath v0.38.1
+   Compiling calloop v0.13.0
+   Compiling cursor-icon v1.2.0
+   Compiling percent-encoding v2.3.2
+   Compiling read-fonts v0.46.0
+   Compiling peniko v0.6.1
+   Compiling ecolor v0.38.1
+   Compiling flate2 v1.1.11
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling glutin-winit v0.5.0
+   Compiling pxfm v0.2.4
+   Compiling web-time v1.1.0
+   Compiling litrs v1.1.0
+   Compiling glow v0.17.0
+   Compiling vello_common v0.4.0
+   Compiling png v0.18.1
+   Compiling byteorder-lite v0.1.0
+   Compiling document-features v0.2.12
+   Compiling static_assertions v1.1.0
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378582.bcm11/source/rust)
+   Compiling moxcms v0.8.2
+   Compiling vello_cpu v0.4.0
+   Compiling image v0.25.10
+   Compiling x11rb v0.13.2
+   Compiling skrifa v0.49.0
+   Compiling harfrust v0.15.0
+   Compiling epaint v0.38.1
+   Compiling egui v0.38.1
+   Compiling egui-winit v0.38.1
+   Compiling egui_glow v0.38.1
+   Compiling eframe v0.38.1
+   Compiling egui_plot v0.39.0
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378582.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 25.44s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378582.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v0.6.0 (<checkout>/target/pbs/378582.bcm11/source/rust/python)
+    Finished `release` profile [optimized] target(s) in 18.21s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378582.bcm11/artifacts/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl: OK
+7fb30b2ed3b781dc36b8bb61826d14be25977ad1f08e6936563dd99369f087fc  artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+e01ec8d7e2bf60eae62e5249f895d38c5b99e5e7b59fd5836206a16b56140b9d  artifacts/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+368f3e9a60e6bb9c4708d1b887115baa588ea0da1523ef4b838bb90ee1e1ee24  bin/groove-studio
+061bb1bcd862e50d12736443a775dee4f6e0f06e11be1ae6fef0304d6148e7a5  bin/map_time
+groove-nerdss 0.5.0 runtime declarations 30
+base 0 False 0
+analysis 6 False 68946897
+plots 15 False 93841502
+notebook 49 False 108931455
+compat 51 True 151975878
+movie 52 True 181474115
+simularium 64 True 179274511
+desktop 55 True 274335828
+full 84 True 337522121
+groove-nerdss 0.6.0 runtime declarations 46
+base 0 False 0
+analysis 6 False 68946897
+plots 15 False 93841502
+notebook 49 False 108931455
+compat 51 True 151975878
+movie 2 False 36642779
+simularium 31 False 121286152
+desktop 16 False 168445873
+full 84 True 337522121
+install_cold base 0.5.0 0 2021.024 ms
+install_cold base 0.6.0 0 1973.568 ms
+install_local base 0.5.0 0 1981.179 ms
+install_local base 0.6.0 0 1980.361 ms
+install_cold base 0.6.0 1 1967.898 ms
+install_cold base 0.5.0 1 1976.034 ms
+install_local base 0.6.0 1 1969.678 ms
+install_local base 0.5.0 1 1980.423 ms
+install_cold base 0.5.0 2 1979.763 ms
+install_cold base 0.6.0 2 1978.277 ms
+install_local base 0.5.0 2 1970.539 ms
+install_local base 0.6.0 2 1985.526 ms
+install_cold base 0.6.0 3 1981.780 ms
+install_cold base 0.5.0 3 1978.801 ms
+install_local base 0.6.0 3 1981.728 ms
+install_local base 0.5.0 3 1979.523 ms
+install_cold desktop 0.5.0 0 5709.722 ms
+install_cold desktop 0.6.0 0 3877.942 ms
+install_local desktop 0.5.0 0 5671.308 ms
+install_local desktop 0.6.0 0 3795.045 ms
+install_cold desktop 0.6.0 1 3824.309 ms
+install_cold desktop 0.5.0 1 5715.670 ms
+install_local desktop 0.6.0 1 3852.701 ms
+install_local desktop 0.5.0 1 5696.563 ms
+install_cold desktop 0.5.0 2 5760.256 ms
+install_cold desktop 0.6.0 2 4003.852 ms
+install_local desktop 0.5.0 2 5734.028 ms
+install_local desktop 0.6.0 2 3843.214 ms
+install_cold desktop 0.6.0 3 3861.845 ms
+install_cold desktop 0.5.0 3 5723.912 ms
+install_local desktop 0.6.0 3 3852.337 ms
+install_local desktop 0.5.0 3 5707.933 ms
+install_cold movie 0.5.0 0 5019.610 ms
+install_cold movie 0.6.0 0 2380.959 ms
+install_local movie 0.5.0 0 4950.872 ms
+install_local movie 0.6.0 0 2378.948 ms
+install_cold movie 0.6.0 1 2377.054 ms
+install_cold movie 0.5.0 1 4980.676 ms
+install_local movie 0.6.0 1 2363.846 ms
+install_local movie 0.5.0 1 4962.908 ms
+install_cold movie 0.5.0 2 5130.534 ms
+install_cold movie 0.6.0 2 2384.887 ms
+install_local movie 0.5.0 2 4953.143 ms
+install_local movie 0.6.0 2 2384.031 ms
+install_cold movie 0.6.0 3 2350.187 ms
+install_cold movie 0.5.0 3 4981.452 ms
+install_local movie 0.6.0 3 2380.447 ms
+install_local movie 0.5.0 3 4942.039 ms
+install_cold full 0.5.0 0 6639.069 ms
+install_cold full 0.6.0 0 6658.282 ms
+install_local full 0.5.0 0 6687.905 ms
+install_local full 0.6.0 0 7155.295 ms
+install_cold full 0.6.0 1 6587.837 ms
+install_cold full 0.5.0 1 6641.972 ms
+install_local full 0.6.0 1 6617.807 ms
+install_local full 0.5.0 1 6627.114 ms
+install_cold full 0.5.0 2 6781.155 ms
+install_cold full 0.6.0 2 6662.520 ms
+install_local full 0.5.0 2 6599.694 ms
+install_local full 0.6.0 2 6816.720 ms
+install_cold full 0.6.0 3 6671.559 ms
+install_cold full 0.5.0 3 6661.948 ms
+install_local full 0.6.0 3 6568.959 ms
+install_local full 0.5.0 3 6608.798 ms
+import base 0.5.0 0 31.447 ms
+import full 0.5.0 0 30.271 ms
+import base 0.6.0 0 30.464 ms
+import full 0.6.0 0 30.392 ms
+window desktop 0.5.0 0 2404.314 ms
+window desktop 0.6.0 0 1518.251 ms
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+window desktop native 0 91.153 ms
+Matched manifest 5846 {'observations.tar.gz': '204c30da41eb0653b629c291e0b17840cb359af195f18df2d8eca80312254334', 'manifest.tsv': '4c13a66ea08fb16d01bf97302c65c7e77b83c7d7e63a4007e8f861c39d44b9a1'}
+counts full 0.5.0 0 17.481 ms
+directory full 0.5.0 0 586.574 ms
+counts full 0.6.0 0 17.461 ms
+directory full 0.6.0 0 589.918 ms
+migration base 0.6.0 0 91.391 ms
+import base 0.6.0 1 31.183 ms
+import full 0.6.0 1 30.744 ms
+import base 0.5.0 1 30.550 ms
+import full 0.5.0 1 30.565 ms
+window desktop 0.6.0 1 1199.703 ms
+window desktop 0.5.0 1 1966.251 ms
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+window desktop native 1 45.392 ms
+counts full 0.6.0 1 17.460 ms
+directory full 0.6.0 1 585.355 ms
+counts full 0.5.0 1 17.408 ms
+directory full 0.5.0 1 583.244 ms
+migration base 0.6.0 1 89.490 ms
+import base 0.5.0 2 30.868 ms
+import full 0.5.0 2 30.959 ms
+import base 0.6.0 2 32.095 ms
+import full 0.6.0 2 30.214 ms
+window desktop 0.5.0 2 1958.920 ms
+window desktop 0.6.0 2 1203.056 ms
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+window desktop native 2 47.449 ms
+counts full 0.5.0 2 17.411 ms
+directory full 0.5.0 2 583.307 ms
+counts full 0.6.0 2 17.487 ms
+directory full 0.6.0 2 591.314 ms
+migration base 0.6.0 2 89.777 ms
+import base 0.6.0 3 30.982 ms
+import full 0.6.0 3 31.014 ms
+import base 0.5.0 3 30.338 ms
+import full 0.5.0 3 30.449 ms
+window desktop 0.6.0 3 1196.566 ms
+window desktop 0.5.0 3 1965.880 ms
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+window desktop native 3 45.294 ms
+counts full 0.6.0 3 17.845 ms
+directory full 0.6.0 3 583.473 ms
+counts full 0.5.0 3 17.320 ms
+directory full 0.5.0 3 582.740 ms
+migration base 0.6.0 3 89.698 ms
+task	profile	version	median_ms	min_ms	max_ms	stage_ms	installed_bytes	disk_bytes	third_party	offline_bytes	vs_050
+counts	full	0.5.0	17.4078	17.3197	17.4110	-	-	-	-	-	1.0000
+counts	full	0.6.0	17.4866	17.4598	17.8454	-	-	-	-	-	0.9955
+directory	full	0.5.0	583.2436	582.7397	583.3068	-	-	-	-	-	1.0000
+directory	full	0.6.0	585.3550	583.4734	591.3139	-	-	-	-	-	0.9964
+import	base	0.5.0	30.5496	30.3384	30.8682	-	-	-	-	-	1.0000
+import	base	0.6.0	31.1831	30.9818	32.0951	-	-	-	-	-	0.9797
+import	full	0.5.0	30.5653	30.4491	30.9586	-	-	-	-	-	1.0000
+import	full	0.6.0	30.7437	30.2143	31.0140	-	-	-	-	-	0.9942
+install_cold	base	0.5.0	1978.8014	1976.0340	1979.7630	0.3828	14222836	16269312	0	1253126	1.0000
+install_cold	base	0.6.0	1978.2769	1967.8976	1981.7797	0.4116	14381598	16441344	0	1303597	1.0003
+install_cold	desktop	0.5.0	5723.9116	5715.6704	5760.2559	54.8402	719367325	781324288	55	275588954	1.0000
+install_cold	desktop	0.6.0	3861.8446	3824.3088	4003.8520	31.5656	423081418	451244032	16	169749470	1.4822
+install_cold	full	0.5.0	6661.9478	6641.9722	6781.1555	67.2922	908622194	975515648	84	338775247	1.0000
+install_cold	full	0.6.0	6662.5200	6587.8366	6671.5589	66.3501	908780956	975687680	84	338825718	0.9999
+install_cold	movie	0.5.0	4981.4521	4980.6761	5130.5340	38.5437	542656617	594386944	52	182727241	1.0000
+install_cold	movie	0.6.0	2377.0538	2350.1867	2384.8871	7.3689	114661715	117055488	2	37946376	2.0956
+install_local	base	0.5.0	1979.5234	1970.5387	1980.4229	0.0000	14222834	16269312	0	1253126	1.0000
+install_local	base	0.6.0	1981.7281	1969.6780	1985.5257	0.0000	14381596	16441344	0	1303597	0.9989
+install_local	desktop	0.5.0	5707.9334	5696.5627	5734.0279	0.0000	719367326	781324288	55	275588954	1.0000
+install_local	desktop	0.6.0	3852.3366	3843.2139	3852.7008	0.0000	423081419	451244032	16	169749470	1.4817
+install_local	full	0.5.0	6608.7975	6599.6937	6627.1142	0.0000	908622192	975515648	84	338775247	1.0000
+install_local	full	0.6.0	6617.8070	6568.9587	6816.7200	0.0000	908780954	975687680	84	338825718	0.9986
+install_local	movie	0.5.0	4953.1427	4942.0394	4962.9084	0.0000	542656616	594386944	52	182727241	1.0000
+install_local	movie	0.6.0	2380.4466	2363.8455	2384.0306	0.0000	114661714	117055488	2	37946376	2.0808
+migration	base	0.6.0	89.6980	89.4898	89.7768	-	-	-	-	-	-
+window	desktop	0.5.0	1965.8797	1958.9201	1966.2509	-	-	-	-	-	1.0000
+window	desktop	0.6.0	1199.7025	1196.5656	1203.0557	-	-	-	-	-	1.6386
+window	desktop	native	45.3920	45.2938	47.4495	-	-	-	-	-	-
+
+PASS paired Studio deployment and application measurements
+exit=0

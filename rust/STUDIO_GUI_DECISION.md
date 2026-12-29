@@ -1,5 +1,12 @@
 # Retain Qt for integrated tasks and offer a native results preview
 
+[PBS 378582](STUDIO_PERFORMANCE_REPORT.md) measured 45 ms to first window for
+the Rust explorer, 1.20 seconds for the new independent Qt workbench and
+1.97 seconds for 0.5.0. The desktop [installation](DEPLOYMENT_COMPARISON.md)
+shrunk from 781 to 451 MB. Use the faster native path for saved tables.
+Retain Qt for the broader task set while its tested editor, run control
+and playback have no native equivalents.
+
 [User actions](STUDIO_GUI_AUDIT.md) · [Qt and Tk checks](reports/studio06/desktop/) · [Native checks](reports/studio06/native/)
 
 Choose **A** for the complete optional desktop in 0.6.0. Preserve the Tk

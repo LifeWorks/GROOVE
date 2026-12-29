@@ -1,0 +1,12 @@
+Job Id: 378576.bcm11
+    Job_Name = g6-paired
+    job_state = H
+    queue = capybara
+    Hold_Types = s
+    qtime = Tue Dec 29 12:04:40 2026
+    Resource_List.select = 1:ncpus=12:mem=20gb:host=n049
+    stime = Tue Dec 29 12:06:52 2026
+    substate = 20
+    comment = job held, too many failed attempts to run
+    run_count = 21
+    Exit_status = -3

@@ -1,0 +1,12 @@
+Job Id: 378576.bcm11
+    Job_Name = g6-paired
+    job_state = R
+    queue = capybara
+    exec_host = n049/0*12
+    Hold_Types = n
+    qtime = Tue Dec 29 12:04:40 2026
+    Resource_List.select = 1:ncpus=12:mem=20gb:host=n049
+    substate = 41
+    comment = Job was sent for execution at Tue Dec 29 at 12:06 on (n049:ncpus=
+    run_count = 18
+    Exit_status = -3
