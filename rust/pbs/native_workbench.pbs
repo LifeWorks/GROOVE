@@ -105,6 +105,18 @@ PY
             bin/groove studio --native --check-display | tee display.log
         grep -F "GROOVE Studio display ready" display.log
         ;;
+    vectors)
+        export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
+        git -C "$repo" archive "$rev" rust/reports/io05/performance/observations.tar.gz | tar xf -
+        cd "$run"
+        cp -R "${SOURCE_RUN:?}/trials" "$SOURCE_RUN/progress.dat" .
+        tar -xzf source/rust/reports/io05/performance/observations.tar.gz series/box_bind_protein/DATA/copy_numbers_time.dat
+        for d in trials/*-0; do
+            mkdir -p "$d/series"
+            cp -R series/box_bind_protein "$d/series/"
+        done
+        /usr/local/python/3.12.8/bin/python3 -IB source/rust/tools/native_perf.py readback
+        ;;
     guides)
         # Exercise both forms of the common offline link resolver from the archived revision.
         git -C "$repo" archive "$rev" README.md docs/{README,getting-started,kodiak,studies}.md \

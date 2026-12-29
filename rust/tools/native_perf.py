@@ -200,7 +200,14 @@ def check(loc, profile):
         data = {k[5:]: float(v) for k, v in plot.attrib.items()
                 if k.startswith("data-") and k != "data-log10"}
         assert data["scale"] == 1e6 and plot.get("data-log10") == "false"
-        line, = plot.findall("{*}g[@data-series='A(a)']/{*}polyline")
+        group, = plot.findall("{*}g[@data-series='A(a)']")
+        line, legend = group.findall("{*}polyline")
+        swatch = [(float(x), float(y)) for x, y in
+                  (s.split(",") for s in legend.get("points").split())]
+        (left, h), (right, k) = swatch
+        assert h == k and h > data["bottom"] and left < right
+        assert legend.get("stroke") == line.get("stroke")
+        assert group.findtext("{*}text") == "A(a)"
         pixels = line.get("points").split()
         def f32(v):
             return struct.unpack("<f", struct.pack("<f", v))[0]
@@ -279,4 +286,10 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["readback"]:
+        samples = {check(RUN / "trials" / (profile+"-0"), profile) for profile in PROFILES}
+        assert len(samples) == 1
+        print("PASS archived CSV values, legend and 1001 matching data vertices", samples.pop())
+    else:
+        assert len(sys.argv) == 1
+        main()
