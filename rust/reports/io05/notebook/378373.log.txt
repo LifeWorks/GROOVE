@@ -1,0 +1,15 @@
+378373.bcm11 on n048 revision 0ef1534a1646bc628c00fe0bdb8fb75e2550851e stage pynotebook
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+Reusing identical sources installed by 378372.bcm11
+No broken requirements found.
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+<checkout>/target/pbs/378373.bcm11/source/rust/python/tests/pynotebook.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert len(set(image.getdata())) > 50
+0.5.0 one
+Five observations conserve three constituents
+Matrix shape (20, 20)
+Expected selection error "no such simulation 'missing'"
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+PASS pynotebook
+exit=0
