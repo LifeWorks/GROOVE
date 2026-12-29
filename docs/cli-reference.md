@@ -1,0 +1,50 @@
+# GROOVE command reference
+
+Run `groove --help` for the workflow menu and the historical solver flags.
+`groove --version` reports the installed version. `groove doctor` reports
+the executable location and nearby tools. Finding a launcher on PATH does
+not prove its MPI version. Use `groove study doctor` in an installed package
+to verify the package manifest and its matching runtime.
+
+## A short reproducible run
+
+Use a fresh copy of the [replay input](../rust/tests/fixtures/sites/replay/)
+with `model.inp`, `A.mol` and `coords.txt`. Run inside a compute allocation
+on Kodiak. These lines work in Bash and Fish.
+
+```bash
+groove model edit model.inp --set nItr=7 --out longer.inp
+groove check longer.inp
+groove run model.inp -c coords.txt -s 123 --out direct
+groove analyze counts --column 'A(c)' direct/copy_numbers_time.dat > counts.csv
+groove plot counts.csv --y 'A(c)' --title 'Sites & time' --y-label 'Count' --ylim 0 4 --out counts.svg
+```
+
+The [complete example](examples/workflow.sh) includes a model edit,
+a split run, two independent runs, result discovery and a summary. Use
+a new working copy for each invocation. [PBS 378370](../rust/reports/io05/cli/)
+compares results from Bash and Fish.
+
+## Command groups
+
+| Question | Entry point | Output |
+|---|---|---|
+| What is in my model? | `groove model show --json model.inp` | Ordered fields with source lines, section, reaction and value |
+| How can I change one field? | `groove model edit model.inp --set nItr=7 --out longer.inp` | Validated sibling file |
+| Is this deck usable? | `groove check longer.inp` | Validation result and solver warnings |
+| Where did a run stop? | `groove batch status replicas` | JSON array of recorded attempts |
+| Can I continue? | `groove restart model.inp -r first/restart.rsdat --out second` | New segment using the saved generator state |
+| Which runs have DATA? | `groove inspect --json replicas` | JSON with index, id, relative path and path |
+| Which fields can I plot? | `groove analyze counts --help` | Syntax for the selected reader |
+| How can I combine results? | `groove export join counts first/copy_numbers_time.dat second/copy_numbers_time.dat` | CSV with one copy of the shared endpoint |
+| What can I convert? | `groove convert --help` | Reader catalog, including XYZ and rank-file conversion |
+| How do I install or submit a packaged study? | `groove study --help` | The optional Python study driver's commands |
+
+`analyze`, `export` and `convert` share the [data readers](../rust/DOWNSTREAM.md).
+Always redirect data separately from stderr. Only discovery, ensemble,
+model inventory and batch records in this workflow have JSON views.
+`groove batch` can run several local processes inside a PBS job. Set
+`--jobs` to fit the allocation. It does not submit PBS jobs.
+
+See [compatibility](cli-migration.md), [studies](studies.md) and
+[installation](getting-started.md).

@@ -1,0 +1,53 @@
+378372.bcm11 on gpu015 revision edce5f4fb81615dd310bb97aa76bee35b1595f0b stage pyapi
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.4.1 (<checkout>/target/pbs/378372.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.5.0 (<checkout>/target/pbs/378372.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.53s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378372.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378372.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.60s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378372.bcm11/artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+bare extension 0.5.0 <checkout>/target/pbs/378372.bcm11/python/lib/python3.12/site-packages/groove/__init__.py
+No broken requirements found.
+PASS in-process reader, exception types, lazy imports and optional version guard
+Analyzer groove.analysis.api Analyzer
+ODEPipelineConfig ionerdss.ode.ode_pipeline ODEPipelineConfig
+Simulation groove.nerdss_simulation.simulation Simulation
+StructureAlignmentResult ionerdss.model.pdb.structure_validation StructureAlignmentResult
+StructureValidationArtifacts ionerdss.model.pdb.structure_validation StructureValidationArtifacts
+StructureValidationConfig ionerdss.model.pdb.structure_validation StructureValidationConfig
+System ionerdss.model.components.system System
+build_system_from_pdb ionerdss.api build_system_from_pdb
+build_system_from_plat ionerdss.model.PlatonicSolids build_system_from_plat
+compare_structure_to_design ionerdss.api compare_structure_to_design
+convert_simularium ionerdss.simularium_converter.simularium_converter convert_simularium
+platonic_solid_generator ionerdss.model.PlatonicSolids PlatonicSolidsModel
+prepare_structure_validation_for_system ionerdss.api prepare_structure_validation_for_system
+render_trajectory_movie ionerdss.analysis.visualization.trajectory_movie render_trajectory_movie
+run_ode_pipeline ionerdss.ode.ode_pipeline run_ode_pipeline
+visualize_trajectory_ovito ionerdss.ovito_visualizer visualize_trajectory_ovito
+PASS all 16 frozen names, two GROOVE implementations, 14 identities and subpackage exports
+PASS pyapi
+exit=0
