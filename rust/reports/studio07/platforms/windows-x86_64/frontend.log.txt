@@ -1,0 +1,6 @@
+Collecting maturin==1.17.3
+  Downloading maturin-1.17.3-py3-none-win_amd64.whl.metadata (17 kB)
+Downloading maturin-1.17.3-py3-none-win_amd64.whl (10.8 MB)
+   ---------------------------------------- 10.8/10.8 MB 111.8 MB/s  0:00:00
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3

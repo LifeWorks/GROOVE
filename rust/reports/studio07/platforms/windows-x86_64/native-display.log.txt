@@ -1,0 +1,2 @@
+Error: OpenGL(PainterError("egui_glow requires opengl 2.0+. "))
+groove: groove-studio returned exit code: 1

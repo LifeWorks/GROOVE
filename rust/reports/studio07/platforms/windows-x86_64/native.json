@@ -1,0 +1,63 @@
+{
+  "revision": "9a1c17c726b7d7aeab192ebf62292dd839124ef9",
+  "run": "52628302765",
+  "label": "windows-2025",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "machine": "AMD64",
+  "checks": {
+    "cli": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-cli.log"
+    },
+    "studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-studio.log"
+    },
+    "groove": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove.log"
+    },
+    "nerdss-data": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-nerdss-data.log"
+    },
+    "groove-studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove-studio.log"
+    },
+    "model": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-model.log"
+    },
+    "handoff": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-handoff.log"
+    },
+    "display": {
+      "exit": 1,
+      "passed": false,
+      "log": "native-display.log"
+    }
+  },
+  "programs": {
+    "groove": {
+      "sha256": "591ea7c4f6996e035d7f8458c22734368b8fc84331c4e84c3a20be07aa14e067",
+      "bytes": 5307392
+    },
+    "nerdss-data": {
+      "sha256": "872f8a08528c93c0216d11a03df54b0a900d9b1836a20fa34a3cf9124e746685",
+      "bytes": 1551872
+    },
+    "groove-studio": {
+      "sha256": "fd5ba9eb400e54de03154dbec3dd98c3e43a7678a9bce357a499e27d48c6299a",
+      "bytes": 11077120
+    }
+  }
+}

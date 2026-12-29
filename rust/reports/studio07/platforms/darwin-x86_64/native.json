@@ -1,0 +1,63 @@
+{
+  "revision": "9a1c17c726b7d7aeab192ebf62292dd839124ef9",
+  "run": "52628302765",
+  "label": "macos-26-intel",
+  "platform": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+  "machine": "x86_64",
+  "checks": {
+    "cli": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-cli.log"
+    },
+    "studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-studio.log"
+    },
+    "groove": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove.log"
+    },
+    "nerdss-data": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-nerdss-data.log"
+    },
+    "groove-studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove-studio.log"
+    },
+    "model": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-model.log"
+    },
+    "handoff": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-handoff.log"
+    },
+    "display": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-display.log"
+    }
+  },
+  "programs": {
+    "groove": {
+      "sha256": "b2f780b910e8a1a919615aa830d50317df5345fed9b0b4826a92f10149cb086a",
+      "bytes": 5597352
+    },
+    "nerdss-data": {
+      "sha256": "818630bd12e33e7aa9dfcb7c2ac134e15c7c5e1828d4035770e2b1a0db8499c5",
+      "bytes": 1865880
+    },
+    "groove-studio": {
+      "sha256": "9cd2e17dc3de6ae44093d55011b0104b2ffb6263472343a60dd877bb7e885eb0",
+      "bytes": 10088328
+    }
+  }
+}

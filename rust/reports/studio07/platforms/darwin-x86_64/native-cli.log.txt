@@ -1,0 +1,2 @@
+   Compiling groove v0.7.0 (/Users/runner/work/GROOVE/GROOVE/platform-source/rust)
+    Finished `release` profile [optimized] target(s) in 3m 29s

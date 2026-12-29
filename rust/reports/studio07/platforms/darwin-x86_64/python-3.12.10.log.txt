@@ -1,0 +1,7 @@
+Processing ./platform-evidence/groove_nerdss-0.7.0-cp310-abi3-macosx_10_12_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.7.0
+No broken requirements found.
+0.7.0 /private/var/folders/sc/k_jj0cw97xl3c58x9snpn7480000gn/T/tmpbl3jb36s/fresh prefix/lib/python3.12/site-packages/groove/__init__.py
+Use '/var/folders/sc/k_jj0cw97xl3c58x9snpn7480000gn/T/tmpbl3jb36s/fresh prefix/bin/python' for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+{"host": "darwin-x86_64", "interpreter": "3.12.10", "os": "macOS-26.7.3-x86_64-i386-64bit", "passed": true, "sha256": "87ad3fe08ef08300eb33fab85110ec368cdd7cd5bccf39ac15d2fba67e8119d2", "tags": ["cp310-abi3-macosx_10_12_x86_64"], "wheel": "groove_nerdss-0.7.0-cp310-abi3-macosx_10_12_x86_64.whl"}
