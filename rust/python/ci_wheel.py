@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -33,7 +34,8 @@ def build(host):
     assert rev == os.environ["GITHUB_SHA"]
     archive = subprocess.check_output(["git", "archive", "--format=zip", rev, "Cargo.toml",
         "Cargo.lock", "LICENSE", "gui.py", "rust/Cargo.toml", "rust/src", "rust/python",
-        "rust/tests/fixtures/io05", "rust/tests/fixtures/sites/replay", "docs/examples/analysis.ipynb"],
+        "rust/tests/fixtures/io05", "rust/tests/fixtures/sites/replay", "docs/examples/analysis.ipynb",
+        "docs/migration-examples", "docs/python-installation.md"],
         cwd=ROOT)
     TREE.mkdir()
     with ZipFile(io.BytesIO(archive)) as package:
@@ -59,6 +61,28 @@ def build(host):
     (OUT / "SHA256SUMS").write_bytes(f"{digest}  {wheel.name}\n".encode("ascii"))
 
 
+def windows_guide():
+    """Run the documented PowerShell installation with the qualified Windows wheel."""
+    packages = ROOT / "packages"
+    packages.mkdir()
+    wheel, = OUT.glob("*.whl")
+    shutil.copyfile(wheel, packages / wheel.name)
+    page = (TREE / "docs/python-installation.md").read_text(encoding="utf-8")
+    commands, = re.findall(r"^```powershell\n(.+?)^```$", page, flags=re.M | re.S)
+    lines = ["$ErrorActionPreference = 'Stop'"]
+    for command in commands.splitlines():
+        lines.append(command)
+        if command.startswith(("python ", "& ")):
+            lines.append("if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }")
+    lines.append("Write-Output 'PASS PowerShell guide'")
+    run("powershell", ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive",
+                       "-Command", "\n".join(lines)], TREE)
+    output = (OUT / "powershell.log").read_text(encoding="utf-8").splitlines()
+    assert "0.6.0" in output and output[-1] == "PASS PowerShell guide"
+    report = json.loads(output[-2])
+    assert not report["written"] and report["changed"] == 3 and len(report["files"]) == 3
+
+
 def check(host):
     wheel, = OUT.glob("*.whl")
     digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
@@ -79,3 +103,5 @@ if __name__ == "__main__":
     elif action != "check":
         raise SystemExit("expected build or check")
     check(machine)
+    if action == "build" and machine == "windows-x86_64":
+        windows_guide()

@@ -16,6 +16,22 @@ full=$GROOVE_PYTHON
 test -x "$base" && test -x "$notebook"
 mkdir independent
 cd independent
+# Run the released quick start in an isolated home. Block 2 is the source-build alternative.
+mkdir walkthrough
+(
+    cd walkthrough
+    export HOME="$PWD/home"
+    mkdir "$HOME"
+    ln -s "$dist/SHA256SUMS"
+    ln -s "$GROOVE_TEST_SERIAL"
+    awk '/^```bash$/{i++; emit=i!=2; next} /^```$/{emit=0} emit' \
+        "$sources/docs/getting-started.md" > first.sh
+    grep -q 'sha256sum --check --strict' first.sh
+    grep -q '^cmp .*counts.csv' first.sh
+    bash -eu -o pipefail first.sh
+    cmp "$HOME/Apps/GROOVE/v0.6.0/bin/groove" "$GROOVE_TEST_EXECUTABLE"
+)
+echo "PASS literal package selection, quick start, restart and joined count guide"
 export GROOVE_PYTHON=$base
 "$base" -IB "$scripts/studio_profiles.py" base
 GROOVE_PYTHON="$notebook" "$notebook" -IB "$scripts/studio_profiles.py" notebook
