@@ -1,0 +1,66 @@
+#!/bin/bash
+#PBS -N g6-commands06
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:04:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$run/target" CARGO_NET_OFFLINE=true CARGO_HOME="$run/home"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
+py=/usr/local/python/3.12.8/bin/python3
+ion=/data/fengs/workspace/BioJazz/ioNERDSS
+base=/data/fengs/workspace/BioJazz/GROOVE-main/target/pbs
+ref="$base/377787.bcm11/python/bin/python"
+echo "$PBS_JOBID on $(hostname) revision ${REVISION:-working}"
+prior=/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05/target/pbs
+wheels="$prior/378443.bcm11/wheelhouse"
+vendor="$prior/378346.bcm11/vendor"
+v05="$prior/378445.bcm11/packages"
+export HOME=$run/home GROOVE_PYTHON="$repo/target/pbs/378586.bcm11/base/bin/python"
+export PATH="$repo/target/pbs/378574.bcm11/target/debug:$PATH"
+gitdir=$(git rev-parse --absolute-git-dir)
+git archive "$REVISION" rust/tools/io_coverage.py rust/IONERDSS_{REMAINING_WORK.md,FEATURE_MATRIX.tsv} \
+    rust/reports/io05/audit docs/migration-tool.md docs/migration-examples rust/pbs/studio_readback.sh \
+    rust/python/install.py rust/python/tests/wheel_smoke.py |tar xf - -C "$run"
+cd "$run"
+GIT_DIR="$gitdir" GIT_WORK_TREE="$PWD" python3 -B rust/tools/io_coverage.py --git --final
+groove --version
+"$GROOVE_PYTHON" -IBc 'import groove; print(groove.__version__); assert groove.__version__=="0.6.0"'
+awk '/^```sh$/{block=1;next} /^```$/{block=0} block' docs/migration-tool.md > commands.sh
+for shell in bash fish; do
+    mkdir -p "$shell/project/docs"
+    cp -R docs/migration-examples "$shell/project/docs/"
+    (
+        cd "$shell/project"
+        while IFS= read -r line; do
+            if [[ $shell == fish ]]; then fish --no-config -c "$line"
+            else bash --noprofile --norc -c "$line"; fi
+        done < ../../commands.sh
+        diff -qr docs/migration-examples "$run/docs/migration-examples"
+        "$GROOVE_PYTHON" -IB -m groove migrate inspect docs/migration-examples --json > report.json
+    )
+done
+diff -qr bash/migrated-study fish/migrated-study
+cmp bash/project/report.json fish/project/report.json
+echo "PASS installed migration guide in Bash and Fish"
+"$py" -IB rust/python/install.py "$v05"/groove_nerdss-0.5.0-*.whl upgrade > previous.log
+upgrade="$PWD/upgrade/bin/python"
+"$upgrade" -IBc 'import groove; assert groove.__version__ == "0.5.0"'
+pilot="$repo/target/pbs/378586.bcm11"
+wheel=$(echo "$pilot"/artifacts/*whl)
+"$upgrade" -Im pip --isolated --disable-pip-version-check --no-cache-dir install \
+    --no-compile --no-index --only-binary=:all: --upgrade "$wheel"
+"$upgrade" -Im pip --isolated check
+"$upgrade" -IB "$pilot/source/rust/python/tests/wheel_smoke.py" "$wheel" linux-x86_64 --installed
+echo "PASS actual 0.5.0 to 0.6.0 offline in-place wheel upgrade"

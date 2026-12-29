@@ -1,0 +1,71 @@
+378587.bcm11 on gpu015 revision c44bd0f2c080a2973d9cdcac81b5180ac1733733
+Checked 140 historical paths
+Verified 44/44 mandatory contracts, 173/173 weighted points (100.0%). 0 mandatory contracts remain, worth 0 points.
+groove 0.6.0
+0.6.0
+groove migrate [inspect|report|check] PATH [--json]
+groove migrate convert PATH --out NEW_PATH [--profile NAME] [--json]
+Reads scripts, notebooks and project dependencies without running them.
+Install the GROOVE base wheel and set GROOVE_PYTHON to its interpreter.
+Would change 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.6.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.6.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+{"changed": 3, "counts": {"auto": 3, "compat": 0, "manual": 0, "unsupported": 0}, "files": [{"changed": true, "code_cells": 2, "events": [{"cell": 2, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "counts.ipynb", "profiles": ["analysis", "notebook"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "read_counts.py", "profiles": ["analysis"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 2, "message": "Dependency -> groove-nerdss[notebook]==0.6.0"}], "path": "requirements.txt", "profiles": [], "warnings": []}], "profiles": ["analysis", "notebook"], "requirement": "groove-nerdss[notebook]==0.6.0", "schema": 1, "warnings": {"clock": "Compare time axes, sample intervals, units and the treatment of missing samples.", "json": "Review registry identity and round-trip data. Consider groove.load_system for restoration.", "transition": "Select kind per tracked label. Compare the original multi-type matrix and schedules.", "types": "Check returned types, paths and exceptions, including ambiguous or missing run IDs."}, "written": false}
+Changed 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.6.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.6.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+Would change 0 of 3 files
+No project code was run. Verify results on known data before using the copy.
+groove migrate [inspect|report|check] PATH [--json]
+groove migrate convert PATH --out NEW_PATH [--profile NAME] [--json]
+Reads scripts, notebooks and project dependencies without running them.
+Install the GROOVE base wheel and set GROOVE_PYTHON to its interpreter.
+Would change 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.6.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.6.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+{"changed": 3, "counts": {"auto": 3, "compat": 0, "manual": 0, "unsupported": 0}, "files": [{"changed": true, "code_cells": 2, "events": [{"cell": 2, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "counts.ipynb", "profiles": ["analysis", "notebook"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "read_counts.py", "profiles": ["analysis"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 2, "message": "Dependency -> groove-nerdss[notebook]==0.6.0"}], "path": "requirements.txt", "profiles": [], "warnings": []}], "profiles": ["analysis", "notebook"], "requirement": "groove-nerdss[notebook]==0.6.0", "schema": 1, "warnings": {"clock": "Compare time axes, sample intervals, units and the treatment of missing samples.", "json": "Review registry identity and round-trip data. Consider groove.load_system for restoration.", "transition": "Select kind per tracked label. Compare the original multi-type matrix and schedules.", "types": "Check returned types, paths and exceptions, including ambiguous or missing run IDs."}, "written": false}
+Changed 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.6.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.6.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+Would change 0 of 3 files
+No project code was run. Verify results on known data before using the copy.
+PASS installed migration guide in Bash and Fish
+Processing <checkout>/target/pbs/378586.bcm11/artifacts/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+  Attempting uninstall: groove-nerdss
+    Found existing installation: groove-nerdss 0.5.0
+    Uninstalling groove-nerdss-0.5.0:
+      Successfully uninstalled groove-nerdss-0.5.0
+Successfully installed groove-nerdss-0.6.0
+No broken requirements found.
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "1807f43246ae9e441c43d22da5a52005285350869f8220456d8c729fbaca5c56", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+PASS actual 0.5.0 to 0.6.0 offline in-place wheel upgrade
+exit=0

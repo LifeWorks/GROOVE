@@ -35,5 +35,24 @@
     "reasons": [
       "The job was not acquired by Runner of type hosted even after multiple attempts"
     ]
+  },
+  {
+    "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52580303681/job/162695203345",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-12-29T17:57:40Z",
+    "completed_at": "2026-12-29T18:22:13Z",
+    "run_id": 52580303681,
+    "head_sha": "7a70b9a50a8d43689a8ea6dcc37189fc3877a193",
+    "labels": [
+      "macos-26"
+    ],
+    "runner_id": 0,
+    "runner_name": "",
+    "steps": [],
+    "reasons": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ]
   }
 ]
