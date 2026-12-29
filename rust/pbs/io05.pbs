@@ -29,6 +29,15 @@ rustc --version
 "$py" --version
 case "$STAGE" in
     readers) tests=(data command_ux) ;;
+    batch-api)
+        cargo fmt --all --check
+        cargo check --locked --offline --features candidate-search
+        cargo test --locked --offline --features candidate-search --test workflow
+        cargo test --locked --offline --features candidate-search --lib spatial::batch::tests
+        cargo test --locked --offline --test workflow
+        echo "PASS batch-api"
+        exit 0
+        ;;
     rustdoc)
         RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps
         echo "PASS rustdoc"

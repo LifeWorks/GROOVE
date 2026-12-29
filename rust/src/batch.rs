@@ -11,6 +11,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+// Keep the original public paths for clients of the optional spatial API.
+#[cfg(feature = "candidate-search")]
+pub use crate::spatial::batch::{contacts, cpu_contacts, CandidateSearch, Reference, Site};
 pub use execute::{status, Outcome};
 
 #[derive(Debug, Clone, Default)]

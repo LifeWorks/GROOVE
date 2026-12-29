@@ -532,3 +532,16 @@ fn svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges() {
         .status
         .success());
 }
+
+#[cfg(feature = "candidate-search")]
+#[test]
+fn replica_and_spatial_batch_apis_coexist() {
+    use nerdss_rs::batch::{contacts, cpu_contacts, Batch, CandidateSearch, Reference, Site};
+
+    let plan = Batch::new("groove".into(), "examples".into());
+    assert_eq!(plan.streams().unwrap(), [Some(1)]);
+    let reference: &dyn CandidateSearch = &Reference;
+    let sites: &[Site] = &[];
+    assert!(contacts(sites, 1., reference).unwrap().is_empty());
+    assert!(cpu_contacts(sites, 1., None).unwrap().is_empty());
+}

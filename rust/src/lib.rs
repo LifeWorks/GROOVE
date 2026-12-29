@@ -56,8 +56,6 @@ pub use input::{editor, Document, Model};
 pub use output::XyzLayout;
 pub use pair::{Encounter, PairKernel1D, PairKernel3D, SurfaceKernel3D};
 pub use simulation::Simulation;
-#[cfg(feature = "candidate-search")]
-pub use spatial::batch;
 pub use spatial::{write_contacts, Contact};
 type Result<T> = std::result::Result<T, String>;
 
