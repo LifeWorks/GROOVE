@@ -1,0 +1,64 @@
+#!/bin/bash
+#PBS -N s07desktop
+#PBS -l select=1:ncpus=10:mem=20gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home,source,baseline,bin}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export PATH="$HOME/.cargo/bin:/usr/bin:$PATH"
+export CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup"
+export CARGO_BUILD_JOBS=10 CARGO_TARGET_DIR="$repo/target/verify07/optimized" CARGO_NET_OFFLINE=true
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 LIBGL_ALWAYS_SOFTWARE=1
+export LP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+export XDG_RUNTIME_DIR="$run/tmp/runtime" HOME="$run/home" LANG=C.UTF-8
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$repo/../ionerdss05/target/pbs/378390.bcm11/x11/lib"
+py=/usr/local/python/3.12.8/bin/python3
+export PACKAGES_060="${PACKAGES_060:-$repo/../studio06/target/pbs/378663.bcm11/packages}"
+export REPORT_060="${REPORT_060:-$repo/../studio06/target/pbs/378582.bcm11/0.6.0/desktop.json}"
+export STUDIO_BUILD="${STUDIO_BUILD:-$repo/target/pbs/378791.bcm11}"
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+[[ $rev == "$REVISION" ]]
+build=$(awk 'NR==1 {print $5}' "$STUDIO_BUILD/job.log")
+echo "$PBS_JOBID on $(hostname) revision $rev program $build"
+git diff --exit-code "$build" "$rev" -- rust/src rust/studio/{Cargo.toml,Cargo.lock,src} rust/Cargo.toml Cargo.{toml,lock}
+git archive 06935ab13558e8769b3fad7bcf8b5ace77acb8d6 rust/python/install.py | tar xf - -C "$run/baseline"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,studio,tools} \
+    'rust/pbs/native_perf*' rust/tests/fixtures/sites/replay \
+    sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_reverse.inp,A.mol} \
+    rust/reports/io05/performance/{observations.tar.gz,SHA256SUMS} | tar xf - -C "$run/source"
+cd "$run"
+rustc -vV
+command -v xvfb-run import taskset
+"$py" -V
+(cd source/rust/studio && cargo fmt --all --check &&
+ cargo build --release --offline --locked --example x11_drive --example map_time &&
+ cargo clippy --release --offline --locked --no-deps --examples -- -D warnings)
+install -m755 "$CARGO_TARGET_DIR"/release/examples/{map_time,x11_drive} bin/
+sha256sum bin/* | tee observers.sha256
+lscpu > hardware.txt
+cpus=$("$py" -IBc 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
+echo "CPUs $cpus" | tee -a hardware.txt
+df -h /tmp
+(cd source/rust/reports/io05/performance && grep observations SHA256SUMS | sha256sum --strict -c -)
+if [[ $STAGE == observers ]]; then
+    # Check the timing instruments against a single non-measured window.
+    app=$(echo "$STUDIO_BUILD"/unpack/groove-studio-0.7.0-*-linux-x86_64/bin/groove-studio)
+    GROOVE_TIMING_RESIZE=1 xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
+        taskset -c "$cpus" bin/map_time "$app"
+    echo "PASS desktop observer calibration"
+    exit
+fi
+[[ $STAGE == comparison ]]
+xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' taskset -c "$cpus" \
+    "$py" -IBu source/rust/tools/native_perf.py
+echo "PASS matched desktop comparison"

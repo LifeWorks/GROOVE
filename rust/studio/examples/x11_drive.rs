@@ -156,13 +156,14 @@ mod x {
                     println!("TITLE {}", title(&c, win, property)?);
                     continue;
                 }
-                "expect" | "file" | "contains" | "absent" => {
+                "expect" | "file" | "contains" | "bytes" | "absent" => {
                     let start = Instant::now();
                     loop {
                         let good = match cmd {
                             "expect" => title(&c, win, property)?.contains(arg),
                             "file" => Path::new(arg).is_file(),
                             "absent" => !Path::new(arg).exists(),
+                            "bytes" => std::fs::metadata(arg).is_ok_and(|m| m.len() > 0),
                             _ => {
                                 let (name, value) =
                                     arg.split_once(' ').ok_or("expected file name and text")?;
@@ -180,7 +181,7 @@ mod x {
                             )
                             .into());
                         }
-                        wait(15);
+                        wait(if pace == 0 { 1 } else { 15 });
                     }
                     continue;
                 }
