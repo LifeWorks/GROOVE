@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## 0.6.0 · Candidate ready for maintainer review
+
+[Final report](STUDIO_FINAL_ACCEPTANCE_REPORT.md) at `fac228778be434bf5c0164347c99c40c20fd4a9d`. Frozen build `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. All [100 estimated points](STUDIO_REMAINING_WORK.md) and [44 earlier contracts](reports/studio06/delivery/contracts.tsv) have supporting evidence. [The inventory](reports/studio06/handoff/inventory.tsv) has 11 private files verified in PBS 378663.
+
+Stop here. No active development task remains for this candidate. Await the maintainer’s decision about merging and publishing. No additional build, hosted retry, performance trial or next-version development is scheduled.
+
+[Fixed scope](STUDIO_INDEPENDENCE_PLAN.md) · [Work register](STUDIO_REMAINING_WORK.md)
+
 ## 0.6.0 · Verified package inventory
 
 [PBS 378663](reports/studio06/handoff/) verified all 11 candidate files, 128,646,946 bytes, at `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. [Five target decisions](PLATFORM_SUPPORT_MATRIX.md) retain four qualified platforms. No unverified Mac arm64 artifact is included.

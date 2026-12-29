@@ -1,5 +1,53 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Candidate ready for maintainer review
+
+[Final report](STUDIO_FINAL_ACCEPTANCE_REPORT.md) at `fac228778be434bf5c0164347c99c40c20fd4a9d`. Frozen build `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. All [100 estimated points](STUDIO_REMAINING_WORK.md) and [44 earlier contracts](reports/studio06/delivery/contracts.tsv) have supporting evidence. [The inventory](reports/studio06/handoff/inventory.tsv) has 11 private files verified in PBS 378663.
+
+Stop here. No active development task remains for this candidate. Await the maintainer’s decision about merging and publishing. No additional build, hosted retry, performance trial or next-version development is scheduled.
+
+Last commit before this checkpoint `fac228778be434bf5c0164347c99c40c20fd4a9d`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+Worktree `feature/studio-independence` in GROOVE-main. All Studio PBS jobs have finished. [Actions 52588745551](reports/studio06/platform-final/) finished with a capacity failure on both arm64 Mac attempts. No Apple Silicon wheel is qualified. Four other platforms passed. [All eight reported issues](reports/studio06/issue-check/studio-issues.tsv) are closed with no open delivery issue. The [44 contracts](reports/studio06/delivery/contracts.tsv) retain their original tests. M09 and M10 are unverified and unchanged.
+
+Four Rust directions, one GUI prototype and four UI alternatives evaluated. One performance round on six workload families and one unified regression. Additional experiments are out of scope.
+
+```bash
+cd -P "$HOME/workspace/BioJazz/GROOVE/target/worktrees/studio06"
+test "$(git branch --show-current)" = feature/studio-independence
+git status -sb
+git rev-parse HEAD 'v0.5.0^{commit}' origin/feature/studio-independence
+git merge-base --is-ancestor v0.5.0 HEAD
+git merge-base --is-ancestor 7297914a8bfac894e67f688dfe9dbdd3e2a4751e HEAD
+cmp target/pbs/378663.bcm11/packages/SHA256SUMS rust/reports/studio06/handoff/SHA256SUMS
+cmp target/pbs/378663.bcm11/inventory.tsv rust/reports/studio06/handoff/inventory.tsv
+tail -n 4 target/pbs/378663.bcm11/job.log
+cat rust/STUDIO_REMAINING_WORK.md
+```
+
+The product, assessment and current branch head are intentionally distinct.
+The final log-only checkpoint is the output of `git rev-parse HEAD` on
+the development branch. Never rebuild or overwrite the staged files to
+match a report commit. Check the [manifest](reports/studio06/handoff/SHA256SUMS)
+and [runtime requirements](reports/studio06/handoff/requirements.tsv).
+
+* [Build and integration receipts](reports/studio06/delivery/) cover
+  378593–378600, 378602, 378603, 378607 and 378608. Keep job directories in
+  `target/pbs` and the two temporary guide homes under `target/verify06`.
+  PBS 378601 and 378609 checked the study driver and issue checker.
+* The candidate set is `target/pbs/378663.bcm11/packages`. Keep
+  `target/pbs/378597.bcm11/wheelhouse` private. The [hosted logs](reports/studio06/platform-final/)
+  and original binaries are in `target/verify06/platform-final-52588745551`.
+  Previous control environments remain under `../ionerdss05/target/pbs`.
+* See [native installation](../docs/getting-started.md),
+  [platform choices](PLATFORM_SUPPORT_MATRIX.md), [Python](../docs/python-installation.md)
+  and [desktop](../docs/studio.md). The tested full analysis path is
+  Linux x86-64, CPython 3.12.8 and the recorded wheelhouse. Match the
+  optional MPI bundles with 4.1.8 or 5.0.8. Rust 1.100.0 and maturin
+  1.17.3 are build inputs. Ordinary serial runs need neither.
+
+All entries below are historical. The main branch and latest official release remain v0.5.0 at this checkpoint.
+
 ## 0.6.0 · Verified package inventory
 
 [PBS 378663](reports/studio06/handoff/) verified all 11 candidate files, 128,646,946 bytes, at `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. [Five target decisions](PLATFORM_SUPPORT_MATRIX.md) retain four qualified platforms. No unverified Mac arm64 artifact is included.
