@@ -1,5 +1,12 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Identical conversion inputs
+
+[The converter controls and whole-document comparisons](reports/io05/timing/README.md)
+support the [#675 resolution](https://github.com/LifeWorks/GROOVE/issues/675#issuecomment-8180544453).
+The failure came from different output names in a comparison job. No
+export format changed.
+
 ## 29 December 2026 · Untracked histories and integer timestamps
 
 [The reader acceptance](reports/io05/schedules/README.md) includes all

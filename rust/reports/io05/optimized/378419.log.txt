@@ -1,0 +1,152 @@
+378419.bcm11 on gpu015 revision 6b8b158453ed7159610f32268cef536d7a4a59d0
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Installed build and Rust library from 378417.bcm11. All build input paths match.
+No broken requirements found.
+Versions ['3.12.8', '2.2.5', '0.5.0', '1.26.4', '2.2.3'] gpu015 {0}
+Matched manifest 5846 {'observations.tar.gz': '204c30da41eb0653b629c291e0b17840cb359af195f18df2d8eca80312254334', 'manifest.tsv': '4c13a66ea08fb16d01bf97302c65c7e77b83c7d7e63a4007e8f861c39d44b9a1'}
+counts ioNERDSS 0 24089662
+counts GROOVE 0 17269502
+counts PyO3 0 7403160
+counts Rust 0 5897861
+PASS counts 0
+counts Rust 1 5877880
+counts PyO3 1 7316548
+counts GROOVE 1 17086836
+counts ioNERDSS 1 23157447
+PASS counts 1
+counts ioNERDSS 2 23156706
+counts GROOVE 2 17133276
+counts PyO3 2 7111349
+counts Rust 2 5848666
+PASS counts 2
+counts Rust 3 5855407
+counts PyO3 3 7138952
+counts GROOVE 3 17161629
+counts ioNERDSS 3 23035103
+PASS counts 3
+discover ioNERDSS 0 22259213
+discover GROOVE 0 11984065
+PASS discover 0
+discover GROOVE 1 12359100
+discover ioNERDSS 1 22033783
+PASS discover 1
+discover ioNERDSS 2 21448842
+discover GROOVE 2 11991726
+PASS discover 2
+discover GROOVE 3 12649267
+discover ioNERDSS 3 21826641
+PASS discover 3
+series ioNERDSS 0 5451357
+series GROOVE 0 4628627
+PASS series 0
+series GROOVE 1 4552933
+series ioNERDSS 1 5364246
+PASS series 1
+series ioNERDSS 2 5354121
+series GROOVE 2 4652483
+PASS series 2
+series GROOVE 3 4659834
+series ioNERDSS 3 5375092
+PASS series 3
+transition ioNERDSS 0 102522700
+transition GROOVE 0 25959781
+PASS transition 0
+transition GROOVE 1 25499688
+transition ioNERDSS 1 102432003
+PASS transition 1
+transition ioNERDSS 2 101267699
+transition GROOVE 2 25443122
+PASS transition 2
+transition GROOVE 3 24886253
+transition ioNERDSS 3 101975295
+PASS transition 3
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert ioNERDSS 0 1048870832
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert GROOVE 0 504510277
+PASS convert 0
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert GROOVE 1 501675523
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert ioNERDSS 1 499994439
+PASS convert 1
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert ioNERDSS 2 499080753
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert GROOVE 2 501991419
+PASS convert 2
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert GROOVE 3 501779921
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert ioNERDSS 3 502132562
+PASS convert 3
+directory ioNERDSS 0 1815066457
+directory GROOVE 0 650207857
+PASS directory 0
+directory GROOVE 1 622821546
+directory ioNERDSS 1 1734718722
+PASS directory 1
+directory ioNERDSS 2 1813043367
+directory GROOVE 2 650789444
+PASS directory 2
+directory GROOVE 3 628318131
+directory ioNERDSS 3 1739787382
+PASS directory 3
+task	path	median_ms	min_ms	max_ms	speedup
+counts	ioNERDSS	23.156706	23.035103	23.157447	1.0000
+counts	GROOVE	17.133276	17.086836	17.161629	1.3516
+counts	PyO3	7.138952	7.111349	7.316548	-
+counts	Rust	5.855407	5.848666	5.877880	-
+discover	ioNERDSS	21.826641	21.448842	22.033783	1.0000
+discover	GROOVE	12.359100	11.991726	12.649267	1.7660
+series	ioNERDSS	5.364246	5.354121	5.375092	1.0000
+series	GROOVE	4.652483	4.552933	4.659834	1.1530
+transition	ioNERDSS	101.975295	101.267699	102.432003	1.0000
+transition	GROOVE	25.443122	24.886253	25.499688	4.0080
+convert	ioNERDSS	499.994439	499.080753	502.132562	1.0000
+convert	GROOVE	501.779921	501.675523	501.991419	0.9964
+directory	ioNERDSS	1739.787382	1734.718722	1813.043367	1.0000
+directory	GROOVE	628.318131	622.821546	650.789444	2.7690
+
+PASS
+exit=0

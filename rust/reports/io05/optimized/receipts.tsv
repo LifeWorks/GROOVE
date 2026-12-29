@@ -1,0 +1,4 @@
+job	queue	host	state	exit	walltime	ncpus
+378417.bcm11	zeke	gpu015	F	0	00:00:46	6
+378418.bcm11	capybara	n048	F	0	00:01:17	6
+378419.bcm11	zeke	gpu015	F	0	00:00:28	6

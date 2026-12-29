@@ -1,0 +1,64 @@
+378418.bcm11 on n048 revision 6b8b158453ed7159610f32268cef536d7a4a59d0 stage pyanalysis
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.5.0 (<checkout>/target/pbs/378418.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.5.0 (<checkout>/target/pbs/378418.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.72s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378418.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378418.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.09s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378418.bcm11/artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+bare extension 0.5.0 <checkout>/target/pbs/378418.bcm11/python/lib/python3.12/site-packages/groove/__init__.py
+No broken requirements found.
+one/DATA/transition_matrix_time.dat: OK
+two/DATA/transition_matrix_time.dat: OK
+one/DATA/histogram_complexes_time.dat: OK
+two/DATA/histogram_complexes_time.dat: OK
+one/DATA/copy_numbers_time.dat: OK
+two/DATA/copy_numbers_time.dat: OK
+Transition matrix file not found at traversal/DATA/transition_matrix_time.dat
+File not found: traversal/DATA/copy_numbers_time.dat
+File not found: traversal/DATA/histogram_complexes_time.dat
+No transition matrix found for simulation traversal
+Complex {'B': 1} not found in histogram data for simulation one
+Complex Z: 1. not found in histogram data for simulation one
+No matching complexes found in simulation one for include=None and exclude=['A']
+No matching complexes found in simulation one for include=None and exclude=['A']
+Complex {'A': 2} not found in histogram data for simulation two
+Complex A: 2. not found in histogram data for simulation two
+Complex Z: 1. not found in histogram data for simulation two
+Simulation one: time_range (0, 0) holds 1 transition matrix time point(s); counting the transitions within it needs two
+Simulation one: time_range (3, 4) holds 0 transition matrix time point(s); counting the transitions within it needs two
+<checkout>/target/pbs/378418.bcm11/python/lib/python3.12/site-packages/groove/__init__.py 2.2.5 3.12.8 (main, Aug  4 2026, 11:51:22) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]
+PASS traversal, relative IDs, typed exceptions, list selection and missing files
+PASS exact columns, sparse histogram and series one (5, 2)
+PASS exact columns, sparse histogram and series two (11, 2)
+PASS 5 single and 6 type-specific frames, cumulative windows, lifetimes, statistics, undefined entries, zero counts, temperature cache
+PASS cached queries after moving files and explicit reload
+PASS statistical estimates, JSON, no silent loss of observations
+PASS actual axes, style, bar heights, line and heatmap data, saved image and four legacy routes
+PASS #674 empty, integer, fractional and exponent timestamp dtypes
+PASS separate signed and unsigned columns with exact largest count
+PASS pyanalysis
+exit=0
