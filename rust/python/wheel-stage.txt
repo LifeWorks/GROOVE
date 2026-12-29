@@ -1,1 +1,1 @@
-0.6.0 native host qualification
+0.6.0 pilot, standard macOS 26 Intel host after unassigned macOS 15 Intel job 162678040875
