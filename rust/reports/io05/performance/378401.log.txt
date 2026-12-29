@@ -1,0 +1,34 @@
+378401.bcm11 on n048 revision cab09793ef5a9cc620a20423001472b377c1e19f
+12 repo.tsv
+100644 blob 56ce02483d30e37428b5977ec0c463ce5c58a447   12781	sample_inputs/VALIDATE_SUITE/create_destroy/histogram_complexes_time.dat
+100644 blob 66c84fbbc23270de5cd161691c2745cb5098acea    9521	sample_inputs/VALIDATE_SUITE/unimolecular_reverse/trajectory.xyz
+100644 blob 4393595fefffbcac3c7bc500416b64bd51d8d7da    2230	sample_inputs/VALIDATE_SUITE/unimolecular_reverse/histogram_complexes_time.dat
+100644 blob d3ac607f6343486d921e5236f923127550834bf1     272	rust/tests/fixtures/io05/one/DATA/transition_matrix_time.dat.gz
+100644 blob 63513af6cd2e3b2d76a125870be29021fa91a121     219	rust/tests/fixtures/io05/two/DATA/transition_matrix_time.dat.gz
+100644 blob deb601ce789559c49697ea8c7354db69d5596159     103	sample_inputs/VALIDATE_SUITE/create_destroy/trajectory.xyz
+100644 blob 0335a1562090acc53e3d51be1622c00434f0c4dd      88	rust/tests/fixtures/io05/two/DATA/histogram_complexes_time.dat.gz
+25 ion.tsv
+100644 blob 4df8f26f569fb8ece8a79368a788a168760092f9 2002008	data/8erq_dir/nerdss_output/3/DATA/trajectory.xyz
+100644 blob 92faa0baf08a807345acef6a785e17bacf4867ba 2002008	data/8erq_dir/nerdss_output/2/DATA/trajectory.xyz
+100644 blob a306ff6e5135ccb46218f0384d799ddcce6e80c0 2002008	data/8erq_dir/nerdss_output/1/DATA/trajectory.xyz
+100644 blob 899b87f2fb9948ea88763ff45e7c4eeb10d7772d  387427	data/8y7s_dir/nerdss_output/2/DATA/trajectory.xyz
+100644 blob d5e14ee248d465da3536ff4974e9166f317f5cb2  387427	data/8y7s_dir/nerdss_output/1/DATA/trajectory.xyz
+100644 blob e68a7158571245dac4d4b851ab1384b19e691ac6  387427	data/8y7s_dir/nerdss_output/3/DATA/trajectory.xyz
+100644 blob ed6381040bc259ee7b24a525ae8fef95adbc941d   30668	data/8y7s_dir/nerdss_output/1/DATA/transition_matrix_time.dat
+98
+1410	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/free/rust-3/DATA/copy_numbers_time.dat
+1410	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/free/rust-2/DATA/copy_numbers_time.dat
+1410	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/free/rust-1/DATA/copy_numbers_time.dat
+82
+44091	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/rigid/cpp-3/DATA/transition_matrix_time.dat
+44091	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/rigid/cpp-2/DATA/transition_matrix_time.dat
+44091	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/rigid/cpp-1/DATA/transition_matrix_time.dat
+98
+2898	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/free/rust-3/DATA/histogram_complexes_time.dat
+2898	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/free/rust-2/DATA/histogram_complexes_time.dat
+2898	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/free/rust-1/DATA/histogram_complexes_time.dat
+98
+880101	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/pair/rust-3/DATA/trajectory.xyz
+880101	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/pair/rust-2/DATA/trajectory.xyz
+880101	<checkout>/../../../../GROOVE/target/pbs/375889.bcm11/runs/pair/rust-1/DATA/trajectory.xyz
+exit=0

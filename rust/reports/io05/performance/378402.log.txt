@@ -1,0 +1,15 @@
+378402.bcm11 on n048 revision cab09793ef5a9cc620a20423001472b377c1e19f
+65002 218 [('<home>/workspace/BioJazz/GROOVE/target/pbs/374447.bcm11', 1944), ('<home>/workspace/BioJazz/GROOVE/target/pbs/374446.bcm11', 1944), ('<home>/workspace/BioJazz/GROOVE/target/pbs/374392.bcm11', 1672), ('<home>/workspace/BioJazz/GROOVE/target/pbs/374409.bcm11', 1620)]
+copy_numbers_time.dat 51268
+19713 <home>/workspace/BioJazz/GROOVE/target/pbs/376183.bcm11/cases/box_change_protein/DATA/copy_numbers_time.dat
+19713 <home>/workspace/BioJazz/GROOVE/target/pbs/376183.bcm11/cases/box_change_lipid/DATA/copy_numbers_time.dat
+19713 <home>/workspace/BioJazz/GROOVE/target/pbs/376182.bcm11/cases/box_change_protein/DATA/copy_numbers_time.dat
+histogram_complexes_time.dat 51048
+41304 <home>/workspace/BioJazz/GROOVE/target/pbs/376183.bcm11/cases/box_bind_lipid_cpp/DATA/histogram_complexes_time.dat
+41265 <home>/workspace/BioJazz/GROOVE/target/pbs/376183.bcm11/cases/box_bind_protein/DATA/histogram_complexes_time.dat
+41265 <home>/workspace/BioJazz/GROOVE/target/pbs/376183.bcm11/cases/box_bind_lipid/DATA/histogram_complexes_time.dat
+transition_matrix_time.dat 47713
+1026905 <home>/workspace/BioJazz/GROOVE/target/pbs/377049.bcm11/cases/imports/secretion_kd10_model_split/DATA/transition_matrix_time.dat
+1026905 <home>/workspace/BioJazz/GROOVE/target/pbs/377049.bcm11/cases/imports/secretion_kd10_model_forward/DATA/transition_matrix_time.dat
+1026905 <home>/workspace/BioJazz/GROOVE/target/pbs/376862.bcm11/cases/imports/secretion_kd10_model_split/DATA/transition_matrix_time.dat
+exit=0

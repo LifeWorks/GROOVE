@@ -1,0 +1,14 @@
+378404.bcm11 on n048 revision 534e5e7660cc0bafa4d0dd135920334ef4a62dd9
+1944 existing run segments
+<home>/workspace/BioJazz/GROOVE/target/pbs/374447.bcm11/cross-inner-1/added <home>/workspace/BioJazz/GROOVE/target/pbs/374447.bcm11/old-outer-832/s-restore
+box_bind_protein copy_numbers_time.dat 18802 1002 b'Time (s),IL(m),A(a),A(a!1).IL(m!1)\n0,15000,1,0\n1e-07,1'
+box_bind_protein histogram_complexes_time.dat 41265 3003 b'Time (s): 0\n15000\tIL: 1.\n1\tA: 1. \nTime (s): 1e-07\n1500'
+box_bind_protein transition_matrix_time.dat 866 33 b'time: 0\ntransition matrix for each mol type: \nlifetime'
+box_change_protein copy_numbers_time.dat 19713 1002 b'Time (s),IL(m~U),IL(m~P),A(a)\n0,0,15000,1\n1e-07,0,1500'
+box_change_protein histogram_complexes_time.dat 40789 3003 b'Time (s): 0\n15000\tIL: 1.\n1\tA: 1. \nTime (s): 1e-07\n1500'
+box_change_protein transition_matrix_time.dat 866 33 b'time: 0\ntransition matrix for each mol type: \nlifetime'
+history 1026905 2 500
+shape Counter({('files', 3): 1944, ('tables', 5): 696, ('frames', 4): 696, ('intervals', 4): 696, ('intervals', 5): 432, ('tables', 6): 360, ('frames', 5): 360, ('tables', 2): 336, ('frames', 1): 336, ('intervals', 1): 336, ('intervals', 8): 288, ('tables', 4): 168, ('frames', 3): 168, ('intervals', 3): 168, ('tables', 10): 144, ('frames', 9): 144, ('tables', 9): 144, ('frames', 8): 144, ('tables', 7): 72, ('frames', 6): 72, ('tables', 3): 24, ('frames', 2): 24, ('intervals', 2): 24})
+staged Counter({'collection': 1717926, 'transition': 1026905, 'series': 122301, 'converter': 4897})
+archive 120558
+exit=0
