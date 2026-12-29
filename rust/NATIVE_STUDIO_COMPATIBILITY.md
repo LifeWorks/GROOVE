@@ -35,6 +35,17 @@ structure APIs, two equation-pipeline exports and the OVITO entry require
 that layer. Third-party tool availability remains a separate condition.
 M09 and M10 stay outside required acceptance with no new claim.
 
+[Installed cases](reports/studio07/delivery/cases.tsv) passed on the
+candidate. The [provider environment](reports/studio07/delivery/readback/pyapi.log.txt)
+observed two GROOVE names and 14 upstream identities. The
+[provider-free environment](reports/studio07/delivery/readback/studio.log.txt)
+also performed movie rendering and conversion. Those two dispatch
+choices explain the distinction between provider identities and
+required dependencies. [Paired scripts and notebooks](reports/studio07/delivery/comparison.json)
+returned identical original and migrated times, counts and copy values.
+The [44-row crosswalk](reports/studio07/delivery/contracts.tsv) keeps
+historic checks and candidate-specific evidence separate.
+
 Use real experiments for stochastic inference. Replaying the same seed
 does not create a new independent start. Historical C++ continuation,
 distributed rank combination and remote scheduling stay on the existing

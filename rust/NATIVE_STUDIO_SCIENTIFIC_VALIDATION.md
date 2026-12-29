@@ -36,7 +36,25 @@ five-point Qt table is also the exact prefix of the seven-point native
 run. All ten native exports match their numerical references. PyO3 and
 the independent standard-library calculation agree on a mean of 2.5,
 sample SD 0.7071067811865476 and SEM 0.5 at 0.3 µs for seeds 123 and 124.
-The candidate readback additionally requires the public DataFrame.
+The installed comparison in [PBS 378853](reports/studio07/delivery/readback/crosscheck.log.txt)
+repeated these checks against the [frozen desktop](reports/studio07/delivery/desktop/)
+from 378837 with a newly installed Qt client and wheel. The public
+`groove.ensemble` DataFrame matched the entire seven-row estimate
+sequence including the field name and replicate count. The
+[exported ensemble](reports/studio07/delivery/desktop/ensemble.csv)
+contains both input values alongside each estimate.
+
+The [same-version state digests](reports/studio07/delivery/desktop/checkpoints.sha256)
+and [upgrade digests](reports/studio07/delivery/desktop/upgrade.sha256)
+are separate comparisons. Step 6 uses the edited deck. Step 4 uses the
+unmodified one. The older solver, new CLI, native continuation, Qt
+launch and Qt control agree byte for byte on the 8,239-byte state at
+step 4, final PDB and three joined series. No new seed was supplied on
+continuation. The rejected fixed-center orientation documented in
+[#700](reports/studio07/placement/) was kept as a negative control and
+reproduced on both versions. The independently generated seeds used
+solver placement. Neither of these small demonstrations measures
+ensemble convergence.
 
 References for the optional desktop and Python adapters include the
 [0.6.0 Qt interactions](reports/studio06/desktop/) and [installed readbacks](reports/studio06/delivery/readback/).

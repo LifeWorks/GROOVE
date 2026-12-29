@@ -3,21 +3,21 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `dc6ef5388164f1abc2687a889e52f95f5c5ca2e6`.
+Base `v0.6.0` (06935ab1). Last commit before this record `f3dde121c214c471e63b25058107291087b681b9`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
 Verified engineering weight **82/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
 [plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
-N01–09 complete. [The illustrated journey](reports/studio07/journey/), [matched comparison](NATIVE_STUDIO_PERFORMANCE_REPORT.md) and [installation](NATIVE_STUDIO_INSTALLATION.md) have passed their targeted checks. PBS 378835 compared installed clients in the rehearsal. PBS 378836 reconciled the issue ledger.
+[Product 9a1c17c7](https://github.com/LifeWorks/GROOVE/commit/9a1c17c726b7d7aeab192ebf62292dd839124ef9) is frozen. All 29 required operations and [scenarios A–H](NATIVE_STUDIO_WORKFLOW_REPORT.md) have direct and reused evidence. All Linux distributions passed. Use the [installed journey](reports/studio07/delivery/desktop/) and [44 original contracts](reports/studio07/delivery/contracts.tsv). The weighted total still reserves N10 and N11 for complete delivery.
 
-The commit containing this record freezes the candidate. Read its full ID using `git log -1 --format=%H --grep='Freeze the native Studio 0.7.0 candidate'`. Execute N10 and N11 in one joint qualification. [Release checklist](NATIVE_STUDIO_RELEASE_CHECKLIST.md) and [queue helper](tools/native_submit.py) describe the stages. Inspect `target/verify07/jobs.tsv` and live jobs before any submission. Do not repeat successful builds.
+Wait for the remaining foreign hosts, stage only verified files with [the private handoff](pbs/studio_candidates.pbs), then finish the decision and issue, link and packaging records. Read target/verify07/*status.json before fetching a hosted artifact. Do not repeat builds that have passed.
 
-* PBS — No candidate jobs at freeze. Earlier results and failures in [jobs.tsv](reports/studio07/jobs.tsv). Use the six live queues and preserve all driver resources.
-* Hosted builds — Dispatch studio-wheels.yml manually on the frozen feature/native-studio branch only. Keep all attempt records.
-* Issues — #686–705 closed with evidence. 21 other historical issues open. Zero open delivery gates.
-* Performance — One full comparison, six workloads, zero targeted optimizations. 378811 stopped at warm-up. 378828 tested the display correction only. No additional timing planned.
+* PBS — 378837–45, 378850, 378853, 378854, 378856, 378857 and 378863 are terminal. 378839 and 378842 never launched on n050. The other jobs passed. See [job register](reports/studio07/jobs.tsv) and [study examples](reports/studio07/delivery/guides/).
+* Hosted builds — 52628302765 at 9a1c17c7 has verified Windows and Linux ARM64 wheels, waiting for Intel. Apple Silicon first request received no runner. One scoped retry remains. The Linux ARM64 display follow-up 52629984455 passed. Windows lacks the required OpenGL 2.0 context on the runner.
+* Issues — #686–706 verified on this branch and closed. 378863 checked 705 issue records with no open delivery gate.
+* Performance — One full comparison of six workloads and one targeted chart check. Zero dedicated optimization projects. 378811 stopped in warm-up and 378814 retained all observations. No more comparisons.
 
 Maintain all 44 contracts. Keep Qt default and Tk, Python and the MPI
 routes available. Preserve all worktrees and prior jobs. No merge, tag,

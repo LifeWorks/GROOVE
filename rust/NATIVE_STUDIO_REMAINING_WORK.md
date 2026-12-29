@@ -23,6 +23,9 @@ weight only after its criteria pass. Existing workflows carry no new points.
 PBS 378770 resolved the dialog and keyboard conditions in #695–697.
 PBS 378779 resolved #698. [Display check](reports/studio07/reversals/) 378825 and 378828 fixed and verified rapid reversals in #705. The [branch issues](ISSUE_RESOLUTION_AUDIT.md)
 include all earlier failures and their successful checks. N08 covers the
-installed journey. N10 still requires independently rebuilt, documented
-and licensed release archives from one candidate revision. The original
-viewer controls U01–03 are checked again there.
+installed journey. [PBS 378837](reports/studio07/delivery/desktop/)
+qualified U01–03 on the installed candidate. [PBS 378853](reports/studio07/delivery/)
+completed H. The [issue readback](reports/studio07/jobs/378863.log.txt)
+has no open delivery gate. N10 requires the combined immutable inventory
+after the external host receipts. N11 needs the final documentation,
+evidence reconciliation and decision. No new product build is planned.

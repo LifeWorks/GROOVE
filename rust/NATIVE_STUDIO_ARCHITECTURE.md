@@ -36,5 +36,9 @@ PBS [378712](reports/studio07/jobs/378712.log.txt) resolved the optional
 lock offline, collected notices and retained the preview control. PBS
 [378714](reports/studio07/jobs/378714.log.txt) compiled the core and
 bindings independently, exercised draft checks and verified real child
-execution, progress and interruption. Live desktop use requires separate
-external input tests and installed-package evidence.
+execution, progress and interruption. The [X11 session](reports/studio07/delivery/desktop/) and
+[installed-client comparison](reports/studio07/delivery/readback/crosscheck.log.txt)
+supply external input and distribution evidence on the frozen candidate.
+See the [source audit](NATIVE_STUDIO_AUDIT.md) for the 21 of 29
+required operations with existing Rust functionality to reuse. This is
+a count of capabilities across layers. It cannot measure shared lines of code.

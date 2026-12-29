@@ -27,6 +27,17 @@ The native route requires zero Python distributions, Qt bindings or
 MPI installations. GUI actions did not need an application embedded
 interpreter, compatibility provider or development toolchain.
 
+The [candidate install](reports/studio07/delivery/desktop/) at
+9a1c17c7 repeated the fresh path, empty PATH, old-state restoration,
+both launch routes and headless diagnostic in PBS 378837. It loaded
+[44 graphics and system library paths](reports/studio07/delivery/desktop/graphics.txt)
+and retained [160 dependency notices](reports/studio07/delivery/desktop/notices.tsv).
+The app opened the shipped example and ran experiments with no vendor
+directory or tool prefix in its search path. Only the host X11,
+keyboard and OpenGL libraries were used for graphics. The
+[ARM64 case](reports/studio07/platforms/arm-display/) shows why XKB
+must be included in a host qualification.
+
 Kodiak remains a general-purpose OS. These tests isolate executable
 lookup and the runtime environment, test local files without a network
 service and inspect the build graph and graphics dependencies. They do
