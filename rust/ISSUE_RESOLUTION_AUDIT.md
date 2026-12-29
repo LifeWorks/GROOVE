@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · Source, upgrade and vector controls
+
+[#701](https://github.com/LifeWorks/GROOVE/issues/701#issuecomment-8201710975), [#702](https://github.com/LifeWorks/GROOVE/issues/702#issuecomment-8201713173), [#703](https://github.com/LifeWorks/GROOVE/issues/703#issuecomment-8201715193)
+[PBS 378811, 378813, 378815 and 378816](reports/studio07/preflight/) record the original vector failure and all three fixes with direct checks.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · Automatic seed initialization
 
 [#700](https://github.com/LifeWorks/GROOVE/issues/700#issuecomment-8201491079)
