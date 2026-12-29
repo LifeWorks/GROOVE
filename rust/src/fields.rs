@@ -19,7 +19,7 @@ pub(crate) fn json(value: &str) -> String {
     encoded
 }
 
-pub(crate) fn csv(value: &str) -> String {
+pub fn csv(value: &str) -> String {
     if value.contains([',', '"', '\n', '\r']) {
         format!("\"{}\"", value.replace('"', "\"\""))
     } else {

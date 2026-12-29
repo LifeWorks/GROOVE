@@ -15,6 +15,24 @@ pub struct CountTable<T = u64> {
     pub columns: Vec<Vec<T>>,
 }
 
+/// Sum selected integer traces at each stored row without floating-point
+/// conversions. Time alignment is supplied by their shared source table.
+pub fn sum_columns<'a>(columns: impl IntoIterator<Item = &'a [u64]>) -> Result<Vec<u64>> {
+    let mut columns = columns.into_iter();
+    let mut total = columns
+        .next()
+        .ok_or("Choose one or more count columns")?
+        .to_vec();
+    for column in columns {
+        if total.len() != column.len() {
+            return Err("Count column lengths differ".into());
+        }
+        for (t, &value) in total.iter_mut().zip(column) {
+            add(t, value)?;
+        }
+    }
+    Ok(total)
+}
 pub fn copy_numbers(path: &str) -> Result<CountTable> {
     copy_numbers_until(path, || false)
 }
@@ -135,6 +153,20 @@ impl Histogram {
             }
         }
         out
+    }
+    /// Frequency of whole complexes by total subunit count at one saved frame.
+    /// Absent sizes have zero frequency. Empty frames have no occupied bins.
+    pub fn frequencies(&self, frame: usize) -> Result<BTreeMap<u64, u64>> {
+        let filter = sizes::Sizes::filter(&[], &[], None);
+        let mut bins = BTreeMap::new();
+        for &(column, multiplicity) in self.rows.get(frame).ok_or("Choose a saved frame")? {
+            if multiplicity != 0 {
+                if let Some(size) = filter.size(&self.types[column])? {
+                    add(bins.entry(size).or_insert(0), multiplicity)?;
+                }
+            }
+        }
+        Ok(bins)
     }
     pub fn sizes(
         &self,

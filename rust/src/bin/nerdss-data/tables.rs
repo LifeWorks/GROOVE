@@ -4,7 +4,9 @@ mod sizes;
 use super::{inputs, Input, Result, Write, HELP};
 pub(super) use ensemble::run as run_ensemble;
 pub use ensemble::{ensemble, Estimate};
-pub use history::{copy_numbers, copy_numbers_until, observables_until, CountTable, Histogram};
+pub use history::{
+    copy_numbers, copy_numbers_until, observables_until, sum_columns, CountTable, Histogram,
+};
 use std::collections::BTreeMap;
 pub type Composition = BTreeMap<String, u64>;
 type Frame = BTreeMap<Composition, u64>;

@@ -7,11 +7,12 @@ mod domains;
 pub use discovery::{discover, Run};
 pub use join::{join_segments, SegmentKind};
 pub use tables::{
-    copy_numbers, copy_numbers_until, ensemble, observables_until, Composition, CountTable,
-    Estimate, Histogram,
+    copy_numbers, copy_numbers_until, ensemble, observables_until, sum_columns, Composition,
+    CountTable, Estimate, Histogram,
 };
 pub use transitions::{
-    difference, free_energy, statistics, transition_history, Matrix, SizeStatistic, Snapshot,
+    difference, free_energy, statistics, transition_history, transition_snapshot, Matrix,
+    SizeStatistic, Snapshot,
 };
 mod join;
 mod restart;

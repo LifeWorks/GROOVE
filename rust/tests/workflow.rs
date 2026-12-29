@@ -604,6 +604,32 @@ fn typed_preflight_matches_both_fresh_and_continued_runs() {
     assert!(one.command.windows(2).any(|a| a == ["-s", "123"]));
     assert_eq!(b.run().unwrap()[0].code, Some(0));
     let counts = one.directory.join("DATA/copy_numbers_time.dat");
+    use nerdss_rs::analysis::{sum_columns, transition_history, transition_snapshot, Histogram};
+    let data = one.directory.join("DATA");
+    let h = Histogram::read(data.join("histogram_complexes_time.dat").to_str().unwrap()).unwrap();
+    let bins = h.frequencies(1).unwrap();
+    assert_eq!(bins.get(&1), Some(&1));
+    assert_eq!(bins.get(&2), Some(&1));
+    assert!(h.frequencies(3).is_err());
+    let path = data.join("transition_matrix_time.dat");
+    let file = path.to_str().unwrap();
+    let history = transition_history(file, Some("A")).unwrap();
+    let end = transition_snapshot(file, Some("A"), None, true).unwrap();
+    assert_eq!(history.last().unwrap().matrix, end.matrix);
+    assert_eq!(history.last().unwrap().lifetimes, end.lifetimes);
+    let window = Some((0., end.time));
+    assert!(transition_snapshot(file, Some("A"), window, true).is_err());
+    let delta = transition_snapshot(file, Some("A"), window, false).unwrap();
+    assert_eq!(
+        delta.matrix,
+        nerdss_rs::analysis::difference(&history[0].matrix, end.matrix).unwrap()
+    );
+    let table = copy_numbers_until(counts.to_str().unwrap(), || false).unwrap();
+    assert_eq!(
+        sum_columns([&table.columns[0][..], &table.columns[2][..]]).unwrap(),
+        [3, 3, 3]
+    );
+    assert!(sum_columns([&[2][..], &[1, 2][..]]).is_err());
     let progress = sampled_progress(&counts, 0.3, 4).unwrap();
     assert_eq!((progress.sampled_step, progress.percent), (Some(2), 50));
     let path = counts.to_str().unwrap();

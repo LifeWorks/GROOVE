@@ -287,6 +287,34 @@ pub fn transition_history(path: &str, kind: Option<&str>) -> Result<Vec<Snapshot
     Ok(history)
 }
 
+/// Return the most recent cumulative observations or the matrix difference
+/// inside an inclusive window. Use a single pass without retaining the history.
+pub fn transition_snapshot(
+    path: &str,
+    kind: Option<&str>,
+    window: Option<(f64, f64)>,
+    lifetimes: bool,
+) -> Result<Snapshot> {
+    if let Some((start, end)) = window {
+        if lifetimes {
+            return Err(
+                "Lifetime samples are cumulative. Select a single file without a window.".into(),
+            );
+        }
+        if !start.is_finite() || !end.is_finite() || start < 0. || end < start {
+            return Err("Use an ordered finite window in seconds.".into());
+        }
+    }
+    let opts = Options {
+        kind,
+        window,
+        lifetimes,
+        ..Default::default()
+    };
+    let mut files = inputs(&[path.to_owned()])?;
+    read(&mut files[0], &opts)
+}
+
 // A window uses the first and last writes inside its inclusive bounds.
 // Keep file order even when distinct steps have the same printed timestamp.
 fn read(input: &mut Input, opts: &Options<'_>) -> Result<Snapshot> {
