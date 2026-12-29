@@ -1,0 +1,54 @@
+378685.bcm11 on gpu015 revision 1feac430310cf5030d6aef5cf45b16466b44c185 build 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+PASS v0.6.0 release targets and installation prefixes
+PASS 23 guides, 21 example and support files and 241 local links (56 section links)
+groove-7297914a8bfa-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-7297914a8bfa-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-7297914a8bfa-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-parallel-7297914a8bfa.tar.gz: OK
+groove-python-7297914a8bfa.tar.gz: OK
+groove-studio-0.6.0-7297914a8bfa-linux-x86_64.tar.gz: OK
+groove-studio-source-0.6.0-7297914a8bfa.tar.gz: OK
+groove_nerdss-0.6.0-cp310-abi3-macosx_10_12_x86_64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-manylinux_2_39_aarch64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-win_amd64.whl: OK
+PASS eleven files, inventory, release revision and six versioned pages
+groove-7297914a8bfa-x86_64-unknown-linux-gnu.tar.gz: OK
+groove 0.6.0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378685.bcm11/tmp/groove.ej33dvdz/full
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-07,1,1,0
+2e-07,1,1,0
+3e-07,1,1,0
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Example output in <checkout>/target/pbs/378685.bcm11/tmp/groove.ej33dvdz/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/378685.bcm11/tmp/groove.ej33dvdz/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378685.bcm11/tmp/groove.ej33dvdz/second
+Source revision 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+PASS v0.6.0 release targets and installation prefixes
+PASS 23 guides, 21 example and support files and 301 local links (77 section links)
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  <checkout>/target/pbs/378685.bcm11/tmp/groove.ej33dvdz/counts.csv
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  <checkout>/target/pbs/378685.bcm11/tmp/groove.ej33dvdz/full/restart.rsdat
+PASS first run, step 3 to 10 restart and eleven observations
+7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+Processing <checkout>/target/pbs/378685.bcm11/packages/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.6.0
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378685.bcm11/base-env/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378685.bcm11/python/../base-env/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+0.6.0
+PASS offline installer, fresh environment and Python import
+exit=0

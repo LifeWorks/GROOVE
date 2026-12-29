@@ -1,5 +1,47 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## GROOVE v0.6.0 · GitHub release
+
+The maintainer approved fast-forwarding `main` from v0.5.0 to the tip of
+`feature/studio-independence` and creating the annotated
+[v0.6.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0).
+[Release checks](reports/release-060/) cover the
+[eleven files](reports/studio06/handoff/inventory.tsv) and
+[SHA256SUMS](reports/studio06/handoff/SHA256SUMS).
+The product build is `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`.
+The tag also contains documentation and verification records.
+The [accepted scope](STUDIO_FINAL_ACCEPTANCE_REPORT.md) is closed.
+Apple Silicon remains unverified. The four other base wheels have
+installed tests. M09 and M10 retain their earlier status.
+
+Use the tag for the release revision and the inventory for the build.
+These read-only checks work in the dedicated main checkout.
+
+```bash
+cd -P "$HOME/workspace/BioJazz/GROOVE-main"
+git status -sb
+git rev-parse 'v0.6.0^{commit}' main origin/main
+git merge-base --is-ancestor 7297914a8bfac894e67f688dfe9dbdd3e2a4751e v0.6.0
+gh release view v0.6.0 --repo LifeWorks/GROOVE --json tagName,url,isDraft,isPrerelease,assets
+```
+
+The Studio checkout remains at
+`~/workspace/BioJazz/GROOVE/target/worktrees/studio06`. Keep the
+[original jobs](reports/studio06/delivery/) and the private third-party
+Python cache there. The original distribution is in
+`target/pbs/378663.bcm11/packages`. Compare it with the
+[recorded checksums](reports/studio06/handoff/SHA256SUMS).
+[The final guide check](reports/release-060/) used revision
+`1feac430310cf5030d6aef5cf45b16466b44c185`.
+PBS 378683 was held before script execution and withdrawn. The same
+check completed as 378685 on zeke. All release jobs have ended.
+[Actions 52588745551](https://github.com/LifeWorks/GROOVE/actions/runs/52588745551)
+qualified three hosted wheels. Neither Apple Silicon attempt received a
+runner. No retry, additional regression or registry publication is pending.
+Keep the original working directory and its separate edits intact.
+
+The entries below record earlier checkpoints.
+
 ## 0.6.0 · Candidate ready for maintainer review
 
 [Final report](STUDIO_FINAL_ACCEPTANCE_REPORT.md) at `fac228778be434bf5c0164347c99c40c20fd4a9d`. Frozen build `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. All [100 estimated points](STUDIO_REMAINING_WORK.md) and [44 earlier contracts](reports/studio06/delivery/contracts.tsv) have supporting evidence. [The inventory](reports/studio06/handoff/inventory.tsv) has 11 private files verified in PBS 378663.

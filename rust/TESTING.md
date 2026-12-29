@@ -2,6 +2,11 @@
 
 ## GROOVE 0.6.0 Studio checks
 
+[Release installation](reports/release-060/) records the final manifest,
+the tagged guides and the fresh serial and Python installations on PBS
+378685. The application binaries and wheels have the same digests as
+the accepted candidate.
+
 See [the frozen register](STUDIO_REMAINING_WORK.md), [acceptance criteria](STUDIO_DEFINITION_OF_DONE.md)
 and [wheel checks](PYTHON_WHEEL_VALIDATION.md). Use [the Studio PBS driver](pbs/studio.pbs)
 for affected profile, movie, interchange, desktop, CLI and migration

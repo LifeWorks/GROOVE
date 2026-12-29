@@ -1,5 +1,23 @@
 # Rust migration plan
 
+## GROOVE v0.6.0 · GitHub release
+
+The maintainer approved fast-forwarding `main` from v0.5.0 to the tip of
+`feature/studio-independence` and creating the annotated
+[v0.6.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0).
+[Release checks](reports/release-060/) cover the
+[eleven files](reports/studio06/handoff/inventory.tsv) and
+[SHA256SUMS](reports/studio06/handoff/SHA256SUMS).
+The product build is `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`.
+The tag also contains documentation and verification records.
+The [accepted scope](STUDIO_FINAL_ACCEPTANCE_REPORT.md) is closed.
+Apple Silicon remains unverified. The four other base wheels have
+installed tests. M09 and M10 retain their earlier status.
+
+No registry upload, further benchmark, backend change or next-version work is scheduled.
+
+The entries below record earlier checkpoints.
+
 ## 0.6.0 · Candidate ready for maintainer review
 
 [Final report](STUDIO_FINAL_ACCEPTANCE_REPORT.md) at `fac228778be434bf5c0164347c99c40c20fd4a9d`. Frozen build `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. All [100 estimated points](STUDIO_REMAINING_WORK.md) and [44 earlier contracts](reports/studio06/delivery/contracts.tsv) have supporting evidence. [The inventory](reports/studio06/handoff/inventory.tsv) has 11 private files verified in PBS 378663.
