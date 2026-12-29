@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N g6-handoff
+#PBS -N g7-handoff
 #PBS -l select=1:ncpus=2:mem=4gb
 #PBS -l walltime=00:06:00
 #PBS -j oe
@@ -26,6 +26,6 @@ for job in "${COLLECTION_JOB:?}" "${INTEGRATION_JOB:?}" "${CHECK_JOB:?}" "${STUD
 done
 git show "$rev:rust/tools/studio_candidates.py" > "$run/stage.py"
 cd "$run"
-python3 -IB stage.py "$repo/target/pbs/$COLLECTION_JOB" "$repo/target/verify06" "$run" "$rev" "$ACTIONS_RUN"
+python3 -IB stage.py "$repo/target/pbs/$COLLECTION_JOB" "$repo/target/verify07" "$run" "$rev" "$ACTIONS_RUN"
 (cd packages && sha256sum -c --strict SHA256SUMS && sha256sum SHA256SUMS)
 echo "PASS verified private candidates only"

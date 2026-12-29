@@ -33,7 +33,7 @@ def build(host):
     rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     assert rev == os.environ["GITHUB_SHA"]
     archive = subprocess.check_output(["git", "archive", "--format=zip", rev, "Cargo.toml",
-        "Cargo.lock", "LICENSE", "gui.py", "rust/Cargo.toml", "rust/src", "rust/python",
+        "Cargo.lock", "LICENSE", "gui.py", "rust/Cargo.toml", "rust/src", "rust/python", "rust/studio",
         "rust/tests/fixtures/io05", "rust/tests/fixtures/sites/replay", "docs/examples/analysis.ipynb",
         "docs/migration-examples", "docs/python-installation.md"],
         cwd=ROOT)
@@ -96,7 +96,7 @@ def check(host):
 
 if __name__ == "__main__":
     action, runner = sys.argv[1:]
-    machine = {"macos-26": "darwin-arm64", "macos-26-intel": "darwin-x86_64",
+    machine = {"macos-15": "darwin-arm64", "macos-26-intel": "darwin-x86_64",
                "windows-2025": "windows-x86_64", "ubuntu-24.04-arm": "linux-arm64"}[runner]
     if action == "build":
         build(machine)

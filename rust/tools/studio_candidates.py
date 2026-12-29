@@ -11,7 +11,7 @@ import shutil
 HOSTS = {
     "ubuntu-24.04-arm": "linux-arm64",
     "windows-2025": "windows-x86_64",
-    "macos-26": "darwin-arm64",
+    "macos-15": "darwin-arm64",
     "macos-26-intel": "darwin-x86_64",
 }
 
@@ -61,6 +61,12 @@ def hosted(root, run, revision):
         require(build["revision"] == revision and build["host"] == host and build["label"] == runner
                 and str(build["run"]) == run and folder.name.endswith("-" + str(build["attempt"])),
                 f"Build identity mismatch for {host}")
+        native = load(folder / "native.json")
+        require(native["revision"] == revision and str(native["run"]) == run
+                and native["label"] == runner, f"Incorrect native identity for {runner}")
+        for key in ("cli", "studio", "groove", "nerdss-data", "groove-studio", "model", "handoff"):
+            require(native["checks"][key]["passed"], f"Missing {key} for {runner}")
+        print("DISPLAY", runner, native["checks"]["display"])
         wheel, = folder.glob("*.whl")
         sha = digest(wheel)
         require((folder / "SHA256SUMS").read_text().strip() == f"{sha}  {wheel.name}"
