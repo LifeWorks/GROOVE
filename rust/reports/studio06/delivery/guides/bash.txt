@@ -1,0 +1,23 @@
+    job_state = F
+    Exit_status = 0
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output second
+Joined counts in <checkout>/target/verify06/docs-bash/groove-runs/first-pair/target/pbs/378607.bcm11/counts.csv
+Final checkpoint in <checkout>/target/verify06/docs-bash/groove-runs/first-pair/target/pbs/378607.bcm11/second/restart.rsdat
+exit=0
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+12 target/pbs/378607.bcm11/counts.csv
+exit=0
+Source revision 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+input/A.mol: OK
+input/contact.txt: OK
+input/R.mol: OK
+input/short.inp: OK
+12 counts.csv
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  counts.csv
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  second/restart.rsdat
+PASS bash submission, readback, full vs resumed checkpoint and table

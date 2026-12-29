@@ -1,0 +1,2 @@
+native input valid, last iteration 999
+PASS packaged Tk editor, default vector, generated files, validation and no-display diagnostic

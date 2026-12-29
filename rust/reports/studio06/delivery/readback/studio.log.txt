@@ -1,0 +1,175 @@
+groove-7297914a8bfa-x86_64-unknown-linux-gnu.tar.gz: OK
+groove 0.6.0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378602.bcm11/tmp/groove.8puOT8qu/full
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-07,1,1,0
+2e-07,1,1,0
+3e-07,1,1,0
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Example output in <checkout>/target/pbs/378602.bcm11/tmp/groove.8puOT8qu/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/378602.bcm11/tmp/groove.8puOT8qu/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378602.bcm11/tmp/groove.8puOT8qu/second
+PASS literal package selection, quick start, restart and joined count guide
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output ordinary/whole/1/DATA
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output ordinary/whole/2/DATA
+base runtime dependencies 0
+PASS base workspace, edits, replica seeds, two split checkpoints and combined counts
+base runtime dependencies 0
+notebook runtime dependencies 49
+PASS notebook same runs, summary, CSV and available plotting
+notebook runtime dependencies 49
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+<checkout>/target/pbs/378602.bcm11/packages-check/source/rust/python/tests/pynotebook.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert len(set(image.getdata())) > 50
+0.6.0 one
+Five observations conserve three constituents
+Matrix shape (20, 20)
+Expected selection error "no such simulation 'missing'"
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+PASS read-only doctor base 3.12.8 0.6.0 None
+PASS read-only doctor full 3.12.8 0.6.0 None
+groove migrate [inspect|report|check] PATH [--json]
+groove migrate convert PATH --out NEW_PATH [--profile NAME] [--json]
+Reads scripts, notebooks and project dependencies without running them.
+Install the GROOVE base wheel and set GROOVE_PYTHON to its interpreter.
+Would change 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.6.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.6.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+{"changed": 3, "counts": {"auto": 3, "compat": 0, "manual": 0, "unsupported": 0}, "files": [{"changed": true, "code_cells": 2, "events": [{"cell": 2, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "counts.ipynb", "profiles": ["analysis", "notebook"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "read_counts.py", "profiles": ["analysis"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 2, "message": "Dependency -> groove-nerdss[notebook]==0.6.0"}], "path": "requirements.txt", "profiles": [], "warnings": []}], "profiles": ["analysis", "notebook"], "requirement": "groove-nerdss[notebook]==0.6.0", "schema": 1, "warnings": {"clock": "Compare time axes, sample intervals, units and the treatment of missing samples.", "json": "Review registry identity and round-trip data. Consider groove.load_system for restoration.", "transition": "Select kind per tracked label. Compare the original multi-type matrix and schedules.", "types": "Check returned types, paths and exceptions, including ambiguous or missing run IDs."}, "written": false}
+Changed 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.6.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.6.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+Would change 0 of 3 files
+No project code was run. Verify results on known data before using the copy.
+groove migrate [inspect|report|check] PATH [--json]
+groove migrate convert PATH --out NEW_PATH [--profile NAME] [--json]
+Reads scripts, notebooks and project dependencies without running them.
+Install the GROOVE base wheel and set GROOVE_PYTHON to its interpreter.
+Would change 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.6.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.6.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+{"changed": 3, "counts": {"auto": 3, "compat": 0, "manual": 0, "unsupported": 0}, "files": [{"changed": true, "code_cells": 2, "events": [{"cell": 2, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "counts.ipynb", "profiles": ["analysis", "notebook"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "read_counts.py", "profiles": ["analysis"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 2, "message": "Dependency -> groove-nerdss[notebook]==0.6.0"}], "path": "requirements.txt", "profiles": [], "warnings": []}], "profiles": ["analysis", "notebook"], "requirement": "groove-nerdss[notebook]==0.6.0", "schema": 1, "warnings": {"clock": "Compare time axes, sample intervals, units and the treatment of missing samples.", "json": "Review registry identity and round-trip data. Consider groove.load_system for restoration.", "transition": "Select kind per tracked label. Compare the original multi-type matrix and schedules.", "types": "Check returned types, paths and exceptions, including ambiguous or missing run IDs."}, "written": false}
+Changed 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.6.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.6.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+Would change 0 of 3 files
+No project code was run. Verify results on known data before using the copy.
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+PASS exact times, composition series and copies for scripts and two real kernels
+PASS installed static migration in Bash and Fish, then known scripts and notebooks
+groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl: OK
+Processing <checkout>/target/pbs/378600.bcm11/packages/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+  Attempting uninstall: groove-nerdss
+    Found existing installation: groove-nerdss 0.5.0
+    Uninstalling groove-nerdss-0.5.0:
+      Successfully uninstalled groove-nerdss-0.5.0
+Successfully installed groove-nerdss-0.6.0
+No broken requirements found.
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "b2daf7052075b43ba145e6a1790d639502eea9623c580d504b53eb21783226a3", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+PASS isolated 0.5.0 to 0.6.0 upgrade, data, model and migration
+PASS read-only doctor desktop 3.12.8 0.6.0 None
+PASS standalone model preview, checked separate edit and unchanged original
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output direct
+PASS Qt run, explicit stream, exact direct table, restart and frame
+<checkout>/target/pbs/378602.bcm11/packages-check/source/rust/python/tests/pygui.py:161: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert chart.width > 300 and len(set(chart.getdata())) > 30
+PASS standalone summed selection, CSV and PNG
+PASS interactive copy-number selection, exact times, CSV and dimer trace
+PASS #672 real late-species selector, empty frame, plot and saved CSV
+PASS #669 Qt play, pause, resume, close, saved iterations and positions
+PASS independent Qt seeds [3866896833, 1956201069]
+PASS standalone stop button, run receipt, close while running and provider absence
+PASS application event loop and clean shutdown
+PASS desktop without the provider in the installed distribution
+[{"index":1,"status":"completed","directory":"<checkout>/target/pbs/378602.bcm11/independent/case-movie/replicas/1","command":["<checkout>/target/pbs/378602.bcm11/serial/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":"378602.bcm11","limit":1,"environment_keys":[],"started_unix":1798570120,"elapsed_s":0.01257258,"exit":0,"error":null,"log":"output.log","groove_version":"0.6.0"}]
+PASS pdb 5 saved iterations and 15 exact centers
+PASS xyz 5 saved iterations and 15 exact centers
+<checkout>/target/pbs/378602.bcm11/independent/case-movie/movie.gif
+PASS #680 saved time raster shows 1.2 us with the bundled movie font
+PASS CLI GIF, MP4, PNG only, depth, label units, stride, output frames and two workers {'width': 360, 'height': 240, 'r_frame_rate': '5/1', 'nb_read_frames': '3'}
+Installed ['groove-nerdss', 'imageio-ffmpeg', 'pillow', 'pip']
+PASS movie without the provider in the installed distribution
+PASS named radii and COM mean [('A', [('c', 0.4374648), ('q', 0.4374648), ('COM', 0.4374648)])]
+<home>/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05/target/pbs/378446.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<home>/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05/target/pbs/378446.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Reading PDB Data -------------
+Filtering: translation -------------
+Reading PDB Data -------------
+<checkout>/target/pbs/378602.bcm11/independent/simularium/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378602.bcm11/independent/simularium/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+PASS json complete reference document including five frame payloads 32db895b8cf4b60581d123bafb51dbc9c36a2d10cba1077d44612d5840ed904a
+<home>/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05/target/pbs/378446.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<home>/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05/target/pbs/378446.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Reading PDB Data -------------
+Filtering: translation -------------
+Converting Trajectory Data to Binary -------------
+Writing Binary -------------
+saved to <checkout>/target/pbs/378602.bcm11/independent/case-simularium/binary.simularium
+Reading PDB Data -------------
+<checkout>/target/pbs/378602.bcm11/independent/simularium/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378602.bcm11/independent/simularium/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+Converting Trajectory Data to Binary -------------
+Writing Binary -------------
+saved to <checkout>/target/pbs/378602.bcm11/independent/case-simularium/binary.simularium
+PASS binary complete reference document including five frame payloads adeb6c212cab6ac0873649b46c2530578d02e2235fc8bb7c85285c0894259a23
+PASS ignored non-frame file, source preservation and provider-free interpreter
+PASS simularium without the provider in the installed distribution
+Source revision 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+groove-studio 0.6.0
+groove-studio 0.6.0
+PASS both command routes into the standalone native archive

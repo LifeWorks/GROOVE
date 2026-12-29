@@ -1,0 +1,12 @@
+normal = [-5.77350269 -0.         -0.        ]
+PASS parser order, both symbolic directions, graph type and documented enumeration guard
+ODE results saved to: numeric/ode_results.csv
+ODE plot saved to: numeric/ode_results.png
+PASS exact reference and CSV, analytic maximum 3.7158110712254278e-06 invariant maximum 2.220446049250313e-16 PNG (2549, 1651)
+PASS #661 exact states, times, legacy, both update flags, interval 1 recorded 10
+PASS #661 exact states, times, legacy, both update flags, interval 2 recorded 6
+PASS #662 absorbing state reached before the horizon, no fictitious final event [0.0, 0.7525543292200059, 2.32894847362909]
+
+  0%|          | 0/2 [00:00<?, ?it/s]
+100%|██████████| 2/2 [00:00<00:00, 4185.93it/s]
+PASS #660 zero repeats, seeded independent traces, progress on/off and exact interpolation

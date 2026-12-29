@@ -1,0 +1,164 @@
+n048
+Testing 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+PASS v0.6.0 release targets and installation prefixes
+PASS 23 guides, 21 example and support files and 302 local links (77 section links)
+mpicc: Open MPI 5.0.8 (Language: C)
+   Vendoring aho-corasick v1.1.5 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/aho-corasick-1.1.5) to vendor/aho-corasick-1.1.5
+   Vendoring bindgen v0.72.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bindgen-0.72.1) to vendor/bindgen-0.72.1
+   Vendoring bitflags v2.13.2 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bitflags-2.13.2) to vendor/bitflags-2.13.2
+   Vendoring build-probe-mpi v0.1.6 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/build-probe-mpi-0.1.6) to vendor/build-probe-mpi-0.1.6
+   Vendoring cc v1.16.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cc-1.16.0) to vendor/cc-1.16.0
+   Vendoring cexpr v0.6.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cexpr-0.6.0) to vendor/cexpr-0.6.0
+   Vendoring cfg-if v1.0.5 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.5) to vendor/cfg-if-1.0.5
+   Vendoring clang-sys v1.9.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/clang-sys-1.9.1) to vendor/clang-sys-1.9.1
+   Vendoring conv v0.3.3 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/conv-0.3.3) to vendor/conv-0.3.3
+   Vendoring crossbeam-deque v0.8.8 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.8) to vendor/crossbeam-deque-0.8.8
+   Vendoring crossbeam-epoch v0.9.21 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-epoch-0.9.21) to vendor/crossbeam-epoch-0.9.21
+   Vendoring crossbeam-utils v0.8.23 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-utils-0.8.23) to vendor/crossbeam-utils-0.8.23
+   Vendoring custom_derive v0.1.7 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/custom_derive-0.1.7) to vendor/custom_derive-0.1.7
+   Vendoring either v1.19.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/either-1.19.0) to vendor/either-1.19.0
+   Vendoring find-msvc-tools v0.1.18 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/find-msvc-tools-0.1.18) to vendor/find-msvc-tools-0.1.18
+   Vendoring glob v0.3.4 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glob-0.3.4) to vendor/glob-0.3.4
+   Vendoring itertools v0.13.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/itertools-0.13.0) to vendor/itertools-0.13.0
+   Vendoring libc v0.2.192 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libc-0.2.192) to vendor/libc-0.2.192
+   Vendoring libloading v0.8.9 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libloading-0.8.9) to vendor/libloading-0.8.9
+   Vendoring memchr v2.8.4 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/memchr-2.8.4) to vendor/memchr-2.8.4
+   Vendoring minimal-lexical v0.2.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/minimal-lexical-0.2.1) to vendor/minimal-lexical-0.2.1
+   Vendoring mpi v0.8.2 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/mpi-0.8.2) to vendor/mpi-0.8.2
+   Vendoring mpi-sys v0.2.4 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/mpi-sys-0.2.4) to vendor/mpi-sys-0.2.4
+   Vendoring nom v7.1.3 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nom-7.1.3) to vendor/nom-7.1.3
+   Vendoring once_cell v1.21.4 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/once_cell-1.21.4) to vendor/once_cell-1.21.4
+   Vendoring pkg-config v0.3.34 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pkg-config-0.3.34) to vendor/pkg-config-0.3.34
+   Vendoring proc-macro2 v1.0.112 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.112) to vendor/proc-macro2-1.0.112
+   Vendoring quote v1.0.47 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47) to vendor/quote-1.0.47
+   Vendoring rayon v1.12.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-1.12.0) to vendor/rayon-1.12.0
+   Vendoring rayon-core v1.13.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0) to vendor/rayon-core-1.13.0
+   Vendoring regex v1.13.2 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-1.13.2) to vendor/regex-1.13.2
+   Vendoring regex-automata v0.4.19 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.19) to vendor/regex-automata-0.4.19
+   Vendoring regex-syntax v0.8.12 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-syntax-0.8.12) to vendor/regex-syntax-0.8.12
+   Vendoring rustc-hash v2.1.5 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustc-hash-2.1.5) to vendor/rustc-hash-2.1.5
+   Vendoring shell-words v1.1.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shell-words-1.1.1) to vendor/shell-words-1.1.1
+   Vendoring shlex v1.3.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shlex-1.3.0) to vendor/shlex-1.3.0
+   Vendoring shlex v2.0.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shlex-2.0.1) to vendor/shlex-2.0.1
+   Vendoring smallvec v1.16.7 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.7) to vendor/smallvec-1.16.7
+   Vendoring syn v2.0.119 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/syn-2.0.119) to vendor/syn-2.0.119
+   Vendoring syn v3.0.10 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/syn-3.0.10) to vendor/syn-3.0.10
+   Vendoring thiserror v2.0.24 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.24) to vendor/thiserror-2.0.24
+   Vendoring thiserror-impl v2.0.24 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24) to vendor/thiserror-impl-2.0.24
+   Vendoring unicode-ident v1.0.27 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/unicode-ident-1.0.27) to vendor/unicode-ident-1.0.27
+   Vendoring windows-link v0.2.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/windows-link-0.2.1) to vendor/windows-link-0.2.1
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust)
+    Finished `release` profile [optimized] target(s) in 38.71s
+   Compiling crossbeam-utils v0.8.23
+   Compiling crossbeam-epoch v0.9.21
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling either v1.19.0
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust)
+   Compiling rayon v1.12.0
+   Compiling groove-rayon v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 41.43s
+   Compiling groove-mpi-native v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 5.93s
+   Compiling groove-hybrid-native v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust/hybrid)
+   Compiling groove-rayon v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust/rayon)
+    Finished `release` profile [optimized] target(s) in 4.15s
+   Compiling proc-macro2 v1.0.112
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling glob v0.3.4
+   Compiling libc v0.2.192
+   Compiling cfg-if v1.0.5
+   Compiling clang-sys v1.9.1
+   Compiling minimal-lexical v0.2.1
+   Compiling memchr v2.8.4
+   Compiling regex-syntax v0.8.12
+   Compiling nom v7.1.3
+   Compiling libloading v0.8.9
+   Compiling shell-words v1.1.1
+   Compiling either v1.19.0
+   Compiling regex-automata v0.4.19
+   Compiling bindgen v0.72.1
+   Compiling pkg-config v0.3.34
+   Compiling build-probe-mpi v0.1.6
+   Compiling cexpr v0.6.0
+   Compiling itertools v0.13.0
+   Compiling regex v1.13.2
+   Compiling syn v2.0.119
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
+   Compiling shlex v1.3.0
+   Compiling bitflags v2.13.2
+   Compiling rustc-hash v2.1.5
+   Compiling cc v1.16.0
+   Compiling syn v3.0.10
+   Compiling thiserror v2.0.24
+   Compiling mpi v0.8.2
+   Compiling custom_derive v0.1.7
+   Compiling conv v0.3.3
+   Compiling once_cell v1.21.4
+   Compiling thiserror-impl v2.0.24
+   Compiling smallvec v1.16.7
+   Compiling mpi-sys v0.2.4
+   Compiling groove-mpi v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 16.49s
+   Compiling groove-mpi-native v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 0.31s
+     Running unittests src/main.rs (<checkout>/target/pbs/378595.bcm11/cargo/release/build/groove-mpi-native/0d2c4823c97c094a/out/groove_mpi_native-0d2c4823c97c094a)
+
+running 2 tests
+test transport::tests::nonuniform_lengths_and_overflow ... ok
+test transport::tests::sparse_work_keeps_rank_order_and_live_empty_buffers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/compat_main.rs (<checkout>/target/pbs/378595.bcm11/cargo/release/build/groove-mpi-native/f54c92195209a3bf/out/nerdss_rs_mpi-f54c92195209a3bf)
+
+running 2 tests
+test transport::tests::nonuniform_lengths_and_overflow ... ok
+test transport::tests::sparse_work_keeps_rank_order_and_live_empty_buffers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling groove-hybrid-native v0.6.0 (<checkout>/target/pbs/378595.bcm11/unpack/groove-parallel-7297914a8bfa/rust/hybrid)
+    Finished `release` profile [optimized] target(s) in 0.33s
+     Running unittests src/main.rs (<checkout>/target/pbs/378595.bcm11/cargo/release/build/groove-hybrid-native/8970b29a6c6cdbd6/out/groove_hybrid_native-8970b29a6c6cdbd6)
+
+running 2 tests
+test transport::tests::nonuniform_lengths_and_overflow ... ok
+test transport::tests::sparse_work_keeps_rank_order_and_live_empty_buffers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/compat_main.rs (<checkout>/target/pbs/378595.bcm11/cargo/release/build/groove-hybrid-native/36161d9bcb2f71a7/out/nerdss_rs_hybrid-36161d9bcb2f71a7)
+
+running 2 tests
+test transport::tests::nonuniform_lengths_and_overflow ... ok
+test transport::tests::sparse_work_keeps_rank_order_and_live_empty_buffers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS v0.6.0 release targets and installation prefixes
+PASS 23 guides, 21 example and support files and 302 local links (77 section links)
+test_continue_uses_snapshot_and_matches_continuous_run (__main__.Study) ... ok
+test_failed_continuation_leaves_last_success_available (__main__.Study) ... ok
+test_installer_checks_manifest_before_extraction (__main__.Study) ... ok
+test_invalid_setup_does_not_create_a_study (__main__.Study) ... ok
+test_profile_and_two_writers (__main__.Study) ... ok
+test_rejects_changed_inputs_checkpoint_program_and_counts (__main__.Study) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.865s
+
+OK
+iteration 10, 5 particles, output <checkout>/target/pbs/378595.bcm11/serial
+iteration 10, 5 particles, output <checkout>/target/pbs/378595.bcm11/threaded
+iteration 10, 5 particles, output <checkout>/target/pbs/378595.bcm11/mpi
+iteration 10, 5 particles, output <checkout>/target/pbs/378595.bcm11/hybrid
+iteration 10, 5 particles, output <checkout>/target/pbs/378595.bcm11/mpi-native
+iteration 10, 5 particles, output <checkout>/target/pbs/378595.bcm11/hybrid-native
+PASS offline groove, Rayon, rsmpi, native and hybrid directories with Open MPI 5.0.8
+3fa0588b3f837b34f7adad29d4022d8ca8ebb4a2b58084df7cf15a59740a1c0a  groove-parallel-7297914a8bfa.tar.gz
+exit=0

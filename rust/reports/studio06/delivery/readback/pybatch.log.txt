@@ -1,0 +1,35 @@
+Source revision 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+Serial package
+Package checks passed
+Installed <checkout>/target/pbs/378602.bcm11/case-pybatch/isolated/GROOVE
+Verify with <checkout>/target/pbs/378602.bcm11/case-pybatch/isolated/GROOVE/bin/groove-study doctor
+installed groove 0.6.0 <checkout>/target/pbs/378602.bcm11/case-pybatch/isolated/GROOVE/bin/groove
+PASS package manifest, isolated install, file, prefix, PATH and legacy resolution
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output <checkout>/target/pbs/378602.bcm11/case-pybatch/seed1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output <checkout>/target/pbs/378602.bcm11/case-pybatch/seed2
+Launching 2 simulation(s) with <checkout>/target/pbs/378602.bcm11/case-pybatch/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378602.bcm11/case-pybatch/project with spaces/nerdss_output
+Simulation 1 completed. Log <checkout>/target/pbs/378602.bcm11/case-pybatch/project with spaces/nerdss_output/1/output.log
+Simulation 2 completed. Log <checkout>/target/pbs/378602.bcm11/case-pybatch/project with spaces/nerdss_output/2/output.log
+1 restart.rsdat 98caf37f9a835c189714e854837f4d95e1c2e76d744cd24a4d149d9aa6da1d27
+1 copy_numbers_time.dat d0e90bc5d02602651efccb93226d0d3a6f91b14977ab6abb815485d8af040064
+1 transition_matrix_time.dat e94381879c2c8f8633ec9ece2b0c7c663993105045c56d1f23ac7034952e9234
+1 histogram_complexes_time.dat 4cc11935634ae6a90024bdebffdc0565c36d6ab794fb2786ef2403494b6caba7
+2 restart.rsdat 79cceb269cdc4374737c87b23fc413dcdb8bc19c8ba40a393505d664857c8b24
+2 copy_numbers_time.dat d0e90bc5d02602651efccb93226d0d3a6f91b14977ab6abb815485d8af040064
+2 transition_matrix_time.dat e94381879c2c8f8633ec9ece2b0c7c663993105045c56d1f23ac7034952e9234
+2 histogram_complexes_time.dat 4cc11935634ae6a90024bdebffdc0565c36d6ab794fb2786ef2403494b6caba7
+PASS #654 distinct default streams, direct checkpoints, explicit replay and preflight
+Launching 1 simulation(s) with <checkout>/target/pbs/378602.bcm11/case-pybatch/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378602.bcm11/case-pybatch/split
+Simulation 1 completed. Log <checkout>/target/pbs/378602.bcm11/case-pybatch/split/1/mid/output.log
+Launching 1 simulation(s) with <checkout>/target/pbs/378602.bcm11/case-pybatch/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378602.bcm11/case-pybatch/split
+Simulation 1 completed. Log <checkout>/target/pbs/378602.bcm11/case-pybatch/split/1/end/output.log
+PASS two continuations without original input 98caf37f9a835c189714e854837f4d95e1c2e76d744cd24a4d149d9aa6da1d27
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 12 particles, output direct-old
+Launching 1 simulation(s) with <checkout>/target/pbs/378602.bcm11/case-pybatch/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378602.bcm11/case-pybatch/history
+Simulation 1 completed. Log <checkout>/target/pbs/378602.bcm11/case-pybatch/history/1/restart_sim/output.log
+PASS #658 paired historical state a1689e23e14390374cc6627b0bf116e99ee7b2ca5df66aec251dd96d444b1ea4
+Launching 2 simulation(s) with <checkout>/target/pbs/378602.bcm11/case-pybatch/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378602.bcm11/case-pybatch/failed
+PASS failure propagation for two replicas and retained records

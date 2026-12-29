@@ -1,0 +1,22 @@
+[{"index":1,"status":"completed","directory":"<checkout>/target/pbs/378602.bcm11/case-pymedia/media/replicas/1","command":["<checkout>/target/pbs/378602.bcm11/serial/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":"378602.bcm11","limit":1,"environment_keys":[],"started_unix":1798570153,"elapsed_s":0.012536844,"exit":0,"error":null,"log":"output.log","groove_version":"0.6.0"}]
+PASS #668 missing codec exits before rendering
+<checkout>/target/pbs/378602.bcm11/case-pymedia/media/movie.gif
+<checkout>/target/pbs/378602.bcm11/case-pymedia/media/movie.mp4
+PASS PDB GIF, XYZ MP4, actual stride, rate, dimensions and frame content {'width': 360, 'height': 240, 'r_frame_rate': '5/1', 'nb_read_frames': '3'}
+<checkout>/target/pbs/378602.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378602.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Reading PDB Data -------------
+Filtering: translation -------------
+<checkout>/target/pbs/378602.bcm11/case-pymedia/media/text.simularium
+Reading PDB Data -------------
+<checkout>/target/pbs/378602.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378602.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+Converting Trajectory Data to Binary -------------
+Writing Binary -------------
+saved to <checkout>/target/pbs/378602.bcm11/case-pymedia/media/binary.simularium
+PASS JSON and binary readback, exact 5 times, 45 points, identities, centered positions and source preservation

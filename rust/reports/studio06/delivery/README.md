@@ -1,0 +1,55 @@
+# Studio 0.6.0 · installed Linux candidate
+
+Frozen [7297914a8bfac894e67f688dfe9dbdd3e2a4751e](https://github.com/LifeWorks/GROOVE/commit/7297914a8bfac894e67f688dfe9dbdd3e2a4751e)
+is the product input to all ten [local jobs](jobs.tsv).
+[Scheduler receipts](receipts.tsv) give the actual hosts and exit statuses.
+[The eight Linux and source files](artifacts.tsv) and [their digests](local-SHA256SUMS)
+form the local staging set before native wheels from other hosts are added.
+
+| PBS and logs | Installed or rebuilt check |
+|---|---|
+| [378593](378593.log.txt), [378594](378594.log.txt) | Open MPI 5.0.8 and 4.1.8 respectively. Each included rsmpi, direct MPI and both hybrid options. Both 2-to-1 rank adapter changes matched the continuous serial file. Rank histograms, counts, CIF and the 1.4 continuation passed. |
+| [378595](378595.log.txt) | Offline vendored source rebuilt in a fresh directory. Serial, Rayon, MPI and hybrid checks passed with Open MPI 5. |
+| [378596](378596.log.txt) | Isolated serial binary, version, input, replay, 1.4 continuation and restart. No MPI required. |
+| [378597](378597.log.txt) | Locked Python source, manylinux wheel and [five independent offline installations](linux-wheel.tsv), base and full, plus a real kernel. |
+| [378598](378598.log.txt) | Rust viewer and source with 147 dependency and font records. X11 events changed the selected data, followed by verified CSV and SVG exports. |
+| [378599](378599.log.txt) | Exported checkout, exact source comparison to 0.5.0, historical evidence reference check, wrapper tests, default tests, formatting, lint, documentation and installed restart. |
+| [378600](378600.log.txt) | Verified each builder archive and manifest. Staged eight files from one product commit. |
+| [378602](378602.log.txt) | Installed [guide commands](readback/guides.log.txt), [isolated profiles](readback/studio.log.txt), [12 compatibility checks](cases.tsv), old checkpoint, exact table and viewer hosts. |
+| [378603](378603.log.txt) | Python 3.9 study driver, six driver tests and four deterministic resumes with identical files. Includes Serial, Rayon 2, Open MPI 4 with two ranks and Open MPI 5 hybrid 2 × 2. |
+
+## Coverage and provenance
+
+[The exact test list](serial-checks.tsv) compares target and name with
+[the 0.5.0 run](../../io05/delivery/default-suite.tsv). All 1,111 default
+cases passed. The same 63 opt-in cases remain excluded in both runs.
+Their [separate pass](../../9aea/376427.results.tsv) and original thresholds
+are preserved. No old measurement is counted as a new test invocation.
+No core solver, parallel algorithm or 0.5.0 contract changed. The five
+touched Rust paths under `rust/src` are the workflow dispatcher, its
+diagnostics and three data reader files. The [release driver](../../../pbs/release_check.pbs)
+checks the rest against the tag.
+
+The [0.5.0 archive control](../guides/) demonstrated issue
+[#678](https://github.com/LifeWorks/GROOVE/issues/678). All five 0.6.0
+general guide layouts passed version checks and installed link checks.
+The three CPU archives had 301 local links each, parallel source 302 and
+Python source 249. The two dedicated native viewer archives have their
+own build, license and use records. The [study driver check](../study-driver/)
+distinguishes the optional Python path from standalone native batch.
+
+The [installed table](table.csv) from the step-10 control matched the
+joined 0.5.0-to-0.6.0 series. Both final checkpoints have digest
+`1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4`.
+[Script and notebook outputs](comparison.json) match across two kernels.
+The [Bash](guides/bash.txt) and [Fish](guides/fish.txt) submissions in
+[the cluster guide](../../../../docs/kodiak.md) used separate temporary
+home directories and the same installed Open MPI 5 package. [Both jobs](guides/receipts.tsv)
+started in serial, continued on two ranks and matched the direct files.
+
+Original PBS directories remain under `target/pbs/<job>.bcm11`. For
+the two literal submission examples, start under
+`target/verify06/docs-{bash,fish}/groove-runs/first-pair` instead.
+The copies here remove trailing whitespace and normalize local checkout
+prefixes and terminal formatting. The complete original files remain on
+Kodiak. [Recovery](../../../MAINTENANCE_RECOVERY.md) records the roots.
