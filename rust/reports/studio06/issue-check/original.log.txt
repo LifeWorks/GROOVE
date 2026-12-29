@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378609.bcm11/37fca4e5d851d75e7b5540aab720256954abf13a/rust/tools/issue_resolution.py", line 326, in <module>
+    validate(issues, snapshot)
+  File "<checkout>/target/pbs/378609.bcm11/37fca4e5d851d75e7b5540aab720256954abf13a/rust/tools/issue_resolution.py", line 282, in validate
+    verify_resolution(r, proof)
+  File "<checkout>/target/pbs/378609.bcm11/37fca4e5d851d75e7b5540aab720256954abf13a/rust/tools/issue_resolution.py", line 210, in verify_resolution
+    assert record["fix_commit"] != "-" and record["pbs_jobs"] != "-"
+AssertionError

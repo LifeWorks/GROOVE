@@ -1,0 +1,38 @@
+378609.bcm11 on gpu015 revision 2bfc5e371993e811705e5323ce863e3d964639b5
+    assert record["fix_commit"] != "-" and record["pbs_jobs"] != "-"
+Expected old rejection at 37fca4e5d851d75e7b5540aab720256954abf13a
+test_historical_disclosure_is_still_required (__main__.FixDisclosure) ... ok
+test_release_and_commit_checks_apply_to_both_formats (__main__.FixDisclosure) ... ok
+test_structured_disclosure_requires_the_recorded_branch (__main__.FixDisclosure) ... ok
+test_native_receipt_is_scoped_to_the_wheel_fix (__main__.HostedWheel) ... ok
+test_wrong_platform_artifact_or_failed_probe_is_rejected (__main__.HostedWheel) ... ok
+test_legacy_closure_preserves_review_without_a_fix (__main__.LegacyMaintenance) ... ok
+test_live_note_requires_one_distinct_marker_and_original_links (__main__.LegacyMaintenance) ... ok
+test_shared_samples_are_excluded (__main__.LegacyMaintenance) ... ok
+test_wrong_reason_class_or_evidence (__main__.LegacyMaintenance) ... ok
+test_evaluation_needs_both_implementations_and_allocations (__main__.PortableEvaluation) ... ok
+test_closed_requires_readback (__main__.ResolutionStages) ... ok
+test_missing_and_duplicate_explanations (__main__.ResolutionStages) ... ok
+test_note_does_not_imply_resolution (__main__.ResolutionStages) ... ok
+test_posted_is_open (__main__.ResolutionStages) ... ok
+test_updates_require_later_evidence_and_leave_the_archive_intact (__main__.SubsequentReviews) ... ok
+test_feature_closure_needs_its_own_commit_sources_and_passed_job (__main__.UpstreamEvidence) ... ok
+test_later_passing_job_remains_separate_from_published_evidence (__main__.UpstreamEvidence) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.017s
+
+OK
+Class   total   completed   not planned   open
+A         367         367             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          63           1            57      5
+E         230         225             0      5
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+683 records, 662 closures (605 completed, 57 not planned), 21 open, 0 open delivery gates
+Checked 2785 distinct source and evidence paths at their pinned revisions on 2bfc5e371993e811705e5323ce863e3d964639b5
+PASS independent hosted checks, preserved PBS requirements and earlier ledger
+exit=0

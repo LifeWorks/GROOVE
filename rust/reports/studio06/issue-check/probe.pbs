@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N g6-v6ledger
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export CARGO_BUILD_JOBS=1 CARGO_TARGET_DIR="$run/target" CARGO_NET_OFFLINE=true CARGO_HOME="$run/home"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
+echo "$PBS_JOBID on $(hostname) revision ${REVISION:-working}"
+old="37fca4e5d851d75e7b5540aab720256954abf13a"
+gitdir=$(git rev-parse --absolute-git-dir)
+for rev in "$old" "$REVISION"; do
+    mkdir "$run/$rev"
+    git archive "$rev" rust/tools/{issue_resolution,test_issue_resolution}.py \
+        rust/ISSUE_RESOLUTION_AUDIT.tsv rust/UPSTREAM_TRACKING.tsv rust/reports |
+        tar xf - -C "$run/$rev"
+done
+cd "$run/$old"
+rc=0
+python3 -B rust/tools/issue_resolution.py > "$run/original.log" 2>&1 || rc=$?
+test "$rc" = 1
+grep -F 'and record["pbs_jobs"] != "-"' "$run/original.log"
+echo "Expected old rejection at $old"
+cd "$run/$REVISION"
+python3 -B rust/tools/test_issue_resolution.py -v
+GIT_DIR="$gitdir" GIT_WORK_TREE="$PWD" python3 -B rust/tools/issue_resolution.py --git "$REVISION"
+echo "PASS independent hosted checks, preserved PBS requirements and earlier ledger"
