@@ -1,0 +1,11 @@
+378517.bcm11 on n048 revision b7f4f05b1f97c347ba389187d70079740db8109a stage platform
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+a3716f261ecc18694cc32de74ac5bec45ccf8c13ac7ed693de513c3c009ae2b0  <checkout>/target/pbs/378516.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+{"host": "linux-x86_64", "interpreter": "3.10.4", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "a3716f261ecc18694cc32de74ac5bec45ccf8c13ac7ed693de513c3c009ae2b0", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+{"host": "linux-x86_64", "interpreter": "3.11.13", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "a3716f261ecc18694cc32de74ac5bec45ccf8c13ac7ed693de513c3c009ae2b0", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "a3716f261ecc18694cc32de74ac5bec45ccf8c13ac7ed693de513c3c009ae2b0", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+{"host": "linux-x86_64", "interpreter": "3.13.0", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "a3716f261ecc18694cc32de74ac5bec45ccf8c13ac7ed693de513c3c009ae2b0", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+{"host": "linux-x86_64", "interpreter": "3.14.6", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "a3716f261ecc18694cc32de74ac5bec45ccf8c13ac7ed693de513c3c009ae2b0", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+PASS platform
+exit=0

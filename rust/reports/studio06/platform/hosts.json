@@ -1,0 +1,39 @@
+[
+  {
+    "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52575373911/job/162678040693",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-12-29T17:30:25Z",
+    "completed_at": "2026-12-29T17:54:23Z",
+    "run_id": 52575373911,
+    "head_sha": "43c756b04d5714e9ca81e4c1931b72f445e1e510",
+    "labels": [
+      "macos-15"
+    ],
+    "runner_id": 0,
+    "runner_name": "",
+    "steps": [],
+    "reasons": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts",
+      "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+    ]
+  },
+  {
+    "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52575373911/job/162678040875",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-12-29T17:30:25Z",
+    "completed_at": "2026-12-29T18:16:08Z",
+    "run_id": 52575373911,
+    "head_sha": "43c756b04d5714e9ca81e4c1931b72f445e1e510",
+    "labels": [
+      "macos-15-intel"
+    ],
+    "runner_id": 0,
+    "runner_name": "",
+    "steps": [],
+    "reasons": [
+      "The job was not acquired by Runner of type hosted even after multiple attempts"
+    ]
+  }
+]
