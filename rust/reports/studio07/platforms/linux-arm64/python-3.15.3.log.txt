@@ -1,0 +1,7 @@
+Processing ./platform-evidence/groove_nerdss-0.7.0-cp310-abi3-manylinux_2_39_aarch64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.7.0
+No broken requirements found.
+0.7.0 /tmp/tmp6vpfka6s/fresh prefix/lib/python3.15/site-packages/groove/__init__.py
+Use '/tmp/tmp6vpfka6s/fresh prefix/bin/python' for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+{"host": "linux-arm64", "interpreter": "3.15.3", "os": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39", "passed": true, "sha256": "c21a6f29bd2a2882135be0785519583928f4a66768fc03eb71aaf4073a814d83", "tags": ["cp310-abi3-manylinux_2_39_aarch64"], "wheel": "groove_nerdss-0.7.0-cp310-abi3-manylinux_2_39_aarch64.whl"}

@@ -1,0 +1,104 @@
+{
+  "attempt": 1,
+  "conclusion": "success",
+  "createdAt": "2026-12-29T22:43:38Z",
+  "headSha": "6877eb77aed1f8539a98e448b0b4717f04af382b",
+  "jobs": [
+    {
+      "completedAt": "2026-12-29T22:46:22Z",
+      "conclusion": "success",
+      "databaseId": 162865573158,
+      "name": "arm-display",
+      "startedAt": "2026-12-29T22:43:44Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-29T22:43:46Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-29T22:43:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-29T22:43:59Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "startedAt": "2026-12-29T22:43:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-29T22:44:03Z",
+          "conclusion": "success",
+          "name": "Stage the same XKB X11 runtime as the wheel job",
+          "number": 3,
+          "startedAt": "2026-12-29T22:43:59Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-29T22:44:16Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 4,
+          "startedAt": "2026-12-29T22:44:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-29T22:46:18Z",
+          "conclusion": "success",
+          "name": "Rebuild just the pinned desktop and verify its first frame",
+          "number": 5,
+          "startedAt": "2026-12-29T22:44:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-29T22:46:19Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "number": 6,
+          "startedAt": "2026-12-29T22:46:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-29T22:46:19Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 11,
+          "startedAt": "2026-12-29T22:46:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-29T22:46:19Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 12,
+          "startedAt": "2026-12-29T22:46:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-29T22:46:19Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 13,
+          "startedAt": "2026-12-29T22:46:19Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52629984455/job/162865573158"
+    },
+    {
+      "completedAt": "2026-12-29T22:43:39Z",
+      "conclusion": "skipped",
+      "databaseId": 162865576311,
+      "name": "wheel",
+      "startedAt": "2026-12-29T22:43:40Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52629984455/job/162865576311"
+    }
+  ],
+  "status": "completed",
+  "updatedAt": "2026-12-29T22:46:22Z",
+  "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52629984455"
+}
