@@ -38,6 +38,13 @@ import importlib.util
 import groove
 assert all(importlib.util.find_spec(name) is None for name in ("numpy", "pandas", "ionerdss", "matplotlib"))
 assert groove.analyze(["counts","--help"]).startswith("nerdss-data counts")
+try:
+    groove.System
+except ImportError as error:
+    assert "compat" in str(error)
+else:
+    raise AssertionError("optional reference present in empty environment")
+assert groove.Simulation.__module__.startswith("groove.")
 print("bare extension", groove.__version__, groove.__file__)
 PY
 if [[ $STAGE == pybuild ]]; then
