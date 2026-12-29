@@ -51,7 +51,7 @@ impl Plan {
         let raw = format!(
             concat!(
                 "{{\"index\":{},\"status\":{},\"directory\":{},\"command\":[{}],",
-                "\"seed\":{},\"effective_seed\":{},\"initial_seed\":{},\"checkpoint\":{},",
+                "\"stream\":{},\"seed\":{},\"effective_seed\":{},\"initial_seed\":{},\"checkpoint\":{},",
                 "\"profile\":{},\"job_id\":{},\"limit\":{},\"environment_keys\":[{}],",
                 "\"started_unix\":{},\"elapsed_s\":{},\"exit\":{},\"error\":{},",
                 "\"log\":\"output.log\",\"groove_version\":{}}}"
@@ -60,6 +60,7 @@ impl Plan {
             json(event.name),
             json(&self.dir.to_string_lossy()),
             args,
+            json(self.stream),
             number(self.seed),
             number(initial.map(effective)),
             number(initial),

@@ -383,3 +383,53 @@ fn retain_logs_and_return_failure_after_all_replicas_finish() {
         assert_eq!(p.text(&format!("{dir}/A.mol")), "not a template");
     }
 }
+
+#[test]
+fn legacy_continuation_stages_the_gsl_companion_and_marks_its_absence() {
+    let p = Project::new("flat_free", "states.inp");
+    let dir = p.0.join("study/1/DATA");
+    fs::create_dir_all(&dir).unwrap();
+    fs::copy(
+        "tests/fixtures/flat_free/states-5.txt",
+        dir.join("restart.dat"),
+    )
+    .unwrap();
+    fs::copy(
+        "tests/fixtures/flat_free/states-5.bin",
+        dir.join("rng_state"),
+    )
+    .unwrap();
+    p.ok(&["-r", "study/1/DATA/restart.dat", "--out", "direct"]);
+    let paired = p.ok(&[
+        "batch",
+        "resume",
+        "study",
+        "--name",
+        "continued",
+        "--legacy-restart",
+    ]);
+    assert!(paired.contains("\"stream\":\"historical_rng_state\""));
+    assert_eq!(
+        fs::read(p.0.join("direct/restart.rsdat")).unwrap(),
+        fs::read(p.0.join("study/1/continued/DATA/restart.rsdat")).unwrap()
+    );
+    fs::rename(dir.join("rng_state"), dir.join("saved")).unwrap();
+    p.ok(&["-r", "study/1/DATA/restart.dat", "--out", "unpaired"]);
+    let fallback = p.ok(&[
+        "batch",
+        "resume",
+        "study",
+        "--name",
+        "other",
+        "--legacy-restart",
+    ]);
+    assert!(fallback.contains("\"stream\":\"historical_no_companion\""));
+    assert_eq!(
+        fs::read(p.0.join("unpaired/restart.rsdat")).unwrap(),
+        fs::read(p.0.join("study/1/other/DATA/restart.rsdat")).unwrap()
+    );
+    assert_ne!(
+        fs::read(p.0.join("direct/restart.rsdat")).unwrap(),
+        fs::read(p.0.join("unpaired/restart.rsdat")).unwrap()
+    );
+}

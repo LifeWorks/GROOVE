@@ -13,6 +13,7 @@ pub(super) struct Plan {
     pub optimized: bool,
     pub args: Vec<String>,
     pub source: Option<PathBuf>,
+    pub stream: &'static str,
     files: BTreeMap<PathBuf, PathBuf>,
 }
 
@@ -87,6 +88,7 @@ impl Plan {
             optimized: batch.optimized,
             args: Vec::new(),
             source: None,
+            stream: "seed",
             files: BTreeMap::new(),
         };
         if let Some(restart) = &batch.resume {
@@ -102,7 +104,23 @@ impl Plan {
             let file = prior.join("DATA").join(checkpoint);
             required(&file)?;
             plan.dir = base.join(&restart.name);
-            if !restart.legacy {
+            if restart.legacy {
+                // Serial -r looks up rng_state beside restart.dat. A historical
+                // input without that file starts a new stream, which is not a
+                // trajectory continuation. Keep that distinction in the receipt.
+                let rng = file.with_file_name("rng_state");
+                if rng.try_exists().map_err(|e| e.to_string())? {
+                    required(&rng)?;
+                    plan.files.insert("rng_state".into(), rng);
+                    plan.stream = "historical_rng_state";
+                } else {
+                    plan.stream = "historical_no_companion";
+                    eprintln!(
+                        "Replica {index}: no companion rng_state. GROOVE will start a new stream."
+                    );
+                }
+            } else {
+                plan.stream = "native_checkpoint";
                 let config = read(&prior.join("groove.input"))?;
                 let mut fields = config.lines();
                 let model = simple(Path::new(fields.next().ok_or("missing saved input name")?))?;
