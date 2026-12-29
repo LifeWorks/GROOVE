@@ -71,6 +71,9 @@ class Trajectory:
         path = _new(output) if output is not None else None
         frames = _new(frames_dir) if frames_dir is not None else None
         with self._layout() as base:
+            if path is not None and path.suffix.lower() == ".mp4":
+                from . import _encoder
+                return _encoder.render(base, path, frames, options)
             return compat.render_trajectory_movie(base, path, frames_dir=frames, **options)
 
     def simularium(self, output: str | Path, *, format: str = "binary") -> Path:

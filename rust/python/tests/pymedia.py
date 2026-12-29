@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from unittest.mock import patch
 
 import numpy as np
 from PIL import Image, ImageSequence
@@ -39,6 +40,10 @@ def files():
 
 
 original = files()
+with patch("groove._encoder._h264", return_value=False), pytest.raises(RuntimeError, match="libx264"):
+    run.movie("unavailable.mp4", frames_dir="unused")
+assert not Path("unavailable.mp4").exists() and not Path("unused").exists()
+print("PASS #668 missing codec exits before rendering")
 cli("movie", example, "--out", "movie.gif", "--size", "360", "240", "--fps", "5",
     "--source", "pdb", "--frames-dir", "pdb", "--legend")
 cli("movie", example, "--out", "movie.mp4", "--size", "360", "240", "--fps", "5",

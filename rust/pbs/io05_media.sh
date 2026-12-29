@@ -12,6 +12,7 @@ if [[ $STAGE == pymedia ]]; then
     export GROOVE_TEST_EXECUTABLE="$CARGO_TARGET_DIR/debug/groove"
     export GROOVE_TEST_FIXTURE="$run/source/rust/tests/fixtures/sites/replay"
     cd "$run"
+    export PYTHONPATH="${CODEC_SITE:-$repo/target/pbs/378389.bcm11/extras}"
     "$python" -B "$run/source/rust/python/tests/pymedia.py"
 else
     cd "$repo/target/pbs/${MEDIA_JOB:?}/media"
