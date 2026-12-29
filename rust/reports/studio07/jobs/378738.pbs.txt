@@ -1,0 +1,8 @@
+Job Id: 378738.bcm11
+job_state = F
+queue = maggard
+stime = Tue Dec 29 15:00:30 2026
+obittime = Tue Dec 29 15:00:35 2026
+comment = job held, too many failed attempts to run and terminated
+run_count = 21
+Exit_status = -3

@@ -1,0 +1,186 @@
+Mapped at 191.768 ms GROOVE Studio | Welcome
+0.192  expect Welcome
+0.192  shot screens/welcome
+0.553  key ctrl+o
+0.670  wait 220
+0.890  key ctrl+a
+1.007  type example/model.inp
+1.221  shot screens/open-model
+1.559  key enter
+1.675  expect model.inp
+1.691  shot screens/editor
+2.036  key alt+1
+2.152  shot screens/project
+2.512  key alt+2
+2.629  key ctrl+e
+2.745  key ctrl+a
+2.861  type 0
+2.977  key enter
+3.094  key f4
+3.210  wait 220
+3.431  shot screens/invalid
+3.778  key alt+d
+3.894  shot screens/dark
+4.245  key alt+d
+4.361  key ctrl+z
+4.478  key ctrl+e
+4.594  key ctrl+a
+4.710  type 7
+4.827  key enter
+4.944  key ctrl+z
+5.060  key ctrl+y
+5.177  key f4
+5.293  expect Checked
+5.293  shot screens/check
+6.500  key ctrl+s
+6.617  wait 230
+6.847  shot screens/save
+7.193  key enter
+7.310  file example/model-edited.inp
+7.310  expect model-edited.inp
+7.310  key f4
+7.426  expect Checked
+7.426  shot screens/checked-copy
+7.775  move 1215 745
+7.926  key alt+3
+8.042  key alt+c
+8.158  key ctrl+a
+8.275  type example/coords.txt
+8.496  key alt+u
+8.612  key ctrl+a
+8.729  type 2
+8.845  key alt+s
+8.962  key ctrl+a
+9.078  type 123
+9.207  key f8
+9.324  expect Ready to start
+9.324  shot screens/preview
+9.678  key f9
+9.795  key f9
+9.911  file example/runs-001/1/DATA/restart.rsdat
+9.911  contains example/runs-001/1/run.json "completed"
+9.911  expect A(c)
+9.911  shot screens/first-result
+10.276  key alt+3
+10.392  expect Completed
+10.392  shot screens/completed
+10.760  key alt+e
+10.877  file example/run-records.csv
+10.877  key alt+k
+10.993  key f8
+11.109  expect Ready to start
+11.110  shot screens/restart
+11.483  key f9
+11.600  contains example/runs-001/1/part-001/run.json "completed"
+11.600  expect A(c)
+11.600  shot screens/continued
+11.946  key alt+m
+12.062  file example/runs-001/1/joined-001/DATA/copy_numbers_time.dat
+12.062  expect joined-001
+12.062  shot screens/joined
+12.432  key alt+3
+12.549  key alt+n
+12.665  key alt+2
+12.782  key alt+3
+12.898  key alt+i
+13.015  key ctrl+a
+13.131  type example/model-edited.inp
+13.388  key alt+c
+13.505  key ctrl+a
+13.621  type example/coords.txt
+13.842  key alt+r
+13.959  key ctrl+a
+14.075  type 2
+14.192  key alt+j
+14.308  key ctrl+a
+14.425  type 2
+14.542  key alt+l
+14.658  key ctrl+a
+14.775  type 0,4357
+14.923  key f8
+15.039  wait 230
+15.269  shot screens/duplicate
+15.641  absent example/runs-002
+15.641  key alt+l
+15.758  key ctrl+a
+15.874  type 123,124
+16.029  key f8
+16.145  expect Ready to start
+16.145  shot screens/replicas
+16.521  key f9
+16.638  contains example/runs-002/2/run.json "completed"
+16.638  expect A(c)
+16.638  key alt+3
+16.754  expect Completed
+16.754  key alt+e
+16.871  file example/run-records-1.csv
+16.871  key alt+y
+16.988  key f8
+17.104  expect Ready to start
+17.104  key f9
+17.220  contains example/runs-003/1/run.json "completed"
+17.220  expect A(c)
+17.221  key alt+3
+17.337  key alt+n
+17.454  key alt+r
+17.570  key ctrl+a
+17.687  type 2
+17.803  key alt+a
+17.920  key f8
+18.036  expect Ready to start
+18.036  shot screens/automatic
+18.414  key f9
+18.530  contains example/runs-004/2/run.json "completed"
+18.530  expect A(c)
+18.531  key alt+3
+18.647  key alt+n
+18.764  key alt+c
+18.880  key ctrl+a
+18.996  type example/A.mol
+19.187  key f8
+19.303  wait 250
+19.554  shot screens/conflict
+19.930  absent example/runs-005
+19.930  key alt+r
+20.046  key ctrl+a
+20.163  type 1
+20.280  key alt+c
+20.396  key ctrl+a
+20.513  type invalid.txt
+20.691  key f8
+20.807  expect Ready to start
+20.807  key f9
+20.923  contains example/runs-005/1/run.json "failed"
+20.923  expect Failed
+20.923  shot screens/failed
+21.277  key ctrl+o
+21.393  wait 160
+21.553  key ctrl+a
+21.670  type long/uni_reverse.inp
+21.903  key enter
+22.019  expect uni_reverse.inp
+22.019  key alt+3
+22.135  key f8
+22.251  expect Ready to start
+22.251  key f9
+22.368  contains long/runs-001/1/run.json "running"
+22.368  wait 720
+23.088  shot screens/running
+23.438  close
+23.548  shot screens/close-running
+23.901  key esc
+24.017  key f10
+24.133  contains long/runs-001/1/run.json "cancelled"
+24.133  expect Cancelled
+24.133  shot screens/cancelled
+24.480  key alt+n
+24.597  key alt+u
+24.713  key ctrl+a
+24.830  type 2
+24.946  key f8
+25.063  expect Ready to start
+25.063  key f9
+25.179  contains long/runs-002/1/run.json "completed"
+25.179  key alt+3
+25.296  expect Completed
+25.296  key esc

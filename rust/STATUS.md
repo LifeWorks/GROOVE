@@ -3,21 +3,21 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `06c35b62c0956dfdba51bbd02847d28b38ca954d`.
+Base `v0.6.0` (06935ab1). Last commit before this record `0279aba6758cb10b8ed0297042b6cb50694b872f`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
-Verified engineering weight **33/100** in the
+Verified engineering weight **48/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
 [plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
-N01–04 verified. Control screenshots and exact editor outputs are in reports/studio07/editor.
+The project, editor, local simulation manager, native restart and joined outputs passed. See [evidence](reports/studio07/run/) and [checks](NATIVE_SIMULATION_MANAGER_REPORT.md).
 
-N05 next. Connect the local process and continuation manager. Keep the native GUI opt-in.
+N06 is active. Connect typed tables to interactive selection, history, comparison and analysis. N07 figures and N08–11 are pending.
 
-* PBS — 378712 and 378714 passed. 378723–25 retained failures. 378727 verified the editor fixes. Submit rust/pbs/native_workbench.pbs with REVISION from HEAD and STAGE=editor for affected checks.
-* Hosted builds — No external builds yet.
-* Issues — #686–688 fixed in 06c35b62 and undergoing evidence readback.
-* Performance — 0/2 rounds and 0/3 improvements.
+* PBS — 378741 core, 378742 XTest execution and 378743 table tests passed. 378738 never started on n097 and is no longer active. No pending jobs.
+* Hosted builds — No cross-platform builds submitted yet.
+* Issues — #689–692 have passing evidence on this branch. Read their current states in the issue ledger.
+* Performance — 0/2 complete rounds and 0/3 optimizations.
 
 Maintain all 44 contracts. Keep Qt default and Tk, Python and the MPI
 routes available. Preserve all worktrees and prior jobs. No merge, tag,

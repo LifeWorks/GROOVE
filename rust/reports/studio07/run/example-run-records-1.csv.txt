@@ -1,0 +1,3 @@
+index,status,initial_seed,effective_seed,stream,elapsed_s,directory,command
+1,completed,123,123,seed,0.041428204,"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378742.bcm11/Experiment β/runs-002/1","[""/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378742.bcm11/bin/groove"",""-f"",""model-edited.inp"",""-s"",""123"",""-c"",""coords.txt""]"
+2,completed,124,124,seed,0.041278047,"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378742.bcm11/Experiment β/runs-002/2","[""/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378742.bcm11/bin/groove"",""-f"",""model-edited.inp"",""-s"",""124"",""-c"",""coords.txt""]"

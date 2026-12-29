@@ -1,0 +1,348 @@
+378740.bcm11 on gpu015 revision 51c384f9294d973c1869e2acf1f639bca7ec7734 stage run
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378740.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.61s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378740.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378740.bcm11/source/rust/studio)
+warning: variants `Export` and `Table` are never constructed
+   --> src/project.rs:279:5
+    |
+271 | pub enum Target {
+    |          ------ variants in this enum
+...
+279 |     Export,
+    |     ^^^^^^
+280 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio") generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.62s
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378740.bcm11/source/rust/studio)
+warning: variants `Export` and `Table` are never constructed
+   --> src/project.rs:279:5
+    |
+271 | pub enum Target {
+    |          ------ variants in this enum
+...
+279 |     Export,
+    |     ^^^^^^
+280 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio" test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/6f8fd9e46c9b0c86/out/groove_studio-6f8fd9e46c9b0c86)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking groove v0.6.0 (<checkout>/target/pbs/378740.bcm11/source/rust)
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378740.bcm11/source/rust/studio)
+warning: variants `Export` and `Table` are never constructed
+   --> src/project.rs:279:5
+    |
+271 | pub enum Target {
+    |          ------ variants in this enum
+...
+279 |     Export,
+    |     ^^^^^^
+280 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio") generated 3 warnings
+warning: `groove-studio` (bin "groove-studio" test) generated 3 warnings (3 duplicates)
+warning: unused dependency `ab_glyph`
+  --> Cargo.toml:18:1
+   |
+18 | ab_glyph = "=0.2.33"
+   | ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `ab_glyph`
+warning: unused dependency `tiny-skia`
+  --> Cargo.toml:20:1
+   |
+20 | tiny-skia = { version = "=0.11.4", default-features = false, features = ["std", "simd"] }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tiny-skia`
+warning: `groove-studio` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.07s
+Mapped at 233.309 ms GROOVE Studio
+0.234  expect Welcome
+0.234  shot screens/welcome
+0.599  key ctrl+o
+0.715  wait 220
+0.936  key ctrl+a
+1.052  type example/model.inp
+1.267  shot screens/open-model
+1.609  key enter
+1.725  expect model.inp
+1.740  shot screens/editor
+2.086  key alt+1
+2.202  shot screens/project
+2.557  key alt+2
+2.674  key ctrl+e
+2.790  key ctrl+a
+2.907  type 0
+3.023  key enter
+3.139  key f4
+3.256  wait 220
+3.476  shot screens/invalid
+3.844  key alt+d
+3.960  shot screens/dark
+4.311  key alt+d
+4.427  key ctrl+z
+4.544  key ctrl+e
+4.660  key ctrl+a
+4.777  type 7
+4.893  key enter
+5.009  key ctrl+z
+5.126  key ctrl+y
+5.242  key f4
+5.359  expect Checked
+5.359  shot screens/check
+5.722  key ctrl+s
+5.838  wait 230
+6.068  shot screens/save
+6.435  key enter
+6.551  file example/model-edited.inp
+6.552  expect model-edited.inp
+6.552  key f4
+6.668  expect Checked
+6.668  shot screens/checked-copy
+7.018  move 1215 745
+7.168  key alt+3
+7.285  key alt+c
+7.401  key ctrl+a
+7.518  type example/coords.txt
+7.739  key alt+u
+7.855  key ctrl+a
+7.972  type 2
+8.088  key alt+s
+8.205  key ctrl+a
+8.321  type 123
+8.450  key f8
+8.567  expect Ready to start
+8.567  shot screens/preview
+8.942  key f9
+9.058  key f9
+9.175  file example/runs-001/1/DATA/restart.rsdat
+9.175  contains example/runs-001/1/run.json "completed"
+9.175  expect A(c)
+9.175  shot screens/first-result
+9.539  key alt+3
+9.656  expect Completed
+9.656  shot screens/completed
+10.024  key alt+e
+10.140  file example/run-records.csv
+10.141  key alt+k
+10.257  key f8
+10.373  expect Ready to start
+10.374  shot screens/restart
+10.747  key f9
+10.864  contains example/runs-001/1/part-001/run.json "completed"
+10.864  expect A(c)
+10.864  shot screens/continued
+11.231  key alt+3
+11.347  key alt+n
+11.464  key alt+2
+11.581  key alt+3
+11.697  key alt+i
+11.814  key ctrl+a
+11.931  type example/model-edited.inp
+12.190  key alt+c
+12.306  key ctrl+a
+12.423  type example/coords.txt
+12.643  key alt+r
+12.760  key ctrl+a
+12.876  type 2
+12.993  key alt+j
+13.109  key ctrl+a
+13.226  type 2
+13.342  key alt+l
+13.459  key ctrl+a
+13.576  type 0,4357
+13.723  key f8
+13.839  wait 230
+14.070  shot screens/duplicate
+14.440  absent example/runs-002
+14.441  key alt+l
+14.557  key ctrl+a
+14.673  type 123,124
+14.826  key f8
+14.942  expect Ready to start
+14.942  shot screens/replicas
+15.297  key f9
+15.414  contains example/runs-002/2/run.json "completed"
+15.414  expect A(c)
+15.414  key alt+3
+15.530  expect Completed
+15.530  key alt+e
+15.647  file example/run-records-1.csv
+15.647  key alt+y
+15.763  key f8
+15.879  expect Ready to start
+15.879  key f9
+15.995  contains example/runs-003/1/run.json "completed"
+15.996  expect A(c)
+15.996  key alt+3
+16.112  key alt+n
+16.229  key alt+r
+16.345  key ctrl+a
+16.462  type 2
+16.578  key alt+a
+16.695  key f8
+16.811  expect Ready to start
+16.811  shot screens/automatic
+17.187  key f9
+17.303  contains example/runs-004/2/run.json "completed"
+17.303  expect A(c)
+17.303  key alt+3
+17.420  key alt+n
+17.536  key alt+c
+17.653  key ctrl+a
+17.769  type example/A.mol
+17.959  key f8
+18.076  wait 250
+18.326  shot screens/conflict
+18.700  absent example/runs-005
+18.700  key alt+r
+18.816  key ctrl+a
+18.933  type 1
+19.049  key alt+c
+19.166  key ctrl+a
+19.283  type invalid.txt
+19.460  key f8
+19.576  expect Ready to start
+19.576  key f9
+19.692  contains example/runs-005/1/run.json "failed"
+19.692  expect Failed
+19.692  shot screens/failed
+20.046  key ctrl+o
+20.162  wait 160
+20.322  key ctrl+a
+20.439  type long/uni_reverse.inp
+20.672  key enter
+20.788  expect uni_reverse.inp
+20.788  key alt+3
+20.905  key f8
+21.021  expect Ready to start
+21.021  key f9
+21.137  contains long/runs-001/1/run.json "running"
+21.137  wait 720
+21.857  shot screens/running
+22.205  close
+22.316  shot screens/close-running
+22.667  key esc
+22.783  key f10
+22.899  contains long/runs-001/1/run.json "cancelled"
+22.899  expect Cancelled
+22.899  shot screens/cancelled
+23.247  key alt+n
+23.364  key alt+u
+23.480  key ctrl+a
+23.597  type 2
+23.713  key f8
+23.830  expect Ready to start
+23.830  key f9
+23.946  contains long/runs-002/1/run.json "completed"
+23.946  key alt+3
+24.063  expect Completed
+24.063  key esc
+PASS original and checked copy
+screens/automatic.png PNG 1250x810 1250x810+0+0 8-bit sRGB 218737B 0.000u 0:00.000
+screens/cancelled.png PNG 1250x810 1250x810+0+0 8-bit sRGB 130961B 0.000u 0:00.000
+screens/checked-copy.png PNG 1250x810 1250x810+0+0 8-bit sRGB 130540B 0.000u 0:00.000
+screens/check.png PNG 1250x810 1250x810+0+0 8-bit sRGB 131074B 0.000u 0:00.000
+screens/close-running.png PNG 1250x810 1250x810+0+0 8-bit sRGB 126733B 0.000u 0:00.000
+screens/completed.png PNG 1250x810 1250x810+0+0 8-bit sRGB 128733B 0.000u 0:00.000
+screens/conflict.png PNG 1250x810 1250x810+0+0 8-bit sRGB 171671B 0.000u 0:00.000
+screens/continued.png PNG 1250x810 1250x810+0+0 8-bit sRGB 109258B 0.000u 0:00.000
+screens/dark.png PNG 1250x810 1250x810+0+0 8-bit sRGB 123768B 0.000u 0:00.000
+screens/duplicate.png PNG 1250x810 1250x810+0+0 8-bit sRGB 155785B 0.000u 0:00.000
+screens/editor.png PNG 1250x810 1250x810+0+0 8-bit sRGB 107929B 0.000u 0:00.000
+screens/failed.png PNG 1250x810 1250x810+0+0 8-bit sRGB 164551B 0.000u 0:00.000
+screens/first-result.png PNG 1250x810 1250x810+0+0 8-bit sRGB 103640B 0.000u 0:00.000
+screens/invalid.png PNG 1250x810 1250x810+0+0 8-bit sRGB 122323B 0.000u 0:00.000
+screens/open-model.png PNG 1250x810 1250x810+0+0 8-bit sRGB 64700B 0.000u 0:00.000
+screens/preview.png PNG 1250x810 1250x810+0+0 8-bit sRGB 181304B 0.000u 0:00.000
+screens/project.png PNG 1250x810 1250x810+0+0 8-bit sRGB 80951B 0.000u 0:00.000
+screens/replicas.png PNG 1250x810 1250x810+0+0 8-bit sRGB 183030B 0.000u 0:00.000
+screens/restart.png PNG 1250x810 1250x810+0+0 8-bit sRGB 175553B 0.000u 0:00.000
+screens/running.png PNG 1250x810 1250x810+0+0 8-bit sRGB 113958B 0.000u 0:00.000
+screens/save.png PNG 1250x810 1250x810+0+0 8-bit sRGB 117585B 0.000u 0:00.000
+screens/welcome.png PNG 1250x810 1250x810+0+0 8-bit sRGB 79198B 0.000u 0:00.000
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output <checkout>/target/pbs/378740.bcm11/direct-123
+PASS two recorded automatic seeds 760204701 484194009
+PASS one start per request, retained failure, user stop and successful subsequent run
+PASS exported seeds and argument vectors
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378740.bcm11/source/rust/pbs/native_validate.py", line 66, in <module>
+    runs()
+  File "<checkout>/target/pbs/378740.bcm11/source/rust/pbs/native_validate.py", line 49, in runs
+    ref = (out / "DATA" / name).read_bytes()
+  File "/usr/lib64/python3.9/pathlib.py", line 1187, in read_bytes
+    with self.open(mode='rb') as f:
+  File "/usr/lib64/python3.9/pathlib.py", line 1180, in open
+    return io.open(self, mode, buffering, encoding, errors, newline,
+  File "/usr/lib64/python3.9/pathlib.py", line 1038, in _opener
+    return self._accessor.open(self, flags, mode)
+FileNotFoundError: [Errno 2] No such file or directory: '<checkout>/target/pbs/378740.bcm11/direct-123/DATA/restart.rsdat'
+stopped at line 79
+exit=1

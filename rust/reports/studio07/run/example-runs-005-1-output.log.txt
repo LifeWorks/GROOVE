@@ -1,0 +1,2 @@
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+groove: invalid.txt: cannot identify coordinate format (PDB, XYZ or CSV)

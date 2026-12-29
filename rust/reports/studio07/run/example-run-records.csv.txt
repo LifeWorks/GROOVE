@@ -1,0 +1,2 @@
+index,status,initial_seed,effective_seed,stream,elapsed_s,directory,command
+1,completed,123,123,seed,0.04822741,"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378742.bcm11/Experiment β/runs-001/1","[""/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378742.bcm11/bin/groove"",""-f"",""model-edited.inp"",""-s"",""123"",""-c"",""coords.txt"",""--until"",""2""]"

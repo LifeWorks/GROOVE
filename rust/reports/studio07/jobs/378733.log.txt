@@ -1,0 +1,188 @@
+378733.bcm11 on gpu015 revision 18081570226526d9c31732bbb35776911ce22a56 stage run
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378733.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.36s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378733.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378733.bcm11/source/rust/studio)
+warning: variants `Export` and `Table` are never constructed
+   --> src/project.rs:279:5
+    |
+271 | pub enum Target {
+    |          ------ variants in this enum
+...
+279 |     Export,
+    |     ^^^^^^
+280 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio") generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.84s
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378733.bcm11/source/rust/studio)
+warning: variants `Export` and `Table` are never constructed
+   --> src/project.rs:279:5
+    |
+271 | pub enum Target {
+    |          ------ variants in this enum
+...
+279 |     Export,
+    |     ^^^^^^
+280 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio" test) generated 3 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/3097e6cafabe694b/out/groove_studio-3097e6cafabe694b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking groove v0.6.0 (<checkout>/target/pbs/378733.bcm11/source/rust)
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378733.bcm11/source/rust/studio)
+warning: variants `Export` and `Table` are never constructed
+   --> src/project.rs:279:5
+    |
+271 | pub enum Target {
+    |          ------ variants in this enum
+...
+279 |     Export,
+    |     ^^^^^^
+280 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio" test) generated 3 warnings (3 duplicates)
+warning: `groove-studio` (bin "groove-studio") generated 3 warnings
+warning: unused dependency `ab_glyph`
+  --> Cargo.toml:18:1
+   |
+18 | ab_glyph = "=0.2.33"
+   | ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `ab_glyph`
+warning: unused dependency `tiny-skia`
+  --> Cargo.toml:20:1
+   |
+20 | tiny-skia = { version = "=0.11.4", default-features = false, features = ["std", "simd"] }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tiny-skia`
+warning: `groove-studio` (manifest) generated 2 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.00s
+Mapped at 222.241 ms GROOVE Studio | Welcome
+0.222  expect Welcome
+0.222  shot screens/welcome
+0.564  key ctrl+o
+0.680  wait 220
+0.900  key ctrl+a
+1.017  type example/model.inp
+1.231  shot screens/open-model
+1.589  key enter
+1.705  expect model.inp
+1.720  shot screens/editor
+2.066  key alt+1
+2.183  shot screens/project
+2.542  key alt+2
+2.659  key ctrl+e
+2.775  key ctrl+a
+2.891  type 0
+3.008  key enter
+3.124  key f4
+3.241  wait 220
+3.461  shot screens/invalid
+3.810  key alt+d
+3.926  shot screens/dark
+4.276  key alt+d
+4.392  key ctrl+z
+4.509  key ctrl+e
+4.625  key ctrl+a
+4.742  type 7
+4.858  key enter
+4.975  key ctrl+z
+5.091  key ctrl+y
+5.208  key f4
+5.324  expect Checked
+5.324  shot screens/check
+5.687  key ctrl+s
+5.804  wait 230
+6.034  shot screens/save
+6.402  key enter
+6.518  file example/model-edited.inp
+6.518  expect model-edited.inp
+6.518  key f4
+6.634  expect Checked
+6.634  shot screens/checked-copy
+6.994  move 1215 745
+7.144  key alt+3
+7.261  key alt+c
+7.377  key ctrl+a
+7.494  type example/coords.txt
+7.714  key alt+u
+7.831  key ctrl+a
+7.947  type 2
+8.063  key alt+s
+8.180  key ctrl+a
+8.297  type 123
+8.426  key f8
+8.542  expect Ready to start
+Error: "Timeout on expect Ready to start, window GROOVE Studio | Simulation | "
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+stopped at line 79
+exit=1
