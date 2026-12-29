@@ -23,6 +23,14 @@ notebook = [
     "ipykernel", "nbformat", "nbclient",
 ]
 
+# The full profile includes the optional pinned provider. External viewer hosts stay separate.
+full = [
+    "numpy>=1.24", "pandas>=2,<3", "scipy>=1.10", "matplotlib>=3.7", "seaborn>=0.12",
+    "ipykernel", "nbformat", "nbclient", "ioNERDSS==2.2.5",
+    "Pillow>=10.1", "imageio-ffmpeg>=0.6", "simulariumio==1.13.0", "MDAnalysis>=2.6,<3",
+    "PyQt6>=6.5", "pyqtgraph>=0.13", "PyOpenGL",
+]
+
 [tool.maturin]
 module-name = "groove._native"
 python-source = "python"

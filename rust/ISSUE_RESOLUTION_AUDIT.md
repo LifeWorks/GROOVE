@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · movie time labels
+
+[#680](https://github.com/LifeWorks/GROOVE/issues/680#issuecomment-8193876406)
+closed on the feature branch. [The original and corrected images](reports/studio06/media/)
+explain the difference between a valid string and a legible overlay.
+
 ## Studio 0.6.0 · validation archive
 
 [#679](https://github.com/LifeWorks/GROOVE/issues/679#issuecomment-8193647266)

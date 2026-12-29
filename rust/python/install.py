@@ -1,6 +1,7 @@
 """Install a GROOVE wheel in a new virtual environment using only local packages."""
 from argparse import ArgumentParser
 from pathlib import Path
+import os
 import shlex
 import subprocess
 import sys
@@ -16,7 +17,7 @@ PROFILES = {
     "movie": "movie",
     "simularium": "simularium",
     "desktop": "desktop",
-    "full": "notebook,compat,movie,simularium,desktop",
+    "full": "full",
 }
 
 
@@ -42,7 +43,7 @@ def main():
     prefix = args.prefix.absolute()
     prefix.mkdir(parents=True)
     venv.EnvBuilder(with_pip=True).create(prefix)
-    python = str(prefix / "bin/python")
+    python = str(prefix / ("Scripts/python.exe" if os.name == "nt" else "bin/python"))
     pip = [python, "-Im", "pip", "--isolated", "--disable-pip-version-check",
            "--no-cache-dir", "--log", str(prefix / "install.log")]
     install = ["install", "--only-binary=:all:", "--no-index", "--no-compile"]
@@ -58,7 +59,8 @@ def main():
                        check=True)
     except subprocess.CalledProcessError as error:
         parser.exit(error.returncode, f"Installation failed. Inspect {prefix}/install.log before retrying in a new directory.\n")
-    print(f"Use {shlex.quote(python)} for Python and set GROOVE_PYTHON to this interpreter for the CLI.")
+    invocation = "& '" + python.replace("'", "''") + "'" if os.name == "nt" else shlex.quote(python)
+    print(f"Use {invocation} for Python and set GROOVE_PYTHON to this interpreter for the CLI.")
 
 
 if __name__ == "__main__":

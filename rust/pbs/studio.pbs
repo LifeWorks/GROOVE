@@ -89,6 +89,30 @@ case "$STAGE" in
         profile simularium
         "$python" -IB "$test_stage/studio_exchange.py"
         ;;
+    profiles)
+        cargo build --locked --offline --bin groove
+        build_wheel
+        "$py" -I source/rust/tools/studio_dependencies.py "$wheel" "$wheels" source resolved
+        mkdir checks
+        ln -s "$run/source" checks/source
+        for name in base analysis plots notebook full; do
+            profile "$name"
+            if [[ $name == full ]]; then
+                "$python" -Im pip --isolated --disable-pip-version-check --no-cache-dir install \
+                    --no-index --find-links "$wheels" --no-compile pytest > "$run/test-support.log"
+                "$python" -IB "$test_stage/pyapi.py"
+                "$python" -IB "$test_stage/pymedia.py"
+            else
+                mode="$name"
+                if [[ $mode == base ]]; then mode=bare; fi
+                ( cd checks && "$python" -IB "$test_stage/pyextras.py" "$mode" )
+                "$python" -IB "$test_stage/studio_profiles.py" "$name"
+                if [[ $name == notebook ]]; then
+                    "$python" -IB "$test_stage/pynotebook.py"
+                fi
+            fi
+        done
+        ;;
     *) echo "Unknown Studio stage $STAGE"; exit 2 ;;
 esac
 echo "PASS $STAGE"

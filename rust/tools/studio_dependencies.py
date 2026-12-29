@@ -3,11 +3,11 @@ import argparse
 import ast
 import csv
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
 import zipfile
+from urllib.parse import unquote, urlsplit
 from email.parser import BytesParser
 
 
@@ -70,10 +70,10 @@ def main():
                 if name == "groove-nerdss":
                     continue
                 deps[name] = entry["metadata"]["version"]
-                size += int(os.stat(Path(entry["download_info"]["url"].split("file://", 1)[-1])).st_size)
+                size += Path(unquote(urlsplit(entry["download_info"]["url"]).path)).stat().st_size
             print(key, len(deps), "ionerdss" in deps, size, flush=True)
             writer.writerow((key, len(deps), "yes" if "ionerdss" in deps else "no", size,
-                             args.wheel.stat().st_size, " ".join(f"{k}=={v}" for k, v in sorted(deps.items()))))
+                             args.wheel.stat().st_size, " ".join(f"{k}=={v}" for k, v in sorted(deps.items())) or "-"))
 
 
 if __name__ == "__main__":
