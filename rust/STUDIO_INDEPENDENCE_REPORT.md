@@ -16,7 +16,8 @@ before and after use.
 
 | Installation | What works | What else it uses |
 |---|---|---|
-| Serial | Input checking, execution, restart, data commands, batch and study | No Python, MPI or desktop requirement |
+| Serial | Input checking, execution, restart, data commands, SVG plots and `groove batch` | No Python, MPI or desktop requirement |
+| Optional [study driver](../docs/studies.md) | `groove study` and `groove-study` for recorded segments and job history | Linux and Python 3.9+ standard library. No wheel or ioNERDSS required. |
 | Wheel alone | Inventory, edit, discover, analyze, plan, run, resume | CPython and a separate executable for execution |
 | analysis | Tables, run data and statistics | NumPy, pandas and SciPy |
 | plots / notebook | Charts and interactive analysis | Matplotlib, Seaborn and optional kernel stack |
