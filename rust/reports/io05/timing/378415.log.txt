@@ -1,0 +1,110 @@
+378415.bcm11 on gpu015 revision df50ec0cbc63a9771aed291b7c696f12efb5c0bf
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Installed build and Rust library from 378408.bcm11. All build input paths match.
+No broken requirements found.
+Versions ['3.12.8', '2.2.5', '0.5.0', '1.26.4', '2.2.3'] gpu015 {0}
+Matched manifest 5846 {'observations.tar.gz': '204c30da41eb0653b629c291e0b17840cb359af195f18df2d8eca80312254334', 'manifest.tsv': '4c13a66ea08fb16d01bf97302c65c7e77b83c7d7e63a4007e8f861c39d44b9a1'}
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+PASS #675 original title mismatch isolated. Control files retained.
+Retained 40 passed rows from <checkout>/target/pbs/378413.bcm11
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert ioNERDSS 0 502311981
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert GROOVE 0 505031091
+PASS convert 0
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert GROOVE 1 785445980
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert ioNERDSS 1 502186523
+PASS convert 1
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert ioNERDSS 2 501549753
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert GROOVE 2 504251395
+PASS convert 2
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert GROOVE 3 504120878
+Reading PDB Data -------------
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Filtering: translation -------------
+convert ioNERDSS 3 502203548
+PASS convert 3
+directory ioNERDSS 0 1813702478
+directory GROOVE 0 641409243
+PASS directory 0
+directory GROOVE 1 622684675
+directory ioNERDSS 1 1823959411
+PASS directory 1
+directory ioNERDSS 2 1810330736
+directory GROOVE 2 639659885
+PASS directory 2
+directory GROOVE 3 621916076
+directory ioNERDSS 3 1832411122
+PASS directory 3
+task	path	median_ms	min_ms	max_ms	speedup
+counts	ioNERDSS	23.021699	22.918673	23.154179	1.0000
+counts	GROOVE	35.022397	34.874193	35.732006	0.6573
+counts	PyO3	7.173062	7.058318	7.316898	-
+counts	Rust	5.855366	5.825240	5.867764	-
+discover	ioNERDSS	21.889993	21.516651	21.983514	1.0000
+discover	GROOVE	12.289413	11.954207	12.337114	1.7812
+series	ioNERDSS	5.347109	5.346288	5.378898	1.0000
+series	GROOVE	4.600594	4.566032	4.615697	1.1623
+transition	ioNERDSS	102.506920	101.669829	102.541262	1.0000
+transition	GROOVE	25.499814	25.466513	25.789751	4.0199
+convert	ioNERDSS	502.186523	501.549753	502.203548	1.0000
+convert	GROOVE	504.251395	504.120878	785.445980	0.9959
+directory	ioNERDSS	1823.959411	1810.330736	1832.411122	1.0000
+directory	GROOVE	622.684675	621.916076	639.659885	2.9292
+
+PASS
+exit=0

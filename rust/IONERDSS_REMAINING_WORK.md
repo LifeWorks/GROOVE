@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 39/44 mandatory contracts, 150/173 weighted points (86.7%). 5 mandatory contracts remain, worth 23 points.
+Verified 40/44 mandatory contracts, 156/173 weighted points (90.2%). 4 mandatory contracts remain, worth 17 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -10,7 +10,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| A09 | Lazy SimulationData and typed queries | 6 | Single and list selectors, missing tables, raw histories, cumulative windows, tracked types, identical shapes and values |
 | P05 | CPU and parallel candidates | 4 | Independently install and exercise all candidate packages, Rayon, direct, rsmpi, hybrid and restart |
 | P08 | Documentation and final acceptance | 5 | Verify examples, reports, archive checksums, issues, frozen revision, evaluation and no open delivery gate |
 

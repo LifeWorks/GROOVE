@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Saved directory acceptance
+
+活动分支 `feature/ionerdss`，最新证据提交 `10eb6e2fc2b28cecd502a2341aa05e5b546cae56`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+无进行中的读取作业。`cat rust/reports/io05/schedules/README.md` 查看 A09，#673、#674 已关闭。378410 在 n045 没有启动，378411 已替代。计时用已核对源码的 378408 环境。保留每次运行及 378413 首轮中断记录。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Interactive acceptance
 
 活动分支 `feature/ionerdss`，最新证据提交 `582c639ad45909c69e6d6d9f37b3185b55edd970`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。

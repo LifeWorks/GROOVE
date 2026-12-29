@@ -1,5 +1,13 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Untracked histories and integer timestamps
+
+[The reader acceptance](reports/io05/schedules/README.md) includes all
+1,944 archived segments. The original failures and focused checks support
+the feature branch closures of [#673](https://github.com/LifeWorks/GROOVE/issues/673#issuecomment-8180426004)
+and [#674](https://github.com/LifeWorks/GROOVE/issues/674#issuecomment-8180429545).
+Neither change affects simulation output.
+
 ## 29 December 2026 · Interactive acceptance
 
 The [installed desktop controls](reports/io05/desktop/README.md) and

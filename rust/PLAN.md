@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Saved directory acceptance
+
+The [complete-directory check](reports/io05/schedules/) restores A09. Preserve both focused tests in the candidate. Finish P06 with two rounds at most, then P04, P05 and P08.
+
 ## 0.5.0 · Interactive acceptance
 
 V07 passed in real event loops at 582c639a. Keep the reference controls and corrected labels. P06 will compare identical saved data and shared algorithms. P04 and P05 exercise separate installed artifacts. P08 needs a single integrated candidate run and the final report.
