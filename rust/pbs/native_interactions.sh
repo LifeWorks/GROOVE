@@ -12,7 +12,11 @@ ln -s "Experiment β" example
 cp example/model.inp original.inp
 mkdir -p home/native
 cp "$work/source/rust/pbs/native_editor.events" events
-if [[ "$stage" == explore ]]; then
+if [[ "$stage" == dialog ]]; then
+    mkdir -p incomplete
+    cp original.inp incomplete/model.inp
+    cp source/rust/pbs/native_dialog.events events
+elif [[ "$stage" == explore ]]; then
     tar -xzf source/rust/reports/io05/performance/observations.tar.gz
     cp source/rust/pbs/native_explore.events events
 elif [[ "$stage" == analysis || "$stage" == plot ]]; then
@@ -45,6 +49,13 @@ if [[ "$stage" == analysis || "$stage" == plot ]]; then
     exit
 elif [[ "$stage" == explore ]]; then
     python3 -IB source/rust/pbs/native_explore.py
+    exit
+elif [[ "$stage" == dialog ]]; then
+    cmp original.inp example/model.inp
+    test -d 'study empty'
+    test ! -d example/runs-001
+    grep 'model.inp' example/.groove-studio.json
+    echo 'PASS project creation, metadata, unsaved draft and inactive simulation behind modal dialog'
     exit
 fi
 cmp original.inp example/model.inp

@@ -1,0 +1,75 @@
+expect Welcome
+move 1180 748
+key ctrl+n
+wait 200
+key ctrl+a
+type study empty
+key enter
+expect study empty
+shot screens/new-project
+key ctrl+o
+wait 200
+key ctrl+a
+type example/model.inp
+key enter
+expect model.inp
+key alt+1
+click 503 169
+shot screens/metadata
+click 437 447
+file example/.groove-studio.json
+key ctrl+o
+wait 200
+key ctrl+a
+type example
+key enter
+expect model.inp
+click 88 222
+expect A.mol
+key alt+t
+shot screens/template
+click 88 182
+expect model.inp
+key ctrl+e
+key ctrl+a
+type 7
+key enter
+expect model.inp *
+click 471 163
+shot screens/diff
+close
+shot screens/unsaved
+key esc
+expect model.inp *
+key ctrl+z
+key alt+3
+key alt+c
+key ctrl+a
+type example/coords.txt
+key f8
+expect Ready to start
+key ctrl+o
+wait 190
+key f9
+wait 650
+title
+shot screens/modal-start
+absent example/runs-001
+key esc
+key ctrl+o
+wait 210
+key ctrl+a
+type missing
+key enter
+wait 240
+shot screens/no-folder
+key ctrl+o
+wait 210
+key ctrl+a
+type incomplete/model.inp
+key enter
+expect model.inp
+key f4
+wait 300
+shot screens/no-template
+key esc

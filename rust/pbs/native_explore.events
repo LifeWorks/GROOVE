@@ -1,8 +1,10 @@
 expect Welcome
+move 1180 748
 key ctrl+o
 wait 180
 key ctrl+a
 type collection
+shot screens/chosen
 pace 10
 key enter
 expect Scanning project
