@@ -22,6 +22,8 @@ before and after use.
 | plots / notebook | Charts and interactive analysis | Matplotlib, Seaborn and optional kernel stack |
 | movie | Independent saved trajectory images, GIF and MP4 | Pillow and FFmpeg |
 | simularium | Interchange in binary and JSON | simulariumio and MDAnalysis |
+| desktop | Editor, launcher, plots, exports and playback | Qt, Matplotlib, NumPy, OpenGL and pyqtgraph |
+| Native preview | Saved run discovery, selection, plots and CSV/SVG | Rust executable, X11 and OpenGL |
 | compat / full | Original public objects and specialized paths | ioNERDSS 2.2.5, pandas 2 and task-specific packages |
 
 ## Public names and workflow contracts
@@ -43,6 +45,9 @@ corrected label and paired exchange file hashes.
 S02 and S03 increase [independent user operations](STUDIO_DEPENDENCY_AUDIT.md)
 from 24 to 26 of 36 at the S04 checkpoint. Specialized object, structure,
 equation and visualization contracts still use the compatibility package.
-S07 assesses the desktop separately. The other eight delivery and integration
+The [S07 desktop checks](reports/studio06/desktop/) bring the total to
+**27/36**. The remaining rows are M04–08, N01–03 and V06.
+[The native explorer](reports/studio06/native/) is another way to
+perform a subset of already counted actions. The other eight delivery and integration
 contracts include compatibility itself. Preserve all 44 and the original
 M09/M10 decisions. These counts are independent of engineering progress.

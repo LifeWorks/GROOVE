@@ -20,9 +20,11 @@ release builds may be compared for artifact size or speed.
 | compat | 51 | 51 | 151,975,878 | 151,975,878 |
 | movie | 52 | 2 | 181,474,115 | 36,642,779 |
 | simularium | 64 | 31 | 179,274,511 | 121,286,152 |
-| desktop before S07 | 55 | 55 | 274,335,828 | 274,335,828 |
+| desktop after S07 | 55 | 16 | 274,335,828 | 168,445,873 |
 | full | 84 | 84 | 337,522,121 | 337,522,121 |
 
+The [desktop resolution](reports/studio06/desktop/profiles.tsv) in PBS 378572
+uses 39 fewer packages and 38.6% fewer dependency bytes.
 Movie needs 50 fewer packages and 79.8% fewer wheel bytes. Interchange
 saves 33 packages and 32.3% of bytes. A single full extra now expresses the
 installer union directly in wheel metadata. It retains the reference
@@ -44,3 +46,8 @@ provider calls. The independent profiles never load that package. This
 distinction prevents counting deferred imports as removed dependencies.
 The [installed profiles](reports/studio06/profiles/) and [paired media
 outputs](reports/studio06/media/) exercise the paths that actually changed.
+
+Following S07, [the inventory](reports/studio06/desktop/edges.tsv) still
+contains the same 18 provider imports and five operation calls. Seven loader
+calls and four presence checks select the appropriate preserved controls.
+There are no provider imports executed in the tested standalone desktop.

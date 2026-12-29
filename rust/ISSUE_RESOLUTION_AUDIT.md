@@ -1,5 +1,12 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · executable inventory
+
+[#682](https://github.com/LifeWorks/GROOVE/issues/682#issuecomment-8194855620)
+closed at 93391f0b after [PBS 378573 and 378574](reports/studio06/doctor/).
+The standard wrapper has no runtime version and both Open MPI releases
+have their actual versions. No cluster settings changed.
+
 ## Studio 0.6.0 · Windows wheel checks
 
 [#681](https://github.com/LifeWorks/GROOVE/issues/681#issuecomment-8194379625)

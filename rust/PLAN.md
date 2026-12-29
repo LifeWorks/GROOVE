@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## 0.6.0 · Desktop choice and diagnostics
+
+S07 and S08 bring accepted work to 66/100. [Desktop evidence](reports/studio06/desktop/), [Rust explorer](reports/studio06/native/) and [doctor](reports/studio06/doctor/) use isolated jobs. #681 and #682 closed after verification on this branch. [Scope](STUDIO_GUI_DECISION.md) retains Qt, Tk and the native results preview. The independent operation count is 27/36.
+
+Complete S05 as native hosts permit, run S09 with the six frozen families and fix #678 before the package freeze. No changes to main or release metadata on the server.
+
+[Fixed scope](STUDIO_INDEPENDENCE_PLAN.md) · [Work register](STUDIO_REMAINING_WORK.md)
+
 ## 0.6.0 · Static migration
 
 S06 passes on [13 tagged notebooks and the paired examples](reports/studio06/migration/). Project conversion writes only new files. The [Windows pilot](reports/studio06/windows/) passed after #681. The accepted weight is 48/100 with S05 in progress.

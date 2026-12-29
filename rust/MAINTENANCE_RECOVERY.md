@@ -1,5 +1,27 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Desktop choice and diagnostics
+
+S07 and S08 bring accepted work to 66/100. [Desktop evidence](reports/studio06/desktop/), [Rust explorer](reports/studio06/native/) and [doctor](reports/studio06/doctor/) use isolated jobs. #681 and #682 closed after verification on this branch. [Scope](STUDIO_GUI_DECISION.md) retains Qt, Tk and the native results preview. The independent operation count is 27/36.
+
+Complete S05 as native hosts permit, run S09 with the six frozen families and fix #678 before the package freeze. No changes to main or release metadata on the server.
+
+Last commit before this checkpoint `22bde55851277e76c8fb80af6556fe7cc76b2c8e`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+PBS 378570–378574 finished with zero exit. 378573 exposed #682 during output review. 378574 has the corrected record. Track GitHub Actions 52575373911 for Intel and 52580303681 for ARM after the first job was cancelled for lack of capacity.
+
+Four native directions used. R1 and R3 each have one correction, R2 and R4 one implementation each. One GUI prototype. Timing 0/2, integrated candidate 0/1.
+
+```bash
+git status -sb
+git log -3 --oneline
+gh run view 52575373911 --repo LifeWorks/GROOVE
+gh run view 52580303681 --repo LifeWorks/GROOVE
+cat rust/STUDIO_REMAINING_WORK.md
+```
+
+Current scripts are `rust/pbs/studio.pbs` and `rust/pbs/studio_native.pbs`. Reuse `target/pbs/378571.bcm11/bin/groove-studio`, `378572.bcm11/desktop` and `378568.bcm11/base` for pilot support. See [Studio recovery](#studio-060-recovery) and the receipts in `rust/reports/studio06`.
+
 ## 0.6.0 · Static migration
 
 S06 passes on [13 tagged notebooks and the paired examples](reports/studio06/migration/). Project conversion writes only new files. The [Windows pilot](reports/studio06/windows/) passed after #681. The accepted weight is 48/100 with S05 in progress.
