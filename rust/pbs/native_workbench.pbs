@@ -63,6 +63,10 @@ assert sim.calculate_progress_percentage(base)==50
 print("PASS shared sampled progress")
 PY
         ;;
+    figures)
+        cd rust/studio
+        cargo test --locked --offline --bin groove-studio figure::tests
+        ;;
     tables)
         git -C "$repo" archive "$rev" rust/tests | tar xf -
         cargo test --locked --offline --test data join_

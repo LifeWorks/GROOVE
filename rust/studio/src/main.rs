@@ -1,6 +1,9 @@
 //! Native scientific desktop. Core workflow operations remain usable without eframe.
+mod canvas;
 mod editor;
+mod figure;
 mod history;
+mod plot;
 mod project;
 mod results;
 mod run;
