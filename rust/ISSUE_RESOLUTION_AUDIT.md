@@ -1,5 +1,13 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · study requirements
+
+[#684](https://github.com/LifeWorks/GROOVE/issues/684#issuecomment-8196184344)
+closed after [the installed check](reports/studio06/study-driver/) on
+PBS 378601. The optional study driver needs the Linux Python 3.9+
+standard library. Native batch works with an empty search path.
+Only the separate dependency report changed in 2d488a40.
+
 ## Studio 0.6.0 · paired comparison inventory
 
 [#683](https://github.com/LifeWorks/GROOVE/issues/683#issuecomment-8195576646)
