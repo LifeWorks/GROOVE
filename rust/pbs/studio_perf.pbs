@@ -1,0 +1,71 @@
+#!/bin/bash
+#PBS -N g6-paired
+#PBS -l select=1:ncpus=12:mem=20gb
+#PBS -l walltime=00:45:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export CARGO_BUILD_JOBS=12 CARGO_TARGET_DIR="$run/target" CARGO_NET_OFFLINE=true CARGO_HOME="$run/home"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
+py=/usr/local/python/3.12.8/bin/python3
+prior="${BASELINE_PBS:-$repo/../ionerdss05/target/pbs}"
+export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$prior/378390.bcm11/x11/lib"
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}" USER_CARGO_HOME="$HOME/.cargo"
+export HOME="$run/home" XDG_RUNTIME_DIR="$run/tmp/runtime" LIBGL_ALWAYS_SOFTWARE=1
+export RAYON_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+wheels="${WHEELHOUSE:-$prior/378443.bcm11/wheelhouse}"
+previous="${PREVIOUS_PACKAGES:-$prior/378445.bcm11/packages}"
+bridge="${BRIDGE_ROOT:-$prior/378346.bcm11}"
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+[[ $rev == "$REVISION" ]]
+export SOURCE_DATE_EPOCH
+SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
+echo "$PBS_JOBID on $(hostname) revision $rev"
+mkdir -p "$run"/{bin,source,previous,artifacts}
+git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/{Cargo.toml,src,studio,python} \
+    rust/tools/{io05_performance,studio_dependencies,studio_perf}.py \
+    rust/reports/io05/performance/{manifest.tsv.gz,observations.tar.gz,SHA256SUMS} \
+    rust/reports/io05/optimized/round2/end_to_end.csv | tar xf - -C "$run/source"
+git archive 5a41e07e026506c4230e843d0f038e2e330e4faf rust/python/install.py rust/python/python/groove | tar xf - -C "$run/previous"
+git -C "${UPSTREAM:?set the ioNERDSS checkout}" archive 763dfe8c96d405b0694953342607260b551f97aa -- 'tutorials/*.ipynb' | tar xf - -C "$run"
+cd "$run"
+lscpu > hardware.txt
+cpu=$("$py" -IBc 'import os; print(min(os.sched_getaffinity(0)))')
+date -u
+echo "CPU $cpu" >> hardware.txt
+df -h /tmp
+rustc -vV
+"$py" -V
+"$bridge/build/bin/maturin" --version
+(cd source/rust/studio && export CARGO_HOME="$USER_CARGO_HOME"
+ cargo fmt --all --check
+ cargo build --release --locked --offline --bin groove-studio --example map_time)
+install -m755 "$CARGO_TARGET_DIR"/release/{groove-studio,examples/map_time} bin/
+printf '[source.crates-io]\nreplace-with="vendored-sources"\n[source.vendored-sources]\ndirectory="%s"\n' "$bridge/vendor" > "$CARGO_HOME/config.toml"
+export PYO3_PYTHON="$py" CARGO_TARGET_DIR="$run/extension"
+(cd source/rust/python && "$bridge/build/bin/maturin" build --locked --offline --release \
+    -i "$py" --compatibility manylinux_2_34 -o "$run/artifacts")
+(cd "$previous" && grep -E ' [^ ]+\.whl$' SHA256SUMS | sha256sum -c --strict -)
+cp "$previous"/groove_nerdss-0.5.0-*.whl artifacts/
+sha256sum artifacts/*.whl bin/* > builds.sha256
+cat builds.sha256
+for version in 0.5.0 0.6.0; do
+    tree=source
+    if [[ $version == 0.5.0 ]]; then tree=previous; fi
+    "$py" -IB source/rust/tools/studio_dependencies.py artifacts/*-"$version"-*.whl "$wheels" "$tree" "$version"
+done
+xvfb-run -a -s '-screen 0 1440x960x24 +extension GLX' taskset -c "$cpu" \
+    "$py" -IBu source/rust/tools/studio_perf.py
+echo "PASS paired Studio deployment and application measurements"
