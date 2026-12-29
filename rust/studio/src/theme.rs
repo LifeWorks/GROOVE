@@ -109,7 +109,12 @@ pub fn right(ui: &mut Ui, buttons: impl FnOnce(&mut Ui)) {
 }
 pub fn shortcut(ui: &Ui, key: egui::Key) -> bool {
     ui.input(|i| {
-        i.modifiers.command && !i.modifiers.shift && !i.modifiers.alt && i.key_pressed(key)
+        // Frame-end modifiers can be empty after a quick press and release.
+        i.events.iter().any(|e| {
+            matches!(e,
+                egui::Event::Key { key: k, pressed: true, repeat: false, modifiers: m, .. }
+                    if *k == key && m.command && !m.shift && !m.alt)
+        })
     })
 }
 pub fn hot(ui: &Ui, key: egui::Key) -> bool {
@@ -194,4 +199,42 @@ pub fn style(ctx: &egui::Context, night: bool) {
         };
         v.widgets.hovered.bg_stroke = Stroke::new(1., if night { MINT } else { SEA });
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn use_modifiers_from_the_matching_press_only() {
+        let key = |key, pressed, modifiers| egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed,
+            modifiers,
+            repeat: false,
+        };
+        let cmd = egui::Modifiers {
+            command: true,
+            ctrl: true,
+            ..Default::default()
+        };
+        let bare = egui::Modifiers::NONE;
+        let input = egui::RawInput {
+            events: vec![
+                key(egui::Key::E, true, cmd),
+                key(egui::Key::E, false, bare),
+                key(egui::Key::S, true, bare),
+                key(egui::Key::O, true, cmd),
+                key(egui::Key::O, false, bare),
+            ],
+            ..Default::default()
+        };
+        let _ = egui::Context::default().run_ui(input, |ui| {
+            assert!(shortcut(ui, egui::Key::E));
+            assert!(shortcut(ui, egui::Key::O));
+            assert!(!shortcut(ui, egui::Key::S));
+            assert!(!hot(ui, egui::Key::E));
+        });
+    }
 }

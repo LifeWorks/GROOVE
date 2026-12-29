@@ -30,7 +30,6 @@ key alt+t
 shot screens/template
 click 88 182
 expect model.inp
-wait 290
 key ctrl+e
 key ctrl+a
 type 7
