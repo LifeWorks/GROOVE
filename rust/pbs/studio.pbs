@@ -29,7 +29,7 @@ echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
 export SOURCE_DATE_EPOCH RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
 mkdir -p "$run/source"
-git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/Cargo.toml rust/src rust/tests rust/examples rust/tools rust/pbs rust/python rust/reports/io05/audit/{exports,tutorials}.tsv docs | tar xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/Cargo.toml rust/src rust/tests rust/examples rust/tools rust/pbs rust/mpi/openmpi.sh rust/python rust/reports/io05/audit/{exports,tutorials}.tsv docs | tar xf - -C "$run/source"
 cd "$run/source"
 test -f rust/examples/inventory.rs
 rustc --version
@@ -144,6 +144,27 @@ case "$STAGE" in
                 (cd "gui-$mode" && timeout 120 xvfb-run -a -s '-screen 0 1600x1024x24 +extension GLX' \
                     "$python" -IBu "$test_stage/pygui.py" "$mode")
             done
+        done
+        ;;
+    doctor)
+        cargo fmt --all --check
+        cargo clippy --locked --offline --bin groove --test workflow -- -D warnings
+        cargo test --locked --offline --test workflow --test command_ux
+        cd "$run"
+        mkdir doctor
+        cd doctor
+        "$py" -IB "$test_stage/studio_doctor.py" absent
+        for case in base desktop full; do
+            if [[ $case == base ]]; then prefix=${BASE_PREFIX:?}; else prefix=${GUI_JOB:?}/$case; fi
+            export GROOVE_PYTHON="$prefix/bin/python"
+            "$GROOVE_PYTHON" -IB "$test_stage/studio_doctor.py" "$case"
+        done
+        for major in 4 5; do
+            (export GROOVE_OPENMPI="$major"; source "$run/source/rust/mpi/openmpi.sh"
+             "$GROOVE_PYTHON" -IB "$test_stage/studio_doctor.py" "$major")
+        done
+        for alias in gui studio; do
+            PATH="$NATIVE_BIN:$PATH" GROOVE_PYTHON="$run/absent" "$GROOVE_TEST_EXECUTABLE" "$alias" --native --version | grep '^groove-studio 0.6.0$'
         done
         ;;
     *) echo "Unknown Studio stage $STAGE"; exit 2 ;;

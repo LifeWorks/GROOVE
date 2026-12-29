@@ -444,7 +444,7 @@ fn workflow_help_preserves_the_requested_entrypoint() {
     assert!(help.contains("First run and restart"));
     for command in [
         "doctor", "check", "run", "restart", "model", "batch", "inspect", "analyze", "export",
-        "convert", "plot", "movie", "gui", "study",
+        "convert", "plot", "movie", "gui", "studio", "migrate", "study",
     ] {
         assert!(help.contains(&format!("groove {command} ")));
         if command != "study" {

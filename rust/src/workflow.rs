@@ -2,6 +2,7 @@
 //! on the established solver parser. Subcommands translate at the edge.
 mod batch;
 mod chart;
+mod doctor;
 mod model;
 use crate::{analysis, cli, Result};
 use std::{
@@ -11,7 +12,7 @@ use std::{
 };
 
 const HELP: &str = "GROOVE modeling, simulation and analysis
-  groove doctor                       Show the installation and optional tools
+  groove doctor [--json]              Show the installation and optional tools
   groove model show [--json] FILE     Inspect .inp and .mol files
   groove model edit FILE --help       Edit an existing model
   groove batch start FILE --out ROOT  Run independent local replicas
@@ -44,42 +45,6 @@ fn program(name: &str) -> Option<PathBuf> {
         .into_iter()
         .chain(env::split_paths(&path).map(|d| d.join(name)))
         .find(|p| p.is_file())
-}
-
-fn doctor(args: &[String]) -> Result<()> {
-    if matches!(args,[s] if s=="-h"||s=="--help") {
-        println!(
-            "groove doctor\nList available tools. Use groove study doctor for package checks."
-        );
-        return Ok(());
-    }
-    if !args.is_empty() {
-        return Err("usage: groove doctor".into());
-    }
-    let here = env::current_exe().map_err(|e| e.to_string())?;
-    println!(
-        "groove {} ({}-{}) {}",
-        env!("CARGO_PKG_VERSION"),
-        env::consts::ARCH,
-        env::consts::OS,
-        here.display()
-    );
-    println!("Built in: serial simulation, batch, model, analysis, SVG");
-    for name in [
-        "nerdss-data",
-        "groove-study",
-        "groove-rayon",
-        "groove-mpi",
-        "groove-hybrid",
-        "mpiexec",
-        "python3",
-    ] {
-        let found = program(name)
-            .map(|p| p.display().to_string())
-            .unwrap_or_else(|| "not found".into());
-        println!("Optional {name}: {found}");
-    }
-    Ok(())
 }
 
 fn study(args: &[String]) -> Result<()> {
@@ -179,7 +144,7 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
             return optional(&args);
         }
         "plot" => return chart::run(tail),
-        "doctor" => return doctor(tail),
+        "doctor" => return doctor::run(tail),
         "study" => return study(tail),
         "batch" => return batch::run(tail),
         "model" => return model::run(tail),
