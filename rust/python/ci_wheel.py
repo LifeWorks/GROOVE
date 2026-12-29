@@ -19,7 +19,11 @@ def run(name, argv, cwd=ROOT):
     print("Running", *argv, flush=True)
     with (OUT / f"{name}.log").open("wb") as stream:
         result = subprocess.run(argv, cwd=cwd, stdout=stream, stderr=subprocess.STDOUT)
-    print((OUT / f"{name}.log").read_text(encoding="utf-8", errors="replace"), flush=True)
+    # Redirected isolated Windows interpreters can have a CP1252 text stream.
+    # Preserve the exact tool output and propagate the original exit code.
+    with (OUT / f"{name}.log").open("rb") as stream:
+        shutil.copyfileobj(stream, sys.stdout.buffer)
+    sys.stdout.buffer.flush()
     result.check_returncode()
 
 
@@ -67,7 +71,9 @@ def check(host):
 
 
 if __name__ == "__main__":
-    action, machine = sys.argv[1:]
+    action, runner = sys.argv[1:]
+    machine = {"macos-15": "darwin-arm64", "macos-15-intel": "darwin-x86_64",
+               "windows-2025": "windows-x86_64", "ubuntu-24.04-arm": "linux-arm64"}[runner]
     if action == "build":
         build(machine)
     elif action != "check":
