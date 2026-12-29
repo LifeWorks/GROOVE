@@ -23,6 +23,12 @@ fi
 cargo fmt --all --check
 cargo clippy --offline --locked -- -D warnings
 "$bridge/build/bin/maturin" build --locked --offline -i "$py" --compatibility linux -o "$run/artifacts"
+if [[ $STAGE == pyextras ]]; then
+    cd "$run"
+    bash source/rust/pbs/io05_extras.sh "$run"/artifacts/*.whl "$stack/wheels" "$py"
+    echo "PASS pyextras"
+    exit 0
+fi
 "$py" -m venv "$run/python"
 python="$run/python/bin/python"
 cd "$run"

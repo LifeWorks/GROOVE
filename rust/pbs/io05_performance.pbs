@@ -23,14 +23,14 @@ rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
 echo "$PBS_JOBID on $(hostname) revision $rev"
 rustc --version
 mkdir "$run/source"
-git archive "$rev" Cargo.toml Cargo.lock gui.py rust/Cargo.toml rust/{src,python} \
+git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/Cargo.toml rust/{src,python} \
     rust/tools/{io05_performance.py,io05_counts.rs} rust/reports/io05/performance/{manifest.tsv.gz,observations.tar.gz,SHA256SUMS} \
     rust/pbs/io05_performance.pbs | tar -xf - -C "$run/source"
 cd "$run/source"
 if [[ -n ${BUILD_JOB:-} ]]; then
     [[ $BUILD_JOB =~ ^[0-9]+\.bcm11$ ]]
     build="$repo/target/pbs/$BUILD_JOB"
-    for path in Cargo.toml Cargo.lock gui.py rust/Cargo.toml rust/src rust/python/{python,src,Cargo.toml,Cargo.lock,pyproject.toml}; do
+    for path in Cargo.toml Cargo.lock LICENSE gui.py rust/Cargo.toml rust/src rust/python/{python,src,Cargo.toml,Cargo.lock,pyproject.toml}; do
         diff -qr "$build/source/$path" "$path"
     done
     echo "Installed build and Rust library from $BUILD_JOB. All build input paths match."
