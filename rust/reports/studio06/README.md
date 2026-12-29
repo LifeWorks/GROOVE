@@ -1,6 +1,6 @@
 # GROOVE Studio 0.6.0 evidence
 
-[Scope and weights](../../STUDIO_INDEPENDENCE_PLAN.md) · [Acceptance conditions](../../STUDIO_DEFINITION_OF_DONE.md) · [Register](../../STUDIO_REMAINING_WORK.md)
+[Final acceptance](../../STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Scope and weights](../../STUDIO_INDEPENDENCE_PLAN.md) · [Acceptance conditions](../../STUDIO_DEFINITION_OF_DONE.md) · [Register](../../STUDIO_REMAINING_WORK.md)
 
 Each PBS record identifies an isolated source object, inputs and a job
 directory. Keep the original job directories and hosted artifacts. Logs
