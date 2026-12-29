@@ -1,0 +1,13 @@
+378368.bcm11 on gpu015 revision ad579359fe6f37d52a4981f2a1fc1135f22eefa2
+Python 3.12.8
+glibc 2.34
+No broken requirements found.
+714M	wheels
+ovito 3.18.1
+numpy 2.6.0
+ioNERDSS 2.2.5
+PySide6-Essentials 6.12.1
+pandas 2.3.3
+imageio 2.39.0
+3.18.1 <class 'ovito.vis.Viewport'> <function visualize_trajectory_ovito at 0x1555451a2520> <function render_trajectory_movie at 0x1555348b09a0>
+exit=0

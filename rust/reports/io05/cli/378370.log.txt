@@ -1,0 +1,80 @@
+378370.bcm11 on n048 revision 8f6b59234bef264c6300aa7078baba0909f6d6f5 stage cli
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+    Checking groove v0.4.1 (<checkout>/target/pbs/378370.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.44s
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378370.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.14s
+     Running tests/command_ux.rs (<checkout>/target/pbs/378370.bcm11/target/debug/build/groove/5088285413bea716/out/command_ux-5088285413bea716)
+
+running 3 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/workflow.rs (<checkout>/target/pbs/378370.bcm11/target/debug/build/groove/4b1b20edbe80afe5/out/workflow-4b1b20edbe80afe5)
+
+running 12 tests
+test failed_validation_creates_no_replicas ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test retain_logs_and_return_failure_after_all_replicas_finish ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges ... ok
+test svg_series_preserve_gaps_quotes_and_original_values ... ok
+test workflow_help_preserves_the_requested_entrypoint ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test multiple_continuations_use_the_saved_input_and_uninterrupted_rng ... ok
+test legacy_continuation_stages_the_gsl_companion_and_marks_its_absence ... ok
+test replicas_match_direct_seeds_in_request_order ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+
+fish, version 4.9.3
+groove 0.4.1
+groove 0.4.1 (x86_64-linux) <checkout>/target/pbs/378370.bcm11/target/debug/groove
+Built in: serial simulation, batch, model, analysis, SVG
+Optional nerdss-data: <checkout>/target/pbs/378370.bcm11/target/debug/nerdss-data
+Optional groove-study: <checkout>/target/pbs/378370.bcm11/source/rust/tools/groove-study
+Optional groove-rayon: not found
+Optional groove-mpi: not found
+Optional groove-hybrid: not found
+Optional mpiexec: /cm/shared/apps/openpbs/current/bin/mpiexec
+Optional python3: /usr/bin/python3
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 6
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output direct
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 2, 3 particles, output first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output second
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output old
+bash validated 5 samples, SVG coordinates, title, stdin/stdout, JSON, old flags, seeds and replay
+groove 0.4.1
+groove 0.4.1 (x86_64-linux) <checkout>/target/pbs/378370.bcm11/target/debug/groove
+Built in: serial simulation, batch, model, analysis, SVG
+Optional nerdss-data: <checkout>/target/pbs/378370.bcm11/target/debug/nerdss-data
+Optional groove-study: <checkout>/target/pbs/378370.bcm11/source/rust/tools/groove-study
+Optional groove-rayon: not found
+Optional groove-mpi: not found
+Optional groove-hybrid: not found
+Optional mpiexec: /cm/shared/apps/openpbs/current/bin/mpiexec
+Optional python3: /usr/bin/python3
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 6
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output direct
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 2, 3 particles, output first
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output second
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output old
+fish validated 5 samples, SVG coordinates, title, stdin/stdout, JSON, old flags, seeds and replay
+Bash and Fish produce identical results
+PASS cli
+exit=0
