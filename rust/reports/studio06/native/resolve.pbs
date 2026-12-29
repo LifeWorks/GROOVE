@@ -1,0 +1,55 @@
+#!/bin/bash
+#PBS -N g6-uilock
+#PBS -l select=1:ncpus=4:mem=6gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export CARGO_BUILD_JOBS=4 CARGO_TARGET_DIR="$run/target" CARGO_NET_OFFLINE=true CARGO_HOME="$run/home"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
+py=/usr/local/python/3.12.8/bin/python3
+echo "$PBS_JOBID on $(hostname) revision ${REVISION:-working}"
+unset CARGO_HOME
+git archive "$REVISION" Cargo.toml Cargo.lock rust/Cargo.toml rust/src | tar xf - -C "$run"
+cd "$run/rust"
+mkdir -p studio/src
+cd studio
+cat >Cargo.toml <<'TOML'
+[package]
+name = "groove-studio"
+version = "0.6.0"
+edition = "2024"
+rust-version = "1.95"
+license = "GPL-3.0-only"
+publish = false
+description = "Optional native GROOVE Studio results explorer"
+
+[workspace]
+
+[dependencies]
+nerdss_rs = { package = "groove", path = ".." }
+eframe = { version = "=0.38.1", default-features = false, features = ["default_fonts", "glow", "x11"] }
+egui_plot = { version = "=0.39.0", default-features = false }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+x11rb = { version = "0.13", features = ["xtest"] }
+
+[profile.release]
+strip = "symbols"
+TOML
+touch src/main.rs
+cargo generate-lockfile --offline
+cargo metadata --offline --locked --filter-platform x86_64-unknown-linux-gnu --format-version 1 > "$run/metadata.json"
+cargo tree --locked --offline --depth 1
+cargo tree --locked --offline --edges normal --prefix none | sort -u | wc -l

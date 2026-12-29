@@ -1,0 +1,258 @@
+378571.bcm11 on n048 revision 404d9d5d0e423608d0f81f8ffbe32a6e5b7daf44
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+   Compiling proc-macro2 v1.0.112
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling libc v0.2.192
+   Compiling smallvec v1.16.7
+   Compiling autocfg v1.5.2
+   Compiling khronos_api v3.1.0
+   Compiling log v0.4.35
+   Compiling cfg_aliases v0.2.2
+   Compiling foldhash v0.2.0
+   Compiling arrayvec v0.7.9
+   Compiling xml-rs v0.8.29
+   Compiling stable_deref_trait v1.2.1
+   Compiling thiserror v2.0.24
+   Compiling rustix v1.1.7
+   Compiling linebender_resource_handle v0.1.1
+   Compiling version_check v0.9.5
+   Compiling linux-raw-sys v0.12.1
+   Compiling pkg-config v0.3.34
+   Compiling zerocopy v0.8.66
+   Compiling parking_lot_core v0.9.12
+   Compiling libloading v0.8.9
+   Compiling scopeguard v1.2.0
+   Compiling polycool v0.4.0
+   Compiling fearless_simd v1.4.0
+   Compiling unicode-general-category v1.1.0
+   Compiling lock_api v0.4.14
+   Compiling num-traits v0.2.19
+   Compiling ahash v0.8.17
+   Compiling hashbrown v0.17.2
+   Compiling simd-adler32 v0.3.10
+   Compiling thiserror v1.0.69
+   Compiling rustix v0.38.44
+   Compiling crc32fast v1.5.6
+   Compiling profiling v1.0.18
+   Compiling kurbo v0.13.2
+   Compiling unicode-segmentation v1.14.0
+   Compiling linux-raw-sys v0.4.15
+   Compiling unicode-properties v0.1.5
+   Compiling gl_generator v0.14.0
+   Compiling x11-dl v2.21.0
+   Compiling either v1.19.0
+   Compiling adler2 v2.0.1
+   Compiling epaint_default_fonts v0.38.1
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling nohash-hasher v0.2.0
+   Compiling self_cell v1.3.0
+   Compiling uuid v1.30.0
+   Compiling glutin_egl_sys v0.7.1
+   Compiling glutin_glx_sys v0.6.1
+   Compiling euclid v0.22.14
+   Compiling itertools v0.15.0
+   Compiling dlib v0.5.3
+   Compiling winit v0.30.13
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling tracing-core v0.1.37
+   Compiling x11rb-protocol v0.13.2
+   Compiling accesskit v0.25.2
+   Compiling raw-window-handle v0.6.2
+   Compiling slab v0.4.12
+   Compiling pin-project-lite v0.2.19
+   Compiling xkeysym v0.2.1
+   Compiling tracing v0.1.45
+   Compiling guillotiere v0.7.0
+   Compiling miniz_oxide v0.9.1
+   Compiling glutin v0.32.3
+   Compiling percent-encoding v2.3.2
+   Compiling xkbcommon-dl v0.4.2
+   Compiling parking_lot v0.12.5
+   Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
+   Compiling cursor-icon v1.2.0
+   Compiling flate2 v1.1.11
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling glutin-winit v0.5.0
+   Compiling thiserror-impl v1.0.69
+   Compiling pxfm v0.2.4
+   Compiling glow v0.17.0
+   Compiling byteorder-lite v0.1.0
+   Compiling web-time v1.1.0
+   Compiling png v0.18.1
+   Compiling litrs v1.1.0
+   Compiling static_assertions v1.1.0
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378571.bcm11/source/rust)
+   Compiling document-features v0.2.12
+   Compiling synstructure v0.14.0
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror-impl v2.0.24
+   Compiling fearless_simd_macros v0.1.0
+   Compiling gethostname v1.1.0
+   Compiling polling v3.12.0
+   Compiling moxcms v0.8.2
+   Compiling calloop v0.13.0
+   Compiling bytemuck v1.25.2
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling font-types v0.12.7
+   Compiling color v0.3.3
+   Compiling emath v0.38.1
+   Compiling read-fonts v0.46.0
+   Compiling ecolor v0.38.1
+   Compiling peniko v0.6.1
+   Compiling image v0.25.10
+   Compiling vello_common v0.4.0
+   Compiling vello_cpu v0.4.0
+   Compiling x11rb v0.13.2
+   Compiling harfrust v0.15.0
+   Compiling skrifa v0.49.0
+   Compiling epaint v0.38.1
+   Compiling egui v0.38.1
+   Compiling egui_glow v0.38.1
+   Compiling egui-winit v0.38.1
+   Compiling eframe v0.38.1
+   Compiling egui_plot v0.39.0
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378571.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 32.40s
+
+real	0m32.431s
+user	6m7.432s
+sys	0m15.090s
+    Checking cfg-if v1.0.5
+    Checking bitflags v2.13.2
+    Checking once_cell v1.21.4
+    Checking smallvec v1.16.7
+    Checking log v0.4.35
+    Checking arrayvec v0.7.9
+    Checking foldhash v0.2.0
+    Checking stable_deref_trait v1.2.1
+    Checking linebender_resource_handle v0.1.1
+    Checking libc v0.2.192
+    Checking linux-raw-sys v0.12.1
+    Checking num-traits v0.2.19
+    Checking fearless_simd v1.4.0
+    Checking scopeguard v1.2.0
+    Checking bytemuck v1.25.2
+    Checking thiserror v2.0.24
+    Checking zerofrom v0.1.8
+    Checking zerocopy v0.8.66
+    Checking simd-adler32 v0.3.10
+    Checking libloading v0.8.9
+    Checking unicode-general-category v1.1.0
+    Checking hashbrown v0.17.2
+    Checking lock_api v0.4.14
+    Checking yoke v0.8.4
+    Checking epaint_default_fonts v0.38.1
+    Checking nohash-hasher v0.2.0
+    Checking unicode-segmentation v1.14.0
+    Checking polycool v0.4.0
+    Checking profiling v1.0.18
+    Checking linux-raw-sys v0.4.15
+    Checking uuid v1.30.0
+    Checking unicode-properties v0.1.5
+    Checking self_cell v1.3.0
+    Checking either v1.19.0
+    Checking adler2 v2.0.1
+    Checking color v0.3.3
+    Checking font-types v0.12.7
+    Checking emath v0.38.1
+    Checking dlib v0.5.3
+    Checking thiserror v1.0.69
+    Checking kurbo v0.13.2
+    Checking pin-project-lite v0.2.19
+    Checking xkeysym v0.2.1
+    Checking itertools v0.15.0
+    Checking as-raw-xcb-connection v1.0.1
+    Checking tracing-core v0.1.37
+    Checking x11rb-protocol v0.13.2
+    Checking rustix v0.38.44
+    Checking accesskit v0.25.2
+    Checking raw-window-handle v0.6.2
+    Checking euclid v0.22.14
+    Checking slab v0.4.12
+    Checking miniz_oxide v0.9.1
+    Checking ecolor v0.38.1
+    Checking read-fonts v0.46.0
+    Checking crc32fast v1.5.6
+    Checking cursor-icon v1.2.0
+    Checking percent-encoding v2.3.2
+    Checking tracing v0.1.45
+    Checking smol_str v0.2.2
+    Checking dpi v0.1.2
+    Checking glutin_egl_sys v0.7.1
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking pxfm v0.2.4
+    Checking glow v0.17.0
+    Checking byteorder-lite v0.1.0
+    Checking parking_lot_core v0.9.12
+    Checking x11-dl v2.21.0
+    Checking xkbcommon-dl v0.4.2
+    Checking guillotiere v0.7.0
+    Checking flate2 v1.1.11
+    Checking parking_lot v0.12.5
+    Checking rustix v1.1.7
+    Checking web-time v1.1.0
+    Checking static_assertions v1.1.0
+    Checking groove v0.6.0 (<checkout>/target/pbs/378571.bcm11/source/rust)
+    Checking png v0.18.1
+    Checking peniko v0.6.1
+    Checking moxcms v0.8.2
+    Checking ahash v0.8.17
+    Checking glutin_glx_sys v0.6.1
+    Checking glutin v0.32.3
+    Checking polling v3.12.0
+    Checking gethostname v1.1.0
+    Checking calloop v0.13.0
+    Checking image v0.25.10
+    Checking vello_common v0.4.0
+    Checking vello_cpu v0.4.0
+    Checking x11rb v0.13.2
+    Checking skrifa v0.49.0
+    Checking harfrust v0.15.0
+    Checking winit v0.30.13
+    Checking glutin-winit v0.5.0
+    Checking epaint v0.38.1
+    Checking egui v0.38.1
+    Checking egui_glow v0.38.1
+    Checking egui-winit v0.38.1
+    Checking egui_plot v0.39.0
+    Checking eframe v0.38.1
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378571.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 12.96s
+6327afc1ac9b5353683bdf1f0109e7793c3d1df0ce7e4ef830671b7ffb95f53a  bin/groove-studio
+12470160 bytes
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => <checkout>/../ionerdss05/target/pbs/378390.bcm11/x11/lib/libgcc_s.so.1 (0x00001555548fc000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000155554800000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155554400000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+groove-studio 0.6.0
+groove-studio [PROJECT] [--out NEW_FOLDER]
+Open a saved run or project to explore copy numbers. Requires a display.
+F5 opens or reloads the project. F6 selects the next column.
+F7 exports the selected CSV and SVG into a new folder. Esc closes the window.
+The native preview needs an X11 display. Use groove inspect and groove plot on a headless host.
+Displayed GROOVE Studio | one | A(c)
+Displayed GROOVE Studio | one | A(q)
+Displayed GROOVE Studio | one | A(c!1).A(q!1)
+Displayed GROOVE Studio | one | A(c)
+PASS exact CSV and SVG title for the third field
+view.png PNG 1060x715 1060x715+0+0 8-bit sRGB 62842B 0.000u 0:00.000
+PASS native Studio explorer
+exit=0

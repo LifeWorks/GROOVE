@@ -1,0 +1,10 @@
+378570.bcm11 on n048 revision ac6d9a438c98d8d15eb3e32c2638746d224dc3c3
+     Locking 259 packages to highest Rust 1.95 compatible versions
+groove-studio v0.6.0 (<checkout>/target/pbs/378570.bcm11/rust/studio)
+├── eframe v0.38.1
+├── egui_plot v0.39.0
+└── groove v0.6.0 (<checkout>/target/pbs/378570.bcm11/rust)
+[dev-dependencies]
+└── x11rb v0.13.2
+135
+exit=0

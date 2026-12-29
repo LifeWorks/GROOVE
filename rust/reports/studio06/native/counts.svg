@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 960 520" width="960" height="520" data-xmin="0" data-xmax="0.0000012" data-ymin="0" data-ymax="1">
+<title>one / A(c!1).A(q!1)</title>
+<desc>Copies by Time (s). Gaps mark non-finite or absent observations.</desc>
+<rect width="960" height="520" fill="white"/>
+<defs><clipPath id="chart"><rect x="109" y="73" width="644" height="354"/></clipPath></defs>
+<g font-family="DejaVu Sans, sans-serif" fill="#193246" font-size="14">
+<text x="110" y="42" font-size="23" font-weight="bold">one / A(c!1).A(q!1)</text>
+<text x="430" y="490" font-size="16" text-anchor="middle">Time (s)</text>
+<text transform="translate(24,250) rotate(-90)" font-size="16" text-anchor="middle">Copies</text>
+<path d="M110 75V425M110 425H750" stroke="#dce6eb" fill="none"/>
+<text x="110" y="451" text-anchor="middle">0</text>
+<text x="99" y="425" text-anchor="end" dominant-baseline="middle">0</text>
+<path d="M238 75V425M110 355H750" stroke="#dce6eb" fill="none"/>
+<text x="238" y="451" text-anchor="middle">2.400e-7</text>
+<text x="99" y="355" text-anchor="end" dominant-baseline="middle">0.2</text>
+<path d="M366 75V425M110 285H750" stroke="#dce6eb" fill="none"/>
+<text x="366" y="451" text-anchor="middle">4.800e-7</text>
+<text x="99" y="285" text-anchor="end" dominant-baseline="middle">0.4</text>
+<path d="M494 75V425M110 215H750" stroke="#dce6eb" fill="none"/>
+<text x="494" y="451" text-anchor="middle">7.200e-7</text>
+<text x="99" y="215" text-anchor="end" dominant-baseline="middle">0.6</text>
+<path d="M622 75V425M110 145H750" stroke="#dce6eb" fill="none"/>
+<text x="622" y="451" text-anchor="middle">9.600e-7</text>
+<text x="99" y="145" text-anchor="end" dominant-baseline="middle">0.8</text>
+<path d="M750 75V425M110 75H750" stroke="#dce6eb" fill="none"/>
+<text x="750" y="451" text-anchor="middle">1.200e-6</text>
+<text x="99" y="75" text-anchor="end" dominant-baseline="middle">1</text>
+<g data-series="A(c!1).A(q!1)"><path stroke="#006e80" stroke-width="3" d="M775 90h22"/>
+<text x="804" y="90" dominant-baseline="middle">A(c!1).A(q!1)</text><g clip-path="url(#chart)">
+<path stroke="#006e80" stroke-width="2" fill="none" stroke-linejoin="round" d="M110.0000 425.0000L270.0000 75.0000L430.0000 425.0000L590.0000 75.0000L750.0000 425.0000"/><g fill="#006e80"><circle cx="110.0000" cy="425.0000" r="2.4" data-x="0" data-y="0"/>
+<circle cx="270.0000" cy="75.0000" r="2.4" data-x="0.0000003" data-y="1"/>
+<circle cx="430.0000" cy="425.0000" r="2.4" data-x="0.0000006" data-y="0"/>
+<circle cx="590.0000" cy="75.0000" r="2.4" data-x="0.0000009" data-y="1"/>
+<circle cx="750.0000" cy="425.0000" r="2.4" data-x="0.0000012" data-y="0"/>
+</g>
+</g></g>
+</g></svg>

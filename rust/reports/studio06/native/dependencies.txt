@@ -1,0 +1,135 @@
+accesskit v0.25.2
+adler2 v2.0.1
+ahash v0.8.17
+ahash v0.8.17 (*)
+arrayvec v0.7.9
+as-raw-xcb-connection v1.0.1
+bitflags v2.13.2
+bytemuck_derive v1.12.1 (proc-macro)
+bytemuck v1.25.2
+bytemuck v1.25.2 (*)
+byteorder-lite v0.1.0
+calloop v0.13.0
+cfg-if v1.0.5
+color v0.3.3
+crc32fast v1.5.6
+crc32fast v1.5.6 (*)
+cursor-icon v1.2.0
+dlib v0.5.3
+document-features v0.2.12 (proc-macro)
+dpi v0.1.2
+ecolor v0.38.1
+eframe v0.38.1
+egui_glow v0.38.1
+egui_plot v0.39.0
+egui v0.38.1
+egui v0.38.1 (*)
+egui-winit v0.38.1
+either v1.19.0
+emath v0.38.1
+emath v0.38.1 (*)
+epaint_default_fonts v0.38.1
+epaint v0.38.1
+euclid v0.22.14
+fdeflate v0.3.7
+fearless_simd_macros v0.1.0 (proc-macro)
+fearless_simd_macros v0.1.0 (proc-macro) (*)
+fearless_simd v1.4.0
+flate2 v1.1.11
+foldhash v0.2.0
+font-types v0.12.7
+font-types v0.12.7 (*)
+gethostname v1.1.0
+glow v0.17.0
+glutin_egl_sys v0.7.1
+glutin_glx_sys v0.6.1
+glutin v0.32.3
+glutin v0.32.3 (*)
+glutin-winit v0.5.0
+groove-studio v0.6.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio06/target/pbs/378571.bcm11/source/rust/studio)
+groove v0.6.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio06/target/pbs/378571.bcm11/source/rust)
+guillotiere v0.7.0
+harfrust v0.15.0
+hashbrown v0.17.2
+image v0.25.10
+itertools v0.15.0
+kurbo v0.13.2
+libc v0.2.192
+libloading v0.8.9
+libloading v0.8.9 (*)
+linebender_resource_handle v0.1.1
+linux-raw-sys v0.12.1
+linux-raw-sys v0.4.15
+litrs v1.1.0
+lock_api v0.4.14
+log v0.4.35
+miniz_oxide v0.8.9
+miniz_oxide v0.9.1
+moxcms v0.8.2
+nohash-hasher v0.2.0
+num-traits v0.2.19
+once_cell v1.21.4
+parking_lot_core v0.9.12
+parking_lot v0.12.5
+parking_lot v0.12.5 (*)
+peniko v0.6.1
+percent-encoding v2.3.2
+pin-project-lite v0.2.19
+png v0.18.1
+polling v3.12.0
+polycool v0.4.0
+proc-macro2 v1.0.112
+proc-macro2 v1.0.112 (*)
+profiling v1.0.18
+pxfm v0.2.4
+quote v1.0.47
+quote v1.0.47 (*)
+raw-window-handle v0.6.2
+read-fonts v0.46.0
+read-fonts v0.46.0 (*)
+rustix v0.38.44
+rustix v0.38.44 (*)
+rustix v1.1.7
+rustix v1.1.7 (*)
+scopeguard v1.2.0
+self_cell v1.3.0
+simd-adler32 v0.3.10
+skrifa v0.49.0
+slab v0.4.12
+smallvec v1.16.7
+smol_str v0.2.2
+stable_deref_trait v1.2.1
+static_assertions v1.1.0
+synstructure v0.14.0
+synstructure v0.14.0 (*)
+syn v2.0.119
+syn v3.0.10
+syn v3.0.10 (*)
+thiserror-impl v1.0.69 (proc-macro)
+thiserror-impl v2.0.24 (proc-macro)
+thiserror v1.0.69
+thiserror v2.0.24
+tracing-core v0.1.37
+tracing v0.1.45
+unicode-general-category v1.1.0
+unicode-ident v1.0.27
+unicode-properties v0.1.5
+unicode-segmentation v1.14.0
+uuid v1.30.0
+vello_common v0.4.0
+vello_cpu v0.4.0
+web-time v1.1.0
+winit v0.30.13
+winit v0.30.13 (*)
+x11-dl v2.21.0
+x11-dl v2.21.0 (*)
+x11rb-protocol v0.13.2
+x11rb v0.13.2
+xkbcommon-dl v0.4.2
+xkeysym v0.2.1
+yoke-derive v0.8.4 (proc-macro)
+yoke v0.8.4
+yoke v0.8.4 (*)
+zerocopy v0.8.66
+zerofrom-derive v0.1.8 (proc-macro)
+zerofrom v0.1.8
