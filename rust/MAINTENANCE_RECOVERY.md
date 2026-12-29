@@ -3,21 +3,21 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `81f97bbd01994afca1afb381ee347acc4679d6c6`.
+Base `v0.6.0` (06935ab1). Last commit before this record `0367b881d162a01a0fa7763a0ee0aab706e57dc1`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
-Verified engineering weight **82/100** in the
+Verified engineering weight **92/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
 [plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
-At [9a1c17c7](https://github.com/LifeWorks/GROOVE/commit/9a1c17c726b7d7aeab192ebf62292dd839124ef9) all [29 required operations](NATIVE_STUDIO_FEATURE_MATRIX.tsv) and [A–H](NATIVE_STUDIO_WORKFLOW_REPORT.md) are qualified. The [joint controls](NATIVE_STUDIO_REGRESSION_REPORT.md) include the [installed sequence](reports/studio07/delivery/desktop/) and [44 original contracts](reports/studio07/delivery/contracts.tsv). [Decision B](GUI_DEFAULT_DECISION.md) preserves Qt selection. The weighted total reserves N10 and N11 for complete delivery.
+Candidate [9a1c17c7](https://github.com/LifeWorks/GROOVE/commit/9a1c17c726b7d7aeab192ebf62292dd839124ef9) passed all [29 operations](NATIVE_STUDIO_FEATURE_MATRIX.tsv), [A–H](NATIVE_STUDIO_WORKFLOW_REPORT.md), [44 earlier workflows](reports/studio07/delivery/contracts.tsv) and the [joint regression](NATIVE_STUDIO_REGRESSION_REPORT.md). [Actual screenshots, actions and files](reports/studio07/delivery/desktop/) cover an installed local study. [Decision B](GUI_DEFAULT_DECISION.md) recommends the native Linux application, preserving the current launchers.
 
-Only Apple Silicon capacity, private combined inventory and final documentation remain. This is the one allowed retry. Preserve both host responses, gather usable files with [the private collector](pbs/studio_candidates.pbs), then run the [file-only audit](reports/studio07/reconcile.pbs). Keep the branch and staged files private from release mechanisms. No further product runs planned.
+N10 is complete. For N11 complete the English acceptance report and reconcile it against the committed records and private package files using [the read-only PBS audit](reports/studio07/reconcile.pbs) with HANDOFF=378876.bcm11. Preserve the current product.
 
-* PBS — All terminal through 378870. [Job list](reports/studio07/jobs.tsv) and [study examples](reports/studio07/delivery/guides/). 378839 and 378842 never launched on n050. 378844 and 378845 passed elsewhere. The private collector needs COLLECTION_JOB=378850.bcm11, INTEGRATION_JOB=378853.bcm11, CHECK_JOB=378845.bcm11, STUDY_JOB=378854.bcm11 with ACTIONS_RUN=52628302765 and the full product revision.
-* Hosted builds — 52628302765 attempt 1 has three qualified foreign wheels and a cancelled unassigned macos-15. Attempt 2 job 162870121641 is the only retry. Check its exact status with gh run view 52628302765. Saved files under target/verify07/platform-final-52628302765. Linux ARM64 display 52629984455 passed, Intel Mac displayed and Windows lacked the hosted GL context.
-* Issues — #686–706 verified on this branch and closed. [378863](reports/studio07/jobs/378863.log.txt) checked 705 issue records, zero open release blockers. [378870](reports/studio07/jobs/378870.log.txt) reconciled the records.
-* Performance — One full comparison of six workloads plus one targeted chart check. Zero dedicated optimization projects. 378811 stopped during warm-up and 378814 retained all valid observations. No new comparison.
+* PBS — [Scheduler records and logs](reports/studio07/jobs.tsv) cover the [Linux jobs](reports/studio07/delivery/). No active 0.7 workload. 378839 and 378842 never started on n050, 378844 and 378845 passed on other hosts. [378876](reports/studio07/jobs/378876.log.txt) verified the [eleven files](reports/studio07/handoff/inventory.tsv) under `target/pbs/378876.bcm11/packages/` and [manifest](reports/studio07/handoff/SHA256SUMS).
+* Hosted builds — [Actions 52628302765](reports/studio07/platforms/) completed with a failed aggregate. The three successful hosted wheels qualified. Both Apple Silicon attempts lacked a runner. No further requests. Windows required a newer OpenGL context. Intel Mac displayed a frame. ARM Linux displayed in 52629984455. Originals in target/verify07/platform-final-52628302765/.
+* Issues — [All 21 branch issues](reports/studio07/issues/resolved.tsv) #686–706 verified on the feature branch, pushed and closed. [378863](reports/studio07/jobs/378863.log.txt) checked 705 records. All 21 remaining open issues are historical. No delivery blocker.
+* Performance — One of two full comparisons, six workloads, zero of three dedicated optimizations. [Paired observations](reports/studio07/performance/) 378814 and 378820, plus [the affected chart](reports/studio07/reversals/) 378825 and 378828. Warm-up 378811 retained. Stop here.
 
 Maintain all 44 contracts. Keep Qt default and Tk, Python and the MPI
 routes available. Preserve all worktrees and prior jobs. No merge, tag,

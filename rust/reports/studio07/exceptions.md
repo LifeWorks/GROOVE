@@ -33,6 +33,12 @@ records the unavailable OpenGL 2.0 context on the runner. Its Python
 wheel and model check still ran successfully. The desktop has no Windows
 package.
 
+[Both Apple Silicon requests](platforms/) in 52628302765 went
+unassigned, so the overall hosted check is marked failed. The [final
+job metadata](platforms/attempt-2.json) retains the service diagnostics.
+Neither attempt executed a platform test. No macOS ARM64 artifact
+was produced or substituted.
+
 The Kodiak keyboard library reported unrecognized `dead_hamza` entries
 in the host's compose table. The X11 events, Unicode path, parameter
 values, button clicks and emitted files met the recorded checks. No

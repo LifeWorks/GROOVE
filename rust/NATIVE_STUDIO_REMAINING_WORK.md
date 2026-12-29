@@ -2,7 +2,7 @@
 
 [Plan](NATIVE_STUDIO_PLAN.md) · [Evidence criteria](NATIVE_STUDIO_DEFINITION_OF_DONE.md) · [Operation-level matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 
-Verified weight **82/100**. Points estimate the new engineering and
+Verified weight **92/100**. Points estimate the new engineering and
 qualification work, frozen before implementation. Each row earns its
 weight only after its criteria pass. Existing workflows carry no new points.
 
@@ -17,7 +17,7 @@ weight only after its criteria pass. Existing workflows carry no new points.
 | N07 | 12 | Figures and exports | verified | [Chart interaction and figure verification](NATIVE_PLOTTING_REPORT.md) |
 | N08 | 6 | Interaction and usability | verified | [XTest scenarios A–G](NATIVE_STUDIO_WORKFLOW_REPORT.md) |
 | N09 | 5 | Performance and deployment | verified | [Matched comparison](NATIVE_STUDIO_PERFORMANCE_REPORT.md) and [installation cost](NATIVE_STUDIO_DEPLOYMENT_COMPARISON.md) |
-| N10 | 10 | Candidate distribution | pending | Frozen builds, offline installs and platform records |
+| N10 | 10 | Candidate distribution | verified | [Private files and per-host requirements](reports/studio07/handoff/) and [host outcomes](NATIVE_STUDIO_PLATFORM_MATRIX.md) |
 | N11 | 8 | Integrated acceptance | pending | H, regression, issues, guides, decision and handoff |
 
 PBS 378770 resolved the dialog and keyboard conditions in #695–697.
@@ -26,6 +26,8 @@ include all earlier failures and their successful checks. N08 covers the
 installed journey. [PBS 378837](reports/studio07/delivery/desktop/)
 qualified U01–03 on the installed candidate. [PBS 378853](reports/studio07/delivery/)
 completed H. The [issue readback](reports/studio07/jobs/378863.log.txt)
-has no open delivery gate. N10 requires the combined immutable inventory
-after the external host receipts. N11 needs the final documentation,
-evidence reconciliation and decision. No new product build is planned.
+has no open delivery gate. [PBS 378876](reports/studio07/jobs/378876.log.txt) verified all eleven
+payloads and the manifest. [Both Apple Silicon attempts](reports/studio07/platforms/)
+lacked a runner. That platform has no file. N11 awaits the final
+acceptance report and independent record check. No product build
+or additional hosted request is planned.

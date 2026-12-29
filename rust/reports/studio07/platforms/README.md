@@ -35,3 +35,16 @@ The first [Apple Silicon job](https://github.com/LifeWorks/GROOVE/actions/runs/5
 received no machine. GitHub recorded an arm64 capacity notice and
 cancelled that job without executing a step. After saving the three
 successful artifacts we requested a single retry of that job alone.
+
+The [second job](https://github.com/LifeWorks/GROOVE/actions/runs/52628302765/job/162870121641)
+queued at 22:52:10 UTC on 29 December 2026 and was cancelled by GitHub
+at 23:07:11 UTC. Its [status and annotations](attempt-2.json) show
+zero assigned runner, zero executed steps and a capacity notice. The
+attempt archive is an empty ZIP. Both attempts have a failed aggregate
+status. No further Apple attempt or transfer of an Intel package to
+that target was made.
+
+The second workflow view retains the earlier outcomes for ARM Linux
+(162870124892), Windows (162870124037) and Intel Mac (162870123071).
+Their original execution times, results and the first-attempt artifacts
+are unchanged. The table above links to the jobs that produced them.

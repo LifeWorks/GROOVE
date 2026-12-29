@@ -16,7 +16,7 @@ column includes the complete interactive scientific workflow.
 | Linux ARM64 | B · [Xvfb and Mesa](reports/studio07/platforms/arm-display/) | B · [model and handoff](reports/studio07/platforms/linux-arm64/native.json) | A · [two installs](reports/studio07/platforms/linux-arm64/) | E | E |
 | Windows x86-64 | D on the hosted [OpenGL device](reports/studio07/platforms/windows-x86_64/native-display.log.txt) | B · [model and handoff](reports/studio07/platforms/windows-x86_64/native.json) | A · [two installs and PowerShell](reports/studio07/platforms/windows-x86_64/) | E | E |
 | macOS Intel | B · [OpenGL frame](reports/studio07/platforms/darwin-x86_64/native-display.log.txt) | B · [model and handoff](reports/studio07/platforms/darwin-x86_64/native.json) | A · [two installs](reports/studio07/platforms/darwin-x86_64/) | E | E |
-| macOS Apple Silicon | First attempt unassigned | No data | Retry pending | E | E |
+| macOS Apple Silicon | C · [two unassigned jobs](reports/studio07/platforms/attempt-2.json) | C | C | E | E |
 
 ## Installed CPython versions
 
@@ -50,6 +50,11 @@ requires host graphics. The solver and base wheel have no display dependency.
   requires OpenGL 2.0 or later. This characterizes the hosted graphics
   environment only. A future Windows desktop qualification needs
   a capable display driver and full interaction.
+* Apple Silicon received no runner in the [first attempt](reports/studio07/platforms/attempt-1.json)
+  or the [single retry](reports/studio07/platforms/attempt-2.json).
+  GitHub reported insufficient capacity and recorded no executed step
+  in either job. The aggregate run is marked failed. This records an
+  unavailable platform. No arm64 macOS package is in the candidate set.
 * The successful hosted forwarder tests called `--version`. A visible
   frame is a separate check. Only Linux x86-64 had real controls exercised
   in both an independent archive and a complete local experiment.

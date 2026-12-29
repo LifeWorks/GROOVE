@@ -19,7 +19,7 @@ when published. Check the supplied inventory before installing a candidate.
 | Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | No desktop or MPI archive |
 | Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | No Windows installer |
 | macOS Intel | `macosx_10_12_x86_64`, installed on macOS 26.7.3. Earlier systems were not tested. | No application bundle |
-| macOS Apple Silicon | A native `arm64` build and actual installation tests are required. Do not substitute an Intel wheel. | No application bundle |
+| macOS Apple Silicon | No verified build. Neither request obtained a runner. Do not substitute an Intel wheel. | No application bundle |
 
 The [candidate checks](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
 used CPython 3.10 through 3.14 on Linux x86-64, and 3.12 and 3.15
