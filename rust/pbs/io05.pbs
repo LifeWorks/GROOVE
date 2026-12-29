@@ -23,7 +23,7 @@ export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
 py=/usr/local/python/3.12.8/bin/python3
 revision=$(git rev-parse --verify "${REVISION:?}^{commit}")
 echo "$PBS_JOBID on $(hostname) revision $revision stage ${STAGE:?}"
-git archive "$revision" Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/tests rust/tools rust/pbs docs | tar -xf - -C "$run/source"
+git archive "$revision" Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/examples rust/tests rust/tools rust/pbs docs | tar -xf - -C "$run/source"
 cd "$run/source"
 rustc --version
 "$py" --version
