@@ -66,3 +66,4 @@ job	revision	queue	host	task	driver	options
 378863.bcm11	f3dde121c214c471e63b25058107291087b681b9	zeke	gpu015	issue_review	rust/pbs/native_workbench.pbs	-
 378870.bcm11	81f97bbd01994afca1afb381ee347acc4679d6c6	zeke	gpu015	evidence	rust/pbs/../reports/studio07/reconcile.pbs	-
 378876.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	zeke	gpu015	handoff	rust/pbs/studio_candidates.pbs	ACTIONS_RUN=52628302765,COLLECTION_JOB=378850.bcm11,INTEGRATION_JOB=378853.bcm11,CHECK_JOB=378845.bcm11,STUDY_JOB=378854.bcm11
+378878.bcm11	8cc87edcad486fe263786a238f20cba52ba7808e	zeke	gpu015	evidence	rust/pbs/../reports/studio07/reconcile.pbs	HANDOFF=378876.bcm11

@@ -3,7 +3,7 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `d4c8c437dca7643cd43de40e2eb44c87998a9f4e`.
+Base `v0.6.0` (06935ab1). Last commit before this record `8cc87edcad486fe263786a238f20cba52ba7808e`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
 Verified engineering weight **100/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
@@ -12,12 +12,12 @@ and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
 Candidate [9a1c17c7](https://github.com/LifeWorks/GROOVE/commit/9a1c17c726b7d7aeab192ebf62292dd839124ef9) passed all [29 operations](NATIVE_STUDIO_FEATURE_MATRIX.tsv), [A–H](NATIVE_STUDIO_WORKFLOW_REPORT.md), [44 earlier workflows](reports/studio07/delivery/contracts.tsv) and the [joint regression](NATIVE_STUDIO_REGRESSION_REPORT.md). [Actual screenshots, actions and files](reports/studio07/delivery/desktop/) cover an installed local study. [Decision B](GUI_DEFAULT_DECISION.md) recommends the native Linux application, preserving the current launchers.
 
-[Acceptance report](NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) and [checklist](NATIVE_STUDIO_RELEASE_CHECKLIST.md) cover all eleven stages. Confirm the report, committed links and private files with [the read-only audit](reports/studio07/reconcile.pbs) and HANDOFF=378876.bcm11. Stop after the receipt.
+**Stop at the candidate.** [The final report](NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) and [release checklist](NATIVE_STUDIO_RELEASE_CHECKLIST.md) at [8cc87edcad486fe263786a238f20cba52ba7808e](https://github.com/LifeWorks/GROOVE/commit/8cc87edcad486fe263786a238f20cba52ba7808e) are complete. [PBS 378878](reports/studio07/jobs/378878.log.txt) reconciled all stages, 64 pages with 1,346 references, all 180 timing samples and the eleven staged files. Only this receipt and recovery notes follow the reviewed report. No required work remains. Wait for the maintainer to decide the GUI default, merge and publication separately.
 
 * PBS — [Scheduler records and logs](reports/studio07/jobs.tsv) cover the [Linux jobs](reports/studio07/delivery/). No active 0.7 workload. 378839 and 378842 never started on n050, 378844 and 378845 passed on other hosts. [378876](reports/studio07/jobs/378876.log.txt) verified the [eleven files](reports/studio07/handoff/inventory.tsv) under `target/pbs/378876.bcm11/packages/` and [manifest](reports/studio07/handoff/SHA256SUMS).
 * Hosted builds — [Actions 52628302765](reports/studio07/platforms/) completed with a failed aggregate. The three successful hosted wheels qualified. Both Apple Silicon attempts lacked a runner. No further requests. Windows required a newer OpenGL context. Intel Mac displayed a frame. ARM Linux displayed in 52629984455. Originals in target/verify07/platform-final-52628302765/.
 * Issues — [All 21 branch issues](reports/studio07/issues/resolved.tsv) #686–706 verified on the feature branch, pushed and closed. [378863](reports/studio07/jobs/378863.log.txt) checked 705 records. All 21 remaining open issues are historical. No delivery blocker.
-* Performance — One of two full comparisons, six workloads, zero of three dedicated optimizations. [Paired observations](reports/studio07/performance/) 378814 and 378820, plus [the affected chart](reports/studio07/reversals/) 378825 and 378828. Warm-up 378811 retained. Stop here.
+* Performance — One full comparison of six workloads (limit two), no dedicated optimizations (limit three). [Paired observations](reports/studio07/performance/) 378814 and 378820, plus [the affected chart](reports/studio07/reversals/) 378825 and 378828. Warm-up 378811 retained. Stop here.
 
 Maintain all 44 contracts. Keep Qt default and Tk, Python and the MPI
 routes available. Preserve all worktrees and prior jobs. No merge, tag,
@@ -49,7 +49,36 @@ Verify recent host starts and resources across all six queues. Only PBS
 may build, run, simulate, test the GUI, measure or package on Kodiak.
 External jobs are limited to free standard non-Kodiak platforms.
 No host configuration updates. Keep failures and work from committed
-revisions. See the ledger for the next unverified step.
+revisions. All eleven steps are closed.
+
+### Identify the exact checkpoint without rebuilding
+
+This section supersedes the older worktree entries below. Use the
+published v0.6.0 base, the pinned 0.7.0 build and the saved checkpoint
+subject to identify the last evidence commit even if the branch later
+moves. From the worktree above use the following read-only commands.
+
+```bash
+git log -1 --format='%H %s' --grep='^Conclude the GROOVE 0.7.0 native Studio candidate$' feature/native-studio
+git show -s --format='%H %s' 9a1c17c726b7d7aeab192ebf62292dd839124ef9 8cc87edcad486fe263786a238f20cba52ba7808e
+cat rust/reports/studio07/jobs/378878.log.txt
+cat rust/reports/studio07/handoff/requirements.tsv
+cat rust/reports/studio07/handoff/SHA256SUMS
+ls -l target/pbs/378876.bcm11/packages/
+ls -l rust/reports/studio07/delivery/desktop/screens/
+gh run view 52628302765 --repo LifeWorks/GROOVE --json status,conclusion,attempt
+gh run view 52629984455 --repo LifeWorks/GROOVE --json status,conclusion,attempt
+```
+
+The private files remain on Kodiak. The [handoff inventory](reports/studio07/handoff/)
+names every payload and its corresponding run. The SHA-256 of the manifest
+is `0ec87238ee625f3fe895f01e1edb4e8d740b262578a09362447c9ec28dc40978`.
+Keep `target/pbs/378837.bcm11/installed/` for the full session and
+`target/verify07/` for the original host artifacts and scheduler
+snapshots. The [raw timing table](reports/studio07/performance/raw.tsv)
+and [retained exceptions](reports/studio07/exceptions.md) identify the
+earlier results. No scientific, build, benchmark or external job should
+be resumed for the completed candidate.
 
 <!-- end native07 -->
 
