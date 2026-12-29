@@ -427,7 +427,13 @@ impl Studio {
                             "Select a table".into()
                         }
                     },
-                    |v| format!("{}{}", v.label(), if v.ready() { " • Ready" } else { "" }),
+                    |v| {
+                        format!(
+                            "{}{}",
+                            if v.ready() { "Ready | " } else { "Loading | " },
+                            v.label()
+                        )
+                    },
                 );
                 format!("{:?} | {status}", self.page)
             }

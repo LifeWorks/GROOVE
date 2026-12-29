@@ -9,6 +9,7 @@ use crate::{
 use eframe::egui::{self, Button, Key, RichText, ScrollArea, TextEdit, Ui, vec2};
 use std::sync::Arc;
 
+type Prepared = (Result<Preview>, Option<Vec<usize>>);
 pub struct View {
     pub data: Arc<Sheet>,
     pub chart: Chart,
@@ -19,7 +20,7 @@ pub struct View {
     digits: usize,
     focus_selected: bool,
     preview: Option<Result<Preview>>,
-    building: Option<Task<(Result<Preview>, Option<Vec<usize>>)>>,
+    building: Option<Task<Prepared>>,
     rows: Option<Vec<usize>>,
     reset: bool,
     pub settings: bool,
@@ -52,8 +53,8 @@ impl View {
         format!(
             "{} | {} | {}",
             self.data.source,
-            self.data.fields[self.current],
-            self.data.kind.title()
+            self.data.kind.title(),
+            self.data.fields[self.current]
         )
     }
     fn invalidate(&mut self) {
@@ -385,7 +386,7 @@ impl View {
                     };
                     let bg = if heading && selected {
                         soft(ui)
-                    } else if heading || r % 2 == 0 {
+                    } else if heading || r.is_multiple_of(2) {
                         paper(ui)
                     } else {
                         ui.visuals().panel_fill
@@ -396,7 +397,7 @@ impl View {
                     } else {
                         egui::Sense::hover()
                     };
-                    let response = ui.interact(rect, ui.id().with((r, j)), click);
+                    let response = ui.interact(rect, ui.scope_id().with((r, j)), click);
                     if response.clicked() {
                         select = col
                     }

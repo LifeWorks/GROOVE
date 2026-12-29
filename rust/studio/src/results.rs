@@ -339,55 +339,55 @@ impl Studio {
                 || hot(ui, Key::X);
             faint(ui, format!("Active field   {name}"));
         });
-        if self.explore.compare {
-            if let Some(p) = &self.project {
-                ui.horizontal_wrapped(|ui| {
-                    if ui.small_button("Same batch").clicked() {
-                        group = true
-                    }
-                    if ui.small_button("Clear").clicked() {
-                        self.explore.chosen.clear()
-                    }
-                    ui.checkbox(
-                        &mut self.explore.unknown,
-                        "I confirm independence for data without receipts",
-                    );
-                });
-                ScrollArea::vertical()
-                    .max_height(114.)
-                    .id_salt("replicas")
-                    .show_rows(ui, 22., p.records.len(), |ui, rows| {
-                        for i in rows {
-                            let r = &p.records[i];
-                            let mut checked = self.explore.chosen.contains(&i);
-                            let seed = r.seed().map_or_else(|| "unknown".into(), |n| n.to_string());
-                            if ui
-                                .checkbox(
-                                    &mut checked,
-                                    format!("{}   /   {}   /   seed {seed}", r.label(), r.state),
-                                )
-                                .changed()
-                            {
-                                if checked {
-                                    self.explore.chosen.insert(i);
-                                } else {
-                                    self.explore.chosen.remove(&i);
-                                }
+        if self.explore.compare
+            && let Some(p) = &self.project
+        {
+            ui.horizontal_wrapped(|ui| {
+                if ui.small_button("Same batch").clicked() {
+                    group = true
+                }
+                if ui.small_button("Clear").clicked() {
+                    self.explore.chosen.clear()
+                }
+                ui.checkbox(
+                    &mut self.explore.unknown,
+                    "I confirm independence for data without receipts",
+                );
+            });
+            ScrollArea::vertical()
+                .max_height(114.)
+                .id_salt("replicas")
+                .show_rows(ui, 22., p.records.len(), |ui, rows| {
+                    for i in rows {
+                        let r = &p.records[i];
+                        let mut checked = self.explore.chosen.contains(&i);
+                        let seed = r.seed().map_or_else(|| "unknown".into(), |n| n.to_string());
+                        if ui
+                            .checkbox(
+                                &mut checked,
+                                format!("{}   /   {}   /   seed {seed}", r.label(), r.state),
+                            )
+                            .changed()
+                        {
+                            if checked {
+                                self.explore.chosen.insert(i);
+                            } else {
+                                self.explore.chosen.remove(&i);
                             }
                         }
-                    });
-                let n = self.explore.chosen.len();
-                ui.horizontal_wrapped(|ui| {
-                    start = ui
-                        .add_enabled(n >= 2, primary(&format!("Mean, SD and SEM   •   {n} runs")))
-                        .clicked()
-                        || hot(ui, Key::J);
-                    faint(
-                        ui,
-                        "Use comparable models on an identical printed time grid.",
-                    );
+                    }
                 });
-            }
+            let n = self.explore.chosen.len();
+            ui.horizontal_wrapped(|ui| {
+                start = ui
+                    .add_enabled(n >= 2, primary(&format!("Mean, SD and SEM   •   {n} runs")))
+                    .clicked()
+                    || hot(ui, Key::J);
+                faint(
+                    ui,
+                    "Use comparable models on an identical printed time grid.",
+                );
+            });
         }
         if group {
             self.same_batch();
@@ -702,8 +702,8 @@ impl Studio {
                         ui.selectable_value(&mut prefs.selected_range,true,format!("Selected interval   {lo} … {hi}   /   {} rows",v.nrows()));
                     }else{faint(ui,"No interval applied. All rows will be exported.");}
                 });
-                if hot(ui,Key::A){prefs.all=!prefs.all}
-                if hot(ui,Key::R){prefs.selected_range=!prefs.selected_range}
+                if hot(ui,Key::A){prefs.all = !prefs.all}
+                if hot(ui,Key::R){prefs.selected_range = !prefs.selected_range}
                 if hot(ui,Key::C){prefs.csv=true;prefs.svg=false;prefs.png=false}
                 if hot(ui,Key::I){prefs.csv=true;prefs.svg=true;prefs.png=true}
                 faint(ui,"No display sampling or camera crop. Choose an explicit interval in Analysis to limit the output.");
