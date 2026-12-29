@@ -39,7 +39,7 @@ export MPLCONFIGDIR="$run/tmp/mpl" XDG_RUNTIME_DIR="$run/tmp/runtime" LIBGL_ALWA
 mkdir -m 700 "$XDG_RUNTIME_DIR"
 git archive "$rev" docs/{migration-examples,migration-tool.md} rust/{python/tests,tests/fixtures,tools/io05_examples.py,tools/groove-study,tools/package_guides.py} \
     rust/reports/{io05/audit/exports.tsv,ionerdss/377792.files.sha256} \
-    rust/pbs/{io05_accept.pbs,studio_readback.sh} | tar -xf - -C "$run/source"
+    rust/pbs/{io05_accept.pbs,studio_readback.sh,studio_upgrade_wheel.sh} | tar -xf - -C "$run/source"
 (cd "$dist" && sha256sum -c --strict SHA256SUMS)
 (cd "$cache" && sha256sum -c --quiet --strict SHA256SUMS)
 cd "$run"

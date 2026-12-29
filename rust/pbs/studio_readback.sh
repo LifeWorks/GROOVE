@@ -61,21 +61,7 @@ cp -R bash/migrated-study trusted-copy
 "$notebook" -IBu "$scripts/studio_migrate_pair.py"
 echo "PASS installed static migration in Bash and Fish, then known scripts and notebooks"
 
-# Exercise an offline in-place wheel upgrade in a disposable venv.
-(
-    cd "$STUDIO_PREVIOUS"
-    grep '  groove_nerdss-0\.6\.0-.*\.whl$' SHA256SUMS | sha256sum -c --strict -
-)
-"$py" -IB "$sources/rust/python/install.py" "$STUDIO_PREVIOUS"/groove_nerdss-0.6.0-*.whl \
-    "$PWD/upgrade" > previous.log
-upgrade="$PWD/upgrade/bin/python"
-"$upgrade" -IBc 'import groove; assert groove.__version__ == "0.6.0"'
-"$upgrade" -Im pip --isolated --disable-pip-version-check --no-cache-dir install \
-    --no-compile --no-index --only-binary=:all: --upgrade "$wheel"
-"$upgrade" -Im pip --isolated check
-"$upgrade" -IB "$scripts/wheel_smoke.py" "$wheel" linux-x86_64 --installed
-"$upgrade" -IB -m groove migrate inspect "$sources/docs/migration-examples" --json > upgraded.json
-echo "PASS isolated 0.6.0 to 0.7.0 upgrade, data, model and migration"
+bash "$root/source/rust/pbs/studio_upgrade_wheel.sh" "$sources" "$wheel" "$py"
 
 for profile in desktop movie simularium; do
     "$py" -IB "$sources/rust/python/install.py" "$wheel" "$PWD/$profile" \

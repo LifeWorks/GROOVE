@@ -105,6 +105,15 @@ PY
             bin/groove studio --native --check-display | tee display.log
         grep -F "GROOVE Studio display ready" display.log
         ;;
+    old_wheel)
+        git -C "$repo" archive "$rev" gui.py docs/examples/analysis.ipynb docs/migration-examples | tar xf -
+        cd "$run"
+        export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
+        export STUDIO_PREVIOUS="$repo/../studio06/target/pbs/378663.bcm11/packages"
+        bash source/rust/pbs/studio_upgrade_wheel.sh "$run/source" \
+            "${SOURCE_RUN:?}"/build/wheels/groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl \
+            /usr/local/python/3.12.8/bin/python3
+        ;;
     source_review)
         dir=$(git -C "$repo" rev-parse --absolute-git-dir)
         # Confirm the earlier gate catches the adapter delta.
