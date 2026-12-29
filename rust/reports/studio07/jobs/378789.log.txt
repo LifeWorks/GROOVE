@@ -1,0 +1,15 @@
+378789.bcm11 on gpu015 revision c10489cc7fd9b58cf361f3395e710d443585456d
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+host: x86_64-unknown-linux-gnu
+  File "<checkout>/target/pbs/378789.bcm11/source/rust/tools/package_guides.py", line 112
+    version = re.search(r'^GROOVE Studio ([0-9.]+)
+                                                  ^
+SyntaxError: EOL while scanning string literal
+stopped at line 34
+exit=1

@@ -32,3 +32,5 @@ job	revision	queue	host	task	driver	options
 378780.bcm11	c826d7be006cee66be2a64184303cfd8b8ff69b0	zeke	gpu015	upgrade	rust/pbs/native_workbench.pbs	-
 378782.bcm11	d905976225b5b3acbbc0d097d075ef6f8ce8e201	zeke	gpu015	install	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378780.bcm11
 378784.bcm11	d073f421471419ed5e518862153e5165675e974a	zeke	gpu015	runtime	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378780.bcm11
+378789.bcm11	c10489cc7fd9b58cf361f3395e710d443585456d	zeke	gpu015	desktopPack	rust/pbs/studio_native.pbs	BUILD_ARCHIVE=1
+378790.bcm11	b4a17fb998a2741aa9b8d1ba2470588b64f7993b	zeke	gpu015	guides	rust/pbs/native_workbench.pbs	-

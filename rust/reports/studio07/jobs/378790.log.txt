@@ -1,0 +1,20 @@
+378790.bcm11 on gpu015 revision b4a17fb998a2741aa9b8d1ba2470588b64f7993b stage guides
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+PASS v0.7.0 release targets and installation prefixes
+PASS 34 guides, 21 example and support files and 314 local links (39 section links)
+PASS v0.7.0 release targets and installation prefixes
+PASS 13 guides, 3 example and support files and 76 local links (0 section links)
+PASS v0.7.0 release targets and installation prefixes
+PASS 13 guides, 3 example and support files and 76 local links (0 section links)
+PASS v0.7.0 release targets and installation prefixes
+PASS 34 guides, 21 example and support files and 314 local links (39 section links)
+PASS workstation guides
+exit=0
