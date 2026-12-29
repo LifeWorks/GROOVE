@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · Rapid count changes
+
+[#705](https://github.com/LifeWorks/GROOVE/issues/705#issuecomment-8201915670)
+[Original and corrected frames](reports/studio07/reversals/), coordinate checks and 12 unchanged export files qualified the chart fix.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · Desktop timing summary
 
 [#704](https://github.com/LifeWorks/GROOVE/issues/704#issuecomment-8201782650)
