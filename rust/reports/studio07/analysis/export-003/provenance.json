@@ -1,0 +1,37 @@
+{
+  "analysis": "Observables",
+  "csv_columns": [
+    "bound"
+  ],
+  "curves": [
+    {
+      "color": [
+        0,
+        107,
+        106,
+        255
+      ],
+      "dashed": false,
+      "name": "bound",
+      "plus_minus": null
+    }
+  ],
+  "data_axis": "Time (s)",
+  "format": 1,
+  "groove_version": "0.6.0",
+  "horizontal": "Time (µs)",
+  "horizontal_scale": 1000000.0,
+  "inclusive_data_range": null,
+  "inputs": [
+    "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378759.bcm11/Experiment β/runs-002/1/DATA/observables_time.dat"
+  ],
+  "log10_vertical": false,
+  "method": "Stored rows in file order, no interpolation",
+  "png": true,
+  "rows": 7,
+  "source": "1",
+  "svg": true,
+  "title": "Observables   /   bound",
+  "vertical": "Observable count",
+  "width_px": 1800
+}

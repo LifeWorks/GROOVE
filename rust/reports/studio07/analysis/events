@@ -1,0 +1,127 @@
+move 1180 751
+key ctrl+o
+wait 250
+key ctrl+a
+type example/runs-002
+key enter
+expect Ready | 1 | Copy numbers | A(c)
+key alt+4
+shot screens/results
+key alt+q
+shot screens/run-journal
+key alt+q
+key alt+v
+wait 100
+shot screens/compare
+key alt+j
+expect Ensemble | Mean A(c)
+shot screens/statistics
+key alt+5
+shot screens/ensemble
+key alt+b
+wait 160
+shot screens/sem
+key alt+6
+shot screens/export
+key f7
+file example/runs-002/export-001/provenance.json
+wait 180
+shot screens/exported
+key alt+4
+key alt+c
+expect Copy numbers | A(c)
+key alt+a
+expect Copy numbers | A(q)
+key alt+x
+expect Sum | A(c) + A(q)
+key f7
+file example/runs-002/export-002/provenance.json
+wait 190
+key alt+o
+expect Observables | bound
+key f7
+file example/runs-002/export-003/provenance.json
+wait 190
+key alt+h
+expect Composition | A=1
+key alt+a
+expect Composition | A=2
+shot screens/composition
+key f7
+file example/runs-002/export-004/provenance.json
+wait 190
+key alt+s
+expect Complex sizes
+key f7
+file example/runs-002/export-005/provenance.json
+wait 190
+key alt+f
+key alt+r
+key ctrl+a
+type 2
+key alt+b
+expect Size distribution | Complexes
+key alt+5
+shot screens/distribution
+key f7
+file example/runs-002/export-006/provenance.json
+wait 190
+key alt+4
+key alt+i
+key ctrl+a
+type A
+key alt+t
+expect Transition matrix | From size 1
+shot screens/transition
+key alt+6
+key alt+c
+key alt+a
+key f7
+file example/runs-002/export-007/provenance.json
+wait 190
+key alt+4
+key alt+l
+expect Lifetimes | Lifetime (s)
+shot screens/lifetimes
+key f7
+file example/runs-002/export-008/provenance.json
+wait 190
+key alt+c
+expect Copy numbers | A(c)
+key alt+a
+key alt+a
+expect Copy numbers | A(c!1).A(q!1)
+key alt+5
+key alt+f
+shot screens/multicurve
+key alt+l
+key ctrl+a
+type 3e-7
+key alt+u
+key ctrl+a
+type 1.2e-6
+key alt+w
+wait 160
+shot screens/interval
+key alt+g
+wait 160
+shot screens/log-error
+key alt+g
+key alt+6
+key alt+i
+key f7
+file example/runs-002/export-009/provenance.json
+wait 190
+key alt+r
+key f7
+file example/runs-002/export-010/provenance.json
+wait 190
+key alt+4
+key alt+p
+wait 200
+key ctrl+a
+type example/runs-002/export-001/ensemble.csv
+key enter
+expect Data table | Mean A(c)
+shot screens/reopen
+key esc

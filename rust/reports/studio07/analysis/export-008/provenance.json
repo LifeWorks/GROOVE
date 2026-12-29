@@ -1,0 +1,37 @@
+{
+  "analysis": "Lifetimes",
+  "csv_columns": [
+    "Lifetime (s)"
+  ],
+  "curves": [
+    {
+      "color": [
+        0,
+        107,
+        106,
+        255
+      ],
+      "dashed": false,
+      "name": "Lifetime (s)",
+      "plus_minus": null
+    }
+  ],
+  "data_axis": "Cluster size",
+  "format": 1,
+  "groove_version": "0.6.0",
+  "horizontal": "Cluster size",
+  "horizontal_scale": 1.0,
+  "inclusive_data_range": null,
+  "inputs": [
+    "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378759.bcm11/Experiment β/runs-002/1/DATA/transition_matrix_time.dat"
+  ],
+  "log10_vertical": false,
+  "method": "A • cumulative lifetime observations through 0.0000018 s. Empty sizes contribute no events.",
+  "png": false,
+  "rows": 9,
+  "source": "1",
+  "svg": false,
+  "title": "Lifetimes   /   Lifetime (s)",
+  "vertical": "Lifetime (s)",
+  "width_px": 1800
+}

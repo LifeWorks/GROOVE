@@ -1,0 +1,172 @@
+378759.bcm11 on gpu015 revision ab1e48881722f9a3e96491ca3190e5d68005262a stage analysis
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378759.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.48s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378759.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378759.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.37s
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378759.bcm11/source/rust/studio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.29s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/1993c050fce08e64/out/groove_studio-1993c050fce08e64)
+
+running 6 tests
+test table::tests::all_count_columns_are_exact_and_cancellable ... ok
+test table::tests::exact_export_and_gaps ... ok
+test table::tests::empty_and_late_frames ... ok
+test table::tests::keep_file_order_for_repeated_times ... ok
+test figure::tests::display_selection_is_independent_of_full_resolution_data ... ok
+test figure::tests::vector_projection_and_raster_match_selection ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+    Checking groove v0.6.0 (<checkout>/target/pbs/378759.bcm11/source/rust)
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378759.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.27s
+Mapped at 191.785 ms GROOVE Studio | Welcome
+0.192  move 1180 751
+0.342  key ctrl+o
+0.459  wait 250
+0.709  key ctrl+a
+0.826  type example/runs-002
+1.035  key enter
+1.151  expect Ready | 1 | Copy numbers | A(c)
+1.152  key alt+4
+1.268  shot screens/results
+1.635  key alt+q
+1.751  shot screens/run-journal
+2.099  key alt+q
+2.216  key alt+v
+2.332  wait 100
+2.432  shot screens/compare
+2.801  key alt+j
+2.917  expect Ensemble | Mean A(c)
+2.917  shot screens/statistics
+3.261  key alt+5
+3.378  shot screens/ensemble
+3.744  key alt+b
+3.860  wait 160
+4.021  shot screens/sem
+4.386  key alt+6
+4.502  shot screens/export
+4.869  key f7
+4.985  file example/runs-002/export-001/provenance.json
+5.436  wait 180
+5.617  shot screens/exported
+5.989  key alt+4
+6.106  key alt+c
+6.223  expect Copy numbers | A(c)
+6.223  key alt+a
+6.339  expect Copy numbers | A(q)
+6.339  key alt+x
+6.456  expect Sum | A(c) + A(q)
+6.456  key f7
+6.572  file example/runs-002/export-002/provenance.json
+6.979  wait 190
+7.169  key alt+o
+7.285  expect Observables | bound
+7.286  key f7
+7.402  file example/runs-002/export-003/provenance.json
+7.959  wait 190
+8.149  key alt+h
+8.266  expect Composition | A=1
+8.266  key alt+a
+8.382  expect Composition | A=2
+8.383  shot screens/composition
+8.745  key f7
+8.862  file example/runs-002/export-004/provenance.json
+9.419  wait 190
+9.609  key alt+s
+9.726  expect Complex sizes
+9.726  key f7
+9.842  file example/runs-002/export-005/provenance.json
+10.294  wait 190
+10.484  key alt+f
+10.601  key alt+r
+10.717  key ctrl+a
+10.833  type 2
+10.950  key alt+b
+11.067  expect Size distribution | Complexes
+11.067  key alt+5
+11.183  shot screens/distribution
+11.523  key f7
+11.639  file example/runs-002/export-006/provenance.json
+11.956  wait 190
+12.146  key alt+4
+12.262  key alt+i
+12.379  key ctrl+a
+12.495  type A
+12.612  key alt+t
+12.728  expect Transition matrix | From size 1
+12.728  shot screens/transition
+13.081  key alt+6
+13.197  key alt+c
+13.314  key alt+a
+13.431  key f7
+13.547  file example/runs-002/export-007/provenance.json
+13.547  wait 190
+13.737  key alt+4
+13.854  key alt+l
+13.970  expect Lifetimes | Lifetime (s)
+13.970  shot screens/lifetimes
+14.316  key f7
+14.433  file example/runs-002/export-008/provenance.json
+14.433  wait 190
+14.623  key alt+c
+14.739  expect Copy numbers | A(c)
+14.739  key alt+a
+14.856  key alt+a
+14.973  expect Copy numbers | A(c!1).A(q!1)
+14.973  key alt+5
+15.089  key alt+f
+15.206  shot screens/multicurve
+15.576  key alt+l
+15.693  key ctrl+a
+15.809  type 3e-7
+15.944  key alt+u
+16.061  key ctrl+a
+16.177  type 1.2e-6
+16.324  key alt+w
+16.441  wait 160
+16.601  shot screens/interval
+16.966  key alt+g
+17.083  wait 160
+17.243  shot screens/log-error
+17.600  key alt+g
+17.717  key alt+6
+17.833  key alt+i
+17.950  key f7
+18.066  file example/runs-002/export-009/provenance.json
+18.593  wait 190
+18.784  key alt+r
+18.900  key f7
+19.017  file example/runs-002/export-010/provenance.json
+19.574  wait 190
+19.764  key alt+4
+19.881  key alt+p
+19.997  wait 200
+20.197  key ctrl+a
+20.314  type example/runs-002/export-001/ensemble.csv
+20.673  key enter
+20.789  expect Data table | Mean A(c)
+20.789  shot screens/reopen
+21.154  key esc
+Checked 1 ensemble 7 rows Time (s) Mean A(c) Sample SD SEM
+Checked 2 sum 7 rows Time (s) A(c) + A(q)
+Checked 3 observables 7 rows Time (s) bound
+Checked 4 composition 7 rows Time (s) A=1 A=2
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378759.bcm11/source/rust/pbs/native_plots.py", line 125, in <module>
+    main()
+  File "<checkout>/target/pbs/378759.bcm11/source/rust/pbs/native_plots.py", line 104, in main
+    assert numeric(table(4,"composition")[1])==[[float(t),int(a),int(bound)] for t,a,_,bound in one]
+AssertionError
+stopped at line 89
+exit=1

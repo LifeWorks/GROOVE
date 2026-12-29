@@ -1,0 +1,38 @@
+378763.bcm11 on gpu015 revision 6fb08662350c38d0696275a300919e83db59da32 stage cli
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378763.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.24s
+     Running tests/command_ux.rs (<checkout>/target/verify07/dev/debug/build/groove/f5bb1c952ec83f1d/out/command_ux-f5bb1c952ec83f1d)
+
+running 4 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test studio_keeps_the_default_and_allows_explicit_interface_selection ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Compiling x11rb-protocol v0.13.2
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378763.bcm11/source/rust)
+   Compiling x11rb v0.13.2
+   Compiling winit v0.30.13
+   Compiling glutin-winit v0.5.0
+   Compiling egui-winit v0.38.1
+   Compiling eframe v0.38.1
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378763.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.65s
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+Requires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+Requires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+PASS workstation cli
+exit=0

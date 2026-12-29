@@ -1,0 +1,56 @@
+{
+  "analysis": "Transition matrix",
+  "csv_columns": [
+    "From size 1",
+    "From size 2",
+    "From size 3",
+    "From size 4",
+    "From size 5",
+    "From size 6",
+    "From size 7",
+    "From size 8",
+    "From size 9",
+    "From size 10",
+    "From size 11",
+    "From size 12",
+    "From size 13",
+    "From size 14",
+    "From size 15",
+    "From size 16",
+    "From size 17",
+    "From size 18",
+    "From size 19",
+    "From size 20"
+  ],
+  "curves": [
+    {
+      "color": [
+        0,
+        107,
+        106,
+        255
+      ],
+      "dashed": false,
+      "name": "From size 1",
+      "plus_minus": null
+    }
+  ],
+  "data_axis": "Destination size",
+  "format": 1,
+  "groove_version": "0.6.0",
+  "horizontal": "Destination size",
+  "horizontal_scale": 1.0,
+  "inclusive_data_range": null,
+  "inputs": [
+    "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378759.bcm11/Experiment β/runs-002/1/DATA/transition_matrix_time.dat"
+  ],
+  "log10_vertical": false,
+  "method": "A • cumulative through 0.0000018 s. Rows are destinations, columns are sources.",
+  "png": false,
+  "rows": 20,
+  "source": "1",
+  "svg": false,
+  "title": "Transition matrix   /   From size 1",
+  "vertical": "Transitions",
+  "width_px": 1800
+}

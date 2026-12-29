@@ -1,0 +1,24 @@
+378762.bcm11 on gpu015 revision 4ccf5c326159e7614e34bdf453240e7a450a464e stage reread
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+Checked 1 ensemble 7 rows Time (s) Mean A(c) Sample SD SEM
+Checked 2 sum 7 rows Time (s) A(c) + A(q)
+Checked 3 observables 7 rows Time (s) bound
+Checked 4 composition 7 rows Time (s) A=1 A=2
+Checked 5 sizes 7 rows Time (s) Largest Mass-weighted mean
+Checked 6 distribution 2 rows Size (subunits) Complexes
+Checked 7 transitions 20 rows Destination size From size 1 From size 2 From size 3
+Checked 8 lifetimes 9 rows Cluster size Lifetime (s)
+Checked 9 counts 4 rows Time (s) A(c) A(q) A(c!1).A(q!1)
+Checked 10 counts 7 rows Time (s) A(c) A(q) A(c!1).A(q!1)
+PASS exact selected and full tables, signed reader, column sum, ensemble, complex and transition analyses
+PASS independent data, coordinate, band, SVG and PNG pixel comparisons
+PASS workstation reread
+exit=0
