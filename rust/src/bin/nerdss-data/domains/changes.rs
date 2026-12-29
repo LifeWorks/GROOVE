@@ -1,6 +1,6 @@
 //! Merge per-owner change logs using the event rows as the step clock.
 use super::{inputs, Frame, Result, Write};
-use crate::Input;
+use crate::analysis::Input;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) struct Counts {

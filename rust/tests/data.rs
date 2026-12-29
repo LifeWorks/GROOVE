@@ -1,4 +1,6 @@
 mod common;
+#[path = "data/ensemble.rs"]
+mod ensemble;
 #[path = "data/ionerdss.rs"]
 mod ionerdss;
 use common::Temp;

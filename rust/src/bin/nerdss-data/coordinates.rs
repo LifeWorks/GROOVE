@@ -24,14 +24,14 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<(
             let mut files = inputs(&[table.clone(), file.clone()])?;
             let trajectory = files.pop().unwrap();
             let counts = files.pop().unwrap();
-            let model = nerdss_rs::Model::load(path)?;
+            let model = crate::Model::load(path)?;
             legacy_xyz(trajectory, counts, &model, restart, out)
         }
         ("xyz-pdb", [model, path, select, iteration, _])
             if model == "--model" && select == "--step" =>
         {
             let input = inputs(&args[4..])?.pop().unwrap();
-            let model = nerdss_rs::Model::load(path)?;
+            let model = crate::Model::load(path)?;
             xyz_pdb(input, &model, iteration.parse()?, out)
         }
         ("centers", [flag, n, rest @ ..]) if flag == "--ranks" => {
@@ -91,7 +91,7 @@ pub(super) fn point<'a>(input: &Input, line: &'a str) -> Result<(&'a str, [f64; 
 
 fn xyz_pdb(
     mut input: Input,
-    model: &nerdss_rs::Model,
+    model: &crate::Model,
     iteration: u64,
     out: &mut impl Write,
 ) -> Result<()> {
@@ -168,7 +168,7 @@ fn xyz_counts<'a>(
     row: &str,
     columns: usize,
     step: u64,
-    layout: &nerdss_rs::XyzLayout<'a>,
+    layout: &crate::XyzLayout<'a>,
 ) -> Result<BTreeMap<&'a str, (usize, usize)>> {
     let stamp = row.split(',').next().unwrap();
     let mut values = vec![0; columns];
@@ -190,7 +190,7 @@ fn count_row(counts: &mut Input) -> Result<String> {
 fn legacy_xyz(
     mut trajectory: Input,
     mut counts: Input,
-    model: &nerdss_rs::Model,
+    model: &crate::Model,
     restart: Option<(u64, Option<f64>)>,
     out: &mut impl Write,
 ) -> Result<()> {

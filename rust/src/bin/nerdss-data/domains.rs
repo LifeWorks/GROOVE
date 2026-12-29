@@ -3,7 +3,7 @@ mod assemblies;
 mod changes;
 mod population;
 use super::{inputs, Result, Write};
-use nerdss_rs::distributed::space::Events;
+use crate::distributed::space::Events;
 use std::collections::BTreeMap;
 const HEADER: &str = "step\tid\tkind\tx\ty\tz\tpartner";
 
@@ -28,7 +28,7 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut dyn Write) -> Result<()
     let mut events = files("events")?;
     let headers = poses
         .iter_mut()
-        .map(crate::Input::next)
+        .map(crate::analysis::Input::next)
         .collect::<Result<Vec<_>>>()?;
     if headers
         .iter()

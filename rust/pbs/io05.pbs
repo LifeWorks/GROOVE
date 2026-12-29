@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -N groove-io05
+#PBS -l select=1:ncpus=6:mem=12gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Submit from the repository root with REVISION=<sha>,STAGE=readers.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR="$run/target" CARGO_NET_OFFLINE=true CARGO_HOME="$run/home"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
+py=/usr/local/python/3.12.8/bin/python3
+revision=$(git rev-parse --verify "${REVISION:?}^{commit}")
+echo "$PBS_JOBID on $(hostname) revision $revision stage ${STAGE:?}"
+git archive "$revision" Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/tests rust/tools rust/pbs docs | tar -xf - -C "$run/source"
+cd "$run/source"
+rustc --version
+"$py" --version
+case "$STAGE" in
+    readers) tests=(data command_ux) ;;
+    *) echo "unknown stage $STAGE"; exit 2 ;;
+esac
+bash rust/pbs/check_output.sh
+cargo fmt --all --check
+targets=()
+for test in "${tests[@]}"; do targets+=(--test "$test"); done
+cargo clippy --locked --offline --bin groove --bin nerdss-data "${targets[@]}" -- -D warnings
+cargo test --locked --offline "${targets[@]}"
+echo "PASS $STAGE"

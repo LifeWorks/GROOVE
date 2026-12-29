@@ -2,7 +2,7 @@
 //! a site number. Several simultaneous links can share one molecule.
 use super::population::{Edits, Live, SUFFIX};
 use super::{inputs, Result, Write};
-use crate::Input;
+use crate::analysis::Input;
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) const HEADER: &str = "step\tid\tkind\tx\ty\tz\tcomplex\tsites";

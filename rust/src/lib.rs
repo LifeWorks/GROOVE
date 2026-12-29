@@ -6,6 +6,8 @@
 //! assert_eq!(model.last_iteration(), 19_999_999);
 //! # Ok::<(), String>(())
 //! ```
+#[path = "bin/nerdss-data/mod.rs"]
+pub mod analysis;
 mod angles;
 mod archive;
 mod assembly;
@@ -20,6 +22,7 @@ mod describe;
 pub mod distributed;
 mod events;
 mod export;
+mod fields;
 mod gsl;
 mod implicit;
 mod input;

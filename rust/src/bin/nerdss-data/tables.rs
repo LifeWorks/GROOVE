@@ -1,5 +1,8 @@
+mod ensemble;
 mod sizes;
 use super::{inputs, Input, Result, Write, HELP};
+pub(super) use ensemble::run as run_ensemble;
+pub use ensemble::{ensemble, Estimate};
 use std::collections::BTreeMap;
 type Composition = BTreeMap<String, u64>;
 type Frame = BTreeMap<Composition, u64>;
@@ -167,22 +170,7 @@ fn counts<T: Count>(mut files: Vec<Input>, columns: &[&str], out: &mut impl Writ
     if headers.iter().any(|h| h != header) {
         return Err("inconsistent count headers".into());
     }
-    let mut wanted = Vec::new();
-    if columns.is_empty() {
-        wanted.extend(0..fields.len() - 1);
-    } else {
-        for &name in columns {
-            let mut indexes = fields[1..]
-                .iter()
-                .enumerate()
-                .filter_map(|(i, &n)| (n == name).then_some(i));
-            let i = indexes.next().ok_or("unknown column")?;
-            if indexes.next().is_some() || wanted.contains(&i) {
-                return Err("ambiguous or repeated column".into());
-            }
-            wanted.push(i);
-        }
-    }
+    let wanted = select(&fields, columns)?;
     write!(out, "Time (s)")?;
     for &i in &wanted {
         write!(out, ",{}", fields[i + 1])?;
@@ -352,4 +340,24 @@ fn histograms(mut files: Vec<Input>, mut view: View<'_>, out: &mut impl Write) -
         sizes.flush_missing(0., out)?;
     }
     Ok(())
+}
+
+fn select(fields: &[&str], columns: &[&str]) -> Result<Vec<usize>> {
+    let mut wanted = Vec::new();
+    if columns.is_empty() {
+        wanted.extend(0..fields.len() - 1);
+    } else {
+        for &name in columns {
+            let mut indexes = fields[1..]
+                .iter()
+                .enumerate()
+                .filter_map(|(i, &n)| (n == name).then_some(i));
+            let i = indexes.next().ok_or("unknown column")?;
+            if indexes.next().is_some() || wanted.contains(&i) {
+                return Err("ambiguous or repeated column".into());
+            }
+            wanted.push(i);
+        }
+    }
+    Ok(wanted)
 }
