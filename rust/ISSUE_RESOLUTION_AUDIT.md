@@ -1,5 +1,12 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · Windows wheel checks
+
+[#681](https://github.com/LifeWorks/GROOVE/issues/681#issuecomment-8194379625)
+closed after [the native CP1252 failure and isolated retry](reports/studio06/windows/).
+The branch fix at a1aa089f preserves build logs and tool status. Two
+independent Windows installations exercised the same MSVC wheel.
+
 ## Studio 0.6.0 · movie time labels
 
 [#680](https://github.com/LifeWorks/GROOVE/issues/680#issuecomment-8193876406)

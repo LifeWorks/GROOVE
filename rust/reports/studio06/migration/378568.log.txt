@@ -1,0 +1,53 @@
+378568.bcm11 on gpu015 revision c6857d0fd0c3c6eee369c7229e580c8c26f9ae12 stage migrate
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378568.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.78s
+groove migrate [inspect|report|check] PATH [--json]
+groove migrate convert PATH --out NEW_PATH [--profile NAME] [--json]
+Reads scripts, notebooks and project dependencies without running them.
+Install the GROOVE base wheel and set GROOVE_PYTHON to its interpreter.
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.6.0 (<checkout>/target/pbs/378568.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.6.0 (<checkout>/target/pbs/378568.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.82s
+maturin 1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378568.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.6.0 (<checkout>/target/pbs/378568.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.32s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378568.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+3f524df6d4489c857083f3d6b4e51d982884b77d336d8baa887de36f20de1ec2  <checkout>/target/pbs/378568.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378568.bcm11/base/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378568.bcm11/base/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+PASS aliases, comments, CRLF, Latin-1, hidden imports, source isolation, profiles and TOML
+PASS static analysis of 13 pinned tutorials, notebook contents and second pass {'auto': 14, 'compat': 8, 'manual': 1, 'unsupported': 6}
+PASS trusted example static migration
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378568.bcm11/notebook/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378568.bcm11/notebook/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+PASS exact times, composition series and copies for scripts and two real kernels
+PASS migrate
+exit=0

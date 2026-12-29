@@ -1,0 +1,459 @@
+{
+  "changed": 11,
+  "counts": {
+    "auto": 14,
+    "compat": 8,
+    "manual": 1,
+    "unsupported": 6
+  },
+  "files": [
+    {
+      "changed": true,
+      "code_cells": 3,
+      "events": [
+        {
+          "cell": 3,
+          "kind": "compat",
+          "line": 4,
+          "message": "ionerdss -> groove (build_system_from_plat)"
+        },
+        {
+          "cell": 6,
+          "kind": "auto",
+          "line": 3,
+          "message": "ionerdss.nerdss_simulation -> groove.nerdss_simulation (resolve_nerdss_executable)"
+        }
+      ],
+      "path": "ionerdss_dodecahedron_tutorial.ipynb",
+      "profiles": [
+        "base",
+        "compat",
+        "notebook"
+      ],
+      "warnings": [
+        "json",
+        "path",
+        "provider",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 6,
+      "events": [
+        {
+          "cell": 3,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss -> groove (Analyzer, convert_simularium)"
+        },
+        {
+          "cell": 3,
+          "kind": "compat",
+          "line": 6,
+          "message": "ionerdss -> groove (build_system_from_pdb)"
+        },
+        {
+          "cell": 5,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss.nerdss_simulation -> groove.nerdss_simulation (resolve_nerdss_executable)"
+        }
+      ],
+      "path": "ionerdss_tutorial_5l93.ipynb",
+      "profiles": [
+        "analysis",
+        "base",
+        "compat",
+        "notebook",
+        "plots",
+        "simularium"
+      ],
+      "warnings": [
+        "clock",
+        "json",
+        "labels",
+        "media",
+        "path",
+        "provider",
+        "transition",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 9,
+      "events": [
+        {
+          "cell": 3,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss -> groove (Analyzer, convert_simularium)"
+        },
+        {
+          "cell": 3,
+          "kind": "compat",
+          "line": 6,
+          "message": "ionerdss -> groove (build_system_from_pdb)"
+        },
+        {
+          "cell": 17,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss.nerdss_simulation -> groove.nerdss_simulation (resolve_nerdss_executable)"
+        }
+      ],
+      "path": "ionerdss_tutorial_6bno.ipynb",
+      "profiles": [
+        "analysis",
+        "base",
+        "compat",
+        "notebook",
+        "plots",
+        "simularium"
+      ],
+      "warnings": [
+        "clock",
+        "json",
+        "labels",
+        "media",
+        "path",
+        "provider",
+        "transition",
+        "types"
+      ]
+    },
+    {
+      "changed": false,
+      "code_cells": 7,
+      "events": [
+        {
+          "cell": 2,
+          "kind": "unsupported",
+          "line": 3,
+          "message": "ionerdss.model.pdb unchanged. No complete mapping for PDBModelBuilder."
+        },
+        {
+          "cell": 2,
+          "kind": "unsupported",
+          "line": 4,
+          "message": "ionerdss.model.pdb.symmetry_regularizer unchanged. No complete mapping for SymmetryRegularizer."
+        }
+      ],
+      "path": "ionerdss_tutorial_geometric_regularization.ipynb",
+      "profiles": [
+        "compat"
+      ],
+      "warnings": [
+        "json",
+        "provider",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 4,
+      "events": [
+        {
+          "cell": 2,
+          "kind": "compat",
+          "line": 2,
+          "message": "ionerdss -> groove as ionerdss (visualize_trajectory_ovito)"
+        }
+      ],
+      "path": "ionerdss_tutorial_ovito_gif.ipynb",
+      "profiles": [
+        "notebook",
+        "ovito"
+      ],
+      "warnings": [
+        "labels",
+        "provider",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 9,
+      "events": [
+        {
+          "cell": 2,
+          "kind": "unsupported",
+          "line": 6,
+          "message": "ionerdss.model unchanged. No complete mapping for pdb."
+        },
+        {
+          "cell": 2,
+          "kind": "unsupported",
+          "line": 7,
+          "message": "ionerdss.model.pdb unchanged. No complete mapping for PDBModelBuilder."
+        },
+        {
+          "cell": 14,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss.nerdss_simulation -> groove.nerdss_simulation (resolve_nerdss_executable)"
+        }
+      ],
+      "path": "ionerdss_tutorial_pdb_validation.ipynb",
+      "profiles": [
+        "base",
+        "compat",
+        "notebook"
+      ],
+      "warnings": [
+        "json",
+        "path",
+        "provider",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 3,
+      "events": [
+        {
+          "cell": 2,
+          "kind": "auto",
+          "line": 2,
+          "message": "ionerdss -> groove as ionerdss (convert_simularium)"
+        }
+      ],
+      "path": "ionerdss_tutorial_simularium.ipynb",
+      "profiles": [
+        "notebook",
+        "simularium"
+      ],
+      "warnings": [
+        "labels",
+        "media",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 4,
+      "events": [
+        {
+          "cell": 2,
+          "kind": "auto",
+          "line": 3,
+          "message": "ionerdss -> groove as ionerdss (render_trajectory_movie)"
+        }
+      ],
+      "path": "ionerdss_tutorial_trajectory_movie.ipynb",
+      "profiles": [
+        "movie",
+        "notebook"
+      ],
+      "warnings": [
+        "labels",
+        "media",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 3,
+      "events": [
+        {
+          "cell": 4,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss -> groove (Analyzer)"
+        },
+        {
+          "cell": 4,
+          "kind": "compat",
+          "line": 6,
+          "message": "ionerdss -> groove (build_system_from_pdb)"
+        },
+        {
+          "cell": 6,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss.nerdss_simulation -> groove.nerdss_simulation (resolve_nerdss_executable)"
+        }
+      ],
+      "path": "ionerdss_tutorial_with_proaffinity_8y7s.ipynb",
+      "profiles": [
+        "analysis",
+        "base",
+        "compat",
+        "notebook",
+        "plots"
+      ],
+      "warnings": [
+        "clock",
+        "json",
+        "labels",
+        "path",
+        "provider",
+        "transition",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 1,
+      "events": [
+        {
+          "cell": 3,
+          "kind": "compat",
+          "line": 2,
+          "message": "ionerdss -> groove (build_system_from_pdb)"
+        }
+      ],
+      "path": "quick_start_6bno.ipynb",
+      "profiles": [
+        "compat",
+        "notebook"
+      ],
+      "warnings": [
+        "json",
+        "provider",
+        "types"
+      ]
+    },
+    {
+      "changed": false,
+      "code_cells": 22,
+      "events": [
+        {
+          "cell": 2,
+          "kind": "unsupported",
+          "line": 6,
+          "message": "ionerdss.model unchanged. No complete mapping for pdb."
+        },
+        {
+          "cell": 2,
+          "kind": "unsupported",
+          "line": 7,
+          "message": "ionerdss.model.pdb unchanged. No complete mapping for PDBModelBuilder."
+        }
+      ],
+      "path": "troubleshoot_structure_validation.ipynb",
+      "profiles": [
+        "compat",
+        "plots"
+      ],
+      "warnings": [
+        "json",
+        "labels",
+        "provider",
+        "restart",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 5,
+      "events": [
+        {
+          "cell": 2,
+          "kind": "manual",
+          "line": 5,
+          "message": "Check later module uses outside this file."
+        },
+        {
+          "cell": 2,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss -> groove (module)"
+        },
+        {
+          "cell": 2,
+          "kind": "compat",
+          "line": 6,
+          "message": "ionerdss -> groove (build_system_from_pdb)"
+        },
+        {
+          "cell": 5,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss.nerdss_simulation -> groove.nerdss_simulation (resolve_nerdss_executable)"
+        }
+      ],
+      "path": "additional_examples/1ihm.ipynb",
+      "profiles": [
+        "base",
+        "compat",
+        "notebook",
+        "plots"
+      ],
+      "warnings": [
+        "json",
+        "labels",
+        "path",
+        "provider",
+        "transition",
+        "types"
+      ]
+    },
+    {
+      "changed": true,
+      "code_cells": 5,
+      "events": [
+        {
+          "cell": 2,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss -> groove (Analyzer)"
+        },
+        {
+          "cell": 2,
+          "kind": "compat",
+          "line": 6,
+          "message": "ionerdss -> groove (build_system_from_pdb)"
+        },
+        {
+          "cell": 5,
+          "kind": "auto",
+          "line": 5,
+          "message": "ionerdss.nerdss_simulation -> groove.nerdss_simulation (resolve_nerdss_executable)"
+        }
+      ],
+      "path": "additional_examples/4yd9.ipynb",
+      "profiles": [
+        "analysis",
+        "base",
+        "compat",
+        "notebook",
+        "plots"
+      ],
+      "warnings": [
+        "clock",
+        "json",
+        "labels",
+        "path",
+        "provider",
+        "transition",
+        "types"
+      ]
+    }
+  ],
+  "profiles": [
+    "analysis",
+    "base",
+    "compat",
+    "movie",
+    "notebook",
+    "ovito",
+    "plots",
+    "simularium"
+  ],
+  "requirement": "groove-nerdss[compat,movie,notebook,ovito,simularium]==0.6.0",
+  "schema": 1,
+  "warnings": {
+    "clock": "Compare time axes, sample intervals, units and the treatment of missing samples.",
+    "json": "Review registry identity and round-trip data. Consider groove.load_system for restoration.",
+    "labels": "Check the time units, frame selection, palette and labels on saved or displayed plots.",
+    "media": "Check optional arguments, file paths and output. Select the original adapter if needed.",
+    "path": "Select a verified local executable. Review deprecated nerdss_dir and explicit nerdss_path.",
+    "provider": "Keep the pinned compatibility profile and check required external programs.",
+    "restart": "Use native restart or review legacy=True and its paired historical state.",
+    "transition": "Select kind per tracked label. Compare the original multi-type matrix and schedules.",
+    "types": "Check returned types, paths and exceptions, including ambiguous or missing run IDs."
+  },
+  "written": true
+}

@@ -5,6 +5,9 @@
 [Installation profiles](python-installation.md) · [Python API](python-api.md)
 · [Command changes](cli-migration.md) · [Compatibility evidence](../rust/IONERDSS_FEATURE_AUDIT.md)
 
+Use [the static migration tool](migration-tool.md) to inspect a script,
+notebook or project and write changes to a separate destination.
+
 Start with a copy of one completed run. Keep the original data and
 environment until you have compared your table labels, times and selected
 molecule types. For many analysis cells, changing the import to
@@ -48,9 +51,9 @@ molecule types. For many analysis cells, changing the import to
 ## Limits of automatic migration
 
 The [sixteen public names](../rust/reports/io05/audit/exports.tsv) are
-available with the necessary dependencies. Fourteen point to the frozen
-optional implementation. The other two are the integrated launcher and
-analysis facade. Direct imports of internal modules, custom widget
+available with the necessary dependencies. Twelve still require the frozen
+implementation. Movie and Simularium functions also have independent
+paths alongside the integrated launcher and analysis facade. Direct imports of internal modules, custom widget
 subclasses, local plugin paths and scripts with implicit working directories
 need individual review. Keep the `ionerdss` namespace for unsupported deep
 imports. The [tutorial mapping](../rust/reports/io05/notebook/README.md)

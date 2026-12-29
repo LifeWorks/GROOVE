@@ -1,5 +1,26 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Static migration
+
+S06 passes on [13 tagged notebooks and the paired examples](reports/studio06/migration/). Project conversion writes only new files. The [Windows pilot](reports/studio06/windows/) passed after #681. The accepted weight is 48/100 with S05 in progress.
+
+Continue S07 and the single egui prototype. Keep tracking the two macOS jobs for S05. The Windows-only retry succeeded. The initial run retains a Windows failure. #678 still requires installed archive review.
+
+Last commit before this checkpoint `f488ce1391873881100047efe47e59bed2266f2b`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+PBS 378568 passed at c6857d0f. [First platforms](https://github.com/LifeWorks/GROOVE/actions/runs/52575373911) and [Windows retry](https://github.com/LifeWorks/GROOVE/actions/runs/52576739393). See [the current register](STUDIO_REMAINING_WORK.md).
+
+R1 one and one correction, R2 one, R3/R4 pending. Timing 0/2, integrated candidate 0/1.
+
+```bash
+git status -sb
+gh run view 52575373911 --repo LifeWorks/GROOVE
+qstat -xf 378568.bcm11
+tail -12 target/pbs/378568.bcm11/job.log
+```
+
+See [the Studio recovery instructions](#studio-060-recovery).
+
 ## 0.6.0 · Independent installations
 
 S04 passes at 32/100. [Installed environments](reports/studio06/profiles/) exercise model edits, explicit replicas, continuation, plots and a real notebook kernel. The compatible full install preserves the 16 original exports. [Package counts](PYTHON_DEPENDENCY_REPORT.md) and [independent operations](STUDIO_INDEPENDENCE_REPORT.md) use separate denominators.

@@ -2,7 +2,7 @@
 
 [Frozen estimates](STUDIO_INDEPENDENCE_PLAN.md) · [Detailed criteria](STUDIO_DEPENDENCY_MATRIX.tsv) · [Recovery](MAINTENANCE_RECOVERY.md)
 
-Verified engineering weight **32/100**. Outstanding **68**. The [44 inherited contracts](IONERDSS_FEATURE_MATRIX.tsv) remain separate.
+Verified engineering weight **48/100**. Outstanding **52**. The [44 inherited contracts](IONERDSS_FEATURE_MATRIX.tsv) remain separate.
 
 | Gate | Points | User outcome | Status | Evidence |
 |---|---:|---|---|---|
@@ -10,8 +10,8 @@ Verified engineering weight **32/100**. Outstanding **68**. The [44 inherited co
 | S02 | 10 | Saved trajectory and ordinary movies | verified | 378513 378515 reports/studio06/media |
 | S03 | 8 | Independent Simularium adapter | verified | 378514 reports/studio06/media |
 | S04 | 6 | Isolated Studio profiles | verified | 378516 reports/studio06/profiles |
-| S05 | 12 | Platform wheels | pending | - |
-| S06 | 16 | Migration assistant | pending | - |
+| S05 | 12 | Platform wheels | in progress | 378517, GitHub Actions 52575373911 and 52576739393 |
+| S06 | 16 | Migration assistant | verified | 378568 reports/studio06/migration |
 | S07 | 12 | Independent Qt application and GUI decision | pending | - |
 | S08 | 6 | Read-only diagnosis and CLI integration | pending | - |
 | S09 | 6 | Paired deployment and operation measurements | pending | - |
@@ -20,7 +20,7 @@ Verified engineering weight **32/100**. Outstanding **68**. The [44 inherited co
 
 ## Current disposition
 
-S05 is qualifying the same ABI3 file across interpreter versions on each native host. Next, S06 will check the 13 upstream notebooks without running them.
+S05 is waiting for the two hosted Mac jobs. Linux and Windows pilots ran. Work in parallel on S07 using the reserved native prototype slot and retaining both prior desktop paths.
 
 [#678](https://github.com/LifeWorks/GROOVE/issues/678) blocks the package gate.
 
