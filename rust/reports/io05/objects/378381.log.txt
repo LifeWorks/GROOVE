@@ -1,0 +1,44 @@
+378381.bcm11 on gpu015 revision 577577f8713ad72b86a8a90394e614c7fef80da5
+written A_A [0.46666665077209474, 0.3333333253860474, 0.2] A
+read A-A [0. 0. 0.] None
+missing identifier True missing center True missing type True
+interface instance mismatch 'absolute_coords'
+input check and minimal simulation
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 99999
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 1, 10 particles, output tiny
+local check and minimal simulation
+groove: A.mol: expected Name=A, COM and sites
+........................................................................ [ 87%]
+..........                                                               [100%]
+=============================== warnings summary ===============================
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:64
+  <checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:64: PyparsingDeprecationWarning: 'oneOf' deprecated - use 'one_of'
+    prop = Group((name + Suppress("=") + comma_separated(value)) | oneOf(_CONSTANTS))
+
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:85
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:85
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:85
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:85
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:85
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:85
+  <checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:85: PyparsingDeprecationWarning: 'parseString' deprecated - use 'parse_string'
+    parse = parser.parseString(pattern)
+
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:89
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:89
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:89
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:89
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:89
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:89
+  <checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_fontconfig_pattern.py:89: PyparsingDeprecationWarning: 'resetCache' deprecated - use 'reset_cache'
+    parser.resetCache()
+
+../378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_mathtext.py:45
+  <checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+    ParserElement.enablePackrat()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+82 passed, 14 warnings in 1.43s
+exit=1

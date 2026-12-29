@@ -1,0 +1,197 @@
+{
+  "metadata": {
+    "workspace_path": ".",
+    "pdb_id": "cube_gen",
+    "units": {
+      "coords": "nm",
+      "binding_radius": "nm",
+      "diffusion_translation": "nm^2/µs",
+      "diffusion_rotation": "rad^2/µs"
+    }
+  },
+  "registries": {
+    "molecule_types": [
+      {
+        "name": "cube",
+        "radius": 10.0,
+        "diffusion_translation": 24.537310954445182,
+        "diffusion_rotation": 0.18402983215833885,
+        "interfaces_neighbors_map": {},
+        "ref1_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "ref2_local": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "molecule_instances": [
+      {
+        "name": "cube_0",
+        "type": "cube",
+        "com": [
+          5.773502691896258,
+          0.0,
+          0.0
+        ],
+        "norm": [
+          -5.773502691896258,
+          -0.0,
+          -0.0
+        ],
+        "ref1": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "ref2": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "interfaces": [
+          {
+            "interface_name": "cube_0_unknown_1",
+            "partner_molecule": "unknown"
+          },
+          {
+            "interface_name": "cube_0_unknown_2",
+            "partner_molecule": "unknown"
+          },
+          {
+            "interface_name": "cube_0_unknown_3",
+            "partner_molecule": "unknown"
+          },
+          {
+            "interface_name": "cube_0_unknown_4",
+            "partner_molecule": "unknown"
+          }
+        ]
+      }
+    ],
+    "interface_types": [
+      {
+        "name": "4cube4cube1",
+        "partner_interface_type": null,
+        "this_mol_type": "cube",
+        "absolute_coord": [
+          0.0,
+          5.066395910709711,
+          0.0
+        ],
+        "local_coord": [
+          0.0,
+          5.066395910709711,
+          0.0
+        ],
+        "required_free": [],
+        "energy": -1.0,
+        "signature": {}
+      },
+      {
+        "name": "4cube4cube2",
+        "partner_interface_type": null,
+        "this_mol_type": "cube",
+        "absolute_coord": [
+          0.0,
+          0.0,
+          -5.066395910709711
+        ],
+        "local_coord": [
+          0.0,
+          0.0,
+          -5.066395910709711
+        ],
+        "required_free": [],
+        "energy": -1.0,
+        "signature": {}
+      },
+      {
+        "name": "4cube4cube3",
+        "partner_interface_type": null,
+        "this_mol_type": "cube",
+        "absolute_coord": [
+          0.0,
+          -5.066395910709711,
+          0.0
+        ],
+        "local_coord": [
+          0.0,
+          -5.066395910709711,
+          0.0
+        ],
+        "required_free": [],
+        "energy": -1.0,
+        "signature": {}
+      },
+      {
+        "name": "4cube4cube4",
+        "partner_interface_type": null,
+        "this_mol_type": "cube",
+        "absolute_coord": [
+          0.0,
+          0.0,
+          5.066395910709711
+        ],
+        "local_coord": [
+          0.0,
+          0.0,
+          5.066395910709711
+        ],
+        "required_free": [],
+        "energy": -1.0,
+        "signature": {}
+      }
+    ],
+    "interface_instances": [
+      {
+        "name": "cube_0_unknown_1",
+        "type": "4cube4cube1",
+        "coord": [
+          5.773502691896258,
+          5.066395910709711,
+          0.0
+        ],
+        "residues": [],
+        "energy": -1.0
+      },
+      {
+        "name": "cube_0_unknown_2",
+        "type": "4cube4cube2",
+        "coord": [
+          5.773502691896258,
+          0.0,
+          -5.066395910709711
+        ],
+        "residues": [],
+        "energy": -1.0
+      },
+      {
+        "name": "cube_0_unknown_3",
+        "type": "4cube4cube3",
+        "coord": [
+          5.773502691896258,
+          -5.066395910709711,
+          0.0
+        ],
+        "residues": [],
+        "energy": -1.0
+      },
+      {
+        "name": "cube_0_unknown_4",
+        "type": "4cube4cube4",
+        "coord": [
+          5.773502691896258,
+          0.0,
+          5.066395910709711
+        ],
+        "residues": [],
+        "energy": -1.0
+      }
+    ]
+  }
+}

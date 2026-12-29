@@ -1,0 +1,30 @@
+378379.bcm11 on n048 revision 64e1cfc8c65aee561b148a63dad17f12014f4529
+normal = [-5.77350269 -0.         -0.        ]
+cube {'workspace_path': '.', 'pdb_id': 'cube_gen', 'units': {'coords': 'nm', 'binding_radius': 'nm', 'diffusion_translation': 'nm^2/µs', 'diffusion_rotation': 'rad^2/µs'}, 'molecule_types_count': 1, 'molecule_instances_count': 1, 'interface_types_count': 4, 'interface_instances_count': 4, 'molecule_type_names': ['cube'], 'interface_type_names': ['4cube4cube1', '4cube4cube2', '4cube4cube3', '4cube4cube4']} {} {'errors': [], 'warnings': []} 10
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378379.bcm11/case.py", line 8, in check
+    f()
+  File "<checkout>/target/pbs/378379.bcm11/case.py", line 28, in cube
+    b=io.System.from_json("cube.json")
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/ionerdss/model/components/system.py", line 235, in from_json
+    return cls.from_dict(data)
+           ^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/ionerdss/model/components/system.py", line 208, in from_dict
+    system.interface_types = InterfaceTypeRegistry.from_list(
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/ionerdss/model/components/registry.py", line 440, in from_list
+    reg.add(InterfaceType.from_dict(d))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/ionerdss/model/components/types.py", line 265, in from_dict
+    this_mol_type_name=d["this_mol_type_name"],
+                       ~^^^^^^^^^^^^^^^^^^^^^^
+KeyError: 'this_mol_type_name'
+file {'workspace_path': '<checkout>/target/pbs/378379.bcm11/local', 'pdb_id': 'GEOM', 'units': {'coords': 'nm', 'binding_radius': 'nm', 'diffusion_translation': 'nm^2/µs', 'diffusion_rotation': 'rad^2/µs'}, 'molecule_types_count': 1, 'molecule_instances_count': 1, 'interface_types_count': 0, 'interface_instances_count': 0, 'molecule_type_names': ['A'], 'interface_type_names': []} {} {'errors': [], 'warnings': []}
+back {'workspace_path': '<checkout>/target/pbs/378379.bcm11/local', 'pdb_id': 'GEOM', 'units': {'coords': 'nm', 'binding_radius': 'nm', 'diffusion_translation': 'nm^2/µs', 'diffusion_rotation': 'rad^2/µs'}, 'molecule_types_count': 1, 'molecule_instances_count': 1, 'interface_types_count': 0, 'interface_instances_count': 0, 'molecule_type_names': ['A'], 'interface_type_names': []} {} {'errors': [], 'warnings': []}
+files [PosixPath('local/nerdss_files/parms.inp')] [PosixPath('local/nerdss_files/A.mol')]
+StructureValidationArtifacts(molecule_counts={'A': 1}, target_counts={'A': 1}, designed_coordinates={'A_A': (0.46666665077209474, 0.3333333253860474, 0.2)}, target_file=PosixPath('structure_validation/structure_validation_target.json'), nerdss_files={'A_mol': PosixPath('structure_validation/A.mol'), 'parms': PosixPath('structure_validation/parms.inp'), 'parms_titrate': PosixPath('structure_validation/parms_titrate.inp')}, preflight_warning_message=None, free_interface_warning_message=None, interface_com_proximity_warning_message=None, box_fit_warning_message=None)
+rmsd 3.530672140359566e-15
+failures ['cube']
+stopped at line 86
+exit=1

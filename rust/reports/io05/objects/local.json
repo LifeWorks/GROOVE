@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "workspace_path": "<checkout>/target/pbs/378379.bcm11/local",
+    "pdb_id": "GEOM",
+    "units": {
+      "coords": "nm",
+      "binding_radius": "nm",
+      "diffusion_translation": "nm^2/µs",
+      "diffusion_rotation": "rad^2/µs"
+    }
+  },
+  "registries": {
+    "molecule_types": [
+      {
+        "name": "A",
+        "radius": 0.4371625900268555,
+        "diffusion_translation": 561.2856981412298,
+        "diffusion_rotation": 2202.719817227933,
+        "interfaces_neighbors_map": {},
+        "ref1_local": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "ref2_local": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    ],
+    "molecule_instances": [
+      {
+        "name": "A_A",
+        "type": "A",
+        "com": [
+          0.46666665077209474,
+          0.3333333253860474,
+          0.2
+        ],
+        "norm": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "ref1": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "ref2": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "interfaces": []
+      }
+    ],
+    "interface_types": [],
+    "interface_instances": []
+  }
+}

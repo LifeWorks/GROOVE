@@ -1,0 +1,41 @@
+378383.bcm11 on gpu015 revision 52235a4dba96925a027a00b1c69f25366646ddc2 stage pyobjects
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.4.1 (<checkout>/target/pbs/378383.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.5.0 (<checkout>/target/pbs/378383.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.47s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378383.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378383.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.07s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378383.bcm11/artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+bare extension 0.5.0 <checkout>/target/pbs/378383.bcm11/python/lib/python3.12/site-packages/groove/__init__.py
+No broken requirements found.
+PASS registry helper identities, units, string and both graph enumerations
+normal = [-5.77350269 -0.         -0.        ]
+PASS #663 typed cube JSON and references, 1 template, 4 sites, 10 rules, 2 export files
+PASS #664 exact reload and original failure, analytical center in nm [0.46666665077209474, 0.3333333253860474, 0.2]
+PASS #665 standard local path and configuration, empty-site export retained and diagnosed
+PASS validation output paths, rigid RMSD and perturbed RMSD 1.849446290442556e-15 0.3121122997804064
+PASS pyobjects
+exit=0
