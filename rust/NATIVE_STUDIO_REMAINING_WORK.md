@@ -2,7 +2,7 @@
 
 [Plan](NATIVE_STUDIO_PLAN.md) · [Evidence criteria](NATIVE_STUDIO_DEFINITION_OF_DONE.md) · [Operation-level matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 
-Verified weight **12/100**. Points estimate the new engineering and
+Verified weight **33/100**. Points estimate the new engineering and
 qualification work, frozen before implementation. Each row earns its
 weight only after its criteria pass. Existing workflows carry no new points.
 
@@ -10,8 +10,8 @@ weight only after its criteria pass. Existing workflows carry no new points.
 |---|---:|---|---|---|
 | N01 | 5 | Baseline and scope | verified | [Source review](NATIVE_STUDIO_AUDIT.md) |
 | N02 | 7 | Shared interfaces | verified | [Typed API and tests](SHARED_WORKFLOW_API.md) |
-| N03 | 9 | Desktop shell | pending | Navigation, browser and keyboard on X11 |
-| N04 | 12 | Workspace and model | pending | A and error handling |
+| N03 | 9 | Desktop shell | verified | [XTest, themes and resize](reports/studio07/editor/) |
+| N04 | 12 | Workspace and model | verified | [Checked copy and backup](NATIVE_MODEL_EDITOR_REPORT.md) |
 | N05 | 15 | Execution and restart | pending | B–E, including exact stream replay |
 | N06 | 11 | Analysis and history | pending | Independent, consecutive and sparse data, F |
 | N07 | 12 | Figures and exports | pending | Geometry, units, PNG, SVG and exact CSV |

@@ -1,0 +1,46 @@
+Mapped at 151.467 ms GROOVE Studio | Welcome
+0.152  expect Welcome
+0.152  shot screens/welcome
+0.489  key ctrl+o
+0.606  wait 220
+0.826  key ctrl+a
+0.943  type example/model.inp
+1.157  key enter
+1.274  expect model.inp
+1.274  shot screens/editor
+1.619  key alt+1
+1.735  shot screens/project
+2.094  key alt+2
+2.210  key ctrl+e
+2.327  key ctrl+a
+2.443  type 0
+2.560  key enter
+2.676  key f4
+2.793  wait 220
+3.013  shot screens/invalid
+3.365  key alt+d
+3.481  shot screens/dark
+3.832  key alt+d
+3.949  key ctrl+z
+4.065  key ctrl+e
+4.181  key ctrl+a
+4.298  type 7
+4.415  key enter
+4.531  key ctrl+z
+4.647  key ctrl+y
+4.764  key f4
+4.880  expect Checked
+4.880  shot screens/check
+5.230  key ctrl+s
+5.347  wait 230
+5.577  shot screens/save
+5.923  key enter
+6.039  file example/model-edited.inp
+6.039  expect model-edited.inp
+6.039  key f4
+6.155  expect Checked
+6.155  shot screens/checked-copy
+6.504  resize 975 645
+6.614  shot screens/resized
+6.953  resize 1250 810
+7.063  key esc

@@ -1,0 +1,268 @@
+378727.bcm11 on gpu015 revision 06c35b62c0956dfdba51bbd02847d28b38ca954d stage editor
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378727.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.34s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378727.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378727.bcm11/source/rust/studio)
+warning: function `absolute` is never used
+  --> src/project.rs:33:8
+   |
+33 | pub fn absolute(base: &Path, text: &str) -> PathBuf {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Program`, `Coordinates`, `Output`, `Export`, and `Table` are never constructed
+   --> src/project.rs:278:5
+    |
+274 | pub enum Target {
+    |          ------ variants in this enum
+...
+278 |     Program,
+    |     ^^^^^^^
+279 |     Coordinates,
+    |     ^^^^^^^^^^^
+280 |     Output,
+    |     ^^^^^^
+281 |     Export,
+    |     ^^^^^^
+282 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: method `cancel` is never used
+  --> src/task.rs:47:12
+   |
+21 | impl<T: Send + 'static> Task<T> {
+   | ------------------------------- method in this implementation
+...
+47 |     pub fn cancel(&self) {
+   |            ^^^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio") generated 5 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.17s
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378727.bcm11/source/rust/studio)
+warning: function `absolute` is never used
+  --> src/project.rs:33:8
+   |
+33 | pub fn absolute(base: &Path, text: &str) -> PathBuf {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Program`, `Coordinates`, `Output`, `Export`, and `Table` are never constructed
+   --> src/project.rs:278:5
+    |
+274 | pub enum Target {
+    |          ------ variants in this enum
+...
+278 |     Program,
+    |     ^^^^^^^
+279 |     Coordinates,
+    |     ^^^^^^^^^^^
+280 |     Output,
+    |     ^^^^^^
+281 |     Export,
+    |     ^^^^^^
+282 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: method `cancel` is never used
+  --> src/task.rs:47:12
+   |
+21 | impl<T: Send + 'static> Task<T> {
+   | ------------------------------- method in this implementation
+...
+47 |     pub fn cancel(&self) {
+   |            ^^^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio" test) generated 5 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.53s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/98b9d0f91a02786f/out/groove_studio-98b9d0f91a02786f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking groove v0.6.0 (<checkout>/target/pbs/378727.bcm11/source/rust)
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378727.bcm11/source/rust/studio)
+warning: function `absolute` is never used
+  --> src/project.rs:33:8
+   |
+33 | pub fn absolute(base: &Path, text: &str) -> PathBuf {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Program`, `Coordinates`, `Output`, `Export`, and `Table` are never constructed
+   --> src/project.rs:278:5
+    |
+274 | pub enum Target {
+    |          ------ variants in this enum
+...
+278 |     Program,
+    |     ^^^^^^^
+279 |     Coordinates,
+    |     ^^^^^^^^^^^
+280 |     Output,
+    |     ^^^^^^
+281 |     Export,
+    |     ^^^^^^
+282 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: method `cancel` is never used
+  --> src/task.rs:47:12
+   |
+21 | impl<T: Send + 'static> Task<T> {
+   | ------------------------------- method in this implementation
+...
+47 |     pub fn cancel(&self) {
+   |            ^^^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio" test) generated 5 warnings (4 duplicates)
+warning: `groove-studio` (bin "groove-studio") generated 5 warnings (1 duplicate)
+warning: unused dependency `ab_glyph`
+  --> Cargo.toml:18:1
+   |
+18 | ab_glyph = "=0.2.33"
+   | ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `ab_glyph`
+warning: unused dependency `getrandom`
+  --> Cargo.toml:17:1
+   |
+17 | getrandom = "=0.4.4"
+   | ^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `getrandom`
+warning: unused dependency `tiny-skia`
+  --> Cargo.toml:20:1
+   |
+20 | tiny-skia = { version = "=0.11.4", default-features = false, features = ["std", "simd"] }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tiny-skia`
+warning: `groove-studio` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.01s
+groove-studio 0.6.0
+groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+Open an existing input, project or run in the native GROOVE Studio desktop.
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
+A display is required. Use groove inspect on a headless system.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+Displayed GROOVE Studio | one | A(c)
+Displayed GROOVE Studio | one | A(q)
+Displayed GROOVE Studio | one | A(c!1).A(q!1)
+Displayed GROOVE Studio | one | A(c)
+PASS exact CSV and SVG title for the third field
+view.png PNG 1250x810 1250x810+0+0 8-bit sRGB 79153B 0.000u 0:00.000
+Mapped at 151.467 ms GROOVE Studio | Welcome
+0.152  expect Welcome
+0.152  shot screens/welcome
+0.489  key ctrl+o
+0.606  wait 220
+0.826  key ctrl+a
+0.943  type example/model.inp
+1.157  key enter
+1.274  expect model.inp
+1.274  shot screens/editor
+1.619  key alt+1
+1.735  shot screens/project
+2.094  key alt+2
+2.210  key ctrl+e
+2.327  key ctrl+a
+2.443  type 0
+2.560  key enter
+2.676  key f4
+2.793  wait 220
+3.013  shot screens/invalid
+3.365  key alt+d
+3.481  shot screens/dark
+3.832  key alt+d
+3.949  key ctrl+z
+4.065  key ctrl+e
+4.181  key ctrl+a
+4.298  type 7
+4.415  key enter
+4.531  key ctrl+z
+4.647  key ctrl+y
+4.764  key f4
+4.880  expect Checked
+4.880  shot screens/check
+5.230  key ctrl+s
+5.347  wait 230
+5.577  shot screens/save
+5.923  key enter
+6.039  file example/model-edited.inp
+6.039  expect model-edited.inp
+6.039  key f4
+6.155  expect Checked
+6.155  shot screens/checked-copy
+6.504  resize 975 645
+6.614  shot screens/resized
+6.953  resize 1250 810
+7.063  key esc
+PASS original and checked copy
+screens/checked-copy.png PNG 1250x810 1250x810+0+0 8-bit sRGB 129323B 0.000u 0:00.000
+screens/check.png PNG 1250x810 1250x810+0+0 8-bit sRGB 129749B 0.000u 0:00.000
+screens/dark.png PNG 1250x810 1250x810+0+0 8-bit sRGB 122477B 0.000u 0:00.000
+screens/editor.png PNG 1250x810 1250x810+0+0 8-bit sRGB 106648B 0.000u 0:00.000
+screens/invalid.png PNG 1250x810 1250x810+0+0 8-bit sRGB 121017B 0.000u 0:00.000
+screens/project.png PNG 1250x810 1250x810+0+0 8-bit sRGB 79868B 0.000u 0:00.000
+screens/resized.png PNG 975x645 975x645+0+0 8-bit sRGB 113871B 0.000u 0:00.000
+screens/save.png PNG 1250x810 1250x810+0+0 8-bit sRGB 116325B 0.000u 0:00.000
+screens/welcome.png PNG 1250x810 1250x810+0+0 8-bit sRGB 78288B 0.000u 0:00.000
+PASS workstation editor
+exit=0

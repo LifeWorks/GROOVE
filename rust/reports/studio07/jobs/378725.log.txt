@@ -1,0 +1,427 @@
+378725.bcm11 on gpu015 revision 5aee55ef432d7bd58b88fc76a7a4b6382c9e9acd stage editor
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378725.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.41s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378725.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378725.bcm11/source/rust/studio)
+warning: use of deprecated associated function `eframe::egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src/project.rs:355:48
+    |
+355 |         let modal = egui::Modal::new(egui::Id::new("files")).show(ctx, |ui| {
+    |                                                ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `eframe::egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src/shell.rs:465:46
+    |
+465 |         let modal=egui::Modal::new(egui::Id::new("prompt")).show(ctx,|ui|{
+    |                                              ^^^
+
+warning: function `absolute` is never used
+  --> src/project.rs:33:8
+   |
+33 | pub fn absolute(base: &Path, text: &str) -> PathBuf {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Program`, `Coordinates`, `Output`, `Export`, and `Table` are never constructed
+   --> src/project.rs:278:5
+    |
+274 | pub enum Target {
+    |          ------ variants in this enum
+...
+278 |     Program,
+    |     ^^^^^^^
+279 |     Coordinates,
+    |     ^^^^^^^^^^^
+280 |     Output,
+    |     ^^^^^^
+281 |     Export,
+    |     ^^^^^^
+282 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: method `cancel` is never used
+  --> src/task.rs:47:12
+   |
+21 | impl<T: Send + 'static> Task<T> {
+   | ------------------------------- method in this implementation
+...
+47 |     pub fn cancel(&self) {
+   |            ^^^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio") generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.53s
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378725.bcm11/source/rust/studio)
+warning: use of deprecated associated function `eframe::egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src/project.rs:355:48
+    |
+355 |         let modal = egui::Modal::new(egui::Id::new("files")).show(ctx, |ui| {
+    |                                                ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `eframe::egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src/shell.rs:465:46
+    |
+465 |         let modal=egui::Modal::new(egui::Id::new("prompt")).show(ctx,|ui|{
+    |                                              ^^^
+
+warning: function `absolute` is never used
+  --> src/project.rs:33:8
+   |
+33 | pub fn absolute(base: &Path, text: &str) -> PathBuf {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Program`, `Coordinates`, `Output`, `Export`, and `Table` are never constructed
+   --> src/project.rs:278:5
+    |
+274 | pub enum Target {
+    |          ------ variants in this enum
+...
+278 |     Program,
+    |     ^^^^^^^
+279 |     Coordinates,
+    |     ^^^^^^^^^^^
+280 |     Output,
+    |     ^^^^^^
+281 |     Export,
+    |     ^^^^^^
+282 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: method `cancel` is never used
+  --> src/task.rs:47:12
+   |
+21 | impl<T: Send + 'static> Task<T> {
+   | ------------------------------- method in this implementation
+...
+47 |     pub fn cancel(&self) {
+   |            ^^^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio" test) generated 7 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.52s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/237464324db36377/out/groove_studio-237464324db36377)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking cfg-if v1.0.5
+    Checking bitflags v2.13.2
+    Checking once_cell v1.21.4
+    Checking smallvec v1.16.7
+    Checking log v0.4.35
+    Checking arrayvec v0.7.9
+    Checking foldhash v0.2.0
+    Checking stable_deref_trait v1.2.1
+    Checking linebender_resource_handle v0.1.1
+    Checking linux-raw-sys v0.12.1
+    Checking libc v0.2.192
+    Checking fearless_simd v1.4.0
+    Checking scopeguard v1.2.0
+    Checking num-traits v0.2.19
+    Checking zerocopy v0.8.66
+    Checking bytemuck v1.25.2
+    Checking thiserror v2.0.24
+    Checking zerofrom v0.1.8
+    Checking simd-adler32 v0.3.10
+    Checking unicode-general-category v1.1.0
+    Checking libloading v0.8.9
+    Checking adler2 v2.0.1
+    Checking lock_api v0.4.14
+    Checking profiling v1.0.18
+    Checking uuid v1.30.0
+    Checking hashbrown v0.17.2
+    Checking yoke v0.8.4
+    Checking epaint_default_fonts v0.38.1
+    Checking self_cell v1.3.0
+    Checking polycool v0.4.0
+    Checking unicode-segmentation v1.14.0
+    Checking linux-raw-sys v0.4.15
+    Checking unicode-properties v0.1.5
+    Checking either v1.19.0
+    Checking nohash-hasher v0.2.0
+    Checking dlib v0.5.3
+    Checking font-types v0.12.7
+    Checking color v0.3.3
+    Checking emath v0.38.1
+    Checking thiserror v1.0.69
+    Checking xkeysym v0.2.1
+    Checking as-raw-xcb-connection v1.0.1
+    Checking x11rb-protocol v0.13.2
+    Checking kurbo v0.13.2
+    Checking accesskit v0.25.2
+    Checking pin-project-lite v0.2.19
+    Checking raw-window-handle v0.6.2
+    Checking slab v0.4.12
+    Checking itertools v0.15.0
+    Checking tracing-core v0.1.37
+    Checking crc32fast v1.5.6
+    Checking miniz_oxide v0.9.1
+    Checking rustix v0.38.44
+    Checking cursor-icon v1.2.0
+    Checking percent-encoding v2.3.2
+    Checking smol_str v0.2.2
+    Checking read-fonts v0.46.0
+    Checking euclid v0.22.14
+    Checking ecolor v0.38.1
+    Checking dpi v0.1.2
+    Checking glutin_egl_sys v0.7.1
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking pxfm v0.2.4
+    Checking ttf-parser v0.25.1
+    Checking tracing v0.1.45
+    Checking arrayref v0.3.9
+    Checking glow v0.17.0
+    Checking byteorder-lite v0.1.0
+    Checking xkbcommon-dl v0.4.2
+    Checking web-time v1.1.0
+    Checking strict-num v0.1.1
+    Checking zmij v1.0.23
+    Checking flate2 v1.1.11
+    Checking serde_core v1.0.230
+    Checking itoa v1.0.19
+    Checking tiny-skia-path v0.11.4
+    Checking ab_glyph_rasterizer v0.1.10
+    Checking memchr v2.8.4
+    Checking parking_lot_core v0.9.12
+    Checking x11-dl v2.21.0
+    Checking guillotiere v0.7.0
+    Checking static_assertions v1.1.0
+    Checking getrandom v0.4.4
+    Checking rustix v1.1.7
+    Checking peniko v0.6.1
+    Checking groove v0.6.0 (<checkout>/target/pbs/378725.bcm11/source/rust)
+    Checking png v0.18.1
+    Checking parking_lot v0.12.5
+    Checking tiny-skia v0.11.4
+    Checking moxcms v0.8.2
+    Checking owned_ttf_parser v0.25.3
+    Checking ab_glyph v0.2.33
+    Checking serde_json v1.0.157
+    Checking glutin_glx_sys v0.6.1
+    Checking glutin v0.32.3
+    Checking ahash v0.8.17
+    Checking gethostname v1.1.0
+    Checking polling v3.12.0
+    Checking calloop v0.13.0
+    Checking image v0.25.10
+    Checking vello_common v0.4.0
+    Checking x11rb v0.13.2
+    Checking vello_cpu v0.4.0
+    Checking winit v0.30.13
+    Checking harfrust v0.15.0
+    Checking skrifa v0.49.0
+    Checking glutin-winit v0.5.0
+    Checking epaint v0.38.1
+    Checking egui v0.38.1
+    Checking egui-winit v0.38.1
+    Checking egui_glow v0.38.1
+    Checking egui_plot v0.39.0
+    Checking eframe v0.38.1
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378725.bcm11/source/rust/studio)
+warning: use of deprecated associated function `eframe::egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src/project.rs:355:48
+    |
+355 |         let modal = egui::Modal::new(egui::Id::new("files")).show(ctx, |ui| {
+    |                                                ^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `eframe::egui::Id::new`: Use `Id::unique` (for a globally unique id) or `IdSalt::new` (for a locally unique salt) instead
+   --> src/shell.rs:465:46
+    |
+465 |         let modal=egui::Modal::new(egui::Id::new("prompt")).show(ctx,|ui|{
+    |                                              ^^^
+
+warning: function `absolute` is never used
+  --> src/project.rs:33:8
+   |
+33 | pub fn absolute(base: &Path, text: &str) -> PathBuf {
+   |        ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `Program`, `Coordinates`, `Output`, `Export`, and `Table` are never constructed
+   --> src/project.rs:278:5
+    |
+274 | pub enum Target {
+    |          ------ variants in this enum
+...
+278 |     Program,
+    |     ^^^^^^^
+279 |     Coordinates,
+    |     ^^^^^^^^^^^
+280 |     Output,
+    |     ^^^^^^
+281 |     Export,
+    |     ^^^^^^
+282 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: method `cancel` is never used
+  --> src/task.rs:47:12
+   |
+21 | impl<T: Send + 'static> Task<T> {
+   | ------------------------------- method in this implementation
+...
+47 |     pub fn cancel(&self) {
+   |            ^^^^^^
+
+warning: constant `PALETTE` is never used
+ --> src/theme.rs:9:11
+  |
+9 | pub const PALETTE: [Color; 8] = [
+  |           ^^^^^^^
+
+warning: large size difference between variants
+   --> src/main.rs:103:1
+    |
+103 | / enum Loaded {
+104 | |     Workspace(Project),
+    | |     ------------------ the second-largest variant contains at least 176 bytes
+105 | |     Doc(Draft),
+    | |     ---------- the largest variant contains at least 400 bytes
+106 | |     Counts(usize, Snapshot),
+107 | | }
+    | |_^ the entire enum is at least 400 bytes
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#large_enum_variant
+    = note: `#[warn(clippy::large_enum_variant)]` on by default
+help: consider boxing the large fields or introducing indirection in some other way to reduce the total size of the enum
+    |
+105 -     Doc(Draft),
+105 +     Doc(Box<Draft>),
+    |
+
+warning: `groove-studio` (bin "groove-studio") generated 8 warnings
+warning: `groove-studio` (bin "groove-studio" test) generated 8 warnings (8 duplicates)
+warning: unused dependency `ab_glyph`
+  --> Cargo.toml:18:1
+   |
+18 | ab_glyph = "=0.2.33"
+   | ^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `ab_glyph`
+warning: unused dependency `getrandom`
+  --> Cargo.toml:17:1
+   |
+17 | getrandom = "=0.4.4"
+   | ^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `getrandom`
+warning: unused dependency `tiny-skia`
+  --> Cargo.toml:20:1
+   |
+20 | tiny-skia = { version = "=0.11.4", default-features = false, features = ["std", "simd"] }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: consider removing the dependency on `tiny-skia`
+warning: `groove-studio` (manifest) generated 3 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.09s
+groove-studio 0.6.0
+groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+Open an existing input, project or run in the native GROOVE Studio desktop.
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
+A display is required. Use groove inspect on a headless system.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+Displayed GROOVE Studio | one | A(c)
+Displayed GROOVE Studio | one | A(q)
+Displayed GROOVE Studio | one | A(c!1).A(q!1)
+Displayed GROOVE Studio | one | A(c)
+PASS exact CSV and SVG title for the third field
+view.png PNG 1250x810 1250x810+0+0 8-bit sRGB 79153B 0.000u 0:00.000
+Mapped at 151.591 ms GROOVE Studio
+0.152  expect Welcome
+0.168  shot screens/welcome
+0.507  key ctrl+o
+0.623  wait 220
+0.843  key ctrl+a
+0.960  type example/model.inp
+1.174  key enter
+1.291  expect model.inp
+1.291  shot screens/editor
+1.639  key alt+1
+1.755  shot screens/project
+2.113  key alt+2
+2.230  key ctrl+e
+2.346  key ctrl+a
+2.462  type 0
+2.578  key enter
+2.694  key f4
+2.811  wait 220
+3.031  shot screens/invalid
+3.379  key ctrl+z
+3.495  key ctrl+e
+3.612  key ctrl+a
+3.728  type 7
+3.844  key enter
+3.961  key ctrl+y
+4.077  key f4
+4.193  expect Checked
+4.193  shot screens/check
+4.543  key ctrl+s
+4.659  wait 230
+4.890  shot screens/save
+5.234  key enter
+5.350  file example/model-edited.inp
+Error: "Timeout on file example/model-edited.inp, window GROOVE Studio | model.inp • Checked"
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+stopped at line 79
+exit=1

@@ -1,0 +1,102 @@
+378724.bcm11 on gpu015 revision 9fd4711064a38c44891f579769a6ff104e3215ba stage editor
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378724.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378724.bcm11/source/rust/studio)
+warning: unused import: `Ui`
+ --> src/project.rs:7:58
+  |
+7 | use eframe::egui::{self, RichText, ScrollArea, TextEdit, Ui};
+  |                                                          ^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+error[E0308]: mismatched types
+   --> src/editor.rs:325:31
+    |
+324 |             if !sections.contains(&f.section) {
+    |                 --------          ---------- this argument has type `&std::string::String`...
+    |                 |
+    |                 ... which causes `sections` to have type `std::vec::Vec<std::string::String>`
+325 |                 sections.push(&f.section);
+    |                          ---- ^^^^^^^^^^ expected `String`, found `&String`
+    |                          |
+    |                          arguments to this method are incorrect
+    |
+note: method defined here
+   --> /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/alloc/src/vec/mod.rs:962:11
+help: consider removing the borrow
+    |
+325 -                 sections.push(&f.section);
+325 +                 sections.push(f.section);
+    |
+
+error[E0277]: can't compare `&std::string::String` with `std::string::String`
+   --> src/editor.rs:337:54
+    |
+337 |                 if ui.selectable_label(&self.section == s, s).clicked() {
+    |                                                      ^^ no implementation for `&std::string::String == std::string::String`
+    |
+    = help: the trait `PartialEq<std::string::String>` is not implemented for `&std::string::String`
+help: consider removing the borrow
+    |
+337 -                 if ui.selectable_label(&self.section == s, s).clicked() {
+337 +                 if ui.selectable_label(self.section == s, s).clicked() {
+    |
+
+error[E0277]: the trait bound `Id: From<&str>` is not satisfied
+   --> src/project.rs:355:46
+    |
+355 |         let modal = egui::Modal::new("files".into()).show(ctx, |ui| {
+    |                                              ^^^^ the trait `From<&str>` is not implemented for `Id`
+    |
+help: the trait `From<&str>` is not implemented for `Id`
+      but trait `From<ViewportId>` is implemented for it
+   --> <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/egui-0.38.1/src/viewport.rs:163:1
+    |
+163 | impl From<ViewportId> for Id {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for that trait implementation, expected `ViewportId`, found `&str`
+    = note: required for `&str` to implement `Into<Id>`
+
+error[E0277]: the trait bound `Id: From<&str>` is not satisfied
+   --> src/shell.rs:465:45
+    |
+465 |         let modal=egui::Modal::new("prompt".into()).show(ctx,|ui|{
+    |                                             ^^^^ the trait `From<&str>` is not implemented for `Id`
+    |
+help: the trait `From<&str>` is not implemented for `Id`
+      but trait `From<ViewportId>` is implemented for it
+   --> <home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/egui-0.38.1/src/viewport.rs:163:1
+    |
+163 | impl From<ViewportId> for Id {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = help: for that trait implementation, expected `ViewportId`, found `&str`
+    = note: required for `&str` to implement `Into<Id>`
+
+error[E0615]: attempted to take value of method `path` on type `&Arc<dyn DroppedFile + Send + Sync>`
+   --> src/shell.rs:527:86
+    |
+527 |         if let Some(path) = ctx.input(|i| i.raw.dropped_files.first().and_then(|f| f.path.clone()))
+    |                                                                                      ^^^^ method, not a field
+    |
+help: use parentheses to call the method
+    |
+527 |         if let Some(path) = ctx.input(|i| i.raw.dropped_files.first().and_then(|f| f.path().clone()))
+    |                                                                                          ++
+
+Some errors have detailed explanations: E0277, E0308, E0615.
+For more information about an error, try `rustc --explain E0277`.
+warning: `groove-studio` (bin "groove-studio") generated 1 warning
+error: could not compile `groove-studio` (bin "groove-studio") due to 5 previous errors; 1 warning emitted
+warning: build failed, waiting for other jobs to finish...
+stopped at line 69
+exit=101
