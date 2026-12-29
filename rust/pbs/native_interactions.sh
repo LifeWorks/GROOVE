@@ -12,7 +12,10 @@ ln -s "Experiment β" example
 cp example/model.inp original.inp
 mkdir -p home/native
 cp "$work/source/rust/pbs/native_editor.events" events
-if [[ "$stage" == analysis || "$stage" == plot ]]; then
+if [[ "$stage" == explore ]]; then
+    tar -xzf source/rust/reports/io05/performance/observations.tar.gz
+    cp source/rust/pbs/native_explore.events events
+elif [[ "$stage" == analysis || "$stage" == plot ]]; then
     cp -R "${SOURCE_RUN:?}/example/runs-002" example/
     cp source/rust/pbs/native_analysis.events events
 elif [[ "$stage" != editor ]]; then
@@ -39,6 +42,9 @@ timeout 120s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
 '
 if [[ "$stage" == analysis || "$stage" == plot ]]; then
     python3 -IB source/rust/pbs/native_plots.py
+    exit
+elif [[ "$stage" == explore ]]; then
+    python3 -IB source/rust/pbs/native_explore.py
     exit
 fi
 cmp original.inp example/model.inp

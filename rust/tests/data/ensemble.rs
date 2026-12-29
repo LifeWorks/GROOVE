@@ -29,6 +29,26 @@ fn depth_is_inclusive_and_data_is_a_leaf() {
 }
 
 #[test]
+fn cancellation_discards_the_partial_discovery() {
+    use nerdss_rs::analysis::discover_until;
+    let dir = Temp::new();
+    for name in ["a", "b"] {
+        fs::create_dir_all(dir.0.join(name).join("DATA")).unwrap();
+    }
+    let mut calls = 0;
+    let error = discover_until(&dir.0, 1, || {
+        calls += 1;
+        calls == 6
+    })
+    .unwrap_err();
+    assert!(error.to_string().contains("cancelled"));
+    assert_eq!(
+        discover_until(&dir.0, 1, || false).unwrap(),
+        discover(&dir.0, 1).unwrap()
+    );
+}
+
+#[test]
 fn escapes_output_field_names_and_skips_directory_cycles() {
     let dir = Temp::new();
     fs::create_dir_all(dir.0.join("a,\"b/DATA")).unwrap();

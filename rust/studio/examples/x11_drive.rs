@@ -194,14 +194,39 @@ mod x {
                         input(&[ch as u32])?;
                     }
                 }
-                "click" | "right" | "scroll" | "move" => {
+                "click" | "right" | "scroll" | "zoom" | "move" | "drag" => {
                     let mut parts = arg.split_whitespace();
                     let x = parts.next().ok_or("x")?.parse::<i16>()?;
                     let y = parts.next().ok_or("y")?.parse::<i16>()?;
                     let offset = c.translate_coordinates(win, root, x, y)?.reply()?;
                     event(MOTION_NOTIFY_EVENT, 0, offset.dst_x, offset.dst_y)?;
                     wait(40);
-                    if cmd != "move" {
+                    if cmd == "zoom" {
+                        let ctrl = find(sym("ctrl"))?.0;
+                        event(KEY_PRESS_EVENT, ctrl, 0, 0)?;
+                        wait(40);
+                        for _ in 0..4 {
+                            event(BUTTON_PRESS_EVENT, 4, 0, 0)?;
+                            event(BUTTON_RELEASE_EVENT, 4, 0, 0)?;
+                            wait(55);
+                        }
+                        event(KEY_RELEASE_EVENT, ctrl, 0, 0)?;
+                    } else if cmd == "drag" {
+                        let dx = parts.next().ok_or("dx")?.parse::<i16>()?;
+                        let dy = parts.next().ok_or("dy")?.parse::<i16>()?;
+                        event(BUTTON_PRESS_EVENT, 1, 0, 0)?;
+                        for i in 1..=8 {
+                            wait(30);
+                            event(
+                                MOTION_NOTIFY_EVENT,
+                                0,
+                                offset.dst_x + i * dx / 8,
+                                offset.dst_y + i * dy / 8,
+                            )?;
+                        }
+                        wait(50);
+                        event(BUTTON_RELEASE_EVENT, 1, 0, 0)?;
+                    } else if cmd != "move" {
                         let button = match cmd {
                             "right" => 3,
                             "scroll" => parts.next().ok_or("wheel button 4/5")?.parse()?,

@@ -1,7 +1,7 @@
 //! A directory is a project. Existing results and failed runs stay visible
 //! even if no Studio metadata or original deck is present.
 use crate::{
-    task::{Result, check, io},
+    task::{Result, check, io, stopped},
     theme::*,
 };
 use eframe::egui::{self, RichText, ScrollArea, TextEdit};
@@ -153,7 +153,7 @@ impl Project {
             ..Self::default()
         };
         let mut runs = BTreeMap::new();
-        for r in analysis::discover(&root, 5).map_err(|e| e.to_string())? {
+        for r in analysis::discover_until(&root, 5, || stopped(stop)).map_err(|e| e.to_string())? {
             runs.insert(r.path.clone(), r);
         }
         check(stop)?;

@@ -438,6 +438,11 @@ impl Studio {
                 format!("{:?} | {status}", self.page)
             }
         };
+        let label = if let Some(t) = &self.pending {
+            format!("{} | {label}", t.label)
+        } else {
+            label
+        };
         if self.title != label {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(format!(
                 "GROOVE Studio | {label}"

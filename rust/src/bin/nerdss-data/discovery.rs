@@ -20,12 +20,28 @@ fn text(path: &Path) -> Result<&str> {
 /// Depth zero inspects only the given root. Do not walk through symlinks
 /// or into DATA, which belongs to the containing simulation.
 pub fn discover(root: &Path, max_depth: usize) -> Result<Vec<Run>> {
+    discover_until(root, max_depth, || false)
+}
+
+/// The same directory and ordering contract as `discover`. A cancellation
+/// is an error so partial discovery cannot be mistaken for all replicas.
+pub fn discover_until(
+    root: &Path,
+    max_depth: usize,
+    mut stopped: impl FnMut() -> bool,
+) -> Result<Vec<Run>> {
     let mut pending = vec![(root.to_owned(), 0)];
     let mut results = Vec::new();
     while let Some((path, depth)) = pending.pop() {
+        if stopped() {
+            return Err("Discovery cancelled".into());
+        }
         let entries = fs::read_dir(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let mut children = Vec::new();
         for entry in entries {
+            if stopped() {
+                return Err("Discovery cancelled".into());
+            }
             let entry = entry?;
             if entry.file_name() == "DATA" && entry.path().is_dir() {
                 let name = path.file_name().or_else(|| root.file_name());

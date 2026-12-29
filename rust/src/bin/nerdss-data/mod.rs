@@ -4,7 +4,7 @@ mod saved;
 pub use saved::{saved_atoms, CenterFrame, SavedAtom, SavedXyz};
 mod discovery;
 mod domains;
-pub use discovery::{discover, Run};
+pub use discovery::{discover, discover_until, Run};
 pub use join::{join_segments, SegmentKind};
 pub use tables::{
     copy_numbers, copy_numbers_until, ensemble, observables_until, sum_columns, Composition,

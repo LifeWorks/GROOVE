@@ -1,0 +1,81 @@
+expect Welcome
+key ctrl+o
+wait 180
+key ctrl+a
+type collection
+pace 10
+key enter
+expect Scanning project
+key esc
+expect Welcome
+pace 110
+wait 250
+shot screens/cancel-read
+key ctrl+o
+wait 180
+key ctrl+a
+type collection
+key enter
+expect Ready | r0000 | Copy numbers
+shot screens/collection
+click 105 278
+expect Ready | r0001 | Copy numbers
+key f5
+wait 100
+expect Ready | r0000 | Copy numbers
+key ctrl+o
+wait 170
+key ctrl+a
+type series
+key enter
+expect Ready | box_bind_protein | Copy numbers | IL(m)
+move 1180 748
+wait 230
+shot screens/series
+zoom 630 420
+move 1180 748
+wait 420
+shot screens/zoom
+drag 650 475 177 -80
+move 1180 748
+wait 370
+shot screens/pan
+click 295 127
+move 1180 748
+wait 370
+shot screens/reset
+key alt+g
+wait 190
+shot screens/log-positive
+key alt+g
+key f6
+expect Ready | box_bind_protein | Copy numbers | A(a)
+key alt+a
+expect Ready | box_bind_protein | Copy numbers | A(a!1).IL(m!1)
+key alt+t
+shot screens/style
+key alt+t
+key alt+4
+scroll 608 520 5
+scroll 608 520 5
+shot screens/scrolled
+key alt+6
+key alt+a
+key f7
+file series/export-001/provenance.json
+wait 380
+key alt+4
+key alt+p
+wait 200
+key ctrl+a
+type history/transition_matrix_time.dat
+key enter
+expect Ready | transition_matrix_time.dat | Transition matrix | From size 1
+scroll 630 592 5
+shot screens/large-matrix
+key alt+6
+key alt+c
+key f7
+file series/export-002/provenance.json
+wait 230
+key esc
