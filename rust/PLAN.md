@@ -1,5 +1,15 @@
 # Rust migration plan
 
+## 0.5.0 · Integrated modeling, simulation and analysis
+
+Follow the [frozen integration plan](IONERDSS_MIGRATION_PLAN.md),
+[scope and evidence](IONERDSS_FEATURE_AUDIT.md) and [remaining contracts](IONERDSS_REMAINING_WORK.md).
+Use the [release criteria](IONERDSS_DEFINITION_OF_DONE.md). The next
+implementation joins analysis with the CLI and Python, then workspace
+editing and replica management including [#654](https://github.com/LifeWorks/GROOVE/issues/654).
+Keep the independent simulation engine, command aliases and parallel adapters.
+Only `feature/ionerdss` is authorized for delivery.
+
 ## ioNERDSS numerical analysis
 
 [First milestone](IONERDSS.md) completed on `feature/ionerdss` from

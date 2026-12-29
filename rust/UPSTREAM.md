@@ -1,5 +1,14 @@
 # Tracking NERDSS from GROOVE
 
+## ioNERDSS 2.2.5 freeze
+
+[Both upstreams](IONERDSS_UPSTREAM_TRACKING.tsv) and the
+[manual inventory](reports/io05/audit/README.md) were checked on 2026-12-29.
+Run `python3 -B rust/tools/ionerdss_upstream.py --online` to compare
+the GitHub release, Git refs and PyPI wheel with the pin. Keep later
+releases as separate reviews. The existing NERDSS range tool below
+continues to track the solver.
+
 Keep the maintained Rust history and the official [NERDSS repository](https://github.com/JohnsonBiophysicsLab/NERDSS)
 separate. Preserve the [original reference](../docs/legacy-cpp.md) and
 the [0.1.0 distribution](reports/9ack/README.md). New comparisons use

@@ -1,5 +1,13 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · ioNERDSS launch review
+
+The [audit ledger](ISSUE_RESOLUTION_AUDIT.tsv) now has 653 issues, including
+[the replica gate](https://github.com/LifeWorks/GROOVE/issues/654#issuecomment-8177446797).
+[378339](reports/io05/audit/378339.log.txt) reproduces the same initial
+stream for two indices. At entry 22 issues remain open and #654 is the
+only new delivery gate. Earlier counts below describe their original dates.
+
 **28 December 2026 UTC · GROOVE** — [Current ledger](ISSUE_RESOLUTION_AUDIT.tsv)
 and [release reconciliation through #649](reports/maintenance/performance-649.txt).
 The [review of #650](https://github.com/LifeWorks/GROOVE/issues/650#issuecomment-8159060505)

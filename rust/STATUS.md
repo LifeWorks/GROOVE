@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-29 · v0.5.0 功能对等性审计
+
+[审计清单](IONERDSS_FEATURE_AUDIT.md)已冻结。397ca98d 保留 378337 和 378339 的源码、接口和重复实验对照。起点为 44 项必要工作中的 12 项通过，按权重为 36/173。[实时剩余任务](IONERDSS_REMAINING_WORK.md)由矩阵生成。[#654](https://github.com/LifeWorks/GROOVE/issues/654) 阻止批量重复实验验收。当前正式版仍为 v0.4.1。
+
 ## 2026-12-28 · ioNERDSS 2.2.5 数值分析
 
 [v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) 于 18:42 UTC 正式发布。`main` 与标签均指向 [ad7fbb33](https://github.com/LifeWorks/GROOVE/commit/ad7fbb332f5481da308f79bd25c9ea7147220a04)。[主分支 CI](https://github.com/LifeWorks/GROOVE/actions/runs/52360256144) 和[标签 CI](https://github.com/LifeWorks/GROOVE/actions/runs/52360256515) 均通过。377788 复核公开下载和跨版本续跑，377789 复核 Bash、Fish 与历史研究，377790 的两次存档和计数表与 377699 一致。

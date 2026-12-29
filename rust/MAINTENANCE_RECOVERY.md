@@ -1,5 +1,24 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · GROOVE 0.5.0 开发入口
+
+[验收清单](IONERDSS_REMAINING_WORK.md)和[开发阶段](IONERDSS_MIGRATION_PLAN.md)为本轮依据。活动分支为 `feature/ionerdss`，以 895ab88a 接续，审计证据为 397ca98d。GROOVE-main 的独立工作树位于原工作目录已忽略的 `target/worktrees/ionerdss05`，原有修改和计算目录均保留。未授权合并、打标签或发布。
+
+```bash
+cd ~/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05
+git status -sb
+git log -1 --oneline
+git rev-parse HEAD origin/feature/ionerdss
+python3 -B rust/tools/io_coverage.py --git
+python3 -B rust/tools/issue_resolution.py
+cat target/verify05/jobs.tsv
+qstat -u "$USER"
+```
+
+若该工作树已不存在，在 `~/workspace/BioJazz/GROOVE-main` 中先查 `git worktree list` 和 `git fetch --no-tags origin feature/ionerdss`，再用 `git worktree add ../GROOVE-io-dev feature/ionerdss` 建立新路径。仅当本地分支不存在时用 `git branch --track feature/ionerdss origin/feature/ionerdss`。不要覆盖未提交修改。
+
+上游独立参考为 `~/workspace/BioJazz/ioNERDSS` 的 v2.2.5。历史作业 377787、377792、377798、377799、377808 在 `~/workspace/BioJazz/GROOVE-main/target/pbs`。新作业按当前工作树的 `target/pbs/<id>.bcm11/job.log` 留存，核对当前作业状态后再提交。初始两项 378337 和 378339 均成功，后者证明 [#654](https://github.com/LifeWorks/GROOVE/issues/654) 需要修复。下一步按 [P0 清单](IONERDSS_REMAINING_WORK.md)共享读取器、开发接口和重复实验管理。
+
 ## 2026-12-28 · ioNERDSS 独立开发
 
 正式版为 [v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)，提交 `ad7fbb332f5481da308f79bd25c9ea7147220a04`。GitHub 正式附件通过 377788 验证，本地安装和双进程示例通过 377789、377790。保留旧安装和旧研究。`feature/ionerdss` 从正式标签开始，先读[范围与版本固定方法](IONERDSS.md)。对照用 Python 包目录在 `v2.2.5` 与 `d2149a42` 完全一致。历史对照环境在 `target/pbs/377787.bcm11/python`，原始样本在 `target/pbs/377792.bcm11/{one,two}/DATA`。保留[输入摘要](reports/ionerdss/377792.files.sha256)和[调度回执](reports/ionerdss/reference.tsv)。

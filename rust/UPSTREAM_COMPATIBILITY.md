@@ -1,5 +1,12 @@
 # Compatibility with NERDSS after the original rewrite
 
+## ioNERDSS is a separate compatibility surface
+
+[The 2.2.5 matrix](IONERDSS_FEATURE_MATRIX.tsv) tracks Python entry points,
+file handoffs, optional integrations and acceptance evidence. Keep the
+[NERDSS solver profile](UPSTREAM.md) separate. A change to an analysis
+API does not imply a change in input, trajectory or restart formats.
+
 [GROOVE 0.3.0](releases/v0.3.0.md) retains the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md) of [0.2.0](releases/v0.2.0.md)
 for the [1.4 development snapshot](reports/9acl/README.md) at `64827a11`.
 Use `--nerdss-1.4` on the initial run and each native continuation for this
