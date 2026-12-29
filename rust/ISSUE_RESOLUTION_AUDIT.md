@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · viewer title
+
+[#693](https://github.com/LifeWorks/GROOVE/issues/693#issuecomment-8200190478)
+passed the unchanged [external interaction](reports/studio07/viewer/) on PBS 378757.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · run management and validation
 
 [#689](https://github.com/LifeWorks/GROOVE/issues/689#issuecomment-8199893720), [#690](https://github.com/LifeWorks/GROOVE/issues/690#issuecomment-8199895997), [#691](https://github.com/LifeWorks/GROOVE/issues/691#issuecomment-8199897896), [#692](https://github.com/LifeWorks/GROOVE/issues/692#issuecomment-8199900280)
