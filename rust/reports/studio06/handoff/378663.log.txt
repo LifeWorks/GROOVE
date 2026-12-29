@@ -1,0 +1,21 @@
+378663.bcm11 on gpu015 revision 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+Verified 378600.bcm11
+Verified 378602.bcm11
+Verified 378599.bcm11
+Verified 378603.bcm11
+UNAVAILABLE darwin-arm64, run 52588745551, job 162736086798, no assignment
+PASS 11 artifacts with per-platform readback records from 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+groove-7297914a8bfa-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-7297914a8bfa-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-7297914a8bfa-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-parallel-7297914a8bfa.tar.gz: OK
+groove-python-7297914a8bfa.tar.gz: OK
+groove-studio-0.6.0-7297914a8bfa-linux-x86_64.tar.gz: OK
+groove-studio-source-0.6.0-7297914a8bfa.tar.gz: OK
+groove_nerdss-0.6.0-cp310-abi3-macosx_10_12_x86_64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-manylinux_2_39_aarch64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-win_amd64.whl: OK
+2e16ed2b6e622ecd042f76b2931aaa81f7e03eb5455760b2a12157bb8088890f  SHA256SUMS
+PASS verified private candidates only
+exit=0

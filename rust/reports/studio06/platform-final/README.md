@@ -38,3 +38,11 @@ attempt of this run. Their execution times and the build metadata still
 identify attempt 1. Use the original job links above for those wheels.
 The candidate staging record uses the checks in the most recent attempt.
 The retry used the same SHA, runner class, software versions and tests.
+
+[The last attempt](attempt-2.json) ended with the same capacity
+annotation for [job 162736086798](https://github.com/LifeWorks/GROOVE/actions/runs/52588745551/job/162736086798).
+It had no assigned machine and no executed step. Neither Apple Silicon
+job built a wheel. This explains the aggregate failure for the run.
+The [final inventory](../handoff/inventory.tsv) retains the successful
+check IDs returned for that last attempt. The [requirements file](../handoff/requirements.tsv)
+maps them to their original execution IDs.

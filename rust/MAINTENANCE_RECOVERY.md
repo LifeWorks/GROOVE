@@ -1,5 +1,30 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Verified package inventory
+
+[PBS 378663](reports/studio06/handoff/) verified all 11 candidate files, 128,646,946 bytes, at `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. [Five target decisions](PLATFORM_SUPPORT_MATRIX.md) retain four qualified platforms. No unverified Mac arm64 artifact is included.
+
+S10 brings the validated weight to 94/100. Complete S11 and stop at the decision gate. Do not rebuild the candidate or retry the hosted run.
+
+Last commit before this checkpoint `818bd6785264ec4b8b6123eb7f5c9c0930a87815`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+[Actions 52588745551](reports/studio06/platform-final/) is complete with the aggregate failure from an unassigned macOS arm64 runner, including the last attempt 162736086798. All 11 delivered files have installed evidence. No candidate PBS job remains active. All eight new issue reviews are closed.
+
+One integrated regression. One paired comparison. Four native directions and one prototype. No pending experiment.
+
+```bash
+cd -P "$HOME/workspace/BioJazz/GROOVE/target/worktrees/studio06"
+test "$(git branch --show-current)" = feature/studio-independence
+git status -sb
+git rev-parse HEAD 'v0.5.0^{commit}' origin/feature/studio-independence
+git merge-base --is-ancestor v0.5.0 HEAD
+git merge-base --is-ancestor 7297914a8bfac894e67f688dfe9dbdd3e2a4751e HEAD
+cmp target/pbs/378663.bcm11/packages/SHA256SUMS rust/reports/studio06/handoff/SHA256SUMS
+cmp target/pbs/378663.bcm11/inventory.tsv rust/reports/studio06/handoff/inventory.tsv
+tail -n 4 target/pbs/378663.bcm11/job.log
+cat rust/STUDIO_REMAINING_WORK.md
+```
+
 ## 0.6.0 · Installed candidate verified on Kodiak
 
 Product revision `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`, [Linux readback](reports/studio06/delivery/), [44 historical contracts](reports/studio06/delivery/contracts.tsv), [hosted wheel records](reports/studio06/platform-final/) and [live issue review](reports/studio06/issue-check/). The 0.5.0-to-0.6.0 checkpoint and joined count table matched uninterrupted operation.

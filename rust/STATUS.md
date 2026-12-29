@@ -1,5 +1,13 @@
 # 断点恢复记录
 
+## 0.6.0 · Verified package inventory
+
+[PBS 378663](reports/studio06/handoff/) verified all 11 candidate files, 128,646,946 bytes, at `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`. [Five target decisions](PLATFORM_SUPPORT_MATRIX.md) retain four qualified platforms. No unverified Mac arm64 artifact is included.
+
+S10 brings the validated weight to 94/100. Complete S11 and stop at the decision gate. Do not rebuild the candidate or retry the hosted run.
+
+One integrated regression. One paired comparison. Four native directions and one prototype. No pending experiment.
+
 ## 0.6.0 · Installed candidate verified on Kodiak
 
 Product revision `7297914a8bfac894e67f688dfe9dbdd3e2a4751e`, [Linux readback](reports/studio06/delivery/), [44 historical contracts](reports/studio06/delivery/contracts.tsv), [hosted wheel records](reports/studio06/platform-final/) and [live issue review](reports/studio06/issue-check/). The 0.5.0-to-0.6.0 checkpoint and joined count table matched uninterrupted operation.

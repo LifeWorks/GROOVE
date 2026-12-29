@@ -12,7 +12,7 @@ in that set. A candidate set can be smaller than the list of build targets.
 | Linux x86-64 | `manylinux_2_34_x86_64` for glibc 2.34 or newer. Base tested on CPython 3.10 through 3.14. | Serial and Open MPI 4 or 5 packages. Optional Qt, Tk or Rust viewer with a display. |
 | Linux ARM64 | `manylinux_2_39_aarch64` for glibc 2.39 or newer. Base tested on CPython 3.12 and 3.15. | Python extension only. |
 | Windows x86-64 | `win_amd64`. Base tested on CPython 3.12 and 3.15. Use [PowerShell](python-installation.md#windows-powershell). | Python extension only. |
-| macOS Apple Silicon | Require an arm64 record in the [support matrix](../rust/PLATFORM_SUPPORT_MATRIX.md) and a matching file. | No macOS application package. |
+| macOS Apple Silicon | No verified wheel in this set. A native machine was unavailable. See the [support matrix](../rust/PLATFORM_SUPPORT_MATRIX.md). | No macOS application package. |
 | macOS Intel | `macosx_10_12_x86_64`. Base tested on macOS 26.7.3 with CPython 3.12 and 3.15. Check for a matching file. The tag alone gives no test result on older systems. | No macOS application package. |
 
 Use a normal CPython build with the GIL enabled and a working `venv`

@@ -21,5 +21,9 @@ and cannot qualify a later artifact.
 | Which native wheels passed? | [Hosted installations](platform-final/) and [x86-64 Linux](delivery/378597.log.txt) |
 | Are issue closures verified? | [Issue receipts](issue-check/) and [the branch register](../maintenance/branches.tsv) |
 
+The [private handoff](handoff/) identifies the 11 verified packages
+and gives their exact runtime and build records. The Apple Silicon
+jobs did not receive a runner. No file for that target is included.
+
 Use the [recovery record](../../MAINTENANCE_RECOVERY.md) for the current
 build, the Kodiak paths and the hosted run history.
