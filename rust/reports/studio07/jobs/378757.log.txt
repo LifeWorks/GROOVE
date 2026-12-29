@@ -1,0 +1,47 @@
+378757.bcm11 on gpu015 revision 4703d8d8e0d11d006303c508c6dce0e59569d3f2 stage desktop
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378757.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.58s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378757.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378757.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.68s
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378757.bcm11/source/rust/studio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.93s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/3c0832c3dce45a96/out/groove_studio-3c0832c3dce45a96)
+
+running 6 tests
+test table::tests::all_count_columns_are_exact_and_cancellable ... ok
+test table::tests::exact_export_and_gaps ... ok
+test table::tests::keep_file_order_for_repeated_times ... ok
+test table::tests::empty_and_late_frames ... ok
+test figure::tests::display_selection_is_independent_of_full_resolution_data ... ok
+test figure::tests::vector_projection_and_raster_match_selection ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+    Checking groove v0.6.0 (<checkout>/target/pbs/378757.bcm11/source/rust)
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378757.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.22s
+groove-studio 0.6.0
+groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+Open an existing input, project or run in the native GROOVE Studio desktop.
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
+A display is required. Use groove inspect on a headless system.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(q)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c!1).A(q!1)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c)
+PASS exact CSV and SVG title for the third field
+view.png PNG 1250x810 1250x810+0+0 8-bit sRGB 93754B 0.000u 0:00.000
+PASS workstation desktop
+exit=0

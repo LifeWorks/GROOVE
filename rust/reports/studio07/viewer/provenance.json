@@ -1,0 +1,37 @@
+{
+  "analysis": "Copy numbers",
+  "csv_columns": [
+    "A(c!1).A(q!1)"
+  ],
+  "curves": [
+    {
+      "color": [
+        74,
+        82,
+        183,
+        255
+      ],
+      "dashed": false,
+      "name": "A(c!1).A(q!1)",
+      "plus_minus": null
+    }
+  ],
+  "data_axis": "Time (s)",
+  "format": 1,
+  "groove_version": "0.6.0",
+  "horizontal": "Time (µs)",
+  "horizontal_scale": 1000000.0,
+  "inclusive_data_range": null,
+  "inputs": [
+    "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378757.bcm11/project/one/DATA/copy_numbers_time.dat"
+  ],
+  "log10_vertical": false,
+  "method": "Stored rows in file order, no interpolation",
+  "png": true,
+  "rows": 5,
+  "source": "one",
+  "svg": true,
+  "title": "Copy numbers   /   A(c!1).A(q!1)",
+  "vertical": "Copies",
+  "width_px": 1800
+}

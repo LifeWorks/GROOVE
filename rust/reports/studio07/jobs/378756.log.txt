@@ -1,0 +1,130 @@
+378756.bcm11 on gpu015 revision ff3ba9e9a5eb82c9b6cdf3dabc52dd41e57aa4b8 stage desktop
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378756.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.49s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378756.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378756.bcm11/source/rust/studio)
+warning: use of deprecated method `eframe::egui::Ui::id`: Renamed to `Ui::scope_id`
+   --> src/view.rs:399:57
+    |
+399 |                     let response = ui.interact(rect, ui.id().with((r, j)), click);
+    |                                                         ^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `groove-studio` (bin "groove-studio") generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.59s
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378756.bcm11/source/rust/studio)
+warning: use of deprecated method `eframe::egui::Ui::id`: Renamed to `Ui::scope_id`
+   --> src/view.rs:399:57
+    |
+399 |                     let response = ui.interact(rect, ui.id().with((r, j)), click);
+    |                                                         ^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: `groove-studio` (bin "groove-studio" test) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.93s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/2941e6e4d27948ea/out/groove_studio-2941e6e4d27948ea)
+
+running 6 tests
+test table::tests::all_count_columns_are_exact_and_cancellable ... ok
+test table::tests::exact_export_and_gaps ... ok
+test table::tests::keep_file_order_for_repeated_times ... ok
+test table::tests::empty_and_late_frames ... ok
+test figure::tests::display_selection_is_independent_of_full_resolution_data ... ok
+test figure::tests::vector_projection_and_raster_match_selection ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+    Checking groove v0.6.0 (<checkout>/target/pbs/378756.bcm11/source/rust)
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378756.bcm11/source/rust/studio)
+warning: this looks like you are trying to use `.. != ..`, but you really are doing `.. = (! ..)`
+   --> src/results.rs:705:44
+    |
+705 |                 if hot(ui,Key::A){prefs.all=!prefs.all}
+    |                                            ^^
+    |
+    = note: to remove this lint, use either `!=` or `= !`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#suspicious_assignment_formatting
+    = note: `#[warn(clippy::suspicious_assignment_formatting)]` on by default
+
+warning: this looks like you are trying to use `.. != ..`, but you really are doing `.. = (! ..)`
+   --> src/results.rs:706:55
+    |
+706 |                 if hot(ui,Key::R){prefs.selected_range=!prefs.selected_range}
+    |                                                       ^^
+    |
+    = note: to remove this lint, use either `!=` or `= !`
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#suspicious_assignment_formatting
+
+warning: use of deprecated method `eframe::egui::Ui::id`: Renamed to `Ui::scope_id`
+   --> src/view.rs:399:57
+    |
+399 |                     let response = ui.interact(rect, ui.id().with((r, j)), click);
+    |                                                         ^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: this `if` statement can be collapsed
+   --> src/results.rs:342:9
+    |
+342 | /         if self.explore.compare {
+343 | |             if let Some(p) = &self.project {
+344 | |                 ui.horizontal_wrapped(|ui| {
+345 | |                     if ui.small_button("Same batch").clicked() {
+...   |
+391 | |         }
+    | |_________^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#collapsible_if
+    = note: `#[warn(clippy::collapsible_if)]` on by default
+help: collapse nested if block
+    |
+342 ~         if self.explore.compare
+343 ~             && let Some(p) = &self.project {
+344 |                 ui.horizontal_wrapped(|ui| {
+...
+389 |                 });
+390 ~             }
+    |
+
+warning: very complex type used. Consider factoring parts into `type` definitions
+  --> src/view.rs:22:15
+   |
+22 |     building: Option<Task<(Result<Preview>, Option<Vec<usize>>)>>,
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#type_complexity
+   = note: `#[warn(clippy::type_complexity)]` on by default
+
+warning: manual implementation of `.is_multiple_of()`
+   --> src/view.rs:388:42
+    |
+388 |                     } else if heading || r % 2 == 0 {
+    |                                          ^^^^^^^^^^ help: replace with: `r.is_multiple_of(2)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#manual_is_multiple_of
+    = note: `#[warn(clippy::manual_is_multiple_of)]` on by default
+
+warning: `groove-studio` (bin "groove-studio") generated 6 warnings (1 duplicate) (run `cargo clippy --fix --bin "groove-studio" -p groove-studio -- --no-deps` to apply 2 suggestions)
+warning: `groove-studio` (bin "groove-studio" test) generated 6 warnings (5 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.28s
+groove-studio 0.6.0
+groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+Open an existing input, project or run in the native GROOVE Studio desktop.
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
+A display is required. Use groove inspect on a headless system.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+Error: "No explorer with field A(c)"
+stopped at line 86
+exit=1

@@ -1,0 +1,107 @@
+378754.bcm11 on gpu015 revision b2f8eb883ffce300e61a5f3a6e9701eae77cdff0 stage figures
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378754.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378754.bcm11/source/rust/studio)
+warning: function `next_folder` is never used
+   --> src/figure.rs:325:8
+    |
+325 | pub fn next_folder(current: &Path) -> PathBuf {
+    |        ^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Sem` is never constructed
+  --> src/plot.rs:19:5
+   |
+15 | pub enum Band {
+   |          ---- variant in this enum
+...
+19 |     Sem,
+   |     ^^^
+   |
+   = note: `Band` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: method `on_screen` is never used
+  --> src/plot.rs:51:12
+   |
+43 | impl Trace {
+   | ---------- method in this implementation
+...
+51 |     pub fn on_screen(self, dark: bool) -> Color32 {
+   |            ^^^^^^^^^
+
+warning: method `show` is never used
+   --> src/plot.rs:269:12
+    |
+189 | impl Preview {
+    | ------------ method in this implementation
+...
+269 |     pub fn show(&self, ui: &mut Ui, s: &Sheet, opt: &Chart, id: u64, height: f32, reset: bool) {
+    |            ^^^^
+
+warning: function `key` is never used
+   --> src/plot.rs:351:8
+    |
+351 | pub fn key(ui: &mut Ui, c: &Trace, name: &str) {
+    |        ^^^
+
+warning: variants `Export` and `Table` are never constructed
+   --> src/project.rs:280:5
+    |
+272 | pub enum Target {
+    |          ------ variants in this enum
+...
+280 |     Export,
+    |     ^^^^^^
+281 |     Table,
+    |     ^^^^^
+    |
+    = note: `Target` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: function `scan` is never used
+  --> src/results.rs:10:8
+   |
+10 | pub fn scan(root: &Path) -> Result<Vec<Run>> {
+   |        ^^^^
+
+warning: associated items `filename` and `from_file` are never used
+  --> src/table.rs:61:12
+   |
+32 | impl Kind {
+   | --------- associated items in this implementation
+...
+61 |     pub fn filename(self) -> Option<&'static str> {
+   |            ^^^^^^^^
+...
+72 |     pub fn from_file(p: &Path) -> Self {
+   |            ^^^^^^^^^
+
+warning: method `formatted` is never used
+   --> src/table.rs:110:12
+    |
+ 91 | impl Values {
+    | ----------- method in this implementation
+...
+110 |     pub fn formatted(&self, i: usize, digits: usize) -> String {
+    |            ^^^^^^^^^
+
+warning: `groove-studio` (bin "groove-studio" test) generated 9 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.46s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/00227a7a5b8e4b9e/out/groove_studio-00227a7a5b8e4b9e)
+
+running 2 tests
+test figure::tests::display_selection_is_independent_of_full_resolution_data ... ok
+test figure::tests::vector_projection_and_raster_match_selection ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.22s
+
+PASS workstation figures
+exit=0
