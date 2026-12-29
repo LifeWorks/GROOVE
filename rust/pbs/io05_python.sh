@@ -44,7 +44,15 @@ if [[ $STAGE == pybuild ]]; then
     echo "PASS $STAGE"
     exit 0
 fi
-install_local -r "$stack/requirements.in"
+# Only deployment checks need to reinstall the complete scientific stack.
+# Point the job-local development venv at the read-only PBS reference packages.
+if [[ $STAGE == pyanalysis ]]; then
+    install_local -r "$stack/requirements.in"
+else
+    local_site=$("$python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    ref_site=$("$stack/python/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+    printf '%s\n' "$ref_site" >"$local_site/io05.pth"
+fi
 fi
 "$python" -m pip --isolated check
 export PATH="$(dirname "$python"):$PATH"

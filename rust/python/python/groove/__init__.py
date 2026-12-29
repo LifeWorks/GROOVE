@@ -3,6 +3,7 @@ from importlib import import_module
 from ._native import __version__, analyze, discover
 
 _API = {
+    "Simulation": ".nerdss_simulation",
     "Analyzer": ".analysis",
     "DataLoader": ".analysis",
     "SimulationData": ".analysis",
