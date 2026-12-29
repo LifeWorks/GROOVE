@@ -1,0 +1,5 @@
+ rust/pbs/io05.pbs      |  9 +++++++++
+ rust/src/batch.rs      |  3 +++
+ rust/src/lib.rs        |  2 --
+ rust/tests/workflow.rs | 13 +++++++++++++
+ 4 files changed, 25 insertions(+), 2 deletions(-)

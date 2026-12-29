@@ -1,0 +1,81 @@
+fba9813b05b1031c20d067182660577451f7e97c
+n048
+PASS 18 guides, 14 example and support files and 220 local links (56 section links)
+    Blocking waiting for file lock on package cache
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378432.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu/src/rust)
+    Finished `release` profile [optimized] target(s) in 1m 45s
+ Documenting groove v0.5.0 (<checkout>/target/pbs/378432.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu/src/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.10s
+   Generated <checkout>/target/pbs/378432.bcm11/cargo/doc/nerdss_rs/index.html
+PASS 18 guides, 14 example and support files and 220 local links (56 section links)
+Package <checkout>/target/pbs/378432.bcm11/unpack/groove-fba9813b05b1-x86_64-unknown-linux-gnu
+Source revision fba9813b05b1031c20d067182660577451f7e97c
+Serial package
+Package checks passed
+Verified serial binaries without MPI
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output <checkout>/target/pbs/378432.bcm11/profile-first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/profile-last
+Time (s),A(a),R(r),A(a!1).R(r!1)
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/profile-full
+PASS packaged 1.4 continuation from step 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/378432.bcm11/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/last
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 5 particles, output <checkout>/target/pbs/378432.bcm11/rotating
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 5, 5 particles, output <checkout>/target/pbs/378432.bcm11/rotating-first
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 5 particles, output <checkout>/target/pbs/378432.bcm11/rotating-last
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/planar
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 4, 2 particles, output <checkout>/target/pbs/378432.bcm11/planar-prefix
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/planar-native
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/planar-legacy
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 1 particles, output <checkout>/target/pbs/378432.bcm11/surface
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 1 particles, output <checkout>/target/pbs/378432.bcm11/released
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/assembly
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378432.bcm11/assembly-release
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 3 particles, output <checkout>/target/pbs/378432.bcm11/chain
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 3 particles, output <checkout>/target/pbs/378432.bcm11/ring
+iteration 10, 12 particles, output <checkout>/target/pbs/378432.bcm11/states
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 12 particles, output <checkout>/target/pbs/378432.bcm11/states-suffix
+The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.
+iteration 7, 68 particles, output <checkout>/target/pbs/378432.bcm11/reuse
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.
+iteration 7, 68 particles, output <checkout>/target/pbs/378432.bcm11/reuse-suffix
+9415e7b717d031104fe29c31bbfa09d76d5751b530f7f55f809c21966388f655  groove-fba9813b05b1-x86_64-unknown-linux-gnu.tar.gz
+exit=0

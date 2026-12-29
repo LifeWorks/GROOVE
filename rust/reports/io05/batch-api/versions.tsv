@@ -1,0 +1,12 @@
+groove	groove 0.5.0
+groove-hybrid	groove-hybrid 0.5.0
+groove-hybrid-native	groove-hybrid-native 0.5.0
+groove-mpi	groove-mpi 0.5.0
+groove-mpi-native	groove-mpi-native 0.5.0
+groove-rayon	groove-rayon 0.5.0
+nerdss-rs	groove 0.5.0
+nerdss-rs-hybrid	groove-hybrid-native 0.5.0
+nerdss-rs-mpi	groove-mpi-native 0.5.0
+nerdss-rs-rayon	groove-rayon 0.5.0
+nerdss-rs-rsmpi	groove-mpi 0.5.0
+nerdss-rs-rsmpi-hybrid	groove-hybrid 0.5.0

@@ -1,0 +1,209 @@
+fba9813b05b1031c20d067182660577451f7e97c
+gpu015
+PASS 18 guides, 14 example and support files and 220 local links (56 section links)
+   Vendoring aho-corasick v1.1.5 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/aho-corasick-1.1.5) to vendor/aho-corasick-1.1.5
+   Vendoring bindgen v0.72.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bindgen-0.72.1) to vendor/bindgen-0.72.1
+   Vendoring bitflags v2.13.2 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/bitflags-2.13.2) to vendor/bitflags-2.13.2
+   Vendoring build-probe-mpi v0.1.6 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/build-probe-mpi-0.1.6) to vendor/build-probe-mpi-0.1.6
+   Vendoring cc v1.16.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cc-1.16.0) to vendor/cc-1.16.0
+   Vendoring cexpr v0.6.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cexpr-0.6.0) to vendor/cexpr-0.6.0
+   Vendoring cfg-if v1.0.5 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.5) to vendor/cfg-if-1.0.5
+   Vendoring clang-sys v1.9.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/clang-sys-1.9.1) to vendor/clang-sys-1.9.1
+   Vendoring conv v0.3.3 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/conv-0.3.3) to vendor/conv-0.3.3
+   Vendoring crossbeam-deque v0.8.8 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-deque-0.8.8) to vendor/crossbeam-deque-0.8.8
+   Vendoring crossbeam-epoch v0.9.21 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-epoch-0.9.21) to vendor/crossbeam-epoch-0.9.21
+   Vendoring crossbeam-utils v0.8.23 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/crossbeam-utils-0.8.23) to vendor/crossbeam-utils-0.8.23
+   Vendoring custom_derive v0.1.7 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/custom_derive-0.1.7) to vendor/custom_derive-0.1.7
+   Vendoring either v1.19.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/either-1.19.0) to vendor/either-1.19.0
+   Vendoring find-msvc-tools v0.1.18 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/find-msvc-tools-0.1.18) to vendor/find-msvc-tools-0.1.18
+   Vendoring glob v0.3.4 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glob-0.3.4) to vendor/glob-0.3.4
+   Vendoring itertools v0.13.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/itertools-0.13.0) to vendor/itertools-0.13.0
+   Vendoring libc v0.2.192 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libc-0.2.192) to vendor/libc-0.2.192
+   Vendoring libloading v0.8.9 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libloading-0.8.9) to vendor/libloading-0.8.9
+   Vendoring memchr v2.8.4 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/memchr-2.8.4) to vendor/memchr-2.8.4
+   Vendoring minimal-lexical v0.2.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/minimal-lexical-0.2.1) to vendor/minimal-lexical-0.2.1
+   Vendoring mpi v0.8.2 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/mpi-0.8.2) to vendor/mpi-0.8.2
+   Vendoring mpi-sys v0.2.4 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/mpi-sys-0.2.4) to vendor/mpi-sys-0.2.4
+   Vendoring nom v7.1.3 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/nom-7.1.3) to vendor/nom-7.1.3
+   Vendoring once_cell v1.21.4 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/once_cell-1.21.4) to vendor/once_cell-1.21.4
+   Vendoring pkg-config v0.3.34 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/pkg-config-0.3.34) to vendor/pkg-config-0.3.34
+   Vendoring proc-macro2 v1.0.112 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.112) to vendor/proc-macro2-1.0.112
+   Vendoring quote v1.0.47 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/quote-1.0.47) to vendor/quote-1.0.47
+   Vendoring rayon v1.12.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-1.12.0) to vendor/rayon-1.12.0
+   Vendoring rayon-core v1.13.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rayon-core-1.13.0) to vendor/rayon-core-1.13.0
+   Vendoring regex v1.13.2 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-1.13.2) to vendor/regex-1.13.2
+   Vendoring regex-automata v0.4.19 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.19) to vendor/regex-automata-0.4.19
+   Vendoring regex-syntax v0.8.12 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/regex-syntax-0.8.12) to vendor/regex-syntax-0.8.12
+   Vendoring rustc-hash v2.1.5 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustc-hash-2.1.5) to vendor/rustc-hash-2.1.5
+   Vendoring shell-words v1.1.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shell-words-1.1.1) to vendor/shell-words-1.1.1
+   Vendoring shlex v1.3.0 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shlex-1.3.0) to vendor/shlex-1.3.0
+   Vendoring shlex v2.0.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/shlex-2.0.1) to vendor/shlex-2.0.1
+   Vendoring smallvec v1.16.7 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.7) to vendor/smallvec-1.16.7
+   Vendoring syn v2.0.119 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/syn-2.0.119) to vendor/syn-2.0.119
+   Vendoring syn v3.0.10 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/syn-3.0.10) to vendor/syn-3.0.10
+   Vendoring thiserror v2.0.24 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.24) to vendor/thiserror-2.0.24
+   Vendoring thiserror-impl v2.0.24 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.24) to vendor/thiserror-impl-2.0.24
+   Vendoring unicode-ident v1.0.27 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/unicode-ident-1.0.27) to vendor/unicode-ident-1.0.27
+   Vendoring windows-link v0.2.1 (<home>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/windows-link-0.2.1) to vendor/windows-link-0.2.1
+To use vendored sources, add this to your .cargo/config.toml for this project:
+
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378430.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4/src/rust)
+    Finished `release` profile [optimized] target(s) in 1m 09s
+ Documenting groove v0.5.0 (<checkout>/target/pbs/378430.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4/src/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.73s
+   Generated <checkout>/target/pbs/378430.bcm11/cargo/doc/nerdss_rs/index.html
+GROOVE backend=both Open MPI 4.1.8 via /cm/shared/apps/openmpi4/gcc/4.1.8/bin/mpicc
+   Compiling proc-macro2 v1.0.112
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling glob v0.3.4
+   Compiling libc v0.2.192
+   Compiling cfg-if v1.0.5
+   Compiling clang-sys v1.9.1
+   Compiling memchr v2.8.4
+   Compiling minimal-lexical v0.2.1
+   Compiling regex-syntax v0.8.12
+   Compiling nom v7.1.3
+   Compiling libloading v0.8.9
+   Compiling bindgen v0.72.1
+   Compiling pkg-config v0.3.34
+   Compiling regex-automata v0.4.19
+   Compiling crossbeam-utils v0.8.23
+   Compiling shell-words v1.1.1
+   Compiling either v1.19.0
+   Compiling build-probe-mpi v0.1.6
+   Compiling cexpr v0.6.0
+   Compiling itertools v0.13.0
+   Compiling syn v2.0.119
+   Compiling rustc-hash v2.1.5
+   Compiling shlex v2.0.1
+   Compiling regex v1.13.2
+   Compiling shlex v1.3.0
+   Compiling bitflags v2.13.2
+   Compiling crossbeam-epoch v0.9.21
+   Compiling find-msvc-tools v0.1.18
+   Compiling cc v1.16.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling rayon-core v1.13.0
+   Compiling syn v3.0.10
+   Compiling thiserror v2.0.24
+   Compiling mpi v0.8.2
+   Compiling custom_derive v0.1.7
+   Compiling rayon v1.12.0
+   Compiling thiserror-impl v2.0.24
+   Compiling conv v0.3.3
+   Compiling smallvec v1.16.7
+   Compiling once_cell v1.21.4
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378430.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4/src/rust)
+   Compiling mpi-sys v0.2.4
+   Compiling groove-rayon v0.5.0 (<checkout>/target/pbs/378430.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4/src/rust/rayon)
+   Compiling groove-mpi v0.5.0 (<checkout>/target/pbs/378430.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4/src/rust/rsmpi)
+    Finished `release` profile [optimized] target(s) in 29.62s
+   Compiling groove-mpi-native v0.5.0 (<checkout>/target/pbs/378430.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4/src/rust/mpi)
+    Finished `release` profile [optimized] target(s) in 1.41s
+   Compiling groove-hybrid-native v0.5.0 (<checkout>/target/pbs/378430.bcm11/groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4/src/rust/hybrid)
+    Finished `release` profile [optimized] target(s) in 1.42s
+Installed in <checkout>/target/pbs/378430.bcm11/mpi-workspace/bin
+PASS 18 guides, 14 example and support files and 220 local links (56 section links)
+Package <checkout>/target/pbs/378430.bcm11/unpack/groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4
+Source revision fba9813b05b1031c20d067182660577451f7e97c
+Verified Open MPI 4.1.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Verified Open MPI 4.1.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+	libmpi.so.40 => /cm/shared/apps/openmpi4/gcc/4.1.8/lib/libmpi.so.40
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 4, 2 particles, output <checkout>/target/pbs/378430.bcm11/profile-first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/profile-last
+Time (s),A(a),R(r),A(a!1).R(r!1)
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/profile-full
+PASS packaged 1.4 continuation from step 4
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/378430.bcm11/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/last
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 5 particles, output <checkout>/target/pbs/378430.bcm11/rotating
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 5, 5 particles, output <checkout>/target/pbs/378430.bcm11/rotating-first
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 5 particles, output <checkout>/target/pbs/378430.bcm11/rotating-last
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 5 particles, output <checkout>/target/pbs/378430.bcm11/rotating-mpi
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/planar
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 4, 2 particles, output <checkout>/target/pbs/378430.bcm11/planar-prefix
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/planar-native
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/planar-legacy
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 1 particles, output <checkout>/target/pbs/378430.bcm11/surface
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 1 particles, output <checkout>/target/pbs/378430.bcm11/released
+Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 1 particles, output <checkout>/target/pbs/378430.bcm11/surface-mpi
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/assembly
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/assembly-release
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/assembly-mpi
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 3 particles, output <checkout>/target/pbs/378430.bcm11/chain
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 3 particles, output <checkout>/target/pbs/378430.bcm11/ring
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 3 particles, output <checkout>/target/pbs/378430.bcm11/chain-mpi
+iteration 10, 12 particles, output <checkout>/target/pbs/378430.bcm11/states
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 12 particles, output <checkout>/target/pbs/378430.bcm11/states-suffix
+iteration 10, 12 particles, output <checkout>/target/pbs/378430.bcm11/states-mpi
+The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.
+iteration 7, 68 particles, output <checkout>/target/pbs/378430.bcm11/reuse
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.
+iteration 7, 68 particles, output <checkout>/target/pbs/378430.bcm11/reuse-suffix
+The original serial C++ restart reader places new particles at x=0. Use restart.rsdat for continuous source placement.
+iteration 7, 68 particles, output <checkout>/target/pbs/378430.bcm11/reuse-mpi
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/resumed-mpi
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/plane-mpi
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/378430.bcm11/groove-mpi
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/groove-hybrid-native
+PASS installed groove-mpi to groove-hybrid-native 2 ranks to 1
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/378430.bcm11/groove-mpi-native
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378430.bcm11/groove-hybrid
+PASS installed groove-mpi-native to groove-hybrid 2 ranks to 1
+PASS Open MPI 4.1.8 package replay, restart, rank counts, histogram and CIF merge
+8ffae3aea9461013539822ee43c15baabaab81fc7a3a246bbc486eff117643af  groove-fba9813b05b1-x86_64-unknown-linux-gnu-ompi4.tar.gz
+exit=0

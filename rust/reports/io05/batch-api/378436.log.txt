@@ -1,0 +1,58 @@
+378436.bcm11 on n048 revision 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a stage batch-api
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+    Checking groove v0.5.0 (<checkout>/target/pbs/378436.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.87s
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378436.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.90s
+     Running tests/workflow.rs (<checkout>/target/pbs/378436.bcm11/target/debug/build/groove/de1ab1d4ecd20b57/out/workflow-de1ab1d4ecd20b57)
+
+running 13 tests
+test replica_and_spatial_batch_apis_coexist ... ok
+test failed_validation_creates_no_replicas ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test retain_logs_and_return_failure_after_all_replicas_finish ... ok
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test svg_series_preserve_gaps_quotes_and_original_values ... ok
+test svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test workflow_help_preserves_the_requested_entrypoint ... ok
+test legacy_continuation_stages_the_gsl_companion_and_marks_its_absence ... ok
+test multiple_continuations_use_the_saved_input_and_uninterrupted_rng ... ok
+test replicas_match_direct_seeds_in_request_order ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378436.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.82s
+     Running unittests src/lib.rs (<checkout>/target/pbs/378436.bcm11/target/debug/build/groove/ef3c5fa0733c7724/out/nerdss_rs-ef3c5fa0733c7724)
+
+running 2 tests
+test spatial::batch::tests::exact_and_projected_pairs_keep_stable_order_with_exclusions ... ok
+test spatial::batch::tests::point_backend_receives_only_free_slots_and_matches_serial_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 247 filtered out; finished in 0.00s
+
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378436.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.22s
+     Running tests/workflow.rs (<checkout>/target/pbs/378436.bcm11/target/debug/build/groove/b21c26c2d5ba15f6/out/workflow-b21c26c2d5ba15f6)
+
+running 12 tests
+test failed_validation_creates_no_replicas ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges ... ok
+test svg_series_preserve_gaps_quotes_and_original_values ... ok
+test retain_logs_and_return_failure_after_all_replicas_finish ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test workflow_help_preserves_the_requested_entrypoint ... ok
+test multiple_continuations_use_the_saved_input_and_uninterrupted_rng ... ok
+test legacy_continuation_stages_the_gsl_companion_and_marks_its_absence ... ok
+test replicas_match_direct_seeds_in_request_order ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+PASS batch-api
+exit=0
