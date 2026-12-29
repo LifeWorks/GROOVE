@@ -1,0 +1,29 @@
+#!/bin/bash
+# Called inside the task's isolated PBS directory. All input comes from XTest.
+set -euo pipefail
+stage=$1
+export work=$PWD
+export tools="$work/bin"
+export app="${NATIVE_APP:-$tools/groove-studio}"
+export fixtures="$work/source/rust/tests/fixtures"
+mkdir -p screens "Experiment β" empty
+cp "$fixtures"/sites/replay/{model.inp,coords.txt,A.mol} "Experiment β/"
+ln -s "Experiment β" example
+cp example/model.inp original.inp
+mkdir -p home/native
+cp "$work/source/rust/pbs/native_editor.events" events
+timeout 120s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
+    bash -eu -o pipefail -c '
+    env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+        LIBGL_ALWAYS_SOFTWARE=1 LD_LIBRARY_PATH="$X11_LIB" PATH="$work/empty" HOME="$work/home/native" \
+        LANG=C.UTF-8 "$app" >"$work/native.log" 2>&1 &
+    pid=$!
+    trap "kill $pid 2>/dev/null || true" EXIT
+    "$tools/x11_drive" < "$work/events" | tee "$work/interaction.log" || { tail -15 native.log; exit 1; }
+    wait "$pid"
+    trap - EXIT
+'
+cmp original.inp example/model.inp
+sed 's/nItr = 5/nItr = 7/' original.inp | cmp - example/model-edited.inp
+echo "PASS original and checked copy"
+identify screens/*.png

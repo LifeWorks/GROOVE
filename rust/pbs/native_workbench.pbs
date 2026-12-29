@@ -72,9 +72,10 @@ PY
         cp "$CARGO_TARGET_DIR"/debug/{groove,groove-studio,nerdss-data} "$run/bin/"
         cp "$CARGO_TARGET_DIR"/debug/examples/x11_* "$run/bin/"
         cd "$run"
-        if [[ "$STAGE" == desktop ]]; then
+        if [[ "$STAGE" == desktop || "$STAGE" == editor ]]; then
             bash source/rust/pbs/studio_native.sh "$run/bin/groove-studio" "$run/bin/x11_smoke"
-        else
+        fi
+        if [[ "$STAGE" != desktop ]]; then
             bash source/rust/pbs/native_interactions.sh "$STAGE"
         fi
         ;;

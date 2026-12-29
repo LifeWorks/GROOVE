@@ -321,7 +321,7 @@ impl Draft {
         };
         let mut sections = Vec::new();
         for f in &inventory.fields {
-            if !sections.contains(&f.section) {
+            if !sections.contains(&&f.section) {
                 sections.push(&f.section);
             }
         }

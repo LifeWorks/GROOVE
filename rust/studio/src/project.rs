@@ -4,7 +4,7 @@ use crate::{
     task::{Result, check, io},
     theme::*,
 };
-use eframe::egui::{self, RichText, ScrollArea, TextEdit, Ui};
+use eframe::egui::{self, RichText, ScrollArea, TextEdit};
 use nerdss_rs::analysis::{self, Run};
 use serde_json::{Value, json};
 use std::{
@@ -352,7 +352,7 @@ impl Browser {
         }
         let mut action = None;
         let mut folder = None;
-        let modal = egui::Modal::new("files".into()).show(ctx, |ui| {
+        let modal = egui::Modal::new(egui::Id::new("files")).show(ctx, |ui| {
             ui.set_width((ctx.content_rect().width() - 90.).clamp(420., 700.));
             heading(ui, self.kind.label(), "");
             ui.horizontal(|ui| {

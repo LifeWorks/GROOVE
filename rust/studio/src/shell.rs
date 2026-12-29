@@ -462,7 +462,7 @@ impl Studio {
         }
         let Some(prompt) = &self.prompt else { return };
         let mut result = None;
-        let modal=egui::Modal::new("prompt".into()).show(ctx,|ui|{
+        let modal=egui::Modal::new(egui::Id::new("prompt")).show(ctx,|ui|{
             ui.set_width(505.);
             let ok=match prompt{
                 Prompt::Discard(_)=>{heading(ui,"Discard unsaved edits?","Return to the editor to save a copy before continuing.");"Discard changes"}
@@ -524,7 +524,7 @@ impl Studio {
         if self.pick.is_some() || self.prompt.is_some() || self.saving.is_some() {
             return;
         }
-        if let Some(path) = ctx.input(|i| i.raw.dropped_files.first().and_then(|f| f.path.clone()))
+        if let Some(path) = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_owned()))
         {
             self.request(ctx, Intent::Open(path));
         }
