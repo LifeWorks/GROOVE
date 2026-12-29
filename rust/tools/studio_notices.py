@@ -1,4 +1,4 @@
-"""Collect the license text, authors and source identity from the locked viewer build."""
+"""Collect the license text, authors and source identity from the locked desktop build."""
 import csv
 import json
 from pathlib import Path

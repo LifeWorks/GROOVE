@@ -40,7 +40,7 @@ fi
 timeout 180s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
     bash -eu -o pipefail -c '
     env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
-        LIBGL_ALWAYS_SOFTWARE=1 LD_LIBRARY_PATH="$X11_LIB" PATH="$work/empty" HOME="$work/home/native" \
+        LIBGL_ALWAYS_SOFTWARE=1 PATH="$work/empty" HOME="$work/home/native" \
         LANG=C.UTF-8 "$app" >"$work/native.log" 2>&1 &
     pid=$!
     trap "kill $pid 2>/dev/null || true" EXIT

@@ -5,7 +5,7 @@ run=$PWD
 rev=$1
 [[ $rev =~ ^[0-9a-f]{40}$ && $run == */target/pbs/"$PBS_JOBID" ]]
 version=$(awk -F'"' '/^version = /{print $2; exit}' source/rust/studio/Cargo.toml)
-[[ "$version" == 0.6.0 ]]
+[[ "$version" == 0.7.0 ]]
 release="$version-${rev:0:12}"
 binary="groove-studio-$release-linux-x86_64"
 src="groove-studio-source-$release"
@@ -13,6 +13,8 @@ export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git -C "$PBS_O_WORKDIR" show -s --format=%ct "$rev")
 mkdir -p "$binary/bin" "$src/.cargo" artifacts unpack
 cp -R source/{Cargo.lock,Cargo.toml,LICENSE,rust} "$src/"
+mkdir -p "$binary/examples"
+cp -R source/rust/tests/fixtures/sites/replay "$binary/examples/"
 cp "$src/LICENSE" "$binary/"
 rustc -vV | tee toolchain.txt
 grep -Fx "host: x86_64-unknown-linux-gnu" toolchain.txt
@@ -20,9 +22,15 @@ grep -Fx "host: x86_64-unknown-linux-gnu" toolchain.txt
     echo "GROOVE Studio $version"
     echo "Source revision $rev"
     echo "PBS job $PBS_JOBID"
+    echo "Linux x86-64 • X11, XKB, XCB and OpenGL • local serial solver"
+    echo "Open bin/groove-studio in a graphical session. Guide in docs/studio.md."
+    echo "Matching offline source archive $src.tar.gz"
     cat toolchain.txt
 } >"$binary/BUILD.txt"
 cp "$binary/BUILD.txt" "$src/"
+(cd "$PBS_O_WORKDIR" && python3 -IB "$run/source/rust/tools/package_guides.py" --desktop --prepare "$rev" "$run/$binary")
+cp -R "$binary"/{docs,examples} "$src/"
+cp -R "$binary"/rust/{reports,releases} "$src/rust/"
 (
     cd "$src"
     cargo vendor --offline --locked --versioned-dirs --manifest-path rust/studio/Cargo.toml \
@@ -30,45 +38,49 @@ cp "$binary/BUILD.txt" "$src/"
     test -s .cargo/config.toml
 )
 cat >"$src/README.md" <<'GUIDE'
-# GROOVE Studio 0.6.0 native viewer source
+# GROOVE Studio 0.7.0 offline source
 
 The adjacent BUILD.txt identifies this build. Keep the hidden .cargo
-directory, the vendor tree and the lockfiles together. Check the file
-digests before compiling. With a Linux x86-64 Rust toolchain, Cargo and
-a linker, from the extracted root use
+directory, the vendor tree and both lockfiles in place. Check the
+digests before compiling. On Linux x86-64, use a Rust toolchain with
+Cargo and a linker. Use these commands from the extracted root.
 
     sha256sum --check --strict --quiet SHA256SUMS
-    cd rust/studio
-    cargo build --release --locked --offline --bin groove-studio
+    export CARGO_TARGET_DIR="$PWD/compiled"
+    cargo build --release --offline --locked --bin groove --bin nerdss-data
+    cargo build --release --offline --locked --manifest-path rust/studio/Cargo.toml --bin groove-studio
+    compiled/release/groove-studio --version
 
-The binary is in target/release unless CARGO_TARGET_DIR is set. It needs
-X11 and OpenGL for display. The viewer uses the same Rust table readers
-as the serial engine. Rust 1.100.0 was used for qualification. Python
-is only needed to run the optional verification scripts.
+The three programs share compiled/release. Open groove-studio there.
+Use Browse to select examples/replay/model.inp. The desktop needs X11,
+XKB, XCB and OpenGL. docs/studio-tutorial.md covers the local workflow.
+Qualification uses Rust 1.100.0. Python is only used to prepare packages
+and for optional tests. See LICENSE and the notices in vendor.
 GUIDE
 cat >"$binary/README.md" <<'GUIDE'
-# GROOVE Studio 0.6.0 native results preview
+# GROOVE Studio 0.7.0 for Linux x86-64
 
-Verify the matching archive digest before extracting into a new directory.
-This Linux x86-64 application needs X11 and OpenGL. It works without the
-Python wheel or a solver. With a display, use the extracted root and open
-a run or a project containing runs with DATA/copy_numbers_time.dat.
+Open bin/groove-studio in a graphical session with X11 and OpenGL.
+Select Open example model or Browse to open a project. Follow
+[the illustrated tutorial](docs/studio-tutorial.md) and
+[installation instructions](docs/studio-installation.md).
+Read [the desktop guide](docs/studio.md) for all six workspaces.
+Work in a separate project folder to keep your data across upgrades.
+
+From this folder you can also verify the package and the display.
 
     sha256sum --check --strict --quiet SHA256SUMS
     bin/groove-studio --version
-    bin/groove-studio --help
+    bin/groove studio --native --check-display
 
-Use F5 to load a project, F6 to select a column, F7 to export CSV and SVG
-and Escape to close. Choose a new output folder. The files retain time
-in seconds. To use the optional command alias, put this bin directory
-on the current PATH and run groove studio --native from a matching solver
-installation. For editing, simulation control or trajectory playback
-use the separate Python desktop profile.
+The local serial solver and data tools are in bin. No Python, MPI, Qt,
+Rust compiler or registry is required. The unqualified groove studio
+command still requests the optional Python desktop.
 
-See BUILD.txt for the source revision, LICENSE for GROOVE, and
-licenses/index.tsv for the Linux dependency inventory including fonts.
-The matching groove-studio-source archive supplies the sources, locks,
-offline dependencies and build instructions for this binary.
+See BUILD.txt for the source revision, LICENSE for GROOVE and
+licenses/index.tsv for the Linux dependencies, including fonts.
+The matching groove-studio-source archive provides the sources, locks,
+vendored dependencies and offline build instructions.
 GUIDE
 
 pack() {
@@ -85,17 +97,21 @@ pack "$src"
 mkdir "$run/empty-cargo"
 export CARGO_HOME="$run/empty-cargo"
 (
-    cd "$run/unpack/$src/rust/studio"
+    cd "$run/unpack/$src"
+    cargo build --release --offline --locked --bin groove --bin nerdss-data
+    cargo build --release --offline --locked --manifest-path rust/studio/Cargo.toml --bin groove-studio
+    cd rust/studio
     cargo fmt --all --check
     cargo metadata --offline --locked --filter-platform x86_64-unknown-linux-gnu \
         --format-version 1 > "$run/metadata.json"
-    cargo build --release --offline --locked --bin groove-studio --example x11_smoke
+    cargo build --release --offline --locked --bin groove-studio --example x11_smoke --example x11_drive --example map_time
     cargo clippy --release --locked --offline --no-deps --all-targets -- -D warnings
 )
 (cd "unpack/$src" && sha256sum -c --strict --quiet SHA256SUMS)
 python3 -IB source/rust/tools/studio_notices.py metadata.json "$binary/licenses"
-install -m755 "$CARGO_TARGET_DIR/release/groove-studio" "$binary/bin/"
+install -m755 "$CARGO_TARGET_DIR"/release/{groove,groove-studio,nerdss-data} "$binary/bin/"
 pack "$binary"
+python3 -IB source/rust/tools/package_guides.py --desktop "$run/unpack/$binary"
 app="$run/unpack/$binary/bin/groove-studio"
 test "$("$app" --version)" = "groove-studio $version"
 sha256sum "$app"
@@ -104,4 +120,19 @@ if grep -E 'not found|libpython|libmpi|libQt' runtime.txt; then exit 1; fi
 bash source/rust/pbs/studio_native.sh "$app" "$CARGO_TARGET_DIR/release/examples/x11_smoke"
 (cd "unpack/$binary" && sha256sum -c --strict --quiet SHA256SUMS)
 (cd artifacts && sha256sum *.tar.gz | tee SHA256SUMS)
-echo "PASS native Studio binary, offline source rebuild and isolated X11 interaction"
+bash source/rust/pbs/native_install.sh "$binary" "$CARGO_TARGET_DIR/release/examples"
+mkdir terminal
+(
+    cd terminal
+    ln -s ../artifacts/"$binary.tar.gz" .
+    ln -s ../artifacts/SHA256SUMS .
+    guide="$run/unpack/$binary/docs/studio-installation.md"
+    awk '/^```bash$/{in_block=1;next}/^```$/{in_block=0}in_block' "$guide" > check.sh
+    awk '/^```fish$/{in_block=1;next}/^```$/{in_block=0}in_block' "$guide" > check.fish
+    grep -F 'sha256sum --check --strict' check.sh
+    grep -F 'bin/groove studio --native --check-display' check.fish
+    xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash check.sh
+    cd desktop
+    xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' fish --no-config ../check.fish
+)
+echo "PASS native desktop package, offline source, independent X11 and literal Bash and Fish guides"

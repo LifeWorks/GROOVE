@@ -33,13 +33,13 @@ fi
 export NATIVE_APP="$install/bin/groove-studio" scratch
 timeout 30s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash -eu -c '
     env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
-        LIBGL_ALWAYS_SOFTWARE=1 LD_LIBRARY_PATH="$X11_LIB" PATH="$scratch/empty" HOME="$scratch/home" \
+        LIBGL_ALWAYS_SOFTWARE=1 PATH="$scratch/empty" HOME="$scratch/home" \
         LANG=C.UTF-8 LD_DEBUG=libs bin/groove studio --native --check-display \
         > "$scratch/display.txt" 2> "$scratch/loader.log"
 '
 grep 'GROOVE Studio display ready' "$scratch/display.txt"
 grep 'calling init:' "$scratch/loader.log" | sed 's/^.*calling init: //' | sort -u > "$scratch/graphics.txt"
-if grep -iE '/lib(python|mpi|Qt)|/ionerdss/' "$scratch/graphics.txt"; then exit 1; fi
+if grep -iE '/lib(python|mpi|Qt)|/target/|/ionerdss/' "$scratch/graphics.txt"; then exit 1; fi
 grep -E '/lib(X11|GL)' "$scratch/graphics.txt"
 # Only the test processes receive XTest, shell and analysis tools. The
 # workbench gets a new home, an empty PATH and the host display libraries.
