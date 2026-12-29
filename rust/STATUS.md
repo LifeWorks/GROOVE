@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-29 · v0.5.0 Interactive acceptance
+
+40/44 项通过，156/173 加权点。[桌面验收](reports/io05/desktop/README.md)涵盖 Tk 文件、Qt 启动、独立种子、可取消任务、复合物和时间图、CSV 及播放。PBS 378392 保存原始差异，378397、378398、378400、378403 通过。GitHub 已关闭 #669、#671、#672。剩余 P04、P05、P06、P08。
+
 ## 2026-12-29 · v0.5.0 Trajectory playback and exchange
 
 已验收 39/44 项，共 150/173 点。PBS 378388 实跑 PyMOL 和 OVITO，378391 读回 GIF、MP4 和两种 Simularium 文件。[对照图和日志](reports/io05/visuals/README.md)保留 #666–#668 的原始异常。PBS 378393 恢复旧命令帮助格式并通过原断言（#670）。图形界面仍需完整交互验证，#669 跟踪播放时间。

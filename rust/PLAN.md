@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Interactive acceptance
+
+V07 passed in real event loops at 582c639a. Keep the reference controls and corrected labels. P06 will compare identical saved data and shared algorithms. P04 and P05 exercise separate installed artifacts. P08 needs a single integrated candidate run and the final report.
+
 ## 0.5.0 · Trajectory playback and exchange
 
 V04–V06 use the installed adapters. Keep [rendered outputs and readback checks](reports/io05/visuals/README.md) with the original failures. Complete the interactive editor, run management, playback and data-bound plots in V07 before the finite timing and distribution gates.

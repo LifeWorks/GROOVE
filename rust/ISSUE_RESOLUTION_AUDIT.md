@@ -1,5 +1,16 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Interactive acceptance
+
+The [installed desktop controls](reports/io05/desktop/README.md) and
+[documentation build](reports/io05/rustdoc/README.md) now cover
+[#669](https://github.com/LifeWorks/GROOVE/issues/669#issuecomment-8180040797),
+[#671](https://github.com/LifeWorks/GROOVE/issues/671#issuecomment-8179790577)
+and [#672](https://github.com/LifeWorks/GROOVE/issues/672#issuecomment-8180044356).
+[CI 52483852495](https://github.com/LifeWorks/GROOVE/actions/runs/52483852495)
+passed after the public documentation correction. The three issues are
+closed on feature/ionerdss. The editor uses the existing #115 correction.
+
 ## 29 December 2026 · Rendering and command help
 
 The [two viewers, GIF, H.264 and exchange readbacks](reports/io05/visuals/)

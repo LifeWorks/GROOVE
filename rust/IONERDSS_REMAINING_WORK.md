@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 39/44 mandatory contracts, 150/173 weighted points (86.7%). 5 mandatory contracts remain, worth 23 points.
+Verified 40/44 mandatory contracts, 156/173 weighted points (90.2%). 4 mandatory contracts remain, worth 17 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -17,7 +17,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| V07 | Interactive desktop entry points | 6 | Open both frontends in a virtual display, exercise user actions and data-bound plots, verify event loop and clean close |
 | P04 | Offline Python and visualization distribution | 5 | Clean offline environment, wheel metadata, installation, serial independence and real optional feature tests |
 
 ## P2

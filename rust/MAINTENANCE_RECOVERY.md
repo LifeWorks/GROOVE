@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Interactive acceptance
+
+活动分支 `feature/ionerdss`，最新证据提交 `582c639ad45909c69e6d6d9f37b3185b55edd970`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+PBS 378390、378392、378397、378398、378400、378403 均结束，记录见 `rust/reports/io05/desktop/`。378401 和 378402 是已退出的历史文件目录盘点，不计性能轮次。通过 `cat target/pbs/378402.bcm11/job.log` 确认历史数据规模。下一步 P06、离线部署、文档和候选验收。在当前工作树 `git log -1 --oneline` 后查 `python3 -B rust/tools/io_coverage.py --git` 和 `qstat -u fengs`。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Trajectory playback and exchange
 
 活动分支 `feature/ionerdss`，最新证据提交 `4e8fed809396780bd81965b583eff21b51de8d2b`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
