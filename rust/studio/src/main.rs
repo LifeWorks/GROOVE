@@ -1,370 +1,433 @@
-//! Optional read-only native results explorer. Keep the serial and Python builds independent.
+//! Native scientific desktop. Core workflow operations remain usable without eframe.
+mod editor;
+mod project;
 mod results;
+mod shell;
+mod task;
+mod theme;
+use editor::{Draft, EditAction};
+use eframe::egui::{self, Button, Key, RichText, ScrollArea, TextEdit, Ui, vec2};
+use project::{Browser, Project, Target, default_output, display, filename, is, relative};
+use results::{Series, Snapshot};
+use std::path::{Path, PathBuf};
+use task::{Result, Task};
+use theme::*;
 
-use eframe::egui::{
-    self, Align, Button, Color32, Frame, Key, Layout, RichText, ScrollArea, TextEdit, Ui,
-};
-use egui_plot::{Line, Plot, Points};
-use nerdss_rs::analysis::Run;
-use results::{Result, Series, Snapshot};
-use std::path::Path;
-use std::sync::mpsc::{self, Receiver, TryRecvError};
-
-const HELP: &str = "groove-studio [PROJECT] [--out NEW_FOLDER]
-Open a saved run or project to explore copy numbers. Requires a display.
-F5 opens or reloads the project. F6 selects the next column.
-F7 exports the selected CSV and SVG into a new folder. Esc closes the window.";
-const SEA: Color32 = Color32::from_rgb(0, 113, 109);
-const INK: Color32 = Color32::from_rgb(23, 48, 68);
-const MUTED: Color32 = Color32::from_rgb(78, 101, 118);
-const PAPER: Color32 = Color32::from_rgb(243, 248, 250);
-
+const HELP: &str = "groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+Open an existing input, project or run in the native GROOVE Studio desktop.
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
+A display is required. Use groove inspect on a headless system.";
 fn main() -> eframe::Result {
-    let mut app = Explorer::default();
     let mut args = std::env::args().skip(1);
+    let mut initial = None;
+    let mut out = None;
+    let usage = || -> ! {
+        eprintln!("{HELP}");
+        std::process::exit(2)
+    };
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "-h" | "--help" => {
                 println!("{HELP}");
                 return Ok(());
             }
-            "--version" | "-V" => {
+            "-V" | "--version" => {
                 println!("groove-studio {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
-            "--out" if app.out.is_empty() => {
-                app.out = args.next().filter(|s| !s.is_empty()).unwrap_or_else(usage)
+            "--out" if out.is_none() => {
+                out = Some(
+                    args.next()
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or_else(|| usage()),
+                )
             }
-            _ if !arg.starts_with('-') && app.project.is_empty() => app.project = arg,
-            _ => {
-                usage();
-            }
+            _ if initial.is_none() && !arg.starts_with('-') => initial = Some(PathBuf::from(arg)),
+            _ => usage(),
         }
     }
-    if cfg!(target_os = "linux") && std::env::var_os("DISPLAY").is_none() {
+    if cfg!(target_os = "linux") && std::env::var_os("DISPLAY").is_none_or(|v| v.is_empty()) {
         eprintln!(
-            "The native preview needs an X11 display. Use groove inspect and groove plot on a headless host."
+            "GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display."
         );
         std::process::exit(2);
     }
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([1060., 715.])
-            .with_min_inner_size([780., 510.]),
+            .with_inner_size([1250., 810.])
+            .with_min_inner_size([810., 550.]),
         ..Default::default()
     };
     eframe::run_native(
         "GROOVE Studio",
         options,
         Box::new(move |cc| {
-            cc.egui_ctx.set_theme(egui::Theme::Light);
-            cc.egui_ctx.global_style_mut(|style| {
-                style.spacing.item_spacing = egui::vec2(10., 8.);
-                style.spacing.button_padding = egui::vec2(12., 8.);
-                style.visuals.selection.bg_fill = Color32::from_rgb(189, 233, 228);
-                style.visuals.selection.stroke.color = SEA;
-            });
-            if !app.project.is_empty() {
-                app.open(&cc.egui_ctx);
+            style(&cc.egui_ctx, false);
+            let mut app = Studio {
+                out: out.unwrap_or_default(),
+                ..Default::default()
+            };
+            if let Some(p) = initial {
+                app.request(&cc.egui_ctx, Intent::Open(p));
             }
             Ok(Box::new(app))
         }),
     )
 }
 
-fn usage() -> String {
-    eprintln!("{HELP}");
-    std::process::exit(2)
+#[derive(Default, Clone, Copy, Debug, PartialEq)]
+enum Page {
+    #[default]
+    Project,
+    Model,
+    Results,
 }
-
+const TABS: &[(Page, &str, Key)] = &[
+    (Page::Project, "Project", Key::Num1),
+    (Page::Model, "Model", Key::Num2),
+    (Page::Results, "Results", Key::Num4),
+];
+enum Intent {
+    Open(PathBuf),
+    New(PathBuf),
+    Document(PathBuf),
+    Close,
+}
+enum Prompt {
+    Discard(Intent),
+    Replace,
+    Metadata,
+    Help,
+}
 enum Loaded {
-    Runs(Vec<Run>),
-    Table(Snapshot),
+    Workspace(Project),
+    Doc(Draft),
+    Counts(usize, Snapshot),
 }
-
 #[derive(Default)]
-struct Explorer {
-    project: String,
+struct Studio {
+    page: Page,
+    project: Option<Project>,
+    path: String,
+    editor: Option<Draft>,
+    pending: Option<Task<Loaded>>,
+    saving: Option<Task<(Draft, Option<PathBuf>)>>,
+    pick: Option<Browser>,
+    prompt: Option<Prompt>,
+    night: bool,
+    sidebar: bool,
+    console: bool,
+    closing: bool,
+    error: bool,
+    message: String,
+    log: Vec<String>,
     out: String,
-    runs: Vec<Run>,
     selected: usize,
     table: Option<Snapshot>,
     series: Series,
-    pending: Option<Receiver<Result<Loaded>>>,
-    message: String,
-    failure: bool,
     generation: u64,
+    title: String,
 }
 
-impl Explorer {
-    fn request(
-        &mut self,
-        ctx: &egui::Context,
-        read: impl FnOnce() -> Result<Loaded> + Send + 'static,
-    ) {
-        self.table = None;
-        self.series = Series::default();
-        self.message.clear();
-        self.failure = false;
-        let ctx = ctx.clone();
-        let (tx, rx) = mpsc::channel();
-        self.pending = Some(rx);
-        std::thread::spawn(move || {
-            let _ = tx.send(read());
-            ctx.request_repaint();
-        });
-    }
-
-    fn open(&mut self, ctx: &egui::Context) {
-        let project = self.project.clone();
-        self.runs.clear();
-        self.request(ctx, move || {
-            results::scan(Path::new(&project)).map(Loaded::Runs)
-        });
-    }
-
-    fn read(&mut self, ctx: &egui::Context, index: usize) {
-        self.selected = index;
-        let run = self.runs[index].clone();
-        self.request(ctx, move || Snapshot::read(&run).map(Loaded::Table));
-    }
-
-    fn poll(&mut self, ctx: &egui::Context) {
-        let Some(rx) = &self.pending else { return };
-        let result = match rx.try_recv() {
-            Ok(result) => result,
-            Err(TryRecvError::Empty) => return,
-            Err(_) => Err("The reader stopped. Reopen the project.".into()),
-        };
-        self.pending = None;
-        match result {
-            Ok(Loaded::Runs(runs)) => {
-                self.runs = runs;
-                self.read(ctx, 0);
-            }
-            Ok(Loaded::Table(snapshot)) => {
-                self.table = Some(snapshot);
-                self.select(ctx, 0);
-            }
-            Err(error) => {
-                self.failure = true;
-                self.message = error;
-            }
+impl Studio {
+    fn note(&mut self, msg: impl Into<String>) {
+        self.message = msg.into();
+        self.error = false;
+        if self.log.len() > 500 {
+            self.log.drain(0..100);
         }
+        self.log.push(self.message.clone());
     }
-
-    fn select(&mut self, ctx: &egui::Context, index: usize) {
-        if let Some(data) = &self.table {
-            self.series = data.select(index);
-            self.generation += 1;
-            self.failure = false;
-            self.message.clear();
-            ctx.send_viewport_cmd(egui::ViewportCommand::Title(format!(
-                "GROOVE Studio | {} | {}",
-                data.source, data.table.fields[index]
-            )));
-        }
+    fn fail(&mut self, error: impl Into<String>) {
+        self.note(format!("Error   •   {}", error.into()));
+        self.error = true;
+        self.console = true;
     }
-
-    fn export(&mut self) {
-        if let Some(data) = &self.table {
-            let result = data.export(&self.series, Path::new(&self.out));
-            self.failure = result.is_err();
-            self.message = match result {
-                Ok(()) => format!("Saved counts.csv and counts.svg in {}", self.out),
-                Err(e) => e,
-            };
-        }
+    fn root(&self) -> PathBuf {
+        self.project
+            .as_ref()
+            .map(|p| p.root.clone())
+            .unwrap_or_else(|| std::env::current_dir().unwrap_or_default())
     }
-
-    fn header(&mut self, ui: &mut Ui) {
-        ui.horizontal(|ui| {
-            ui.label(RichText::new("GROOVE").size(20.).strong().color(SEA));
-            ui.label(RichText::new("Studio").size(20.).color(INK));
-            ui.separator();
-            ui.label(RichText::new("Results explorer").size(15.).color(MUTED));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.label(RichText::new("Native preview").strong().color(MUTED));
-            });
-        });
-        ui.add_space(3.);
-        let mut open = ui.input(|i| i.key_pressed(Key::F5));
-        ui.horizontal(|ui| {
-            ui.label("Project");
-            let path = ui.add(
-                TextEdit::singleline(&mut self.project)
-                    .desired_width(ui.available_width() - 151.)
-                    .margin(7)
-                    .hint_text("Path to a project or run with a DATA directory"),
-            );
-            open |= path.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-            open |= ui.add(primary("Open project  F5")).clicked();
-        });
-        if open && self.pending.is_none() {
-            self.open(ui.ctx());
-        }
+    fn choose(&mut self, ctx: &egui::Context, target: Target, path: PathBuf) {
+        self.pick = Some(Browser::new(ctx, target, path));
     }
-
-    fn footer(&mut self, ui: &mut Ui) {
-        let mut export = ui.input(|i| i.key_pressed(Key::F7));
-        ui.horizontal(|ui| {
-            ui.label("Export");
-            ui.add(
-                TextEdit::singleline(&mut self.out)
-                    .desired_width(ui.available_width() - 183.)
-                    .margin(7)
-                    .hint_text("New folder for the selected CSV and SVG"),
-            );
-            export |= ui
-                .add_enabled(self.table.is_some(), primary("Save CSV + SVG  F7"))
-                .clicked();
-        });
-        if export {
-            self.export();
+    fn request(&mut self, ctx: &egui::Context, action: Intent) {
+        if self.saving.is_some() {
+            self.fail("Wait for the input save to finish.");
+            return;
         }
-        if self.message.is_empty() {
-            ui.colored_label(
-                MUTED,
-                "Only the selected column is saved. Exported time is in seconds.",
-            );
-        } else {
-            ui.colored_label(
-                if self.failure {
-                    Color32::from_rgb(157, 52, 32)
-                } else {
-                    SEA
-                },
-                &self.message,
-            );
+        if self.editor.as_ref().is_some_and(Draft::dirty) {
+            self.prompt = Some(Prompt::Discard(action));
+            return;
         }
+        self.perform(ctx, action);
     }
-
-    fn sidebar(&mut self, ui: &mut Ui) {
-        ui.label(
-            RichText::new(format!("Saved runs   {}", self.runs.len()))
-                .strong()
-                .color(INK),
+    fn perform(&mut self, ctx: &egui::Context, action: Intent) {
+        let opt = self.editor.as_ref().map_or_else(
+            || self.project.as_ref().is_some_and(|p| p.optimized),
+            |e| e.profile,
         );
-        let width = ui.available_width();
-        let mut select_run = None;
-        ScrollArea::vertical()
-            .id_salt("runs")
-            .max_height(ui.available_height() * 0.35)
-            .show(ui, |ui| {
-                for (i, run) in self.runs.iter().enumerate() {
-                    let label = if run.relative == "." {
-                        &run.id
-                    } else {
-                        &run.relative
-                    };
-                    let button = Button::selectable(i == self.selected, label)
-                        .truncate()
-                        .min_size(egui::vec2(width, 31.));
-                    if ui
-                        .add(button)
-                        .on_hover_text(run.path.display().to_string())
-                        .clicked()
-                    {
-                        select_run = Some(i);
-                    }
-                }
-            });
-        if let Some(index) = select_run
-            && self.pending.is_none()
-        {
-            self.read(ui.ctx(), index);
-        }
-        ui.add_space(5.);
-        ui.separator();
-        ui.label(RichText::new("Copy number columns").strong().color(INK));
-        if let Some(snapshot) = &self.table {
-            let mut selection = None;
-            if ui.input(|i| i.key_pressed(Key::F6)) {
-                selection = Some((self.series.field + 1) % snapshot.table.fields.len());
+        match action {
+            Intent::Close => {
+                self.closing = true;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             }
-            ui.small("Select a series or press F6");
-            ScrollArea::vertical().id_salt("fields").show(ui, |ui| {
-                for (i, field) in snapshot.table.fields.iter().enumerate() {
-                    let button = Button::selectable(i == self.series.field, field)
-                        .truncate()
-                        .min_size(egui::vec2(width, 31.));
-                    if ui.add(button).on_hover_text(field).clicked() {
-                        selection = Some(i);
-                    }
-                }
-            });
-            if let Some(index) = selection {
-                self.select(ui.ctx(), index);
+            Intent::Document(p) => {
+                self.pending = Some(Task::start(ctx, "Reading model", move |_| {
+                    Draft::read(&p, opt).map(Loaded::Doc)
+                }))
+            }
+            Intent::Open(p) => {
+                self.pending = Some(Task::start(ctx, "Scanning project", move |stop| {
+                    Project::open(&p, stop).map(Loaded::Workspace)
+                }))
+            }
+            Intent::New(p) => {
+                self.pending = Some(Task::start(ctx, "Creating project", move |stop| {
+                    std::fs::create_dir(&p).map_err(|e| {
+                        format!(
+                            "Choose a new folder inside an existing directory. {} ({e})",
+                            p.display()
+                        )
+                    })?;
+                    Project::open(&p, stop).map(Loaded::Workspace)
+                }))
             }
         }
     }
-
-    fn chart(&self, ui: &mut Ui) {
-        let Some(snapshot) = &self.table else {
-            ui.add_space(ui.available_height() * 0.29);
-            ui.vertical_centered(|ui| {
-                if self.pending.is_some() {
-                    ui.spinner();
-                    ui.label("Reading saved results");
-                } else {
-                    ui.heading("Open a saved run");
-                    ui.label("Choose a project above, then select a copy number column.");
-                    ui.colored_label(MUTED, "The explorer reads DATA/copy_numbers_time.dat");
+    fn picked(&mut self, ctx: &egui::Context, kind: Target, p: PathBuf) {
+        match kind {
+            Target::Project => self.request(ctx, Intent::Open(p)),
+            Target::New => self.request(ctx, Intent::New(p)),
+            Target::Copy => {
+                if let Some(doc) = &self.editor {
+                    self.saving = Some(doc.save(ctx, Some(p)));
                 }
-            });
+            }
+            Target::Export => self.out = display(&p),
+            _ => {}
+        }
+    }
+    fn open_results(&mut self, ctx: &egui::Context, i: usize) {
+        let Some(record) = self.project.as_ref().and_then(|p| p.records.get(i)) else {
             return;
         };
-        let field = self.series.field;
-        let name = &snapshot.table.fields[field];
-        let samples = &snapshot.table.columns[field];
-        ui.label(RichText::new(name).size(20.).color(INK).strong());
-        ui.horizontal(|ui| {
-            ui.colored_label(MUTED, format!("{} samples", samples.len()));
-            ui.separator();
-            ui.colored_label(MUTED, format!("Last value    {}", samples.last().unwrap()));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.small("Double-click the chart to reset the view");
-            });
+        self.page = Page::Results;
+        self.selected = i;
+        self.table = None;
+        let run = record.run.clone();
+        self.pending = Some(Task::start(ctx, "Reading table", move |_| {
+            Snapshot::read(&run).map(|s| Loaded::Counts(i, s))
+        }));
+    }
+    fn refresh(&mut self, ctx: &egui::Context) {
+        let path = self.root();
+        self.request(ctx, Intent::Open(path));
+    }
+    fn after_load(&mut self, ctx: &egui::Context, result: Result<Loaded>) {
+        match result {
+            Err(e) => self.fail(e),
+            Ok(Loaded::Workspace(p)) => {
+                let load = p.focus.clone();
+                let counts = p.records.iter().position(|r| r.count_file().is_file());
+                let results_only = p.models.is_empty();
+                self.note(format!(
+                    "Opened {}   •   {} model files   /   {} runs",
+                    filename(&p.root),
+                    p.models.len(),
+                    p.records.len()
+                ));
+                self.path = display(&p.root);
+                if self.out.is_empty() {
+                    self.out = display(&default_output(&p.root, "export"));
+                }
+                self.page = Page::Project;
+                self.editor = None;
+                self.selected = 0;
+                self.table = None;
+                self.project = Some(p);
+                if let Some(path) = load {
+                    self.perform(ctx, Intent::Document(path));
+                } else if results_only && let Some(i) = counts {
+                    self.open_results(ctx, i);
+                }
+            }
+            Ok(Loaded::Doc(d)) => {
+                self.note(format!("Opened {}", display(&d.path)));
+                self.editor = Some(d);
+                self.page = Page::Model;
+            }
+            Ok(Loaded::Counts(i, s)) => {
+                self.selected = i;
+                self.note(format!("Loaded {} samples", s.table.times.len()));
+                self.table = Some(s);
+                self.select(0);
+            }
+        }
+    }
+    fn poll(&mut self, ctx: &egui::Context) {
+        if let Some(r) = self.pending.as_ref().and_then(Task::poll) {
+            self.pending = None;
+            self.after_load(ctx, r);
+        }
+        if let Some(r) = self.saving.as_ref().and_then(Task::poll) {
+            self.saving = None;
+            match r {
+                Err(e) => self.fail(e),
+                Ok((doc, backup)) => {
+                    if let Some(p) = &mut self.project
+                        && !p.models.contains(&doc.path)
+                    {
+                        p.models.push(doc.path.clone());
+                    }
+                    self.note(format!(
+                        "Saved {}{}",
+                        display(&doc.path),
+                        backup
+                            .map(|p| format!("   •   Backup {}", display(&p)))
+                            .unwrap_or_default()
+                    ));
+                    self.editor = Some(doc);
+                    self.page = Page::Model;
+                }
+            }
+        }
+        if let Some(r) = self.editor.as_mut().and_then(Draft::poll) {
+            match r {
+                Ok(s) => self.note(s),
+                Err(e) => self.fail(e),
+            }
+        }
+        let label = match self.page {
+            Page::Project => self
+                .project
+                .as_ref()
+                .map(|p| filename(&p.root))
+                .unwrap_or_else(|| "Welcome".into()),
+            Page::Model => self
+                .editor
+                .as_ref()
+                .map(|d| {
+                    format!(
+                        "{}{}",
+                        filename(&d.path),
+                        if d.checked.as_ref().is_some_and(Result::is_ok) {
+                            " • Checked"
+                        } else if d.dirty() {
+                            " *"
+                        } else {
+                            ""
+                        }
+                    )
+                })
+                .unwrap_or_else(|| "Model".into()),
+            Page::Results => self
+                .table
+                .as_ref()
+                .map(|s| format!("{} | {}", s.source, s.table.fields[self.series.field]))
+                .unwrap_or_else(|| "Results".into()),
+        };
+        if self.title != label {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(format!(
+                "GROOVE Studio | {label}"
+            )));
+            self.title = label;
+        }
+    }
+
+    fn model(&mut self, ui: &mut Ui) {
+        let Some(doc) = &mut self.editor else {
+            heading(
+                ui,
+                "Open a model",
+                "Choose an input or template in the project tree, or open an existing file.",
+            );
+            if ui.add(primary("Open model…")).clicked() {
+                self.choose(ui.ctx(), Target::Project, self.root());
+            }
+            return;
+        };
+        let action = doc.show(ui);
+        let path = doc.path.clone();
+        match action {
+            Some(EditAction::Check) => doc.check(ui.ctx()),
+            Some(EditAction::Reload) => self.request(ui.ctx(), Intent::Document(path)),
+            Some(EditAction::Replace) => self.prompt = Some(Prompt::Replace),
+            Some(EditAction::Copy) => {
+                let mut dest = path.clone();
+                let name = path.file_stem().unwrap_or_default().to_string_lossy();
+                dest.set_file_name(format!(
+                    "{name}-edited.{}",
+                    if doc.mol() { "mol" } else { "inp" }
+                ));
+                self.choose(ui.ctx(), Target::Copy, dest);
+            }
+            Some(EditAction::Simulate) => doc.check(ui.ctx()),
+            None => {}
+        }
+    }
+    fn select(&mut self, i: usize) {
+        if let Some(s) = &self.table {
+            self.series = s.select(i);
+            self.generation += 1;
+        }
+    }
+    fn export(&mut self) {
+        if let Some(s) = &self.table {
+            match s.export(&self.series, Path::new(&self.out)) {
+                Ok(()) => self.note(format!("Saved counts.csv and counts.svg to {}", self.out)),
+                Err(e) => self.fail(e),
+            }
+        }
+    }
+    fn results(&mut self, ui: &mut Ui) {
+        let Some(s) = &self.table else {
+            heading(
+                ui,
+                "Results",
+                "Select an existing run in the sidebar to view its data.",
+            );
+            return;
+        };
+        heading(
+            ui,
+            &s.table.fields[self.series.field],
+            &format!(
+                "{} samples  •  {}  •  Scroll to zoom and double-click to restore",
+                s.table.times.len(),
+                s.source
+            ),
+        );
+        let mut selected = None;
+        ui.horizontal_wrapped(|ui| {
+            for (i, f) in s.table.fields.iter().enumerate() {
+                if ui.selectable_label(self.series.field == i, f).clicked() {
+                    selected = Some(i);
+                }
+            }
         });
-        ui.add_space(8.);
-        let points = self.series.points.as_slice();
-        Plot::new(("copy-numbers", self.generation))
-            .height(ui.available_height().max(90.))
+        if let Some(i) = selected {
+            self.select(i);
+        }
+        egui_plot::Plot::new(("count", self.generation))
+            .height((ui.available_height() - 55.).max(100.))
             .x_axis_label(self.series.axis)
             .y_axis_label("Copies")
             .include_y(0.)
-            .show(ui, |plot| {
-                plot.line(Line::new(name, points).color(SEA).width(2.5));
-                if points.len() <= 1500 {
-                    plot.points(Points::new(name, points).radius(4.).color(SEA));
+            .show(ui, |p| {
+                let pts = self.series.points.as_slice();
+                p.line(egui_plot::Line::new("Copies", pts).color(SEA).width(2.5));
+                if pts.len() < 1500 {
+                    p.points(egui_plot::Points::new("Copies", pts).color(SEA).radius(4.));
                 }
             });
-    }
-}
-
-fn primary(text: &'static str) -> Button<'static> {
-    Button::new(RichText::new(text).strong().color(Color32::WHITE)).fill(SEA)
-}
-
-impl eframe::App for Explorer {
-    fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
-        self.poll(ui.ctx());
-        if ui.input(|i| i.key_pressed(Key::Escape)) {
-            ui.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-        }
-        let plain = Frame::new().inner_margin(16).fill(Color32::WHITE);
-        egui::Panel::top("header")
-            .frame(plain)
-            .show(ui, |ui| self.header(ui));
-        egui::Panel::bottom("export")
-            .frame(plain)
-            .show(ui, |ui| self.footer(ui));
-        egui::Panel::left("project")
-            .default_size(236.)
-            .frame(plain.fill(PAPER))
-            .show(ui, |ui| self.sidebar(ui));
-        egui::CentralPanel::default()
-            .frame(plain)
-            .show(ui, |ui| self.chart(ui));
+        ui.horizontal(|ui| {
+            ui.add(TextEdit::singleline(&mut self.out).desired_width(ui.available_width() - 210.));
+            if ui.add(primary("Save CSV + SVG   F7")).clicked() {
+                self.export();
+            }
+        });
     }
 }

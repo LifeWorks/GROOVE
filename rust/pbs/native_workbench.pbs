@@ -63,6 +63,21 @@ assert sim.calculate_progress_percentage(base)==50
 print("PASS shared sampled progress")
 PY
         ;;
+    desktop|editor|run|analysis|plot|interaction|timing)
+        cargo build --locked --offline --bin groove --bin nerdss-data
+        cd rust/studio
+        cargo build --locked --offline --bin groove-studio --examples
+        cargo test --locked --offline --bin groove-studio
+        cargo clippy --locked --offline --all-targets --no-deps
+        cp "$CARGO_TARGET_DIR"/debug/{groove,groove-studio,nerdss-data} "$run/bin/"
+        cp "$CARGO_TARGET_DIR"/debug/examples/x11_* "$run/bin/"
+        cd "$run"
+        if [[ "$STAGE" == desktop ]]; then
+            bash source/rust/pbs/studio_native.sh "$run/bin/groove-studio" "$run/bin/x11_smoke"
+        else
+            bash source/rust/pbs/native_interactions.sh "$STAGE"
+        fi
+        ;;
     lock)
         cd rust/studio
         cargo metadata --offline --format-version 1 --filter-platform x86_64-unknown-linux-gnu > "$run/metadata.json"
