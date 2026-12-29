@@ -64,7 +64,7 @@ def tk_case():
 
 def qt_case():
     import numpy as np
-    from PyQt6.QtWidgets import QApplication, QFileDialog, QMessageBox
+    from PyQt6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox
     from PyQt6.QtCore import QTimer
     from PyQt6.QtTest import QTest
     from groove import _qt as qt
@@ -124,6 +124,36 @@ def qt_case():
         assert histogram.counts == [0, 1, 0, 1, 0] and len(histogram.time) == 5
         histogram.close()
         print("PASS interactive copy-number selection, exact times, CSV and dimer trace")
+        late = directory / "late"
+        late.mkdir()
+        (late / "histogram_complexes_time.dat").write_text(
+            "Time (s): 0\n2\tB: 1. A: 3.\n1\tA: 4.\nTime (s): 1\nTime (s): 2\n2\tAA: 3.\n")
+        old = qt.ui.PlotComplex(window, str(late))
+        assert old.species == ["A", "B"]
+        print("Control #672", old.species)
+        old.close()
+        window.result_path.setText(str(late))
+        window.pushButtonPlotComplex.click()
+        dialog = next(w for w in window.findChildren(qt.ComplexView) if w.isVisible())
+        assert dialog.species == ["A", "AA", "B"], dialog.species
+
+        def select_late():
+            chooser = QApplication.activeModalWidget()
+            fields = chooser.findChildren(QLineEdit)
+            fields[1].setText("3")
+            chooser.accept()
+
+        QTimer.singleShot(120, select_late)
+        dialog.pushButtonPlotComplexStoi.click()
+        dialog.pushButtonPlotComplex.click()
+        assert dialog.counts == [0, 0, 2] and dialog.time == [0, 1, 2]
+        with patch.object(QFileDialog, "getSaveFileName", return_value=("complex.csv", "")):
+            dialog.pushButtonSaveComplex.click()
+        np.testing.assert_array_equal(np.loadtxt("complex.csv", delimiter=",", skiprows=1),
+                                      [[0, 0], [1, 0], [2, 2]])
+        print("PASS #672 real late-species selector, empty frame, plot and saved CSV")
+        dialog.close()
+        window.result_path.setText(str(path))
         window.pushButtonVisualizeTraj.click()
         player = window.findChild(qt.Player)
         assert player and player.isVisible(), errors

@@ -9,7 +9,8 @@ import subprocess
 from tempfile import mkdtemp
 
 from PyQt6.QtCore import QThread, QTimer
-from PyQt6.QtWidgets import (QApplication, QDialog, QFileDialog, QLabel, QLineEdit, QMessageBox,
+from PyQt6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialog, QFormLayout,
+                             QLabel, QLineEdit, QMessageBox,
                              QPushButton, QVBoxLayout)
 from PyQt6.QtGui import QVector3D
 import numpy as np
@@ -77,6 +78,62 @@ class Player(QDialog, ui.Ui_Form):
             self.timer.stop()
 
 
+class ComplexView(ui.PlotComplex):
+    """Drive the existing plot and CSV controls from one complete Rust histogram."""
+
+    def __init__(self, parent, path):
+        # The external constructor reads only the first populated frame.
+        QDialog.__init__(self, parent)
+        self.setupUi(self)
+        self.path = str(Path(path) / "histogram_complexes_time.dat")
+        self.hist = _native.Histogram(self.path)
+        self.time, labels, *_ = self.hist.data()
+        self.species = sorted({key for label in labels for key in label})
+        self.species_num = [0] * len(self.species)
+        self.counts = None
+        self.refresh()
+        self.pushButtonPlotComplex.clicked.connect(self.plot_complex)
+        self.pushButtonPlotComplexStoi.clicked.connect(self.plot_complex_stoi)
+        self.pushButtonSaveComplex.clicked.connect(self.save_complex)
+
+    def refresh(self):
+        self.listWidgetComplex.clear()
+        self.listWidgetComplex.addItems([f"{k}: {v}" for k, v in zip(self.species, self.species_num)])
+        self.pushButtonSaveComplex.setEnabled(False)
+
+    def plot_complex_stoi(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Stoichiometry")
+        form = QFormLayout(dialog)
+        entries = [QLineEdit(str(value)) for value in self.species_num]
+        for key, field in zip(self.species, entries):
+            form.addRow(key, field)
+        actions = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
+                                   QDialogButtonBox.StandardButton.Cancel)
+        actions.accepted.connect(dialog.accept)
+        actions.rejected.connect(dialog.reject)
+        form.addRow(actions)
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            try:
+                values = [int(field.text().strip() or "0") for field in entries]
+                if not all(0 <= value < 2**64 for value in values):
+                    raise ValueError
+            except ValueError:
+                QMessageBox.warning(self, "Stoichiometry", "Enter nonnegative integer counts.")
+                return
+            self.species_num = values
+            self.refresh()
+
+    def plot_complex(self):
+        key = {k: v for k, v in zip(self.species, self.species_num) if v}
+        self.counts, = self.hist.series([key])
+        self.widget.ax.clear()
+        self.widget.ax.plot(self.time, self.counts)
+        self.widget.ax.set(xlabel="Time (s)", ylabel="Count")
+        self.widget.canvas.draw()
+        self.pushButtonSaveComplex.setEnabled(True)
+
+
 class Runner(QThread):
     def __init__(self, parent, exe, plan, root):
         super().__init__(parent)
@@ -98,6 +155,8 @@ class Window(ui.SimulationApp):
         super().__init__()
         self.setWindowTitle("GROOVE")
         self.label.setText("GROOVE")
+        self.pushButtonSelectNERDSS.setText("Executable…")
+        self.pushButtonVisualizeTraj.setText("Play saved trajectory")
         self.label_2.setText("Input or run")
         self.pushButtonInstallNERDSS.setText("Install a local GROOVE archive…")
         self.commandLinkButtonKillSimulation.setText("Stop")
@@ -244,7 +303,7 @@ class Window(ui.SimulationApp):
                 self.result_path.setText(row["directory"])
             self.plainTextEdit.setPlainText(
                 f"{row['status'].capitalize()}   •   Seed {row['seed']}\n{row['directory']}\n"
-                f"{row.get('error') or 'Open the analysis tab to view the saved files.'}")
+                f"{row.get('error') or 'Open Output to view the saved files.'}")
         else:
             self.plainTextEdit.setPlainText(self.last_error)
 
@@ -274,7 +333,7 @@ class Window(ui.SimulationApp):
         self.view(ui.PlotCopyNum)
 
     def plot_complex(self):
-        self.view(ui.PlotComplex)
+        self.view(ComplexView)
 
 
 def show(path=None, seed=None, coordinates=None):
