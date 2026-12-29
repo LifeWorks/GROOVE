@@ -13,6 +13,8 @@ is necessary for the external classes and some interactive operations.
 It is optional for the Rust binaries and the independent analysis wheel.
 A structure file that imports successfully can still describe an invalid
 simulation input. Preserve the diagnostics from `groove check`.
+[The 0.5.0 upgrade check](reports/io05/delivery/README.md) compares a
+split 0.4.1 to 0.5.0 checkpoint and joined tables against a direct run.
 
 For [GROOVE 0.4.1](releases/v0.4.1.md), start with [choosing a workflow](#choosing-a-workflow)
 and [differences that affect interpretation](#differences-that-affect-interpretation).

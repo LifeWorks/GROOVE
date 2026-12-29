@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Installed candidates
+
+The [installed set](reports/io05/delivery/) at 0e86fd99 passed P04 and P05 with no open blocking issue. Close P08 only after checking the scope, final report, executable examples and ledger. No further benchmark or integrated run is scheduled.
+
 ## 0.5.0 · Candidate scope freeze
 
 Freeze the candidate after staging the local readback scripts. Run one integrated regression at this revision. Preserve each build log, read back the six artifacts, check the issue ledger and attach the evidence to P04, P05 and P08. No additional performance rounds, tag, merge or release.

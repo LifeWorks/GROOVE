@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 41/44 mandatory contracts, 159/173 weighted points (91.9%). 3 mandatory contracts remain, worth 14 points.
+Verified 43/44 mandatory contracts, 168/173 weighted points (97.1%). 1 mandatory contracts remain, worth 5 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -10,14 +10,7 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| P05 | CPU and parallel candidates | 4 | Independently install and exercise all candidate packages, Rayon, direct, rsmpi, hybrid and restart |
 | P08 | Documentation and final acceptance | 5 | Verify examples, reports, archive checksums, issues, frozen revision, evaluation and no open delivery gate |
-
-## P1
-
-| ID | Work | Points | Closure condition |
-|---|---|---:|---|
-| P04 | Offline Python and visualization distribution | 5 | Clean offline environment, wheel metadata, installation, serial independence and real optional feature tests |
 
 ## Separate disclosures
 

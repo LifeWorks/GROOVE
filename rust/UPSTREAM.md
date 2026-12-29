@@ -20,7 +20,8 @@ note. Only change the reference as a deliberate compatibility decision.
 Run `python3 -B rust/tools/ionerdss_upstream.py --online` to compare
 the GitHub release, Git refs and PyPI wheel with the pin. Keep later
 releases as separate reviews. The existing NERDSS range tool below
-continues to track the solver.
+continues to track the solver. [GROOVE integration issues](reports/io05/delivery/issues.tsv)
+record the compatibility fixes independently of upstream changes.
 
 Keep the maintained Rust history and the official [NERDSS repository](https://github.com/JohnsonBiophysicsLab/NERDSS)
 separate. Preserve the [original reference](../docs/legacy-cpp.md) and

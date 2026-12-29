@@ -15,7 +15,7 @@ The [focused driver](pbs/io05.pbs) accepts a full `REVISION` and one
 
 | Stage | What it covers |
 |---|---|
-| `readers`, `model`, `batch`, `cli`, `rustdoc` | Rust reader, editor, batch control, historical commands, Fish and Bash, API pages |
+| `readers`, `model`, `batch`, `batch-api`, `cli`, `rustdoc` | Rust reader, editor, batch control, optional spatial and replica APIs, historical commands, Fish and Bash, API pages |
 | `pybuild`, `pyextras`, `pyanalysis`, `pyapi` | The extension, four stand-alone Python installations, full tables and export names |
 | `pymodel`, `pybatch`, `pystop` | Python project operations, two-run restart and cancellation |
 | `pyobjects`, `pynumerical`, `pynotebook` | Saved objects, numerical controls and an isolated kernel |
@@ -31,9 +31,42 @@ instead uses `PYO3_VENDOR`, `WHEELHOUSE` and `CODEC_WHEELS` for its
 offline materials. Its `WHEEL_PROBE=1` path is only a development check.
 
 [The tested guides](reports/io05/guides/) and [release instructions](releases/v0.5.0.md)
-separate CPU distribution, offline source and wheel readback. The final
-regression uses a single frozen commit. Later changes require focused
-verification and an explicit check for unchanged inputs.
+separate CPU distribution, offline source and wheel readback. The
+[initial integration run](reports/io05/initial/) found #677. The
+[only program change](reports/io05/batch-api/) was checked on the affected
+paths before rebuilding all six files. Use the [installed results](reports/io05/delivery/)
+and [exact jobs](reports/io05/delivery/jobs.tsv) before considering a rerun.
+
+### Reproducing the candidate checks
+
+Keep all job outputs. Read the job index from the evidence checkout.
+For a repeat on Kodiak, use the script from the recorded revision, one
+currently available queue per job and the existing output directory
+convention. The invocation below is the shape of the executed commands.
+Use the full SHA and comma-separated arguments from the matching row.
+Where the row gives `-` omit the comma and following arguments. For
+dependent checks use the new successful parent IDs and absolute paths.
+
+```bash
+mkdir -p target/pbs-logs
+rev=0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+qsub -q "${Q:?choose a free queue}" -o target/pbs-logs/ -v "REVISION=$rev,STAGE=batch-api" rust/pbs/io05.pbs
+```
+
+| Original PBS jobs | Script and inputs |
+|---|---|
+| 378434 and 378435 | [Default suite](pbs/release_check.pbs) and [commands](pbs/groove_commands.pbs) at the original fba9813b, retained for provenance. |
+| 378436 and 378437 | `STAGE=batch-api` as above and `groove_commands.pbs` without additional arguments at 0e86fd99. |
+| 378439, 378440 and 378442 | [CPU builder](pbs/package.pbs) with `INCLUDE_MPI=1,GROOVE_OPENMPI=5`, `INCLUDE_MPI=1,GROOVE_OPENMPI=4` and `INCLUDE_MPI=0` respectively. |
+| 378441 and 378443 | [Parallel source](pbs/thread_package.pbs) with `GROOVE_OPENMPI=5` and [Python builder](pbs/io05_python_package.pbs) with the private caches above. |
+| 378445 | [Collect](pbs/io05_collect.pbs) only after all five builds. Use the full PBS IDs for `SERIAL_JOB`, `OMPI4_JOB`, `OMPI5_JOB`, `PARALLEL_JOB` and `WHEEL_JOB`. |
+| 378446 | [Installed verification](pbs/io05_accept.pbs) takes `COLLECTION_JOB` including the server suffix. Keep the 0.4.1 control, private X11 libraries and independent OVITO and PyMOL environments available. |
+| 378447 | [Study check](pbs/study_check.pbs) takes `BUILD_REVISION` equal to `REVISION`. Set `ARCHIVES` and `RAYON_PREFIX` to the absolute `packages` and `rayon` directories in the collection job. |
+
+For a read-only review, use `python3 -B rust/tools/io_coverage.py --git --final`,
+`python3 -B rust/tools/issue_resolution.py --git HEAD` and compare the
+[artifact manifest](reports/io05/delivery/SHA256SUMS) with the retained
+copies. Neither check launches a simulation.
 
 [Documentation index](../docs/README.md) · [Quick checks](#quick-checks) · [Acceptance criteria](#what-the-tests-establish) · [Queue selection](#queue-selection) · [Where job output goes](pbs/README.md)
 

@@ -9,7 +9,8 @@ and runners. Use [the unified commands](../docs/cli-reference.md) for
 [Python bindings](PYTHON_BINDINGS.md) are a separate install. See
 [ioNERDSS compatibility](IONERDSS.md) and [the functional matrix](IONERDSS_FEATURE_MATRIX.tsv)
 for the distinction between native and external operations. The published
-0.4.1 archives below predate these interfaces.
+0.4.1 archives below predate these interfaces. The [acceptance report](IONERDSS_FINAL_ACCEPTANCE_REPORT.md)
+identifies the tested candidate, packages and source revisions.
 
 [First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.4.1](releases/v0.4.1.md)
 

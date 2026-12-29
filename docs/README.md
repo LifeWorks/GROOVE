@@ -14,7 +14,7 @@ use the [installation walkthrough](getting-started.md) and the 0.4.1
 | Try a complete example | [Bash and Fish](examples/workflow.sh) · [Python](examples/replay.py) · [Jupyter](examples/analysis.ipynb) |
 | Install a private Python environment | [Offline installation](python-installation.md) · [API](python-api.md) |
 | Keep existing scripts working | [Command migration](cli-migration.md) · [Moving from ioNERDSS](migrating-from-ionerdss.md) |
-| Check exactly what was tested | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
+| Check exactly what was tested | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 
 [Project home](../README.md) · [v0.4.1 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) · [Release notes](../rust/releases/v0.4.1.md)
 

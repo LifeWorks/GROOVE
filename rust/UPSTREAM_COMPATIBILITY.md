@@ -12,6 +12,9 @@ These choices leave both solver profiles unchanged.
 file handoffs, optional integrations and acceptance evidence. Keep the
 [NERDSS solver profile](UPSTREAM.md) separate. A change to an analysis
 API does not imply a change in input, trajectory or restart formats.
+See the [0.5.0 readback](reports/io05/delivery/) for original and 1.4
+continuation checks and the [migration notes](../docs/migrating-from-ionerdss.md)
+for differences at the analysis and launch boundaries.
 
 [GROOVE 0.3.0](releases/v0.3.0.md) retains the [reviewed scope](FINAL_ACCEPTANCE_REPORT.md) of [0.2.0](releases/v0.2.0.md)
 for the [1.4 development snapshot](reports/9acl/README.md) at `64827a11`.

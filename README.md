@@ -19,6 +19,8 @@ and [draw a chart](docs/visualization.md). Start with
 see the optional [Python wheel](docs/python-installation.md) and
 [notebook](docs/examples/analysis.ipynb). The downloads above are the
 published 0.4.1 packages and predate the integrated commands.
+See the [0.5.0 candidate assessment](rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md)
+for tested workflows and remaining external dependencies.
 
 ## Build and run
 

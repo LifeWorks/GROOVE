@@ -1,5 +1,8 @@
 # ioNERDSS integration in GROOVE
 
+See the [0.5.0 assessment](IONERDSS_FINAL_ACCEPTANCE_REPORT.md), [migration guide](../docs/migrating-from-ionerdss.md)
+and [installed results](reports/io05/delivery/README.md) for the scope of the local candidates.
+
 ## Recorded replicas
 
 [The local runner](reports/io05/batch/README.md) supports the project
