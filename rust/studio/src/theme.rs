@@ -232,11 +232,14 @@ mod tests {
             ],
             ..Default::default()
         };
-        let _ = egui::Context::default().run_ui(input, |ui| {
+        let mut frame = egui::Context::default().run_ui(input, |ui| {
             assert!(shortcut(ui, egui::Key::E));
             assert!(shortcut(ui, egui::Key::O));
             assert!(!shortcut(ui, egui::Key::S));
             assert!(!hot(ui, egui::Key::E));
+            ui.add_enabled_ui(false, |ui| assert!(!shortcut(ui, egui::Key::E)));
         });
+        // There is no renderer in this keyboard-only test.
+        frame.textures_delta.clear();
     }
 }
