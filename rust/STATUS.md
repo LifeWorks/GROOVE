@@ -1,5 +1,30 @@
 # 断点恢复记录
 
+## GROOVE v0.7.0 · native Studio candidate
+
+Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
+Base `v0.6.0` (06935ab1). Last commit before this record `06935ab13558e8769b3fad7bcf8b5ace77acb8d6`.
+Resolve the current checkpoint with `git rev-parse HEAD`.
+Verified engineering weight **5/100** in the
+[ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
+[plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
+and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
+
+N01 verified. Audited the real editor, launch, statistics and UI paths against v0.6.0.
+
+Next N02. Expose typed draft checks, launch previews and data adapters, then connect the native shell.
+
+* PBS — No v0.7.0 job yet. v0.6.0 controls are in the source audit.
+* Hosted builds — None started.
+* Issues — No new defect identified.
+* Performance — 0 of 2 rounds, 0 of 3 improvements.
+
+Maintain all 44 contracts. Keep Qt default and Tk, Python and the MPI
+routes available. Preserve all worktrees and prior jobs. No merge, tag,
+publication, default change or next phase beyond this candidate.
+
+<!-- end native07 -->
+
 ## GROOVE v0.6.0 · GitHub release
 
 The maintainer approved fast-forwarding `main` from v0.5.0 to the tip of
