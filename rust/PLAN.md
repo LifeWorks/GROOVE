@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Numerical workflows
+
+N01–N03 passed with the pinned scientific package, a native event history and direct analytic checks. Keep their external dependency explicit. Complete M04–M08, including the two system reader discrepancies.
+
 ## 0.5.0 · Notebook
 
 P03 verified in a private Jupyter kernel. Complete the three optional numerical checks, including the independent reference failures on the default single and repeat paths and the zero-total case.

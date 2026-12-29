@@ -1,5 +1,14 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Numerical integration
+
+The recorded controls and [installed adapter checks](reports/io05/numerical/README.md)
+close the GROOVE scope of [#660](https://github.com/LifeWorks/GROOVE/issues/660#issuecomment-8179088358),
+[#661](https://github.com/LifeWorks/GROOVE/issues/661#issuecomment-8179091527)
+and [#662](https://github.com/LifeWorks/GROOVE/issues/662#issuecomment-8179094690).
+The frozen upstream wheel retains its original behavior. The model file
+review follows separately.
+
 ## 29 December 2026 · Command help
 
 [The validation correction for #659](https://github.com/LifeWorks/GROOVE/issues/659#issuecomment-8178827535)

@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Numerical workflows
+
+活动分支 `feature/ionerdss`，最新证据提交 `577577f8713ad72b86a8a90394e614c7fef80da5`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+378375 原版失败、378376 原版完整更新控制和 378378 安装验证都已结束。原始结果存于 `target/pbs/<job>.bcm11`。378379 生成 `cube.json` 和 `local.json`，保留原始输入并修复 #663、#664。下一步验证注册表恢复及导出文件。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Notebook
 
 活动分支 `feature/ionerdss`，最新证据提交 `b2ef59e2bc0427d9324c691645de76f49a5ca3c8`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
