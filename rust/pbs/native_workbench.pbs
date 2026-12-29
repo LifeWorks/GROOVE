@@ -105,6 +105,15 @@ PY
             bin/groove studio --native --check-display | tee display.log
         grep -F "GROOVE Studio display ready" display.log
         ;;
+    upgrade)
+        export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
+        cargo build --release --locked --offline --bin groove --bin nerdss-data
+        cd rust/studio
+        cargo build --release --locked --offline --bin groove-studio --example x11_drive
+        cp "$CARGO_TARGET_DIR"/release/{groove,groove-studio,nerdss-data,examples/x11_drive} "$run/bin/"
+        cd "$run"
+        bash source/rust/pbs/native_upgrade.sh
+        ;;
     journey)
         export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
         cargo build --release --locked --offline --bin groove --bin nerdss-data

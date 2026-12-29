@@ -1,0 +1,30 @@
+expect Welcome
+move 1130 730
+wait 180
+key ctrl+o
+wait 200
+key ctrl+a
+type previous
+key enter
+expect Ready | 1 | Copy numbers | A(c)
+key alt+4
+key alt+q
+shot screens/previous-run
+key alt+q
+key alt+k
+wait 180
+key alt+u
+key ctrl+a
+type 4
+key f8
+expect Ready to start
+shot screens/previous-restart
+key f9
+contains previous/1/part-001/run.json "completed"
+expect A(c)
+shot screens/previous-continued
+key alt+m
+file previous/1/joined-001/DATA/copy_numbers_time.dat
+expect joined-001
+shot screens/previous-joined
+key esc

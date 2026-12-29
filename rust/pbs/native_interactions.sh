@@ -12,7 +12,9 @@ ln -s "Experiment β" example
 cp example/model.inp original.inp
 mkdir -p home/native
 cp "$work/source/rust/pbs/native_editor.events" events
-if [[ "$stage" == dialog ]]; then
+if [[ "$stage" == upgrade ]]; then
+    cp source/rust/pbs/native_upgrade.events events
+elif [[ "$stage" == dialog ]]; then
     mkdir -p incomplete
     cp original.inp incomplete/model.inp
     cp source/rust/pbs/native_dialog.events events
@@ -44,7 +46,9 @@ timeout 180s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
     wait "$pid"
     trap - EXIT
 '
-if [[ "$stage" == analysis || "$stage" == plot ]]; then
+if [[ "$stage" == upgrade ]]; then
+    exit 0
+elif [[ "$stage" == analysis || "$stage" == plot ]]; then
     python3 -IB source/rust/pbs/native_plots.py
     exit
 elif [[ "$stage" == explore ]]; then
