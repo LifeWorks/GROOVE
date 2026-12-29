@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Independent runs
+
+活动分支 `feature/ionerdss`，最新证据提交 `bc205d5f2b2919ec680a94cf6afc1f3a61ae0026`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+截至 378366 的所有本轮作业已结束。[执行和校验记录](reports/io05/batch/README.md)含 378362 发现的差异、378363–378364 修正验证及 378365–378366 的两段结果。最新问题台账无已知开放阻塞。`STAGE=batch` 和 `STAGE=pybatch` 分别选择本次检查，后者依赖 377788 的正式包或 `GROOVE_TEST_SERIAL` 指定的包。下一步 V02、P01，再按冻结清单处理可选接口。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Workspace editing
 
 活动分支 `feature/ionerdss`，最新证据提交 `92a7969ebc71cc78de4e08e51622e75b410d88b3`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。

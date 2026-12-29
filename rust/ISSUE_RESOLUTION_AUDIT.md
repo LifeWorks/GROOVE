@@ -1,5 +1,13 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Batch and legacy replay
+
+[#654](https://github.com/LifeWorks/GROOVE/issues/654#issuecomment-8178562847) and
+[#658](https://github.com/LifeWorks/GROOVE/issues/658#issuecomment-8178565866)
+closed after [the scheduler and replay checks](reports/io05/batch/README.md).
+657 records, 579 completed, 57 retired, 21 open and no known issue gate.
+The [feature checklist](IONERDSS_REMAINING_WORK.md) remains mandatory.
+
 ## 29 December 2026 · Workspace corrections
 
 [The installed Python tests](reports/io05/workspace/README.md) close the GROOVE side

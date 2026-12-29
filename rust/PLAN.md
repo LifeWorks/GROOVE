@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Independent runs
+
+The [batch and lifecycle checks](reports/io05/batch/README.md) complete the first native integration stage. Next finish command routing and native plotting. Scientific objects, ODE and the optional visual stack still require their own results.
+
 ## 0.5.0 · Workspace editing
 
 The [validated editor](reports/io05/workspace/README.md) handles model inspection, scoped edits, states and explicit boundary changes. Follow with the replica and restart checks X03–X07, including a live PBS lifecycle.

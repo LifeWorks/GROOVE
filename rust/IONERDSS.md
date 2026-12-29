@@ -1,5 +1,14 @@
 # ioNERDSS integration in GROOVE
 
+## Recorded replicas
+
+[The local runner](reports/io05/batch/README.md) supports the project
+methods `run_new_simulations` and `run_restart_simulations`. Use
+`groove batch` for the same operations without Python. A numerical
+simulation index doubles as the default seed. Do not assume that a
+different directory produced an independent run with the original
+2.2.5 launcher. The old launcher example below is a compatibility check.
+
 ## Intentional differences in model operations
 
 The [GROOVE editor](reports/io05/workspace/README.md) writes both fields

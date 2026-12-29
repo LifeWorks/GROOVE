@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 19/44 mandatory contracts, 65/173 weighted points (37.6%). 25 mandatory contracts remain, worth 108 points.
+Verified 24/44 mandatory contracts, 86/173 weighted points (49.7%). 20 mandatory contracts remain, worth 87 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -10,9 +10,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| X03 | Independent replicas | 6 | Compare two final checkpoints with explicit direct seeds, reject duplicate indices and effective seeds including 0 and 4357, support explicit replay |
-| X04 | Batch execution and status | 5 | Isolated paths, bounded concurrency, recorded commands, job ID, seed, failure and output logs. Preserve prior attempts |
-| X05 | Python restart | 4 | Use native checkpoint without reseeding and compare to uninterrupted run. Keep historical layout entry distinct |
 | P01 | Unified user commands | 5 | Discover commands, help and version, useful errors and exact legacy flag behavior in Bash and Fish |
 | P02 | Python bindings and module paths | 6 | Install independent wheel, call Rust without subprocesses for analysis, verify public imports, exceptions and optional imports |
 | P05 | CPU and parallel candidates | 4 | Independently install and exercise all candidate packages, Rayon, direct, rsmpi, hybrid and restart |
@@ -26,8 +23,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 | M05 | Geometric models and deck export | 4 | Compare a geometric reference and actual exported deck inventory, record parser and short-run compatibility |
 | M06 | General structure file workflow | 7 | Verify standard local file route, configuration round-trip and exported files on a generic fixture, report unsupported inputs |
 | M07 | Validation data and alignment | 5 | Check dataclass identities, known rigid transform, nonzero residual and generic deck artifact paths |
-| X06 | Executable selection and installation | 3 | Resolve explicit file, directory, PATH and missing executable. Verify archive installation and legacy opt-in |
-| X07 | PBS lifecycle | 3 | Submit on a live idle queue, check job receipt, status, logs and resume. No implicit submission |
 | N01 | ODE system, solve and save | 5 | Match returned tuple, analytic decay and existing ODE tests, CSV and figure, preserve solver tolerances |
 | N02 | Reaction parsing and graph conversion | 3 | Check symbolic example, ordering and geometric object path or documented guard |
 | V02 | Noninteractive plotting | 3 | Output well-formed labeled plot, correct finite points, gaps and limits without a display |
