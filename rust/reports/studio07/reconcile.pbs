@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N g7-evidence
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Read committed records from the checkout. No build or scientific workloads.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+out="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$out"
+exec >"$out/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+[[ ${REVISION:?} =~ ^[0-9a-f]{40}$ ]]
+echo "$PBS_JOBID on $(hostname) revision $REVISION"
+git show "$REVISION:rust/reports/studio07/reconcile.py" >"$out/reconcile.py"
+args=("$REVISION")
+if [[ -n ${HANDOFF:-} ]]; then
+    [[ $HANDOFF =~ ^[0-9]+\.bcm11$ ]]
+    args+=("target/pbs/$HANDOFF/packages")
+fi
+python3 -IBu "$out/reconcile.py" "${args[@]}"
