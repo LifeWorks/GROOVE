@@ -252,8 +252,10 @@ def render_trajectory_movie(sim_dir=".", output="trajectory.gif", *, source="aut
         image.paste(layer, (0, 0), layer)
         if show_time:
             font = ImageFont.load_default(size=font_size)
-            draw.text((font_size // 2, font_size // 3), _label(step, dt, time_unit or "us"),
-                      fill="#1c3142", font=font)
+            # Pillow's built-in face can lack the micro sign. Use the
+            # same ASCII unit accepted by the movie command.
+            label = _label(step, dt, time_unit or "us").replace("µs", "us")
+            draw.text((font_size // 2, font_size // 3), label, fill="#1c3142", font=font)
         if show_legend:
             font = ImageFont.load_default(size=max(9, font_size * 2 // 3))
             x = width - font_size // 2

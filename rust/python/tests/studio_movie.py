@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-from PIL import Image, ImageChops, ImageSequence
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageSequence
 import groove
 from groove import media, _native
 
@@ -52,6 +52,14 @@ subprocess.run([engine, "movie", run.root, "--size", "360", "240", "--fps", "5",
 with Image.open("movie.gif") as movie:
     assert movie.size == (360, 240) and movie.n_frames == 5
     assert [f.info["duration"] for f in ImageSequence.Iterator(movie)] == [200] * 5
+# Match the actual saved crop. A correct timestamp string alone does
+# not detect a missing glyph in the movie-only font.
+stamp = Image.new("RGB", (720, 480), "#f8fafc")
+ImageDraw.Draw(stamp).text((13, 8), "1.2 us", font=ImageFont.load_default(size=26), fill="#1c3142")
+stamp = stamp.resize((360, 240), Image.Resampling.LANCZOS)
+roi = (0, 0, 68, 24)
+assert ImageChops.difference(stamp.crop(roi), Image.open("pdb/frame_00004.png").crop(roi)).getbbox() is None
+print("PASS #680 saved time raster shows 1.2 us with the bundled movie font")
 clip = run.movie("movie.mp4", frames_dir="xyz", source="xyz", frame_stride=2, fps=5,
                  size=(359, 239), view=(10, 25), progress=False, n_jobs=2)
 video = json.loads(subprocess.check_output([
