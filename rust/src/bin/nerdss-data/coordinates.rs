@@ -48,7 +48,7 @@ pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<(
         _ => Err(HELP.into()),
     }
 }
-fn coordinates(row: &[&str]) -> Result<[f64; 3]> {
+pub(super) fn coordinates(row: &[&str]) -> Result<[f64; 3]> {
     let mut v = [0.; 3];
     for (x, field) in v.iter_mut().zip(row) {
         *x = field.parse::<f64>()?;

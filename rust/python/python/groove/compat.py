@@ -14,6 +14,14 @@ PUBLIC = (
 )
 
 
+def installed() -> bool:
+    """Choose optional original identities only for the explicitly supported version."""
+    try:
+        return version("ioNERDSS") == VERSION
+    except PackageNotFoundError:
+        return False
+
+
 def reference() -> ModuleType:
     """Load the pinned package only when a compatibility feature is used."""
     try:

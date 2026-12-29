@@ -1,5 +1,6 @@
 """GROOVE. Scientific data frames, notebooks and visual tools are optional."""
 from importlib import import_module
+from . import compat
 from .compat import PUBLIC as _EXTERNAL
 from ._native import __version__, analyze, check_model, discover
 
@@ -23,7 +24,10 @@ __all__ = ["__version__", "analyze", "check_model", "discover", *_API]
 def __getattr__(name: str):
     if name not in _API:
         raise AttributeError(f"module 'groove' has no attribute {name!r}")
-    module = import_module(_API[name], __name__)
+    route = _API[name]
+    if name in {"render_trajectory_movie"} and not compat.installed():
+        route = ".media"
+    module = import_module(route, __name__)
     value = getattr(module, name)
     globals()[name] = value
     return value

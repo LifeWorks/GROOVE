@@ -10,6 +10,7 @@ from .analysis import (
 )
 from .model.records import load_system as load_system, system_from_dict as system_from_dict
 from .nerdss_simulation import Simulation as Simulation
+from .media import render_trajectory_movie as render_trajectory_movie
 from .trajectory import Trajectory as Trajectory
 
 # These objects have exactly the types of their optional provider.
@@ -24,7 +25,6 @@ from ionerdss import (
     StructureValidationArtifacts as StructureValidationArtifacts,
     StructureAlignmentResult as StructureAlignmentResult,
     visualize_trajectory_ovito as visualize_trajectory_ovito,
-    render_trajectory_movie as render_trajectory_movie,
 )
 
 __version__: str

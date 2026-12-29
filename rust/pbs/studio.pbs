@@ -77,6 +77,13 @@ case "$STAGE" in
         profile base
         "$python" -IB "$test_stage/pyextras.py" bare
         ;;
+    movie)
+        cargo fmt --all --check
+        cargo test --locked --offline --test data xyz
+        build_wheel
+        profile movie
+        "$python" -IB "$test_stage/studio_movie.py"
+        ;;
     *) echo "Unknown Studio stage $STAGE"; exit 2 ;;
 esac
 echo "PASS $STAGE"

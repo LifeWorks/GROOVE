@@ -66,10 +66,16 @@ class Trajectory:
                     (base / file.name).symlink_to(file)
             yield base
 
-    def movie(self, output: str | Path | None, *, frames_dir=None, **options):
+    def movie(self, output: str | Path | None, *, frames_dir=None, backend="auto", **options):
         """Write GIF, MP4 or PNG frames. Pass remaining renderer options by name."""
         path = _new(output) if output is not None else None
         frames = _new(frames_dir) if frames_dir is not None else None
+        if backend not in ("auto", "studio", "compat"):
+            raise ValueError("backend must be auto, studio or compat")
+        if backend == "studio" or (backend == "auto" and not compat.installed()):
+            from .media import render_trajectory_movie
+            options.setdefault("parms_file", self.model)
+            return render_trajectory_movie(self.root, path, frames_dir=frames, **options)
         with self._layout() as base:
             if path is not None and path.suffix.lower() == ".mp4":
                 from . import _encoder
