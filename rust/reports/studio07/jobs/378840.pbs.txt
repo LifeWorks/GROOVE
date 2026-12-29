@@ -1,0 +1,16 @@
+Job Id: 378840.bcm11
+resources_used.cpupercent = 115
+resources_used.cput = 00:03:06
+resources_used.diag_messages = '{}'
+resources_used.mem = 1360452kb
+resources_used.ncpus = 6
+resources_used.vmem = 2731468kb
+resources_used.walltime = 00:02:03
+job_state = F
+queue = capybara
+exec_host = n048/1*6
+stime = Tue Dec 29 16:33:14 2026
+obittime = Tue Dec 29 16:35:22 2026
+comment = Job run at Tue Dec 29 at 16:33 on (n048:ncpus=6:mem=12582912kb) a
+run_count = 1
+Exit_status = 0

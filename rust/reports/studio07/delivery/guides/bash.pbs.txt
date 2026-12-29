@@ -1,0 +1,10 @@
+Job Id: 378856.bcm11
+resources_used.ncpus = 2
+resources_used.walltime = 00:00:02
+job_state = F
+queue = zeke
+exec_host = gpu015/1*2
+stime = Tue Dec 29 16:38:28 2026
+obittime = Tue Dec 29 16:38:33 2026
+run_count = 1
+Exit_status = 0

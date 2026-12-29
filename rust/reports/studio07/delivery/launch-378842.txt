@@ -1,0 +1,13 @@
+job_state = R
+exec_host = n050/1*8
+comment = Job run at Tue Dec 29 at 16:33 on (n050:ncpus=8:mem=12582912kb)
+run_count = 6
+Exit_status = -3
+job_state = H
+comment = job held, too many failed attempts to run
+run_count = 21
+Exit_status = -3
+job_state = F
+comment = job held, too many failed attempts to run and terminated
+run_count = 21
+Exit_status = -3

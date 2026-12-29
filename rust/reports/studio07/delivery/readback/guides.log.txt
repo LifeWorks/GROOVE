@@ -1,0 +1,175 @@
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 6
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output direct
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 6
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output uninterrupted
+PASS bash model, validation, CLI, SVG, split restart and all analysis exports
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 6
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output direct
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 6
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output uninterrupted
+PASS fish model, validation, CLI, SVG, split restart and all analysis exports
+[(PosixPath('replicas/2'), '2', '2'), (PosixPath('replicas/1'), '1', '1')]
+    size  count  probability
+0      1     10     0.714286
+1      2      4     0.285714
+2      3      0     0.000000
+3      4      0     0.000000
+4      5      0     0.000000
+5      6      0     0.000000
+6      7      0     0.000000
+7      8      0     0.000000
+8      9      0     0.000000
+9     10      0     0.000000
+10    11      0     0.000000
+11    12      0     0.000000
+12    13      0     0.000000
+13    14      0     0.000000
+14    15      0     0.000000
+15    16      0     0.000000
+16    17      0     0.000000
+17    18      0     0.000000
+18    19      0     0.000000
+19    20      0     0.000000
+    size  count  probability  free_energy
+0      1     10     0.714286     0.336472
+1      2      4     0.285714     1.252763
+2      3      0     0.000000          NaN
+3      4      0     0.000000          NaN
+4      5      0     0.000000          NaN
+5      6      0     0.000000          NaN
+6      7      0     0.000000          NaN
+7      8      0     0.000000          NaN
+8      9      0     0.000000          NaN
+9     10      0     0.000000          NaN
+10    11      0     0.000000          NaN
+11    12      0     0.000000          NaN
+12    13      0     0.000000          NaN
+13    14      0     0.000000          NaN
+14    15      0     0.000000          NaN
+15    16      0     0.000000          NaN
+16    17      0     0.000000          NaN
+17    18      0     0.000000          NaN
+18    19      0     0.000000          NaN
+19    20      0     0.000000          NaN
+Launching 2 simulation(s) with <checkout>/target/pbs/378853.bcm11/serial/bin/groove in <checkout>/target/pbs/378853.bcm11/analysis-bash/python-runs
+Simulation 1 completed. Log <checkout>/target/pbs/378853.bcm11/analysis-bash/python-runs/1/output.log
+Simulation 2 completed. Log <checkout>/target/pbs/378853.bcm11/analysis-bash/python-runs/2/output.log
+Launching 2 simulation(s) with <checkout>/target/pbs/378853.bcm11/serial/bin/groove in <checkout>/target/pbs/378853.bcm11/analysis-bash/python-runs
+Simulation 1 completed. Log <checkout>/target/pbs/378853.bcm11/analysis-bash/python-runs/1/finish/output.log
+Simulation 2 completed. Log <checkout>/target/pbs/378853.bcm11/analysis-bash/python-runs/2/finish/output.log
+normal = [-5.77350269 -0.         -0.        ]
+PASS Python model, typed tables, seed identity, ensemble and native continuation
+Processing <checkout>/target/pbs/378850.bcm11/packages/groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.7.0
+No broken requirements found.
+0.7.0 <checkout>/target/pbs/378853.bcm11/packages-check/base-env/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378853.bcm11/packages-check/source/../base-env/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+0.7.0
+Looking in links: <checkout>/target/pbs/378840.bcm11/wheelhouse
+Processing <checkout>/target/pbs/378850.bcm11/packages/groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl (from groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/numpy-1.26.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/pandas-2.2.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/scipy-1.15.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/matplotlib-3.10.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/seaborn-0.13.2-py3-none-any.whl (from groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/ipykernel-7.4.0-py3-none-any.whl (from groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/nbformat-5.11.1-py3-none-any.whl (from groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/nbclient-0.11.0-py3-none-any.whl (from groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/contourpy-1.3.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib>=3.7->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/cycler-0.12.1-py3-none-any.whl (from matplotlib>=3.7->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib>=3.7->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from matplotlib>=3.7->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/packaging-26.4-py3-none-any.whl (from matplotlib>=3.7->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from matplotlib>=3.7->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/pyparsing-3.3.4-py3-none-any.whl (from matplotlib>=3.7->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/python_dateutil-4.0.0-py3-none-any.whl (from matplotlib>=3.7->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/pytz-2026.6-py2.py3-none-any.whl (from pandas>=2->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/tzdata-2026.6-py2.py3-none-any.whl (from pandas>=2->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/comm-0.2.3-py3-none-any.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/debugpy-1.8.23-cp312-cp312-manylinux_2_34_x86_64.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/ipython-9.19.1-py3-none-any.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/jupyter_client-8.10.0-py3-none-any.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/jupyter_core-5.9.1-py3-none-any.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/matplotlib_inline-0.2.2-py3-none-any.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/nest_asyncio2-1.7.4-py3-none-any.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/pyzmq-27.3.0-cp312-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/tornado-6.6.2-cp311-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/traitlets-5.16.1-py3-none-any.whl (from ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/fastjsonschema-2.22.3-py3-none-any.whl (from nbformat->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/jsonschema-4.26.0-py3-none-any.whl (from nbformat->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/ipython_pygments_lexers-1.2.0-py3-none-any.whl (from ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/jedi-0.20.2-py2.py3-none-any.whl (from ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/pexpect-4.9.0-py2.py3-none-any.whl (from ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/prompt_toolkit-3.0.53-py3-none-any.whl (from ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (from ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/pygments-2.21.1-py3-none-any.whl (from ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/stack_data-0.6.3-py3-none-any.whl (from ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/attrs-26.1.0-py3-none-any.whl (from jsonschema>=2.6->nbformat->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/jsonschema_specifications-2025.9.1-py3-none-any.whl (from jsonschema>=2.6->nbformat->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/referencing-0.37.0-py3-none-any.whl (from jsonschema>=2.6->nbformat->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/rpds_py-2026.12.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from jsonschema>=2.6->nbformat->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/typing_extensions-4.16.0-py3-none-any.whl (from jupyter-client>=8.9.0->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/platformdirs-4.16.0-py3-none-any.whl (from jupyter-core!=6.0.*,>=5.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/parso-0.8.8-py2.py3-none-any.whl (from jedi>=0.18.2->ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/ptyprocess-0.7.0-py2.py3-none-any.whl (from pexpect>4.6->ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/wcwidth-0.9.6-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (from prompt_toolkit<3.1.0,>=3.0.41->ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/executing-2.3.0-py3-none-any.whl (from stack_data>=0.6.0->ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/asttokens-3.0.2-py3-none-any.whl (from stack_data>=0.6.0->ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Processing <checkout>/target/pbs/378840.bcm11/wheelhouse/pure_eval-0.2.4-py3-none-any.whl (from stack_data>=0.6.0->ipython>=7.23.1->ipykernel->groove-nerdss==0.7.0->groove-nerdss==0.7.0)
+Installing collected packages: pytz, pure-eval, ptyprocess, wcwidth, tzdata, typing-extensions, traitlets, tornado, rpds-py, pyzmq, pyparsing, pygments, psutil, platformdirs, pillow, pexpect, parso, packaging, numpy, nest-asyncio2, kiwisolver, groove-nerdss, fonttools, fastjsonschema, executing, debugpy, cycler, comm, attrs, asttokens, stack_data, scipy, referencing, python-dateutil, prompt_toolkit, matplotlib-inline, jupyter-core, jedi, ipython-pygments-lexers, contourpy, pandas, matplotlib, jupyter-client, jsonschema-specifications, ipython, seaborn, jsonschema, ipykernel, nbformat, nbclient
+Successfully installed asttokens-3.0.2 attrs-26.1.0 comm-0.2.3 contourpy-1.3.3 cycler-0.12.1 debugpy-1.8.23 executing-2.3.0 fastjsonschema-2.22.3 fonttools-4.69.1 groove-nerdss-0.7.0 ipykernel-7.4.0 ipython-9.19.1 ipython-pygments-lexers-1.2.0 jedi-0.20.2 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-client-8.10.0 jupyter-core-5.9.1 kiwisolver-1.5.1 matplotlib-3.10.3 matplotlib-inline-0.2.2 nbclient-0.11.0 nbformat-5.11.1 nest-asyncio2-1.7.4 numpy-1.26.4 packaging-26.4 pandas-2.2.3 parso-0.8.8 pexpect-4.9.0 pillow-13.0.0 platformdirs-4.16.0 prompt_toolkit-3.0.53 psutil-7.2.2 ptyprocess-0.7.0 pure-eval-0.2.4 pygments-2.21.1 pyparsing-3.3.4 python-dateutil-4.0.0 pytz-2026.6 pyzmq-27.3.0 referencing-0.37.0 rpds-py-2026.12.2 scipy-1.15.3 seaborn-0.13.2 stack_data-0.6.3 tornado-6.6.2 traitlets-5.16.1 typing-extensions-4.16.0 tzdata-2026.6 wcwidth-0.9.6
+No broken requirements found.
+0.7.0 <checkout>/target/pbs/378853.bcm11/packages-check/lab-env/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378853.bcm11/packages-check/source/../lab-env/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+<class 'groove.analysis.api.Analyzer'>
+Launching 2 simulation(s) with <checkout>/target/pbs/378853.bcm11/serial/bin/groove in <checkout>/target/pbs/378853.bcm11/packages-check/run-from-bash/nerdss_output
+Simulation 1 completed. Log <checkout>/target/pbs/378853.bcm11/packages-check/run-from-bash/nerdss_output/1/output.log
+Simulation 2 completed. Log <checkout>/target/pbs/378853.bcm11/packages-check/run-from-bash/nerdss_output/2/output.log
+      time_s column  n  mean  sample_sd  sem
+0.000000e+00   A(c)  2   3.0   0.000000  0.0
+3.000000e-07   A(c)  2   2.5   0.707107  0.5
+6.000000e-07   A(c)  2   3.0   0.000000  0.0
+9.000000e-07   A(c)  2   2.5   0.707107  0.5
+1.200000e-06   A(c)  2   3.0   0.000000  0.0
+Saved <checkout>/target/pbs/378853.bcm11/packages-check/source/../run-from-bash/ensemble.csv
+Launching 2 simulation(s) with <checkout>/target/pbs/378853.bcm11/serial/bin/groove in <checkout>/target/pbs/378853.bcm11/packages-check/run-from-fish/nerdss_output
+Simulation 1 completed. Log <checkout>/target/pbs/378853.bcm11/packages-check/run-from-fish/nerdss_output/1/output.log
+Simulation 2 completed. Log <checkout>/target/pbs/378853.bcm11/packages-check/run-from-fish/nerdss_output/2/output.log
+      time_s column  n  mean  sample_sd  sem
+0.000000e+00   A(c)  2   3.0   0.000000  0.0
+3.000000e-07   A(c)  2   2.5   0.707107  0.5
+6.000000e-07   A(c)  2   3.0   0.000000  0.0
+9.000000e-07   A(c)  2   2.5   0.707107  0.5
+1.200000e-06   A(c)  2   3.0   0.000000  0.0
+Saved <checkout>/target/pbs/378853.bcm11/packages-check/source/../run-from-fish/ensemble.csv
+PASS base and standalone notebook installs, Bash and Fish Python launch examples
+[{"index":1,"status":"completed","directory":"<checkout>/target/pbs/378853.bcm11/media-guides/replicas/1","command":["<checkout>/target/pbs/378853.bcm11/serial/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":"378853.bcm11","limit":1,"environment_keys":[],"started_unix":1798583908,"elapsed_s":0.011739166,"exit":0,"error":null,"log":"output.log","groove_version":"0.7.0"}]
+<checkout>/target/pbs/378853.bcm11/media-guides/movie.gif
+<checkout>/target/pbs/378853.bcm11/media-guides/movie.mp4
+<checkout>/target/pbs/378853.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378853.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Reading PDB Data -------------
+Filtering: translation -------------
+<checkout>/target/pbs/378853.bcm11/media-guides/text.simularium
+<checkout>/target/pbs/378853.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378853.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+[(0, '0'), (1, '0.3'), (2, '0.6'), (3, '0.9'), (4, '1.2')]
+Reading PDB Data -------------
+Filtering: translation -------------
+Converting Trajectory Data to Binary -------------
+Writing Binary -------------
+saved to <checkout>/target/pbs/378853.bcm11/media-guides/binary.simularium
+PASS visualization examples with five frames, both sources and both exchange formats

@@ -8,6 +8,7 @@ job	revision	queue	host	task	driver	options
 378732.bcm11	418d16248be51bdfa8fadbbeaa74dea370b73afa	zeke	gpu015	run	rust/pbs/native_workbench.pbs	-
 378733.bcm11	18081570226526d9c31732bbb35776911ce22a56	zeke	gpu015	run	rust/pbs/native_workbench.pbs	-
 378734.bcm11	bc45747acef2774e69579a257363fa51f5db3e51	zeke	gpu015	run	rust/pbs/native_workbench.pbs	-
+378738.bcm11	cd74a1e86f9f291c8ca22b48ffc77d75f09b748b	maggard	n097	core	rust/pbs/native_workbench.pbs	-
 378740.bcm11	51c384f9294d973c1869e2acf1f639bca7ec7734	zeke	gpu015	run	rust/pbs/native_workbench.pbs	-
 378741.bcm11	51c384f9294d973c1869e2acf1f639bca7ec7734	zeke	gpu015	core	rust/pbs/native_workbench.pbs	-
 378742.bcm11	f2e61cfde4d851d71ef762215c71c6c6acce00a9	zeke	gpu015	run	rust/pbs/native_workbench.pbs	-
@@ -50,3 +51,15 @@ job	revision	queue	host	task	driver	options
 378828.bcm11	50ea7ca2427a22bd1e595d4fc9a9f64ec825a480	zeke	gpu015	chart_check	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378825.bcm11,REFERENCE=<checkout>/target/pbs/378814.bcm11
 378835.bcm11	479f2996a0c9e14d3f90334c01b4ad7cd1a9b3d9	zeke	gpu015	crosscheck	rust/pbs/native_workbench.pbs	PY_ENV=<checkout>/target/pbs/378816.bcm11/upgrade,SOURCE_RUN=<checkout>/target/pbs/378794.bcm11,REFERENCE=<checkout>/../studio06/target/pbs/378602.bcm11
 378836.bcm11	479f2996a0c9e14d3f90334c01b4ad7cd1a9b3d9	capybara	n051	issue_review	rust/pbs/native_workbench.pbs	-
+378837.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	zeke	gpu015	desktop	rust/pbs/studio_native.pbs	BUILD_ARCHIVE=1
+378838.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	capybara	n051	ompi5	rust/pbs/package.pbs	INCLUDE_MPI=1,GROOVE_OPENMPI=5
+378839.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	capybara	n050	ompi4	rust/pbs/package.pbs	INCLUDE_MPI=1,GROOVE_OPENMPI=4
+378840.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	capybara	n048	wheel	rust/pbs/io05_python_package.pbs	-
+378841.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	capybara	n051	parallel	rust/pbs/thread_package.pbs	GROOVE_OPENMPI=5
+378842.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	capybara	n050	regression	rust/pbs/release_check.pbs	-
+378843.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	maggard	n098	serial	rust/pbs/package.pbs	INCLUDE_MPI=0
+378844.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	capybara	n051	ompi4	rust/pbs/package.pbs	INCLUDE_MPI=1,GROOVE_OPENMPI=4
+378845.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	maggard	n100	regression	rust/pbs/release_check.pbs	-
+378850.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	zeke	gpu015	collect	rust/pbs/io05_collect.pbs	SERIAL_JOB=378843.bcm11,OMPI4_JOB=378844.bcm11,OMPI5_JOB=378838.bcm11,PARALLEL_JOB=378841.bcm11,WHEEL_JOB=378840.bcm11,NATIVE_JOB=378837.bcm11
+378853.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	zeke	gpu015	accept	rust/pbs/io05_accept.pbs	COLLECTION_JOB=378850.bcm11
+378854.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	capybara	n051	study	rust/pbs/study_check.pbs	BUILD_REVISION=9a1c17c726b7d7aeab192ebf62292dd839124ef9,ARCHIVES=<checkout>/target/pbs/378850.bcm11/packages,RAYON_PREFIX=<checkout>/target/pbs/378850.bcm11/rayon

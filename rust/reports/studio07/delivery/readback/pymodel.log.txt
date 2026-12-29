@@ -1,0 +1,4 @@
+Working directory set to: <checkout>/target/pbs/378853.bcm11/case-pymodel/workspace
+PASS #657 preserved upstream exception and verified compact and spaced vectors {'Name': 'A', 'checkOverlap': 'true', 'countTransition': 'true', 'transitionMatrixSize': '20', 'D': [0.01, 0.01, 0.01], 'Dr': [0.0, 0.0, 0.0]}
+PASS common upstream dictionaries, bracketed vector forms, source positions and text views
+PASS #655 round trip, repeated sphere edits, parameter and scoped edits, templates and failed writes

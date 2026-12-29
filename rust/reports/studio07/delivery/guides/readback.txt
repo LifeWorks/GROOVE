@@ -1,0 +1,4 @@
+qstat -xf "$job" | grep -E 'job_state|Exit_status'
+tail -n 8 "target/pbs/$job/job.log"
+head -n 2 "target/pbs/$job/counts.csv"
+wc -l "target/pbs/$job/counts.csv"

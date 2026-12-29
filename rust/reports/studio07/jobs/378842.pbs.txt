@@ -1,0 +1,8 @@
+Job Id: 378842.bcm11
+job_state = F
+queue = capybara
+stime = Tue Dec 29 16:35:10 2026
+obittime = Tue Dec 29 16:35:15 2026
+comment = job held, too many failed attempts to run and terminated
+run_count = 21
+Exit_status = -3

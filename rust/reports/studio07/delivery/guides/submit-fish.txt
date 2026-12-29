@@ -1,0 +1,8 @@
+set prefix "$HOME/Apps/GROOVE/v0.7.0-ompi5"
+set script "$PWD/docs/examples/kodiak.pbs"
+set study "$HOME/groove-runs/first-pair"
+mkdir -p "$study/target/pbs-logs"
+cd "$study"
+read -P 'Selected queue ' Q
+set job (qsub -q "$Q" -o target/pbs-logs/ -v "GROOVE_PREFIX=$prefix" "$script")
+echo "$job"

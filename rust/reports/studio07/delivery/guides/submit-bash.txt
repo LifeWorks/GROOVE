@@ -1,0 +1,9 @@
+prefix="$HOME/Apps/GROOVE/v0.7.0-ompi5"
+script="$PWD/docs/examples/kodiak.pbs"
+study="$HOME/groove-runs/first-pair"
+mkdir -p "$study/target/pbs-logs"
+cd "$study"
+read -rp 'Selected queue ' Q
+job=$(qsub -q "${Q:?select a queue}" -o target/pbs-logs/ \
+  -v "GROOVE_PREFIX=$prefix" "$script")
+echo "$job"

@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "initial_seed": 123,
+  "profile": "original",
+  "segments": [
+    {
+      "receipt": {
+        "checkpoint": null,
+        "command": [
+          "/tmp/studio-378837.bcm11.2uHqe4Oz/GROOVE Studio β/bin/groove",
+          "-f",
+          "model-edited.inp",
+          "-s",
+          "123",
+          "-c",
+          "coords.txt",
+          "--until",
+          "2"
+        ],
+        "directory": "/tmp/studio-378837.bcm11.2uHqe4Oz/interaction/Experiment β/runs-001/1",
+        "effective_seed": 123,
+        "elapsed_s": 0.040319941,
+        "environment_keys": [],
+        "error": null,
+        "exit": 0,
+        "groove_version": "0.7.0",
+        "index": 1,
+        "initial_seed": 123,
+        "job_id": null,
+        "limit": 1,
+        "log": "output.log",
+        "profile": "original",
+        "seed": 123,
+        "started_unix": 1798583711,
+        "status": "completed",
+        "stream": "seed"
+      },
+      "segment": "1"
+    },
+    {
+      "receipt": {
+        "checkpoint": "/tmp/studio-378837.bcm11.2uHqe4Oz/interaction/Experiment β/runs-001/1/DATA/restart.rsdat",
+        "command": [
+          "/tmp/studio-378837.bcm11.2uHqe4Oz/GROOVE Studio β/bin/groove",
+          "-f",
+          "model-edited.inp",
+          "-r",
+          "restart.rsdat"
+        ],
+        "directory": "/tmp/studio-378837.bcm11.2uHqe4Oz/interaction/Experiment β/runs-001/1/part-001",
+        "effective_seed": 123,
+        "elapsed_s": 0.040362756,
+        "environment_keys": [],
+        "error": null,
+        "exit": 0,
+        "groove_version": "0.7.0",
+        "index": 1,
+        "initial_seed": 123,
+        "job_id": null,
+        "limit": 1,
+        "log": "output.log",
+        "profile": "original",
+        "seed": null,
+        "started_unix": 1798583714,
+        "status": "completed",
+        "stream": "native_checkpoint"
+      },
+      "segment": "part-001"
+    }
+  ],
+  "status": "Joined",
+  "stream": "joined"
+}

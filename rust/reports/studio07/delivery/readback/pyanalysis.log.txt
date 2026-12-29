@@ -1,0 +1,23 @@
+<checkout>/target/pbs/378853.bcm11/full/lib/python3.12/site-packages/groove/__init__.py 2.2.5 3.12.8 (main, Aug  4 2026, 11:51:22) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]
+Transition matrix file not found at traversal/DATA/transition_matrix_time.dat
+File not found: traversal/DATA/copy_numbers_time.dat
+File not found: traversal/DATA/histogram_complexes_time.dat
+No transition matrix found for simulation traversal
+PASS traversal, relative IDs, typed exceptions, list selection and missing files
+Complex {'B': 1} not found in histogram data for simulation one
+Complex Z: 1. not found in histogram data for simulation one
+No matching complexes found in simulation one for include=None and exclude=['A']
+No matching complexes found in simulation one for include=None and exclude=['A']
+PASS exact columns, sparse histogram and series one (5, 2)
+Complex {'A': 2} not found in histogram data for simulation two
+Complex A: 2. not found in histogram data for simulation two
+Complex Z: 1. not found in histogram data for simulation two
+PASS exact columns, sparse histogram and series two (11, 2)
+Simulation one: time_range (0, 0) holds 1 transition matrix time point(s); counting the transitions within it needs two
+Simulation one: time_range (3, 4) holds 0 transition matrix time point(s); counting the transitions within it needs two
+PASS 5 single and 6 type-specific frames, cumulative windows, lifetimes, statistics, undefined entries, zero counts, temperature cache
+PASS cached queries after moving files and explicit reload
+PASS statistical estimates, JSON, no silent loss of observations
+PASS actual axes, style, bar heights, line and heatmap data, saved image and four legacy routes
+PASS #674 empty, integer, fractional and exponent timestamp dtypes
+PASS separate signed and unsigned columns with exact largest count

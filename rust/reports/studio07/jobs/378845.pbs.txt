@@ -1,0 +1,16 @@
+Job Id: 378845.bcm11
+resources_used.cpupercent = 3
+resources_used.cput = 00:05:17
+resources_used.diag_messages = '{}'
+resources_used.mem = 1972436kb
+resources_used.ncpus = 8
+resources_used.vmem = 10015480kb
+resources_used.walltime = 00:01:51
+job_state = F
+queue = maggard
+exec_host = n100/4*8
+stime = Tue Dec 29 16:33:58 2026
+obittime = Tue Dec 29 16:35:54 2026
+comment = Job run at Tue Dec 29 at 16:33 on (n100:ncpus=8:mem=12582912kb) a
+run_count = 1
+Exit_status = 0

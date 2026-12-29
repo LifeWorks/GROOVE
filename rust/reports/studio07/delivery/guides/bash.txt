@@ -1,0 +1,15 @@
+    job_state = F
+    Exit_status = 0
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output second
+Joined counts in <checkout>/target/verify07/docs-bash/groove-runs/first-pair/target/pbs/378856.bcm11/counts.csv
+Final checkpoint in <checkout>/target/verify07/docs-bash/groove-runs/first-pair/target/pbs/378856.bcm11/second/restart.rsdat
+exit=0
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+12 target/pbs/378856.bcm11/counts.csv
+Source revision 9a1c17c726b7d7aeab192ebf62292dd839124ef9
+Counts and final checkpoint identical to the continuous control in 378854

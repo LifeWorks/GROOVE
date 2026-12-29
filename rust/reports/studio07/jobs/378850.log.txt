@@ -1,0 +1,29 @@
+378850.bcm11 on gpu015 revision 9a1c17c726b7d7aeab192ebf62292dd839124ef9
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-9a1c17c726b7.tar.gz: OK
+groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-9a1c17c726b7.tar.gz: OK
+groove-studio-0.7.0-9a1c17c726b7-linux-x86_64.tar.gz: OK
+groove-studio-source-0.7.0-9a1c17c726b7.tar.gz: OK
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-9a1c17c726b7.tar.gz: OK
+groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-9a1c17c726b7.tar.gz: OK
+groove-studio-0.7.0-9a1c17c726b7-linux-x86_64.tar.gz: OK
+groove-studio-source-0.7.0-9a1c17c726b7.tar.gz: OK
+31d5f462040d011b55daa8b2a8b0d779efbd694259e69fd3d98e18985c888783  SHA256SUMS
+file	job	bytes	revision
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu.tar.gz	378843.bcm11	8008243	9a1c17c726b7d7aeab192ebf62292dd839124ef9
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu-ompi4.tar.gz	378844.bcm11	24057541	9a1c17c726b7d7aeab192ebf62292dd839124ef9
+groove-9a1c17c726b7-x86_64-unknown-linux-gnu-ompi5.tar.gz	378838.bcm11	24062756	9a1c17c726b7d7aeab192ebf62292dd839124ef9
+groove-parallel-9a1c17c726b7.tar.gz	378841.bcm11	6258606	9a1c17c726b7d7aeab192ebf62292dd839124ef9
+groove-python-9a1c17c726b7.tar.gz	378840.bcm11	4347095	9a1c17c726b7d7aeab192ebf62292dd839124ef9
+groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl	378840.bcm11	1310587	9a1c17c726b7d7aeab192ebf62292dd839124ef9
+groove-studio-0.7.0-9a1c17c726b7-linux-x86_64.tar.gz	378837.bcm11	10373368	9a1c17c726b7d7aeab192ebf62292dd839124ef9
+groove-studio-source-0.7.0-9a1c17c726b7.tar.gz	378837.bcm11	54785101	9a1c17c726b7d7aeab192ebf62292dd839124ef9
+PASS local candidates only. The CPython dependency cache remains in the private wheel job.
+exit=0

@@ -1,0 +1,13 @@
+model.inp 714 b44982c37b19a8adca6c7c5f94ca9c134ee6002480b4e6b51f4bb6c249133e3b 3 matches
+coords.txt 165 ca465107e714ef056aead3c7d57021569c38a434feae7ab9a221262802ebd6c1 3 matches
+A.mol 203 e55c36fff831ad4cc3939a280be9c973869a08fb0b7b0a1597d618fc6108f673 3 matches
+restart.rsdat 8239 18edf64dbd9307c0118700441e0ce02b24c283fae1561564a6de093c6da34261 5 matches
+4.pdb 796 dfa5693e5ed607ae5b8ea6eb18bdc1c5527c72df668f4c918fe8b7686a358628 5 matches
+copy_numbers_time.dat 91 0b1fefcb1eb66cc2f39a0ae9caf8d6b7513c370c1e947c3f3a5c50cb707498e5 5 matches
+observables_time.dat 53 648de3d3b13df9da9447909d3d13edcb7062d600b2bcc3fb6f23e8358c3a7cba 5 matches
+histogram_complexes_time.dat 141 40cff65e532b7618163eb64db170c310f7009055d58b0898323e6a8e51b698ec 5 matches
+PASS seed 123, Qt and direct 0.6/0.7 solvers, native resume and three joined histories
+PASS all native timestamps and counts, interval, sum, observables and both Qt chart CSVs
+PASS public Python DataFrame with all seven independent-run estimates
+PASS installed PyO3 ensemble time, column, n, mean, sample SD, SEM (3e-07, 'A(c)', 2, 2.5, 0.7071067811865476, 0.5)
+PASS Python bindings match all ten native exports including histogram, matrix and lifetimes
