@@ -257,7 +257,6 @@ def measure(root, payload, profile, trial):
 def main():
     assert len(os.sched_getaffinity(0)) == 4
     (RUN / "raw.tsv").write_text("\t".join(FIELDS)+"\n")
-    groups = defaultdict(list)
     fingerprints = set()
     with TemporaryDirectory(prefix=f"groove-{os.environ['PBS_JOBID']}-", dir="/tmp") as t:
         root = Path(t)
@@ -266,27 +265,42 @@ def main():
         for trial in range(4):
             rotate = trial % len(PROFILES)
             for profile in PROFILES[rotate:] + PROFILES[:rotate]:
-                times, sizes, fingerprint = measure(root, payload, profile, trial)
+                _, _, fingerprint = measure(root, payload, profile, trial)
                 fingerprints.add(fingerprint)
-                if trial:
-                    for task, elapsed in times.items():
-                        groups[profile, task].append((elapsed, sizes))
     assert len(fingerprints) == 1
-    assert len(groups) == sum(map(len, EXPECTED.values()))
+    summarize()
+
+
+def summarize():
+    """Derive the report from the immutable raw file including warm-ups."""
+    groups = defaultdict(list)
+    with (RUN / "raw.tsv").open() as raw:
+        reader = csv.DictReader(raw, delimiter="\t")
+        assert reader.fieldnames == FIELDS
+        for r in reader:
+            app, task = r["application"], r["name"]
+            assert task in EXPECTED[app] and FAMILY[task] == r["family"]
+            values = groups[app, task]
+            assert int(r["trial"]) == len(values) and int(r["time_ns"]) > 0
+            values.append((int(r["time_ns"]), [int(r[k]) for k in FIELDS[5:]]))
+    assert groups.keys() == {(p, op) for p in PROFILES for op in EXPECTED[p]}
     with (RUN/"summary.tsv").open("x") as out:
         writer = csv.writer(out, delimiter="\t", lineterminator="\n")
         writer.writerow(FIELDS[:3] + ["median_ms", "min_ms", "max_ms"] + FIELDS[5:])
-        for (app, task), values in sorted(groups.items(), key=lambda v: (FAMILY[v[1]], v[1], v[0])):
-            assert len(values) == 3
+        for app, task in sorted(groups, key=lambda v: (FAMILY[v[1]], v[1], v[0])):
+            assert len(groups[app, task]) == 4
+            values = groups[app, task][1:]
             times = [value / 1e6 for value, _ in values]
             stats = [statistics.median(times), min(times), max(times)]
             medians = list(map(statistics.median, zip(*(size for _, size in values))))
-            writer.writerow([FAMILY[task], task, app] + [round(x, 4) for x in stats] + medians)
+            writer.writerow([FAMILY[task], task, app] + [round(x, 6) for x in stats] + medians)
     print("PASS one warm-up plus three runs each, six families, 1001 matched samples and exact common progress")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["readback"]:
+    if sys.argv[1:] == ["summarize"]:
+        summarize()
+    elif sys.argv[1:] == ["readback"]:
         samples = {check(RUN / "trials" / (profile+"-0"), profile) for profile in PROFILES}
         assert len(samples) == 1
         print("PASS archived CSV values, legend and 1001 matching data vertices", samples.pop())

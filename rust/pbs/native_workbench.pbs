@@ -121,6 +121,24 @@ PY
             && exit 1 || test $? -eq 1
         bash rust/pbs/native_sources.sh "$dir" "$rev"
         ;;
+    summary)
+        cd "$run"
+        [[ $(grep -c '^PASS .* all samples ' "${SOURCE_RUN:?}/job.log") -eq 12 ]]
+        [[ $(awk '/^PASS .* all samples /{print $NF}' "$SOURCE_RUN/job.log" | sort -u | wc -l) -eq 1 ]]
+        cp "$SOURCE_RUN/raw.tsv" .
+        sha256sum raw.tsv
+        python3 -IB source/rust/tools/native_perf.py summarize
+        # Independent median with numeric sort, no statistics module.
+        awk -F'\t' 'NR>1 && $4>0 {print $1, $2, $3, $5}' raw.tsv |
+            LC_ALL=C sort -k1,1 -k2,2 -k3,3 -k4,4n |
+            awk 'NR%3==2 {print $1, $2, $3, $4}' > ordered
+        awk -F'\t' 'NR>1 {printf "%s %s %s %.0f\\n", $1,$2,$3,$4*1e6}' summary.tsv |
+            LC_ALL=C sort -k1,1 -k2,2 -k3,3 > medians
+        cmp ordered medians
+        test "$(wc -l < medians)" = 45
+        cmp "$SOURCE_RUN/raw.tsv" raw.tsv
+        echo "PASS 180 intact timings and all 45 medians match direct sorting at nanosecond resolution"
+        ;;
     vectors)
         export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
         git -C "$repo" archive "$rev" rust/reports/io05/performance/observations.tar.gz | tar xf -
