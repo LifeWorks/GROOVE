@@ -1,0 +1,10 @@
+378362.bcm11 on n048 revision 88eea5bb63c62e622d418752fbfd97bcc209eab7
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 12 particles, output direct
+Imported C++ particle state. Using input rules and a new random stream (seed 1).
+iteration 10, 12 particles, output DATA
+a1689e23e14390374cc6627b0bf116e99ee7b2ca5df66aec251dd96d444b1ea4  direct/restart.rsdat
+2291022e05d034c8a40116a323862bc3cf0eafa62ee121bf35db6a2f38797ad5  history/1/continued/DATA/restart.rsdat
+direct/restart.rsdat history/1/continued/DATA/restart.rsdat differ: byte 13, line 1
+REPRODUCED dropped companion
+exit=0

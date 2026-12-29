@@ -1,0 +1,5 @@
+job 378365.bcm11 on n048
+groove 0.4.1
+Results in <checkout>/target/pbs/378365.bcm11/replicas
+[{"index":1,"status":"completed","directory":"<checkout>/target/pbs/378365.bcm11/replicas/1","command":["<checkout>/target/pbs/378363.bcm11/target/debug/groove","-f","model.inp","-s","1","-c","coords.txt","--until","2"],"stream":"seed","seed":1,"effective_seed":1,"initial_seed":1,"checkpoint":null,"profile":"original","job_id":"378365.bcm11","limit":2,"environment_keys":[],"started_unix":1798530474,"elapsed_s":0.014916271,"exit":0,"error":null,"log":"output.log","groove_version":"0.4.1"},{"index":2,"status":"completed","directory":"<checkout>/target/pbs/378365.bcm11/replicas/2","command":["<checkout>/target/pbs/378363.bcm11/target/debug/groove","-f","model.inp","-s","2","-c","coords.txt","--until","2"],"stream":"seed","seed":2,"effective_seed":2,"initial_seed":2,"checkpoint":null,"profile":"original","job_id":"378365.bcm11","limit":2,"environment_keys":[],"started_unix":1798530474,"elapsed_s":0.014853382,"exit":0,"error":null,"log":"output.log","groove_version":"0.4.1"}]
+exit=0

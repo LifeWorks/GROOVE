@@ -1,0 +1,70 @@
+378364.bcm11 on gpu015 revision 42371d8d09963e945c563e65d256f6bd1a6f2401 stage pybatch
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.4.1 (<checkout>/target/pbs/378364.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.5.0 (<checkout>/target/pbs/378364.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.41s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378364.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378364.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.61s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378364.bcm11/artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+bare extension 0.5.0 <checkout>/target/pbs/378364.bcm11/python/lib/python3.12/site-packages/groove/__init__.py
+No broken requirements found.
+Source revision d6493a2a1a0cb7f150a77594b10125b3aa224341
+Serial package
+Package checks passed
+Installed <checkout>/target/pbs/378364.bcm11/isolated/GROOVE
+Verify with <checkout>/target/pbs/378364.bcm11/isolated/GROOVE/bin/groove-study doctor
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output <checkout>/target/pbs/378364.bcm11/seed1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output <checkout>/target/pbs/378364.bcm11/seed2
+Imported serial GSL state. The RNG file carries no iteration ID, so its pairing cannot be verified.
+iteration 10, 12 particles, output direct-old
+installed groove 0.4.1 <checkout>/target/pbs/378364.bcm11/isolated/GROOVE/bin/groove
+PASS package manifest, isolated install, file, prefix, PATH and legacy resolution
+Launching 2 simulation(s) with <checkout>/target/pbs/378364.bcm11/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378364.bcm11/project with spaces/nerdss_output
+Simulation 1 completed. Log <checkout>/target/pbs/378364.bcm11/project with spaces/nerdss_output/1/output.log
+Simulation 2 completed. Log <checkout>/target/pbs/378364.bcm11/project with spaces/nerdss_output/2/output.log
+1 restart.rsdat 98caf37f9a835c189714e854837f4d95e1c2e76d744cd24a4d149d9aa6da1d27
+1 copy_numbers_time.dat d0e90bc5d02602651efccb93226d0d3a6f91b14977ab6abb815485d8af040064
+1 transition_matrix_time.dat e94381879c2c8f8633ec9ece2b0c7c663993105045c56d1f23ac7034952e9234
+1 histogram_complexes_time.dat 4cc11935634ae6a90024bdebffdc0565c36d6ab794fb2786ef2403494b6caba7
+2 restart.rsdat 79cceb269cdc4374737c87b23fc413dcdb8bc19c8ba40a393505d664857c8b24
+2 copy_numbers_time.dat d0e90bc5d02602651efccb93226d0d3a6f91b14977ab6abb815485d8af040064
+2 transition_matrix_time.dat e94381879c2c8f8633ec9ece2b0c7c663993105045c56d1f23ac7034952e9234
+2 histogram_complexes_time.dat 4cc11935634ae6a90024bdebffdc0565c36d6ab794fb2786ef2403494b6caba7
+PASS #654 distinct default streams, direct checkpoints, explicit replay and preflight
+Launching 1 simulation(s) with <checkout>/target/pbs/378364.bcm11/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378364.bcm11/split
+Simulation 1 completed. Log <checkout>/target/pbs/378364.bcm11/split/1/mid/output.log
+Launching 1 simulation(s) with <checkout>/target/pbs/378364.bcm11/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378364.bcm11/split
+Simulation 1 completed. Log <checkout>/target/pbs/378364.bcm11/split/1/end/output.log
+PASS two continuations without original input 98caf37f9a835c189714e854837f4d95e1c2e76d744cd24a4d149d9aa6da1d27
+Launching 1 simulation(s) with <checkout>/target/pbs/378364.bcm11/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378364.bcm11/history
+Simulation 1 completed. Log <checkout>/target/pbs/378364.bcm11/history/1/restart_sim/output.log
+PASS #658 paired historical state a1689e23e14390374cc6627b0bf116e99ee7b2ca5df66aec251dd96d444b1ea4
+Launching 2 simulation(s) with <checkout>/target/pbs/378364.bcm11/isolated/GROOVE/bin/groove in <checkout>/target/pbs/378364.bcm11/failed
+PASS failure propagation for two replicas and retained records
+PASS pybatch
+exit=0

@@ -1,0 +1,33 @@
+378363.bcm11 on gpu015 revision a5dc182462646c37032c088ea79797f010472f09 stage batch
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+    Checking groove v0.4.1 (<checkout>/target/pbs/378363.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.89s
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378363.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.10s
+     Running tests/command_ux.rs (<checkout>/target/pbs/378363.bcm11/target/debug/build/groove/5088285413bea716/out/command_ux-5088285413bea716)
+
+running 3 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/workflow.rs (<checkout>/target/pbs/378363.bcm11/target/debug/build/groove/4b1b20edbe80afe5/out/workflow-4b1b20edbe80afe5)
+
+running 9 tests
+test failed_validation_creates_no_replicas ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test retain_logs_and_return_failure_after_all_replicas_finish ... ok
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test multiple_continuations_use_the_saved_input_and_uninterrupted_rng ... ok
+test legacy_continuation_stages_the_gsl_companion_and_marks_its_absence ... ok
+test replicas_match_direct_seeds_in_request_order ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+PASS batch
+exit=0
