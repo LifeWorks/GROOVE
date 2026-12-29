@@ -1,0 +1,64 @@
+#!/bin/bash
+# Qualify the actual tarball away from the source tree. Called by studio_bundle.sh.
+set -euo pipefail
+run=$PWD
+folder=$1
+tools=$2
+[[ $run == */target/pbs/"${PBS_JOBID:?}" && "$folder" == groove-studio-*-linux-x86_64 ]]
+tarball=$run/artifacts/$folder.tar.gz
+scratch=$(mktemp -d "/tmp/studio-$PBS_JOBID.XXXXXXXX")
+# Preserve the complete external installation and output even if verification fails.
+trap 'cp -a "$scratch" "$run/installed"' EXIT
+install="$scratch/GROOVE Studio β"
+mkdir -p "$install" "$scratch/home" "$scratch/empty"
+tar -xzf "$tarball" --strip-components=1 -C "$install"
+cd "$install"
+sha256sum --check --strict --quiet SHA256SUMS
+echo "Extracted $tarball to $install"
+for b in groove groove-studio nerdss-data; do
+    test "$(bin/$b --version)" = "$b 0.7.0"
+    bin/$b --help > "$scratch/$b.help.txt"
+    env -u LD_LIBRARY_PATH /usr/bin/ldd "bin/$b" | tee "$scratch/$b.ldd"
+    if grep -iE 'not found|libpython|libmpi|libQt' "$scratch/$b.ldd"; then exit 1; fi
+done
+bin/groove check examples/replay/model.inp > "$scratch/check.txt"
+test "$(bin/groove studio --native --version)" = "groove-studio 0.7.0"
+test "$(bin/groove gui --native --version)" = "groove-studio 0.7.0"
+if env -i PATH="$scratch/empty" HOME="$scratch/home" bin/groove-studio --check-display \
+    > "$scratch/no-display.txt" 2>&1; then exit 1; fi
+grep 'requires X11 and OpenGL' "$scratch/no-display.txt"
+if command -v fish > /dev/null; then
+    fish --no-config -c 'bin/groove studio --native --version' | grep "groove-studio 0.7.0"
+fi
+export NATIVE_APP="$install/bin/groove-studio" scratch
+timeout 30s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash -eu -c '
+    env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+        LIBGL_ALWAYS_SOFTWARE=1 LD_LIBRARY_PATH="$X11_LIB" PATH="$scratch/empty" HOME="$scratch/home" \
+        LANG=C.UTF-8 LD_DEBUG=libs bin/groove studio --native --check-display \
+        > "$scratch/display.txt" 2> "$scratch/loader.log"
+'
+grep 'GROOVE Studio display ready' "$scratch/display.txt"
+grep 'calling init:' "$scratch/loader.log" | sed 's/^.*calling init: //' | sort -u > "$scratch/graphics.txt"
+if grep -iE '/lib(python|mpi|Qt)|/ionerdss/' "$scratch/graphics.txt"; then exit 1; fi
+grep -E '/lib(X11|GL)' "$scratch/graphics.txt"
+# Only the test processes receive XTest, shell and analysis tools. The
+# workbench gets a new home, an empty PATH and the host display libraries.
+for scenario in example interaction upgrade; do
+    mkdir -p "$scratch/$scenario/bin"
+    cd "$scratch/$scenario"
+    mkdir -p source/rust/{tests/fixtures,tools}
+    cp -a "$run/source/rust/pbs" source/rust/
+    cp -R "$run/source/sample_inputs" source/
+    mkdir -p source/rust/tests/fixtures/sites
+    cp -R "$install/examples/replay" source/rust/tests/fixtures/sites/
+    cp "$tools/x11_drive" bin/
+    for b in groove nerdss-data; do ln -s "$install/bin/$b" "bin/$b"; done
+    if [[ "$scenario" == upgrade ]]; then
+        bash source/rust/pbs/native_upgrade.sh
+    else
+        bash source/rust/pbs/native_interactions.sh "$scenario"
+    fi
+done
+cd "$install"
+sha256sum --check --strict --quiet SHA256SUMS
+echo "PASS external desktop installation, shipped example, cleared environment, X11 and 0.6.0 upgrade"

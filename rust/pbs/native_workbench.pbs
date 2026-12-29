@@ -105,6 +105,20 @@ PY
             bin/groove studio --native --check-display | tee display.log
         grep -F "GROOVE Studio display ready" display.log
         ;;
+    install)
+        # Check the external workstation workflow before freezing the distribution.
+        binary_rev=$(awk 'NR==1 {print $5}' "${SOURCE_RUN:?}/job.log")
+        git -C "$repo" diff --exit-code "$binary_rev" "$rev" -- rust/studio rust/src
+        cd "$run"
+        binary="groove-studio-0.7.0-${rev:0:12}-linux-x86_64"
+        mkdir -p "$binary/bin" "$binary/examples" artifacts
+        cp "$SOURCE_RUN/bin/"{groove,groove-studio,nerdss-data} "$binary/bin/"
+        cp -R source/rust/tests/fixtures/sites/replay "$binary/examples/"
+        (cd "$binary" && sha256sum bin/* examples/replay/* > SHA256SUMS)
+        tar -czf "artifacts/$binary.tar.gz" "$binary"
+        echo "Development installation only, excludes documentation and licensing payload"
+        bash source/rust/pbs/native_install.sh "$binary" "$SOURCE_RUN/bin"
+        ;;
     upgrade)
         export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
         cargo build --release --locked --offline --bin groove --bin nerdss-data

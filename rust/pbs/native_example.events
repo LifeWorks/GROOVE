@@ -1,0 +1,10 @@
+expect Welcome
+move 1180 748
+shot screens/installed-welcome
+click 410 321
+expect model.inp
+shot screens/installed-editor
+key f4
+expect Checked
+shot screens/installed-check
+key esc
