@@ -60,8 +60,15 @@ fn main() -> Result<(), Box<dyn Error>> {
             }
             if u32::from(conn.get_geometry(win)?.reply()?.width) == width {
                 let strip = conn
-                    .get_image(ImageFormat::Z_PIXMAP, win, i16::try_from(g.width)? + 8, 0,
-                               48, g.height, u32::MAX)?
+                    .get_image(
+                        ImageFormat::Z_PIXMAP,
+                        win,
+                        i16::try_from(g.width)? + 8,
+                        0,
+                        48,
+                        g.height,
+                        u32::MAX,
+                    )?
                     .reply()?;
                 let mut colors = std::collections::BTreeSet::new();
                 for pixel in strip.data.chunks_exact(4) {
