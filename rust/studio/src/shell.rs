@@ -680,7 +680,9 @@ impl eframe::App for Studio {
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.poll(&ctx);
-        self.keys(ui);
+        if self.display_check.is_none() {
+            self.keys(ui);
+        }
         let frame = Frame::new().inner_margin(egui::Margin::symmetric(15, 10));
         egui::Panel::top("top")
             .frame(frame.fill(NAVY))
@@ -719,5 +721,8 @@ impl eframe::App for Studio {
                 });
             });
         self.dialogs(&ctx);
+        if let Some(check) = &mut self.display_check {
+            check.update(&ctx);
+        }
     }
 }

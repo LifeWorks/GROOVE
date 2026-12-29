@@ -90,6 +90,21 @@ PY
         cd rust/studio
         cargo test --locked --offline --bin groove-studio
         ;;
+    display)
+        export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
+        cargo build --release --locked --offline --bin groove
+        cd rust/studio
+        cargo build --release --locked --offline --bin groove-studio
+        cargo clippy --release --locked --offline --bin groove-studio --no-deps -- -D warnings
+        cd "$run"
+        cp "$CARGO_TARGET_DIR"/release/{groove,groove-studio} bin/
+        if env -u DISPLAY bin/groove-studio --check-display > no-display.txt 2>&1; then exit 1; fi
+        grep -F "requires X11 and OpenGL" no-display.txt
+        if bin/groove-studio --check-display project 2>invalid.log; then exit 1; fi
+        timeout 25s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
+            bin/groove studio --native --check-display | tee display.log
+        grep -F "GROOVE Studio display ready" display.log
+        ;;
     journey)
         export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
         cargo build --release --locked --offline --bin groove --bin nerdss-data

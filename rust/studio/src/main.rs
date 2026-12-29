@@ -1,5 +1,6 @@
 //! Native scientific desktop. Core workflow operations remain usable without eframe.
 mod canvas;
+mod display_check;
 mod editor;
 mod figure;
 mod history;
@@ -22,12 +23,15 @@ use theme::*;
 use view::View;
 
 const HELP: &str = "groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+groove-studio --check-display
 Open an existing input, project or run in the native GROOVE Studio desktop.
 Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
 F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
+--check-display renders one welcome screen and closes without opening a project.
 A display is required. Use groove inspect on a headless system.";
 fn main() -> eframe::Result {
     let mut args = std::env::args().skip(1);
+    let mut probe = None;
     let mut initial = None;
     let mut out = None;
     let usage = || -> ! {
@@ -44,6 +48,9 @@ fn main() -> eframe::Result {
                 println!("groove-studio {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
+            "--check-display" if probe.is_none() => {
+                probe = Some(display_check::DisplayCheck::default())
+            }
             "--out" if out.is_none() => {
                 out = Some(
                     args.next()
@@ -54,6 +61,9 @@ fn main() -> eframe::Result {
             _ if initial.is_none() && !arg.starts_with('-') => initial = Some(PathBuf::from(arg)),
             _ => usage(),
         }
+    }
+    if probe.is_some() && (initial.is_some() || out.is_some()) {
+        usage()
     }
     if cfg!(target_os = "linux") && std::env::var_os("DISPLAY").is_none_or(|v| v.is_empty()) {
         eprintln!(
@@ -67,12 +77,14 @@ fn main() -> eframe::Result {
             .with_min_inner_size([810., 550.]),
         ..Default::default()
     };
+    let display_check = probe.clone();
     eframe::run_native(
         "GROOVE Studio",
         options,
         Box::new(move |cc| {
             style(&cc.egui_ctx, false);
             let mut app = Studio {
+                display_check,
                 custom_out: out.is_some(),
                 out: out.unwrap_or_default(),
                 ..Default::default()
@@ -82,7 +94,12 @@ fn main() -> eframe::Result {
             }
             Ok(Box::new(app))
         }),
-    )
+    )?;
+    if probe.is_some_and(|v| !v.passed()) {
+        eprintln!("Unable to verify the welcome screen. Check the display and OpenGL runtime.");
+        std::process::exit(2);
+    }
+    Ok(())
 }
 
 #[derive(Default, Clone, Copy, Debug, PartialEq)]
@@ -123,6 +140,7 @@ enum Loaded {
 }
 #[derive(Default)]
 struct Studio {
+    display_check: Option<display_check::DisplayCheck>,
     page: Page,
     project: Option<Project>,
     path: String,
