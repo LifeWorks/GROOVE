@@ -75,8 +75,9 @@ a virtual X display with GLX. For routine headless work use `groove movie`.
 
 ## Interactive work
 
-The [Studio guide](studio.md) covers the standalone desktop profile and
-the separate Rust results viewer. The steps below describe the original
+The [native workbench](studio-plotting.md) draws curves and bands and
+[exports CSV, SVG and PNG](studio-export.md). See the [Studio guide](studio.md)
+for the optional Python desktop profile. The steps below describe the original
 compatible window in `full`.
 
 For desktop use, configure an interactive display and activate the wheel

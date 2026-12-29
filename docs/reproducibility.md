@@ -3,6 +3,11 @@
 [Batch example](examples/batch.pbs) · [Python](python-api.md#launch-a-simulation)
 · [MPI and PBS](kodiak.md) · [Study driver](studies.md)
 
+For a local graphical workflow, use [seed policies and run records](studio-simulation.md)
+and [native continuation](studio-restart.md). Keep exported `provenance.json`
+beside each figure. Replaying a recorded stream is a comparison with an
+existing experiment, never an additional independent observation.
+
 ## Choose a run identity
 
 Save the exact model, molecule files, optional coordinates, command,

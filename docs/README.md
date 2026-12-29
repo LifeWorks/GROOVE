@@ -3,7 +3,7 @@
 ## GROOVE Studio
 
 Studio is the name for the modeling, analysis and visualization tools
-included in [GROOVE 0.6.0](../rust/releases/v0.6.0.md). Start with
+included in [GROOVE 0.7.0](../rust/releases/v0.7.0.md). Start with
 [installation and a first run](getting-started.md). Choose the interface
 that fits your workflow.
 
@@ -12,8 +12,9 @@ that fits your workflow.
 - **Python and Jupyter** · Install the [optional wheel](python-installation.md)
   and use `import groove`. The [notebook](examples/analysis.ipynb) works
   with saved data.
-- **Desktop** · [Choose a window](studio.md) for simulation management
-  or use the native Rust viewer to plot and export saved results.
+- **Native desktop** · [Install Studio](studio-installation.md) and
+  [walk through editing, running, restarting and plotting](studio-tutorial.md).
+  [Choose a window](studio.md) for Qt playback or the Tk generator.
 - **Migration** · [Inspect scripts and notebooks](migration-tool.md)
   before switching environments. The input files stay untouched.
 
@@ -30,10 +31,11 @@ to identify any optional upstream dependencies.
 | Try a complete example | [Bash and Fish](examples/workflow.sh) · [Python](examples/replay.py) · [Jupyter](examples/analysis.ipynb) |
 | Install a private Python environment | [Offline installation](python-installation.md) · [API](python-api.md) |
 | Keep existing scripts working | [Command migration](cli-migration.md) · [Moving from ioNERDSS](migrating-from-ionerdss.md) |
+| Check 0.7.0 | [Native desktop evidence](../rust/NATIVE_STUDIO_WORKFLOW_REPORT.md) · [Platforms](platform-support.md) |
 | Check 0.6.0 | [Studio workflows](../rust/STUDIO_INDEPENDENCE_REPORT.md) · [Platform checks](../rust/PYTHON_WHEEL_VALIDATION.md) |
 | Check the previous release | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 
-[Project home](../README.md) · [Download 0.6.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0) · [0.6.0 notes](../rust/releases/v0.6.0.md)
+[Project home](../README.md) · [Published builds](https://github.com/LifeWorks/GROOVE/releases) · [0.7.0 notes](../rust/releases/v0.7.0.md)
 
 New to GROOVE? [Run the two-molecule example](getting-started.md) and
 verify that a checkpoint reproduces the uninterrupted result. On Kodiak,

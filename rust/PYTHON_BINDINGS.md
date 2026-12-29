@@ -1,7 +1,16 @@
-# Python bindings in GROOVE 0.6.0
+# Python bindings in GROOVE 0.7.0
 
 [Install locally](../docs/python-installation.md) · [Public API](../docs/python-api.md) ·
 [Migration](../docs/migrating-from-ionerdss.md) · [Build decisions](DEPENDENCY_STRATEGY.md)
+
+## Alongside the native desktop
+
+GROOVE Studio uses the same Rust library as the optional extension.
+The [shared API](SHARED_WORKFLOW_API.md) includes the latest complete
+count timestamp and step conversion used by both progress monitors.
+Keep `import groove` and the distribution name `groove-nerdss`.
+The native desktop and its solver do not import the extension.
+Use [the platform record](NATIVE_STUDIO_PLATFORM_MATRIX.md) for the current build.
 
 ## Interface and runtime
 

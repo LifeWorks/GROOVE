@@ -1,30 +1,34 @@
 # Choose a supported build
 
-[Installation](getting-started.md) · [Python](python-installation.md) · [Validation records](../rust/PYTHON_WHEEL_VALIDATION.md)
+[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [Build evidence](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
 
-Pick the operating system and architecture **of the interpreter** for a
-wheel. Look for `groove_nerdss-0.6.0-cp310-abi3-` followed by the matching
-platform tag in the [0.6.0 checksums](https://github.com/LifeWorks/GROOVE/releases/download/v0.6.0/SHA256SUMS).
-Download the matching file from [GitHub Releases](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0).
+**For an independent desktop, use Linux x86-64 with X11 and OpenGL.**
+For unattended computation use a serial or MPI archive. A Python wheel
+is a separate product. A verified wheel does not guarantee a working
+graphical session or provide a simulator executable.
 
-| Machine | Python wheel | Solver and desktop |
+For 0.7.0 use only files listed in the matching `SHA256SUMS`.
+Find `groove_nerdss-0.7.0-cp310-abi3-` followed by a compatible platform
+tag. Match the architecture **of the interpreter**. Look for the
+version on [GROOVE Releases](https://github.com/LifeWorks/GROOVE/releases)
+when published. Check the supplied inventory before installing a candidate.
+
+| Machine | Wheel selection when present in the build inventory | 0.7.0 desktop and solver distribution |
 |---|---|---|
-| Linux x86-64 | `manylinux_2_34_x86_64` for glibc 2.34 or newer. Base tested on CPython 3.10 through 3.14. | Serial and Open MPI 4 or 5 packages. Optional Qt, Tk or Rust viewer with a display. |
-| Linux ARM64 | `manylinux_2_39_aarch64` for glibc 2.39 or newer. Base tested on CPython 3.12 and 3.15. | Python extension only. |
-| Windows x86-64 | `win_amd64`. Base tested on CPython 3.12 and 3.15. Use [PowerShell](python-installation.md#windows-powershell). | Python extension only. |
-| macOS Apple Silicon | No verified wheel in this set. A native machine was unavailable. See the [support matrix](../rust/PLATFORM_SUPPORT_MATRIX.md). | No macOS application package. |
-| macOS Intel | `macosx_10_12_x86_64`. Base tested on macOS 26.7.3 with CPython 3.12 and 3.15. Check for a matching file. The tag alone gives no test result on older systems. | No macOS application package. |
+| Linux x86-64 | `manylinux_2_34_x86_64` on glibc 2.34 or later | Native desktop, serial and Open MPI 4 or 5. Optional Qt or Tk environments. |
+| Linux ARM64 | Match the `aarch64` tag and minimum glibc version | No desktop or MPI archive |
+| Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | No Windows installer |
+| macOS Intel | Match the `x86_64` tag. Check the tested macOS version separately. | No application bundle |
+| macOS Apple Silicon | A native `arm64` build and actual installation tests are required. Do not substitute an Intel wheel. | No application bundle |
 
-Use a normal CPython build with the GIL enabled and a working `venv`
-and pip. The ABI floor of 3.10 allows one wheel to work across several
-interpreter versions. Only the pairs listed in the matrix were actually
-tested. PyPy, free-threaded CPython, musl Linux, Rosetta and Windows on
-ARM have no supported wheel in this set. Keep the original filename.
-Do not install a Linux wheel directly in Windows.
+Use a conventional CPython build with the GIL enabled, `venv` and pip.
+The stable ABI floor of 3.10 allows reuse across several interpreters.
+Only the tested versions in the platform record are qualified. PyPy,
+free-threaded CPython, musl Linux, Rosetta and Windows on ARM are outside
+this distribution. Keep original filenames.
 
-For a new notebook or full installation the best tested combination is
-**Linux x86-64 with CPython 3.12** and a matching local wheelhouse.
-Optional scientific dependencies have their own interpreter constraints.
-A base wheel reads saved results and edits inputs. Starting a simulation
-also requires a separately installed executable. You can do analysis
-locally on files copied from [Kodiak](kodiak.md).
+For a new notebook or full installation prefer **Linux x86-64 with
+CPython 3.12** and a matching local wheelhouse. Scientific components
+have their own interpreter constraints. A base wheel reads saved results
+and edits inputs. Starting a simulation needs a separate executable.
+You can do analysis locally on files copied from [Kodiak](kodiak.md).

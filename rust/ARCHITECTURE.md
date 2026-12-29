@@ -1,5 +1,15 @@
 # GROOVE execution and data boundaries
 
+## Studio 0.7.0
+
+The [native desktop](NATIVE_STUDIO_ARCHITECTURE.md) is a separate
+locked Rust workspace. It depends on the core crate. Core code has
+no desktop dependency. The GUI calls the [shared APIs](SHARED_WORKFLOW_API.md)
+for draft checks, launch plans, progress, data discovery, statistics and
+continuation. A subprocess runs each simulation. The native screen and
+figure writers use the same projection. CLI and Python clients can use
+serial readers without linking the desktop. See [installation boundaries](NATIVE_STUDIO_DEPENDENCY_REPORT.md).
+
 ## Studio 0.6.0
 
 [Dependency audit](STUDIO_DEPENDENCY_AUDIT.md) · [Public map](IONERDSS_API_MAPPING.tsv) · [Desktop decision](STUDIO_GUI_DECISION.md)

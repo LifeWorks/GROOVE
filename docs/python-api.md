@@ -5,6 +5,10 @@
 [Install](python-installation.md) · [Migrate a script](migrating-from-ionerdss.md)
 · [Notebook](examples/analysis.ipynb) · [Implementation boundary](../rust/PYTHON_BINDINGS.md)
 
+Use the [native workbench](studio.md) for point-and-click operations.
+Existing scripts and Jupyter notebooks can keep the same imports.
+Both interfaces read the same saved run layout and sampled clock.
+
 Import `groove` from the locally installed wheel. The name
 `groove.Simulation` manages a project. The objects returned by
 `groove.Analyzer` represent saved runs. A separate executable is only

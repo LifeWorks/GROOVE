@@ -2,6 +2,11 @@
 
 [Documentation](README.md) · [Download and verify](getting-started.md) · [Example PBS file](examples/kodiak.pbs) · [Scaling guide](../rust/MPI_TUNING_GUIDE.md)
 
+The [native desktop](studio-installation.md) starts local processes. On Kodiak,
+submit computational work to PBS. Copy back the complete run tree for
+[inspection](studio-results.md). Use a graphical workstation for interactive
+work. Launching the GUI does not request a scheduler allocation.
+
 The [example job](examples/kodiak.pbs) starts the two-molecule model in
 serial mode, saves step 3, then resumes on two MPI ranks on one host. It
 joins the two count tables and retains the inputs. This is a short
@@ -47,7 +52,7 @@ script reads its MPI major version, selects the matching Kodiak runtime
 and checks the linked libraries. Start from a clean shell.
 
 ```bash
-prefix="$HOME/Apps/GROOVE/v0.6.0-ompi5"
+prefix="$HOME/Apps/GROOVE/v0.7.0-ompi5"
 script="$PWD/docs/examples/kodiak.pbs"
 study="$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"
@@ -65,7 +70,7 @@ scheduler runs the Bash script in either case. No Fish startup changes
 are required.
 
 ```fish
-set prefix "$HOME/Apps/GROOVE/v0.6.0-ompi5"
+set prefix "$HOME/Apps/GROOVE/v0.7.0-ompi5"
 set script "$PWD/docs/examples/kodiak.pbs"
 set study "$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"

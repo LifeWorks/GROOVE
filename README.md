@@ -4,8 +4,8 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**[Download GROOVE 0.6.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0)** ·
-[Release notes](rust/releases/v0.6.0.md) ·
+**GROOVE 0.7.0** · [Native desktop](docs/studio-installation.md) ·
+[Release notes](rust/releases/v0.7.0.md) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
@@ -21,11 +21,21 @@ runs](docs/reproducibility.md), `groove analyze` to [read tables](docs/analysis.
 and `groove plot` to [draw an SVG](docs/visualization.md). These commands
 ship with the serial package.
 
-For interactive work, use [the notebook](docs/examples/analysis.ipynb)
-or [GROOVE Studio](docs/studio.md). Use `groove studio` for editing, running,
-plotting and playback. The optional Rust preview opens saved copy numbers
-with `groove studio --native` without Python. Run `groove doctor` to see
-what is installed.
+The **[native desktop](docs/studio.md)** lets you check a model, run
+replicas, continue a checkpoint, compare results and export CSV, SVG
+and PNG. Extract one Linux x86-64 folder and open `bin/groove-studio`.
+No Python, Qt, MPI or development tools are needed. A graphical desktop
+with X11 and OpenGL is required.
+
+[Follow the illustrated tutorial](docs/studio-tutorial.md) ·
+[Choose a window](docs/studio.md#choose-a-window) ·
+[Try a notebook](docs/examples/analysis.ipynb)
+
+![GROOVE Studio showing the joined experiment](rust/reports/studio07/screenshots/joined-chart.png)
+
+With the native package use `groove studio --native`. The existing
+`groove studio` entry still opens the optional Qt desktop, including
+trajectory playback. Use `groove doctor` to see what is installed.
 
 [Install the optional wheel](docs/python-installation.md) for `import groove`.
 [Review a script or notebook](docs/migration-tool.md) before changing it.
@@ -95,7 +105,7 @@ from existing model files. Verify unfamiliar combinations of reactions,
 membranes, restart formats and parallel modes against the
 [compatibility guide](rust/COMPATIBILITY.md#differences-that-affect-interpretation).
 
-GROOVE 0.6.0 integrates the [ioNERDSS 2.2.5](https://github.com/JohnsonBiophysicsLab/ionerdss/releases/tag/v2.2.5)
+GROOVE 0.7.0 integrates the [ioNERDSS 2.2.5](https://github.com/JohnsonBiophysicsLab/ionerdss/releases/tag/v2.2.5)
 analysis and launch workflows. The [migration guide](docs/migrating-from-ionerdss.md)
 explains which interfaces use the optional package for model objects,
 numerical solvers and graphics. [Measured analysis performance](rust/IONERDSS_PERFORMANCE_REPORT.md)
@@ -115,6 +125,10 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
   select the direct adapter. See the [command map](rust/MPI_COMPATIBILITY.md#command-names).
 
 ## Evidence and maintenance
+
+For 0.7.0 see [the desktop workflow](rust/reports/studio07/journey/),
+[scientific comparisons](rust/NATIVE_STUDIO_SCIENTIFIC_VALIDATION.md)
+and [platform qualification](rust/NATIVE_STUDIO_PLATFORM_MATRIX.md).
 
 See the [0.6.0 acceptance report](rust/STUDIO_FINAL_ACCEPTANCE_REPORT.md),
 [Studio dependency audit](rust/STUDIO_DEPENDENCY_AUDIT.md),

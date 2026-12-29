@@ -1,4 +1,4 @@
-# Dependency choices for 0.6.0
+# Dependency choices for 0.7.0
 
 | Layer | Choice | Consequence |
 |---|---|---|
@@ -11,14 +11,15 @@
 
 ## Choose the smallest working profile
 
-Use [the resolved dependency lists](PYTHON_DEPENDENCY_REPORT.md)
-for this release. `desktop` removes the need for the reference GUI,
+See [the earlier profile inventories](PYTHON_DEPENDENCY_REPORT.md) for context. `desktop` removes the need for the reference GUI,
 `movie` uses Pillow and a video encoder, and `simularium` uses the
 interchange library and its scientific dependencies. `full` includes
 the original provider and its pandas constraint. A user can install only
 the base package for [migration](../docs/migration-tool.md).
-The [Rust preview](studio/Cargo.toml) has an independent lockfile for
-eframe, egui_plot and the X11 build. It adds no serial or wheel dependency.
+The [native desktop](studio/Cargo.toml) has an independent lockfile
+for eframe, egui_plot and the X11 build. It draws PNG files using
+tiny-skia, ab_glyph and png. SVG uses the same layout. The solver
+and wheel have no graphical dependency. See [the runtime check](NATIVE_STUDIO_DEPENDENCY_REPORT.md).
 
 ## Constraints
 

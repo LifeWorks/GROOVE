@@ -6,8 +6,9 @@ A simulation starts with an input file and the corresponding molecule
 templates. Keep their names and relative locations together. The serial
 program includes a text editor and a validator. The optional Python wheel
 provides `Simulation` without the original package. Use its `compat`
-profile for the upstream object-model interface. The [desktop](studio.md)
-can check a deck and save a new copy. Recheck templates after moving it.
+profile for the upstream object-model interface. The [native editor](studio-model-editor.md)
+checks drafts, shows a change summary and saves a new copy. Recheck
+templates after moving a [project](studio-projects.md).
 
 ## Inspect before running
 

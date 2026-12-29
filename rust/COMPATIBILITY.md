@@ -1,5 +1,17 @@
 # Rust compatibility and release evidence
 
+## Studio 0.7.0
+
+The [independent workbench](../docs/studio.md) opens existing input and
+result trees. Use the matching local solver and the original input
+profile. [PBS 378780](reports/studio07/upgrade/) continued an actual
+0.6.0 batch into the current desktop, with unchanged parent data and
+the same checkpoint and series as uninterrupted simulation. Keep the
+CLI for historical C++ inputs and distributed restarts. The desktop
+preserves the [shared analysis contracts](NATIVE_STUDIO_SCIENTIFIC_VALIDATION.md).
+See [the interface boundary](NATIVE_STUDIO_COMPATIBILITY.md) and the
+[current platform matrix](NATIVE_STUDIO_PLATFORM_MATRIX.md).
+
 ## Studio 0.6.0
 
 The [44 inherited contracts](IONERDSS_FEATURE_MATRIX.tsv) remain the

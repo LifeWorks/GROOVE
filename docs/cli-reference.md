@@ -31,7 +31,7 @@ compares results from Bash and Fish.
 |---|---|---|
 | Which components are installed? | `groove doctor --json` | Read-only interpreter, wheel, runner and MPI inventory |
 | Can I port an old project? | `groove migrate inspect docs/migration-examples` | [Static migration report](migration-tool.md) with the base wheel |
-| How can I view results without Python? | `groove studio --native replicas` | [Optional native chart viewer](studio.md#explore-with-rust) |
+| How can I view results without Python? | `groove studio --native replicas` | [Native result tables and charts](studio.md#explore-with-rust) |
 | What is in my model? | `groove model show --json model.inp` | Ordered fields with source lines, section, reaction and value |
 | How can I change one field? | `groove model edit model.inp --set nItr=7 --out longer.inp` | Validated sibling file |
 | Is this deck usable? | `groove check longer.inp` | Validation result and solver warnings |
@@ -57,6 +57,9 @@ See [compatibility](cli-migration.md), [studies](studies.md) and
 `groove movie --help`, `groove convert simularium --help` and
 `groove gui --help` work in the serial distribution. `groove studio`
 aliases `groove gui`. The `--native` option calls `groove-studio` directly.
+Use `groove studio --native --check-display` to verify an OpenGL frame.
+Use `groove studio --qt` to request the established Qt window explicitly.
+See [the desktop tutorial](studio-tutorial.md).
 Movie, migration and Python desktop actions start the installed Python wheel in the environment chosen by
 `GROOVE_PYTHON`, falling back to `python3`. See [charts and trajectories](visualization.md)
 for runnable examples, input requirements and the GUI workflow.

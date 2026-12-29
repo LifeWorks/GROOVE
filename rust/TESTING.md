@@ -1,5 +1,20 @@
 # Verification guide
 
+## GROOVE 0.7.0 desktop
+
+Start with [the acceptance register](NATIVE_STUDIO_DEFINITION_OF_DONE.md),
+[actions and evidence](NATIVE_STUDIO_INTERACTION_TESTS.md), the
+[scientific comparisons](NATIVE_STUDIO_SCIENTIFIC_VALIDATION.md) and
+[the package checklist](NATIVE_STUDIO_RELEASE_CHECKLIST.md).
+Use `rust/pbs/native_workbench.pbs` for specific changes and
+`rust/pbs/studio_native.pbs` with `BUILD_ARCHIVE=1` for the locked
+source and installation. Set `REVISION` to a committed object. Submit
+from the worktree with `target/pbs-logs` in place. The job retains input,
+commands and XTest output in its own job directory. Never run interactive
+qualification or a solver on a login node. Reserve a common revision
+for the final integrated jobs. A historical matrix is supporting
+evidence only for paths that are unchanged.
+
 ## GROOVE 0.6.0 Studio checks
 
 [Release installation](reports/release-060/) records the final manifest,
