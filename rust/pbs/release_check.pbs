@@ -31,6 +31,13 @@ done
 # Historical checks need the local Git object store only. The build below
 # and its tests run with neither Git metadata nor a Cargo registry.
 GIT_DIR="$repo" GIT_WORK_TREE="$PWD" python3 -B rust/tools/feature_matrix.py --check
+GIT_DIR="$repo" GIT_WORK_TREE="$PWD" python3 -B rust/tools/io_coverage.py --git --final
+git --git-dir="$repo" diff --exit-code 5a41e07e026506c4230e843d0f038e2e330e4faf "$rev" -- \
+    rust/IONERDSS_FEATURE_MATRIX.tsv rust/mpi/src rust/mpi/build.rs rust/hybrid/src \
+    rust/rsmpi/src rust/rayon/src rust/src ':!rust/src/workflow.rs' ':!rust/src/workflow/doctor.rs' \
+    ':!rust/src/bin/nerdss-data/coordinates.rs' ':!rust/src/bin/nerdss-data/saved.rs' \
+    ':!rust/src/bin/nerdss-data/mod.rs'
+echo 'PASS frozen workflow definitions and unchanged solver and parallel sources'
 export PBS_O_WORKDIR="$PWD"
 source rust/pbs/legacy_source.sh
 GIT_DIR="$repo" GIT_WORK_TREE="$PWD" groove_extract_cpp "$run/old" "$rev" EXEs/nerdss.cpp
@@ -38,6 +45,12 @@ git --git-dir="$repo" show 0b2fe8e9f0bf6c094efadc820ae33c0540df8092:EXEs/nerdss.
 unset PBS_O_WORKDIR
 test -z "$(ls -A "$CARGO_HOME")"
 bash rust/pbs/check_output.sh
+bash rust/mpi/check_selection.sh
+rustc --edition=2021 --test rust/mpi/build.rs -o "$run/select-mpi"
+"$run/select-mpi"
+bash -n docs/examples/kodiak.pbs
+bash -n docs/examples/study.pbs
+bash -n docs/examples/batch.pbs
 sha256sum Cargo.lock >"$run/lock.sha256"
 cargo fmt --all --check
 cargo clippy --locked --offline --all-targets -- -D warnings

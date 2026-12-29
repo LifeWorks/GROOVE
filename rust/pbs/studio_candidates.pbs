@@ -1,0 +1,31 @@
+#!/bin/bash
+#PBS -N g6-handoff
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:06:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+[[ $rev == "$REVISION" && ${ACTIONS_RUN:?} =~ ^[0-9]+$ ]]
+echo "$PBS_JOBID on $(hostname) revision $rev"
+for job in "${COLLECTION_JOB:?}" "${INTEGRATION_JOB:?}" "${CHECK_JOB:?}" "${STUDY_JOB:?}"; do
+    [[ $job =~ ^[0-9]+\.bcm11$ ]]
+    log="$repo/target/pbs/$job/job.log"
+    grep -Fq "$rev" "$log"
+    grep -Fxq 'exit=0' "$log"
+    echo "Verified $job"
+done
+git show "$rev:rust/tools/studio_candidates.py" > "$run/stage.py"
+cd "$run"
+python3 -IB stage.py "$repo/target/pbs/$COLLECTION_JOB" "$repo/target/verify06" "$run" "$rev" "$ACTIONS_RUN"
+(cd packages && sha256sum -c --strict SHA256SUMS && sha256sum SHA256SUMS)
+echo "PASS verified private candidates only"
