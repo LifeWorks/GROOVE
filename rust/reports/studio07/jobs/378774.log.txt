@@ -1,0 +1,672 @@
+378774.bcm11 on gpu015 revision 4f0a7f2f6e0c54b6ba10b546355226ed92d25074 stage journey
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378774.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 16.90s
+   Compiling proc-macro2 v1.0.112
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling once_cell v1.21.4
+   Compiling libc v0.2.192
+   Compiling smallvec v1.16.7
+   Compiling autocfg v1.5.2
+   Compiling log v0.4.35
+   Compiling arrayvec v0.7.9
+   Compiling khronos_api v3.1.0
+   Compiling foldhash v0.2.0
+   Compiling cfg_aliases v0.2.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling xml-rs v0.8.29
+   Compiling thiserror v2.0.24
+   Compiling rustix v1.1.7
+   Compiling version_check v0.9.5
+   Compiling parking_lot_core v0.9.12
+   Compiling linebender_resource_handle v0.1.1
+   Compiling zerocopy v0.8.66
+   Compiling pkg-config v0.3.34
+   Compiling linux-raw-sys v0.12.1
+   Compiling libloading v0.8.9
+   Compiling polycool v0.4.0
+   Compiling scopeguard v1.2.0
+   Compiling unicode-general-category v1.1.0
+   Compiling fearless_simd v1.4.0
+   Compiling num-traits v0.2.19
+   Compiling hashbrown v0.17.2
+   Compiling x11-dl v2.21.0
+   Compiling lock_api v0.4.14
+   Compiling simd-adler32 v0.3.10
+   Compiling thiserror v1.0.69
+   Compiling rustix v0.38.44
+   Compiling ahash v0.8.17
+   Compiling kurbo v0.13.2
+   Compiling unicode-segmentation v1.14.0
+   Compiling uuid v1.30.0
+   Compiling profiling v1.0.18
+   Compiling crc32fast v1.5.6
+   Compiling unicode-properties v0.1.5
+   Compiling linux-raw-sys v0.4.15
+   Compiling self_cell v1.3.0
+   Compiling either v1.19.0
+   Compiling nohash-hasher v0.2.0
+   Compiling adler2 v2.0.1
+   Compiling epaint_default_fonts v0.38.1
+   Compiling dlib v0.5.3
+   Compiling winit v0.30.13
+   Compiling gl_generator v0.14.0
+   Compiling itertools v0.15.0
+   Compiling accesskit v0.25.2
+   Compiling x11rb-protocol v0.13.2
+   Compiling pin-project-lite v0.2.19
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling slab v0.4.12
+   Compiling tracing-core v0.1.37
+   Compiling raw-window-handle v0.6.2
+   Compiling xkeysym v0.2.1
+   Compiling miniz_oxide v0.9.1
+   Compiling euclid v0.22.14
+   Compiling glutin v0.32.3
+   Compiling cursor-icon v1.2.0
+   Compiling glutin_egl_sys v0.7.1
+   Compiling glutin_glx_sys v0.6.1
+   Compiling parking_lot v0.12.5
+   Compiling xkbcommon-dl v0.4.2
+   Compiling tracing v0.1.45
+   Compiling percent-encoding v2.3.2
+   Compiling smol_str v0.2.2
+   Compiling guillotiere v0.7.0
+   Compiling dpi v0.1.2
+   Compiling flate2 v1.1.11
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling glutin-winit v0.5.0
+   Compiling pxfm v0.2.4
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.230
+   Compiling png v0.18.1
+   Compiling arrayref v0.3.9
+   Compiling glow v0.17.0
+   Compiling litrs v1.1.0
+   Compiling byteorder-lite v0.1.0
+   Compiling ttf-parser v0.25.1
+   Compiling strict-num v0.1.1
+   Compiling web-time v1.1.0
+   Compiling getrandom v0.4.4
+   Compiling serde_json v1.0.157
+   Compiling memchr v2.8.4
+   Compiling static_assertions v1.1.0
+   Compiling document-features v0.2.12
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling thiserror-impl v1.0.69
+   Compiling itoa v1.0.19
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378774.bcm11/source/rust)
+   Compiling synstructure v0.14.0
+   Compiling moxcms v0.8.2
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror-impl v2.0.24
+   Compiling fearless_simd_macros v0.1.0
+   Compiling owned_ttf_parser v0.25.3
+   Compiling polling v3.12.0
+   Compiling gethostname v1.1.0
+   Compiling ab_glyph v0.2.33
+   Compiling calloop v0.13.0
+   Compiling zerofrom v0.1.8
+   Compiling bytemuck v1.25.2
+   Compiling yoke v0.8.4
+   Compiling color v0.3.3
+   Compiling font-types v0.12.7
+   Compiling emath v0.38.1
+   Compiling tiny-skia-path v0.11.4
+   Compiling read-fonts v0.46.0
+   Compiling ecolor v0.38.1
+   Compiling peniko v0.6.1
+   Compiling tiny-skia v0.11.4
+   Compiling image v0.25.10
+   Compiling vello_common v0.4.0
+   Compiling vello_cpu v0.4.0
+   Compiling x11rb v0.13.2
+   Compiling skrifa v0.49.0
+   Compiling harfrust v0.15.0
+   Compiling epaint v0.38.1
+   Compiling egui v0.38.1
+   Compiling egui-winit v0.38.1
+   Compiling egui_glow v0.38.1
+   Compiling egui_plot v0.39.0
+   Compiling eframe v0.38.1
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378774.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 22.72s
+    Checking cfg-if v1.0.5
+    Checking bitflags v2.13.2
+    Checking once_cell v1.21.4
+    Checking smallvec v1.16.7
+    Checking log v0.4.35
+    Checking arrayvec v0.7.9
+    Checking foldhash v0.2.0
+    Checking stable_deref_trait v1.2.1
+    Checking linebender_resource_handle v0.1.1
+    Checking linux-raw-sys v0.12.1
+    Checking libc v0.2.192
+    Checking fearless_simd v1.4.0
+    Checking num-traits v0.2.19
+    Checking scopeguard v1.2.0
+    Checking zerocopy v0.8.66
+    Checking bytemuck v1.25.2
+    Checking thiserror v2.0.24
+    Checking simd-adler32 v0.3.10
+    Checking zerofrom v0.1.8
+    Checking unicode-general-category v1.1.0
+    Checking libloading v0.8.9
+    Checking uuid v1.30.0
+    Checking linux-raw-sys v0.4.15
+    Checking lock_api v0.4.14
+    Checking either v1.19.0
+    Checking hashbrown v0.17.2
+    Checking yoke v0.8.4
+    Checking nohash-hasher v0.2.0
+    Checking epaint_default_fonts v0.38.1
+    Checking unicode-segmentation v1.14.0
+    Checking polycool v0.4.0
+    Checking adler2 v2.0.1
+    Checking profiling v1.0.18
+    Checking unicode-properties v0.1.5
+    Checking self_cell v1.3.0
+    Checking dlib v0.5.3
+    Checking font-types v0.12.7
+    Checking color v0.3.3
+    Checking emath v0.38.1
+    Checking thiserror v1.0.69
+    Checking raw-window-handle v0.6.2
+    Checking slab v0.4.12
+    Checking tracing-core v0.1.37
+    Checking xkeysym v0.2.1
+    Checking itertools v0.15.0
+    Checking accesskit v0.25.2
+    Checking as-raw-xcb-connection v1.0.1
+    Checking rustix v0.38.44
+    Checking kurbo v0.13.2
+    Checking x11rb-protocol v0.13.2
+    Checking pin-project-lite v0.2.19
+    Checking crc32fast v1.5.6
+    Checking miniz_oxide v0.9.1
+    Checking cursor-icon v1.2.0
+    Checking percent-encoding v2.3.2
+    Checking smol_str v0.2.2
+    Checking dpi v0.1.2
+    Checking tracing v0.1.45
+    Checking glutin_egl_sys v0.7.1
+    Checking ecolor v0.38.1
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking pxfm v0.2.4
+    Checking strict-num v0.1.1
+    Checking xkbcommon-dl v0.4.2
+    Checking glow v0.17.0
+    Checking ttf-parser v0.25.1
+    Checking byteorder-lite v0.1.0
+    Checking web-time v1.1.0
+    Checking arrayref v0.3.9
+    Checking tiny-skia-path v0.11.4
+    Checking parking_lot_core v0.9.12
+    Checking x11-dl v2.21.0
+    Checking zmij v1.0.23
+    Checking serde_core v1.0.230
+    Checking flate2 v1.1.11
+    Checking read-fonts v0.46.0
+    Checking rustix v1.1.7
+    Checking memchr v2.8.4
+    Checking euclid v0.22.14
+    Checking static_assertions v1.1.0
+    Checking parking_lot v0.12.5
+    Checking ab_glyph_rasterizer v0.1.10
+    Checking itoa v1.0.19
+    Checking getrandom v0.4.4
+    Checking groove v0.7.0 (<checkout>/target/pbs/378774.bcm11/source/rust)
+    Checking png v0.18.1
+    Checking tiny-skia v0.11.4
+    Checking guillotiere v0.7.0
+    Checking moxcms v0.8.2
+    Checking peniko v0.6.1
+    Checking owned_ttf_parser v0.25.3
+    Checking serde_json v1.0.157
+    Checking ab_glyph v0.2.33
+    Checking glutin_glx_sys v0.6.1
+    Checking glutin v0.32.3
+    Checking ahash v0.8.17
+    Checking gethostname v1.1.0
+    Checking polling v3.12.0
+    Checking calloop v0.13.0
+    Checking image v0.25.10
+    Checking vello_common v0.4.0
+    Checking vello_cpu v0.4.0
+    Checking x11rb v0.13.2
+    Checking winit v0.30.13
+    Checking harfrust v0.15.0
+    Checking skrifa v0.49.0
+    Checking glutin-winit v0.5.0
+    Checking epaint v0.38.1
+    Checking egui v0.38.1
+    Checking egui_glow v0.38.1
+    Checking egui-winit v0.38.1
+    Checking egui_plot v0.39.0
+    Checking eframe v0.38.1
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/378774.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 8.80s
+Mapped at 90.774 ms GROOVE Studio
+0.091  expect Welcome
+0.091  move 1180 748
+0.241  shot screens/welcome
+0.582  key ctrl+o
+0.699  wait 220
+0.919  key ctrl+a
+1.035  type example/model.inp
+1.250  shot screens/open-model
+1.588  key enter
+1.704  expect model.inp
+1.704  shot screens/editor
+2.050  key alt+1
+2.167  shot screens/project
+2.526  key alt+2
+2.642  key ctrl+e
+2.758  key ctrl+a
+2.875  type 0
+2.991  key enter
+3.108  key f4
+3.224  wait 220
+3.444  shot screens/invalid
+3.812  key alt+d
+3.929  shot screens/dark
+4.301  key alt+d
+4.417  key ctrl+z
+4.533  key ctrl+e
+4.650  key ctrl+a
+4.766  type 7
+4.883  key enter
+4.999  key ctrl+z
+5.116  key ctrl+y
+5.232  key f4
+5.348  expect Checked
+5.348  shot screens/check
+5.698  key ctrl+s
+5.814  wait 230
+6.044  shot screens/save
+6.414  key enter
+6.531  file example/model-edited.inp
+6.531  expect model-edited.inp
+6.531  key f4
+6.647  expect Checked
+6.647  shot screens/checked-copy
+7.017  move 1215 745
+7.167  key alt+3
+7.284  key alt+c
+7.400  key ctrl+a
+7.517  type example/coords.txt
+7.738  key alt+u
+7.855  key ctrl+a
+7.971  type 2
+8.087  key alt+s
+8.204  key ctrl+a
+8.320  type 123
+8.449  key f8
+8.566  expect Ready to start
+8.566  shot screens/preview
+8.943  key f9
+9.060  key f9
+9.176  file example/runs-001/1/DATA/restart.rsdat
+9.176  contains example/runs-001/1/run.json "completed"
+9.176  expect A(c)
+9.176  shot screens/first-result
+9.544  key alt+5
+9.660  expect Analysis | Ready
+9.660  shot screens/first-chart
+10.025  key f7
+10.141  file example/export-001/provenance.json
+10.141  wait 200
+10.342  key alt+3
+10.458  expect Completed
+10.458  shot screens/completed
+10.830  key alt+e
+10.947  file example/run-records.csv
+10.947  key alt+k
+11.064  key f8
+11.180  expect Ready to start
+11.180  shot screens/restart
+11.554  key f9
+11.670  contains example/runs-001/1/part-001/run.json "completed"
+11.670  expect A(c)
+11.670  shot screens/continued
+12.020  key alt+m
+12.136  file example/runs-001/1/joined-001/DATA/copy_numbers_time.dat
+12.136  expect joined-001
+12.136  shot screens/joined
+12.508  key alt+a
+12.624  key alt+a
+12.741  expect Copy numbers | A(c!1).A(q!1)
+12.741  key alt+5
+12.857  expect Analysis | Ready
+12.857  shot screens/joined-chart
+13.228  key alt+6
+13.345  shot screens/joined-export
+13.720  key f7
+13.836  file example/export-002/provenance.json
+13.836  wait 230
+14.067  shot screens/joined-files
+14.444  key alt+3
+14.560  key alt+n
+14.677  key alt+2
+14.793  key alt+3
+14.910  key alt+i
+15.026  key ctrl+a
+15.143  type example/model-edited.inp
+15.400  key alt+c
+15.516  key ctrl+a
+15.633  type example/coords.txt
+15.853  key alt+r
+15.970  key ctrl+a
+16.086  type 2
+16.202  key alt+j
+16.319  key ctrl+a
+16.435  type 2
+16.551  key alt+b
+16.668  key f8
+16.784  expect Ready to start
+16.785  shot screens/by-index
+17.163  key alt+l
+17.280  key ctrl+a
+17.396  type 0,4357
+17.544  key f8
+17.660  wait 230
+17.890  shot screens/duplicate
+18.265  absent example/runs-002
+18.265  key alt+l
+18.382  key ctrl+a
+18.498  type 123,124
+18.651  key f8
+18.768  expect Ready to start
+18.768  shot screens/replicas
+19.144  key f9
+19.260  contains example/runs-002/2/run.json "completed"
+19.260  expect A(c)
+19.260  key alt+3
+19.377  expect Completed
+19.377  key alt+e
+19.493  file example/run-records-1.csv
+19.493  key alt+y
+19.610  key f8
+19.726  expect Ready to start
+19.726  key f9
+19.843  contains example/runs-003/1/run.json "completed"
+19.843  expect A(c)
+19.843  key alt+3
+19.959  key alt+n
+20.076  key alt+r
+20.192  key ctrl+a
+20.309  type 2
+20.425  key alt+a
+20.542  key f8
+20.658  expect Ready to start
+20.658  shot screens/automatic
+21.040  key f9
+21.156  contains example/runs-004/2/run.json "completed"
+21.156  expect A(c)
+21.156  key alt+3
+21.272  key alt+n
+21.389  key alt+c
+21.505  key ctrl+a
+21.622  type example/A.mol
+21.812  key f8
+21.928  wait 250
+22.178  shot screens/conflict
+22.552  absent example/runs-005
+22.552  key alt+r
+22.669  key ctrl+a
+22.785  type 1
+22.902  key alt+c
+23.018  key ctrl+a
+23.135  type invalid.txt
+23.313  key f8
+23.429  expect Ready to start
+23.429  key f9
+23.545  contains example/runs-005/1/run.json "failed"
+23.545  expect Failed
+23.545  shot screens/failed
+23.899  key ctrl+o
+24.015  wait 160
+24.175  key ctrl+a
+24.291  type long/uni_reverse.inp
+24.524  key enter
+24.640  expect uni_reverse.inp
+24.640  key alt+3
+24.757  key f8
+24.873  expect Ready to start
+24.873  key f9
+24.989  contains long/runs-001/1/run.json "running"
+24.989  wait 720
+25.709  shot screens/running
+26.061  close
+26.171  shot screens/close-running
+26.523  key esc
+26.639  key f10
+26.755  contains long/runs-001/1/run.json "cancelled"
+26.756  expect Cancelled
+26.756  shot screens/cancelled
+27.102  key alt+n
+27.219  key alt+u
+27.335  key ctrl+a
+27.452  type 2
+27.568  key f8
+27.685  expect Ready to start
+27.685  key f9
+27.801  contains long/runs-002/1/run.json "completed"
+27.801  key alt+3
+27.918  expect Completed
+27.918  move 1180 751
+28.068  key ctrl+o
+28.184  wait 250
+28.435  key ctrl+a
+28.551  type example/runs-002
+28.760  key enter
+28.876  expect Ready | 1 | Copy numbers | A(c)
+28.876  key alt+4
+28.992  shot screens/results
+29.338  key alt+q
+29.454  shot screens/run-journal
+29.824  key alt+q
+29.941  key alt+v
+30.057  wait 100
+30.157  shot screens/compare
+30.521  key alt+j
+30.638  expect Ensemble | Mean A(c)
+30.638  shot screens/statistics
+31.005  key alt+5
+31.121  shot screens/ensemble
+31.487  key alt+b
+31.603  wait 160
+31.764  shot screens/sem
+32.129  key alt+6
+32.245  shot screens/export
+32.613  key f7
+32.730  file example/runs-002/export-001/provenance.json
+32.730  wait 180
+32.911  shot screens/exported
+33.285  key alt+4
+33.402  key alt+c
+33.518  expect Copy numbers | A(c)
+33.518  key alt+a
+33.634  expect Copy numbers | A(q)
+33.634  key alt+x
+33.751  expect Sum | A(c) + A(q)
+33.751  key f7
+33.867  file example/runs-002/export-002/provenance.json
+33.867  wait 190
+34.057  key alt+o
+34.174  expect Observables | bound
+34.174  key f7
+34.290  file example/runs-002/export-003/provenance.json
+34.290  wait 190
+34.481  key alt+h
+34.597  expect Composition | A=1
+34.597  key alt+a
+34.714  expect Composition | A=2
+34.714  shot screens/composition
+35.084  key f7
+35.201  file example/runs-002/export-004/provenance.json
+35.201  wait 190
+35.391  key alt+s
+35.508  expect Complex sizes
+35.508  key f7
+35.624  file example/runs-002/export-005/provenance.json
+35.624  wait 190
+35.814  key alt+f
+35.931  key alt+r
+36.047  key ctrl+a
+36.164  type 2
+36.280  key alt+b
+36.396  expect Size distribution | Complexes
+36.397  key alt+5
+36.513  shot screens/distribution
+36.878  key f7
+36.994  file example/runs-002/export-006/provenance.json
+36.994  wait 190
+37.185  key alt+4
+37.301  key alt+i
+37.417  key ctrl+a
+37.534  type A
+37.651  key alt+t
+37.767  expect Transition matrix | From size 1
+37.767  shot screens/transition
+38.121  key alt+6
+38.237  key alt+c
+38.354  key alt+a
+38.470  key f7
+38.586  file example/runs-002/export-007/provenance.json
+38.586  wait 190
+38.776  key alt+4
+38.893  key alt+l
+39.010  expect Lifetimes | Lifetime (s)
+39.010  shot screens/lifetimes
+39.359  key f7
+39.475  file example/runs-002/export-008/provenance.json
+39.475  wait 190
+39.666  key alt+c
+39.782  expect Copy numbers | A(c)
+39.782  key alt+a
+39.899  key alt+a
+40.015  expect Copy numbers | A(c!1).A(q!1)
+40.015  key alt+5
+40.132  key alt+f
+40.248  shot screens/multicurve
+40.616  key alt+l
+40.732  key ctrl+a
+40.849  type 3e-7
+40.984  key alt+u
+41.100  key ctrl+a
+41.217  type 1.2e-6
+41.364  key alt+w
+41.481  wait 160
+41.641  shot screens/interval
+42.009  key alt+g
+42.125  wait 160
+42.286  shot screens/log-error
+42.648  key alt+g
+42.764  key alt+6
+42.881  key alt+i
+42.997  key f7
+43.114  file example/runs-002/export-009/provenance.json
+43.114  wait 190
+43.304  key alt+r
+43.420  key f7
+43.537  file example/runs-002/export-010/provenance.json
+43.537  wait 190
+43.727  key alt+4
+43.843  key alt+p
+43.960  wait 200
+44.160  key ctrl+a
+44.276  type example/runs-002/export-001/ensemble.csv
+44.630  key enter
+44.746  expect Data table | Mean A(c)
+44.747  shot screens/reopen
+45.098  key esc
+PASS original and checked copy
+screens/automatic.png PNG 1250x810 1250x810+0+0 8-bit sRGB 224626B 0.000u 0:00.000
+screens/by-index.png PNG 1250x810 1250x810+0+0 8-bit sRGB 200438B 0.000u 0:00.000
+screens/cancelled.png PNG 1250x810 1250x810+0+0 8-bit sRGB 132987B 0.000u 0:00.000
+screens/checked-copy.png PNG 1250x810 1250x810+0+0 8-bit sRGB 132028B 0.000u 0:00.000
+screens/check.png PNG 1250x810 1250x810+0+0 8-bit sRGB 132486B 0.000u 0:00.000
+screens/close-running.png PNG 1250x810 1250x810+0+0 8-bit sRGB 124727B 0.000u 0:00.000
+screens/compare.png PNG 1250x810 1250x810+0+0 8-bit sRGB 133988B 0.000u 0:00.000
+screens/completed.png PNG 1250x810 1250x810+0+0 8-bit sRGB 158403B 0.000u 0:00.000
+screens/composition.png PNG 1250x810 1250x810+0+0 8-bit sRGB 126686B 0.000u 0:00.000
+screens/conflict.png PNG 1250x810 1250x810+0+0 8-bit sRGB 178007B 0.000u 0:00.000
+screens/continued.png PNG 1250x810 1250x810+0+0 8-bit sRGB 143777B 0.000u 0:00.000
+screens/dark.png PNG 1250x810 1250x810+0+0 8-bit sRGB 125187B 0.000u 0:00.000
+screens/distribution.png PNG 1250x810 1250x810+0+0 8-bit sRGB 104849B 0.000u 0:00.000
+screens/duplicate.png PNG 1250x810 1250x810+0+0 8-bit sRGB 163084B 0.000u 0:00.000
+screens/editor.png PNG 1250x810 1250x810+0+0 8-bit sRGB 109377B 0.000u 0:00.000
+screens/ensemble.png PNG 1250x810 1250x810+0+0 8-bit sRGB 113456B 0.000u 0:00.000
+screens/exported.png PNG 1250x810 1250x810+0+0 8-bit sRGB 179181B 0.000u 0:00.000
+screens/export.png PNG 1250x810 1250x810+0+0 8-bit sRGB 137855B 0.000u 0:00.000
+screens/failed.png PNG 1250x810 1250x810+0+0 8-bit sRGB 168996B 0.000u 0:00.000
+screens/first-chart.png PNG 1250x810 1250x810+0+0 8-bit sRGB 108734B 0.000u 0:00.000
+screens/first-result.png PNG 1250x810 1250x810+0+0 8-bit sRGB 131133B 0.000u 0:00.000
+screens/interval.png PNG 1250x810 1250x810+0+0 8-bit sRGB 123789B 0.000u 0:00.000
+screens/invalid.png PNG 1250x810 1250x810+0+0 8-bit sRGB 123637B 0.000u 0:00.000
+screens/joined-chart.png PNG 1250x810 1250x810+0+0 8-bit sRGB 142772B 0.000u 0:00.000
+screens/joined-export.png PNG 1250x810 1250x810+0+0 8-bit sRGB 174638B 0.000u 0:00.000
+screens/joined-files.png PNG 1250x810 1250x810+0+0 8-bit sRGB 194283B 0.000u 0:00.000
+screens/joined.png PNG 1250x810 1250x810+0+0 8-bit sRGB 151827B 0.000u 0:00.000
+screens/lifetimes.png PNG 1250x810 1250x810+0+0 8-bit sRGB 143496B 0.000u 0:00.000
+screens/log-error.png PNG 1250x810 1250x810+0+0 8-bit sRGB 95761B 0.000u 0:00.000
+screens/multicurve.png PNG 1250x810 1250x810+0+0 8-bit sRGB 123347B 0.000u 0:00.000
+screens/open-model.png PNG 1250x810 1250x810+0+0 8-bit sRGB 65543B 0.000u 0:00.000
+screens/preview.png PNG 1250x810 1250x810+0+0 8-bit sRGB 182479B 0.000u 0:00.000
+screens/project.png PNG 1250x810 1250x810+0+0 8-bit sRGB 82495B 0.000u 0:00.000
+screens/reopen.png PNG 1250x810 1250x810+0+0 8-bit sRGB 151179B 0.000u 0:00.000
+screens/replicas.png PNG 1250x810 1250x810+0+0 8-bit sRGB 191235B 0.000u 0:00.000
+screens/restart.png PNG 1250x810 1250x810+0+0 8-bit sRGB 176862B 0.000u 0:00.000
+screens/results.png PNG 1250x810 1250x810+0+0 8-bit sRGB 122809B 0.000u 0:00.000
+screens/run-journal.png PNG 1250x810 1250x810+0+0 8-bit sRGB 151072B 0.000u 0:00.000
+screens/running.png PNG 1250x810 1250x810+0+0 8-bit sRGB 116061B 0.000u 0:00.000
+screens/save.png PNG 1250x810 1250x810+0+0 8-bit sRGB 117048B 0.000u 0:00.000
+screens/sem.png PNG 1250x810 1250x810+0+0 8-bit sRGB 112895B 0.000u 0:00.000
+screens/statistics.png PNG 1250x810 1250x810+0+0 8-bit sRGB 127860B 0.000u 0:00.000
+screens/transition.png PNG 1250x810 1250x810+0+0 8-bit sRGB 152369B 0.000u 0:00.000
+screens/welcome.png PNG 1250x810 1250x810+0+0 8-bit sRGB 80867B 0.000u 0:00.000
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output <checkout>/target/pbs/378774.bcm11/direct-123
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output <checkout>/target/pbs/378774.bcm11/direct-124
+PASS two recorded automatic seeds 2900687712 1445197171
+PASS one start per request, retained failure, user stop and successful subsequent run
+PASS exported seeds and argument vectors
+PASS identical GUI/CLI tables and native checkpoint 123
+PASS identical GUI/CLI tables and native checkpoint 124
+PASS segment and figure export-001 3 ['Time (s)', 'A(c)']
+PASS segment and figure export-002 7 ['Time (s)', 'A(c)', 'A(q)', 'A(c!1).A(q!1)']
+PASS GUI merge with two receipts, counts, observables and histogram
+PASS replica 1 replay and two-segment continuation at absolute 2 then 6
+Checked 1 ensemble 7 rows Time (s) Mean A(c) Sample SD SEM
+Checked 2 sum 7 rows Time (s) A(c) + A(q)
+Checked 3 observables 7 rows Time (s) bound
+Checked 4 composition 7 rows Time (s) A=1 A=2
+Checked 5 sizes 7 rows Time (s) Largest Mass-weighted mean
+Checked 6 distribution 2 rows Size (subunits) Complexes
+Checked 7 transitions 20 rows Destination size From size 1 From size 2 From size 3
+Checked 8 lifetimes 9 rows Cluster size Lifetime (s)
+Checked 9 counts 4 rows Time (s) A(c) A(q) A(c!1).A(q!1)
+Checked 10 counts 7 rows Time (s) A(c) A(q) A(c!1).A(q!1)
+PASS exact selected and full tables, signed reader, column sum, ensemble, complex and transition analyses
+PASS independent data, coordinate, band, SVG and PNG pixel comparisons
+PASS workstation journey
+exit=0

@@ -1,0 +1,58 @@
+378775.bcm11 on gpu015 revision f9ce0325fbb6f28931a5a0b9316f9473d37e731e stage display
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378775.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 17.51s
+   Compiling x11rb-protocol v0.13.2
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378775.bcm11/source/rust)
+   Compiling x11rb v0.13.2
+   Compiling winit v0.30.13
+   Compiling egui-winit v0.38.1
+   Compiling glutin-winit v0.5.0
+   Compiling eframe v0.38.1
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378775.bcm11/source/rust/studio)
+error[E0615]: attempted to take value of method `size` on type `Arc<ColorImage>`
+  --> src/display_check.rs:28:45
+   |
+28 |                 let [width, height] = frame.size;
+   |                                             ^^^^ method, not a field
+   |
+help: use parentheses to call the method
+   |
+28 |                 let [width, height] = frame.size();
+   |                                                 ++
+
+error[E0616]: field `pixels` of struct `ColorImage` is private
+  --> src/display_check.rs:30:22
+   |
+30 |                     .pixels
+   |                      ^^^^^^ private field
+   |
+help: a method `pixels` also exists, call it with parentheses
+   |
+30 |                     .pixels()
+   |                            ++
+
+error[E0616]: field `pixels` of struct `ColorImage` is private
+  --> src/display_check.rs:32:48
+   |
+32 |                     .is_some_and(|first| frame.pixels.iter().any(|v| v != first));
+   |                                                ^^^^^^ private field
+   |
+help: a method `pixels` also exists, call it with parentheses
+   |
+32 |                     .is_some_and(|first| frame.pixels().iter().any(|v| v != first));
+   |                                                      ++
+
+Some errors have detailed explanations: E0615, E0616.
+For more information about an error, try `rustc --explain E0615`.
+error: could not compile `groove-studio` (bin "groove-studio") due to 3 previous errors
+stopped at line 97
+exit=101

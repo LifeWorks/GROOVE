@@ -1,0 +1,44 @@
+378778.bcm11 on gpu015 revision d4d5529f5ec0584ac87c11757c7c31000972794b stage display
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378778.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 16.44s
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378778.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378778.bcm11/source/rust/studio)
+warning: use of deprecated method `eframe::egui::ColorImage::size`: Renamed 'resolution'
+  --> src/display_check.rs:28:45
+   |
+28 |                 let [width, height] = frame.size();
+   |                                             ^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `groove-studio` (bin "groove-studio") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 18.79s
+    Checking x11rb-protocol v0.13.2
+    Checking groove v0.7.0 (<checkout>/target/pbs/378778.bcm11/source/rust)
+    Checking x11rb v0.13.2
+    Checking winit v0.30.13
+    Checking glutin-winit v0.5.0
+    Checking egui-winit v0.38.1
+    Checking eframe v0.38.1
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/378778.bcm11/source/rust/studio)
+error: use of deprecated method `eframe::egui::ColorImage::size`: Renamed 'resolution'
+  --> src/display_check.rs:28:45
+   |
+28 |                 let [width, height] = frame.size();
+   |                                             ^^^^
+   |
+   = note: `-D deprecated` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(deprecated)]`
+
+error: could not compile `groove-studio` (bin "groove-studio") due to 1 previous error
+stopped at line 98
+exit=101
