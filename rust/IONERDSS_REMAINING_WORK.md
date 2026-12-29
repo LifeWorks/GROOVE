@@ -2,15 +2,9 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 43/44 mandatory contracts, 168/173 weighted points (97.1%). 1 mandatory contracts remain, worth 5 points.
+Verified 44/44 mandatory contracts, 173/173 weighted points (100.0%). 0 mandatory contracts remain, worth 0 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
-
-## P0
-
-| ID | Work | Points | Closure condition |
-|---|---|---:|---|
-| P08 | Documentation and final acceptance | 5 | Verify examples, reports, archive checksums, issues, frozen revision, evaluation and no open delivery gate |
 
 ## Separate disclosures
 

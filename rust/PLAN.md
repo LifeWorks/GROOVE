@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Acceptance complete
+
+All [44 required workflows](IONERDSS_FEATURE_MATRIX.tsv) passed, including 13 with external providers. [The report](IONERDSS_FINAL_ACCEPTANCE_REPORT.md) identifies the two specialist H rows and one excluded group. Preserve build `0e86fd99` and [its six files](reports/io05/delivery/artifacts.tsv). The fixed comparison ended after two rounds and one adapter change. No integrated rerun, new performance study, default branch change, tag, public upload or next-version work is scheduled. Wait for explicit maintainer authorization. Entries below are prior checkpoints.
+
 ## 0.5.0 · Installed candidates
 
 The [installed set](reports/io05/delivery/) at 0e86fd99 passed P04 and P05 with no open blocking issue. Close P08 only after checking the scope, final report, executable examples and ledger. No further benchmark or integrated run is scheduled.

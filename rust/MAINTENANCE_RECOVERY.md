@@ -1,5 +1,33 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Acceptance complete
+
+活动分支 `feature/ionerdss`，最新证据提交 `177d31639aa8a1bfbe2c39bd1040fe8684825de2`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+**停在候选交付点。** 全部 44 个必选工作流已通过，当前无后续开发或重跑任务。不要合并、创建标签或发布。正式版本仍为 v0.4.1。最后一个修改程序的提交为 `0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a`，最终安装证据为 `1dbdfa963c4caaec3cafcf7b5417f9cd2e1d5ffa`。之后仅更新文档和验收记录。请保留本工作树和其 `target/pbs`，不要清理原 GROOVE 工作目录。
+
+从 Kodiak 登录节点只读复核，以下步骤不会启动模拟。
+
+```bash
+cd -P "$HOME/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05"
+git status -sb
+git rev-parse HEAD origin/feature/ionerdss
+git log -3 --oneline
+git diff --exit-code 0e86fd99 HEAD -- rust/src rust/python rust/mpi rust/rsmpi rust/hybrid rust/rayon rust/tests rust/tools rust/pbs gui.py Cargo.toml Cargo.lock rust/Cargo.toml
+python3 -B rust/tools/io_coverage.py --git --final
+python3 -B rust/tools/issue_resolution.py --git HEAD
+cmp rust/reports/io05/delivery/SHA256SUMS target/pbs/378445.bcm11/packages/SHA256SUMS
+cat rust/reports/io05/delivery/receipts.tsv
+qstat -u "$USER"
+```
+
+- [完整验收结论](IONERDSS_FINAL_ACCEPTANCE_REPORT.md)和[作业索引](reports/io05/delivery/jobs.tsv)可离线阅读。最后八个候选作业全部结束，退出为 0。首轮 378435 的 #677 已通过 378436 和 378437 验证并关闭。已保留初次失败与旧候选包记录。
+- `target/pbs/378445.bcm11/packages` 内为六个候选文件和 SHA256SUMS。378446 安装前后均执行了 `sha256sum -c --strict SHA256SUMS`。378447 验证独立 study 安装及四组续跑。378443 的 `wheelhouse` 仅供本地 CPython 3.12.8、Linux x86-64 使用。单独保留 OVITO 378368、PyMOL 378369、显示库 378390 以及 378345、378346、378389 的离线依赖。各并行包按所标 Open MPI 4.1.8 或 5.0.8 加载运行环境。
+- 如本地路径迁移，先查看下方“开发入口”的工作树说明。核对 [TESTING](TESTING.md#reproducing-the-candidate-checks) 和 [历史参数](reports/io05/delivery/jobs.tsv)。Git 仅保存源码、报告、校验值和可移植日志，候选文件与第三方缓存留在 Kodiak。确需重建时使用原构建提交，按六队列实时空闲情况选择，在 PBS 内执行。
+- #652 至 #677 均已关闭。[状态核对](reports/io05/delivery/live-issues.txt)显示 21 条其他开放项，无关键阻塞。M09 和 M10 仍为未验证的可选工作流。14 个上游顶层名称需要 ioNERDSS 2.2.5。后续是否合并及正式发布由用户决定。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Installed candidates
 
 活动分支 `feature/ionerdss`，最新证据提交 `1dbdfa963c4caaec3cafcf7b5417f9cd2e1d5ffa`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。

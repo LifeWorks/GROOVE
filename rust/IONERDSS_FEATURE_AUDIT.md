@@ -1,5 +1,17 @@
 # ioNERDSS feature audit for GROOVE 0.5.0
 
+## Outcome against the frozen scope
+
+The [acceptance report](IONERDSS_FINAL_ACCEPTANCE_REPORT.md) closes 44
+required rows with 173 weighted points, including 13 integrations that
+retain optional components. The [installed checks](reports/io05/delivery/)
+cover the final build. The survey and starting estimate below describe
+the initial state. Compare the [original scope](https://github.com/LifeWorks/GROOVE/blob/5525893a67872bbaf87dbc52fd85d653e07277d1/rust/IONERDSS_FEATURE_MATRIX.tsv)
+with the [final register](IONERDSS_FEATURE_MATRIX.tsv). All 47 workflow
+names, priorities, weights, input/output contracts, required flags and
+acceptance criteria are unchanged. M09 and M10 remain unverified and
+F01 remains excluded.
+
 [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Remaining work](IONERDSS_REMAINING_WORK.md) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md) · [Schedule](IONERDSS_MIGRATION_PLAN.md)
 
 ## Reference and interpretation

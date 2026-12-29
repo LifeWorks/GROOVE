@@ -1,5 +1,13 @@
 # GROOVE 0.5.0 integration plan
 
+## Milestone complete
+
+The [installed evidence](reports/io05/delivery/) and [assessment](IONERDSS_FINAL_ACCEPTANCE_REPORT.md)
+cover stages 1 through 9. All required checks passed, including the
+external interfaces. Work stops at an unmerged local candidate. Keep the
+reference at ioNERDSS 2.2.5 and preserve [the unsupported cases](IONERDSS_REMAINING_WORK.md).
+The schedule below is retained for provenance.
+
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Progress](IONERDSS_REMAINING_WORK.md) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
 Work from `feature/ionerdss` and preserve the CPU solver and the historical
