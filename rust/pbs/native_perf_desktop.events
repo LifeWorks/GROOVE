@@ -1,0 +1,128 @@
+expect Welcome
+wait 280
+move 1170 740
+key ctrl+o
+wait 170
+key ctrl+a
+type example/model.inp
+pace 0
+time
+key enter
+expect | model.inp
+elapsed open_model
+pace 100
+wait 160
+key ctrl+e
+key ctrl+a
+type 7
+pace 0
+time
+key enter
+expect model.inp *
+elapsed edit
+wait 160
+time
+key f4
+expect Checked
+elapsed check
+pace 100
+wait 150
+key ctrl+s
+wait 200
+key enter
+expect model-edited.inp
+key ctrl+o
+wait 170
+key ctrl+a
+type long/uni_reverse.inp
+key enter
+expect uni_reverse.inp
+key alt+3
+key alt+s
+key ctrl+a
+type 123
+key f8
+expect Ready to start
+wait 100
+pace 0
+time
+key f9
+contains long/runs-001/1/run.json "running"
+elapsed running
+time
+key alt+1
+expect | long
+elapsed active_switch
+key alt+3
+expect Simulation | Running
+time
+contains long/runs-001/1/DATA/copy_numbers_time.dat 0.01,
+elapsed progress_after_receipt
+shot running
+time
+key f10
+expect Simulation | Cancelled
+elapsed cancel
+pace 100
+wait 160
+key ctrl+o
+wait 170
+key ctrl+a
+type collection
+pace 0
+time
+key enter
+expect Ready | r0000 | Copy numbers | I(x)
+elapsed directory
+wait 170
+pace 100
+key ctrl+o
+wait 170
+key ctrl+a
+type series
+pace 0
+time
+key enter
+expect Ready | box_bind_protein | Copy numbers | IL(m)
+elapsed series
+wait 170
+time
+key f6
+expect Ready | box_bind_protein | Copy numbers | A(a)
+elapsed switch
+wait 220
+time
+key f7
+contains series/export-001/provenance.json "rows": 1001
+elapsed csv_svg_png
+wait 150
+pace 100
+key alt+6
+key alt+c
+pace 0
+time
+key f7
+contains series/export-002/provenance.json "rows": 1001
+elapsed csv
+pace 100
+wait 150
+key alt+5
+pace 0
+time
+key alt+a
+expect Ready | box_bind_protein | Copy numbers | A(a!1).IL(m!1)
+elapsed add_curve
+shot multicurve
+pace 100
+key alt+4
+key alt+p
+wait 160
+key ctrl+a
+type history/transition_matrix_time.dat
+pace 0
+time
+key enter
+expect Ready | transition_matrix_time.dat | Transition matrix | From size 1
+elapsed matrix
+shot matrix
+key esc

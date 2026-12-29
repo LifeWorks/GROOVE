@@ -1,0 +1,31 @@
+378798.bcm11 on gpu015 revision a4c7e04ed69f1e9d52ec2ad258de8df620794ce4 program b4a17fb998a2741aa9b8d1ba2470588b64f7993b
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+/usr/bin/taskset
+Python 3.12.8
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378798.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378798.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 18.25s
+    Checking groove v0.7.0 (<checkout>/target/pbs/378798.bcm11/source/rust)
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/378798.bcm11/source/rust/studio)
+error: using `chunks_exact` with a constant chunk size
+  --> examples/map_time.rs:74:41
+   |
+74 |                 for pixel in strip.data.chunks_exact(4) {
+   |                                         ^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<4>().0`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
+   = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
+
+error: could not compile `groove-studio` (example "map_time") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+stopped at line 45
+exit=101

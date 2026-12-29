@@ -1,0 +1,31 @@
+wait 280
+click 186 63
+key ctrl+a
+type collection
+pace 0
+time
+key enter
+expect r0000 | I(x)
+elapsed directory
+pace 100
+wait 160
+click 186 63
+key ctrl+a
+type series
+pace 0
+time
+key enter
+expect box_bind_protein | IL(m)
+elapsed series
+wait 170
+time
+key f6
+expect box_bind_protein | A(a)
+elapsed switch
+wait 220
+time
+key f7
+contains export/counts.svg </svg>
+elapsed csv_svg
+shot single
+key esc

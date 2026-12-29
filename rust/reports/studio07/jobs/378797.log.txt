@@ -1,0 +1,32 @@
+378797.bcm11 on gpu015 revision 567951296fda227db66e34719ede8af0bde66a03 program b4a17fb998a2741aa9b8d1ba2470588b64f7993b
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+/usr/bin/taskset
+Python 3.12.8
+Diff in <checkout>/target/pbs/378797.bcm11/source/rust/studio/examples/map_time.rs:60:
+             }
+             if u32::from(conn.get_geometry(win)?.reply()?.width) == width {
+                 let strip = conn
+-                    .get_image(ImageFormat::Z_PIXMAP, win, i16::try_from(g.width)? + 8, 0,
+-                               48, g.height, u32::MAX)?
++                    .get_image(
++                        ImageFormat::Z_PIXMAP,
++                        win,
++                        i16::try_from(g.width)? + 8,
++                        0,
++                        48,
++                        g.height,
++                        u32::MAX,
++                    )?
+                     .reply()?;
+                 let mut colors = std::collections::BTreeSet::new();
+                 for pixel in strip.data.chunks_exact(4) {
+stopped at line 45
+exit=1
