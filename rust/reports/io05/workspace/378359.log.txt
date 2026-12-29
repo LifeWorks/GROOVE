@@ -1,0 +1,11 @@
+378359.bcm11 on gpu015 revision 05b329a98eba538c76862776c2188ca7ff238c17 stage pymodel
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+Reusing identical sources installed by 378357.bcm11
+No broken requirements found.
+Working directory set to: <checkout>/target/pbs/378359.bcm11/workspace
+PASS #657 preserved upstream exception and verified compact and spaced vectors {'Name': 'A', 'checkOverlap': 'true', 'countTransition': 'true', 'transitionMatrixSize': '20', 'D': [0.01, 0.01, 0.01], 'Dr': [0.0, 0.0, 0.0]}
+PASS common upstream dictionaries, bracketed vector forms, source positions and text views
+PASS #655 round trip, repeated sphere edits, parameter and scoped edits, templates and failed writes
+PASS pymodel
+exit=0

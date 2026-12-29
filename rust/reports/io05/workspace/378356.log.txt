@@ -1,0 +1,28 @@
+378356.bcm11 on gpu015 revision 17d6a4750169c490f2915b68a8e44e544fd858f4 stage model
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+    Checking groove v0.4.1 (<checkout>/target/pbs/378356.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.80s
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378356.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.40s
+     Running tests/command_ux.rs (<checkout>/target/pbs/378356.bcm11/target/debug/build/groove/5088285413bea716/out/command_ux-5088285413bea716)
+
+running 3 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/workflow.rs (<checkout>/target/pbs/378356.bcm11/target/debug/build/groove/4b1b20edbe80afe5/out/workflow-4b1b20edbe80afe5)
+
+running 4 tests
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+PASS model
+exit=0
