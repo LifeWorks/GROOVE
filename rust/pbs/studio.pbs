@@ -129,6 +129,23 @@ case "$STAGE" in
         profile notebook
         "$python" -IB "$test_stage/studio_migrate_pair.py"
         ;;
+    desktop)
+        cargo fmt --all --check
+        cargo test --locked --offline --test workflow workflow_help_preserves_the_requested_entrypoint
+        "$GROOVE_TEST_EXECUTABLE" studio --help
+        "$GROOVE_TEST_EXECUTABLE" gui --help
+        build_wheel
+        "$py" -I source/rust/tools/studio_dependencies.py "$wheel" "$wheels" source resolved
+        for name in desktop full; do
+            profile "$name"
+            if [[ $name == desktop ]]; then modes="studio tk"; else modes=qt; fi
+            for mode in $modes; do
+                mkdir "gui-$mode"
+                (cd "gui-$mode" && timeout 120 xvfb-run -a -s '-screen 0 1600x1024x24 +extension GLX' \
+                    "$python" -IBu "$test_stage/pygui.py" "$mode")
+            done
+        done
+        ;;
     *) echo "Unknown Studio stage $STAGE"; exit 2 ;;
 esac
 echo "PASS $STAGE"

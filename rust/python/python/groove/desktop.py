@@ -26,7 +26,5 @@ def desktop(options):
         finally:
             os.chdir(original)
         return dest
-    from .compat import reference
-    reference()
     from ._qt import show
     show(options.path, options.seed, options.coordinates)

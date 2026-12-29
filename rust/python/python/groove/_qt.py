@@ -15,16 +15,22 @@ from PyQt6.QtWidgets import (QApplication, QDialog, QDialogButtonBox, QFileDialo
 from PyQt6.QtGui import QVector3D
 import numpy as np
 import pyqtgraph.opengl as gl
-from ionerdss.nerdss_guis import nerdss as ui
+from . import _native, compat
 
-from . import _native
+INDEPENDENT = not compat.installed()
+if INDEPENDENT:
+    from . import _widgets as ui
+else:
+    compat.reference()
+    from ionerdss.nerdss_guis import nerdss as ui
+
 from .nerdss_simulation import Simulation, resolve_nerdss_executable
 from .nerdss_simulation.executable import install_archive
 from .trajectory import Trajectory, _model
 
 
 class Player(QDialog, ui.Ui_Form):
-    """Use the original controls with timestamps from saved iteration numbers."""
+    """Use the chosen layout with timestamps from saved iteration numbers."""
 
     def __init__(self, parent, run):
         super().__init__(parent)
@@ -48,13 +54,12 @@ class Player(QDialog, ui.Ui_Form):
     def display(self, i, fit=False):
         path, title = self.frames[i]
         # Simulator PDB snapshots use nm, including the interface positions.
-        rows = [line.split() for line in path.read_text().splitlines()
-                if line.startswith(("ATOM ", "HETATM "))]
-        points = np.asarray([row[5:8] for row in rows], dtype=np.float32)
-        if not rows or points.shape != (len(rows), 3) or not np.isfinite(points).all():
+        rows = _native.pdb_atoms(path)
+        points = np.asarray([pos for _, _, pos in rows], dtype=np.float32)
+        if not rows or not np.isfinite(points).all():
             raise ValueError(f"Expected GROOVE snapshot coordinates in {path}")
-        colors = np.array([(0.15, 0.69, 0.93, 1) if r[2] == "COM" else (1, 0.76, 0.28, 1)
-                           for r in rows], dtype=np.float32)
+        colors = np.array([(0.15, 0.69, 0.93, 1) if site == "COM" else (1, 0.76, 0.28, 1)
+                           for _, site, _ in rows], dtype=np.float32)
         self.points.setData(pos=points, color=colors, size=6)
         if fit:
             center = (points.max(0) + points.min(0)) / 2
@@ -100,6 +105,8 @@ class ComplexView(ui.PlotComplex):
         self.listWidgetComplex.clear()
         self.listWidgetComplex.addItems([f"{k}: {v}" for k, v in zip(self.species, self.species_num)])
         self.pushButtonSaveComplex.setEnabled(False)
+        if INDEPENDENT:
+            self.png.setEnabled(False)
 
     def plot_complex_stoi(self):
         dialog = QDialog(self)
@@ -130,7 +137,11 @@ class ComplexView(ui.PlotComplex):
         self.widget.ax.clear()
         self.widget.ax.plot(self.time, self.counts)
         self.widget.ax.set(xlabel="Time (s)", ylabel="Count")
-        self.widget.canvas.draw()
+        if INDEPENDENT:
+            self.widget.draw()
+            self.png.setEnabled(True)
+        else:
+            self.widget.canvas.draw()
         self.pushButtonSaveComplex.setEnabled(True)
 
 
@@ -153,8 +164,8 @@ class Runner(QThread):
 class Window(ui.SimulationApp):
     def __init__(self, path=None, seed=None, coordinates=None):
         super().__init__()
-        self.setWindowTitle("GROOVE")
-        self.label.setText("GROOVE")
+        self.setWindowTitle("GROOVE Studio")
+        self.label.setText("GROOVE Studio" if INDEPENDENT else "GROOVE")
         self.pushButtonSelectNERDSS.setText("Executable…")
         self.pushButtonVisualizeTraj.setText("Play saved trajectory")
         self.label_2.setText("Input or run")
@@ -165,27 +176,30 @@ class Window(ui.SimulationApp):
         self.lineEditInputsFolder.setText(str(path or ""))
         self.lineEditInputsFolder.setPlaceholderText("Select a folder or enter an .inp path")
         self.seed = QLineEdit(self.Simulation)
-        self.seed.setGeometry(130, 136, 120, 30)
         self.seed.setPlaceholderText("Auto")
         self.seed.setText(str(seed) if seed is not None else "")
         self.seed.setToolTip("Blank chooses and records a new seed for each run")
-        QLabel("Seed", self.Simulation).setGeometry(20, 136, 101, 30)
         self.coords = QLineEdit(self.Simulation)
-        self.coords.setGeometry(260, 136, 231, 30)
         self.coords.setText(str(coordinates or ""))
         self.coords.setPlaceholderText("Optional coordinates")
         choose = QPushButton("Coordinates…", self.Simulation)
-        choose.setGeometry(500, 136, 131, 30)
         choose.clicked.connect(self.select_coordinates)
         self.plainTextEdit.setReadOnly(True)
         self.plainTextEdit.setPlainText("Choose an input. Each run gets a new folder and a recorded seed.")
-        QLabel("Saved run", self.tab).setGeometry(24, 282, 100, 30)
         self.result_path = QLineEdit(self.tab)
         self.result_path.setPlaceholderText("Default to input or select a previous run")
-        self.result_path.setGeometry(120, 282, 375, 30)
         browse = QPushButton("Browse…", self.tab)
-        browse.setGeometry(500, 282, 112, 30)
         browse.clicked.connect(self.select_output)
+        if INDEPENDENT:
+            self.attach_fields(choose, browse)
+        else:
+            self.seed.setGeometry(130, 136, 120, 30)
+            QLabel("Seed", self.Simulation).setGeometry(20, 136, 101, 30)
+            self.coords.setGeometry(260, 136, 231, 30)
+            choose.setGeometry(500, 136, 131, 30)
+            QLabel("Saved run", self.tab).setGeometry(24, 282, 100, 30)
+            self.result_path.setGeometry(120, 282, 375, 30)
+            browse.setGeometry(500, 282, 112, 30)
         self.progress_timer = QTimer(self)
         self.progress_timer.timeout.connect(self.update_progress)
         self.auto_seeds = set()

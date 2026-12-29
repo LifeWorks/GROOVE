@@ -8,7 +8,7 @@ def main(argv=None):
     actions = parser.add_subparsers(dest="command", required=True)
     from . import migrate
     migrate.arguments(actions)
-    gui = actions.add_parser("gui", help="Open the Qt desktop or the Tk input editor")
+    gui = actions.add_parser("gui", aliases=["studio"], help="Open the Qt desktop or the Tk input editor")
     gui.add_argument("path", nargs="?", help="A run directory or input file")
     gui.add_argument("--tk", action="store_true", help="Open the Tk input editor")
     gui.add_argument("--out", help="New directory for the Tk editor")
@@ -35,7 +35,7 @@ def main(argv=None):
     try:
         if options.command == "migrate":
             return migrate.run(options)
-        if options.command == "gui":
+        if options.command in ("gui", "studio"):
             from .desktop import desktop
             return desktop(options)
         run = Trajectory(options.run, model=options.model)

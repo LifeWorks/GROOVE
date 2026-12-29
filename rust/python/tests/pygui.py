@@ -62,12 +62,17 @@ def tk_case():
     print("PASS packaged Tk editor, default vector, generated files, validation and no-display diagnostic")
 
 
-def qt_case():
+def qt_case(standalone=False):
     import numpy as np
     from PyQt6.QtWidgets import QApplication, QFileDialog, QLineEdit, QMessageBox
     from PyQt6.QtCore import QTimer
     from PyQt6.QtTest import QTest
     from groove import _qt as qt
+    assert qt.INDEPENDENT == standalone
+    if standalone:
+        from importlib.util import find_spec
+        from PyQt6.QtWidgets import QPlainTextEdit, QPushButton
+        assert all(find_spec(mod) is None for mod in ("ionerdss", "scipy", "pandas"))
     source = Path("Qt input")
     source.mkdir()
     for name in ("model.inp", "A.mol", "coords.txt"):
@@ -75,6 +80,8 @@ def qt_case():
     model = source / "model.inp"
     coords = source / "coords.txt"
     args = ["gui", str(model), "--coordinates", str(coords), "--seed", "123"]
+    if standalone:
+        args[0] = "studio"
     app_exec = QApplication.exec
     errors = []
     exercised = []
@@ -89,6 +96,28 @@ def qt_case():
         assert window.isVisible() and window.seed.text() == "123"
         assert Path(window.lineEditNERDSSExe.text()) == exe
         window.grab().save("window.png")
+        if standalone:
+            window.validate.click()
+            assert "Last iteration 4" in window.statusbar.currentMessage()
+            old_bytes = model.read_bytes()
+            copy = source / "model copy.inp"
+
+            def edit():
+                dialog = QApplication.activeModalWidget()
+                field = dialog.findChild(QPlainTextEdit)
+                field.setPlainText(field.toPlainText().replace("nItr = 5", "nItr = 6"))
+                save = next(b for b in dialog.findChildren(QPushButton) if "Save copy" in b.text())
+                with patch.object(QFileDialog, "getSaveFileName", return_value=(str(copy), "")):
+                    save.click()
+
+            QTimer.singleShot(120, edit)
+            window.preview.click()
+            assert "Last iteration 5" in window.statusbar.currentMessage()
+            assert model.read_bytes() == old_bytes and groove.check_model(copy) == 5
+            with patch.object(QFileDialog, "getOpenFileName", return_value=(str(model), "")):
+                window.open_input.click()
+            assert window.lineEditInputsFolder.text() == str(model)
+            print("PASS standalone model preview, checked separate edit and unchanged original")
         window.commandLinkButtonRunSimulation.click()
         wait(lambda: window.process is None)
         record = window.last_result
@@ -115,6 +144,22 @@ def qt_case():
             dialog.pushButtonSaveSpecies.click()
         assert Path("species.csv").read_text().splitlines()[0] == "Time (s),A(c)"
         dialog.grab().save("copy.png")
+        if standalone:
+            dialog.listWidgetSpecies.item(1).setSelected(True)
+            dialog.radioButtonPlotSum.setChecked(True)
+            assert not dialog.pushButtonSaveSpecies.isEnabled()
+            dialog.pushButtonPlotSpecies.click()
+            np.testing.assert_array_equal(dialog.widget.ax.lines[0].get_ydata(),[6, 4, 6, 4, 6])
+            with patch.object(QFileDialog, "getSaveFileName", return_value=("sum.csv", "")):
+                dialog.pushButtonSaveSpecies.click()
+            np.testing.assert_array_equal(np.loadtxt("sum.csv", delimiter=",",skiprows=1)[:,1],
+                                          [6, 4, 6, 4, 6])
+            with patch.object(QFileDialog, "getSaveFileName", return_value=("sum.png", "")):
+                dialog.png.click()
+            from PIL import Image
+            with Image.open("sum.png") as chart:
+                assert chart.width > 300 and len(set(chart.getdata())) > 30
+            print("PASS standalone summed selection, CSV and PNG")
         dialog.close()
         window.pushButtonPlotComplex.click()
         histogram = window.findChild(qt.ui.PlotComplex)
@@ -128,10 +173,11 @@ def qt_case():
         late.mkdir()
         (late / "histogram_complexes_time.dat").write_text(
             "Time (s): 0\n2\tB: 1. A: 3.\n1\tA: 4.\nTime (s): 1\nTime (s): 2\n2\tAA: 3.\n")
-        old = qt.ui.PlotComplex(window, str(late))
-        assert old.species == ["A", "B"]
-        print("Control #672", old.species)
-        old.close()
+        if not standalone:
+            old = qt.ui.PlotComplex(window, str(late))
+            assert old.species == ["A", "B"]
+            print("Control #672", old.species)
+            old.close()
         window.result_path.setText(str(late))
         window.pushButtonPlotComplex.click()
         dialog = next(w for w in window.findChildren(qt.ComplexView) if w.isVisible())
@@ -195,6 +241,23 @@ def qt_case():
         assert len(set(seeds)) == 2
         print("PASS independent Qt seeds", seeds)
         assert Path.cwd() == directory
+        if standalone:
+            window.tabWidget.setCurrentWidget(window.Simulation)
+            hold = directory / "hold"
+            hold.write_text(f"#!{sys.executable}\nfrom pathlib import Path\nimport time\n"
+                            "Path('awake').touch()\ntime.sleep(20)\n")
+            hold.chmod(0o700)
+            window.lineEditNERDSSExe.setText(str(hold))
+            window.commandLinkButtonRunSimulation.click()
+            wait(lambda: window.process is not None and (window.process.root / "1/awake").exists())
+            window.close()
+            assert window.isVisible() and window.process is not None
+            window.commandLinkButtonKillSimulation.click()
+            wait(lambda: window.process is None)
+            assert window.last_result["status"] == "cancelled"
+            assert "Cancelled" in window.plainTextEdit.toPlainText()
+            assert not any(m == "ionerdss" or m.startswith("ionerdss.") for m in sys.modules)
+            print("PASS standalone stop button, run receipt, close while running and provider absence")
         exercised.append(True)
 
     def enter():
@@ -227,4 +290,4 @@ def qt_case():
 
 
 if __name__ == "__main__":
-    {"tk": tk_case, "qt": qt_case}[sys.argv[1]]()
+    {"tk": tk_case, "qt": qt_case, "studio": lambda: qt_case(True)}[sys.argv[1]]()

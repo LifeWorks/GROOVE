@@ -25,7 +25,8 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
   groove export COMMAND ...           Write analysis results to standard output
   groove plot FILE --y NAME --out FIGURE.svg
   groove migrate inspect PROJECT       Review scripts and notebooks without running them
-  groove gui [RUN]                    Open the optional desktop interface
+  groove gui [RUN]                    Open GROOVE Studio (alias: groove studio)
+  groove studio --native PROJECT      Explore saved results without Python
   groove movie RUN --out RESULT.gif   Render a trajectory with the Python extra
   groove convert simularium RUN --out RESULT.simularium
   groove convert COMMAND ...          Convert trajectories or merge rank files
@@ -141,11 +142,26 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
             }
             return optional(&args);
         }
-        "gui" => {
+        "studio" | "gui" => {
+            if tail.first().is_some_and(|s| s == "--native") {
+                let Some(viewer) = program("groove-studio") else {
+                    return Err("Install the optional groove-studio explorer beside groove or on PATH. Use groove inspect for a headless system.".into());
+                };
+                let status = Command::new(viewer)
+                    .args(&tail[1..])
+                    .status()
+                    .map_err(|e| format!("Cannot open the native explorer. {e}"))?;
+                return if status.success() {
+                    Ok(())
+                } else {
+                    Err(format!("groove-studio returned {status}"))
+                };
+            }
             if matches!(tail, [flag] if flag=="-h" || flag=="--help") {
-                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\nRequires a display and the optional Python desktop components.");
+                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT] [--out NEW_FOLDER]\nRequires a display. Choose the optional Python desktop components or the native results explorer.");
                 return Ok(());
             }
+            args[0] = "gui".into();
             return optional(&args);
         }
         "movie" => {
