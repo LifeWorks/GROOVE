@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · Rendered welcome screen
+
+[#698](https://github.com/LifeWorks/GROOVE/issues/698#issuecomment-8200830478)
+The display probe now reads the locked image API. [PBS 378779](reports/studio07/jobs/378779.log.txt) passed the release build with strict warnings, command routing, headless diagnostics and a real OpenGL frame after two recorded build failures.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · keyboard and modal input
 
 [#695](https://github.com/LifeWorks/GROOVE/issues/695#issuecomment-8200598499), [#696](https://github.com/LifeWorks/GROOVE/issues/696#issuecomment-8200600536), [#697](https://github.com/LifeWorks/GROOVE/issues/697#issuecomment-8200602438)
