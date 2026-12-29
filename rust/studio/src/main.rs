@@ -2,6 +2,8 @@
 mod editor;
 mod project;
 mod results;
+mod run;
+mod run_ui;
 mod shell;
 mod task;
 mod theme;
@@ -81,11 +83,13 @@ enum Page {
     #[default]
     Project,
     Model,
+    Simulation,
     Results,
 }
 const TABS: &[(Page, &str, Key)] = &[
     (Page::Project, "Project", Key::Num1),
     (Page::Model, "Model", Key::Num2),
+    (Page::Simulation, "Simulation", Key::Num3),
     (Page::Results, "Results", Key::Num4),
 ];
 enum Intent {
@@ -98,6 +102,7 @@ enum Prompt {
     Discard(Intent),
     Replace,
     Metadata,
+    StopClose,
     Help,
 }
 enum Loaded {
@@ -119,6 +124,8 @@ struct Studio {
     sidebar: bool,
     console: bool,
     closing: bool,
+    close_after_run: bool,
+    runner: run::Manager,
     error: bool,
     message: String,
     log: Vec<String>,
@@ -154,6 +161,16 @@ impl Studio {
         self.pick = Some(Browser::new(ctx, target, path));
     }
     fn request(&mut self, ctx: &egui::Context, action: Intent) {
+        if self.runner.running() {
+            if matches!(action, Intent::Close) {
+                self.prompt = Some(Prompt::StopClose);
+                return;
+            }
+            if !matches!(action, Intent::Document(_)) {
+                self.fail("A local batch is active. Finish or stop it before changing projects.");
+                return;
+            }
+        }
         if self.saving.is_some() {
             self.fail("Wait for the input save to finish.");
             return;
@@ -206,6 +223,10 @@ impl Studio {
                     self.saving = Some(doc.save(ctx, Some(p)));
                 }
             }
+            Target::Program => self.runner.config.exe = display(&p),
+            Target::Deck => self.runner.config.input = display(&p),
+            Target::Coordinates => self.runner.config.coords = display(&p),
+            Target::Output => self.runner.config.out = display(&p),
             Target::Export => self.out = display(&p),
             _ => {}
         }
@@ -240,6 +261,7 @@ impl Studio {
                     p.records.len()
                 ));
                 self.path = display(&p.root);
+                self.runner = run::Manager::default();
                 if self.out.is_empty() {
                     self.out = display(&default_output(&p.root, "export"));
                 }
@@ -256,6 +278,15 @@ impl Studio {
             }
             Ok(Loaded::Doc(d)) => {
                 self.note(format!("Opened {}", display(&d.path)));
+                if !self.runner.running() && !d.mol() {
+                    self.runner.reset();
+                    self.runner.config.fresh(
+                        &self.root(),
+                        &d.path,
+                        d.profile,
+                        self.project.as_ref().and_then(|p| p.coords.as_deref()),
+                    );
+                }
                 self.editor = Some(*d);
                 self.page = Page::Model;
             }
@@ -289,6 +320,15 @@ impl Studio {
                             .map(|p| format!("   •   Backup {}", display(&p)))
                             .unwrap_or_default()
                     ));
+                    if !self.runner.running() && !doc.mol() {
+                        self.runner.reset();
+                        self.runner.config.fresh(
+                            &self.root(),
+                            &doc.path,
+                            doc.profile,
+                            self.project.as_ref().and_then(|p| p.coords.as_deref()),
+                        );
+                    }
                     self.editor = Some(doc);
                     self.page = Page::Model;
                 }
@@ -300,6 +340,7 @@ impl Studio {
                 Err(e) => self.fail(e),
             }
         }
+        self.run_to_status(ctx);
         let label = match self.page {
             Page::Project => self
                 .project
@@ -323,6 +364,7 @@ impl Studio {
                     )
                 })
                 .unwrap_or_else(|| "Model".into()),
+            Page::Simulation => format!("Simulation | {}", self.runner.status),
             Page::Results => self
                 .table
                 .as_ref()
@@ -364,7 +406,7 @@ impl Studio {
                 ));
                 self.choose(ui.ctx(), Target::Copy, dest);
             }
-            Some(EditAction::Simulate) => doc.check(ui.ctx()),
+            Some(EditAction::Simulate) => self.configure(),
             None => {}
         }
     }

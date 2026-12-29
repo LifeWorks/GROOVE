@@ -93,7 +93,9 @@ impl Studio {
                 self.sidebar = !self.sidebar;
             }
             ui.separator();
-            if let Some(t) = &self.pending {
+            if self.runner.running() {
+                run_ui::progress_strip(ui, &mut self.runner);
+            } else if let Some(t) = &self.pending {
                 ui.spinner();
                 ui.label(t.label);
                 if ui.button("Cancel").clicked() {
@@ -466,12 +468,13 @@ impl Studio {
         let modal=egui::Modal::new(egui::Id::unique("prompt")).show(ctx,|ui|{
             ui.set_width(505.);
             let ok=match prompt{
+                Prompt::StopClose=>{heading(ui,"A simulation is still running","Cancel returns to the workspace with every task active. Stop and close waits for each child and keeps the logs and cancelled records.");"Stop and close"}
                 Prompt::Discard(_)=>{heading(ui,"Discard unsaved edits?","Return to the editor to save a copy before continuing.");"Discard changes"}
                 Prompt::Replace=>{heading(ui,"Replace the open file?","The current version will be saved beside it as a numbered .bak file. This action also checks for external edits.");"Back up and replace"}
                 Prompt::Metadata=>{heading(ui,"Save project settings?","Write .groove-studio.json with the current model and profile. An existing settings file will be backed up. Files outside the project cannot be linked.");"Save settings"}
                 Prompt::Help=>{
                     heading(ui,"Keyboard shortcuts","GROOVE Studio   /   Native desktop");
-                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1, 2, 4","Project, Model, Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
+                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1, 2, 3, 4","Project, Model, Simulation, Results"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
                         ui.horizontal(|ui|{ui.allocate_ui(vec2(150.,22.),|ui|{ui.monospace(key);});ui.label(action);});
                     }
                     "Done"
@@ -479,7 +482,7 @@ impl Studio {
             };
             ui.add_space(8.);
             ui.horizontal(|ui|{
-                if ui.add(if matches!(prompt,Prompt::Discard(_)|Prompt::Replace){danger(ok)}else{primary(ok)}).clicked(){result=Some(true);}
+                if ui.add(if matches!(prompt,Prompt::Discard(_)|Prompt::Replace|Prompt::StopClose){danger(ok)}else{primary(ok)}).clicked(){result=Some(true);}
                 if !matches!(prompt,Prompt::Help)&&ui.button("Cancel").clicked(){result=Some(false);}
             });
         });
@@ -492,6 +495,14 @@ impl Studio {
                 return;
             }
             match p {
+                Some(Prompt::StopClose) => {
+                    if self.runner.running() {
+                        self.close_after_run = true;
+                        self.runner.stop();
+                    } else {
+                        self.request(ctx, Intent::Close);
+                    }
+                }
                 Some(Prompt::Discard(action)) => self.perform(ctx, action),
                 Some(Prompt::Replace) => {
                     if let Some(doc) = &self.editor {
@@ -502,7 +513,8 @@ impl Studio {
                     if let Some(p) = &self.project {
                         match p.remember(
                             self.editor.as_ref().map(|e| e.path.as_path()),
-                            p.coords.as_deref(),
+                            (!self.runner.config.coords.is_empty())
+                                .then_some(Path::new(&self.runner.config.coords)),
                             self.editor.as_ref().is_some_and(|e| e.profile),
                         ) {
                             Ok(path) => self.note(format!("Saved {}", display(&path))),
@@ -528,6 +540,27 @@ impl Studio {
         if let Some(path) = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_owned()))
         {
             self.request(ctx, Intent::Open(path));
+        }
+        if ui.input(|i| i.key_pressed(Key::F10)) && self.runner.running() {
+            self.runner.stop();
+        }
+        if self.page == Page::Simulation || self.page == Page::Results {
+            if hot(ui, Key::N) {
+                self.new_experiment();
+            }
+            let restart = hot(ui, Key::K);
+            if (restart || hot(ui, Key::Y)) && !self.runner.running() {
+                let receipt = if self.page == Page::Simulation {
+                    self.runner.finished.get(self.runner.current)
+                } else {
+                    self.project
+                        .as_ref()
+                        .and_then(|p| p.records.get(self.selected))
+                };
+                if let Some(r) = receipt {
+                    self.use_receipt(r.clone(), restart);
+                }
+            }
         }
         if shortcut(ui, Key::O) {
             self.choose(ctx, Target::Project, self.root());
@@ -611,6 +644,7 @@ impl eframe::App for Studio {
                 ui.add_enabled_ui(self.saving.is_none(), |ui| match self.page {
                     Page::Project => self.project_view(ui),
                     Page::Model => self.model(ui),
+                    Page::Simulation => self.simulation(ui),
                     Page::Results => self.results(ui),
                 });
             });

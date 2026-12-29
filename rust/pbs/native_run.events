@@ -1,0 +1,129 @@
+move 1215 745
+key alt+3
+key alt+c
+key ctrl+a
+type example/coords.txt
+key alt+u
+key ctrl+a
+type 2
+key alt+s
+key ctrl+a
+type 123
+key f8
+expect Ready to start
+shot screens/preview
+key f9
+key f9
+file example/runs-001/1/DATA/restart.rsdat
+contains example/runs-001/1/run.json "completed"
+expect A(c)
+shot screens/first-result
+key alt+3
+expect Completed
+shot screens/completed
+key alt+e
+file example/run-records.csv
+key alt+k
+key f8
+expect Ready to start
+shot screens/restart
+key f9
+contains example/runs-001/1/part-001/run.json "completed"
+expect A(c)
+shot screens/continued
+key alt+3
+key alt+n
+key alt+2
+key alt+3
+key alt+i
+key ctrl+a
+type example/model-edited.inp
+key alt+c
+key ctrl+a
+type example/coords.txt
+key alt+r
+key ctrl+a
+type 2
+key alt+j
+key ctrl+a
+type 2
+key alt+l
+key ctrl+a
+type 0,4357
+key f8
+wait 230
+shot screens/duplicate
+absent example/runs-002
+key alt+l
+key ctrl+a
+type 123,124
+key f8
+expect Ready to start
+shot screens/replicas
+key f9
+contains example/runs-002/2/run.json "completed"
+expect A(c)
+key alt+3
+expect Completed
+key alt+e
+file example/run-records-1.csv
+key alt+y
+key f8
+expect Ready to start
+key f9
+contains example/runs-003/1/run.json "completed"
+expect A(c)
+key alt+3
+key alt+n
+key alt+r
+key ctrl+a
+type 2
+key alt+a
+key f8
+expect Ready to start
+shot screens/automatic
+key f9
+contains example/runs-004/2/run.json "completed"
+expect A(c)
+key alt+3
+key alt+n
+key alt+c
+key ctrl+a
+type example/A.mol
+key f8
+expect Ready to start
+key f9
+contains example/runs-005/1/run.json "failed"
+expect Failed
+shot screens/failed
+key ctrl+o
+wait 160
+key ctrl+a
+type long/uni_reverse.inp
+key enter
+expect uni_reverse.inp
+key alt+3
+key f8
+expect Ready to start
+key f9
+contains long/runs-001/1/run.json "running"
+wait 720
+shot screens/running
+close
+shot screens/close-running
+key esc
+key f10
+contains long/runs-001/1/run.json "cancelled"
+expect Cancelled
+shot screens/cancelled
+key alt+n
+key alt+u
+key ctrl+a
+type 2
+key f8
+expect Ready to start
+key f9
+contains long/runs-002/1/run.json "completed"
+key alt+3
+expect Completed
+key esc

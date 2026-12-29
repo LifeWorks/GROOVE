@@ -30,9 +30,6 @@ pub fn is(path: &Path, suffix: &str) -> bool {
 pub fn relative(base: &Path, p: &Path) -> String {
     display(p.strip_prefix(base).unwrap_or(p))
 }
-pub fn absolute(base: &Path, text: &str) -> PathBuf {
-    base.join(text)
-}
 pub fn default_output(base: &Path, name: &str) -> PathBuf {
     (1..)
         .map(|i| base.join(format!("{name}-{i:03}")))
@@ -276,6 +273,7 @@ pub enum Target {
     New,
     Copy,
     Program,
+    Deck,
     Coordinates,
     Output,
     Export,
@@ -287,6 +285,7 @@ impl Target {
             Self::Project => "Open a project or model",
             Self::New => "Create a project directory",
             Self::Copy => "Save a checked copy",
+            Self::Deck => "Choose an .inp model",
             Self::Program => "Choose a GROOVE executable",
             Self::Coordinates => "Choose initial coordinates",
             Self::Output => "Set a run directory",

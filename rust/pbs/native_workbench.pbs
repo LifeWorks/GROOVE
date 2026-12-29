@@ -27,7 +27,7 @@ test "$rev" = "$REVISION"
 echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
 rustc -vV
 command -v xvfb-run import
-git archive "$rev" Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/studio rust/python \
+git archive "$rev" sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_reverse.inp,A.mol,copy_numbers_time.dat} Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/studio rust/python \
     rust/tests/fixtures/{io05,sites,pair,flat_free} rust/pbs rust/tools rust/tests/workflow.rs | tar xf - -C "$run/source"
 cd "$run/source"
 case "$STAGE" in

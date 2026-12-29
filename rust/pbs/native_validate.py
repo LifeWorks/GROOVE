@@ -1,0 +1,66 @@
+"""Check files made by the GUI against direct serial simulation and joined tables."""
+import csv
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+def receipt(path, state="completed"):
+    data = json.loads((path / "run.json").read_text())
+    assert data["status"] == state and (path / "output.log").exists(), data
+    assert (path / "output.log").is_file()
+    return data
+
+
+def runs():
+    root = Path("example")
+    first = root / "runs-001/1"
+    next_run = first / "part-001"
+    replicas = [root / "runs-002" / i for i in ("1", "2")]
+    assert receipt(first)["seed"] == 123
+    restarted = receipt(next_run)
+    assert restarted["initial_seed"] == 123 and restarted["seed"] is None
+    assert restarted["stream"] == "native_checkpoint" and "-s" not in restarted["command"]
+    assert [receipt(p)["seed"] for p in replicas] == [123, 124]
+    auto = [receipt(root / "runs-004" / i) for i in ("1", "2")]
+    assert len({r["effective_seed"] for r in auto}) == 2 and all(r["seed"] for r in auto)
+    print("PASS two recorded automatic seeds", *(r["seed"] for r in auto))
+    assert receipt(root / "runs-005/1", "failed")["exit"] != 0
+    assert receipt(Path("long/runs-001/1"), "cancelled")["error"] == "cancelled by user"
+    assert receipt(Path("long/runs-002/1"))["exit"] == 0
+    assert receipt(root / "runs-003/1")["seed"] == 123
+    assert not (root / "runs-001/2").exists()
+    print("PASS one start per request, retained failure, user stop and successful subsequent run")
+    for path, seeds in [(root / "run-records.csv", [123]), (root / "run-records-1.csv", [123, 124])]:
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        assert [int(r["initial_seed"]) for r in rows] == seeds
+        assert all(json.loads(r["command"])[0].endswith("groove") for r in rows)
+    print("PASS exported seeds and argument vectors")
+    exe = Path("bin/groove").resolve()
+    data = Path("bin/nerdss-data").resolve()
+    for seed, actual in zip((123, 124), replicas):
+        out = Path("direct-" + str(seed)).resolve()
+        subprocess.run([exe, "-f", "model-edited.inp", "-s", str(seed), "-c", "coords.txt",
+                        "--out", out], cwd=root, check=True)
+        for name in ("restart.rsdat", "copy_numbers_time.dat", "transition_matrix_time.dat",
+                     "histogram_complexes_time.dat", "observables_time.dat"):
+            ref = (out / "DATA" / name).read_bytes()
+            assert (actual / "DATA" / name).read_bytes() == ref, (seed, name)
+            if seed == 123:
+                assert (root / "runs-003/1/DATA" / name).read_bytes() == ref, name
+                if name == "restart.rsdat":
+                    assert (next_run/"DATA"/name).read_bytes() == ref
+                if name in ("copy_numbers_time.dat", "histogram_complexes_time.dat", "observables_time.dat"):
+                    mode = {"copy_numbers_time.dat": "counts", "histogram_complexes_time.dat": "histogram",
+                            "observables_time.dat": "observables"}[name]
+                    joined = subprocess.check_output([data, "join", mode, first/"DATA"/name, next_run/"DATA"/name])
+                    assert joined == ref, name
+                    Path("joined-" + name).write_bytes(joined)
+        print("PASS identical GUI/CLI tables and native checkpoint", seed)
+    print("PASS replica 1 replay and two-segment continuation at absolute 2 then 6")
+
+
+if __name__ == "__main__":
+    runs()
