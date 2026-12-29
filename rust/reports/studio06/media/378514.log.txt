@@ -1,0 +1,72 @@
+378514.bcm11 on gpu015 revision 4523731992cb226087e55c4420342ef85ca9dcf6 stage exchange
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.6.0 (<checkout>/target/pbs/378514.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.6.0 (<checkout>/target/pbs/378514.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.54s
+maturin 1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378514.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.6.0 (<checkout>/target/pbs/378514.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.88s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378514.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+e4c8929270c55bbd037b10e3c5f19578e4ca789068113bfe6ae7bfbc6e363c3f  <checkout>/target/pbs/378514.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378514.bcm11/simularium/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378514.bcm11/simularium/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+<v050>/target/pbs/378446.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<v050>/target/pbs/378446.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Reading PDB Data -------------
+Filtering: translation -------------
+<checkout>/target/pbs/378514.bcm11/simularium/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378514.bcm11/simularium/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<v050>/target/pbs/378446.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<v050>/target/pbs/378446.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Reading PDB Data -------------
+Filtering: translation -------------
+Converting Trajectory Data to Binary -------------
+Writing Binary -------------
+saved to <checkout>/target/pbs/378514.bcm11/binary.simularium
+<checkout>/target/pbs/378514.bcm11/simularium/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378514.bcm11/simularium/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+PASS named radii and COM mean [('A', [('c', 0.4374648), ('q', 0.4374648), ('COM', 0.4374648)])]
+Reading PDB Data -------------
+Filtering: translation -------------
+PASS json complete reference document including five frame payloads 9cfdd457265552f6fd76c86d0a03416c8f2b6b8f3c459f89a24c5beea2c27722
+Reading PDB Data -------------
+Filtering: translation -------------
+Converting Trajectory Data to Binary -------------
+Writing Binary -------------
+saved to <checkout>/target/pbs/378514.bcm11/binary.simularium
+PASS binary complete reference document including five frame payloads 697962757b6d89814212fc0cd5e45e131d1088cd8fcea718f27beee52ae8b926
+PASS ignored non-frame file, source preservation and provider-free interpreter
+PASS exchange
+exit=0

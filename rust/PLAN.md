@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## 0.6.0 · Independent movies and exchange
+
+S02 and S03 reached 26/100 including the baseline. [Independent media](reports/studio06/media/) require two and 31 third-party wheels respectively, down from 52 and 64. Four of 16 original names now have independent paths. Twelve require compatibility.
+
+Test S04 and S05, then S06. The native egui feasibility study counts as the fourth project under S07. [#678](https://github.com/LifeWorks/GROOVE/issues/678) remains open.
+
+[Fixed scope](STUDIO_INDEPENDENCE_PLAN.md) · [Work register](STUDIO_REMAINING_WORK.md)
+
 ## 0.6.0 · Dependency freeze
 
 The [release audit](STUDIO_DEPENDENCY_AUDIT.md) and PBS 378506 established 24 independent operations out of 36, two independent public names out of 16 and nine installation profiles. S01 is complete at 8/100 new points.

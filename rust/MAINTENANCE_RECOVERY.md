@@ -1,5 +1,19 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Independent movies and exchange
+
+S02 and S03 reached 26/100 including the baseline. [Independent media](reports/studio06/media/) require two and 31 third-party wheels respectively, down from 52 and 64. Four of 16 original names now have independent paths. Twelve require compatibility.
+
+Test S04 and S05, then S06. The native egui feasibility study counts as the fourth project under S07. [#678](https://github.com/LifeWorks/GROOVE/issues/678) remains open.
+
+Last commit before this checkpoint `74623c5d7f558475fd6bd0e60cc7a0b04500c4f9`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+PBS 378510 failed before building the wheel. [378511](reports/studio06/versions/) verified #679. PBS 378513, 378514 and 378515 passed. #680 uses the last job for a label correction. No platform builds started.
+
+R1 one implementation plus the glyph correction, R2 one implementation, R3 and R4 pending. No timing rounds or final regression yet.
+
+See [the Studio recovery instructions](#studio-060-recovery) and [the current register](STUDIO_REMAINING_WORK.md).
+
 ## 0.6.0 · Dependency freeze
 
 The [release audit](STUDIO_DEPENDENCY_AUDIT.md) and PBS 378506 established 24 independent operations out of 36, two independent public names out of 16 and nine installation profiles. S01 is complete at 8/100 new points.

@@ -1,0 +1,59 @@
+378515.bcm11 on n048 revision 74623c5d7f558475fd6bd0e60cc7a0b04500c4f9 stage movie
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378515.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.48s
+     Running tests/data.rs (<checkout>/target/pbs/378515.bcm11/target/debug/build/groove/8e98272e1e9740e2/out/data-8e98272e1e9740e2)
+
+running 6 tests
+test legacy_xyz_reconciles_each_site_of_a_rigid_particle ... ok
+test legacy_xyz_counts_both_ends_of_a_homodimer_and_matches_dense_observations ... ok
+test xyz_rows_can_change_between_frames ... ok
+test legacy_xyz_recognizes_only_whole_particle_permutations_after_removal ... ok
+test legacy_xyz_restart_requires_an_explicit_count_at_the_split ... ok
+test legacy_xyz_uses_site_totals_and_retains_raw_rows ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 58 filtered out; finished in 0.05s
+
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.6.0 (<checkout>/target/pbs/378515.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.6.0 (<checkout>/target/pbs/378515.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.04s
+maturin 1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378515.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.6.0 (<checkout>/target/pbs/378515.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.38s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378515.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+90c15617ff3b2894b25389fe0f92aafcaf378d1cbb1eac9c00bcd6c4404e4483  <checkout>/target/pbs/378515.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378515.bcm11/movie/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378515.bcm11/movie/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+[{"index":1,"status":"completed","directory":"<checkout>/target/pbs/378515.bcm11/replicas/1","command":["<checkout>/target/pbs/378515.bcm11/target/debug/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":"378515.bcm11","limit":1,"environment_keys":[],"started_unix":1798565049,"elapsed_s":0.020151502,"exit":0,"error":null,"log":"output.log","groove_version":"0.6.0"}]
+<checkout>/target/pbs/378515.bcm11/movie.gif
+PASS pdb 5 saved iterations and 15 exact centers
+PASS xyz 5 saved iterations and 15 exact centers
+PASS #680 saved time raster shows 1.2 us with the bundled movie font
+PASS CLI GIF, MP4, PNG only, depth, label units, stride, output frames and two workers {'width': 360, 'height': 240, 'r_frame_rate': '5/1', 'nb_read_frames': '3'}
+Installed ['groove-nerdss', 'imageio-ffmpeg', 'pillow', 'pip']
+PASS movie
+exit=0
