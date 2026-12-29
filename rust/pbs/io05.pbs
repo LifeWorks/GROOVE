@@ -30,7 +30,7 @@ rustc --version
 case "$STAGE" in
     readers) tests=(data command_ux) ;;
     model|batch) tests=(workflow command_ux) ;;
-    pybuild|pyanalysis|pymodel) source rust/pbs/io05_python.sh ;;
+    pybuild|pyanalysis|pymodel|pybatch) source rust/pbs/io05_python.sh ;;
     *) echo "unknown stage $STAGE"; exit 2 ;;
 esac
 bash rust/pbs/check_output.sh
