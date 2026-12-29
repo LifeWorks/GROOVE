@@ -1,0 +1,45 @@
+Metadata-Version: 2.4
+Name: groove-nerdss
+Version: 0.5.0
+Requires-Dist: numpy>=1.24 ; extra == 'analysis'
+Requires-Dist: pandas>=2 ; extra == 'analysis'
+Requires-Dist: scipy>=1.10 ; extra == 'analysis'
+Requires-Dist: ionerdss==2.2.5 ; extra == 'compat'
+Requires-Dist: pandas<3 ; extra == 'compat'
+Requires-Dist: ionerdss==2.2.5 ; extra == 'desktop'
+Requires-Dist: pandas<3 ; extra == 'desktop'
+Requires-Dist: pyqt6>=6.5 ; extra == 'desktop'
+Requires-Dist: pyqtgraph>=0.13 ; extra == 'desktop'
+Requires-Dist: pyopengl ; extra == 'desktop'
+Requires-Dist: matplotlib ; extra == 'desktop'
+Requires-Dist: ionerdss==2.2.5 ; extra == 'movie'
+Requires-Dist: pillow ; extra == 'movie'
+Requires-Dist: imageio-ffmpeg>=0.6 ; extra == 'movie'
+Requires-Dist: numpy>=1.24 ; extra == 'notebook'
+Requires-Dist: pandas>=2 ; extra == 'notebook'
+Requires-Dist: scipy>=1.10 ; extra == 'notebook'
+Requires-Dist: matplotlib>=3.7 ; extra == 'notebook'
+Requires-Dist: seaborn>=0.12 ; extra == 'notebook'
+Requires-Dist: ipykernel ; extra == 'notebook'
+Requires-Dist: nbformat ; extra == 'notebook'
+Requires-Dist: nbclient ; extra == 'notebook'
+Requires-Dist: ionerdss[ovito-rendering]==2.2.5 ; extra == 'ovito'
+Requires-Dist: numpy>=1.24 ; extra == 'plots'
+Requires-Dist: pandas>=2 ; extra == 'plots'
+Requires-Dist: scipy>=1.10 ; extra == 'plots'
+Requires-Dist: matplotlib>=3.7 ; extra == 'plots'
+Requires-Dist: seaborn>=0.12 ; extra == 'plots'
+Requires-Dist: ionerdss[simularium]==2.2.5 ; extra == 'simularium'
+Requires-Dist: pandas<3 ; extra == 'simularium'
+Provides-Extra: analysis
+Provides-Extra: compat
+Provides-Extra: desktop
+Provides-Extra: movie
+Provides-Extra: notebook
+Provides-Extra: ovito
+Provides-Extra: plots
+Provides-Extra: simularium
+License-File: LICENSE
+Summary: GROOVE simulation and analysis bindings
+License-Expression: GPL-3.0-only
+Requires-Python: >=3.10

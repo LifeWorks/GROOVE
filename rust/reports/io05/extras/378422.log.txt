@@ -1,0 +1,53 @@
+378422.bcm11 on gpu015 revision 0e5aca68db90153776a9a0982d2104e625a4ffe5 stage pyextras
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.5.0 (<checkout>/target/pbs/378422.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.5.0 (<checkout>/target/pbs/378422.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.50s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378422.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378422.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.59s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378422.bcm11/artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+No broken requirements found.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated bare
+No broken requirements found.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated analysis
+No broken requirements found.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated plots
+No broken requirements found.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated notebook
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+<checkout>/target/pbs/378422.bcm11/source/rust/python/tests/pynotebook.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert len(set(image.getdata())) > 50
+0.5.0 one
+Five observations conserve three constituents
+Matrix shape (20, 20)
+Expected selection error "no such simulation 'missing'"
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+PASS pyextras
+exit=0

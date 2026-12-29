@@ -1,0 +1,88 @@
+378420.bcm11 on n048 revision 0d28bdb77bb5f74732ae28a77a2bb6e9fb0b2372
+license assets []
+Metadata-Version: 2.4
+Name: groove-nerdss
+Version: 0.5.0
+Requires-Dist: numpy>=1.24 ; extra == 'analysis'
+Requires-Dist: pandas>=2 ; extra == 'analysis'
+Requires-Dist: scipy>=1.10 ; extra == 'analysis'
+Requires-Dist: ionerdss==2.2.5 ; extra == 'compat'
+Requires-Dist: pandas<3 ; extra == 'compat'
+Requires-Dist: ionerdss==2.2.5 ; extra == 'desktop'
+Requires-Dist: pandas<3 ; extra == 'desktop'
+Requires-Dist: pyqt6>=6.5 ; extra == 'desktop'
+Requires-Dist: pyqtgraph>=0.13 ; extra == 'desktop'
+Requires-Dist: pyopengl ; extra == 'desktop'
+Requires-Dist: matplotlib ; extra == 'desktop'
+Requires-Dist: ionerdss==2.2.5 ; extra == 'movie'
+Requires-Dist: pillow ; extra == 'movie'
+Requires-Dist: imageio-ffmpeg>=0.6 ; extra == 'movie'
+Requires-Dist: ipykernel ; extra == 'notebook'
+Requires-Dist: nbformat ; extra == 'notebook'
+Requires-Dist: nbclient ; extra == 'notebook'
+Requires-Dist: ionerdss[ovito-rendering]==2.2.5 ; extra == 'ovito'
+Requires-Dist: matplotlib>=3.7 ; extra == 'plots'
+Requires-Dist: seaborn>=0.12 ; extra == 'plots'
+Requires-Dist: ionerdss[simularium]==2.2.5 ; extra == 'simularium'
+Requires-Dist: pandas<3 ; extra == 'simularium'
+Provides-Extra: analysis
+Provides-Extra: compat
+Provides-Extra: desktop
+Provides-Extra: movie
+Provides-Extra: notebook
+Provides-Extra: ovito
+Provides-Extra: plots
+Provides-Extra: simularium
+Summary: GROOVE simulation and analysis bindings
+License-Expression: GPL-3.0-only
+Requires-Python: >=3.10
+
+No broken requirements found.
+plots {'ionerdss': False, 'numpy': True, 'pandas': True, 'scipy': False, 'matplotlib': True, 'nbformat': False}
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378420.bcm11/plots/lib/python3.12/site-packages/groove/analysis/__init__.py", line 3, in <module>
+    from .api import Analyzer, Plotter, ensemble
+  File "<checkout>/target/pbs/378420.bcm11/plots/lib/python3.12/site-packages/groove/analysis/api.py", line 9, in <module>
+    from .core.simulation import Simulation
+  File "<checkout>/target/pbs/378420.bcm11/plots/lib/python3.12/site-packages/groove/analysis/core/simulation.py", line 9, in <module>
+    from .types import SimulationData, SimulationMetadata
+  File "<checkout>/target/pbs/378420.bcm11/plots/lib/python3.12/site-packages/groove/analysis/core/types.py", line 9, in <module>
+    from scipy.sparse import csc_array
+ModuleNotFoundError: No module named 'scipy'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "<checkout>/target/pbs/378420.bcm11/plots/lib/python3.12/site-packages/groove/__init__.py", line 26, in __getattr__
+    module = import_module(_API[name], __name__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.12.8/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378420.bcm11/plots/lib/python3.12/site-packages/groove/analysis/__init__.py", line 9, in <module>
+    raise ImportError(f"GROOVE analysis needs NumPy, pandas and SciPy. Missing {error.name!r}. "
+ImportError: GROOVE analysis needs NumPy, pandas and SciPy. Missing 'scipy'. Install the analysis extra for the local GROOVE wheel.
+No broken requirements found.
+notebook {'ionerdss': False, 'numpy': False, 'pandas': False, 'scipy': False, 'matplotlib': False, 'nbformat': True}
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378420.bcm11/notebook/lib/python3.12/site-packages/groove/analysis/__init__.py", line 3, in <module>
+    from .api import Analyzer, Plotter, ensemble
+  File "<checkout>/target/pbs/378420.bcm11/notebook/lib/python3.12/site-packages/groove/analysis/api.py", line 7, in <module>
+    import pandas as pd
+ModuleNotFoundError: No module named 'pandas'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "<checkout>/target/pbs/378420.bcm11/notebook/lib/python3.12/site-packages/groove/__init__.py", line 26, in __getattr__
+    module = import_module(_API[name], __name__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python/3.12.8/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378420.bcm11/notebook/lib/python3.12/site-packages/groove/analysis/__init__.py", line 9, in <module>
+    raise ImportError(f"GROOVE analysis needs NumPy, pandas and SciPy. Missing {error.name!r}. "
+ImportError: GROOVE analysis needs NumPy, pandas and SciPy. Missing 'pandas'. Install the analysis extra for the local GROOVE wheel.
+exit=1
