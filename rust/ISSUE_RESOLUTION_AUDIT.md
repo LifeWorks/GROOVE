@@ -1,5 +1,16 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · hosted verification
+
+[#685](https://github.com/LifeWorks/GROOVE/issues/685#issuecomment-8196403900)
+closed after [PBS 378609](reports/studio06/issue-check/), followed by
+[the live readback](reports/studio06/issue-check/posted.txt) with the
+resolution posted and the issue still open. The native-only path
+requires the [host receipt](reports/maintenance/hosted/681.json) plus
+the original job, branch fix, artifact and isolated probe records.
+Keep the `pbs_jobs` value for #681 empty. Its evidence is from Windows.
+The issue check and all other local work keep their PBS IDs.
+
 ## Studio 0.6.0 · installed release links
 
 [#678](https://github.com/LifeWorks/GROOVE/issues/678#issuecomment-8196266579)
