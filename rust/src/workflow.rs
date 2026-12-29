@@ -1,5 +1,6 @@
 //! Serial front end. Keep the MPI command stream and all historical flags
 //! on the established solver parser. Subcommands translate at the edge.
+mod batch;
 mod model;
 use crate::{analysis, cli, Result};
 use std::{io, path::Path};
@@ -7,6 +8,8 @@ use std::{io, path::Path};
 const HELP: &str = "GROOVE modeling, simulation and analysis
   groove model show [--json] FILE     Inspect .inp and .mol files
   groove model edit FILE --help       Edit an existing model
+  groove batch start FILE --out ROOT  Run independent local replicas
+  groove batch status ROOT            Inspect previous attempts
   groove check FILE                   Validate a deck without starting a run
   groove run FILE -s 123 --out DIR    Start a simulation
   groove restart FILE -r SNAPSHOT --out DIR
@@ -30,6 +33,7 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
             println!("{HELP}");
             args[0] = "--help".into();
         }
+        "batch" => return batch::run(tail),
         "model" => return model::run(tail),
         "inspect"
             if tail.last().is_some_and(|arg| {

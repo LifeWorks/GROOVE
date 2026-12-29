@@ -11,6 +11,7 @@ pub mod analysis;
 mod angles;
 mod archive;
 mod assembly;
+pub mod batch;
 mod binding;
 mod bonded;
 mod checkpoint;

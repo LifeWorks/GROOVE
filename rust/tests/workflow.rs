@@ -196,3 +196,190 @@ fn template_editor_extends_states_and_rejects_unknown_sites() {
     q.ok(&["model", "edit", "A.mol", "--states", "c=U,P", "--in-place"]);
     assert!(q.text("A.mol").ends_with("state = c~U~P\n"));
 }
+
+fn replay() -> Project {
+    let p = Project::new("sites/replay", "model.inp");
+    fs::copy(
+        "tests/fixtures/sites/replay/coords.txt",
+        p.0.join("coords.pdb"),
+    )
+    .unwrap();
+    p
+}
+
+#[test]
+fn replicas_match_direct_seeds_in_request_order() {
+    let p = replay();
+    let raw = p.ok(&[
+        "batch",
+        "start",
+        "parms.inp",
+        "--out",
+        "batch",
+        "--indices",
+        "2,1",
+        "--jobs",
+        "2",
+        "-c",
+        "coords.pdb",
+    ]);
+    assert!(raw.starts_with("[{\"index\":2,"));
+    assert_eq!(raw.matches("\"status\":\"completed\"").count(), 2);
+    for i in ["1", "2"] {
+        let folder = format!("direct{i}");
+        p.ok(&[
+            "run",
+            "parms.inp",
+            "-c",
+            "coords.pdb",
+            "-s",
+            i,
+            "--out",
+            &folder,
+        ]);
+        let receipt = p.text(&format!("batch/{i}/run.json"));
+        assert!(receipt.contains(&format!("\"effective_seed\":{i},")));
+        assert!(receipt.contains(&format!("\"-s\",\"{i}\"")));
+        for file in [
+            "restart.rsdat",
+            "copy_numbers_time.dat",
+            "transition_matrix_time.dat",
+            "histogram_complexes_time.dat",
+        ] {
+            assert_eq!(
+                fs::read(p.0.join(&folder).join(file)).unwrap(),
+                fs::read(p.0.join(format!("batch/{i}/DATA/{file}"))).unwrap()
+            );
+        }
+    }
+    assert_ne!(
+        fs::read(p.0.join("direct1/restart.rsdat")).unwrap(),
+        fs::read(p.0.join("direct2/restart.rsdat")).unwrap()
+    );
+    let first = p.text("batch/1/run.json");
+    let reattempt = p.run(&[
+        "batch",
+        "start",
+        "parms.inp",
+        "--out",
+        "batch",
+        "--indices",
+        "3,1",
+    ]);
+    assert!(!reattempt.status.success());
+    assert!(!p.0.join("batch/3").exists());
+    assert_eq!(first, p.text("batch/1/run.json"));
+    let status = p.ok(&["batch", "status", "batch"]);
+    assert!(status.starts_with("[{\"index\":1,") && status.contains(first.trim()));
+    p.ok(&[
+        "batch",
+        "start",
+        "parms.inp",
+        "--indices",
+        "42",
+        "--seeds",
+        "2",
+        "--out",
+        "again",
+        "-c",
+        "coords.pdb",
+    ]);
+    assert_eq!(
+        fs::read(p.0.join("again/42/DATA/restart.rsdat")).unwrap(),
+        fs::read(p.0.join("direct2/restart.rsdat")).unwrap()
+    );
+}
+
+#[test]
+fn failed_validation_creates_no_replicas() {
+    let p = replay();
+    for extra in [
+        vec!["--indices", "2,2"],
+        vec!["--indices", "1,2", "--seeds", "0,4357"],
+        vec!["--indices", "3,4", "--seeds", "8,8"],
+        vec!["--indices", "1,2", "--seeds", "8"],
+        vec!["--indices", "1,2", "--seed", "4294967295"],
+        vec!["--jobs", "0"],
+    ] {
+        let mut args = vec!["batch", "start", "parms.inp", "--out", "new"];
+        args.extend(extra);
+        assert!(!p.run(&args).status.success());
+        assert!(!p.0.join("new").exists());
+    }
+}
+
+#[test]
+fn multiple_continuations_use_the_saved_input_and_uninterrupted_rng() {
+    let p = replay();
+    p.ok(&["-f", "parms.inp", "-c", "coords.pdb", "--out", "full"]);
+    p.ok(&[
+        "batch",
+        "start",
+        "parms.inp",
+        "--out",
+        "study",
+        "--until",
+        "1",
+        "-c",
+        "coords.pdb",
+    ]);
+    fs::write(p.0.join("parms.inp"), "edited later").unwrap();
+    assert!(!p
+        .run(&["batch", "resume", "study", "--name", "bad", "--seed", "123"])
+        .status
+        .success());
+    assert!(!p.0.join("study/1/bad").exists());
+    let result = p.ok(&[
+        "batch", "resume", "study", "--name", "middle", "--until", "3",
+    ]);
+    assert!(result.contains("\"seed\":null"));
+    assert!(!result.contains("\"-s\""));
+    p.ok(&[
+        "batch", "resume", "study", "--name", "end", "--from", "middle",
+    ]);
+    assert_eq!(
+        fs::read(p.0.join("full/restart.rsdat")).unwrap(),
+        fs::read(p.0.join("study/1/end/DATA/restart.rsdat")).unwrap()
+    );
+    let counts = p.ok(&[
+        "export",
+        "join",
+        "counts",
+        "study/1/DATA/copy_numbers_time.dat",
+        "study/1/middle/DATA/copy_numbers_time.dat",
+        "study/1/end/DATA/copy_numbers_time.dat",
+    ]);
+    assert_eq!(counts, p.text("full/copy_numbers_time.dat"));
+    assert_eq!(
+        p.ok(&["batch", "status", "study"])
+            .matches("\"status\":\"completed\"")
+            .count(),
+        3
+    );
+}
+
+#[test]
+fn retain_logs_and_return_failure_after_all_replicas_finish() {
+    let p = replay();
+    fs::write(p.0.join("A.mol"), "not a template").unwrap();
+    let output = p.run(&[
+        "batch",
+        "start",
+        "parms.inp",
+        "--out",
+        "attempts",
+        "--indices",
+        "1,3",
+        "--jobs",
+        "2",
+    ]);
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("output.log"));
+    for index in [1, 3] {
+        let dir = format!("attempts/{index}");
+        let journal = p.text(&format!("{dir}/run.json"));
+        assert!(journal.contains("\"status\":\"failed\""));
+        assert!(!p.text(&format!("{dir}/output.log")).is_empty());
+        assert_eq!(p.text(&format!("{dir}/A.mol")), "not a template");
+    }
+}
