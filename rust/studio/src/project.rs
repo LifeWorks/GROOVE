@@ -350,13 +350,16 @@ impl Browser {
                 Err(e) => self.error = e,
             }
         }
+        // Read Enter before TextEdit consumes it. A new dialog can open during
+        // a sizing pass and only receive keyboard focus on the next frame.
+        let enter = ctx.input(|i| i.key_pressed(egui::Key::Enter));
         let mut action = None;
         let mut folder = None;
-        let modal = egui::Modal::new(egui::Id::new("files")).show(ctx, |ui| {
+        let modal = egui::Modal::new(egui::Id::unique("files")).show(ctx, |ui| {
             ui.set_width((ctx.content_rect().width() - 90.).clamp(420., 700.));
             heading(ui, self.kind.label(), "");
             ui.horizontal(|ui| {
-                if ui.button("↑   Parent").clicked()
+                if ui.button("Parent folder").clicked()
                     && let Some(p) = self.dir.parent()
                 {
                     folder = Some(p.to_path_buf())
@@ -378,7 +381,7 @@ impl Browser {
                         let (name, is_dir) = &self.entries[i];
                         let p = self.dir.join(name);
                         let text = if *is_dir {
-                            RichText::new(format!("▸   {name}"))
+                            RichText::new(format!("[dir]   {name}"))
                                 .strong()
                                 .color(accent(ui))
                         } else {
@@ -398,6 +401,13 @@ impl Browser {
                     }
                 });
             ui.separator();
+            if let Some(name) = Path::new(&self.text).file_name() {
+                ui.label(
+                    RichText::new(name.to_string_lossy())
+                        .color(accent(ui))
+                        .strong(),
+                );
+            }
             let field = ui.add(
                 TextEdit::singleline(&mut self.text)
                     .desired_width(f32::INFINITY)
@@ -416,7 +426,10 @@ impl Browser {
                         _ => "Choose",
                     }))
                     .clicked()
-                    || field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter))
+                    || enter
+                        && (field.has_focus()
+                            || field.lost_focus()
+                            || !ctx.egui_wants_keyboard_input())
                 {
                     action = Some(true);
                 }

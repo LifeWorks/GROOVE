@@ -17,11 +17,15 @@ key enter
 key f4
 wait 220
 shot screens/invalid
+key alt+d
+shot screens/dark
+key alt+d
 key ctrl+z
 key ctrl+e
 key ctrl+a
 type 7
 key enter
+key ctrl+z
 key ctrl+y
 key f4
 expect Checked

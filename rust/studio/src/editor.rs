@@ -167,6 +167,16 @@ impl Draft {
             return Some(raw);
         }
         let inv = self.inventory.as_ref().ok()?;
+        if message.contains("iteration count and intervals must be positive") {
+            let mut zero = inv.fields.iter().filter(|f| {
+                matches!(
+                    f.name.to_ascii_lowercase().as_str(),
+                    "nitr" | "timewrite" | "trajwrite" | "restartwrite"
+                ) && f.value.parse::<u64>() == Ok(0)
+            });
+            let line = zero.next()?.line;
+            return zero.next().is_none().then_some(line);
+        }
         let mut hits = inv.fields.iter().filter(|f| {
             message.ends_with(&format!(" {}", f.value))
                 || message.to_lowercase().contains(&f.name.to_lowercase()) && f.name.len() >= 4
@@ -287,7 +297,7 @@ impl Draft {
                     self.invalidate();
                 }
                 if ui
-                    .add_enabled(!self.dirty(), Button::new("Configure run →"))
+                    .add_enabled(!self.dirty(), Button::new("Configure run"))
                     .on_disabled_hover_text("Save your draft first")
                     .clicked()
                 {
@@ -357,7 +367,10 @@ impl Draft {
             ui.horizontal(|ui| {
                 kicker(ui, "Line");
                 ui.add_space(24.);
-                ui.allocate_ui(vec2(205., 18.), |ui| kicker(ui, "Parameter / site"));
+                ui.allocate_ui(vec2(205., 18.), |ui| {
+                    ui.set_width(205.);
+                    kicker(ui, "Parameter / site");
+                });
                 kicker(ui, "Value   ·   click to edit");
             });
         });
@@ -421,12 +434,13 @@ impl Draft {
                                     || edit.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
                                 cancel |= ui.button("Cancel").clicked();
                             } else {
-                                let response = ui
-                                    .add_sized(
-                                        [ui.available_width(), 25.],
-                                        Button::new(RichText::new(&f.value).monospace()).truncate(),
-                                    )
-                                    .on_hover_text(&f.value);
+                                let response = ui.add_sized(
+                                    [ui.available_width(), 25.],
+                                    Button::new(RichText::new(&f.value).monospace()).truncate(),
+                                );
+                                if f.value.len() > 35 {
+                                    response.clone().on_hover_text(&f.value);
+                                }
                                 if response.clicked() {
                                     selected = Some((f.line, f.value.clone(), true));
                                 }

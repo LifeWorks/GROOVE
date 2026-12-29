@@ -201,7 +201,7 @@ impl Studio {
                 faint(ui, "No input files");
             }
             for file in &p.models {
-                let prefix = if is(file, "mol") { "◇" } else { "▤" };
+                let prefix = if is(file, "mol") { "MOL" } else { "INP" };
                 if row(
                     ui,
                     format!("{prefix}   {}", relative(&p.root, file)),
@@ -330,6 +330,7 @@ impl Studio {
                 ] {
                     ui.horizontal(|ui| {
                         ui.allocate_ui(vec2(135., 22.), |ui| {
+                            ui.set_width(135.);
                             ui.label(RichText::new(name).strong().color(ink(ui)));
                         });
                         ui.colored_label(muted(ui), details);
@@ -462,7 +463,7 @@ impl Studio {
         }
         let Some(prompt) = &self.prompt else { return };
         let mut result = None;
-        let modal=egui::Modal::new(egui::Id::new("prompt")).show(ctx,|ui|{
+        let modal=egui::Modal::new(egui::Id::unique("prompt")).show(ctx,|ui|{
             ui.set_width(505.);
             let ok=match prompt{
                 Prompt::Discard(_)=>{heading(ui,"Discard unsaved edits?","Return to the editor to save a copy before continuing.");"Discard changes"}
@@ -539,6 +540,10 @@ impl Studio {
                 self.page = page;
             }
         }
+        if hot(ui, Key::D) {
+            self.night = !self.night;
+            style(ui.ctx(), self.night);
+        }
         if ui.input(|i| i.key_pressed(Key::F1)) {
             self.prompt = Some(Prompt::Help);
         }
@@ -589,7 +594,7 @@ impl eframe::App for Studio {
                 .resizable(true)
                 .default_size(125.)
                 .size_range(75.0..=240.0)
-                .frame(frame.stroke(line(ui)))
+                .frame(frame.fill(ui.visuals().panel_fill).stroke(line(ui)))
                 .show(ui, |ui| self.console_view(ui));
         }
         if self.project.is_some() && !self.sidebar {

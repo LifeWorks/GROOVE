@@ -102,7 +102,7 @@ enum Prompt {
 }
 enum Loaded {
     Workspace(Project),
-    Doc(Draft),
+    Doc(Box<Draft>),
     Counts(usize, Snapshot),
 }
 #[derive(Default)]
@@ -176,7 +176,7 @@ impl Studio {
             }
             Intent::Document(p) => {
                 self.pending = Some(Task::start(ctx, "Reading model", move |_| {
-                    Draft::read(&p, opt).map(Loaded::Doc)
+                    Draft::read(&p, opt).map(Box::new).map(Loaded::Doc)
                 }))
             }
             Intent::Open(p) => {
@@ -256,7 +256,7 @@ impl Studio {
             }
             Ok(Loaded::Doc(d)) => {
                 self.note(format!("Opened {}", display(&d.path)));
-                self.editor = Some(d);
+                self.editor = Some(*d);
                 self.page = Page::Model;
             }
             Ok(Loaded::Counts(i, s)) => {
