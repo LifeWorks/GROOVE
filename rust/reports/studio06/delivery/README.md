@@ -71,3 +71,15 @@ the two literal submission examples, start under
 The copies here remove trailing whitespace and normalize local checkout
 prefixes and terminal formatting. The complete original files remain on
 Kodiak. [Recovery](../../../MAINTENANCE_RECOVERY.md) records the roots.
+
+## Desktop output from the installed packages
+
+[Ten display comparisons](display.tsv) use the original file bytes from
+the two PBS pairs. The Rust screenshot and both exports, the Qt copy and
+sum images, the playback image and all three Qt CSVs reproduce the
+respective pilot assets exactly. The [installed launch window](installed-qt.png)
+shows the package executable path for 378602 in place of the
+[pilot debug executable](../desktop/window.png). The report uses both
+screenshots for review. CSV copies committed with the earlier desktop
+report use repository line endings. The file digests here cover the
+original outputs before that conversion.

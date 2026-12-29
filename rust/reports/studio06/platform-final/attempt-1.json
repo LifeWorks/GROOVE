@@ -1,0 +1,95 @@
+{
+  "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52588745551",
+  "headSha": "7297914a8bfac894e67f688dfe9dbdd3e2a4751e",
+  "status": "completed",
+  "conclusion": "failure",
+  "createdAt": "2026-12-29T18:44:06Z",
+  "updatedAt": "2026-12-29T18:59:09Z",
+  "attempt": 1,
+  "jobs": [
+    {
+      "name": "wheel (windows-2025)",
+      "databaseId": 162724387667,
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52588745551/job/162724387667",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-29T18:44:09Z",
+      "completedAt": "2026-12-29T18:46:16Z",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Run rustup toolchain install 1.100.0 --profile minimal",
+        "Build from the event SHA and install offline in a new prefix",
+        "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Reinstall the same wheel on current CPython",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "wheel (ubuntu-24.04-arm)",
+      "databaseId": 162724388317,
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52588745551/job/162724388317",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-29T18:44:11Z",
+      "completedAt": "2026-12-29T18:45:31Z",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Run rustup toolchain install 1.100.0 --profile minimal",
+        "Build from the event SHA and install offline in a new prefix",
+        "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Reinstall the same wheel on current CPython",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "wheel (macos-26-intel)",
+      "databaseId": 162724388329,
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52588745551/job/162724388329",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-29T18:44:11Z",
+      "completedAt": "2026-12-29T18:50:46Z",
+      "steps": [
+        "Set up job",
+        "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Run rustup toolchain install 1.100.0 --profile minimal",
+        "Build from the event SHA and install offline in a new prefix",
+        "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Reinstall the same wheel on current CPython",
+        "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "Complete job"
+      ]
+    },
+    {
+      "name": "wheel (macos-26)",
+      "databaseId": 162724388671,
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52588745551/job/162724388671",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "startedAt": "2026-12-29T18:44:07Z",
+      "completedAt": "2026-12-29T18:59:08Z",
+      "steps": [],
+      "reasons": [
+        "The job was not acquired by Runner of type hosted even after multiple attempts",
+        "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times."
+      ],
+      "runner_id": 0
+    }
+  ]
+}

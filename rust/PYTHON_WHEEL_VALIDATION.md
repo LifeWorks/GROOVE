@@ -38,3 +38,16 @@ An accepted wheel must additionally match the final build SHA and have
 an install record for the listed host in that candidate set. A pilot,
 an unassigned runner and a binary produced for a different CPU cannot
 meet this condition.
+
+## Installed candidate
+
+[PBS 378597](reports/studio06/delivery/378597.log.txt) built the locked
+source and exercised one Linux x86-64 wheel with all five available
+interpreter installations. [PBS 378602](reports/studio06/delivery/378602.log.txt)
+exercised an isolated upgrade and the application profiles.
+[The native host checks](reports/studio06/platform-final/) include the
+original [PowerShell output](reports/studio06/platform-final/windows/powershell.log.txt).
+Keep actual per-host records separate from the aggregate run conclusion.
+A cancellation requires a service annotation, zero steps and no assigned
+worker to be reported as unavailable. Every included artifact still
+needs the full native installation results.

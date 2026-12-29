@@ -23,3 +23,18 @@ used PBS 378597. The original hosted artifacts and raw logs are saved
 under `target/verify06/platform-final-52588745551` in the development
 worktree. The [platform matrix](../../../PLATFORM_SUPPORT_MATRIX.md)
 distinguishes the pilot and candidate results.
+
+## Apple capacity and provenance
+
+[The original four job records](attempt-1.json) show that the standard
+[Apple Silicon job](https://github.com/LifeWorks/GROOVE/actions/runs/52588745551/job/162724388671)
+received no runner, executed no build step and ended in a service
+cancellation. The job annotations explicitly cite capacity. The three
+successful artifacts above were downloaded before a single administrative
+retry scoped to that cancelled job.
+
+GitHub assigned new display IDs to the successful jobs in the next
+attempt of this run. Their execution times and the build metadata still
+identify attempt 1. Use the original job links above for those wheels.
+The candidate staging record uses the checks in the most recent attempt.
+The retry used the same SHA, runner class, software versions and tests.

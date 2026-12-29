@@ -10,6 +10,12 @@ Last commit before this checkpoint `083de6c6f358cff36ed4e7ba9d76fe2966576ac1`. U
 
 All Kodiak candidate builders 378593–378598, default tests 378599, staging 378600, readback 378602, studies 378603, guide jobs 378607–378608 and review checks 378601 and 378609 succeeded. Actions 52588745551 passed Windows, Linux ARM64 and Intel Mac. Apple Silicon was queued at this checkpoint. All eight issues #678 through #685 are closed, most recent live review at 083de6c6.
 
+Hosted run 52588745551 had one [unassigned job](reports/studio06/platform-final/attempt-1.json).
+Only the unstarted Apple Silicon job was retried at the same commit.
+Follow job 162736086798. Do not request another run. Retain the three
+other wheels already installed from attempt 1. Never substitute an
+Intel build on the arm64 target. All local checks are complete.
+
 Four native directions and one GUI prototype. One performance round and one complete candidate regression. Preserve all results and perform no additional suite or benchmark.
 
 ```bash
