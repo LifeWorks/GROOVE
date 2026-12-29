@@ -10,6 +10,7 @@ import logging
 import os
 from pathlib import Path
 import platform
+import shutil
 from statistics import median
 import subprocess
 import sys
@@ -162,18 +163,31 @@ def compare(task, result):
         x, y = (json.loads(f.read_text()) for f in (a, b))
         assert x == y and x["trajectoryInfo"]["totalSteps"] == 5
         assert len(x["spatialData"]["bundleData"]) == 5
-        for source in (a, b):
-            (OUT/source.name).write_bytes(source.read_bytes())
+        assert len(x["trajectoryInfo"]["trajectoryTitle"]) > 0
     else:
         raise ValueError(task)
 
 
-def run(tmp, native, writer):
+def check_titles(tmp):
+    # Reproduce the old control outside the timing loop. Keep both files.
+    pair = [convert(key, tmp/"replay", OUT/f"control-{key}.simularium") for key in (REF, NEW)]
+    x, y = (json.loads(p.read_text()) for p in pair)
+    for doc, path in zip((x, y), pair):
+        assert doc["trajectoryInfo"]["trajectoryTitle"] == str(path.with_suffix(""))
+    assert x != y
+    a = x["trajectoryInfo"]
+    b = y["trajectoryInfo"]
+    assert set(a) == set(b) and [k for k in a if a[k] != b[k]] == ["trajectoryTitle"]
+    assert set(x) == set(y) and [k for k in x if x[k] != y[k]] == ["trajectoryInfo"]
+    print("PASS #675 original title mismatch isolated. Control files retained.")
+
+
+def run(tmp, native, writer, families=FAMILIES):
     input_files = sorted((tmp/"series").glob("*/DATA/copy_numbers_time.dat"))
     assert len(input_files) == 2
     paths = list(map(str, input_files))
     root = tmp / "collection"
-    for task in FAMILIES:
+    for task in families:
         initialized = {}
         if task == "series":
             for name, (analysis, _, _) in IMPLEMENTATIONS.items():
@@ -195,7 +209,7 @@ def run(tmp, native, writer):
                     calls[name] = lambda a=analyzer: collection(a, root)
                 elif task == "convert":
                     calls[name] = lambda key=name: convert(
-                        key, tmp/"replay", tmp/f"{key}-{trial}.simularium")
+                        key, tmp/"replay", tmp/f"paired-{trial}.simularium")
             if task == "counts":
                 calls["PyO3"] = lambda: [
                     _native.counts(f) for _ in range(COUNT_REPEATS) for f in paths]
@@ -213,6 +227,13 @@ def run(tmp, native, writer):
                 if key == "Rust":
                     elapsed, rows, total = map(int, result[key].split())
                     result[key] = (rows, total)
+                if task == "convert":
+                    # Move the original file before the next implementation gets the same destination.
+                    saved = OUT / f"{key}-{trial}.simularium"
+                    assert not saved.exists()
+                    result[key] = Path(shutil.move(result[key], saved))
+                    info = json.loads(saved.read_text())["trajectoryInfo"]
+                    assert info["trajectoryTitle"] == str(tmp / f"paired-{trial}")
                 writer.writerow([task, key, trial, i, elapsed])
                 print(task, key, trial, elapsed)
             compare(task, result)
@@ -237,7 +258,21 @@ def main():
         with (OUT / "raw.tsv").open("x", buffering=1) as f:
             writer = csv.writer(f, delimiter="\t", lineterminator="\n")
             writer.writerow(["task", "path", "trial", "position", "nanoseconds"])
-            run(tmp, Path(sys.argv[1]).resolve(), writer)
+            resume = os.environ.get("RESUME_TIMING")
+            if resume:
+                check_titles(tmp)
+                prefix = FAMILIES[:FAMILIES.index("convert")]
+                with (Path(resume)/"raw.tsv").open() as previous:
+                    rows = [r for r in csv.reader(previous, delimiter="\t") if r[0] in prefix]
+                for k in prefix:
+                    assert all(f"PASS {k} {trial}" in (Path(resume)/"job.log").read_text()
+                               for trial in range(4))
+                    assert len([r for r in rows if r[0] == k]) == (16 if k == "counts" else 8)
+                writer.writerows(rows)
+                print("Retained", len(rows), "passed rows from", resume)
+                run(tmp, Path(sys.argv[1]).resolve(), writer, FAMILIES[len(prefix):])
+            else:
+                run(tmp, Path(sys.argv[1]).resolve(), writer)
     with (OUT / "raw.tsv").open() as f:
         samples = list(csv.DictReader(f, delimiter="\t"))
     with (OUT / "summary.tsv").open("x") as f:

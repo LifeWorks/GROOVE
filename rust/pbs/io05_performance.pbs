@@ -59,6 +59,15 @@ cd "$run"
 lscpu >hardware.txt
 cpu=$("$py" -IBc 'import os;print(min(os.sched_getaffinity(0)))')
 echo "CPU $cpu" >>hardware.txt
+if [[ -n ${RESUME_JOB:-} ]]; then
+    [[ $RESUME_JOB =~ ^[0-9]+\.bcm11$ ]]
+    export RESUME_TIMING="$repo/target/pbs/$RESUME_JOB"
+    grep -Fq " on $(hostname) revision " "$RESUME_TIMING/job.log"
+    grep -Fxq "CPU $cpu" "$RESUME_TIMING/hardware.txt"
+    for path in rust/src rust/python/{python,src} rust/reports/io05/performance/observations.tar.gz; do
+        diff -qr "$RESUME_TIMING/source/$path" "$run/source/$path"
+    done
+fi
 export PYTHONHASHSEED=0 RAYON_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 taskset -c "$cpu" "$python" -Bsu "$run/source/rust/tools/io05_performance.py" "$tool"
 echo PASS
