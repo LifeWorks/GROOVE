@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · run management and validation
+
+[#689](https://github.com/LifeWorks/GROOVE/issues/689#issuecomment-8199893720), [#690](https://github.com/LifeWorks/GROOVE/issues/690#issuecomment-8199895997), [#691](https://github.com/LifeWorks/GROOVE/issues/691#issuecomment-8199897896), [#692](https://github.com/LifeWorks/GROOVE/issues/692#issuecomment-8199900280)
+cover two application fixes and two test-driver corrections. [PBS 378742](reports/studio07/run/) completed all cases on f2e61cfd. Evidence was pushed at 93d1ab36.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · editor readback
 
 [Save Copy](https://github.com/LifeWorks/GROOVE/issues/686#issuecomment-8199441821),
