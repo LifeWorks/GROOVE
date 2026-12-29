@@ -23,3 +23,4 @@ job	revision	queue	host	task	driver	options
 378767.bcm11	1cd144452d27d71c8db7cd3563d0a418b05fb2e2	capybara	n051	controls	rust/pbs/native_workbench.pbs	CONTROL=dialog,SOURCE_RUN=<checkout>/target/pbs/378765.bcm11
 378768.bcm11	836193126fc6cee4dfd0935f17ab30d271241a54	zeke	gpu015	controls	rust/pbs/native_workbench.pbs	CONTROL=dialog,SOURCE_RUN=<checkout>/target/pbs/378765.bcm11
 378769.bcm11	16d84312e20b5b9025805ccdf2ea3a5e1dfd41fb	zeke	gpu015	dialog	rust/pbs/native_workbench.pbs	-
+378770.bcm11	032ee3c2af9f2aaffb0d63dc23a6631b2999498c	zeke	gpu015	dialog	rust/pbs/native_workbench.pbs	-

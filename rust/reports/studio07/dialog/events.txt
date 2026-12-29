@@ -1,0 +1,79 @@
+Mapped at 191.748 ms GROOVE Studio | Welcome
+0.192  expect Welcome
+0.192  move 1180 748
+0.342  key ctrl+n
+0.459  wait 200
+0.659  key ctrl+a
+0.776  type study empty
+0.954  key enter
+1.070  expect study empty
+1.070  shot screens/new-project
+1.431  key ctrl+o
+1.547  wait 200
+1.748  key ctrl+a
+1.864  type example/model.inp
+2.081  key enter
+2.197  expect model.inp
+2.197  key alt+1
+2.314  click 503 169
+2.512  shot screens/metadata
+2.865  click 437 447
+3.064  file example/.groove-studio.json
+3.064  key ctrl+o
+3.181  wait 200
+3.381  key ctrl+a
+3.498  type example
+3.651  key enter
+3.767  expect model.inp
+3.767  click 88 222
+3.966  expect A.mol
+3.966  key alt+t
+4.082  shot screens/template
+4.429  click 88 182
+4.628  expect model.inp
+4.628  key ctrl+e
+4.745  key ctrl+a
+4.861  type 7
+4.977  key enter
+5.094  expect model.inp *
+5.094  click 471 163
+5.292  shot screens/diff
+5.650  close
+5.760  shot screens/unsaved
+6.099  key esc
+6.216  expect model.inp *
+6.216  key ctrl+z
+6.333  wait 170
+6.503  key alt+3
+6.619  key alt+c
+6.735  key ctrl+a
+6.852  type example/coords.txt
+7.072  key f8
+7.188  expect Ready to start
+7.188  key ctrl+o
+7.305  wait 190
+7.495  key f9
+7.611  wait 650
+8.261  title
+TITLE GROOVE Studio | Simulation | Ready to start
+8.261  shot screens/modal-start
+8.625  expect Ready to start
+8.626  absent example/runs-001
+8.626  key esc
+8.742  key ctrl+o
+8.858  wait 210
+9.069  key ctrl+a
+9.185  type missing
+9.338  key enter
+9.455  wait 240
+9.695  shot screens/no-folder
+10.053  key ctrl+o
+10.169  wait 210
+10.379  key ctrl+a
+10.496  type incomplete/model.inp
+10.729  key enter
+10.845  expect model.inp
+10.845  key f4
+10.962  wait 300
+11.262  shot screens/no-template
+11.635  key esc
