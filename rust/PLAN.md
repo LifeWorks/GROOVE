@@ -3,21 +3,21 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `0279aba6758cb10b8ed0297042b6cb50694b872f`.
+Base `v0.6.0` (06935ab1). Last commit before this record `032ee3c2af9f2aaffb0d63dc23a6631b2999498c`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
-Verified engineering weight **48/100** in the
+Verified engineering weight **71/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
 [plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
-The project, editor, local simulation manager, native restart and joined outputs passed. See [evidence](reports/studio07/run/) and [checks](NATIVE_SIMULATION_MANAGER_REPORT.md).
+The editor, local simulation, continuation and data views now have live evidence. See [run records](reports/studio07/run/), [ten exports](reports/studio07/analysis/) and [scenario F](reports/studio07/explore/). The Rust solver and MPI implementation remain unchanged.
 
-N06 is active. Connect typed tables to interactive selection, history, comparison and analysis. N07 figures and N08–11 are pending.
+Verify keyboard and dialog handling. Next complete a continuous illustrated run, candidate guides, the bounded deployment comparison and integrated installation checks.
 
-* PBS — 378741 core, 378742 XTest execution and 378743 table tests passed. 378738 never started on n097 and is no longer active. No pending jobs.
-* Hosted builds — No cross-platform builds submitted yet.
-* Issues — #689–692 have passing evidence on this branch. Read their current states in the issue ledger.
-* Performance — 0/2 complete rounds and 0/3 optimizations.
+* PBS — 378759 exports passed the corrected verifier in 378762. 378763 covers the launcher. 378765 and 378766 covered discovery, real zoom and the complete matrix. 378767–378769 retained. Follow 378770 for controls.
+* Hosted builds — No non-Kodiak candidate runs requested yet.
+* Issues — #686–#694 resolved on branch. Await evidence for #695–#697.
+* Performance — 0/2 full comparisons. 0/3 optimizations.
 
 Maintain all 44 contracts. Keep Qt default and Tk, Python and the MPI
 routes available. Preserve all worktrees and prior jobs. No merge, tag,

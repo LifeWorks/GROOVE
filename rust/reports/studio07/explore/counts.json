@@ -1,0 +1,50 @@
+{
+  "analysis": "Copy numbers",
+  "csv_columns": [
+    "IL(m)",
+    "A(a)",
+    "A(a!1).IL(m!1)"
+  ],
+  "curves": [
+    {
+      "color": [
+        187,
+        80,
+        29,
+        255
+      ],
+      "dashed": false,
+      "name": "A(a)",
+      "plus_minus": null
+    },
+    {
+      "color": [
+        74,
+        82,
+        183,
+        255
+      ],
+      "dashed": false,
+      "name": "A(a!1).IL(m!1)",
+      "plus_minus": null
+    }
+  ],
+  "data_axis": "Time (s)",
+  "format": 1,
+  "groove_version": "0.6.0",
+  "horizontal": "Time (µs)",
+  "horizontal_scale": 1000000.0,
+  "inclusive_data_range": null,
+  "inputs": [
+    "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378766.bcm11/series/box_bind_protein/DATA/copy_numbers_time.dat"
+  ],
+  "log10_vertical": false,
+  "method": "Stored rows in file order, no interpolation",
+  "png": true,
+  "rows": 1001,
+  "source": "box_bind_protein",
+  "svg": true,
+  "title": "Copy numbers   /   box_bind_protein",
+  "vertical": "Copies",
+  "width_px": 1800
+}

@@ -1,0 +1,83 @@
+378768.bcm11 on gpu015 revision 836193126fc6cee4dfd0935f17ab30d271241a54 stage controls
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+303f4c0243d8ee294991fc42dd530f415b2557e8d4f9fdef95556ce3205a8a04  <checkout>/target/pbs/378768.bcm11/bin/groove
+da0a4e4fe89110f4238d7b42aa3db69e832f1d216e90d0451d22126f1f2db044  <checkout>/target/pbs/378768.bcm11/bin/groove-studio
+5b803778bccb13f14a393a28918ec2d4b2baca68798bc451ee0c4b2ccf2acf79  <checkout>/target/pbs/378768.bcm11/bin/nerdss-data
+d4344e24257ae42568a05a4fe5859ab3925990fbff198f61798ea7f968ebb7d5  <checkout>/target/pbs/378768.bcm11/bin/x11_drive
+Mapped at 222.799 ms GROOVE Studio
+0.223  expect Welcome
+0.223  move 1180 748
+0.373  key ctrl+n
+0.490  wait 200
+0.690  key ctrl+a
+0.807  type study empty
+0.984  key enter
+1.101  expect study empty
+1.101  shot screens/new-project
+1.452  key ctrl+o
+1.569  wait 200
+1.769  key ctrl+a
+1.885  type example/model.inp
+2.099  key enter
+2.216  expect model.inp
+2.216  key alt+1
+2.332  click 503 169
+2.530  shot screens/metadata
+2.886  click 437 447
+3.085  file example/.groove-studio.json
+3.085  key ctrl+o
+3.201  wait 200
+3.402  key ctrl+a
+3.518  type example
+3.671  key enter
+3.787  expect model.inp
+3.787  click 88 222
+3.985  expect A.mol
+3.985  key alt+t
+4.102  shot screens/template
+4.462  click 88 182
+4.661  expect model.inp
+4.661  wait 290
+4.951  key ctrl+e
+5.067  key ctrl+a
+5.184  type 7
+5.300  key enter
+5.416  expect model.inp *
+5.416  click 471 163
+5.615  shot screens/diff
+5.962  close
+6.072  shot screens/unsaved
+6.415  key esc
+6.532  expect model.inp *
+6.532  key ctrl+z
+6.649  wait 170
+6.819  key alt+3
+6.936  key alt+c
+7.052  key ctrl+a
+7.168  type example/coords.txt
+7.389  key f8
+7.505  expect Ready to start
+7.505  key ctrl+o
+7.621  wait 190
+7.812  key f9
+7.928  wait 650
+8.578  title
+TITLE GROOVE Studio | Results | Ready | runs-001/1 | Copy numbers | A(c)
+8.578  shot screens/modal-start
+8.940  absent example/runs-001
+Error: "Timeout on absent example/runs-001, window GROOVE Studio | Results | Ready | runs-001/1 | Copy numbers | A(c)"
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+stopped at line 103
+exit=1

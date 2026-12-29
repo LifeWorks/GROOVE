@@ -1,0 +1,62 @@
+378765.bcm11 on gpu015 revision ef3702a140b5557f1c69a4b63f1e3b5beeedc207 stage explore
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378765.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.96s
+     Running tests/data.rs (<checkout>/target/verify07/dev/debug/build/groove/8e98272e1e9740e2/out/data-8e98272e1e9740e2)
+
+running 6 tests
+test ensemble::cancellation_discards_the_partial_discovery ... ok
+test ensemble::neighboring_counts_remain_distinct_above_the_float_integer_limit ... ok
+test ensemble::escapes_output_field_names_and_skips_directory_cycles ... ok
+test ensemble::sample_deviation_is_distinct_from_rank_addition ... ok
+test ensemble::depth_is_inclusive_and_data_is_a_leaf ... ok
+test ensemble::ensemble_rejects_nonindependent_files_and_inconsistent_grids ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 0.01s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378765.bcm11/source/rust)
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378765.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.57s
+   Compiling groove-studio v0.6.0 (<checkout>/target/pbs/378765.bcm11/source/rust/studio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.83s
+     Running unittests src/main.rs (<checkout>/target/verify07/dev/debug/build/groove-studio/dae9c71cfe2ee689/out/groove_studio-dae9c71cfe2ee689)
+
+running 6 tests
+test table::tests::all_count_columns_are_exact_and_cancellable ... ok
+test table::tests::exact_export_and_gaps ... ok
+test table::tests::empty_and_late_frames ... ok
+test table::tests::keep_file_order_for_repeated_times ... ok
+test figure::tests::display_selection_is_independent_of_full_resolution_data ... ok
+test figure::tests::vector_projection_and_raster_match_selection ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+    Checking groove v0.6.0 (<checkout>/target/pbs/378765.bcm11/source/rust)
+    Checking groove-studio v0.6.0 (<checkout>/target/pbs/378765.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.27s
+Mapped at 191.725 ms GROOVE Studio | Welcome
+0.192  expect Welcome
+0.192  key ctrl+o
+0.308  wait 180
+0.489  key ctrl+a
+0.605  type collection
+0.778  pace 10
+0.778  key enter
+0.794  expect Scanning project
+Error: "Timeout on expect Scanning project, window GROOVE Studio | Welcome"
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+stopped at line 110
+exit=1

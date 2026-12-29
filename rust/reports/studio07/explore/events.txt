@@ -1,0 +1,84 @@
+Mapped at 181.621 ms GROOVE Studio
+0.183  expect Welcome
+0.183  move 1180 748
+0.333  key ctrl+o
+0.450  wait 180
+0.630  key ctrl+a
+0.746  type collection
+0.917  shot screens/chosen
+1.257  pace 10
+1.257  key enter
+1.275  expect Scanning project
+1.275  key esc
+1.292  expect Welcome
+1.292  pace 110
+1.292  wait 250
+1.542  shot screens/cancel-read
+1.886  key ctrl+o
+2.008  wait 180
+2.188  key ctrl+a
+2.305  type collection
+2.476  key enter
+2.594  expect Ready | r0000 | Copy numbers
+2.956  shot screens/collection
+3.299  click 105 278
+3.497  expect Ready | r0001 | Copy numbers
+3.497  key f5
+3.614  wait 100
+3.714  expect Ready | r0000 | Copy numbers
+3.834  key ctrl+o
+3.956  wait 170
+4.127  key ctrl+a
+4.243  type series
+4.390  key enter
+4.517  expect Ready | box_bind_protein | Copy numbers | IL(m)
+4.517  move 1180 748
+4.667  wait 230
+4.897  shot screens/series
+5.241  zoom 630 420
+5.652  move 1180 748
+5.802  wait 420
+6.222  shot screens/zoom
+6.583  drag 650 475 177 -80
+7.024  move 1180 748
+7.175  wait 370
+7.545  shot screens/pan
+8.772  click 295 127
+8.971  move 1180 748
+9.121  wait 370
+9.491  shot screens/reset
+9.841  key alt+g
+9.958  wait 190
+10.148  shot screens/log-positive
+10.519  key alt+g
+10.635  key f6
+10.751  expect Ready | box_bind_protein | Copy numbers | A(a)
+10.751  key alt+a
+10.868  expect Ready | box_bind_protein | Copy numbers | A(a!1).IL(m!1)
+10.868  key alt+t
+10.984  shot screens/style
+11.366  key alt+t
+11.485  key alt+4
+11.602  scroll 608 520 5
+11.800  scroll 608 520 5
+11.998  shot screens/scrolled
+12.355  key alt+6
+12.471  key alt+a
+12.588  key f7
+12.704  file series/export-001/provenance.json
+13.262  wait 380
+13.642  key alt+4
+13.758  key alt+p
+13.874  wait 200
+14.074  key ctrl+a
+14.191  type history/transition_matrix_time.dat
+14.509  key enter
+14.625  expect Ready | transition_matrix_time.dat | Transition matrix | From size 1
+14.640  scroll 630 592 5
+14.839  shot screens/large-matrix
+15.198  key alt+6
+15.314  key alt+c
+15.431  key f7
+15.548  file series/export-002/provenance.json
+15.548  wait 230
+15.778  key esc

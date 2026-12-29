@@ -1,0 +1,16 @@
+Job Id: 378766.bcm11
+resources_used.cpupercent = 0
+resources_used.cput = 00:00:21
+resources_used.diag_messages = '{}'
+resources_used.mem = 184924kb
+resources_used.ncpus = 4
+resources_used.vmem = 1229012kb
+resources_used.walltime = 00:00:24
+job_state = F
+queue = zeke
+exec_host = gpu015/0*4
+stime = Tue Dec 29 15:28:51 2026
+obittime = Tue Dec 29 15:29:20 2026
+comment = Job run at Tue Dec 29 at 15:28 on (gpu015:ncpus=4:mem=6291456kb)
+run_count = 1
+Exit_status = 0
