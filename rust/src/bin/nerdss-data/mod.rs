@@ -5,7 +5,11 @@ pub use saved::{saved_atoms, CenterFrame, SavedAtom, SavedXyz};
 mod discovery;
 mod domains;
 pub use discovery::{discover, Run};
-pub use tables::{copy_numbers, ensemble, Composition, CountTable, Estimate, Histogram};
+pub use join::{join_segments, SegmentKind};
+pub use tables::{
+    copy_numbers, copy_numbers_until, ensemble, observables_until, Composition, CountTable,
+    Estimate, Histogram,
+};
 pub use transitions::{
     difference, free_energy, statistics, transition_history, Matrix, SizeStatistic, Snapshot,
 };

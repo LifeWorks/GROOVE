@@ -6,16 +6,31 @@ use super::{
 use std::collections::BTreeMap;
 
 #[derive(Default)]
-pub struct CountTable {
+pub struct CountTable<T = u64> {
     pub fields: Vec<String>,
     pub times: Vec<f64>,
     /// Preserve integer time tokens for table consumers that infer column types.
     /// None as soon as any timestamp has a decimal point or exponent.
     pub integer_times: Option<Vec<u64>>,
-    pub columns: Vec<Vec<u64>>,
+    pub columns: Vec<Vec<T>>,
 }
 
 pub fn copy_numbers(path: &str) -> Result<CountTable> {
+    copy_numbers_until(path, || false)
+}
+
+pub fn copy_numbers_until(path: &str, stopped: impl FnMut() -> bool) -> Result<CountTable> {
+    read_table(path, stopped)
+}
+
+pub fn observables_until(path: &str, stopped: impl FnMut() -> bool) -> Result<CountTable<i128>> {
+    read_table(path, stopped)
+}
+
+fn read_table<T: super::Count>(
+    path: &str,
+    mut stopped: impl FnMut() -> bool,
+) -> Result<CountTable<T>> {
     let mut files = inputs(&[path.to_owned()])?;
     let f = &mut files[0];
     let Some(header) = f.next()? else {
@@ -29,11 +44,14 @@ pub fn copy_numbers(path: &str) -> Result<CountTable> {
         ..Default::default()
     };
     let mut clock = Clock::default();
-    let mut totals = vec![0; counts.fields.len()];
+    let mut totals = vec![T::default(); counts.fields.len()];
     while let Some(line) = f.next()? {
         let stamp = line.split(',').next().unwrap();
         clock.advance(stamp).map_err(|e| f.error(&e.to_string()))?;
-        totals.fill(0);
+        if stopped() {
+            return Err("Table read cancelled".into());
+        }
+        totals.fill(T::default());
         add_row(f, &line, stamp, &mut totals)?;
         counts.times.push(stamp.parse()?);
         if let Some(integers) = &mut counts.integer_times {
@@ -58,6 +76,9 @@ pub struct Histogram {
 
 impl Histogram {
     pub fn read(path: &str) -> Result<Self> {
+        Self::read_until(path, || false)
+    }
+    pub fn read_until(path: &str, mut stopped: impl FnMut() -> bool) -> Result<Self> {
         let mut files = inputs(&[path.to_owned()])?;
         let f = &mut files[0];
         let mut hist = Self::default();
@@ -65,6 +86,9 @@ impl Histogram {
         let mut pending = f.next()?;
         let mut keys = BTreeMap::new();
         while let Some(header) = pending.take() {
+            if stopped() {
+                return Err("Histogram read cancelled".into());
+            }
             let stamp = header
                 .strip_prefix(TIME)
                 .ok_or_else(|| f.error("missing histogram time"))?;

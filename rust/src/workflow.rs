@@ -2,6 +2,7 @@
 //! on the established solver parser. Subcommands translate at the edge.
 mod batch;
 mod chart;
+pub use chart::csv as csv_fields;
 mod doctor;
 mod model;
 use crate::{analysis, cli, Result};

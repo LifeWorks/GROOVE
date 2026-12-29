@@ -68,17 +68,7 @@ class Simulation(Workspace):
         items = self.pull_parameter_file_information((directory / filename).resolve())
         params = {key.lower(): val for key, val in items.items()}
         steps = int(cmd[cmd.index("--until") + 1]) if "--until" in cmd else int(params["nitr"])
-        duration = steps * float(params["timestep"]) * 1e-6
-        if duration <= 0:
-            return 0
-        with table.open("rb") as stream:
-            stream.seek(max(0, stream.seek(0, 2) - 65536))
-            for row in reversed(stream.read().splitlines()):
-                try:
-                    return min(100, max(0, int(100 * float(row.split(b",", 1)[0]) / duration)))
-                except ValueError:
-                    continue
-        return 0
+        return _native.sampled_progress(table, float(params["timestep"]), max(0, steps))
 
     def _launch(self, plan, indices, sim_dir, executable, parallel, jobs, env, verbose, progress):
         root = self._root(sim_dir)

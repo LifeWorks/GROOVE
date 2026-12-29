@@ -31,6 +31,13 @@ fn resolve(program: Option<PathBuf>, prefix: Option<PathBuf>, legacy: bool) -> P
 }
 
 #[pyfunction]
+fn sampled_progress(path: PathBuf, step_us: f64, target: u64) -> PyResult<u8> {
+    batch::sampled_progress(&path, step_us, target)
+        .map(|p| p.percent)
+        .map_err(error)
+}
+
+#[pyfunction]
 fn status(root: PathBuf) -> PyResult<Vec<String>> {
     batch::status(&root).map_err(error)
 }
@@ -96,6 +103,7 @@ impl Launch {
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Launch>()?;
+    m.add_function(wrap_pyfunction!(sampled_progress, m)?)?;
     m.add_class::<Stop>()?;
     m.add_function(wrap_pyfunction!(resolve, m)?)?;
     m.add_function(wrap_pyfunction!(status, m)?)?;

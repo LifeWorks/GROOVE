@@ -2,6 +2,8 @@
 //! receipt and output. Multi-rank and cross-configuration studies continue
 //! to use groove-study. No MPI runtime is needed here.
 mod execute;
+mod preview;
+pub use preview::{sampled_progress, Preview, Progress};
 mod snapshot;
 
 use crate::Result;

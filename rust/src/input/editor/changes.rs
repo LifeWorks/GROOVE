@@ -241,7 +241,7 @@ impl Inventory {
 }
 
 impl Field {
-    fn replace(&self, lines: &mut [String], value: &str) {
+    pub(super) fn replace(&self, lines: &mut [String], value: &str) {
         lines[self.line - 1].replace_range(self.start..self.start + self.value.len(), value);
     }
 }

@@ -10,7 +10,10 @@ use std::{
 };
 
 mod changes;
+mod draft;
 pub use changes::{Edit, Scope};
+pub(crate) use draft::warning;
+pub use draft::{check_draft, replace_value, save_draft, Check};
 
 #[derive(Debug)]
 pub struct Field {

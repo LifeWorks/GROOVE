@@ -545,3 +545,104 @@ fn replica_and_spatial_batch_apis_coexist() {
     assert!(contacts(sites, 1., reference).unwrap().is_empty());
     assert!(cpu_contacts(sites, 1., None).unwrap().is_empty());
 }
+
+#[test]
+fn interactive_drafts_are_lossless_checked_and_recoverable() {
+    use nerdss_rs::editor::{check_draft, replace_value, save_draft};
+    let p = Project::new("sites/replay", "model.inp");
+    let source = p.0.join("parms.inp");
+    let base = p.text("parms.inp");
+    let original = base
+        .replace("nItr = 5", "nItr = 5   # sample")
+        .replace('\n', "\r\n");
+    fs::write(&source, &original).unwrap();
+    let changed = replace_value(&original, false, 2, "7").unwrap();
+    assert_eq!(changed, original.replace("5   #", "7   #"));
+    let check = check_draft(&source, &changed, false).unwrap();
+    assert_eq!(
+        (check.last_step, check.types, check.reactions),
+        (Some(6), 1, 1)
+    );
+    let annotated = changed.replace("nItr = 7", "annotation = abc\r\n  nItr = 7");
+    let with_note = check_draft(&source, &annotated, false).unwrap();
+    assert!(with_note.notes.iter().any(|s| s.contains("annotation")));
+    assert_eq!(
+        check_draft(&source, &changed, false).unwrap().notes,
+        check.notes
+    );
+    assert!(replace_value(&original, false, 2, "7\n  timeStep=5").is_err());
+    assert!(check_draft(&source, &changed.replace("nItr = 7", "nItr = bad"), false).is_err());
+    let copied = p.0.join("copy.inp");
+    save_draft(&source, Some(&copied), &original, &changed, false).unwrap();
+    assert_eq!(p.text("copy.inp"), changed);
+    assert_eq!(p.text("parms.inp"), original);
+    assert!(save_draft(&source, Some(&copied), &original, &changed, false).is_err());
+    let backup = save_draft(&source, None, &original, &changed, false)
+        .unwrap()
+        .unwrap();
+    assert_eq!(fs::read_to_string(backup).unwrap(), original);
+    assert!(save_draft(&source, None, &original, &changed, false).is_err());
+    assert_eq!(p.text("parms.inp"), changed);
+    let template = p.text("A.mol");
+    check_draft(&p.0.join("A.mol"), &template, false).unwrap();
+}
+
+#[test]
+fn typed_preflight_matches_both_fresh_and_continued_runs() {
+    use nerdss_rs::analysis::{copy_numbers_until, join_segments, observables_until, SegmentKind};
+    use nerdss_rs::batch::{sampled_progress, Batch, Resume, Seeds};
+    let p = Project::new("sites/replay", "model.inp");
+    let root = p.0.join("experiment");
+    let mut b = Batch::new(env!("CARGO_BIN_EXE_groove").into(), root.clone());
+    b.input = Some(p.0.join("parms.inp"));
+    b.coordinates = Some(fs::canonicalize("tests/fixtures/sites/replay/coords.txt").unwrap());
+    b.seeds = Seeds::Explicit(vec![123]);
+    b.until = Some(2);
+    let one = b.preview().unwrap().remove(0);
+    assert!(!root.exists());
+    assert_eq!(one.seed, Some(123));
+    assert!(one.command.windows(2).any(|a| a == ["-s", "123"]));
+    assert_eq!(b.run().unwrap()[0].code, Some(0));
+    let counts = one.directory.join("DATA/copy_numbers_time.dat");
+    let progress = sampled_progress(&counts, 0.3, 4).unwrap();
+    assert_eq!((progress.sampled_step, progress.percent), (Some(2), 50));
+    let path = counts.to_str().unwrap();
+    assert!(copy_numbers_until(path, || true).is_err());
+    assert_eq!(
+        copy_numbers_until(path, || false).unwrap().columns[0],
+        [3, 2, 3]
+    );
+    let mut r = Batch::new(b.executable.clone(), root);
+    r.resume = Some(Resume {
+        from: None,
+        name: "part2".to_owned(),
+        legacy: false,
+    });
+    r.until = Some(4);
+    let two = r.preview().unwrap().remove(0);
+    assert_eq!((two.seed, two.initial_seed), (None, Some(123)));
+    assert!(!two.command.iter().any(|a| a == "-s"));
+    assert_eq!(r.run().unwrap()[0].code, Some(0));
+    let mut out = vec![];
+    join_segments(
+        SegmentKind::Counts,
+        &[
+            path.to_owned(),
+            two.directory
+                .join("DATA/copy_numbers_time.dat")
+                .display()
+                .to_string(),
+        ],
+        &mut out,
+    )
+    .unwrap();
+    assert_eq!(String::from_utf8(out).unwrap().lines().count(), 6);
+    let obs = p.0.join("obs.dat");
+    fs::write(&obs, "Time (s),obs\n0,-1\n0,18446744073709551616\n").unwrap();
+    assert_eq!(
+        observables_until(obs.to_str().unwrap(), || false)
+            .unwrap()
+            .columns[0],
+        [-1, 18446744073709551616i128]
+    );
+}

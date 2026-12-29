@@ -429,7 +429,7 @@ fn model_declarations(p: &mut Fields) -> Result<()> {
         if let Some(value) = p.remove(key) {
             let count = integer(&value)?;
             if key == "numtotalcomplex" && count != 0 {
-                eprintln!("warning: computing numTotalComplex from molecule copies without adding the declared {count}");
+                editor::warning(format!("warning: computing numTotalComplex from molecule copies without adding the declared {count}"));
             }
         }
     }
@@ -2265,7 +2265,7 @@ impl Model {
         // The original option readers warn about unknown annotations.
         // Known options have already been parsed, including invalid values.
         for key in p.keys() {
-            eprintln!("warning: ignoring unknown parameter {key}");
+            editor::warning(format!("warning: ignoring unknown parameter {key}"));
         }
         let spherical = b
             .remove("issphere")
@@ -2319,7 +2319,7 @@ impl Model {
                 | "compartmentsiterho" | "xbctype" | "ybctype" | "zbctype" => {
                     return Err(format!("unsupported boundary setting {key}"));
                 }
-                _ => eprintln!("warning: ignoring unknown boundary option {key}"),
+                _ => editor::warning(format!("warning: ignoring unknown boundary option {key}")),
             }
         }
         let mut templates = vec![];

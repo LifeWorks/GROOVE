@@ -23,7 +23,7 @@ fn escape(s: &str) -> String {
         .replace('\'', "&apos;")
 }
 
-fn csv(line: &str) -> Result<Vec<String>> {
+pub fn csv(line: &str) -> Result<Vec<String>> {
     let mut result = Vec::new();
     let mut text = String::new();
     let mut chars = line.chars().peekable();

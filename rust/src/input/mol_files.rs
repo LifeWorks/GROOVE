@@ -102,10 +102,10 @@ impl Document {
             self.mol_files.insert(name.clone(), file);
         }
         for name in mapped.keys() {
-            eprintln!(
+            super::editor::warning(format!(
                 "warning: {}: unused molFiles entry for {name}",
                 path.display()
-            );
+            ));
         }
         Ok(())
     }

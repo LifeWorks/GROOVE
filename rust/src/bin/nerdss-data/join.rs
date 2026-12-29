@@ -4,12 +4,31 @@ use super::{coordinates, inputs, tables, Input, Result, Write, HELP};
 
 pub(super) fn run(args: &[String], out: &mut impl Write) -> Result<()> {
     let (mode, paths) = args.split_first().ok_or(HELP)?;
-    if paths.len() < 2
-        || !matches!(
-            mode.as_str(),
-            "counts" | "observables" | "histogram" | "xyz"
-        )
-    {
+    join(mode, paths, out)
+}
+
+#[derive(Copy, Clone, Debug)]
+pub enum SegmentKind {
+    Counts,
+    Observables,
+    Histogram,
+    Xyz,
+}
+
+pub fn join_segments(kind: SegmentKind, paths: &[String], out: &mut impl Write) -> Result<()> {
+    join(
+        match kind {
+            SegmentKind::Counts => "counts",
+            SegmentKind::Observables => "observables",
+            SegmentKind::Histogram => "histogram",
+            SegmentKind::Xyz => "xyz",
+        },
+        paths,
+        out,
+    )
+}
+fn join(mode: &str, paths: &[String], out: &mut impl Write) -> Result<()> {
+    if paths.len() < 2 || !matches!(mode, "counts" | "observables" | "histogram" | "xyz") {
         return Err(HELP.into());
     }
     let mut header = None;

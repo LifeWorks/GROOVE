@@ -394,3 +394,48 @@ impl Model {
         rows
     }
 }
+
+// Match the optimized startup report once on the writing rank. A
+// population can occupy many small complexes even for a narrow table.
+fn transition_summary(model: &Model, lines: &mut Vec<String>) {
+    if !model.optimized {
+        return;
+    }
+    let rules = &model.rules;
+    for (kind, t) in model.templates.iter().enumerate() {
+        let Some(width) = t.transitions else {
+            continue;
+        };
+        let (name, n) = (&t.name, t.copies);
+        lines.push(format!("Molecule {name}: counting transitions with transitionMatrixSize = {width}, system holds {n} copies."));
+        if n > width {
+            lines.push(format!("WARNING: molecule {name} has transitionMatrixSize = {width} but the system holds {n} copies. The transition table represents complexes containing up to {width} copies of {name}."));
+        } else if rules.parents.can_create(kind)
+            || rules
+                .pair
+                .as_ref()
+                .is_some_and(|r| r.population.can_create(kind))
+            || rules.sources.iter().any(|(p, _)| p.kind == kind)
+            || rules.body_births.contains_key(&kind)
+        {
+            lines.push(format!("WARNING: molecule {name} is produced by a creation reaction. Choose transitionMatrixSize for the largest expected complex."));
+        }
+    }
+}
+
+impl Model {
+    /// Shared CLI and desktop notices for an already compiled model.
+    pub fn compatibility_notes(&self) -> Vec<String> {
+        let model = self;
+        let mut lines = vec![];
+        transition_summary(model, &mut lines);
+        if model.uses_implicit_surface() {
+            lines.push("Experimental implicit surface. Attachment geometry and boundary behavior may differ from C++.".to_owned());
+        } else if model.uses_assembly() {
+            lines.push("Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.".to_owned());
+        } else if model.uses_dynamic_pairs() {
+            lines.push("Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.".to_owned());
+        }
+        lines
+    }
+}
