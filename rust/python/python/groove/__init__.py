@@ -25,7 +25,7 @@ def __getattr__(name: str):
     if name not in _API:
         raise AttributeError(f"module 'groove' has no attribute {name!r}")
     route = _API[name]
-    if name in {"render_trajectory_movie"} and not compat.installed():
+    if name in {"render_trajectory_movie", "convert_simularium"} and not compat.installed():
         route = ".media"
     module = import_module(route, __name__)
     value = getattr(module, name)

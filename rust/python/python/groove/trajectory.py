@@ -82,13 +82,19 @@ class Trajectory:
                 return _encoder.render(base, path, frames, options)
             return compat.render_trajectory_movie(base, path, frames_dir=frames, **options)
 
-    def simularium(self, output: str | Path, *, format: str = "binary") -> Path:
+    def simularium(self, output: str | Path, *, format: str = "binary", backend="auto") -> Path:
         """Write one binary or JSON .simularium file from numeric PDB frames."""
         dest = _new(output)
         if dest.suffix != ".simularium" or format not in ("binary", "json"):
             raise ValueError("use a .simularium destination and binary or json format")
-        with self._layout() as base:
-            compat.convert_simularium(str(base), str(dest.with_suffix("")), output_format=format)
+        if backend not in ("studio", "auto", "compat"):
+            raise ValueError("backend must be auto, studio or compat")
+        if backend == "studio" or (backend == "auto" and not compat.installed()):
+            from .media import _exchange
+            _exchange(self.model, self.pdb, str(dest.with_suffix("")), format)
+        else:
+            with self._layout() as base:
+                compat.convert_simularium(str(base), str(dest.with_suffix("")), output_format=format)
         if not dest.is_file() or dest.stat().st_size == 0:
             raise RuntimeError("No output. Check the Simularium extras and pandas<3.")
         return dest

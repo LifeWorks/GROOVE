@@ -10,13 +10,14 @@ from .analysis import (
 )
 from .model.records import load_system as load_system, system_from_dict as system_from_dict
 from .nerdss_simulation import Simulation as Simulation
+from .media import convert_simularium as convert_simularium
 from .media import render_trajectory_movie as render_trajectory_movie
 from .trajectory import Trajectory as Trajectory
 
 # These objects have exactly the types of their optional provider.
 from ionerdss import (
     System as System, platonic_solid_generator as platonic_solid_generator,
-    build_system_from_plat as build_system_from_plat, convert_simularium as convert_simularium,
+    build_system_from_plat as build_system_from_plat,
     ODEPipelineConfig as ODEPipelineConfig, run_ode_pipeline as run_ode_pipeline,
     build_system_from_pdb as build_system_from_pdb,
     prepare_structure_validation_for_system as prepare_structure_validation_for_system,

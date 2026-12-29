@@ -285,3 +285,71 @@ def render_trajectory_movie(sim_dir=".", output="trajectory.gif", *, source="aut
     else:
         _save_mp4(path, images(), size, fps, encoder)
     return path
+
+
+def _exchange(model, folder, title, encoding):
+    """Delegate only the interchange format to the installed Simularium library."""
+    import colorsys
+    from tempfile import TemporaryDirectory
+
+    if not model.is_file():
+        raise FileNotFoundError(model)
+    if not folder.is_dir():
+        raise FileNotFoundError(folder)
+    if encoding not in {"json", "binary"}:
+        raise ValueError("output_format must be binary or json")
+    templates = sorted(model.parent.glob("*.mol"))
+    if not templates:
+        raise FileNotFoundError(f"No .mol files beside {model}")
+    saved = _pdb_files(folder)
+    if not saved:
+        raise FileNotFoundError(f"No numbered PDB frames under {folder}")
+    box, step, _ = _parameter_file(model)
+    if step is None:
+        raise ValueError(f"Missing timeStep in {model}")
+    try:
+        import numpy as np
+        from simulariumio import CameraData, DisplayData, DISPLAY_TYPE, MetaData, UnitData
+        from simulariumio.nerdss import NerdssConverter, NerdssData
+        from simulariumio.filters import TranslateFilter
+        from simulariumio.writers import BinaryWriter, JsonWriter
+    except ImportError as exc:
+        raise ImportError(f"Install the simularium extra for this wheel. Missing {exc.name!r}.") from exc
+
+    display = {}
+    items = _native.display_radii(model, templates)
+    for i, (label, radii) in enumerate(items):
+        rgb = colorsys.hsv_to_rgb(i / len(items), .7, .9)
+        color = "#" + "".join(f"{int(component * 255):02X}" for component in rgb)
+        for site, radius in radii:
+            display[f"{label}#{site}"] = DisplayData(
+                name=f"{label}-{site}", color=color, radius=radius, display_type=DISPLAY_TYPE.SPHERE)
+    dims = np.array(box, dtype=float)
+    camera = CameraData(position=np.array([0., 0., dims[2] / 2]))
+    metadata = MetaData(trajectory_title=title, box_size=dims, camera_defaults=camera)
+    # Let simulariumio process only numbered snapshots. Link to files when
+    # possible and use copies on systems without user-created links.
+    with TemporaryDirectory(prefix="groove-exchange-") as temporary:
+        for iteration, path in saved:
+            target = Path(temporary) / f"{iteration}.pdb"
+            try:
+                target.symlink_to(path.resolve(strict=True))
+            except OSError:
+                shutil.copyfile(path, target)
+        source = NerdssData(path_to_pdb_files=temporary, display_data=display, meta_data=metadata,
+                            time_units=UnitData("µs", float(step)), spatial_units=UnitData("nm", 1))
+        frames = NerdssConverter(source).filter_data([TranslateFilter(default_translation=-.5 * dims)])
+        writer = JsonWriter if encoding == "json" else BinaryWriter
+        writer.save(frames, title, False)
+
+
+def convert_simularium(input_dir: str, output_name: str, pdb_folder: str = "",
+                       output_format: str = "binary") -> None:
+    """Write output_name.simularium from numbered snapshots, without ioNERDSS."""
+    root = Path(input_dir)
+    run = Trajectory(root)
+    path = Path(str(output_name) + ".simularium")
+    if path.exists():
+        raise FileExistsError(path)
+    _exchange(run.model, Path(pdb_folder) if pdb_folder else run.pdb, str(output_name),
+              output_format.lower())

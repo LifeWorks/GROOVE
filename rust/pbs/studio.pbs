@@ -84,6 +84,11 @@ case "$STAGE" in
         profile movie
         "$python" -IB "$test_stage/studio_movie.py"
         ;;
+    exchange)
+        build_wheel
+        profile simularium
+        "$python" -IB "$test_stage/studio_exchange.py"
+        ;;
     *) echo "Unknown Studio stage $STAGE"; exit 2 ;;
 esac
 echo "PASS $STAGE"
