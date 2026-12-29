@@ -1,0 +1,77 @@
+{
+  "completed_at": "2026-12-29T17:40:09Z",
+  "conclusion": "success",
+  "head_sha": "a1aa089f43f4b9a926288c2368528e5276b4aaa5",
+  "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52576739393/job/162682788066",
+  "id": 162682788066,
+  "labels": [
+    "windows-2025"
+  ],
+  "name": "wheel (windows-2025)",
+  "run_id": 52576739393,
+  "runner_id": 1000001423,
+  "started_at": "2026-12-29T17:37:48Z",
+  "status": "completed",
+  "steps": [
+    {
+      "conclusion": "success",
+      "name": "Set up job",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run rustup toolchain install 1.100.0 --profile minimal",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Build from the event SHA and install offline in a new prefix",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Reinstall the same wheel on current CPython",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Complete job",
+      "status": "completed"
+    }
+  ]
+}

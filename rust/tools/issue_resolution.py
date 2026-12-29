@@ -187,6 +187,46 @@ def github(rows, checked):
     print(f"Reconciled {len(rows)} GitHub states and {len(ids)} sets of reviewed labels and comments")
 
 
+def verify_hosted_wheel(row, root=RUST):
+    """Require independent native wheel evidence for a host unavailable on Kodiak."""
+    assert row["classification"] == "E" and row["source_paths"] == "python/ci_wheel.py"
+    n = row["number"]
+    receipt = root / "reports/maintenance/hosted" / (n + ".json")
+    assert n.isdecimal() and receipt.is_file(), n
+    job = json.loads(receipt.read_bytes())
+    assert job["status"] == "completed" and job["conclusion"] == "success" and job["runner_id"], n
+    assert job["head_sha"] == row["fix_commit"] and str(job["run_id"]) in row["verification_evidence"], n
+    assert job["html_url"] == f'{LINK}/actions/runs/{job["run_id"]}/job/{job["id"]}', n
+    reports = {Path(name) for name in row["reports"].split()}
+    assert all(not p.is_absolute() and ".." not in p.parts for p in reports), n
+    builds = [p for p in reports if p.name == "build.json"]
+    assert len(builds) == 1, n
+    folder = builds[0].parent
+    build = json.loads((root / builds[0]).read_bytes())
+    host = build["host"]
+    # The local Linux x86-64 wheel and other cluster work must retain PBS provenance.
+    platforms = {"windows-2025": "windows-x86_64", "ubuntu-24.04-arm": "linux-arm64",
+                 "macos-26": "darwin-arm64", "macos-26-intel": "darwin-x86_64"}
+    assert build["label"] in platforms and platforms[build["label"]] == host, n
+    assert build["revision"] == job["head_sha"] and build["run"] == str(job["run_id"]), n
+    assert job["labels"] == [build["label"]] and job["name"] == f'wheel ({build["label"]})', n
+    assert any(job["html_url"] in (root / p).read_text(encoding="utf-8")
+               for p in reports if p.name == "README.md"), n
+    sums = folder / "SHA256SUMS.txt"
+    assert sums in reports, n
+    digest, wheel = (root / sums).read_text(encoding="ascii").split()
+    assert re.fullmatch("[0-9a-f]{64}", digest) and wheel.startswith("groove_nerdss-"), n
+    interpreters = set()
+    for path in reports:
+        if path.parent == folder and path.match("python-*.json"):
+            data = json.loads((root / path).read_bytes())
+            assert path.name == f'python-{data["interpreter"]}.json', n
+            assert data["passed"] is True and data["host"] == host and data["os"] == build["os"], n
+            assert data["wheel"] == wheel and data["sha256"] == digest, n
+            interpreters.add(data["interpreter"].rsplit(".", 1)[0])
+    assert {"3.12", "3.15"} <= interpreters, n
+
+
 def verify_resolution(record, readback):
     """Keep comment publication and issue closure as distinct GitHub events."""
     stage = record["resolution_stage"]
@@ -207,7 +247,9 @@ def verify_resolution(record, readback):
     if published:
         assert record["correction"] != "-"
         if record["classification"] != "G":
-            assert record["fix_commit"] != "-" and record["pbs_jobs"] != "-"
+            assert record["fix_commit"] != "-"
+            if record["pbs_jobs"] == "-":
+                verify_hosted_wheel(record)
             assert all(re.fullmatch("[0-9a-f]{40}", c) for c in record["fix_commit"].split())
 
 

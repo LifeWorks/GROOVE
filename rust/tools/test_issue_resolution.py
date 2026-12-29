@@ -1,4 +1,5 @@
 """Local, read-only tests of the GitHub ledger state transitions."""
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -6,7 +7,7 @@ import unittest
 from issue_resolution import (LEGACY_LABEL, LEGACY_SNAPSHOT, LINK, SHARED_INPUTS,
                               maintenance_snapshot, subsequent_reviews, verify_maintenance_note,
                               verify_portable_evaluation, verify_registered_evidence,
-                              verify_fix_note, verify_resolution, verify_upstream_delivery)
+                              verify_fix_note, verify_hosted_wheel, verify_resolution, verify_upstream_delivery)
 
 
 class FixDisclosure(unittest.TestCase):
@@ -111,6 +112,57 @@ class SubsequentReviews(unittest.TestCase):
                 subsequent_reviews(snapshot, {529: dict(event, **change)})
         with self.assertRaises(AssertionError):
             subsequent_reviews(later, {529: event})
+
+
+class HostedWheel(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        commit = "b" * 40
+        digest = "a" * 64
+        wheel = "groove_nerdss-0.6.0-cp310-abi3-win_amd64.whl"
+        url = LINK + "/actions/runs/111/job/222"
+        self.row = dict(number="7", classification="E", source_paths="python/ci_wheel.py",
+                        fix_commit=commit, verification_evidence="Actions 111", pbs_jobs="-",
+                        reports="README.md build.json SHA256SUMS.txt python-3.12.1.json python-3.15.2.json")
+        receipt = self.root / "reports/maintenance/hosted/7.json"
+        receipt.parent.mkdir(parents=True)
+        receipt.write_text(json.dumps(dict(id=222, run_id=111, runner_id=77, html_url=url,
+            head_sha=commit, status="completed", conclusion="success", name="wheel (windows-2025)",
+            labels=["windows-2025"])))
+        (self.root / "README.md").write_text(url)
+        (self.root / "SHA256SUMS.txt").write_text(digest + "  " + wheel)
+        (self.root / "build.json").write_text(json.dumps(dict(host="windows-x86_64", os="Windows",
+            label="windows-2025", revision=commit, run="111")))
+        for version in ("3.12.1", "3.15.2"):
+            (self.root / f"python-{version}.json").write_text(json.dumps(dict(passed=True,
+                host="windows-x86_64", os="Windows", wheel=wheel, sha256=digest, interpreter=version)))
+
+    def test_native_receipt_is_scoped_to_the_wheel_fix(self):
+        verify_hosted_wheel(self.row, self.root)
+        for change in [dict(classification="A"), dict(source_paths="pbs/package.pbs"),
+                       dict(number="8"), dict(fix_commit="c"*40), dict(verification_evidence="Actions 112")]:
+            with self.subTest(change=change), self.assertRaises(AssertionError):
+                verify_hosted_wheel(dict(self.row, **change), self.root)
+        for item in self.row["reports"].split():
+            row = dict(self.row, reports=self.row["reports"].replace(item, ""))
+            with self.subTest(missing=item), self.assertRaises(AssertionError):
+                verify_hosted_wheel(row, self.root)
+
+    def test_wrong_platform_artifact_or_failed_probe_is_rejected(self):
+        for name, key, value in [("reports/maintenance/hosted/7.json", "conclusion", "cancelled"),
+                                 ("build.json", "host", "linux-x86_64"),
+                                 ("build.json", "run", "222"),
+                                 ("python-3.12.1.json", "passed", False),
+                                 ("python-3.15.2.json", "interpreter", "3.12.1"),
+                                 ("python-3.15.2.json", "sha256", "f"*64)]:
+            path = self.root / name
+            original = path.read_text()
+            path.write_text(json.dumps({**json.loads(original), key: value}))
+            with self.subTest(file=name, field=key), self.assertRaises(AssertionError):
+                verify_hosted_wheel(self.row, self.root)
+            path.write_text(original)
 
 
 class ResolutionStages(unittest.TestCase):
