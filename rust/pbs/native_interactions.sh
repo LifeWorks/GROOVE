@@ -33,7 +33,7 @@ elif [[ "$stage" != editor ]]; then
         cat source/rust/pbs/native_analysis.events >>events
     fi
 fi
-timeout 120s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
+timeout 180s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
     bash -eu -o pipefail -c '
     env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
         LIBGL_ALWAYS_SOFTWARE=1 LD_LIBRARY_PATH="$X11_LIB" PATH="$work/empty" HOME="$work/home/native" \

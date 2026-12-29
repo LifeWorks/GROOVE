@@ -1,4 +1,5 @@
 expect Welcome
+move 1180 748
 shot screens/welcome
 key ctrl+o
 wait 220

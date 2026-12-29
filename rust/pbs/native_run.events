@@ -18,6 +18,12 @@ file example/runs-001/1/DATA/restart.rsdat
 contains example/runs-001/1/run.json "completed"
 expect A(c)
 shot screens/first-result
+key alt+5
+expect Analysis | Ready
+shot screens/first-chart
+key f7
+file example/export-001/provenance.json
+wait 200
 key alt+3
 expect Completed
 shot screens/completed
@@ -35,6 +41,18 @@ key alt+m
 file example/runs-001/1/joined-001/DATA/copy_numbers_time.dat
 expect joined-001
 shot screens/joined
+key alt+a
+key alt+a
+expect Copy numbers | A(c!1).A(q!1)
+key alt+5
+expect Analysis | Ready
+shot screens/joined-chart
+key alt+6
+shot screens/joined-export
+key f7
+file example/export-002/provenance.json
+wait 230
+shot screens/joined-files
 key alt+3
 key alt+n
 key alt+2
@@ -51,6 +69,10 @@ type 2
 key alt+j
 key ctrl+a
 type 2
+key alt+b
+key f8
+expect Ready to start
+shot screens/by-index
 key alt+l
 key ctrl+a
 type 0,4357

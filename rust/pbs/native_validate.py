@@ -62,6 +62,26 @@ def runs():
         print("PASS identical GUI/CLI tables and native checkpoint", seed)
     provenance = json.loads((first / "joined-001/studio-history.json").read_text())
     assert [p["segment"] for p in provenance["segments"]] == ["1", "part-001"]
+    # Check the rendered data for the short first segment and the full joined trace.
+    import xml.etree.ElementTree as ET
+    for folder, source, keep in [("export-001",first,2),("export-002",first/"joined-001",4)]:
+        exported = root / folder
+        info = json.loads((exported/"provenance.json").read_text())
+        assert Path(info["inputs"][0]).samefile(source/"DATA/copy_numbers_time.dat")
+        assert info["horizontal_scale"]==1e6 and info["horizontal"]=="Time (µs)"
+        expected = list(csv.reader((source/"DATA/copy_numbers_time.dat").read_text().splitlines()))
+        rows = list(csv.reader((exported/"counts.csv").read_text().splitlines()))
+        assert rows[0] == expected[0][:keep]
+        assert [[float(x) for x in row] for row in rows[1:]] == [[float(x) for x in row[:keep]] for row in expected[1:]]
+        assert len(rows)-1 == info["rows"]
+        svg = ET.parse(exported/"counts.svg")
+        lines = svg.findall(".//{*}g[@data-series]")
+        assert [g.attrib["data-series"] for g in lines]==rows[0][1:]
+        for k, g in enumerate(lines, 1):
+            coords = [(float(e.get("data-x")),float(e.get("data-y"))) for e in g.findall("{*}circle")]
+            assert coords == [(float(row[0]),float(row[k])) for row in rows[1:]]
+        assert (exported/"counts.png").read_bytes()[:8]==b"\x89PNG\r\n\x1a\n"
+        print("PASS segment and figure",folder,info["rows"],rows[0])
     print("PASS GUI merge with two receipts, counts, observables and histogram")
     print("PASS replica 1 replay and two-segment continuation at absolute 2 then 6")
 
