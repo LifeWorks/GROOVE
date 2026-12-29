@@ -13,6 +13,12 @@ description = "Optional native GROOVE Studio results explorer"
 nerdss_rs = { package = "groove", path = ".." }
 eframe = { version = "=0.38.1", default-features = false, features = ["default_fonts", "glow", "x11"] }
 egui_plot = { version = "=0.39.0", default-features = false }
+serde_json = "=1.0.157"
+getrandom = "=0.4.4"
+ab_glyph = "=0.2.33"
+epaint_default_fonts = "=0.38.1"
+tiny-skia = { version = "=0.11.4", default-features = false, features = ["std", "simd"] }
+png = "=0.18.1"
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 x11rb = { version = "0.13", features = ["xtest"] }

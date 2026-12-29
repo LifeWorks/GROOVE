@@ -1,0 +1,47 @@
+#!/bin/bash
+#PBS -N s07workbench
+#PBS -l select=1:ncpus=22:mem=32gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home,source,bin}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$PATH"
+export CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup"
+export CARGO_BUILD_JOBS=20 CARGO_TARGET_DIR="$repo/target/verify07/dev" CARGO_NET_OFFLINE=true
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 LIBGL_ALWAYS_SOFTWARE=1
+export XDG_RUNTIME_DIR="$run/tmp/runtime" HOME="$run/home"
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+export X11_LIB="${X11_LIB:-$repo/../ionerdss05/target/pbs/378390.bcm11/x11/lib}"
+export LD_LIBRARY_PATH="$X11_LIB:${LD_LIBRARY_PATH:-}"
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+test "$rev" = "$REVISION"
+echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
+rustc -vV
+command -v xvfb-run import
+git archive "$rev" Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/studio rust/python \
+    rust/tests/fixtures/{io05,sites,pair} rust/pbs rust/tools rust/tests/workflow.rs | tar xf - -C "$run/source"
+cd "$run/source"
+case "$STAGE" in
+    lock)
+        cd rust/studio
+        cargo metadata --offline --format-version 1 --filter-platform x86_64-unknown-linux-gnu > "$run/metadata.json"
+        python3 -IB ../tools/studio_notices.py "$run/metadata.json" "$run/notices"
+        cargo build --locked --offline --bin groove-studio --example x11_smoke
+        cd "$run"
+        bash source/rust/pbs/studio_native.sh "$CARGO_TARGET_DIR/debug/groove-studio" "$CARGO_TARGET_DIR/debug/examples/x11_smoke"
+        ;;
+    *)
+        echo "Unknown workstation stage $STAGE"
+        exit 2
+        ;;
+esac
+echo "PASS workstation $STAGE"
