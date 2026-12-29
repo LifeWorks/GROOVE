@@ -70,6 +70,9 @@ with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
     if sys.platform.startswith("linux") and shutil.which("xvfb-run"):
         env = ["xvfb-run", "-a", "-s", "-screen 0 1440x920x24 +extension GLX"]
         os.environ["LIBGL_ALWAYS_SOFTWARE"] = "1"
+        if os.environ.get("STUDIO_XKB"):
+            libraries = [os.environ["STUDIO_XKB"], os.environ.get("LD_LIBRARY_PATH")]
+            os.environ["LD_LIBRARY_PATH"] = os.pathsep.join(filter(None, libraries))
     run("display", [*env, cli, "studio", "--native", "--check-display"],
         install, "GROOVE Studio display ready", display=True)
 print("Finished limited native startup checks. The display result is in native.json.")

@@ -7,11 +7,17 @@ on:
       - rust/python/ci_wheel.py
       - rust/python/wheel-stage.txt
   workflow_dispatch:
+    inputs:
+      arm_display_revision:
+        description: Optional full candidate SHA for an ARM64 window-only readback
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: read
 jobs:
   wheel:
-    if: github.event.repository.private == false
+    if: github.event.repository.private == false && !inputs.arm_display_revision
     strategy:
       fail-fast: false
       matrix:
@@ -46,6 +52,9 @@ jobs:
           python-version: "3.15"
       - name: Reinstall the same wheel on current CPython
         run: python -IB rust/python/ci_wheel.py check ${{ matrix.runner }}
+      - name: Stage the XKB X11 runtime for the Linux display
+        if: matrix.runner == 'ubuntu-24.04-arm'
+        run: bash rust/tools/studio_x11_runtime.sh
       - name: Check the native CLI, solver handoff and a real OpenGL frame
         run: python -IB rust/tools/desktop_platform.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -55,3 +64,52 @@ jobs:
           path: platform-evidence/
           retention-days: 7
           if-no-files-found: warn
+  arm-display:
+    if: github.event.repository.private == false && inputs.arm_display_revision != ''
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    env:
+      PRODUCT: ${{ inputs.arm_display_revision }}
+      RUSTUP_TOOLCHAIN: 1.100.0
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      CARGO_TERM_COLOR: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Stage the same XKB X11 runtime as the wheel job
+        run: |
+          [[ $PRODUCT =~ ^[0-9a-f]{40}$ ]]
+          bash rust/tools/studio_x11_runtime.sh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.arm_display_revision }}
+          path: product
+      - name: Rebuild just the pinned desktop and verify its first frame
+        run: |
+          set -euo pipefail
+          test "$(git -C product rev-parse HEAD)" = "$PRODUCT"
+          rustup toolchain install 1.100.0 --profile minimal
+          {
+            echo "Control $GITHUB_SHA"
+            echo "Product $PRODUCT"
+            echo "Run $GITHUB_RUN_ID"
+            uname -sm
+            rustc -vV
+          } | tee platform-evidence/source.txt
+          cargo build --locked --release --manifest-path product/rust/studio/Cargo.toml --bin groove-studio
+          mkdir "$RUNNER_TEMP/GROOVE Studio β"
+          app="$RUNNER_TEMP/GROOVE Studio β/groove-studio"
+          install -m755 product/rust/studio/target/release/groove-studio "$app"
+          sha256sum "$app" | tee platform-evidence/program.sha256
+          xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
+            env LD_LIBRARY_PATH="$STUDIO_XKB:${LD_LIBRARY_PATH:-}" \
+            timeout 45 "$app" --check-display 2>&1 | tee platform-evidence/native-display.log
+          grep -F 'GROOVE Studio display ready' platform-evidence/native-display.log
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: arm-display-${{ github.run_attempt }}
+          path: platform-evidence/
+          retention-days: 7
