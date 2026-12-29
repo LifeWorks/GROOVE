@@ -9,6 +9,9 @@ use std::collections::BTreeMap;
 pub struct CountTable {
     pub fields: Vec<String>,
     pub times: Vec<f64>,
+    /// Preserve integer time tokens for table consumers that infer column types.
+    /// None as soon as any timestamp has a decimal point or exponent.
+    pub integer_times: Option<Vec<u64>>,
     pub columns: Vec<Vec<u64>>,
 }
 
@@ -22,6 +25,7 @@ pub fn copy_numbers(path: &str) -> Result<CountTable> {
     let mut counts = CountTable {
         fields: fields[1..].iter().map(|s| s.to_string()).collect(),
         columns: vec![Vec::new(); fields.len() - 1],
+        integer_times: Some(Vec::new()),
         ..Default::default()
     };
     let mut clock = Clock::default();
@@ -32,6 +36,12 @@ pub fn copy_numbers(path: &str) -> Result<CountTable> {
         totals.fill(0);
         add_row(f, &line, stamp, &mut totals)?;
         counts.times.push(stamp.parse()?);
+        if let Some(integers) = &mut counts.integer_times {
+            match stamp.parse() {
+                Ok(time) => integers.push(time),
+                Err(_) => counts.integer_times = None,
+            }
+        }
         for (dst, &count) in counts.columns.iter_mut().zip(&totals) {
             dst.push(count);
         }

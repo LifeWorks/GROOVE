@@ -26,6 +26,8 @@ def parse_copy_numbers(file_path: Path) -> pd.DataFrame:
     fields, times, values = _native.counts(str(file_path))
     if not fields:
         return pd.DataFrame()
+    if not times:
+        return pd.DataFrame(columns=["Time (s)", *fields])
     # A list of columns avoids losing a repeated label through dictionary insertion.
     frame = pd.DataFrame(dict(enumerate([times, *values])))
     frame.columns = ["Time (s)", *fields]

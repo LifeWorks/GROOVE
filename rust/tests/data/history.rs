@@ -93,3 +93,21 @@ fn disabled_tracking_preserves_other_tables_without_inventing_a_matrix() {
         assert!(transition_history(path, None).is_err());
     }
 }
+
+#[test]
+fn typed_counts_preserve_integer_time_tokens_until_a_fractional_format_occurs() {
+    let dir = Temp::new();
+    let file = dir.0.join("counts");
+    for (raw, integer) in [
+        ("0,3\n", Some(vec![0])),
+        ("0,3\n1,1\n", Some(vec![0, 1])),
+        ("0,3\n9007199254740993,1\n", Some(vec![0, 9007199254740993])),
+        ("0.0,3\n", None),
+        ("0,3\n1e0,1\n", None),
+    ] {
+        fs::write(&file, format!("Time (s),A\n{raw}")).unwrap();
+        let data = copy_numbers(file.to_str().unwrap()).unwrap();
+        assert_eq!(data.integer_times, integer);
+        assert_eq!(data.times.len(), raw.lines().count());
+    }
+}

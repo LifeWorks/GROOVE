@@ -57,12 +57,21 @@ fn ensemble(py: Python<'_>, paths: Vec<String>, columns: Vec<String>) -> PyResul
     })
 }
 
-type Counts = (Vec<String>, Vec<f64>, Vec<Vec<u64>>);
+#[derive(IntoPyObject)]
+enum TimeColumn {
+    Integer(Vec<u64>),
+    Seconds(Vec<f64>),
+}
+type Counts = (Vec<String>, TimeColumn, Vec<Vec<u64>>);
 #[pyfunction]
 fn counts(py: Python<'_>, path: String) -> PyResult<Counts> {
     py.detach(move || {
         let t = analysis::copy_numbers(&path).map_err(error)?;
-        Ok((t.fields, t.times, t.columns))
+        let times = match t.integer_times {
+            Some(v) => TimeColumn::Integer(v),
+            None => TimeColumn::Seconds(t.times),
+        };
+        Ok((t.fields, times, t.columns))
     })
 }
 

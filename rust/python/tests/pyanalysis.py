@@ -213,3 +213,14 @@ if __name__ == "__main__":
     check_refresh(root)
     check_estimates()
     check_figures(analyzer)
+
+    # pandas infers timestamps from the input representation, including on a single frame.
+    from groove.analysis.io import parser as reader
+    from ionerdss.analysis.io import parser as reference
+
+    for values in ("0,3\n", "0,3\n1,4\n", "0.0,3\n", "0,3\n1e0,4\n", ""):
+        path = Path("timestamp.csv")
+        path.write_text("Time (s),A\n" + values)
+        pd.testing.assert_frame_equal(reader.parse_copy_numbers(path),
+                                      reference.parse_copy_numbers(path), check_exact=True)
+    print("PASS #674 empty, integer, fractional and exponent timestamp dtypes")
