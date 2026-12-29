@@ -33,7 +33,11 @@ package only after its complete evidence is checked.
 * R1 covers S02's native saved-frame reader, small display projection
   and Python image/codec adapters. R2 covers S03's native model display
   metadata reused with an external exchange library. R3 covers S08's
-  native read-only CLI diagnostics. No other Rust project is planned.
+  native read-only CLI diagnostics. The maintainer asked about native
+  UI feasibility after the audit. Count one limited egui desktop study
+  within S07 as R4. It uses the reserved prototype slot, has no additional
+  weight and must demonstrate opening results, selection, plotting and
+  export without Python. Keep the existing GUI entry points available.
   CLI migration dispatch and the Studio alias reuse existing optional
   dispatch. Target two additional independent public call paths and a
   desktop that can run the verified ordinary workflow without the provider.

@@ -1,5 +1,12 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · validation archive
+
+[#679](https://github.com/LifeWorks/GROOVE/issues/679#issuecomment-8193647266)
+closed with [378510 and 378511](reports/studio06/versions/). The fix
+and both outcomes are on `feature/studio-independence`. Keep #678 open
+until all packaged guides are checked.
+
 ## Studio 0.6.0 · archive instructions
 
 [#678](https://github.com/LifeWorks/GROOVE/issues/678) tracks the stale
