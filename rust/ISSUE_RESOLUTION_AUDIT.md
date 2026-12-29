@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · saved-run analysis
+
+[#694](https://github.com/LifeWorks/GROOVE/issues/694#issuecomment-8200361145)
+PBS 378762 checked [the unmodified exports from 378759](reports/studio07/analysis/README.md). The corrected comparison counts whole complexes and checks both free-site balances.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · viewer title
 
 [#693](https://github.com/LifeWorks/GROOVE/issues/693#issuecomment-8200190478)
