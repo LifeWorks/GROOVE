@@ -24,6 +24,7 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
   groove analyze COMMAND ...          Calculate statistics and combine outputs
   groove export COMMAND ...           Write analysis results to standard output
   groove plot FILE --y NAME --out FIGURE.svg
+  groove migrate inspect PROJECT       Review scripts and notebooks without running them
   groove gui [RUN]                    Open the optional desktop interface
   groove movie RUN --out RESULT.gif   Render a trajectory with the Python extra
   groove convert simularium RUN --out RESULT.simularium
@@ -104,10 +105,17 @@ fn optional(args: &[String]) -> Result<()> {
             env::current_exe().map_err(|e| e.to_string())?,
         );
     }
+    let migration = args.first().is_some_and(|arg| arg == "migrate");
+    if migration {
+        // Do not load Python files from the project being inspected.
+        command.arg("-IB");
+    }
     let status = command.args(["-m", "groove"]).args(args).status()
         .map_err(|e| format!("cannot start {python:?}: {e}. Set GROOVE_PYTHON to your virtual environment's Python executable."))?;
     if status.success() {
         Ok(())
+    } else if migration && status.code() == Some(1) && args.get(1).is_some_and(|s| s == "check") {
+        Err("Migration check needs attention. Review the report or interpreter error.".into())
     } else {
         Err(format!("{python:?} returned {status}. Check the arguments above and install the matching GROOVE wheel and optional dependencies in that environment."))
     }
@@ -125,6 +133,13 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
             let (usage, flags) = solver.split_once("\n\n").unwrap_or((&solver, ""));
             println!("{usage}\n\n{HELP}\n{flags}");
             return Ok(());
+        }
+        "migrate" => {
+            if tail.is_empty() || matches!(tail, [flag] if flag=="-h" || flag=="--help") {
+                println!("groove migrate [inspect|report|check] PATH [--json]\ngroove migrate convert PATH --out NEW_PATH [--profile NAME] [--json]\nReads scripts, notebooks and project dependencies without running them.\nInstall the GROOVE base wheel and set GROOVE_PYTHON to its interpreter.");
+                return Ok(());
+            }
+            return optional(&args);
         }
         "gui" => {
             if matches!(tail, [flag] if flag=="-h" || flag=="--help") {
