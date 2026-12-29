@@ -375,7 +375,7 @@ pub struct Reading {
     pub tail: String,
     pub elapsed: Option<f64>,
 }
-fn tail(path: &Path) -> String {
+pub fn tail(path: &Path) -> String {
     let Ok(mut f) = fs::File::open(path) else {
         return String::new();
     };

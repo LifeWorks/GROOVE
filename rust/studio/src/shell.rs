@@ -12,8 +12,10 @@ impl Studio {
                     .color(Color32::WHITE)
                     .strong(),
             );
-            ui.label(RichText::new("Studio").size(20.).color(MINT));
-            ui.add_space(20.);
+            if ui.available_width() > 740. {
+                ui.label(RichText::new("Studio").size(20.).color(MINT));
+            }
+            ui.add_space(if ui.available_width() < 770. { 2. } else { 20. });
             for &(page, label, _) in TABS {
                 let active = self.page == page;
                 let mut b = Button::new(
@@ -102,6 +104,9 @@ impl Studio {
                     self.pending = None;
                     self.note("Read cancelled");
                 }
+            } else if let Some(t) = &self.exporting {
+                ui.spinner();
+                ui.label(t.label);
             } else if let Some(t) = &self.joining {
                 ui.spinner();
                 ui.label(t.label);
@@ -156,6 +161,7 @@ impl Studio {
         let Some(p) = &self.project else { return };
         let mut model = None;
         let mut result = None;
+        let mut data_file = None;
         let mut refresh = false;
         let row = |ui: &mut Ui, label: String, sel: bool, tooltip: String| {
             let b = Button::selectable(sel, label)
@@ -222,24 +228,39 @@ impl Studio {
             if p.records.is_empty() {
                 faint(ui, "No runs yet");
             }
-            for (i, r) in p.records.iter().enumerate() {
-                if row(
-                    ui,
-                    format!("{}   ·   {}", r.label(), r.state),
-                    i == self.selected && self.page == Page::Results,
-                    display(&r.run.path),
-                ) {
-                    result = Some(i);
-                }
-            }
+            ScrollArea::vertical()
+                .id_salt("run-list")
+                .max_height((ui.ctx().content_rect().height() * 0.50).max(130.))
+                .show_rows(ui, 28., p.records.len(), |ui, rows| {
+                    for i in rows {
+                        let r = &p.records[i];
+                        if row(
+                            ui,
+                            format!("{}   ·   {}", r.label(), r.state),
+                            i == self.selected
+                                && matches!(
+                                    self.page,
+                                    Page::Results | Page::Analysis | Page::Export
+                                ),
+                            display(&r.run.path),
+                        ) {
+                            result = Some(i);
+                        }
+                    }
+                });
             if !p.tables.is_empty() {
                 ui.separator();
                 kicker(ui, "Files");
                 for f in &p.tables {
-                    ellipsis(ui, relative(&p.root, f));
+                    if row(ui, relative(&p.root, f), false, display(f)) {
+                        data_file = Some(f.clone());
+                    }
                 }
             }
         });
+        if let Some(file) = data_file {
+            self.open_table(ui.ctx(), file);
+        }
         if let Some(path) = model {
             self.request(ui.ctx(), Intent::Document(path));
         }
@@ -426,21 +447,27 @@ impl Studio {
                 if p.records.is_empty() {
                     faint(ui, "No simulations recorded in this project.");
                 }
-                for (i, r) in p.records.iter().enumerate() {
-                    ui.horizontal_wrapped(|ui| {
-                        if ui.button(r.label()).clicked() {
-                            run = Some(i);
+                ScrollArea::vertical()
+                    .id_salt("history")
+                    .max_height(300.)
+                    .show_rows(ui, 32., p.records.len(), |ui, rows| {
+                        for i in rows {
+                            let r = &p.records[i];
+                            ui.horizontal(|ui| {
+                                if ui.button(r.label()).clicked() {
+                                    run = Some(i);
+                                }
+                                ui.label(RichText::new(&r.state).strong());
+                                if let Some(seed) = r.seed() {
+                                    ui.label(format!("Seed {seed}"));
+                                }
+                                if let Some(name) = r.arg("-f") {
+                                    ui.label(name);
+                                }
+                                faint(ui, format!("{} data files", r.data.len()));
+                            });
                         }
-                        ui.label(RichText::new(&r.state).strong());
-                        if let Some(seed) = r.seed() {
-                            ui.label(format!("Seed {seed}"));
-                        }
-                        if let Some(name) = r.arg("-f") {
-                            ui.label(name);
-                        }
-                        faint(ui, format!("{} data files", r.data.len()));
                     });
-                }
             });
         if let Some(path) = file {
             self.request(ui.ctx(), Intent::Document(path));
@@ -477,7 +504,7 @@ impl Studio {
                 Prompt::Metadata=>{heading(ui,"Save project settings?","Write .groove-studio.json with the current model and profile. An existing settings file will be backed up. Files outside the project cannot be linked.");"Save settings"}
                 Prompt::Help=>{
                     heading(ui,"Keyboard shortcuts","GROOVE Studio   /   Native desktop");
-                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1, 2, 3, 4","Project, Model, Simulation, Results"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
+                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1 through Alt+6","Project, Model, Simulation, Results, Analysis, Export"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
                         ui.horizontal(|ui|{ui.allocate_ui(vec2(150.,22.),|ui|{ui.monospace(key);});ui.label(action);});
                     }
                     "Done"
@@ -590,12 +617,12 @@ impl Studio {
             self.refresh(ctx);
         }
         if ui.input(|i| i.key_pressed(Key::F6))
-            && let Some(s) = &self.table
+            && let Some(s) = &mut self.table
         {
-            self.select((self.series.field + 1) % s.table.fields.len());
+            s.next();
         }
         if ui.input(|i| i.key_pressed(Key::F7)) {
-            self.export();
+            self.export(ctx);
         }
         if ui.input(|i| i.key_pressed(Key::Escape)) {
             if self.editor.as_mut().is_some_and(Draft::escape) {
@@ -683,6 +710,8 @@ impl eframe::App for Studio {
                     Page::Model => self.model(ui),
                     Page::Simulation => self.simulation(ui),
                     Page::Results => self.results(ui),
+                    Page::Analysis => self.analysis(ui),
+                    Page::Export => self.export_page(ui),
                 });
             });
         self.dialogs(&ctx);

@@ -12,13 +12,14 @@ mod shell;
 mod table;
 mod task;
 mod theme;
+mod view;
 use editor::{Draft, EditAction};
 use eframe::egui::{self, Button, Key, RichText, ScrollArea, TextEdit, Ui, vec2};
 use project::{Browser, Project, Target, default_output, display, filename, is, relative};
-use results::{Series, Snapshot};
 use std::path::{Path, PathBuf};
 use task::{Result, Task};
 use theme::*;
+use view::View;
 
 const HELP: &str = "groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
 Open an existing input, project or run in the native GROOVE Studio desktop.
@@ -72,6 +73,7 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             style(&cc.egui_ctx, false);
             let mut app = Studio {
+                custom_out: out.is_some(),
                 out: out.unwrap_or_default(),
                 ..Default::default()
             };
@@ -90,12 +92,16 @@ enum Page {
     Model,
     Simulation,
     Results,
+    Analysis,
+    Export,
 }
 const TABS: &[(Page, &str, Key)] = &[
     (Page::Project, "Project", Key::Num1),
     (Page::Model, "Model", Key::Num2),
     (Page::Simulation, "Simulation", Key::Num3),
     (Page::Results, "Results", Key::Num4),
+    (Page::Analysis, "Analysis", Key::Num5),
+    (Page::Export, "Export", Key::Num6),
 ];
 enum Intent {
     Open(PathBuf),
@@ -113,7 +119,7 @@ enum Prompt {
 enum Loaded {
     Workspace(Project),
     Doc(Box<Draft>),
-    Counts(usize, Snapshot),
+    Sheet(Box<View>),
 }
 #[derive(Default)]
 struct Studio {
@@ -137,8 +143,11 @@ struct Studio {
     log: Vec<String>,
     out: String,
     selected: usize,
-    table: Option<Snapshot>,
-    series: Series,
+    custom_out: bool,
+    table: Option<Box<View>>,
+    explore: results::Explorer,
+    export_opts: figure::Export,
+    exporting: Option<Task<String>>,
     generation: u64,
     title: String,
 }
@@ -167,6 +176,10 @@ impl Studio {
         self.pick = Some(Browser::new(ctx, target, path));
     }
     fn request(&mut self, ctx: &egui::Context, action: Intent) {
+        if self.exporting.is_some() {
+            self.fail("Wait for export to finish before changing projects or closing.");
+            return;
+        }
         if self.joining.is_some() {
             self.fail("Finish joining the saved segments before changing projects or closing.");
             return;
@@ -238,20 +251,8 @@ impl Studio {
             Target::Coordinates => self.runner.config.coords = display(&p),
             Target::Output => self.runner.config.out = display(&p),
             Target::Export => self.out = display(&p),
-            _ => {}
+            Target::Table => self.open_table(ctx, p),
         }
-    }
-    fn open_results(&mut self, ctx: &egui::Context, i: usize) {
-        let Some(record) = self.project.as_ref().and_then(|p| p.records.get(i)) else {
-            return;
-        };
-        self.page = Page::Results;
-        self.selected = i;
-        self.table = None;
-        let run = record.run.clone();
-        self.pending = Some(Task::start(ctx, "Reading table", move |_| {
-            Snapshot::read(&run).map(|s| Loaded::Counts(i, s))
-        }));
     }
     fn join_history(&mut self, ctx: &egui::Context) {
         if self.joining.is_some() || self.pending.is_some() {
@@ -288,7 +289,8 @@ impl Studio {
                 ));
                 self.path = display(&p.root);
                 self.runner = run::Manager::default();
-                if self.out.is_empty() {
+                self.explore = Default::default();
+                if !self.custom_out {
                     self.out = display(&default_output(&p.root, "export"));
                 }
                 self.page = Page::Project;
@@ -300,6 +302,11 @@ impl Studio {
                     self.perform(ctx, Intent::Document(path));
                 } else if results_only && let Some(i) = counts {
                     self.open_results(ctx, i);
+                    self.page = Page::Analysis;
+                } else if results_only
+                    && self.project.as_ref().is_some_and(|p| !p.records.is_empty())
+                {
+                    self.open_results(ctx, 0);
                 }
             }
             Ok(Loaded::Doc(d)) => {
@@ -316,11 +323,15 @@ impl Studio {
                 self.editor = Some(*d);
                 self.page = Page::Model;
             }
-            Ok(Loaded::Counts(i, s)) => {
-                self.selected = i;
-                self.note(format!("Loaded {} samples", s.table.times.len()));
-                self.table = Some(s);
-                self.select(0);
+            Ok(Loaded::Sheet(view)) => {
+                self.generation += 1;
+                self.note(format!(
+                    "Loaded {} rows   •   {}   •   {}",
+                    view.data.x.len(),
+                    view.data.kind.title(),
+                    view.data.source
+                ));
+                self.table = Some(view);
             }
         }
     }
@@ -382,6 +393,7 @@ impl Studio {
             }
         }
         self.run_to_status(ctx);
+        self.explorer_poll(ctx);
         let label = match self.page {
             Page::Project => self
                 .project
@@ -406,11 +418,19 @@ impl Studio {
                 })
                 .unwrap_or_else(|| "Model".into()),
             Page::Simulation => format!("Simulation | {}", self.runner.status),
-            Page::Results => self
-                .table
-                .as_ref()
-                .map(|s| format!("{} | {}", s.source, s.table.fields[self.series.field]))
-                .unwrap_or_else(|| "Results".into()),
+            Page::Results | Page::Analysis | Page::Export => {
+                let status = self.table.as_ref().map_or_else(
+                    || {
+                        if self.explore.history {
+                            "Record".into()
+                        } else {
+                            "Select a table".into()
+                        }
+                    },
+                    |v| format!("{}{}", v.label(), if v.ready() { " • Ready" } else { "" }),
+                );
+                format!("{:?} | {status}", self.page)
+            }
         };
         if self.title != label {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(format!(
@@ -450,76 +470,5 @@ impl Studio {
             Some(EditAction::Simulate) => self.configure(),
             None => {}
         }
-    }
-    fn select(&mut self, i: usize) {
-        if let Some(s) = &self.table {
-            self.series = s.select(i);
-            self.generation += 1;
-        }
-    }
-    fn export(&mut self) {
-        if let Some(s) = &self.table {
-            match s.export(&self.series, Path::new(&self.out)) {
-                Ok(()) => self.note(format!("Saved counts.csv and counts.svg to {}", self.out)),
-                Err(e) => self.fail(e),
-            }
-        }
-    }
-    fn results(&mut self, ui: &mut Ui) {
-        if self
-            .project
-            .as_ref()
-            .and_then(|p| p.records.get(self.selected))
-            .is_some_and(|r| r.receipt["stream"] == "native_checkpoint")
-            && ui.button("Join segments   Alt+M").clicked()
-        {
-            self.join_history(ui.ctx());
-        }
-        let Some(s) = &self.table else {
-            heading(
-                ui,
-                "Results",
-                "Select an existing run in the sidebar to view its data.",
-            );
-            return;
-        };
-        heading(
-            ui,
-            &s.table.fields[self.series.field],
-            &format!(
-                "{} samples  •  {}  •  Scroll to zoom and double-click to restore",
-                s.table.times.len(),
-                s.source
-            ),
-        );
-        let mut selected = None;
-        ui.horizontal_wrapped(|ui| {
-            for (i, f) in s.table.fields.iter().enumerate() {
-                if ui.selectable_label(self.series.field == i, f).clicked() {
-                    selected = Some(i);
-                }
-            }
-        });
-        if let Some(i) = selected {
-            self.select(i);
-        }
-        egui_plot::Plot::new(("count", self.generation))
-            .height((ui.available_height() - 55.).max(100.))
-            .x_axis_label(self.series.axis)
-            .y_axis_label("Copies")
-            .include_y(0.)
-            .show(ui, |p| {
-                let pts = self.series.points.as_slice();
-                p.line(egui_plot::Line::new("Copies", pts).color(SEA).width(2.5));
-                if pts.len() < 1500 {
-                    p.points(egui_plot::Points::new("Copies", pts).color(SEA).radius(4.));
-                }
-            });
-        ui.horizontal(|ui| {
-            ui.add(TextEdit::singleline(&mut self.out).desired_width(ui.available_width() - 210.));
-            if ui.add(primary("Save CSV + SVG   F7")).clicked() {
-                self.export();
-            }
-        });
     }
 }
