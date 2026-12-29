@@ -1,0 +1,11 @@
+378423.bcm11 on gpu015 revision d7bce8934a55df57f91ff62f4f0c244908a4d61f
+Verified 91 cached wheels for local use only
+install.py: error: choose a new environment directory, <checkout>/target/pbs/378423.bcm11/new bare already exists
+No broken requirements found.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated bare
+install.py: error: choose a new environment directory, <checkout>/target/pbs/378423.bcm11/new full already exists
+No broken requirements found.
+0.5.0 2.2.5 6.9.1
+PASS complete extra group and data loading
+exit=0

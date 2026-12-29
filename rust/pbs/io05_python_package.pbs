@@ -1,0 +1,107 @@
+#!/bin/bash
+#PBS -N gr-wheel
+#PBS -l select=1:ncpus=6:mem=12gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Build and install from a private source archive. No index, publishing or shell configuration.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run=$repo/target/pbs/${PBS_JOBID:?}
+mkdir -p "$run"/{tmp,unpack,home,artifacts}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+export HOME="$run/home" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
+export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:${LD_LIBRARY_PATH:-}"
+export PYTHON="${PYTHON:-/usr/local/python/3.12.8/bin/python3}" CARGO_BUILD_JOBS=6 CARGO_NET_OFFLINE=true
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl"
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+[[ $rev == "$REVISION" ]]
+export SOURCE_DATE_EPOCH
+SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
+name="groove-python-${rev:0:12}"
+source="$run/$name"
+echo "$PBS_JOBID on $(hostname) revision $rev"
+rustc -V
+"$PYTHON" -V
+mkdir -p "$source/.cargo"
+git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/{Cargo.toml,python,src,tools/groove-study} \
+    rust/{tests/fixtures/io05,tests/fixtures/sites/replay,tests/fixtures/pair} \
+    docs/examples/analysis.ipynb rust/pbs/{io05_wheels.sh,io05_extras.sh,io05_python_package.pbs} \
+    rust/reports/io05/{environment,visuals/codec.sha256} | tar -xf - -C "$source"
+# A development-only check can build from a commit predating the final guides.
+if [[ ${WHEEL_PROBE:-0} != 1 ]]; then
+    git archive "$rev" README.md rust/{README,IONERDSS,PYTHON_BINDINGS,DEPENDENCY_STRATEGY}.md \
+        docs/{README,getting-started,studies,kodiak}.md docs/examples/{kodiak,study}.pbs \
+        rust/tools/package_guides.py | tar -xf - -C "$source"
+    "$PYTHON" -B "$source/rust/tools/package_guides.py" --prepare "$rev" "$source"
+fi
+vendor="${PYO3_VENDOR:-$repo/target/pbs/378346.bcm11/vendor}"
+cp -R "$vendor" "$source/vendor"
+printf '%s\n' '[source.crates-io]' 'replace-with = "vendored-sources"' \
+    '[source.vendored-sources]' 'directory = "vendor"' >"$source/.cargo/config.toml"
+printf '%s\n' "$rev" >"$source/REVISION"
+bash "$source/rust/pbs/io05_wheels.sh" "$source" \
+    "${WHEELHOUSE:-$repo/target/pbs/378345.bcm11/wheels}" \
+    "${CODEC_WHEELS:-$repo/target/pbs/378389.bcm11/wheels}" "$run/wheelhouse"
+# Third-party Python packages stay in a separate private cache.
+cp "$run/wheelhouse/SHA256SUMS" "$source/CP312-WHEELS.sha256"
+cp "$run/wheelhouse/requirements.txt" "$source/CP312-WHEELS.txt"
+cat >"$source/REBUILD.md" <<'GUIDE'
+# Offline Python package
+
+Keep the extracted layout including .cargo and vendor. Verify the files from
+the root with `sha256sum -c --strict --quiet SHA256SUMS`. The vendor tree
+contains the locked Rust dependencies and their original licenses. Install
+Rust, Cargo, a linker and CPython with venv. The following paths assume
+a local wheelhouse beside this directory.
+
+    bash rust/python/build-wheel.sh ../wheelhouse ../fresh-build
+    python3 rust/python/install.py ../fresh-build/wheels/*.whl ../fresh-env
+    ../fresh-env/bin/python -I -c 'import groove; print(groove.__version__)'
+
+For the optional complete environment, use a new prefix and supply
+`--profile full --wheelhouse ../wheelhouse`. See docs/python-installation.md.
+CP312-WHEELS.txt and CP312-WHEELS.sha256 describe the separate third-party
+cache used on Linux x86-64 with CPython 3.12. Keep that cache private.
+A GROOVE executable is needed only for simulation. The extension can read
+saved results on its own.
+GUIDE
+cd "$source"
+find . -type f ! -path ./SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
+cd "$run"
+archive="$name.tar.gz"
+tar --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$SOURCE_DATE_EPOCH" -cf - "$name" |
+    gzip -n > "$archive.pending"
+tar -xzf "$archive.pending" -C unpack
+cd "unpack/$name"
+sha256sum -c --quiet --strict SHA256SUMS
+cmp gui.py rust/python/python/groove/_tk.py
+cmp LICENSE rust/python/LICENSE
+if [[ -f rust/tools/package_guides.py ]]; then "$PYTHON" -B rust/tools/package_guides.py .; fi
+bash rust/python/build-wheel.sh "$run/wheelhouse" "$run/build"
+wheel=$(echo "$run"/build/wheels/*.whl)
+test -f "$wheel"
+cd "$run"
+ln -s "unpack/$name" source
+"$PYTHON" -IB source/rust/python/install.py "$wheel" "$run/base" > base.log 2>&1 || { tail -20 base.log; exit 1; }
+base/bin/python -IB source/rust/python/tests/pyextras.py bare
+if [[ ${WHEEL_PROBE:-0} == 1 ]]; then
+    echo "PASS development-only vendor, archive, release build and bare installation"
+    exit 0
+fi
+"$PYTHON" -IB source/rust/python/install.py "$wheel" "$run/full" \
+    --profile full --wheelhouse "$run/wheelhouse" > full.log 2>&1 || { tail -20 full.log; exit 1; }
+full/bin/python -IB source/rust/python/tests/pynotebook.py
+# Check that the tested archive has not changed as a side effect of the build.
+(cd source && sha256sum -c --strict --quiet SHA256SUMS)
+mv "$archive.pending" "artifacts/$archive"
+cp "$wheel" artifacts/
+(cd artifacts && sha256sum * | tee SHA256SUMS)
+echo "PASS offline Python source, locked vendor, release wheel, base and full installation, clean kernel"
