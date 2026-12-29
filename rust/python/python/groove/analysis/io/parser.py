@@ -20,6 +20,17 @@ def parse_transition_file(file_path: Path, *, kind: str | None = None
     return transitions, lifetimes
 
 
+def _typed_column(column: list[int] | list[float]) -> np.ndarray:
+    """Rust gives us a non-empty column with one element type."""
+    if isinstance(column[0], float):
+        return np.asarray(column, dtype=np.float64)
+    # Match pandas integer inference for the entire range of count values.
+    try:
+        return np.asarray(column, dtype=np.int64)
+    except OverflowError:
+        return np.asarray(column, dtype=np.uint64)
+
+
 def parse_copy_numbers(file_path: Path) -> pd.DataFrame:
     if not Path(file_path).exists():
         return pd.DataFrame()
@@ -28,8 +39,10 @@ def parse_copy_numbers(file_path: Path) -> pd.DataFrame:
         return pd.DataFrame()
     if not times:
         return pd.DataFrame(columns=["Time (s)", *fields])
-    # A list of columns avoids losing a repeated label through dictionary insertion.
-    frame = pd.DataFrame(dict(enumerate([times, *values])))
+    # Assign labels afterwards to preserve repeated fields. The arrays are
+    # private to this frame, so pandas can use them directly.
+    columns = {i: _typed_column(col) for i, col in enumerate([times, *values])}
+    frame = pd.DataFrame(columns, copy=False)
     frame.columns = ["Time (s)", *fields]
     return frame
 

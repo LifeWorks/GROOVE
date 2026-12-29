@@ -224,3 +224,10 @@ if __name__ == "__main__":
         pd.testing.assert_frame_equal(reader.parse_copy_numbers(path),
                                       reference.parse_copy_numbers(path), check_exact=True)
     print("PASS #674 empty, integer, fractional and exponent timestamp dtypes")
+
+    path.write_text("Time (s),A,B\n0,1,3\n1,2,18446744073709551615\n")
+    actual = reader.parse_copy_numbers(path)
+    pd.testing.assert_frame_equal(actual, reference.parse_copy_numbers(path), check_exact=True)
+    assert list(actual.dtypes.astype(str)) == ["int64", "int64", "uint64"]
+    assert int(actual["B"].iloc[-1]) == (1 << 64) - 1
+    print("PASS separate signed and unsigned columns with exact largest count")
