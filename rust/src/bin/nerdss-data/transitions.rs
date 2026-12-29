@@ -165,6 +165,16 @@ fn read_frame(
         }
         pending = next_line(input)?;
     }
+    // Writers retain both headings at every scheduled time even when no
+    // type tracks transitions. An implicit history can represent that case.
+    if opts.history
+        && selected.is_none()
+        && pending
+            .as_deref()
+            .is_some_and(|s| s.trim().eq_ignore_ascii_case("lifetime for each mol type:"))
+    {
+        return Ok((frame, next_line(input)?));
+    }
     if frame.matrix.is_empty() {
         let requested = selected.as_deref().unwrap_or("(none)");
         return Err(input
@@ -237,6 +247,7 @@ fn read_lifetimes(
 
 fn visit(input: &mut Input, opts: &Options<'_>, mut emit: impl FnMut(Snapshot)) -> Result<()> {
     let mut selected = opts.kind.map(str::to_owned);
+    let mut disabled = false;
     let mut pending = next_line(input)?;
     let mut clock = Clock::default();
     while let Some(line) = pending {
@@ -247,6 +258,15 @@ fn visit(input: &mut Input, opts: &Options<'_>, mut emit: impl FnMut(Snapshot)) 
         let t = time.parse::<f64>()?;
         let (mut frame, next) = read_frame(input, &mut selected, opts)?;
         pending = next;
+        if frame.matrix.is_empty() {
+            disabled = true;
+            continue;
+        }
+        if disabled {
+            return Err(input
+                .error("matrix appeared after a disabled transition schedule")
+                .into());
+        }
         frame.time = t;
         emit(frame);
     }

@@ -68,3 +68,28 @@ fn histories_keep_type_identity_and_distinguish_absent_lifetime_sections() {
     assert_eq!(stat[1].probability, 9. / 13.);
     assert_eq!(stat[0].growth_prob, 1.);
 }
+
+#[test]
+fn disabled_tracking_preserves_other_tables_without_inventing_a_matrix() {
+    let dir = Temp::new();
+    let file = dir.0.join("transitions");
+    let path = file.to_str().unwrap();
+    let disabled = "time: 0\ntransition matrix for each mol type: \nlifetime for each mol type: \n";
+    let tracked = "time: 0\ntransition matrix for each mol type:\nA\n1\n";
+    fs::write(&file, disabled.repeat(2)).unwrap();
+    assert!(transition_history(path, None).unwrap().is_empty());
+    assert!(transition_history(path, Some("A")).is_err());
+    for command in ["transitions", "lifetimes"] {
+        super::bad(&dir, &[command, "transitions"]);
+    }
+    for malformed in [
+        "time: 0\ntransition matrix for each mol type:\n".to_string(),
+        format!("{disabled}extra\n"),
+        format!("{disabled}{tracked}"),
+        format!("{tracked}{disabled}"),
+        format!("{disabled}time: -1\n"),
+    ] {
+        fs::write(&file, malformed).unwrap();
+        assert!(transition_history(path, None).is_err());
+    }
+}
