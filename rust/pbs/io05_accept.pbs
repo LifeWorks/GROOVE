@@ -19,7 +19,7 @@ rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
 echo "$PBS_JOBID on $(hostname) revision $rev"
 export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 
-# A single readback uses only artifacts from this build, plus the published 0.4.1 control.
+# A single readback uses only artifacts from this build, plus the published 0.5.0 control.
 collect="${COLLECTION_JOB:?}"
 [[ $collect =~ ^[0-9]+\.bcm11$ ]]
 area="$repo/target/pbs/$collect"
@@ -28,16 +28,18 @@ read -r wheel_job <"$area/python-build.txt"
 [[ $wheel_job =~ ^[0-9]+\.bcm11$ ]]
 cache="$repo/target/pbs/$wheel_job/wheelhouse"
 dist="$area/packages"
-previous="${PREVIOUS:-$HOME/Apps/GROOVE/v0.4.1}"
+prior="${BASELINE_PBS:-$repo/../ionerdss05/target/pbs}"
+previous="${PREVIOUS:-$prior/378446.bcm11/serial}"
+export STUDIO_BASELINE="$prior/378446.bcm11"
 py="${PYTHON:-/usr/local/python/3.12.8/bin/python3}"
 export PATH="$(dirname "$py"):/usr/bin:$HOME/.linuxbrew/bin:$PATH"
 export HOME="$run/home" LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:${LD_LIBRARY_PATH:-}"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
 export MPLCONFIGDIR="$run/tmp/mpl" XDG_RUNTIME_DIR="$run/tmp/runtime" LIBGL_ALWAYS_SOFTWARE=1
 mkdir -m 700 "$XDG_RUNTIME_DIR"
-git archive "$rev" rust/{python/tests,tests/fixtures,tools/io05_examples.py,tools/groove-study,tools/package_guides.py} \
+git archive "$rev" docs/{migration-examples,migration-tool.md} rust/{python/tests,tests/fixtures,tools/io05_examples.py,tools/groove-study,tools/package_guides.py} \
     rust/reports/{io05/audit/exports.tsv,ionerdss/377792.files.sha256} \
-    rust/pbs/io05_accept.pbs | tar -xf - -C "$run/source"
+    rust/pbs/{io05_accept.pbs,studio_readback.sh} | tar -xf - -C "$run/source"
 (cd "$dist" && sha256sum -c --strict SHA256SUMS)
 (cd "$cache" && sha256sum -c --quiet --strict SHA256SUMS)
 cd "$run"
@@ -65,11 +67,11 @@ model="$pkg/example"
     "$bin/groove" analyze counts "$run/full-run/copy_numbers_time.dat" > "$run/table.csv"
     "$bin/nerdss-data" counts "$run/full-run/copy_numbers_time.dat" > "$run/old-table.csv"
 )
-test "$(groove --version)" = "groove 0.5.0"
-test "$(nerdss-data --version)" = "nerdss-data 0.5.0"
+test "$(groove --version)" = "groove 0.6.0"
+test "$(nerdss-data --version)" = "nerdss-data 0.6.0"
 cmp table.csv old-table.csv
 test "$(wc -l <table.csv)" -eq 12
-test "$("$previous/bin/groove" --version)" = "groove 0.4.1"
+test "$("$previous/bin/groove" --version)" = "groove 0.5.0"
 head -1 "$previous/BUILD.txt"
 "$previous/bin/groove" -f "$model/short.inp" -c "$model/contact.txt" -s 123 --until 3 --out previous
 groove restart "$model/short.inp" -r previous/restart.rsdat --until 10 --out resumed
@@ -84,14 +86,20 @@ ln -s "$cache" packages-check/wheelhouse
 tar -xzf "$dist/groove-python-${rev:0:12}.tar.gz" --strip-components=1 -C packages-check/source
 (cd packages-check/source && sha256sum -c --quiet --strict SHA256SUMS)
 grep -Fx "$rev" packages-check/source/REVISION
-wheel="$dist/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl"
+wheel="$dist/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"
 "$py" -IB packages-check/source/rust/python/install.py "$wheel" "$run/full" \
     --profile full --wheelhouse "$cache" >install.log 2>&1 || { tail -20 install.log; exit 1; }
 # The user workflow is tested first, before adding the test runner.
-"$GROOVE_PYTHON" -IBu source/rust/tools/io05_examples.py packages-check/source --installation \
+"$GROOVE_PYTHON" -IBu source/rust/tools/io05_examples.py packages-check/source --installation --media \
     >guides.log 2>&1 || { tail -25 guides.log; exit 1; }
 grep '^PASS ' guides.log
 echo "PASS guide examples from independent archives"
+# Keep independent workflows separate from the provider and from pytest.
+export STUDIO_PREVIOUS="$prior/378445.bcm11/packages"
+export X11_LIB="${X11_LIB:-$prior/378390.bcm11/x11/lib}"
+bash source/rust/pbs/studio_readback.sh "$rev" "$dist" "$cache" "$wheel" "$py" \
+    >studio.log 2>&1 || { tail -35 studio.log; exit 1; }
+grep '^PASS' studio.log
 
 "$GROOVE_PYTHON" -Im pip --isolated --disable-pip-version-check --no-cache-dir install \
     --no-index --find-links "$cache" --only-binary=:all: --no-compile pytest >pytest-install.log 2>&1
@@ -128,7 +136,7 @@ for test in pyapi pyanalysis pymodel pyobjects pybatch pystop pynumerical pymedi
     fi
     script="$run/source/rust/python/tests/$test.py"
     if [[ $test == pygui ]]; then
-        x11="${X11_LIB:-$repo/target/pbs/378390.bcm11/x11/lib}"
+        x11="${X11_LIB:-$prior/378390.bcm11/x11/lib}"
         for mode in tk qt; do
             check_case "desktop-$mode" "$folder" env LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$x11" \
                 xvfb-run -a -s '-screen 0 1600x1024x24 +extension GLX' "$GROOVE_PYTHON" -IBu "$script" "$mode"
@@ -139,8 +147,8 @@ for test in pyapi pyanalysis pymodel pyobjects pybatch pystop pynumerical pymedi
 done
 viewer="$run/source/rust/python/tests/pyviewers.py"
 viewroot="$run/case-pymedia/media"
-ovito="${OVITO_ROOT:-$repo/target/pbs/378368.bcm11/python}"
-pymol="${PYMOL_ROOT:-$repo/target/pbs/378369.bcm11/python}"
+ovito="${OVITO_ROOT:-$prior/378368.bcm11/python}"
+pymol="${PYMOL_ROOT:-$prior/378369.bcm11/python}"
 wheel_site=$("$run/packages-check/base-env/bin/python" -Ic 'import sysconfig;print(sysconfig.get_path("purelib"))')
 extras=$("$GROOVE_PYTHON" -Ic 'import sysconfig;print(sysconfig.get_path("purelib"))')
 if [[ -d $viewroot/replicas/1 ]]; then

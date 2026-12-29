@@ -1,4 +1,4 @@
-"""Run the literal 0.5.0 guide blocks on the packaged replay, outside the source tree."""
+"""Run the literal workflow guide blocks on the packaged replay, outside the source tree."""
 from argparse import ArgumentParser
 import csv
 import json
