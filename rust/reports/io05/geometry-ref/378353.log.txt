@@ -1,0 +1,14 @@
+378353.bcm11 on gpu015 revision 33e39c6b94600796f049bea574f2893430942eba
+ioNERDSS 2.2.5
+Working directory set to: <checkout>/target/pbs/378353.bcm11/project
+edit {'isSphere': True, 'sphereR': 30}
+before 'WaterBox = [60, 60, 60]'
+reference ''
+expected 'isSphere = true\n    sphereR = 30'
+groove 0.4.1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+reference rejected
+groove: missing waterbox
+PASS
+exit=0

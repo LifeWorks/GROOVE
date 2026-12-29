@@ -1,0 +1,34 @@
+378354.bcm11 on n048 revision 2199411d4ba13ab80b94977d0e92c549e29f5834 stage pyanalysis
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+Reusing identical sources installed by 378352.bcm11
+No broken requirements found.
+one/DATA/transition_matrix_time.dat: OK
+two/DATA/transition_matrix_time.dat: OK
+one/DATA/histogram_complexes_time.dat: OK
+two/DATA/histogram_complexes_time.dat: OK
+one/DATA/copy_numbers_time.dat: OK
+two/DATA/copy_numbers_time.dat: OK
+Transition matrix file not found at traversal/DATA/transition_matrix_time.dat
+File not found: traversal/DATA/copy_numbers_time.dat
+File not found: traversal/DATA/histogram_complexes_time.dat
+No transition matrix found for simulation traversal
+Complex {'B': 1} not found in histogram data for simulation one
+Complex Z: 1. not found in histogram data for simulation one
+No matching complexes found in simulation one for include=None and exclude=['A']
+No matching complexes found in simulation one for include=None and exclude=['A']
+Complex {'A': 2} not found in histogram data for simulation two
+Complex A: 2. not found in histogram data for simulation two
+Complex Z: 1. not found in histogram data for simulation two
+Simulation one: time_range (0, 0) holds 1 transition matrix time point(s); counting the transitions within it needs two
+Simulation one: time_range (3, 4) holds 0 transition matrix time point(s); counting the transitions within it needs two
+<checkout>/target/pbs/378352.bcm11/python/lib/python3.12/site-packages/groove/__init__.py 2.2.5 3.12.8 (main, Aug  4 2026, 11:51:22) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]
+PASS traversal, relative IDs, typed exceptions, list selection and missing files
+PASS exact columns, sparse histogram and series one (5, 2)
+PASS exact columns, sparse histogram and series two (11, 2)
+PASS 5 single and 6 type-specific frames, cumulative windows, lifetimes, statistics, undefined entries, zero counts, temperature cache
+PASS cached queries after moving files and explicit reload
+PASS statistical estimates, JSON, no silent loss of observations
+PASS actual axes, style, bar heights, line and heatmap data, saved image and four legacy routes
+PASS pyanalysis
+exit=0
