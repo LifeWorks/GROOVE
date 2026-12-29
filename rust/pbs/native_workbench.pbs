@@ -121,6 +121,24 @@ PY
             && exit 1 || test $? -eq 1
         bash rust/pbs/native_sources.sh "$dir" "$rev"
         ;;
+    redraw)
+        git -C "$repo" archive "$rev" rust/reports/io05/performance/observations.tar.gz \
+            rust/reports/studio07/performance/desktop.png | tar xf -
+        export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
+        cargo build --release --locked --offline --bin nerdss-data
+        cd rust/studio
+        cargo build --release --locked --offline --bin groove-studio --example x11_drive
+        cargo test --release --locked --offline --bin groove-studio
+        cargo clippy --release --locked --offline --all-targets --no-deps -- -D warnings
+        cp "$CARGO_TARGET_DIR"/release/{groove-studio,nerdss-data,examples/x11_drive} "$run/bin/"
+        cd "$run"
+        export LP_NUM_THREADS=1
+        lscpu | grep 'Model name'
+        cpus=$(python3 -IBc 'import os; print(",".join(map(str,sorted(os.sched_getaffinity(0))[:4])))')
+        echo "CPUs $cpus"
+        taskset -c "$cpus" bash source/rust/pbs/native_interactions.sh explore
+        python3 -IB source/rust/pbs/native_reversals.py source/rust/reports/studio07/performance/desktop.png screens/fast-counts.png
+        ;;
     summary)
         cd "$run"
         [[ $(grep -c '^PASS .* all samples ' "${SOURCE_RUN:?}/job.log") -eq 12 ]]

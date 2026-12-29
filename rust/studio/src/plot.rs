@@ -318,13 +318,21 @@ impl Preview {
                         p.bar_chart(BarChart::new(label, bars).width(0.76).color(color));
                     } else {
                         if s.kind != Kind::Lifetimes && v.len() > 1 {
-                            p.line(Line::new(label, v).width(2.3).color(color).style(
-                                if c.dashed {
-                                    LineStyle::dashed_loose()
-                                } else {
-                                    LineStyle::Solid
-                                },
-                            ));
+                            // We already reduce long traces above. egui_plot's second
+                            // automatic band pass can extend dense binary reversals
+                            // past their extrema. Keep line vertices and SD/SEM
+                            // shading independent at every camera scale.
+                            p.line(
+                                Line::new(label, v)
+                                    .allow_band(false)
+                                    .width(2.3)
+                                    .color(color)
+                                    .style(if c.dashed {
+                                        LineStyle::dashed_loose()
+                                    } else {
+                                        LineStyle::Solid
+                                    }),
+                            );
                         }
                         if v.len() < 160 || s.kind == Kind::Lifetimes {
                             p.points(Points::new(label, v).color(color).radius(if v.len() > 500 {

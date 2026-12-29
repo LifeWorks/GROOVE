@@ -54,6 +54,8 @@ key f6
 expect Ready | box_bind_protein | Copy numbers | A(a)
 key alt+a
 expect Ready | box_bind_protein | Copy numbers | A(a!1).IL(m!1)
+wait 200
+shot screens/fast-counts
 key alt+t
 shot screens/style
 key alt+t
