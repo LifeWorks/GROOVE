@@ -1,0 +1,13 @@
+378375.bcm11 on n048 revision 0ef1534a1646bc628c00fe0bdb8fb75e2550851e
+0 UnboundLocalError cannot access local variable 'iterator' where it is not associated with a value
+2 UnboundLocalError cannot access local variable 'iterator' where it is not associated with a value
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378375.bcm11/case.py", line 13, in <module>
+    y,t=sg.run_Gillespie(seed=5,**case)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/ionerdss/gillespie_simulation/simple_gillespie.py", line 258, in run_Gillespie
+    propensities, is_propensity_update_needed)
+    ^^^^^^^^^^^^
+UnboundLocalError: cannot access local variable 'propensities' where it is not associated with a value
+stopped at line 53
+exit=1

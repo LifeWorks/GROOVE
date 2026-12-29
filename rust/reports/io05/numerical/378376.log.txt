@@ -1,0 +1,27 @@
+378376.bcm11 on gpu015 revision 0ef1534a1646bc628c00fe0bdb8fb75e2550851e
+test_calculate_macroscopic_reaction_rates (__main__.TestODESolver.test_calculate_macroscopic_reaction_rates) ... ok
+test_reaction_dydt (__main__.TestODESolver.test_reaction_dydt) ... ok
+test_solve_reaction_ode (__main__.TestODESolver.test_solve_reaction_ode) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.051s
+
+OK
+[-4.999e+02 -5.000e+02  4.999e+02  1.000e-01]
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/ionerdss/gillespie_simulation/simple_gillespie.py:263: RuntimeWarning: divide by zero encountered in scalar divide
+  tau = - (1.0 / r_tot) * np.log(np.random.rand())
+<checkout>/target/pbs/378345.bcm11/python/lib/python3.12/site-packages/ionerdss/gillespie_simulation/simple_gillespie.py:266: RuntimeWarning: invalid value encountered in divide
+  reaction_index_chose = np.random.choice(index, p=propensities / r_tot)
+0 UnboundLocalError cannot access local variable 'iterator' where it is not associated with a value
+2 UnboundLocalError cannot access local variable 'iterator' where it is not associated with a value
+state [[3 0]
+ [2 1]] time [0.         0.50170289]
+ValueError probabilities contain NaN
+(array(['A', 'B'], dtype='<U1'), ['k1', 'k2'], array([[1, 0],
+       [0, 1]]), array([[0, 1],
+       [1, 0]]))
+ODE results saved to: output/ode_results.csv
+ODE plot saved to: output/ode_results.png
+(21,) (21, 2) ['A' 'B'] {'csv': PosixPath('output/ode_results.csv'), 'plot': PosixPath('output/ode_results.png')}
+max analytic error 3.7158110711699166e-06
+exit=0
