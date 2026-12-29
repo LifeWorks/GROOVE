@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Workspace editing
+
+活动分支 `feature/ionerdss`，最新证据提交 `92a7969ebc71cc78de4e08e51622e75b410d88b3`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+截至 378359 的本次作业已结束。378353 和 378357 保留上游问题，378356、378359 通过[模型编辑和字典验收](reports/io05/workspace/README.md)。待处理 #654 和 X03–X07。`rust/pbs/io05.pbs` 可用 `STAGE=model` 或 `STAGE=pymodel` 针对性复验。Python 解释器、PBS 驱动和依赖见分析及环境小节。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Analysis interfaces
 
 活动分支 `feature/ionerdss`，最新证据提交 `d614f81f1c23f7dcd4a2fe85dae54415d0a0ae8d`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。

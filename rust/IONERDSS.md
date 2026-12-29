@@ -1,5 +1,13 @@
 # ioNERDSS integration in GROOVE
 
+## Intentional differences in model operations
+
+The [GROOVE editor](reports/io05/workspace/README.md) writes both fields
+when changing from a box to a sphere and interprets compact comma-separated
+vectors without joining the numbers. See #655 and #657. Query inventories
+without an installed solver. Editing an input requires its declared
+templates for validation.
+
 ## Integrated analysis on feature/ionerdss
 
 See the [typed reader and Python comparison](reports/io05/analysis/README.md)

@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 17/44 mandatory contracts, 57/173 weighted points (32.9%). 27 mandatory contracts remain, worth 116 points.
+Verified 19/44 mandatory contracts, 65/173 weighted points (37.6%). 25 mandatory contracts remain, worth 108 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -10,7 +10,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| M02 | Workspace editing | 5 | Preserve comments and other fields, change parameters, geometry, species and scoped reaction fields, add states, reject invalid changes before writing |
 | X03 | Independent replicas | 6 | Compare two final checkpoints with explicit direct seeds, reject duplicate indices and effective seeds including 0 and 4357, support explicit replay |
 | X04 | Batch execution and status | 5 | Isolated paths, bounded concurrency, recorded commands, job ID, seed, failure and output logs. Preserve prior attempts |
 | X05 | Python restart | 4 | Use native checkpoint without reseeding and compare to uninterrupted run. Keep historical layout entry distinct |
@@ -23,7 +22,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| M03 | Model inventory and parameter queries | 3 | Inspect both file kinds, reaction sections, common dict keys and text views, verify readback |
 | M04 | System and component registries | 5 | Round-trip nonempty system, restore references and match summaries, coordinates and validation |
 | M05 | Geometric models and deck export | 4 | Compare a geometric reference and actual exported deck inventory, record parser and short-run compatibility |
 | M06 | General structure file workflow | 7 | Verify standard local file route, configuration round-trip and exported files on a generic fixture, report unsupported inputs |

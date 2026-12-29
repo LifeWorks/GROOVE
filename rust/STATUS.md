@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-29 · v0.5.0 Workspace editing
+
+[模型文件验收](reports/io05/workspace/README.md)通过 M02 和 M03，累计 19/44 项、65/173 权重点。#655 和 #657 已按开发分支验证结果关闭，外部包未改。当前的批量运行工作跟踪 #654。
+
 ## 2026-12-29 · v0.5.0 Analysis interfaces
 
 [分析验收](reports/io05/analysis/README.md)完成 A08–A11、V01。现有 17/44 项必要工作通过，按权重为 57/173。378349 和 378350 通过 62 和 65 项测试。378351 验证独立扩展，378352 保留时间表断言问题，[#656](https://github.com/LifeWorks/GROOVE/issues/656) 经 378354 验证后关闭。重复实验 #654 与[球形边界编辑 #655](reports/io05/geometry-ref/README.md)仍开放。

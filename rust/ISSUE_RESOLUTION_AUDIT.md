@@ -1,5 +1,12 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Workspace corrections
+
+[The installed Python tests](reports/io05/workspace/README.md) close the GROOVE side
+of [#655](https://github.com/LifeWorks/GROOVE/issues/655#issuecomment-8178304069)
+and [#657](https://github.com/LifeWorks/GROOVE/issues/657#issuecomment-8178307402).
+656 entries, 22 open, one delivery issue #654. Feature acceptance is tracked separately.
+
 ## 29 December 2026 · Integration analysis
 
 [Validation #656](https://github.com/LifeWorks/GROOVE/issues/656#issuecomment-8178089556)
