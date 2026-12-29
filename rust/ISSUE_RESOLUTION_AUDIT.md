@@ -1,5 +1,13 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · paired comparison inventory
+
+[#683](https://github.com/LifeWorks/GROOVE/issues/683#issuecomment-8195576646)
+closed on the feature branch after 89e8fca2 and [PBS 378581 and
+378582](reports/studio06/performance/). The controlled source exports
+include both Tk modules and all 112 measurements are present. [#678](https://github.com/LifeWorks/GROOVE/issues/678)
+still needs readback of each final package after the [378584 preflight](reports/studio06/guides/).
+
 ## Studio 0.6.0 · executable inventory
 
 [#682](https://github.com/LifeWorks/GROOVE/issues/682#issuecomment-8194855620)
