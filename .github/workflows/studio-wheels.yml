@@ -20,7 +20,9 @@ jobs:
           ${{
             fromJSON(contains(github.event.head_commit.message, '[windows-only]')
               && '["windows-2025"]'
-              || '["macos-15","macos-15-intel","windows-2025","ubuntu-24.04-arm"]')
+              || contains(github.event.head_commit.message, '[mac-arm-only]') && '["macos-26"]'
+              || contains(github.event.head_commit.message, '[mac-intel-only]') && '["macos-26-intel"]'
+              || '["macos-26","macos-26-intel","windows-2025","ubuntu-24.04-arm"]')
           }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 22
