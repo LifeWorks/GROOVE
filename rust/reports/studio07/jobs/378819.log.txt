@@ -1,0 +1,15 @@
+378819.bcm11 on gpu015 revision 2219b98351fd264e12bc2b5ed5fe1e00f580a0e4 stage summary
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+c9cf090ab3b1057f37548823e443000cfa5ec558b8ae294ff0892252c91e7632  raw.tsv
+PASS one warm-up plus three runs each, six families, 1001 matched samples and exact common progress
+ordered medians differ: byte 27, line 1
+stopped at line 137
+exit=1

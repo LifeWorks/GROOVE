@@ -41,5 +41,8 @@ job	revision	queue	host	task	driver	options
 378799.bcm11	2d58b2f1a243f4ff67f5cc800ff9db06070d5e86	zeke	gpu015	observers	rust/pbs/native_perf.pbs	-
 378811.bcm11	58a8dee84eb818ec115b1c741da68a07232258bd	zeke	gpu015	comparison	rust/pbs/native_perf.pbs	-
 378813.bcm11	0515ffa8ea6af05c5c11b51578dfdca793748659	zeke	gpu015	vectors	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378811.bcm11
+378814.bcm11	0515ffa8ea6af05c5c11b51578dfdca793748659	zeke	gpu015	comparison	rust/pbs/native_perf.pbs	-
 378815.bcm11	bc1850965d3aa50c97ca483f813655d2a311603b	capybara	n051	source_review	rust/pbs/native_workbench.pbs	-
 378816.bcm11	89297aa74123a2fcc30d75b1d591056e08e0f5e2	capybara	n051	old_wheel	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378772.bcm11
+378819.bcm11	2219b98351fd264e12bc2b5ed5fe1e00f580a0e4	zeke	gpu015	summary	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378814.bcm11
+378820.bcm11	f5e1cdf5b6d65052d02daafc727857abfe260547	zeke	gpu015	summary	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378814.bcm11

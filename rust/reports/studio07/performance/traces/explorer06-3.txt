@@ -1,0 +1,36 @@
+Mapped at 60.525 ms GROOVE Studio
+0.061  wait 280
+0.341  click 186 63
+0.540  key ctrl+a
+0.656  type collection
+0.828  pace 0
+0.828  time
+0.828  key enter
+0.834  expect r0000 | I(x)
+0.892  elapsed directory
+SAMPLE	directory	0.063692
+0.892  pace 100
+0.892  wait 160
+1.052  click 186 63
+1.240  key ctrl+a
+1.347  type series
+1.484  pace 0
+1.484  time
+1.484  key enter
+1.490  expect box_bind_protein | IL(m)
+1.506  elapsed series
+SAMPLE	series	0.022001
+1.506  wait 170
+1.676  time
+1.676  key f6
+1.682  expect box_bind_protein | A(a)
+1.697  elapsed switch
+SAMPLE	switch	0.020934
+1.697  wait 220
+1.917  time
+1.917  key f7
+1.923  contains export/counts.svg </svg>
+1.923  elapsed csv_svg
+SAMPLE	csv_svg	0.006156
+1.923  shot single
+2.178  key esc

@@ -1,0 +1,240 @@
+378814.bcm11 on gpu015 revision 0515ffa8ea6af05c5c11b51578dfdca793748659 program b4a17fb998a2741aa9b8d1ba2470588b64f7993b
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+/usr/bin/taskset
+Python 3.12.8
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378814.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378814.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 18.13s
+    Checking groove v0.7.0 (<checkout>/target/pbs/378814.bcm11/source/rust)
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/378814.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 3.96s
+6fe29744049619a72617ec509a7fd5402b6a47d851f327949f121e2032de8725  bin/map_time
+ed3918edb0c3c8487ad64e61598260aa809317d514ec4fa3ddcc9c1c6663f466  bin/x11_drive
+CPUs 0,1,2,3
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p3  878G   69G  809G   8% /
+observations.tar.gz: OK
+Starting explorer06-0
+   install 70.527 ms
+   redraw 104.300 ms
+   resize 23.342 ms
+   close 18.337 ms
+   map 80.976 ms
+   directory 45.779 ms
+   series 23.150 ms
+   switch 17.749 ms
+   csv_svg 6.190 ms
+PASS explorer06-0 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting qt06-0
+   install 4044.757 ms
+   redraw 1573.178 ms
+   resize 3.463 ms
+   close 93.574 ms
+   map 1569.719 ms
+   open_model 0.862 ms
+   edit 1.560 ms
+   check 0.224 ms
+   running 2.112 ms
+   active_switch 0.821 ms
+   progress_after_receipt 1072.454 ms
+   cancel 33.017 ms
+   series 70.901 ms
+   switch 32.093 ms
+   csv 0.728 ms
+   png 80.798 ms
+   add_curve 35.449 ms
+PASS qt06-0 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting desktop07-0
+   install 114.468 ms
+   redraw 76.624 ms
+   resize 26.707 ms
+   close 28.780 ms
+   map 49.922 ms
+   open_model 44.298 ms
+   edit 6.130 ms
+   check 24.120 ms
+   running 6.123 ms
+   active_switch 20.955 ms
+   progress_after_receipt 996.804 ms
+   cancel 59.102 ms
+   directory 60.175 ms
+   series 52.804 ms
+   switch 34.669 ms
+   csv_svg_png 21.015 ms
+   csv 6.141 ms
+   add_curve 37.900 ms
+   matrix 49.511 ms
+PASS desktop07-0 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting qt06-1
+   install 3832.623 ms
+   redraw 1170.053 ms
+   resize 2.320 ms
+   close 112.554 ms
+   map 1167.739 ms
+   open_model 0.905 ms
+   edit 1.801 ms
+   check 0.215 ms
+   running 2.110 ms
+   active_switch 0.784 ms
+   progress_after_receipt 1066.775 ms
+   cancel 40.427 ms
+   series 78.357 ms
+   switch 31.643 ms
+   csv 0.696 ms
+   png 78.874 ms
+   add_curve 35.029 ms
+PASS qt06-1 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting desktop07-1
+   install 115.151 ms
+   redraw 73.625 ms
+   resize 28.040 ms
+   close 20.055 ms
+   map 45.590 ms
+   open_model 43.193 ms
+   edit 6.130 ms
+   check 41.311 ms
+   running 6.122 ms
+   active_switch 21.976 ms
+   progress_after_receipt 996.849 ms
+   cancel 60.120 ms
+   directory 60.157 ms
+   series 51.673 ms
+   switch 35.796 ms
+   csv_svg_png 19.824 ms
+   csv 6.121 ms
+   add_curve 36.841 ms
+   matrix 48.502 ms
+PASS desktop07-1 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting explorer06-1
+   install 69.730 ms
+   redraw 67.049 ms
+   resize 21.472 ms
+   close 9.513 ms
+   map 45.582 ms
+   directory 36.837 ms
+   series 22.059 ms
+   switch 19.917 ms
+   csv_svg 6.156 ms
+PASS explorer06-1 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting desktop07-2
+   install 115.783 ms
+   redraw 72.640 ms
+   resize 26.982 ms
+   close 19.997 ms
+   map 45.665 ms
+   open_model 47.456 ms
+   edit 6.163 ms
+   check 24.197 ms
+   running 6.117 ms
+   active_switch 19.879 ms
+   progress_after_receipt 1032.582 ms
+   cancel 26.232 ms
+   directory 61.201 ms
+   series 52.798 ms
+   switch 34.687 ms
+   csv_svg_png 33.550 ms
+   csv 6.135 ms
+   add_curve 41.106 ms
+   matrix 48.506 ms
+PASS desktop07-2 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting explorer06-2
+   install 68.886 ms
+   redraw 66.990 ms
+   resize 23.342 ms
+   close 23.522 ms
+   map 43.651 ms
+   directory 65.885 ms
+   series 23.093 ms
+   switch 19.903 ms
+   csv_svg 6.304 ms
+PASS explorer06-2 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting qt06-2
+   install 3835.485 ms
+   redraw 1170.909 ms
+   resize 4.552 ms
+   close 117.818 ms
+   map 1166.365 ms
+   open_model 0.927 ms
+   edit 1.600 ms
+   check 0.217 ms
+   running 2.368 ms
+   active_switch 0.808 ms
+   progress_after_receipt 1080.369 ms
+   cancel 26.727 ms
+   series 69.577 ms
+   switch 31.681 ms
+   csv 0.691 ms
+   png 79.071 ms
+   add_curve 35.089 ms
+PASS qt06-2 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting explorer06-3
+   install 70.131 ms
+   redraw 66.362 ms
+   resize 22.621 ms
+   close 17.274 ms
+   map 43.746 ms
+   directory 63.692 ms
+   series 22.001 ms
+   switch 20.934 ms
+   csv_svg 6.156 ms
+PASS explorer06-3 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting qt06-3
+   install 3813.122 ms
+   redraw 1165.963 ms
+   resize 2.929 ms
+   close 96.780 ms
+   map 1163.040 ms
+   open_model 0.913 ms
+   edit 1.575 ms
+   check 0.210 ms
+   running 2.328 ms
+   active_switch 0.854 ms
+   progress_after_receipt 1075.710 ms
+   cancel 31.982 ms
+   series 69.241 ms
+   switch 31.430 ms
+   csv 0.668 ms
+   png 78.344 ms
+   add_curve 34.715 ms
+PASS qt06-3 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting desktop07-3
+   install 114.647 ms
+   redraw 73.697 ms
+   resize 28.003 ms
+   close 18.965 ms
+   map 45.699 ms
+   open_model 43.454 ms
+   edit 6.135 ms
+   check 24.190 ms
+   running 6.306 ms
+   active_switch 28.433 ms
+   progress_after_receipt 1032.624 ms
+   cancel 56.907 ms
+   directory 60.159 ms
+   series 51.696 ms
+   switch 34.694 ms
+   csv_svg_png 22.956 ms
+   csv 6.122 ms
+   add_curve 38.931 ms
+   matrix 48.456 ms
+PASS desktop07-3 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378814.bcm11/source/rust/tools/native_perf.py", line 295, in <module>
+    main()
+  File "<checkout>/target/pbs/378814.bcm11/source/rust/tools/native_perf.py", line 279, in main
+    for (app, task), values in sorted(groups.items(), key=lambda v: (FAMILY[v[1]], v[1], v[0])):
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378814.bcm11/source/rust/tools/native_perf.py", line 279, in <lambda>
+    for (app, task), values in sorted(groups.items(), key=lambda v: (FAMILY[v[1]], v[1], v[0])):
+                                                                     ~~~~~~^^^^^^
+TypeError: unhashable type: 'list'
+stopped at line 62
+exit=1
