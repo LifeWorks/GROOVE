@@ -6,6 +6,12 @@ from .trajectory import Trajectory
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="groove")
     actions = parser.add_subparsers(dest="command", required=True)
+    gui = actions.add_parser("gui", help="Open the Qt desktop or the Tk input editor")
+    gui.add_argument("path", nargs="?", help="A run directory or input file")
+    gui.add_argument("--tk", action="store_true", help="Open the Tk input editor")
+    gui.add_argument("--out", help="New directory for the Tk editor")
+    gui.add_argument("--seed", type=int, help="Initial simulation seed")
+    gui.add_argument("--coordinates", help="Initial coordinates for the new run")
     movie = actions.add_parser("movie", help="Write GIF or MP4 from saved PDB or XYZ frames")
     convert = actions.add_parser("convert")
     sim = convert.add_subparsers(dest="format", required=True).add_parser("simularium")
@@ -25,6 +31,9 @@ def main(argv=None):
     movie.add_argument("--legend", action="store_true")
     options = parser.parse_args(argv)
     try:
+        if options.command == "gui":
+            from .desktop import desktop
+            return desktop(options)
         run = Trajectory(options.run, model=options.model)
         if options.command == "convert":
             return run.simularium(options.out, format="json" if options.json else "binary")

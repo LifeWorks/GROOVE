@@ -24,7 +24,8 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
   groove analyze COMMAND ...          Calculate statistics and combine outputs
   groove export COMMAND ...           Write analysis results to standard output
   groove plot FILE --y NAME --out FIGURE.svg
-  groove movie RUN --out RESULT.gif  Render a trajectory with the Python extra
+  groove gui [RUN]                    Open the optional desktop interface
+  groove movie RUN --out RESULT.gif   Render a trajectory with the Python extra
   groove convert simularium RUN --out RESULT.simularium
   groove convert COMMAND ...          Convert trajectories or merge rank files
 
@@ -96,7 +97,15 @@ fn study(args: &[String]) -> Result<()> {
 
 fn optional(args: &[String]) -> Result<()> {
     let python = env::var_os("GROOVE_PYTHON").unwrap_or_else(|| "python3".into());
-    let status=Command::new(&python).args(["-m","groove"]).args(args).status().map_err(|e|format!("cannot start {python:?}: {e}. Set GROOVE_PYTHON to your virtual environment's Python executable."))?;
+    let mut command = Command::new(&python);
+    if args.first().is_some_and(|arg| arg == "gui") {
+        command.env(
+            "GROOVE_DESKTOP_ENGINE",
+            env::current_exe().map_err(|e| e.to_string())?,
+        );
+    }
+    let status = command.args(["-m", "groove"]).args(args).status()
+        .map_err(|e| format!("cannot start {python:?}: {e}. Set GROOVE_PYTHON to your virtual environment's Python executable."))?;
     if status.success() {
         Ok(())
     } else {
@@ -116,6 +125,13 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
             let (usage, flags) = solver.split_once("\n\n").unwrap_or((&solver, ""));
             println!("{usage}\n\n{HELP}\n{flags}");
             return Ok(());
+        }
+        "gui" => {
+            if matches!(tail, [flag] if flag=="-h" || flag=="--help") {
+                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\nRequires a display and the optional Python desktop components.");
+                return Ok(());
+            }
+            return optional(&args);
         }
         "movie" => {
             if tail.is_empty() || matches!(tail, [flag] if flag=="-h" || flag=="--help") {

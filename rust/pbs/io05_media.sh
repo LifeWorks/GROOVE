@@ -4,7 +4,7 @@ set -euo pipefail
 export RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
 export HOME="$run/home" XDG_RUNTIME_DIR="$run/tmp/runtime" LIBGL_ALWAYS_SOFTWARE=1
 mkdir -p -m 700 "$XDG_RUNTIME_DIR"
-if [[ $STAGE == pymedia ]]; then
+if [[ $STAGE == pymedia || $STAGE == pygui ]]; then
     cd "$run/source"
     cargo fmt --all --check
     cargo clippy --offline --locked --bin groove --test workflow -- -D warnings
@@ -12,6 +12,15 @@ if [[ $STAGE == pymedia ]]; then
     export GROOVE_TEST_EXECUTABLE="$CARGO_TARGET_DIR/debug/groove"
     export GROOVE_TEST_FIXTURE="$run/source/rust/tests/fixtures/sites/replay"
     cd "$run"
+    if [[ $STAGE == pygui ]]; then
+        export GROOVE_PYTHON="$python" GROOVE_DESKTOP_ENGINE="$GROOVE_TEST_EXECUTABLE"
+        export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:${X11_LIB:-$repo/target/pbs/378390.bcm11/x11/lib}"
+        for mode in tk qt; do
+            timeout 80 xvfb-run -a -s '-screen 0 1600x1024x24 +extension GLX' "$python" -Bu "$run/source/rust/python/tests/pygui.py" "$mode"
+        done
+        echo "PASS $STAGE"
+        exit 0
+    fi
     export PYTHONPATH="${CODEC_SITE:-$repo/target/pbs/378389.bcm11/extras}"
     "$python" -B "$run/source/rust/python/tests/pymedia.py"
 else

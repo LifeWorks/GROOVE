@@ -10,7 +10,7 @@ saved="${REUSE_PYTHON_JOB:-}"
 if [[ -n $saved ]]; then
     [[ $saved =~ ^[0-9]+\.bcm11$ ]]
     old="$repo/target/pbs/$saved"
-    for path in rust/Cargo.toml rust/src rust/python/{Cargo.lock,Cargo.toml,pyproject.toml,src,python}; do
+    for path in gui.py rust/Cargo.toml rust/src rust/python/{Cargo.lock,Cargo.toml,pyproject.toml,src,python}; do
         diff -qr "$old/source/$path" "$run/source/$path"
     done
     python="$old/python/bin/python"
@@ -63,7 +63,7 @@ fi
 fi
 "$python" -m pip --isolated check
 export PATH="$(dirname "$python"):$PATH"
-if [[ $STAGE == pymedia || $STAGE == pyviewers ]]; then
+if [[ $STAGE == pymedia || $STAGE == pyviewers || $STAGE == pygui ]]; then
     source "$run/source/rust/pbs/io05_media.sh"
 fi
 if [[ $STAGE == pybatch ]]; then
