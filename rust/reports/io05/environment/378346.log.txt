@@ -1,0 +1,44 @@
+378346.bcm11 on gpu015 revision 5525893a67872bbaf87dbc52fd85d653e07277d1
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+/usr/local/python/3.12.8/bin/python3
+python/3.12.8
+quantumatk/
+quantumatk/2022.12
+vtk/
+vtk/6.3
+vtk/9.4
+3.12.8 (main, Aug  4 2026, 11:51:22) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)]
+tkinter ModuleSpec(name='tkinter', loader=<_frozen_importlib_external.SourceFileLoader object at 0x1555549fbaa0>, origin='/usr/local/python/3.12.8/lib/python3.12/tkinter/__init__.py', submodule_search_locations=['/usr/local/python/3.12.8/lib/python3.12/tkinter'])
+_tkinter ModuleSpec(name='_tkinter', loader=<_frozen_importlib_external.ExtensionFileLoader object at 0x1555549fba10>, origin='/usr/local/python/3.12.8/lib/python3.12/lib-dynload/_tkinter.cpython-312-x86_64-linux-gnu.so')
+pymol None
+1.1M	<checkout>/target/pbs/378346.bcm11/vendor
+Collecting maturin==1.17.3
+  Downloading maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl.metadata (16 kB)
+Downloading maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl (11.2 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 11.2/11.2 MB 13.2 MB/s eta 0:00:00
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python-test v0.0.0 (<checkout>/target/pbs/378346.bcm11/bridge)
+    Finished `release` profile [optimized] target(s) in 4.99s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378346.bcm11/artifacts/groove_python_test-0.0.0-cp310-abi3-linux_x86_64.whl
+Processing <checkout>/target/pbs/378346.bcm11/artifacts/groove_python_test-0.0.0-cp310-abi3-linux_x86_64.whl
+Installing collected packages: groove-python-test
+Successfully installed groove-python-test-0.0.0
+PASS local Python wheel and off-line Rust dependencies
+exit=0

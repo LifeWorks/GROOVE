@@ -1,0 +1,24 @@
+378345.bcm11 on n048 revision 5525893a67872bbaf87dbc52fd85d653e07277d1
+Python 3.12.8
+glibc 2.34
+No broken requirements found.
+installed 90 dependencies
+624M	wheels
+ionerdss 2.2.5
+numpy 1.26.4
+pandas 2.2.3
+scipy 1.15.3
+maturin 1.17.3
+MDAnalysis 2.9.0
+simulariumio 1.13.0
+matplotlib 3.10.3
+ipykernel 7.4.0
+PyQt6 6.9.1
+pytest 9.2.0
+imported ionerdss
+imported ionerdss.analysis
+imported ionerdss.model.components.system
+imported ionerdss.ode.ode_pipeline
+imported tkinter
+imported PyQt6.QtWidgets
+exit=0

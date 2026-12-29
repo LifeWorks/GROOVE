@@ -1,5 +1,12 @@
 # Rust migration plan
 
+## 0.5.0 · Integration architecture
+
+[Execution and data](ARCHITECTURE.md), [interface contracts](IONERDSS_ARCHITECTURE.md)
+and [optional dependencies](DEPENDENCY_STRATEGY.md) are defined. The
+[probe](reports/io05/environment/README.md) establishes the build route.
+The next implementation exposes the native reader to both user interfaces.
+
 ## 0.5.0 · Integrated modeling, simulation and analysis
 
 Follow the [frozen integration plan](IONERDSS_MIGRATION_PLAN.md),

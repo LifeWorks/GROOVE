@@ -1,5 +1,10 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 可选构建环境
+
+工程工作树与恢复命令见下节。[378345 和 378346](reports/io05/environment/README.md)
+保留独立 Python 环境、wheel 目录和 PyO3 本地依赖。审计快照 5525893a。当前继续 Rust 读取器与接口集成，不能把探针当作候选包。
+
 ## 2026-12-29 · GROOVE 0.5.0 开发入口
 
 [验收清单](IONERDSS_REMAINING_WORK.md)和[开发阶段](IONERDSS_MIGRATION_PLAN.md)为本轮依据。活动分支为 `feature/ionerdss`，以 895ab88a 接续，审计证据为 397ca98d。GROOVE-main 的独立工作树位于原工作目录已忽略的 `target/worktrees/ionerdss05`，原有修改和计算目录均保留。未授权合并、打标签或发布。
