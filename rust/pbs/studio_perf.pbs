@@ -38,9 +38,13 @@ git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/{Cargo.toml,src,stu
     rust/tools/{io05_performance,studio_dependencies,studio_perf}.py \
     rust/reports/io05/performance/{manifest.tsv.gz,observations.tar.gz,SHA256SUMS} \
     rust/reports/io05/optimized/round2/end_to_end.csv | tar xf - -C "$run/source"
-git archive 5a41e07e026506c4230e843d0f038e2e330e4faf rust/python/install.py rust/python/python/groove | tar xf - -C "$run/previous"
+git archive 5a41e07e026506c4230e843d0f038e2e330e4faf gui.py rust/python/install.py rust/python/python/groove | tar xf - -C "$run/previous"
 git -C "${UPSTREAM:?set the ioNERDSS checkout}" archive 763dfe8c96d405b0694953342607260b551f97aa -- 'tutorials/*.ipynb' | tar xf - -C "$run"
 cd "$run"
+for tree in previous source; do
+    cmp "$tree/gui.py" "$tree/rust/python/python/groove/_tk.py"
+done
+echo "PASS linked Tk sources in both comparison trees"
 lscpu > hardware.txt
 cpu=$("$py" -IBc 'import os; print(min(os.sched_getaffinity(0)))')
 date -u
