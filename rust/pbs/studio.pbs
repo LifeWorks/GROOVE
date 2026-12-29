@@ -71,8 +71,8 @@ case "$STAGE" in
     versions)
         bash rust/pbs/check_output.sh
         cargo build --locked --offline --bin groove --bin nerdss-data
-        test "$("$GROOVE_TEST_EXECUTABLE" --version)" = "groove 0.6.0"
-        test "$("$CARGO_TARGET_DIR/debug/nerdss-data" --version)" = "nerdss-data 0.6.0"
+        test "$("$GROOVE_TEST_EXECUTABLE" --version)" = "groove 0.7.0"
+        test "$("$CARGO_TARGET_DIR/debug/nerdss-data" --version)" = "nerdss-data 0.7.0"
         build_wheel
         profile base
         "$python" -IB "$test_stage/pyextras.py" bare
@@ -165,7 +165,7 @@ case "$STAGE" in
              "$GROOVE_PYTHON" -IB "$test_stage/studio_doctor.py" "$major")
         done
         for alias in gui studio; do
-            PATH="$NATIVE_BIN:$PATH" GROOVE_PYTHON="$run/absent" "$GROOVE_TEST_EXECUTABLE" "$alias" --native --version | grep '^groove-studio 0.6.0$'
+            PATH="$NATIVE_BIN:$PATH" GROOVE_PYTHON="$run/absent" "$GROOVE_TEST_EXECUTABLE" "$alias" --native --version | grep '^groove-studio 0.7.0$'
         done
         ;;
     *) echo "Unknown Studio stage $STAGE"; exit 2 ;;

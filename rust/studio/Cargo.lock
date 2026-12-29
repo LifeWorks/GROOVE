@@ -805,11 +805,11 @@ dependencies = [
 
 [[package]]
 name = "groove"
-version = "0.6.0"
+version = "0.7.0"
 
 [[package]]
 name = "groove-studio"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "ab_glyph",
  "eframe",

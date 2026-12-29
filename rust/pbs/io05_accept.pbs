@@ -19,7 +19,7 @@ rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
 echo "$PBS_JOBID on $(hostname) revision $rev"
 export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 
-# A single readback uses only artifacts from this build, plus the published 0.5.0 control.
+# A single readback uses only artifacts from this build, plus the published 0.6.0 control.
 collect="${COLLECTION_JOB:?}"
 [[ $collect =~ ^[0-9]+\.bcm11$ ]]
 area="$repo/target/pbs/$collect"
@@ -29,7 +29,7 @@ read -r wheel_job <"$area/python-build.txt"
 cache="$repo/target/pbs/$wheel_job/wheelhouse"
 dist="$area/packages"
 prior="${BASELINE_PBS:-$repo/../ionerdss05/target/pbs}"
-previous="${PREVIOUS:-$prior/378446.bcm11/serial}"
+previous="${PREVIOUS:-$repo/../studio06/target/pbs/378602.bcm11/serial}"
 export STUDIO_BASELINE="$prior/378446.bcm11"
 py="${PYTHON:-/usr/local/python/3.12.8/bin/python3}"
 export PATH="$(dirname "$py"):/usr/bin:$HOME/.linuxbrew/bin:$PATH"
@@ -67,11 +67,11 @@ model="$pkg/example"
     "$bin/groove" analyze counts "$run/full-run/copy_numbers_time.dat" > "$run/table.csv"
     "$bin/nerdss-data" counts "$run/full-run/copy_numbers_time.dat" > "$run/old-table.csv"
 )
-test "$(groove --version)" = "groove 0.6.0"
-test "$(nerdss-data --version)" = "nerdss-data 0.6.0"
+test "$(groove --version)" = "groove 0.7.0"
+test "$(nerdss-data --version)" = "nerdss-data 0.7.0"
 cmp table.csv old-table.csv
 test "$(wc -l <table.csv)" -eq 12
-test "$("$previous/bin/groove" --version)" = "groove 0.5.0"
+test "$("$previous/bin/groove" --version)" = "groove 0.6.0"
 head -1 "$previous/BUILD.txt"
 "$previous/bin/groove" -f "$model/short.inp" -c "$model/contact.txt" -s 123 --until 3 --out previous
 groove restart "$model/short.inp" -r previous/restart.rsdat --until 10 --out resumed
@@ -86,7 +86,7 @@ ln -s "$cache" packages-check/wheelhouse
 tar -xzf "$dist/groove-python-${rev:0:12}.tar.gz" --strip-components=1 -C packages-check/source
 (cd packages-check/source && sha256sum -c --quiet --strict SHA256SUMS)
 grep -Fx "$rev" packages-check/source/REVISION
-wheel="$dist/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"
+wheel="$dist/groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl"
 "$py" -IB packages-check/source/rust/python/install.py "$wheel" "$run/full" \
     --profile full --wheelhouse "$cache" >install.log 2>&1 || { tail -20 install.log; exit 1; }
 # The user workflow is tested first, before adding the test runner.
@@ -95,7 +95,7 @@ wheel="$dist/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"
 grep '^PASS ' guides.log
 echo "PASS guide examples from independent archives"
 # Keep independent workflows separate from the provider and from pytest.
-export STUDIO_PREVIOUS="$prior/378445.bcm11/packages"
+export STUDIO_PREVIOUS="${STUDIO_PREVIOUS:-$repo/../studio06/target/pbs/378663.bcm11/packages}"
 export X11_LIB="${X11_LIB:-$prior/378390.bcm11/x11/lib}"
 bash source/rust/pbs/studio_readback.sh "$rev" "$dist" "$cache" "$wheel" "$py" \
     >studio.log 2>&1 || { tail -35 studio.log; exit 1; }

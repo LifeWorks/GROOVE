@@ -64,7 +64,7 @@ def hosted(root, run, revision):
         wheel, = folder.glob("*.whl")
         sha = digest(wheel)
         require((folder / "SHA256SUMS").read_text().strip() == f"{sha}  {wheel.name}"
-                and wheel.name.startswith("groove_nerdss-0.6.0-cp310-abi3-"), wheel.name)
+                and wheel.name.startswith("groove_nerdss-0.7.0-cp310-abi3-"), wheel.name)
         tests = [load(p) for p in sorted(folder.glob("python-*.json"))]
         require(len(tests) == 2 and {r["interpreter"].rsplit(".", 1)[0] for r in tests}
                 == {"3.12", "3.15"}, f"Missing interpreter on {host}")

@@ -113,7 +113,7 @@ def cases():
     report = plan(tests, dst)
     assert len(report["files"]) == report["changed"] == 3
     assert not (dst / "skip.py").exists()
-    dep = "groove-nerdss[analysis]==0.6.0"
+    dep = "groove-nerdss[analysis]==0.7.0"
     assert (dst / "requirements.txt").read_text() == text.replace("ioNERDSS == 2.2.5", dep)
     assert (dst / "pyproject.toml").read_text() == toml.replace("ionerdss==2.2.5", dep).replace(
         "ioNERDSS", dep)
@@ -160,7 +160,7 @@ def template():
     source = ROOT / "docs/migration-examples"
     copy = HERE / "trusted-copy"
     invoke("convert", source, "--out", copy)
-    assert (copy / "requirements.txt").read_text().splitlines()[-1] == "groove-nerdss[notebook]==0.6.0"
+    assert (copy / "requirements.txt").read_text().splitlines()[-1] == "groove-nerdss[notebook]==0.7.0"
     assert_data_preserved(source / "counts.ipynb", copy / "counts.ipynb")
     assert plan(copy)["changed"] == 0
     print("PASS trusted example static migration")
