@@ -1,5 +1,27 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Native platform qualification
+
+[S05](PLATFORM_SUPPORT_MATRIX.md) has four installed pilot hosts and one documented service limitation. [Offline viewer](reports/studio06/viewer-package/), [Linux release wheel](reports/studio06/wheel-package/) and [upgrade](reports/studio06/upgrade/) rehearsals passed. Total verified weight is 84/100.
+
+Freeze the product for S10. Build and exercise the archives once. Include only wheels with installed tests at the frozen revision. S11 needs actual candidate records and an issue review.
+
+Last commit before this checkpoint `7980ffd9fc1188ef8358530b65bb516d1a376411`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+PBS 378585–378587 completed. Four platform pilot runs ended. Actions 52584111296 qualified Intel Mac. The arm64 attempts 52575373911 and 52580303681 never received a runner. Keep #678 open through the package checks. Issues #679 through #683 are closed.
+
+Four native directions. One viewer prototype. One performance comparison. Integrated regression 0/1.
+
+```bash
+git status -sb
+git log -3 --oneline
+cat rust/STUDIO_REMAINING_WORK.md
+tail -12 target/verify06/jobs.tsv
+gh run list --repo LifeWorks/GROOVE --branch feature/studio-independence --limit 5
+```
+
+See [recovery](#studio-060-recovery) for the isolated worktree, PBS roots and preserved hardware evidence.
+
 ## 0.6.0 · Paired installations and active guides
 
 [S09](STUDIO_PERFORMANCE_REPORT.md) passes. PBS 378582 retained 112 trials in one comparison. Desktop dependency count fell to 16 and movie to two. Saved tables match the control and directory summary. The work register is 72/100 with S05 remaining in qualification.

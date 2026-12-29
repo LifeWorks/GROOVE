@@ -13,7 +13,7 @@ in that set. A candidate set can be smaller than the list of build targets.
 | Linux ARM64 | `manylinux_2_39_aarch64` for glibc 2.39 or newer. Base tested on CPython 3.12 and 3.15. | Python extension only. |
 | Windows x86-64 | `win_amd64`. Base tested on CPython 3.12 and 3.15. Use [PowerShell](python-installation.md#windows-powershell). | Python extension only. |
 | macOS Apple Silicon | Require an arm64 record in the [support matrix](../rust/PLATFORM_SUPPORT_MATRIX.md) and a matching file. | No macOS application package. |
-| macOS Intel | Require a separate x86-64 record and file. An Apple Silicon check cannot qualify Intel. | No macOS application package. |
+| macOS Intel | `macosx_10_12_x86_64`. Base tested on macOS 26.7.3 with CPython 3.12 and 3.15. Check for a matching file. The tag alone gives no test result on older systems. | No macOS application package. |
 
 Use a normal CPython build with the GIL enabled and a working `venv`
 and pip. The ABI floor of 3.10 allows one wheel to work across several

@@ -29,7 +29,10 @@ Execution in an actual notebook kernel has separate Linux evidence from
   interpreters. Only the second pilot qualified for A.
 * The hosted service [did not assign either original Apple job](reports/studio06/platform/hosts.json).
   Runner ID zero and no executed build steps distinguish this from a
-  product failure. Keep the unassigned jobs in the evidence record.
+  product failure. The arm64 pilot retry had the same capacity outcome.
+  The [Intel retry](reports/studio06/platform/mac-intel/) succeeded on
+  macOS 26.7.3 with CPython 3.12.10 and 3.15.3. The two CPU targets
+  require independent validation.
 
 An accepted wheel must additionally match the final build SHA and have
 an install record for the listed host in that candidate set. A pilot,

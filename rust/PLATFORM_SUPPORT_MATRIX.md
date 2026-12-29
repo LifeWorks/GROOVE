@@ -14,10 +14,10 @@ support. A pilot is separate from release-candidate qualification.
 | Linux arm64 | A | 3.12.16, 3.15.3 | `manylinux_2_39_aarch64` | [52575373911](reports/studio06/platform/linux-arm64/) |
 | Windows x86-64 | A after harness repair | 3.12.10, 3.15.3 | `win_amd64` | [52576739393](reports/studio06/windows/) after [#681](https://github.com/LifeWorks/GROOVE/issues/681) |
 | macOS Apple Silicon | C | pending | none | [unassigned pilot](reports/studio06/platform/hosts.json), [standard retry](https://github.com/LifeWorks/GROOVE/actions/runs/52580303681) |
-| macOS Intel | C | pending | none | [unassigned pilot](reports/studio06/platform/hosts.json), [standard retry](https://github.com/LifeWorks/GROOVE/actions/runs/52584111296) |
+| macOS Intel | A | 3.12.10, 3.15.3 | `macosx_10_12_x86_64` | [52584111296](reports/studio06/platform/mac-intel/) on macOS 26.7.3 after the [unassigned pilot](reports/studio06/platform/hosts.json) |
 
 The Linux x86-64 Python 3.12.8 environment also has independent
 [scientific and notebook tests](reports/studio06/profiles/),
 [media conversion](reports/studio06/media/) and [desktop interactions](reports/studio06/desktop/).
-A successful ARM or Windows data test has no implication for MPI,
+A successful ARM, Intel Mac or Windows data test has no implication for MPI,
 the native X11 preview or third-party viewer hosts on that platform.

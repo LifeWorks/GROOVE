@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## 0.6.0 · Native platform qualification
+
+[S05](PLATFORM_SUPPORT_MATRIX.md) has four installed pilot hosts and one documented service limitation. [Offline viewer](reports/studio06/viewer-package/), [Linux release wheel](reports/studio06/wheel-package/) and [upgrade](reports/studio06/upgrade/) rehearsals passed. Total verified weight is 84/100.
+
+Freeze the product for S10. Build and exercise the archives once. Include only wheels with installed tests at the frozen revision. S11 needs actual candidate records and an issue review.
+
+[Fixed scope](STUDIO_INDEPENDENCE_PLAN.md) · [Work register](STUDIO_REMAINING_WORK.md)
+
 ## 0.6.0 · Paired installations and active guides
 
 [S09](STUDIO_PERFORMANCE_REPORT.md) passes. PBS 378582 retained 112 trials in one comparison. Desktop dependency count fell to 16 and movie to two. Saved tables match the control and directory summary. The work register is 72/100 with S05 remaining in qualification.

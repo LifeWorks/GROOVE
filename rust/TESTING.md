@@ -15,6 +15,32 @@ the final package pass. Keep the original 0.5.0 checks and failure logs
 below. Hosted qualification is limited to native platforms absent on
 Kodiak. Do not infer a platform pass from a build artifact alone.
 
+### Candidate assembly
+
+1. Select one product revision on `feature/studio-independence`.
+   Use it as `REVISION` for each builder. On Kodiak, prepare
+   `target/pbs-logs` and select an eligible queue at submission time.
+   Keep the previous 0.5.0 run directories. [Targeted evidence](reports/studio06/)
+   records the installed profiles, caches and previous job numbers.
+2. Use [package.pbs](pbs/package.pbs) with `INCLUDE_MPI=0`, then with
+   `INCLUDE_MPI=1` and each `GROOVE_OPENMPI` value 4 and 5.
+   [Offline parallel source](pbs/thread_package.pbs), [optional Python](pbs/io05_python_package.pbs)
+   and [viewer](pbs/studio_native.pbs) with `BUILD_ARCHIVE=1` each
+   have separate builders. Run [the unchanged-core and serial checks](pbs/release_check.pbs)
+   once alongside these six builds. Independent jobs may overlap.
+3. Give [the local collector](pbs/io05_collect.pbs) the six complete
+   PBS IDs including server suffix. Pass its ID to [installed checks](pbs/io05_accept.pbs)
+   and its archived files and Rayon installation to [the study tests](pbs/study_check.pbs).
+   The [installed walkthrough](pbs/studio_readback.sh) checks the packaged
+   guides, upgrade, independence, scripts, notebook, desktop and aliases.
+   Exercise the [Kodiak guide](../docs/kodiak.md) on the extracted MPI package.
+4. Keep native [build records](CROSS_PLATFORM_BUILD.md) and run the
+   [final collector](pbs/studio_candidates.pbs) with the four complete
+   local job IDs and Actions run ID. [Staging](tools/studio_candidates.py)
+   rejects mismatched source or digest, a failed build, a missing readback,
+   and any cancellation without explicit service evidence. Only verified
+   files enter the local inventory. No step publishes them.
+
 ## GROOVE 0.5.0 integration
 
 Start from the [frozen contracts](IONERDSS_DEFINITION_OF_DONE.md).

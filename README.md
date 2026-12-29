@@ -116,7 +116,7 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
 ## Evidence and maintenance
 
 Start with the [Studio dependency audit](rust/STUDIO_DEPENDENCY_AUDIT.md),
-[workflow checks](rust/STUDIO_INDEPENDENCE_REPORT.md) and [remaining work](rust/STUDIO_REMAINING_WORK.md).
+[workflow checks](rust/STUDIO_INDEPENDENCE_REPORT.md) and [paired measurements](rust/STUDIO_PERFORMANCE_REPORT.md).
 The earlier [0.5.0 acceptance report](rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md),
 [package verification](rust/reports/io05/delivery/README.md),
 [study checks](rust/reports/workflow/README.md),
