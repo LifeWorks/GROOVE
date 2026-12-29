@@ -1,0 +1,59 @@
+378780.bcm11 on gpu015 revision c826d7be006cee66be2a64184303cfd8b8ff69b0 stage upgrade
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378780.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 16.90s
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378780.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378780.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 18.83s
+groove-7297914a8bfa-x86_64-unknown-linux-gnu.tar.gz: OK
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output <checkout>/target/pbs/378780.bcm11/direct-060
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output <checkout>/target/pbs/378780.bcm11/direct-070
+Mapped at 100.827 ms GROOVE Studio
+0.101  expect Welcome
+0.117  move 1130 730
+0.267  wait 180
+0.447  key ctrl+o
+0.564  wait 200
+0.764  key ctrl+a
+0.880  type previous
+1.040  key enter
+1.156  expect Ready | 1 | Copy numbers | A(c)
+1.156  key alt+4
+1.272  key alt+q
+1.389  shot screens/previous-run
+1.742  key alt+q
+1.858  key alt+k
+1.975  wait 180
+2.155  key alt+u
+2.271  key ctrl+a
+2.387  type 4
+2.504  key f8
+2.620  expect Ready to start
+2.620  shot screens/previous-restart
+3.405  key f9
+3.521  contains previous/1/part-001/run.json "completed"
+3.522  expect A(c)
+3.522  shot screens/previous-continued
+3.864  key alt+m
+3.981  file previous/1/joined-001/DATA/copy_numbers_time.dat
+3.981  expect joined-001
+3.981  shot screens/previous-joined
+4.325  key esc
+previous/1/run.json: OK
+previous/1/DATA/restart.rsdat: OK
+18edf64dbd9307c0118700441e0ce02b24c283fae1561564a6de093c6da34261  previous/1/part-001/DATA/restart.rsdat
+18edf64dbd9307c0118700441e0ce02b24c283fae1561564a6de093c6da34261  direct-060/restart.rsdat
+18edf64dbd9307c0118700441e0ce02b24c283fae1561564a6de093c6da34261  direct-070/restart.rsdat
+PASS 0.6.0 installed solver to 0.7.0 GUI, archived restart and 3 joined tables
+PASS workstation upgrade
+exit=0

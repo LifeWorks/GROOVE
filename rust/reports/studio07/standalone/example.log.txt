@@ -1,0 +1,11 @@
+Mapped at 81.068 ms GROOVE Studio
+0.081  expect Welcome
+0.081  move 1180 748
+0.231  shot screens/installed-welcome
+0.590  click 410 321
+0.789  expect model.inp
+0.789  shot screens/installed-editor
+1.134  key f4
+1.250  expect Checked
+1.250  shot screens/installed-check
+1.596  key esc

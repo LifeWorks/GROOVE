@@ -1,0 +1,1 @@
+native input valid, last iteration 4

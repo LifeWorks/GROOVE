@@ -2,7 +2,7 @@
 
 [Plan](NATIVE_STUDIO_PLAN.md) · [Evidence criteria](NATIVE_STUDIO_DEFINITION_OF_DONE.md) · [Operation-level matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 
-Verified weight **71/100**. Points estimate the new engineering and
+Verified weight **77/100**. Points estimate the new engineering and
 qualification work, frozen before implementation. Each row earns its
 weight only after its criteria pass. Existing workflows carry no new points.
 
@@ -15,11 +15,14 @@ weight only after its criteria pass. Existing workflows carry no new points.
 | N05 | 15 | Execution and restart | verified | [Launch, history and exact comparisons](NATIVE_SIMULATION_MANAGER_REPORT.md) |
 | N06 | 11 | Analysis and history | verified | [Directory, data and statistics](NATIVE_ANALYSIS_REPORT.md) |
 | N07 | 12 | Figures and exports | verified | [Chart interaction and figure verification](NATIVE_PLOTTING_REPORT.md) |
-| N08 | 6 | Interaction and usability | pending | A–G and captured states |
+| N08 | 6 | Interaction and usability | verified | [XTest scenarios A–G](NATIVE_STUDIO_WORKFLOW_REPORT.md) |
 | N09 | 5 | Performance and deployment | pending | Six families with raw times |
 | N10 | 10 | Candidate distribution | pending | Frozen builds, offline installs and platform records |
 | N11 | 8 | Integrated acceptance | pending | H, regression, issues, guides, decision and handoff |
 
-N08 includes #695 (quick shortcuts), #696 (local start behind a dialog)
-and #697 (test output handling). Require actual picker and application
-events, no unintended run and a passing test renderer before closure.
+PBS 378770 resolved the dialog and keyboard conditions in #695–697.
+PBS 378779 resolved #698. The [branch issues](ISSUE_RESOLUTION_AUDIT.md)
+include all earlier failures and their successful checks. N08 covers the
+installed journey. N10 still requires independently rebuilt, documented
+and licensed release archives from one candidate revision. The original
+viewer controls U01–03 are checked again there.

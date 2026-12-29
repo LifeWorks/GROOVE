@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "initial_seed": 123,
+  "profile": "original",
+  "segments": [
+    {
+      "receipt": {
+        "checkpoint": null,
+        "command": [
+          "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378780.bcm11/groove-7297914a8bfa-x86_64-unknown-linux-gnu/bin/groove",
+          "-f",
+          "model.inp",
+          "-s",
+          "123",
+          "-c",
+          "coords.txt",
+          "--until",
+          "2"
+        ],
+        "directory": "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378780.bcm11/previous/1",
+        "effective_seed": 123,
+        "elapsed_s": 0.013448798,
+        "environment_keys": [],
+        "error": null,
+        "exit": 0,
+        "groove_version": "0.6.0",
+        "index": 1,
+        "initial_seed": 123,
+        "job_id": "378780.bcm11",
+        "limit": 1,
+        "log": "output.log",
+        "profile": "original",
+        "seed": 123,
+        "started_unix": 1798580761,
+        "status": "completed",
+        "stream": "seed"
+      },
+      "segment": "1"
+    },
+    {
+      "receipt": {
+        "checkpoint": "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378780.bcm11/previous/1/DATA/restart.rsdat",
+        "command": [
+          "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378780.bcm11/bin/groove",
+          "-f",
+          "model.inp",
+          "-r",
+          "restart.rsdat",
+          "--until",
+          "4"
+        ],
+        "directory": "/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378780.bcm11/previous/1/part-001",
+        "effective_seed": 123,
+        "elapsed_s": 0.041881047,
+        "environment_keys": [],
+        "error": null,
+        "exit": 0,
+        "groove_version": "0.7.0",
+        "index": 1,
+        "initial_seed": 123,
+        "job_id": null,
+        "limit": 1,
+        "log": "output.log",
+        "profile": "original",
+        "seed": null,
+        "started_unix": 1798580768,
+        "status": "completed",
+        "stream": "native_checkpoint"
+      },
+      "segment": "part-001"
+    }
+  ],
+  "status": "Joined",
+  "stream": "joined"
+}
