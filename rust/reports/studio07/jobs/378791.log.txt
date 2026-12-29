@@ -1,0 +1,502 @@
+378791.bcm11 on gpu015 revision b4a17fb998a2741aa9b8d1ba2470588b64f7993b
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+host: x86_64-unknown-linux-gnu
+PASS v0.7.0 release targets and installation prefixes
+PASS 13 guides, 3 example and support files and 76 local links (0 section links)
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378791.bcm11/unpack/groove-studio-source-0.7.0-b4a17fb998a2/rust)
+    Finished `release` profile [optimized] target(s) in 16.97s
+   Compiling proc-macro2 v1.0.112
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling autocfg v1.5.2
+   Compiling smallvec v1.16.7
+   Compiling log v0.4.35
+   Compiling khronos_api v3.1.0
+   Compiling arrayvec v0.7.9
+   Compiling foldhash v0.2.0
+   Compiling cfg_aliases v0.2.2
+   Compiling thiserror v2.0.24
+   Compiling stable_deref_trait v1.2.1
+   Compiling rustix v1.1.7
+   Compiling xml-rs v0.8.29
+   Compiling pkg-config v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling version_check v0.9.5
+   Compiling polycool v0.4.0
+   Compiling linebender_resource_handle v0.1.1
+   Compiling zerocopy v0.8.66
+   Compiling linux-raw-sys v0.12.1
+   Compiling libloading v0.8.9
+   Compiling scopeguard v1.2.0
+   Compiling unicode-general-category v1.1.0
+   Compiling fearless_simd v1.4.0
+   Compiling lock_api v0.4.14
+   Compiling num-traits v0.2.19
+   Compiling hashbrown v0.17.2
+   Compiling rustix v0.38.44
+   Compiling thiserror v1.0.69
+   Compiling ahash v0.8.17
+   Compiling simd-adler32 v0.3.10
+   Compiling self_cell v1.3.0
+   Compiling kurbo v0.13.2
+   Compiling uuid v1.30.0
+   Compiling x11-dl v2.21.0
+   Compiling unicode-segmentation v1.14.0
+   Compiling adler2 v2.0.1
+   Compiling linux-raw-sys v0.4.15
+   Compiling nohash-hasher v0.2.0
+   Compiling gl_generator v0.14.0
+   Compiling unicode-properties v0.1.5
+   Compiling epaint_default_fonts v0.38.1
+   Compiling either v1.19.0
+   Compiling crc32fast v1.5.6
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling profiling v1.0.18
+   Compiling accesskit v0.25.2
+   Compiling dlib v0.5.3
+   Compiling itertools v0.15.0
+   Compiling winit v0.30.13
+   Compiling x11rb-protocol v0.13.2
+   Compiling glutin_glx_sys v0.6.1
+   Compiling euclid v0.22.14
+   Compiling glutin_egl_sys v0.7.1
+   Compiling pin-project-lite v0.2.19
+   Compiling slab v0.4.12
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling tracing-core v0.1.37
+   Compiling parking_lot v0.12.5
+   Compiling raw-window-handle v0.6.2
+   Compiling xkeysym v0.2.1
+   Compiling guillotiere v0.7.0
+   Compiling tracing v0.1.45
+   Compiling miniz_oxide v0.9.1
+   Compiling glutin v0.32.3
+   Compiling xkbcommon-dl v0.4.2
+   Compiling cursor-icon v1.2.0
+   Compiling percent-encoding v2.3.2
+   Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
+   Compiling flate2 v1.1.11
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling glutin-winit v0.5.0
+   Compiling serde_core v1.0.230
+   Compiling zmij v1.0.23
+   Compiling pxfm v0.2.4
+   Compiling ttf-parser v0.25.1
+   Compiling png v0.18.1
+   Compiling byteorder-lite v0.1.0
+   Compiling arrayref v0.3.9
+   Compiling thiserror-impl v1.0.69
+   Compiling getrandom v0.4.4
+   Compiling litrs v1.1.0
+   Compiling glow v0.17.0
+   Compiling serde_json v1.0.157
+   Compiling synstructure v0.14.0
+   Compiling strict-num v0.1.1
+   Compiling web-time v1.1.0
+   Compiling document-features v0.2.12
+   Compiling memchr v2.8.4
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling itoa v1.0.19
+   Compiling static_assertions v1.1.0
+   Compiling moxcms v0.8.2
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378791.bcm11/unpack/groove-studio-source-0.7.0-b4a17fb998a2/rust)
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror-impl v2.0.24
+   Compiling fearless_simd_macros v0.1.0
+   Compiling polling v3.12.0
+   Compiling bytemuck v1.25.2
+   Compiling zerofrom v0.1.8
+   Compiling gethostname v1.1.0
+   Compiling calloop v0.13.0
+   Compiling font-types v0.12.7
+   Compiling color v0.3.3
+   Compiling yoke v0.8.4
+   Compiling emath v0.38.1
+   Compiling tiny-skia-path v0.11.4
+   Compiling owned_ttf_parser v0.25.3
+   Compiling ab_glyph v0.2.33
+   Compiling read-fonts v0.46.0
+   Compiling ecolor v0.38.1
+   Compiling peniko v0.6.1
+   Compiling tiny-skia v0.11.4
+   Compiling vello_common v0.4.0
+   Compiling image v0.25.10
+   Compiling vello_cpu v0.4.0
+   Compiling x11rb v0.13.2
+   Compiling skrifa v0.49.0
+   Compiling harfrust v0.15.0
+   Compiling epaint v0.38.1
+   Compiling egui v0.38.1
+   Compiling egui-winit v0.38.1
+   Compiling egui_glow v0.38.1
+   Compiling eframe v0.38.1
+   Compiling egui_plot v0.39.0
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378791.bcm11/unpack/groove-studio-source-0.7.0-b4a17fb998a2/rust/studio)
+    Finished `release` profile [optimized] target(s) in 24.24s
+   Compiling x11rb-protocol v0.13.2
+   Compiling x11rb v0.13.2
+   Compiling winit v0.30.13
+   Compiling glutin-winit v0.5.0
+   Compiling egui-winit v0.38.1
+   Compiling eframe v0.38.1
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378791.bcm11/unpack/groove-studio-source-0.7.0-b4a17fb998a2/rust/studio)
+    Finished `release` profile [optimized] target(s) in 10.59s
+    Checking cfg-if v1.0.5
+    Checking bitflags v2.13.2
+    Checking once_cell v1.21.4
+    Checking smallvec v1.16.7
+    Checking log v0.4.35
+    Checking arrayvec v0.7.9
+    Checking foldhash v0.2.0
+    Checking stable_deref_trait v1.2.1
+    Checking libc v0.2.192
+    Checking linux-raw-sys v0.12.1
+    Checking linebender_resource_handle v0.1.1
+    Checking num-traits v0.2.19
+    Checking fearless_simd v1.4.0
+    Checking scopeguard v1.2.0
+    Checking bytemuck v1.25.2
+    Checking thiserror v2.0.24
+    Checking zerofrom v0.1.8
+    Checking zerocopy v0.8.66
+    Checking libloading v0.8.9
+    Checking simd-adler32 v0.3.10
+    Checking lock_api v0.4.14
+    Checking unicode-general-category v1.1.0
+    Checking epaint_default_fonts v0.38.1
+    Checking hashbrown v0.17.2
+    Checking yoke v0.8.4
+    Checking unicode-segmentation v1.14.0
+    Checking either v1.19.0
+    Checking nohash-hasher v0.2.0
+    Checking polycool v0.4.0
+    Checking uuid v1.30.0
+    Checking unicode-properties v0.1.5
+    Checking profiling v1.0.18
+    Checking linux-raw-sys v0.4.15
+    Checking adler2 v2.0.1
+    Checking self_cell v1.3.0
+    Checking font-types v0.12.7
+    Checking color v0.3.3
+    Checking emath v0.38.1
+    Checking dlib v0.5.3
+    Checking thiserror v1.0.69
+    Checking x11rb-protocol v0.13.2
+    Checking itertools v0.15.0
+    Checking pin-project-lite v0.2.19
+    Checking kurbo v0.13.2
+    Checking as-raw-xcb-connection v1.0.1
+    Checking tracing-core v0.1.37
+    Checking accesskit v0.25.2
+    Checking raw-window-handle v0.6.2
+    Checking slab v0.4.12
+    Checking xkeysym v0.2.1
+    Checking rustix v0.38.44
+    Checking euclid v0.22.14
+    Checking crc32fast v1.5.6
+    Checking miniz_oxide v0.9.1
+    Checking cursor-icon v1.2.0
+    Checking read-fonts v0.46.0
+    Checking ecolor v0.38.1
+    Checking percent-encoding v2.3.2
+    Checking smol_str v0.2.2
+    Checking tracing v0.1.45
+    Checking dpi v0.1.2
+    Checking glutin_egl_sys v0.7.1
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking pxfm v0.2.4
+    Checking ttf-parser v0.25.1
+    Checking strict-num v0.1.1
+    Checking parking_lot_core v0.9.12
+    Checking x11-dl v2.21.0
+    Checking xkbcommon-dl v0.4.2
+    Checking arrayref v0.3.9
+    Checking glow v0.17.0
+    Checking rustix v1.1.7
+    Checking flate2 v1.1.11
+    Checking guillotiere v0.7.0
+    Checking parking_lot v0.12.5
+    Checking web-time v1.1.0
+    Checking byteorder-lite v0.1.0
+    Checking tiny-skia-path v0.11.4
+    Checking serde_core v1.0.230
+    Checking zmij v1.0.23
+    Checking itoa v1.0.19
+    Checking png v0.18.1
+    Checking peniko v0.6.1
+    Checking memchr v2.8.4
+    Checking static_assertions v1.1.0
+    Checking ab_glyph_rasterizer v0.1.10
+    Checking getrandom v0.4.4
+    Checking groove v0.7.0 (<checkout>/target/pbs/378791.bcm11/unpack/groove-studio-source-0.7.0-b4a17fb998a2/rust)
+    Checking tiny-skia v0.11.4
+    Checking moxcms v0.8.2
+    Checking owned_ttf_parser v0.25.3
+    Checking glutin_glx_sys v0.6.1
+    Checking ab_glyph v0.2.33
+    Checking ahash v0.8.17
+    Checking glutin v0.32.3
+    Checking serde_json v1.0.157
+    Checking gethostname v1.1.0
+    Checking polling v3.12.0
+    Checking calloop v0.13.0
+    Checking image v0.25.10
+    Checking vello_common v0.4.0
+    Checking vello_cpu v0.4.0
+    Checking x11rb v0.13.2
+    Checking harfrust v0.15.0
+    Checking skrifa v0.49.0
+    Checking winit v0.30.13
+    Checking glutin-winit v0.5.0
+    Checking epaint v0.38.1
+    Checking egui v0.38.1
+    Checking egui-winit v0.38.1
+    Checking egui_glow v0.38.1
+    Checking egui_plot v0.39.0
+    Checking eframe v0.38.1
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/378791.bcm11/unpack/groove-studio-source-0.7.0-b4a17fb998a2/rust/studio)
+    Finished `release` profile [optimized] target(s) in 9.02s
+PASS 160 dependency records including bundled font notices
+PASS v0.7.0 release targets and installation prefixes
+PASS 13 guides, 3 example and support files and 76 local links (0 section links)
+d51dcbfba4f5a64081c48a8c4a2f90e2227889709769dafa480937830a0bea5f  <checkout>/target/pbs/378791.bcm11/unpack/groove-studio-0.7.0-b4a17fb998a2-linux-x86_64/bin/groove-studio
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x00001555549a2000)
+	libm.so.6 => /lib64/libm.so.6 (0x00001555548c5000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155554600000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+groove-studio 0.7.0
+groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+groove-studio --check-display
+Open an existing input, project or run in the native GROOVE Studio desktop.
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
+--check-display renders one welcome screen and closes without opening a project.
+A display is required. Use groove inspect on a headless system.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(q)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c!1).A(q!1)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c)
+PASS exact CSV and SVG title for the third field
+view.png PNG 1250x810 1250x810+0+0 8-bit sRGB 93754B 0.000u 0:00.000
+d5e76517dd67271736ac0f488e978d6b9020a449ee99d0c6cd898a4b19e0d3ef  groove-studio-0.7.0-b4a17fb998a2-linux-x86_64.tar.gz
+3ac6c52de7aa410aa2297a6fcea5dea04b22ff96e55b236b6eff761cdaefe05e  groove-studio-source-0.7.0-b4a17fb998a2.tar.gz
+Extracted <checkout>/target/pbs/378791.bcm11/artifacts/groove-studio-0.7.0-b4a17fb998a2-linux-x86_64.tar.gz to /tmp/studio-378791.bcm11.Jbk0cv3C/GROOVE Studio β
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x00001555554d7000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000155554f23000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155554c00000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x00001555554d7000)
+	libm.so.6 => /lib64/libm.so.6 (0x00001555553fa000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155554400000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x0000155555331000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000155555254000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155555000000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+groove-studio 0.7.0
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+/lib64/libGLdispatch.so.0
+/lib64/libGL.so.1
+/lib64/libGLX_mesa.so.0
+/lib64/libGLX.so.0
+/lib64/libX11.so.6
+/lib64/libX11-xcb.so.1
+Mapped at 80.627 ms GROOVE Studio | Welcome
+0.081  expect Welcome
+0.081  move 1180 748
+0.231  shot screens/installed-welcome
+0.569  click 410 321
+0.767  expect model.inp
+0.767  shot screens/installed-editor
+1.111  key f4
+1.227  expect Checked
+1.227  shot screens/installed-check
+1.572  key esc
+Mapped at 80.652 ms GROOVE Studio | Welcome
+0.081  expect Welcome
+0.081  move 1180 748
+0.231  shot screens/welcome
+0.568  key ctrl+o
+0.685  wait 220
+0.905  key ctrl+a
+1.021  type example/model.inp
+1.235  shot screens/open-model
+1.571  key enter
+1.687  expect model.inp
+1.687  shot screens/editor
+2.030  key alt+1
+2.146  shot screens/project
+2.499  key alt+2
+2.616  key ctrl+e
+2.732  key ctrl+a
+2.849  type 0
+2.965  key enter
+3.081  key f4
+3.198  wait 220
+3.418  shot screens/invalid
+3.786  key alt+d
+3.902  shot screens/dark
+4.271  key alt+d
+4.387  key ctrl+z
+4.504  key ctrl+e
+4.620  key ctrl+a
+4.736  type 7
+4.853  key enter
+4.969  key ctrl+z
+5.086  key ctrl+y
+5.202  key f4
+5.318  expect Checked
+5.319  shot screens/check
+5.665  key ctrl+s
+5.782  wait 230
+6.012  shot screens/save
+6.370  key enter
+6.486  file example/model-edited.inp
+6.486  expect model-edited.inp
+6.486  key f4
+6.602  expect Checked
+6.602  shot screens/checked-copy
+6.969  move 1215 745
+7.120  key alt+3
+7.236  key alt+c
+7.353  key ctrl+a
+7.469  type example/coords.txt
+7.689  key alt+u
+7.806  key ctrl+a
+7.922  type 2
+8.039  key alt+s
+8.155  key ctrl+a
+8.272  type 123
+8.401  key f8
+8.517  expect Ready to start
+8.517  shot screens/preview
+8.888  key f9
+9.004  key f9
+9.121  file example/runs-001/1/DATA/restart.rsdat
+9.121  contains example/runs-001/1/run.json "completed"
+9.121  expect A(c)
+9.121  shot screens/first-result
+9.487  key alt+5
+9.603  expect Analysis | Ready
+9.603  shot screens/first-chart
+9.968  key f7
+10.085  file example/export-001/provenance.json
+10.085  wait 200
+10.285  key alt+3
+10.401  expect Completed
+10.402  shot screens/completed
+10.768  key alt+e
+10.885  file example/run-records.csv
+10.885  key alt+k
+11.001  key f8
+11.118  expect Ready to start
+11.118  shot screens/restart
+11.480  key f9
+11.597  contains example/runs-001/1/part-001/run.json "completed"
+11.597  expect A(c)
+11.597  shot screens/continued
+11.943  key alt+m
+12.060  file example/runs-001/1/joined-001/DATA/copy_numbers_time.dat
+12.060  expect joined-001
+12.060  shot screens/joined
+12.431  key alt+a
+12.547  key alt+a
+12.663  expect Copy numbers | A(c!1).A(q!1)
+12.664  key alt+5
+12.780  expect Analysis | Ready
+12.780  shot screens/joined-chart
+13.150  key alt+6
+13.266  shot screens/joined-export
+13.637  key f7
+13.754  file example/export-002/provenance.json
+13.754  wait 230
+13.985  shot screens/joined-files
+14.358  key alt+3
+14.474  key alt+n
+14.590  key alt+2
+14.707  key alt+3
+14.824  key alt+i
+14.940  key ctrl+a
+15.057  type example/model-edited.inp
+15.313  key alt+c
+15.429  key ctrl+a
+15.546  type example/coords.txt
+15.766  key alt+r
+15.882  key ctrl+a
+15.999  type 2
+16.115  key alt+j
+16.232  key ctrl+a
+16.348  type 2
+16.464  key alt+b
+16.581  key f8
+16.697  expect Ready to start
+16.697  shot screens/by-index
+17.071  key alt+l
+17.187  key ctrl+a
+17.303  type 0,4357
+17.450  key f8
+17.567  wait 230
+17.797  shot screens/duplicate
+18.165  absent example/runs-002
+18.165  key alt+l
+18.282  key ctrl+a
+18.398  type 123,124
+18.551  key f8
+18.668  expect Ready to start
+18.668  shot screens/replicas
+19.042  key f9
+19.158  contains example/runs-002/2/run.json "completed"
+19.158  expect A(c)
+19.158  key alt+3
+19.275  expect Completed
+19.275  key alt+e
+19.391  file example/run-records-1.csv
+19.391  key alt+y
+19.508  key f8
+19.624  expect Ready to start
+19.624  key f9
+19.740  contains example/runs-003/1/run.json "completed"
+19.740  expect A(c)
+19.740  key alt+3
+19.856  key alt+n
+19.973  key alt+r
+20.089  key ctrl+a
+20.206  type 2
+20.322  key alt+a
+20.438  key f8
+20.555  expect Ready to start
+20.555  shot screens/automatic
+20.932  key f9
+21.048  contains example/runs-004/2/run.json "completed"
+21.048  expect A(c)
+Error: "Timeout on expect A(c), window GROOVE Studio | Simulation | Failed"
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+stopped at line 34
+exit=1
