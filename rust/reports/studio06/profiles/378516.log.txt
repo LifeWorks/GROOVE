@@ -1,0 +1,134 @@
+378516.bcm11 on gpu015 revision 8c8ddff505b3b317c0bbab0c65271424220edbae stage profiles
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378516.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.93s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.6.0 (<checkout>/target/pbs/378516.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.6.0 (<checkout>/target/pbs/378516.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.62s
+maturin 1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378516.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.6.0 (<checkout>/target/pbs/378516.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.42s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378516.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+a3716f261ecc18694cc32de74ac5bec45ccf8c13ac7ed693de513c3c009ae2b0  <checkout>/target/pbs/378516.bcm11/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl
+groove-nerdss 0.6.0 runtime declarations 47
+base 0 False 0
+analysis 6 False 68946897
+plots 15 False 93841502
+notebook 49 False 108931455
+compat 51 True 151975878
+movie 2 False 36642779
+simularium 31 False 121286152
+desktop 55 True 274335828
+full 84 True 337522121
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378516.bcm11/base/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378516.bcm11/base/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated bare
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output ordinary/whole/1/DATA
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output ordinary/whole/2/DATA
+base runtime dependencies 0
+PASS base workspace, edits, replica seeds, two split checkpoints and combined counts
+base runtime dependencies 0
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378516.bcm11/analysis/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378516.bcm11/analysis/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated analysis
+analysis runtime dependencies 6
+PASS analysis same runs, summary, CSV and available plotting
+analysis runtime dependencies 6
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378516.bcm11/plots/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378516.bcm11/plots/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated plots
+plots runtime dependencies 15
+PASS plots same runs, summary, CSV and available plotting
+plots runtime dependencies 15
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378516.bcm11/notebook/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378516.bcm11/notebook/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated notebook
+notebook runtime dependencies 49
+PASS notebook same runs, summary, CSV and available plotting
+notebook runtime dependencies 49
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+<checkout>/target/pbs/378516.bcm11/source/rust/python/tests/pynotebook.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert len(set(image.getdata())) > 50
+0.6.0 one
+Five observations conserve three constituents
+Matrix shape (20, 20)
+Expected selection error "no such simulation 'missing'"
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+No broken requirements found.
+0.6.0 <checkout>/target/pbs/378516.bcm11/full/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378516.bcm11/full/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+PASS in-process reader, exception types, lazy imports and optional version guard
+Analyzer groove.analysis.api Analyzer
+ODEPipelineConfig ionerdss.ode.ode_pipeline ODEPipelineConfig
+Simulation groove.nerdss_simulation.simulation Simulation
+StructureAlignmentResult ionerdss.model.pdb.structure_validation StructureAlignmentResult
+StructureValidationArtifacts ionerdss.model.pdb.structure_validation StructureValidationArtifacts
+StructureValidationConfig ionerdss.model.pdb.structure_validation StructureValidationConfig
+System ionerdss.model.components.system System
+build_system_from_pdb ionerdss.api build_system_from_pdb
+build_system_from_plat ionerdss.model.PlatonicSolids build_system_from_plat
+compare_structure_to_design ionerdss.api compare_structure_to_design
+convert_simularium ionerdss.simularium_converter.simularium_converter convert_simularium
+platonic_solid_generator ionerdss.model.PlatonicSolids PlatonicSolidsModel
+prepare_structure_validation_for_system ionerdss.api prepare_structure_validation_for_system
+render_trajectory_movie ionerdss.analysis.visualization.trajectory_movie render_trajectory_movie
+run_ode_pipeline ionerdss.ode.ode_pipeline run_ode_pipeline
+visualize_trajectory_ovito ionerdss.ovito_visualizer visualize_trajectory_ovito
+PASS all 16 frozen names, two GROOVE implementations, 14 identities and subpackage exports
+[{"index":1,"status":"completed","directory":"<checkout>/target/pbs/378516.bcm11/media/replicas/1","command":["<checkout>/target/pbs/378516.bcm11/target/debug/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":"378516.bcm11","limit":1,"environment_keys":[],"started_unix":1798565306,"elapsed_s":0.015493839,"exit":0,"error":null,"log":"output.log","groove_version":"0.6.0"}]
+<checkout>/target/pbs/378516.bcm11/media/movie.gif
+<checkout>/target/pbs/378516.bcm11/media/movie.mp4
+<checkout>/target/pbs/378516.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378516.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+Reading PDB Data -------------
+Filtering: translation -------------
+<checkout>/target/pbs/378516.bcm11/media/text.simularium
+<checkout>/target/pbs/378516.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+<checkout>/target/pbs/378516.bcm11/full/lib/python3.12/site-packages/MDAnalysis/topology/PDBParser.py:346: UserWarning: Unknown element A found for some atoms. These have been given an empty element record. If needed they can be guessed using universe.guess_TopologyAttrs(context='default', to_guess=['elements']).
+  warnings.warn(wmsg)
+PASS #668 missing codec exits before rendering
+PASS PDB GIF, XYZ MP4, actual stride, rate, dimensions and frame content {'width': 360, 'height': 240, 'r_frame_rate': '5/1', 'nb_read_frames': '3'}
+Reading PDB Data -------------
+Filtering: translation -------------
+Converting Trajectory Data to Binary -------------
+Writing Binary -------------
+saved to <checkout>/target/pbs/378516.bcm11/media/binary.simularium
+PASS JSON and binary readback, exact 5 times, 45 points, identities, centered positions and source preservation
+PASS profiles
+exit=0

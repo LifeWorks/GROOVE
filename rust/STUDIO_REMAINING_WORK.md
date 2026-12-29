@@ -2,14 +2,14 @@
 
 [Frozen estimates](STUDIO_INDEPENDENCE_PLAN.md) · [Detailed criteria](STUDIO_DEPENDENCY_MATRIX.tsv) · [Recovery](MAINTENANCE_RECOVERY.md)
 
-Verified engineering weight **26/100**. Outstanding **74**. The [44 inherited contracts](IONERDSS_FEATURE_MATRIX.tsv) remain separate.
+Verified engineering weight **32/100**. Outstanding **68**. The [44 inherited contracts](IONERDSS_FEATURE_MATRIX.tsv) remain separate.
 
 | Gate | Points | User outcome | Status | Evidence |
 |---|---:|---|---|---|
 | S01 | 8 | Freeze the dependency graph | verified | 378506 reports/studio06/audit |
 | S02 | 10 | Saved trajectory and ordinary movies | verified | 378513 378515 reports/studio06/media |
 | S03 | 8 | Independent Simularium adapter | verified | 378514 reports/studio06/media |
-| S04 | 6 | Isolated Studio profiles | pending | - |
+| S04 | 6 | Isolated Studio profiles | verified | 378516 reports/studio06/profiles |
 | S05 | 12 | Platform wheels | pending | - |
 | S06 | 16 | Migration assistant | pending | - |
 | S07 | 12 | Independent Qt application and GUI decision | pending | - |
@@ -20,7 +20,7 @@ Verified engineering weight **26/100**. Outstanding **74**. The [44 inherited co
 
 ## Current disposition
 
-S02 and S03 are verified. Next test S04 profiles, S05 platform wheels and the static migration assistant.
+S05 is qualifying the same ABI3 file across interpreter versions on each native host. Next, S06 will check the 13 upstream notebooks without running them.
 
 [#678](https://github.com/LifeWorks/GROOVE/issues/678) blocks the package gate.
 

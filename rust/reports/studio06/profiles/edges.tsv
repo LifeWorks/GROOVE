@@ -1,0 +1,35 @@
+file	line	edge	name
+__init__.py	28	adapter call	compat.installed
+_encoder.py	57	adapter call	compat.render_trajectory_movie
+_encoder.py	39	adapter call	compat.render_trajectory_movie
+_qt.py	18	provider import	ionerdss.nerdss_guis -> nerdss
+analysis/visualization/pymol_movie.py	5	provider import	ionerdss.analysis.visualization.pymol_movie -> add_timestamp_overlay_to_frame, export_pymol_pdb_movie, resolve_chain_type_mapping
+analysis/visualization/pymol_movie.py	3	adapter call	reference
+analysis/visualization/trajectory_movie.py	12	provider import	ionerdss.analysis.visualization.trajectory_movie -> TrajectoryRenderer
+analysis/visualization/trajectory_movie.py	11	adapter call	reference
+compat.py	35	root loader	ionerdss
+compat.py	42	adapter call	reference
+desktop.py	30	adapter call	reference
+gillespie_simulation/helpers.py	5	provider import	ionerdss.gillespie_simulation.helpers -> align_gillespie_simulations
+gillespie_simulation/helpers.py	4	adapter call	reference
+gillespie_simulation/simple_gillespie.py	13	provider import	ionerdss.gillespie_simulation.simple_gillespie -> calculate_propensity, convert_to_microscopic_rate_constants, rate_constants_volume_correction, update_rates
+model/helpers.py	5	provider import	ionerdss.model.components.registry -> InterfaceInstanceRegistry, InterfaceTypeRegistry, MoleculeInstanceRegistry, MoleculeTypeRegistry
+model/helpers.py	8	provider import	ionerdss.model.components.units -> Units
+model/helpers.py	9	provider import	ionerdss.model.graph_based.complexes.subcomplexes -> get_unique_fully_connected_subgraphs
+model/helpers.py	10	provider import	ionerdss.model.pdb.hyperparameters -> PDBModelHyperparameters
+model/helpers.py	11	provider import	ionerdss.model.titrate.parms_titrator -> parse_mol_file
+model/helpers.py	12	provider import	ionerdss.utils.coords -> Coords, get_perpendicular_vector
+model/helpers.py	13	provider import	ionerdss.utils.string_similarity -> jaccard_similarity, levenshtein_distance, levenshtein_similarity
+model/helpers.py	4	adapter call	reference
+model/records.py	10	provider import	ionerdss.model.components.instances -> MoleculeInstance, InterfaceInstance
+model/records.py	11	provider import	ionerdss.model.components.interface_naming -> parse_interface_name
+model/records.py	12	provider import	ionerdss.model.components.types -> InterfaceType
+ode/__init__.py	3	provider import	ionerdss.ode -> ReactionStringParser, calculate_macroscopic_reaction_rates, dydt, solve_reaction_ode
+ode/ode_pipeline.py	3	provider import	ionerdss.ode.ode_pipeline -> calculate_ode_solution, save_ode_results
+ode/system_ode_generator.py	5	provider import	ionerdss.ode.system_ode_generator -> ReactionSystem, SimpleReaction, generate_ode_model_from_system
+ode/system_ode_generator.py	4	adapter call	reference
+trajectory.py	107	adapter call	compat.visualize_trajectory_ovito
+trajectory.py	83	adapter call	compat.render_trajectory_movie
+trajectory.py	97	adapter call	compat.convert_simularium
+trajectory.py	75	adapter call	compat.installed
+trajectory.py	92	adapter call	compat.installed

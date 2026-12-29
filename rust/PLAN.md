@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## 0.6.0 · Independent installations
+
+S04 passes at 32/100. [Installed environments](reports/studio06/profiles/) exercise model edits, explicit replicas, continuation, plots and a real notebook kernel. The compatible full install preserves the 16 original exports. [Package counts](PYTHON_DEPENDENCY_REPORT.md) and [independent operations](STUDIO_INDEPENDENCE_REPORT.md) use separate denominators.
+
+Next, qualify native platforms in S05, then continue the static migration assistant in S06.
+
+[Fixed scope](STUDIO_INDEPENDENCE_PLAN.md) · [Work register](STUDIO_REMAINING_WORK.md)
+
 ## 0.6.0 · Independent movies and exchange
 
 S02 and S03 reached 26/100 including the baseline. [Independent media](reports/studio06/media/) require two and 31 third-party wheels respectively, down from 52 and 64. Four of 16 original names now have independent paths. Twelve require compatibility.

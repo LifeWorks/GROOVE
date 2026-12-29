@@ -1,5 +1,19 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Independent installations
+
+S04 passes at 32/100. [Installed environments](reports/studio06/profiles/) exercise model edits, explicit replicas, continuation, plots and a real notebook kernel. The compatible full install preserves the 16 original exports. [Package counts](PYTHON_DEPENDENCY_REPORT.md) and [independent operations](STUDIO_INDEPENDENCE_REPORT.md) use separate denominators.
+
+Next, qualify native platforms in S05, then continue the static migration assistant in S06.
+
+Last commit before this checkpoint `43c756b04d5714e9ca81e4c1931b72f445e1e510`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+PBS 378516 and 378517 exited successfully. Check [native wheel run 52575373911](https://github.com/LifeWorks/GROOVE/actions/runs/52575373911) at 43c756b0. #678 remains open for package guides.
+
+R1 one implementation and one label correction. R2 one. R3 and R4 pending. Timing 0/2, integrated candidate 0/1.
+
+See [the Studio recovery instructions](#studio-060-recovery) and [the current register](STUDIO_REMAINING_WORK.md).
+
 ## 0.6.0 · Independent movies and exchange
 
 S02 and S03 reached 26/100 including the baseline. [Independent media](reports/studio06/media/) require two and 31 third-party wheels respectively, down from 52 and 64. Four of 16 original names now have independent paths. Twelve require compatibility.
