@@ -1,5 +1,15 @@
 # ioNERDSS integration in GROOVE
 
+## Integrated analysis on feature/ionerdss
+
+See the [typed reader and Python comparison](reports/io05/analysis/README.md)
+and [current feature matrix](IONERDSS_FEATURE_MATRIX.tsv). The streaming
+commands now share their readers with the optional in-process extension.
+Use `nerdss-data discover ROOT` for an indexed directory list and
+`nerdss-data ensemble FILE FILE...` for independent count tables.
+Use `counts` for rank summation and `join` for consecutive segments.
+The 0.4.1 release predates these interfaces.
+
 This work is on `feature/ionerdss`, based on [GROOVE v0.4.1](releases/v0.4.1.md).
 The first milestone covers numerical analysis of existing output files with
 `nerdss-data`. Keep the solver, run settings, checkpoint formats and Python

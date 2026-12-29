@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Analysis interfaces
+
+The [shared analysis layer](reports/io05/analysis/README.md) covers A08–A11 and V01. Next implement M02 and M03 with the [boundary control](reports/io05/geometry-ref/README.md), then X03–X07. Keep full installation, interactive notebook use and the final candidate distinct from the current wheel tests.
+
 ## 0.5.0 · Integration architecture
 
 [Execution and data](ARCHITECTURE.md), [interface contracts](IONERDSS_ARCHITECTURE.md)

@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Analysis interfaces
+
+活动分支 `feature/ionerdss`，最新证据提交 `d614f81f1c23f7dcd4a2fe85dae54415d0a0ae8d`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+378348、378352 失败原因和后续通过记录见[读取器](reports/io05/readers/README.md)与[分析](reports/io05/analysis/README.md)。其余截至 378354 的本轮作业都已结束。原始目录为 `target/pbs/<job>.bcm11`。#656 已关闭。继续 M02/M03 与 #655，再处理 #654。依赖目录见下节。在六队列实时查询之后，单独复查分析时可用 `qsub -q "$queue" -o target/pbs-logs/ -v REVISION=$(git rev-parse HEAD),STAGE=pyanalysis rust/pbs/io05.pbs`。无需重新生成历史结果。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 可选构建环境
 
 工程工作树与恢复命令见下节。[378345 和 378346](reports/io05/environment/README.md)

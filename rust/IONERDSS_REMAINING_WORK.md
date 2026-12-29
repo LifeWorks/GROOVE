@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 12/44 mandatory contracts, 36/173 weighted points (20.8%). 32 mandatory contracts remain, worth 137 points.
+Verified 17/44 mandatory contracts, 57/173 weighted points (32.9%). 27 mandatory contracts remain, worth 116 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -10,8 +10,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| A08 | Discovery and selection | 4 | Depth 0 through 3, skip DATA descendants, handle missing or ambiguous IDs and indices |
-| A09 | Lazy SimulationData and typed queries | 6 | Single and list selectors, missing tables, raw histories, cumulative windows, tracked types, identical shapes and values |
 | M02 | Workspace editing | 5 | Preserve comments and other fields, change parameters, geometry, species and scoped reaction fields, add states, reject invalid changes before writing |
 | X03 | Independent replicas | 6 | Compare two final checkpoints with explicit direct seeds, reject duplicate indices and effective seeds including 0 and 4357, support explicit replay |
 | X04 | Batch execution and status | 5 | Isolated paths, bounded concurrency, recorded commands, job ID, seed, failure and output logs. Preserve prior attempts |
@@ -25,8 +23,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| A10 | Analyzer statistics and cache | 3 | Match names, dtypes, repeated calls, temperature changes and empty transitions |
-| A11 | Independent-run summaries and export | 4 | Analytical mean, sample dispersion and n. Reject mismatched grids and duplicate input files. No rank pooling |
 | M03 | Model inventory and parameter queries | 3 | Inspect both file kinds, reaction sections, common dict keys and text views, verify readback |
 | M04 | System and component registries | 5 | Round-trip nonempty system, restore references and match summaries, coordinates and validation |
 | M05 | Geometric models and deck export | 4 | Compare a geometric reference and actual exported deck inventory, record parser and short-run compatibility |
@@ -36,7 +32,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 | X07 | PBS lifecycle | 3 | Submit on a live idle queue, check job receipt, status, logs and resume. No implicit submission |
 | N01 | ODE system, solve and save | 5 | Match returned tuple, analytic decay and existing ODE tests, CSV and figure, preserve solver tolerances |
 | N02 | Reaction parsing and graph conversion | 3 | Check symbolic example, ordering and geometric object path or documented guard |
-| V01 | Analysis plots and legacy dispatch | 4 | All four plot types, styles, custom axes, heatmap values, legacy dispatch and saved image readback |
 | V02 | Noninteractive plotting | 3 | Output well-formed labeled plot, correct finite points, gaps and limits without a display |
 | V04 | Movie export | 4 | Render short geometric trajectory offscreen, check image content and actual frames with controls |
 | V05 | Simularium conversion | 4 | Read back exported times and participants on a local fixture. Preserve upstream #106 limitation |

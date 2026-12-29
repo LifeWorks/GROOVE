@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-29 · v0.5.0 Analysis interfaces
+
+[分析验收](reports/io05/analysis/README.md)完成 A08–A11、V01。现有 17/44 项必要工作通过，按权重为 57/173。378349 和 378350 通过 62 和 65 项测试。378351 验证独立扩展，378352 保留时间表断言问题，[#656](https://github.com/LifeWorks/GROOVE/issues/656) 经 378354 验证后关闭。重复实验 #654 与[球形边界编辑 #655](reports/io05/geometry-ref/README.md)仍开放。
+
 ## 2026-12-29 · v0.5.0 接口架构
 
 5525893a 冻结验收范围。[隔离依赖检查](reports/io05/environment/README.md)通过 378345 和 378346。选用独立 PyO3 工作区，Python 分析复用原生计算，模拟通过已有进程运行。候选 wheel 和 GUI 的实际验收仍在清单中。

@@ -1,5 +1,13 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Integration analysis
+
+[Validation #656](https://github.com/LifeWorks/GROOVE/issues/656#issuecomment-8178089556)
+is closed on `feature/ionerdss` following [378354](reports/io05/analysis/README.md).
+[The sphere correction](reports/io05/geometry-ref/README.md) and replica
+isolation remain open as #655 and #654. The ledger now records 655 issues,
+23 open, two delivery gates.
+
 ## 29 December 2026 · ioNERDSS launch review
 
 The [audit ledger](ISSUE_RESOLUTION_AUDIT.tsv) now has 653 issues, including
