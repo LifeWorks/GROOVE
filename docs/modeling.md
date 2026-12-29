@@ -1,5 +1,7 @@
 # Models and input files
 
+[GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)
+
 A simulation starts with an input file and the corresponding molecule
 templates. Keep their names and relative locations together. The serial
 program includes a text editor and a validator. The optional Python wheel

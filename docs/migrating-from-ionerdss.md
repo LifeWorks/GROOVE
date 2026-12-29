@@ -1,5 +1,7 @@
 # Migrate an ioNERDSS 2.2.5 project
 
+[GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)
+
 [Installation profiles](python-installation.md) · [Python API](python-api.md)
 · [Command changes](cli-migration.md) · [Compatibility evidence](../rust/IONERDSS_FEATURE_AUDIT.md)
 

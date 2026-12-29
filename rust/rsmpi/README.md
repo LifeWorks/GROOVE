@@ -1,6 +1,6 @@
 # Default GROOVE MPI transport
 
-For [0.4.1](../releases/v0.4.1.md) use [offline installation and shell examples](../RSMPI_INSTALLATION.md). The source bundle includes the locked portable dependencies. The [adapter matrix](../MPI_BACKEND_FEATURE_MATRIX.md), [audit](../MPI_BACKEND_AUDIT.md), [performance comparison](../PARALLEL_SCALING_REPORT.md) and [decision](../MPI_BACKEND_DECISION.md) document the supported production paths and the remaining differences. Select MPI separately for each clean build. `groove-mpi` and `groove-hybrid` use rsmpi by default. Direct MPI remains available via the `-native` programs.
+For [0.5.0](../releases/v0.5.0.md) use [offline installation and shell examples](../RSMPI_INSTALLATION.md). The source bundle includes the locked portable dependencies. The [adapter matrix](../MPI_BACKEND_FEATURE_MATRIX.md), [audit](../MPI_BACKEND_AUDIT.md), [performance comparison](../PARALLEL_SCALING_REPORT.md) and [decision](../MPI_BACKEND_DECISION.md) document the supported production paths and the remaining differences. Select MPI separately for each clean build. `groove-mpi` and `groove-hybrid` use rsmpi by default. Direct MPI remains available via the `-native` programs.
 
 This workspace supports Open MPI 4 and 5 and MPICH. Compare the
 [direct Open MPI backend](../mpi/README.md). It shares the Rust solver,

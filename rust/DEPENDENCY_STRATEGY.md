@@ -13,12 +13,12 @@
 
 The main package and the [upstream package](https://github.com/JohnsonBiophysicsLab/ionerdss/blob/v2.2.5/pyproject.toml)
 declare GPL-3.0-only. Retain notices and exact corresponding source, dependency
-licenses and build instructions with candidate material. PyO3 is
+licenses and build instructions with the distributed files. PyO3 is
 [dual licensed under MIT or Apache-2.0](https://crates.io/crates/pyo3/0.30.1).
 Maturin is a build tool. Store third-party wheel and source material for
-local offline use separately from the GROOVE binaries. No PyPI registration,
-system installation or public redistribution of downloaded dependencies
-is part of this candidate.
+local offline use separately from the GROOVE binaries. The GitHub release includes the GROOVE wheel and vendored Rust sources.
+Third-party Python wheels stay in separate local caches. The release does
+not register a name on PyPI or modify a system installation.
 
 Use Python 3.12.8 on Kodiak for actual trials. The baseline scientific
 environment uses [these versions](reports/ionerdss/reference.txt).
@@ -26,7 +26,7 @@ The [upstream Simularium issue](https://github.com/JohnsonBiophysicsLab/ionerdss
 requires testing a pandas 2 environment. Extra viewers that need a different
 NumPy major version belong in their own environment. A wheel's CPython ABI
 does not establish portability across libc versions, MPI implementations
-or platforms. Keep the candidate labeled with the tested platform.
+or platforms. Keep the release labeled with the tested platform.
 
 ## Alternatives evaluated
 

@@ -97,7 +97,7 @@ Use stdout for data and stderr for errors. The reader streams results and may al
 
 ### ioNERDSS calculations
 
-[Analysis commands](IONERDSS.md#use-the-rust-commands) in `feature/ionerdss`
+[Analysis commands](IONERDSS.md#use-the-rust-commands) in GROOVE 0.5.0
 add `sizes` for filtered histogram statistics and `transitions` and `lifetimes`
 for a single cumulative transition file. The v0.4.1 release predates these
 commands. Use the name of the tracked molecule when several occur in a file.

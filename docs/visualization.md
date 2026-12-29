@@ -1,5 +1,7 @@
 # Charts and trajectories
 
+[GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)
+
 Choose a chart for counts or statistics, a movie for a saved trajectory
 and Simularium for exchanging individual coordinates. Rendering saved
 frames does not advance the simulation.

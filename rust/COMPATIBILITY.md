@@ -16,7 +16,7 @@ simulation input. Preserve the diagnostics from `groove check`.
 [The 0.5.0 upgrade check](reports/io05/delivery/README.md) compares a
 split 0.4.1 to 0.5.0 checkpoint and joined tables against a direct run.
 
-For [GROOVE 0.4.1](releases/v0.4.1.md), start with [choosing a workflow](#choosing-a-workflow)
+For [GROOVE 0.5.0](releases/v0.5.0.md), start with [choosing a workflow](#choosing-a-workflow)
 and [differences that affect interpretation](#differences-that-affect-interpretation).
 The [current MPI matrix](MPI_BACKEND_FEATURE_MATRIX.md) covers runner and
 restart combinations. Earlier evidence below identifies the versions that

@@ -16,8 +16,8 @@ integration (#654 through #677). These 24 include 19 verified application
 corrections and five verified validation fixes. Each has its own original
 report and English resolution. The latest [#677](https://github.com/LifeWorks/GROOVE/issues/677#issuecomment-8181303967)
 records the [compile failure](reports/io05/initial/) and the
-[focused recovery](reports/io05/batch-api/). The current work is on
-`feature/ionerdss` and awaits the maintainer's release decision. A GROOVE
+[focused recovery](reports/io05/batch-api/). The [0.5.0 release](releases/v0.5.0.md) includes the verified changes from
+`feature/ionerdss`. A GROOVE
 compatibility correction makes no claim about the state of an upstream
 repository.
 

@@ -5,8 +5,11 @@
 
 The Rust simulator and `groove analyze` work on their own. Install
 the optional wheel for `import groove` and Python data containers.
-The candidate distribution is called `groove-nerdss`. Use the supplied
-wheel file. No public Python package name has been registered.
+The distribution is called `groove-nerdss`. Download the [wheel](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl),
+[source and installer](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-python-0e86fd99dfa6.tar.gz) and
+[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/SHA256SUMS) from GitHub.
+The [Studio](README.md#groove-studio) tools use the same `groove` import.
+There is no GROOVE package upload to PyPI.
 
 ## Choose a profile
 
@@ -109,6 +112,6 @@ On a connected staging system with a compatible interpreter, collect
 those exact wheels and verify them before moving the cache to an offline
 node. [The original manifest](../rust/reports/io05/environment/SHA256SUMS)
 and [encoder digest](../rust/reports/io05/visuals/codec.sha256) are also
-in the repository. Keep these downloads separate from candidate releases.
+in the repository. Keep these downloads separate from GROOVE release files.
 For OVITO and PyMOL use [isolated viewer environments](../rust/reports/io05/viewers/).
 Do not install OVITO's NumPy 2 environment over this analysis stack.

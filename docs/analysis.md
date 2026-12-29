@@ -1,5 +1,7 @@
 # Analyze a run
 
+[GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)
+
 [Command reference](cli-reference.md) · [Python API](python-api.md) ·
 [Detailed reader behavior](../rust/DOWNSTREAM.md) · [Plots](visualization.md)
 

@@ -1,10 +1,24 @@
 # GROOVE documentation
 
-## Working with GROOVE 0.5.0
+## GROOVE Studio
 
-These pages describe the development branch. For published 0.4.1 packages
-use the [installation walkthrough](getting-started.md) and the 0.4.1
-[study workflow](studies.md).
+Studio is the name for the modeling, analysis and visualization tools
+included in [GROOVE 0.5.0](../rust/releases/v0.5.0.md). Start with
+[installation and a first run](getting-started.md). Choose the interface
+that fits your workflow.
+
+- **Command line** · The serial package includes `groove model`,
+  `groove analyze` and `groove plot`. Start with [the replay example](cli-reference.md#a-short-reproducible-run).
+- **Python and Jupyter** · Install the [optional wheel](python-installation.md)
+  and use `import groove`. The [notebook](examples/analysis.ipynb) works
+  with saved data.
+- **Desktop** · Install the desktop dependencies and run `groove gui` on
+  a machine with a display. [Interactive use](visualization.md#interactive-work)
+  covers the editor, simulation controls, plots and trajectory playback.
+
+Studio uses the same commands and files as the rest of GROOVE. Existing
+ioNERDSS users can follow the [migration guide](migrating-from-ionerdss.md)
+to identify any optional upstream dependencies.
 
 | Task | Guide |
 |---|---|
@@ -16,7 +30,7 @@ use the [installation walkthrough](getting-started.md) and the 0.4.1
 | Keep existing scripts working | [Command migration](cli-migration.md) · [Moving from ioNERDSS](migrating-from-ionerdss.md) |
 | Check exactly what was tested | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 
-[Project home](../README.md) · [v0.4.1 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) · [Release notes](../rust/releases/v0.4.1.md)
+[Project home](../README.md) · [v0.5.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.5.0) · [Release notes](../rust/releases/v0.5.0.md)
 
 New to GROOVE? [Run the two-molecule example](getting-started.md) and
 verify that a checkpoint reproduces the uninterrupted result. On Kodiak,
@@ -62,6 +76,7 @@ and [NERDSS tracking procedure](../rust/UPSTREAM.md).
 
 | Release | Evidence |
 |---|---|
+| [0.5.0](../rust/releases/v0.5.0.md) | [Integrated workflows](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Release checks](../rust/reports/io05/delivery/README.md) · [Benchmarks](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 | [0.4.1](../rust/releases/v0.4.1.md) | [Release checks](../rust/reports/release-041/README.md) · [Study guide](studies.md) · [Command and workflow evidence](../rust/reports/workflow/README.md) |
 | [0.4.0](../rust/releases/v0.4.0.md) | [Packages](../rust/reports/9ahb/README.md) · [Correctness](../rust/reports/9agw/README.md) · [Performance](../rust/PERFORMANCE_OPTIMIZATION_REPORT.md) · [Raw measurements](../rust/reports/9agv/README.md) |
 | [0.3.1](../rust/releases/v0.3.1.md) | [Packages](../rust/reports/9agq/README.md) · [Open MPI 4 and 5](../rust/MPI_BENCHMARK_REPORT.md) |

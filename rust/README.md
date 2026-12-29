@@ -2,17 +2,18 @@
 
 ## Integrated workflows in 0.5.0
 
-The development version keeps the existing solver flags, files, reader
+Version 0.5.0 keeps the existing solver flags, files, reader
 and runners. Use [the unified commands](../docs/cli-reference.md) for
 [models](../docs/modeling.md), [independent runs](../docs/reproducibility.md),
 [analysis](../docs/analysis.md) and [figures](../docs/visualization.md).
 [Python bindings](PYTHON_BINDINGS.md) are a separate install. See
 [ioNERDSS compatibility](IONERDSS.md) and [the functional matrix](IONERDSS_FEATURE_MATRIX.tsv)
-for the distinction between native and external operations. The published
-0.4.1 archives below predate these interfaces. The [acceptance report](IONERDSS_FINAL_ACCEPTANCE_REPORT.md)
-identifies the tested candidate, packages and source revisions.
+for the distinction between native and external operations. The
+[GROOVE Studio guide](../docs/README.md#groove-studio) introduces the
+interfaces. The [acceptance report](IONERDSS_FINAL_ACCEPTANCE_REPORT.md)
+identifies the tested packages and source revisions.
 
-[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.4.1](releases/v0.4.1.md)
+[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.5.0](releases/v0.5.0.md)
 
 The serial `groove` executable reads NERDSS models. Use `nerdss-data` to
 inspect results. Both build offline without external crates or MPI.
@@ -25,7 +26,7 @@ This reference uses a full source checkout.
 | Check support for a model | [Compatibility](COMPATIBILITY.md#choosing-a-workflow) · [Point pairs](#experimental-reversible-point-pairs) · [Assemblies](#assemblies-with-different-site-counts) · [Surfaces](#implicit-plane) · [Compartments](#spherical-compartment-inside-a-box) |
 | Continue a simulation | [Native files](#files-and-restart-behavior) · [Rate edits](#change-reversible-point-pair-rates-on-restart) · [C++ archives](#continue-from-a-c-archive-without-the-input) · [NERDSS 1.4](#try-the-14-profile) |
 | Run in parallel | [Choose a layout](MPI_TUNING_GUIDE.md) · [MPI commands](MPI_COMPATIBILITY.md#command-names) · [PBS submission](#pbs-on-this-cluster) |
-| Analyze a run | [ioNERDSS analysis in this branch](IONERDSS.md) · [Time series](DOWNSTREAM.md#extracting-multiple-series) · [Trajectory frames](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) · [Bond events](#bond-event-log) |
+| Analyze a run | [GROOVE Studio analysis and ioNERDSS compatibility](IONERDSS.md) · [Time series](DOWNSTREAM.md#extracting-multiple-series) · [Trajectory frames](DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) · [Bond events](#bond-event-log) |
 | Build and test a distribution | [Local archives](#local-release-archives) · [Verification](TESTING.md) · [Earlier versions](#historical-references) |
 
 ## Quick start
@@ -34,7 +35,7 @@ Starting with v0.4.1, `groove --version` and `nerdss-data -V` show
 the Cargo package version. For exact provenance also record the checkout
 commit or `BUILD.txt`. Try `nerdss-data join --help` for command-specific
 syntax. Published v0.4.0 binaries predate those queries. The optional
-[study driver](../docs/studies.md) ships in each v0.4.1 binary package.
+[study driver](../docs/studies.md) ships in each v0.5.0 binary package.
 
 Use Rust and Cargo from the checkout root. Release testing used Rust
 1.100.0. Run builds and simulations on a development machine or in a

@@ -1,7 +1,7 @@
-# ioNERDSS integration in GROOVE
+# GROOVE Studio and ioNERDSS compatibility
 
 See the [0.5.0 assessment](IONERDSS_FINAL_ACCEPTANCE_REPORT.md), [migration guide](../docs/migrating-from-ionerdss.md)
-and [installed results](reports/io05/delivery/README.md) for the scope of the local candidates.
+and [installed results](reports/io05/delivery/README.md) for the [GROOVE Studio](../docs/README.md#groove-studio) workflows in this release.
 
 ## Recorded replicas
 
@@ -20,7 +20,7 @@ vectors without joining the numbers. See #655 and #657. Query inventories
 without an installed solver. Editing an input requires its declared
 templates for validation.
 
-## Integrated analysis on feature/ionerdss
+## Integrated analysis in GROOVE 0.5.0
 
 See the [typed reader and Python comparison](reports/io05/analysis/README.md)
 and [current feature matrix](IONERDSS_FEATURE_MATRIX.tsv). The streaming
@@ -30,19 +30,16 @@ Use `nerdss-data discover ROOT` for an indexed directory list and
 Use `counts` for rank summation and `join` for consecutive segments.
 The 0.4.1 release predates these interfaces.
 
-This work is on `feature/ionerdss`, based on [GROOVE v0.4.1](releases/v0.4.1.md).
-The first milestone covers numerical analysis of existing output files with
-`nerdss-data`. Keep the solver, run settings, checkpoint formats and Python
-installation independent of the reader.
+The Rust reader works directly on existing output files. The optional
+Python interface uses the same implementation. The upstream package
+retains the name `ioNERDSS` in imports, citations and compatibility notes.
 
 ## Use the Rust commands
 
-These commands are available in a source build of `feature/ionerdss`.
-The [v0.4.1 binaries](releases/v0.4.1.md) predate them. The candidate
-reports `0.5.0`. Use `nerdss-data transitions --help`
-to check the installed command set.
+These commands ship in all [v0.5.0 binary packages](releases/v0.5.0.md).
+Use `nerdss-data transitions --help` to check the installed command set.
 
-Build on a compute node or workstation from this branch. Direct the
+Build on a compute node or workstation from the v0.5.0 checkout. Direct the
 example to an empty scratch directory. Python is optional for these steps.
 
 ```bash

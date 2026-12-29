@@ -10,7 +10,7 @@ The [first integration run](../initial/) passed the default solver suite
 and found a feature compilation regression. The [targeted follow-up](../batch-api/)
 records the four changed files and checks both APIs. All six candidate
 files were regenerated at the corrected revision. The 0.4.1 release
-remains the upgrade control. There is no public 0.5.0 release.
+remains the upgrade control. These same six files were selected for the [approved 0.5.0 release](../../../releases/v0.5.0.md).
 
 ## Installed results
 

@@ -1,8 +1,8 @@
 # MPI compatibility for GROOVE
 
-## 0.4.1 study support
+## 0.5.0 study support
 
-[Version 0.4.1](releases/v0.4.1.md) keeps the 0.4.0 MPI selection and checkpoint
+[Version 0.5.0](releases/v0.5.0.md) keeps the 0.4.0 MPI selection and checkpoint
 formats. The optional [study driver](../docs/studies.md) wraps deterministic
 runs on one host. For multiple hosts, distributed output or sharded
 continuation, launch the solver directly as shown below.

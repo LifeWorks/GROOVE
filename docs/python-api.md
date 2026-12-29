@@ -1,5 +1,7 @@
 # Python guide and API
 
+[GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)
+
 [Install](python-installation.md) · [Migrate a script](migrating-from-ionerdss.md)
 · [Notebook](examples/analysis.ipynb) · [Implementation boundary](../rust/PYTHON_BINDINGS.md)
 

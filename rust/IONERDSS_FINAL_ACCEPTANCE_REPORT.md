@@ -1,14 +1,15 @@
 # GROOVE 0.5.0 integration acceptance
 
-**Decision on 29 December 2026** · The local release candidate passes the
-44 required workflows frozen for this milestone. It is ready for maintainer
-review. Full compatibility uses optional Python and external tools.
+**Decision on 29 December 2026** · The release candidate passed the
+44 required workflows frozen for this milestone. The maintainer approved the
+[v0.5.0 release](releases/v0.5.0.md) with the name **GROOVE Studio** for
+modeling, analysis and visualization. Full compatibility uses optional Python and external tools.
 Two specialist components remain unverified. GROOVE makes no claim of a
 line-for-line Rust port or a drop-in replacement for all upstream imports.
 
 [Full matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Source audit](IONERDSS_FEATURE_AUDIT.md)
 · [Criteria](IONERDSS_DEFINITION_OF_DONE.md) · [Open work](IONERDSS_REMAINING_WORK.md)
-· [Packages and checksums](reports/io05/delivery/README.md) · [Candidate notes](releases/v0.5.0.md)
+· [Packages and checksums](reports/io05/delivery/README.md) · [Release notes](releases/v0.5.0.md)
 
 | Reference | Commit or record |
 |---|---|
@@ -16,7 +17,7 @@ line-for-line Rust port or a drop-in replacement for all upstream imports.
 | Reference software | [ioNERDSS 2.2.5](https://github.com/JohnsonBiophysicsLab/ionerdss/releases/tag/v2.2.5) at `763dfe8c96d405b0694953342607260b551f97aa`. [PyPI](https://pypi.org/project/ioNERDSS/2.2.5/) and [source tree comparison](reports/io05/audit/online.tsv) agree. Reviewed main d2149a42 changed one troubleshooting notebook. |
 | Final program and all distributed files | [0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a](https://github.com/LifeWorks/GROOVE/commit/0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a) |
 | Installed evidence | [1dbdfa963c4caaec3cafcf7b5417f9cd2e1d5ffa](https://github.com/LifeWorks/GROOVE/commit/1dbdfa963c4caaec3cafcf7b5417f9cd2e1d5ffa) |
-| Branch state | Later commits add reports, documentation and registers. Use `git rev-parse HEAD origin/feature/ionerdss` in the [development worktree](MAINTENANCE_RECOVERY.md) for the final documentation commit. No merge, tag, publication or Python index upload. |
+| Release | [v0.5.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.5.0) includes the [accepted revision](https://github.com/LifeWorks/GROOVE/commit/e0d93f05cf3fbaa64e9db8f2b97ec54a9b5e5838) plus publication records. The GitHub wheel uses `import groove`. No Python index upload. |
 
 ## 1–3 · Coverage and implementation
 
@@ -225,9 +226,9 @@ remain explicitly unsupported. None of this work has started.
 
 ## 17 · Release decision and reproducible evidence
 
-**Ready for the maintainer's release decision within the frozen scope.**
-The current public release remains 0.4.1. Keep the candidate SHA, the
-documentation tip and the historical solver evidence distinct.
+**Approved for release within the frozen scope.** The v0.5.0 tag adds
+release documentation and evidence to the tested program revision.
+The acceptance results below refer to the exact build and package hashes.
 
 1. [Initial integration](reports/io05/initial/) used fba9813b. PBS 378434
    passed 1,111 tests with 63 ignored. [378435](reports/io05/initial/378435.log.txt)

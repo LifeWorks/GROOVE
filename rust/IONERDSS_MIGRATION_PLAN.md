@@ -4,7 +4,7 @@
 
 The [installed evidence](reports/io05/delivery/) and [assessment](IONERDSS_FINAL_ACCEPTANCE_REPORT.md)
 cover stages 1 through 9. All required checks passed, including the
-external interfaces. Work stops at an unmerged local candidate. Keep the
+external interfaces. The maintainer approved [v0.5.0](releases/v0.5.0.md). Keep the
 reference at ioNERDSS 2.2.5 and preserve [the unsupported cases](IONERDSS_REMAINING_WORK.md).
 The schedule below is retained for provenance.
 
