@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Model files
+
+The [model guide](../docs/modeling.md) identifies the archive reader and explicit unsupported center-only input. M04–M08 remain externally provided. Close V04–V07 with actual outputs before timing, installation and release gates.
+
 ## 0.5.0 · Numerical workflows
 
 N01–N03 passed with the pinned scientific package, a native event history and direct analytic checks. Keep their external dependency explicit. Complete M04–M08, including the two system reader discrepancies.

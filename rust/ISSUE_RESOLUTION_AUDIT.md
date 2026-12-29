@@ -1,5 +1,14 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · System record compatibility
+
+The [file handoff tests](reports/io05/objects/README.md) verified
+[#663](https://github.com/LifeWorks/GROOVE/issues/663#issuecomment-8179326579),
+[#664](https://github.com/LifeWorks/GROOVE/issues/664#issuecomment-8179329661)
+and [#665](https://github.com/LifeWorks/GROOVE/issues/665#issuecomment-8179332707).
+All closed for the development branch. [#666](https://github.com/LifeWorks/GROOVE/issues/666)
+tracks a separate movie label discrepancy.
+
 ## 29 December 2026 · Numerical integration
 
 The recorded controls and [installed adapter checks](reports/io05/numerical/README.md)

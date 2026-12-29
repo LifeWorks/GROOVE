@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Model files
+
+活动分支 `feature/ionerdss`，最新证据提交 `e12de052e9b986840e4af666f330654593822dab`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+对象工作流已用 `STAGE=pyobjects` 通过，安装在 `target/pbs/378383.bcm11/python`。#663–665 仅在本分支有处理。378384 的 `session` 来自 `target/pbs/378370.bcm11/bash/replicas/1`。用 378385 的 Xvfb 设置恢复 OVITO。#666 待处理。剩余 V04–V07、P04–P06、P08，尚未开始性能对照和最终回归。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Numerical workflows
 
 活动分支 `feature/ionerdss`，最新证据提交 `577577f8713ad72b86a8a90394e614c7fef80da5`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。

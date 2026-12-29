@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 31/44 mandatory contracts, 115/173 weighted points (66.5%). 13 mandatory contracts remain, worth 58 points.
+Verified 36/44 mandatory contracts, 139/173 weighted points (80.3%). 8 mandatory contracts remain, worth 34 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -17,10 +17,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| M04 | System and component registries | 5 | Round-trip nonempty system, restore references and match summaries, coordinates and validation |
-| M05 | Geometric models and deck export | 4 | Compare a geometric reference and actual exported deck inventory, record parser and short-run compatibility |
-| M06 | General structure file workflow | 7 | Verify standard local file route, configuration round-trip and exported files on a generic fixture, report unsupported inputs |
-| M07 | Validation data and alignment | 5 | Check dataclass identities, known rigid transform, nonzero residual and generic deck artifact paths |
 | V04 | Movie export | 4 | Render short geometric trajectory offscreen, check image content and actual frames with controls |
 | V05 | Simularium conversion | 4 | Read back exported times and participants on a local fixture. Preserve upstream #106 limitation |
 | V07 | Interactive desktop entry points | 6 | Open both frontends in a virtual display, exercise user actions and data-bound plots, verify event loop and clean close |
@@ -30,7 +26,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| M08 | Graph, component, geometry and file helpers | 3 | Check import identity, representative registry, graph, vector, units, string and parameter operations with existing tests |
 | V06 | Optional visualization integrations | 3 | Check PyMOL frame output and legacy OVITO smoke where installed, diagnose missing runtime |
 | P06 | Finite timings | 3 | At most six tasks, warm-up and three measured runs, same inputs and hardware, no timing correctness shortcuts |
 
