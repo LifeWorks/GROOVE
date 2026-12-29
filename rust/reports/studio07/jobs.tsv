@@ -39,3 +39,7 @@ job	revision	queue	host	task	driver	options
 378797.bcm11	567951296fda227db66e34719ede8af0bde66a03	zeke	gpu015	observers	rust/pbs/native_perf.pbs	-
 378798.bcm11	a4c7e04ed69f1e9d52ec2ad258de8df620794ce4	zeke	gpu015	observers	rust/pbs/native_perf.pbs	-
 378799.bcm11	2d58b2f1a243f4ff67f5cc800ff9db06070d5e86	zeke	gpu015	observers	rust/pbs/native_perf.pbs	-
+378811.bcm11	58a8dee84eb818ec115b1c741da68a07232258bd	zeke	gpu015	comparison	rust/pbs/native_perf.pbs	-
+378813.bcm11	0515ffa8ea6af05c5c11b51578dfdca793748659	zeke	gpu015	vectors	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378811.bcm11
+378815.bcm11	bc1850965d3aa50c97ca483f813655d2a311603b	capybara	n051	source_review	rust/pbs/native_workbench.pbs	-
+378816.bcm11	89297aa74123a2fcc30d75b1d591056e08e0f5e2	capybara	n051	old_wheel	rust/pbs/native_workbench.pbs	SOURCE_RUN=<checkout>/target/pbs/378772.bcm11

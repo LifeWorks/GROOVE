@@ -1,0 +1,26 @@
+378816.bcm11 on n051 revision 89297aa74123a2fcc30d75b1d591056e08e0f5e2 stage old_wheel
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+groove_nerdss-0.6.0-cp310-abi3-macosx_10_12_x86_64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-manylinux_2_39_aarch64.whl: OK
+groove_nerdss-0.6.0-cp310-abi3-win_amd64.whl: OK
+Processing <checkout>/target/pbs/378772.bcm11/build/wheels/groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+  Attempting uninstall: groove-nerdss
+    Found existing installation: groove-nerdss 0.6.0
+    Uninstalling groove-nerdss-0.6.0:
+      Successfully uninstalled groove-nerdss-0.6.0
+Successfully installed groove-nerdss-0.7.0
+No broken requirements found.
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "2de34ab7cfc3117a69c76c4217c3305e0c1b95768a4f2a49d842f4b9f627466d", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+PASS isolated 0.6.0 to 0.7.0 upgrade, data, model and migration
+PASS workstation old_wheel
+exit=0

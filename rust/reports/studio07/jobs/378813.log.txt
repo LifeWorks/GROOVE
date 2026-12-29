@@ -1,0 +1,13 @@
+378813.bcm11 on gpu015 revision 0515ffa8ea6af05c5c11b51578dfdca793748659 stage vectors
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+PASS archived CSV values, legend and 1001 matching data vertices 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+PASS workstation vectors
+exit=0

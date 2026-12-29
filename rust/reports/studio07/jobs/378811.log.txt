@@ -1,0 +1,70 @@
+378811.bcm11 on gpu015 revision 58a8dee84eb818ec115b1c741da68a07232258bd program b4a17fb998a2741aa9b8d1ba2470588b64f7993b
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+/usr/bin/taskset
+Python 3.12.8
+   Compiling groove v0.7.0 (<checkout>/target/pbs/378811.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/378811.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 17.79s
+    Checking groove v0.7.0 (<checkout>/target/pbs/378811.bcm11/source/rust)
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/378811.bcm11/source/rust/studio)
+    Finished `release` profile [optimized] target(s) in 3.96s
+6fe29744049619a72617ec509a7fd5402b6a47d851f327949f121e2032de8725  bin/map_time
+eba51e27081f9d21e2f8501eb6f46007676a4cbba592e26da164d43ea42f1bab  bin/x11_drive
+CPUs 0,1,2,3
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/nvme0n1p3  878G   69G  809G   8% /
+observations.tar.gz: OK
+Starting explorer06-0
+   install 70.662 ms
+   redraw 105.172 ms
+   resize 22.278 ms
+   close 24.521 ms
+   map 82.908 ms
+   directory 66.031 ms
+   series 23.063 ms
+   switch 20.985 ms
+   csv_svg 6.161 ms
+PASS explorer06-0 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting qt06-0
+   install 6330.864 ms
+   redraw 2163.783 ms
+   resize 7.309 ms
+   close 115.732 ms
+   map 2156.477 ms
+   open_model 1.371 ms
+   edit 2.256 ms
+   check 0.322 ms
+   running 1.463 ms
+   active_switch 1.116 ms
+   progress_after_receipt 1056.443 ms
+   cancel 7.991 ms
+   series 70.743 ms
+   switch 32.316 ms
+   csv 0.726 ms
+   png 81.205 ms
+   add_curve 35.610 ms
+PASS qt06-0 all samples 1e1414393fb32696e991602be8a2dea0d65ad11e2063381a38fb9b48316ca3cd
+Starting desktop07-0
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378811.bcm11/source/rust/tools/native_perf.py", line 282, in <module>
+    main()
+  File "<checkout>/target/pbs/378811.bcm11/source/rust/tools/native_perf.py", line 262, in main
+    times, sizes, fingerprint = measure(root, payload, profile, trial)
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378811.bcm11/source/rust/tools/native_perf.py", line 235, in measure
+    fingerprint = check(loc, profile)
+                  ^^^^^^^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/378811.bcm11/source/rust/tools/native_perf.py", line 203, in check
+    line, = plot.findall("{*}g[@data-series='A(a)']/{*}polyline")
+    ^^^^^
+ValueError: too many values to unpack (expected 1)
+stopped at line 62
+exit=1
