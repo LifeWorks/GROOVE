@@ -71,7 +71,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     )?
                     .reply()?;
                 let mut colors = std::collections::BTreeSet::new();
-                for pixel in strip.data.chunks_exact(4) {
+                for pixel in strip.data.as_chunks::<4>().0 {
                     if pixel[..3] != [0; 3] {
                         colors.insert(&pixel[..3]);
                         if colors.len() > 5 {
