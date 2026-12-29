@@ -1,10 +1,12 @@
 mod ensemble;
+mod history;
 mod sizes;
 use super::{inputs, Input, Result, Write, HELP};
 pub(super) use ensemble::run as run_ensemble;
 pub use ensemble::{ensemble, Estimate};
+pub use history::{copy_numbers, CountTable, Histogram};
 use std::collections::BTreeMap;
-type Composition = BTreeMap<String, u64>;
+pub type Composition = BTreeMap<String, u64>;
 type Frame = BTreeMap<Composition, u64>;
 
 pub(super) fn run(mode: &str, args: &[String], out: &mut impl Write) -> Result<()> {
@@ -293,14 +295,7 @@ fn histograms(mut files: Vec<Input>, mut view: View<'_>, out: &mut impl Write) -
         clock.advance(stamp)?;
         let mut frame = Frame::new();
         for (f, saved) in files.iter_mut().zip(&mut pending) {
-            while let Some(line) = f.next()? {
-                if line.starts_with(TIME) {
-                    *saved = Some(line);
-                    break;
-                }
-                let (key, n) = entry(f, &line)?;
-                add(frame.entry(key).or_default(), n)?;
-            }
+            read_entries(f, saved, |key, n| add(frame.entry(key).or_default(), n))?;
         }
         match &mut view {
             View::Sizes(sizes) => sizes.write(stamp, &frame, out)?,
@@ -360,4 +355,20 @@ fn select(fields: &[&str], columns: &[&str]) -> Result<Vec<usize>> {
         }
     }
     Ok(wanted)
+}
+
+fn read_entries(
+    f: &mut Input,
+    saved: &mut Option<String>,
+    mut visit: impl FnMut(Composition, u64) -> Result<()>,
+) -> Result<()> {
+    while let Some(line) = f.next()? {
+        if line.starts_with(TIME) {
+            *saved = Some(line);
+            break;
+        }
+        let (key, n) = entry(f, &line)?;
+        visit(key, n)?;
+    }
+    Ok(())
 }

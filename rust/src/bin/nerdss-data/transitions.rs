@@ -3,7 +3,7 @@
 use super::{inputs, tables::Clock, Input, Result, Write, HELP};
 use std::collections::BTreeMap;
 
-type Matrix = Vec<Vec<u64>>;
+pub type Matrix = Vec<Vec<u64>>;
 
 #[derive(Default)]
 struct Options<'a> {
@@ -13,6 +13,7 @@ struct Options<'a> {
     raw_counts: bool,
     matrix: bool,
     lifetimes: bool,
+    history: bool,
     size: Option<usize>,
 }
 
@@ -109,9 +110,11 @@ fn table(input: &mut Input) -> Result<Matrix> {
 }
 
 #[derive(Default)]
-struct Frame {
-    matrix: Matrix,
-    lifetimes: Vec<Vec<f64>>,
+pub struct Snapshot {
+    pub time: f64,
+    pub matrix: Matrix,
+    /// Zero-based storage. Element i contains the observations for size i + 1.
+    pub lifetimes: Vec<Vec<f64>>,
 }
 
 // Each type has one square matrix. Each size in the lifetime section has a
@@ -120,7 +123,7 @@ fn read_frame(
     input: &mut Input,
     selected: &mut Option<String>,
     opts: &Options<'_>,
-) -> Result<(Frame, Option<String>)> {
+) -> Result<(Snapshot, Option<String>)> {
     let header = next_line(input)?.ok_or_else(|| input.error("missing transition header"))?;
     let header = header
         .split_whitespace()
@@ -134,7 +137,7 @@ fn read_frame(
         return Err(input.error("expected transition matrix header").into());
     }
     let mut widths = BTreeMap::new();
-    let mut frame = Frame::default();
+    let mut frame = Snapshot::default();
     let mut pending = next_line(input)?;
     while let Some(label) = &pending {
         let name = label.trim();
@@ -169,7 +172,7 @@ fn read_frame(
             .into());
     }
     if pending.as_deref().is_some_and(|s| stamp(s).is_none()) {
-        if opts.lifetimes {
+        if opts.lifetimes || opts.history {
             frame.lifetimes = read_lifetimes(input, &mut widths, selected.as_deref().unwrap())?;
         }
         pending = next_line(input)?;
@@ -177,7 +180,7 @@ fn read_frame(
             if stamp(line).is_some() {
                 break;
             }
-            if opts.lifetimes {
+            if opts.lifetimes || opts.history {
                 return Err(input.error("unexpected line after lifetime tables").into());
             }
             pending = next_line(input)?;
@@ -232,33 +235,56 @@ fn read_lifetimes(
     Ok(records)
 }
 
-// A window uses the first and last writes inside its inclusive bounds.
-// Keep file order even when distinct steps have the same printed timestamp.
-fn read(input: &mut Input, opts: &Options<'_>) -> Result<Frame> {
+fn visit(input: &mut Input, opts: &Options<'_>, mut emit: impl FnMut(Snapshot)) -> Result<()> {
     let mut selected = opts.kind.map(str::to_owned);
     let mut pending = next_line(input)?;
     let mut clock = Clock::default();
-    let mut first = None;
-    let mut last = None;
     while let Some(line) = pending {
         let time = stamp(&line).ok_or_else(|| input.error("expected transition time"))?;
         clock
             .advance(time)
             .map_err(|e| input.error(&e.to_string()))?;
         let t = time.parse::<f64>()?;
-        let (frame, next) = read_frame(input, &mut selected, opts)?;
+        let (mut frame, next) = read_frame(input, &mut selected, opts)?;
         pending = next;
+        frame.time = t;
+        emit(frame);
+    }
+    Ok(())
+}
+
+/// Collect the full history only when the caller requests it. The command
+/// path keeps at most the window boundaries and the current snapshot.
+pub fn transition_history(path: &str, kind: Option<&str>) -> Result<Vec<Snapshot>> {
+    let mut history = Vec::new();
+    let mut files = inputs(&[path.to_owned()])?;
+    let opts = Options {
+        kind,
+        history: true,
+        ..Options::default()
+    };
+    visit(&mut files[0], &opts, |frame| history.push(frame))?;
+    Ok(history)
+}
+
+// A window uses the first and last writes inside its inclusive bounds.
+// Keep file order even when distinct steps have the same printed timestamp.
+fn read(input: &mut Input, opts: &Options<'_>) -> Result<Snapshot> {
+    let mut first = None;
+    let mut last = None;
+    visit(input, opts, |frame| {
+        let t = frame.time;
         if let Some((start, end)) = opts.window {
             if t < start || t > end {
-                continue;
+                return;
             }
             if first.is_none() {
                 first = Some(frame.matrix);
-                continue;
+                return;
             }
         }
         last = Some(frame);
-    }
+    })?;
     let mut result = last.ok_or_else(|| {
         input.error(if opts.window.is_some() {
             "time window needs at least two transition records"
@@ -267,35 +293,64 @@ fn read(input: &mut Input, opts: &Options<'_>) -> Result<Frame> {
         })
     })?;
     if let Some(start) = first {
-        let end = &mut result.matrix;
-        let width = start.len().max(end.len());
-        end.resize_with(width, Vec::new);
-        for row in end.iter_mut() {
-            row.resize(width, 0);
-        }
-        for (row, before) in end.iter_mut().zip(start) {
-            for (cell, n) in row.iter_mut().zip(before) {
-                *cell = cell
-                    .checked_sub(n)
-                    .ok_or_else(|| input.error("transition counts decreased across the window"))?;
-            }
-        }
+        result.matrix =
+            difference(&start, result.matrix).map_err(|e| input.error(&e.to_string()))?;
     }
     Ok(result)
 }
 
-fn summary(m: &Matrix, opts: &Options<'_>, out: &mut impl Write) -> Result<()> {
+fn square(matrix: &Matrix) -> Result<()> {
+    if matrix.iter().any(|row| row.len() != matrix.len()) {
+        return Err("expected a square transition matrix".into());
+    }
+    Ok(())
+}
+
+/// Difference of two cumulative snapshots. An absent larger size is zero.
+pub fn difference(start: &Matrix, mut end: Matrix) -> Result<Matrix> {
+    square(start)?;
+    square(&end)?;
+    let width = start.len().max(end.len());
+    end.resize_with(width, Vec::new);
+    for row in end.iter_mut() {
+        row.resize(width, 0);
+    }
+    for (row, before) in end.iter_mut().zip(start) {
+        for (cell, n) in row.iter_mut().zip(before.iter().copied()) {
+            *cell = cell
+                .checked_sub(n)
+                .ok_or("transition counts decreased across the window")?;
+        }
+    }
+    Ok(end)
+}
+
+pub struct SizeStatistic {
+    pub size: usize,
+    pub count: u128,
+    pub probability: f64,
+    pub growth_prob: f64,
+    pub shrink_prob: f64,
+}
+
+pub fn free_energy(probability: f64, kt: f64) -> f64 {
+    if probability == 0. {
+        f64::NAN
+    } else {
+        -probability.ln() * kt
+    }
+}
+
+/// The matrix convention is [destination][source], with sizes starting at 1.
+pub fn statistics(m: &Matrix, symmetric: bool) -> Result<Vec<SizeStatistic>> {
+    square(m)?;
+    let mut result = Vec::with_capacity(m.len());
     // Rows are destinations. Size probabilities include unchanged sizes.
     let counts: Vec<u128> = m
         .iter()
         .map(|row| row.iter().map(|&v| u128::from(v)).sum())
         .collect();
     let total: u128 = counts.iter().sum();
-    let kt = opts.temperature.unwrap_or(1.);
-    writeln!(
-        out,
-        "size,count,probability,free_energy,growth_prob,shrink_prob"
-    )?;
     for (i, count) in counts.into_iter().enumerate() {
         let size = i + 1;
         let p = if total == 0 {
@@ -303,7 +358,6 @@ fn summary(m: &Matrix, opts: &Options<'_>, out: &mut impl Write) -> Result<()> {
         } else {
             count as f64 / total as f64
         };
-        let energy = if p == 0. { f64::NAN } else { -p.ln() * kt };
         // Column i describes departures. Correct double-counted events
         // only for two equal partners joining or splitting apart.
         let (mut growth, mut shrink) = (0., 0.);
@@ -313,7 +367,7 @@ fn summary(m: &Matrix, opts: &Options<'_>, out: &mut impl Write) -> Result<()> {
             }
             let dest = j + 1;
             let mut n = row[i] as f64;
-            if !opts.raw_counts && (dest == 2 * size || size == 2 * dest) {
+            if symmetric && (dest == 2 * size || size == 2 * dest) {
                 n *= 0.5;
             }
             if dest > size {
@@ -328,6 +382,32 @@ fn summary(m: &Matrix, opts: &Options<'_>, out: &mut impl Write) -> Result<()> {
         } else {
             (growth / events, shrink / events)
         };
+        result.push(SizeStatistic {
+            size,
+            count,
+            probability: p,
+            growth_prob: up,
+            shrink_prob: down,
+        });
+    }
+    Ok(result)
+}
+
+fn summary(m: &Matrix, opts: &Options<'_>, out: &mut impl Write) -> Result<()> {
+    let kt = opts.temperature.unwrap_or(1.);
+    writeln!(
+        out,
+        "size,count,probability,free_energy,growth_prob,shrink_prob"
+    )?;
+    for SizeStatistic {
+        size,
+        count,
+        probability: p,
+        growth_prob: up,
+        shrink_prob: down,
+    } in statistics(m, !opts.raw_counts)?
+    {
+        let energy = free_energy(p, kt);
         writeln!(out, "{size},{count},{p},{energy},{up},{down}")?;
     }
     Ok(())

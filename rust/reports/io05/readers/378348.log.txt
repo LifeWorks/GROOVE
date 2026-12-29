@@ -1,0 +1,12 @@
+378348.bcm11 on n048 revision 6a0c61de2e1402ee9ec5e2ea640d594329f0ef12 stage readers
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+error: couldn't find file `<checkout>/target/pbs/378348.bcm11/source/rust/tests/../examples/inventory.rs`
+ --> <checkout>/target/pbs/378348.bcm11/source/rust/tests/inventory.rs:2:1
+  |
+2 | mod repository;
+  | ^^^^^^^^^^^^^^^
+
+Error writing files: failed to resolve mod `repository`: <checkout>/target/pbs/378348.bcm11/source/rust/tests/../examples/inventory.rs does not exist
+stopped at line 35
+exit=1

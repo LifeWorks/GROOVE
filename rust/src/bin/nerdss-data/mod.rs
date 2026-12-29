@@ -3,7 +3,10 @@ mod coordinates;
 mod discovery;
 mod domains;
 pub use discovery::{discover, Run};
-pub use tables::{ensemble, Estimate};
+pub use tables::{copy_numbers, ensemble, Composition, CountTable, Estimate, Histogram};
+pub use transitions::{
+    difference, free_energy, statistics, transition_history, Matrix, SizeStatistic, Snapshot,
+};
 mod join;
 mod restart;
 mod tables;

@@ -7,6 +7,7 @@ pub(super) struct Sizes<'a> {
     include: BTreeSet<&'a str>,
     exclude: BTreeSet<&'a str>,
     count: BTreeSet<&'a str>,
+    count_none: bool,
     seen: bool,
     pending: Vec<String>,
 }
@@ -37,29 +38,12 @@ pub(super) fn run(mut args: &[String], out: &mut impl Write) -> Result<()> {
 
 impl Sizes<'_> {
     pub(super) fn write(&mut self, stamp: &str, frame: &Frame, out: &mut impl Write) -> Result<()> {
-        let mut largest = 0;
-        let (mut mass, mut weighted) = (0., 0.);
+        let mut value = Moment::default();
         for (composition, &n) in frame {
-            if self.include.iter().any(|&k| !composition.contains_key(k))
-                || self.exclude.iter().any(|&k| composition.contains_key(k))
-            {
-                continue;
+            if let Some(size) = self.size(composition)? {
+                self.seen = true;
+                value.push(size, n);
             }
-            self.seen = true;
-            if n == 0 {
-                continue;
-            }
-            let mut size = 0;
-            for (kind, &copies) in composition {
-                if self.count.is_empty() || self.count.contains(kind.as_str()) {
-                    add(&mut size, copies)?;
-                }
-            }
-            largest = largest.max(size);
-            let size = size as f64;
-            let monomers = n as f64 * size;
-            mass += monomers;
-            weighted += monomers * size;
         }
         // Upstream distinguishes no matching composition in the run (zero)
         // from a matching composition absent at a particular time (NaN).
@@ -69,8 +53,7 @@ impl Sizes<'_> {
             return Ok(());
         }
         self.flush_missing(f64::NAN, out)?;
-        let mean = if mass > 0. { weighted / mass } else { f64::NAN };
-        writeln!(out, "{stamp},{largest},{mean}")?;
+        writeln!(out, "{stamp},{},{}", value.largest, value.mean())?;
         Ok(())
     }
 
@@ -79,5 +62,63 @@ impl Sizes<'_> {
             writeln!(out, "{stamp},0,{value}")?;
         }
         Ok(())
+    }
+}
+
+impl<'a> Sizes<'a> {
+    pub(super) fn filter(
+        include: &'a [String],
+        exclude: &'a [String],
+        count: Option<&'a [String]>,
+    ) -> Self {
+        Self {
+            include: include.iter().map(String::as_str).collect(),
+            exclude: exclude.iter().map(String::as_str).collect(),
+            count: count
+                .unwrap_or_default()
+                .iter()
+                .map(String::as_str)
+                .collect(),
+            count_none: count.is_some_and(<[String]>::is_empty),
+            ..Default::default()
+        }
+    }
+    pub(super) fn size(&self, composition: &super::Composition) -> Result<Option<u64>> {
+        if self.include.iter().any(|&k| !composition.contains_key(k))
+            || self.exclude.iter().any(|&k| composition.contains_key(k))
+        {
+            return Ok(None);
+        }
+        let mut size = 0;
+        for (kind, &copies) in composition {
+            if !self.count_none && (self.count.is_empty() || self.count.contains(kind.as_str())) {
+                add(&mut size, copies)?;
+            }
+        }
+        Ok(Some(size))
+    }
+}
+#[derive(Default)]
+pub(super) struct Moment {
+    pub(super) largest: u64,
+    mass: f64,
+    weighted: f64,
+}
+impl Moment {
+    pub(super) fn push(&mut self, size: u64, n: u64) {
+        if n > 0 {
+            self.largest = self.largest.max(size);
+            let size = size as f64;
+            let monomers = n as f64 * size;
+            self.mass += monomers;
+            self.weighted += monomers * size;
+        }
+    }
+    pub(super) fn mean(&self) -> f64 {
+        if self.mass > 0. {
+            self.weighted / self.mass
+        } else {
+            f64::NAN
+        }
     }
 }
