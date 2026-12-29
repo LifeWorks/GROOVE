@@ -12,6 +12,12 @@ To continue across separate jobs, use the [study driver and PBS segment template
 It records the exact inputs, seed, executable and job history and can join
 count tables after the last successful segment.
 
+Check `groove doctor --json` inside the allocation after loading the
+matching runtime. A PBS wrapper can appear without an MPI implementation
+version. Use the package's `check-mpi.sh` to test the actual launch.
+For headless analysis save an SVG with [the serial tool](visualization.md).
+Copy completed results to a machine with a display for [Studio](studio.md).
+
 ## Prepare a study directory
 
 Keep the checkout, the extracted package and the study in separate
@@ -41,7 +47,7 @@ script reads its MPI major version, selects the matching Kodiak runtime
 and checks the linked libraries. Start from a clean shell.
 
 ```bash
-prefix="$HOME/Apps/GROOVE/v0.5.0-ompi5"
+prefix="$HOME/Apps/GROOVE/v0.6.0-ompi5"
 script="$PWD/docs/examples/kodiak.pbs"
 study="$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"
@@ -59,7 +65,7 @@ scheduler runs the Bash script in either case. No Fish startup changes
 are required.
 
 ```fish
-set prefix "$HOME/Apps/GROOVE/v0.5.0-ompi5"
+set prefix "$HOME/Apps/GROOVE/v0.6.0-ompi5"
 set script "$PWD/docs/examples/kodiak.pbs"
 set study "$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"

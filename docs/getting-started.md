@@ -1,8 +1,9 @@
 # Install GROOVE and verify a restart
 
-For GROOVE 0.5.0, the serial archive includes the native
+For GROOVE 0.6.0, the serial archive includes the native
 [GROOVE Studio tools](README.md#groove-studio). Add the optional
-[Python package](python-installation.md) for Jupyter or the desktop.
+[Python package](python-installation.md) for Jupyter or the integrated desktop.
+The [native viewer](studio.md) can open results without Python.
 The [CLI walkthrough](cli-reference.md) uses the bundled replay example.
 
 [Documentation](README.md) · [Kodiak and PBS](kodiak.md) · [Model reference](../rust/README.md#input-and-computation)
@@ -17,32 +18,36 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 
 ## Choose a package
 
-The [v0.5.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.5.0)
-provides Linux x86-64 binaries. Start with the serial archive if you only
-need to check a model, run one process or read output.
+Use the **0.6.0** files and their matching `SHA256SUMS` together.
+For a candidate, use the staging directory supplied by the maintainer.
+For a published build, select the exact tag in
+[GitHub Releases](https://github.com/LifeWorks/GROOVE/releases).
+The short revision identifies a build. Obtain the full filename from
+the manifest. Never mix files from different builds.
 
-| Download | Contents and prerequisites |
+| Linux x86-64 package | Contents and prerequisites |
 |---|---|
-| [Serial](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz) | `groove`, `nerdss-data` and examples. No MPI required. |
-| [Open MPI 5](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi5.tar.gz) | Serial tools, MPI and hybrid runners. Tested with Open MPI 5.0.8. |
-| [Open MPI 4](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi4.tar.gz) | Same commands, built against Open MPI 4.1.8. |
-| [Offline parallel source](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-parallel-0e86fd99dfa6.tar.gz) | Locked dependencies and `REBUILD.md`. Follow [source installation](../rust/RSMPI_INSTALLATION.md) for MPICH or a custom MPI installation. |
-| [Python wheel](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl) | Optional `import groove` interface for Linux x86-64. [Installation and profiles](python-installation.md). |
-| [Python source and installer](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-python-0e86fd99dfa6.tar.gz) | Vendored Rust dependencies, installation tool and lists of external Python wheels for offline preparation. |
+| Serial, ending in `-linux-gnu.tar.gz` | Start here. Includes `groove`, `nerdss-data` and examples. No MPI or Python required. |
+| Open MPI 5, ending in `-ompi5.tar.gz` | Serial tools, MPI and hybrid runners. Match Open MPI 5.0.8. |
+| Open MPI 4, ending in `-ompi4.tar.gz` | Same commands, built against Open MPI 4.1.8. |
+| `groove-parallel-*.tar.gz` | Locked dependencies and `REBUILD.md`. See [source installation](../rust/RSMPI_INSTALLATION.md) for MPICH or a custom MPI. |
+| `groove_nerdss-0.6.0-*.whl` | Optional `import groove`. Choose the [wheel for your platform](platform-support.md). |
+| `groove-python-*.tar.gz` | Vendored Rust dependencies, [offline installer](python-installation.md) and external Python dependency lists. |
+| `groove-studio-*.tar.gz` | Separate [native results preview](studio.md#explore-with-rust) for X11 with OpenGL. |
 
-Each binary package includes the optional [study driver](studies.md), the
+Each CPU solver package includes the optional [study driver](studies.md), the
 local documentation index at `src/docs/README.md` and three PBS templates.
 The driver uses Python 3.9+ on Linux. The native programs need no Python.
 
 The standalone [Rayon executable](../rust/rayon/README.md) requires a source
 build. Both MPI archives already include the threaded `groove-hybrid` runner.
-The [release notes](../rust/releases/v0.5.0.md) explain why the binary build
-revision in `BUILD.txt` precedes the release tag.
+The [candidate notes](../rust/releases/v0.6.0.md) explain how to identify
+the build revision in `BUILD.txt`.
 
 ### Verify and extract one binary package
 
-Start in a directory containing your downloaded archive and the release
-[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/SHA256SUMS).
+Start in a directory containing your downloaded archive and the matching
+`SHA256SUMS` file.
 The example selects the serial filename from the manifest. For an MPI
 package set `variant=-ompi5` or `variant=-ompi4` in the first line.
 Only the selected archive needs to be present. The commands create a new installation
@@ -51,7 +56,7 @@ under `$HOME/Apps/GROOVE` and leave existing versions untouched.
 ```bash
 variant=
 archive=$(awk -v suffix="$variant" '$2 ~ ("-x86_64-unknown-linux-gnu" suffix "[.]tar[.]gz$") {print $2}' SHA256SUMS)
-prefix="$HOME/Apps/GROOVE/v0.5.0$variant"
+prefix="$HOME/Apps/GROOVE/v0.6.0$variant"
 (
   set -euo pipefail
   test -f "$archive"

@@ -16,13 +16,18 @@ WORKFLOW_PAGES = (
     "docs/reproducibility.md", "docs/visualization.md", "docs/python-api.md",
     "docs/python-installation.md", "docs/migrating-from-ionerdss.md",
     "rust/PYTHON_BINDINGS.md", "rust/IONERDSS.md", "rust/DEPENDENCY_STRATEGY.md",
-    "rust/releases/v0.5.0.md",
+    "rust/releases/v0.6.0.md", "docs/platform-support.md", "docs/migration-tool.md",
+    "docs/troubleshooting.md", "docs/studio.md", "docs/migration-examples/README.md",
 )
 WORKFLOW_FILES = (
     "docs/examples/workflow.sh", "docs/examples/batch.pbs", "docs/examples/replay.py",
     "docs/examples/analysis.ipynb", "rust/python/install.py", "rust/python/build-wheel.sh",
     "rust/tests/fixtures/sites/replay/model.inp", "rust/tests/fixtures/sites/replay/A.mol",
     "rust/tests/fixtures/sites/replay/coords.txt", "rust/reports/io05/visuals/xyz-last.png",
+    "docs/migration-examples/read_counts.py", "docs/migration-examples/counts.ipynb",
+    "docs/migration-examples/requirements.txt", "rust/IONERDSS_API_MAPPING.tsv",
+    "rust/reports/studio06/native/view.png", "rust/reports/studio06/native/counts.csv",
+    "rust/reports/studio06/native/counts.svg",
     "rust/reports/io05/environment/SHA256SUMS", "rust/reports/io05/visuals/codec.sha256",
 )
 WORKFLOW_INPUTS = ("rust/tests/fixtures/io05",)
@@ -64,7 +69,7 @@ def prepare(root, rev):
             if target.is_file():
                 return match[0]
             # The sample_inputs directory is only partially present in binary packages.
-            kind = "tree" if url.path.endswith("/") else "blob"
+            kind = "tree" if target.is_dir() or url.path.endswith("/") else "blob"
             address = url._replace(path=f"{remote}/{kind}/{rev}/{path}").geturl()
             return f"]({address})"
 
@@ -80,8 +85,40 @@ def headings(path):
     return {re.sub(r"[^a-z0-9_ -]", "", title.lower()).replace(" ", "-") for title in titles}
 
 
+def check_versions(root, pages):
+    """Reject stale installation targets even if the GitHub URL still works."""
+    manifest = (root / "rust/Cargo.toml").read_text(encoding="utf-8")
+    version = re.search(r'^version\s*=\s*"([^"]+)"', manifest, re.MULTILINE)
+    if version is None:
+        raise SystemExit("Missing GROOVE package version in rust/Cargo.toml")
+    version = version[1]
+    tag = "v" + version
+    targets = (
+        (r"github\.com/LifeWorks/GROOVE/releases/(?:tag|download)/([^/\s)#?]+)", tag),
+        (r"Apps/GROOVE/(v\d+\.\d+\.\d+)", tag),
+        (r"groove_nerdss-(\d+\.\d+\.\d+)-", version),
+    )
+    for name in pages:
+        page = root / name
+        if not page.is_file():
+            continue  # The inventory check below reports missing files.
+        body = page.read_text(encoding="utf-8")
+        for pattern, desired in targets:
+            for found in re.findall(pattern, body, flags=re.I):
+                if found != desired:
+                    raise SystemExit(f"Stale release target in {name}, got {found}, expected {desired}")
+        if re.search(r"github\.com/LifeWorks/GROOVE/releases/latest\b", body, re.I):
+            raise SystemExit(f"Floating release target in {name}, expected {tag}")
+        if re.search(r"\bgroove-(?:python-|parallel-)?[0-9a-f]{12}-?(?:x86_64|\.)", body):
+            raise SystemExit(f"Hardcoded archive revision in {name}, select it from SHA256SUMS")
+        if name == "README.md" and f"rust/releases/{tag}.md" not in body:
+            raise SystemExit(f"Missing current release notes in {name}, expected {tag}")
+    print(f"PASS {tag} release targets and installation prefixes")
+
+
 def check(root):
     pages, resources = pages_and_files(root)
+    check_versions(root, pages)
     for name in pages + resources:
         if not (root / name).is_file():
             raise SystemExit(f"Missing packaged guide or template {name}")

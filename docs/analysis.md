@@ -5,7 +5,7 @@
 [Command reference](cli-reference.md) · [Python API](python-api.md) ·
 [Detailed reader behavior](../rust/DOWNSTREAM.md) · [Plots](visualization.md)
 
-Use GROOVE 0.5.0 on saved files. The native reader requires neither Python
+Use GROOVE 0.6.0 on saved files. The native reader requires neither Python
 nor a simulator process. The older `nerdss-data` entry point is still
 available. The [example](examples/workflow.sh) uses a small recorded
 model with an independently known count series.

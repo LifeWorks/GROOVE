@@ -3,7 +3,7 @@
 ## GROOVE Studio
 
 Studio is the name for the modeling, analysis and visualization tools
-included in [GROOVE 0.5.0](../rust/releases/v0.5.0.md). Start with
+included in [GROOVE 0.6.0](../rust/releases/v0.6.0.md). Start with
 [installation and a first run](getting-started.md). Choose the interface
 that fits your workflow.
 
@@ -12,9 +12,10 @@ that fits your workflow.
 - **Python and Jupyter** · Install the [optional wheel](python-installation.md)
   and use `import groove`. The [notebook](examples/analysis.ipynb) works
   with saved data.
-- **Desktop** · Install the desktop dependencies and run `groove gui` on
-  a machine with a display. [Interactive use](visualization.md#interactive-work)
-  covers the editor, simulation controls, plots and trajectory playback.
+- **Desktop** · [Choose a window](studio.md) for simulation management
+  or use the native Rust viewer to plot and export saved results.
+- **Migration** · [Inspect scripts and notebooks](migration-tool.md)
+  before switching environments. The input files stay untouched.
 
 Studio uses the same commands and files as the rest of GROOVE. Existing
 ioNERDSS users can follow the [migration guide](migrating-from-ionerdss.md)
@@ -22,15 +23,17 @@ to identify any optional upstream dependencies.
 
 | Task | Guide |
 |---|---|
+| Choose an installer or diagnose a missing tool | [Platform support](platform-support.md) · [Troubleshooting](troubleshooting.md) |
 | Inspect a deck or change an input | [Modeling](modeling.md) · [Unified command line](cli-reference.md) |
 | Run independent jobs or continue each stream | [Reproducibility](reproducibility.md) · [Batch PBS template](examples/batch.pbs) |
 | Distinguish rank tables, restarts and replicates | [Analysis](analysis.md) · [Visualize the results](visualization.md) |
 | Try a complete example | [Bash and Fish](examples/workflow.sh) · [Python](examples/replay.py) · [Jupyter](examples/analysis.ipynb) |
 | Install a private Python environment | [Offline installation](python-installation.md) · [API](python-api.md) |
 | Keep existing scripts working | [Command migration](cli-migration.md) · [Moving from ioNERDSS](migrating-from-ionerdss.md) |
-| Check exactly what was tested | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
+| Check 0.6.0 | [Studio workflows](../rust/STUDIO_INDEPENDENCE_REPORT.md) · [Platform checks](../rust/PYTHON_WHEEL_VALIDATION.md) |
+| Check the previous release | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 
-[Project home](../README.md) · [v0.5.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.5.0) · [Release notes](../rust/releases/v0.5.0.md)
+[Project home](../README.md) · [Published versions](https://github.com/LifeWorks/GROOVE/releases) · [0.6.0 notes](../rust/releases/v0.6.0.md)
 
 New to GROOVE? [Run the two-molecule example](getting-started.md) and
 verify that a checkpoint reproduces the uninterrupted result. On Kodiak,

@@ -1,7 +1,12 @@
 # GROOVE Studio and ioNERDSS compatibility
 
+Use the [0.6.0 dependency guide](STUDIO_INDEPENDENCE_REPORT.md) for
+independent analysis, media and desktop setup. The [migration assistant](../docs/migration-tool.md)
+can review a project without executing its code. Keep ioNERDSS 2.2.5 in a
+separate environment for specialized [mapped APIs](IONERDSS_API_MAPPING.tsv).
+
 See the [0.5.0 assessment](IONERDSS_FINAL_ACCEPTANCE_REPORT.md), [migration guide](../docs/migrating-from-ionerdss.md)
-and [installed results](reports/io05/delivery/README.md) for the [GROOVE Studio](../docs/README.md#groove-studio) workflows in this release.
+and [installed results](reports/io05/delivery/README.md) for the [GROOVE Studio](../docs/README.md#groove-studio) workflows in the original release.
 
 ## Recorded replicas
 
@@ -36,10 +41,10 @@ retains the name `ioNERDSS` in imports, citations and compatibility notes.
 
 ## Use the Rust commands
 
-These commands ship in all [v0.5.0 binary packages](releases/v0.5.0.md).
+These commands ship in all [0.6.0 CPU solver packages](releases/v0.6.0.md).
 Use `nerdss-data transitions --help` to check the installed command set.
 
-Build on a compute node or workstation from the v0.5.0 checkout. Direct the
+Build on a compute node or workstation from the 0.6.0 checkout. Direct the
 example to an empty scratch directory. Python is optional for these steps.
 
 ```bash

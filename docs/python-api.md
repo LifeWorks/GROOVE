@@ -11,6 +11,17 @@ Import `groove` from the locally installed wheel. The name
 needed to simulate. The reader, model checker and calculations run in
 the interpreter process.
 
+## Choose dependencies by task
+
+Use `Simulation` with the base installation. Add `analysis` for `Analyzer`,
+`movie` for `render_trajectory_movie` or `simularium` for
+`convert_simularium`. These four names have independent routes. Installing
+`compat` restores the original external objects, including its two media
+functions. To force the independent route in a mixed installation use
+`groove.media` or pass `backend="studio"` to `Trajectory.movie` or
+`Trajectory.simularium`. The corresponding media dependencies are still
+needed. See the [API map](../rust/IONERDSS_API_MAPPING.tsv).
+
 ## Read an existing simulation
 
 Run the [two-replica example](analysis.md#check-one-result-first), then

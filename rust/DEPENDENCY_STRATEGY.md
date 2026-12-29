@@ -1,4 +1,4 @@
-# Dependency choices for 0.5.0
+# Dependency choices for 0.6.0
 
 | Layer | Choice | Consequence |
 |---|---|---|
@@ -9,6 +9,17 @@
 | Reference compatibility | [ioNERDSS 2.2.5](https://pypi.org/project/ioNERDSS/2.2.5/) as an explicit optional package | Preserve identity of external classes and avoid copying a large scientific package into the solver. |
 | Graphics | Portable native SVG plus optional Matplotlib and separate desktop and movie dependencies | A serial job with no display can still produce a plot. Keep Qt and independent visualization backends out of the essential installation. |
 
+## Choose the smallest working profile
+
+Use [the resolved dependency lists](PYTHON_DEPENDENCY_REPORT.md)
+for this release. `desktop` removes the need for the reference GUI,
+`movie` uses Pillow and a video encoder, and `simularium` uses the
+interchange library and its scientific dependencies. `full` includes
+the original provider and its pandas constraint. A user can install only
+the base package for [migration](../docs/migration-tool.md).
+The [Rust preview](studio/Cargo.toml) has an independent lockfile for
+eframe, egui_plot and the X11 build. It adds no serial or wheel dependency.
+
 ## Constraints
 
 The main package and the [upstream package](https://github.com/JohnsonBiophysicsLab/ionerdss/blob/v2.2.5/pyproject.toml)
@@ -16,7 +27,7 @@ declare GPL-3.0-only. Retain notices and exact corresponding source, dependency
 licenses and build instructions with the distributed files. PyO3 is
 [dual licensed under MIT or Apache-2.0](https://crates.io/crates/pyo3/0.30.1).
 Maturin is a build tool. Store third-party wheel and source material for
-local offline use separately from the GROOVE binaries. The GitHub release includes the GROOVE wheel and vendored Rust sources.
+local offline use separately from the GROOVE binaries. Keep the GROOVE wheels and matching Rust sources together.
 Third-party Python wheels stay in separate local caches. The release does
 not register a name on PyPI or modify a system installation.
 

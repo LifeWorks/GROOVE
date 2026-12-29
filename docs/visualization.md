@@ -23,7 +23,12 @@ See the [CLI walkthrough](cli-reference.md) for the preceding run and
 
 Use the optional wheel in an activated environment. The CLI starts
 `python3` or the interpreter selected by `GROOVE_PYTHON`. Install
-the movie and Simularium dependencies for this section. Start in a new
+the movie and Simularium dependencies for this section. Each works
+in a separate [profile](python-installation.md#choose-a-profile) without
+ioNERDSS. Use `full` for the original renderer and both operations in
+one environment. The independent renderer uses different colors and
+layouts. Check the [source times and coordinates](../rust/reports/studio06/media/)
+when comparing exports. Start in a new
 copy of the replay input. These lines work in Bash or Fish.
 
 ```bash
@@ -56,7 +61,7 @@ print(trajectory.timestamps())
 trajectory.simularium("binary.simularium")
 ```
 
-Use pandas 2 with ioNERDSS 2.2.5 for Simularium. Preserve all numeric
+Use pandas 2 for Simularium, including in the ioNERDSS 2.2.5 compatibility environment. Preserve all numeric
 PDB files, the original box and the time step. The [readback test](../rust/reports/io05/visuals/)
 checks identity, times, spatial units and centered coordinates.
 
@@ -69,6 +74,10 @@ deprecated XYZ viewer with OVITO. On Kodiak the viewer checks required
 a virtual X display with GLX. For routine headless work use `groove movie`.
 
 ## Interactive work
+
+The [Studio guide](studio.md) covers the standalone desktop profile and
+the separate Rust results viewer. The steps below describe the original
+compatible window in `full`.
 
 For desktop use, configure an interactive display and activate the wheel
 environment. Tk uses the same [input editor](../gui.py) as the repository.

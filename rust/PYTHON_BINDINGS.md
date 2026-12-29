@@ -1,4 +1,4 @@
-# Python bindings in GROOVE 0.5.0
+# Python bindings in GROOVE 0.6.0
 
 [Install locally](../docs/python-installation.md) · [Public API](../docs/python-api.md) ·
 [Migration](../docs/migrating-from-ionerdss.md) · [Build decisions](DEPENDENCY_STRATEGY.md)
@@ -20,7 +20,8 @@ package index is outside this distribution process.
 | New run and restart | [Batch plan](src/batch.rs), staging, explicit seed handling, subprocess controls, records | Project API and progress display. Each invocation runs the selected solver binary in its own directory. |
 | Numerical adapters | [Event history](python/src/events.rs) for the optional stochastic method | Reference weights, NumPy random stream, interpolation facade and external ODE solver |
 | System records | GROOVE deck validation | Optional class provider and [record reconstruction](python/python/groove/model/records.py) |
-| Graphics | Native SVG and reader data | Matplotlib, UI and movie adapters, external renderers and serialization libraries |
+| Graphics | Native SVG, [saved frames](python/src/frames.rs), [display metadata](python/src/display.rs) | Matplotlib, PyQt6, Pillow, encoder, Simularium and optional upstream adapters |
+| Migration | CLI dispatch | [Static syntax, manifest and notebook handling](python/python/groove/migrate/) with no execution of inspected projects |
 
 Read-only CPU work that can run independently of interpreter objects uses
 PyO3's detached execution. Scientific inputs and outputs stay in their
@@ -37,7 +38,17 @@ a fully typed upstream library. Use explicit imports for minimal profiles.
 The [compatibility module](python/python/groove/compat.py) verifies the
 provider's installed distribution version before dispatching.
 
-## Installation evidence
+## Independent profiles in 0.6.0
+
+[Installed tests](reports/studio06/profiles/) cover the base wheel,
+`analysis`, `plots` and `notebook`. [Media](reports/studio06/media/)
+and [desktop](reports/studio06/desktop/) can run without ioNERDSS.
+When the provider is installed, compatibility clients retain the original
+classes and functions. [Actual operations and imports](STUDIO_DEPENDENCY_MATRIX.tsv)
+distinguish an independent route from compatibility dispatch. Use the
+[wheel probe](PYTHON_WHEEL_VALIDATION.md) for OS and interpreter limits.
+
+## Installation evidence for 0.5.0
 
 - [Initial dependency set](reports/io05/environment/) and [installed API](reports/io05/python-api/)
   cover packaging, original names and exception behavior.

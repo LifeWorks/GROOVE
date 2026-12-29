@@ -1,5 +1,20 @@
 # Verification guide
 
+## GROOVE 0.6.0 Studio checks
+
+See [the frozen register](STUDIO_REMAINING_WORK.md), [acceptance criteria](STUDIO_DEFINITION_OF_DONE.md)
+and [wheel checks](PYTHON_WHEEL_VALIDATION.md). Use [the Studio PBS driver](pbs/studio.pbs)
+for affected profile, movie, interchange, desktop, CLI and migration
+cases. Preserve the exact revision and stage variables in the job index.
+[Isolation](reports/studio06/profiles/), [media](reports/studio06/media/),
+[13-notebook migration](reports/studio06/migration/), [desktop](reports/studio06/desktop/),
+[native preview](reports/studio06/native/) and [diagnostics](reports/studio06/doctor/)
+have separate targeted receipts. Use the same node for the
+[paired timing job](pbs/studio_perf.pbs). Build from one revision for
+the final package pass. Keep the original 0.5.0 checks and failure logs
+below. Hosted qualification is limited to native platforms absent on
+Kodiak. Do not infer a platform pass from a build artifact alone.
+
 ## GROOVE 0.5.0 integration
 
 Start from the [frozen contracts](IONERDSS_DEFINITION_OF_DONE.md).

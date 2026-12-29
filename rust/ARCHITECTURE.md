@@ -1,5 +1,20 @@
 # GROOVE execution and data boundaries
 
+## Studio 0.6.0
+
+[Dependency audit](STUDIO_DEPENDENCY_AUDIT.md) · [Public map](IONERDSS_API_MAPPING.tsv) · [Desktop decision](STUDIO_GUI_DECISION.md)
+
+The Rust workspace remains the serial command and solver. The
+[doctor](src/workflow/doctor.rs) reads tools and optional distribution
+metadata. The separate Python workspace binds the existing Rust data
+paths plus saved-frame reading and display metadata. GROOVE's Python
+adapters handle syntax-aware migration, profile selection, plotting
+and desktop interactions. Existing consumers can keep [the provider
+adapter](python/python/groove/compat.py). The [Rust chart viewer](studio/)
+links the same readers directly from its own locked workspace. The two
+desktop applications have separate processes. Neither the Qt import
+nor the X11 build participates in a serial simulation.
+
 The canonical package is `groove`. Its existing Rust library remains
 `nerdss_rs` for source compatibility. The main workspace has no third-party
 runtime dependency. [Development roadmap](IONERDSS_MIGRATION_PLAN.md) ·

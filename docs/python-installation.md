@@ -5,10 +5,11 @@
 
 The Rust simulator and `groove analyze` work on their own. Install
 the optional wheel for `import groove` and Python data containers.
-The distribution is called `groove-nerdss`. Download the [wheel](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl),
-[source and installer](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-python-0e86fd99dfa6.tar.gz) and
-[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/SHA256SUMS) from GitHub.
-The [Studio](README.md#groove-studio) tools use the same `groove` import.
+The distribution is called `groove-nerdss`. Choose a
+[verified wheel](platform-support.md) and the `groove-python-*.tar.gz`
+source and installer from the **same 0.6.0 set**. Use that set's
+`SHA256SUMS`. The [package guide](getting-started.md#choose-a-package)
+explains how to identify the build. The [Studio](README.md#groove-studio) tools use the same `groove` import.
 There is no GROOVE package upload to PyPI.
 
 ## Choose a profile
@@ -20,14 +21,22 @@ There is no GROOVE package upload to PyPI.
 | `plots` | Analysis plus Matplotlib and Seaborn. Supports file output with no display. |
 | `notebook` | Plots, ipykernel, nbclient and nbformat. Use an existing Jupyter front end. |
 | `compat` | ioNERDSS 2.2.5, its dependencies and pandas 2 for external model objects and numerical modules. |
-| `movie`, `simularium`, `desktop` | Optional trajectory rendering, exchange or Qt integration. Each includes the reference package. |
+| `movie` | Pillow and imageio-ffmpeg for PNG, GIF and MP4. |
+| `simularium` | Simularium exchange with simulariumio, MDAnalysis, NumPy and pandas 2. |
+| `desktop` | Optional [Qt window](studio.md), charts and playback. Requires a display and OpenGL. |
 | `full` | Notebook, compatibility, movie, Simularium and desktop profiles together. External viewer hosts and the simulation executable are separate. |
+
+The base installation and the analysis, plots, notebook, movie,
+simularium and desktop profiles work independently of ioNERDSS. The
+`compat` and `full` profiles intentionally include it. You can keep two
+environments if you need both GUI layouts.
 
 Use CPython 3.12 on a compatible x86-64 Linux system to reuse the tested
 offline dependency set. The wheel uses the CPython 3.10 stable ABI.
-The platform tag is `linux_x86_64`. The tested host has glibc 2.34.
-Other libc versions, operating systems and interpreter builds need their
-own compatibility check. The Python installer requires `venv` with pip.
+The Kodiak wheel uses `manylinux_2_34_x86_64`.
+Choose the file matching your [platform and interpreter](platform-support.md).
+Independent package tests cover the base extension on the other verified
+hosts. Optional profiles and external viewers have separate requirements. The Python installer requires `venv` with pip.
 No MPI library, Rust compiler or build frontend is needed to install a
 prebuilt wheel.
 
@@ -35,7 +44,7 @@ prebuilt wheel.
 
 First verify the distribution against the supplied `SHA256SUMS`.
 In these examples the current directory is the unpacked Python source
-bundle or the checkout, `../packages` contains one GROOVE wheel, and
+bundle or the checkout, `../packages` contains only the matching GROOVE wheel, and
 `../wheelhouse` holds the third-party wheels. Run within an allocation on
 Kodiak. Choose new prefix directories. These examples work in Bash and
 Fish when `python3` selects the desired interpreter.
@@ -59,6 +68,23 @@ disables package indexes, checks dependencies and writes `install.log` and
 different Python build, start with wheels resolved for that interpreter.
 Missing-wheel errors identify the unsatisfied distribution. Do not combine
 different versions of the reference package in the same environment.
+
+## Windows PowerShell
+
+From the checkout or extracted source, use the Windows x86-64 wheel with
+a regular 64-bit CPython installation. Keep only your selected wheel in
+the adjacent `packages` folder. Choose a fresh installation path.
+
+```powershell
+$wheel = Get-Item ..\packages\groove_nerdss-0.6.0-*-win_amd64.whl
+python rust/python/install.py $wheel.FullName ..\win-env
+& ..\win-env\Scripts\python.exe -IB -c "import groove; print(groove.__version__)"
+& ..\win-env\Scripts\python.exe -IB -m groove migrate inspect docs/migration-examples --json
+```
+
+A report describes the proposed edits. No script is executed. The Windows
+wheel supports Python data work. The packaged Linux simulation executable
+requires Linux.
 
 ## Run the example
 

@@ -21,6 +21,12 @@ are rejected. Reusing indices or explicit seeds across separate batches
 can intentionally repeat the same streams. Distinct streams can give
 identical short count traces. Preserve the records and checkpoints.
 
+For [migrated projects](migration-tool.md), save the unmodified script,
+the report and the destination copy. Compare observations and timestamps
+before adopting a new launcher. An import change cannot recover the
+effective seed of a previous run. The [Studio window](studio.md)
+records an explicit or freshly selected seed for each new launch.
+
 ## Test a continuation
 
 Start from a fresh [replay directory](../rust/tests/fixtures/sites/replay/)

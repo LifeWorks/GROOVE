@@ -1,0 +1,51 @@
+#!/bin/bash
+#PBS -N g6-guides
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:06:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,control,src,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" HOME="$run/home" PYTHONDONTWRITEBYTECODE=1
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+[[ $rev == "$REVISION" ]]
+echo "$PBS_JOBID on $(hostname) revision $rev"
+prior="${BASELINE_PBS:-$repo/../ionerdss05/target/pbs}"
+archive=groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz
+dist="$prior/378445.bcm11/packages"
+(cd "$dist" && grep "  $archive$" SHA256SUMS | sha256sum -c --strict -)
+tar xf "$dist/$archive" -C "$run/control" --strip-components=1
+(cd "$run/control" && sha256sum -c --strict --quiet SHA256SUMS)
+git show "$rev:rust/tools/package_guides.py" > "$run/guides.py"
+if python3 -B "$run/guides.py" "$run/control/src" > "$run/old.log" 2>&1; then
+    echo "Stale links accepted"
+    exit 1
+fi
+grep -F 'Stale release target in README.md, got v0.4.1, expected v0.5.0' "$run/old.log"
+git archive "$rev" README.md docs/{README,getting-started,kodiak,studies}.md \
+    docs/examples/{kodiak,study}.pbs rust/{Cargo.toml,README.md,COMPATIBILITY.md} \
+    rust/tools/groove-study | tar xf - -C "$run/src"
+python3 -B "$run/guides.py" --prepare "$rev" "$run/src"
+cd "$run"
+python3 -B guides.py src
+# Synthetic controls only. Never edit a reference or a prepared guide.
+mkdir -p probe/rust
+cp src/rust/Cargo.toml probe/rust/
+for problem in 'https://github.com/LifeWorks/GROOVE/releases/latest' \
+               'groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl' \
+               'groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz' \
+               'Apps/GROOVE/v0.5.0-ompi5'; do
+    printf '%s\n' "$problem" > probe/README.md
+    if python3 -B guides.py probe > synthetic.log 2>&1; then exit 1; fi
+    grep -E '^(Stale|Floating|Hardcoded)' synthetic.log
+    cat synthetic.log >> controls.log
+done
+echo "PASS historical archive reproduced, current guides verified and four synthetic stale targets rejected"

@@ -4,12 +4,12 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**[Download v0.5.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.5.0)** ·
-[Installation and first run](docs/getting-started.md) ·
+**[GROOVE 0.6.0 candidate](rust/releases/v0.6.0.md)** ·
+[Install and run](docs/getting-started.md) ·
+[Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
 [Documentation](docs/README.md) ·
-[Release notes](rust/releases/v0.5.0.md) ·
-[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/SHA256SUMS)
+[Published versions](https://github.com/LifeWorks/GROOVE/releases)
 
 ## GROOVE Studio
 
@@ -21,10 +21,15 @@ and `groove plot` to [draw an SVG](docs/visualization.md). These commands
 ship with the serial package.
 
 For interactive work, use [the notebook](docs/examples/analysis.ipynb)
-or [open the desktop interface](docs/visualization.md#interactive-work)
-with `groove gui`. The [optional Python installation](docs/python-installation.md)
-uses `import groove`. See [migration from ioNERDSS](docs/migrating-from-ionerdss.md)
-for the workflows that still use the original Python package.
+or [GROOVE Studio](docs/studio.md). Use `groove studio` for editing, running,
+plotting and playback. The optional Rust preview opens saved copy numbers
+with `groove studio --native` without Python. Run `groove doctor` to see
+what is installed.
+
+[Install the optional wheel](docs/python-installation.md) for `import groove`.
+[Review a script or notebook](docs/migration-tool.md) before changing it.
+The [migration guide](docs/migrating-from-ionerdss.md) identifies the
+specialized workflows that still need ioNERDSS 2.2.5.
 
 ## Build and run
 
@@ -64,17 +69,17 @@ joined counts with this uninterrupted run. Use persistent storage for research d
 
 | Goal | Command | Where to get it |
 |---|---|---|
-| Check a model or establish a serial reference | `groove` | [Serial package](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz) or either MPI package |
+| Check a model or establish a serial reference | `groove` | [Serial package](docs/getting-started.md#choose-a-package) or either MPI package |
 | Use threads on one host | `groove-rayon` | [Build the standalone Rayon runner](rust/rayon/README.md) |
-| Use MPI processes | `groove-mpi` | [Open MPI 5 package](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi5.tar.gz) or [Open MPI 4 package](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi4.tar.gz) |
+| Use MPI processes | `groove-mpi` | [Open MPI 5 package](docs/getting-started.md#choose-a-package) or [Open MPI 4 package](docs/getting-started.md#choose-a-package) |
 | Run a thread pool per MPI rank | `groove-hybrid` | Either MPI package. [Size the allocation](rust/MPI_TUNING_GUIDE.md#selecting-a-layout) for ranks × workers. |
 | Read counts, join segments or extract a frame | `groove analyze`, `groove export` or `nerdss-data` | All binary packages. See [analysis commands](docs/analysis.md). |
-| Use Studio in Python or Jupyter | `import groove` | [Linux wheel](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl) · [Python source and offline installer](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-python-0e86fd99dfa6.tar.gz) |
+| Use Studio in Python or Jupyter | `import groove` | [Verified wheels](docs/platform-support.md) · [Python source and offline installer](docs/python-installation.md) |
 
 The default MPI commands use **rsmpi**. Clean Kodiak jobs select **Open MPI
 5.0.8**. Match the runtime to the package on every node. Both MPI packages
 also include the direct `-native` runners. For MPICH or an offline build,
-use the [vendored source](https://github.com/LifeWorks/GROOVE/releases/download/v0.5.0/groove-parallel-0e86fd99dfa6.tar.gz)
+use the [vendored source](docs/getting-started.md#choose-a-package)
 and [installation guide](rust/RSMPI_INSTALLATION.md).
 
 Choose the execution mode before comparing times. Deterministic runs follow
@@ -89,7 +94,7 @@ from existing model files. Verify unfamiliar combinations of reactions,
 membranes, restart formats and parallel modes against the
 [compatibility guide](rust/COMPATIBILITY.md#differences-that-affect-interpretation).
 
-GROOVE 0.5.0 integrates the [ioNERDSS 2.2.5](https://github.com/JohnsonBiophysicsLab/ionerdss/releases/tag/v2.2.5)
+GROOVE 0.6.0 integrates the [ioNERDSS 2.2.5](https://github.com/JohnsonBiophysicsLab/ionerdss/releases/tag/v2.2.5)
 analysis and launch workflows. The [migration guide](docs/migrating-from-ionerdss.md)
 explains which interfaces use the optional package for model objects,
 numerical solvers and graphics. [Measured analysis performance](rust/IONERDSS_PERFORMANCE_REPORT.md)
@@ -110,12 +115,14 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
 
 ## Evidence and maintenance
 
-Read the [0.5.0 acceptance report](rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md),
+Start with the [Studio dependency audit](rust/STUDIO_DEPENDENCY_AUDIT.md),
+[workflow checks](rust/STUDIO_INDEPENDENCE_REPORT.md) and [remaining work](rust/STUDIO_REMAINING_WORK.md).
+The earlier [0.5.0 acceptance report](rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md),
 [package verification](rust/reports/io05/delivery/README.md),
 [study checks](rust/reports/workflow/README.md),
 [correctness results](rust/reports/9agw/README.md),
 [scaling measurements](rust/PARALLEL_SCALING_REPORT.md) and
-[0.4.0 verification](rust/reports/9ahb/README.md).
+[0.4.0 verification](rust/reports/9ahb/README.md) cover the original workflows.
 The [documentation index](docs/README.md) links earlier releases, validation
 procedures and the [feature audit](rust/FEATURE_PARITY_AUDIT.md).
 

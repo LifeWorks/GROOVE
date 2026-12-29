@@ -1,5 +1,14 @@
 # Tracking NERDSS from GROOVE
 
+## Studio reference for 0.6.0
+
+Keep the ioNERDSS 2.2.5 reference fixed at `763dfe8c`. The
+[API mapping](IONERDSS_API_MAPPING.tsv), [13 original notebook hashes](reports/io05/audit/tutorials.tsv)
+and [conversion results](reports/studio06/migration/) are the baseline
+for spotting a later upstream interface change. The [dependency audit](STUDIO_DEPENDENCY_AUDIT.md)
+tracks each provider route separately. New upstream features require a
+separate assessment before changing the compatible provider pin.
+
 ## Reviewing a later release
 
 Keep [the frozen ioNERDSS register](IONERDSS_UPSTREAM_TRACKING.tsv)

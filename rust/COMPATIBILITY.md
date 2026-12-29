@@ -1,5 +1,17 @@
 # Rust compatibility and release evidence
 
+## Studio 0.6.0
+
+The [44 inherited contracts](IONERDSS_FEATURE_MATRIX.tsv) remain the
+baseline. Follow [the dependency register](STUDIO_DEPENDENCY_MATRIX.tsv)
+for independent and compatibility paths. Keep `compat` or `full` when
+using the original objects, numerical modules or specialized renderers.
+The independent media adapters preserve time and coordinates. Colors
+and composition can change. The [static converter](../docs/migration-tool.md)
+reports risks and leaves scientific parameters as written. Check an
+existing result before changing a workflow. [Platform limits](PLATFORM_SUPPORT_MATRIX.md)
+apply to compiled extensions.
+
 ## Analysis and launch compatibility in 0.5.0
 
 GROOVE's legacy flags, checkpoint formats, execution defaults and MPI
