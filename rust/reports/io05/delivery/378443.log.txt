@@ -1,0 +1,46 @@
+378443.bcm11 on gpu015 revision 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+PASS 18 guides, 14 example and support files and 160 local links (30 section links)
+Verified 91 cached wheels for local use only
+PASS 18 guides, 14 example and support files and 160 local links (30 section links)
+Looking in links: <checkout>/target/pbs/378443.bcm11/wheelhouse
+Processing <checkout>/target/pbs/378443.bcm11/wheelhouse/maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at <checkout>/target/pbs/378443.bcm11/build/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378443.bcm11/unpack/groove-python-0e86fd99dfa6/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378443.bcm11/unpack/groove-python-0e86fd99dfa6/rust/python)
+    Finished `release` profile [optimized] target(s) in 20.75s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378443.bcm11/build/wheels/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+7fb30b2ed3b781dc36b8bb61826d14be25977ad1f08e6936563dd99369f087fc  groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated bare
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+<checkout>/target/pbs/378443.bcm11/source/rust/python/tests/pynotebook.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert len(set(image.getdata())) > 50
+0.5.0 one
+Five observations conserve three constituents
+Matrix shape (20, 20)
+Expected selection error "no such simulation 'missing'"
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+7fb30b2ed3b781dc36b8bb61826d14be25977ad1f08e6936563dd99369f087fc  groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+4f817eccfcc856bce3df51cb26fc912e191f538b427edd5f6b6e387f74b34131  groove-python-0e86fd99dfa6.tar.gz
+PASS offline Python source, locked vendor, release wheel, base and full installation, clean kernel
+exit=0

@@ -1,0 +1,109 @@
+378446.bcm11 on gpu015 revision 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-0e86fd99dfa6.tar.gz: OK
+groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl: OK
+groove-python-0e86fd99dfa6.tar.gz: OK
+Source revision 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+MPI runtime none
+PASS 18 guides, 14 example and support files and 220 local links (56 section links)
+groove 0.5.0
+groove 0.5.0 (x86_64-linux) <checkout>/target/pbs/378446.bcm11/serial/bin/groove
+Built in: serial simulation, batch, model, analysis, SVG
+Optional nerdss-data: <checkout>/target/pbs/378446.bcm11/serial/bin/nerdss-data
+Optional groove-study: <checkout>/target/pbs/378446.bcm11/serial/bin/groove-study
+Optional groove-rayon: not found
+Optional groove-mpi: not found
+Optional groove-hybrid: not found
+Optional mpiexec: not found
+Optional python3: not found
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378446.bcm11/full-run
+Source revision d6493a2a1a0cb7f150a77594b10125b3aa224341
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output previous
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output resumed
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  full-run/restart.rsdat
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  resumed/restart.rsdat
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  table.csv
+PASS serial isolation, old reader, published restart and combined counts
+0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+PASS bash model, validation, CLI, SVG, split restart and all analysis exports
+PASS fish model, validation, CLI, SVG, split restart and all analysis exports
+PASS Python model, typed tables, seed identity, ensemble and native continuation
+PASS base and standalone notebook installs, Bash and Fish Python launch examples
+PASS guide examples from independent archives
+No broken requirements found.
+pyapi	0
+PASS in-process reader, exception types, lazy imports and optional version guard
+PASS all 16 frozen names, two GROOVE implementations, 14 identities and subpackage exports
+one/DATA/transition_matrix_time.dat: OK
+two/DATA/transition_matrix_time.dat: OK
+one/DATA/histogram_complexes_time.dat: OK
+two/DATA/histogram_complexes_time.dat: OK
+one/DATA/copy_numbers_time.dat: OK
+two/DATA/copy_numbers_time.dat: OK
+pyanalysis	0
+PASS traversal, relative IDs, typed exceptions, list selection and missing files
+PASS exact columns, sparse histogram and series one (5, 2)
+PASS exact columns, sparse histogram and series two (11, 2)
+PASS 5 single and 6 type-specific frames, cumulative windows, lifetimes, statistics, undefined entries, zero counts, temperature cache
+PASS cached queries after moving files and explicit reload
+PASS statistical estimates, JSON, no silent loss of observations
+PASS actual axes, style, bar heights, line and heatmap data, saved image and four legacy routes
+PASS #674 empty, integer, fractional and exponent timestamp dtypes
+PASS separate signed and unsigned columns with exact largest count
+pymodel	0
+PASS #657 preserved upstream exception and verified compact and spaced vectors {'Name': 'A', 'checkOverlap': 'true', 'countTransition': 'true', 'transitionMatrixSize': '20', 'D': [0.01, 0.01, 0.01], 'Dr': [0.0, 0.0, 0.0]}
+PASS common upstream dictionaries, bracketed vector forms, source positions and text views
+PASS #655 round trip, repeated sphere edits, parameter and scoped edits, templates and failed writes
+pyobjects	0
+PASS registry helper identities, units, string and both graph enumerations
+PASS #663 typed cube JSON and references, 1 template, 4 sites, 10 rules, 2 export files
+PASS #664 exact reload and original failure, analytical center in nm [0.46666665077209474, 0.3333333253860474, 0.2]
+PASS #665 standard local path and configuration, empty-site export retained and diagnosed
+PASS validation output paths, rigid RMSD and perturbed RMSD 1.849446290442556e-15 0.3121122997804064
+pybatch	0
+PASS package manifest, isolated install, file, prefix, PATH and legacy resolution
+PASS #654 distinct default streams, direct checkpoints, explicit replay and preflight
+PASS two continuations without original input 98caf37f9a835c189714e854837f4d95e1c2e76d744cd24a4d149d9aa6da1d27
+PASS #658 paired historical state a1689e23e14390374cc6627b0bf116e99ee7b2ca5df66aec251dd96d444b1ea4
+PASS failure propagation for two replicas and retained records
+pystop	0
+PASS one active and one queued cancellation with retained seeds and receipts
+pynumerical	0
+PASS parser order, both symbolic directions, graph type and documented enumeration guard
+PASS exact reference and CSV, analytic maximum 3.7158110712254278e-06 invariant maximum 2.220446049250313e-16 PNG (2549, 1651)
+PASS #661 exact states, times, legacy, both update flags, interval 1 recorded 10
+PASS #661 exact states, times, legacy, both update flags, interval 2 recorded 6
+PASS #662 absorbing state reached before the horizon, no fictitious final event [0.0, 0.7525543292200059, 2.32894847362909]
+PASS #660 zero repeats, seeded independent traces, progress on/off and exact interpolation
+pymedia	0
+PASS #668 missing codec exits before rendering
+PASS PDB GIF, XYZ MP4, actual stride, rate, dimensions and frame content {'width': 360, 'height': 240, 'r_frame_rate': '5/1', 'nb_read_frames': '3'}
+PASS JSON and binary readback, exact 5 times, 45 points, identities, centered positions and source preservation
+desktop-tk	0
+PASS packaged Tk editor, default vector, generated files, validation and no-display diagnostic
+desktop-qt	0
+PASS Qt run, explicit stream, exact direct table, restart and frame
+PASS interactive copy-number selection, exact times, CSV and dimer trace
+PASS #672 real late-species selector, empty frame, plot and saved CSV
+PASS #669 Qt play, pause, resume, close, saved iterations and positions
+PASS independent Qt seeds [265722085, 949398346]
+PASS application event loop and clean shutdown
+ovito	0
+PASS OVITO 5 (800, 600)
+pymol	0
+PASS #666 PyMOL five images and exact microsecond overlay records [{'file': 'frame0001.png', 'iteration': '0', 'time_us': '0'}, {'file': 'frame0002.png', 'iteration': '1', 'time_us': '0.3'}, {'file': 'frame0003.png', 'iteration': '2', 'time_us': '0.6'}, {'file': 'frame0004.png', 'iteration': '3', 'time_us': '0.9'}, {'file': 'frame0005.png', 'iteration': '4', 'time_us': '1.2'}]
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-0e86fd99dfa6.tar.gz: OK
+groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl: OK
+groove-python-0e86fd99dfa6.tar.gz: OK
+PASS installed CLI, upgrade, Python, user examples, desktop and viewer regression
+exit=0

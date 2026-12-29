@@ -1,0 +1,6 @@
+PASS registry helper identities, units, string and both graph enumerations
+normal = [-5.77350269 -0.         -0.        ]
+PASS #663 typed cube JSON and references, 1 template, 4 sites, 10 rules, 2 export files
+PASS #664 exact reload and original failure, analytical center in nm [0.46666665077209474, 0.3333333253860474, 0.2]
+PASS #665 standard local path and configuration, empty-site export retained and diagnosed
+PASS validation output paths, rigid RMSD and perturbed RMSD 1.849446290442556e-15 0.3121122997804064

@@ -1,0 +1,23 @@
+378445.bcm11 on gpu015 revision 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-0e86fd99dfa6.tar.gz: OK
+groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl: OK
+groove-python-0e86fd99dfa6.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-0e86fd99dfa6.tar.gz: OK
+groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl: OK
+groove-python-0e86fd99dfa6.tar.gz: OK
+847ec18ae7d0cf4ec52022b43b5829186c293d9409a99e6816a32fee421e49c8  SHA256SUMS
+file	job	bytes	revision
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz	378442.bcm11	7846558	0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi4.tar.gz	378440.bcm11	23869372	0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi5.tar.gz	378439.bcm11	23870367	0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+groove-parallel-0e86fd99dfa6.tar.gz	378441.bcm11	6158813	0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+groove-python-0e86fd99dfa6.tar.gz	378443.bcm11	4218919	0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl	378443.bcm11	1253126	0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+PASS local candidates only. The CPython dependency cache remains in the private wheel job.
+exit=0

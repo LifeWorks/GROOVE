@@ -1,0 +1,8 @@
+Looking in links: <checkout>/target/pbs/378443.bcm11/wheelhouse
+Processing <checkout>/target/pbs/378443.bcm11/wheelhouse/pytest-9.2.0-py3-none-any.whl
+Processing <checkout>/target/pbs/378443.bcm11/wheelhouse/iniconfig-2.3.1-py3-none-any.whl (from pytest)
+Requirement already satisfied: packaging>=24 in ./full/lib/python3.12/site-packages (from pytest) (26.4)
+Processing <checkout>/target/pbs/378443.bcm11/wheelhouse/pluggy-1.7.0-py3-none-any.whl (from pytest)
+Requirement already satisfied: pygments>=2.15 in ./full/lib/python3.12/site-packages (from pytest) (2.21.1)
+Installing collected packages: pluggy, iniconfig, pytest
+Successfully installed iniconfig-2.3.1 pluggy-1.7.0 pytest-9.2.0
