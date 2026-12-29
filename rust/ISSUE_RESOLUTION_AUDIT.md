@@ -1,5 +1,14 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · installed release links
+
+[#678](https://github.com/LifeWorks/GROOVE/issues/678#issuecomment-8196266579)
+closed on the development branch after [the old archive and four
+controls](reports/studio06/guides/) and [the frozen packages](reports/studio06/delivery/)
+confirmed both rejection and correct installation. The earlier published
+files retain their original digests. Findings #678 through #684 each have
+a distinct resolution and verification record.
+
 ## Studio 0.6.0 · study requirements
 
 [#684](https://github.com/LifeWorks/GROOVE/issues/684#issuecomment-8196184344)
