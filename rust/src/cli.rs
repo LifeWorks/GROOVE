@@ -6,7 +6,7 @@ use crate::{
 };
 use std::{fs, path::PathBuf};
 
-const HELP: &str = "{program} -f FILE [--check | --describe | --inspect]
+pub(crate) const HELP: &str = "{program} -f FILE [--check | --describe | --inspect]
 {program} -f FILE [-s SEED | -r SNAPSHOT] [--until ITER] [--out DIR]
 {program} -r CPP_FILE [--cpp-rng FILE | -s SEED] [--until ITER] [--out DIR]
 

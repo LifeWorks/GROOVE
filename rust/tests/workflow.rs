@@ -438,6 +438,10 @@ fn legacy_continuation_stages_the_gsl_companion_and_marks_its_absence() {
 fn workflow_help_preserves_the_requested_entrypoint() {
     let p = Project::new("sites/replay", "model.inp");
     let help = p.ok(&["help"]);
+    for flag in ["-h", "--help"] {
+        assert_eq!(help, p.ok(&[flag]));
+    }
+    assert!(help.contains("First run and restart"));
     for command in [
         "doctor", "check", "run", "restart", "model", "batch", "inspect", "analyze", "export",
         "convert", "plot", "movie", "study",

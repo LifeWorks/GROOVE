@@ -110,10 +110,12 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
     };
     let tail = &args[1..];
     match mode.as_str() {
-        "-h" | "--help" if tail.is_empty() => println!("{HELP}"),
-        "help" if tail.is_empty() => {
-            println!("{HELP}");
-            args[0] = "--help".into();
+        "-h" | "--help" | "help" if tail.is_empty() => {
+            // Preserve the historical command synopsis before the new workflows.
+            let solver = cli::HELP.replace("{program}", "groove");
+            let (usage, flags) = solver.split_once("\n\n").unwrap_or((&solver, ""));
+            println!("{usage}\n\n{HELP}\n{flags}");
+            return Ok(());
         }
         "movie" => {
             if tail.is_empty() || matches!(tail, [flag] if flag=="-h" || flag=="--help") {
