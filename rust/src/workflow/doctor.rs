@@ -94,10 +94,15 @@ fn launcher_version(path: &str) -> Option<String> {
         let version = lines.find(|s| s.starts_with("Version"))?;
         return Some(format!("{first} {version}"));
     }
-    Some(first.to_owned())
+    ["Open MPI", "OpenRTE", "MPICH", "Intel(R) MPI", "MVAPICH"]
+        .iter()
+        .any(|implementation| {
+            first.contains(implementation) && first.chars().any(|c| c.is_ascii_digit())
+        })
+        .then(|| first.to_owned())
 }
 
-fn hints(python: &Inventory, tools: &Inventory) -> Vec<&'static str> {
+fn hints(python: &Inventory, tools: &Inventory, mpi_identified: bool) -> Vec<&'static str> {
     let mut advice = Vec::new();
     if python["version"].is_none() {
         advice.push(
@@ -149,7 +154,7 @@ fn hints(python: &Inventory, tools: &Inventory) -> Vec<&'static str> {
             }
         }
     }
-    if tools["mpiexec"].is_none() || tools["groove-mpi"].is_none() {
+    if !mpi_identified || tools["groove-mpi"].is_none() {
         advice.push("For MPI, load the runtime matching the installed GROOVE MPI package.");
     }
     advice
@@ -205,7 +210,7 @@ pub(super) fn run(args: &[String]) -> Result<()> {
         .or(tools["mpirun"].as_ref())
         .and_then(|path| launcher_version(path));
     let python = python();
-    let tips = hints(&python, &tools);
+    let tips = hints(&python, &tools, mpi.is_some());
     let display = ["DISPLAY", "WAYLAND_DISPLAY"]
         .into_iter()
         .find(|key| env::var_os(key).is_some_and(|v| !v.is_empty()));

@@ -159,6 +159,7 @@ case "$STAGE" in
             export GROOVE_PYTHON="$prefix/bin/python"
             "$GROOVE_PYTHON" -IB "$test_stage/studio_doctor.py" "$case"
         done
+        PATH="/cm/shared/apps/openpbs/current/bin:$PATH" "$GROOVE_PYTHON" -IB "$test_stage/studio_doctor.py" pbs
         for major in 4 5; do
             (export GROOVE_OPENMPI="$major"; source "$run/source/rust/mpi/openmpi.sh"
              "$GROOVE_PYTHON" -IB "$test_stage/studio_doctor.py" "$major")
