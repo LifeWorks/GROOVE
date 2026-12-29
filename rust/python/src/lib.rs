@@ -1,5 +1,6 @@
 //! Typed Python translations of the shared GROOVE workflow library.
 mod batch;
+mod events;
 mod model;
 use nerdss_rs::analysis::{self, Composition, Histogram, Matrix};
 use pyo3::{exceptions::PyValueError, prelude::*};
@@ -151,6 +152,7 @@ impl Sparse {
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     model::register(m)?;
     batch::register(m)?;
+    events::register(m)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_class::<Sparse>()?;
     m.add_function(wrap_pyfunction!(analyze, m)?)?;
