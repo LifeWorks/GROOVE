@@ -1,4 +1,9 @@
-# GROOVE Studio 0.6.0 · private candidate files
+# GROOVE Studio 0.6.0 · release files
+
+[Download GROOVE 0.6.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0) · [Release notes](../../../releases/v0.6.0.md)
+
+The public release uses the verified files below without repacking.
+The local build directories and separate dependency cache remain private.
 
 [Inventory](inventory.tsv) · [Requirements and license records](requirements.tsv) · [SHA256SUMS](SHA256SUMS) · [PBS 378663](378663.log.txt) · [Submission](jobs.tsv) · [Receipt](receipts.tsv)
 

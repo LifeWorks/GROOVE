@@ -18,10 +18,9 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 
 ## Choose a package
 
-Use the **0.6.0** files and their matching `SHA256SUMS` together.
-For a candidate, use the staging directory supplied by the maintainer.
-For a published build, select the exact tag in
-[GitHub Releases](https://github.com/LifeWorks/GROOVE/releases).
+Download one package from [GROOVE 0.6.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0)
+and its [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.6.0/SHA256SUMS).
+For a first simulation on Linux x86-64, choose the serial archive.
 The short revision identifies a build. Obtain the full filename from
 the manifest. Never mix files from different builds.
 
@@ -42,7 +41,7 @@ The driver uses Python 3.9+ on Linux. The native programs need no Python.
 
 The standalone [Rayon executable](../rust/rayon/README.md) requires a source
 build. Both MPI archives already include the threaded `groove-hybrid` runner.
-The [candidate notes](../rust/releases/v0.6.0.md) explain how to identify
+The [release notes](../rust/releases/v0.6.0.md) explain how to identify
 the build revision in `BUILD.txt`.
 
 ### Verify and extract one binary package

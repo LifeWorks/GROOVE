@@ -7,8 +7,8 @@ The Rust simulator and `groove analyze` work on their own. Install
 the optional wheel for `import groove` and Python data containers.
 The distribution is called `groove-nerdss`. Choose a
 [verified wheel](platform-support.md) and the `groove-python-*.tar.gz`
-source and installer from the **same 0.6.0 set**. Use that set's
-`SHA256SUMS`. The [package guide](getting-started.md#choose-a-package)
+source and installer from [GROOVE 0.6.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0).
+Verify them against [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.6.0/SHA256SUMS). The [package guide](getting-started.md#choose-a-package)
 explains how to identify the build. The [Studio](README.md#groove-studio) tools use the same `groove` import.
 There is no GROOVE package upload to PyPI.
 

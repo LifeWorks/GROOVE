@@ -1,13 +1,14 @@
-# GROOVE Studio 0.6.0 · candidate acceptance
+# GROOVE Studio 0.6.0 · final acceptance
 
-**Ready for a maintainer decision on the verified files.** This candidate
+**Approved for [release on GitHub](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0).** This release
 retains the 44 required 0.5.0 workflows, adds two independent public media
 operations and gives users a choice between a full desktop and a small
 Rust results viewer. Four native wheel targets passed. Apple Silicon
 remains unverified because the hosted service supplied no runner.
-No merge, release tag, release or registry upload has taken place.
+The source tag includes the verification evidence and release guides.
+All packaged files retain their original digests. No registry upload is included.
 
-[Candidate files](reports/studio06/handoff/) · [SHA256SUMS](reports/studio06/handoff/SHA256SUMS) · [Platform records](PLATFORM_SUPPORT_MATRIX.md) · [Evidence index](reports/studio06/) · [Recovery](MAINTENANCE_RECOVERY.md)
+[Release files](reports/studio06/handoff/) · [SHA256SUMS](reports/studio06/handoff/SHA256SUMS) · [Platform records](PLATFORM_SUPPORT_MATRIX.md) · [Evidence index](reports/studio06/) · [Recovery](MAINTENANCE_RECOVERY.md)
 
 ## Decision and scope
 
@@ -199,7 +200,7 @@ installed a separate base environment and inspected the samples.
 have individual evidence, including the original wrong-version archive
 links, fixed time label, console output and launcher identification.
 
-### Use the candidate
+### Use the release
 
 Verify the corresponding file from [the combined manifest](reports/studio06/handoff/SHA256SUMS)
 and follow [the package guide](../docs/getting-started.md). For a serial
@@ -247,6 +248,5 @@ installation instructions already identify the Python requirement.
 The original installation assets, failed attempts and maintenance
 history are preserved. The full inventory and platform results were committed
 in [19672e7f](https://github.com/LifeWorks/GROOVE/commit/19672e7f827765300d9776e698a48d567d4c8ac6).
-Use the [final record](MAINTENANCE_RECOVERY.md)
-to identify the branch head separately from the product build. Stop
-here for the maintainer's merge and publication decision.
+Use the [release record](MAINTENANCE_RECOVERY.md)
+to identify the annotated tag separately from the product build.

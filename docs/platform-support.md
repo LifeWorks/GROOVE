@@ -4,8 +4,8 @@
 
 Pick the operating system and architecture **of the interpreter** for a
 wheel. Look for `groove_nerdss-0.6.0-cp310-abi3-` followed by the matching
-platform tag in the supplied `SHA256SUMS`. Use only files actually listed
-in that set. A candidate set can be smaller than the list of build targets.
+platform tag in the [0.6.0 checksums](https://github.com/LifeWorks/GROOVE/releases/download/v0.6.0/SHA256SUMS).
+Download the matching file from [GitHub Releases](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0).
 
 | Machine | Python wheel | Solver and desktop |
 |---|---|---|

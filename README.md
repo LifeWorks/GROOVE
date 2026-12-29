@@ -4,7 +4,8 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**[GROOVE 0.6.0 candidate](rust/releases/v0.6.0.md)** ·
+**[Download GROOVE 0.6.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0)** ·
+[Release notes](rust/releases/v0.6.0.md) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
@@ -115,7 +116,8 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
 
 ## Evidence and maintenance
 
-Start with the [Studio dependency audit](rust/STUDIO_DEPENDENCY_AUDIT.md),
+See the [0.6.0 acceptance report](rust/STUDIO_FINAL_ACCEPTANCE_REPORT.md),
+[Studio dependency audit](rust/STUDIO_DEPENDENCY_AUDIT.md),
 [workflow checks](rust/STUDIO_INDEPENDENCE_REPORT.md) and [paired measurements](rust/STUDIO_PERFORMANCE_REPORT.md).
 The earlier [0.5.0 acceptance report](rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md),
 [package verification](rust/reports/io05/delivery/README.md),

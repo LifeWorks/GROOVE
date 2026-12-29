@@ -20,8 +20,8 @@ Verified engineering weight **100/100**. Outstanding **0**. The [44 inherited co
 
 ## Current disposition
 
-All 11 weighted gates are complete. [Product and verification records](STUDIO_FINAL_ACCEPTANCE_REPORT.md) close this scope. [Apple Silicon](PLATFORM_SUPPORT_MATRIX.md) remains unverified because the hosted service never assigned a runner. No Apple Silicon file is offered. The verified set has four wheel targets. Hold the candidate for a separate release decision.
+All 11 weighted gates are complete. [Product and verification records](STUDIO_FINAL_ACCEPTANCE_REPORT.md) close this scope. [Apple Silicon](PLATFORM_SUPPORT_MATRIX.md) remains unverified because the hosted service never assigned a runner. No Apple Silicon file is offered. The verified set has four wheel targets. The maintainer approved these files for [v0.6.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0).
 
 [Eight Studio issues](reports/studio06/issue-check/studio-issues.tsv) are closed and [zero open delivery gates](reports/studio06/issue-check/closed.txt) remain. The 21 other issues retain their existing dispositions.
 
-No scope change for M09, M10 or F01. No publication authorization.
+No scope change for M09, M10 or F01. The release covers GitHub and excludes registry uploads.

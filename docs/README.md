@@ -33,7 +33,7 @@ to identify any optional upstream dependencies.
 | Check 0.6.0 | [Studio workflows](../rust/STUDIO_INDEPENDENCE_REPORT.md) · [Platform checks](../rust/PYTHON_WHEEL_VALIDATION.md) |
 | Check the previous release | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 
-[Project home](../README.md) · [Published versions](https://github.com/LifeWorks/GROOVE/releases) · [0.6.0 notes](../rust/releases/v0.6.0.md)
+[Project home](../README.md) · [Download 0.6.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.6.0) · [0.6.0 notes](../rust/releases/v0.6.0.md)
 
 New to GROOVE? [Run the two-molecule example](getting-started.md) and
 verify that a checkpoint reproduces the uninterrupted result. On Kodiak,
