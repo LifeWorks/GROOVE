@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N g6-deps
+#PBS -l select=1:ncpus=2:mem=5gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$run/target" CARGO_NET_OFFLINE=true CARGO_HOME="$run/home"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
+py=/usr/local/python/3.12.8/bin/python3
+ion=$HOME/workspace/BioJazz/ioNERDSS
+base=$HOME/workspace/BioJazz/GROOVE-main/target/pbs
+ref="$base/377787.bcm11/python/bin/python"
+echo "$PBS_JOBID on $(hostname) revision ${REVISION:-working}"
+prior=$HOME/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05/target/pbs
+wheels="$prior/378443.bcm11/wheelhouse"
+vendor="$prior/378346.bcm11/vendor"
+v05="$prior/378445.bcm11/packages"
+cd "$run"
+git -C "$repo" archive "$REVISION" rust/python/python/ rust/reports/io05/audit/exports.tsv gui.py | tar xf -
+cp "$repo/rust/tools/studio_dependencies.py" .
+sha256sum studio_dependencies.py
+"$py" -I studio_dependencies.py "$v05"/groove*.whl "$wheels" "$run" profiles
+awk -F'\t' 'NR>1{n[$3]++}END{for (k in n)print k,n[k]}' profiles/edges.tsv
+"$prior/378446.bcm11/full/bin/python" -IB - <<'PY'
+import sys,csv
+import groove
+assert groove.__version__=='0.5.0'
+from groove import Analyzer, Simulation, Trajectory
+assert not any(m.split('.')[0]=='ionerdss' for m in sys.modules)
+print('independent imports:',Analyzer,Simulation,Trajectory)
+with open('rust/reports/io05/audit/exports.tsv') as s:
+    for item in csv.DictReader(s,delimiter='\t'):
+        name=item['public_name']
+        obj=getattr(groove,name)
+        print(name, obj.__module__)
+        assert obj.__module__.split('.')[0]==('groove' if name in ['Analyzer','Simulation'] else 'ionerdss')
+PY

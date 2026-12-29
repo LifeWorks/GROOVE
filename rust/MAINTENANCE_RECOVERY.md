@@ -1,5 +1,53 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 0.6.0 · Dependency freeze
+
+The [release audit](STUDIO_DEPENDENCY_AUDIT.md) and PBS 378506 established 24 independent operations out of 36, two independent public names out of 16 and nine installation profiles. S01 is complete at 8/100 new points.
+
+Next implement S02 and S03 and retain the optional provider identities.
+
+Last commit before this checkpoint `5a41e07e026506c4230e843d0f038e2e330e4faf`. Use `git rev-parse HEAD` for the exact checkpoint after recording it.
+
+[PBS 378506](reports/studio06/audit/) finished successfully. #678 is open. No platform workflow has run.
+
+Native projects 0/3 planned, GUI prototypes 0, performance rounds 0/2, integrated candidate checks 0/1.
+
+See [the Studio recovery instructions](#studio-060-recovery) and [the current register](STUDIO_REMAINING_WORK.md).
+
+## Studio 0.6.0 recovery
+
+Use the new worktree of the GROOVE-main repository. Preserve the outer
+rust-rewrite checkout, published 0.5.0 checkout and all their outputs.
+The [plan](STUDIO_INDEPENDENCE_PLAN.md) records the ceilings. The
+[current gates](STUDIO_REMAINING_WORK.md) link each result.
+
+```bash
+cd -P "$HOME/workspace/BioJazz/GROOVE/target/worktrees/studio06"
+test "$(git branch --show-current)" = feature/studio-independence
+git status -sb
+git log -3 --oneline
+git rev-parse HEAD 'v0.5.0^{commit}' origin/feature/studio-independence
+git merge-base --is-ancestor v0.5.0 HEAD
+cat rust/STUDIO_REMAINING_WORK.md
+cat target/verify06/jobs.tsv
+qstat -Q
+qstat -u "$USER"
+gh run list --repo LifeWorks/GROOVE --branch feature/studio-independence --limit 6
+gh issue list --repo LifeWorks/GROOVE --state open --limit 100
+```
+
+Run from this directory on Kodiak. Use `target/pbs/<job>.bcm11` for raw
+results, `target/pbs-logs` for scheduler output and `target/verify06` for
+submission inputs. Select a free queue under [the PBS rules](TESTING.md#queue-selection).
+The previous sibling `ionerdss05/target/pbs` holds 378346's vendor,
+378443's wheelhouse, 378445's six release files and 378446's installed
+release. Use CPython 3.12.8 in `/usr/local/python/3.12.8` with its lib
+path in job environments. Keep the reference checkout at
+`$HOME/workspace/BioJazz/ioNERDSS` and select `v2.2.5` explicitly.
+Build and run only through PBS with versioned source exports. Keep the
+serial solver, legacy executables and MPI defaults. Do not merge, tag,
+publish, register a package or start another release.
+
 ## 2026-12-29 · v0.5.0 发布交接
 
 用户已批准将 `feature/ionerdss` 合并到 `main`，以 `v0.5.0` 发布，并将整合的建模、分析和可视化工具命名为 [GROOVE Studio](../docs/README.md#groove-studio)。上游 ioNERDSS 保留项目名。以下旧记录中的等待授权状态已经解除。没有下一版本开发任务。

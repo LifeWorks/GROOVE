@@ -1,0 +1,27 @@
+# Studio 0.6.0 delivery register
+
+[Frozen estimates](STUDIO_INDEPENDENCE_PLAN.md) · [Detailed criteria](STUDIO_DEPENDENCY_MATRIX.tsv) · [Recovery](MAINTENANCE_RECOVERY.md)
+
+Verified engineering weight **8/100**. Outstanding **92**. The [44 inherited contracts](IONERDSS_FEATURE_MATRIX.tsv) remain separate.
+
+| Gate | Points | User outcome | Status | Evidence |
+|---|---:|---|---|---|
+| S01 | 8 | Freeze the dependency graph | verified | 378506 reports/studio06/audit |
+| S02 | 10 | Saved trajectory and ordinary movies | pending | - |
+| S03 | 8 | Independent Simularium adapter | pending | - |
+| S04 | 6 | Isolated Studio profiles | pending | - |
+| S05 | 12 | Platform wheels | pending | - |
+| S06 | 16 | Migration assistant | pending | - |
+| S07 | 12 | Independent Qt application and GUI decision | pending | - |
+| S08 | 6 | Read-only diagnosis and CLI integration | pending | - |
+| S09 | 6 | Paired deployment and operation measurements | pending | - |
+| S10 | 10 | Candidate distribution and integration | pending | - |
+| S11 | 6 | Documentation and release review | pending | - |
+
+## Current disposition
+
+Implement S02 and S03, then exercise the isolated profiles. S07 completes the independent desktop.
+
+[#678](https://github.com/LifeWorks/GROOVE/issues/678) blocks the package gate.
+
+No scope change for M09, M10 or F01. No publication authorization.

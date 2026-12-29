@@ -1,5 +1,12 @@
 # GitHub issue resolution audit
 
+## Studio 0.6.0 · archive instructions
+
+[#678](https://github.com/LifeWorks/GROOVE/issues/678) tracks the stale
+active download targets in the 0.5.0 archive. The [audit](STUDIO_DEPENDENCY_AUDIT.md)
+found this separately from the missing-page report #651. Require a negative
+control and readback of each new archive before closing.
+
 ## 29 December 2026 · GROOVE 0.5.0 release candidate
 
 [The live reconciliation](reports/io05/delivery/live-issues.txt) covered

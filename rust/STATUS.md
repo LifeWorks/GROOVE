@@ -1,5 +1,13 @@
 # 断点恢复记录
 
+## 0.6.0 · Dependency freeze
+
+The [release audit](STUDIO_DEPENDENCY_AUDIT.md) and PBS 378506 established 24 independent operations out of 36, two independent public names out of 16 and nine installation profiles. S01 is complete at 8/100 new points.
+
+Next implement S02 and S03 and retain the optional provider identities.
+
+Native projects 0/3 planned, GUI prototypes 0, performance rounds 0/2, integrated candidate checks 0/1.
+
 ## 2026-12-29 · GROOVE v0.5.0 正式发布
 
 用户已授权合并、打标签并正式发布 [GROOVE v0.5.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.5.0)。[GROOVE Studio](../docs/README.md#groove-studio) 为建模、分析和可视化工具的名称。统一命令和 Python 导入名均为 `groove`。上游依赖、引用和实际包名保留。发布构建为 `0e86fd99`，验收点为 `e0d93f05`，安装指南在 `3ab96e18` 经 [PBS 378503](reports/release-050/) 验证。六个发行文件沿用原始校验值。下方是此前各阶段的记录。

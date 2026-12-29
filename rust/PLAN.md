@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## 0.6.0 · Dependency freeze
+
+The [release audit](STUDIO_DEPENDENCY_AUDIT.md) and PBS 378506 established 24 independent operations out of 36, two independent public names out of 16 and nine installation profiles. S01 is complete at 8/100 new points.
+
+Next implement S02 and S03 and retain the optional provider identities.
+
+[Fixed scope](STUDIO_INDEPENDENCE_PLAN.md) · [Work register](STUDIO_REMAINING_WORK.md)
+
 ## v0.5.0 · GROOVE Studio
 
 The maintainer approved [v0.5.0](releases/v0.5.0.md) for merge into

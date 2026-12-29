@@ -1,0 +1,33 @@
+378506.bcm11 on n048 revision 5a41e07e026506c4230e843d0f038e2e330e4faf
+dac7b0e088bde546391184a9ecad4d3c1f0639a7d5661e6261d7b700a1d71d1c  studio_dependencies.py
+groove-nerdss 0.5.0 runtime declarations 30
+base 0 False 0
+analysis 6 False 68946897
+plots 15 False 93841502
+notebook 49 False 108931455
+compat 51 True 151975878
+movie 52 True 181474115
+simularium 64 True 179274511
+desktop 55 True 274335828
+full 84 True 337522121
+provider import 18
+root loader 1
+adapter call 11
+independent imports: <class 'groove.analysis.api.Analyzer'> <class 'groove.nerdss_simulation.simulation.Simulation'> <class 'groove.trajectory.Trajectory'>
+Analyzer groove.analysis.api
+ODEPipelineConfig ionerdss.ode.ode_pipeline
+Simulation groove.nerdss_simulation.simulation
+StructureAlignmentResult ionerdss.model.pdb.structure_validation
+StructureValidationArtifacts ionerdss.model.pdb.structure_validation
+StructureValidationConfig ionerdss.model.pdb.structure_validation
+System ionerdss.model.components.system
+build_system_from_pdb ionerdss.api
+build_system_from_plat ionerdss.model.PlatonicSolids
+compare_structure_to_design ionerdss.api
+convert_simularium ionerdss.simularium_converter.simularium_converter
+platonic_solid_generator ionerdss.model.PlatonicSolids
+prepare_structure_validation_for_system ionerdss.api
+render_trajectory_movie ionerdss.analysis.visualization.trajectory_movie
+run_ode_pipeline ionerdss.ode.ode_pipeline
+visualize_trajectory_ovito ionerdss.ovito_visualizer
+exit=0
