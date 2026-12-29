@@ -3,21 +3,21 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `4449fbff7e646e64139e92161520c9b76ddefc83`.
+Base `v0.6.0` (06935ab1). Last commit before this record `dc6ef5388164f1abc2687a889e52f95f5c5ca2e6`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
 Verified engineering weight **82/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
 [plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
-N01–09 complete. [A–G](NATIVE_STUDIO_WORKFLOW_REPORT.md), [illustrated journey](reports/studio07/journey/), [matched desktop trials](NATIVE_STUDIO_PERFORMANCE_REPORT.md) and the [corrected plot](reports/studio07/reversals/) have evidence. The first candidate rehearsal used b4a17fb9. It predates the chart correction.
+N01–09 complete. [The illustrated journey](reports/studio07/journey/), [matched comparison](NATIVE_STUDIO_PERFORMANCE_REPORT.md) and [installation](NATIVE_STUDIO_INSTALLATION.md) have passed their targeted checks. PBS 378835 compared installed clients in the rehearsal. PBS 378836 reconciled the issue ledger.
 
-Prepare the comparison between installed clients, freeze one commit for N10/N11, then verify platforms, release packages and scenario H. Use [the checklist](NATIVE_STUDIO_RELEASE_CHECKLIST.md).
+The commit containing this record freezes the candidate. Read its full ID using `git log -1 --format=%H --grep='Freeze the native Studio 0.7.0 candidate'`. Execute N10 and N11 in one joint qualification. [Release checklist](NATIVE_STUDIO_RELEASE_CHECKLIST.md) and [queue helper](tools/native_submit.py) describe the stages. Inspect `target/verify07/jobs.tsv` and live jobs before any submission. Do not repeat successful builds.
 
-* PBS — 378790 guides, 378791/378794 archives, 378815/378816 continuity, 378814/378820 observations and 378825/378828 chart checks. No active tests. See [PBS index](reports/studio07/jobs.tsv) for failures.
-* Hosted builds — Cross-platform startup checks configured at 3e91daad. Awaiting candidate dispatch.
-* Issues — #686–705 verified, pushed and closed. No known open desktop blocker.
-* Performance — One completed round across six families and zero of three dedicated optimizations. 378811 stopped at warm-up. A targeted plot recheck followed the fix. No further comparison planned.
+* PBS — No candidate jobs at freeze. Earlier results and failures in [jobs.tsv](reports/studio07/jobs.tsv). Use the six live queues and preserve all driver resources.
+* Hosted builds — Dispatch studio-wheels.yml manually on the frozen feature/native-studio branch only. Keep all attempt records.
+* Issues — #686–705 closed with evidence. 21 other historical issues open. Zero open delivery gates.
+* Performance — One full comparison, six workloads, zero targeted optimizations. 378811 stopped at warm-up. 378828 tested the display correction only. No additional timing planned.
 
 Maintain all 44 contracts. Keep Qt default and Tk, Python and the MPI
 routes available. Preserve all worktrees and prior jobs. No merge, tag,
