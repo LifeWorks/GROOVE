@@ -1,0 +1,67 @@
+378408.bcm11 on gpu015 revision 20408e362a1455bf07f91ab9e32f15a927b3792e
+observations.tar.gz: OK
+manifest.tsv: OK
+groove 0.5.0
+groove-rayon 0.5.0
+groove-mpi-native 0.5.0
+groove-hybrid-native 0.5.0
+groove-mpi 0.5.0
+groove-python 0.5.0
+groove-cuda-probe 0.1.0
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378408.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 18.79s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378408.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378408.bcm11/source/rust/python)
+    Finished `release` profile [optimized] target(s) in 20.58s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378408.bcm11/artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+Processing ./artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.5.0
+No broken requirements found.
+versions 0.5.0 2.2.5
+ionerdss.analysis.api [(0.0001999, (500, 500), 370240), (0.0002, (500, 500), 370240)] 2
+No transition matrix parsed from /tmp/tmpham4lmec/collection/r0000/DATA/transition_matrix_time.dat: 1 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+r0000 (1, 17) (1, 6) 0 0 [{'I': 1}, {'B': 1}]
+No transition matrix parsed from /tmp/tmpham4lmec/collection/r0018/DATA/transition_matrix_time.dat: 1 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+r0018 (1, 17) (1, 4) 0 0 [{'I': 1}, {'B': 1}]
+No transition matrix parsed from /tmp/tmpham4lmec/collection/r1000/DATA/transition_matrix_time.dat: 8 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+r1000 (9, 17) (9, 4) 0 0 [{'C': 1, 'O': 1}, {'B': 1}]
+No transition matrix parsed from /tmp/tmpham4lmec/series/box_bind_protein/DATA/transition_matrix_time.dat: 11 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+box_bind_protein (1001, 4) (1001, 3) 0 0 [{'IL': 1}, {'A': 1}]
+No transition matrix parsed from /tmp/tmpham4lmec/series/box_change_protein/DATA/transition_matrix_time.dat: 11 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+box_change_protein (1001, 4) (1001, 2) 0 0 [{'IL': 1}, {'A': 1}]
+groove.analysis.api [(0.0001999, (500, 500), 370240), (0.0002, (500, 500), 370240)] 2
+r0000 (1, 17) (1, 6) 0 0 [{'I': 1}, {'B': 1}]
+r0018 (1, 17) (1, 4) 0 0 [{'I': 1}, {'B': 1}]
+r1000 (9, 17) (9, 4) 0 0 [{'C': 1, 'O': 1}, {'B': 1}]
+box_bind_protein (1001, 4) (1001, 3) 0 0 [{'IL': 1}, {'A': 1}]
+box_change_protein (1001, 4) (1001, 2) 0 0 [{'IL': 1}, {'A': 1}]
+No transition matrix parsed from /tmp/tmpham4lmec/collection/r0000/DATA/transition_matrix_time.dat: 1 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+PASS #673 r0000 1
+No transition matrix parsed from /tmp/tmpham4lmec/collection/r0018/DATA/transition_matrix_time.dat: 1 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+PASS #673 r0018 1
+No transition matrix parsed from /tmp/tmpham4lmec/collection/r1000/DATA/transition_matrix_time.dat: 8 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+PASS #673 r1000 9
+No transition matrix parsed from /tmp/tmpham4lmec/series/box_bind_protein/DATA/transition_matrix_time.dat: 11 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+PASS #673 box_bind_protein 1001
+No transition matrix parsed from /tmp/tmpham4lmec/series/box_change_protein/DATA/transition_matrix_time.dat: 11 time block(s) contained no matrix. Check that the file has a 'transition matrix for each mol type:' header.
+PASS #673 box_change_protein 1001
+PASS preflight
+exit=0

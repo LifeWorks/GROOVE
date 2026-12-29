@@ -1,0 +1,9 @@
+{
+  "Job_Name": "groove-io05",
+  "queue": "craven",
+  "job_state": "H",
+  "exec_host": null,
+  "run_count": 21,
+  "Exit_status": -3,
+  "comment": "job held, too many failed attempts to run"
+}

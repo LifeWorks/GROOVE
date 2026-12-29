@@ -1,0 +1,9 @@
+378412.bcm11 on gpu015 revision 96a2a1af8098d2cddcbe7190d5eeea4c38bf8408
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Installed build and Rust library from 378408.bcm11. All build input paths match.
+No broken requirements found.
+Versions ['3.12.8', '2.2.5', '0.5.0', '1.26.4', '2.2.3'] gpu015 {0}
+Matched manifest 5846 {'observations.tar.gz': '204c30da41eb0653b629c291e0b17840cb359af195f18df2d8eca80312254334', 'manifest.tsv': '4c13a66ea08fb16d01bf97302c65c7e77b83c7d7e63a4007e8f861c39d44b9a1'}
+PASS disabled schedules, counts, histograms, largest and weighted size across 1944 runs
+PASS
+exit=0
