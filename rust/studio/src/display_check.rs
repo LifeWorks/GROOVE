@@ -25,11 +25,11 @@ impl DisplayCheck {
             let ok = Arc::clone(&self.ready);
             let window = ctx.clone();
             ctx.request_screenshot(move |frame| {
-                let [width, height] = frame.size;
+                let [width, height] = frame.size();
                 let varied = frame
-                    .pixels
+                    .pixels()
                     .first()
-                    .is_some_and(|first| frame.pixels.iter().any(|v| v != first));
+                    .is_some_and(|first| frame.pixels().iter().any(|v| v != first));
                 if width > 0 && height > 0 && varied {
                     println!("GROOVE Studio display ready • {width} × {height} • OpenGL");
                     ok.store(true, Ordering::Relaxed);
