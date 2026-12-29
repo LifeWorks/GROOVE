@@ -1,0 +1,2 @@
+job	revision	queue	name	arguments
+378503.bcm11	3ab96e18bd6bff1c5610616a822ee4b5b65e16d5	zeke	publish05	ARCHIVES=<checkout>/target/pbs/378445.bcm11/packages

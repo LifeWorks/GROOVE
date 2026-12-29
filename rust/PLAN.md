@@ -1,5 +1,13 @@
 # Rust migration plan
 
+## v0.5.0 · GROOVE Studio
+
+The maintainer approved [v0.5.0](releases/v0.5.0.md) for merge into
+`main` and publication on GitHub. Keep the six [verified files](reports/io05/delivery/artifacts.tsv)
+and the existing public interfaces. [PBS 378503](reports/release-050/)
+covered the release instructions. This concludes the milestone. The
+entries below are historical. No follow-on development is scheduled.
+
 ## 0.5.0 · Acceptance complete
 
 All [44 required workflows](IONERDSS_FEATURE_MATRIX.tsv) passed, including 13 with external providers. [The report](IONERDSS_FINAL_ACCEPTANCE_REPORT.md) identifies the two specialist H rows and one excluded group. Preserve build `0e86fd99` and [its six files](reports/io05/delivery/artifacts.tsv). The fixed comparison ended after two rounds and one adapter change. No integrated rerun, new performance study, default branch change, tag, public upload or next-version work is scheduled. Wait for explicit maintainer authorization. Entries below are prior checkpoints.

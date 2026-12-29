@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-29 · GROOVE v0.5.0 正式发布
+
+用户已授权合并、打标签并正式发布 [GROOVE v0.5.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.5.0)。[GROOVE Studio](../docs/README.md#groove-studio) 为建模、分析和可视化工具的名称。统一命令和 Python 导入名均为 `groove`。上游依赖、引用和实际包名保留。发布构建为 `0e86fd99`，验收点为 `e0d93f05`，安装指南在 `3ab96e18` 经 [PBS 378503](reports/release-050/) 验证。六个发行文件沿用原始校验值。下方是此前各阶段的记录。
+
 ## 2026-12-29 · v0.5.0 Acceptance complete
 
 冻结的必选范围通过 44/44，173/173 分。A 23，B 4，C 4，E 13。E 仍使用已验证的外部接口。M09、M10 为未验证的 H，F01 无验收分。不能据此声称已纯 Rust 复刻全部源码。候选构建 0e86fd99，完整证据 1dbdfa96，[验收报告](IONERDSS_FINAL_ACCEPTANCE_REPORT.md) 177d3163。全部 88 条 PBS 记录可追溯，70 次退出为零，18 次非零或未启动均有说明。676 条 Issue 状态已核对，21 条仍开放，交付阻塞为 0。目录分析 2.769×，转移矩阵 4.008×，Simularium 0.996×。当前停止，等待用户决定合并与正式发布。下文按时间倒序保留各阶段历史。

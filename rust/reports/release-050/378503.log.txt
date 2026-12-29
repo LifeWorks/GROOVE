@@ -1,0 +1,72 @@
+378503.bcm11 on gpu015 revision 3ab96e18bd6bff1c5610616a822ee4b5b65e16d5 build 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-0e86fd99dfa6.tar.gz: OK
+groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl: OK
+groove-python-0e86fd99dfa6.tar.gz: OK
+PASS three download tables, six artifacts, one manifest and Studio entry points
+groove-0e86fd99dfa6-x86_64-unknown-linux-gnu.tar.gz: OK
+groove 0.5.0
+Source revision 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+PASS 18 guides, 14 example and support files and 220 local links (56 section links)
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378503.bcm11/tmp/groove.F3cGOxSk/full
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-07,1,1,0
+2e-07,1,1,0
+3e-07,1,1,0
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Example output in <checkout>/target/pbs/378503.bcm11/tmp/groove.F3cGOxSk/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/378503.bcm11/tmp/groove.F3cGOxSk/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/378503.bcm11/tmp/groove.F3cGOxSk/second
+PASS serial installation, README run, restart and joined records
+Source revision 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Installed <checkout>/target/pbs/378503.bcm11/home/Apps/GROOVE/ompi5-study
+Verify with <checkout>/target/pbs/378503.bcm11/home/Apps/GROOVE/ompi5-study/bin/groove-study doctor
+Package <checkout>/target/pbs/378503.bcm11/home/Apps/GROOVE/ompi5-study
+Source revision 0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+Verified Open MPI 5.0.8 and bin/groove-mpi (rsmpi), hybrid and native fallbacks
+Package checks passed
+Step 3 complete with groove
+Checkpoint <checkout>/target/pbs/378503.bcm11/home/groove-study.OwoQH0DX/trial/segments/0001/output/restart.rsdat
+<checkout>/target/pbs/378503.bcm11/home/groove-study.OwoQH0DX/trial
+Model short.inp    Seed 123
+Completed segments 1    Step 3
+Checkpoint <checkout>/target/pbs/378503.bcm11/home/groove-study.OwoQH0DX/trial/segments/0001/output/restart.rsdat
+Latest attempt 1 (complete)    Log <checkout>/target/pbs/378503.bcm11/home/groove-study.OwoQH0DX/trial/segments/0001/run.log
+Verified the input snapshot, programs and last available checkpoint
+Step 10 complete with groove
+Checkpoint <checkout>/target/pbs/378503.bcm11/home/groove-study.OwoQH0DX/trial/segments/0002/output/restart.rsdat
+<checkout>/target/pbs/378503.bcm11/home/groove-study.OwoQH0DX/trial
+Model short.inp    Seed 123
+Completed segments 2    Step 10
+Checkpoint <checkout>/target/pbs/378503.bcm11/home/groove-study.OwoQH0DX/trial/segments/0002/output/restart.rsdat
+Latest attempt 2 (complete)    Log <checkout>/target/pbs/378503.bcm11/home/groove-study.OwoQH0DX/trial/segments/0002/run.log
+Verified the input snapshot, programs and last available checkpoint
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  <checkout>/target/pbs/378503.bcm11/restart.rsdat
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  <checkout>/target/pbs/378503.bcm11/counts.csv
+PASS documented Open MPI 5 package installation and deterministic study
+0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a
+Processing <checkout>/target/pbs/378445.bcm11/packages/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.5.0
+No broken requirements found.
+0.5.0 <checkout>/target/pbs/378503.bcm11/base-env/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/378503.bcm11/python/../base-env/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+0.5.0
+PASS offline Python installer and import groove
+exit=0

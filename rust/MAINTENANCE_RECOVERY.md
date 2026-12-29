@@ -1,5 +1,21 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 发布交接
+
+用户已批准将 `feature/ionerdss` 合并到 `main`，以 `v0.5.0` 发布，并将整合的建模、分析和可视化工具命名为 [GROOVE Studio](../docs/README.md#groove-studio)。上游 ioNERDSS 保留项目名。以下旧记录中的等待授权状态已经解除。没有下一版本开发任务。
+
+在 Kodiak 核对本地与远端状态。正式标签包含验收报告和发布文档。程序构建提交为 `0e86fd99dfa65f6c8f897e53a5e803dfd5373e8a`。使用标签解析出完整发布提交。
+
+```bash
+cd -P "$HOME/workspace/BioJazz/GROOVE-main"
+git status -sb
+git rev-parse 'v0.5.0^{commit}' main origin/main
+gh release view v0.5.0 --repo LifeWorks/GROOVE --json name,url,isDraft,isPrerelease,assets
+python3 -B rust/tools/io_coverage.py --git --final
+```
+
+[发行文件和摘要](reports/io05/delivery/README.md)对应独立工作树 `~/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05/target/pbs/378445.bcm11/packages/`。[发布核验](reports/release-050/)对应同一工作树的 `target/pbs/378503.bcm11/`。该作业已结束，退出状态为 0。保留原有工作树、历史输出和单独存放的依赖缓存。正式分发仅包含六个文件和 SHA256SUMS，不上传依赖缓存。
+
 ## 2026-12-29 · v0.5.0 Acceptance complete
 
 活动分支 `feature/ionerdss`，最新证据提交 `177d31639aa8a1bfbe2c39bd1040fe8684825de2`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
