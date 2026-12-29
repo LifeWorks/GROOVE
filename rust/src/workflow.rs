@@ -23,7 +23,10 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
   groove inspect [--json] ROOT        Discover runs containing DATA
   groove analyze COMMAND ...          Calculate statistics and combine outputs
   groove export COMMAND ...           Write analysis results to standard output
-  groove plot FILE --y NAME --out FIGURE.svg\n  groove convert COMMAND ...          Convert trajectories or merge rank files
+  groove plot FILE --y NAME --out FIGURE.svg
+  groove movie RUN --out RESULT.gif  Render a trajectory with the Python extra
+  groove convert simularium RUN --out RESULT.simularium
+  groove convert COMMAND ...          Convert trajectories or merge rank files
 
 Use groove model --help or groove analyze --help for options.
 The original simulation flags are still available.
@@ -91,6 +94,16 @@ fn study(args: &[String]) -> Result<()> {
     }
 }
 
+fn optional(args: &[String]) -> Result<()> {
+    let python = env::var_os("GROOVE_PYTHON").unwrap_or_else(|| "python3".into());
+    let status=Command::new(&python).args(["-m","groove"]).args(args).status().map_err(|e|format!("cannot start {python:?}: {e}. Set GROOVE_PYTHON to your virtual environment's Python executable."))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("{python:?} returned {status}. Check the arguments above and install the matching GROOVE wheel and optional dependencies in that environment."))
+    }
+}
+
 pub fn run(mut args: Vec<String>) -> Result<()> {
     let Some(mode) = args.first().cloned() else {
         return cli::run(args.into_iter(), None);
@@ -101,6 +114,20 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
         "help" if tail.is_empty() => {
             println!("{HELP}");
             args[0] = "--help".into();
+        }
+        "movie" => {
+            if tail.is_empty() || matches!(tail, [flag] if flag=="-h" || flag=="--help") {
+                println!("groove movie RUN --out FILE.gif|FILE.mp4 [--model FILE] [--source auto|pdb|xyz]\n    [--fps FPS] [--size WIDTH HEIGHT] [--stride N] [--frames-dir DIR]\n    [--view AZ EL] [--legend] [--no-box] [--no-time]\nRequires the Python wheel with the movie extra. MP4 also requires ffmpeg.");
+                return Ok(());
+            }
+            return optional(&args);
+        }
+        "convert" if tail.first().is_some_and(|s| s == "simularium") => {
+            if tail.len() == 1 || matches!(tail, [_,flag] if flag=="-h" || flag=="--help") {
+                println!("groove convert simularium RUN --out FILE.simularium [--model FILE] [--json]\nRequires the Python wheel with the simularium extra.");
+                return Ok(());
+            }
+            return optional(&args);
         }
         "plot" => return chart::run(tail),
         "doctor" => return doctor(tail),
@@ -138,6 +165,9 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
                         text.replace("nerdss-data discover ", "groove inspect ")
                     );
                 } else {
+                    if mode == "convert" && args.len() == 1 {
+                        println!("groove convert simularium RUN --out FILE.simularium [--model FILE] [--json]");
+                    }
                     print!(
                         "{}",
                         text.replace("nerdss-data ", &format!("groove {mode} "))

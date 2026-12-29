@@ -8,6 +8,7 @@ _API = {
     "Simulation": ".nerdss_simulation",
     "load_system": ".model.records",
     "system_from_dict": ".model.records",
+    "Trajectory": ".trajectory",
     "Analyzer": ".analysis",
     "DataLoader": ".analysis",
     "SimulationData": ".analysis",

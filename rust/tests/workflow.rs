@@ -440,7 +440,7 @@ fn workflow_help_preserves_the_requested_entrypoint() {
     let help = p.ok(&["help"]);
     for command in [
         "doctor", "check", "run", "restart", "model", "batch", "inspect", "analyze", "export",
-        "convert", "plot", "study",
+        "convert", "plot", "movie", "study",
     ] {
         assert!(help.contains(&format!("groove {command} ")));
         if command != "study" {
@@ -455,6 +455,7 @@ fn workflow_help_preserves_the_requested_entrypoint() {
     assert!(p
         .ok(&["analyze", "counts", "-h"])
         .starts_with("groove analyze counts "));
+    assert!(p.ok(&["convert", "--help"]).contains("convert simularium"));
     assert!(p.ok(&["inspect", "--help"]).contains("FILE.mol"));
     assert!(p.ok(&["doctor"]).contains("Built in: serial"));
     let failure = p.run(&["analyze", "unknown", "--help"]);

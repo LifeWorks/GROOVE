@@ -63,6 +63,9 @@ fi
 fi
 "$python" -m pip --isolated check
 export PATH="$(dirname "$python"):$PATH"
+if [[ $STAGE == pymedia || $STAGE == pyviewers ]]; then
+    source "$run/source/rust/pbs/io05_media.sh"
+fi
 if [[ $STAGE == pybatch ]]; then
     reference="$repo/../../../../GROOVE-main/target/pbs/377788.bcm11/home/Downloads"
     export GROOVE_TEST_SERIAL="${GROOVE_TEST_SERIAL:-$reference/groove-d6493a2a1a0c-x86_64-unknown-linux-gnu.tar.gz}"
