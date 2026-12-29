@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 36/44 mandatory contracts, 139/173 weighted points (80.3%). 8 mandatory contracts remain, worth 34 points.
+Verified 39/44 mandatory contracts, 150/173 weighted points (86.7%). 5 mandatory contracts remain, worth 23 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -17,8 +17,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| V04 | Movie export | 4 | Render short geometric trajectory offscreen, check image content and actual frames with controls |
-| V05 | Simularium conversion | 4 | Read back exported times and participants on a local fixture. Preserve upstream #106 limitation |
 | V07 | Interactive desktop entry points | 6 | Open both frontends in a virtual display, exercise user actions and data-bound plots, verify event loop and clean close |
 | P04 | Offline Python and visualization distribution | 5 | Clean offline environment, wheel metadata, installation, serial independence and real optional feature tests |
 
@@ -26,7 +24,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| V06 | Optional visualization integrations | 3 | Check PyMOL frame output and legacy OVITO smoke where installed, diagnose missing runtime |
 | P06 | Finite timings | 3 | At most six tasks, warm-up and three measured runs, same inputs and hardware, no timing correctness shortcuts |
 
 ## Separate disclosures

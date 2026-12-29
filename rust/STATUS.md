@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-29 · v0.5.0 Trajectory playback and exchange
+
+已验收 39/44 项，共 150/173 点。PBS 378388 实跑 PyMOL 和 OVITO，378391 读回 GIF、MP4 和两种 Simularium 文件。[对照图和日志](reports/io05/visuals/README.md)保留 #666–#668 的原始异常。PBS 378393 恢复旧命令帮助格式并通过原断言（#670）。图形界面仍需完整交互验证，#669 跟踪播放时间。
+
 ## 2026-12-29 · v0.5.0 Model files
 
 [378379、378381、378382、378383](reports/io05/objects/README.md) 逐项核对 M04–M08，#663–665 在 GROOVE 侧已关闭。36/44，139/173（80.3%）。文件导入和导出仍需可选上游对象。378384 保留 OVITO 首次失败及 PyMOL 标签 #666，378385 用 Xvfb 成功。

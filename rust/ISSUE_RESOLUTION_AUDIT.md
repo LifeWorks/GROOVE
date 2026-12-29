@@ -1,5 +1,17 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Rendering and command help
+
+The [two viewers, GIF, H.264 and exchange readbacks](reports/io05/visuals/)
+support the development-branch closures for
+[#666](https://github.com/LifeWorks/GROOVE/issues/666#issuecomment-8179706990),
+[#667](https://github.com/LifeWorks/GROOVE/issues/667#issuecomment-8179709938)
+and [#668](https://github.com/LifeWorks/GROOVE/issues/668#issuecomment-8179713178).
+The [historical help regression](reports/io05/synopsis/) passed PBS and
+the test steps on GitHub for
+[#670](https://github.com/LifeWorks/GROOVE/issues/670#issuecomment-8179762907).
+Tracked separately are Qt playback #669 and documentation #671.
+
 ## 29 December 2026 · System record compatibility
 
 The [file handoff tests](reports/io05/objects/README.md) verified

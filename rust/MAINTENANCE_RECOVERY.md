@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Trajectory playback and exchange
+
+活动分支 `feature/ionerdss`，最新证据提交 `4e8fed809396780bd81965b583eff21b51de8d2b`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+当前工作树 `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/ionerdss05`。378384–378393 涉及的视图和交互探针均已退出，原始目录 `target/pbs/<ID>.bcm11`。后续 GUI 测试需 378390 的 x11/lib、378345 的独立环境。`cat target/pbs/378392.bcm11/job.log` 可重看上游证据。Tk 问题与 #115 相同，优先使用已有 `gui.py`。Qt 需修正 #669。通过 `git status -sb` 和 `python3 -B rust/tools/io_coverage.py --git` 恢复。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Model files
 
 活动分支 `feature/ionerdss`，最新证据提交 `e12de052e9b986840e4af666f330654593822dab`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。

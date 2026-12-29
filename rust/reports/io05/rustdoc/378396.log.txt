@@ -1,0 +1,9 @@
+378396.bcm11 on n048 revision 5d45522886e6f5f3d6d5ee3d21a2552c34aa41e8 stage rustdoc
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+    Checking groove v0.4.1 (<checkout>/target/pbs/378396.bcm11/source/rust)
+ Documenting groove v0.4.1 (<checkout>/target/pbs/378396.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.61s
+   Generated <checkout>/target/pbs/378396.bcm11/target/doc/nerdss_rs/index.html and 2 other files
+PASS rustdoc
+exit=0

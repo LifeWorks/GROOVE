@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Trajectory playback and exchange
+
+V04–V06 use the installed adapters. Keep [rendered outputs and readback checks](reports/io05/visuals/README.md) with the original failures. Complete the interactive editor, run management, playback and data-bound plots in V07 before the finite timing and distribution gates.
+
 ## 0.5.0 · Model files
 
 The [model guide](../docs/modeling.md) identifies the archive reader and explicit unsupported center-only input. M04–M08 remain externally provided. Close V04–V07 with actual outputs before timing, installation and release gates.

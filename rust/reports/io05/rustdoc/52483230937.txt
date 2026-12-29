@@ -1,0 +1,6 @@
+2026-12-29T08:39:39.7331833Z error: unresolved link to `source`
+2026-12-29T08:39:39.7332275Z    --> rust/src/bin/nerdss-data/transitions.rs:344:44
+2026-12-29T08:39:39.7332465Z     |
+2026-12-29T08:39:39.7332664Z 344 | /// The matrix convention is [destination][source], with sizes starting at 1.
+2026-12-29T08:39:39.7332932Z     |                                            ^^^^^^ no item named `source` in scope
+2026-12-29T08:39:39.7333116Z     |
