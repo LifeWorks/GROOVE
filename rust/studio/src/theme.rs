@@ -108,23 +108,25 @@ pub fn right(ui: &mut Ui, buttons: impl FnOnce(&mut Ui)) {
     ui.with_layout(Layout::right_to_left(Align::Center), buttons);
 }
 pub fn shortcut(ui: &Ui, key: egui::Key) -> bool {
-    ui.input(|i| {
-        // Frame-end modifiers can be empty after a quick press and release.
-        i.events.iter().any(|e| {
-            matches!(e,
+    ui.is_enabled()
+        && ui.input(|i| {
+            // Frame-end modifiers can be empty after a quick press and release.
+            i.events.iter().any(|e| {
+                matches!(e,
                 egui::Event::Key { key: k, pressed: true, repeat: false, modifiers: m, .. }
                     if *k == key && m.command && !m.shift && !m.alt)
+            })
         })
-    })
 }
 pub fn hot(ui: &Ui, key: egui::Key) -> bool {
-    ui.input(|i| {
-        i.events.iter().any(|e| {
-            matches!(e,
+    ui.is_enabled()
+        && ui.input(|i| {
+            i.events.iter().any(|e| {
+                matches!(e,
            egui::Event::Key{key: k, pressed:true, repeat:false, modifiers:m,..}
            if *k==key && m.alt && !m.shift && !m.command && !m.ctrl)
+            })
         })
-    })
 }
 pub fn logo(ui: &mut Ui) {
     let (r, _) = ui.allocate_exact_size(vec2(34., 30.), egui::Sense::hover());

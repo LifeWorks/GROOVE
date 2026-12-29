@@ -184,10 +184,10 @@ impl Studio {
                 ui.label("Checking the model and files…");
             } else {
                 prepare = ui.add_enabled(!draft, primary("Preview   F8")).clicked()
-                    || !draft && ui.input(|i| i.key_pressed(Key::F8));
+                    || ui.is_enabled() && !draft && ui.input(|i| i.key_pressed(Key::F8));
                 let ready = self.runner.ready.is_some() && !self.runner.dirty() && !draft;
                 start = ui.add_enabled(ready, primary("Start   F9")).clicked()
-                    || ready && ui.input(|i| i.key_pressed(Key::F9));
+                    || ui.is_enabled() && ready && ui.input(|i| i.key_pressed(Key::F9));
             }
         });
         if draft {

@@ -246,7 +246,7 @@ impl Draft {
             }
             right(ui, |ui| {
                 if ui.add(primary("Check input   F4")).clicked()
-                    || ui.input(|i| i.key_pressed(Key::F4))
+                    || ui.is_enabled() && ui.input(|i| i.key_pressed(Key::F4))
                 {
                     action = Some(EditAction::Check);
                 }
@@ -431,7 +431,9 @@ impl Draft {
                                     *focus = false;
                                 }
                                 commit |= ui.add(primary("Apply")).clicked()
-                                    || edit.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                                    || ui.is_enabled()
+                                        && edit.lost_focus()
+                                        && ui.input(|i| i.key_pressed(Key::Enter));
                                 cancel |= ui.button("Cancel").clicked();
                             } else {
                                 let response = ui.add_sized(

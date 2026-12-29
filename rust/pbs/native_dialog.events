@@ -55,6 +55,7 @@ key f9
 wait 650
 title
 shot screens/modal-start
+expect Ready to start
 absent example/runs-001
 key esc
 key ctrl+o

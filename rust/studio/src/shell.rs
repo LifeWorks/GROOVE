@@ -311,7 +311,9 @@ impl Studio {
                         self.choose(ui.ctx(), Target::Project, self.root());
                     }
                     if ui.add(primary("Open project")).clicked()
-                        || field.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter))
+                        || ui.is_enabled()
+                            && field.lost_focus()
+                            && ui.input(|i| i.key_pressed(Key::Enter))
                     {
                         if self.path.is_empty() {
                             self.choose(ui.ctx(), Target::Project, self.root());
@@ -705,7 +707,9 @@ impl eframe::App for Studio {
         egui::CentralPanel::default()
             .frame(Frame::new().fill(ui.visuals().panel_fill).inner_margin(21))
             .show(ui, |ui| {
-                ui.add_enabled_ui(self.saving.is_none(), |ui| match self.page {
+                // egui blocks mouse input behind its modal. Block page shortcuts too.
+                let active = self.saving.is_none() && self.pick.is_none() && self.prompt.is_none();
+                ui.add_enabled_ui(active, |ui| match self.page {
                     Page::Project => self.project_view(ui),
                     Page::Model => self.model(ui),
                     Page::Simulation => self.simulation(ui),
