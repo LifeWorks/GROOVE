@@ -1,0 +1,34 @@
+378424.bcm11 on gpu015 revision 0e415371f13614ca4744bf20d3b4e6b57477068d
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+Verified 91 cached wheels for local use only
+Looking in links: <checkout>/target/pbs/378424.bcm11/wheelhouse
+Processing <checkout>/target/pbs/378424.bcm11/wheelhouse/maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at <checkout>/target/pbs/378424.bcm11/build/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v0.5.0 (<checkout>/target/pbs/378424.bcm11/unpack/groove-python-0e415371f136/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378424.bcm11/unpack/groove-python-0e415371f136/rust/python)
+    Finished `release` profile [optimized] target(s) in 20.50s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378424.bcm11/build/wheels/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+74a1d7c3c5f2e9109bac262320665ffc346ab6db765c309ba00e90bf1eb6b052  groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated bare
+PASS development-only vendor, archive, release build and bare installation
+exit=0

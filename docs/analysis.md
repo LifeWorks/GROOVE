@@ -1,0 +1,74 @@
+# Analyze a run
+
+[Command reference](cli-reference.md) · [Python API](python-api.md) ·
+[Detailed reader behavior](../rust/DOWNSTREAM.md) · [Plots](visualization.md)
+
+Use GROOVE 0.5.0 on saved files. The native reader requires neither Python
+nor a simulator process. The older `nerdss-data` entry point is still
+available. The [example](examples/workflow.sh) uses a small recorded
+model with an independently known count series.
+
+## Check one result first
+
+In a fresh copy of [the replay directory](../rust/tests/fixtures/sites/replay/),
+with `groove` on PATH and two CPU slots, run these lines in Bash or Fish.
+Use a compute allocation on Kodiak.
+
+```bash
+groove batch start model.inp -c coords.txt --out replicas --indices 1,2 --seeds 123,124 --jobs 2 > started.json
+groove inspect --json replicas > runs.json
+groove analyze counts --column 'A(c)' replicas/1/DATA/copy_numbers_time.dat > counts.csv
+groove analyze sizes replicas/1/DATA/histogram_complexes_time.dat > sizes.csv
+groove analyze transitions --type A replicas/1/DATA/transition_matrix_time.dat > transitions.csv
+groove analyze lifetimes --type A replicas/1/DATA/transition_matrix_time.dat > lifetimes.csv
+groove analyze ensemble --column 'A(c)' replicas/1/DATA/copy_numbers_time.dat replicas/2/DATA/copy_numbers_time.dat > ensemble.csv
+```
+
+For seed 123 the five counts of `A(c)` are 3, 2, 3, 2 and 3. Exact
+two-A complex counts are 0, 1, 0, 1 and 0. A free count plus twice the
+pair count gives three at each saved time. The interval here is 0.3 µs.
+In a direct run, the data files are immediately under the path given
+to `--out`. A batch places them under each index in `DATA` and keeps
+its input and run record one directory above them.
+
+## Which files belong together?
+
+| Source | Operation | Meaning |
+|---|---|---|
+| Output from ranks of the same simulation | `counts` or `histogram` with all rank files from one segment | Sum contributions on corresponding rows. Keep the full set and rank IDs. |
+| Successive restart intervals | `join counts` or the [matching segment reader](../rust/DOWNSTREAM.md#joining-consecutive-restart-segments) in chronological order | Reconcile the shared boundary according to that file type. Preserve genuine repeated printed times. |
+| Independent replicates | `ensemble` on one complete count table per independent stream | Align identical time grids and named series, then report sample size, mean, sample standard deviation and standard error. |
+| Saved geometry | [Conversion guide](../rust/DOWNSTREAM.md#converting-a-trajectory-frame-to-pdb) or [trajectory tools](visualization.md) | Select a saved frame, or export playback. Keep the original box, input and time step. |
+
+When more than one rule applies, reduce rank contributions first, join
+segments per replicate, then estimate across replicates. A single trajectory
+split into many directories is still one sample. An ensemble requires
+at least two distinct inputs and consistent time and column identities. The standard
+error is the sample standard deviation divided by the square root of the
+number of independent observations. The tool cannot determine whether two files came from identical
+random streams. Check [run provenance](reproducibility.md) first.
+
+## Interpreting a table
+
+- `sizes` uses saved histogram compositions. A mass-weighted mean weights
+  each complex by its counted size. An empty selection has no mass.
+  [Reader conventions](../rust/IONERDSS.md) cover filtering, units and empty states.
+- Transition histories are cumulative. The last saved matrix describes
+  the accumulated history. A window subtracts the first included snapshot
+  from the last included snapshot. Do not add snapshots or align by the
+  histogram index. Output frequencies may differ.
+- Select a tracked type explicitly for multi-type data. [The two-type
+  control](../rust/reports/io05/analysis/) separates two 16 × 16 matrices.
+  Stacking their rows would produce a different statistic.
+- A disabled transition schedule can coexist with valid counts and
+  histograms. Python exposes empty histories. An explicit request for
+  unavailable statistics fails. A missing lifetime sample is distinct
+  from a measured lifetime of zero.
+- Use [the numerical definitions](../rust/IONERDSS.md#use-the-rust-commands)
+  for probabilities, symmetric splitting and free energy. Preserve times,
+  labels, undefined entries and the temperature with an export.
+
+The [notebook](examples/analysis.ipynb) reads a saved copy without starting
+the solver. See [standalone installation](python-installation.md) and
+[the measured comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) for the
+cost of typed Python results.
