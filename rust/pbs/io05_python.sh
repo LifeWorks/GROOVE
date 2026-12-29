@@ -36,6 +36,17 @@ fi
 install_local -r "$stack/requirements.in"
 "$python" -m pip --isolated check
 export PATH="$run/python/bin:$PATH"
+if [[ $STAGE == pyanalysis ]]; then
+    data="${IO_DATA:-$(realpath "$repo/../../../../GROOVE-main/target/pbs/377792.bcm11")}"
+    mkdir -p "$run/observations"
+    while read -r digest file; do
+        dest="$run/observations/$file"
+        mkdir -p "$(dirname "$dest")"
+        cp "$data/$file" "$dest"
+        gzip -n -c "$dest" > "$dest.gz"
+    done < "$run/source/rust/reports/ionerdss/377792.files.sha256"
+    (cd "$run/observations" && sha256sum -c "$run/source/rust/reports/ionerdss/377792.files.sha256")
+fi
 "$python" -B "$run/source/rust/python/tests/$STAGE.py"
 echo "PASS $STAGE"
 exit 0
