@@ -1,0 +1,21 @@
+[build-system]
+requires = ["maturin==1.17.3"]
+build-backend = "maturin"
+
+[project]
+name = "groove-nerdss"
+dynamic = ["version"]
+requires-python = ">=3.10"
+description = "GROOVE simulation and analysis bindings"
+license = "GPL-3.0-only"
+
+[project.optional-dependencies]
+analysis = ["numpy>=1.24", "pandas>=2", "scipy>=1.10"]
+plots = ["matplotlib>=3.7", "seaborn>=0.12"]
+compat = ["ioNERDSS==2.2.5", "pandas<3"]
+notebook = ["ipykernel", "nbformat", "nbclient"]
+
+[tool.maturin]
+module-name = "groove._native"
+python-source = "python"
+features = ["pyo3/abi3-py310"]
