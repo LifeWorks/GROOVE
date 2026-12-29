@@ -1,0 +1,54 @@
+378714.bcm11 on gpu015 revision f85ba72f32a498fd6eca798e230d6d75c865c094 stage core
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378714.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.52s
+     Running tests/workflow.rs (<checkout>/target/verify07/core/debug/build/groove/f9e5574fd22a559f/out/workflow-f9e5574fd22a559f)
+
+running 14 tests
+test svg_series_preserve_gaps_quotes_and_original_values ... ok
+test interactive_drafts_are_lossless_checked_and_recoverable ... ok
+test failed_validation_creates_no_replicas ... ok
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges ... ok
+test retain_logs_and_return_failure_after_all_replicas_finish ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+test typed_preflight_matches_both_fresh_and_continued_runs ... ok
+test workflow_help_preserves_the_requested_entrypoint ... ok
+test legacy_continuation_stages_the_gsl_companion_and_marks_its_absence ... ok
+test multiple_continuations_use_the_saved_input_and_uninterrupted_rng ... ok
+test replicas_match_direct_seeds_in_request_order ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+    Checking groove v0.6.0 (<checkout>/target/pbs/378714.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.96s
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378714.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v0.6.0 (<checkout>/target/pbs/378714.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.11s
+PASS one active and one queued cancellation with retained seeds and receipts
+PASS shared sampled progress
+PASS workstation core
+exit=0

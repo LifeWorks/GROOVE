@@ -3,18 +3,18 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `06935ab13558e8769b3fad7bcf8b5ace77acb8d6`.
+Base `v0.6.0` (06935ab1). Last commit before this record `f85ba72f32a498fd6eca798e230d6d75c865c094`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
-Verified engineering weight **5/100** in the
+Verified engineering weight **12/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
 [plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
-N01 verified. Audited the real editor, launch, statistics and UI paths against v0.6.0.
+N01–02 verified. Draft checks, typed previews, sampled progress and cancellable data readers share the Rust implementation.
 
-Next N02. Expose typed draft checks, launch previews and data adapters, then connect the native shell.
+N03–04 next. Connect the eframe shell to projects and drafts. The entry point stays opt-in.
 
-* PBS — No v0.7.0 job yet. v0.6.0 controls are in the source audit.
+* PBS — 378712 and 378714 passed. See reports/studio07/jobs.tsv. Use REVISION=$(git rev-parse HEAD) and STAGE=core in rust/pbs/native_workbench.pbs for affected workflow checks.
 * Hosted builds — None started.
 * Issues — No new defect identified.
 * Performance — 0 of 2 rounds, 0 of 3 improvements.
