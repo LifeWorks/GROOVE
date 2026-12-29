@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · Automatic seed initialization
+
+[#700](https://github.com/LifeWorks/GROOVE/issues/700#issuecomment-8201491079)
+[PBS 378791 and 378794](reports/studio07/placement/) retain the initial rejection, released control and exact replays. The fixed-coordinate and automatic-seed tests now have separate conditions.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · Offline guides
 
 [#699](https://github.com/LifeWorks/GROOVE/issues/699#issuecomment-8201335440)
