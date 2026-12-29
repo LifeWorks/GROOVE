@@ -6,6 +6,17 @@ stack="${STACK_ROOT:-$repo/target/pbs/378345.bcm11}"
 export PYO3_PYTHON="$py"
 printf '[source.crates-io]\nreplace-with="vendored-sources"\n[source.vendored-sources]\ndirectory="%s"\n' "$bridge/vendor" > "$CARGO_HOME/config.toml"
 cd "$run/source/rust/python"
+saved="${REUSE_PYTHON_JOB:-}"
+if [[ -n $saved ]]; then
+    [[ $saved =~ ^[0-9]+\.bcm11$ ]]
+    old="$repo/target/pbs/$saved"
+    for path in rust/Cargo.toml rust/src rust/python/{Cargo.lock,Cargo.toml,pyproject.toml,src,python}; do
+        diff -qr "$old/source/$path" "$run/source/$path"
+    done
+    python="$old/python/bin/python"
+    echo "Reusing identical sources installed by $saved"
+    cd "$run"
+else
 if [[ $STAGE == pybuild && ! -e Cargo.lock ]]; then
     cargo generate-lockfile --offline
 fi
@@ -34,16 +45,16 @@ if [[ $STAGE == pybuild ]]; then
     exit 0
 fi
 install_local -r "$stack/requirements.in"
+fi
 "$python" -m pip --isolated check
-export PATH="$run/python/bin:$PATH"
+export PATH="$(dirname "$python"):$PATH"
 if [[ $STAGE == pyanalysis ]]; then
-    data="${IO_DATA:-$(realpath "$repo/../../../../GROOVE-main/target/pbs/377792.bcm11")}"
+    data="$run/source/rust/tests/fixtures/io05"
     mkdir -p "$run/observations"
     while read -r digest file; do
         dest="$run/observations/$file"
         mkdir -p "$(dirname "$dest")"
-        cp "$data/$file" "$dest"
-        gzip -n -c "$dest" > "$dest.gz"
+        gzip -dc "$data/$file.gz" > "$dest"
     done < "$run/source/rust/reports/ionerdss/377792.files.sha256"
     (cd "$run/observations" && sha256sum -c "$run/source/rust/reports/ionerdss/377792.files.sha256")
 fi

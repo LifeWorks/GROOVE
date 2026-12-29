@@ -112,11 +112,19 @@ def check_data(root):
     for kind, offset in (("A", 0), ("B", 16)):
         g = Analyzer(root, kind=kind).get_simulation("two")
         t = original.get_simulation("two")
-        assert len(g.data.transitions) == len(t.data.transitions) == 11
+        # bind.inp samples histograms every step and transitions every fifth step (#656).
+        stamps = [float(f"{step}e-7") for step in range(11)]
+        exact(g.data.hist_times, np.asarray(stamps))
+        source = root / "two" / "DATA" / "transition_matrix_time.dat"
+        headers = [float(line.split(":")[1]) for line in source.read_text().splitlines()
+                   if line.startswith("time:")]
+        assert headers == stamps[::5] == [0.0, 5e-7, 1e-6]
+        for data in (g.data, t.data):
+            assert [row["time"] for row in data.transitions] == headers
         for x, y in zip(g.data.transitions, t.data.transitions):
             assert y["matrix"].shape == (32, 16)  # #652 mixes A and B in the reference.
             exact(x["matrix"], y["matrix"][offset:offset+16])
-    print("PASS 5 single and 22 type-specific frames, cumulative windows, lifetimes, "
+    print("PASS 5 single and 6 type-specific frames, cumulative windows, lifetimes, "
           "statistics, undefined entries, zero counts, temperature cache")
     return actual
 
