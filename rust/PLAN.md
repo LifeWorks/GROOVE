@@ -1,5 +1,12 @@
 # Rust migration plan
 
+## 0.5.0 · CLI and Python boundary
+
+P01, P02 and V02 passed the [dual-shell run](reports/io05/cli/README.md) and
+[installed import test](reports/io05/python-api/README.md). The [viewer
+environments](reports/io05/viewers/README.md) are ready for separate render
+checks. Continue with notebooks and the distinct E contracts.
+
 ## 0.5.0 · Independent runs
 
 The [batch and lifecycle checks](reports/io05/batch/README.md) complete the first native integration stage. Next finish command routing and native plotting. Scientific objects, ODE and the optional visual stack still require their own results.

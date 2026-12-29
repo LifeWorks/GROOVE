@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 CLI and Python boundary
+
+活动分支 `feature/ionerdss`，最新证据提交 `119969a6dbc9b33d95d3df18df711ea57cc7638c`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+已确认 378367 失败的 #659 经 378370 解决，378368 和 378369 分别提供独立 OVITO 和 PyMOL 环境，378372 验证 Python 入口。这些 PBS 均已结束。原始数据在 `target/pbs/<job>.bcm11`。按 [命令](../docs/cli-reference.md) 及 `rust/pbs/io05.pbs` 的 `cli`、`pyapi` 阶段恢复。只改测试时可以传 `REUSE_PYTHON_JOB=378372.bcm11`，驱动会核对源码。下一项是 P03，随后进行可选对象、数值、图形实际验证。跟踪 #652–659 和 [Issue 台账](ISSUE_RESOLUTION_AUDIT.md)。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 Independent runs
 
 活动分支 `feature/ionerdss`，最新证据提交 `bc205d5f2b2919ec680a94cf6afc1f3a61ae0026`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。

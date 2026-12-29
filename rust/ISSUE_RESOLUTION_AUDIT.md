@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Command help
+
+[The validation correction for #659](https://github.com/LifeWorks/GROOVE/issues/659#issuecomment-8178827535)
+closed after [PBS 378370](reports/io05/cli/README.md) verified both shells.
+658 records, 580 completed, 57 retired and 21 open. No known issue gate.
+
 ## 29 December 2026 · Batch and legacy replay
 
 [#654](https://github.com/LifeWorks/GROOVE/issues/654#issuecomment-8178562847) and

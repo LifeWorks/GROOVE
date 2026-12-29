@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 24/44 mandatory contracts, 86/173 weighted points (49.7%). 20 mandatory contracts remain, worth 87 points.
+Verified 27/44 mandatory contracts, 100/173 weighted points (57.8%). 17 mandatory contracts remain, worth 73 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -10,8 +10,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 
 | ID | Work | Points | Closure condition |
 |---|---|---:|---|
-| P01 | Unified user commands | 5 | Discover commands, help and version, useful errors and exact legacy flag behavior in Bash and Fish |
-| P02 | Python bindings and module paths | 6 | Install independent wheel, call Rust without subprocesses for analysis, verify public imports, exceptions and optional imports |
 | P05 | CPU and parallel candidates | 4 | Independently install and exercise all candidate packages, Rayon, direct, rsmpi, hybrid and restart |
 | P08 | Documentation and final acceptance | 5 | Verify examples, reports, archive checksums, issues, frozen revision, evaluation and no open delivery gate |
 
@@ -25,7 +23,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 | M07 | Validation data and alignment | 5 | Check dataclass identities, known rigid transform, nonzero residual and generic deck artifact paths |
 | N01 | ODE system, solve and save | 5 | Match returned tuple, analytic decay and existing ODE tests, CSV and figure, preserve solver tolerances |
 | N02 | Reaction parsing and graph conversion | 3 | Check symbolic example, ordering and geometric object path or documented guard |
-| V02 | Noninteractive plotting | 3 | Output well-formed labeled plot, correct finite points, gaps and limits without a display |
 | V04 | Movie export | 4 | Render short geometric trajectory offscreen, check image content and actual frames with controls |
 | V05 | Simularium conversion | 4 | Read back exported times and participants on a local fixture. Preserve upstream #106 limitation |
 | V07 | Interactive desktop entry points | 6 | Open both frontends in a virtual display, exercise user actions and data-bound plots, verify event loop and clean close |
