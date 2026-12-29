@@ -12,12 +12,19 @@ ln -s "Experiment β" example
 cp example/model.inp original.inp
 mkdir -p home/native
 cp "$work/source/rust/pbs/native_editor.events" events
-if [[ "$stage" != editor ]]; then
+if [[ "$stage" == analysis || "$stage" == plot ]]; then
+    cp -R "${SOURCE_RUN:?}/example/runs-002" example/
+    cp source/rust/pbs/native_analysis.events events
+elif [[ "$stage" != editor ]]; then
     cp example/A.mol invalid.txt
     mkdir long
     cp source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_reverse.inp,A.mol} long/
     sed -i '/^resize /,$d' events
     cat source/rust/pbs/native_run.events >>events
+    if [[ "$stage" == interaction ]]; then
+        sed -i '$d' events
+        cat source/rust/pbs/native_analysis.events >>events
+    fi
 fi
 timeout 120s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
     bash -eu -o pipefail -c '
@@ -30,10 +37,15 @@ timeout 120s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
     wait "$pid"
     trap - EXIT
 '
+if [[ "$stage" == analysis || "$stage" == plot ]]; then
+    python3 -IB source/rust/pbs/native_plots.py
+    exit
+fi
 cmp original.inp example/model.inp
 sed 's/nItr = 5/nItr = 7/' original.inp | cmp - example/model-edited.inp
 echo "PASS original and checked copy"
 identify screens/*.png
 if [[ "$stage" != editor ]]; then
     python3 -IB source/rust/pbs/native_validate.py "$stage"
+    if [[ "$stage" == interaction ]]; then python3 -IB source/rust/pbs/native_plots.py; fi
 fi
