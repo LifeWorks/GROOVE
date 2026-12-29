@@ -1,0 +1,81 @@
+#!/bin/bash
+#PBS -N groove-studio
+#PBS -l select=1:ncpus=6:mem=12gb
+#PBS -l walltime=00:20:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export CARGO_BUILD_JOBS=6 CARGO_TARGET_DIR="$run/target" CARGO_NET_OFFLINE=true CARGO_HOME="$run/home"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
+py="${PYTHON:-/usr/local/python/3.12.8/bin/python3}"
+prior="${BASELINE_PBS:-$repo/../ionerdss05/target/pbs}"
+wheels="${WHEELHOUSE:-$prior/378443.bcm11/wheelhouse}"
+vendor="${PYO3_VENDOR:-$prior/378346.bcm11/vendor}"
+v05="$prior/378445.bcm11/packages"
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+test "$rev" = "$REVISION"
+echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
+export SOURCE_DATE_EPOCH RUSTUP_HOME="${RUSTUP_HOME:-$HOME/.rustup}"
+SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
+mkdir -p "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/Cargo.toml rust/src rust/tests rust/tools rust/pbs rust/python rust/reports/io05/audit/{exports,tutorials}.tsv docs | tar xf - -C "$run/source"
+cd "$run/source"
+rustc --version
+"$py" --version
+export GROOVE_TEST_FIXTURE="$run/source/rust/tests/fixtures/sites/replay"
+export GROOVE_TEST_EXECUTABLE="$CARGO_TARGET_DIR/debug/groove"
+export GROOVE_DESKTOP_ENGINE="$GROOVE_TEST_EXECUTABLE"
+export PYTHON="$py" PYO3_PYTHON="$py" HOME="$run/home"
+export XDG_RUNTIME_DIR="$run/tmp/runtime" LIBGL_ALWAYS_SOFTWARE=1
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$prior/378390.bcm11/x11/lib"
+export STUDIO_BASELINE="$prior/378446.bcm11"
+export GROOVE_TEST_WHEELS="$wheels"
+test_stage="$run/source/rust/python/tests"
+build_wheel(){
+    local bridge="$prior/378346.bcm11/build/bin/maturin"
+    printf '[source.crates-io]\nreplace-with="vendored-sources"\n[source.vendored-sources]\ndirectory="%s"\n' "$vendor" >"$CARGO_HOME/config.toml"
+    cd "$run/source/rust/python"
+    cargo fmt --all --check
+    cargo clippy --locked --offline -- -D warnings
+    "$bridge" --version
+    "$bridge" build --locked --offline -i "$py" --compatibility "${COMPATIBILITY:-linux}" -o "$run/wheels"
+    cd "$run"
+    local files=("$run"/wheels/*.whl)
+    [[ ${#files[@]} == 1 && -s ${files[0]} ]]
+    wheel="${files[0]}"
+    sha256sum "$wheel"
+}
+profile(){
+    local name=$1
+    "$py" -I "$run/source/rust/python/install.py" "$wheel" "$run/$name" --profile "$name" \
+        --wheelhouse "$wheels" > "$run/$name.log" 2>&1 || { tail -20 "$run/$name.log"; return 1; }
+    python="$run/$name/bin/python"
+    export GROOVE_PYTHON="$python"
+    tail -3 "$run/$name.log"
+}
+
+case "$STAGE" in
+    versions)
+        bash rust/pbs/check_output.sh
+        cargo build --locked --offline --bin groove --bin nerdss-data
+        test "$("$GROOVE_TEST_EXECUTABLE" --version)" = "groove 0.6.0"
+        test "$("$CARGO_TARGET_DIR/debug/nerdss-data" --version)" = "nerdss-data 0.6.0"
+        build_wheel
+        profile base
+        "$python" -IB "$test_stage/pyextras.py" bare
+        ;;
+    *) echo "Unknown Studio stage $STAGE"; exit 2 ;;
+esac
+echo "PASS $STAGE"
