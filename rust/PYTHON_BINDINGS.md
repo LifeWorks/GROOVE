@@ -1,0 +1,65 @@
+# Python bindings in GROOVE 0.5.0
+
+[Install locally](../docs/python-installation.md) · [Public API](../docs/python-api.md) ·
+[Migration](../docs/migrating-from-ionerdss.md) · [Build decisions](DEPENDENCY_STRATEGY.md)
+
+## Interface and runtime
+
+[The extension](python/src/lib.rs) is a separate, unpublished Cargo
+workspace called `groove-python`. It depends on the same local solver
+library as the command-line tools. PyO3 0.30.1 targets the CPython 3.10
+stable ABI and maturin 1.17.3 builds a platform-specific wheel. The
+[package](python/pyproject.toml) installs as `groove-nerdss` and imports
+as `groove`. Use a dedicated virtual environment. The name on any public
+package index is outside this distribution process.
+
+| User action | Rust responsibility | Python or third-party responsibility |
+|---|---|---|
+| `analyze`, `discover`, `Analyzer` | Existing reader code, typed copy tables, sparse coordinates, exact compositions, time windows, sizes, estimates and transition statistics | Selectors, lazy results, NumPy, pandas, SciPy CSC and optional plotting |
+| Project edits | [Ordered fields and validation](src/input/editor.rs) | Workspace filenames, dictionaries and compatibility argument names |
+| New run and restart | [Batch plan](src/batch.rs), staging, explicit seed handling, subprocess controls, records | Project API and progress display. Each invocation runs the selected solver binary in its own directory. |
+| Numerical adapters | [Event history](python/src/events.rs) for the optional stochastic method | Reference weights, NumPy random stream, interpolation facade and external ODE solver |
+| System records | GROOVE deck validation | Optional class provider and [record reconstruction](python/python/groove/model/records.py) |
+| Graphics | Native SVG and reader data | Matplotlib, UI and movie adapters, external renderers and serialization libraries |
+
+Read-only CPU work that can run independently of interpreter objects uses
+PyO3's detached execution. Scientific inputs and outputs stay in their
+original units. The extension returns owned Python values. Typed arrays
+avoid repeated per-element inference during DataFrame construction.
+[The paired timings](IONERDSS_PERFORMANCE_REPORT.md) separate the
+Rust reader, Python lists and completed DataFrames.
+
+Imports are lazy. The [public type stub](python/python/groove/__init__.pyi)
+describes the top-level functions and re-exports. `py.typed` also
+exposes annotations on the Python facade. Optional provider types depend
+on the provider's annotations. The verified name surface does not imply
+a fully typed upstream library. Use explicit imports for minimal profiles.
+The [compatibility module](python/python/groove/compat.py) verifies the
+provider's installed distribution version before dispatching.
+
+## Installation evidence
+
+- [Initial dependency set](reports/io05/environment/) and [installed API](reports/io05/python-api/)
+  cover packaging, original names and exception behavior.
+- [Separate profiles](reports/io05/extras/) exercise the bare extension,
+  scientific tables, plots and notebook. [#676](https://github.com/LifeWorks/GROOVE/issues/676)
+  records the missing declarations exposed by fresh environments.
+- [Local installer](reports/io05/install/) verifies both isolated prefixes
+  and the private third-party cache. [378424](reports/io05/vendor/378424.log.txt)
+  built a release wheel from the extracted source using an empty Cargo home.
+- [Model](reports/io05/objects/), [batch](reports/io05/batch/),
+  [desktop](reports/io05/desktop/) and [movie](reports/io05/visuals/)
+  exercises check actual artifacts. Viewer processes that need incompatible
+  dependencies use [separate environments](reports/io05/viewers/).
+- [Numerical controls](reports/io05/numerical/), [table checks](reports/io05/analysis/)
+  and [disabled schedules](reports/io05/schedules/) record comparisons and
+  deliberate differences.
+
+[The packaging job](pbs/io05_python_package.pbs) assembles the exact
+source including the root editor and GPL file. The two source links inside
+the Python workspace resolve within that archive. The release wheel
+contains the actual editor, the license and a generated software bill of
+materials. The [offline builder](python/build-wheel.sh) and
+[prefix installer](python/install.py) leave personal shell configuration
+unchanged. Use the [testing guide](TESTING.md) to inspect scheduler jobs.
+The Python dependencies remain optional for every Rust runner.

@@ -35,8 +35,8 @@ installation independent of the reader.
 ## Use the Rust commands
 
 These commands are available in a source build of `feature/ionerdss`.
-The [v0.4.1 binaries](releases/v0.4.1.md) predate them. The package
-version still reads `0.4.1` during development. Use `nerdss-data transitions --help`
+The [v0.4.1 binaries](releases/v0.4.1.md) predate them. The candidate
+reports `0.5.0`. Use `nerdss-data transitions --help`
 to check the installed command set.
 
 Build on a compute node or workstation from this branch. Direct the
@@ -130,6 +130,12 @@ matrix sum to 14, compared with 7 in the selected window.
 
 ## Use the Python launcher with GROOVE
 
+For the new adapter start with [installation](../docs/python-installation.md),
+[replay.py](../docs/examples/replay.py) and [the migration guide](../docs/migrating-from-ionerdss.md).
+The rest of this section documents the historical upstream launcher check.
+
+### Original ioNERDSS launcher
+
 The optional [Python example](examples/ionerdss_workflow.py) runs an
 existing model through the official `Simulation` interface. It checks
 the resulting checkpoint and three tables against direct execution,
@@ -178,8 +184,9 @@ printf 'Analyzer root %s\n' "$run"
 
 Use a distinct recorded seed per independent run. For a native continuation
 use [GROOVE restart commands](../docs/getting-started.md#resume-and-compare).
-The Python `run_restart_simulations` path expects a different checkpoint
-layout. Launching multiple Python subprocesses also differs from splitting
+The upstream `ionerdss.Simulation.run_restart_simulations` expects a
+different layout. The [GROOVE Python method](../docs/python-api.md#launch-a-simulation)
+uses native state by default. Launching multiple Python subprocesses also differs from splitting
 one simulation across [MPI ranks](mpi/README.md). For the standard
 [study driver](../docs/studies.md), use the Rust commands directly on
 each segment's `output/` files and respect cumulative counts.
@@ -188,7 +195,7 @@ each segment's `output/` files and respect cumulative counts.
 
 The [official release](https://github.com/JohnsonBiophysicsLab/ionerdss/releases/tag/v2.2.5)
 and [PyPI](https://pypi.org/project/ioNERDSS/2.2.5/) both identify 2.2.5
-on 2026-10-01. At the 2026-12-28 review, [main](https://github.com/JohnsonBiophysicsLab/ionerdss/commit/d2149a42093280a070d43b4957767eba168030fa)
+on 2026-10-01. At the 2026-12-29 review, [main](https://github.com/JohnsonBiophysicsLab/ionerdss/commit/d2149a42093280a070d43b4957767eba168030fa)
 had one later change to `tutorials/troubleshoot_structure_validation.ipynb`.
 Both revisions have the same `ionerdss/` tree. Pin the tag for comparisons.
 
@@ -211,19 +218,22 @@ git diff --name-only v2.2.5 HEAD
 
 ## Scope by public entry point
 
-The [public names](https://github.com/JohnsonBiophysicsLab/ionerdss/blob/v2.2.5/ionerdss/__init__.py)
-map to several independent workflows. A native command covers a data operation.
-It does not imply Python API, graphical interface or notebook compatibility.
+The [source inventory](reports/io05/audit/exports.tsv) and
+[verification matrix](IONERDSS_FEATURE_MATRIX.tsv) distinguish native
+operations from calls to the optional provider. Use [the Python guide](PYTHON_BINDINGS.md)
+for typing, installation and external dependency details.
 
-| Upstream entry points | GROOVE starting point | Migration boundary |
+| Upstream entry points | Route in GROOVE | Evidence |
 |---|---|---|
-| `Analyzer` | [counts, histogram, clusters and coordinates](DOWNSTREAM.md#rust-data-reader) | First milestone covers transition statistics, lifetimes and filtered size series. Keep plotting and directory discovery separate. |
-| `Simulation` | [Running a study](../docs/studies.md), [parallel runs](mpi/README.md) | The [launch example](#use-the-python-launcher-with-groove) uses the upstream Python driver with the GROOVE executable. The Python object API remains external. |
-| `System`, `platonic_solid_generator`, `build_system_from_plat` | Read existing model files and validate them with `groove --check` | Model construction, geometry generation and serialization need independent exported-input comparisons. |
-| `build_system_from_pdb` | Accept exported NERDSS decks within [documented model support](COMPATIBILITY.md) | Structure preparation and coarse graining remain upstream. |
-| `prepare_structure_validation_for_system`, `compare_structure_to_design`, `StructureValidationConfig`, `StructureValidationArtifacts`, `StructureAlignmentResult` | No equivalent validation pipeline | Treat structure validation as its own workflow with independent acceptance examples. |
-| `ODEPipelineConfig`, `run_ode_pipeline` | The simulator implements spatial stochastic dynamics | ODE and the separate Gillespie modules require their own mathematical validation. |
-| `convert_simularium`, `visualize_trajectory_ovito`, `render_trajectory_movie` | [XYZ, PDB and CIF operations](DOWNSTREAM.md) | Conversion to Simularium, interactive visualization and rendering remain external. |
+| `Analyzer` | Native readers and statistics with a typed facade, discovery, plots and legacy selectors | [Tables](reports/io05/analysis/) · [Profiles](reports/io05/extras/) |
+| `Simulation` | Model editor, executable selection, explicit streams, status and checkpoint segments | [Workspace](reports/io05/workspace/) · [Launcher](reports/io05/batch/) |
+| `System`, `platonic_solid_generator`, `build_system_from_plat` | External object classes and generator. Prefer `groove.load_system` for records and `check_model` for file validation. | [Registry and deck round trips](reports/io05/objects/) |
+| `build_system_from_pdb` and the five validation functions and types | Optional upstream builder and alignment methods with documented input limits | [Local data and alignment](reports/io05/objects/) |
+| `ODEPipelineConfig`, `run_ode_pipeline` | External equation and SciPy integration. The separate stochastic method has a corrected adapter. | [Mathematical controls](reports/io05/numerical/) |
+| `convert_simularium`, `visualize_trajectory_ovito`, `render_trajectory_movie` | Optional provider plus the GROOVE trajectory adapter for file layout, timestamps and encoder selection | [Playback and exchange](reports/io05/visuals/) · [Desktop](reports/io05/desktop/) |
+
+See [intentional differences and limits](../docs/migrating-from-ionerdss.md).
+The release scope does not include equivalence claims for M09 or M10.
 
 ## First milestone
 

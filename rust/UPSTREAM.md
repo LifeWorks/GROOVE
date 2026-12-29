@@ -1,5 +1,18 @@
 # Tracking NERDSS from GROOVE
 
+## Reviewing a later release
+
+Keep [the frozen ioNERDSS register](IONERDSS_UPSTREAM_TRACKING.tsv)
+and [solver register](UPSTREAM_TRACKING.tsv) under version control.
+Record the tag and commit separately. Compare the package tree, API
+definitions, dependencies, tutorials and tests. Map real behavior changes
+to the [feature matrix](IONERDSS_FEATURE_MATRIX.tsv). A documentation-only
+change needs no solver regression. For a new discrepancy, check existing
+open and closed GROOVE issues before reporting it with a minimal original
+input, expected result, actual result and upstream reference. Preserve
+a corrected behavior with independent evidence and an explicit migration
+note. Only change the reference as a deliberate compatibility decision.
+
 ## ioNERDSS 2.2.5 freeze
 
 [Both upstreams](IONERDSS_UPSTREAM_TRACKING.tsv) and the

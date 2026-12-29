@@ -1,5 +1,40 @@
 # Verification guide
 
+## GROOVE 0.5.0 integration
+
+Start from the [frozen contracts](IONERDSS_DEFINITION_OF_DONE.md).
+Use `python3 -B rust/tools/io_coverage.py --git` to validate the register
+against its pinned objects. Add `--final` for the completed candidate.
+Use the [queue selection rules](#queue-selection) for compilations,
+numerical checks, example execution and packaging. Keep each submission
+under its own `target/pbs/$PBS_JOBID`. Consult [the recorded inputs](reports/io05/performance/)
+before considering any new large runs. Both timing rounds are complete.
+
+The [focused driver](pbs/io05.pbs) accepts a full `REVISION` and one
+`STAGE`. The development checks used the following groups.
+
+| Stage | What it covers |
+|---|---|
+| `readers`, `model`, `batch`, `cli`, `rustdoc` | Rust reader, editor, batch control, historical commands, Fish and Bash, API pages |
+| `pybuild`, `pyextras`, `pyanalysis`, `pyapi` | The extension, four stand-alone Python installations, full tables and export names |
+| `pymodel`, `pybatch`, `pystop` | Python project operations, two-run restart and cancellation |
+| `pyobjects`, `pynumerical`, `pynotebook` | Saved objects, numerical controls and an isolated kernel |
+| `pymedia`, `pyviewers`, `pygui` | GIF, MP4, Simularium, external viewer hosts and desktop event loops |
+
+Use [the dependency inventory](reports/io05/environment/) and
+[the viewer setup](reports/io05/viewers/) for the original local paths.
+The focused driver is for this development checkout. Set `BRIDGE_ROOT`,
+`STACK_ROOT`, `GROOVE_TEST_SERIAL` or the [display variables](pbs/io05_media.sh)
+when relocating a check. A previous wheel may be reused only after matching
+all build inputs. The [packaging driver](pbs/io05_python_package.pbs)
+instead uses `PYO3_VENDOR`, `WHEELHOUSE` and `CODEC_WHEELS` for its
+offline materials. Its `WHEEL_PROBE=1` path is only a development check.
+
+[The tested guides](reports/io05/guides/) and [release instructions](releases/v0.5.0.md)
+separate CPU distribution, offline source and wheel readback. The final
+regression uses a single frozen commit. Later changes require focused
+verification and an explicit check for unchanged inputs.
+
 [Documentation index](../docs/README.md) · [Quick checks](#quick-checks) · [Acceptance criteria](#what-the-tests-establish) · [Queue selection](#queue-selection) · [Where job output goes](pbs/README.md)
 
 For a fresh installation, [compare a split run with a continuous one](../docs/getting-started.md#resume-and-compare)

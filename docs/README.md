@@ -1,5 +1,21 @@
 # GROOVE documentation
 
+## Working with GROOVE 0.5.0
+
+These pages describe the development branch. For published 0.4.1 packages
+use the [installation walkthrough](getting-started.md) and the 0.4.1
+[study workflow](studies.md).
+
+| Task | Guide |
+|---|---|
+| Inspect a deck or change an input | [Modeling](modeling.md) · [Unified command line](cli-reference.md) |
+| Run independent jobs or continue each stream | [Reproducibility](reproducibility.md) · [Batch PBS template](examples/batch.pbs) |
+| Distinguish rank tables, restarts and replicates | [Analysis](analysis.md) · [Visualize the results](visualization.md) |
+| Try a complete example | [Bash and Fish](examples/workflow.sh) · [Python](examples/replay.py) · [Jupyter](examples/analysis.ipynb) |
+| Install a private Python environment | [Offline installation](python-installation.md) · [API](python-api.md) |
+| Keep existing scripts working | [Command migration](cli-migration.md) · [Moving from ioNERDSS](migrating-from-ionerdss.md) |
+| Check exactly what was tested | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
+
 [Project home](../README.md) · [v0.4.1 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1) · [Release notes](../rust/releases/v0.4.1.md)
 
 New to GROOVE? [Run the two-molecule example](getting-started.md) and

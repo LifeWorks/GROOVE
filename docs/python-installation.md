@@ -98,7 +98,9 @@ bash rust/python/build-wheel.sh ../wheelhouse ../fresh-build
 The result and its digest are under `../fresh-build/wheels`. For the
 checked source bundle, the [script](../rust/python/build-wheel.sh)
 uses an empty Cargo home and the local vendor directory. A full Git
-checkout needs the Rust dependencies prepared separately.
+checkout needs the Rust dependencies prepared separately. In a CPU archive
+the installer works with the supplied wheel. Use the matching Python source
+archive for a rebuild.
 
 The private Kodiak cache contains 91 third-party wheels including build
 and test tools. The source package lists their exact filenames and

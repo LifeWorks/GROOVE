@@ -1,9 +1,8 @@
 # GROOVE
 
-GROOVE is a Rust simulator for structure-resolved reaction–diffusion models.
-It reads NERDSS `.inp` and `.mol` files, moves molecules through space, and
-records reactions, trajectories and restart checkpoints. Use `groove` to
-run a simulation and `nerdss-data` to read the results.
+GROOVE models reaction–diffusion systems, runs spatial simulations and
+analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
+The serial Rust programs work without Python or MPI.
 
 **[Download v0.4.1](https://github.com/LifeWorks/GROOVE/releases/tag/v0.4.1)** ·
 [Installation and first run](docs/getting-started.md) ·
@@ -12,11 +11,14 @@ run a simulation and `nerdss-data` to read the results.
 [Release notes](rust/releases/v0.4.1.md) ·
 [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.4.1/SHA256SUMS)
 
-**New in v0.4.1** · [Run a reproducible study](docs/studies.md)
-with `groove-study`, included in all three CPU packages. Preserve a model
-and seed, resume from a successful checkpoint across PBS jobs and join
-the resulting count tables. The driver is optional and uses Python 3.9+
-on Linux. The native programs run without Python.
+**Development branch · 0.5.0**
+Use `groove` to [edit a model](docs/modeling.md), run
+[seeded replicas](docs/reproducibility.md), [analyze tables](docs/analysis.md)
+and [draw a chart](docs/visualization.md). Start with
+[the command reference](docs/cli-reference.md). For interactive analysis
+see the optional [Python wheel](docs/python-installation.md) and
+[notebook](docs/examples/analysis.ipynb). The downloads above are the
+published 0.4.1 packages and predate the integrated commands.
 
 ## Build and run
 
@@ -80,19 +82,13 @@ from existing model files. Verify unfamiliar combinations of reactions,
 membranes, restart formats and parallel modes against the
 [compatibility guide](rust/COMPATIBILITY.md#differences-that-affect-interpretation).
 
-For structure preparation and interactive analysis, keep
-[ioNERDSS](https://github.com/JohnsonBiophysicsLab/ionerdss) in your workflow.
-It offers [coarse-graining from atomic structures](https://johnsonbiophysicslab.github.io/NERDSS/get_mol_from_PDB.html)
-and additional modeling and visualization tools. Check exported inputs with
-`groove -f model.inp --check` and compare a short run before scaling up.
-The [Python launch example](rust/IONERDSS.md#use-the-python-launcher-with-groove)
-uses `groove` as the executable for a fresh serial run.
-
-**Development branch** · [Native analysis](rust/IONERDSS.md) adds
-`nerdss-data transitions`, `lifetimes` and `sizes` to the
-[existing reader](rust/DOWNSTREAM.md). The v0.4.1 downloads predate these
-three commands. The [coverage table](rust/IONERDSS.md#scope-by-public-entry-point)
-lists the ioNERDSS workflows that still need Python.
+The 0.5.0 candidate integrates the [ioNERDSS 2.2.5](https://github.com/JohnsonBiophysicsLab/ionerdss/releases/tag/v2.2.5)
+analysis and launch workflows. The [migration guide](docs/migrating-from-ionerdss.md)
+explains which interfaces use the optional package for model objects,
+numerical solvers and graphics. [Measured analysis performance](rust/IONERDSS_PERFORMANCE_REPORT.md)
+and the [evidence matrix](rust/IONERDSS_FEATURE_MATRIX.tsv) describe the
+tested scope. Existing `nerdss-data` and `groove-study` scripts still work.
+Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
 
 ## Bringing an existing model
 

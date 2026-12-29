@@ -1,4 +1,4 @@
-"""Prepare the five user-facing Markdown pages and check them after extraction."""
+"""Prepare the user-facing Markdown pages and check them after extraction."""
 
 from argparse import ArgumentParser
 from functools import lru_cache
@@ -11,6 +11,29 @@ from urllib.parse import unquote, urlsplit
 PAGES = ("README.md", "docs/README.md", "docs/getting-started.md",
          "docs/kodiak.md", "docs/studies.md")
 TEMPLATES = ("docs/examples/kodiak.pbs", "docs/examples/study.pbs")
+WORKFLOW_PAGES = (
+    "docs/analysis.md", "docs/cli-reference.md", "docs/cli-migration.md", "docs/modeling.md",
+    "docs/reproducibility.md", "docs/visualization.md", "docs/python-api.md",
+    "docs/python-installation.md", "docs/migrating-from-ionerdss.md",
+    "rust/PYTHON_BINDINGS.md", "rust/IONERDSS.md", "rust/DEPENDENCY_STRATEGY.md",
+    "rust/releases/v0.5.0.md",
+)
+WORKFLOW_FILES = (
+    "docs/examples/workflow.sh", "docs/examples/batch.pbs", "docs/examples/replay.py",
+    "docs/examples/analysis.ipynb", "rust/python/install.py", "rust/python/build-wheel.sh",
+    "rust/tests/fixtures/sites/replay/model.inp", "rust/tests/fixtures/sites/replay/A.mol",
+    "rust/tests/fixtures/sites/replay/coords.txt", "rust/reports/io05/visuals/xyz-last.png",
+    "rust/reports/io05/environment/SHA256SUMS", "rust/reports/io05/visuals/codec.sha256",
+)
+WORKFLOW_INPUTS = ("rust/tests/fixtures/io05",)
+
+
+def pages_and_files(root):
+    if (root / "docs/cli-reference.md").is_file():
+        return PAGES + WORKFLOW_PAGES, TEMPLATES + WORKFLOW_FILES
+    return PAGES, TEMPLATES
+
+
 # These guides use inline Markdown links with plain paths, no optional titles.
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 
@@ -21,7 +44,13 @@ def prepare(root, rev):
                                    text=True).splitlines()
     tracked = set(tree)
     remote = "https://github.com/LifeWorks/GROOVE"
-    for filename in PAGES:
+    if "rust/python/install.py" in tracked:
+        # Keep the original package layout. All package builders call this helper.
+        files = WORKFLOW_PAGES + WORKFLOW_FILES + WORKFLOW_INPUTS
+        payload = subprocess.check_output(["git", "archive", "--format=tar", rev, *files])
+        subprocess.run(["tar", "-xf", "-", "-C", root], input=payload, check=True)
+    pages, _ = pages_and_files(root)
+    for filename in pages:
         page = root / filename
 
         def route(match):
@@ -52,11 +81,19 @@ def headings(path):
 
 
 def check(root):
-    for name in PAGES + TEMPLATES:
+    pages, resources = pages_and_files(root)
+    for name in pages + resources:
         if not (root / name).is_file():
             raise SystemExit(f"Missing packaged guide or template {name}")
     links = sections = 0
-    for name in PAGES:
+    if pages != PAGES:
+        fixture = root / WORKFLOW_INPUTS[0]
+        for run in ("one", "two"):
+            for prefix in ("copy_numbers", "histogram_complexes", "transition_matrix"):
+                path = fixture / run / "DATA" / (prefix + "_time.dat.gz")
+                if not path.is_file():
+                    raise SystemExit(f"Missing notebook input {path}")
+    for name in pages:
         page = root / name
         for link in LINK.findall(page.read_text(encoding="utf-8")):
             url = urlsplit(link)
@@ -70,7 +107,7 @@ def check(root):
                     raise SystemExit(f"Missing local heading in {name} for {link}")
                 sections += 1
             links += 1
-    print(f"PASS {len(PAGES)} guides, {len(TEMPLATES)} PBS templates and {links} local links ({sections} section links)")
+    print(f"PASS {len(pages)} guides, {len(resources)} example and support files and {links} local links ({sections} section links)")
 
 
 if __name__ == "__main__":

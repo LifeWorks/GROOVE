@@ -1,5 +1,11 @@
 # Compatibility with NERDSS after the original rewrite
 
+For the candidate workflow, consult [the 2.2.5 compatibility guide](../docs/migrating-from-ionerdss.md)
+and [the dual register](IONERDSS_UPSTREAM_TRACKING.tsv). The integrated
+launcher keeps native checkpoints and adds explicit seed provenance.
+The optional external model and viewer adapters pin ioNERDSS 2.2.5.
+These choices leave both solver profiles unchanged.
+
 ## ioNERDSS is a separate compatibility surface
 
 [The 2.2.5 matrix](IONERDSS_FEATURE_MATRIX.tsv) tracks Python entry points,

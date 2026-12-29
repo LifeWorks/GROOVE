@@ -1,5 +1,11 @@
 # Analyze GROOVE output
 
+For 0.5.0, `groove analyze`, `groove export` and the native operations of
+`groove convert` use these readers directly. Start with [the analysis
+walkthrough](../docs/analysis.md) for replicas, [visualization](../docs/visualization.md)
+for charts and exchange, and [Python](../docs/python-api.md) for
+in-process operations. The historical `nerdss-data` commands still work.
+
 Use `nerdss-data` from the same installation as the solver. For a first
 run, [read the counts and join a restart](../docs/getting-started.md#resume-and-compare).
 Keep the original model and checkpoints with the output.

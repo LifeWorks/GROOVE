@@ -1,0 +1,13 @@
+378425.bcm11 on n048 revision 684ff2549ad38b0a270a95e791e2d5b9e0837196
+Launching 2 simulation(s) with <checkout>/target/pbs/378409.bcm11/target/debug/groove in <checkout>/target/pbs/378425.bcm11/two runs/nerdss_output
+Simulation 1 completed. Log <checkout>/target/pbs/378425.bcm11/two runs/nerdss_output/1/output.log
+Simulation 2 completed. Log <checkout>/target/pbs/378425.bcm11/two runs/nerdss_output/2/output.log
+      time_s column  n  mean  sample_sd  sem
+0.000000e+00   A(c)  2   3.0   0.000000  0.0
+3.000000e-07   A(c)  2   2.5   0.707107  0.5
+6.000000e-07   A(c)  2   3.0   0.000000  0.0
+9.000000e-07   A(c)  2   2.5   0.707107  0.5
+1.200000e-06   A(c)  2   3.0   0.000000  0.0
+Saved <checkout>/target/pbs/378425.bcm11/two runs/ensemble.csv
+PASS CLI and Python seed-specific outputs and full statistics
+exit=0

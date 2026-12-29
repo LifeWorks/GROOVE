@@ -1,5 +1,19 @@
 # Rust compatibility and release evidence
 
+## Analysis and launch compatibility in 0.5.0
+
+GROOVE's legacy flags, checkpoint formats, execution defaults and MPI
+profiles follow the existing solver evidence below. [The ioNERDSS
+contract](IONERDSS_FEATURE_MATRIX.tsv) is a separate baseline for
+analysis, model files and optional interfaces against 2.2.5.
+[Migration notes](../docs/migrating-from-ionerdss.md) cover independent
+seeds, cumulative type-specific histories, JSON object round trips,
+numerical adapters, rendering and missing data. The pinned Python package
+is necessary for the external classes and some interactive operations.
+It is optional for the Rust binaries and the independent analysis wheel.
+A structure file that imports successfully can still describe an invalid
+simulation input. Preserve the diagnostics from `groove check`.
+
 For [GROOVE 0.4.1](releases/v0.4.1.md), start with [choosing a workflow](#choosing-a-workflow)
 and [differences that affect interpretation](#differences-that-affect-interpretation).
 The [current MPI matrix](MPI_BACKEND_FEATURE_MATRIX.md) covers runner and

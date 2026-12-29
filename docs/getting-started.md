@@ -1,5 +1,10 @@
 # Install GROOVE and verify a restart
 
+**Version note.** The download names below identify the published 0.4.1
+packages. To use the 0.5.0 commands, start from its source or a verified
+[candidate archive](../rust/releases/v0.5.0.md) and use its own checksum
+file. The [CLI walkthrough](cli-reference.md) uses the new replay fixture.
+
 [Documentation](README.md) · [Kodiak and PBS](kodiak.md) · [Model reference](../rust/README.md#input-and-computation)
 
 This walkthrough uses two molecules, seed 123 and ten simulation steps.

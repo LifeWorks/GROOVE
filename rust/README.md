@@ -1,5 +1,16 @@
 # GROOVE command and model reference
 
+## Integrated workflows in 0.5.0
+
+The development version keeps the existing solver flags, files, reader
+and runners. Use [the unified commands](../docs/cli-reference.md) for
+[models](../docs/modeling.md), [independent runs](../docs/reproducibility.md),
+[analysis](../docs/analysis.md) and [figures](../docs/visualization.md).
+[Python bindings](PYTHON_BINDINGS.md) are a separate install. See
+[ioNERDSS compatibility](IONERDSS.md) and [the functional matrix](IONERDSS_FEATURE_MATRIX.tsv)
+for the distinction between native and external operations. The published
+0.4.1 archives below predate these interfaces.
+
 [First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.4.1](releases/v0.4.1.md)
 
 The serial `groove` executable reads NERDSS models. Use `nerdss-data` to

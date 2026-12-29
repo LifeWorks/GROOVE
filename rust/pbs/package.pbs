@@ -74,6 +74,10 @@ if git cat-file -e "$rev:docs/studies.md" 2>/dev/null; then
     fi
     python3 -B "$run/package_guides.py" --prepare "$rev" "$pkg/src"
     install -m 755 "$pkg/src/rust/tools/groove-study" "$pkg/bin/"
+    if [[ -f "$pkg/src/docs/cli-reference.md" ]]; then
+        bash -n "$pkg/src/docs/examples/batch.pbs"
+        bash -n "$pkg/src/docs/examples/workflow.sh"
+    fi
 fi
 cd "$pkg/src"
 if [[ ${INCLUDE_MPI:-0} == 1 ]]; then
