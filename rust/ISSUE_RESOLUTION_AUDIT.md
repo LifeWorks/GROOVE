@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · Offline guides
+
+[#699](https://github.com/LifeWorks/GROOVE/issues/699#issuecomment-8201335440)
+[PBS 378790](reports/studio07/jobs/378790.log.txt) verified both deployment layouts after the syntax failure in PBS 378789. The solver and native checks enforce the same source version.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · Rendered welcome screen
 
 [#698](https://github.com/LifeWorks/GROOVE/issues/698#issuecomment-8200830478)
