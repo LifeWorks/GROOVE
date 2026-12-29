@@ -23,6 +23,21 @@ codec and parallel source algorithms are outside this change.
 | Advanced tables | Independently verify size, subunit and free-site balances. Compare lifetime records and the transition orientation with the data program. | [378762](reports/studio07/jobs/378762.log.txt), [378766](reports/studio07/explore/). Exact count tables and full 500 × 500 matrix checked. |
 | Chart and CSV | Compare source rows, series identity, seconds, µs transform and actual projected coordinates. Check PNG colors and locations independently. | [Verifier](pbs/native_plots.py), [378774](reports/studio07/journey/joined/). The two free-site traces coincide and there are seven samples, one every 0.3 µs. |
 
+## Cross-client control
+
+[PBS 378835](reports/studio07/jobs/378835.log.txt) loaded the actual
+0.6.0 Qt outputs from 378602, the 378794 installed desktop and the
+0.7.0 wheel upgraded in 378816. The [reader](pbs/native_crosscheck.py)
+compares the deck, template and coordinates first. The seed-123
+checkpoint after step 4 matched across five outputs, as did the PDB
+frame. The Qt run, both direct versions, the Qt test's own CLI control
+and the native join agree on all three complete histories. The original
+five-point Qt table is also the exact prefix of the seven-point native
+run. All ten native exports match their numerical references. PyO3 and
+the independent standard-library calculation agree on a mean of 2.5,
+sample SD 0.7071067811865476 and SEM 0.5 at 0.3 µs for seeds 123 and 124.
+The candidate readback additionally requires the public DataFrame.
+
 References for the optional desktop and Python adapters include the
 [0.6.0 Qt interactions](reports/studio06/desktop/) and [installed readbacks](reports/studio06/delivery/readback/).
 The [compatibility boundary](NATIVE_STUDIO_COMPATIBILITY.md) keeps

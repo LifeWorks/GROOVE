@@ -106,6 +106,7 @@ export CARGO_HOME="$run/empty-cargo"
         --format-version 1 > "$run/metadata.json"
     cargo build --release --offline --locked --bin groove-studio --example x11_smoke --example x11_drive --example map_time
     cargo clippy --release --locked --offline --no-deps --all-targets -- -D warnings
+    cargo test --release --locked --offline --bin groove-studio
 )
 (cd "unpack/$src" && sha256sum -c --strict --quiet SHA256SUMS)
 python3 -IB source/rust/tools/studio_notices.py metadata.json "$binary/licenses"
