@@ -433,3 +433,94 @@ fn legacy_continuation_stages_the_gsl_companion_and_marks_its_absence() {
         fs::read(p.0.join("unpaired/restart.rsdat")).unwrap()
     );
 }
+
+#[test]
+fn workflow_help_preserves_the_requested_entrypoint() {
+    let p = Project::new("sites/replay", "model.inp");
+    let help = p.ok(&["help"]);
+    for command in [
+        "doctor", "check", "run", "restart", "model", "batch", "inspect", "analyze", "export",
+        "convert", "plot", "study",
+    ] {
+        assert!(help.contains(&format!("groove {command} ")));
+        if command != "study" {
+            assert!(p
+                .ok(&[command, "--help"])
+                .contains(&format!("groove {command} ")));
+        }
+    }
+    assert!(p
+        .ok(&["analyze", "counts", "-h"])
+        .starts_with("groove analyze counts "));
+    assert!(p.ok(&["inspect", "--help"]).contains("FILE.mol"));
+    assert!(p.ok(&["doctor"]).contains("Built in: serial"));
+    let failure = p.run(&["analyze", "unknown", "--help"]);
+    assert!(!failure.status.success());
+    assert!(String::from_utf8_lossy(&failure.stderr).contains("groove analyze --help"));
+}
+
+#[test]
+fn svg_series_preserve_gaps_quotes_and_original_values() {
+    let p = Project::new("sites/replay", "model.inp");
+    let table = p.0.join("chart.csv");
+    fs::write(
+        &table,
+        "x,\"a, \"\"b\"\"\",c\r\n0,1,0\r\n1,2,NaN\r\n2,,4\r\n3,3,6\r\n",
+    )
+    .unwrap();
+    let out = p.ok(&[
+        "plot",
+        "chart.csv",
+        "--y",
+        "a, \"b\"",
+        "--y",
+        "c",
+        "--xlim",
+        "0",
+        "4",
+        "--ylim",
+        "0",
+        "7",
+        "--title",
+        "α < β & γ",
+        "--out",
+        "-",
+    ]);
+    assert!(out.contains("α &lt; β &amp; γ"));
+    assert!(out.contains("data-series=\"a, &quot;b&quot;\""));
+    assert_eq!(out.matches("data-x=").count(), 6);
+    assert!(!out.contains("NaN"));
+    assert!(out.contains("M110.0000 375.0000L270.0000 325.0000M590.0000 275.0000"));
+    assert!(out.contains("M110.0000 425.0000M430.0000 225.0000L590.0000 125.0000"));
+    let args = ["plot", "chart.csv", "--y", "c", "--out", "c.svg"];
+    p.ok(&args);
+    let before = p.text("c.svg");
+    assert!(!p.run(&args).status.success());
+    assert_eq!(before, p.text("c.svg"));
+}
+
+#[test]
+fn svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges() {
+    let p = Project::new("sites/replay", "model.inp");
+    for (csv, reason) in [
+        ("x,y,y\n0,1,2", "ambiguous"),
+        ("x,b\n0,1", "unknown column"),
+        ("x,y\n0,\n1,NaN", "no finite"),
+        ("x,y\n0,text", "line 2"),
+        ("x,\"y\n", "unterminated"),
+    ] {
+        fs::write(p.0.join("a.csv"), csv).unwrap();
+        let out = p.run(&["plot", "a.csv", "--y", "y", "--out", "a.svg"]);
+        assert!(!out.status.success());
+        assert!(String::from_utf8_lossy(&out.stderr).contains(reason));
+        assert!(!p.0.join("a.svg").exists());
+    }
+    fs::write(p.0.join("a.csv"), "x,y\n1,5\n").unwrap();
+    assert!(p
+        .ok(&["plot", "a.csv", "--y", "y", "--out", "-"])
+        .contains("data-y=\"5\""));
+    assert!(!p
+        .run(&["plot", "a.csv", "--y", "y", "--out", "-", "--ylim", "2", "1"])
+        .status
+        .success());
+}

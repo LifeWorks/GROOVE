@@ -1,26 +1,95 @@
 //! Serial front end. Keep the MPI command stream and all historical flags
 //! on the established solver parser. Subcommands translate at the edge.
 mod batch;
+mod chart;
 mod model;
 use crate::{analysis, cli, Result};
-use std::{io, path::Path};
+use std::{
+    env, io,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 const HELP: &str = "GROOVE modeling, simulation and analysis
+  groove doctor                       Show the installation and optional tools
   groove model show [--json] FILE     Inspect .inp and .mol files
   groove model edit FILE --help       Edit an existing model
   groove batch start FILE --out ROOT  Run independent local replicas
   groove batch status ROOT            Inspect previous attempts
+  groove study --help                 Manage packaged studies with groove-study
   groove check FILE                   Validate a deck without starting a run
   groove run FILE -s 123 --out DIR    Start a simulation
   groove restart FILE -r SNAPSHOT --out DIR
   groove inspect [--json] ROOT        Discover runs containing DATA
   groove analyze COMMAND ...          Calculate statistics and combine outputs
   groove export COMMAND ...           Write analysis results to standard output
-  groove convert COMMAND ...          Convert trajectories or merge rank files
+  groove plot FILE --y NAME --out FIGURE.svg\n  groove convert COMMAND ...          Convert trajectories or merge rank files
 
 Use groove model --help or groove analyze --help for options.
 The original simulation flags are still available.
 ";
+
+fn program(name: &str) -> Option<PathBuf> {
+    let nearby = env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.join(name)));
+    let path = env::var_os("PATH").unwrap_or_default();
+    nearby
+        .into_iter()
+        .chain(env::split_paths(&path).map(|d| d.join(name)))
+        .find(|p| p.is_file())
+}
+
+fn doctor(args: &[String]) -> Result<()> {
+    if matches!(args,[s] if s=="-h"||s=="--help") {
+        println!(
+            "groove doctor\nList available tools. Use groove study doctor for package checks."
+        );
+        return Ok(());
+    }
+    if !args.is_empty() {
+        return Err("usage: groove doctor".into());
+    }
+    let here = env::current_exe().map_err(|e| e.to_string())?;
+    println!(
+        "groove {} ({}-{}) {}",
+        env!("CARGO_PKG_VERSION"),
+        env::consts::ARCH,
+        env::consts::OS,
+        here.display()
+    );
+    println!("Built in: serial simulation, batch, model, analysis, SVG");
+    for name in [
+        "nerdss-data",
+        "groove-study",
+        "groove-rayon",
+        "groove-mpi",
+        "groove-hybrid",
+        "mpiexec",
+        "python3",
+    ] {
+        let found = program(name)
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|| "not found".into());
+        println!("Optional {name}: {found}");
+    }
+    Ok(())
+}
+
+fn study(args: &[String]) -> Result<()> {
+    let Some(driver) = program("groove-study") else {
+        return Err("groove-study was not found. Install the optional study driver in bin or on PATH, or use groove batch --help".into());
+    };
+    let status = Command::new(&driver)
+        .args(args)
+        .status()
+        .map_err(|e| format!("{}: {e}", driver.display()))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("groove-study returned {status}"))
+    }
+}
 
 pub fn run(mut args: Vec<String>) -> Result<()> {
     let Some(mode) = args.first().cloned() else {
@@ -33,6 +102,9 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
             println!("{HELP}");
             args[0] = "--help".into();
         }
+        "plot" => return chart::run(tail),
+        "doctor" => return doctor(tail),
+        "study" => return study(tail),
         "batch" => return batch::run(tail),
         "model" => return model::run(tail),
         "inspect"
@@ -54,6 +126,24 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
             }
             if args.is_empty() {
                 args.push("--help".into());
+            }
+            if matches!(args.as_slice(),[flag]|[_,flag] if flag=="-h"||flag=="--help") {
+                let mut buf = Vec::new();
+                analysis::write(&args, &mut buf)
+                    .map_err(|_| format!("unknown {mode} command, try groove {mode} --help"))?;
+                let text = String::from_utf8(buf).map_err(|e| e.to_string())?;
+                if mode == "inspect" {
+                    println!(
+                        "{}groove inspect [--json] FILE.inp|FILE.mol",
+                        text.replace("nerdss-data discover ", "groove inspect ")
+                    );
+                } else {
+                    print!(
+                        "{}",
+                        text.replace("nerdss-data ", &format!("groove {mode} "))
+                    );
+                }
+                return Ok(());
             }
             let mut output = io::BufWriter::new(io::stdout().lock());
             return analysis::write(&args, &mut output).map_err(|e| e.to_string());
