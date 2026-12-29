@@ -2,7 +2,7 @@
 
 [Audit](IONERDSS_FEATURE_AUDIT.md) · [Matrix](IONERDSS_FEATURE_MATRIX.tsv) · [Acceptance](IONERDSS_DEFINITION_OF_DONE.md)
 
-Verified 27/44 mandatory contracts, 100/173 weighted points (57.8%). 17 mandatory contracts remain, worth 73 points.
+Verified 28/44 mandatory contracts, 103/173 weighted points (59.5%). 16 mandatory contracts remain, worth 70 points.
 
 All open rows below block delivery. E requires an exercised external interface. P0 covers critical paths, P1 covers standard workflows and P2 covers narrower checks. See the matrix for current findings, source paths and receipts.
 
@@ -26,7 +26,6 @@ All open rows below block delivery. E requires an exercised external interface. 
 | V04 | Movie export | 4 | Render short geometric trajectory offscreen, check image content and actual frames with controls |
 | V05 | Simularium conversion | 4 | Read back exported times and participants on a local fixture. Preserve upstream #106 limitation |
 | V07 | Interactive desktop entry points | 6 | Open both frontends in a virtual display, exercise user actions and data-bound plots, verify event loop and clean close |
-| P03 | Interactive notebooks | 3 | Run migrated notebook with clean kernel, inspect data, plotting and exceptions, map 13 notebooks |
 | P04 | Offline Python and visualization distribution | 5 | Clean offline environment, wheel metadata, installation, serial independence and real optional feature tests |
 
 ## P2

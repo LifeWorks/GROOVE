@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## 2026-12-29 · v0.5.0 Notebook
+
+活动分支 `feature/ionerdss`，最新证据提交 `b2ef59e2bc0427d9324c691645de76f49a5ca3c8`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。
+
+378373 原始文件 `target/pbs/378373.bcm11/executed.ipynb`。378375 的原版错误和 378376 完整更新对照保留在各自 `case.py`、`job.log`。三个验证作业均已结束。下一步写 N01–N03 测试，关闭 #660–662 前保留原始失败及独立数学依据。
+
+[剩余工作](IONERDSS_REMAINING_WORK.md) · [证据矩阵](IONERDSS_FEATURE_MATRIX.tsv) · [工作树和基础命令](#2026-12-29--groove-050-开发入口)。
+
 ## 2026-12-29 · v0.5.0 CLI and Python boundary
 
 活动分支 `feature/ionerdss`，最新证据提交 `119969a6dbc9b33d95d3df18df711ea57cc7638c`。文档更新后的分支顶端用 `git rev-parse HEAD origin/feature/ionerdss` 查询。

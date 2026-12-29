@@ -1,5 +1,9 @@
 # Rust migration plan
 
+## 0.5.0 · Notebook
+
+P03 verified in a private Jupyter kernel. Complete the three optional numerical checks, including the independent reference failures on the default single and repeat paths and the zero-total case.
+
 ## 0.5.0 · CLI and Python boundary
 
 P01, P02 and V02 passed the [dual-shell run](reports/io05/cli/README.md) and

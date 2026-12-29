@@ -1,5 +1,9 @@
 # 断点恢复记录
 
+## 2026-12-29 · v0.5.0 Notebook
+
+PBS 378373 的 [Notebook 验证](reports/io05/notebook/README.md) 通过。28/44，103/173（59.5%）。数值模块原版控制作业 378375 和 378376 暴露 #660、#661、#662。
+
 ## 2026-12-29 · v0.5.0 CLI and Python boundary
 
 27/44，100/173（57.8%）。[命令行专项](reports/io05/cli/README.md) 378367 的帮助测试问题 #659 已在 378370 复测并关闭。Bash 和 Fish 跑通相同示例，CSV、SVG、续跑及旧命令一致。[378372](reports/io05/python-api/README.md) 验证 16 个公开名称、无可选依赖安装和进程内读取。仍有 17 项必需工作。
