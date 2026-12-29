@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## Native Studio 0.7.0 · ARM64 display dependencies
+
+[#706](https://github.com/LifeWorks/GROOVE/issues/706#issuecomment-8202411240)
+[The two hosted display records](reports/studio07/platforms/arm-display/) preserve the initial library failure and the successful first frame from the frozen product source. PBS 378837 records the separate x86-64 control.
+English evidence, labels and completed states were verified on GitHub after push.
+
 ## Native Studio 0.7.0 · Rapid count changes
 
 [#705](https://github.com/LifeWorks/GROOVE/issues/705#issuecomment-8201915670)
