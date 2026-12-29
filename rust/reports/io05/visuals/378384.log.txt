@@ -1,0 +1,17 @@
+378384.bcm11 on n048 revision 52235a4dba96925a027a00b1c69f25366646ddc2
+Converting Trajectory Data to Binary -------------
+Writing Binary -------------
+saved to binary.simularium
+dict_keys(['trajectoryInfo', 'spatialData', 'plotData']) {'version': 3, 'timeUnits': {'magnitude': 1.0, 'name': 'ns'}, 'timeStepSize': 300.0, 'totalSteps': 5, 'spatialUnits': {'magnitude': 1.0, 'name': 'nm'}, 'size': {'x': 60.0, 'y': 6
+['(0.0, 201)', '(300.0, 201)', '(600.0, 201)', '(900.0, 201)', '(1200.0, 201)']
+  File "<checkout>/target/pbs/378368.bcm11/python/lib/python3.12/site-packages/ionerdss/ovito_visualizer.py", line 151, in _render_frames
+    raise RuntimeError(_failure_message(trajectory_path, excluded, last_error))
+RuntimeError: OVITO could not render 'session/DATA/trajectory.xyz' with any available renderer (tried: OSPRayRenderer, OpenGLRenderer, StandardRenderer, TachyonRenderer, default).
+This usually means OVITO cannot render offscreen on this machine. Headless rendering works out of the box from OVITO 3.16 onwards, so try: pip install -U ovito
+(If pip will not go that high, something is holding it back: OVITO 3.16 requires numpy>=2, and it pins a PySide6 whose Linux wheels need glibc 2.34 or newer, which RHEL/Rocky 8 clusters do not have. There, OVITO 3.15 with a software ra
+  ffmpeg -framerate 10 -i <checkout>/target/pbs/378384.bcm11/session/frames/frame%04d.png -vf scale=1280:-2 -c:v libx264 -crf 28 -pix_fmt yuv420p movie_lowres.mp4
+
+High-res MP4:
+  ffmpeg -framerate 10 -i <checkout>/target/pbs/378384.bcm11/session/frames/frame%04d.png -c:v libx264 -crf 16 -preset slow -pix_fmt yuv420p movie_highres.mp4
+session/frames [('frame0001.png', (0, 0, 400, 300)), ('frame0002.png', (0, 0, 400, 300)), ('frame0004.png', (0, 0, 400, 300)), ('frame0003.png', (0, 0, 400, 300)), ('frame0005.png', (0, 0, 400, 300))]
+exit=1

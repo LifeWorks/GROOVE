@@ -1,0 +1,35 @@
+378387.bcm11 on gpu015 revision 117afee7396363c40195382acf07a1c4a0f5d31a stage pymedia
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+Reusing identical sources installed by 378386.bcm11
+No broken requirements found.
+    Checking groove v0.4.1 (<checkout>/target/pbs/378387.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.91s
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378387.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.38s
+     Running tests/workflow.rs (<checkout>/target/pbs/378387.bcm11/target/debug/build/groove/4b1b20edbe80afe5/out/workflow-4b1b20edbe80afe5)
+
+running 1 test
+test workflow_help_preserves_the_requested_entrypoint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.03s
+
+[{"index":1,"status":"completed","directory":"<checkout>/target/pbs/378387.bcm11/media/replicas/1","command":["<checkout>/target/pbs/378387.bcm11/target/debug/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":"378387.bcm11","limit":1,"environment_keys":[],"started_unix":1798532888,"elapsed_s":0.012495903,"exit":0,"error":null,"log":"output.log","groove_version":"0.4.1"}]
+<checkout>/target/pbs/378387.bcm11/media/movie.gif
+usage: groove [-h] {movie,convert} ...
+groove: error: ffmpeg failed writing <checkout>/target/pbs/378387.bcm11/media/movie.mp4:
+[vost#0:0 @ 0x555555638380] Unknown encoder 'libx264'
+[vost#0:0 @ 0x555555638380] Error selecting an encoder
+Error opening output file <checkout>/target/pbs/378387.bcm11/media/movie.mp4.
+Error opening output files: Encoder not found
+groove: "<checkout>/target/pbs/378386.bcm11/python/bin/python" returned exit status: 2. Check the arguments above and install the matching GROOVE wheel and optional dependencies in that environment.
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/378387.bcm11/source/rust/python/tests/pymedia.py", line 44, in <module>
+    cli("movie", example, "--out", "movie.mp4", "--size", "360", "240", "--fps", "5",
+  File "<checkout>/target/pbs/378387.bcm11/source/rust/python/tests/pymedia.py", line 25, in cli
+    subprocess.run([engine, *args], check=True, env=dict(os.environ, GROOVE_PYTHON=sys.executable))
+  File "/usr/local/python/3.12.8/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('<checkout>/target/pbs/378387.bcm11/target/debug/groove'), 'movie', PosixPath('replicas/1'), '--out', 'movie.mp4', '--size', '360', '240', '--fps', '5', '--source', 'xyz', '--frames-dir', 'xyz', '--stride', '2', '--view', '10', '25']' returned non-zero exit status 1.
+stopped at line 15
+exit=1
