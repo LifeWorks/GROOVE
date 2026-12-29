@@ -29,6 +29,21 @@ fn inventory(path: PathBuf) -> PyResult<FileView> {
     ))
 }
 
+#[pyfunction(signature=(path, *, optimized=false))]
+fn check_model(py: Python<'_>, path: PathBuf, optimized: bool) -> PyResult<u64> {
+    check(&path)?;
+    py.detach(move || {
+        let model = if optimized {
+            nerdss_rs::Model::load_optimized(&path)
+        } else {
+            nerdss_rs::Model::load(&path)
+        };
+        model
+            .map(|m| m.last_iteration())
+            .map_err(|message| error(format!("{}: {message}", path.display())))
+    })
+}
+
 type Assignment = (Option<String>, String, String);
 
 #[pyfunction(signature=(path,edits,states,optimized=false,output=None))]
@@ -58,6 +73,7 @@ fn edit(
 }
 
 pub(super) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(check_model, m)?)?;
     m.add_function(wrap_pyfunction!(inventory, m)?)?;
     m.add_function(wrap_pyfunction!(edit, m)?)?;
     Ok(())

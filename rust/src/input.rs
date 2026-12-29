@@ -625,7 +625,10 @@ impl Template {
                 }
             }
         }
-        if !com || sites.is_empty() || take(&mut fields, "name")? != name {
+        if com && sites.is_empty() {
+            return Err(format!("center-only template {name} has no sites. The structure can be inspected, but simulation requires a named site"));
+        }
+        if !com || take(&mut fields, "name")? != name {
             return Err(format!("expected Name={name}, COM and sites"));
         }
         if let Some(wall) = boundary {

@@ -1,11 +1,13 @@
 """GROOVE. Scientific data frames, notebooks and visual tools are optional."""
 from importlib import import_module
 from .compat import PUBLIC as _EXTERNAL
-from ._native import __version__, analyze, discover
+from ._native import __version__, analyze, check_model, discover
 
 _API = {
     **dict.fromkeys(_EXTERNAL, ".compat"),
     "Simulation": ".nerdss_simulation",
+    "load_system": ".model.records",
+    "system_from_dict": ".model.records",
     "Analyzer": ".analysis",
     "DataLoader": ".analysis",
     "SimulationData": ".analysis",
@@ -14,7 +16,7 @@ _API = {
     "ensemble": ".analysis",
 }
 
-__all__ = ["__version__", "analyze", "discover", *_API]
+__all__ = ["__version__", "analyze", "check_model", "discover", *_API]
 
 
 def __getattr__(name: str):
