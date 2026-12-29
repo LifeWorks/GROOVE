@@ -1,0 +1,45 @@
+#!/bin/bash
+#PBS -N groove-replicas
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# One explicit qsub per segment. Start with indices 1 and 2, then use
+# their own saved inputs and checkpoints when ACTION=resume.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$PWD/target/pbs"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+program="${GROOVE_PROGRAM:-groove}"
+echo "job $PBS_JOBID on $(hostname)"
+"$program" --version
+args=(--indices 1,2 --jobs 2 --until "${UNTIL:?set the final step}")
+case "${ACTION:?start or resume}" in
+    start)
+        root="$run/replicas"
+        if [[ -n ${COORDS:-} ]]; then args+=(-c "$COORDS"); fi
+        if [[ -n ${FIRST_SEED:-} ]]; then args+=(--seed "$FIRST_SEED"); fi
+        command=(start "${MODEL:?set the input path}" --out "$root")
+        ;;
+    resume)
+        root="${REPLICAS:?set the previous replicas path}"
+        [[ -z ${MODEL:-}${COORDS:-}${FIRST_SEED:-} ]] || {
+            echo "Omit model, coordinates and seed on resume."
+            exit 2
+        }
+        command=(resume "$root" --name "${SEGMENT:?choose an unused name}")
+        if [[ -n ${FROM:-} ]]; then args+=(--from "$FROM"); fi
+        ;;
+    *) echo "Choose start or resume"; exit 2 ;;
+esac
+printf 'Results in %s\n' "$root"
+rc=0
+"$program" batch "${command[@]}" "${args[@]}" >"$run/segment.json" || rc=$?
+if [[ -d $root ]]; then "$program" batch status "$root" >"$run/status.json"; fi
+if (( rc )); then echo "See each output.log and run.json"; exit "$rc"; fi
+cat "$run/segment.json"
