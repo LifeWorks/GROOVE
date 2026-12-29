@@ -113,6 +113,10 @@ case "$STAGE" in
             fi
         done
         ;;
+    platform)
+        : "${WHEEL:?point WHEEL to a specific local wheel}"
+        bash rust/pbs/studio_wheel.sh "$WHEEL" "$run"
+        ;;
     *) echo "Unknown Studio stage $STAGE"; exit 2 ;;
 esac
 echo "PASS $STAGE"
