@@ -21,5 +21,5 @@ if [[ -f $root/.cargo/config.toml && -d $root/vendor ]]; then
 fi
 cd "$root/rust/python"
 "$build/tools/bin/maturin" build --offline --locked --release \
-    -i "$PYO3_PYTHON" --compatibility linux -o "$build/wheels"
+    -i "$PYO3_PYTHON" --compatibility manylinux_2_34 -o "$build/wheels"
 (cd "$build/wheels" && sha256sum *.whl | tee SHA256SUMS)

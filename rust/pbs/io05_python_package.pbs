@@ -25,6 +25,7 @@ rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
 [[ $rev == "$REVISION" ]]
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
+prior="${BASELINE_PBS:-$repo/../ionerdss05/target/pbs}"
 name="groove-python-${rev:0:12}"
 source="$run/$name"
 echo "$PBS_JOBID on $(hostname) revision $rev"
@@ -33,7 +34,7 @@ rustc -V
 mkdir -p "$source/.cargo"
 git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/{Cargo.toml,python,src,tools/groove-study} \
     rust/{tests/fixtures/io05,tests/fixtures/sites/replay,tests/fixtures/pair} \
-    docs/examples/analysis.ipynb rust/pbs/{io05_wheels.sh,io05_extras.sh,io05_python_package.pbs} \
+    docs/examples/analysis.ipynb rust/pbs/{io05_wheels.sh,io05_extras.sh,io05_python_package.pbs,studio_wheel.sh} \
     rust/reports/io05/{environment,visuals/codec.sha256} | tar -xf - -C "$source"
 # A development-only check can build from a commit predating the final guides.
 if [[ ${WHEEL_PROBE:-0} != 1 ]]; then
@@ -42,14 +43,14 @@ if [[ ${WHEEL_PROBE:-0} != 1 ]]; then
         rust/tools/package_guides.py | tar -xf - -C "$source"
     "$PYTHON" -B "$source/rust/tools/package_guides.py" --prepare "$rev" "$source"
 fi
-vendor="${PYO3_VENDOR:-$repo/target/pbs/378346.bcm11/vendor}"
+vendor="${PYO3_VENDOR:-$prior/378346.bcm11/vendor}"
 cp -R "$vendor" "$source/vendor"
 printf '%s\n' '[source.crates-io]' 'replace-with = "vendored-sources"' \
     '[source.vendored-sources]' 'directory = "vendor"' >"$source/.cargo/config.toml"
 printf '%s\n' "$rev" >"$source/REVISION"
 bash "$source/rust/pbs/io05_wheels.sh" "$source" \
-    "${WHEELHOUSE:-$repo/target/pbs/378345.bcm11/wheels}" \
-    "${CODEC_WHEELS:-$repo/target/pbs/378389.bcm11/wheels}" "$run/wheelhouse"
+    "${WHEELHOUSE:-$prior/378345.bcm11/wheels}" \
+    "${CODEC_WHEELS:-$prior/378389.bcm11/wheels}" "$run/wheelhouse"
 # Third-party Python packages stay in a separate private cache.
 cp "$run/wheelhouse/SHA256SUMS" "$source/CP312-WHEELS.sha256"
 cp "$run/wheelhouse/requirements.txt" "$source/CP312-WHEELS.txt"
@@ -99,6 +100,11 @@ fi
 "$PYTHON" -IB source/rust/python/install.py "$wheel" "$run/full" \
     --profile full --wheelhouse "$run/wheelhouse" > full.log 2>&1 || { tail -20 full.log; exit 1; }
 full/bin/python -IB source/rust/python/tests/pynotebook.py
+expected="$run/build/wheels/groove_nerdss-0.6.0-cp310-abi3-manylinux_2_34_x86_64.whl"
+test "$wheel" = "$expected"
+(cd source && bash rust/pbs/studio_wheel.sh "$wheel" "$run")
+test "$(wc -l < installed-interpreters.tsv)" = 6
+echo "PASS same optimized wheel on all five Kodiak interpreters"
 # Check that the tested archive has not changed as a side effect of the build.
 (cd source && sha256sum -c --strict --quiet SHA256SUMS)
 mv "$archive.pending" "artifacts/$archive"
