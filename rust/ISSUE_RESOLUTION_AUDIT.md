@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · Independent Python profiles
+
+[#676](https://github.com/LifeWorks/GROOVE/issues/676#issuecomment-8180743841)
+closed on the development branch. [PBS 378420 and 378422](reports/io05/extras/)
+exercise the two missing dependencies and each separate installation.
+
 ## 29 December 2026 · Identical conversion inputs
 
 [The converter controls and whole-document comparisons](reports/io05/timing/README.md)
