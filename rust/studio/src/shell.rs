@@ -102,6 +102,9 @@ impl Studio {
                     self.pending = None;
                     self.note("Read cancelled");
                 }
+            } else if let Some(t) = &self.joining {
+                ui.spinner();
+                ui.label(t.label);
             } else if let Some(t) = &self.saving {
                 ui.spinner();
                 ui.label(t.label);
@@ -474,7 +477,7 @@ impl Studio {
                 Prompt::Metadata=>{heading(ui,"Save project settings?","Write .groove-studio.json with the current model and profile. An existing settings file will be backed up. Files outside the project cannot be linked.");"Save settings"}
                 Prompt::Help=>{
                     heading(ui,"Keyboard shortcuts","GROOVE Studio   /   Native desktop");
-                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1, 2, 3, 4","Project, Model, Simulation, Results"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
+                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1, 2, 3, 4","Project, Model, Simulation, Results"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
                         ui.horizontal(|ui|{ui.allocate_ui(vec2(150.,22.),|ui|{ui.monospace(key);});ui.label(action);});
                     }
                     "Done"
@@ -543,6 +546,9 @@ impl Studio {
         }
         if ui.input(|i| i.key_pressed(Key::F10)) && self.runner.running() {
             self.runner.stop();
+        }
+        if self.page == Page::Results && hot(ui, Key::M) {
+            self.join_history(ctx);
         }
         if self.page == Page::Simulation || self.page == Page::Results {
             if hot(ui, Key::N) {

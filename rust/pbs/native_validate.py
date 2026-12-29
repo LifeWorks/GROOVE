@@ -57,8 +57,12 @@ def runs():
                             "observables_time.dat": "observables"}[name]
                     joined = subprocess.check_output([data, "join", mode, first/"DATA"/name, next_run/"DATA"/name])
                     assert joined == ref, name
+                    assert (first/"joined-001/DATA"/name).read_bytes() == ref, name
                     Path("joined-" + name).write_bytes(joined)
         print("PASS identical GUI/CLI tables and native checkpoint", seed)
+    provenance = json.loads((first / "joined-001/studio-history.json").read_text())
+    assert [p["segment"] for p in provenance["segments"]] == ["1", "part-001"]
+    print("PASS GUI merge with two receipts, counts, observables and histogram")
     print("PASS replica 1 replay and two-segment continuation at absolute 2 then 6")
 
 

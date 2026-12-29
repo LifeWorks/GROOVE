@@ -1,5 +1,6 @@
 //! Native scientific desktop. Core workflow operations remain usable without eframe.
 mod editor;
+mod history;
 mod project;
 mod results;
 mod run;
@@ -118,6 +119,7 @@ struct Studio {
     editor: Option<Draft>,
     pending: Option<Task<Loaded>>,
     saving: Option<Task<(Draft, Option<PathBuf>)>>,
+    joining: Option<Task<project::Record>>,
     pick: Option<Browser>,
     prompt: Option<Prompt>,
     night: bool,
@@ -161,6 +163,10 @@ impl Studio {
         self.pick = Some(Browser::new(ctx, target, path));
     }
     fn request(&mut self, ctx: &egui::Context, action: Intent) {
+        if self.joining.is_some() {
+            self.fail("Finish joining the saved segments before changing projects or closing.");
+            return;
+        }
         if self.runner.running() {
             if matches!(action, Intent::Close) {
                 self.prompt = Some(Prompt::StopClose);
@@ -242,6 +248,22 @@ impl Studio {
         self.pending = Some(Task::start(ctx, "Reading table", move |_| {
             Snapshot::read(&run).map(|s| Loaded::Counts(i, s))
         }));
+    }
+    fn join_history(&mut self, ctx: &egui::Context) {
+        if self.joining.is_some() || self.pending.is_some() {
+            return;
+        }
+        if let Some(r) = self
+            .project
+            .as_ref()
+            .and_then(|p| p.records.get(self.selected))
+            .cloned()
+        {
+            let root = self.root();
+            self.joining = Some(Task::start(ctx, "Joining native segments", move |_| {
+                history::merge(&root, r)
+            }));
+        }
     }
     fn refresh(&mut self, ctx: &egui::Context) {
         let path = self.root();
@@ -340,6 +362,21 @@ impl Studio {
                 Err(e) => self.fail(e),
             }
         }
+        if let Some(result) = self.joining.as_ref().and_then(Task::poll) {
+            self.joining = None;
+            match result {
+                Ok(record) => {
+                    let name = display(&record.run.path);
+                    if let Some(p) = &mut self.project {
+                        let i = p.records.len();
+                        p.records.push(record);
+                        self.note(format!("Joined history saved in {name}"));
+                        self.open_results(ctx, i);
+                    }
+                }
+                Err(e) => self.fail(e),
+            }
+        }
         self.run_to_status(ctx);
         let label = match self.page {
             Page::Project => self
@@ -425,6 +462,15 @@ impl Studio {
         }
     }
     fn results(&mut self, ui: &mut Ui) {
+        if self
+            .project
+            .as_ref()
+            .and_then(|p| p.records.get(self.selected))
+            .is_some_and(|r| r.receipt["stream"] == "native_checkpoint")
+            && ui.button("Join segments   Alt+M").clicked()
+        {
+            self.join_history(ui.ctx());
+        }
         let Some(s) = &self.table else {
             heading(
                 ui,

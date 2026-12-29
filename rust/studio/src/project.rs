@@ -48,6 +48,7 @@ impl Record {
     pub fn read(run: Run) -> Self {
         let dir = run.path.join("DATA");
         let receipt = fs::read(run.path.join("run.json"))
+            .or_else(|_| fs::read(run.path.join("studio-history.json")))
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or(Value::Null);

@@ -31,6 +31,10 @@ key f9
 contains example/runs-001/1/part-001/run.json "completed"
 expect A(c)
 shot screens/continued
+key alt+m
+file example/runs-001/1/joined-001/DATA/copy_numbers_time.dat
+expect joined-001
+shot screens/joined
 key alt+3
 key alt+n
 key alt+2
