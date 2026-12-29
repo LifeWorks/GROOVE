@@ -64,3 +64,4 @@ job	revision	queue	host	task	driver	options
 378853.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	zeke	gpu015	accept	rust/pbs/io05_accept.pbs	COLLECTION_JOB=378850.bcm11
 378854.bcm11	9a1c17c726b7d7aeab192ebf62292dd839124ef9	capybara	n051	study	rust/pbs/study_check.pbs	BUILD_REVISION=9a1c17c726b7d7aeab192ebf62292dd839124ef9,ARCHIVES=<checkout>/target/pbs/378850.bcm11/packages,RAYON_PREFIX=<checkout>/target/pbs/378850.bcm11/rayon
 378863.bcm11	f3dde121c214c471e63b25058107291087b681b9	zeke	gpu015	issue_review	rust/pbs/native_workbench.pbs	-
+378870.bcm11	81f97bbd01994afca1afb381ee347acc4679d6c6	zeke	gpu015	evidence	rust/pbs/../reports/studio07/reconcile.pbs	-

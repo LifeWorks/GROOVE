@@ -16,10 +16,17 @@ when published. Check the supplied inventory before installing a candidate.
 | Machine | Wheel selection when present in the build inventory | 0.7.0 desktop and solver distribution |
 |---|---|---|
 | Linux x86-64 | `manylinux_2_34_x86_64` on glibc 2.34 or later | Native desktop, serial and Open MPI 4 or 5. Optional Qt or Tk environments. |
-| Linux ARM64 | Match the `aarch64` tag and minimum glibc version | No desktop or MPI archive |
+| Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | No desktop or MPI archive |
 | Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | No Windows installer |
-| macOS Intel | Match the `x86_64` tag. Check the tested macOS version separately. | No application bundle |
+| macOS Intel | `macosx_10_12_x86_64`, installed on macOS 26.7.3. Earlier systems were not tested. | No application bundle |
 | macOS Apple Silicon | A native `arm64` build and actual installation tests are required. Do not substitute an Intel wheel. | No application bundle |
+
+The [candidate checks](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
+used CPython 3.10 through 3.14 on Linux x86-64, and 3.12 and 3.15
+on Linux ARM64, Intel macOS and Windows x86-64. A first window rendered
+on the Intel Mac and Linux ARM64 hosts. Windows passed the Python and
+model checks but the hosted display lacked the required OpenGL context.
+Only Linux x86-64 has a complete native desktop package.
 
 Use a conventional CPython build with the GIL enabled, `venv` and pip.
 The stable ABI floor of 3.10 allows reuse across several interpreters.

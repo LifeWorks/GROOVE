@@ -25,3 +25,11 @@ archives. Revision 9a1c17c7 identifies the Linux candidate and the
 primary external builds. Earlier 0.6.0 labels in development captures
 predate the version bump. Use the [candidate screen set](delivery/desktop/screens/)
 for final visual evidence.
+
+[Record verification](reconcile.py) reads a specific Git commit.
+[PBS 378870](jobs/378870.log.txt) independently reconciled the
+frozen criteria, pinned jobs, historical tests and issue records,
+every measured range and median, and 1,111 links on 61 pages.
+[The PBS driver](reconcile.pbs) also accepts the final handoff ID
+to compare the candidate manifests to the exact bytes on Kodiak.
+This is a documentation and file audit. It never executes a solver.

@@ -1,0 +1,10 @@
+378870.bcm11 on gpu015 revision 81f97bbd01994afca1afb381ee347acc4679d6c6
+PASS product and acceptance sources still match 9a1c17c726b7d7aeab192ebf62292dd839124ef9
+PASS 29 native operations at unchanged scope and 11 original weighted stages
+PASS 44 reference contracts and 173 original points including all referenced paths
+PASS 1,115 default successes, 63 opt-in cases, 12 installed client groups
+PASS PBS receipts in jobs.tsv including explained exceptions {0: 40, 101: 6, 1: 16, -3: 3}
+PASS 21 closed branch issues and 21 open historical issues
+PASS 180 existing timing records and every measured median and range
+PASS 61 pages and 1111 local references including figures
+exit=0

@@ -45,6 +45,10 @@ and the analysis and figure workflows.
   and optional integrations outside this native scope.
 
 The rehearsal used the archive built in [378791 and installed in 378794](reports/studio07/placement/).
-The [final inventory](NATIVE_STUDIO_RELEASE_CHECKLIST.md) takes precedence
-for distribution digests. Archive size can change with documentation
-and build identity.
+The [frozen desktop](reports/studio07/delivery/artifacts.tsv) is
+10,373,368 bytes, 228 bytes larger than that rehearsal. The only
+application source difference between b4a17fb9 and 9a1c17c7 is
+[the tight-turn drawing correction](reports/studio07/reversals/).
+The table retains the original same-machine observations. The
+[delivery records](NATIVE_STUDIO_RELEASE_CHECKLIST.md) take precedence
+for download sizes and digests.

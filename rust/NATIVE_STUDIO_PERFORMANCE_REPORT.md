@@ -78,6 +78,11 @@ original set byte for byte.
 | Change field | 34.694 | 39.992 | 39.984–41.045 |
 | Add trace | 38.931 | 49.534 | 46.404–50.666 |
 
+The corrected desktop sources including the display code and lockfiles
+are identical between eccc236d and the frozen candidate 9a1c17c7.
+The [deployment table](NATIVE_STUDIO_DEPLOYMENT_COMPARISON.md) separates
+the actual distributed size from the package used in the matched trial.
+
 The extra 5.3 and 10.6 ms for curve changes are a measured tradeoff for
 preserving visible extrema. The ranges for loading the series overlap.
 The same correction leaves the large table and data transformations intact.
