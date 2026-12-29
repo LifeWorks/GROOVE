@@ -3,21 +3,21 @@
 ## GROOVE v0.7.0 · native Studio candidate
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
-Base `v0.6.0` (06935ab1). Last commit before this record `d073f421471419ed5e518862153e5165675e974a`.
+Base `v0.6.0` (06935ab1). Last commit before this record `4449fbff7e646e64139e92161520c9b76ddefc83`.
 Resolve the current checkpoint with `git rev-parse HEAD`.
-Verified engineering weight **77/100** in the
+Verified engineering weight **82/100** in the
 [ledger](NATIVE_STUDIO_REMAINING_WORK.md). Keep the frozen
 [plan](NATIVE_STUDIO_PLAN.md), [matrix](NATIVE_STUDIO_FEATURE_MATRIX.tsv)
 and [acceptance requirements](NATIVE_STUDIO_DEFINITION_OF_DONE.md).
 
-N01–08 complete. See [A–G](NATIVE_STUDIO_WORKFLOW_REPORT.md), the [complete illustrated example](reports/studio07/journey/), [upgrade](reports/studio07/upgrade/) and [isolated desktop](reports/studio07/standalone/). An external trial archive qualified the workflow. Only the later frozen bundle can qualify N10.
+N01–09 complete. [A–G](NATIVE_STUDIO_WORKFLOW_REPORT.md), [illustrated journey](reports/studio07/journey/), [matched desktop trials](NATIVE_STUDIO_PERFORMANCE_REPORT.md) and the [corrected plot](reports/studio07/reversals/) have evidence. The first candidate rehearsal used b4a17fb9. It predates the chart correction.
 
-Next prepare release guides and offline packs, measure six desktop operations on one PBS host and freeze the common build for N10/N11. Validate the matching wheels and CLI, Python, Qt, Tk, MPI and interpreter compatibility H.
+Prepare the comparison between installed clients, freeze one commit for N10/N11, then verify platforms, release packages and scenario H. Use [the checklist](NATIVE_STUDIO_RELEASE_CHECKLIST.md).
 
-* PBS — 378774 journey, 378779 display, 378780 old restart, 378782 external workflow and 378784 stock libraries passed. No active Studio tests. Earlier job failures are indexed in reports/studio07/jobs.tsv.
-* Hosted builds — Cross-platform startup checks configured at 3e91daad, no candidate dispatch yet.
-* Issues — #686–698 fixed and closed after branch evidence. No outstanding v0.7.0 issue known.
-* Performance — 0 of 2 comparisons, 0 of 3 optimizations.
+* PBS — 378790 guides, 378791/378794 archives, 378815/378816 continuity, 378814/378820 observations and 378825/378828 chart checks. No active tests. See [PBS index](reports/studio07/jobs.tsv) for failures.
+* Hosted builds — Cross-platform startup checks configured at 3e91daad. Awaiting candidate dispatch.
+* Issues — #686–705 verified, pushed and closed. No known open desktop blocker.
+* Performance — One completed round across six families and zero of three dedicated optimizations. 378811 stopped at warm-up. A targeted plot recheck followed the fix. No further comparison planned.
 
 Maintain all 44 contracts. Keep Qt default and Tk, Python and the MPI
 routes available. Preserve all worktrees and prior jobs. No merge, tag,
