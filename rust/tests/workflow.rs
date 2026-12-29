@@ -444,9 +444,12 @@ fn workflow_help_preserves_the_requested_entrypoint() {
     ] {
         assert!(help.contains(&format!("groove {command} ")));
         if command != "study" {
-            assert!(p
-                .ok(&[command, "--help"])
-                .contains(&format!("groove {command} ")));
+            let page = p.ok(&[command, "--help"]);
+            assert!(
+                page.lines()
+                    .any(|line| line.split_whitespace().take(2).eq(["groove", command])),
+                "missing syntax for {command}: {page}"
+            );
         }
     }
     assert!(p
