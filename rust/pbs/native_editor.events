@@ -4,6 +4,7 @@ key ctrl+o
 wait 220
 key ctrl+a
 type example/model.inp
+shot screens/open-model
 key enter
 expect model.inp
 shot screens/editor

@@ -409,10 +409,11 @@ impl Browser {
             }
             let field = ui.add(
                 TextEdit::singleline(&mut self.text)
+                    .id(egui::Id::unique("studio-location"))
                     .desired_width(f32::INFINITY)
                     .margin(8),
             );
-            if self.focus {
+            if self.focus && !ui.is_sizing_pass() {
                 field.request_focus();
                 self.focus = false;
             }
