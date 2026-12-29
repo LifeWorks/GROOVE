@@ -611,6 +611,37 @@ fn example_path() -> Option<PathBuf> {
 }
 
 impl eframe::App for Studio {
+    fn raw_input_hook(&mut self, _: &egui::Context, raw: &mut egui::RawInput) {
+        // X11 can report both a key binding and its printable character. Keep the
+        // binding, but do not append its echo to the previously focused field.
+        let mut echo = None;
+        raw.events.retain(|event| {
+            match event {
+                egui::Event::Key {
+                    key,
+                    pressed: true,
+                    modifiers,
+                    ..
+                } => {
+                    echo = (modifiers.alt
+                        && !modifiers.command
+                        && !modifiers.ctrl
+                        && !modifiers.shift)
+                        .then_some(*key);
+                }
+                egui::Event::Text(s) => {
+                    if let Some(key) = echo.take()
+                        && s.len() == 1
+                        && s.eq_ignore_ascii_case(key.name())
+                    {
+                        return false;
+                    }
+                }
+                _ => {}
+            }
+            true
+        });
+    }
     fn ui(&mut self, ui: &mut Ui, _: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.poll(&ctx);

@@ -113,7 +113,13 @@ pub fn shortcut(ui: &Ui, key: egui::Key) -> bool {
     })
 }
 pub fn hot(ui: &Ui, key: egui::Key) -> bool {
-    ui.input(|i| i.modifiers.alt && !i.modifiers.command && i.key_pressed(key))
+    ui.input(|i| {
+        i.events.iter().any(|e| {
+            matches!(e,
+           egui::Event::Key{key: k, pressed:true, repeat:false, modifiers:m,..}
+           if *k==key && m.alt && !m.shift && !m.command && !m.ctrl)
+        })
+    })
 }
 pub fn logo(ui: &mut Ui) {
     let (r, _) = ui.allocate_exact_size(vec2(34., 30.), egui::Sense::hover());
