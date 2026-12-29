@@ -29,6 +29,11 @@ rustc --version
 "$py" --version
 case "$STAGE" in
     readers) tests=(data command_ux) ;;
+    rustdoc)
+        RUSTDOCFLAGS="-D warnings" cargo doc --locked --offline --no-deps
+        echo "PASS rustdoc"
+        exit 0
+        ;;
     model|batch|cli|help) tests=(workflow command_ux) ;;
     pybuild|pyanalysis|pymodel|pybatch|pyapi|pynotebook|pynumerical|pyobjects|pymedia|pyviewers) source rust/pbs/io05_python.sh ;;
     *) echo "unknown stage $STAGE"; exit 2 ;;

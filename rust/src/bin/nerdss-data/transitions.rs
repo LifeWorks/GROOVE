@@ -341,7 +341,7 @@ pub fn free_energy(probability: f64, kt: f64) -> f64 {
     }
 }
 
-/// The matrix convention is [destination][source], with sizes starting at 1.
+/// The matrix convention is `[destination][source]`, with sizes starting at 1.
 pub fn statistics(m: &Matrix, symmetric: bool) -> Result<Vec<SizeStatistic>> {
     square(m)?;
     let mut result = Vec::with_capacity(m.len());
