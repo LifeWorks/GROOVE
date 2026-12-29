@@ -25,7 +25,7 @@ impl DisplayCheck {
             let ok = Arc::clone(&self.ready);
             let window = ctx.clone();
             ctx.request_screenshot(move |frame| {
-                let [width, height] = frame.size();
+                let [width, height] = frame.resolution();
                 let varied = frame
                     .pixels()
                     .first()
