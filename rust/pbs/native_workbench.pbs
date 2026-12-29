@@ -105,6 +105,24 @@ PY
             bin/groove studio --native --check-display | tee display.log
         grep -F "GROOVE Studio display ready" display.log
         ;;
+    runtime)
+        # Separate the stock host display from the historical Qt test libraries.
+        binary_rev=$(awk 'NR==1 {print $5}' "${SOURCE_RUN:?}/job.log")
+        git -C "$repo" diff --exit-code "$binary_rev" "$rev" -- rust/studio rust/src
+        cd "$run"
+        cp "$SOURCE_RUN/bin/"{groove,groove-studio,nerdss-data} bin/
+        mkdir -p empty
+        unset LD_LIBRARY_PATH
+        export run
+        timeout 35s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash -eu -c '
+            env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+            LIBGL_ALWAYS_SOFTWARE=1 PATH="$run/empty" HOME="$run/home" LANG=C.UTF-8 LD_DEBUG=libs \
+            bin/groove studio --native --check-display >window.txt 2>loader.log
+        '
+        grep 'GROOVE Studio display ready' window.txt
+        grep 'calling init:' loader.log | sed 's/^.*calling init: //' | sort -u | tee graphics.txt
+        if grep -iE '/lib(python|mpi|Qt)|/ionerdss/|/target/' graphics.txt; then exit 1; fi
+        ;;
     install)
         # Check the external workstation workflow before freezing the distribution.
         binary_rev=$(awk 'NR==1 {print $5}' "${SOURCE_RUN:?}/job.log")
