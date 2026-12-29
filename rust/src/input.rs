@@ -1,3 +1,4 @@
+pub mod editor;
 mod mol_files;
 mod rigid_ids;
 pub(crate) use mol_files::MolSearch;
