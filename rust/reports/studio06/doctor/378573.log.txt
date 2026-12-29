@@ -1,0 +1,44 @@
+378573.bcm11 on n048 revision 1887e5ca019d5a6364ba39d22dcffb7b372aa8b6 stage doctor
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+    Checking groove v0.6.0 (<checkout>/target/pbs/378573.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.45s
+   Compiling groove v0.6.0 (<checkout>/target/pbs/378573.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.33s
+     Running tests/command_ux.rs (<checkout>/target/pbs/378573.bcm11/target/debug/build/groove/f5bb1c952ec83f1d/out/command_ux-f5bb1c952ec83f1d)
+
+running 3 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/workflow.rs (<checkout>/target/pbs/378573.bcm11/target/debug/build/groove/f9e5574fd22a559f/out/workflow-f9e5574fd22a559f)
+
+running 12 tests
+test failed_validation_creates_no_replicas ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test retain_logs_and_return_failure_after_all_replicas_finish ... ok
+test svg_series_preserve_gaps_quotes_and_original_values ... ok
+test svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test legacy_continuation_stages_the_gsl_companion_and_marks_its_absence ... ok
+test multiple_continuations_use_the_saved_input_and_uninterrupted_rng ... ok
+test replicas_match_direct_seeds_in_request_order ... ok
+test workflow_help_preserves_the_requested_entrypoint ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+PASS read-only doctor absent None None None
+PASS read-only doctor base 3.12.8 0.6.0 pbs_version = 23.06.06
+PASS read-only doctor desktop 3.12.8 0.6.0 pbs_version = 23.06.06
+PASS read-only doctor full 3.12.8 0.6.0 pbs_version = 23.06.06
+PASS read-only doctor 4 3.12.8 0.6.0 mpiexec (OpenRTE) 4.1.8
+PASS read-only doctor 5 3.12.8 0.6.0 mpiexec (Open MPI) 5.0.8
+groove-studio 0.6.0
+groove-studio 0.6.0
+PASS doctor
+exit=0

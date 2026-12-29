@@ -1,0 +1,2 @@
+378573.bcm11	1887e5ca019d5a6364ba39d22dcffb7b372aa8b6	capybara	doctor	STAGE=doctor,BASE_PREFIX=<checkout>/target/pbs/378568.bcm11/base,GUI_JOB=<checkout>/target/pbs/378572.bcm11,NATIVE_BIN=<checkout>/target/pbs/378571.bcm11/bin
+378574.bcm11	93391f0b060bd6346b082656516b07f843906410	capybara	doctorfix	STAGE=doctor,BASE_PREFIX=<checkout>/target/pbs/378568.bcm11/base,GUI_JOB=<checkout>/target/pbs/378572.bcm11,NATIVE_BIN=<checkout>/target/pbs/378571.bcm11/bin
