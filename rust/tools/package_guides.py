@@ -109,7 +109,13 @@ def check_versions(root, pages, desktop=False):
     """Reject stale installation targets even if the GitHub URL still works."""
     if desktop:
         description = (root / "BUILD.txt").read_text(encoding="utf-8")
-        version = re.search(r'^GROOVE Studio ([0-9.]+)
+        version = re.search(r'^GROOVE Studio ([0-9.]+)$', description, re.MULTILINE)
+    else:
+        manifest = (root / "rust/Cargo.toml").read_text(encoding="utf-8")
+        version = re.search(r'^version\s*=\s*"([^"]+)"', manifest, re.MULTILINE)
+    if version is None:
+        raise SystemExit("Missing declared GROOVE package version")
+    version = version[1]
     tag = "v" + version
     targets = (
         (r"github\.com/LifeWorks/GROOVE/releases/(?:tag|download)/([^/\s)#?]+)", tag),
@@ -179,74 +185,3 @@ if __name__ == "__main__":
     if args.prepare:
         prepare(source, args.prepare, args.desktop)
     check(source, args.desktop)
-, description, re.MULTILINE)
-    else:
-        manifest = (root / "rust/Cargo.toml").read_text(encoding="utf-8")
-        version = re.search(r'^version\s*=\s*"([^"]+)"', manifest, re.MULTILINE)
-    if version is None:
-        raise SystemExit("Missing declared GROOVE package version")
-    version = version[1]
-    tag = "v" + version
-    targets = (
-        (r"github\.com/LifeWorks/GROOVE/releases/(?:tag|download)/([^/\s)#?]+)", tag),
-        (r"Apps/GROOVE/(v\d+\.\d+\.\d+)", tag),
-        (r"groove_nerdss-(\d+\.\d+\.\d+)-", version),
-    )
-    for name in pages:
-        page = root / name
-        if not page.is_file():
-            continue  # The inventory check below reports missing files.
-        body = page.read_text(encoding="utf-8")
-        for pattern, desired in targets:
-            for found in re.findall(pattern, body, flags=re.I):
-                if found != desired:
-                    raise SystemExit(f"Stale release target in {name}, got {found}, expected {desired}")
-        if re.search(r"github\.com/LifeWorks/GROOVE/releases/latest\b", body, re.I):
-            raise SystemExit(f"Floating release target in {name}, expected {tag}")
-        if re.search(r"\bgroove-(?:python-|parallel-)?[0-9a-f]{12}-?(?:x86_64|\.)", body):
-            raise SystemExit(f"Hardcoded archive revision in {name}, select it from SHA256SUMS")
-        if name == "README.md" and f"rust/releases/{tag}.md" not in body:
-            raise SystemExit(f"Missing current release notes in {name}, expected {tag}")
-    print(f"PASS {tag} release targets and installation prefixes")
-
-
-def check(root):
-    pages, resources = pages_and_files(root)
-    check_versions(root, pages)
-    for name in pages + resources:
-        if not (root / name).is_file():
-            raise SystemExit(f"Missing packaged guide or template {name}")
-    links = sections = 0
-    if pages != PAGES:
-        fixture = root / WORKFLOW_INPUTS[0]
-        for run in ("one", "two"):
-            for prefix in ("copy_numbers", "histogram_complexes", "transition_matrix"):
-                path = fixture / run / "DATA" / (prefix + "_time.dat.gz")
-                if not path.is_file():
-                    raise SystemExit(f"Missing notebook input {path}")
-    for name in pages:
-        page = root / name
-        for link in LINK.findall(page.read_text(encoding="utf-8")):
-            url = urlsplit(link)
-            if url.scheme:
-                continue
-            target = page.parent / unquote(url.path) if url.path else page
-            if not target.is_file():
-                raise SystemExit(f"Missing local link in {name} to {link}")
-            if url.fragment:
-                if unquote(url.fragment) not in headings(target):
-                    raise SystemExit(f"Missing local heading in {name} for {link}")
-                sections += 1
-            links += 1
-    print(f"PASS {len(pages)} guides, {len(resources)} example and support files and {links} local links ({sections} section links)")
-
-
-if __name__ == "__main__":
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("root", type=Path, help="extracted src directory")
-    parser.add_argument("--prepare", metavar="COMMIT", help="route omitted references during packaging")
-    args = parser.parse_args()
-    source = args.root.resolve()
-    if args.prepare:
-        prepare(source, args.prepare)
-    check(source)

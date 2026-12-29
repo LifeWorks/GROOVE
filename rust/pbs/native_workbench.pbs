@@ -105,6 +105,24 @@ PY
             bin/groove studio --native --check-display | tee display.log
         grep -F "GROOVE Studio display ready" display.log
         ;;
+    guides)
+        # Exercise both forms of the common offline link resolver from the archived revision.
+        git -C "$repo" archive "$rev" README.md docs/{README,getting-started,kodiak,studies}.md \
+            docs/examples/{kodiak,study}.pbs | tar xf -
+        cd "$repo"
+        python3 -IB "$run/source/rust/tools/package_guides.py" --prepare "$rev" "$run/source"
+        cd "$run"
+        mkdir -p install/examples
+        cp -R source/rust/tests/fixtures/sites/replay install/examples/
+        printf 'GROOVE Studio 0.7.0\nSource revision %s\n' "$rev" > install/BUILD.txt
+        cd "$repo"
+        python3 -IB "$run/source/rust/tools/package_guides.py" --prepare "$rev" --desktop "$run/install"
+        cd "$run"
+        test -s install/rust/reports/studio07/screenshots/joined-chart.png
+        test -s install/rust/reports/studio07/journey/joined/counts.png
+        python3 -IB source/rust/tools/package_guides.py --desktop install
+        python3 -IB source/rust/tools/package_guides.py source
+        ;;
     runtime)
         # Separate the stock host display from the historical Qt test libraries.
         binary_rev=$(awk 'NR==1 {print $5}' "${SOURCE_RUN:?}/job.log")
