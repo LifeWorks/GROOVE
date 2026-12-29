@@ -13,6 +13,7 @@ cp example/model.inp original.inp
 mkdir -p home/native
 cp "$work/source/rust/pbs/native_editor.events" events
 if [[ "$stage" != editor ]]; then
+    cp example/A.mol invalid.txt
     mkdir long
     cp source/sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_reverse.inp,A.mol} long/
     sed -i '/^resize /,$d' events

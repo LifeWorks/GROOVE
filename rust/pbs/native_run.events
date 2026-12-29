@@ -91,6 +91,16 @@ key alt+c
 key ctrl+a
 type example/A.mol
 key f8
+wait 250
+shot screens/conflict
+absent example/runs-005
+key alt+r
+key ctrl+a
+type 1
+key alt+c
+key ctrl+a
+type invalid.txt
+key f8
 expect Ready to start
 key f9
 contains example/runs-005/1/run.json "failed"
