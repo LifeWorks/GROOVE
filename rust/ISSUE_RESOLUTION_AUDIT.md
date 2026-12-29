@@ -1,5 +1,26 @@
 # GitHub issue resolution audit
 
+## 29 December 2026 · GROOVE 0.5.0 release candidate
+
+[The live reconciliation](reports/io05/delivery/live-issues.txt) covered
+676 issue states and 667 reviewed sets of comments and labels. The ledger
+checks 2,763 source and report locations at their recorded commits. It
+contains 598 completed resolutions, 57 closed as not planned and 21 open
+issues. The remaining five upstream issues, five verification records,
+ten reserved or insufficiently documented issues and one enhancement
+do not gate this candidate. Preserve their dispositions.
+
+The [integration index](reports/io05/delivery/issues.tsv) links #652 and
+#653 from the preceding analysis work and the 24 issues opened during the
+integration (#654 through #677). These 24 include 19 verified application
+corrections and five verified validation fixes. Each has its own original
+report and English resolution. The latest [#677](https://github.com/LifeWorks/GROOVE/issues/677#issuecomment-8181303967)
+records the [compile failure](reports/io05/initial/) and the
+[focused recovery](reports/io05/batch-api/). The current work is on
+`feature/ionerdss` and awaits the maintainer's release decision. A GROOVE
+compatibility correction makes no claim about the state of an upstream
+repository.
+
 ## 29 December 2026 · Independent Python profiles
 
 [#676](https://github.com/LifeWorks/GROOVE/issues/676#issuecomment-8180743841)
