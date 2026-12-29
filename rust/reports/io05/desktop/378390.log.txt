@@ -1,0 +1,6 @@
+378390.bcm11 on n048 revision 117afee7396363c40195382acf07a1c4a0f5d31a
+	libxcb-cursor.so.0 => not found
+	libxcb-cursor.so.0 => not found
+Tk 1440
+Qt NERDSS
+exit=0

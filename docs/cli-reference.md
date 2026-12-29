@@ -48,3 +48,11 @@ model inventory and batch records in this workflow have JSON views.
 
 See [compatibility](cli-migration.md), [studies](studies.md) and
 [installation](getting-started.md).
+
+## Optional commands
+
+`groove movie --help`, `groove convert simularium --help` and
+`groove gui --help` work in the serial distribution. Rendering and desktop
+actions start the installed Python wheel in the environment chosen by
+`GROOVE_PYTHON`, falling back to `python3`. See [charts and trajectories](visualization.md)
+for runnable examples, input requirements and the GUI workflow.

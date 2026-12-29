@@ -1,0 +1,20 @@
+378392.bcm11 on n048 revision c75dfc8c9dc0b2faffe8a2199efef27fa2a07190
+Molecule Added The A.mol file has been successfully generated.
+File Generated The .inp file has been successfully generated.
+Name = A
+checkOverlap = True
+countTransition = True
+transitionMatrixSize = 500
+D = [10,10,10]
+Dr = [0.1,0,1,0.1]
+COM    0.0000    0.0000    0.0000
+s	1	0	0
+
+bonds = 1
+com s
+
+<class 'ValueError'> parms.inp: A.mol: expected 3 array components
+Original ['../replay/PDB/0.pdb', '../replay/PDB/1.pdb', '../replay/PDB/2.pdb', '../replay/PDB/3.pdb', '../replay/PDB/4.pdb']
+0 Time: 0.00000s
+1 Time: 0.10000s
+exit=0

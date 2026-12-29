@@ -65,3 +65,42 @@ in an isolated PyMOL process for images and `times.csv`. Set
 table is still produced. `trajectory.ovito("ovito.gif", fps=5)` uses the
 deprecated XYZ viewer with OVITO. On Kodiak the viewer checks required
 a virtual X display with GLX. For routine headless work use `groove movie`.
+
+## Interactive work
+
+For desktop use, configure an interactive display and activate the wheel
+environment. Tk uses the same [input editor](../gui.py) as the repository.
+Qt adds a launch tab, two count views and playback. On a cluster, open a
+session with a compute allocation and a working display. Use a new writable
+project folder with a copy of the replay input.
+
+```bash
+groove gui --tk --out "tk files"
+groove gui model.inp --coordinates coords.txt --seed 123
+```
+
+* In Tk, select **Molecules**, enter `A`, two copies, site `s: 1 0 0` and
+  bond `com s`. Choose **Add Molecule**, then **Generate .inp File**.
+  After closing, run `groove check "tk files/parms.inp"`. Choose a new
+  directory each time. The editor writes files as you work.
+* In **Simulation**, choose **Run Simulation**. The selected executable
+  defaults to the invoking GROOVE. **Install a local GROOVE archive** uses
+  `groove-study` on PATH, a new prefix and the adjacent checksum file if
+  present. It does not fetch or compile an engine. To repeat an explicit
+  stream keep the seed. For independent runs leave it blank. Read the actual
+  seed, command, status and destination in the new run's `run.json`.
+  **Stop** terminates this local solver and records a cancellation. It
+  does not manage scheduled PBS jobs.
+* In **Output**, select the saved run or keep the last completed one.
+  Choose **Plot Copy Number**, select `A(c)`, then **Plot** and **Save CSV**.
+  For **Plot Complex**, enter the exact composition and plot its counts
+  across all saved times, including zero in empty frames.
+* Use **Play saved trajectory** to see the original iterations and times.
+  **Pause** holds the current frame. Press **Play** to continue and
+  **Quit** to return. It reads the numeric names of GROOVE PDB snapshots.
+  Blue points are centers, gold points are sites. Missing saves produce
+  gaps in physical time. Movie speed is a display choice.
+
+A desktop session is separate from notebook kernels and the optional OVITO
+and PyMOL environments. Missing display, Qt platform libraries or OpenGL
+support can prevent a viewer from opening. See the [desktop checks](../rust/reports/io05/desktop/).

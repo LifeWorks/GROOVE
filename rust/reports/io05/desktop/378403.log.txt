@@ -1,0 +1,57 @@
+378403.bcm11 on gpu015 revision 4cdeb6fd08dc089493b8fa2ca63fe58454fcce9c stage pygui
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+    Checking once_cell v1.21.4
+    Checking groove v0.4.1 (<checkout>/target/pbs/378403.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+    Checking groove-python v0.5.0 (<checkout>/target/pbs/378403.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.44s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378403.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.5.0 (<checkout>/target/pbs/378403.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.48s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/378403.bcm11/artifacts/groove_nerdss-0.5.0-cp310-abi3-linux_x86_64.whl
+bare extension 0.5.0 <checkout>/target/pbs/378403.bcm11/python/lib/python3.12/site-packages/groove/__init__.py
+No broken requirements found.
+    Checking groove v0.4.1 (<checkout>/target/pbs/378403.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.91s
+   Compiling groove v0.4.1 (<checkout>/target/pbs/378403.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.13s
+     Running tests/workflow.rs (<checkout>/target/pbs/378403.bcm11/target/debug/build/groove/4b1b20edbe80afe5/out/workflow-4b1b20edbe80afe5)
+
+running 1 test
+test workflow_help_preserves_the_requested_entrypoint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.02s
+
+native input valid, last iteration 999
+PASS packaged Tk editor, default vector, generated files, validation and no-display diagnostic
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output direct
+PASS Qt run, explicit stream, exact direct table, restart and frame
+PASS interactive copy-number selection, exact times, CSV and dimer trace
+Control #672 ['A', 'B']
+PASS #672 real late-species selector, empty frame, plot and saved CSV
+PASS #669 Qt play, pause, resume, close, saved iterations and positions
+PASS independent Qt seeds [1766624410, 4095617395]
+PASS application event loop and clean shutdown
+PASS pygui
+exit=0

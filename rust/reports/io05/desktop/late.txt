@@ -1,0 +1,6 @@
+Time (s): 0
+2	B: 1. A: 3.
+1	A: 4.
+Time (s): 1
+Time (s): 2
+2	AA: 3.
