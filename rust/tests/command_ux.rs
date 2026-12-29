@@ -61,6 +61,26 @@ fn help_covers_restart_and_the_reader_can_show_one_command() {
 }
 
 #[test]
+fn studio_keeps_the_default_and_allows_explicit_interface_selection() {
+    for name in ["studio", "gui"] {
+        let help = query(GROOVE, &[name, "--help"]);
+        assert!(help.contains("default uses the optional Python Qt"));
+        for flag in ["--qt", "--tk", "--native"] {
+            assert!(help.contains(flag));
+        }
+        assert_eq!(help, query(GROOVE, &[name, "--qt", "-h"]));
+        for incompatible in ["--tk", "--native", "--qt"] {
+            let out = Command::new(GROOVE)
+                .args([name, "--qt", incompatible])
+                .output()
+                .unwrap();
+            assert!(!out.status.success());
+            assert!(String::from_utf8_lossy(&out.stderr).contains("Choose one Studio"));
+        }
+    }
+}
+
+#[test]
 fn existing_directory_and_missing_parent_give_different_actions() {
     let absent = format!("missing-parent-{}/segment", std::process::id());
     for (path, hint) in [

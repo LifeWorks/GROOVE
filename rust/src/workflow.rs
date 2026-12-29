@@ -29,7 +29,8 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
   groove plot FILE --y NAME --out FIGURE.svg
   groove migrate inspect PROJECT       Review scripts and notebooks without running them
   groove gui [RUN]                    Open GROOVE Studio (alias: groove studio)
-  groove studio --native PROJECT      Explore saved results without Python
+  groove studio --native [PROJECT]    Model, run and analyze without Python
+  groove studio --qt [RUN]            Select the optional Qt workbench
   groove movie RUN --out RESULT.gif   Render a trajectory with the Python extra
   groove convert simularium RUN --out RESULT.simularium
   groove convert COMMAND ...          Convert trajectories or merge rank files
@@ -46,6 +47,16 @@ fn program(name: &str) -> Option<PathBuf> {
     nearby
         .into_iter()
         .chain(env::split_paths(&path).map(|d| d.join(name)))
+        .flat_map(|p| {
+            #[cfg(windows)]
+            {
+                [p.with_extension("exe"), p]
+            }
+            #[cfg(not(windows))]
+            {
+                [p]
+            }
+        })
         .find(|p| p.is_file())
 }
 
@@ -112,21 +123,33 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
         "studio" | "gui" => {
             if tail.first().is_some_and(|s| s == "--native") {
                 let Some(viewer) = program("groove-studio") else {
-                    return Err("Install the optional groove-studio explorer beside groove or on PATH. Use groove inspect for a headless system.".into());
+                    return Err("Install the optional groove-studio desktop beside groove or on PATH. Use groove inspect for a headless system.".into());
                 };
                 let status = Command::new(viewer)
                     .args(&tail[1..])
                     .status()
-                    .map_err(|e| format!("Cannot open the native explorer. {e}"))?;
+                    .map_err(|e| format!("Cannot open the native desktop. {e}"))?;
                 return if status.success() {
                     Ok(())
                 } else {
                     Err(format!("groove-studio returned {status}"))
                 };
             }
-            if matches!(tail, [flag] if flag=="-h" || flag=="--help") {
-                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT] [--out NEW_FOLDER]\nRequires a display. Choose the optional Python desktop components or the native results explorer.");
+            let qt = tail.first().is_some_and(|s| s == "--qt");
+            let options = if qt { &tail[1..] } else { tail };
+            if qt
+                && options
+                    .iter()
+                    .any(|s| matches!(s.as_str(), "--tk" | "--native" | "--qt"))
+            {
+                return Err("Choose one Studio interface per invocation.".into());
+            }
+            if matches!(options, [flag] if flag=="-h" || flag=="--help") {
+                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT|MODEL.inp] [--out NEW_FOLDER]\ngroove studio --qt [RUN|MODEL.inp]\nRequires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.");
                 return Ok(());
+            }
+            if qt {
+                args.remove(1);
             }
             args[0] = "gui".into();
             return optional(&args);

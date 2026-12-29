@@ -63,6 +63,19 @@ assert sim.calculate_progress_percentage(base)==50
 print("PASS shared sampled progress")
 PY
         ;;
+    cli)
+        git -C "$repo" archive "$rev" rust/tests | tar xf -
+        cargo test --locked --offline --test command_ux
+        (cd rust/studio && cargo build --locked --offline --bin groove-studio)
+        cd "$CARGO_TARGET_DIR/debug"
+        for entry in studio gui; do
+            test "$(./groove "$entry" --native --version)" = "$(./groove-studio --version)"
+            ./groove "$entry" --native --help | grep 'Ctrl+O opens a project'
+            ./groove "$entry" --qt --help | grep 'default uses the optional Python Qt'
+        done
+        if env -u DISPLAY ./groove studio --native 2>"$run/headless.txt"; then exit 1; fi
+        grep "requires X11 and OpenGL" "$run/headless.txt"
+        ;;
     reread)
         cd "${SOURCE_RUN:?}"
         python3 -IB "$run/source/rust/pbs/native_plots.py"
