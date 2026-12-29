@@ -63,6 +63,10 @@ assert sim.calculate_progress_percentage(base)==50
 print("PASS shared sampled progress")
 PY
         ;;
+    reread)
+        cd "${SOURCE_RUN:?}"
+        python3 -IB "$run/source/rust/pbs/native_plots.py"
+        ;;
     figures)
         cd rust/studio
         cargo test --locked --offline --bin groove-studio figure::tests

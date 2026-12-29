@@ -101,13 +101,25 @@ def main():
         assert mean == (x+y)/2 and sd == statistics.stdev((x,y)) and sem == sd/math.sqrt(2)
     assert numeric(table(2,"sum")[1])==[[float(t),int(a)+int(b)] for t,a,b,_ in one]
     assert numeric(table(3,"observables")[1]) == numeric(read(data/"observables_time.dat")[1])
-    assert numeric(table(4,"composition")[1])==[[float(t),int(a),int(bound)] for t,a,_,bound in one]
     h = data/"histogram_complexes_time.dat"
-    # The CLI emits the mean in its last column. Also check by enumeration.
+    # Each observed bond uses one c and one q on two different molecules.
+    # Count whole complexes directly, then check the independent site balances.
+    frames = []
+    for line in h.read_text().splitlines():
+        if line.startswith("Time (s): "):
+            frames.append([float(line.split()[-1]),0,0])
+        else:
+            count, species, size = line.split()
+            assert species=="A:" and size in ("1.","2.")
+            frames[-1][int(size[:-1])] += int(count)
+    assert numeric(table(4,"composition")[1]) == frames
+    assert len(frames)==len(one)
+    for (t,m,d), (stamp,c,q,bonds) in zip(frames,one):
+        assert t==float(stamp) and m+2*d==3
+        assert d==int(bonds) and m+d==int(c)==int(q)
     _,sizes=table(5,"sizes")
-    assert numeric(sizes)==[[float(t),2 if int(b) else 1,(int(a)+4*int(b))/3] for t,a,_,b in one]
-    direct=cli("sizes",h)
-    assert len(direct)==1+len(sizes)
+    assert numeric(sizes)==[[t,2 if d else 1,(m+4*d)/(m+2*d)] for t,m,d in frames]
+    assert numeric(sizes)==numeric(list(csv.reader(cli("sizes",h)))[1:])
     assert numeric(table(6,"distribution")[1])==[[1,1],[2,1]]
     tr=data/"transition_matrix_time.dat"
     for i,k,args in [(7,"transitions",["transitions","--matrix"]),(8,"lifetimes",["lifetimes"])]:
