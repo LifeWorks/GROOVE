@@ -1,0 +1,51 @@
+#!/bin/bash
+#PBS -N g6-v6studyreq
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:03:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo="$PWD"
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$HOME/.linuxbrew/bin:$PATH"
+export CARGO_BUILD_JOBS=1 CARGO_TARGET_DIR="$run/target" CARGO_NET_OFFLINE=true CARGO_HOME="$run/home"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"${LD_LIBRARY_PATH:-}"
+echo "$PBS_JOBID on $(hostname) revision ${REVISION:-working}"
+export HOME="$run/home" LC_ALL=C
+build=${PRODUCT:?}
+[[ $build =~ ^[0-9a-f]{40}$ && ${SERIAL_JOB:?} =~ ^[0-9]+\.bcm11$ ]]
+git show "$REVISION:rust/STUDIO_INDEPENDENCE_REPORT.md" > "$run/report.md"
+grep 'groove study.*Python 3.9+' "$run/report.md"
+f="groove-${build:0:12}-x86_64-unknown-linux-gnu.tar.gz"
+where="$repo/target/pbs/$SERIAL_JOB"
+(cd "$where" && sha256sum -c --strict "$f.sha256")
+cd "$run"
+mkdir prefix empty tool
+tar -xzf "$where/$f" -C prefix --strip-components=1
+(cd prefix && sha256sum -c --strict --quiet SHA256SUMS)
+grep -Fx "Source revision $build" prefix/BUILD.txt
+head -2 prefix/bin/groove-study
+cli="$PWD/prefix/bin/groove"
+PATH="$PWD/empty" "$cli" batch --help >native.log
+grep '^groove batch start' native.log
+code=0
+PATH="$PWD/empty" "$cli" study --help >missing.log 2>&1 || code=$?
+cat missing.log
+test "$code" -ne 0
+grep -q 'python3' missing.log
+echo "Expected unavailable driver exit $code"
+printf '#!/bin/sh\nexec /usr/bin/python3 -ISB "$@"\n' > tool/python3
+chmod +x tool/python3
+tool/python3 -c 'import sys; print(sys.version); assert sys.version_info >= (3,9) and sys.flags.no_site'
+PATH="$PWD/tool" "$cli" study --help > driver.log
+head -5 driver.log
+grep -qi '^usage:' driver.log
+echo "PASS native batch with empty PATH and study with only Python standard library"

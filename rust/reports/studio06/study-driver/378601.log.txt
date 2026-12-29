@@ -1,0 +1,19 @@
+378601.bcm11 on gpu015 revision 2d488a4047214be4f3c22923c0f4c6cc08972508
+| Optional [study driver](../docs/studies.md) | `groove study` and `groove-study` for recorded segments and job history | Linux and Python 3.9+ standard library. No wheel or ioNERDSS required. |
+groove-7297914a8bfa-x86_64-unknown-linux-gnu.tar.gz: OK
+Source revision 7297914a8bfac894e67f688dfe9dbdd3e2a4751e
+#!/usr/bin/env python3
+"""Optional Linux study driver for published GROOVE CPU packages (Python 3.9+)."""
+groove batch start FILE --out ROOT [--indices 1,2] [--jobs N]
+/usr/bin/env: 'python3': No such file or directory
+groove: groove-study returned exit status: 127
+Expected unavailable driver exit 1
+3.9.25 (main, Nov 26 2026, 00:00:00)
+[GCC 11.5.0 20240719 (Red Hat 11.5.0-17)]
+usage: groove-study [-h] {install,doctor,start,resume,status,counts} ...
+
+Install GROOVE or run a deterministic study.
+
+positional arguments:
+PASS native batch with empty PATH and study with only Python standard library
+exit=0
