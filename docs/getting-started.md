@@ -33,7 +33,8 @@ the manifest. Never mix files from different builds.
 | `groove-parallel-*.tar.gz` | Locked dependencies and `REBUILD.md`. See [source installation](../rust/RSMPI_INSTALLATION.md) for MPICH or a custom MPI. |
 | `groove_nerdss-0.6.0-*.whl` | Optional `import groove`. Choose the [wheel for your platform](platform-support.md). |
 | `groove-python-*.tar.gz` | Vendored Rust dependencies, [offline installer](python-installation.md) and external Python dependency lists. |
-| `groove-studio-*.tar.gz` | Separate [native results preview](studio.md#explore-with-rust) for X11 with OpenGL. |
+| `groove-studio-0.6.0-*-linux-x86_64.tar.gz` | Separate [native results preview](studio.md#explore-with-rust) for X11 with OpenGL. |
+| `groove-studio-source-0.6.0-*.tar.gz` | Matching viewer source, dependencies and offline build steps. |
 
 Each CPU solver package includes the optional [study driver](studies.md), the
 local documentation index at `src/docs/README.md` and three PBS templates.
