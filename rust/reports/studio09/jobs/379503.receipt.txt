@@ -1,0 +1,12 @@
+Job Id: 379503.bcm11
+    Job_Name = s09python
+    resources_used.ncpus = 12
+    resources_used.walltime = 00:01:11
+    job_state = F
+    queue = capybara
+    exec_host = n048/1*12
+    stime = Wed Dec 30 10:59:06 2026
+    obittime = Wed Dec 30 11:00:22 2026
+    comment = Job run at Wed Dec 30 at 10:59 on (n048:ncpus=12:mem=18874368kb)
+    run_count = 1
+    Exit_status = 0
