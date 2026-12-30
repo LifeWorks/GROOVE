@@ -1,6 +1,6 @@
 # GROOVE Studio
 
-[Install the native desktop](studio-installation.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
+[Download 0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0) · [Install the native desktop](studio-installation.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
 
 ## Choose a window
 

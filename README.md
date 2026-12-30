@@ -4,13 +4,14 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**GROOVE 0.7.0** · [Native desktop](docs/studio-installation.md) ·
+**[GROOVE 0.7.0 downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0)** · [Linux desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/groove-studio-0.7.0-9a1c17c726b7-linux-x86_64.tar.gz) ·
+[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/SHA256SUMS) ·
 [Release notes](rust/releases/v0.7.0.md) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
 [Documentation](docs/README.md) ·
-[Published versions](https://github.com/LifeWorks/GROOVE/releases)
+[Desktop installation](docs/studio-installation.md)
 
 ## GROOVE Studio
 
@@ -126,7 +127,8 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
 
 ## Evidence and maintenance
 
-For 0.7.0 see [the desktop workflow](rust/reports/studio07/journey/),
+For 0.7.0 see [the acceptance report](rust/NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md),
+[the installed desktop workflow](rust/reports/studio07/delivery/desktop/),
 [scientific comparisons](rust/NATIVE_STUDIO_SCIENTIFIC_VALIDATION.md)
 and [platform qualification](rust/NATIVE_STUDIO_PLATFORM_MATRIX.md).
 

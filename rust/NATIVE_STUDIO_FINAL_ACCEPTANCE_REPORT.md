@@ -7,7 +7,7 @@ Qt, ioNERDSS or MPI in its execution path. The command defaults are
 unchanged. [Decision B](GUI_DEFAULT_DECISION.md) keeps both interfaces,
 with the native application recommended for this local workflow.
 
-[Installed example with screenshots](reports/studio07/delivery/desktop/) · [Install](../docs/studio-installation.md) · [Tutorial](../docs/studio-tutorial.md) · [Files and digests](reports/studio07/handoff/) · [Candidate notes](releases/v0.7.0.md)
+[Installed example with screenshots](reports/studio07/delivery/desktop/) · [Install](../docs/studio-installation.md) · [Tutorial](../docs/studio-tutorial.md) · [Files and digests](reports/studio07/handoff/) · [Release notes](releases/v0.7.0.md) · [Download v0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0)
 
 | Scope | Acceptance result | Trace |
 |---|---|---|
@@ -24,8 +24,10 @@ from [v0.6.0](https://github.com/LifeWorks/GROOVE/commit/06935ab13558e8769b3fad7
 The later evidence commits preserve the product, tests and lockfiles.
 Use the build identity for the files and [the branch recovery record](MAINTENANCE_RECOVERY.md)
 for the final report revision. The [file manifest commit](https://github.com/LifeWorks/GROOVE/commit/d4c8c437dca7643cd43de40e2eb44c87998a9f4e)
-pins the entire candidate inventory. No tag, merge, desktop switch or publication
-is part of this handoff.
+pins the entire candidate inventory. The maintainer subsequently approved
+integration and publication with decision B. The [original acceptance
+record](https://github.com/LifeWorks/GROOVE/blob/8cc87edcad486fe263786a238f20cba52ba7808e/rust/NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md)
+documents the decision before publication.
 
 ## What the native candidate delivers
 
@@ -225,14 +227,11 @@ were byte-identical to the earlier controls.
     the required OpenGL context. Neither Apple Silicon request obtained a host. The
     [hosted workflow](reports/studio07/platforms/attempt-2.json) is
     marked failed for that reason. No file for that platform is included.
-19. **Install.** For this candidate take `groove-studio-0.7.0-9a1c17c726b7-linux-x86_64.tar.gz`
-    and its matching [manifest](reports/studio07/handoff/SHA256SUMS)
-    from [the staging folder](reports/studio07/handoff/).
-    Verify and extract to a fresh location, keep the folders together
-    and open `bin/groove-studio` in an X11 session with OpenGL. The
-    [Bash and Fish commands](../docs/studio-installation.md) also show
-    how to check a display. The [public release list](https://github.com/LifeWorks/GROOVE/releases)
-    is the future download location if the maintainer publishes this version.
+19. **Install.** Download the [Linux desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/groove-studio-0.7.0-9a1c17c726b7-linux-x86_64.tar.gz)
+    and [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/SHA256SUMS).
+    Verify and extract into a fresh folder. Open `bin/groove-studio`
+    in an X11 session with OpenGL. The [Bash and Fish commands](../docs/studio-installation.md)
+    also show how to check a display.
 20. **Script-free use.** Yes for the local task above. The file manager,
     application, bundled solver, input and coordinates suffice. The
     [keyboard guide](../docs/studio-keyboard-shortcuts.md) covers the

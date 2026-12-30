@@ -1,6 +1,6 @@
 # Native Studio evidence · 0.7.0
 
-[Acceptance report](../../NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Verified candidate files](handoff/) · [Host outcomes](platforms/) · [SHA256SUMS](handoff/SHA256SUMS)
+[Acceptance report](../../NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Release files](handoff/) · [Download v0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0) · [Host outcomes](platforms/) · [SHA256SUMS](handoff/SHA256SUMS)
 
 **Start with [the installed example](delivery/desktop/)**. It includes
 the input, edit, full-screen window captures, actual keystrokes,
@@ -16,7 +16,7 @@ describes the same operation in the application.
 | Is the upgrade independent? | [Installed extraction](standalone/) | [Existing state](upgrade/), [seeded initialization](placement/) and [preflight](preflight/) |
 | How large and fast? | [Matched installations and raw timing](performance/) | [Results and limits](../../NATIVE_STUDIO_PERFORMANCE_REPORT.md) |
 | What went wrong? | [Failure register](exceptions.md) | [Issue records](issues/) and [platform results](../../NATIVE_STUDIO_PLATFORM_MATRIX.md) |
-| What is staged? | [Private handoff](handoff/) | [File list](handoff/inventory.tsv), [requirements](handoff/requirements.tsv) and [378876 copy checks](jobs/378876.log.txt) |
+| What can I download? | [Release files](handoff/) | [File list](handoff/inventory.tsv), [requirements](handoff/requirements.tsv) and [378876 copy checks](jobs/378876.log.txt) |
 | Which source ran? | [Submission index](jobs.tsv) | [Process logs and PBS status](jobs/), [two shell submissions](delivery/guides/) |
 
 Each PBS run has a separate `target/pbs/<id>.bcm11/` in the corresponding

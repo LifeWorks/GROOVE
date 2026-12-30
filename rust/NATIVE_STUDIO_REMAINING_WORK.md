@@ -32,8 +32,7 @@ lacked a runner. That platform has no file. [Joint acceptance](NATIVE_STUDIO_REG
 [decision B](GUI_DEFAULT_DECISION.md), [user guides](../docs/studio-tutorial.md)
 and [the final report](NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) close N11.
 
-No required work remains on the 0.7.0 candidate. Keep the private
-files and launch defaults as they are. A maintainer decision is
-required for any default change, merge, tag or release. The
-[recorded platform limits](NATIVE_STUDIO_PLATFORM_MATRIX.md) stay
-visible. No additional hosted run or feature development is planned.
+All required work for [GROOVE 0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0) is complete.
+The maintainer approved integration and publication with unchanged
+launch defaults. The [platform limits](NATIVE_STUDIO_PLATFORM_MATRIX.md)
+stay in effect. No further hosted run or feature development is scheduled.

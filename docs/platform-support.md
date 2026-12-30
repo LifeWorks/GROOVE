@@ -7,13 +7,12 @@ For unattended computation use a serial or MPI archive. A Python wheel
 is a separate product. A verified wheel does not guarantee a working
 graphical session or provide a simulator executable.
 
-For 0.7.0 use only files listed in the matching `SHA256SUMS`.
+Choose your file from [GROOVE 0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0)
+and verify it using [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/SHA256SUMS).
 Find `groove_nerdss-0.7.0-cp310-abi3-` followed by a compatible platform
-tag. Match the architecture **of the interpreter**. Look for the
-version on [GROOVE Releases](https://github.com/LifeWorks/GROOVE/releases)
-when published. Check the supplied inventory before installing a candidate.
+tag. Match the architecture **of the interpreter**.
 
-| Machine | Wheel selection when present in the build inventory | 0.7.0 desktop and solver distribution |
+| Machine | Base wheel for this release | 0.7.0 desktop and solver distribution |
 |---|---|---|
 | Linux x86-64 | `manylinux_2_34_x86_64` on glibc 2.34 or later | Native desktop, serial and Open MPI 4 or 5. Optional Qt or Tk environments. |
 | Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | No desktop or MPI archive |
@@ -21,7 +20,7 @@ when published. Check the supplied inventory before installing a candidate.
 | macOS Intel | `macosx_10_12_x86_64`, installed on macOS 26.7.3. Earlier systems were not tested. | No application bundle |
 | macOS Apple Silicon | No verified build. Neither request obtained a runner. Do not substitute an Intel wheel. | No application bundle |
 
-The [candidate checks](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
+The [installation checks](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
 used CPython 3.10 through 3.14 on Linux x86-64, and 3.12 and 3.15
 on Linux ARM64, Intel macOS and Windows x86-64. A first window rendered
 on the Intel Mac and Linux ARM64 hosts. Windows passed the Python and

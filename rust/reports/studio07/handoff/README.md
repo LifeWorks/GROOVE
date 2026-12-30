@@ -1,11 +1,13 @@
-## Private GROOVE 0.7.0 candidate set
+# GROOVE 0.7.0 release files
+
+[Download v0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0) · [Release notes](../../../releases/v0.7.0.md) · [Published SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/SHA256SUMS)
 
 [Inventory and sizes](inventory.tsv) · [SHA256SUMS](SHA256SUMS) · [Requirements, licenses, jobs and instructions](requirements.tsv) · [Installed desktop](../delivery/desktop/) · [Release checklist](../../../NATIVE_STUDIO_RELEASE_CHECKLIST.md)
 
-The release owner can retrieve **11 files plus the manifest** in the
-following existing Kodiak worktree directory. The 11 payloads total
-136,557,730 bytes. These are candidate files. No GitHub release or package
-registry submission has taken place.
+The GitHub release contains **11 files plus the manifest**. Those files
+total 136,557,730 bytes excluding the manifest. All are the original
+verified builds. The maintainer's copy remains in the following private
+Kodiak folder.
 
 ```text
 /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07/target/pbs/378876.bcm11/packages/

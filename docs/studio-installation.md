@@ -17,11 +17,10 @@ in the [scheduler](kodiak.md).
 
 ## Choose and unpack
 
-1. Obtain `SHA256SUMS` and the file named
-   `groove-studio-0.7.0-<build>-linux-x86_64.tar.gz` from the same
-   candidate directory. Published builds are listed on
-   [GROOVE Releases](https://github.com/LifeWorks/GROOVE/releases).
-   A development branch does not imply that release assets exist.
+1. Download the [native desktop for Linux x86-64](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/groove-studio-0.7.0-9a1c17c726b7-linux-x86_64.tar.gz)
+   and [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/SHA256SUMS) from
+   [GROOVE 0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0).
+   This single archive includes the solver. Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,
    `docs` and the support files together. The archive name without

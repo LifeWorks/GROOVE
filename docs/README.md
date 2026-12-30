@@ -3,9 +3,9 @@
 ## GROOVE Studio
 
 Studio is the name for the modeling, analysis and visualization tools
-included in [GROOVE 0.7.0](../rust/releases/v0.7.0.md). Start with
-[installation and a first run](getting-started.md). Choose the interface
-that fits your workflow.
+included in [GROOVE 0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0). Use the
+[Linux desktop walkthrough](studio-tutorial.md) for point-and-click work
+or [the first simulation](getting-started.md) for terminal use.
 
 - **Command line** · The serial package includes `groove model`,
   `groove analyze` and `groove plot`. Start with [the replay example](cli-reference.md#a-short-reproducible-run).
@@ -33,9 +33,9 @@ to identify any optional upstream dependencies.
 | Keep existing scripts working | [Command migration](cli-migration.md) · [Moving from ioNERDSS](migrating-from-ionerdss.md) |
 | Check 0.7.0 | [Native desktop evidence](../rust/NATIVE_STUDIO_WORKFLOW_REPORT.md) · [Platforms](platform-support.md) |
 | Check 0.6.0 | [Studio workflows](../rust/STUDIO_INDEPENDENCE_REPORT.md) · [Platform checks](../rust/PYTHON_WHEEL_VALIDATION.md) |
-| Check the previous release | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
+| Check 0.5.0 | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 
-[Project home](../README.md) · [Published builds](https://github.com/LifeWorks/GROOVE/releases) · [0.7.0 notes](../rust/releases/v0.7.0.md)
+[Project home](../README.md) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/SHA256SUMS) · [0.7.0 notes](../rust/releases/v0.7.0.md)
 
 New to GROOVE? [Run the two-molecule example](getting-started.md) and
 verify that a checkpoint reproduces the uninterrupted result. On Kodiak,
@@ -81,6 +81,8 @@ and [NERDSS tracking procedure](../rust/UPSTREAM.md).
 
 | Release | Evidence |
 |---|---|
+| [0.7.0](../rust/releases/v0.7.0.md) | [Native desktop acceptance](../rust/NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Package records](../rust/reports/studio07/handoff/) · [Measurements](../rust/NATIVE_STUDIO_PERFORMANCE_REPORT.md) |
+| [0.6.0](../rust/releases/v0.6.0.md) | [Studio independence](../rust/STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Release checks](../rust/reports/release-060/) |
 | [0.5.0](../rust/releases/v0.5.0.md) | [Integrated workflows](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Release checks](../rust/reports/io05/delivery/README.md) · [Benchmarks](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 | [0.4.1](../rust/releases/v0.4.1.md) | [Release checks](../rust/reports/release-041/README.md) · [Study guide](studies.md) · [Command and workflow evidence](../rust/reports/workflow/README.md) |
 | [0.4.0](../rust/releases/v0.4.0.md) | [Packages](../rust/reports/9ahb/README.md) · [Correctness](../rust/reports/9agw/README.md) · [Performance](../rust/PERFORMANCE_OPTIMIZATION_REPORT.md) · [Raw measurements](../rust/reports/9agv/README.md) |

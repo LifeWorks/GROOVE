@@ -45,6 +45,7 @@ The [illustrated session](reports/studio07/delivery/desktop/) and
 | 21 and 23 · Issues | [Remediation and exclusions](reports/studio07/issues/). All 21 branch fixes have a verification record and closure. No outstanding delivery issue. |
 | 22 and 24 · Source and report | [Branch and exact report checkpoint](MAINTENANCE_RECOVERY.md), [evidence index](reports/studio07/), [acceptance report](NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) |
 
-No publication, registry submission, change of default or integration
-is authorized by the candidate checks. The staged desktop requires
-the documented system graphics libraries on Linux x86-64.
+The maintainer approved the merge and [GitHub release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0)
+after reviewing this candidate. Command defaults are unchanged. The
+native desktop requires the documented Linux x86-64 graphics libraries.
+No package registry submission is included.
