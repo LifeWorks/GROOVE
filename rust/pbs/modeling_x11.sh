@@ -35,15 +35,25 @@ case "$1" in
         done
         echo "PASS template geometry, camera, exact offset edit and standalone save"
         ;;
-    snapshot)
-        drive prepare "$PWD/bin/groove-studio" example/model.inp
+    snapshot|launch)
+        app=("$PWD/bin/groove-studio")
+        if [[ $1 == launch ]]; then
+            app=("$PWD/bin/groove" studio)
+            test "$(bin/groove studio --version)" = "$(bin/groove-studio --version)"
+            env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+                LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 PATH="$PWD/empty" HOME="$PWD/home/desktop" \
+                LANG=C.UTF-8 "${app[@]}" --check-display
+            bin/groove doctor --json | grep -o '"studio_route":"native"'
+            echo "PASS automatic installed native route and display check"
+        fi
+        drive prepare "${app[@]}" example/model.inp
         cmp example/model.inp source/rust/tests/fixtures/sites/replay/model.inp
         cmp example/A.mol source/rust/tests/fixtures/sites/replay/A.mol
         mkdir "new machine β"
         cp example/model.groove.json "new machine β/"
         "$PWD/bin/groove" model edit example/model.inp --set nItr=7 --out example/changed.inp
         "$PWD/bin/groove" run example/changed.inp -c example/coords.txt -s 123 --out reference-run
-        drive restore "$PWD/bin/groove-studio" "new machine β/model.groove.json"
+        drive restore "${app[@]}" "new machine β/model.groove.json"
         target="new machine β/model-restored"
         cmp example/changed.inp "$target/model.inp"
         cmp example/A.mol "$target/A.mol"

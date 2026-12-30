@@ -30,7 +30,8 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
   groove export COMMAND ...           Write analysis results to standard output
   groove plot FILE --y NAME --out FIGURE.svg
   groove migrate inspect PROJECT       Review scripts and notebooks without running them
-  groove gui [RUN]                    Open GROOVE Studio (alias: groove studio)
+  groove studio [PROJECT]             Open the native desktop when installed
+  groove gui [RUN]                    Open the optional Qt workbench
   groove studio --native [PROJECT]    Model, run and analyze without Python
   groove studio --native --trajectory RUN   Inspect recorded 3D frames
   groove studio --qt [RUN]            Select the optional Qt workbench
@@ -103,6 +104,80 @@ fn optional(args: &[String]) -> Result<()> {
     }
 }
 
+fn desktop(mut args: Vec<String>) -> Result<()> {
+    const INTERFACES: [&str; 3] = ["--native", "--tk", "--qt"];
+    let studio = args[0] == "studio";
+    let flags = &args[1..];
+    if flags
+        .iter()
+        .filter(|s| INTERFACES.contains(&s.as_str()))
+        .count()
+        > 1
+    {
+        return Err("Choose one Studio interface per invocation.".into());
+    }
+    let native = flags.first().is_some_and(|s| s == "--native");
+    let qt = flags.first().is_some_and(|s| s == "--qt");
+    if !native
+        && !qt
+        && flags
+            .iter()
+            .any(|s| matches!(s.as_str(), "--qt" | "--native"))
+    {
+        return Err("Place --native or --qt immediately after studio or gui.".into());
+    }
+    let options = if native || qt { &flags[1..] } else { flags };
+    if !native && matches!(options,[flag] if flag=="-h" || flag=="--help") {
+        println!(
+            "groove studio [PROJECT|MODEL.inp|MODEL.groove.json] [--out NEW_FOLDER]
+groove studio --native [PROJECT|MODEL.inp]
+groove studio --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]
+groove studio --qt [RUN|MODEL.inp] [--seed N] [--coordinates FILE]
+groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]
+groove gui --tk --out NEW_DIR
+A display is required. groove studio prefers the installed native desktop.
+The groove gui default uses the optional Python Qt workbench.
+Older --seed and --coordinates invocations and Qt-only installations keep the Python route.
+Use --native to require the Rust desktop. Use --qt to select Qt explicitly."
+        );
+        return Ok(());
+    }
+    let python_options = options.iter().any(|s| {
+        matches!(s.as_str(), "--seed" | "--coordinates" | "--tk")
+            || s.starts_with("--seed=")
+            || s.starts_with("--coordinates=")
+    });
+    if native || (studio && !qt && !python_options) {
+        if let Some(viewer) = program("groove-studio") {
+            let status = Command::new(viewer)
+                .args(options)
+                .status()
+                .map_err(|e| format!("Cannot open the native desktop. {e}"))?;
+            return if status.success() {
+                Ok(())
+            } else {
+                Err(format!("groove-studio returned {status}"))
+            };
+        }
+        if native
+            || options.iter().any(|s| {
+                s.starts_with('-')
+                    || Path::new(s)
+                        .extension()
+                        .is_some_and(|ext| ext.eq_ignore_ascii_case("json"))
+            })
+        {
+            return Err("Install the optional groove-studio desktop beside groove or on PATH. Use groove inspect for a headless system.".into());
+        }
+        eprintln!("groove-studio was not found. Trying the optional Qt workbench. Install the native desktop for Python-free use.");
+    }
+    if qt {
+        args.remove(1);
+    }
+    args[0] = "gui".into();
+    optional(&args)
+}
+
 pub fn run(mut args: Vec<String>) -> Result<()> {
     let Some(mode) = args.first().cloned() else {
         return cli::run(args.into_iter(), None);
@@ -123,40 +198,7 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
             }
             return optional(&args);
         }
-        "studio" | "gui" => {
-            if tail.first().is_some_and(|s| s == "--native") {
-                let Some(viewer) = program("groove-studio") else {
-                    return Err("Install the optional groove-studio desktop beside groove or on PATH. Use groove inspect for a headless system.".into());
-                };
-                let status = Command::new(viewer)
-                    .args(&tail[1..])
-                    .status()
-                    .map_err(|e| format!("Cannot open the native desktop. {e}"))?;
-                return if status.success() {
-                    Ok(())
-                } else {
-                    Err(format!("groove-studio returned {status}"))
-                };
-            }
-            let qt = tail.first().is_some_and(|s| s == "--qt");
-            let options = if qt { &tail[1..] } else { tail };
-            if qt
-                && options
-                    .iter()
-                    .any(|s| matches!(s.as_str(), "--tk" | "--native" | "--qt"))
-            {
-                return Err("Choose one Studio interface per invocation.".into());
-            }
-            if matches!(options, [flag] if flag=="-h" || flag=="--help") {
-                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT|MODEL.inp] [--out NEW_FOLDER]\ngroove studio --native --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]\ngroove studio --qt [RUN|MODEL.inp]\nRequires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.");
-                return Ok(());
-            }
-            if qt {
-                args.remove(1);
-            }
-            args[0] = "gui".into();
-            return optional(&args);
-        }
+        "studio" | "gui" => return desktop(args),
         "movie" => {
             if tail.is_empty() || matches!(tail, [flag] if flag=="-h" || flag=="--help") {
                 println!("groove movie RUN --out FILE.gif|FILE.mp4 [--model FILE] [--source auto|pdb|xyz]\n    [--fps FPS] [--size WIDTH HEIGHT] [--stride N] [--frames-dir DIR]\n    [--view AZ EL] [--legend] [--no-box] [--no-time]\nRequires the Python wheel with the movie extra. MP4 also requires ffmpeg.");

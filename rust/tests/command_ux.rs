@@ -61,9 +61,10 @@ fn help_covers_restart_and_the_reader_can_show_one_command() {
 }
 
 #[test]
-fn studio_keeps_the_default_and_allows_explicit_interface_selection() {
+fn studio_keeps_the_gui_default_and_allows_explicit_interface_selection() {
     for name in ["studio", "gui"] {
         let help = query(GROOVE, &[name, "--help"]);
+        assert!(help.contains("groove studio prefers the installed native desktop"));
         assert!(help.contains("default uses the optional Python Qt"));
         for flag in ["--qt", "--tk", "--native"] {
             assert!(help.contains(flag));
@@ -78,6 +79,63 @@ fn studio_keeps_the_default_and_allows_explicit_interface_selection() {
             assert!(String::from_utf8_lossy(&out.stderr).contains("Choose one Studio"));
         }
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn installed_studio_prefers_native_and_retains_python_routes() {
+    use std::fs;
+    let prefix = std::env::temp_dir().join(format!("groove desktop β {}", std::process::id()));
+    fs::create_dir(&prefix).unwrap();
+    let cli = prefix.join("groove");
+    fs::copy(GROOVE, &cli).unwrap();
+    // Observe dispatch and arguments independently from the installed-window test.
+    let run = |args: &[&str]| {
+        Command::new(&cli)
+            .args(args)
+            .env("PATH", "")
+            .env("GROOVE_PYTHON", "/bin/echo")
+            .current_dir(&prefix)
+            .output()
+            .unwrap()
+    };
+    let echo = |args: &[&str]| {
+        let output = run(args);
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8(output.stdout).unwrap().trim().to_string()
+    };
+    assert_eq!(
+        echo(&["studio", "dir with spaces"]),
+        "-m groove gui dir with spaces"
+    );
+    assert!(echo(&["doctor", "--json"]).contains(r#""studio_route":"qt-fallback""#));
+    assert!(!run(&["studio", "--native"]).status.success());
+    assert!(!run(&["studio", "file.groove.json"]).status.success());
+    std::os::unix::fs::symlink("/bin/echo", prefix.join("groove-studio")).unwrap();
+    assert!(echo(&["doctor", "--json"]).contains(r#""studio_route":"native""#));
+    assert_eq!(echo(&["studio", "model.groove.json"]), "model.groove.json");
+    assert_eq!(
+        echo(&["studio", "--native", "--trajectory", "run"]),
+        "--trajectory run"
+    );
+    assert_eq!(echo(&["gui", "--native", "directory"]), "directory");
+    for name in ["gui", "studio"] {
+        assert_eq!(
+            echo(&[name, "--qt", "model.inp"]),
+            "-m groove gui model.inp"
+        );
+        assert_eq!(
+            echo(&[name, "--tk", "--out", "new"]),
+            "-m groove gui --tk --out new"
+        );
+        assert_eq!(
+            echo(&[name, "input", "--seed", "22"]),
+            "-m groove gui input --seed 22"
+        );
+        assert!(!run(&[name, "--native", "--qt"]).status.success());
+    }
+    assert_eq!(echo(&["gui"]), "-m groove gui");
+    fs::remove_dir_all(prefix).unwrap();
 }
 
 #[test]

@@ -214,16 +214,22 @@ pub(super) fn run(args: &[String]) -> Result<()> {
     let display = ["DISPLAY", "WAYLAND_DISPLAY"]
         .into_iter()
         .find(|key| env::var_os(key).is_some_and(|v| !v.is_empty()));
+    let studio = if tools["groove-studio"].is_some() {
+        "native"
+    } else {
+        "qt-fallback"
+    };
     if machine {
         let advice = tips.iter().map(|t| json(t)).collect::<Vec<_>>().join(",");
         println!(
             concat!(
                 r#"{{"version":{},"platform":{},"executable":{},"serial":true,"#,
-                r#""programs":{},"python":{},"mpi_launcher_version":{},"display_variable":{},"advice":[{}]}}"#
+                r#""studio_route":{},"programs":{},"python":{},"mpi_launcher_version":{},"display_variable":{},"advice":[{}]}}"#
             ),
             json(VERSION),
             json(&platform),
             json(&here.to_string_lossy()),
+            json(studio),
             object(&tools),
             object(&python),
             value(&mpi),
@@ -233,6 +239,7 @@ pub(super) fn run(args: &[String]) -> Result<()> {
     } else {
         println!("groove {VERSION} ({platform}) {}", here.display());
         println!("Built in: serial simulation, batch, model, analysis, SVG");
+        println!("Studio route: {studio} (groove gui keeps Qt)");
         for (label, record) in [("Optional", tools), ("Python", python)] {
             for (key, value) in record {
                 println!("{label} {key}: {}", value.as_deref().unwrap_or("not found"));

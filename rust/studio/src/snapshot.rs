@@ -134,7 +134,7 @@ impl Dialog {
                         ui.horizontal_wrapped(|ui|{
                             ui.strong(model.input());
                             ui.label(if model.optimized(){"NERDSS 1.4"}else{"Original profile"});
-                            ui.label(format!("{} types   ·   {} reactions   ·   Through step {}",model.geometry().len(),model.reaction_count(),model.last_iteration()));
+                            ui.label(format!("Types  {}   ·   Reactions  {}   ·   Through step {}",model.geometry().len(),model.reaction_count(),model.last_iteration()));
                         });
                         inset(ui).show(ui,|ui|{
                             ui.set_width(ui.available_width());
@@ -155,6 +155,12 @@ impl Dialog {
                 kicker(ui,if save{"New JSON file"}else{"New project folder"});
                 if let Some(cmd)=choose(ui,&mut self.destination,Key::L,Target::SnapshotOut,&self.source){
                     action=Some(cmd);
+                }
+                if !self.destination.is_empty() {
+                    ui.horizontal(|ui|{
+                        kicker(ui,if save{"File"}else{"Folder"});
+                        ellipsis(ui,filename(Path::new(&self.destination)));
+                    });
                 }
                 faint(ui,"Existing files and folders are preserved. Use Restart to continue a saved run.");
                 if !self.error.is_empty(){ui.colored_label(warn(ui),&self.error);}
@@ -187,11 +193,13 @@ fn choose(
     source: &Path,
 ) -> Option<Choice> {
     ui.horizontal(|ui| {
-        let field = ui.add(
-            TextEdit::singleline(text)
-                .desired_width(ui.available_width() - 104.)
-                .margin(7),
-        );
+        let field = ui
+            .add(
+                TextEdit::singleline(text)
+                    .desired_width(ui.available_width() - 104.)
+                    .margin(7),
+            )
+            .on_hover_text(text.as_str());
         if hot(ui, key) {
             field.request_focus();
         }

@@ -104,6 +104,12 @@ case "$STAGE" in
         echo "PASS mapped template file identity"
         ;;
     geometry|snapshot|launch)
+        if [[ $STAGE == launch ]]; then
+            cargo fmt --all --check
+            cargo test --locked --offline --test command_ux
+            cargo test --locked --offline --test workflow workflow_help_preserves_the_requested_entrypoint
+            cargo clippy --locked --offline --bin groove --test command_ux -- -D warnings
+        fi
         cargo build --locked --offline --bin groove --bin nerdss-data
         (cd rust/studio
          cargo fmt --all --check
