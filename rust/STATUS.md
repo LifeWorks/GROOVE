@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-The installed [V1–V5 workflow](reports/studio08/delivery/) passed. [379266](reports/studio08/jobs/379266.log.txt) passed the single general regression. [379274](reports/studio08/jobs/379274.log.txt) passed the focused integration after [#719](reports/studio08/qt/). All [13 issues](reports/studio08/issues.tsv) are closed. V6 awaits final platform inventory and staging. The program is pinned to `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The Python source includes the test-only correction `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. The validation driver is `2edd7ed847a7a6ed02cea87ec9d35d8187208dac`. No program code changed after the freeze.
+V1–V5 passed on the [installed desktop](reports/studio08/delivery/). The program build is `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The only different archive revision is the Python source with the test-only correction `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. [379266](reports/studio08/jobs/379266.log.txt) completed the one general regression and [379274](reports/studio08/jobs/379274.log.txt) completed the focused integration. [379279](reports/studio08/jobs/379279.log.txt) matched all original named tests and 34 PNGs. The [14 branch issues](reports/studio08/issues.tsv) are closed. V6 awaits the Apple Silicon scheduling result and the last candidate inventory. No performance rounds or solver changes.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 <!-- end native08 -->

@@ -12,7 +12,9 @@ The [window and readback tests](reports/studio08/window/) cover [#710](https://g
 [#717](https://github.com/LifeWorks/GROOVE/issues/717#issuecomment-8212046413) keeps an incomplete linked history in iteration units. [379259](reports/studio08/jobs/379259.log.txt) retains both displays and both exports. [#718](https://github.com/LifeWorks/GROOVE/issues/718#issuecomment-8212073151) corrects CRYST1 dimensions. [379260](reports/studio08/jobs/379260.log.txt) reproduces the original [wrong box](reports/studio08/jobs/379260.before.log.txt) and reads the actual writer output with and without a matching deck. All twelve issues from #707 through #718 were resolved on the development branch. No release action is implied.
 [#719](https://github.com/LifeWorks/GROOVE/issues/719#issuecomment-8212466440) separates the Qt automatic-stream test from the fixed contact fixture. [379271](reports/studio08/jobs/379271.log.txt) retains the failure. [379273](reports/studio08/jobs/379273.log.txt) rebuilt the source with the test-only fix. [379274](reports/studio08/qt/) reproduced the rejection on both solvers and verified 24 replay files across both Qt profiles.
 
-The [readback of all 13 branch issues](reports/studio08/issues.tsv) confirms eight implementation fixes and five validation fixes. Each issue has one English resolution with a link to the pushed commit and the release status. GitHub still has 21 open issues. None blocks this candidate.
+[#720](https://github.com/LifeWorks/GROOVE/issues/720#issuecomment-8212716635) separates suite totals from individual results. [379278](reports/studio08/jobs/379278.log.txt) retained the first reporting failure. [379279](reports/studio08/jobs/379279.log.txt) reconciled the existing raw regression output and the original desktop captures.
+
+The [readback of all 14 branch issues](reports/studio08/issues.tsv) confirms eight implementation fixes and six validation fixes. Each issue has one English resolution with a link to the pushed commit and the release status. GitHub still has 21 open issues. None blocks this candidate.
 <!-- end native08 -->
 
 ## Native Studio 0.7.0 · ARM64 display dependencies

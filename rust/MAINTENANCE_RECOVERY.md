@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-The installed [V1–V5 workflow](reports/studio08/delivery/) passed. [379266](reports/studio08/jobs/379266.log.txt) passed the single general regression. [379274](reports/studio08/jobs/379274.log.txt) passed the focused integration after [#719](reports/studio08/qt/). All [13 issues](reports/studio08/issues.tsv) are closed. V6 awaits final platform inventory and staging. The program is pinned to `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The Python source includes the test-only correction `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. The validation driver is `2edd7ed847a7a6ed02cea87ec9d35d8187208dac`. No program code changed after the freeze.
+V1–V5 passed on the [installed desktop](reports/studio08/delivery/). The program build is `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The only different archive revision is the Python source with the test-only correction `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. [379266](reports/studio08/jobs/379266.log.txt) completed the one general regression and [379274](reports/studio08/jobs/379274.log.txt) completed the focused integration. [379279](reports/studio08/jobs/379279.log.txt) matched all original named tests and 34 PNGs. The [14 branch issues](reports/studio08/issues.tsv) are closed. V6 awaits the Apple Silicon scheduling result and the last candidate inventory. No performance rounds or solver changes.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 
@@ -22,7 +22,7 @@ qstat -u fengs
 
 The job ledger records the exact tested Git object. Raw data are in `target/pbs/<job-id>.bcm11/` and scheduler logs in `target/pbs-logs/`. Keep any older worktrees intact. Use `rust/pbs/trajectory.pbs` with the six live queues. The existing local helper `python3 -B target/verify08/submit.py STAGE` reads queue and node state before qsub. It records the current commit and does not include uncommitted edits. Do not rerun completed checks. Use the installed Rust toolchain, offline Cargo registry, Xvfb, XTest and the existing X11 library directory under ionerdss05. No change to the user's configuration.
 
-Review the [hosted jobs](https://github.com/LifeWorks/GROOVE/actions/runs/52693609714) and keep the original Actions status before any retry. The installed Python source comes from PBS 379273. Use PBS 379270, 379274, 379266 and 379272 for collection, integration, regression and study. Only the archive that includes the corrected Qt test has a separate source revision. No further solver or MPI study.
+Actions [52693609714](https://github.com/LifeWorks/GROOVE/actions/runs/52693609714) has successful windows-2025, ubuntu-24.04-arm and macos-26-intel wheel jobs. Only the Apple Silicon runner failed to start. Its single retry is job 163084472230. Do not request another retry. Preserve both status snapshots in `target/verify08`. For the private handoff use `rust/pbs/studio_candidates.pbs` with `REVISION=82a8ae85d59492c76e10b37d047ba4780408b8bd`, `CHECKS_REVISION=2edd7ed847a7a6ed02cea87ec9d35d8187208dac`, `COLLECTION_JOB=379270.bcm11`, `INTEGRATION_JOB=379274.bcm11`, `CHECK_JOB=379266.bcm11` and `STUDY_JOB=379272.bcm11`. No new tests for unchanged code.
 <!-- end native08 -->
 
 ## GROOVE v0.7.0 · GitHub release
