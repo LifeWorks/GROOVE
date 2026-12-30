@@ -1,0 +1,5 @@
+# Native 3D branch scheduling
+
+The branch inherited the normal Linux push trigger until [b76e323f](https://github.com/LifeWorks/GROOVE/commit/b76e323f2bd2bcd2ac5ef3e8529eb6e8c3695777). [Nineteen automatic runs](runs.tsv) include one baseline success, seventeen failures with the same unused methods error in the trajectory test target and one cancellation. No hosted Linux result was used to qualify this candidate. The failed logs are retained in `target/verify08/hosted/<run-id>.log` and at the linked runs.
+
+The branch is now on the same PBS schedule as the two prior Studio candidates. Pull request, tag and main triggers remain active. GitHub CLI showed no further automatic serial jobs through `78f95595e534e8283babdd68bfd264757c1e757f`. The [strict PBS readback](../jobs/379250.log.txt) covers format, all targets and both focused data selections. [#714](https://github.com/LifeWorks/GROOVE/issues/714) covers scheduling and [#715](https://github.com/LifeWorks/GROOVE/issues/715) covers the test fix. The limited hosted workflow for platforms outside Kodiak is separate.
