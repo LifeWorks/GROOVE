@@ -1,9 +1,9 @@
 # 断点恢复记录
 
 <!-- modeling09 -->
-## 0.9.0 · Modeling independence
+## 0.9.0 · Base wheel and model interchange
 
-[Plan and source audit](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). M1 accepted at `625be2ac`. PBS [379456](reports/studio09/jobs/379456.log.txt) passed all five snapshot tests and compared all 20 files of the seed-123 replay byte for byte. The original model, two named local sites, initial centers, comments and input dialect survive relocation. PBS 379455 stopped at export ordering in rustfmt. The [baseline](reports/studio09/jobs/379444.log.txt) opened a real OpenGL window. Next connect the base Python wheel and registry records. 24/100 new points accepted.
+[Plan](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). M1 and M2 accepted, 43/100. [379456](reports/studio09/jobs/379456.log.txt) matched 20 files. [379470](reports/studio09/jobs/379470.log.txt) installed `289a3b46` in a bare Python 3.12 environment, reloaded two original System records from 378383, matched CLI JSON, then checked the pinned provider and all 16 public names. `SystemRecords` is a read-only linked view. Four independent APIs, one partial and eleven provider-only. Native geometry and portable desktop save/restore are next.
 <!-- end modeling09 -->
 
 <!-- native08 -->

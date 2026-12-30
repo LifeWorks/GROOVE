@@ -100,6 +100,7 @@ fn mapped_templates_preserve_text_and_are_independent_of_original_files() {
     assert_eq!(loaded.coordinates(), None);
     assert_eq!(loaded.files()["input α.inp"], deck);
     assert_eq!(loaded.files().len(), 2);
+    assert_eq!(loaded.geometry()[0].file.as_deref(), Some("types/A.mol"));
     let output = root.0.join("restored");
     let path = loaded.export(&output).unwrap();
     assert_eq!(fs::read_to_string(&path).unwrap(), deck);

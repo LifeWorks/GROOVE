@@ -22,6 +22,8 @@ pub struct SiteGeometry {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Geometry {
+    /// The resolved member path inside a snapshot, absent for standalone text.
+    pub file: Option<String>,
     pub name: String,
     pub copies: usize,
     pub sites: Vec<SiteGeometry>,
@@ -36,6 +38,7 @@ impl Geometry {
     }
     fn from_template(t: &Template) -> Self {
         Self {
+            file: None,
             name: t.name.clone(),
             copies: t.copies,
             sites: t
@@ -221,7 +224,10 @@ impl ModelProject {
             geometry: model
                 .templates
                 .iter()
-                .map(Geometry::from_template)
+                .map(|t| Geometry {
+                    file: paths.get(&t.name).cloned(),
+                    ..Geometry::from_template(t)
+                })
                 .collect(),
             last: model.last_iteration(),
             step_us: model.dt,

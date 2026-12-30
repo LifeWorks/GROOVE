@@ -1,11 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- modeling09 -->
-## 0.9.0 · Modeling independence
+## 0.9.0 · Base wheel and model interchange
 
-[Plan and source audit](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). M1 accepted at `625be2ac`. PBS [379456](reports/studio09/jobs/379456.log.txt) passed all five snapshot tests and compared all 20 files of the seed-123 replay byte for byte. The original model, two named local sites, initial centers, comments and input dialect survive relocation. PBS 379455 stopped at export ordering in rustfmt. The [baseline](reports/studio09/jobs/379444.log.txt) opened a real OpenGL window. Next connect the base Python wheel and registry records. 24/100 new points accepted.
+[Plan](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). M1 and M2 accepted, 43/100. [379456](reports/studio09/jobs/379456.log.txt) matched 20 files. [379470](reports/studio09/jobs/379470.log.txt) installed `289a3b46` in a bare Python 3.12 environment, reloaded two original System records from 378383, matched CLI JSON, then checked the pinned provider and all 16 public names. `SystemRecords` is a read-only linked view. Four independent APIs, one partial and eleven provider-only. Native geometry and portable desktop save/restore are next.
 
-Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. No merge, tag or publication. Historical release sections follow the current work. All three PBS jobs have finished. No hosted runs, solver benchmarks or optimization rounds. No new open issues. The current program revision is in the PBS ledger.
+Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. No merge, tag or publication. Historical release sections follow the current work. PBS 379444, 379455 (format correction), 379456 and 379470 are finished. No Actions, optimization or new issues. The editable worktree and the public 0.8.0 release use separate paths.
 
 ```bash
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09

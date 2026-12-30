@@ -98,5 +98,10 @@ case "$STAGE" in
         "$py" -IB source/rust/python/tests/pyobjects.py
         echo "PASS installed base and pinned compatibility provider"
         ;;
+    members)
+        export CARGO_TARGET_DIR="$repo/target/verify09/core"
+        cargo test --locked --offline --test model_project mapped_templates
+        echo "PASS mapped template file identity"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac

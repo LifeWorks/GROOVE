@@ -44,6 +44,7 @@ with patch("subprocess.Popen", side_effect=AssertionError("expected in-process R
     assert p.to_json() == Path("cli.json").read_text(encoding="utf-8")
     assert p.input == "model.inp" and p.coordinates == "coords.txt" and not p.optimized
     assert p.last_iteration == 4 and p.step_us == .3 and p.reaction_count == 1
+    assert p.geometry[0]["file"] == "A.mol"
     assert p.geometry[0]["copies"] == 3 and p.geometry[0]["sites"][0]["name"] == "c"
     assert list(p.geometry[0]["sites"][0]["offset_nm"]) == [-1.515335, .33318, .701461]
     assert p.inventory()[1][0][3:] == ("nItr", "5")

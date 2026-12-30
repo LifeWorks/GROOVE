@@ -88,6 +88,7 @@ impl Project {
         for geom in self.0.geometry() {
             let row = PyDict::new(py);
             row.set_item("name", &geom.name)?;
+            row.set_item("file", &geom.file)?;
             row.set_item("copies", geom.copies)?;
             row.set_item("bonds", geom.bonds.clone())?;
             let sites = PyList::empty(py);
