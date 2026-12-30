@@ -4,13 +4,51 @@
 
 The immutable program source is [`1a198898c21f0072fab608300b949dd09aff6cab`](https://github.com/LifeWorks/GROOVE/commit/1a198898c21f0072fab608300b949dd09aff6cab) on `feature/modeling-independence`. The base is [v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0). Later records and verification scripts are separate from the binaries. There is no 0.9.0 release tag or package registry upload.
 
-**Interim verdict.** The installed Linux delivery passed. M1 (24), M2 (19), M3 (22) and M4 (9) account for 74 of the 100 engineering points. M5 (11) and M6 (15) are pending the final platform dispositions and private file handoff. These weights do not measure the fraction of ioNERDSS APIs implemented.
+**Decision.** The Linux x86-64 candidate is ready for maintainer review.
+Keep the native editor as the preferred installed route for `groove studio`,
+retain the Qt entry point for `groove gui`, and distribute only the files
+qualified for each platform. No change to Python distribution names or the
+default MPI backend is proposed.
 
-Do not use the Linux result to infer a build for another architecture.
-The [standard hosted run](https://github.com/LifeWorks/GROOVE/actions/runs/52800430286)
-is still pending. Its first attempt was stopped manually after 61 minutes
-and 40 seconds with [no runner assigned](reports/studio09/platforms/before-retry.json).
-The single permitted retry uses the same commit. No further retry is authorized.
+The [six work items](reports/studio09/tasks.tsv) account for 100 of 100
+planned engineering points under the [original scope](MODELING_INDEPENDENCE_PLAN.md).
+This is a completion measure for the selected work. The full desktop
+workflow was exercised on one platform. Four of the five platforms have
+validated base wheels. Apple Silicon remains unverified. The deployment
+task required probing and documenting available systems, with one bounded
+retry. Qualification for a complete desktop release remains limited to Linux x86-64.
+
+| Work | Points | Evidence |
+|---|---:|---|
+| M1 · Rust project and CLI | 24 | [Initial replay](reports/studio09/jobs/379456.log.txt), [mapped input](reports/studio09/jobs/379474.log.txt), [checked draft](reports/studio09/delivery/model.groove.json) |
+| M2 · Python and record access | 19 | [Original records](reports/studio09/jobs/379503.log.txt), [installed comparison](reports/studio09/jobs/379536.log.txt) |
+| M3 · Desktop integration | 22 | [Template editing](reports/studio09/editor/), [installed actions and data](reports/studio09/delivery/) |
+| M4 · Launch selection | 9 | [Route tests](reports/studio09/jobs/379514.log.txt), [desktop receipt](reports/studio09/jobs/379516.log.txt) |
+| M5 · Deployment | 11 | [Platform matrix, hosts and limitations](reports/studio09/platforms/) |
+| M6 · Delivery | 15 | [Contracts](reports/studio09/delivery/contracts.tsv), [test identities](reports/studio09/delivery/serial-checks.tsv), [file readback](reports/studio09/jobs/379816.log.txt) |
+
+## Candidate files and platform limits
+
+[Complete inventory](reports/studio09/delivery/inventory.tsv) · [SHA256SUMS](reports/studio09/delivery/SHA256SUMS) · [Separate unsigned previews](reports/studio09/delivery/previews.tsv) · [Preview checksums](reports/studio09/delivery/preview-SHA256SUMS)
+
+The package list contains 11 files. The local set below is supplemented by
+base wheels for Linux ARM64, Windows x86-64 and Intel macOS. The separate
+preview folder contains two ZIPs for evaluating the Linux ARM64 and Windows
+desktop. Both opened real welcome and template windows and round-tripped
+the sample on their assigned runners. Windows used the wgpu backend with a
+Direct3D 12 software adapter. Mac desktop archives are confined to the test
+host pending a separate [redistribution review](tools/studio_notices/README.md).
+
+[Actions 52800430286](https://github.com/LifeWorks/GROOVE/actions/runs/52800430286)
+had three successful jobs and no assigned Apple Silicon machine.
+[Platform receipts](reports/studio09/platforms/) distinguish the manually
+stopped first queue from the provider cancellation on attempt two. The
+scope excludes a third attempt and untested builds. The private handoff
+in `target/pbs/379816.bcm11` used the frozen product with the
+[separate evidence and packaging script](https://github.com/LifeWorks/GROOVE/commit/6d21bca0ceb14db41f8eb983abb8d39ca5bba2cb).
+The `packages/` folder holds the primary set. The `previews/` folder has its
+own manifest. Keeping the checksums separate prevents including evaluation
+desktops in a release by accident.
 
 ## How to use the change
 

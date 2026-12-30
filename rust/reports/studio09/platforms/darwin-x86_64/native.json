@@ -1,0 +1,108 @@
+{
+  "revision": "1a198898c21f0072fab608300b949dd09aff6cab",
+  "run": "52800430286",
+  "label": "macos-26-intel",
+  "platform": "macOS-26.7.3-x86_64-i386-64bit-Mach-O",
+  "machine": "x86_64",
+  "checks": {
+    "cli": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-cli.log"
+    },
+    "studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-studio.log"
+    },
+    "notices": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-notices.log"
+    },
+    "manual": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-manual.log"
+    },
+    "groove": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove.log"
+    },
+    "nerdss-data": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-nerdss-data.log"
+    },
+    "groove-studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove-studio.log"
+    },
+    "model": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-model.log"
+    },
+    "handoff": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-handoff.log"
+    },
+    "preferred": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-preferred.log"
+    },
+    "pack": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-pack.log"
+    },
+    "summary": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-summary.log"
+    },
+    "unpack": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-unpack.log"
+    },
+    "display": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-display.log"
+    },
+    "geometry": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-geometry.log"
+    }
+  },
+  "programs": {
+    "groove": {
+      "sha256": "df8330085a36ed96a6f3f7c8a535d16f3f40a089055e9acd76b6db2fc175c4ad",
+      "bytes": 5748232
+    },
+    "nerdss-data": {
+      "sha256": "cf6920c2843ee201c8d61be989bb2aef64328dfc568476de9a2800d0c853e35a",
+      "bytes": 1864208
+    },
+    "groove-studio": {
+      "sha256": "29c3d36fa8ba33b312e7ccaea1b0fe1581d87a76cadfca1668fd6a7246226938",
+      "bytes": 10894176
+    }
+  },
+  "target": "x86_64-apple-darwin",
+  "archive": {
+    "name": "groove-studio-preview-0.9.0-1a198898c21f-darwin-x86_64.zip",
+    "sha256": "d6cb1aa1e96d08cedf5152f6733d1d104705d729e6f45610b7041dc216825217",
+    "bytes": 11817730,
+    "files": 333,
+    "retained": false,
+    "scope": "Installed in runner only"
+  },
+  "model_roundtrip": true
+}

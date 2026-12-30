@@ -1,11 +1,17 @@
 # Rust migration plan
 
 <!-- modeling09 -->
-## 0.9.0 · Installed modeling candidate
+## 0.9.0 · Private candidate ready for review
 
-[Six gates](MODELING_INDEPENDENCE_PLAN.md) · [PBS receipts](reports/studio09/jobs/index.tsv) · [Installed walkthrough](reports/studio09/delivery/) · [Guide](../docs/studio-model-projects.md).
+[Acceptance report](MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md) · [Six work items](reports/studio09/tasks.tsv) · [Real application walkthrough](reports/studio09/delivery/) · [Platform evidence](reports/studio09/platforms/) · [Job ledger](reports/studio09/jobs/index.tsv).
 
-Frozen product `1a198898c21f0072fab608300b949dd09aff6cab` on `feature/modeling-independence`. M1–M4 are accepted (74/100). M5 and M6 stay open until the hosted results, archived evidence and private handoff are reconciled. PBS 379516 tested the extracted desktop, transferred an edited draft and matched 23 outputs. PBS 379521 is the single default regression. No repeat is needed. PBS 379528 passed all five Linux Python versions after the missing host interpreter in 379519. PBS 379535 collected eight files. [PBS 379536](reports/studio09/jobs/379536.log.txt) passed [12 installed cases](reports/studio09/delivery/cases.tsv), version upgrades, notebook and analysis readback. PBS 379537 passed Serial, Rayon, Open MPI 4 and hybrid Open MPI 5. [PBS 379542](reports/studio09/jobs/379542.log.txt) verified all [44 required workflows](reports/studio09/delivery/contracts.tsv), 1,129 passes, the same 63 ignored tests, the CLI and wheel examples and 26 original screenshots. The [first hosted request](reports/studio09/platforms/attempt-1.json) was stopped manually after all four jobs spent 1 h 1 min 40 s without a machine or execution steps. [Attempt 2](https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/attempts/2) uses the original product SHA and consumes the one recovery attempt. No further platform retries. Keep unavailable targets separate from tested platforms.
+All six [planned items](MODELING_INDEPENDENCE_PLAN.md) are accounted for (100/100 engineering points). Frozen product `1a198898c21f0072fab608300b949dd09aff6cab`, handoff tools `6d21bca0ceb14db41f8eb983abb8d39ca5bba2cb`. The new Rust model snapshot, CLI, Python view and native editor round-trip the same input. The installed `groove studio` prefers the native application. `groove gui` retains Qt. The original provider is still needed for the full behavior of 12 public names, with read-only System records now available independently.
+
+[379516](reports/studio09/jobs/379516.log.txt) matched 23 files and retained the 0.8.0 restart. [379521](reports/studio09/jobs/379521.log.txt) was the sole combined regression. [379536](reports/studio09/jobs/379536.log.txt) and [379537](reports/studio09/jobs/379537.log.txt) passed installed integration and parallel studies. [379542](reports/studio09/jobs/379542.log.txt) reconciled 1,129 passes, 63 unchanged ignores, 44 inherited contracts and 26 screenshots. [379816](reports/studio09/jobs/379816.log.txt) verified [11 primary files](reports/studio09/delivery/inventory.tsv) and [two separate previews](reports/studio09/delivery/previews.tsv).
+
+Linux x86-64 has interactive desktop acceptance. The four base wheels cover that system, Linux ARM64, Windows x86-64 and Intel macOS. [Actions 52800430286](https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/attempts/2) finished with three successful hosted jobs, one skipped alternative and [no Apple Silicon runner](reports/studio09/platforms/job-163474161123-annotations.json). The aggregate run is marked failed. Neither an Apple Silicon build nor an Apple desktop ZIP is offered. The one allowed recovery attempt is exhausted. Preserve this disposition.
+
+Stop at review. Do not create a tag, merge, publish, change package registries or open a new cycle without explicit instruction.
 <!-- end modeling09 -->
 
 <!-- native08 -->

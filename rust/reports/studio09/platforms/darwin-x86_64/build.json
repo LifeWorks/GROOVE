@@ -1,0 +1,11 @@
+{
+  "revision": "1a198898c21f0072fab608300b949dd09aff6cab",
+  "host": "darwin-x86_64",
+  "python": "3.12.10",
+  "os": "macOS-26.7.3-x86_64-i386-64bit",
+  "machine": "x86_64",
+  "run": "52800430286",
+  "attempt": "2",
+  "image": "20261215.0952.1",
+  "label": "macos-26-intel"
+}

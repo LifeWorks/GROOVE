@@ -1,0 +1,23 @@
+[
+  [
+    "studio-macos-26-intel-2",
+    18278302660,
+    1239018,
+    "sha256:20edcd24c03900cb5bc31ab01fc3882980256cd46ca5379d553d70a785d0ff84",
+    false
+  ],
+  [
+    "studio-windows-2025-2",
+    18277313873,
+    15536689,
+    "sha256:3c24799bfcee7f85ee23a72893ec8afa0109fa2c8b6633151acea1f77223bfc0",
+    false
+  ],
+  [
+    "studio-ubuntu-24.04-arm-2",
+    18277217867,
+    12561592,
+    "sha256:aaa69f4e45cd69c02414e9c9c6390b8b9af11fe6f14c711b928cd514999b80f9",
+    false
+  ]
+]

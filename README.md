@@ -136,9 +136,10 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
 
 ## Evidence and maintenance
 
-For 0.9.0 see [the model workflow](docs/studio-model-projects.md),
-[the scope](rust/MODELING_INDEPENDENCE_PLAN.md) and
-[the PBS receipts](rust/reports/studio09/jobs/index.tsv).
+For 0.9.0 see [the acceptance report](rust/MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md),
+[the model workflow](docs/studio-model-projects.md),
+[the platform matrix](rust/reports/studio09/platforms/) and
+[the installed example](rust/reports/studio09/delivery/).
 
 For 0.8.0 see the [acceptance report](rust/NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md), [recorded results](rust/reports/studio08/)
 and [interactive example](docs/studio-trajectory.md#follow-a-binding-event).

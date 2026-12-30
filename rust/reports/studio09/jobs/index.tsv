@@ -32,3 +32,4 @@ job	revision	queue	host	stage	walltime	exit
 379536.bcm11	1a198898c21f0072fab608300b949dd09aff6cab	capybara	n051	accept	00:04:28	0
 379537.bcm11	1a198898c21f0072fab608300b949dd09aff6cab	capybara	n048	study	00:00:14	0
 379542.bcm11	e1b31cfaa15e41d749392afd53ba4f9ecc9766a5	capybara	n051	evidence	00:00:03	0
+379816.bcm11	1a198898c21f0072fab608300b949dd09aff6cab	zeke	gpu015	handoff	00:00:02	0

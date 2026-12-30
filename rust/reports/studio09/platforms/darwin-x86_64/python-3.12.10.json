@@ -1,0 +1,11 @@
+{
+  "host": "darwin-x86_64",
+  "interpreter": "3.12.10",
+  "os": "macOS-26.7.3-x86_64-i386-64bit",
+  "passed": true,
+  "sha256": "6365bb5a2b6e15b06f86667ba46b998777c6af2304498cde2e02f4864f366ef3",
+  "tags": [
+    "cp310-abi3-macosx_10_12_x86_64"
+  ],
+  "wheel": "groove_nerdss-0.9.0-cp310-abi3-macosx_10_12_x86_64.whl"
+}

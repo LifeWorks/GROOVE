@@ -1,0 +1,100 @@
+#!/bin/bash
+#PBS -N s09records
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Check the final report links and signed-off inventories only.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+test "$(git rev-parse --verify "${REVISION:?}^{commit}")" = "$REVISION"
+echo "$PBS_JOBID on $(hostname) revision $REVISION stage ${STAGE:?}"
+python3 -IB - "$run" "$REVISION" <<'PY'
+import csv
+import io
+import json
+from pathlib import Path
+import posixpath
+import re
+import subprocess
+import sys
+
+rev = sys.argv[2]
+build = '1a198898c21f0072fab608300b949dd09aff6cab'
+base = 'rust/reports/studio09'
+handoff = Path('target/pbs/379816.bcm11')
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+
+def read(path):
+    return git('show', rev + ':' + path).decode()
+
+
+def table(relative):
+    return list(csv.DictReader(io.StringIO(read(base + '/' + relative)), delimiter='\t'))
+
+
+git('merge-base', '--is-ancestor', build, rev)
+git('diff', '--exit-code', build, rev, '--', 'rust/src', 'rust/studio', 'rust/python',
+    'rust/mpi', 'rust/rsmpi', 'rust/rayon', 'rust/hybrid', 'Cargo.toml', 'Cargo.lock')
+tree = set(git('ls-tree', '-rt', '--name-only', rev).decode().splitlines())
+links = 0
+for doc in ['rust/MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md',
+            'rust/MODELING_INDEPENDENCE_PLAN.md', 'rust/releases/v0.9.0.md',
+            base + '/README.md', base + '/platforms/README.md', base + '/delivery/README.md',
+            'rust/PLAN.md', 'rust/STATUS.md', 'rust/MAINTENANCE_RECOVERY.md']:
+    contents = read(doc).split('<!-- end modeling09 -->')[0]
+    for link in re.findall(r'\]\(([^)]+)\)', contents):
+        if link.startswith(('https:', 'http:', '#')):
+            continue
+        dest = posixpath.normpath(posixpath.join(posixpath.dirname(doc), link.split('#')[0]))
+        assert dest in tree, (doc, link, dest)
+        links += 1
+print('PASS report files and local links', links)
+jobs = {r['job']: r for r in table('jobs/index.tsv')}
+tasks = table('tasks.tsv')
+assert [t['gate'] for t in tasks] == ['M1', 'M2', 'M3', 'M4', 'M5', 'M6']
+assert [int(t['weight']) for t in tasks] == [24, 19, 22, 9, 11, 15]
+for t in tasks:
+    assert t['revision'] == build and set(t['sources'].split()) <= tree
+    for n in t['pbs'].split():
+        row = jobs[n + '.bcm11']
+        assert row['exit'] == ('1' if n == '379519' else '0'), row
+        for suffix in ['.log.txt', '.receipt.txt']:
+            assert base + '/jobs/' + n + suffix in tree
+print('PASS six planned gates, component paths, original failed wheel host and replacement')
+run = json.loads(read(base + '/platforms/attempt-2.json'))
+assert run['headSha'] == build and run['conclusion'] == 'failure' and run['attempt'] == 2
+successes = {str(j['databaseId']) for j in run['jobs'] if j['conclusion'] == 'success'}
+assert successes == {'163474160975', '163474161029', '163474161051'}
+assert 'unverified' in tasks[4]['status']
+for folder, inventory, sums, count in [('packages', 'inventory.tsv', 'SHA256SUMS', 11),
+                                        ('previews', 'previews.tsv', 'preview-SHA256SUMS', 2)]:
+    for final, original in [(inventory, inventory), (sums, folder + '/SHA256SUMS')]:
+        assert git('show', rev + ':' + base + '/delivery/' + final) == (handoff / original).read_bytes()
+    items = table('delivery/' + inventory)
+    assert len(items) == count
+    for item in items:
+        assert item['revision'] == build
+        if item['source'].startswith('Actions-'):
+            label, run_id, job_id = item['source'].split('-')
+            assert run_id == str(run['databaseId']) and job_id in successes
+            path = base + '/platforms/' + item['target'] + '/'
+            if folder == 'previews':
+                preview = json.loads(read(path + 'native.json'))['archive']
+                assert preview['retained'] and preview['sha256'] == item['sha256']
+            else:
+                assert read(path + 'SHA256SUMS').strip() == item['sha256'] + '  ' + item['file']
+        else:
+            assert jobs[item['source']]['exit'] == '0'
+    print('PASS original handoff records and successful source jobs', folder, count)
+PY

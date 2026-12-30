@@ -33,6 +33,14 @@ The initial jobs used development binaries before the package version bump.
 | Frozen default suite and issue reconciliation | [379521](jobs/379521.log.txt) and [379523](jobs/379523.log.txt) |
 | Collected files, installed integration and studies | [379535](jobs/379535.log.txt), [379536](jobs/379536.log.txt), [379537](jobs/379537.log.txt), [ten native exports](delivery/crosscheck.log.txt) |
 
+[PBS 379542](jobs/379542.log.txt) reconciled the six new tests, the
+[44 inherited contracts](delivery/contracts.tsv), all 26 retained
+[installed captures](delivery/captures.tsv) and the model transfer.
+[Hosted records](platforms/) cover three additional wheel targets
+and the unassigned Apple Silicon job. [379816](jobs/379816.log.txt)
+staged [11 primary files](delivery/inventory.tsv) and
+[two separate previews](delivery/previews.tsv). See the [six work items](tasks.tsv).
+
 [Issue evidence](../../ISSUE_RESOLUTION_AUDIT.md) includes the original failures.
 Local checks of Cargo metadata for other architectures do not prove that a
 desktop starts on those machines. Read platform and installation evidence
