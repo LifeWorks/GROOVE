@@ -61,14 +61,36 @@ fn resolve_type<'a>(c: &'a Catalog, short: &str, segment: &str) -> Result<Option
     Ok(Some(k))
 }
 
-fn cell_from_header(line: &str) -> Result<Point> {
-    let mut fields = line[6..].split_whitespace();
+fn cell_from_header(line: &str, reference: Option<Cell>) -> Result<Point> {
+    // PdbFrame writes left-aligned lengths with a minimum width of nine.
+    // The angle fields identify this dialect even when two lengths touch.
+    let values = &line[6..];
+    let mut fields = values.split_whitespace();
+    let mut fixed = None;
+    if let Some(dimensions) = values.strip_suffix("90     90     90      P 1") {
+        if dimensions.len() == 27 && dimensions.is_ascii() {
+            fixed = Some([&dimensions[..9], &dimensions[9..18], &dimensions[18..]]);
+        } else if dimensions.len() > 27 {
+            // A longer decimal can absorb digits from its neighbor. Only a
+            // model reproducing the exact record resolves such a boundary.
+            if let Some(Cell {
+                lengths: [a, b, c], ..
+            }) = reference
+            {
+                if dimensions == format!("{a:<9}{b:<9}{c:<9}") {
+                    return Ok([a, b, c]);
+                }
+            }
+            return Err("Ambiguous CRYST1 dimensions. Select the matching .inp file.".into());
+        }
+    }
     let mut lengths = [0.; 3];
-    for d in &mut lengths {
-        *d = fields
-            .next()
-            .ok_or("Missing PDB cell dimension")?
-            .parse::<f64>()?;
+    for (i, d) in lengths.iter_mut().enumerate() {
+        let value = match fixed {
+            Some(columns) => columns[i].trim(),
+            None => fields.next().ok_or("Missing PDB cell dimension")?,
+        };
+        *d = value.parse::<f64>()?;
         if !d.is_finite() || *d < 0. {
             return Err("Expected finite nonnegative cell dimensions".into());
         }
@@ -110,7 +132,7 @@ pub(super) fn read(c: &Catalog, path: &Path, step: u64, stop: &impl Fn() -> bool
             continue;
         }
         if row.starts_with("CRYST1") {
-            let lengths = cell_from_header(&row)?;
+            let lengths = cell_from_header(&row, cell)?;
             if cell.is_some_and(|c| c.lengths != lengths) {
                 return Err(format!("{}: cell differs from the selected input", location()).into());
             }

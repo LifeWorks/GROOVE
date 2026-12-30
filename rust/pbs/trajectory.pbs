@@ -78,6 +78,26 @@ case "$STAGE" in
         cargo test --locked --offline --test data pdb
         echo "PASS strict offline all-target checks, shared data harness and native writer regression"
         ;;
+    cells)
+        old=593a4bd2945773ff181f95f7a0141dd927d711b3
+        mkdir "$run/before"
+        git -C "$repo" archive "$old" Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/tests |
+            tar xf - -C "$run/before"
+        cp rust/tests/data/trajectory.rs "$run/before/rust/tests/data/"
+        if (cd "$run/before" && CARGO_TARGET_DIR="$run/original" cargo test --offline --locked \
+                --test data trajectory::cell_header -- --nocapture) > "$run/before.log" 2>&1; then
+            echo "Expected the original reader to merge the two fields"
+            exit 1
+        fi
+        grep 'CRYST1123.4567850' "$run/before.log"
+        grep -F 'left: [123.456785, 20.0, 90.0]' "$run/before.log"
+        export CARGO_TARGET_DIR="$repo/target/verify08/core"
+        cargo test --locked --offline --test data trajectory:: -- --nocapture
+        cargo test --locked --offline --lib analysis::motion
+        git -C "$repo" archive "$rev" rust/examples | tar xf -
+        cargo clippy --locked --offline --all-targets -- -D warnings
+        echo "PASS touching CRYST1 dimensions, ambiguous header and native model readback"
+        ;;
     annotations)
         export CARGO_TARGET_DIR="$repo/target/verify08/core"
         cargo test --offline --locked --lib analysis::motion::tests::checkpoint_
