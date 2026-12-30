@@ -1,0 +1,68 @@
+379475.bcm11 on n048 revision 7ba35e4a952671d8045586f8a654946cdb0027a3 stage python
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379475.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.81s
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+    Checking groove v0.8.0 (<checkout>/target/pbs/379475.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+    Checking groove-python v0.8.0 (<checkout>/target/pbs/379475.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.28s
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /usr/local/python/3.12.8/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379475.bcm11/source/rust)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling groove-python v0.8.0 (<checkout>/target/pbs/379475.bcm11/source/rust/python)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.07s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/379475.bcm11/wheels/groove_nerdss-0.8.0-cp310-abi3-linux_x86_64.whl
+Processing ./wheels/groove_nerdss-0.8.0-cp310-abi3-linux_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.8.0
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "455e5ae1155fd5cdea4165e8359760526368531c6a624764564865a3256faab9", "tags": ["cp310-abi3-linux_x86_64"], "wheel": "groove_nerdss-0.8.0-cp310-abi3-linux_x86_64.whl"}
+fc63aa5bf61066731dfc17087fa372e51af2a337fdd53bcc473e2f18eafc6981  reference/cube.json
+4faf15489969ff4482dfa040b16289997171f50324869363f3054269b423044f  reference/local.json
+PASS CLI and wheel emit the same project, validated edits, geometry, export and invalid inputs
+PASS original records, identity, summary, links, coordinates and units cube
+PASS original records, identity, summary, links, coordinates and units local
+PASS reciprocal references, missing links, empty system, duplicate IDs and invalid vectors base
+PASS CLI and wheel emit the same project, validated edits, geometry, export and invalid inputs
+PASS original records, identity, summary, links, coordinates and units cube
+PASS original records, identity, summary, links, coordinates and units local
+PASS reciprocal references, missing links, empty system, duplicate IDs and invalid vectors compat
+PASS in-process reader, exception types, lazy imports and optional version guard
+Analyzer groove.analysis.api Analyzer
+ODEPipelineConfig ionerdss.ode.ode_pipeline ODEPipelineConfig
+Simulation groove.nerdss_simulation.simulation Simulation
+StructureAlignmentResult ionerdss.model.pdb.structure_validation StructureAlignmentResult
+StructureValidationArtifacts ionerdss.model.pdb.structure_validation StructureValidationArtifacts
+StructureValidationConfig ionerdss.model.pdb.structure_validation StructureValidationConfig
+System ionerdss.model.components.system System
+build_system_from_pdb ionerdss.api build_system_from_pdb
+build_system_from_plat ionerdss.model.PlatonicSolids build_system_from_plat
+compare_structure_to_design ionerdss.api compare_structure_to_design
+convert_simularium ionerdss.simularium_converter.simularium_converter convert_simularium
+platonic_solid_generator ionerdss.model.PlatonicSolids PlatonicSolidsModel
+prepare_structure_validation_for_system ionerdss.api prepare_structure_validation_for_system
+render_trajectory_movie ionerdss.analysis.visualization.trajectory_movie render_trajectory_movie
+run_ode_pipeline ionerdss.ode.ode_pipeline run_ode_pipeline
+visualize_trajectory_ovito ionerdss.ovito_visualizer visualize_trajectory_ovito
+PASS all 16 frozen names, two GROOVE implementations, 14 identities and subpackage exports
+PASS registry helper identities, units, string and both graph enumerations
+normal = [-5.77350269 -0.         -0.        ]
+PASS #663 typed cube JSON and references, 1 template, 4 sites, 10 rules, 2 export files
+PASS #664 exact reload and original failure, analytical center in nm [0.46666665077209474, 0.3333333253860474, 0.2]
+PASS #665 standard local path and configuration, empty-site export retained and diagnosed
+PASS validation output paths, rigid RMSD and perturbed RMSD 2.3433334072293015e-15 0.3121122997804064
+PASS installed base and pinned compatibility provider
+exit=0

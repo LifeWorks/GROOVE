@@ -1,0 +1,74 @@
+379486.bcm11 on n051 revision d1fd17fcd63a7f4b7c901b08dd223526bcc17184 stage geometry
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379486.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.85s
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379486.bcm11/source/rust)
+   Compiling groove-studio v0.8.0 (<checkout>/target/pbs/379486.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.12s
+    Checking groove v0.8.0 (<checkout>/target/pbs/379486.bcm11/source/rust)
+    Checking groove-studio v0.8.0 (<checkout>/target/pbs/379486.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.22s
+Mapped at 316.926 ms GROOVE Studio
+0.318  expect model.inp
+0.471  key alt+g
+0.588  expect Geometry | Site c
+0.633  move 1197 755
+0.784  shot screens/template
+1.193  drag 570 367 134 65
+1.635  scroll 617 335 2
+1.834  move 1197 755
+1.984  wait 380
+2.364  shot screens/rotated
+2.766  key alt+f
+2.882  key alt+e
+2.999  expect A.mol
+2.999  key alt+g
+3.115  expect Geometry | Site c
+3.116  key alt+e
+3.232  wait 180
+3.412  key ctrl+a
+3.529  type -1.55 0.42 0.8
+3.727  key enter
+3.844  key alt+g
+3.960  expect Geometry | Site c
+3.960  shot screens/draft-geometry
+4.364  key f4
+4.481  expect Geometry
+4.481  wait 300
+4.781  key ctrl+s
+4.898  wait 250
+5.148  key enter
+5.264  file example/A-edited.mol
+5.264  expect A-edited.mol
+5.264  key alt+g
+5.381  expect Geometry | Site c
+5.381  resize 935 660
+5.491  shot screens/small-template
+5.867  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output history/DATA
+Mapped at 245.755 ms GROOVE Studio
+0.246  expect PDB | Step 0 | Ready
+0.383  move 1197 752
+0.534  wait 150
+0.684  shot screens/history
+1.086  drag 615 319 128 64
+1.529  pan 560 343 64 21
+1.971  scroll 609 333 3
+2.170  move 1197 752
+2.320  wait 700
+3.020  expect PDB | Step 0 | Ready
+3.020  shot screens/history-moved
+3.427  key esc
+template:rotated changed view pixels 1913.62 (0.0094267)
+history:history-moved changed view pixels 1364.86 (0.00672344)
+PASS template geometry, camera, exact offset edit and standalone save
+exit=0
