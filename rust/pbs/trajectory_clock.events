@@ -1,0 +1,10 @@
+expect PDB | Step 0 | Ready
+key right
+expect PDB | Step 1 | Ready
+key right
+expect PDB | Step 2 | Ready
+move 1150 750
+shot screens/clock
+key f7
+expect Exported
+close

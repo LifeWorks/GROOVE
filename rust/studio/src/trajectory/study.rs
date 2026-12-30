@@ -331,7 +331,7 @@ impl Study {
             check(stop)?;
             // Native segments record both endpoints. The first count row
             // anchors elapsed time after a restart with a changed step size.
-            let mut origin = 0.;
+            let origin;
             if let Some(before) = items.last() {
                 let last = &parts[before.part].catalog;
                 if before.step != first
@@ -347,22 +347,25 @@ impl Study {
                             .into(),
                     );
                 }
-                origin = before.us.unwrap_or_default();
-            } else if let Some(dt) = step_us {
-                origin = first as f64 * dt;
-                if first > 0 && r.receipt["stream"] == "native_checkpoint" {
-                    if let Some(t) = recorded_start {
-                        origin = t
-                    } else {
+                origin = before.us;
+            } else {
+                origin = step_us.map(|dt| {
+                    if first > 0 && r.receipt["stream"] == "native_checkpoint" {
+                        if let Some(t) = recorded_start {
+                            return t;
+                        }
                         notes.push("No start time in the count table. Time uses the supplied constant step.".into());
                     }
-                }
+                    first as f64 * dt
+                });
             }
             for (frame, step) in catalog.steps().enumerate() {
                 if !parts.is_empty() && frame == 0 {
                     continue;
                 }
-                let us = step_us.map(|dt| origin + (step - first) as f64 * dt);
+                let us = origin
+                    .zip(step_us)
+                    .map(|(start, dt)| start + (step - first) as f64 * dt);
                 if us.is_some_and(|n| !n.is_finite()) {
                     return Err("Nonfinite trajectory time".into());
                 }
@@ -389,6 +392,10 @@ impl Study {
             0
         };
         if items.iter().any(|m| m.us.is_none()) {
+            // One time axis per history. Never reset a missing boundary to zero.
+            for item in &mut items {
+                item.us = None;
+            }
             notes.push("No complete input clock. Showing iterations only. Choose a matching .inp to link counts.".into());
             counts = CountTable::default();
         }

@@ -21,7 +21,23 @@ view() {
     wait "$pid"
     trap - EXIT
 }
-if [[ ${1:-open} == loose ]]; then
+if [[ ${1:-open} == clock ]]; then
+    mkdir -p partial/1
+    cp -a "recorded frames β/split/1/"{DATA,finish,groove.input,run.json} partial/1/
+    model=partial/1/finish
+    head -3 "$model/DATA/copy_numbers_time.dat"
+    if [[ -n ${BEFORE_APP:-} ]]; then
+        NATIVE_APP="$BEFORE_APP" view clock --trajectory "$model" --out "$PWD/clock-before"
+        mv screens/clock.png screens/clock-before.png
+        mv clock.log clock-before.log
+        grep -F '"time_us": 0.3,' clock-before/view.json
+    fi
+    view clock --trajectory "$model" --out "$PWD/clock-after"
+    grep -F '"step": 2,' clock-after/view.json
+    grep -F '"time_us": null,' clock-after/view.json
+    awk -F, 'NR>1&&($1!=2||$2!=""){exit 1} END{if(NR!=10) exit 1}' clock-after/coordinates.csv
+    echo "PASS missing parent clock remains unknown on screen and in both exports"
+elif [[ ${1:-open} == loose ]]; then
     input="recorded frames β/frames alone/3.pdb"
     if [[ -n ${BEFORE_APP:-} ]]; then NATIVE_APP="$BEFORE_APP" view previous --trajectory "$input"; fi
     view loose --trajectory "$input" --out "$PWD/loose"
