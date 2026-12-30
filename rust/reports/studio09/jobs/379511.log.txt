@@ -1,0 +1,27 @@
+379511.bcm11 on n051 revision 354e7ec8b161d4730d188b81fafb3ecdb7fa7903 stage guides
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+PASS v0.9.0 release targets and installation prefixes
+PASS 15 guides, 3 example and support files and 118 local links (5 section links)
+PASS v0.9.0 release targets and installation prefixes
+PASS 36 guides, 21 example and support files and 408 local links (64 section links)
+aarch64-unknown-linux-gnu
+PASS 160 dependency records including bundled font notices
+x86_64-pc-windows-msvc
+PASS 169 dependency records including bundled font notices
+aarch64-apple-darwin
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/379511.bcm11/source/rust/tools/studio_notices.py", line 48, in <module>
+    collect(*map(Path, sys.argv[1:]))
+  File "<checkout>/target/pbs/379511.bcm11/source/rust/tools/studio_notices.py", line 36, in collect
+    raise ValueError(f"Missing notices for {name} {version}")
+ValueError: Missing notices for block2 0.5.1
+stopped at line 185
+exit=1
