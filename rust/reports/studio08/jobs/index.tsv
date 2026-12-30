@@ -14,3 +14,5 @@ job	revision	queue	host	stage	walltime	exit
 379243.bcm11	e171b80de966083b2c9059d6daa857ea421259e7	zeke	gpu015	large_data	00:00:19	0
 379244.bcm11	9a5cb8c953684b637a767ae3b5d0f2bc6c8e5513	zeke	gpu015	interact	00:00:21	1
 379245.bcm11	e70efa2a3172f0c2cec3ef018536f92d3a7b7a4d	zeke	gpu015	interact	00:00:29	1
+379247.bcm11	e437dd397efa7e073f374ebe460fb9792c781ab5	capybara	n051	desktop	00:01:01	0
+379248.bcm11	725a20fe40b1ca6de0adacb61e3b63758266dea5	zeke	gpu015	window	00:00:51	0

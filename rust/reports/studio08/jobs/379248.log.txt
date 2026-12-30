@@ -1,0 +1,126 @@
+379248.bcm11 on gpu015 revision 725a20fe40b1ca6de0adacb61e3b63758266dea5 stage window
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379248.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/379248.bcm11/source/rust/studio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.95s
+     Running unittests src/main.rs (<checkout>/target/verify08/dev/debug/build/groove-studio/4d97e06cddf6c174/out/groove_studio-4d97e06cddf6c174)
+
+running 4 tests
+test trajectory::raster::tests::camera_rotation_preserves_norm_and_zoom_preserves_cursor_location ... ok
+test trajectory::raster::tests::picking_uses_visible_surfaces_independent_of_order ... ok
+Pdb step 4, Some(1.2) µs, 3 members, 0 bonds, COMPLEXES + checkpoint
+Pdb step 3, Some(0.8999999999999999) µs, 3 members, 0 bonds, PDB groups · no site pairs
+Pdb step 0, Some(0.0) µs, 3 members, 0 bonds, PDB groups · no site pairs
+Pdb step 2, Some(0.6) µs, 3 members, 0 bonds, COMPLEXES snapshot
+Pdb step 1, Some(0.3) µs, 3 members, 1 bonds, COMPLEXES + checkpoint
+Xyz step 4, Some(1.2) µs, 3 members, 0 bonds, COMPLEXES + checkpoint
+Xyz step 3, Some(0.8999999999999999) µs, 3 members, 0 bonds, No binding record
+Xyz step 0, Some(0.0) µs, 3 members, 0 bonds, No binding record
+Xyz step 2, Some(0.6) µs, 3 members, 0 bonds, COMPLEXES snapshot
+Xyz step 1, Some(0.3) µs, 3 members, 1 bonds, COMPLEXES + checkpoint
+PASS both trajectory formats, restart boundary, explicit links and checkpoint states
+test trajectory::tests::compare_recorded_trajectories ... ok
+PASS rendered complex, selected 2 members and 4 sites, retained existing folder
+test trajectory::tests::filter_pick_and_export ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.71s
+
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/379248.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.79s
+Mapped at 212.048 ms GROOVE Studio
+0.212  expect XYZ | Step 0 | Ready
+0.273  key end
+0.389  expect XYZ | Step 10 | Ready
+0.389  move 1205 720
+0.539  shot screens/states
+0.905  click 1200 487
+1.104  shot screens/state-filter
+1.453  click 953 666
+1.651  wait 240
+1.892  expect XYZ | Step 10 | Ready
+1.892  move 1154 750
+2.042  shot screens/phosphorylated
+2.390  key f7
+2.506  expect Exported
+3.125  bytes states/view.json
+3.125  key home
+3.241  expect XYZ | Step 0 | Ready
+3.241  shot screens/states-absent
+3.626  close
+Mapped at 90.839 ms GROOVE Studio | 3D | Opening
+0.091  expect XYZ | Step 0 | Ready
+0.363  key end
+0.479  expect XYZ | Step 60 | Ready
+0.931  move 1200 748
+1.082  shot screens/large
+1.434  click 469 639
+1.632  expect XYZ | Step 30 | Ready
+1.783  key f7
+1.899  expect Exported
+2.879  bytes large/view.json
+2.879  shot screens/large-seek
+3.238  close
+Mapped at 90.865 ms GROOVE Studio | 3D | Opening
+0.091  expect PDB | Step 0 | Ready
+0.197  key right
+0.313  expect PDB | Step 1 | Ready
+0.313  click 549 277
+0.511  expect Ready | Row 2
+0.512  move 1202 757
+0.662  shot screens/partner
+1.017  click 962 579
+1.216  expect Ready | Row 1
+1.216  click 948 437
+1.414  wait 240
+1.655  expect Ready | Row 1
+1.655  move 1202 757
+1.805  shot screens/inspector
+2.152  key alt+e
+2.269  click 1110 333
+2.467  shot screens/group
+2.816  key f7
+2.932  expect Exported
+3.610  bytes selected/view.json
+3.610  click 676 639
+3.809  expect PDB | Step 3 | Ready
+3.809  title
+TITLE GROOVE Studio | 3D | PDB | Step 3 | Ready | Exported
+3.809  shot screens/counts
+4.163  click 286 91
+4.362  expect XYZ | Step 0 | Ready
+4.362  key right
+4.478  expect XYZ | Step 1 | Ready
+4.478  drag 614 330 140 82
+4.919  scroll 462 335 4
+5.117  move 1198 742
+5.268  wait 430
+5.698  expect XYZ | Step 1 | Ready
+5.698  shot screens/camera
+6.046  click 1197 489
+6.244  shot screens/filters
+6.592  key esc
+6.709  expect XYZ | Step 1 | Ready
+6.709  move 1150 718
+6.859  shot screens/dismissed
+7.207  click 326 90
+7.406  expect XYZ | Step 1 | Ready
+7.406  shot screens/part
+7.754  resize 850 600
+7.864  wait 540
+8.405  shot screens/compact
+8.735  close
+selected/frame.png PNG 2400x1310 2400x1310+0+0 8-bit sRGB 83447B 0.000u 0:00.000
+large/frame.png PNG 2400x1310 2400x1310+0+0 8-bit sRGB 277279B 0.000u 0:00.000
+PASS native 3D interaction, real X11 window and figure output
+    Checking groove v0.7.0 (<checkout>/target/pbs/379248.bcm11/source/rust)
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/379248.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.66s
+exit=0

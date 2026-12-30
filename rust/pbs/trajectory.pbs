@@ -123,6 +123,10 @@ case "$STAGE" in
         head -60 "$run/changes.diff"
         cargo check --offline --locked --bin groove-studio
         ;;
+    readback)
+        head -1 "${SOURCE_JOB:?}/job.log"
+        python3 -IB rust/pbs/trajectory_verify.py "$SOURCE_JOB"
+        ;;
     interact)
         cd "$run"
         cp -a "${DATA_JOB:?}/recorded frames β" .
