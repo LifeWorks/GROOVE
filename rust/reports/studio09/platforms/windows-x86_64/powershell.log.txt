@@ -1,0 +1,9 @@
+Processing d:\a\groove\groove\packages\groove_nerdss-0.9.0-cp310-abi3-win_amd64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.9.0
+No broken requirements found.
+0.9.0 D:\a\GROOVE\GROOVE\win-env\Lib\site-packages\groove\__init__.py
+Use & 'D:\a\GROOVE\GROOVE\platform-source\..\win-env\Scripts\python.exe' for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+0.9.0
+{"changed": 3, "counts": {"auto": 3, "compat": 0, "manual": 0, "unsupported": 0}, "files": [{"changed": true, "code_cells": 2, "events": [{"cell": 2, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "counts.ipynb", "profiles": ["analysis", "notebook"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "read_counts.py", "profiles": ["analysis"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 2, "message": "Dependency -> groove-nerdss[notebook]==0.9.0"}], "path": "requirements.txt", "profiles": [], "warnings": []}], "profiles": ["analysis", "notebook"], "requirement": "groove-nerdss[notebook]==0.9.0", "schema": 1, "warnings": {"clock": "Compare time axes, sample intervals, units and the treatment of missing samples.", "json": "Review registry identity and round-trip data. Consider groove.load_system for restoration.", "transition": "Select kind per tracked label. Compare the original multi-type matrix and schedules.", "types": "Check returned types, paths and exceptions, including ambiguous or missing run IDs."}, "written": false}
+PASS PowerShell guide
