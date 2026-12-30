@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-V1–V5 have focused and installed evidence. [PBS 379261](reports/studio08/delivery/) qualified the native workbench in isolation. [379266](reports/studio08/jobs/379266.log.txt) passed the single general regression. V6 is pending the installed Python, Qt and platform readback. The program is pinned to `82a8ae85d59492c76e10b37d047ba4780408b8bd`. #707–718 closed. [#719](https://github.com/LifeWorks/GROOVE/issues/719) is an acceptance driver issue from PBS 379271. Its source-only correction is `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. The validation driver is `2edd7ed847a7a6ed02cea87ec9d35d8187208dac`. No program code changed after the freeze.
+The installed [V1–V5 workflow](reports/studio08/delivery/) passed. [379266](reports/studio08/jobs/379266.log.txt) passed the single general regression. [379274](reports/studio08/jobs/379274.log.txt) passed the focused integration after [#719](reports/studio08/qt/). All [13 issues](reports/studio08/issues.tsv) are closed. V6 awaits final platform inventory and staging. The program is pinned to `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The Python source includes the test-only correction `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. The validation driver is `2edd7ed847a7a6ed02cea87ec9d35d8187208dac`. No program code changed after the freeze.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 <!-- end native08 -->
