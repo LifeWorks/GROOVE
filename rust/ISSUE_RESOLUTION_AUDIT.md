@@ -6,6 +6,8 @@
 On `feature/modeling-independence`, [#721](https://github.com/LifeWorks/GROOVE/issues/721#issuecomment-8227959034) restored shared pointer handling after [379480](reports/studio09/jobs/379480.log.txt). [379486](reports/studio09/editor/) exercised two real viewports. [#722](https://github.com/LifeWorks/GROOVE/issues/722#issuecomment-8228030755) corrected the new file chooser's path conversion after [379487](reports/studio09/jobs/379487.log.txt). [379488](reports/studio09/jobs/379488.log.txt) matched the GUI and CLI simulations. Both fixes were pushed and verified before closing. They await integration and release.
 
 [#723](https://github.com/LifeWorks/GROOVE/issues/723#issuecomment-8228343936) tracked the build host's missing Python runtime in [379504](reports/studio09/jobs/379504.log.txt). [379505](reports/studio09/jobs/379505.log.txt) verified the one-command environment change, source comparison, driver review and 11 prior artifacts. The issue was closed on the feature branch.
+
+[#724](https://github.com/LifeWorks/GROOVE/issues/724#issuecomment-8228602009) explains the missing Apple package notices. [379511](reports/studio09/jobs/379511.log.txt) stopped on block2. [379513](reports/studio09/jobs/379513.log.txt) validated all four [target inventories](reports/studio09/preflight/) with the pinned source lists. The packaging fix is closed on the development branch.
 <!-- end modeling09 -->
 
 <!-- native08 -->
