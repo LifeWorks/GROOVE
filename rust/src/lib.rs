@@ -52,7 +52,7 @@ pub mod workers;
 pub mod workflow;
 pub use angles::AssociationAngles;
 pub use complex::{ComplexId, Endpoint, ParticleId};
-pub use input::{editor, Document, Model};
+pub use input::{editor, editor::ModelProject, Document, Model};
 pub use output::XyzLayout;
 pub use pair::{Encounter, PairKernel1D, PairKernel3D, SurfaceKernel3D};
 pub use simulation::Simulation;

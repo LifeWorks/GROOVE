@@ -11,6 +11,8 @@ use std::{
 
 mod changes;
 mod draft;
+mod project;
+pub use project::{Geometry, ModelProject, SiteGeometry};
 pub use changes::{Edit, Scope};
 pub(crate) use draft::warning;
 pub use draft::{check_draft, replace_value, save_draft, Check};
@@ -137,7 +139,7 @@ impl Inventory {
     }
 }
 
-fn validate_mol(text: &str) -> Result<()> {
+fn validate_mol(text: &str) -> Result<Template> {
     let inventory = Inventory::parse(text, true)?;
     let name = inventory
         .fields
@@ -152,8 +154,7 @@ fn validate_mol(text: &str) -> Result<()> {
         true,
         Default::default(),
         None,
-    )?;
-    Ok(())
+    )
 }
 
 /// Verify the edited deck in place, resolving files relative to its destination.

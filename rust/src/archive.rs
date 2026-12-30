@@ -9,7 +9,7 @@ pub(crate) use save::named;
 mod wire;
 
 use crate::Result;
-use json::J;
+pub(crate) use json::J;
 use wire::Wire;
 
 fn decode(text: &str, internal: bool) -> Result<J> {

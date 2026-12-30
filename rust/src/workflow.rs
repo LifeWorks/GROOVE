@@ -16,6 +16,8 @@ use std::{
 const HELP: &str = "GROOVE modeling, simulation and analysis
   groove doctor [--json]              Show the installation and optional tools
   groove model show [--json] FILE     Inspect .inp and .mol files
+  groove model pack FILE --out FILE.json    Save a portable model
+  groove model unpack FILE.json --out DIR   Restore into a new directory
   groove model edit FILE --help       Edit an existing model
   groove batch start FILE --out ROOT  Run independent local replicas
   groove batch status ROOT            Inspect previous attempts

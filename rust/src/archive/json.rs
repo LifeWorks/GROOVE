@@ -7,7 +7,7 @@ use std::{
 };
 
 #[derive(Debug, Clone, PartialEq, Default)]
-pub(super) enum J {
+pub(crate) enum J {
     #[default]
     Null,
     Bool(bool),

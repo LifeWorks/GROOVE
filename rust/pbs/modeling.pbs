@@ -48,5 +48,22 @@ case "$STAGE" in
         display "$CARGO_TARGET_DIR/debug/groove-studio" --check-display
         echo "PASS inherited desktop, solver, X11 driver and first frame"
         ;;
+    model)
+        export CARGO_TARGET_DIR="$repo/target/verify09/core"
+        cargo fmt --all --check
+        cargo test --offline --locked --test model_project -- --nocapture
+        cargo clippy --offline --locked --lib --test model_project --bin groove -- -D warnings
+        model=rust/tests/fixtures/sites/replay
+        cli="$CARGO_TARGET_DIR/debug/groove"
+        "$cli" model pack "$model/model.inp" --coordinates "$model/coords.txt" --out "$run/project.json" > "$run/summary.json"
+        "$cli" model unpack "$run/project.json" --out "$run/saved model β" | cmp - "$run/summary.json"
+        cat "$run/summary.json"
+        for name in A.mol model.inp coords.txt; do cmp "$model/$name" "$run/saved model β/$name"; done
+        "$cli" run "$model/model.inp" -c "$model/coords.txt" -s 123 --out "$run/before"
+        "$cli" run "$run/saved model β/model.inp" -c "$run/saved model β/coords.txt" -s 123 --out "$run/after"
+        diff -qr "$run/before" "$run/after"
+        (cd "$run/before"; find . -type f -print0 | sort -z | xargs -0 sha256sum) | tee "$run/output.sha256"
+        echo "PASS exact model files, parser, editor, CLI and all fixed-seed outputs"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac
