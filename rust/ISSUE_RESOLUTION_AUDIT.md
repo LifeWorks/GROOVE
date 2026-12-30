@@ -8,6 +8,8 @@ On `feature/modeling-independence`, [#721](https://github.com/LifeWorks/GROOVE/i
 [#723](https://github.com/LifeWorks/GROOVE/issues/723#issuecomment-8228343936) tracked the build host's missing Python runtime in [379504](reports/studio09/jobs/379504.log.txt). [379505](reports/studio09/jobs/379505.log.txt) verified the one-command environment change, source comparison, driver review and 11 prior artifacts. The issue was closed on the feature branch.
 
 [#724](https://github.com/LifeWorks/GROOVE/issues/724#issuecomment-8228602009) explains the missing Apple package notices. [379511](reports/studio09/jobs/379511.log.txt) stopped on block2. [379513](reports/studio09/jobs/379513.log.txt) validated all four [target inventories](reports/studio09/preflight/) with the pinned source lists. The packaging fix is closed on the development branch.
+
+[#725](https://github.com/LifeWorks/GROOVE/issues/725#issuecomment-8228656261) tracked the public stub checker. [379515](reports/studio09/jobs/379515.log.txt) demonstrated the [old assertion](reports/studio09/jobs/379515.original.log.txt) on the 379503 wheel and verified every name with class definitions included. Closed after the repair and evidence reached the branch.
 <!-- end modeling09 -->
 
 <!-- native08 -->
