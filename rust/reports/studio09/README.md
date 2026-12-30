@@ -23,7 +23,7 @@ The initial jobs used development binaries before the package version bump.
 
 ## Installed candidate
 
-[Model transfer and real desktop windows](delivery/) · [Original candidate source](https://github.com/LifeWorks/GROOVE/commit/1a198898c21f0072fab608300b949dd09aff6cab)
+[Acceptance status](../../MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md) · [Model transfer and real desktop windows](delivery/) · [Original candidate source](https://github.com/LifeWorks/GROOVE/commit/1a198898c21f0072fab608300b949dd09aff6cab)
 
 | Component | Readback |
 |---|---|
