@@ -88,8 +88,10 @@ replica is the input. Independent replicas have separate time axes.
 | Native `restart.rsdat` | Matching endpoint IDs, site states and pairs when coordinates, model, step and membership agree. |
 
 Use **Model…** to choose the matching input for a standalone file.
-Without a usable clock a PDB shows the iteration and exports a null
-time. If multiple inputs or incompatible segment boundaries prevent
+Without a usable clock Studio shows iterations throughout a linked
+history and exports null time. Restore each staged model or turn off
+**Follow restarts** to view a complete segment alone. A cell dimension
+wider than the native nine-column field requires the exact matching input. If multiple inputs or incompatible segment boundaries prevent
 a reliable selection, choose the correct model or open one segment.
 **Refresh** rebuilds the index after files arrive. Use **Follow restarts**
 only for a linked native history. A verified overlap appears once.

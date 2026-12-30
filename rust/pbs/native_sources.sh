@@ -36,5 +36,11 @@ git --git-dir="$repo" diff --exit-code "$v7" "$motion" -- rust/src rust/python/s
     ':!rust/src/bin/nerdss-data/motion/tests.rs'
 git --git-dir="$repo" diff --exit-code "$motion" "$help" -- rust/src rust/python/src ':!rust/src/workflow.rs'
 git --git-dir="$repo" diff "$motion" "$help" -- rust/src/workflow.rs
-git --git-dir="$repo" diff --exit-code "$help" "$rev" -- rust/src rust/python/src
+cell=4c379208fd640e940eede0edf668b3d1dfc921a5
+git --git-dir="$repo" merge-base --is-ancestor "$help" "$cell"
+git --git-dir="$repo" merge-base --is-ancestor "$cell" "$rev"
+git --git-dir="$repo" diff --no-abbrev --raw "$help" "$cell" -- rust/src rust/python/src
+git --git-dir="$repo" diff --exit-code "$help" "$cell" -- rust/src rust/python/src \
+    ':!rust/src/bin/nerdss-data/motion/pdb.rs'
+git --git-dir="$repo" diff --exit-code "$cell" "$rev" -- rust/src rust/python/src
 echo "PASS frozen 0.5–0.7 controls, reviewed file readers and CLI help, unchanged solver and parallel sources"

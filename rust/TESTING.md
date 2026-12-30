@@ -1,5 +1,23 @@
 # Verification guide
 
+## Native 3D in 0.8.0
+
+Use the [six recorded tasks](NATIVE_3D_PLAN.md) and [PBS register](reports/studio08/).
+The [trajectory driver](pbs/trajectory.pbs) runs focused development stages.
+The `tracks` fixture compares an unbroken run with a native continuation.
+Use its `DATA_JOB` directory and the `LARGE_JOB` directory from `large_data`
+to replay the X11 tests. The two fixture tests marked for a PBS input run
+in the focused stage with `--include-ignored`. Use the existing six-queue
+selection and a committed `REVISION`.
+
+For the installed controls set `BUILD_ARCHIVE=1` on [studio_native.pbs](pbs/studio_native.pbs).
+[The external install check](pbs/native_install.sh) runs the fresh 3D
+workflows with a private home and empty application PATH under Xvfb.
+The [independent reader](pbs/trajectory_verify.py) compares source
+coordinates, projected points, plot selections and exported pixels.
+Use the retained logs for unchanged code. A fresh target is required for
+different source trees when comparing a reader fix.
+
 ## GROOVE 0.7.0 desktop
 
 [Release verification](reports/release-070/) records the final archive and

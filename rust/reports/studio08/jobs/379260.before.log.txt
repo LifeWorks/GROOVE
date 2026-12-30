@@ -1,0 +1,27 @@
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379260.bcm11/before/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.90s
+     Running tests/data.rs (<checkout>/target/pbs/379260.bcm11/original/debug/build/groove/af3a6b0869bac224/out/data-af3a6b0869bac224)
+
+running 1 test
+TITLE  PDB TIMESTEP 7
+CRYST1123.4567850       20       90     90     90      P 1
+ATOM      1 COM    A     1        61.7    25.0    10.0   1.0                 A
+ATOM      2 ser    A     1        61.7    25.0    10.0   1.0                 A
+END
+
+
+thread 'trajectory::cell_header_preserves_adjacent_native_dimensions' (1293746) panicked at rust/tests/data/trajectory.rs:69:13:
+assertion `left == right` failed
+  left: [123.456785, 20.0, 90.0]
+ right: [123.45678, 50.0, 20.0]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test trajectory::cell_header_preserves_adjacent_native_dimensions ... FAILED
+
+failures:
+
+failures:
+    trajectory::cell_header_preserves_adjacent_native_dimensions
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test data`

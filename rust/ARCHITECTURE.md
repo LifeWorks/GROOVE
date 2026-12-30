@@ -1,5 +1,24 @@
 # GROOVE execution and data boundaries
 
+## Studio 0.8.0
+
+The [recording reader](src/bin/nerdss-data/motion.rs) exposes a typed
+catalog from the existing data library. Each entry points to a numeric PDB
+snapshot or a seek position in XYZ. A model supplies the clock, cell and
+ordered template sites. [Checkpoint annotations](src/bin/nerdss-data/motion/annotations.rs)
+use the existing restore path without advancing the solver.
+
+[Study](studio/src/trajectory/study.rs) reuses native lineage checks,
+the count table and the catalog. A continuation must match its parent
+at the shared frame. [Links](studio/src/trajectory/links.rs) maps exact
+per-frame records by species and written positions, rejecting ambiguity.
+The [session](studio/src/trajectory.rs) caches two previous observations
+and hands reads, drawing and export to background workers. The same
+orthographic camera, depth-tested raster and display filters feed the
+OpenGL window and the separately rendered PNG. Coordinate CSV uses the
+observations before projection. The CLI forwards arguments to the desktop.
+Python and MPI remain separate.
+
 ## Studio 0.7.0
 
 The [native desktop](NATIVE_STUDIO_ARCHITECTURE.md) is a separate

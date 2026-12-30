@@ -25,3 +25,4 @@ job	revision	queue	host	stage	walltime	exit
 379256.bcm11	722b6dd241e7d1cb800afc3457d99c3fd7c97663	zeke	gpu015	source_review	00:00:02	0
 379258.bcm11	593a4bd2945773ff181f95f7a0141dd927d711b3	zeke	gpu015	guides	00:00:08	0
 379259.bcm11	931341caed8943c91ca60cf0702cd9322c88d35e	zeke	gpu015	clock	00:00:39	0
+379260.bcm11	4c379208fd640e940eede0edf668b3d1dfc921a5	zeke	gpu015	cells	00:01:01	0

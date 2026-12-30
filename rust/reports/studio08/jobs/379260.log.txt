@@ -1,0 +1,58 @@
+379260.bcm11 on gpu015 revision 4c379208fd640e940eede0edf668b3d1dfc921a5 stage cells
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+CRYST1123.4567850       20       90     90     90      P 1
+  left: [123.456785, 20.0, 90.0]
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379260.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.99s
+     Running tests/data.rs (<checkout>/target/verify08/core/debug/build/groove/af3a6b0869bac224/out/data-af3a6b0869bac224)
+
+running 3 tests
+test trajectory::compact_atoms_still_reject_missing_or_nonfinite_fields ... ok
+TITLE  PDB TIMESTEP 7
+CRYST1123.4567850       20       90     90     90      P 1
+ATOM      1 COM    A     1        61.7    25.0    10.0   1.0                 A
+ATOM      2 ser    A     1        61.7    25.0    10.0   1.0                 A
+END
+
+TITLE  PDB TIMESTEP 7
+CRYST150       200000   20       90     90     90      P 1
+ATOM      1 COM    A     1        25.0100000.0    10.0   1.0                 A
+ATOM      2 ser    A     1        25.0100000.0    10.0   1.0                 A
+END
+
+test trajectory::adjacent_pdb_coordinates_survive_the_native_writer ... ok
+TITLE  PDB TIMESTEP 7
+CRYST1123.45678950       20       90     90     90      P 1
+ATOM      1 COM    A     1        61.7    25.0    10.0   1.0                 A
+ATOM      2 ser    A     1        61.7    25.0    10.0   1.0                 A
+END
+
+test trajectory::cell_header_preserves_adjacent_native_dimensions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.00s
+
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379260.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.40s
+     Running unittests src/lib.rs (<checkout>/target/verify08/core/debug/build/groove/a6e0f0f61c9155c5/out/nerdss_rs-a6e0f0f61c9155c5)
+
+running 5 tests
+test analysis::motion::tests::seek_sparse_xyz_out_of_order_matches_shared_center_reader ... ok
+test analysis::motion::tests::checkpoint_uses_the_saved_step_ids_and_template_state_names ... ok
+test analysis::motion::tests::cancel_index_and_reject_changed_file_at_seek ... ok
+test analysis::motion::tests::sparse_pdb_is_centered_and_retains_the_saved_group ... ok
+test analysis::motion::tests::xyz_requires_complete_unambiguous_templates_and_valid_steps ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 247 filtered out; finished in 0.01s
+
+    Checking groove v0.8.0 (<checkout>/target/pbs/379260.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.30s
+PASS touching CRYST1 dimensions, ambiguous header and native model readback
+exit=0

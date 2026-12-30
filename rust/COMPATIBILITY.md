@@ -1,5 +1,15 @@
 # Rust compatibility and release evidence
 
+## Studio 0.8.0
+
+The [trajectory viewer](../docs/studio-trajectory.md) reads saved GROOVE
+PDB and XYZ. It uses native receipt lineage and does not change a
+checkpoint. Conventional biomolecular structure files, continuous tracking
+through population changes and arbitrary external trajectory conventions
+are outside this viewer. Missing site pairs and states remain unknown.
+The [source comparison](pbs/native_sources.sh) pins reviewed changes
+to readers and help text and retains the previous scientific controls.
+
 ## Studio 0.7.0
 
 The [independent workbench](../docs/studio.md) opens existing input and

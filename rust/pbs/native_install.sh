@@ -61,7 +61,7 @@ for scenario in example interaction upgrade trajectory; do
             "$PWD/source/rust/tests/fixtures" "$PWD/recorded frames β"
         mkdir -p "recorded frames β/frames alone"
         cp "recorded frames β/split/1/finish/DATA/PDB/3.pdb" "recorded frames β/frames alone/"
-        for mode in open inspect loose; do
+        for mode in open inspect loose clock; do
             timeout 120s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
                 bash source/rust/pbs/trajectory_x11.sh "$mode"
         done
