@@ -1,28 +1,38 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- native08 -->
-## GROOVE v0.8.0 · Native 3D visualization
+## GROOVE v0.8.0 · Native 3D candidate complete
 
-Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
+The six [planned tasks](NATIVE_3D_PLAN.md) have passed for the [delivered platform set](reports/studio08/platforms/). [Final report](NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) · [Installed walkthrough](reports/studio08/delivery/) · [Files](reports/studio08/delivery/inventory.tsv) · [SHA256SUMS](reports/studio08/delivery/SHA256SUMS)
 
-V1–V5 passed on the [installed desktop](reports/studio08/delivery/). The program build is `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The only different archive revision is the Python source with the test-only correction `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. [379266](reports/studio08/jobs/379266.log.txt) completed the one general regression and [379274](reports/studio08/jobs/379274.log.txt) completed the focused integration. [379279](reports/studio08/jobs/379279.log.txt) matched all original named tests and 34 PNGs. The [14 branch issues](reports/studio08/issues.tsv) are closed. V6 awaits the Apple Silicon scheduling result and the last candidate inventory. No performance rounds or solver changes.
+`feature/native-3d` started from `v0.7.0` at `511b6373018237c0b86c6719b783ec3fb728fb9e`. The [acceptance commit](https://github.com/LifeWorks/GROOVE/commit/af0929d6b746f7a8c8100959affc042efbf09cec) is `af0929d6b746f7a8c8100959affc042efbf09cec`. The binaries and four wheels use `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The Python source and installer use `2e5bdaeee8398a691696cd754db54b2b15bbf08f` with only the [Qt test correction](reports/studio08/qt/). The [candidate job](reports/studio08/jobs/379282.log.txt) verified 11 files, including the Linux x86-64 desktop.
 
-Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
+**Stop here pending authorization.** No merge, release tag, publication, default GUI change, solver changes or further development are authorized. The existing Qt, Tk, Python and parallel interfaces remain. No pending job or required code fix.
 
-Worktree `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio08`. Read the current commit and inspect any jobs before resuming.
+- [379261](reports/studio08/delivery/) exercised the installed product, compared original and resumed runs and checked all 65,536 coordinate rows at step 30 of a 32,768-molecule run.
+- [379266](reports/studio08/jobs/379266.log.txt) completed the single general regression. [379274](reports/studio08/jobs/379274.log.txt) completed the installed comparisons after #719. [379279](reports/studio08/jobs/379279.log.txt) matched every previous named test and 34 images. All [44 inherited workflows](reports/studio08/delivery/contracts.tsv) retain their evidence.
+- [379280](reports/studio08/jobs/379280.log.txt) reconciled the 14 [branch issues](reports/studio08/issues.tsv), all closed. The 21 open issues do not block delivery. The [45 PBS records](reports/studio08/jobs/index.tsv) include six [retained diagnostic failures](reports/studio08/#retained-failures). No solver benchmark or optimization round.
+- [Actions 52693609714](https://github.com/LifeWorks/GROOVE/actions/runs/52693609714) finished. Three hosted wheel jobs passed. Both Apple Silicon attempts failed to acquire a runner. No more retries. The Windows first-frame probe lacked an OpenGL 2.0 context. Only Linux x86-64 has a desktop package. See also the [prior CI trigger correction](reports/studio08/scheduling/).
+
+### Read the delivered snapshot
 
 ```bash
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio08
 git status -sb
 git log -1 --format='%H %s'
-git branch -vv
+git show -s --format='%H %s' af0929d6b746f7a8c8100959affc042efbf09cec
+git diff --exit-code 82a8ae85d59492c76e10b37d047ba4780408b8bd HEAD -- rust/src rust/studio rust/python/src rust/python/python rust/mpi rust/rsmpi rust/hybrid rust/rayon
+cat rust/reports/studio08/delivery/inventory.tsv
+cat rust/reports/studio08/jobs/379282.log.txt
 cat target/verify08/jobs.tsv
 qstat -u fengs
 ```
 
-The job ledger records the exact tested Git object. Raw data are in `target/pbs/<job-id>.bcm11/` and scheduler logs in `target/pbs-logs/`. Keep any older worktrees intact. Use `rust/pbs/trajectory.pbs` with the six live queues. The existing local helper `python3 -B target/verify08/submit.py STAGE` reads queue and node state before qsub. It records the current commit and does not include uncommitted edits. Do not rerun completed checks. Use the installed Rust toolchain, offline Cargo registry, Xvfb, XTest and the existing X11 library directory under ionerdss05. No change to the user's configuration.
+All files are in `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio08/target/pbs/379282.bcm11/packages/`. The manifest digest is `52bd31f6fc74ea4dae1f10a32061ac2e9b93e1e4c4e89ab3688f7f6264478b13`. On a workstation or allocated PBS node inside that folder use `sha256sum --check --strict SHA256SUMS`. The inventory also lives one directory above. Keep this private directory intact. Never substitute the auxiliary wheel from 379273 or the initial Python source from 379270.
 
-Actions [52693609714](https://github.com/LifeWorks/GROOVE/actions/runs/52693609714) has successful windows-2025, ubuntu-24.04-arm and macos-26-intel wheel jobs. Only the Apple Silicon runner failed to start. Its single retry is job 163084472230. Do not request another retry. Preserve both status snapshots in `target/verify08`. For the private handoff use `rust/pbs/studio_candidates.pbs` with `REVISION=82a8ae85d59492c76e10b37d047ba4780408b8bd`, `CHECKS_REVISION=2edd7ed847a7a6ed02cea87ec9d35d8187208dac`, `COLLECTION_JOB=379270.bcm11`, `INTEGRATION_JOB=379274.bcm11`, `CHECK_JOB=379266.bcm11` and `STUDY_JOB=379272.bcm11`. No new tests for unchanged code.
+Raw inputs and results use `target/pbs/<job-id>.bcm11/` and `target/pbs-logs/`. The [image map](reports/studio08/delivery/captures.tsv) resolves to job 379261. The original large XYZ is `target/pbs/379243.bcm11/saved/1/DATA/trajectory.xyz`. The hosted receipts, original archives and scheduling snapshots remain in `target/verify08/`. The first attempt produced the three hosted wheels. The second request was limited to Apple Silicon. The collecting job used validation drivers `2edd7ed847a7a6ed02cea87ec9d35d8187208dac`, program revision `82a8ae85d59492c76e10b37d047ba4780408b8bd` and jobs 379270, 379274, 379266 and 379272.
+
+The Linux desktop needs X11, XKB, XCB and OpenGL. The isolated tests used Mesa, Xvfb and XTest. Follow [the packaged tutorial](../docs/studio-trajectory.md) on a graphical workstation. Any future Kodiak build or validation subject to new authorization must use PBS, the existing six-queue live selection and separate job output folders. Keep all other worktrees and historical runs intact.
 <!-- end native08 -->
 
 ## GROOVE v0.7.0 · GitHub release
