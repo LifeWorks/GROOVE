@@ -3,7 +3,7 @@
 <!-- modeling09 -->
 ## 0.9.0 · Modeling independence
 
-[Six bounded tasks and their acceptance requirements](MODELING_INDEPENDENCE_PLAN.md). Branch `feature/modeling-independence` starts at the published v0.8.0. Preserve the earlier handoff below.
+[Plan and source audit](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). M1 accepted at `625be2ac`. PBS [379456](reports/studio09/jobs/379456.log.txt) passed all five snapshot tests and compared all 20 files of the seed-123 replay byte for byte. The original model, two named local sites, initial centers, comments and input dialect survive relocation. PBS 379455 stopped at export ordering in rustfmt. The [baseline](reports/studio09/jobs/379444.log.txt) opened a real OpenGL window. Next connect the base Python wheel and registry records. 24/100 new points accepted.
 <!-- end modeling09 -->
 
 <!-- native08 -->

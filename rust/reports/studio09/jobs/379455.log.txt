@@ -1,0 +1,25 @@
+379455.bcm11 on n051 revision 6a9e35fe61e6017ad2f66c2097eaa06fac088998 stage model
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+Diff in <checkout>/target/pbs/379455.bcm11/source/rust/src/input/editor.rs:12:
+ mod changes;
+ mod draft;
+ mod project;
+-pub use project::{Geometry, ModelProject, SiteGeometry};
+ pub use changes::{Edit, Scope};
+ pub(crate) use draft::warning;
+ pub use draft::{check_draft, replace_value, save_draft, Check};
+Diff in <checkout>/target/pbs/379455.bcm11/source/rust/src/input/editor.rs:19:
++pub use project::{Geometry, ModelProject, SiteGeometry};
+
+ #[derive(Debug)]
+ pub struct Field {
+stopped at line 53
+exit=1

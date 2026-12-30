@@ -1,9 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- modeling09 -->
-## 0.9.0 · Active candidate work
+## 0.9.0 · Modeling independence
 
-Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. Read [the scope](MODELING_INDEPENDENCE_PLAN.md) first. All six tasks open, 0/100. Published base `6a927e2e`. No 0.9 builds or hosted jobs yet. Keep the 0.8 worktree intact. No merge, tag or publication.
+[Plan and source audit](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). M1 accepted at `625be2ac`. PBS [379456](reports/studio09/jobs/379456.log.txt) passed all five snapshot tests and compared all 20 files of the seed-123 replay byte for byte. The original model, two named local sites, initial centers, comments and input dialect survive relocation. PBS 379455 stopped at export ordering in rustfmt. The [baseline](reports/studio09/jobs/379444.log.txt) opened a real OpenGL window. Next connect the base Python wheel and registry records. 24/100 new points accepted.
+
+Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. No merge, tag or publication. Historical release sections follow the current work. All three PBS jobs have finished. No hosted runs, solver benchmarks or optimization rounds. No new open issues. The current program revision is in the PBS ledger.
 
 ```bash
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09

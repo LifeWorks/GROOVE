@@ -1,0 +1,4 @@
+job	revision	queue	host	stage	walltime	exit
+379444.bcm11	b8cc636fa86ab99194e07109c406a4c1dfddb749	zeke	gpu015	baseline	00:00:49	0
+379455.bcm11	6a9e35fe61e6017ad2f66c2097eaa06fac088998	capybara	n051	model	00:00:06	1
+379456.bcm11	625be2acd8c63f2e86ca4e77986ef1c65b0100ec	capybara	n051	model	00:00:31	0
