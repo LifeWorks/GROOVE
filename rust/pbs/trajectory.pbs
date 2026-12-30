@@ -50,7 +50,22 @@ case "$STAGE" in
         cargo build --offline --locked --bin groove-studio --example x11_drive
         display "$CARGO_TARGET_DIR/debug/groove-studio" --check-display
         ;;
+    columns)
+        export CARGO_TARGET_DIR="$repo/target/verify08/core"
+        mkdir "$run/v07"
+        git -C "$repo" archive v0.7.0 Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/tests | tar xf - -C "$run/v07"
+        cp rust/tests/trajectory.rs "$run/v07/rust/tests/"
+        if (cd "$run/v07" && cargo test --offline --locked --test trajectory adjacent_pdb -- --nocapture) > "$run/before.log" 2>&1; then
+            echo "Expected the original reader to reject adjacent columns"
+            exit 1
+        fi
+        grep -F '25.0100000.0' "$run/before.log"
+        grep -F 'invalid float literal' "$run/before.log"
+        cargo test --offline --locked --test trajectory -- --nocapture
+        cargo test --offline --locked --test data pdb
+        ;;
     frames)
+        export CARGO_TARGET_DIR="$repo/target/verify08/core"
         cargo test --locked --offline --lib analysis::motion
         cargo test --locked --offline --test data xyz
         cargo clippy --locked --offline --lib --no-deps -- -D warnings

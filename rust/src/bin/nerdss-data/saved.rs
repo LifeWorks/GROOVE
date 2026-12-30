@@ -12,20 +12,40 @@ pub fn saved_atoms(path: &Path) -> Result<Vec<SavedAtom>> {
         .pop()
         .unwrap();
     while let Some(line) = input.next()? {
-        let mut fields = line.split_whitespace();
-        if !matches!(fields.next(), Some("ATOM" | "HETATM")) {
-            continue;
+        if let Some(atom) = pdb_atom(&line).map_err(|e| input.error(&e.to_string()))? {
+            atoms.push(atom);
         }
-        let data: Vec<_> = fields.take(7).collect();
-        let [_, site, label, _, x, y, z] = data.as_slice() else {
-            return Err(input
-                .error("expected a GROOVE PDB atom and three coordinates")
-                .into());
-        };
-        let pos = coordinates::coordinates(&[x, y, z]).map_err(|e| input.error(&e.to_string()))?;
-        atoms.push(((*label).into(), (*site).into(), pos));
     }
     Ok(atoms)
+}
+
+/// GROOVE writes three adjacent F8.1 coordinates. A large coordinate
+/// can occupy the entire column without any preceding separator.
+pub(super) fn pdb_atom(line: &str) -> Result<Option<SavedAtom>> {
+    let mut fields = line.split_whitespace();
+    if !matches!(fields.next(), Some("ATOM" | "HETATM")) {
+        return Ok(None);
+    }
+    if let Some(columns) = line.get(0..54).filter(|s| s.is_ascii()) {
+        let site = columns[12..16].trim();
+        let label = columns[17..20].trim();
+        if &columns[26..30] == "    "
+            && !site.is_empty()
+            && !label.is_empty()
+            && columns[22..26].trim().parse::<usize>().is_ok()
+        {
+            let xyz = [&columns[30..38], &columns[38..46], &columns[46..54]];
+            if let Ok(pos) = coordinates::coordinates(&xyz.map(str::trim)) {
+                return Ok(Some((label.to_owned(), site.to_owned(), pos)));
+            }
+        }
+    }
+    let data: Vec<_> = fields.take(7).collect();
+    let [_, site, label, _, x, y, z] = data.as_slice() else {
+        return Err("expected a GROOVE PDB atom and three coordinates".into());
+    };
+    let pos = coordinates::coordinates(&[x, y, z])?;
+    Ok(Some(((*label).into(), (*site).into(), pos)))
 }
 
 /// A saved XYZ frame. The coordinates are already relative to the box center.
