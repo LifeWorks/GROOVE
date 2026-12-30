@@ -42,5 +42,21 @@ git --git-dir="$repo" merge-base --is-ancestor "$cell" "$rev"
 git --git-dir="$repo" diff --no-abbrev --raw "$help" "$cell" -- rust/src rust/python/src
 git --git-dir="$repo" diff --exit-code "$help" "$cell" -- rust/src rust/python/src \
     ':!rust/src/bin/nerdss-data/motion/pdb.rs'
-git --git-dir="$repo" diff --exit-code "$cell" "$rev" -- rust/src rust/python/src
-echo "PASS frozen 0.5–0.7 controls, reviewed file readers and CLI help, unchanged solver and parallel sources"
+v8=6a927e2eec0b1a08c2e725195227f0c2acaeeaee
+modeling=8cc6d048d5fa255bdd7b11c2c36e369085cebb67
+git --git-dir="$repo" merge-base --is-ancestor "$cell" "$v8"
+git --git-dir="$repo" merge-base --is-ancestor "$v8" "$modeling"
+git --git-dir="$repo" merge-base --is-ancestor "$modeling" "$rev"
+git --git-dir="$repo" diff --exit-code "$cell" "$v8" -- rust/src rust/python/src
+# Bound the new public surface to the reviewed object. The coordinate entry
+# calls the existing reader. The archive and editor changes expose adapters.
+git --git-dir="$repo" diff --no-abbrev --raw "$v8" "$modeling" -- rust/src rust/python/src
+git --git-dir="$repo" diff --exit-code "$v8" "$modeling" -- rust/src rust/python/src \
+    ':!rust/src/archive.rs' ':!rust/src/archive/json.rs' ':!rust/src/coordinates.rs' \
+    ':!rust/src/input/editor.rs' ':!rust/src/input/editor/project.rs' ':!rust/src/lib.rs' \
+    ':!rust/src/workflow.rs' ':!rust/src/workflow/model.rs' ':!rust/src/workflow/doctor.rs' \
+    ':!rust/python/src/lib.rs' ':!rust/python/src/model.rs' ':!rust/python/src/project.rs'
+git --git-dir="$repo" diff "$v8" "$modeling" -- rust/src/archive.rs rust/src/archive/json.rs \
+    rust/src/coordinates.rs rust/src/input/editor.rs rust/src/lib.rs
+git --git-dir="$repo" diff --exit-code "$modeling" "$rev" -- rust/src rust/python/src
+echo "PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources"

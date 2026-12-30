@@ -5,7 +5,7 @@ run=$PWD
 rev=$1
 [[ $rev =~ ^[0-9a-f]{40}$ && $run == */target/pbs/"$PBS_JOBID" ]]
 version=$(awk -F'"' '/^version = /{print $2; exit}' source/rust/studio/Cargo.toml)
-[[ "$version" == 0.8.0 ]]
+[[ "$version" == 0.9.0 ]]
 release="$version-${rev:0:12}"
 binary="groove-studio-$release-linux-x86_64"
 src="groove-studio-source-$release"
@@ -38,7 +38,7 @@ cp -R "$binary"/rust/{reports,releases} "$src/rust/"
     test -s .cargo/config.toml
 )
 cat >"$src/README.md" <<'GUIDE'
-# GROOVE Studio 0.8.0 offline source
+# GROOVE Studio 0.9.0 offline source
 
 The adjacent BUILD.txt identifies this build. Keep the hidden .cargo
 directory, the vendor tree and both lockfiles in place. Check the
@@ -55,11 +55,12 @@ The three programs share compiled/release. Open groove-studio there.
 Use Browse to select examples/replay/model.inp. The desktop needs X11,
 XKB, XCB and OpenGL. docs/studio-tutorial.md covers the local workflow.
 Read docs/studio-trajectory.md to inspect saved frames and export a figure.
+Use docs/studio-model-projects.md to save, transfer and restore a model.
 Qualification uses Rust 1.100.0. Python is only used to prepare packages
 and for optional tests. See LICENSE and the notices in vendor.
 GUIDE
 cat >"$binary/README.md" <<'GUIDE'
-# GROOVE Studio 0.8.0 for Linux x86-64
+# GROOVE Studio 0.9.0 for Linux x86-64
 
 Open bin/groove-studio in a graphical session with X11 and OpenGL.
 Select Open example model or Browse to open a project. Follow
@@ -78,7 +79,9 @@ From this folder you can also verify the package and the display.
 
 The local serial solver and data tools are in bin. No Python, MPI, Qt,
 Rust compiler or registry is required. The unqualified groove studio
-command still requests the optional Python desktop.
+command opens the native workbench in this installation. Use groove
+studio --qt for the optional Python desktop. See the [model project
+guide](docs/studio-model-projects.md) to move editable inputs between computers.
 
 See BUILD.txt for the source revision, LICENSE for GROOVE and
 licenses/index.tsv for the Linux dependencies, including fonts.

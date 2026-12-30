@@ -29,7 +29,7 @@ mkdir walkthrough
     grep -q 'sha256sum --check --strict' first.sh
     grep -q '^cmp .*counts.csv' first.sh
     bash -eu -o pipefail first.sh
-    cmp "$HOME/Apps/GROOVE/v0.8.0/bin/groove" "$GROOVE_TEST_EXECUTABLE"
+    cmp "$HOME/Apps/GROOVE/v0.9.0/bin/groove" "$GROOVE_TEST_EXECUTABLE"
 )
 echo "PASS literal package selection, quick start, restart and joined count guide"
 export GROOVE_PYTHON=$base
@@ -38,6 +38,27 @@ GROOVE_PYTHON="$notebook" "$notebook" -IB "$scripts/studio_profiles.py" notebook
 GROOVE_NOTEBOOK_DIR="$sources/docs/examples" "$notebook" -IB "$scripts/pynotebook.py"
 "$base" -IB "$scripts/studio_doctor.py" base
 GROOVE_PYTHON="$full" "$full" -IB "$scripts/studio_doctor.py" full
+
+# Read the two retained original provider records in the base and full installations.
+mkdir -p models/reference
+(
+    cd models
+    ln -s "$sources" source
+    cp "$STUDIO_BASELINE/../378383.bcm11/"{cube,local}.json reference/
+    sha256sum reference/*.json
+    project=source/rust/tests/fixtures/sites/replay
+    groove model pack "$project/model.inp" --coordinates "$project/coords.txt" --out cli.json
+    "$base" -IB "$scripts/model_project.py" base
+    GROOVE_PYTHON="$full" "$full" -IB "$scripts/model_project.py" compat
+    cp -R "$project" replay
+    mkdir examples
+    mv replay examples/
+    awk '/^```python$/{block=1;next}/^```$/{block=0} block' source/docs/studio-model-projects.md > guide.py
+    grep -F 'ModelProject(' guide.py
+    "$base" -IB guide.py
+    cmp cli.json python.json
+    echo "PASS literal base wheel model guide and CLI JSON identity"
+)
 
 # Reuse verified example inputs only. Both shells execute the guide without activating a venv.
 awk '/^```sh$/{block=1;next} /^```$/{block=0} block' "$sources/docs/migration-tool.md" > commands.sh
@@ -84,11 +105,12 @@ for profile in desktop movie simularium; do
 done
 
 mkdir native
-tar -xzf "$dist/groove-studio-0.8.0-${rev:0:12}-linux-x86_64.tar.gz" -C native --strip-components=1
+tar -xzf "$dist/groove-studio-0.9.0-${rev:0:12}-linux-x86_64.tar.gz" -C native --strip-components=1
 (cd native && sha256sum -c --strict --quiet SHA256SUMS)
 grep -Fx "Source revision $rev" native/BUILD.txt
 for alias in gui studio; do
     PATH="$PWD/native/bin:$PATH" GROOVE_PYTHON="$PWD/absent" groove "$alias" --native --version |
-        grep -Fx 'groove-studio 0.8.0'
+        grep -Fx 'groove-studio 0.9.0'
 done
+PATH="$PWD/native/bin:$PATH" GROOVE_PYTHON="$PWD/absent" groove studio --version | grep -Fx 'groove-studio 0.9.0'
 echo "PASS both command routes into the standalone native archive"

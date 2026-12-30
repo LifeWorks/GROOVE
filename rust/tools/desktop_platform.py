@@ -1,4 +1,4 @@
-"""Limited installed startup evidence on the same non-Kodiak host as the wheel."""
+"""Build, extract and probe an installed preview on the same host as the wheel."""
 from pathlib import Path
 import hashlib
 import json
@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 TREE = ROOT / "platform-source"
@@ -27,7 +28,7 @@ def run(name, command, folder, expect=None, display=False):
     print(*command, flush=True)
     try:
         result = subprocess.run(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                timeout=40 if display else 900)
+                                timeout=55 if display else 1400)
         data = result.stdout
         code = result.returncode
     except subprocess.TimeoutExpired as error:
@@ -41,31 +42,115 @@ def run(name, command, folder, expect=None, display=False):
     record()
     if not passed:
         if display:
-            print("::warning::The native window was not verified. See native-display.log.")
+            print("::warning::The native window was not verified. See the corresponding native log.")
         else:
             raise SystemExit(f"Native check failed at {name} with status {code}")
 
 
-record()
-run("cli", ["cargo", "build", "--locked", "--release", "--bin", "groove", "--bin", "nerdss-data"], TREE)
-run("studio", ["cargo", "build", "--locked", "--release", "--bin", "groove-studio"], TREE / "rust/studio")
-with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
-    install = Path(parent)
-    staged = install / "bin"
-    staged.mkdir()
+    return passed
+
+
+def digest(item):
+    with item.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def package(root, features):
+    """Keep the trial ZIP on the runner until the model and its window both open."""
+    source = root / "preview"
+    staged = source / "bin"
+    staged.mkdir(parents=True)
     state["programs"] = {}
+    windows = sys.platform == "win32"
     for name in ("groove", "nerdss-data", "groove-studio"):
-        root = TREE / "rust/studio" if name == "groove-studio" else TREE
-        target = name + (".exe" if sys.platform == "win32" else "")
+        build = TREE / "rust/studio" if name == "groove-studio" else TREE
+        target = name + (".exe" if windows else "")
         tool = staged / target
-        shutil.copy2(root / "target/release" / target, tool)
-        state["programs"][name] = dict(sha256=hashlib.sha256(tool.read_bytes()).hexdigest(),
-                                       bytes=tool.stat().st_size)
-        run(name, [tool, "--version"], install, name + " 0.8.0")
-    cli = staged / ("groove.exe" if sys.platform == "win32" else "groove")
-    shutil.copytree(TREE / "rust/tests/fixtures/sites/replay", install / "examples/replay")
+        shutil.copy2(build / "target/release" / target, tool)
+        state["programs"][name] = dict(sha256=digest(tool), bytes=tool.stat().st_size)
+    shutil.copytree(TREE / "rust/tests/fixtures/sites/replay", source / "examples/replay")
+    shutil.copyfile(TREE / "LICENSE", source / "LICENSE")
+    host, rev = BUILD["host"], BUILD["revision"]
+    requirements = {
+        "windows-x86_64": "Windows x64 with Direct3D 12. Use --renderer glow to request OpenGL.",
+        "darwin-arm64": "Apple Silicon Mac with a graphical session and OpenGL.",
+        "darwin-x86_64": "Intel Mac with a graphical session and OpenGL.",
+        "linux-arm64": "64-bit ARM Linux with X11, XKB, XCB and OpenGL.",
+    }[host]
+    target = next(line.split()[1] for line in (OUT / "rustc.log").read_text().splitlines()
+                  if line.startswith("host: "))
+    (source / "BUILD.txt").write_text(
+        f"GROOVE Studio 0.9.0\nSource revision {rev}\n{target}\nActions {BUILD['run']}\n{requirements}\n",
+        encoding="utf-8")
+    (source / "README.txt").write_text(
+        "GROOVE Studio 0.9.0\n\nEvaluation build. This desktop preview is unsigned.\n"
+        "Extract the folder, open groove-studio in bin, then choose Open example model.\n"
+        "Open Model > Geometry to inspect template sites. See docs/studio-model-projects.md.\n"
+        "Keep your input files outside the installation. Linux x86-64 install commands in the\n"
+        "shared manuals apply only to the Linux x86-64 tarball.\n\n"
+        f"{requirements}\nNo Python, Qt, MPI or Rust installation is required for the native UI.\n"
+        "Check BUILD.txt and licenses/index.tsv. The source and locks are available at\n"
+        f"https://github.com/LifeWorks/GROOVE/tree/{rev}\n", encoding="utf-8")
+    state["target"] = target
+    meta = root / "dependencies.json"
+    with meta.open("wb") as stream:
+        subprocess.run(["cargo", "metadata", "--locked", "--format-version", "1",
+                        "--filter-platform", target, *features], cwd=TREE / "rust/studio",
+                       check=True, stdout=stream)
+    tools = ROOT / "rust/tools"
+    run("notices", [sys.executable, "-IB", tools / "studio_notices.py", meta, source / "licenses"], ROOT)
+    run("manual", [sys.executable, "-IB", tools / "package_guides.py",
+                   "--desktop", "--prepare", rev, source], ROOT)
+    files = sorted(f for f in source.rglob("*") if f.is_file())
+    manifest = source / "SHA256SUMS"
+    manifest.write_bytes("".join(f"{digest(f)}  {f.relative_to(source).as_posix()}\n"
+                                 for f in files).encode("utf-8"))
+    archive = root / f"groove-studio-preview-0.9.0-{rev[:12]}-{host}.zip"
+    with ZipFile(archive, "x", compression=ZIP_DEFLATED) as payload:
+        for f in [*files, manifest]:
+            payload.write(f, Path("GROOVE") / f.relative_to(source))
+    install = root / "fresh installation" / "GROOVE"
+    with ZipFile(archive) as payload:
+        payload.extractall(install.parent)
+        if not windows:
+            for tool in (install / "bin").iterdir():
+                tool.chmod(payload.getinfo("GROOVE/bin/" + tool.name).external_attr >> 16 & 0o777)
+    assert digest(manifest) == digest(install / "SHA256SUMS")
+    for line in (install / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        expected, path = line.split("  ", 1)
+        assert digest(install / path) == expected, path
+    state["archive"] = dict(name=archive.name, sha256=digest(archive), bytes=archive.stat().st_size,
+                            files=len(files), retained=False)
+    return install, archive
+
+
+record()
+features = ["--features", "wgpu"] if sys.platform == "win32" else []
+run("cli", ["cargo", "build", "--locked", "--release", "--bin", "groove", "--bin", "nerdss-data"], TREE)
+run("studio", ["cargo", "build", "--locked", "--release", "--bin", "groove-studio", *features],
+    TREE / "rust/studio")
+with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
+    install, archive = package(Path(parent), features)
+    ext = ".exe" if sys.platform == "win32" else ""
+    for name in state["programs"]:
+        run(name, [install / "bin" / (name + ext), "--version"], install, name + " 0.9.0")
+    cli = install / "bin" / ("groove" + ext)
     run("model", [cli, "check", "examples/replay/model.inp"], install)
-    run("handoff", [cli, "studio", "--native", "--version"], install, "groove-studio 0.8.0")
+    run("handoff", [cli, "studio", "--native", "--version"], install, "groove-studio 0.9.0")
+    run("preferred", [cli, "studio", "--version"], install, "groove-studio 0.9.0")
+    pack = Path(parent) / "portable model β.json"
+    saved = Path(parent) / "restored β"
+    run("pack", [cli, "model", "pack", "examples/replay/model.inp", "--coordinates",
+                 "examples/replay/coords.txt", "--out", pack], install)
+    run("summary", [cli, "model", "summary", pack], install)
+    run("unpack", [cli, "model", "unpack", pack, "--out", saved], install)
+    info = json.loads((OUT / "native-pack.log").read_bytes())
+    for command in ("summary", "unpack"):
+        assert info == json.loads((OUT / f"native-{command}.log").read_bytes())
+    assert info["molecules"] == [{"name": "A", "copies": 3, "sites": 2}]
+    for filename in ("model.inp", "A.mol", "coords.txt"):
+        assert digest(saved / filename) == digest(install / "examples/replay" / filename)
+    state["model_roundtrip"] = True
     env = []
     if sys.platform.startswith("linux") and shutil.which("xvfb-run"):
         env = ["xvfb-run", "-a", "-s", "-screen 0 1440x920x24 +extension GLX"]
@@ -73,6 +158,13 @@ with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
         if os.environ.get("STUDIO_XKB"):
             libraries = [os.environ["STUDIO_XKB"], os.environ.get("LD_LIBRARY_PATH")]
             os.environ["LD_LIBRARY_PATH"] = os.pathsep.join(filter(None, libraries))
-    run("display", [*env, cli, "studio", "--native", "--check-display"],
-        install, "GROOVE Studio display ready", display=True)
-print("Finished limited native startup checks. The display result is in native.json.")
+    if run("display", [*env, cli, "studio", "--native", "--check-display"],
+           install, "GROOVE Studio display ready", display=True):
+        if run("geometry", [*env, cli, "studio", "--geometry", saved / "model.inp", "--check-display"],
+               install, "GROOVE Studio display ready", display=True):
+            log = (OUT / "native-geometry.log").read_bytes()
+            assert b"Geometry | Site c" in log and b"2 sites" in log
+            shutil.copyfile(archive, OUT / archive.name)
+            state["archive"]["retained"] = True
+            record()
+print("Finished limited native window and model checks. See native.json.")

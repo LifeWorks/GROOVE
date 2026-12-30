@@ -144,5 +144,22 @@ case "$STAGE" in
         grep -F 'Cannot load template geometry' missing.log
         echo "PASS welcome, native geometry frame and incomplete input diagnosis"
         ;;
+    interfaces)
+        dir=$(git -C "$repo" rev-parse --absolute-git-dir)
+        bash rust/pbs/native_sources.sh "$dir" "$rev"
+        bash rust/pbs/check_output.sh
+        for script in rust/pbs/{modeling*.sh,modeling.pbs,studio_native.pbs,studio_bundle.sh,studio_readback.sh,studio_upgrade_wheel.sh,studio_candidates.pbs,io05_{accept,python_package,collect}.pbs,native_{install.sh,upgrade.sh,sources.sh,workbench.pbs}}; do
+            bash -n "$script"
+        done
+        /usr/local/python/3.12.8/bin/python3 -IB - <<'PY'
+import ast
+from pathlib import Path
+for path in ("pbs/native_crosscheck.py", "tools/studio_candidates.py", "tools/desktop_platform.py", "tools/package_guides.py", "python/ci_wheel.py"):
+    ast.parse((Path('rust') / path).read_bytes(), filename=path)
+PY
+        cd "$repo/../studio08/target/pbs/379282.bcm11/packages"
+        sha256sum --check --strict SHA256SUMS
+        echo "PASS workflow adapters, packaging scripts and released upgrade controls"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac

@@ -78,7 +78,7 @@ def windows_guide():
     run("powershell", ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive",
                        "-Command", "\n".join(lines)], TREE)
     output = (OUT / "powershell.log").read_text(encoding="utf-8").splitlines()
-    assert "0.8.0" in output and output[-1] == "PASS PowerShell guide"
+    assert "0.9.0" in output and output[-1] == "PASS PowerShell guide"
     report = json.loads(output[-2])
     assert not report["written"] and report["changed"] == 3 and len(report["files"]) == 3
 
@@ -96,7 +96,7 @@ def check(host):
 
 if __name__ == "__main__":
     action, runner = sys.argv[1:]
-    machine = {"macos-15": "darwin-arm64", "macos-26-intel": "darwin-x86_64",
+    machine = {"macos-26": "darwin-arm64", "macos-26-intel": "darwin-x86_64",
                "windows-2025": "windows-x86_64", "ubuntu-24.04-arm": "linux-arm64"}[runner]
     if action == "build":
         build(machine)

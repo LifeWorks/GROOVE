@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N g8-handoff
+#PBS -N g9-handoff
 #PBS -l select=1:ncpus=2:mem=4gb
 #PBS -l walltime=00:06:00
 #PBS -j oe
@@ -39,6 +39,6 @@ if [[ -s "$integration/python-source.tsv" ]]; then
     grep -Fxq "$name"$'\t'"$job"$'\t'"$source_rev"$'\t'"$sha" "$integration/job.log"
 fi
 cd "$run"
-python3 -IB stage.py "$repo/target/pbs/$COLLECTION_JOB" "$repo/target/verify08" "$run" "$rev" "$ACTIONS_RUN" --integration "$integration"
+python3 -IB stage.py "$repo/target/pbs/$COLLECTION_JOB" "$repo/target/verify09" "$run" "$rev" "$ACTIONS_RUN" --integration "$integration"
 (cd packages && sha256sum -c --strict SHA256SUMS && sha256sum SHA256SUMS)
 echo "PASS verified private candidates only"

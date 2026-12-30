@@ -26,12 +26,12 @@ jobs:
           ${{
             fromJSON(contains(github.event.head_commit.message, '[windows-only]')
               && '["windows-2025"]'
-              || contains(github.event.head_commit.message, '[mac-arm-only]') && '["macos-15"]'
+              || contains(github.event.head_commit.message, '[mac-arm-only]') && '["macos-26"]'
               || contains(github.event.head_commit.message, '[mac-intel-only]') && '["macos-26-intel"]'
-              || '["macos-15","macos-26-intel","windows-2025","ubuntu-24.04-arm"]')
+              || '["macos-26","macos-26-intel","windows-2025","ubuntu-24.04-arm"]')
           }}
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       STUDIO_RUNNER: ${{ matrix.runner }}
       PYTHONUTF8: "1"
@@ -55,7 +55,7 @@ jobs:
       - name: Stage the XKB X11 runtime for the Linux display
         if: matrix.runner == 'ubuntu-24.04-arm'
         run: bash rust/tools/studio_x11_runtime.sh
-      - name: Check the native CLI, solver handoff and a real OpenGL frame
+      - name: Extract the native desktop, restore a model and read back both windows
         run: python -IB rust/tools/desktop_platform.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

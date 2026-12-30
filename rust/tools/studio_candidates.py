@@ -11,7 +11,7 @@ import shutil
 HOSTS = {
     "ubuntu-24.04-arm": "linux-arm64",
     "windows-2025": "windows-x86_64",
-    "macos-15": "darwin-arm64",
+    "macos-26": "darwin-arm64",
     "macos-26-intel": "darwin-x86_64",
 }
 
@@ -70,13 +70,23 @@ def hosted(root, run, revision):
         native = load(folder / "native.json")
         require(native["revision"] == revision and str(native["run"]) == run
                 and native["label"] == runner, f"Incorrect native identity for {runner}")
-        for key in ("cli", "studio", "groove", "nerdss-data", "groove-studio", "model", "handoff"):
+        for key in ("cli", "studio", "groove", "nerdss-data", "groove-studio", "model", "handoff",
+                    "preferred", "pack", "summary", "unpack", "notices", "manual"):
             require(native["checks"][key]["passed"], f"Missing {key} for {runner}")
-        print("DISPLAY", runner, native["checks"]["display"])
+        require(native["model_roundtrip"] is True, f"Incomplete model on {runner}")
+        archive = native["archive"]
+        if archive["retained"]:
+            preview = folder / archive["name"]
+            require(preview.name == f"groove-studio-preview-0.9.0-{revision[:12]}-{host}.zip"
+                    and preview.stat().st_size == archive["bytes"]
+                    and digest(preview) == archive["sha256"]
+                    and native["checks"]["display"]["passed"]
+                    and native["checks"]["geometry"]["passed"], f"Incomplete preview on {runner}")
+        print("DISPLAY", runner, native["checks"]["display"], "PREVIEW", archive["retained"])
         wheel, = folder.glob("*.whl")
         sha = digest(wheel)
         require((folder / "SHA256SUMS").read_text().strip() == f"{sha}  {wheel.name}"
-                and wheel.name.startswith("groove_nerdss-0.8.0-cp310-abi3-"), wheel.name)
+                and wheel.name.startswith("groove_nerdss-0.9.0-cp310-abi3-"), wheel.name)
         tests = [load(p) for p in sorted(folder.glob("python-*.json"))]
         require(len(tests) == 2 and {r["interpreter"].rsplit(".", 1)[0] for r in tests}
                 == {"3.12", "3.15"}, f"Missing interpreter on {host}")
