@@ -151,7 +151,8 @@ case "$STAGE" in
         for script in rust/pbs/{modeling*.sh,modeling.pbs,studio_native.pbs,studio_bundle.sh,studio_readback.sh,studio_upgrade_wheel.sh,studio_candidates.pbs,io05_{accept,python_package,collect}.pbs,native_{install.sh,upgrade.sh,sources.sh,workbench.pbs}}; do
             bash -n "$script"
         done
-        /usr/local/python/3.12.8/bin/python3 -IB - <<'PY'
+        LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"$LD_LIBRARY_PATH" \
+            /usr/local/python/3.12.8/bin/python3 -IB - <<'PY'
 import ast
 from pathlib import Path
 for path in ("pbs/native_crosscheck.py", "tools/studio_candidates.py", "tools/desktop_platform.py", "tools/package_guides.py", "python/ci_wheel.py"):
