@@ -187,30 +187,7 @@ impl Session {
         let (rect, r) = ui.allocate_exact_size(size, Sense::click_and_drag());
         let cursor = r.hover_pos();
         let min = rect.width().min(rect.height()).max(1.);
-        let draft = self.scene.camera.clone();
-        let mut cam = draft.clone();
-        if r.dragged() {
-            let movement = r.drag_delta();
-            if r.dragged_by(egui::PointerButton::Secondary) || ui.input(|i| i.modifiers.shift) {
-                cam.pan[0] += (movement.x / min) as f64;
-                cam.pan[1] += (movement.y / min) as f64;
-            } else {
-                cam.az -= movement.x as f64 * 0.009;
-                cam.el = (cam.el + movement.y as f64 * 0.009)
-                    .clamp(-std::f64::consts::FRAC_PI_2, std::f64::consts::FRAC_PI_2);
-            }
-        }
-        if let Some(pos) = cursor {
-            let scroll = ui.input(|i| i.smooth_scroll_delta.y);
-            if scroll != 0. {
-                let delta = (pos - rect.center()) / min;
-                cam.zoom(
-                    (0.0035 * scroll as f64).exp(),
-                    [delta.x as f64, delta.y as f64],
-                );
-            }
-        }
-        self.scene.camera = cam;
+        self.scene.camera.gestures(ui, &r);
         if r.double_clicked() {
             self.fit_visible()
         }
@@ -348,4 +325,9 @@ impl Session {
             ));
         }
     }
+}
+
+impl Camera {
+    /// Reuse one physical camera and pointer convention in both 3D workspaces.
+    pub(crate) fn gestures(&mut self, ui: &Ui, r: &egui::Response) {}
 }

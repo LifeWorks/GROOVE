@@ -16,8 +16,10 @@ enum Mode {
     Fields,
     Text,
     Changes,
+    Geometry,
 }
 pub enum EditAction {
+    Template(String),
     Check,
     Copy,
     Replace,
@@ -30,6 +32,7 @@ pub struct Draft {
     text: String,
     inventory: Result<Inventory>,
     mode: Mode,
+    geometry: Option<crate::geometry::Inspector>,
     section: String,
     undo: Vec<String>,
     redo: Vec<String>,
@@ -47,6 +50,7 @@ impl Draft {
         Ok(Self {
             path: path.to_owned(),
             original: text.clone(),
+            geometry: None,
             text,
             mode: if inventory.is_ok() {
                 Mode::Fields
@@ -71,7 +75,15 @@ impl Draft {
     pub fn mol(&self) -> bool {
         is(&self.path, "mol")
     }
+    pub fn geometry_label(&self) -> Option<String> {
+        if self.mode == Mode::Geometry {
+            self.geometry.as_ref().map(|g| g.label())
+        } else {
+            None
+        }
+    }
     fn invalidate(&mut self) {
+        self.geometry = None;
         self.checked = None;
         self.checking = None;
         self.error = None;
@@ -304,6 +316,16 @@ impl Draft {
                     action = Some(EditAction::Simulate);
                 }
             }
+            if (ui
+                .selectable_label(self.mode == Mode::Geometry, "Geometry")
+                .on_hover_text("View a template in 3D   Alt+G")
+                .clicked()
+                || hot(ui, Key::G))
+                && self.commit_field()
+            {
+                self.geometry = None;
+                self.mode = Mode::Geometry;
+            }
         });
         self.report(ui);
         if hot(ui, Key::T) {
@@ -313,6 +335,36 @@ impl Draft {
             self.mode = Mode::Fields;
         }
         match self.mode {
+            Mode::Geometry => {
+                if self.geometry.is_none() {
+                    self.geometry = Some(crate::geometry::Inspector::load(
+                        ui.ctx(),
+                        self.path.clone(),
+                        self.text.clone(),
+                        self.profile,
+                        self.mol(),
+                    ));
+                }
+                if let Some(next) = self.geometry.as_mut().and_then(|g| g.show(ui)) {
+                    match next {
+                        crate::geometry::Action::Edit(name) => {
+                            if let Ok(inventory) = &self.inventory
+                                && let Some(site) = inventory
+                                    .fields
+                                    .iter()
+                                    .find(|f| f.section == "sites" && f.name == name)
+                            {
+                                self.section = "sites".into();
+                                self.mode = Mode::Fields;
+                                self.field = Some((site.line, site.value.clone(), true));
+                            }
+                        }
+                        crate::geometry::Action::Template(file) => {
+                            action = Some(EditAction::Template(file))
+                        }
+                    }
+                }
+            }
             Mode::Fields => self.fields(ui),
             Mode::Text => self.source(ui),
             Mode::Changes => self.diff(ui),

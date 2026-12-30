@@ -103,5 +103,16 @@ case "$STAGE" in
         cargo test --locked --offline --test model_project mapped_templates
         echo "PASS mapped template file identity"
         ;;
+    geometry|snapshot|launch)
+        cargo build --locked --offline --bin groove --bin nerdss-data
+        (cd rust/studio
+         cargo fmt --all --check
+         cargo build --locked --offline --bin groove-studio --example x11_drive
+         cargo clippy --locked --offline --bin groove-studio --no-deps -- -D warnings)
+        cd "$run"
+        cp "$CARGO_TARGET_DIR/debug/"{groove,groove-studio,nerdss-data,examples/x11_drive} bin/
+        cp -r source/rust/tests/fixtures/sites/replay example
+        display bash source/rust/pbs/modeling_x11.sh "$STAGE"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac

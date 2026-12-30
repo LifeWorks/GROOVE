@@ -1,0 +1,36 @@
+expect model.inp
+key alt+g
+expect Geometry | Site c
+move 1197 755
+shot screens/template
+drag 570 367 134 65
+scroll 617 335 2
+move 1197 755
+wait 380
+shot screens/rotated
+key alt+f
+key alt+e
+expect A.mol
+key alt+g
+expect Geometry | Site c
+key alt+e
+wait 180
+key ctrl+a
+type -1.55 0.42 0.8
+key enter
+key alt+g
+expect Geometry | Site c
+shot screens/draft-geometry
+key f4
+expect Geometry
+wait 300
+key ctrl+s
+wait 250
+key enter
+file example/A-edited.mol
+expect A-edited.mol
+key alt+g
+expect Geometry | Site c
+resize 935 660
+shot screens/small-template
+key esc

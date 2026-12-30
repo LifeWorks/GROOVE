@@ -6,6 +6,7 @@ mod links;
 mod pane;
 mod raster;
 mod scene;
+pub(crate) use scene::Camera;
 mod study;
 #[cfg(test)]
 mod tests;

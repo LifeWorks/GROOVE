@@ -3,6 +3,7 @@ mod canvas;
 mod display_check;
 mod editor;
 mod figure;
+mod geometry;
 mod history;
 mod plot;
 mod project;
@@ -31,6 +32,7 @@ Follow saved restarts by default. Use --segment for the selected run alone.
 Space plays or pauses. Left and right step. Alt+E opens frame export.
 --renderer glow uses OpenGL. --renderer wgpu requires the optional wgpu build.
 Open an existing input, project or run in the native GROOVE Studio desktop.
+Alt+G inspects local template geometry. Alt+E opens the template or edits the selected site.
 Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
 F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
 --check-display renders one welcome screen and closes without opening a project.
@@ -509,6 +511,9 @@ impl Studio {
                 .editor
                 .as_ref()
                 .map(|d| {
+                    if let Some(label) = d.geometry_label() {
+                        return format!("{} | {label}", filename(&d.path));
+                    }
                     format!(
                         "{}{}",
                         filename(&d.path),
@@ -571,6 +576,9 @@ impl Studio {
         let action = doc.show(ui);
         let path = doc.path.clone();
         match action {
+            Some(EditAction::Template(file)) => {
+                self.request(ui.ctx(), Intent::Document(path.with_file_name(file)))
+            }
             Some(EditAction::Check) => doc.check(ui.ctx()),
             Some(EditAction::Reload) => self.request(ui.ctx(), Intent::Document(path)),
             Some(EditAction::Replace) => self.prompt = Some(Prompt::Replace),
