@@ -99,7 +99,7 @@ impl Export {
         page.text(&title, (23., 39.), 24., Align::Start, 530.);
         page.text(
             &format!(
-                "{} visible   ·   {} recorded links shown",
+                "Visible molecules  {}   ·   Saved links shown  {}",
                 picture.count, picture.links
             ),
             (977., 38.),

@@ -41,11 +41,8 @@ case "$STAGE" in
     wgpu)
         export CARGO_TARGET_DIR="$repo/target/verify08/probe"
         cd rust/studio
-        # Standalone experiment. Eframe chooses Wgpu when both features are enabled.
-        sed -i 's/            style(\&cc.egui_ctx, false);/            println!("Adapter {:?}", cc.wgpu_render_state.as_ref().expect("wgpu").adapter.get_info());\n&/' src/main.rs
-        sed -i 's/• OpenGL/• WGPU probe/' src/display_check.rs
-        cargo build --offline --features eframe/wgpu --bin groove-studio
-        display "$CARGO_TARGET_DIR/debug/groove-studio" --check-display
+        cargo build --offline --locked --features wgpu --bin groove-studio
+        display "$CARGO_TARGET_DIR/debug/groove-studio" --renderer wgpu --check-display
         ;;
     glow)
         cargo build --locked --offline --bin groove --bin nerdss-data
@@ -92,6 +89,16 @@ case "$STAGE" in
         cd rust/studio
         cargo test --offline --locked --bin groove-studio trajectory:: -- --include-ignored --nocapture
         identify "$TRAJECTORY_TEST_DATA/snapshot/frame.png"
+        ;;
+    desktop)
+        export TRAJECTORY_TEST_DATA="$run/recorded frames β"
+        cp -a "${DATA_JOB:?}/recorded frames β" "$TRAJECTORY_TEST_DATA"
+        cd rust/studio
+        cargo test --offline --locked --bin groove-studio trajectory:: -- --include-ignored --nocapture
+        cargo build --offline --locked --bin groove-studio --example x11_drive
+        cp "$CARGO_TARGET_DIR"/debug/{groove-studio,examples/x11_drive} "$run/bin/"
+        (cd "$run" && display bash source/rust/pbs/trajectory_x11.sh)
+        cargo clippy --locked --offline --all-targets --no-deps -- -D warnings
         ;;
     studio)
         cd rust/studio

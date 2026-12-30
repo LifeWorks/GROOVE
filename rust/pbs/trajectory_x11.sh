@@ -1,0 +1,22 @@
+#!/bin/bash
+# Run only in the job's virtual display with installed executables.
+set -euo pipefail
+: "${PBS_JOBID:?}" "${DISPLAY:?}"
+mkdir -p screens home/desktop empty
+tools="$PWD/bin"
+app="${NATIVE_APP:-$tools/groove-studio}"
+view() {
+    local events=$1
+    shift
+    env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
+        LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 PATH="$PWD/empty" HOME="$PWD/home/desktop" \
+        LANG=C.UTF-8 "$app" "$@" >"desktop-$events.log" 2>&1 &
+    pid=$!
+    trap 'kill "$pid" 2>/dev/null || true' EXIT
+    "$tools/x11_drive" <"source/rust/pbs/trajectory_$events.events" | tee "$events.log" || { cat "desktop-$events.log"; exit 1; }
+    wait "$pid"
+    trap - EXIT
+}
+view open --trajectory "recorded frames β/split/1/finish" --out "$PWD/export"
+identify export/frame.png
+echo 'PASS native 3D interaction, real X11 window and figure output'

@@ -278,6 +278,9 @@ pub enum Target {
     Coordinates,
     Output,
     Export,
+    Movie,
+    FrameModel,
+    FrameOut,
     Table,
 }
 impl Target {
@@ -291,6 +294,9 @@ impl Target {
             Self::Coordinates => "Choose initial coordinates",
             Self::Output => "Set a run directory",
             Self::Export => "Choose a new export directory",
+            Self::Movie => "Open a run, trajectory.xyz or numbered PDB file",
+            Self::FrameModel => "Select the matching .inp file",
+            Self::FrameOut => "Set a new frame export folder",
             Self::Table => "Open saved numerical data",
         }
     }
@@ -423,7 +429,9 @@ impl Browser {
                     .add(primary(match self.kind {
                         Target::Copy => "Save copy",
                         Target::New => "Create",
-                        Target::Project | Target::Table => "Open",
+                        Target::Movie | Target::FrameModel | Target::Project | Target::Table => {
+                            "Open"
+                        }
                         _ => "Choose",
                     }))
                     .clicked()

@@ -35,7 +35,11 @@ impl Studio {
                 });
                 let response = ui.add(b.stroke(egui::Stroke::NONE));
                 if response.clicked() {
-                    self.page = page;
+                    if page == Page::Trajectory {
+                        self.open_trajectory(ui.ctx())
+                    } else {
+                        self.page = page
+                    }
                 }
                 if active {
                     let r = response.rect;
@@ -84,6 +88,7 @@ impl Studio {
                 self.console = !self.console;
             }
             if self.project.is_some()
+                && self.page != Page::Trajectory
                 && ui
                     .button(if self.sidebar {
                         "Show tree"
@@ -506,7 +511,7 @@ impl Studio {
                 Prompt::Metadata=>{heading(ui,"Save project settings?","Write .groove-studio.json with the current model and profile. An existing settings file will be backed up. Files outside the project cannot be linked.");"Save settings"}
                 Prompt::Help=>{
                     heading(ui,"Keyboard shortcuts","GROOVE Studio   /   Native desktop");
-                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1 through Alt+6","Project, Model, Simulation, Results, Analysis, Export"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
+                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1 through Alt+7","Project, Model, Simulation, Results, Analysis, Export, 3D"),("3D   /   Space   ←   →","Play or pause, previous, next"),("3D   /   Alt+O   Alt+E","Open trajectory, export frame"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
                         ui.horizontal(|ui|{ui.allocate_ui(vec2(150.,22.),|ui|{ui.monospace(key);});ui.label(action);});
                     }
                     "Done"
@@ -605,7 +610,11 @@ impl Studio {
         }
         for &(page, _, k) in TABS {
             if hot(ui, k) {
-                self.page = page;
+                if page == Page::Trajectory {
+                    self.open_trajectory(ui.ctx())
+                } else {
+                    self.page = page
+                }
             }
         }
         if hot(ui, Key::D) {
@@ -615,16 +624,28 @@ impl Studio {
         if ui.input(|i| i.key_pressed(Key::F1)) {
             self.prompt = Some(Prompt::Help);
         }
-        if ui.input(|i| i.key_pressed(Key::F5)) && self.project.is_some() {
-            self.refresh(ctx);
-        }
-        if ui.input(|i| i.key_pressed(Key::F6))
-            && let Some(s) = &mut self.table
-        {
-            s.next();
-        }
-        if ui.input(|i| i.key_pressed(Key::F7)) {
-            self.export(ctx);
+        if self.page == Page::Trajectory {
+            if ui.input(|i| i.key_pressed(Key::F5)) {
+                self.viewer.reload(ctx);
+            }
+            if ui.input(|i| i.key_pressed(Key::F7)) {
+                self.viewer.save(ctx);
+            }
+            if ui.input(|i| i.key_pressed(Key::Escape)) && self.viewer.cancel() {
+                return;
+            }
+        } else {
+            if ui.input(|i| i.key_pressed(Key::F5)) && self.project.is_some() {
+                self.refresh(ctx);
+            }
+            if ui.input(|i| i.key_pressed(Key::F6))
+                && let Some(s) = &mut self.table
+            {
+                s.next();
+            }
+            if ui.input(|i| i.key_pressed(Key::F7)) {
+                self.export(ctx);
+            }
         }
         if ui.input(|i| i.key_pressed(Key::Escape)) {
             if self.editor.as_mut().is_some_and(Draft::escape) {
@@ -698,7 +719,7 @@ impl eframe::App for Studio {
                 .frame(frame.fill(ui.visuals().panel_fill).stroke(line(ui)))
                 .show(ui, |ui| self.console_view(ui));
         }
-        if self.project.is_some() && !self.sidebar {
+        if self.project.is_some() && !self.sidebar && self.page != Page::Trajectory {
             egui::Panel::left("nav")
                 .resizable(true)
                 .default_size(239.)
@@ -718,6 +739,7 @@ impl eframe::App for Studio {
                     Page::Results => self.results(ui),
                     Page::Analysis => self.analysis(ui),
                     Page::Export => self.export_page(ui),
+                    Page::Trajectory => self.trajectory_page(ui),
                 });
             });
         self.dialogs(&ctx);

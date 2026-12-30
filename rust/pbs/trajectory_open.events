@@ -1,0 +1,20 @@
+expect PDB | Step 0 | Ready
+move 1200 780
+shot screens/first
+key right
+expect PDB | Step 1 | Ready
+shot screens/join
+key alt+e
+shot screens/save
+key f7
+expect Exported
+bytes export/view.json
+shot screens/done
+key end
+expect PDB | Step 4 | Ready
+key home
+expect PDB | Step 0 | Ready
+key space
+expect Playing
+expect PDB | Step 4 | Ready
+close

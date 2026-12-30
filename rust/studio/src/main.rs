@@ -13,7 +13,6 @@ mod shell;
 mod table;
 mod task;
 mod theme;
-#[cfg(test)]
 mod trajectory;
 mod view;
 use editor::{Draft, EditAction};
@@ -25,7 +24,12 @@ use theme::*;
 use view::View;
 
 const HELP: &str = "groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+groove-studio --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]
 groove-studio --check-display
+Alt+7 opens 3D in a project. Choose a run, a numbered PDB file or trajectory.xyz.
+Follow saved restarts by default. Use --segment for the selected run alone.
+Space plays or pauses. Left and right step. Alt+E opens frame export.
+--renderer glow uses OpenGL. --renderer wgpu requires the optional wgpu build.
 Open an existing input, project or run in the native GROOVE Studio desktop.
 Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
 F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
@@ -36,6 +40,11 @@ fn main() -> eframe::Result {
     let mut probe = None;
     let mut initial = None;
     let mut out = None;
+    let mut movie = trajectory::Request {
+        history: true,
+        ..Default::default()
+    };
+    let mut renderer = None;
     let usage = || -> ! {
         eprintln!("{HELP}");
         std::process::exit(2)
@@ -53,6 +62,44 @@ fn main() -> eframe::Result {
             "--check-display" if probe.is_none() => {
                 probe = Some(display_check::DisplayCheck::default())
             }
+            "--trajectory" if movie.path.as_os_str().is_empty() => {
+                movie.path = PathBuf::from(
+                    args.next()
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or_else(|| usage()),
+                );
+            }
+            "--model" if movie.model.is_none() => {
+                movie.model = Some(PathBuf::from(
+                    args.next()
+                        .filter(|s| !s.is_empty())
+                        .unwrap_or_else(|| usage()),
+                ));
+            }
+            "--pdb" | "--xyz" if movie.source.is_none() => {
+                use nerdss_rs::analysis::motion::Format;
+                movie.source = Some(if arg == "--pdb" {
+                    Format::Pdb
+                } else {
+                    Format::Xyz
+                });
+            }
+            "--segment" if movie.history => movie.history = false,
+            "--renderer" if renderer.is_none() => {
+                renderer = Some(match args.next().as_deref() {
+                    Some("glow") => eframe::Renderer::Glow,
+                    #[cfg(feature = "wgpu")]
+                    Some("wgpu") => eframe::Renderer::Wgpu,
+                    #[cfg(not(feature = "wgpu"))]
+                    Some("wgpu") => {
+                        eprintln!(
+                            "This Studio build uses Glow. For wgpu, build rust/studio with --features wgpu."
+                        );
+                        std::process::exit(2)
+                    }
+                    _ => usage(),
+                });
+            }
             "--out" if out.is_none() => {
                 out = Some(
                     args.next()
@@ -64,7 +111,11 @@ fn main() -> eframe::Result {
             _ => usage(),
         }
     }
-    if probe.is_some() && (initial.is_some() || out.is_some()) {
+    let trajectory = !movie.path.as_os_str().is_empty();
+    if probe.is_some() && (initial.is_some() || out.is_some() || trajectory)
+        || initial.is_some() && trajectory
+        || !trajectory && (movie.source.is_some() || movie.model.is_some() || !movie.history)
+    {
         usage()
     }
     if cfg!(target_os = "linux") && std::env::var_os("DISPLAY").is_none_or(|v| v.is_empty()) {
@@ -73,7 +124,16 @@ fn main() -> eframe::Result {
         );
         std::process::exit(2);
     }
+    let renderer = renderer.unwrap_or(eframe::Renderer::Glow);
+    if let Some(check) = &mut probe {
+        check.backend = if matches!(renderer, eframe::Renderer::Glow) {
+            "OpenGL"
+        } else {
+            "wgpu"
+        };
+    }
     let options = eframe::NativeOptions {
+        renderer,
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1250., 810.])
             .with_min_inner_size([810., 550.]),
@@ -84,6 +144,10 @@ fn main() -> eframe::Result {
         "GROOVE Studio",
         options,
         Box::new(move |cc| {
+            #[cfg(feature = "wgpu")]
+            if let Some(state) = &cc.wgpu_render_state {
+                println!("Studio adapter {:?}", state.adapter.get_info());
+            }
             style(&cc.egui_ctx, false);
             let mut app = Studio {
                 display_check,
@@ -91,7 +155,11 @@ fn main() -> eframe::Result {
                 out: out.unwrap_or_default(),
                 ..Default::default()
             };
-            if let Some(p) = initial {
+            if trajectory {
+                app.page = Page::Trajectory;
+                app.viewer.folder = app.out.clone();
+                app.viewer.open(&cc.egui_ctx, movie);
+            } else if let Some(p) = initial {
                 app.request(&cc.egui_ctx, Intent::Open(p));
             }
             Ok(Box::new(app))
@@ -113,6 +181,7 @@ enum Page {
     Results,
     Analysis,
     Export,
+    Trajectory,
 }
 const TABS: &[(Page, &str, Key)] = &[
     (Page::Project, "Project", Key::Num1),
@@ -121,6 +190,7 @@ const TABS: &[(Page, &str, Key)] = &[
     (Page::Results, "Results", Key::Num4),
     (Page::Analysis, "Analysis", Key::Num5),
     (Page::Export, "Export", Key::Num6),
+    (Page::Trajectory, "3D", Key::Num7),
 ];
 enum Intent {
     Open(PathBuf),
@@ -144,6 +214,7 @@ enum Loaded {
 struct Studio {
     display_check: Option<display_check::DisplayCheck>,
     page: Page,
+    viewer: trajectory::Viewer,
     project: Option<Project>,
     path: String,
     editor: Option<Draft>,
@@ -196,7 +267,7 @@ impl Studio {
         self.pick = Some(Browser::new(ctx, target, path));
     }
     fn request(&mut self, ctx: &egui::Context, action: Intent) {
-        if self.exporting.is_some() {
+        if self.exporting.is_some() || self.viewer.busy() {
             self.fail("Wait for export to finish before changing projects or closing.");
             return;
         }
@@ -270,6 +341,9 @@ impl Studio {
             Target::Deck => self.runner.config.input = display(&p),
             Target::Coordinates => self.runner.config.coords = display(&p),
             Target::Output => self.runner.config.out = display(&p),
+            Target::Movie => self.viewer.configure(ctx, p),
+            Target::FrameModel => self.viewer.model(ctx, p),
+            Target::FrameOut => self.viewer.folder = display(&p),
             Target::Export => self.out = display(&p),
             Target::Table => self.open_table(ctx, p),
         }
@@ -310,6 +384,7 @@ impl Studio {
                 self.path = display(&p.root);
                 self.runner = run::Manager::default();
                 self.explore = Default::default();
+                self.viewer = Default::default();
                 if !self.custom_out {
                     self.out = display(&default_output(&p.root, "export"));
                 }
@@ -414,7 +489,17 @@ impl Studio {
         }
         self.run_to_status(ctx);
         self.explorer_poll(ctx);
+        if let Some(result) = self.viewer.poll(
+            ctx,
+            self.page == Page::Trajectory && self.pick.is_none() && self.prompt.is_none(),
+        ) {
+            match result {
+                Ok(s) => self.note(s),
+                Err(e) => self.fail(e),
+            }
+        }
         let label = match self.page {
+            Page::Trajectory => self.viewer.label(),
             Page::Project => self
                 .project
                 .as_ref()

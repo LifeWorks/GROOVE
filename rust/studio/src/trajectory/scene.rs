@@ -156,13 +156,16 @@ impl Camera {
             .max(1e-9);
     }
     pub fn fit(&mut self, f: &Frame) {
+        self.fit_where(f, |_| true);
+    }
+    pub fn fit_where(&mut self, f: &Frame, visible: impl Fn(usize) -> bool) {
         self.fit_cell(f.cell);
-        if f.molecules.is_empty() {
-            return;
-        }
         let mut lo = [f64::INFINITY; 3];
         let mut hi = [f64::NEG_INFINITY; 3];
-        for m in &f.molecules {
+        for (row, m) in f.molecules.iter().enumerate() {
+            if !visible(row) {
+                continue;
+            }
             for p in std::iter::once(m.center).chain(m.sites.iter().map(|s| s.1)) {
                 for i in 0..3 {
                     lo[i] = lo[i].min(p[i]);
@@ -172,6 +175,10 @@ impl Camera {
         }
         let d = std::array::from_fn(|i| hi[i] - lo[i]);
         let span = dot(d, d).sqrt();
+        if span == 0. {
+            self.focus = lo;
+            self.span *= 0.2;
+        }
         if span > 0. && span * 1.35 < self.span {
             self.focus = std::array::from_fn(|i| (lo[i] + hi[i]) / 2.);
             self.span = span * 1.35;
