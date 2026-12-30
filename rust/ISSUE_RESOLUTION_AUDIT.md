@@ -1,5 +1,11 @@
 # GitHub issue resolution audit
 
+<!-- native08 -->
+## Native 3D · GROOVE 0.8.0
+
+[#707](https://github.com/LifeWorks/GROOVE/issues/707#issuecomment-8211003708) corrects reading adjacent native PDB columns. [#708](https://github.com/LifeWorks/GROOVE/issues/708#issuecomment-8211005299) separates the comparison targets. The [initial run](reports/studio08/jobs/379228.log.txt) could not establish a fix. [The separate v0.7.0 build](reports/studio08/jobs/379229.before.log.txt) failed on the native writer output, and [the current build](reports/studio08/jobs/379229.log.txt) passed all four checks. Both fixes were pushed and verified on `feature/native-3d`.
+<!-- end native08 -->
+
 ## Native Studio 0.7.0 · ARM64 display dependencies
 
 [#706](https://github.com/LifeWorks/GROOVE/issues/706#issuecomment-8202411240)

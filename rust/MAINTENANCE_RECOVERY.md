@@ -1,5 +1,30 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+<!-- native08 -->
+## GROOVE v0.8.0 · Native 3D visualization
+
+Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
+
+Initial controls and seekable reader are committed through `2b283a82`. PBS 379226 and 379227 produced wgpu and Glow frames on different hosts. [379230](reports/studio08/jobs/379230.log.txt) passed 4 motion checks, 6 existing XYZ checks and Clippy. Next connect native checkpoint annotations, exact-step complex files, receipt-linked playback, the 3D pane, linked counts and exports. No integrated regression or hosted job has run yet.
+
+Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
+
+Worktree `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio08`. Read the current commit and inspect any jobs before resuming.
+
+```bash
+cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio08
+git status -sb
+git log -1 --format='%H %s'
+git branch -vv
+cat target/verify08/jobs.tsv
+qstat -u fengs
+```
+
+The job ledger records the exact tested Git object. Raw data are in `target/pbs/<job-id>.bcm11/` and scheduler logs in `target/pbs-logs/`. Keep any older worktrees intact. Use `rust/pbs/trajectory.pbs` with the six live queues. The existing local helper `python3 -B target/verify08/submit.py STAGE` reads queue and node state before qsub. It records the current commit and does not include uncommitted edits. Do not rerun completed checks. Use the installed Rust toolchain, offline Cargo registry, Xvfb, XTest and the existing X11 library directory under ionerdss05. No change to the user's configuration.
+
+#707 and #708 closed after the isolated PBS 379229 control. Keep failed comparison 379228. The optional wgpu window used Vulkan on gpu015. Check a non-GPU environment before recommending a new display path.
+<!-- end native08 -->
+
 ## GROOVE v0.7.0 · GitHub release
 
 The maintainer approved the fast-forward of `main` from `v0.6.0` to

@@ -1,5 +1,15 @@
 # Rust migration plan
 
+<!-- native08 -->
+## GROOVE v0.8.0 · Native 3D visualization
+
+Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
+
+Initial controls and seekable reader are committed through `2b283a82`. PBS 379226 and 379227 produced wgpu and Glow frames on different hosts. [379230](reports/studio08/jobs/379230.log.txt) passed 4 motion checks, 6 existing XYZ checks and Clippy. Next connect native checkpoint annotations, exact-step complex files, receipt-linked playback, the 3D pane, linked counts and exports. No integrated regression or hosted job has run yet.
+
+Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
+<!-- end native08 -->
+
 ## GROOVE v0.7.0 · GitHub release
 
 The maintainer approved the fast-forward of `main` from `v0.6.0` to

@@ -1,0 +1,39 @@
+379230.bcm11 on gpu015 revision 2b283a82eba817e71933f5aefa603ca981189c46 stage frames
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379230.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.43s
+     Running unittests src/lib.rs (<checkout>/target/verify08/core/debug/build/groove/afc813b690d0439f/out/nerdss_rs-afc813b690d0439f)
+
+running 4 tests
+test analysis::motion::tests::seek_sparse_xyz_out_of_order_matches_shared_center_reader ... ok
+test analysis::motion::tests::cancel_index_and_reject_changed_file_at_seek ... ok
+test analysis::motion::tests::sparse_pdb_is_centered_and_retains_the_saved_group ... ok
+test analysis::motion::tests::xyz_requires_complete_unambiguous_templates_and_valid_steps ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 247 filtered out; finished in 0.01s
+
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379230.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.96s
+     Running tests/data.rs (<checkout>/target/verify08/core/debug/build/groove/e1b1bb0b244d7f05/out/data-e1b1bb0b244d7f05)
+
+running 6 tests
+test legacy_xyz_reconciles_each_site_of_a_rigid_particle ... ok
+test xyz_rows_can_change_between_frames ... ok
+test legacy_xyz_counts_both_ends_of_a_homodimer_and_matches_dense_observations ... ok
+test legacy_xyz_recognizes_only_whole_particle_permutations_after_removal ... ok
+test legacy_xyz_restart_requires_an_explicit_count_at_the_split ... ok
+test legacy_xyz_uses_site_totals_and_retains_raw_rows ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 0.03s
+
+    Checking groove v0.7.0 (<checkout>/target/pbs/379230.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.00s
+exit=0
