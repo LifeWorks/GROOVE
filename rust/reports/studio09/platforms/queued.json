@@ -1,0 +1,67 @@
+{
+  "observed_at": "2026-12-30T17:48:07Z",
+  "run": {
+    "attempt": 1,
+    "conclusion": "",
+    "createdAt": "2026-12-30T17:16:07Z",
+    "databaseId": 52800430286,
+    "event": "workflow_dispatch",
+    "headSha": "1a198898c21f0072fab608300b949dd09aff6cab",
+    "jobs": [
+      {
+        "completedAt": "0001-01-01T00:00:00Z",
+        "conclusion": "",
+        "databaseId": 163436225962,
+        "name": "wheel (macos-26-intel)",
+        "startedAt": "2026-12-30T17:16:08Z",
+        "status": "queued",
+        "steps": [],
+        "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/job/163436225962"
+      },
+      {
+        "completedAt": "0001-01-01T00:00:00Z",
+        "conclusion": "",
+        "databaseId": 163436226312,
+        "name": "wheel (windows-2025)",
+        "startedAt": "2026-12-30T17:16:08Z",
+        "status": "queued",
+        "steps": [],
+        "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/job/163436226312"
+      },
+      {
+        "completedAt": "0001-01-01T00:00:00Z",
+        "conclusion": "",
+        "databaseId": 163436226403,
+        "name": "wheel (macos-26)",
+        "startedAt": "2026-12-30T17:16:08Z",
+        "status": "queued",
+        "steps": [],
+        "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/job/163436226403"
+      },
+      {
+        "completedAt": "0001-01-01T00:00:00Z",
+        "conclusion": "",
+        "databaseId": 163436226430,
+        "name": "wheel (ubuntu-24.04-arm)",
+        "startedAt": "2026-12-30T17:16:08Z",
+        "status": "queued",
+        "steps": [],
+        "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/job/163436226430"
+      },
+      {
+        "completedAt": "2026-12-30T17:16:08Z",
+        "conclusion": "skipped",
+        "databaseId": 163436228349,
+        "name": "arm-display",
+        "startedAt": "2026-12-30T17:16:08Z",
+        "status": "completed",
+        "steps": [],
+        "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/job/163436228349"
+      }
+    ],
+    "status": "queued",
+    "updatedAt": "2026-12-30T17:16:07Z",
+    "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52800430286",
+    "workflowName": "Studio native wheels"
+  }
+}
