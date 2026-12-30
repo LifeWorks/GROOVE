@@ -1,0 +1,29 @@
+379535.bcm11 on n051 revision 1a198898c21f0072fab608300b949dd09aff6cab
+groove-1a198898c21f-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-1a198898c21f-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-1a198898c21f-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-1a198898c21f.tar.gz: OK
+groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-1a198898c21f.tar.gz: OK
+groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz: OK
+groove-studio-source-0.9.0-1a198898c21f.tar.gz: OK
+groove-1a198898c21f-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-1a198898c21f-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-1a198898c21f-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-1a198898c21f.tar.gz: OK
+groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-1a198898c21f.tar.gz: OK
+groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz: OK
+groove-studio-source-0.9.0-1a198898c21f.tar.gz: OK
+8d98899caa2efbb7a75fe3f41c56a4bc2017300cc894d2fb87d8b7e2a670307f  SHA256SUMS
+file	job	bytes	revision
+groove-1a198898c21f-x86_64-unknown-linux-gnu.tar.gz	379522.bcm11	8173876	1a198898c21f0072fab608300b949dd09aff6cab
+groove-1a198898c21f-x86_64-unknown-linux-gnu-ompi4.tar.gz	379518.bcm11	24227809	1a198898c21f0072fab608300b949dd09aff6cab
+groove-1a198898c21f-x86_64-unknown-linux-gnu-ompi5.tar.gz	379517.bcm11	24226748	1a198898c21f0072fab608300b949dd09aff6cab
+groove-parallel-1a198898c21f.tar.gz	379520.bcm11	6287522	1a198898c21f0072fab608300b949dd09aff6cab
+groove-python-1a198898c21f.tar.gz	379528.bcm11	4374557	1a198898c21f0072fab608300b949dd09aff6cab
+groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl	379528.bcm11	1405407	1a198898c21f0072fab608300b949dd09aff6cab
+groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz	379516.bcm11	12077870	1a198898c21f0072fab608300b949dd09aff6cab
+groove-studio-source-0.9.0-1a198898c21f.tar.gz	379516.bcm11	67395706	1a198898c21f0072fab608300b949dd09aff6cab
+PASS local candidates only. The CPython dependency cache remains in the private wheel job.
+exit=0

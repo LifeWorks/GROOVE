@@ -21,6 +21,18 @@ The initial jobs used development binaries before the package version bump.
 | Identical installed examples | [CLI](preflight/portable.json), [Python](preflight/python.json) and [edited model](preflight/longer.json) |
 | Stub validation, original and fixed checks on one wheel | [379515](jobs/379515.log.txt) |
 
+## Installed candidate
+
+[Model transfer and real desktop windows](delivery/) · [Original candidate source](https://github.com/LifeWorks/GROOVE/commit/1a198898c21f0072fab608300b949dd09aff6cab)
+
+| Component | Readback |
+|---|---|
+| Linux x86-64 desktop and offline source | [379516](jobs/379516.log.txt), [restored model](delivery/model.groove.json), [23 digests](delivery/snapshot.sha256) |
+| Serial, Open MPI 4, Open MPI 5, offline parallel build | [379522](jobs/379522.log.txt), [379518](jobs/379518.log.txt), [379517](jobs/379517.log.txt), [379520](jobs/379520.log.txt) |
+| Python wheel and source | [379519](jobs/379519.log.txt) stopped on n098 without the system 3.11 executable. Only the [379528](jobs/379528.log.txt) build on n051 passed all [five environments](platforms/linux-x86_64/). The two archives are kept separate. |
+| Frozen default suite and issue reconciliation | [379521](jobs/379521.log.txt) and [379523](jobs/379523.log.txt) |
+| Collected files, installed integration and studies | [379535](jobs/379535.log.txt), [379536](jobs/379536.log.txt), [379537](jobs/379537.log.txt), [ten native exports](delivery/crosscheck.log.txt) |
+
 [Issue evidence](../../ISSUE_RESOLUTION_AUDIT.md) includes the original failures.
 Local checks of Cargo metadata for other architectures do not prove that a
 desktop starts on those machines. Read platform and installation evidence

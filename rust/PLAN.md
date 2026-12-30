@@ -1,9 +1,11 @@
 # Rust migration plan
 
 <!-- modeling09 -->
-## 0.9.0 · Portable models from the native editor
+## 0.9.0 · Installed modeling candidate
 
-[Plan and scope](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). 74/100 accepted (M1 through M4). The CLI round trip in [379456](reports/studio09/jobs/379456.log.txt) matched 20 outputs. [379470](reports/studio09/jobs/379470.log.txt) and [379475](reports/studio09/jobs/379475.log.txt) passed base and provider environments including the original registry records and the 16-name API. [379486](reports/studio09/editor/) tested template motion and selected site edits. [379488](reports/studio09/jobs/379488.log.txt) preserved the source, saved nItr 7, restored the model into a new folder and matched all [23 CLI output hashes](reports/studio09/jobs/379488.snapshot.sha256.txt) on seed 123. [Window captures](reports/studio09/snapshot/). [PBS 379489](reports/studio09/jobs/379489.log.txt) verified native preference, compatibility routes, actual display and the installed round trip at `74d1d460`. [The 0.9.0 checks](reports/studio09/) include input and display errors, base and provider installations, upgrade controls, portable example files and notice inventories. M5 and M6 cover the candidate build, platform probes, one combined regression and installed acceptance. Use the [new guide](../docs/studio-model-projects.md) to follow the test.
+[Six gates](MODELING_INDEPENDENCE_PLAN.md) · [PBS receipts](reports/studio09/jobs/index.tsv) · [Installed walkthrough](reports/studio09/delivery/) · [Guide](../docs/studio-model-projects.md).
+
+Frozen product `1a198898c21f0072fab608300b949dd09aff6cab` on `feature/modeling-independence`. M1–M4 are accepted (74/100). M5 and M6 stay open until the hosted results, archived evidence and private handoff are reconciled. PBS 379516 tested the extracted desktop, transferred an edited draft and matched 23 outputs. PBS 379521 is the single default regression. No repeat is needed. PBS 379528 passed all five Linux Python versions after the missing host interpreter in 379519. PBS 379535 collected eight files. [PBS 379536](reports/studio09/jobs/379536.log.txt) passed [12 installed cases](reports/studio09/delivery/cases.tsv), version upgrades, notebook and analysis readback. PBS 379537 passed Serial, Rayon, Open MPI 4 and hybrid Open MPI 5. Follow [run 52800430286](https://github.com/LifeWorks/GROOVE/actions/runs/52800430286) to its conclusion. Keep unavailable targets separate from tested platforms.
 <!-- end modeling09 -->
 
 <!-- native08 -->

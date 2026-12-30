@@ -1,0 +1,52 @@
+379519.bcm11 on n098 revision 1a198898c21f0072fab608300b949dd09aff6cab
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+PASS v0.9.0 release targets and installation prefixes
+PASS 36 guides, 21 example and support files and 406 local links (64 section links)
+Verified 91 cached wheels for local use only
+PASS v0.9.0 release targets and installation prefixes
+PASS 36 guides, 21 example and support files and 406 local links (64 section links)
+Looking in links: <checkout>/target/pbs/379519.bcm11/wheelhouse
+Processing <checkout>/target/pbs/379519.bcm11/wheelhouse/maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at <checkout>/target/pbs/379519.bcm11/build/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v0.9.0 (<checkout>/target/pbs/379519.bcm11/unpack/groove-python-1a198898c21f/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v0.9.0 (<checkout>/target/pbs/379519.bcm11/unpack/groove-python-1a198898c21f/rust/python)
+    Finished `release` profile [optimized] target(s) in 26.82s
+📦 Built wheel for abi3 Python ≥ 3.10 to <checkout>/target/pbs/379519.bcm11/build/wheels/groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl
+67eb68d25fd2da5960536a8aff1c67648c001924a44101846b56e3b89aa28ee5  groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated bare
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+<checkout>/target/pbs/379519.bcm11/source/rust/python/tests/pynotebook.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert len(set(image.getdata())) > 50
+0.9.0 one
+Five observations conserve three constituents
+Matrix shape (20, 20)
+Expected selection error "no such simulation 'missing'"
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+67eb68d25fd2da5960536a8aff1c67648c001924a44101846b56e3b89aa28ee5  <checkout>/target/pbs/379519.bcm11/build/wheels/groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl
+{"host": "linux-x86_64", "interpreter": "3.10.4", "os": "Linux-5.14.0-687.39.1.el9_8.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "67eb68d25fd2da5960536a8aff1c67648c001924a44101846b56e3b89aa28ee5", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+Unavailable host interpreter /usr/bin/python3.11
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-687.39.1.el9_8.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "67eb68d25fd2da5960536a8aff1c67648c001924a44101846b56e3b89aa28ee5", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+{"host": "linux-x86_64", "interpreter": "3.13.0", "os": "Linux-5.14.0-687.39.1.el9_8.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "67eb68d25fd2da5960536a8aff1c67648c001924a44101846b56e3b89aa28ee5", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+{"host": "linux-x86_64", "interpreter": "3.14.6", "os": "Linux-5.14.0-687.39.1.el9_8.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "67eb68d25fd2da5960536a8aff1c67648c001924a44101846b56e3b89aa28ee5", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+Stopped at line 106
+exit=1

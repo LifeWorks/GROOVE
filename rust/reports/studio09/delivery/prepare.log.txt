@@ -1,0 +1,21 @@
+Mapped at 70.807 ms GROOVE Studio
+0.071  expect model.inp
+0.116  move 1195 752
+0.267  key ctrl+e
+0.383  key ctrl+a
+0.500  type 7
+0.616  key enter
+0.732  key f4
+0.849  expect Checked
+0.849  shot screens/checked-draft
+1.250  key alt+j
+1.366  expect Save snapshot
+1.366  key alt+c
+1.483  key ctrl+a
+1.599  type example/coords.txt
+1.823  shot screens/save-snapshot
+2.227  key enter
+2.344  bytes example/model.groove.json
+2.344  expect Checked
+2.344  key ctrl+z
+2.460  key esc

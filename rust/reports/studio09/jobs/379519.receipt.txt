@@ -1,0 +1,12 @@
+Job Id: 379519.bcm11
+    Job_Name = s09wheel
+    resources_used.ncpus = 6
+    resources_used.walltime = 00:01:46
+    job_state = F
+    queue = maggard
+    exec_host = n098/4*6
+    stime = Wed Dec 30 11:16:19 2026
+    obittime = Wed Dec 30 11:18:10 2026
+    comment = Job run at Wed Dec 30 at 11:16 on (n098:ncpus=6:mem=12582912kb) a
+    run_count = 1
+    Exit_status = 1

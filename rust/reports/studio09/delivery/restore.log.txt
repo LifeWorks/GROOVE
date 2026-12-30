@@ -1,0 +1,28 @@
+Mapped at 70.919 ms GROOVE Studio
+0.071  expect Restore snapshot
+0.086  move 1195 752
+0.237  shot screens/restore-snapshot
+0.627  key enter
+0.744  expect model.inp
+0.744  key f4
+0.860  expect Checked
+0.860  key alt+g
+0.977  expect Geometry | Site c
+0.977  shot screens/restored-geometry
+1.381  key alt+3
+1.498  key alt+s
+1.615  key ctrl+a
+1.731  type 123
+1.860  key f8
+1.977  expect Ready to start
+1.977  shot screens/snapshot-run
+2.384  key f9
+2.500  expect A(c)
+2.500  wait 180
+2.680  shot screens/snapshot-result
+3.078  key alt+7
+3.194  expect PDB | Step 0 | Ready
+3.194  key right
+3.311  expect PDB | Step 1 | Ready
+3.311  shot screens/snapshot-frame
+3.713  key esc

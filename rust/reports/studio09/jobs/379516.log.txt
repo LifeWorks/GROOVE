@@ -1,0 +1,80 @@
+379516.bcm11 on n051 revision 1a198898c21f0072fab608300b949dd09aff6cab
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+host: x86_64-unknown-linux-gnu
+[Partial record. Omitted build output is in the original PBS folder.]
+PASS v0.9.0 release targets and installation prefixes
+PASS 15 guides, 3 example and support files and 118 local links (5 section links)
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.02s
+PASS 160 dependency records including bundled font notices
+PASS v0.9.0 release targets and installation prefixes
+PASS 15 guides, 3 example and support files and 118 local links (5 section links)
+PASS exact CSV and SVG title for the third field
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+PASS original and checked copy
+PASS two recorded automatic seeds and exact CLI replay 1405672083 220101609
+PASS one start per request, retained failure, user stop and successful subsequent run
+PASS exported seeds and argument vectors
+PASS identical GUI/CLI tables and native checkpoint 123
+PASS identical GUI/CLI tables and native checkpoint 124
+PASS segment and figure export-001 3 ['Time (s)', 'A(c)']
+PASS segment and figure export-002 7 ['Time (s)', 'A(c)', 'A(q)', 'A(c!1).A(q!1)']
+PASS GUI merge with two receipts, counts, observables and histogram
+PASS replica 1 replay and two-segment continuation at absolute 2 then 6
+Checked 1 ensemble 7 rows Time (s) Mean A(c) Sample SD SEM
+Checked 2 sum 7 rows Time (s) A(c) + A(q)
+Checked 3 observables 7 rows Time (s) bound
+Checked 4 composition 7 rows Time (s) A=1 A=2
+Checked 5 sizes 7 rows Time (s) Largest Mass-weighted mean
+Checked 6 distribution 2 rows Size (subunits) Complexes
+Checked 7 transitions 20 rows Destination size From size 1 From size 2 From size 3
+Checked 8 lifetimes 9 rows Cluster size Lifetime (s)
+Checked 9 counts 4 rows Time (s) A(c) A(q) A(c!1).A(q!1)
+Checked 10 counts 7 rows Time (s) A(c) A(q) A(c!1).A(q!1)
+PASS exact selected and full tables, signed reader, column sum, ensemble, complex and transition analyses
+PASS independent data, coordinate, band, SVG and PNG pixel comparisons
+PASS rejected orientation at seed 1802606142 with both the release and the candidate
+PASS 0.8.0 installed solver to 0.9.0 GUI, archived restart and 3 joined tables
+PASS fixed-seed continuous and resumed solver checkpoints
+PASS native 3D interaction, real X11 window and figure output
+PASS Results to 3D, orbit, pan, group-only filter and projected centers without guessed edges
+PASS all PDB points in selected group, source bond, symbols, scale and selected site pixels
+PASS saved state filter matches the independent count series
+PASS step 30 matches all 65536 unrounded center and site entries from v0.7.0
+PASS independent desktop readback
+PASS native 3D interaction, real X11 window and figure output
+PASS open standalone PDB, show iteration and export without a guessed time
+PASS native 3D interaction, real X11 window and figure output
+PASS missing parent clock remains unknown on screen and in both exports
+PASS native 3D interaction, real X11 window and figure output
+PASS installed native 3D launcher, trajectory controls, standalone PDB and data readback
+PASS template geometry, camera, exact offset edit and standalone save
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+PASS automatic installed native route and display check
+PASS extracted a changed draft in a new Unicode path, checked the original and all 23 outputs
+PASS external desktop installation, shipped example, cleared environment, X11 and 0.8.0 upgrade
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+PASS installed project guide, template display and portable edit
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+PASS literal trajectory tutorial, original native restart and Bash and Fish window commands
+PASS literal Bash and Fish guides
+PASS native desktop and offline source archives
+0.117  key right
+0.233  expect PDB | Step 1 | Ready
+0.233  click 549 277
+0.431  expect Ready | Row 2
+0.431  move 1150 750
+0.582  shot ../fish-launch
+0.985  key end
+1.101  expect PDB | Step 4 | Ready
+1.101  close
+PASS literal trajectory tutorial, original native restart and Bash and Fish window commands
+PASS literal Bash and Fish guides
+PASS native desktop and offline source archives
+exit=0
