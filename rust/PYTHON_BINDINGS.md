@@ -1,4 +1,4 @@
-# Python bindings in GROOVE 0.7.0
+# Python bindings in GROOVE 0.8.0
 
 [Install locally](../docs/python-installation.md) · [Public API](../docs/python-api.md) ·
 [Migration](../docs/migrating-from-ionerdss.md) · [Build decisions](DEPENDENCY_STRATEGY.md)
@@ -10,7 +10,9 @@ The [shared API](SHARED_WORKFLOW_API.md) includes the latest complete
 count timestamp and step conversion used by both progress monitors.
 Keep `import groove` and the distribution name `groove-nerdss`.
 The native desktop and its solver do not import the extension.
-Use [the platform record](NATIVE_STUDIO_PLATFORM_MATRIX.md) for the current build.
+Open a run directly in [native 3D](../docs/studio-trajectory.md) for interactive inspection.
+Keep the wheel for scripting and specialist exports. Use the [platform guide](../docs/platform-support.md)
+and matching `SHA256SUMS` to choose an installed build.
 
 ## Interface and runtime
 

@@ -8,7 +8,10 @@ can inspect the archived files without invoking the solver. The
 workbench opens count data when present. **Open table…** also accepts
 a numerical table such as a prior CSV export.
 
-![Results and column selection](../rust/reports/studio07/screenshots/results.png)
+Choose **3D…** or press **Alt+7** to inspect [recorded frames](studio-trajectory.md).
+Select the run or its continuation. A joined table by itself has no positions.
+
+![Results and column selection](../rust/reports/studio08/guide/results.png)
 
 **Run details** shows the saved metadata when available. Check status,
 source path and command before analysis. A completed batch, a continuation

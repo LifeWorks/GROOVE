@@ -4,7 +4,7 @@ For a point-and-click workflow use the separate [Linux native desktop](studio-in
 and [illustrated tutorial](studio-tutorial.md). For a terminal or PBS, use
 the serial or parallel archive described below. Each includes the Rust
 command-line tools. Add the optional [Python package](python-installation.md)
-for Jupyter or Qt playback.
+for Jupyter or Qt playback. The [interactive 3D view](studio-trajectory.md) is included in the native desktop.
 The [CLI walkthrough](cli-reference.md) uses the bundled replay example.
 
 [Documentation](README.md) · [Kodiak and PBS](kodiak.md) · [Model reference](../rust/README.md#input-and-computation)
@@ -19,8 +19,8 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 
 ## Choose a package
 
-Download a package from [GROOVE 0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0)
-and save [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/SHA256SUMS) beside it.
+Use one archive and its `SHA256SUMS` from the same 0.8.0 candidate folder.
+[Published releases](https://github.com/LifeWorks/GROOVE/releases) have their own versioned guides.
 For a first simulation on Linux x86-64, choose the serial archive.
 The short revision identifies a build. Obtain the full filename from
 the manifest. Never mix files from different builds.
@@ -31,10 +31,10 @@ the manifest. Never mix files from different builds.
 | Open MPI 5, ending in `-ompi5.tar.gz` | Serial tools, MPI and hybrid runners. Match Open MPI 5.0.8. |
 | Open MPI 4, ending in `-ompi4.tar.gz` | Same commands, built against Open MPI 4.1.8. |
 | `groove-parallel-*.tar.gz` | Locked dependencies and `REBUILD.md`. See [source installation](../rust/RSMPI_INSTALLATION.md) for MPICH or a custom MPI. |
-| `groove_nerdss-0.7.0-*.whl` | Optional `import groove`. Choose the [wheel for your platform](platform-support.md). |
+| `groove_nerdss-0.8.0-*.whl` | Optional `import groove`. Choose the [wheel for your platform](platform-support.md). |
 | `groove-python-*.tar.gz` | Vendored Rust dependencies, [offline installer](python-installation.md) and external Python dependency lists. |
-| `groove-studio-0.7.0-*-linux-x86_64.tar.gz` | [Native desktop and local solver](studio.md#explore-with-rust) for X11 with OpenGL. |
-| `groove-studio-source-0.7.0-*.tar.gz` | Matching native desktop source, dependencies and offline build steps. |
+| `groove-studio-0.8.0-*-linux-x86_64.tar.gz` | [Native desktop and local solver](studio.md#explore-with-rust) for X11 with OpenGL. |
+| `groove-studio-source-0.8.0-*.tar.gz` | Matching native desktop source, dependencies and offline build steps. |
 
 Each serial or MPI package includes the optional [study driver](studies.md), the
 local documentation index at `src/docs/README.md` and three PBS templates.
@@ -42,7 +42,7 @@ The driver uses Python 3.9+ on Linux. The native programs need no Python.
 
 The standalone [Rayon executable](../rust/rayon/README.md) requires a source
 build. Both MPI archives already include the threaded `groove-hybrid` runner.
-The [release notes](../rust/releases/v0.7.0.md) explain how to identify
+The [release notes](../rust/releases/v0.8.0.md) explain how to identify
 the build revision in `BUILD.txt`.
 
 ### Verify and extract one binary package
@@ -57,7 +57,7 @@ under `$HOME/Apps/GROOVE` and leave existing versions untouched.
 ```bash
 variant=
 archive=$(awk -v suffix="$variant" '$2 ~ ("-x86_64-unknown-linux-gnu" suffix "[.]tar[.]gz$") {print $2}' SHA256SUMS)
-prefix="$HOME/Apps/GROOVE/v0.7.0$variant"
+prefix="$HOME/Apps/GROOVE/v0.8.0$variant"
 (
   set -euo pipefail
   test -f "$archive"

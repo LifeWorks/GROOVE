@@ -31,6 +31,7 @@ compares results from Bash and Fish.
 |---|---|---|
 | Which components are installed? | `groove doctor --json` | Read-only interpreter, wheel, runner and MPI inventory |
 | Can I port an old project? | `groove migrate inspect docs/migration-examples` | [Static migration report](migration-tool.md) with the base wheel |
+| How do I inspect a trajectory? | `groove studio --native --trajectory replicas/1` | [3D playback, picking and export](studio-trajectory.md) |
 | How can I view results without Python? | `groove studio --native replicas` | [Native result tables and charts](studio.md#explore-with-rust) |
 | What is in my model? | `groove model show --json model.inp` | Ordered fields with source lines, section, reaction and value |
 | How can I change one field? | `groove model edit model.inp --set nItr=7 --out longer.inp` | Validated sibling file |

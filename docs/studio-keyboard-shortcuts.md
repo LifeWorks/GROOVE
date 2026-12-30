@@ -9,7 +9,7 @@ between controls. F1 opens the in-app reminder.
 | Area | Shortcut | Action |
 |---|---|---|
 | Everywhere | Ctrl+O, Ctrl+N | Open a file or project, create a directory |
-| Everywhere | Alt+1 through Alt+6 | Project, Model, Simulation, Results, Analysis, Export |
+| Everywhere | Alt+1 through Alt+7 | Project, Model, Simulation, Results, Analysis, Export, 3D |
 | Everywhere | Alt+D | Toggle the light and dark palettes |
 | Everywhere | F5 | Refresh project contents |
 | Everywhere | Esc | Cancel a dialog, edit or active read, otherwise request close |
@@ -34,7 +34,10 @@ between controls. F1 opens the in-app reminder.
 | Analysis | Alt+F, Alt+T | Columns, style and labels |
 | Export | Alt+C, Alt+I | CSV alone, all three formats |
 | Export | Alt+A, Alt+R, Alt+O | Toggle all CSV columns, toggle selected interval, edit destination |
-| With a loaded table | F7 | Export using the reviewed settings |
+| [3D](studio-trajectory.md) | Alt+O, F5 | Open a run or frame, refresh the current trajectory |
+| 3D | Space, Left, Right, Home, End | Play or pause, step backward or forward, first or last frame |
+| 3D | Alt+E, F7 | Review frame export, write a new frame folder |
+| With a loaded table outside 3D | F7 | Export using the reviewed settings |
 
 **F7 writes files. F9 starts real work. F10 asks running jobs to stop.**
 Use the corresponding visible controls when a system shortcut intercepts

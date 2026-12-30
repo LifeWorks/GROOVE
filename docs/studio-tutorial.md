@@ -81,6 +81,12 @@ the plot. This is the complete reference series for the recorded inputs.
 | 1.5 | 2 | 2 | 1 |
 | 1.8 | 3 | 3 | 0 |
 
+To inspect the saved positions, select the real continuation `part-001`
+in **Results** and click **3D…**. Follow the
+[trajectory guide](studio-trajectory.md) for playback, group selection and
+frame export. Its separate five-frame example uses the original `nItr`.
+Return to the joined table for the next step.
+
 ## 6 · Export and verify
 
 Choose **Export**, select CSV, SVG and PNG, **All columns** and

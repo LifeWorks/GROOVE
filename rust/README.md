@@ -1,8 +1,8 @@
 # GROOVE command and model reference
 
-## Integrated workflows in 0.7.0
+## Integrated workflows in 0.8.0
 
-Version 0.7.0 keeps the existing solver flags, files, reader
+Version 0.8.0 keeps the existing solver flags, files, reader
 and runners. Use [the unified commands](../docs/cli-reference.md) for
 [models](../docs/modeling.md), [independent runs](../docs/reproducibility.md),
 [analysis](../docs/analysis.md) and [figures](../docs/visualization.md).
@@ -11,12 +11,12 @@ and runners. Use [the unified commands](../docs/cli-reference.md) for
 for the distinction between native and external operations. The
 [GROOVE Studio guide](../docs/README.md#groove-studio) introduces the
 interfaces. Use the [native workbench or optional Qt desktop](../docs/studio.md),
-[platform matrix](NATIVE_STUDIO_PLATFORM_MATRIX.md) and [migration assistant](../docs/migration-tool.md).
+[platform choices](../docs/platform-support.md) and [migration assistant](../docs/migration-tool.md).
 See [the tutorial](../docs/studio-tutorial.md) and [native dependencies](NATIVE_STUDIO_DEPENDENCY_REPORT.md).
 The [0.5.0 baseline report](IONERDSS_FINAL_ACCEPTANCE_REPORT.md)
 identifies the tested packages and source revisions.
 
-[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.7.0](releases/v0.7.0.md)
+[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.8.0](releases/v0.8.0.md)
 
 The serial `groove` executable reads NERDSS models. Use `nerdss-data` to
 inspect results. Both build offline without external crates or MPI.
@@ -38,7 +38,7 @@ Starting with v0.4.1, `groove --version` and `nerdss-data -V` show
 the Cargo package version. For exact provenance also record the checkout
 commit or `BUILD.txt`. Try `nerdss-data join --help` for command-specific
 syntax. Published v0.4.0 binaries predate those queries. The optional
-[study driver](../docs/studies.md) ships in each v0.7.0 solver package.
+[study driver](../docs/studies.md) ships in each v0.8.0 solver package.
 
 Use Rust and Cargo from the checkout root. Release testing used Rust
 1.100.0. Run builds and simulations on a development machine or in a

@@ -91,6 +91,8 @@ if [[ -f "$install/docs/studio-installation.md" ]]; then
         xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash check.sh
         cd desktop
         xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' fish --no-config ../check.fish
+        timeout 80s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
+            bash "$run/source/rust/pbs/trajectory_tutorial.sh" "$tools/x11_drive"
     )
     echo "PASS literal Bash and Fish guides"
 fi

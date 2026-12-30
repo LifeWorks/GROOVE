@@ -15,6 +15,9 @@ launcher does not prevent a serial simulation.
 | Prefix already exists | Keep `install.log` and `installed.txt` if present. Select a new directory for a clean retry. |
 | Missing Python distribution | Use a local wheelhouse resolved for that Python build. Select a [profile](python-installation.md#choose-a-profile) with the required libraries. |
 | CLI and notebook disagree | Compare the selected kernel with `GROOVE_PYTHON` and the doctor's interpreter. Restart the kernel after changing environments. |
+| No frames for a joined table | Open a numbered run with `DATA/PDB` or `DATA/trajectory.xyz`. Select its last real continuation to [follow restarts](studio-trajectory.md). |
+| Iteration only or missing XYZ layout | Choose **Model…** and supply the original input with the associated molecule files. Keep the staged inputs for every continuation. |
+| Missing bonds or state labels | Check which step was recorded. Group membership alone cannot identify a site pair. See [recorded evidence](studio-trajectory.md#interpret-a-selection). |
 | The wrong desktop opens | `groove studio` keeps the Python default. Open `bin/groove-studio` from the native bundle or pass `--native`. |
 | The old Qt layout appears | The full profile includes the upstream layout. Use the independent desktop profile in a separate environment for the GROOVE controls. |
 | No display or GLX | Use [SVG export](visualization.md#a-chart-with-only-the-serial-executable) in the job. Open the data on a graphical workstation later. |

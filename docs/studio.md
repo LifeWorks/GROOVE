@@ -1,6 +1,6 @@
 # GROOVE Studio
 
-[Download 0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0) · [Install the native desktop](studio-installation.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
+[0.8.0 notes](../rust/releases/v0.8.0.md) · [Install the native desktop](studio-installation.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
 
 ## Choose a window
 
@@ -12,6 +12,7 @@ ioNERDSS or MPI. It runs directly as `groove-studio`. The established
 | Workflow | Entry | What you need |
 |---|---|---|
 | Native editing, runs, restarts and charts | `groove studio --native` or `groove-studio` | The native desktop folder, X11 and OpenGL |
+| [Replay a 3D trajectory](studio-trajectory.md) | `groove studio --native --trajectory RUN` | Native desktop and saved PDB or XYZ with model files |
 | Open old results in Rust | `groove studio --native project --out new-export` | A project or saved run. The export destination must be new. |
 | Qt simulation and playback | `groove studio --qt` or `groove studio model.inp --seed 123` | [Desktop wheel profile](python-installation.md), graphical session and a serial solver for runs |
 | Open a saved run in Qt | `groove gui completed-run` | Python desktop profile and a display |
@@ -31,8 +32,9 @@ file, or a folder containing saved runs. Follow the tabs in the top row.
 | Results | [Find a table](studio-results.md), inspect a run record, join native segments or [compare replicas](studio-analysis.md). |
 | Analysis | [Inspect curves](studio-plotting.md), uncertainty bands and size distributions. |
 | Export | [Write numerical data and figures](studio-export.md) in CSV, SVG or PNG. |
+| 3D | [Seek saved frames](studio-trajectory.md), inspect complexes and export coordinates, an image and view settings. |
 
-![Joined copy numbers in GROOVE Studio](../rust/reports/studio07/screenshots/joined-chart.png)
+![Recorded complex in GROOVE Studio](../rust/reports/studio08/guide/inspector.png)
 
 Press F1 for [keyboard shortcuts](studio-keyboard-shortcuts.md). The
 native window and solver are separate processes. Use the local desktop

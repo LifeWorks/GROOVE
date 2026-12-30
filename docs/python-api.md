@@ -6,6 +6,9 @@
 · [Notebook](examples/analysis.ipynb) · [Implementation boundary](../rust/PYTHON_BINDINGS.md)
 
 Use the [native workbench](studio.md) for point-and-click operations.
+The [3D viewer](studio-trajectory.md) opens the same run directory
+without requiring a Python interpreter. The Python movie and exchange
+interfaces retain their own dependency profiles.
 Existing scripts and Jupyter notebooks can keep the same imports.
 Both interfaces read the same saved run layout and sampled clock.
 

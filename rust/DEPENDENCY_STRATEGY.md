@@ -1,4 +1,4 @@
-# Dependency choices for 0.7.0
+# Dependency choices for 0.8.0
 
 | Layer | Choice | Consequence |
 |---|---|---|
@@ -8,6 +8,12 @@
 | Tables | NumPy, pandas and SciPy at the Python boundary | Python containers follow the reference's conventions. Use the Rust reader for file and numerical semantics. |
 | Reference compatibility | [ioNERDSS 2.2.5](https://pypi.org/project/ioNERDSS/2.2.5/) as an explicit optional package | Preserve identity of external classes and avoid copying a large scientific package into the solver. |
 | Graphics | Portable native SVG plus optional Matplotlib and separate desktop and movie dependencies | A serial job with no display can still produce a plot. Keep Qt and independent visualization backends out of the essential installation. |
+
+The [native 3D workspace](../docs/studio-trajectory.md) uses the existing
+Rust desktop, its bundled fonts and PNG writer. Glow presents the
+depth-tested image through OpenGL. An optional wgpu presentation
+probe uses a separately selected Cargo feature. Neither brings
+a GUI or Python dependency into the serial solver.
 
 ## Choose the smallest working profile
 

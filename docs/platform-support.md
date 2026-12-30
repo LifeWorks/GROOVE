@@ -1,31 +1,29 @@
 # Choose a supported build
 
-[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [Build evidence](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
+[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [Candidate information](../rust/releases/v0.8.0.md)
 
 **For an independent desktop, use Linux x86-64 with X11 and OpenGL.**
 For unattended computation use a serial or MPI archive. A Python wheel
 is a separate product. A verified wheel does not guarantee a working
 graphical session or provide a simulator executable.
 
-Choose your file from [GROOVE 0.7.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0)
-and verify it using [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.7.0/SHA256SUMS).
-Find `groove_nerdss-0.7.0-cp310-abi3-` followed by a compatible platform
-tag. Match the architecture **of the interpreter**.
+Choose a file listed in the matching [0.8.0 candidate](../rust/releases/v0.8.0.md)
+`SHA256SUMS`. Match the wheel architecture **of the interpreter**.
+A target below is available only if the set includes the actual file.
+The prefix is `groove_nerdss-0.8.0-cp310-abi3-`.
 
-| Machine | Base wheel for this release | 0.7.0 desktop and solver distribution |
+| Machine | Compatible wheel tag to look for | Native package scope |
 |---|---|---|
-| Linux x86-64 | `manylinux_2_34_x86_64` on glibc 2.34 or later | Native desktop, serial and Open MPI 4 or 5. Optional Qt or Tk environments. |
+| Linux x86-64 | `manylinux_2_34_x86_64` on glibc 2.34 or later | [Native desktop with 3D](studio-trajectory.md), serial, Open MPI 4 or 5 |
 | Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | No desktop or MPI archive |
 | Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | No Windows installer |
-| macOS Intel | `macosx_10_12_x86_64`, installed on macOS 26.7.3. Earlier systems were not tested. | No application bundle |
-| macOS Apple Silicon | No verified build. Neither request obtained a runner. Do not substitute an Intel wheel. | No application bundle |
+| macOS Intel | `macosx_10_12_x86_64` | No application bundle |
+| macOS Apple Silicon | Require an actual arm64 wheel with a documented successful installation. | No application bundle |
 
-The [installation checks](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
-used CPython 3.10 through 3.14 on Linux x86-64, and 3.12 and 3.15
-on Linux ARM64, Intel macOS and Windows x86-64. A first window rendered
-on the Intel Mac and Linux ARM64 hosts. Windows passed the Python and
-model checks but the hosted display lacked the required OpenGL context.
-Only Linux x86-64 has a complete native desktop package.
+The [0.7.0 platform evidence](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
+is historical. Use the version-specific package inventory for actual
+wheel availability. A launch check on a hosted runner does not qualify
+a full desktop workflow.
 
 Use a conventional CPython build with the GIL enabled, `venv` and pip.
 The stable ABI floor of 3.10 allows reuse across several interpreters.

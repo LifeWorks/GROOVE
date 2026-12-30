@@ -41,10 +41,10 @@ retains the name `ioNERDSS` in imports, citations and compatibility notes.
 
 ## Use the Rust commands
 
-These commands ship in all [0.7.0 CPU solver packages](releases/v0.7.0.md).
+These commands ship in all [0.8.0 CPU solver packages](releases/v0.8.0.md).
 Use `nerdss-data transitions --help` to check the installed command set.
 
-Build on a compute node or workstation from the 0.7.0 checkout. Direct the
+Build on a compute node or workstation from the 0.8.0 checkout. Direct the
 example to an empty scratch directory. Python is optional for these steps.
 
 ```bash

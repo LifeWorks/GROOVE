@@ -215,6 +215,16 @@ PY
         test -s install/rust/reports/studio07/journey/joined/counts.png
         python3 -IB source/rust/tools/package_guides.py --desktop install
         python3 -IB source/rust/tools/package_guides.py source
+        if [[ -n ${GUIDE_BIN:-} ]]; then
+            rev_bin=$(awk 'NR==1 {print $5}' "$GUIDE_BIN/job.log")
+            git -C "$repo" diff --exit-code "$rev_bin" "$rev" -- rust/studio rust/src
+            mkdir install/bin
+            cp "$GUIDE_BIN/bin/"{groove,groove-studio} install/bin/
+            cd install
+            export PATH="$PATH:$CARGO_HOME/../.linuxbrew/bin"
+            timeout 80s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
+                bash "$run/source/rust/pbs/trajectory_tutorial.sh" "$GUIDE_BIN/bin/x11_drive"
+        fi
         ;;
     runtime)
         # Separate the stock host display from the historical Qt test libraries.

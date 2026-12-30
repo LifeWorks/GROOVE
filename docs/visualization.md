@@ -19,6 +19,13 @@ groove plot counts.csv --y 'A(c)' --title 'Sites & time' --y-label 'Count' --yli
 See the [CLI walkthrough](cli-reference.md) for the preceding run and
 [the notebook](examples/analysis.ipynb) for plotting a table in Python.
 
+## Explore a run interactively
+
+Open **Results → 3D** in the [native desktop](studio-trajectory.md). A saved
+PDB or XYZ trajectory can be reviewed without the Python movie stack.
+Choose the real continuation folder to follow a restart. Draw a PNG and
+save the corresponding coordinate rows and camera settings with **Alt+E**.
+
 ## Movies on a compute node
 
 Use the optional wheel in an activated environment. The CLI starts
