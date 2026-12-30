@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-Initial controls and seekable reader are committed through `2b283a82`. PBS 379226 and 379227 produced wgpu and Glow frames on different hosts. [379230](reports/studio08/jobs/379230.log.txt) passed 4 motion checks, 6 existing XYZ checks and Clippy. Next connect native checkpoint annotations, exact-step complex files, receipt-linked playback, the 3D pane, linked counts and exports. No integrated regression or hosted job has run yet.
+The frame index, annotations, segment handling, renderer and integrated 3D page are in place through `392f4e98`. [379232](reports/studio08/jobs/379232.log.txt) compared a continuous run with the linked segments in both formats. [379234](reports/studio08/jobs/379234.log.txt) verified depth, camera and selected rows. [379241](reports/studio08/jobs/379241.log.txt) operated the Glow window on a CPU node and [379242](reports/studio08/jobs/379242.log.txt) displayed the optional wgpu build. Next verify picking, navigation, linked counts, the larger release trajectory and extracted packages. No candidate regression or hosted run has started.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 <!-- end native08 -->
