@@ -1,0 +1,27 @@
+{
+  "id": 163436226312,
+  "run_id": 52800430286,
+  "workflow_name": "Studio native wheels",
+  "head_branch": "feature/modeling-independence",
+  "run_url": "https://api.github.com/repos/LifeWorks/GROOVE/actions/runs/52800430286",
+  "run_attempt": 1,
+  "node_id": "CR_kwDOQw16zM8AAAAmDY7nCA",
+  "head_sha": "1a198898c21f0072fab608300b949dd09aff6cab",
+  "url": "https://api.github.com/repos/LifeWorks/GROOVE/actions/jobs/163436226312",
+  "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/job/163436226312",
+  "status": "completed",
+  "conclusion": "cancelled",
+  "created_at": "2026-12-30T17:16:08Z",
+  "started_at": "2026-12-30T17:16:08Z",
+  "completed_at": "2026-12-30T18:17:48Z",
+  "name": "wheel (windows-2025)",
+  "steps": [],
+  "check_run_url": "https://api.github.com/repos/LifeWorks/GROOVE/check-runs/163436226312",
+  "labels": [
+    "windows-2025"
+  ],
+  "runner_id": 0,
+  "runner_name": "",
+  "runner_group_id": 0,
+  "runner_group_name": ""
+}
