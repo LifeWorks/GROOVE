@@ -1,0 +1,74 @@
+379488.bcm11 on n051 revision 369d54863a096ba48b266d6990699a456a47c243 stage snapshot
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379488.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.04s
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379488.bcm11/source/rust)
+   Compiling groove-studio v0.8.0 (<checkout>/target/pbs/379488.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.50s
+    Checking groove v0.8.0 (<checkout>/target/pbs/379488.bcm11/source/rust)
+    Checking groove-studio v0.8.0 (<checkout>/target/pbs/379488.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.21s
+Mapped at 308.118 ms GROOVE Studio
+0.309  expect model.inp
+0.461  move 1195 752
+0.612  key ctrl+e
+0.728  key ctrl+a
+0.845  type 7
+0.961  key enter
+1.078  key f4
+1.194  expect Checked
+1.194  shot screens/checked-draft
+1.600  key alt+j
+1.717  expect Save snapshot
+1.717  key alt+c
+1.833  key ctrl+a
+1.950  type example/coords.txt
+2.170  shot screens/save-snapshot
+2.579  key enter
+2.696  bytes example/model.groove.json
+2.696  expect Checked
+2.696  key ctrl+z
+2.812  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output reference-run
+Mapped at 267.494 ms GROOVE Studio
+0.268  expect Restore snapshot
+0.268  move 1195 752
+0.418  shot screens/restore-snapshot
+0.812  key enter
+0.928  expect model.inp
+1.004  key f4
+1.121  expect Checked
+1.121  key alt+g
+1.238  expect Geometry | Site c
+1.238  shot screens/restored-geometry
+1.647  key alt+3
+1.764  key alt+s
+1.880  key ctrl+a
+1.997  type 123
+2.126  key f8
+2.242  expect Ready to start
+2.243  shot screens/snapshot-run
+2.655  key f9
+2.772  expect A(c)
+2.802  wait 180
+2.982  shot screens/snapshot-result
+3.387  key alt+7
+3.503  expect PDB | Step 0 | Ready
+3.564  key right
+3.681  expect PDB | Step 1 | Ready
+3.681  shot screens/snapshot-frame
+4.087  key esc
+"coordinates":"coords.txt",
+{"index":1,"status":"completed","directory":"<checkout>/target/pbs/379488.bcm11/new machine β/model-restored/runs-001/1","command":["<checkout>/target/pbs/379488.bcm11/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"started_unix":1798649482,"elapsed_s":0.04188456,"exit":0,"error":null,"log":"output.log","groove_version":"0.8.0"}
+{"index":1,"status":"completed","directory":"<checkout>/target/pbs/379488.bcm11/new machine β/model-restored/runs-001/1","command":["<checkout>/target/pbs/379488.bcm11/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"started_unix":1798649482,"elapsed_s":0.04188456,"exit":0,"error":null,"log":"output.log","groove_version":"0.8.0"}
+PASS extracted a changed draft in a new Unicode path, checked the original and all 23 outputs
+exit=0

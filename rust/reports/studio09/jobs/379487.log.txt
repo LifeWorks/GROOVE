@@ -1,0 +1,31 @@
+379487.bcm11 on n048 revision a4a306a97cee30137e7d883e56a3be58b726dacd stage snapshot
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379487.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.19s
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379487.bcm11/source/rust)
+   Compiling groove-studio v0.8.0 (<checkout>/target/pbs/379487.bcm11/source/rust/studio)
+error[E0277]: the trait bound `std::path::PathBuf: From<&mut std::string::String>` is not satisfied
+   --> src/snapshot.rs:202:17
+    |
+202 |                 PathBuf::from(text)
+    |                 ^^^^^^^ the trait `From<&mut std::string::String>` is not implemented for `std::path::PathBuf`
+    |
+    = help: `std::path::PathBuf` implements trait `From<T>`:
+              From<&T>
+              From<Box<std::path::Path>>
+              From<Cow<'_, std::path::Path>>
+              From<OsString>
+              From<std::string::String>
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `groove-studio` (bin "groove-studio") due to 1 previous error
+stopped at line 111
+exit=101
