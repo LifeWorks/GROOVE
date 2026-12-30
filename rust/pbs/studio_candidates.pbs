@@ -24,8 +24,21 @@ for job in "${COLLECTION_JOB:?}" "${INTEGRATION_JOB:?}" "${CHECK_JOB:?}" "${STUD
     grep -Fxq 'exit=0' "$log"
     echo "Verified $job"
 done
-git show "$rev:rust/tools/studio_candidates.py" > "$run/stage.py"
+checks=$(git rev-parse --verify "${CHECKS_REVISION:-$rev}^{commit}")
+git merge-base --is-ancestor "$rev" "$checks"
+git diff --exit-code "$rev" "$checks" -- rust/src rust/studio rust/python ':!rust/python/tests/pygui.py'
+echo "Validation tools $checks"
+git show "$checks:rust/tools/studio_candidates.py" > "$run/stage.py"
+integration="$repo/target/pbs/$INTEGRATION_JOB"
+if [[ -s "$integration/python-source.tsv" ]]; then
+    IFS=$'\t' read -r name job source_rev sha < "$integration/python-source.tsv"
+    [[ $source_rev =~ ^[0-9a-f]{40}$ ]]
+    git merge-base --is-ancestor "$rev" "$source_rev"
+    test "$(git diff --name-only "$rev" "$source_rev")" = rust/python/tests/pygui.py
+    git show "$source_rev:rust/python/tests/pygui.py" | cmp - "$integration/packages-check/source/rust/python/tests/pygui.py"
+    grep -Fxq "$name"$'\t'"$job"$'\t'"$source_rev"$'\t'"$sha" "$integration/job.log"
+fi
 cd "$run"
-python3 -IB stage.py "$repo/target/pbs/$COLLECTION_JOB" "$repo/target/verify08" "$run" "$rev" "$ACTIONS_RUN"
+python3 -IB stage.py "$repo/target/pbs/$COLLECTION_JOB" "$repo/target/verify08" "$run" "$rev" "$ACTIONS_RUN" --integration "$integration"
 (cd packages && sha256sum -c --strict SHA256SUMS && sha256sum SHA256SUMS)
 echo "PASS verified private candidates only"

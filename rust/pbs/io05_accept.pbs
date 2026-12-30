@@ -17,6 +17,11 @@ trap 'echo "Stopped at line $LINENO"' ERR
 rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
 [[ $rev == "$REVISION" ]]
 echo "$PBS_JOBID on $(hostname) revision $rev"
+checks=$(git rev-parse --verify "${CHECKS_REVISION:-$rev}^{commit}")
+git merge-base --is-ancestor "$rev" "$checks"
+echo "Validation tools $checks"
+git show "$checks:rust/pbs/io05_accept.pbs" > "$run/driver.pbs"
+cmp "$run/driver.pbs" rust/pbs/io05_accept.pbs
 export TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1
 
 # A single readback uses only artifacts from this build, plus the published 0.7.0 control.
@@ -83,9 +88,43 @@ echo "PASS serial isolation, old reader, published restart and combined counts"
 mkdir -p packages-check/source
 ln -s "$dist" packages-check/packages
 ln -s "$cache" packages-check/wheelhouse
-tar -xzf "$dist/groove-python-${rev:0:12}.tar.gz" --strip-components=1 -C packages-check/source
+# A failing packaged test can be corrected without rebuilding unrelated programs.
+# Require an exact, single-file delta and retain the original artifact and receipt.
+source_rev=$rev
+source_root=$dist
+if [[ -n ${PYTHON_QA_JOB:-} ]]; then
+    [[ $PYTHON_QA_JOB =~ ^[0-9]+\.bcm11$ ]]
+    source_rev=$(git -C "$repo" rev-parse --verify "${PYTHON_QA_REVISION:?}^{commit}")
+    [[ $source_rev == "$PYTHON_QA_REVISION" ]]
+    git -C "$repo" merge-base --is-ancestor "$rev" "$source_rev"
+    test "$(git -C "$repo" diff --name-only "$rev" "$source_rev")" = rust/python/tests/pygui.py
+    qa="$repo/target/pbs/$PYTHON_QA_JOB"
+    grep -Fxq 'exit=0' "$qa/job.log"
+    grep -Fq "revision $source_rev" "$qa/job.log"
+    source_root="$qa/artifacts"
+    (cd "$source_root" && sha256sum --check --strict SHA256SUMS)
+    # #719 came from the original five-iteration input. Keep its exact failure.
+    for engine in "$previous/bin/groove" "$bin/groove"; do
+        version=$("$engine" --version | cut -d' ' -f2)
+        if "$engine" -f "$GROOVE_TEST_FIXTURE/model.inp" -c "$GROOVE_TEST_FIXTURE/coords.txt" \
+            -s 4032960822 --out "rejection-$version" > "rejection-$version.log" 2>&1; then
+            exit 1
+        else
+            test $? = 1
+        fi
+        grep -Fx 'groove: overlapping free sites in supplied coordinates' "rejection-$version.log"
+    done
+    echo "PASS #719 seed 4032960822 rejected by the released and candidate solvers"
+fi
+source_name="groove-python-${source_rev:0:12}.tar.gz"
+tar -xzf "$source_root/$source_name" --strip-components=1 -C packages-check/source
 (cd packages-check/source && sha256sum -c --quiet --strict SHA256SUMS)
-grep -Fx "$rev" packages-check/source/REVISION
+grep -Fx "$source_rev" packages-check/source/REVISION
+git -C "$repo" show "$source_rev:rust/python/tests/pygui.py" | cmp - packages-check/source/rust/python/tests/pygui.py
+if [[ -n ${PYTHON_QA_JOB:-} ]]; then
+    digest=$(sha256sum "$source_root/$source_name" | cut -d' ' -f1)
+    printf '%s\t%s\t%s\t%s\n' "$source_name" "$PYTHON_QA_JOB" "$source_rev" "$digest" | tee python-source.tsv
+fi
 wheel="$dist/groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl"
 "$py" -IB packages-check/source/rust/python/install.py "$wheel" "$run/full" \
     --profile full --wheelhouse "$cache" >install.log 2>&1 || { tail -20 install.log; exit 1; }
@@ -141,6 +180,8 @@ for test in pyapi pyanalysis pymodel pyobjects pybatch pystop pynumerical pymedi
     fi
     script="$run/source/rust/python/tests/$test.py"
     if [[ $test == pygui ]]; then
+        # The independent profile and the full profile exercise the very same packaged test.
+        script="$run/packages-check/source/rust/python/tests/pygui.py"
         x11="${X11_LIB:-$prior/378390.bcm11/x11/lib}"
         for mode in tk qt; do
             check_case "desktop-$mode" "$folder" env LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$x11" \

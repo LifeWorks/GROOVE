@@ -38,8 +38,14 @@ def hosted(root, run, revision):
     require(status["url"] == f"https://github.com/LifeWorks/GROOVE/actions/runs/{run}"
             and status["headSha"] == revision and status["status"] == "completed", "Wrong run")
     expected = {f"wheel ({name})" for name in HOSTS}
-    require({j["name"] for j in status["jobs"]} == expected and
-            len(status["jobs"]) == len(expected), "Incomplete runner inventory")
+    # A full wheel dispatch also records the mutually exclusive, skipped
+    # ARM display-only job. Reject any unexpected job or attempted extra test.
+    extra = [j for j in status["jobs"] if j["name"] not in expected]
+    require(not extra or (len(extra) == 1 and extra[0]["name"] == "arm-display"
+                          and extra[0]["conclusion"] == "skipped" and not extra[0]["steps"]),
+            "Unexpected hosted jobs")
+    require(sorted(j["name"] for j in status["jobs"] if j["name"] in expected) == sorted(expected),
+            "Incomplete runner inventory")
     downloaded = root / f"platform-final-{run}"
     for runner, host in HOSTS.items():
         job, = [j for j in status["jobs"] if j["name"] == f"wheel ({runner})"]
@@ -103,6 +109,26 @@ def stage(args):
         target = "source" if item.name.startswith(("groove-python-", "groove-parallel-",
                                                    "groove-studio-source-")) else "linux-x86_64"
         items.append((item, row["job"], target, manifest[item.name]))
+    # A test-only source refresh is optional. Validate all original hashes
+    # first, then admit only the archive installed by the second readback.
+    sources = {item.name: revision for item, *_ in items}
+    if args.integration and (args.integration / "python-source.tsv").exists():
+        receipt = (args.integration / "python-source.tsv").read_text().splitlines()
+        line, = receipt
+        name, job, qa, sha = line.split("\t")
+        require(re.fullmatch(r"[0-9]+\.bcm11", job) and re.fullmatch("[0-9a-f]{40}", qa)
+                and name == f"groove-python-{qa[:12]}.tar.gz", "Invalid source receipt")
+        directory = args.local.parent / job / "artifacts"
+        source = directory / name
+        require(f"{sha}  {name}" in (directory / "SHA256SUMS").read_text().splitlines()
+                and digest(source) == sha, "Python source readback differs from its build")
+        require((args.integration / "packages-check/source/REVISION").read_text().strip() == qa,
+                "Python source was not installed")
+        index, = [i for i, row in enumerate(items)
+                  if row[0].name == f"groove-python-{revision[:12]}.tar.gz"]
+        items[index] = (source, job, "source", sha)
+        sources[name] = qa
+        print(f"Verified Python source {qa} from {job}, Qt test only")
     items.extend(hosted(args.evidence, args.run, revision))
     packages = args.output / "packages"
     packages.mkdir()
@@ -114,7 +140,7 @@ def stage(args):
             require(not dest.exists(), f"Duplicate artifact {item.name}")
             shutil.copyfile(item, dest)
             require(digest(dest) == sha, f"Readback failed for {item.name}")
-            table.writerow([item.name, job, target, dest.stat().st_size, sha, revision])
+            table.writerow([item.name, job, target, dest.stat().st_size, sha, sources.get(item.name, revision)])
             print(sha, item.name, sep="  ", file=sums)
     print(f"PASS {len(items)} artifacts with per-platform readback records from {revision}")
 
@@ -125,4 +151,5 @@ if __name__ == "__main__":
         parser.add_argument(name, type=Path)
     parser.add_argument("revision")
     parser.add_argument("run")
+    parser.add_argument("--integration", type=Path)
     stage(parser.parse_args())
