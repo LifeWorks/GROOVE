@@ -1,0 +1,105 @@
+379489.bcm11 on n051 revision 74d1d4604b7c0a1c60e03e6920992e1c6192294b stage launch
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379489.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.54s
+     Running tests/command_ux.rs (<checkout>/target/verify09/dev/debug/build/groove/5b7be0bcd2160211/out/command_ux-5b7be0bcd2160211)
+
+running 5 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test studio_keeps_the_gui_default_and_allows_explicit_interface_selection ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+test installed_studio_prefers_native_and_retains_python_routes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379489.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.13s
+     Running tests/workflow.rs (<checkout>/target/verify09/dev/debug/build/groove/b4bdd7765cb85135/out/workflow-b4bdd7765cb85135)
+
+running 1 test
+test workflow_help_preserves_the_requested_entrypoint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.13s
+
+    Checking groove v0.8.0 (<checkout>/target/pbs/379489.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.08s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379489.bcm11/source/rust)
+   Compiling groove-studio v0.8.0 (<checkout>/target/pbs/379489.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.28s
+    Checking groove v0.8.0 (<checkout>/target/pbs/379489.bcm11/source/rust)
+    Checking groove-studio v0.8.0 (<checkout>/target/pbs/379489.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.24s
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+"studio_route":"native"
+PASS automatic installed native route and display check
+Mapped at 224.043 ms GROOVE Studio
+0.225  expect model.inp
+0.377  move 1195 752
+0.527  key ctrl+e
+0.644  key ctrl+a
+0.760  type 7
+0.877  key enter
+0.993  key f4
+1.110  expect Checked
+1.110  shot screens/checked-draft
+1.516  key alt+j
+1.633  expect Save snapshot
+1.633  key alt+c
+1.750  key ctrl+a
+1.866  type example/coords.txt
+2.091  shot screens/save-snapshot
+2.498  key enter
+2.615  bytes example/model.groove.json
+2.615  expect Checked
+2.615  key ctrl+z
+2.731  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output reference-run
+Mapped at 265.995 ms GROOVE Studio
+0.267  expect Restore snapshot
+0.282  move 1195 752
+0.432  shot screens/restore-snapshot
+0.825  key enter
+0.941  expect model.inp
+1.018  key f4
+1.134  expect Checked
+1.134  key alt+g
+1.251  expect Geometry | Site c
+1.251  shot screens/restored-geometry
+1.658  key alt+3
+1.775  key alt+s
+1.892  key ctrl+a
+2.008  type 123
+2.137  key f8
+2.254  expect Ready to start
+2.254  shot screens/snapshot-run
+2.666  key f9
+2.783  expect A(c)
+2.828  wait 180
+3.009  shot screens/snapshot-result
+3.408  key alt+7
+3.525  expect PDB | Step 0 | Ready
+3.586  key right
+3.702  expect PDB | Step 1 | Ready
+3.703  shot screens/snapshot-frame
+4.107  key esc
+"coordinates":"coords.txt",
+{"index":1,"status":"completed","directory":"<checkout>/target/pbs/379489.bcm11/new machine β/model-restored/runs-001/1","command":["<checkout>/target/pbs/379489.bcm11/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"started_unix":1798649636,"elapsed_s":0.041778664,"exit":0,"error":null,"log":"output.log","groove_version":"0.8.0"}
+{"index":1,"status":"completed","directory":"<checkout>/target/pbs/379489.bcm11/new machine β/model-restored/runs-001/1","command":["<checkout>/target/pbs/379489.bcm11/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"started_unix":1798649636,"elapsed_s":0.041778664,"exit":0,"error":null,"log":"output.log","groove_version":"0.8.0"}
+PASS extracted a changed draft in a new Unicode path, checked the original and all 23 outputs
+exit=0

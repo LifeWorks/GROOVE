@@ -9,3 +9,4 @@ job	revision	queue	host	stage	walltime	exit
 379486.bcm11	d1fd17fcd63a7f4b7c901b08dd223526bcc17184	capybara	n051	geometry	00:01:07	0
 379487.bcm11	a4a306a97cee30137e7d883e56a3be58b726dacd	capybara	n048	snapshot	00:00:46	101
 379488.bcm11	369d54863a096ba48b266d6990699a456a47c243	capybara	n051	snapshot	00:01:07	0
+379489.bcm11	74d1d4604b7c0a1c60e03e6920992e1c6192294b	capybara	n051	launch	00:01:18	0
