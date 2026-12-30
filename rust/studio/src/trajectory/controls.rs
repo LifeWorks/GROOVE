@@ -25,11 +25,19 @@ impl Session {
             {
                 self.play(&ctx)
             }
-            if ui.button("‹").on_hover_text("Previous frame   ←").clicked() || key(Key::ArrowLeft)
+            if ui
+                .button("‹")
+                .on_hover_text("Previous frame   Left arrow")
+                .clicked()
+                || key(Key::ArrowLeft)
             {
                 target = Some(current.saturating_sub(1));
             }
-            if ui.button("›").on_hover_text("Next frame   →").clicked() || key(Key::ArrowRight)
+            if ui
+                .button("›")
+                .on_hover_text("Next frame   Right arrow")
+                .clicked()
+                || key(Key::ArrowRight)
             {
                 target = Some((current + 1).min(n - 1));
             }

@@ -500,7 +500,7 @@ impl Session {
             found = true;
             let other = &frame.molecules[b[0]];
             let dest = format!(
-                "{} → {}.{}   (row {})",
+                "{} binds {}.{}   (row {})",
                 m.sites[a[1]].0,
                 other.name,
                 other.sites[b[1]].0,
