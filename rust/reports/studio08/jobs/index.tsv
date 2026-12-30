@@ -39,3 +39,4 @@ job	revision	queue	host	stage	walltime	exit
 379272.bcm11	82a8ae85d59492c76e10b37d047ba4780408b8bd	capybara	n051	study	00:00:12	0
 379273.bcm11	2e5bdaeee8398a691696cd754db54b2b15bbf08f	zeke	gpu015	py_source	00:01:26	0
 379274.bcm11	82a8ae85d59492c76e10b37d047ba4780408b8bd	zeke	gpu015	qt_readback	00:02:58	0
+379276.bcm11	cc3d740395d44bbab7d9b1a15dc6284d358c5009	zeke	gpu015	issue_review	00:00:04	0

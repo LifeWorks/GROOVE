@@ -1,0 +1,186 @@
+#!/bin/bash
+#PBS -N s08evidence
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Reconcile the archived candidate evidence without running any scientific tests.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+test "$(git rev-parse --verify "${REVISION:?}^{commit}")" = "$REVISION"
+echo "$PBS_JOBID on $(hostname) revision $REVISION stage ${STAGE:?}"
+python3 -IB - "$run" "$REVISION" <<'PY'
+import csv
+from collections import Counter
+import hashlib
+import io
+import posixpath
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+out, evidence = Path(sys.argv[1]), sys.argv[2]
+old = '511b6373018237c0b86c6719b783ec3fb728fb9e'
+build = '82a8ae85d59492c76e10b37d047ba4780408b8bd'
+folder = 'rust/reports/studio08'
+pbs = Path('target/pbs')
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+
+def read(commit, path):
+    return git('show', commit + ':' + path).decode()
+
+
+def rows(commit, path):
+    return list(csv.DictReader(io.StringIO(read(commit, path)), delimiter='\t'))
+
+
+def save(name, header, lines):
+    with (out / name).open('w', newline='') as f:
+        writer = csv.writer(f, delimiter='\t', lineterminator='\n')
+        writer.writerow(header)
+        writer.writerows(lines)
+
+
+jobs = {r['job'].split('.')[0]: r for r in rows(evidence, folder + '/jobs/index.tsv')}
+for number in '379261 379262 379263 379264 379265 379266 379267 379272 379274'.split():
+    job = jobs[number]
+    assert job['revision'] == build and job['exit'] == '0', job
+    assert read(evidence, f'{folder}/jobs/{number}.log.txt').strip().endswith('exit=0')
+    assert 'Exit_status = 0' in read(evidence, f'{folder}/jobs/{number}.receipt.txt')
+
+# Compare exact (target, test) identities including the default ignored entries.
+old_tests = rows(old, 'rust/reports/studio07/delivery/serial-checks.tsv')
+previous = {(t['target'], t['test']): t['378845'] for t in old_tests}
+assert len(previous) == len(old_tests) == 1178
+current = {}
+target = None
+log = pbs / '379266.bcm11/tests.log'
+for line in log.read_text().splitlines():
+    unit = re.match(r'\s*Running (?:unittests )?(\S+) \(', line)
+    if unit:
+        target = unit[1]
+    elif line.strip().startswith('Doc-tests '):
+        target = line.strip()
+    elif line.startswith('test '):
+        result = re.fullmatch(r'test (.+?) \.\.\. (ok|ignored)(?:, .*)?', line)
+        assert target and result, line
+        key = (target, result[1])
+        assert key not in current, key
+        current[key] = result[2]
+save('serial-checks.tsv', ['target', 'test', '378845', '379266'],
+     [(*k, previous.get(k, '-'), current.get(k, '-')) for k in sorted(previous.keys() | current.keys())])
+delta = {k: (v, current.get(k)) for k, v in previous.items() if current.get(k) != v}
+extra = sorted(current.keys() - previous.keys())
+print('Serial results', Counter(previous.values()), Counter(current.values()))
+print('Changed or missing', delta)
+print('New tests', *extra, sep='\n')
+assert not delta and len(extra) == 8
+assert Counter(current.values()) == {'ok': 1123, 'ignored': 63}
+assert all(current[k] == 'ok' and k[1].startswith(('analysis::motion::', 'trajectory::')) for k in extra)
+
+# Retain each original criterion and point weight, and indicate the type of
+# supplemental evidence. A file match alone cannot prove a scientific result.
+prior = rows(old, 'rust/reports/studio07/delivery/contracts.tsv')
+original = {r['id']: r for r in rows(build, 'rust/IONERDSS_FEATURE_MATRIX.tsv') if r['required'] == 'yes'}
+sources = {r['id']: r for r in rows(build, 'rust/STUDIO_DEPENDENCY_MATRIX.tsv')}
+assert len(prior) == len(original) == 44 and {r['id'] for r in prior} == original.keys()
+assert sum(int(r['weight']) for r in original.values()) == 173
+changes = set(git('diff', '--name-only', old, build).decode().splitlines())
+proof = {}
+for ids, numbers, anchor in [
+    ('A01 A02 A03 A04 A05 A06 A09', '379274', 'Python bindings match all ten native exports'),
+    ('A07', '379261 379274', 'native resume and three joined histories'),
+    ('A08', '379274', 'traversal, relative IDs, typed exceptions'),
+    ('A10', '379274', 'cached queries after moving files'),
+    ('A11', '379261 379274', 'all seven independent-run estimates'),
+    ('M01 M02 M03', '379261 379274', 'round trip, repeated sphere edits'),
+    ('M04 M08', '379274', 'registry helper identities'),
+    ('M05', '379274', 'typed cube JSON and references'),
+    ('M06', '379274', 'exact reload and original failure'),
+    ('M07', '379274', 'validation output paths, rigid RMSD'),
+    ('X01', '379272', 'verified installations and deterministic study workflows'),
+    ('X02 X03', '379261 379274', 'distinct default streams, direct checkpoints'),
+    ('X04', '379261 379274', 'one active and one queued cancellation'),
+    ('X05', '379274', 'two continuations without original input'),
+    ('X06', '379267 379274', 'package manifest, isolated install'),
+    ('N01', '379274', 'exact reference and CSV, analytic maximum'),
+    ('N02', '379274', 'parser order, both symbolic directions'),
+    ('N03', '379274', 'seeded independent traces, progress on/off'),
+    ('V01', '379274', 'actual axes, style, bar heights'),
+    ('V02', '379274', 'validation, CLI, SVG, split restart'),
+    ('V03', '379261 379266 379274', 'pdb 5 saved iterations and 15 exact centers'),
+    ('V04', '379274', 'PDB GIF, XYZ MP4, actual stride'),
+    ('V05', '379274', 'JSON and binary readback, exact 5 times'),
+    ('V06', '379274', 'PyMOL five images and exact microsecond overlay'),
+    ('V07', '379261 379274', 'installed CLI, upgrade, Python, user examples, desktop and viewer regression'),
+    ('P01', '379261 379274', 'bash model, validation, CLI'),
+    ('P02', '379264 379274', 'all 16 frozen names'),
+    ('P03', '379274', 'isolated kernel, 5 cells'),
+    ('P04', '379264 379274', 'isolated 0.7.0 to 0.8.0 upgrade'),
+    ('P05', '379262 379263 379265 379267 379272', 'verified installations and deterministic study workflows'),
+    ('P08', '379261 379274', '35 guides, 21 example and support files')
+]:
+    for key in ids.split():
+        assert key not in proof
+        proof[key] = (numbers, anchor)
+retained = {'X07': 'Study PBS lifecycle retained from the previous installed round trip.',
+            'P06': 'Earlier finite timings remain tied to their original release.',
+            'P07': 'Upstream tracking is unchanged. The frozen reference remains in force.'}
+assert proof.keys() | retained.keys() == original.keys()
+contracts = []
+for row in prior:
+    key = row['id']
+    ref = original[key]
+    for column, field in [('original_weight', 'weight'), ('original_acceptance', 'acceptance'),
+                          ('original_revision', 'revision'), ('original_class', 'classification')]:
+        assert row[column] == ref[field], (key, column)
+    paths = sources[key]['files'].split()
+    affected = [p for p in paths if posixpath.normpath('rust/' + p) in changes]
+    if key in retained:
+        assert not affected, (key, affected)
+        numbers, path, basis = '-', '../../studio07/delivery/contracts.tsv', retained[key]
+    else:
+        numbers, phrase = proof[key]
+        path = 'jobs/' + numbers.split()[-1] + '.log.txt'
+        basis = next(s for s in read(evidence, folder + '/' + path).splitlines()
+                     if s.startswith('PASS ') and phrase in s)
+        path = '../' + path
+    row.update(changed_listed_files=' '.join(affected) or '-', supporting_jobs=numbers,
+               evidence=path, basis=basis, candidate_revision=build)
+    contracts.append(row.values())
+save('contracts.tsv', prior[0].keys(), contracts)
+print('PASS 44 required workflows, 173 points, 41 supplemental checks, 3 historical only')
+print('Changed named paths', [(r['id'], r['changed_listed_files']) for r in prior if r['changed_listed_files'] != '-'])
+
+# Tie published illustrations to original window captures or direct PNG exports.
+root = pbs / '379261.bcm11'
+choices = [root / 'terminal'] + [root / 'installed' / d / 'screens'
+                                for d in ['trajectory', 'interaction', 'upgrade', 'example']]
+files = git('ls-tree', '--name-only', '-r', evidence, '--', folder + '/delivery').decode().splitlines()
+captures = []
+for name in sorted(s for s in files if s.endswith('.png')):
+    content = git('show', evidence + ':' + name)
+    local = Path(name).relative_to(folder + '/delivery')
+    if local.parts[0] == 'screens':
+        candidates = [base / local.name for base in choices]
+        candidates.append(root / 'installed/example/screens/installed-welcome.png')
+    else:
+        candidates = [root / 'installed/trajectory' / ('large/frame.png' if local.name == 'large-frame.png' else local)]
+    matched = next((p for p in candidates if p.is_file() and p.read_bytes() == content), None)
+    assert matched, local
+    captures.append([local, matched.relative_to(root), hashlib.sha256(content).hexdigest()])
+save('captures.tsv', ['file', '379261.bcm11', 'sha256'], captures)
+assert sum(c[0].parts[0] == 'screens' for c in captures) == 29
+print('PASS byte-identical to 379261', len(captures), 'PNG files, including 29 desktop captures')
+PY
