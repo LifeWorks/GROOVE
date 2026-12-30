@@ -14,7 +14,8 @@ impl Session {
         let n = self.study.items.len();
         let current = self.pending.as_ref().map_or(self.at, |v| v.0);
         let mut target = None;
-        let keys = ui.is_enabled() && !ctx.egui_wants_keyboard_input();
+        let keys =
+            ui.is_enabled() && !ctx.egui_wants_keyboard_input() && !egui::Popup::is_any_open(&ctx);
         let key = |k| keys && ctx.input(|i| i.key_pressed(k));
         ui.horizontal(|ui| {
             if ui

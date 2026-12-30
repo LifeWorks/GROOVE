@@ -574,6 +574,10 @@ impl Studio {
         if self.pick.is_some() || self.prompt.is_some() || self.saving.is_some() {
             return;
         }
+        // The menu handles Escape during its own UI pass, after these shell shortcuts.
+        if egui::Popup::is_any_open(ctx) {
+            return;
+        }
         if let Some(path) = ctx.input(|i| i.raw.dropped_files.first().map(|f| f.path().to_owned()))
         {
             self.request(ctx, Intent::Open(path));

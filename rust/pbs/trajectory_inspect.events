@@ -35,6 +35,9 @@ shot screens/camera
 click 1197 489
 shot screens/filters
 key esc
+expect XYZ | Step 1 | Ready
+move 1150 718
+shot screens/dismissed
 click 326 90
 expect XYZ | Step 1 | Ready
 shot screens/part

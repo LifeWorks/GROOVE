@@ -1,0 +1,82 @@
+379245.bcm11 on gpu015 revision e70efa2a3172f0c2cec3ef018536f92d3a7b7a4d stage interact
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+379241.bcm11 on n051 revision 392f4e986ec2f09f54ae408290dff4e93056feb7 stage desktop
+e4eab649531182bd8be3729d64e9ad7d34a7db9d077c21389ea89d34c5640ec3  bin/groove-studio
+7c0070075aba524f2db1e85bc2f41b93c8c2fd7554df7827de385cc1e40e52f2  bin/x11_drive
+Mapped at 171.463 ms GROOVE Studio | 3D | Opening
+0.172  expect XYZ | Step 0 | Ready
+0.292  key end
+0.409  expect XYZ | Step 10 | Ready
+0.409  move 1205 720
+0.559  shot screens/states
+0.923  click 1200 487
+1.121  shot screens/state-filter
+1.486  close
+Mapped at 90.859 ms GROOVE Studio | 3D | Opening
+0.091  expect XYZ | Step 0 | Ready
+0.347  key end
+0.464  expect XYZ | Step 60 | Ready
+0.901  move 1200 748
+1.052  shot screens/large
+1.424  click 469 639
+1.622  expect XYZ | Step 30 | Ready
+1.803  key f7
+1.920  expect Exported
+2.930  bytes large/view.json
+2.930  shot screens/large-seek
+3.301  close
+Mapped at 121.255 ms GROOVE Studio | 3D | Opening
+0.121  expect PDB | Step 0 | Ready
+0.227  key right
+0.343  expect PDB | Step 1 | Ready
+0.343  click 549 277
+0.542  expect Ready | Row 2
+0.542  move 1202 757
+0.692  shot screens/partner
+1.040  click 962 579
+1.238  expect Ready | Row 1
+1.239  click 948 437
+1.437  wait 240
+1.677  expect Ready | Row 1
+1.677  move 1202 757
+1.827  shot screens/inspector
+2.179  key alt+e
+2.295  click 1110 333
+2.494  shot screens/group
+2.843  key f7
+2.959  expect Exported
+3.652  bytes selected/view.json
+3.653  click 676 639
+3.851  expect PDB | Step 3 | Ready
+3.851  title
+TITLE GROOVE Studio | 3D | PDB | Step 3 | Ready | Exported
+3.851  shot screens/counts
+4.202  click 286 91
+4.401  expect XYZ | Step 0 | Ready
+4.401  key right
+4.517  expect XYZ | Step 1 | Ready
+4.517  drag 614 330 140 82
+4.959  scroll 462 335 4
+5.157  move 1198 742
+5.307  wait 430
+5.737  expect XYZ | Step 1 | Ready
+5.738  shot screens/camera
+6.084  click 1197 489
+6.283  shot screens/filters
+6.629  key esc
+6.745  click 326 90
+Error: X11Error(X11Error { error_kind: Window, error_code: 3, sequence: 209, bad_value: 4194308, minor_opcode: 0, major_opcode: 40, extension_name: None, request_name: Some("TranslateCoordinates") })
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+exit=1

@@ -5,4 +5,15 @@ move 1205 720
 shot screens/states
 click 1200 487
 shot screens/state-filter
+click 953 666
+wait 240
+expect XYZ | Step 10 | Ready
+move 1154 750
+shot screens/phosphorylated
+key f7
+expect Exported
+bytes states/view.json
+key home
+expect XYZ | Step 0 | Ready
+shot screens/states-absent
 close
