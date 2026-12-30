@@ -1,5 +1,11 @@
 # Rust migration plan
 
+<!-- modeling09 -->
+## 0.9.0 · Modeling independence
+
+[Six bounded tasks and their acceptance requirements](MODELING_INDEPENDENCE_PLAN.md). Branch `feature/modeling-independence` starts at the published v0.8.0. Preserve the earlier handoff below.
+<!-- end modeling09 -->
+
 <!-- native08 -->
 ## GROOVE v0.8.0 · GitHub release
 

@@ -1,5 +1,11 @@
 # 断点恢复记录
 
+<!-- modeling09 -->
+## 0.9.0 · Source audit
+
+The [initial review](MODELING_INDEPENDENCE_PLAN.md) is complete. 0/100 new acceptance points claimed. Start with a portable model and direct Rust adapters. The current public release remains v0.8.0.
+<!-- end modeling09 -->
+
 <!-- native08 -->
 ## GROOVE v0.8.0 · GitHub release
 

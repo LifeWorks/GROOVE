@@ -1,5 +1,22 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+<!-- modeling09 -->
+## 0.9.0 · Active candidate work
+
+Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. Read [the scope](MODELING_INDEPENDENCE_PLAN.md) first. All six tasks open, 0/100. Published base `6a927e2e`. No 0.9 builds or hosted jobs yet. Keep the 0.8 worktree intact. No merge, tag or publication.
+
+```bash
+cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09
+git status -sb
+git log -4 --oneline
+git diff --stat v0.8.0...HEAD
+test ! -e target/verify09/jobs.tsv || cat target/verify09/jobs.tsv
+qstat -u fengs
+```
+
+Use Kodiak PBS with a current queue and node check for every build and test. `rust/pbs/modeling.pbs` takes `REVISION` and `STAGE` and writes `target/pbs/<job-id>/job.log`. Rust, the offline crate cache, X11 runtime from PBS 378390, Xvfb and software OpenGL match the previous release. No optimization or performance rounds.
+<!-- end modeling09 -->
+
 <!-- native08 -->
 ## GROOVE v0.8.0 · GitHub release
 
