@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-V1–V5 are in the working desktop at `838a27c6`. The offline package, project navigation and installed controls remain open. PBS 379248 and 379249 link a replay, a split run, explicit sites and 32,768 molecules to their recorded data. PBS 379251 checks export state. PBS 379252 replays [the standalone PDB failure](reports/studio08/diagnostics/old-file.png) and [the corrected view](reports/studio08/diagnostics/standalone.png) without a guessed time. See [the scheduling record](reports/studio08/scheduling/) for the inherited workflow and PBS rule.
+V1–V5 have focused evidence through PBS 379260. [The working tutorial](../docs/studio-trajectory.md) passed PBS 379258. Issues #707–718 are resolved on the pushed branch. The reviewed program paths are pinned in [native_sources.sh](pbs/native_sources.sh). V6 is pending package installation, one candidate regression and platform readback. Freeze the commit named `Freeze native 3D candidate for installed qualification` as the build object.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 <!-- end native08 -->

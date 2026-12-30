@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-V1–V5 are in the working desktop at `838a27c6`. The offline package, project navigation and installed controls remain open. PBS 379248 and 379249 link a replay, a split run, explicit sites and 32,768 molecules to their recorded data. PBS 379251 checks export state. PBS 379252 replays [the standalone PDB failure](reports/studio08/diagnostics/old-file.png) and [the corrected view](reports/studio08/diagnostics/standalone.png) without a guessed time. See [the scheduling record](reports/studio08/scheduling/) for the inherited workflow and PBS rule.
+V1–V5 have focused evidence through PBS 379260. [The working tutorial](../docs/studio-trajectory.md) passed PBS 379258. Issues #707–718 are resolved on the pushed branch. The reviewed program paths are pinned in [native_sources.sh](pbs/native_sources.sh). V6 is pending package installation, one candidate regression and platform readback. Freeze the commit named `Freeze native 3D candidate for installed qualification` as the build object.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 
@@ -22,7 +22,7 @@ qstat -u fengs
 
 The job ledger records the exact tested Git object. Raw data are in `target/pbs/<job-id>.bcm11/` and scheduler logs in `target/pbs-logs/`. Keep any older worktrees intact. Use `rust/pbs/trajectory.pbs` with the six live queues. The existing local helper `python3 -B target/verify08/submit.py STAGE` reads queue and node state before qsub. It records the current commit and does not include uncommitted edits. Do not rerun completed checks. Use the installed Rust toolchain, offline Cargo registry, Xvfb, XTest and the existing X11 library directory under ionerdss05. No change to the user's configuration.
 
-Reuse `379232.bcm11` for replay and `379243.bcm11` for the larger case. The current branch retained the same default desktop. No new engine or performance study. Next run the project navigation and packaging controls on PBS after their respective changes.
+Resolve the candidate with `git log -1 --format=%H --fixed-strings --grep='Freeze native 3D candidate for installed qualification'`. Retain the scheduler table and each stage's raw outputs. Use PBS 379232 for replay and 379243 for the large input. The matched 0.7.0 archives are from studio07 PBS 378876. Preserve the desktop, serial, Open MPI 4 and 5, parallel source and wheel builders in the existing packaging flow. Monitor the limited non-Kodiak platform workflow with `gh run list --repo LifeWorks/GROOVE --workflow studio-wheels.yml --branch feature/native-3d`. No performance study or GUI switch.
 <!-- end native08 -->
 
 ## GROOVE v0.7.0 · GitHub release
