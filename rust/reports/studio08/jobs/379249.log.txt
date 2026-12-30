@@ -1,0 +1,20 @@
+379249.bcm11 on gpu015 revision 4ef0729ac207fe2408bbe8b34bc8bceccde82e57 stage readback
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+379248.bcm11 on gpu015 revision 725a20fe40b1ca6de0adacb61e3b63758266dea5 stage window
+selected step 1 time_us 0.3 molecules 2 points 6 image 7e0288517fea159c3a079432f8a37746c5fb943864f5fd0abf5fe9360e88bd36
+Projected row 2 549.44 277.4 then followed partner to row 1
+PASS all PDB points in selected group, source bond, symbols, scale and selected site pixels
+states step 10 time_us 1.0 molecules 7 points 14 image d629b7753549344cf839ef7d27b4fca44ebcb5ebf35ce6eb201619be57e1b5e9
+PASS saved state filter matches the independent count series
+large step 30 time_us 3.0 molecules 32768 points 65536 image a1eed1678b87670fdb451b26d2432a0181041a20312b7f78ec8711b572453f9b
+PASS step 30 matches all 65536 unrounded center and site entries from v0.7.0
+PASS independent desktop readback
+exit=0

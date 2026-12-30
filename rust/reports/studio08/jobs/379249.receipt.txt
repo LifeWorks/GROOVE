@@ -1,0 +1,12 @@
+Job Id: 379249.bcm11
+    Job_Name = s08readback
+    resources_used.ncpus = 3
+    resources_used.walltime = 00:00:04
+    job_state = F
+    queue = zeke
+    exec_host = gpu015/0*3
+    stime = Tue Dec 29 23:52:57 2026
+    obittime = Tue Dec 29 23:53:05 2026
+    comment = Job run at Tue Dec 29 at 23:52 on (gpu015:ncpus=3:mem=6291456kb)
+    run_count = 1
+    Exit_status = 0

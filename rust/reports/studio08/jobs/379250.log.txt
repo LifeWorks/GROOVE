@@ -1,0 +1,42 @@
+379250.bcm11 on gpu015 revision ba007502b90ca642ed7334662f010251e5b62f8f stage adapters
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+    branches-ignore: [feature/studio-independence, feature/native-studio, feature/native-3d]
+  pull_request:
+    Checking groove v0.7.0 (<checkout>/target/pbs/379250.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.30s
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379250.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.07s
+     Running tests/data.rs (<checkout>/target/verify08/core/debug/build/groove/e1b1bb0b244d7f05/out/data-e1b1bb0b244d7f05)
+
+running 2 tests
+test trajectory::compact_atoms_still_reject_missing_or_nonfinite_fields ... ok
+TITLE  PDB TIMESTEP 7
+CRYST150       200000   20       90     90     90      P 1
+ATOM      1 COM    A     1        25.0100000.0    10.0   1.0                 A
+ATOM      2 ser    A     1        25.0100000.0    10.0   1.0                 A
+END
+
+test trajectory::adjacent_pdb_coordinates_survive_the_native_writer ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 65 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running tests/data.rs (<checkout>/target/verify08/core/debug/build/groove/e1b1bb0b244d7f05/out/data-e1b1bb0b244d7f05)
+
+running 3 tests
+test trajectory::adjacent_pdb_coordinates_survive_the_native_writer ... ok
+test pdb_conversion_rejects_unreadable_frames_and_ambiguous_names ... ok
+test selected_pdb_frame_matches_mixed_site_output_except_component_ids ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 64 filtered out; finished in 0.02s
+
+PASS strict offline all-target checks, shared data harness and native writer regression
+exit=0
