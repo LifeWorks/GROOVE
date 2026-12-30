@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-The frame index, annotations, segment handling, renderer and integrated 3D page are in place through `392f4e98`. [379232](reports/studio08/jobs/379232.log.txt) compared a continuous run with the linked segments in both formats. [379234](reports/studio08/jobs/379234.log.txt) verified depth, camera and selected rows. [379241](reports/studio08/jobs/379241.log.txt) operated the Glow window on a CPU node and [379242](reports/studio08/jobs/379242.log.txt) displayed the optional wgpu build. Next verify picking, navigation, linked counts, the larger release trajectory and extracted packages. No candidate regression or hosted run has started.
+V1–V5 are in the working desktop at `838a27c6`. The offline package, project navigation and installed controls remain open. PBS 379248 and 379249 link a replay, a split run, explicit sites and 32,768 molecules to their recorded data. PBS 379251 checks export state. PBS 379252 replays [the standalone PDB failure](reports/studio08/diagnostics/old-file.png) and [the corrected view](reports/studio08/diagnostics/standalone.png) without a guessed time. See [the scheduling record](reports/studio08/scheduling/) for the inherited workflow and PBS rule.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 <!-- end native08 -->

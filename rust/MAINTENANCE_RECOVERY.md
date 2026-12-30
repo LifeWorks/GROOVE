@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-The frame index, annotations, segment handling, renderer and integrated 3D page are in place through `392f4e98`. [379232](reports/studio08/jobs/379232.log.txt) compared a continuous run with the linked segments in both formats. [379234](reports/studio08/jobs/379234.log.txt) verified depth, camera and selected rows. [379241](reports/studio08/jobs/379241.log.txt) operated the Glow window on a CPU node and [379242](reports/studio08/jobs/379242.log.txt) displayed the optional wgpu build. Next verify picking, navigation, linked counts, the larger release trajectory and extracted packages. No candidate regression or hosted run has started.
+V1–V5 are in the working desktop at `838a27c6`. The offline package, project navigation and installed controls remain open. PBS 379248 and 379249 link a replay, a split run, explicit sites and 32,768 molecules to their recorded data. PBS 379251 checks export state. PBS 379252 replays [the standalone PDB failure](reports/studio08/diagnostics/old-file.png) and [the corrected view](reports/studio08/diagnostics/standalone.png) without a guessed time. See [the scheduling record](reports/studio08/scheduling/) for the inherited workflow and PBS rule.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 
@@ -22,7 +22,7 @@ qstat -u fengs
 
 The job ledger records the exact tested Git object. Raw data are in `target/pbs/<job-id>.bcm11/` and scheduler logs in `target/pbs-logs/`. Keep any older worktrees intact. Use `rust/pbs/trajectory.pbs` with the six live queues. The existing local helper `python3 -B target/verify08/submit.py STAGE` reads queue and node state before qsub. It records the current commit and does not include uncommitted edits. Do not rerun completed checks. Use the installed Rust toolchain, offline Cargo registry, Xvfb, XTest and the existing X11 library directory under ionerdss05. No change to the user's configuration.
 
-Use the real replay observations from `target/pbs/379232.bcm11/recorded frames β`. Pass the full path to its job directory as `DATA_JOB` for the development `desktop` stage. Job 379243 prepares the previous release’s larger data. [Issue register](ISSUE_RESOLUTION_AUDIT.md) and [job list](reports/studio08/jobs/index.tsv) include failed runs. No separate performance study.
+Reuse `379232.bcm11` for replay and `379243.bcm11` for the larger case. The current branch retained the same default desktop. No new engine or performance study. Next run the project navigation and packaging controls on PBS after their respective changes.
 <!-- end native08 -->
 
 ## GROOVE v0.7.0 · GitHub release

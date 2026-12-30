@@ -19,3 +19,4 @@ job	revision	queue	host	stage	walltime	exit
 379249.bcm11	4ef0729ac207fe2408bbe8b34bc8bceccde82e57	zeke	gpu015	readback	00:00:04	0
 379250.bcm11	ba007502b90ca642ed7334662f010251e5b62f8f	zeke	gpu015	adapters	00:00:25	0
 379251.bcm11	f8cc0959630d2796c1ce187b979de42c192e4117	capybara	n051	window	00:01:08	0
+379252.bcm11	838a27c66ad19bf6a5dad60b4b86ab0e65c039f4	zeke	gpu015	loose	00:00:35	0

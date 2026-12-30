@@ -1,0 +1,58 @@
+379252.bcm11 on gpu015 revision 838a27c66ad19bf6a5dad60b4b86ab0e65c039f4 stage loose
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379252.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/379252.bcm11/source/rust/studio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.99s
+     Running unittests src/main.rs (<checkout>/target/verify08/dev/debug/build/groove-studio/0b4cb705a020edac/out/groove_studio-0b4cb705a020edac)
+
+running 4 tests
+test trajectory::raster::tests::camera_rotation_preserves_norm_and_zoom_preserves_cursor_location ... ok
+test trajectory::raster::tests::picking_uses_visible_surfaces_independent_of_order ... ok
+Pdb step 4, Some(1.2) µs, 3 members, 0 bonds, COMPLEXES + checkpoint
+Pdb step 3, Some(0.8999999999999999) µs, 3 members, 0 bonds, PDB groups · no site pairs
+Pdb step 0, Some(0.0) µs, 3 members, 0 bonds, PDB groups · no site pairs
+Pdb step 2, Some(0.6) µs, 3 members, 0 bonds, COMPLEXES snapshot
+Pdb step 1, Some(0.3) µs, 3 members, 1 bonds, COMPLEXES + checkpoint
+Xyz step 4, Some(1.2) µs, 3 members, 0 bonds, COMPLEXES + checkpoint
+Xyz step 3, Some(0.8999999999999999) µs, 3 members, 0 bonds, No binding record
+Xyz step 0, Some(0.0) µs, 3 members, 0 bonds, No binding record
+Xyz step 2, Some(0.6) µs, 3 members, 0 bonds, COMPLEXES snapshot
+Xyz step 1, Some(0.3) µs, 3 members, 1 bonds, COMPLEXES + checkpoint
+PASS standalone numbered PDB, iteration-only and explicit input clock
+PASS both trajectory formats, restart boundary, explicit links and checkpoint states
+test trajectory::tests::compare_recorded_trajectories ... ok
+PASS rendered complex, selected 2 members and 4 sites, retained existing folder
+test trajectory::tests::filter_pick_and_export ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.70s
+
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/379252.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.02s
+Mapped at 252.456 ms GROOVE Studio | 3D | Check input
+0.253  expect 3D | Check input
+0.253  shot screens/old-file
+0.626  close
+Mapped at 131.323 ms GROOVE Studio
+0.131  expect PDB | Step 3 | Ready
+0.192  move 1200 746
+0.342  shot screens/standalone
+0.690  key f7
+0.806  expect Exported
+1.365  bytes loose/coordinates.csv
+1.365  close
+  "time_us": null,
+  "step": 3,
+PASS open standalone PDB, show iteration and export without a guessed time
+PASS native 3D interaction, real X11 window and figure output
+    Checking groove v0.7.0 (<checkout>/target/pbs/379252.bcm11/source/rust)
+    Checking groove-studio v0.7.0 (<checkout>/target/pbs/379252.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.49s
+exit=0
