@@ -64,20 +64,33 @@ old_tests = rows(old, 'rust/reports/studio07/delivery/serial-checks.tsv')
 previous = {(t['target'], t['test']): t['378845'] for t in old_tests}
 assert len(previous) == len(old_tests) == 1178
 current = {}
+suite = Counter()
 target = None
+summaries = 0
 log = pbs / '379266.bcm11/tests.log'
 for line in log.read_text().splitlines():
     unit = re.match(r'\s*Running (?:unittests )?(\S+) \(', line)
-    if unit:
-        target = unit[1]
-    elif line.strip().startswith('Doc-tests '):
-        target = line.strip()
+    if unit or line.strip().startswith('Doc-tests '):
+        assert target is None, ('missing suite summary', target)
+        target = unit[1] if unit else line.strip()
+    elif line.startswith('test result:'):
+        summary = re.fullmatch(
+            r'test result: ok\. (\d+) passed; 0 failed; (\d+) ignored; '
+            r'0 measured; 0 filtered out; finished in .+', line)
+        assert target and summary, line
+        assert (suite['ok'], suite['ignored']) == tuple(map(int, summary.groups())), (target, suite, line)
+        summaries += 1
+        target = None
+        suite.clear()
     elif line.startswith('test '):
         result = re.fullmatch(r'test (.+?) \.\.\. (ok|ignored)(?:, .*)?', line)
         assert target and result, line
         key = (target, result[1])
         assert key not in current, key
         current[key] = result[2]
+        suite[result[2]] += 1
+assert target is None and summaries > 0
+print('PASS checked all', summaries, 'suite totals against individual tests')
 save('serial-checks.tsv', ['target', 'test', '378845', '379266'],
      [(*k, previous.get(k, '-'), current.get(k, '-')) for k in sorted(previous.keys() | current.keys())])
 delta = {k: (v, current.get(k)) for k, v in previous.items() if current.get(k) != v}
