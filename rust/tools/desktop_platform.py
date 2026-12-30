@@ -164,7 +164,12 @@ with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
                install, "GROOVE Studio display ready", display=True):
             log = (OUT / "native-geometry.log").read_bytes()
             assert b"Geometry | Site c" in log and b"2 sites" in log
-            shutil.copyfile(archive, OUT / archive.name)
-            state["archive"]["retained"] = True
+            # Apple previews are tested in the runner only. Preserve the
+            # build and frame receipts independently from binary distribution.
+            if sys.platform != "darwin":
+                shutil.copyfile(archive, OUT / archive.name)
+                state["archive"]["retained"] = True
+            else:
+                state["archive"]["scope"] = "Installed in runner only"
             record()
 print("Finished limited native window and model checks. See native.json.")
