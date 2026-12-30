@@ -71,7 +71,7 @@ impl Studio {
                 }
                 if ui
                     .add(key("Open…"))
-                    .on_hover_text("Open project or input   Ctrl+O")
+                    .on_hover_text("Open a project, input or model JSON   Ctrl+O")
                     .clicked()
                 {
                     self.choose(ui.ctx(), Target::Project, self.root());
@@ -500,6 +500,10 @@ impl Studio {
             }
             return;
         }
+        if self.transfer.is_some() {
+            self.snapshot_dialog(ctx);
+            return;
+        }
         let Some(prompt) = &self.prompt else { return };
         let mut result = None;
         let modal=egui::Modal::new(egui::Id::unique("prompt")).show(ctx,|ui|{
@@ -511,7 +515,7 @@ impl Studio {
                 Prompt::Metadata=>{heading(ui,"Save project settings?","Write .groove-studio.json with the current model and profile. An existing settings file will be backed up. Files outside the project cannot be linked.");"Save settings"}
                 Prompt::Help=>{
                     heading(ui,"Keyboard shortcuts","GROOVE Studio   /   Native desktop");
-                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1 through Alt+7","Project, Model, Simulation, Results, Analysis, Export, 3D"),("3D   /   Space, Left, Right","Play or pause, previous, next"),("3D   /   Alt+O   Alt+E","Open trajectory, export frame"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S","Save a checked copy"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
+                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1 through Alt+7","Project, Model, Simulation, Results, Analysis, Export, 3D"),("3D   /   Space, Left, Right","Play or pause, previous, next"),("3D   /   Alt+O   Alt+E","Open trajectory, export frame"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S  /  Alt+J","Save a checked copy  /  portable snapshot"),("Alt+G  /  Alt+E","Template geometry  /  open template or site"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
                         ui.horizontal(|ui|{ui.allocate_ui(vec2(150.,22.),|ui|{ui.monospace(key);});ui.label(action);});
                     }
                     "Done"
@@ -571,7 +575,11 @@ impl Studio {
             self.request(ctx, Intent::Close);
             return;
         }
-        if self.pick.is_some() || self.prompt.is_some() || self.saving.is_some() {
+        if self.pick.is_some()
+            || self.prompt.is_some()
+            || self.saving.is_some()
+            || self.transfer.is_some()
+        {
             return;
         }
         // The menu handles Escape during its own UI pass, after these shell shortcuts.
@@ -735,7 +743,10 @@ impl eframe::App for Studio {
             .frame(Frame::new().fill(ui.visuals().panel_fill).inner_margin(21))
             .show(ui, |ui| {
                 // egui blocks mouse input behind its modal. Block page shortcuts too.
-                let active = self.saving.is_none() && self.pick.is_none() && self.prompt.is_none();
+                let active = self.saving.is_none()
+                    && self.pick.is_none()
+                    && self.prompt.is_none()
+                    && self.transfer.is_none();
                 ui.add_enabled_ui(active, |ui| match self.page {
                     Page::Project => self.project_view(ui),
                     Page::Model => self.model(ui),

@@ -1,0 +1,20 @@
+expect model.inp
+move 1195 752
+key ctrl+e
+key ctrl+a
+type 7
+key enter
+key f4
+expect Checked
+shot screens/checked-draft
+key alt+j
+expect Save snapshot
+key alt+c
+key ctrl+a
+type example/coords.txt
+shot screens/save-snapshot
+key enter
+bytes example/model.groove.json
+expect Checked
+key ctrl+z
+key esc

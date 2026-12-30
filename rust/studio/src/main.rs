@@ -11,6 +11,7 @@ mod results;
 mod run;
 mod run_ui;
 mod shell;
+mod snapshot;
 mod table;
 mod task;
 mod theme;
@@ -24,7 +25,7 @@ use task::{Result, Task};
 use theme::*;
 use view::View;
 
-const HELP: &str = "groove-studio [PROJECT|MODEL.inp] [--out NEW_FOLDER]
+const HELP: &str = "groove-studio [PROJECT|MODEL.inp|MODEL.groove.json] [--out NEW_FOLDER]
 groove-studio --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]
 groove-studio --check-display
 Alt+7 opens 3D in a project. Choose a run, a numbered PDB file or trajectory.xyz.
@@ -32,6 +33,7 @@ Follow saved restarts by default. Use --segment for the selected run alone.
 Space plays or pauses. Left and right step. Alt+E opens frame export.
 --renderer glow uses OpenGL. --renderer wgpu requires the optional wgpu build.
 Open an existing input, project or run in the native GROOVE Studio desktop.
+Alt+J saves an input and templates. Open a model JSON to review and restore it.
 Alt+G inspects local template geometry. Alt+E opens the template or edits the selected site.
 Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
 F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
@@ -209,6 +211,7 @@ enum Prompt {
 }
 enum Loaded {
     Workspace(Project),
+    Snapshot(PathBuf, Box<nerdss_rs::ModelProject>),
     Doc(Box<Draft>),
     Sheet(Box<View>),
 }
@@ -224,6 +227,7 @@ struct Studio {
     saving: Option<Task<(Draft, Option<PathBuf>)>>,
     joining: Option<Task<project::Record>>,
     pick: Option<Browser>,
+    transfer: Option<snapshot::Dialog>,
     prompt: Option<Prompt>,
     night: bool,
     sidebar: bool,
@@ -269,6 +273,10 @@ impl Studio {
         self.pick = Some(Browser::new(ctx, target, path));
     }
     fn request(&mut self, ctx: &egui::Context, action: Intent) {
+        if self.transfer.is_some() {
+            self.fail("Finish the model snapshot dialog before continuing.");
+            return;
+        }
         if self.exporting.is_some() || self.viewer.busy() {
             self.fail("Wait for export to finish before changing projects or closing.");
             return;
@@ -312,6 +320,12 @@ impl Studio {
                     Draft::read(&p, opt).map(Box::new).map(Loaded::Doc)
                 }))
             }
+            Intent::Open(p) if is(&p, "json") && !p.is_dir() => {
+                self.pending = Some(Task::start(ctx, "Reading model snapshot", move |_| {
+                    let project = nerdss_rs::ModelProject::open(&p)?;
+                    Ok(Loaded::Snapshot(p, Box::new(project)))
+                }))
+            }
             Intent::Open(p) => {
                 self.pending = Some(Task::start(ctx, "Scanning project", move |stop| {
                     Project::open(&p, stop).map(Loaded::Workspace)
@@ -333,6 +347,16 @@ impl Studio {
     fn picked(&mut self, ctx: &egui::Context, kind: Target, p: PathBuf) {
         match kind {
             Target::Project => self.request(ctx, Intent::Open(p)),
+            Target::SnapshotOut => {
+                if let Some(dialog) = &mut self.transfer {
+                    dialog.destination = display(&p);
+                }
+            }
+            Target::SnapshotCenters => {
+                if let Some(dialog) = &mut self.transfer {
+                    dialog.centers = display(&p);
+                }
+            }
             Target::New => self.request(ctx, Intent::New(p)),
             Target::Copy => {
                 if let Some(doc) = &self.editor {
@@ -373,6 +397,9 @@ impl Studio {
     fn after_load(&mut self, ctx: &egui::Context, result: Result<Loaded>) {
         match result {
             Err(e) => self.fail(e),
+            Ok(Loaded::Snapshot(path, project)) => {
+                self.transfer = Some(snapshot::Dialog::restoring(path, *project));
+            }
             Ok(Loaded::Workspace(p)) => {
                 let load = p.focus.clone();
                 let counts = p.records.iter().position(|r| r.count_file().is_file());
@@ -548,7 +575,9 @@ impl Studio {
                 format!("{:?} | {status}", self.page)
             }
         };
-        let label = if let Some(t) = &self.pending {
+        let label = if let Some(dialog) = &self.transfer {
+            dialog.label().to_owned()
+        } else if let Some(t) = &self.pending {
             format!("{} | {label}", t.label)
         } else {
             label
@@ -578,6 +607,19 @@ impl Studio {
         match action {
             Some(EditAction::Template(file)) => {
                 self.request(ui.ctx(), Intent::Document(path.with_file_name(file)))
+            }
+            Some(EditAction::Snapshot(text)) => {
+                let c = &self.runner.config;
+                let coords = if Path::new(&c.input) == path && c.resume.is_none() {
+                    c.coords.clone()
+                } else {
+                    String::new()
+                };
+                if self.pending.is_none() {
+                    self.transfer = Some(snapshot::Dialog::saving(path, text, doc.profile, coords));
+                } else {
+                    self.fail("Wait until the project finishes loading.");
+                }
             }
             Some(EditAction::Check) => doc.check(ui.ctx()),
             Some(EditAction::Reload) => self.request(ui.ctx(), Intent::Document(path)),

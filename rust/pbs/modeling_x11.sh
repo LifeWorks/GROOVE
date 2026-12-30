@@ -35,5 +35,26 @@ case "$1" in
         done
         echo "PASS template geometry, camera, exact offset edit and standalone save"
         ;;
+    snapshot)
+        drive prepare "$PWD/bin/groove-studio" example/model.inp
+        cmp example/model.inp source/rust/tests/fixtures/sites/replay/model.inp
+        cmp example/A.mol source/rust/tests/fixtures/sites/replay/A.mol
+        mkdir "new machine β"
+        cp example/model.groove.json "new machine β/"
+        "$PWD/bin/groove" model edit example/model.inp --set nItr=7 --out example/changed.inp
+        "$PWD/bin/groove" run example/changed.inp -c example/coords.txt -s 123 --out reference-run
+        drive restore "$PWD/bin/groove-studio" "new machine β/model.groove.json"
+        target="new machine β/model-restored"
+        cmp example/changed.inp "$target/model.inp"
+        cmp example/A.mol "$target/A.mol"
+        cmp example/coords.txt "$target/coords.txt"
+        grep -F '"coordinates":"coords.txt"' <(tr -d ' ' < "$target/.groove-studio.json")
+        data="$target/runs-001/1/DATA"
+        grep -F '"completed"' "$target/runs-001/1/run.json"
+        grep -F '123' "$target/runs-001/1/run.json"
+        diff -qr reference-run "$data"
+        (cd "$data"; find . -type f -print0 | sort -z | xargs -0 sha256sum) > snapshot.sha256
+        echo "PASS extracted a changed draft in a new Unicode path, checked the original and all $(wc -l < snapshot.sha256) outputs"
+        ;;
     *) exit 2 ;;
 esac

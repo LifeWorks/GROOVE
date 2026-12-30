@@ -1,0 +1,27 @@
+expect Restore snapshot
+move 1195 752
+shot screens/restore-snapshot
+key enter
+expect model.inp
+key f4
+expect Checked
+key alt+g
+expect Geometry | Site c
+shot screens/restored-geometry
+key alt+3
+key alt+s
+key ctrl+a
+type 123
+key f8
+expect Ready to start
+shot screens/snapshot-run
+key f9
+expect A(c)
+wait 180
+shot screens/snapshot-result
+key alt+7
+expect PDB | Step 0 | Ready
+key right
+expect PDB | Step 1 | Ready
+shot screens/snapshot-frame
+key esc

@@ -273,6 +273,8 @@ pub enum Target {
     Project,
     New,
     Copy,
+    SnapshotOut,
+    SnapshotCenters,
     Program,
     Deck,
     Coordinates,
@@ -286,7 +288,9 @@ pub enum Target {
 impl Target {
     fn label(self) -> &'static str {
         match self {
-            Self::Project => "Open a project or model",
+            Self::Project => "Open a project, model or snapshot JSON",
+            Self::SnapshotOut => "Choose a new destination for the model",
+            Self::SnapshotCenters => "Include initial coordinates",
             Self::New => "Create a project directory",
             Self::Copy => "Save a checked copy",
             Self::Deck => "Choose an .inp model",

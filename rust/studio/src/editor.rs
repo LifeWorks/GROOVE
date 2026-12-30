@@ -20,6 +20,7 @@ enum Mode {
 }
 pub enum EditAction {
     Template(String),
+    Snapshot(String),
     Check,
     Copy,
     Replace,
@@ -325,6 +326,16 @@ impl Draft {
             {
                 self.geometry = None;
                 self.mode = Mode::Geometry;
+            }
+            if !self.mol()
+                && (ui
+                    .button("Snapshot…")
+                    .on_hover_text("Save a portable model with templates   Alt+J")
+                    .clicked()
+                    || hot(ui, Key::J))
+                && self.commit_field()
+            {
+                action = Some(EditAction::Snapshot(self.text.clone()));
             }
         });
         self.report(ui);
