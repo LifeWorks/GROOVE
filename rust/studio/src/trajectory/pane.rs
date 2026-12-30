@@ -180,9 +180,10 @@ impl Viewer {
         ui.horizontal(|ui| {
             ui.label(
                 RichText::new(format!(
-                    "{}   /   {} frames",
+                    "{}   /   {} frame{}",
                     name(study.format),
-                    study.items.len()
+                    study.items.len(),
+                    plural(study.items.len())
                 ))
                 .color(accent(ui))
                 .strong(),
@@ -201,6 +202,7 @@ impl Viewer {
         let h = ui.available_height().max(270.);
         let sidebar = (ui.available_width() * 0.256).clamp(245., 336.);
         let width = (ui.available_width() - sidebar - 14.).max(310.);
+        let compact = width < 580.;
         let linked = !s.series.is_empty();
         let chart = if linked {
             (h * 0.19).clamp(64., 148.)
@@ -215,7 +217,7 @@ impl Viewer {
                 |ui| {
                     ui.set_max_width(width);
                     s.viewport(ui, vec2(width, view_height));
-                    s.controls(ui);
+                    s.controls(ui, compact);
                     if linked {
                         s.strip(ui, chart)
                     }
@@ -245,7 +247,7 @@ impl Viewer {
                         .max_height((h - 46.).max(190.))
                         .auto_shrink([false, false])
                         .show(ui, |ui| match s.tab {
-                            Tab::Display => s.options(ui),
+                            Tab::Display => s.options(ui, compact),
                             Tab::Inspect => s.inspector(ui),
                             Tab::Save => {
                                 ui.add_enabled_ui(!busy, |ui| {
@@ -273,7 +275,7 @@ impl Viewer {
     }
 }
 impl Session {
-    fn options(&mut self, ui: &mut Ui) {
+    fn options(&mut self, ui: &mut Ui, compact: bool) {
         kicker(ui, "Camera");
         ui.horizontal(|ui| {
             if ui
@@ -400,7 +402,7 @@ impl Session {
             self.scene.filter = Filter::All;
         }
         faint(ui, "Sizes are display symbols. Coordinates stay in nm.");
-        if self.study.items.len() > 1 {
+        if compact && self.study.items.len() > 1 {
             ui.checkbox(&mut self.repeat, "Loop playback");
         }
     }

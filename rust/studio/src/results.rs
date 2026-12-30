@@ -452,6 +452,9 @@ impl Studio {
                 if *cont && ui.button("Join segments   Alt+M").clicked() {
                     join = true;
                 }
+                if ui.button("3D…").on_hover_text(trajectory::HELP).clicked() {
+                    self.open_trajectory(ui.ctx());
+                }
                 ellipsis(ui, format!("{name}   •   {state}"));
             }
         });

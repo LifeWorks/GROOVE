@@ -199,11 +199,13 @@ impl Viewer {
                         self.folder = display(&default_output(&study.root, "frame"))
                     }
                     let info = format!(
-                        "{}   ·   {} {} frames   ·   {} segment(s)",
+                        "{}   ·   {} {} frame{}   ·   {} segment{}",
                         filename(&study.root),
                         study.items.len(),
                         name(study.format),
-                        study.parts()
+                        plural(study.items.len()),
+                        study.parts(),
+                        plural(study.parts())
                     );
                     self.session = Some(Session::new(study, obs));
                     return Some(Ok(info));
@@ -464,6 +466,10 @@ impl Studio {
             self.choose(ui.ctx(), kind, path)
         }
     }
+}
+
+fn plural(n: usize) -> &'static str {
+    if n == 1 { "" } else { "s" }
 }
 
 /// Human-readable label only. Exports retain the original f64 values.

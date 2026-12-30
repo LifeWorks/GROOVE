@@ -37,6 +37,7 @@ fn compare_recorded_trajectories() {
             assert_eq!(parts.items[i].us, Some(i as f64 * 0.3));
             assert_eq!(parts.items[i].us, full.items[i].us);
             assert_eq!(b.details.warning, "");
+            assert_eq!(b.details.bond_data_recorded, matches!(i, 1 | 2 | 4));
             if i == 1 {
                 assert_eq!(b.details.links.len(), 1);
                 assert_eq!(b.details.sizes.iter().sum::<usize>(), 5);
@@ -45,6 +46,7 @@ fn compare_recorded_trajectories() {
             }
             if i == 3 {
                 assert!(b.details.links.is_empty());
+                assert_eq!(b.details.bond_label(true, 0), "No bond data");
                 assert!(b.details.ids.iter().all(Option::is_none));
                 assert_eq!(
                     b.details.sizes.iter().sum::<usize>(),
@@ -52,6 +54,8 @@ fn compare_recorded_trajectories() {
                 );
             }
             if i == 2 {
+                assert_eq!(b.details.bond_label(true, 0), "0 bonds shown");
+                assert_eq!(b.details.bond_label(false, 0), "Bonds hidden");
                 assert_eq!(b.details.sizes, [1, 1, 1])
             }
             println!(

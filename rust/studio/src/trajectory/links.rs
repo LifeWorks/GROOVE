@@ -22,6 +22,7 @@ pub struct Details {
     pub groups: Vec<Option<usize>>,
     pub sizes: Vec<usize>,
     pub links: Vec<Link>,
+    pub bond_data_recorded: bool,
     pub ids: Vec<Option<u64>>,
     pub states: Vec<Vec<String>>,
     pub evidence: String,
@@ -81,6 +82,17 @@ impl<'a> Lookup<'a> {
 }
 
 impl Details {
+    pub fn bond_label(&self, show: bool, drawn: usize) -> String {
+        if !self.bond_data_recorded {
+            "No bond data".into()
+        } else if !show {
+            "Bonds hidden".into()
+        } else if drawn == 1 {
+            "1 bond shown".into()
+        } else {
+            format!("{drawn} bonds shown")
+        }
+    }
     fn from_frame(f: &Frame) -> Self {
         let n = f.molecules.len();
         let known = f.molecules.iter().any(|m| m.group.is_some());
@@ -88,6 +100,7 @@ impl Details {
             groups: f.molecules.iter().map(|m| m.group).collect(),
             sizes: vec![0; n],
             links: vec![],
+            bond_data_recorded: false,
             ids: vec![None; n],
             states: vec![vec![]; n],
             evidence: if known {
@@ -111,7 +124,6 @@ impl Details {
         let checkpoint = data.join("restart.rsdat");
         let mut result = Self::from_frame(frame);
         let mut errors = vec![];
-        let mut explicit = false;
         let mut lookup = None;
         if json.is_file() {
             check(stop)?;
@@ -120,10 +132,7 @@ impl Details {
             };
             let index = lookup.get_or_insert_with(|| Lookup::new(frame, format));
             match read().and_then(|value| Self::complexes(index, &value, stop)) {
-                Ok(d) => {
-                    result = d;
-                    explicit = true
-                }
+                Ok(d) => result = d,
                 Err(e) => errors.push(format!("Skipped inconsistent COMPLEXES snapshot. {e}")),
             }
         }
@@ -144,7 +153,7 @@ impl Details {
                 Self::checkpoint(index, cp, stop)
             };
             match merge() {
-                Ok(d) if explicit => {
+                Ok(d) if result.bond_data_recorded => {
                     if edges(&d) != edges(&result) {
                         errors.push(
                             "Checkpoint and complex links differ. Hiding site pairs and states."
@@ -211,6 +220,7 @@ impl Details {
                 label: "checkpoint".into(),
             });
         }
+        d.bond_data_recorded = true;
         d.evidence = "Native checkpoint".into();
         Ok(d)
     }
@@ -288,6 +298,7 @@ impl Details {
         }
         validate_partition(f, &assigned)?;
         d.groups = assigned;
+        d.bond_data_recorded = true;
         d.evidence = "COMPLEXES snapshot".into();
         Ok(d)
     }

@@ -77,6 +77,7 @@ def check_selection():
     record, = json.loads((pdb.parents[1] / "COMPLEXES/1.json").read_text())
     bond, = record["bonds"]
     saved, = info["full_frame_bonds"]
+    assert info["bond_data_recorded"] is True
     assert saved["label"] == bond["type"] and info["links_drawn"] == 1
     for j, end in enumerate(("a", "b"), 1):
         assert saved[end] == dict(row=bond[f"molindex{j}"] + 1, site=bond[f"site{j}"])
@@ -131,6 +132,7 @@ def check_states():
 def check_large():
     info, data = table("large")
     assert info["step"] == 30 and info["time_us"] == 3 and info["visible"] == 32768
+    assert not info["bond_data_recorded"]
     assert len(data) == 65536
     src = Path(info["frame_source"])
     with src.open() as f:
@@ -148,6 +150,29 @@ def check_large():
     print("PASS step 30 matches all 65536 unrounded center and site entries from v0.7.0")
 
 
+def check_project():
+    info, rows = table("recorded frames β/direct/1/frame-001")
+    assert info["state_filter"] == "In a complex"
+    assert info["step"] == 1 and info["time_us"] == .3
+    assert not info["bond_data_recorded"] and not info["full_frame_bonds"]
+    assert info["visible"] == 2 and len(rows) == 6
+    assert {r["row"] for r in rows} == {"1", "2"}
+    assert len({r["group"] for r in rows}) == 1 and rows[0]["group"]
+    camera = info["view"]
+    assert camera["azimuth_rad"] != .53 and camera["elevation_rad"] != .38
+    dx, dy = camera["pan_fraction"]
+    assert dx < 0 < dy
+    sample = pixels(root / "recorded frames β/direct/1/frame-001/frame.png")
+    w, h = info["scene_pixels"]
+    for row in rows:
+        if row["site"] == "COM":
+            x, y = project(camera, xyz(row), w, h)
+            r, g, b = sample(x, y + round(.062*w))
+            assert g > r and b > r
+    print("PASS Results to 3D, orbit, pan, group-only filter and projected centers without guessed edges")
+
+
+check_project()
 check_selection()
 check_states()
 check_large()

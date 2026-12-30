@@ -1,0 +1,26 @@
+expect Ready | 1 | Copy numbers | A(c)
+key alt+4
+move 1200 740
+shot screens/results
+key alt+7
+expect PDB | Step 0 | Ready
+key right
+expect PDB | Step 1 | Ready
+click 1197 489
+click 952 593
+click 950 225
+drag 532 366 65 25
+pan 510 358 -34 22
+scroll 462 335 4
+move 1200 734
+wait 420
+expect PDB | Step 1 | Ready
+shot screens/project
+key f7
+expect Exported
+key right
+expect PDB | Step 2 | Ready
+shot screens/unbound
+key alt+4
+expect A(c)
+close

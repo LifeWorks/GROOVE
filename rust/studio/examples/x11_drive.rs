@@ -195,7 +195,7 @@ mod x {
                         input(&[ch as u32])?;
                     }
                 }
-                "click" | "right" | "scroll" | "zoom" | "move" | "drag" => {
+                "click" | "right" | "scroll" | "zoom" | "move" | "drag" | "pan" => {
                     let mut parts = arg.split_whitespace();
                     let x = parts.next().ok_or("x")?.parse::<i16>()?;
                     let y = parts.next().ok_or("y")?.parse::<i16>()?;
@@ -212,10 +212,11 @@ mod x {
                             wait(55);
                         }
                         event(KEY_RELEASE_EVENT, ctrl, 0, 0)?;
-                    } else if cmd == "drag" {
+                    } else if matches!(cmd, "drag" | "pan") {
+                        let button = if cmd == "pan" { 3 } else { 1 };
                         let dx = parts.next().ok_or("dx")?.parse::<i16>()?;
                         let dy = parts.next().ok_or("dy")?.parse::<i16>()?;
-                        event(BUTTON_PRESS_EVENT, 1, 0, 0)?;
+                        event(BUTTON_PRESS_EVENT, button, 0, 0)?;
                         for i in 1..=8 {
                             wait(30);
                             event(
@@ -226,7 +227,7 @@ mod x {
                             )?;
                         }
                         wait(50);
-                        event(BUTTON_RELEASE_EVENT, 1, 0, 0)?;
+                        event(BUTTON_RELEASE_EVENT, button, 0, 0)?;
                     } else if cmd != "move" {
                         let button = match cmd {
                             "right" => 3,

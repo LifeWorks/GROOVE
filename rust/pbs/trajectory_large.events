@@ -9,4 +9,15 @@ key f7
 expect Exported
 bytes large/view.json
 shot screens/large-seek
+click 1203 601
+drag 978 634 52 0
+move 1200 746
+wait 500
+expect XYZ | Step 30 | Ready
+shot screens/species
+click 966 600
+wait 220
+shot screens/color
+key esc
+expect XYZ | Step 30 | Ready
 close

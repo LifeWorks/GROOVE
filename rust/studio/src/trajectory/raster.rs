@@ -317,6 +317,41 @@ pub fn render(
 mod tests {
     use super::*;
     #[test]
+    fn outer_sphere_and_internal_compartment_use_model_radii() {
+        let camera = super::super::scene::Camera::default();
+        let view = camera.project(200, 200);
+        let cell = Cell {
+            lengths: [0.8; 3],
+            sphere_nm: Some(0.4),
+            compartment_nm: None,
+        };
+        let mut surface = Raster::new([200, 200], false);
+        surface.cell(&view, cell, false, 1.);
+        let mut both = Raster::new([200, 200], false);
+        both.cell(
+            &view,
+            Cell {
+                compartment_nm: Some(0.15),
+                ..cell
+            },
+            false,
+            1.,
+        );
+        let radius = |i: usize| (i as f64 % 200. - 99.5).hypot((i / 200) as f64 - 99.5);
+        let mut outer = 0f64;
+        let mut inner = 0f64;
+        for (i, (&a, &b)) in surface.depth.iter().zip(&both.depth).enumerate() {
+            if a.is_finite() {
+                outer = outer.max(radius(i))
+            }
+            if b > a {
+                inner = inner.max(radius(i))
+            }
+        }
+        assert!((outer - 80.).abs() < 2., "surface {outer}");
+        assert!((inner - 30.).abs() < 2., "compartment {inner}");
+    }
+    #[test]
     fn picking_uses_visible_surfaces_independent_of_order() {
         for reverse in [false, true] {
             let mut r = Raster::new([80, 60], false);

@@ -99,8 +99,9 @@ impl Export {
         page.text(&title, (23., 39.), 24., Align::Start, 530.);
         page.text(
             &format!(
-                "Visible molecules  {}   ·   Saved links shown  {}",
-                picture.count, picture.links
+                "Visible molecules  {}   ·   {}",
+                picture.count,
+                d.bond_label(scene.bonds, picture.links)
             ),
             (977., 38.),
             17.,
@@ -219,7 +220,7 @@ impl Export {
             "sphere_nm":frame.cell.sphere_nm,"compartment_nm":frame.cell.compartment_nm,
             "data_scope":self.rows.label(),"csv_rows":selected,"row_numbers":"one-based, local to this frame",
             "selected_row":scene.selected.map(|i|i+1),"state_filter":scene.filter.label(),
-            "full_frame_bonds":links,"evidence":d.evidence,"warning":d.warning,
+            "bond_data_recorded":d.bond_data_recorded,"full_frame_bonds":links,"evidence":d.evidence,"warning":d.warning,
             "scene_pixels":[w,h],"visible":picture.count,"links_drawn":picture.links,
             "view":{"projection":"orthographic","focus_nm":cam.focus,"span_nm":cam.span,
             "pan_fraction":cam.pan,"azimuth_rad":cam.az,"elevation_rad":cam.el,

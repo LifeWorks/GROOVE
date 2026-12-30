@@ -9,7 +9,7 @@ impl Session {
         self.playing = false;
         self.seek(ctx, to);
     }
-    pub fn controls(&mut self, ui: &mut Ui) {
+    pub fn controls(&mut self, ui: &mut Ui, compact: bool) {
         let ctx = ui.ctx().clone();
         let n = self.study.items.len();
         let current = self.pending.as_ref().map_or(self.at, |v| v.0);
@@ -50,7 +50,6 @@ impl Session {
             }
             let mut value = self.scrub.unwrap_or(current) + 1;
             let space = ui.available_width();
-            let compact = space < 450.;
             ui.spacing_mut().slider_width = (space - if compact { 203. } else { 282. }).max(72.);
             let slider = ui.add_enabled(
                 n > 1,
@@ -285,7 +284,13 @@ impl Session {
         } else if self.pending.is_some() {
             "Reading…".into()
         } else {
-            format!("{} visible   ·   Bonds {}", s.image.count, s.image.links)
+            format!(
+                "{} visible   ·   {}",
+                s.image.count,
+                self.obs
+                    .details
+                    .bond_label(s.request.scene.bonds, s.image.links)
+            )
         };
         painter.text(
             rect.right_top() + vec2(-15., 15.),
