@@ -2,6 +2,13 @@ expect PDB | Step 0 | Ready
 key right
 expect PDB | Step 1 | Ready
 click 549 277
+expect Ready | Row 2
+move 1202 757
+shot screens/partner
+click 962 579
+expect Ready | Row 1
+click 948 437
+wait 240
 expect Ready | Row 1
 move 1202 757
 shot screens/inspector

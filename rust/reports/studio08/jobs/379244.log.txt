@@ -1,0 +1,26 @@
+379244.bcm11 on gpu015 revision 9a5cb8c953684b637a767ae3b5d0f2bc6c8e5513 stage interact
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+379241.bcm11 on n051 revision 392f4e986ec2f09f54ae408290dff4e93056feb7 stage desktop
+e4eab649531182bd8be3729d64e9ad7d34a7db9d077c21389ea89d34c5640ec3  bin/groove-studio
+7c0070075aba524f2db1e85bc2f41b93c8c2fd7554df7827de385cc1e40e52f2  bin/x11_drive
+Mapped at 181.577 ms GROOVE Studio | 3D | Opening
+0.182  expect PDB | Step 0 | Ready
+0.302  key right
+0.419  expect PDB | Step 1 | Ready
+0.419  click 549 277
+0.617  expect Ready | Row 1
+Error: "Timeout on expect Ready | Row 1, window GROOVE Studio | 3D | PDB | Step 1 | Ready | Row 2"
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+exit=1

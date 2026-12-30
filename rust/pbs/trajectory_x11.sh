@@ -18,9 +18,9 @@ view() {
     trap - EXIT
 }
 if [[ ${1:-open} == inspect ]]; then
-    view inspect --trajectory "recorded frames β/split/1/finish" --out "$PWD/selected"
     view states --trajectory "recorded frames β/states/1" --xyz --out "$PWD/states"
     view large --trajectory "${LARGE_JOB:?}/saved/1" --xyz --out "$PWD/large"
+    view inspect --trajectory "recorded frames β/split/1/finish" --out "$PWD/selected"
     identify {selected,large}/frame.png
 else
     view open --trajectory "recorded frames β/split/1/finish" --out "$PWD/export"
