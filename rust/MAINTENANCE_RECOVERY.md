@@ -1,11 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- modeling09 -->
-## 0.9.0 · Base wheel and model interchange
+## 0.9.0 · Portable models from the native editor
 
-[Plan](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). M1 and M2 accepted, 43/100. [379456](reports/studio09/jobs/379456.log.txt) matched 20 files. [379470](reports/studio09/jobs/379470.log.txt) installed `289a3b46` in a bare Python 3.12 environment, reloaded two original System records from 378383, matched CLI JSON, then checked the pinned provider and all 16 public names. `SystemRecords` is a read-only linked view. Four independent APIs, one partial and eleven provider-only. Native geometry and portable desktop save/restore are next.
+[Plan and scope](MODELING_INDEPENDENCE_PLAN.md) · [PBS ledger](reports/studio09/jobs/index.tsv). 65/100 accepted (M1 through M3). The CLI round trip in [379456](reports/studio09/jobs/379456.log.txt) matched 20 outputs. [379470](reports/studio09/jobs/379470.log.txt) and [379475](reports/studio09/jobs/379475.log.txt) passed base and provider environments including the original registry records and the 16-name API. [379486](reports/studio09/editor/) tested template motion and selected site edits. [379488](reports/studio09/jobs/379488.log.txt) preserved the source, saved nItr 7, restored the model into a new folder and matched all [23 CLI output hashes](reports/studio09/jobs/379488.snapshot.sha256.txt) on seed 123. [Window captures](reports/studio09/snapshot/). M4 is testing the installed route at `74d1d460`.
 
-Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. No merge, tag or publication. Historical release sections follow the current work. PBS 379444, 379455 (format correction), 379456 and 379470 are finished. No Actions, optimization or new issues. The editable worktree and the public 0.8.0 release use separate paths.
+Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. No merge, tag or publication. Historical release sections follow the current work. PBS 379489 is the launch job. The [issue ledger](ISSUE_RESOLUTION_AUDIT.md) records #721 and #722 with their original failures. Additional platform checks and candidate acceptance remain open. No hosted tasks, performance rounds or optimizations yet.
 
 ```bash
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09

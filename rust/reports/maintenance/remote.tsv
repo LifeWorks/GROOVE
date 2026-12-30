@@ -149,3 +149,5 @@ number	state	classification	verified_label	comment_url	comments	resolution_marke
 718	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/718#issuecomment-8212073151	1	1	2026-12-30T06:17:42Z	0	verified
 719	CLOSED	E	audit: validation	https://github.com/LifeWorks/GROOVE/issues/719#issuecomment-8212466440	1	1	2026-12-30T06:35:25Z	0	verified
 720	CLOSED	E	audit: validation	https://github.com/LifeWorks/GROOVE/issues/720#issuecomment-8212716635	1	1	2026-12-30T06:47:13Z	0	verified
+721	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/721#issuecomment-8227959034	1	1	2026-12-30T16:49:43Z	0	verified
+722	CLOSED	A	audit: verified	https://github.com/LifeWorks/GROOVE/issues/722#issuecomment-8228030755	1	1	2026-12-30T16:52:19Z	0	verified
