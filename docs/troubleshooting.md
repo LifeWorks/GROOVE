@@ -18,7 +18,9 @@ launcher does not prevent a serial simulation.
 | No frames for a joined table | Open a numbered run with `DATA/PDB` or `DATA/trajectory.xyz`. Select its last real continuation to [follow restarts](studio-trajectory.md). |
 | Iteration only or missing XYZ layout | Choose **Model…** and supply the original input with the associated molecule files. Keep the staged inputs for every continuation. |
 | Missing bonds or state labels | Check which step was recorded. Group membership alone cannot identify a site pair. See [recorded evidence](studio-trajectory.md#interpret-a-selection). |
-| The wrong desktop opens | `groove studio` keeps the Python default. Open `bin/groove-studio` from the native bundle or pass `--native`. |
+| The wrong desktop opens | `groove studio` prefers the installed native desktop. Pass `--native` or `--qt` explicitly. The `gui` default, `--seed` and `--coordinates` select the Python desktop. Check the path with `groove doctor`. |
+| Cannot open a model JSON | [Check the file type](studio-model-projects.md). Use a GROOVE snapshot to restore a project, the Python loader for System records, and Restart to continue a run. |
+| A template or coordinate file is missing | Check names relative to the input and choose the coordinates explicitly. Save to a new path. |
 | The old Qt layout appears | The full profile includes the upstream layout. Use the independent desktop profile in a separate environment for the GROOVE controls. |
 | No display or GLX | Use [SVG export](visualization.md#a-chart-with-only-the-serial-executable) in the job. Open the data on a graphical workstation later. |
 | Native desktop missing | [Extract the desktop archive](studio-installation.md). A base wheel and a lightweight serial package do not contain `groove-studio`. |

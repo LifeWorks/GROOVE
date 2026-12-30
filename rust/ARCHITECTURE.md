@@ -1,5 +1,17 @@
 # GROOVE execution and data boundaries
 
+## Portable inputs in 0.9.0
+
+[ModelProject](src/input/editor/project.rs) captures referenced files
+and their profile, then validates them together through the input compiler.
+Its immutable snapshot serves the [CLI](src/workflow/model.rs), the
+[Python extension](python/src/project.rs) and [native dialogs](studio/src/snapshot.rs).
+The [geometry inspector](studio/src/geometry.rs) draws local template
+offsets with the existing camera. The [record resolver](python/python/groove/model/system.py)
+is separate because the ioNERDSS registry has different identities and
+does not necessarily contain a runnable model. The optional provider
+adapter uses the same resolver for restoring links.
+
 ## Studio 0.8.0
 
 The [recording reader](src/bin/nerdss-data/motion.rs) exposes a typed

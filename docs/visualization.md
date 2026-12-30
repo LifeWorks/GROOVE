@@ -82,6 +82,10 @@ a virtual X display with GLX. For routine headless work use `groove movie`.
 
 ## Interactive work
 
+The [native template view](studio-model-projects.md#inspect-a-template)
+shows local coordinates and state labels. [Results → 3D](studio-trajectory.md)
+shows recorded positions. Use `groove studio` for the installed Rust desktop.
+
 The [native workbench](studio-plotting.md) draws curves and bands and
 [exports CSV, SVG and PNG](studio-export.md). See the [Studio guide](studio.md)
 for the optional Python desktop profile. The steps below describe the original

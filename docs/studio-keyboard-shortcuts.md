@@ -17,6 +17,10 @@ between controls. F1 opens the in-app reminder.
 | Model | Ctrl+E, Enter | Edit the first visible field, apply the edit |
 | Model | Ctrl+Z, Ctrl+Y | Undo, redo |
 | Model | F4, Ctrl+S | Check input, save a copy |
+| Model | Alt+G, Alt+F | Inspect local geometry, fit the view |
+| Model → Geometry | Alt+E | Open the selected template or edit the selected offset in a template |
+| Model | Alt+J | Save a [portable snapshot](studio-model-projects.md) of an input |
+| Snapshot dialog | Alt+C, Alt+L, Enter | Select initial coordinates when saving, focus the destination, confirm |
 | Simulation | Alt+X, Alt+I, Alt+C, Alt+O | Executable, input, coordinates, output |
 | Simulation | Alt+R, Alt+J, Alt+U | Replica count, concurrent jobs, absolute endpoint |
 | Simulation | Alt+A, Alt+B, Alt+S, Alt+L | Automatic, by index, first seed, seed list |

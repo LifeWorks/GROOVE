@@ -1,4 +1,24 @@
+Warning: truncated output (original token count: 134090)
+Total output lines: 8789
+
 # Verification guide
+
+## Portable models in 0.9.0
+
+[Plan](MODELING_INDEPENDENCE_PLAN.md) · [PBS receipts](reports/studio09/jobs/index.tsv)
+· [User workflow](../docs/studio-model-projects.md)
+
+Select the six queues by current availability. Pin `REVISION` to the full
+commit on `feature/modeling-independence`. Use [modeling.pbs](pbs/modeling.pbs)
+with `STAGE` set to `model` for the fixed run, `members` for file aliases,
+`python` for both installations, `geometry` for editing and camera motion,
+`launch` for native preference and a complete transfer, `display` for
+frame checks or `interfaces` for the reviewed source comparison.
+Run GUI checks in the job display. Do not use the login node.
+[Installation tests](pbs/native_install.sh) read the shipped guides and
+compare the model, stored seed, outputs and archived continuation.
+[Hosted checks](tools/desktop_platform.py) separate basic window evidence
+from an end-to-end interaction test.
 
 ## Native 3D in 0.8.0
 

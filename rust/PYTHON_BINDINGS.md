@@ -1,7 +1,17 @@
-# Python bindings in GROOVE 0.8.0
+# Python bindings in GROOVE 0.9.0
 
 [Install locally](../docs/python-installation.md) · [Public API](../docs/python-api.md) ·
 [Migration](../docs/migrating-from-ionerdss.md) · [Build decisions](DEPENDENCY_STRATEGY.md)
+
+## Shared model object
+
+[ModelProject](python/src/project.rs) owns the [Rust project](src/input/editor/project.rs).
+Each edit produces a checked copy. [The model tutorial](../docs/studio-model-projects.md)
+uses both the CLI and the installed wheel. [PBS 379503](reports/studio09/jobs/379503.log.txt)
+checked the same snapshot bytes, geometry and exports, including paths
+with spaces and Unicode. The two original object archives use a separate
+[registry reader](python/python/groove/model/system.py) with standard-library
+dependencies. A pinned provider can materialize the original types.
 
 ## Alongside the native desktop
 
@@ -30,7 +40,7 @@ package index is outside this distribution process.
 | Project edits | [Ordered fields and validation](src/input/editor.rs) | Workspace filenames, dictionaries and compatibility argument names |
 | New run and restart | [Batch plan](src/batch.rs), staging, explicit seed handling, subprocess controls, records | Project API and progress display. Each invocation runs the selected solver binary in its own directory. |
 | Numerical adapters | [Event history](python/src/events.rs) for the optional stochastic method | Reference weights, NumPy random stream, interpolation facade and external ODE solver |
-| System records | GROOVE deck validation | Optional class provider and [record reconstruction](python/python/groove/model/records.py) |
+| System records | GROOVE deck validation | Base read-only records or optional class provider and [record reconstruction](python/python/groove/model/records.py) |
 | Graphics | Native SVG, [saved frames](python/src/frames.rs), [display metadata](python/src/display.rs) | Matplotlib, PyQt6, Pillow, encoder, Simularium and optional upstream adapters |
 | Migration | CLI dispatch | [Static syntax, manifest and notebook handling](python/python/groove/migrate/) with no execution of inspected projects |
 

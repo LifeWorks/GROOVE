@@ -1,5 +1,7 @@
 # Projects and saved work
 
+[Transfer a checked input with its templates](studio-model-projects.md) or [continue a saved run](studio-restart.md).
+
 [Desktop guide](studio.md) · [Model editor](studio-model-editor.md) · [Tutorial](studio-tutorial.md)
 
 A project is a directory. Existing NERDSS decks, templates, GROOVE run

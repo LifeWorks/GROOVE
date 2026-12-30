@@ -21,7 +21,7 @@ molecule types. For many analysis cells, changing the import to
 | `ionerdss.Simulation` | `groove.Simulation` for an editable workspace and launch records | Select the local GROOVE executable explicitly and make seeds part of the experimental design. |
 | Compile or install a simulator from Python | `install_nerdss` with a verified local archive, or select the installed binary | No implicit network fetch, compiler or system installation. Keep the archive and its digest. |
 | Continue a saved run | `run_restart_simulations` with a new segment name | Native state by default. Select `legacy=True` and keep the paired historical state for supported older runs. |
-| JSON objects and external exporters | `groove.load_system` or `groove.system_from_dict` in the compatibility profile | Check registry names and coordinates after round-trip. Run `groove check` on exported files. |
+| JSON objects and external exporters | `groove.load_system` or `groove.system_from_dict` for read-only records in base, original objects with `compat` | Check registry names and coordinates after round-trip. Run `groove check` on exported files. |
 | Symbolic equations and ordinary differential equations | `groove.ode` or the original pipeline via `groove` | The original SciPy and object dependencies remain. Use [the equation checks](../rust/reports/io05/numerical/) for the reference case. |
 | Optional stochastic method | `groove.gillespie_simulation.simple_gillespie` | Use the corrected adapter for repeats and absorbing states. This method has its own stream. |
 | Movies, desktop or interchange | `groove.Trajectory` and [the visualization guide](visualization.md) | Use a new output file. Check physical time against the input. External viewers require their own environment. |
@@ -37,7 +37,8 @@ molecule types. For many analysis cells, changing the import to
   effective stream and reject duplicate seeds within the batch.
   [Independent replay](../rust/reports/io05/batch/) explains how to
   intentionally repeat an older trajectory.
-- `System` preserves upstream class identity. Calling its original class
+- The base profile exposes `SystemRecords` through `System` for inspection.
+  Select `compat` to preserve upstream class identity and instance methods. Calling its original class
   loader directly can lose data or fail. Use the [GROOVE loader](modeling.md)
   for the verified registry cases. External objects still require ioNERDSS.
 - The optional solver adapter handles the [original initialization and

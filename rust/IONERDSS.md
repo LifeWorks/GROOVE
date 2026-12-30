@@ -8,6 +8,14 @@ separate environment for specialized [mapped APIs](IONERDSS_API_MAPPING.tsv).
 See the [0.5.0 assessment](IONERDSS_FINAL_ACCEPTANCE_REPORT.md), [migration guide](../docs/migrating-from-ionerdss.md)
 and [installed results](reports/io05/delivery/README.md) for the [GROOVE Studio](../docs/README.md#groove-studio) workflows in the original release.
 
+## Portable inputs and records in 0.9.0
+
+Use [the desktop and base wheel guide](../docs/studio-model-projects.md)
+for transport of ordinary model files. A [read-only record view](python/python/groove/model/system.py)
+also works without the third-party object package. It covers inspection
+and serialization of supported records. Creating upstream object types
+and using their specialized methods still needs the pinned provider.
+
 ## Recorded replicas
 
 [The local runner](reports/io05/batch/README.md) supports the project
@@ -41,10 +49,10 @@ retains the name `ioNERDSS` in imports, citations and compatibility notes.
 
 ## Use the Rust commands
 
-These commands ship in all [0.8.0 CPU solver packages](releases/v0.8.0.md).
+These commands ship in all [0.9.0 CPU solver packages](releases/v0.9.0.md).
 Use `nerdss-data transitions --help` to check the installed command set.
 
-Build on a compute node or workstation from the 0.8.0 checkout. Direct the
+Build on a compute node or workstation from the 0.9.0 checkout. Direct the
 example to an empty scratch directory. Python is optional for these steps.
 
 ```bash
@@ -232,7 +240,7 @@ for typing, installation and external dependency details.
 |---|---|---|
 | `Analyzer` | Native readers and statistics with a typed facade, discovery, plots and legacy selectors | [Tables](reports/io05/analysis/) · [Profiles](reports/io05/extras/) |
 | `Simulation` | Model editor, executable selection, explicit streams, status and checkpoint segments | [Workspace](reports/io05/workspace/) · [Launcher](reports/io05/batch/) |
-| `System`, `platonic_solid_generator`, `build_system_from_plat` | External object classes and generator. Prefer `groove.load_system` for records and `check_model` for file validation. | [Registry and deck round trips](reports/io05/objects/) |
+| `System`, `platonic_solid_generator`, `build_system_from_plat` | Base System records or external object classes and generator. Prefer `groove.load_system` for records and `check_model` for file validation. | [Registry and deck round trips](reports/io05/objects/) |
 | `build_system_from_pdb` and the five validation functions and types | Optional upstream builder and alignment methods with documented input limits | [Local data and alignment](reports/io05/objects/) |
 | `ODEPipelineConfig`, `run_ode_pipeline` | External equation and SciPy integration. The separate stochastic method has a corrected adapter. | [Mathematical controls](reports/io05/numerical/) |
 | `convert_simularium`, `visualize_trajectory_ovito`, `render_trajectory_movie` | Optional provider plus the GROOVE trajectory adapter for file layout, timestamps and encoder selection | [Playback and exchange](reports/io05/visuals/) · [Desktop](reports/io05/desktop/) |

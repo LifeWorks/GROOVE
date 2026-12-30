@@ -1,16 +1,21 @@
 # GROOVE Studio
 
-[0.8.0 notes](../rust/releases/v0.8.0.md) · [Install the native desktop](studio-installation.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
+[0.9.0 notes](../rust/releases/v0.9.0.md) · [Install the native desktop](studio-installation.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
 
 ## Choose a window
 
 The Linux **native desktop** takes an existing model through a local
 simulation, restart, data analysis and figure export without Python, Qt,
-ioNERDSS or MPI. It runs directly as `groove-studio`. The established
-`groove studio` and `groove gui` commands keep their Python desktop default.
+ioNERDSS or MPI. It runs directly as `groove-studio`. Use `groove studio` to find the native program
+beside `groove` or on PATH. If it is absent, the ordinary project launcher
+tries Qt. Explicit `--native` requires the Rust installation. `groove gui`
+retains the Qt default. Older commands with `--coordinates` or `--seed`
+keep using the Python workbench.
 
 | Workflow | Entry | What you need |
 |---|---|---|
+| [Inspect template sites](studio-model-projects.md#inspect-a-template) | `groove studio --geometry model.inp` | Installed native desktop and its templates |
+| [Restore an editable model](studio-model-projects.md) | `groove studio model.groove.json` | Native desktop and a new destination |
 | Native editing, runs, restarts and charts | `groove studio --native` or `groove-studio` | The native desktop folder, X11 and OpenGL |
 | [Replay a 3D trajectory](studio-trajectory.md) | `groove studio --native --trajectory RUN` | Native desktop and saved PDB or XYZ with model files |
 | Open old results in Rust | `groove studio --native project --out new-export` | A project or saved run. The export destination must be new. |
@@ -27,7 +32,7 @@ file, or a folder containing saved runs. Follow the tabs in the top row.
 | Area | First action |
 |---|---|
 | Project | [Choose the workspace](studio-projects.md), browse models and runs, and optionally save project-relative settings. |
-| Model | [Edit a parameter](studio-model-editor.md), inspect the changes, validate and save a separate copy. |
+| Model | [Edit a parameter](studio-model-editor.md), [inspect a template](studio-model-projects.md), check changes and save an editable snapshot. |
 | Simulation | [Review the plan and start](studio-simulation.md), monitor logs, stop, [continue or replay](studio-restart.md). |
 | Results | [Find a table](studio-results.md), inspect a run record, join native segments or [compare replicas](studio-analysis.md). |
 | Analysis | [Inspect curves](studio-plotting.md), uncertainty bands and size distributions. |

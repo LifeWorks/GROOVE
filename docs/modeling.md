@@ -10,6 +10,13 @@ profile for the upstream object-model interface. The [native editor](studio-mode
 checks drafts, shows a change summary and saves a new copy. Recheck
 templates after moving a [project](studio-projects.md).
 
+## Carry a model to another installation
+
+[Save a model snapshot](studio-model-projects.md) to include exact input
+text, relative templates, initial coordinates if selected, and the profile.
+Use the same snapshot with `groove model`, native Studio or the base wheel.
+Keep a [checkpoint](studio-restart.md) to resume a run.
+
 ## Inspect before running
 
 In a fresh copy of the [replay fixture](../rust/tests/fixtures/sites/replay/)
@@ -32,6 +39,8 @@ must be present if replacing a box. See [the editor tests](../rust/reports/io05/
 
 ## Python models
 
+Use [SystemRecords](studio-model-projects.md#read-existing-system-records)
+in the base wheel to inspect a saved registry without the provider.
 The [optional compatibility installation](python-installation.md) supplies
 the pinned object and exporter classes. The following lines use the
 [verified cube example](../rust/python/tests/pyobjects.py). Use a fresh

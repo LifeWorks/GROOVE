@@ -11,7 +11,7 @@ existing input reader and solver flags.
 | `groove -f model.inp -r first/restart.rsdat --out second` | `groove restart model.inp -r first/restart.rsdat --out second` | A native checkpoint keeps its random stream. Retain the historical archive flags for C++ files. |
 | `nerdss-data counts --column 'A(c)' old/copy_numbers_time.dat` | `groove analyze counts --column 'A(c)' direct/copy_numbers_time.dat` | Identical CSV. Quote punctuation in shell arguments. |
 | `nerdss-data discover --json replicas` | `groove inspect --json replicas` | The directory tree must contain DATA folders. |
-| `groove gui` | `groove studio` | Same launcher. Add `--native` for the [Rust workbench](studio.md) or `--qt` for the optional Qt interface. |
+| `groove gui` | `groove studio --qt` | Both keep Qt. Unqualified `groove studio` prefers the installed [Rust workbench](studio.md). Add `--native` to require it. |
 | `groove-study --help` | `groove study --help` | The optional driver must be installed. |
 
 Parallel entry points retain their existing syntax, launcher, ABI and

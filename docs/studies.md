@@ -6,7 +6,7 @@ For a local set of independent replicas use [native Simulation](studio-simulatio
 For named studies, scheduled submission or MPI, `groove-study` is an optional Linux driver for
 serial, Rayon and single-host deterministic Open MPI runs. It uses the
 installed Rust solver, native checkpoints and `nerdss-data`. You can use
-the driver bundled with v0.8.0 or add it to a v0.4.0 installation.
+the driver bundled with v0.9.0 or add it to a v0.4.0 installation.
 
 Use it when you want a fixed input snapshot, separate output for every
 attempt and a record of the exact command, seed, executable and PBS job.
@@ -21,7 +21,7 @@ installer uses `tar` and `sha256sum`. Open MPI packages also need Bash and
 the matching external MPI installation. Running the Rust executables
 directly requires no Python.
 
-**Already unpacked a v0.8.0 binary package?** In the directory containing
+**Already unpacked a v0.9.0 binary package?** In the directory containing
 `BUILD.txt` and `bin/groove-study`, set `prefix="$PWD"` and
 `driver="$prefix/bin/groove-study"` in Bash. Run `"$driver" doctor` in
 the allocation and skip to [Start and resume](#start-and-resume).
@@ -29,7 +29,7 @@ The package keeps the guides and PBS templates together under `src/docs/`.
 
 **Installing from a source checkout?** Download one [binary package and SHA256SUMS](getting-started.md#choose-a-package)
 from the same trusted release into a directory. The following Bash commands
-start at the v0.8.0 checkout root and select Open MPI 5. Use PBS for installation, verification
+start at the v0.9.0 checkout root and select Open MPI 5. Use PBS for installation, verification
 and simulation on Kodiak. Set `downloads` to the directory with the two files.
 
 ```bash
@@ -51,7 +51,7 @@ path to the checksum sidecar created by the packaging job.
 Already have an extracted v0.4.0 package? Set `driver="$PWD/rust/tools/groove-study"`
 in the checkout and `prefix` to the installation. Use `"$driver" doctor --prefix "$prefix"`.
 Published v0.4.0 archives omit the driver. The PBS template below expects
-the installation produced by `install` or an unpacked v0.8.0 binary package.
+the installation produced by `install` or an unpacked v0.9.0 binary package.
 
 ## Start and resume
 
@@ -104,7 +104,7 @@ enough CPU cores for all workers and enough `mpiprocs` for all ranks.
 ## Submit separate PBS jobs
 
 From the checkout root in Bash (or the `src/` directory inside a
-v0.8.0 binary package), set `prefix`, `inputs` and `base` to
+v0.9.0 binary package), set `prefix`, `inputs` and `base` to
 absolute paths on shared storage. Use a new study name. Check
 [queue availability](kodiak.md#prepare-a-study-directory) before each job.
 The supplied template requests two cores on one host. Adjust its resource

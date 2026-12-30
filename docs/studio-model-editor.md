@@ -2,6 +2,9 @@
 
 [Projects](studio-projects.md) · [Simulation](studio-simulation.md) · [Model file tools](modeling.md)
 
+Use [Geometry and Snapshot](studio-model-projects.md) to inspect site
+offsets and save an input with its templates and initial coordinates.
+
 Open an `.inp` or `.mol` file. **Parameters** shows recognized fields in
 source order, with section and line information. For a deck, examine
 parameters, boundaries, molecules and reactions where present. The raw

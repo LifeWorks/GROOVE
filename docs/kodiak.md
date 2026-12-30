@@ -52,7 +52,7 @@ script reads its MPI major version, selects the matching Kodiak runtime
 and checks the linked libraries. Start from a clean shell.
 
 ```bash
-prefix="$HOME/Apps/GROOVE/v0.8.0-ompi5"
+prefix="$HOME/Apps/GROOVE/v0.9.0-ompi5"
 script="$PWD/docs/examples/kodiak.pbs"
 study="$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"
@@ -70,7 +70,7 @@ scheduler runs the Bash script in either case. No Fish startup changes
 are required.
 
 ```fish
-set prefix "$HOME/Apps/GROOVE/v0.8.0-ompi5"
+set prefix "$HOME/Apps/GROOVE/v0.9.0-ompi5"
 set script "$PWD/docs/examples/kodiak.pbs"
 set study "$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"

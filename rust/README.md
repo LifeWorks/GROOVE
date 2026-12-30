@@ -1,6 +1,11 @@
 # GROOVE command and model reference
 
-## Integrated workflows in 0.8.0
+## Integrated workflows in 0.9.0
+
+Use [portable models](../docs/studio-model-projects.md) to edit the same input
+through the serial command, the native editor and the optional wheel.
+The installed Rust desktop opens by default with `groove studio`.
+`groove gui` and `groove studio --qt` retain the Python route.
 
 Open **Results → 3D** in the native desktop for
 [trajectory playback](../docs/studio-trajectory.md). The [recorded
@@ -8,7 +13,7 @@ example](reports/studio08/delivery/) shows how recorded sites, complex
 membership and measured counts can convey different information
 at a given simulation step.
 
-Version 0.8.0 keeps the existing solver flags, files, reader
+Version 0.9.0 keeps the existing solver flags, files, reader
 and runners. Use [the unified commands](../docs/cli-reference.md) for
 [models](../docs/modeling.md), [independent runs](../docs/reproducibility.md),
 [analysis](../docs/analysis.md) and [figures](../docs/visualization.md).
@@ -22,7 +27,7 @@ See [the tutorial](../docs/studio-tutorial.md) and [native dependencies](NATIVE_
 The [0.5.0 baseline report](IONERDSS_FINAL_ACCEPTANCE_REPORT.md)
 identifies the tested packages and source revisions.
 
-[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.8.0](releases/v0.8.0.md)
+[First simulation](../docs/getting-started.md) · [Documentation index](../docs/README.md) · [Version 0.9.0](releases/v0.9.0.md)
 
 The serial `groove` executable reads NERDSS models. Use `nerdss-data` to
 inspect results. Both build offline without external crates or MPI.
@@ -44,7 +49,7 @@ Starting with v0.4.1, `groove --version` and `nerdss-data -V` show
 the Cargo package version. For exact provenance also record the checkout
 commit or `BUILD.txt`. Try `nerdss-data join --help` for command-specific
 syntax. Published v0.4.0 binaries predate those queries. The optional
-[study driver](../docs/studies.md) ships in each v0.8.0 solver package.
+[study driver](../docs/studies.md) ships in each v0.9.0 solver package.
 
 Use Rust and Cargo from the checkout root. Release testing used Rust
 1.100.0. Run builds and simulations on a development machine or in a

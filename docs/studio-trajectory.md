@@ -2,6 +2,9 @@
 
 [Desktop installation](studio-installation.md) · [Results](studio-results.md) · [Shortcuts](studio-keyboard-shortcuts.md) · [Movie export](visualization.md#movies-on-a-compute-node)
 
+Use [Model → Geometry](studio-model-projects.md#inspect-a-template) for
+local site offsets before a run. Use the steps below for recorded positions.
+
 Open **GROOVE Studio** from the Linux native desktop package. Select a run
 in **Results** and click **3D…** or press **Alt+7**. You can also select the
 **3D** tab first and use **Open…**. Reading an existing run needs no

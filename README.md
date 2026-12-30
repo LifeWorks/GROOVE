@@ -4,8 +4,7 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**[GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0)** · [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS) ·
-[Release notes](rust/releases/v0.8.0.md) ·
+**[GROOVE 0.9.0 candidate](rust/releases/v0.9.0.md)** · [Published versions](https://github.com/LifeWorks/GROOVE/releases) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
@@ -27,6 +26,11 @@ and PNG. Extract one Linux x86-64 folder and open `bin/groove-studio`.
 No Python, Qt, MPI or development tools are needed. A graphical desktop
 with X11 and OpenGL is required.
 
+Open **Model → Geometry** to inspect a template, then choose **Snapshot…**
+to [save an editable model](docs/studio-model-projects.md). Carry one
+file to a new machine, check the restored input and start a fresh run.
+The same model is available as `groove.ModelProject` in Python.
+
 Open **Results → 3D** to [explore a saved trajectory](docs/studio-trajectory.md).
 Step through a run, click a count trace to seek, inspect recorded sites
 and save a high-resolution PNG with its coordinates and camera settings.
@@ -38,9 +42,10 @@ The same view opens from `groove studio --native --trajectory RUN`.
 
 ![Inspecting a recorded bond in the GROOVE Studio replay](rust/reports/studio08/guide/inspector.png)
 
-With the native package use `groove studio --native`. The existing
-`groove studio` entry still opens the optional Qt desktop, including
-trajectory playback. Use `groove doctor` to see what is installed.
+`groove studio` opens the installed Rust desktop. Use `groove studio --qt`
+for the optional Qt window, or `groove gui --tk` for the original editor.
+`groove gui` stays on the Python route. Run `groove doctor` to see which
+desktop is installed.
 
 [Install the optional wheel](docs/python-installation.md) for `import groove`.
 [Review a script or notebook](docs/migration-tool.md) before changing it.
@@ -130,6 +135,10 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
   select the direct adapter. See the [command map](rust/MPI_COMPATIBILITY.md#command-names).
 
 ## Evidence and maintenance
+
+For 0.9.0 see [the model workflow](docs/studio-model-projects.md),
+[the scope](rust/MODELING_INDEPENDENCE_PLAN.md) and
+[the PBS receipts](rust/reports/studio09/jobs/index.tsv).
 
 For 0.8.0 see the [acceptance report](rust/NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md), [recorded results](rust/reports/studio08/)
 and [interactive example](docs/studio-trajectory.md#follow-a-binding-event).

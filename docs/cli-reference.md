@@ -53,11 +53,19 @@ batch status, diagnosis and migration reports support JSON.
 See [compatibility](cli-migration.md), [studies](studies.md) and
 [installation](getting-started.md).
 
+## Portable inputs
+
+Use `groove model pack` to assemble an input, referenced templates and optional
+initial coordinates. `model summary` reads the snapshot. `model edit` makes a
+checked copy. `model unpack` writes a new directory. See the [complete
+example](studio-model-projects.md#terminal-equivalent) and [restart rules](studio-restart.md).
+
 ## Optional commands
 
 `groove movie --help`, `groove convert simularium --help` and
 `groove gui --help` work in the serial distribution. `groove studio`
-aliases `groove gui`. The `--native` option calls `groove-studio` directly.
+prefers `groove-studio` when installed. `groove gui` keeps the Python default.
+The `--native` option requires `groove-studio`.
 Use `groove studio --native --check-display` to verify an OpenGL frame.
 Use `groove studio --qt` to request the established Qt window explicitly.
 See [the desktop tutorial](studio-tutorial.md).

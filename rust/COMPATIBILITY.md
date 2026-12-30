@@ -1,5 +1,15 @@
 # Rust compatibility and release evidence
 
+## Model projects in 0.9.0
+
+The [snapshot format](../docs/studio-model-projects.md) is additive.
+The native checkpoint, original model files and solver output keep their
+formats. [Verified source comparisons](reports/studio09/jobs/379505.log.txt)
+separate the model and launcher changes from the parallel and numerical paths.
+`groove studio` now prefers a local native installation. Use `groove gui`
+or `groove studio --qt` for Qt. Read the [migration guide](../docs/migrating-from-ionerdss.md)
+before using an original Python object method.
+
 ## Studio 0.8.0
 
 The [trajectory viewer](../docs/studio-trajectory.md) reads saved GROOVE

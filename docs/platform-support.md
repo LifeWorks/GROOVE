@@ -1,32 +1,33 @@
 # Choose a supported build
 
-[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [Release notes](../rust/releases/v0.8.0.md)
+[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [Release notes](../rust/releases/v0.9.0.md)
 
 **For an independent desktop, use Linux x86-64 with X11 and OpenGL.**
 For unattended computation use a serial or MPI archive. A Python wheel
 is a separate product. A verified wheel does not guarantee a working
 graphical session or provide a simulator executable.
 
-Choose your file from [GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0)
-and check it against [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS).
-Match the wheel architecture **of the interpreter**.
-The prefix is `groove_nerdss-0.8.0-cp310-abi3-`.
+Select files from the same 0.9.0 candidate folder and check them against
+its `SHA256SUMS`. A platform is available only when its file is in that
+manifest. Match the architecture **of the interpreter**. The prefix is
+`groove_nerdss-0.9.0-cp310-abi3-`.
 
-| Machine | Compatible wheel tag to look for | Native package scope |
+| Machine | Wheel tag to look for | Native scope |
 |---|---|---|
-| Linux x86-64 | `manylinux_2_34_x86_64` on glibc 2.34 or later | [Native desktop with 3D](studio-trajectory.md), serial, Open MPI 4 or 5 |
-| Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | No desktop or MPI archive |
-| Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | No Windows installer |
-| macOS Intel | `macosx_10_12_x86_64` | No application bundle |
-| macOS Apple Silicon | No wheel. GitHub did not assign an Apple Silicon runner on either attempt. | No application bundle |
+| Linux x86-64 | `manylinux_2_34_x86_64` on glibc 2.34 or later | [Desktop and solver](studio-installation.md), serial, Open MPI 4 or 5 |
+| Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | X11 desktop evaluation |
+| Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | Windows desktop evaluation with wgpu |
+| macOS Intel | `macosx_*_x86_64` | OpenGL desktop evaluation |
+| macOS Apple Silicon | `macosx_*_arm64` | Native ARM64 runner required |
 
-The [0.8.0 inventory](../rust/reports/studio08/delivery/inventory.tsv)
-and [individual installation records](../rust/reports/studio08/platforms/)
-cover CPython 3.10.4, 3.11.13, 3.12.8, 3.13.0 and 3.14.6 on Linux x86-64.
-The Linux ARM64, macOS Intel and Windows x86-64 base wheels passed on
-CPython 3.12 and 3.15. Linux ARM64 and macOS Intel also displayed a first
-OpenGL frame. The Windows runner could not provide the required OpenGL
-context. Only Linux x86-64 completed the installed desktop workflow.
+The full interactive desktop target is Linux x86-64. Hosted systems
+separately check a wheel, an extracted CLI, a welcome frame and a model
+view. A successful display probe alone does not qualify a workstation.
+A ZIP labeled `preview` is an unsigned evaluation build. It includes
+`BUILD.txt` and its own checksums. Keep preview programs in their own
+folder. Use the [candidate notes](../rust/releases/v0.9.0.md) to identify
+the exact build. The [previous platform evidence](../rust/reports/studio08/platforms/)
+applies only to 0.8.0.
 
 Use a conventional CPython build with the GIL enabled, `venv` and pip.
 The stable ABI floor of 3.10 allows reuse across several interpreters.

@@ -17,8 +17,8 @@ in the [scheduler](kodiak.md).
 
 ## Choose and unpack
 
-1. Download the [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz)
-   and [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS) from [GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0).
+1. Take `groove-studio-0.9.0-<build>-linux-x86_64.tar.gz` and
+   `SHA256SUMS` from the same [0.9.0 candidate set](../rust/releases/v0.9.0.md).
    The archive includes the solver and [3D trajectory viewer](studio-trajectory.md). Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,
@@ -40,7 +40,7 @@ your shell settings alone.
 
 ```bash
 set -euo pipefail
-archive=$(awk '$2 ~ /^groove-studio-0[.]8[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
+archive=$(awk '$2 ~ /^groove-studio-0[.]9[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
 test -f "$archive"
 awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum --check --strict
 mkdir desktop
@@ -63,8 +63,9 @@ bin/groove studio --native --check-display
 The display check renders a welcome frame, reports its size and closes.
 For a lasting session, open `bin/groove-studio` directly. From the same
 directory, `bin/groove studio --native` opens the same window.
-`bin/groove gui --native` is an alias. The unqualified `groove studio`
-command continues to select the optional Python desktop.
+`bin/groove gui --native` is an alias. `bin/groove studio` opens the bundled native workbench.
+For the Python desktop, choose `bin/groove studio --qt` or `bin/groove gui`.
+Try [moving an editable model](studio-model-projects.md) to check a fresh install.
 
 ## Upgrade and offline use
 
@@ -75,7 +76,7 @@ Keep the entire numbered run directory and its input snapshots together
 for a [native restart](studio-restart.md). No conversion is necessary.
 
 The extracted programs work offline. The separate
-`groove-studio-source-0.8.0-<build>.tar.gz` contains the locked Rust
+`groove-studio-source-0.9.0-<build>.tar.gz` contains the locked Rust
 sources, vendored dependencies and build instructions for developers.
 The desktop archive's `BUILD.txt`, `LICENSE` and `licenses/index.tsv`
 identify the build and the dependencies. No installation step writes

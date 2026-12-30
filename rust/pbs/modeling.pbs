@@ -162,5 +162,47 @@ PY
         sha256sum --check --strict SHA256SUMS
         echo "PASS workflow adapters, packaging scripts and released upgrade controls"
         ;;
+    guides)
+        git -C "$repo" archive "$rev" README.md docs/{README,getting-started,kodiak,studies}.md docs/examples/{kodiak,study}.pbs \
+            rust/{README,IONERDSS,PYTHON_BINDINGS,DEPENDENCY_STRATEGY}.md | tar xf -
+        export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"$LD_LIBRARY_PATH"
+        py=/usr/local/python/3.12.8/bin/python3
+        archive="$repo/../studio08/target/pbs/379261.bcm11/unpack/groove-studio-source-0.8.0-82a8ae85d594"
+        mkdir -p "$run/install/"{bin,examples}
+        cp -r rust/tests/fixtures/sites/replay "$run/install/examples"
+        printf 'GROOVE Studio 0.9.0\nSource revision %s\n' "$rev" > "$run/install/BUILD.txt"
+        (cd "$repo"
+         "$py" -IB "$run/source/rust/tools/package_guides.py" --desktop --prepare "$rev" "$run/install"
+         "$py" -IB "$run/source/rust/tools/package_guides.py" --prepare "$rev" "$run/source")
+        # Inspect actual locked notices for hosted targets without building a foreign executable.
+        for target in aarch64-unknown-linux-gnu x86_64-pc-windows-msvc aarch64-apple-darwin x86_64-apple-darwin; do
+            flags=()
+            if [[ $target == *windows* ]]; then flags=(--features wgpu); fi
+            echo "$target"
+            cargo --config "source.crates-io.replace-with='vendored-sources'" \
+                --config "source.vendored-sources.directory='$archive/vendor'" metadata --offline --locked \
+                --manifest-path rust/studio/Cargo.toml --filter-platform "$target" --format-version 1 "${flags[@]}" > "$run/$target.json"
+            "$py" -IB rust/tools/studio_notices.py "$run/$target.json" "$run/notices-$target"
+        done
+        cargo build --offline --locked --bin groove
+        (cd rust/studio && cargo build --locked --offline --bin groove-studio)
+        cp "$CARGO_TARGET_DIR/debug/"{groove,groove-studio} "$run/install/bin"
+        cd "$run/install"
+        awk '/^```sh$/{block=1;next}/^```$/{block=0} block' docs/studio-model-projects.md > model.sh
+        awk '/^```python$/{block=1;next}/^```$/{block=0} block' docs/studio-model-projects.md > model.py
+        display bash -e -o pipefail model.sh
+        "$py" -m venv python
+        python/bin/python -IB -m pip install --no-index --no-compile "$repo"/target/pbs/379503.bcm11/wheels/*.whl
+        python/bin/python -IB model.py
+        cmp portable.json python.json
+        diff -qr restored restored-python
+        mkdir ../fish
+        cp -R examples bin ../fish/
+        cd ../fish
+        display fish --no-config ../install/model.sh
+        cmp portable.json ../install/python.json
+        diff -qr restored ../install/restored-python
+        echo "PASS offline guide packaging, target-specific notices, Bash, Fish and Python model handoff"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac

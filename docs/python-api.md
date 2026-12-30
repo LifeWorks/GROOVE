@@ -115,11 +115,30 @@ This uses `groove` on PATH. To select an executable explicitly pass
 [the study driver](studies.md) for PBS resources and MPI layouts.
 Keep the full run tree to preserve provenance.
 
+## Model files and System records
+
+The [base wheel example](studio-model-projects.md#python-equivalent) uses
+`groove.ModelProject`. Pass an input and optional `coordinates=`. The
+`optimized=True` option selects the NERDSS 1.4 profile. Use `files`,
+`geometry` and `inventory()` for inspection. `edit(name, value, file=...)`
+and `with_text(file, text)` return a new checked model. `open` and
+`from_json` read a snapshot from a path or string. `save` creates a file,
+`to_json` returns text and `export` returns the new input path.
+
+For an ioNERDSS 2.2.5 record use `groove.SystemRecords.from_json(path)`
+or `from_dict(data)`. The record view needs only the standard library.
+It exposes saved names, units and linked records. `get_summary()` and
+`validate_system()` operate on those records. A valid set of links
+alone cannot establish that a model is suitable for simulation.
+
 ## Optional scientific modules
 
 Use `groove.load_system` and `groove.system_from_dict` for the
-[record round trip](modeling.md). The compatibility layer supplies
-`System`, the ODE pipeline and specialized graphics. The adapter under
+[record round trip](modeling.md). With `compat` installed, `System` is the
+original upstream class and the loaders reconstruct provider objects.
+Without it, `System` aliases `SystemRecords` for inspection. The ODE
+pipeline, original object methods and specialized graphics retain their
+optional dependencies. The adapter under
 `groove.gillespie_simulation.simple_gillespie` retains the optional
 scientific provider for weight evaluation and draws. See the
 [mathematical controls](../rust/reports/io05/numerical/) for the

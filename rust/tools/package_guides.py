@@ -3,8 +3,10 @@
 from argparse import ArgumentParser
 from functools import lru_cache
 from pathlib import Path
+from io import BytesIO
 import re
 import subprocess
+from zipfile import ZipFile
 from urllib.parse import unquote, urlsplit
 
 
@@ -60,8 +62,9 @@ def prepare(root, rev, desktop=False):
         # Include the exact referenced evidence locally, without adding images
         # or a dependency on an interpreter to the lightweight solver archive.
         def extract(files):
-            payload = subprocess.check_output(["git", "archive", "--format=tar", rev, *sorted(files)])
-            subprocess.run(["tar", "-xf", "-", "-C", root], input=payload, check=True)
+            payload = subprocess.check_output(["git", "archive", "--format=zip", rev, *sorted(files)])
+            with ZipFile(BytesIO(payload)) as archive:
+                archive.extractall(root)
         extract(pages)
         media = set()
         for filename in pages:
