@@ -199,7 +199,7 @@ fn choose(
             let path = if text.is_empty() {
                 source.parent().unwrap_or(Path::new(".")).to_owned()
             } else {
-                PathBuf::from(text)
+                PathBuf::from(text.as_str())
             };
             Some(Choice::Pick(target, path))
         } else {
