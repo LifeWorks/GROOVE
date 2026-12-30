@@ -1,6 +1,27 @@
 # Rust migration plan
 
-## GROOVE v0.7.0 · native Studio candidate
+## GROOVE v0.7.0 · GitHub release
+
+The maintainer approved the fast-forward of `main` from `v0.6.0` to
+`feature/native-studio` and the [v0.7.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.7.0).
+The annotated tag identifies the complete release commit. The
+[seven archives and four wheels](reports/studio07/handoff/inventory.tsv)
+are unchanged from build `9a1c17c726b7d7aeab192ebf62292dd839124ef9`.
+[Release checks](reports/release-070/) include the final
+[installation guides](https://github.com/LifeWorks/GROOVE/commit/e55bcb5a41730d268026343eacb51779f18e2822),
+[PBS 379215](reports/release-070/379215.log.txt) and the
+[manifest](reports/studio07/handoff/SHA256SUMS).
+
+[Decision B](GUI_DEFAULT_DECISION.md) stands. Linux x86-64 users can
+launch `bin/groove-studio` or `groove studio --native`. The existing Qt
+default, Tk option, Python compatibility layer and MPI defaults remain.
+[All 29 operations and 44 retained workflows](NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md)
+are accepted. No further development, package registry upload or GUI
+default change is scheduled for this release.
+
+## Historical v0.7.0 candidate record
+
+The release decision above supersedes the publication hold below.
 
 Work only on `feature/native-studio` at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio07`.
 Base `v0.6.0` (06935ab1). Last commit before this record `8cc87edcad486fe263786a238f20cba52ba7808e`.

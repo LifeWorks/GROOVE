@@ -2,6 +2,11 @@
 
 ## GROOVE 0.7.0 desktop
 
+[Release verification](reports/release-070/) records the final archive and
+download checks. [PBS 379215](reports/release-070/379215.log.txt) exercised
+the documented desktop launch in Bash and Fish, the serial restart example
+and an offline Python installation in fresh directories.
+
 Start with [the acceptance register](NATIVE_STUDIO_DEFINITION_OF_DONE.md),
 [actions and evidence](NATIVE_STUDIO_INTERACTION_TESTS.md), the
 [scientific comparisons](NATIVE_STUDIO_SCIENTIFIC_VALIDATION.md) and
