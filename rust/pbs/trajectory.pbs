@@ -123,6 +123,14 @@ case "$STAGE" in
         head -60 "$run/changes.diff"
         cargo check --offline --locked --bin groove-studio
         ;;
+    interact)
+        cd "$run"
+        cp -a "${DATA_JOB:?}/recorded frames β" .
+        cp "${BINARY_JOB:?}"/bin/{groove-studio,x11_drive} bin/
+        head -1 "$BINARY_JOB/job.log"
+        sha256sum bin/*
+        display bash source/rust/pbs/trajectory_x11.sh inspect
+        ;;
     desktop)
         export TRAJECTORY_TEST_DATA="$run/recorded frames β"
         cp -a "${DATA_JOB:?}/recorded frames β" "$TRAJECTORY_TEST_DATA"

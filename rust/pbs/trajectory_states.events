@@ -1,0 +1,8 @@
+expect XYZ | Step 0 | Ready
+key end
+expect XYZ | Step 10 | Ready
+move 1205 720
+shot screens/states
+click 1200 487
+shot screens/state-filter
+close

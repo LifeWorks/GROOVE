@@ -1,0 +1,37 @@
+expect PDB | Step 0 | Ready
+key right
+expect PDB | Step 1 | Ready
+click 549 277
+expect Ready | Row 1
+move 1202 757
+shot screens/inspector
+key alt+e
+click 1110 333
+shot screens/group
+key f7
+expect Exported
+bytes selected/view.json
+click 676 639
+expect PDB | Step 3 | Ready
+title
+shot screens/counts
+click 286 91
+expect XYZ | Step 0 | Ready
+key right
+expect XYZ | Step 1 | Ready
+drag 614 330 140 82
+scroll 462 335 4
+move 1198 742
+wait 430
+expect XYZ | Step 1 | Ready
+shot screens/camera
+click 1197 489
+shot screens/filters
+key esc
+click 326 90
+expect XYZ | Step 1 | Ready
+shot screens/part
+resize 850 600
+wait 540
+shot screens/compact
+close

@@ -1,0 +1,12 @@
+expect XYZ | Step 0 | Ready
+key end
+expect XYZ | Step 60 | Ready
+move 1200 748
+shot screens/large
+click 469 639
+expect XYZ | Step 30 | Ready
+key f7
+expect Exported
+bytes large/view.json
+shot screens/large-seek
+close

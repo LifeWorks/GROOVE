@@ -17,6 +17,13 @@ view() {
     wait "$pid"
     trap - EXIT
 }
-view open --trajectory "recorded frames β/split/1/finish" --out "$PWD/export"
-identify export/frame.png
+if [[ ${1:-open} == inspect ]]; then
+    view inspect --trajectory "recorded frames β/split/1/finish" --out "$PWD/selected"
+    view states --trajectory "recorded frames β/states/1" --xyz --out "$PWD/states"
+    view large --trajectory "${LARGE_JOB:?}/saved/1" --xyz --out "$PWD/large"
+    identify {selected,large}/frame.png
+else
+    view open --trajectory "recorded frames β/split/1/finish" --out "$PWD/export"
+    identify export/frame.png
+fi
 echo 'PASS native 3D interaction, real X11 window and figure output'
