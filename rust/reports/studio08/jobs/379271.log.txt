@@ -1,0 +1,115 @@
+379271.bcm11 on gpu015 revision 82a8ae85d59492c76e10b37d047ba4780408b8bd
+groove-82a8ae85d594-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-82a8ae85d594-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-82a8ae85d594-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-82a8ae85d594.tar.gz: OK
+groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-82a8ae85d594.tar.gz: OK
+groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz: OK
+groove-studio-source-0.8.0-82a8ae85d594.tar.gz: OK
+Source revision 82a8ae85d59492c76e10b37d047ba4780408b8bd
+MPI runtime none
+PASS v0.8.0 release targets and installation prefixes
+PASS 35 guides, 21 example and support files and 416 local links (83 section links)
+groove 0.8.0
+groove 0.8.0 (x86_64-linux) <checkout>/target/pbs/379271.bcm11/serial/bin/groove
+Built in: serial simulation, batch, model, analysis, SVG
+Optional ffmpeg: not found
+Optional groove-hybrid: not found
+Optional groove-hybrid-native: not found
+Optional groove-mpi: not found
+Optional groove-mpi-native: not found
+Optional groove-rayon: not found
+Optional groove-studio: not found
+Optional groove-study: <checkout>/target/pbs/379271.bcm11/serial/bin/groove-study
+Optional mpiexec: not found
+Optional mpirun: not found
+Optional nerdss-data: <checkout>/target/pbs/379271.bcm11/serial/bin/nerdss-data
+Optional ovito: not found
+Optional pymol: not found
+Optional python3: not found
+Optional qstat: not found
+Optional qsub: not found
+Python MDAnalysis: not found
+Python Pillow: not found
+Python PyOpenGL: not found
+Python PyQt6: not found
+Python groove-nerdss: not found
+Python imageio-ffmpeg: not found
+Python interpreter: not found
+Python ionerdss: not found
+Python ipykernel: not found
+Python matplotlib: not found
+Python nbclient: not found
+Python nbformat: not found
+Python numpy: not found
+Python ovito: not found
+Python pandas: not found
+Python pymol-open-source: not found
+Python pyqtgraph: not found
+Python requested: <checkout>/target/pbs/379271.bcm11/full/bin/python
+Python scipy: not found
+Python seaborn: not found
+Python simulariumio: not found
+Python tkinter: not found
+Python version: not found
+MPI launcher: unavailable
+Display variable: not set
+  For optional Studio commands, set GROOVE_PYTHON to a CPython 3.10+ interpreter.
+  For MPI, load the runtime matching the installed GROOVE MPI package.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/379271.bcm11/full-run
+Source revision 9a1c17c726b7d7aeab192ebf62292dd839124ef9
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output previous
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output resumed
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  full-run/restart.rsdat
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  resumed/restart.rsdat
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  table.csv
+PASS serial isolation, old reader, published restart and combined counts
+82a8ae85d59492c76e10b37d047ba4780408b8bd
+PASS bash model, validation, CLI, SVG, split restart and all analysis exports
+PASS fish model, validation, CLI, SVG, split restart and all analysis exports
+PASS Python model, typed tables, seed identity, ensemble and native continuation
+PASS base and standalone notebook installs, Bash and Fish Python launch examples
+PASS visualization examples with five frames, both sources and both exchange formats
+PASS guide examples from independent archives
+Processing <checkout>/target/pbs/379270.bcm11/packages/groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+  Attempting uninstall: groove-nerdss
+    Found existing installation: groove-nerdss 0.7.0
+    Uninstalling groove-nerdss-0.7.0:
+      Successfully uninstalled groove-nerdss-0.7.0
+Successfully installed groove-nerdss-0.8.0
+No broken requirements found.
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "877ac2101cdfe3837d9bcc74fe54ebc1fb83410e4b2b843cf1cab6a1f76c8279", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+PASS isolated 0.7.0 to 0.8.0 upgrade, data, model and migration
+PASS read-only doctor desktop 3.12.8 0.8.0 None
+PASS standalone model preview, checked separate edit and unchanged original
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output direct
+PASS Qt run, explicit stream, exact direct table, restart and frame
+<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py:161: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert chart.width > 300 and len(set(chart.getdata())) > 30
+PASS standalone summed selection, CSV and PNG
+PASS interactive copy-number selection, exact times, CSV and dimer trace
+PASS #672 real late-species selector, empty frame, plot and saved CSV
+PASS #669 Qt play, pause, resume, close, saved iterations and positions
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 293, in <module>
+    {"tk": tk_case, "qt": qt_case, "studio": lambda: qt_case(True)}[sys.argv[1]]()
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 293, in <lambda>
+    {"tk": tk_case, "qt": qt_case, "studio": lambda: qt_case(True)}[sys.argv[1]]()
+                                                     ^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 287, in qt_case
+    raise problem
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 269, in exercise
+    click(win)
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 238, in click
+    assert window.last_result["status"] == "completed" and window.last_result["seed"] > 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+exit=1

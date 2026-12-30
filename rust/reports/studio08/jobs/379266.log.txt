@@ -1,0 +1,125 @@
+Testing 82a8ae85d59492c76e10b37d047ba4780408b8bd
+n098
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+278 reference files, 2 bridge headers and P0–P11 on 9gc and 9ta accounted for
+Checked 140 historical paths
+Verified 44/44 mandatory contracts, 173/173 weighted points (100.0%). 0 mandatory contracts remain, worth 0 points.
+:100644 100644 1c5e4b831d539215708e0b2f138fc3f1cdf218eb 55dabd70b6f96b994f94e1b30e75f91198f87a28 M	rust/python/src/batch.rs
+:100644 100644 6e6ac6623aa3da26990b1fb3d992a57d7d4b84e5 7ec2d22317999fa594ce3c3d50ae45074e27885c M	rust/src/batch.rs
+:000000 100644 0000000000000000000000000000000000000000 1b61e4d2265f3d5c8ae8f29db2d8ab1a6f53aa10 A	rust/src/batch/preview.rs
+:100644 100644 af5667568d0a7958b1977cfc0731a58811a8fd82 f6abba6ec1045b8ab35f65df1edfd276fcd4e22a M	rust/src/bin/nerdss-data/discovery.rs
+:100644 100644 ee297cddd4812cc660c1b9f002d5e2611ad7d2f7 d530e493c72b246446be3e23c1bb403a30880b0c M	rust/src/bin/nerdss-data/join.rs
+:100644 100644 c89d4ceda8e0511b6e951ffc01efacc936e939b8 923fe9be34578b1a7e417514b97ed151c6a64f34 M	rust/src/bin/nerdss-data/mod.rs
+:100644 100644 555c7663b686c5b2197328151b1f991b522f653c cba66543b32d60d60e63c4f7441ed92412da1067 M	rust/src/bin/nerdss-data/tables.rs
+:100644 100644 713a70ae142eafd8bace1b4d387ced37e486c607 728361b6d585da8892751c6395b9853647d2f589 M	rust/src/bin/nerdss-data/tables/history.rs
+:100644 100644 883666c5f61ca42dbe5d3a8aac84afe99695728f ff86e63261a3214ab2a27d946d036135ec421922 M	rust/src/bin/nerdss-data/transitions.rs
+:100644 100644 fd279c7b5634c9e23ab76145704db350a3505d0b b8bf918be8a9c8248125596413f3e5f65527c91e M	rust/src/cli.rs
+:100644 100644 2b713e605f105c0dd912070e5263632ecd8d4410 496354d29292ef4e837b712ed30a58b9255cba09 M	rust/src/describe.rs
+:100644 100644 0285e92af26346b9a39756c563b8a3372a5b51d9 53b81fa617ea663f3aabd317ea8a03f25ba9b567 M	rust/src/fields.rs
+:100644 100644 5b9f3f744330d36fbc0f7a4bab67c61c14072b44 090f417b2bb7272a11fe5c53c833cbaeda3ec8b6 M	rust/src/input.rs
+:100644 100644 478ae5c30cf733fce9a6c994ad59825eb724a8ab 20d45606873dfb88f62e66cc1778e41881d5b004 M	rust/src/input/editor.rs
+:100644 100644 ec49eb2034942f6c95201fe377c4d517269b166e a2db29e4def3cd34315746cfc2185c52047d2464 M	rust/src/input/editor/changes.rs
+:000000 100644 0000000000000000000000000000000000000000 86d8aca7b88123b5cf336c7ba6cda3beeb2392c5 A	rust/src/input/editor/draft.rs
+:100644 100644 248f0db6f7d1491d2048af583d414a4010d317e7 f569733c7acc6c139fea02a3cc1cc7caab4c9756 M	rust/src/input/mol_files.rs
+:100644 100644 cfe82afa247341900fe772e6b7a634fb2b947342 b0c7ead4ff7e074415ba2e56a4d477beaf98b305 M	rust/src/workflow.rs
+:100644 100644 28d65ba58bdf07fbbcb2a4f76e70ea27c74b9aa3 fb96be9859d74c727b092e95a76f7b0af1e1efb1 M	rust/src/workflow/chart.rs
+:100644 100644 95b2520445d6d82128cdcd7fdc4da5f79e998cda ce8cc258f91226266c951ed920da2c0704ad27fe M	rust/src/bin/nerdss-data/coordinates.rs
+:100644 100644 923fe9be34578b1a7e417514b97ed151c6a64f34 8d125601f8f9002d37500f128e9784b9144f9f38 M	rust/src/bin/nerdss-data/mod.rs
+:000000 100644 0000000000000000000000000000000000000000 df16255209576512dff12c83d3eda06e68550bbb A	rust/src/bin/nerdss-data/motion.rs
+:000000 100644 0000000000000000000000000000000000000000 e00e90123137956cc797f8b52a64de855e574fc9 A	rust/src/bin/nerdss-data/motion/annotations.rs
+:000000 100644 0000000000000000000000000000000000000000 a725b0b98d8b036a8e958105d84c7ec7a46036c6 A	rust/src/bin/nerdss-data/motion/pdb.rs
+:000000 100644 0000000000000000000000000000000000000000 0d7c191fb47b48b0aadb7332a2ff5d97d6246fa9 A	rust/src/bin/nerdss-data/motion/tests.rs
+:100644 100644 338b1670ccdb6f75ccccb6bc20f1b8422061431c 0931995592fb3562b9c74b978d7145c8bf0a2382 M	rust/src/bin/nerdss-data/saved.rs
+diff --git a/rust/src/workflow.rs b/rust/src/workflow.rs
+index b0c7ead4..ff5413f3 100644
+--- a/rust/src/workflow.rs
++++ b/rust/src/workflow.rs
+@@ -30,6 +30,7 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
+   groove migrate inspect PROJECT       Review scripts and notebooks without running them
+   groove gui [RUN]                    Open GROOVE Studio (alias: groove studio)
+   groove studio --native [PROJECT]    Model, run and analyze without Python
++  groove studio --native --trajectory RUN   Inspect recorded 3D frames
+   groove studio --qt [RUN]            Select the optional Qt workbench
+   groove movie RUN --out RESULT.gif   Render a trajectory with the Python extra
+   groove convert simularium RUN --out RESULT.simularium
+@@ -145,7 +146,7 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
+                 return Err("Choose one Studio interface per invocation.".into());
+             }
+             if matches!(options, [flag] if flag=="-h" || flag=="--help") {
+-                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT|MODEL.inp] [--out NEW_FOLDER]\ngroove studio --qt [RUN|MODEL.inp]\nRequires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.");
++                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT|MODEL.inp] [--out NEW_FOLDER]\ngroove studio --native --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]\ngroove studio --qt [RUN|MODEL.inp]\nRequires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.");
+                 return Ok(());
+             }
+             if qt {
+:100644 100644 a725b0b98d8b036a8e958105d84c7ec7a46036c6 4512ab930849e973106227ef101cbb657da8b794 M	rust/src/bin/nerdss-data/motion/pdb.rs
+PASS frozen 0.5–0.7 controls, reviewed file readers and CLI help, unchanged solver and parallel sources
+C++ source 0b2fe8e9f0bf6c094efadc820ae33c0540df8092 (EXEs/nerdss.cpp)
+Open MPI selection checks passed
+
+running 2 tests
+test tests::other_abis_and_ambiguous_versions ... ok
+test tests::supported_wrappers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking groove v0.8.0 (<checkout>/target/pbs/379266.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.93s
+test result: ok. 238 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 8.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 356 passed; 0 failed; 41 ignored; 0 measured; 0 filtered out; finished in 7.79s
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.23s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.17s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 2.20s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 30 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+ Documenting groove v0.8.0 (<checkout>/target/pbs/379266.bcm11/source/rust)
+    Checking groove v0.8.0 (<checkout>/target/pbs/379266.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.18s
+   Generated <checkout>/target/pbs/379266.bcm11/target/doc/nerdss_rs/index.html and 2 other files
+  Installing groove v0.8.0 (<checkout>/target/pbs/379266.bcm11/source/rust)
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379266.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 22.30s
+  Installing <checkout>/target/pbs/379266.bcm11/install/bin/groove
+  Installing <checkout>/target/pbs/379266.bcm11/install/bin/nerdss-data
+  Installing <checkout>/target/pbs/379266.bcm11/install/bin/nerdss-rs
+   Installed package `groove v0.8.0 (<checkout>/target/pbs/379266.bcm11/source/rust)` (executables `groove`, `nerdss-data`, `nerdss-rs`)
+warning: be sure to add `<checkout>/target/pbs/379266.bcm11/install/bin` to your PATH to be able to run the installed binaries
+Cargo.lock: OK
+3cbaf1575e58931c206ae9908fb5affc86401c81de898701ef9f542831b77b85  <checkout>/target/pbs/379266.bcm11/install/bin/groove
+7f0c0ffbb6e3f7f9fec0cd4294f7c77d25b80edc411cfbf7b2d925eddaa16894  <checkout>/target/pbs/379266.bcm11/install/bin/nerdss-rs
+c4b30712866740c61107fb9783ab5201c1bb80bb61d15e66c3ea9d634bf5e799  <checkout>/target/pbs/379266.bcm11/install/bin/nerdss-data
+native input valid, last iteration 19999999
+iteration 39, 108 particles, output <checkout>/target/pbs/379266.bcm11/continuous
+iteration 17, 108 particles, output <checkout>/target/pbs/379266.bcm11/first
+iteration 39, 108 particles, output <checkout>/target/pbs/379266.bcm11/second
+Time (s),A(ser~U),A(ser~P)
+1.7e-06,108,0
+3.9e-06,108,0
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  <checkout>/target/pbs/379266.bcm11/continuous/restart.rsdat
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  <checkout>/target/pbs/379266.bcm11/second/restart.rsdat
+Clean checkout, installed simulation, split restart and analysis passed
+exit=0

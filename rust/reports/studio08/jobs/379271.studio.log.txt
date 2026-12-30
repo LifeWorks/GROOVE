@@ -1,0 +1,141 @@
+groove-82a8ae85d594-x86_64-unknown-linux-gnu.tar.gz: OK
+groove 0.8.0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/379271.bcm11/tmp/groove.WiywUya0/full
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-07,1,1,0
+2e-07,1,1,0
+3e-07,1,1,0
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Example output in <checkout>/target/pbs/379271.bcm11/tmp/groove.WiywUya0/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/379271.bcm11/tmp/groove.WiywUya0/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/379271.bcm11/tmp/groove.WiywUya0/second
+PASS literal package selection, quick start, restart and joined count guide
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output ordinary/whole/1/DATA
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output ordinary/whole/2/DATA
+base runtime dependencies 0
+PASS base workspace, edits, replica seeds, two split checkpoints and combined counts
+base runtime dependencies 0
+notebook runtime dependencies 49
+PASS notebook same runs, summary, CSV and available plotting
+notebook runtime dependencies 49
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pynotebook.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert len(set(image.getdata())) > 50
+0.8.0 one
+Five observations conserve three constituents
+Matrix shape (20, 20)
+Expected selection error "no such simulation 'missing'"
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+PASS read-only doctor base 3.12.8 0.8.0 None
+PASS read-only doctor full 3.12.8 0.8.0 None
+groove migrate [inspect|report|check] PATH [--json]
+groove migrate convert PATH --out NEW_PATH [--profile NAME] [--json]
+Reads scripts, notebooks and project dependencies without running them.
+Install the GROOVE base wheel and set GROOVE_PYTHON to its interpreter.
+Would change 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.8.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.8.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+{"changed": 3, "counts": {"auto": 3, "compat": 0, "manual": 0, "unsupported": 0}, "files": [{"changed": true, "code_cells": 2, "events": [{"cell": 2, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "counts.ipynb", "profiles": ["analysis", "notebook"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "read_counts.py", "profiles": ["analysis"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 2, "message": "Dependency -> groove-nerdss[notebook]==0.8.0"}], "path": "requirements.txt", "profiles": [], "warnings": []}], "profiles": ["analysis", "notebook"], "requirement": "groove-nerdss[notebook]==0.8.0", "schema": 1, "warnings": {"clock": "Compare time axes, sample intervals, units and the treatment of missing samples.", "json": "Review registry identity and round-trip data. Consider groove.load_system for restoration.", "transition": "Select kind per tracked label. Compare the original multi-type matrix and schedules.", "types": "Check returned types, paths and exceptions, including ambiguous or missing run IDs."}, "written": false}
+Changed 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.8.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.8.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+Would change 0 of 3 files
+No project code was run. Verify results on known data before using the copy.
+groove migrate [inspect|report|check] PATH [--json]
+groove migrate convert PATH --out NEW_PATH [--profile NAME] [--json]
+Reads scripts, notebooks and project dependencies without running them.
+Install the GROOVE base wheel and set GROOVE_PYTHON to its interpreter.
+Would change 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.8.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.8.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+{"changed": 3, "counts": {"auto": 3, "compat": 0, "manual": 0, "unsupported": 0}, "files": [{"changed": true, "code_cells": 2, "events": [{"cell": 2, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "counts.ipynb", "profiles": ["analysis", "notebook"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 1, "message": "ionerdss -> groove (Analyzer)"}], "path": "read_counts.py", "profiles": ["analysis"], "warnings": ["clock", "json", "transition", "types"]}, {"changed": true, "code_cells": 0, "events": [{"cell": null, "kind": "auto", "line": 2, "message": "Dependency -> groove-nerdss[notebook]==0.8.0"}], "path": "requirements.txt", "profiles": [], "warnings": []}], "profiles": ["analysis", "notebook"], "requirement": "groove-nerdss[notebook]==0.8.0", "schema": 1, "warnings": {"clock": "Compare time axes, sample intervals, units and the treatment of missing samples.", "json": "Review registry identity and round-trip data. Consider groove.load_system for restoration.", "transition": "Select kind per tracked label. Compare the original multi-type matrix and schedules.", "types": "Check returned types, paths and exceptions, including ambiguous or missing run IDs."}, "written": false}
+Changed 3 of 3 files
+  counts.ipynb cell 2 line 1 [auto] ionerdss -> groove (Analyzer)
+  read_counts.py line 1 [auto] ionerdss -> groove (Analyzer)
+  requirements.txt line 2 [auto] Dependency -> groove-nerdss[notebook]==0.8.0
+Suggested local wheel requirement groove-nerdss[notebook]==0.8.0
+Review [clock] Compare time axes, sample intervals, units and the treatment of missing samples.
+Review [json] Review registry identity and round-trip data. Consider groove.load_system for restoration.
+Review [transition] Select kind per tracked label. Compare the original multi-type matrix and schedules.
+Review [types] Check returned types, paths and exceptions, including ambiguous or missing run IDs.
+No project code was run. Verify results on known data before using the copy.
+Would change 0 of 3 files
+No project code was run. Verify results on known data before using the copy.
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+PASS exact times, composition series and copies for scripts and two real kernels
+PASS installed static migration in Bash and Fish, then known scripts and notebooks
+groove_nerdss-0.7.0-cp310-abi3-macosx_10_12_x86_64.whl: OK
+groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove_nerdss-0.7.0-cp310-abi3-manylinux_2_39_aarch64.whl: OK
+groove_nerdss-0.7.0-cp310-abi3-win_amd64.whl: OK
+Processing <checkout>/target/pbs/379270.bcm11/packages/groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+  Attempting uninstall: groove-nerdss
+    Found existing installation: groove-nerdss 0.7.0
+    Uninstalling groove-nerdss-0.7.0:
+      Successfully uninstalled groove-nerdss-0.7.0
+Successfully installed groove-nerdss-0.8.0
+No broken requirements found.
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "877ac2101cdfe3837d9bcc74fe54ebc1fb83410e4b2b843cf1cab6a1f76c8279", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+PASS isolated 0.7.0 to 0.8.0 upgrade, data, model and migration
+PASS read-only doctor desktop 3.12.8 0.8.0 None
+PASS standalone model preview, checked separate edit and unchanged original
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output direct
+PASS Qt run, explicit stream, exact direct table, restart and frame
+<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py:161: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert chart.width > 300 and len(set(chart.getdata())) > 30
+PASS standalone summed selection, CSV and PNG
+PASS interactive copy-number selection, exact times, CSV and dimer trace
+PASS #672 real late-species selector, empty frame, plot and saved CSV
+PASS #669 Qt play, pause, resume, close, saved iterations and positions
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 293, in <module>
+    {"tk": tk_case, "qt": qt_case, "studio": lambda: qt_case(True)}[sys.argv[1]]()
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 293, in <lambda>
+    {"tk": tk_case, "qt": qt_case, "studio": lambda: qt_case(True)}[sys.argv[1]]()
+                                                     ^^^^^^^^^^^^^
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 287, in qt_case
+    raise problem
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 269, in exercise
+    click(win)
+  File "<checkout>/target/pbs/379271.bcm11/packages-check/source/rust/python/tests/pygui.py", line 238, in click
+    assert window.last_result["status"] == "completed" and window.last_result["seed"] > 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

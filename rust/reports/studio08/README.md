@@ -15,6 +15,25 @@ Start from [0.7.0](https://github.com/LifeWorks/GROOVE/tree/v0.7.0) at `511b6373
 | Standalone and partial copies | [379252](jobs/379252.log.txt) compares [old](diagnostics/old-file.png) and [new](diagnostics/standalone.png) handling of a loose PDB. [379259](jobs/379259.log.txt) compares a [false time](diagnostics/clock-before.png) and [iteration-only display](diagnostics/clock.png) after omitting a parent deck. |
 | Guides | [379258](jobs/379258.log.txt) verifies both offline bundles and opens the tutorial via [Bash](guide/bash-launch.png) and [Fish](guide/fish-launch.png). |
 
+## Frozen build
+
+[Installed desktop and original data](delivery/) · [Python test correction](qt/) · [GitHub issue comments](issues.tsv)
+
+| Job | Outcome |
+|---|---|
+| [379261](jobs/379261.log.txt) | Installed native desktop, offline source, legacy interactions, replay, 3D, Bash and Fish |
+| [379262](jobs/379262.log.txt) and [379263](jobs/379263.log.txt) | Open MPI 5 and 4 archives, restart from two ranks to one using both adapters |
+| [379264](jobs/379264.log.txt) | Linux x86-64 release wheel on five Python versions, initial Python sources |
+| [379265](jobs/379265.log.txt) | Offline parallel tree with both adapters and hybrid programs |
+| [379266](jobs/379266.log.txt) | Single clean-install regression. Cargo ran 1,123 tests and ignored 63 by default. Both MPI selection tests also passed. |
+| [379267](jobs/379267.log.txt) | Independent lightweight CLI distribution |
+| [379268](jobs/379268.log.txt) | Issue ledger through #718 |
+| [379270](jobs/379270.log.txt) | Verified the original eight local builder digests |
+| [379272](jobs/379272.log.txt) | Deterministic studies with serial, Rayon, Open MPI 4 and Open MPI 5 hybrid programs |
+| [379273](jobs/379273.log.txt) | Python source archive with the #719 test correction. Its auxiliary wheel remains in the build directory. |
+
 ## Retained failures
+
+[379271](jobs/379271.log.txt) stopped in the [Qt automatic seed check](jobs/379271.studio.log.txt). See the [failed receipt](qt/original-run.json) and [solver output](qt/original-output.txt).
 
 [379228](jobs/379228.log.txt) had an invalid shared comparison build. [379239](jobs/379239.log.txt) identified a stale feature lock. [379244](jobs/379244.log.txt) first clicked row two and expected row one. [379245](jobs/379245.log.txt) exposed Escape closing the application with a menu open. Superseding checks and the corresponding fixes are linked in the [issue ledger](../../ISSUE_RESOLUTION_AUDIT.md). The [branch scheduling record](scheduling/) covers the inherited automatic Linux workflow and the strict Kodiak readback.

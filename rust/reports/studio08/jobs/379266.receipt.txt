@@ -1,0 +1,12 @@
+Job Id: 379266.bcm11
+    Job_Name = s08regression
+    resources_used.ncpus = 8
+    resources_used.walltime = 00:02:23
+    job_state = F
+    queue = maggard
+    exec_host = n098/4*8
+    stime = Wed Dec 30 00:19:10 2026
+    obittime = Wed Dec 30 00:21:36 2026
+    comment = Job run at Wed Dec 30 at 00:19 on (n098:ncpus=8:mem=12582912kb) a
+    run_count = 1
+    Exit_status = 0

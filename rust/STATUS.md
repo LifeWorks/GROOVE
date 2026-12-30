@@ -5,7 +5,7 @@
 
 Continue `feature/native-3d` from `v0.7.0` (511b6373). [Frozen scope](NATIVE_3D_PLAN.md) · [Evidence](reports/studio08/) · [PBS index](reports/studio08/jobs/index.tsv)
 
-V1–V5 have focused evidence through PBS 379260. [The working tutorial](../docs/studio-trajectory.md) passed PBS 379258. Issues #707–718 are resolved on the pushed branch. The reviewed program paths are pinned in [native_sources.sh](pbs/native_sources.sh). V6 is pending package installation, one candidate regression and platform readback. Freeze the commit named `Freeze native 3D candidate for installed qualification` as the build object.
+V1–V5 have focused and installed evidence. [PBS 379261](reports/studio08/delivery/) qualified the native workbench in isolation. [379266](reports/studio08/jobs/379266.log.txt) passed the single general regression. V6 is pending the installed Python, Qt and platform readback. The program is pinned to `82a8ae85d59492c76e10b37d047ba4780408b8bd`. #707–718 closed. [#719](https://github.com/LifeWorks/GROOVE/issues/719) is an acceptance driver issue from PBS 379271. Its source-only correction is `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. The validation driver is `2edd7ed847a7a6ed02cea87ec9d35d8187208dac`. No program code changed after the freeze.
 
 Keep the current default GUI, Qt/Tk, solver and MPI behavior. No merge, tag, publication or next phase is authorized.
 <!-- end native08 -->

@@ -1,0 +1,12 @@
+Job Id: 379268.bcm11
+    Job_Name = s08issue_review
+    resources_used.ncpus = 2
+    resources_used.walltime = 00:00:03
+    job_state = F
+    queue = capybara
+    exec_host = n048/3*2
+    stime = Wed Dec 30 00:19:18 2026
+    obittime = Wed Dec 30 00:19:26 2026
+    comment = Job run at Wed Dec 30 at 00:19 on (n048:ncpus=2:mem=4194304kb) an
+    run_count = 1
+    Exit_status = 0

@@ -1,0 +1,74 @@
+{
+  "bond_data_recorded": true,
+  "cell_nm": [
+    50.0,
+    50.0,
+    20.0
+  ],
+  "compartment_nm": null,
+  "coordinate_convention": "nm from cell center",
+  "csv_rows": [
+    3,
+    4,
+    6,
+    7,
+    10,
+    11,
+    12
+  ],
+  "data_scope": "Visible",
+  "evidence": "Native checkpoint",
+  "format": 1,
+  "frame_source": "/tmp/studio-379261.bcm11.FNrnjg0R/trajectory/recorded frames β/states/1/DATA/trajectory.xyz",
+  "full_frame_bonds": [],
+  "groove_version": "0.8.0",
+  "links_drawn": 0,
+  "model": "/tmp/studio-379261.bcm11.FNrnjg0R/trajectory/recorded frames β/states/1/states.inp",
+  "row_numbers": "one-based, local to this frame",
+  "scene_pixels": [
+    2400,
+    1036
+  ],
+  "segment": 1,
+  "selected_row": null,
+  "sphere_nm": null,
+  "state_filter": "ser~P",
+  "step": 10,
+  "time_us": 1.0,
+  "view": {
+    "azimuth_rad": 0.53,
+    "bonds": true,
+    "box": true,
+    "elevation_rad": 0.38,
+    "focus_nm": [
+      5.1903915,
+      -2.0005370000000005,
+      -10.0
+    ],
+    "highlight_group": true,
+    "light": false,
+    "pan_fraction": [
+      0.0,
+      0.0
+    ],
+    "projection": "orthographic",
+    "scale_bar_nm": 10.0,
+    "sites": true,
+    "span_nm": 66.75620272691665,
+    "species": [
+      {
+        "rgb": [
+          24,
+          185,
+          179
+        ],
+        "symbol_scale": 1.0,
+        "type": "A",
+        "visible": true
+      }
+    ],
+    "symbols": "display sizes only"
+  },
+  "visible": 7,
+  "warning": ""
+}

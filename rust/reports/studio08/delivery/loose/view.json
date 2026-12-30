@@ -1,0 +1,70 @@
+{
+  "bond_data_recorded": false,
+  "cell_nm": [
+    60.0,
+    60.0,
+    60.0
+  ],
+  "compartment_nm": null,
+  "coordinate_convention": "nm from cell center",
+  "csv_rows": [
+    1,
+    2,
+    3
+  ],
+  "data_scope": "Visible",
+  "evidence": "PDB groups · no site pairs",
+  "format": 1,
+  "frame_source": "/tmp/studio-379261.bcm11.FNrnjg0R/trajectory/recorded frames β/frames alone/3.pdb",
+  "full_frame_bonds": [],
+  "groove_version": "0.8.0",
+  "links_drawn": 0,
+  "model": null,
+  "row_numbers": "one-based, local to this frame",
+  "scene_pixels": [
+    2400,
+    1402
+  ],
+  "segment": 1,
+  "selected_row": null,
+  "sphere_nm": null,
+  "state_filter": "All molecules",
+  "step": 3,
+  "time_us": null,
+  "view": {
+    "azimuth_rad": 0.53,
+    "bonds": true,
+    "box": true,
+    "elevation_rad": 0.38,
+    "focus_nm": [
+      0.29999999999999893,
+      -2.8000000000000007,
+      -0.25
+    ],
+    "highlight_group": true,
+    "light": false,
+    "pan_fraction": [
+      0.0,
+      0.0
+    ],
+    "projection": "orthographic",
+    "scale_bar_nm": 2.0,
+    "sites": true,
+    "span_nm": 14.77432993404438,
+    "species": [
+      {
+        "rgb": [
+          24,
+          185,
+          179
+        ],
+        "symbol_scale": 1.0,
+        "type": "A",
+        "visible": true
+      }
+    ],
+    "symbols": "display sizes only"
+  },
+  "visible": 3,
+  "warning": ""
+}

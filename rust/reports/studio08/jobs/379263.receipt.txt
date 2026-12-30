@@ -1,0 +1,12 @@
+Job Id: 379263.bcm11
+    Job_Name = s08ompi4
+    resources_used.ncpus = 4
+    resources_used.walltime = 00:03:11
+    job_state = F
+    queue = capybara
+    exec_host = n048/1*4
+    stime = Wed Dec 30 00:19:01 2026
+    obittime = Wed Dec 30 00:22:17 2026
+    comment = Job run at Wed Dec 30 at 00:19 on (n048:ncpus=4:mem=8388608kb) an
+    run_count = 1
+    Exit_status = 0

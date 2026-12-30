@@ -1,0 +1,12 @@
+TITLE  PDB TIMESTEP 3
+CRYST160       60       60       90     90     90      P 1
+ATOM      1 COM    A     1        31.4    30.9    28.1   1.0     0           A
+ATOM      2 c      A     1        30.0    31.5    28.9   1.0     0           A
+ATOM      3 q      A     1        30.0    30.5    28.5   1.0     0           A
+ATOM      4 COM    A     2        29.9    32.3    30.9   1.0     0           A
+ATOM      5 c      A     2        29.2    31.1    30.0   1.0     0           A
+ATOM      6 q      A     2        29.7    31.8    29.4   1.0     0           A
+ATOM      7 COM    A     3        30.6    23.2    29.9   1.0     1           A
+ATOM      8 c      A     3        29.9    22.1    31.0   1.0     1           A
+ATOM      9 q      A     3        30.0    23.1    31.4   1.0     1           A
+END
