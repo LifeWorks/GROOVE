@@ -1,0 +1,11 @@
+{
+  "host": "linux-arm64",
+  "interpreter": "3.15.3",
+  "os": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "passed": true,
+  "sha256": "3f419e4222c0e05fef6cf237b6b206108b1bd56943c22325c333b415d707c86f",
+  "tags": [
+    "cp310-abi3-manylinux_2_39_aarch64"
+  ],
+  "wheel": "groove_nerdss-0.9.0-cp310-abi3-manylinux_2_39_aarch64.whl"
+}

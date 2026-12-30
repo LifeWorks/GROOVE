@@ -33,7 +33,7 @@ def load(path):
     return json.loads(path.read_bytes())
 
 
-def hosted(root, run, revision):
+def hosted(root, run, revision, previews):
     status = load(root / f"{run}-status.json")
     require(status["url"] == f"https://github.com/LifeWorks/GROOVE/actions/runs/{run}"
             and status["headSha"] == revision and status["status"] == "completed", "Wrong run")
@@ -76,12 +76,14 @@ def hosted(root, run, revision):
         require(native["model_roundtrip"] is True, f"Incomplete model on {runner}")
         archive = native["archive"]
         if archive["retained"]:
+            require(host in {"linux-arm64", "windows-x86_64"}, f"Unexpected preview on {host}")
             preview = folder / archive["name"]
             require(preview.name == f"groove-studio-preview-0.9.0-{revision[:12]}-{host}.zip"
                     and preview.stat().st_size == archive["bytes"]
                     and digest(preview) == archive["sha256"]
                     and native["checks"]["display"]["passed"]
                     and native["checks"]["geometry"]["passed"], f"Incomplete preview on {runner}")
+            previews.append((preview, f"Actions-{run}-{job_id}", host, archive["sha256"]))
         print("DISPLAY", runner, native["checks"]["display"], "PREVIEW", archive["retained"])
         wheel, = folder.glob("*.whl")
         sha = digest(wheel)
@@ -139,10 +141,17 @@ def stage(args):
         items[index] = (source, job, "source", sha)
         sources[name] = qa
         print(f"Verified Python source {qa} from {job}, Qt test only")
-    items.extend(hosted(args.evidence, args.run, revision))
-    packages = args.output / "packages"
+    previews = []
+    items.extend(hosted(args.evidence, args.run, revision, previews))
+    copy_verified(items, args.output / "packages", args.output / "inventory.tsv", revision, sources)
+    # Keep unsigned, frame-only installations separate from the supported files.
+    if previews:
+        copy_verified(previews, args.output / "previews", args.output / "previews.tsv", revision, {})
+
+
+def copy_verified(items, packages, inventory, revision, sources):
     packages.mkdir()
-    with (args.output / "inventory.tsv").open("x") as stream, (packages / "SHA256SUMS").open("x") as sums:
+    with inventory.open("x") as stream, (packages / "SHA256SUMS").open("x") as sums:
         table = csv.writer(stream, delimiter="\t", lineterminator="\n")
         table.writerow(["file", "source", "target", "bytes", "sha256", "revision"])
         for item, job, target, sha in sorted(items, key=lambda entry: entry[0].name):
@@ -152,7 +161,7 @@ def stage(args):
             require(digest(dest) == sha, f"Readback failed for {item.name}")
             table.writerow([item.name, job, target, dest.stat().st_size, sha, sources.get(item.name, revision)])
             print(sha, item.name, sep="  ", file=sums)
-    print(f"PASS {len(items)} artifacts with per-platform readback records from {revision}")
+    print(f"PASS {len(items)} artifacts with per-platform readback records from {revision} in {packages.name}")
 
 
 if __name__ == "__main__":

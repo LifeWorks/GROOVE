@@ -1,0 +1,107 @@
+{
+  "revision": "1a198898c21f0072fab608300b949dd09aff6cab",
+  "run": "52800430286",
+  "label": "ubuntu-24.04-arm",
+  "platform": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "machine": "aarch64",
+  "checks": {
+    "cli": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-cli.log"
+    },
+    "studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-studio.log"
+    },
+    "notices": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-notices.log"
+    },
+    "manual": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-manual.log"
+    },
+    "groove": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove.log"
+    },
+    "nerdss-data": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-nerdss-data.log"
+    },
+    "groove-studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove-studio.log"
+    },
+    "model": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-model.log"
+    },
+    "handoff": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-handoff.log"
+    },
+    "preferred": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-preferred.log"
+    },
+    "pack": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-pack.log"
+    },
+    "summary": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-summary.log"
+    },
+    "unpack": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-unpack.log"
+    },
+    "display": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-display.log"
+    },
+    "geometry": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-geometry.log"
+    }
+  },
+  "programs": {
+    "groove": {
+      "sha256": "2e31553f1b5f6b7e15c12890c240dc4a3ab3c8d7f484688e4a8c67db5a034748",
+      "bytes": 5463120
+    },
+    "nerdss-data": {
+      "sha256": "ffa14386c7c68a18d1bb3442fbdab3a257e99562463acafeeb8aacb4fcbc6cec",
+      "bytes": 1926160
+    },
+    "groove-studio": {
+      "sha256": "731f0e5f7bb58830712f32d496038637742148f90346695ce6c1d2af0ad5ec03",
+      "bytes": 10569088
+    }
+  },
+  "target": "aarch64-unknown-linux-gnu",
+  "archive": {
+    "name": "groove-studio-preview-0.9.0-1a198898c21f-linux-arm64.zip",
+    "sha256": "340e9821bd40524071729c0996ef404ecbd9d2929f8abb4aa5f3b3b4360d7d7e",
+    "bytes": 11657291,
+    "files": 348,
+    "retained": true
+  },
+  "model_roundtrip": true
+}

@@ -1,0 +1,11 @@
+{
+  "revision": "1a198898c21f0072fab608300b949dd09aff6cab",
+  "host": "linux-arm64",
+  "python": "3.12.16",
+  "os": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "machine": "aarch64",
+  "run": "52800430286",
+  "attempt": "2",
+  "image": "20261213.212.1",
+  "label": "ubuntu-24.04-arm"
+}
