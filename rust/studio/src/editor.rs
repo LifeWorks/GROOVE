@@ -76,6 +76,13 @@ impl Draft {
     pub fn mol(&self) -> bool {
         is(&self.path, "mol")
     }
+    pub fn open_geometry(&mut self) {
+        self.geometry = None;
+        self.mode = Mode::Geometry;
+    }
+    pub fn geometry_frame(&self) -> Option<Result<String>> {
+        self.geometry.as_ref()?.frame()
+    }
     pub fn geometry_label(&self) -> Option<String> {
         if self.mode == Mode::Geometry {
             self.geometry.as_ref().map(|g| g.label())
@@ -324,8 +331,7 @@ impl Draft {
                 || hot(ui, Key::G))
                 && self.commit_field()
             {
-                self.geometry = None;
-                self.mode = Mode::Geometry;
+                self.open_geometry();
             }
             if !self.mol()
                 && (ui

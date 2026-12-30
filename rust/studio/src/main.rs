@@ -27,6 +27,7 @@ use view::View;
 
 const HELP: &str = "groove-studio [PROJECT|MODEL.inp|MODEL.groove.json] [--out NEW_FOLDER]
 groove-studio --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]
+groove-studio --geometry MODEL.inp|TEMPLATE.mol [--check-display]
 groove-studio --check-display
 Alt+7 opens 3D in a project. Choose a run, a numbered PDB file or trajectory.xyz.
 Follow saved restarts by default. Use --segment for the selected run alone.
@@ -37,12 +38,13 @@ Alt+J saves an input and templates. Open a model JSON to review and restore it.
 Alt+G inspects local template geometry. Alt+E opens the template or edits the selected site.
 Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
 F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
---check-display renders one welcome screen and closes without opening a project.
+--check-display verifies a welcome frame or the requested --geometry view, then closes.
 A display is required. Use groove inspect on a headless system.";
 fn main() -> eframe::Result {
     let mut args = std::env::args().skip(1);
     let mut probe = None;
     let mut initial = None;
+    let mut geometry = false;
     let mut out = None;
     let mut movie = trajectory::Request {
         history: true,
@@ -66,6 +68,7 @@ fn main() -> eframe::Result {
             "--check-display" if probe.is_none() => {
                 probe = Some(display_check::DisplayCheck::default())
             }
+            "--geometry" if !geometry => geometry = true,
             "--trajectory" if movie.path.as_os_str().is_empty() => {
                 movie.path = PathBuf::from(
                     args.next()
@@ -116,7 +119,11 @@ fn main() -> eframe::Result {
         }
     }
     let trajectory = !movie.path.as_os_str().is_empty();
-    if probe.is_some() && (initial.is_some() || out.is_some() || trajectory)
+    if geometry
+        && !initial
+            .as_ref()
+            .is_some_and(|p| (is(p, "inp") || is(p, "mol")) && p.is_file())
+        || probe.is_some() && (initial.is_some() && !geometry || out.is_some() || trajectory)
         || initial.is_some() && trajectory
         || !trajectory && (movie.source.is_some() || movie.model.is_some() || !movie.history)
     {
@@ -128,8 +135,15 @@ fn main() -> eframe::Result {
         );
         std::process::exit(2);
     }
-    let renderer = renderer.unwrap_or(eframe::Renderer::Glow);
+    // Windows installations may only expose legacy OpenGL. Keep Glow
+    // selectable on dual-renderer builds, including the Windows package.
+    #[cfg(all(windows, feature = "wgpu"))]
+    let preferred = eframe::Renderer::Wgpu;
+    #[cfg(not(all(windows, feature = "wgpu")))]
+    let preferred = eframe::Renderer::Glow;
+    let renderer = renderer.unwrap_or(preferred);
     if let Some(check) = &mut probe {
+        check.geometry = geometry;
         check.backend = if matches!(renderer, eframe::Renderer::Glow) {
             "OpenGL"
         } else {
@@ -155,6 +169,7 @@ fn main() -> eframe::Result {
             style(&cc.egui_ctx, false);
             let mut app = Studio {
                 display_check,
+                open_geometry: geometry,
                 custom_out: out.is_some(),
                 out: out.unwrap_or_default(),
                 ..Default::default()
@@ -170,7 +185,9 @@ fn main() -> eframe::Result {
         }),
     )?;
     if probe.is_some_and(|v| !v.passed()) {
-        eprintln!("Unable to verify the welcome screen. Check the display and OpenGL runtime.");
+        eprintln!(
+            "Unable to verify the Studio frame. Check the input, display and graphics runtime."
+        );
         std::process::exit(2);
     }
     Ok(())
@@ -218,6 +235,7 @@ enum Loaded {
 #[derive(Default)]
 struct Studio {
     display_check: Option<display_check::DisplayCheck>,
+    open_geometry: bool,
     page: Page,
     viewer: trajectory::Viewer,
     project: Option<Project>,
@@ -396,7 +414,10 @@ impl Studio {
     }
     fn after_load(&mut self, ctx: &egui::Context, result: Result<Loaded>) {
         match result {
-            Err(e) => self.fail(e),
+            Err(e) => {
+                self.open_geometry = false;
+                self.fail(e);
+            }
             Ok(Loaded::Snapshot(path, project)) => {
                 self.transfer = Some(snapshot::Dialog::restoring(path, *project));
             }
@@ -433,7 +454,10 @@ impl Studio {
                     self.open_results(ctx, 0);
                 }
             }
-            Ok(Loaded::Doc(d)) => {
+            Ok(Loaded::Doc(mut d)) => {
+                if std::mem::take(&mut self.open_geometry) {
+                    d.open_geometry();
+                }
                 self.note(format!("Opened {}", display(&d.path)));
                 if !self.runner.running() && !d.mol() {
                     self.runner.reset();

@@ -131,6 +131,7 @@ fn desktop(mut args: Vec<String>) -> Result<()> {
         println!(
             "groove studio [PROJECT|MODEL.inp|MODEL.groove.json] [--out NEW_FOLDER]
 groove studio --native [PROJECT|MODEL.inp]
+groove studio --geometry FILE.inp   Open the model's template geometry
 groove studio --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]
 groove studio --qt [RUN|MODEL.inp] [--seed N] [--coordinates FILE]
 groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]

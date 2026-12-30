@@ -759,7 +759,11 @@ impl eframe::App for Studio {
             });
         self.dialogs(&ctx);
         if let Some(check) = &mut self.display_check {
-            check.update(&ctx);
+            check.update(
+                &ctx,
+                self.editor.as_ref(),
+                self.error.then_some(self.message.as_str()),
+            );
         }
     }
 }

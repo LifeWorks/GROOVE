@@ -64,6 +64,19 @@ impl Inspector {
             ..Default::default()
         }
     }
+    /// A display probe must wait for the inspector's actual data.
+    pub fn frame(&self) -> Option<Result<String>> {
+        Some(match self.loaded.as_ref()? {
+            Ok(data) if !data.is_empty() => Ok(format!(
+                "{} • {} templates • {} sites",
+                self.label(),
+                data.len(),
+                data.iter().map(|g| g.sites.len()).sum::<usize>()
+            )),
+            Ok(_) => Err("Input has no templates".into()),
+            Err(err) => Err(err.clone()),
+        })
+    }
     pub fn label(&self) -> String {
         match &self.loaded {
             Some(Ok(data)) => data

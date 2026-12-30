@@ -1,5 +1,4 @@
-//! An optional installation check of the actual desktop, GL driver and display.
-//! The frame stays in-process. No project is read and nothing is written.
+//! Read back the actual welcome frame or a loaded template. No files are written.
 use eframe::egui::{self, ViewportCommand};
 use std::sync::{
     Arc,
@@ -10,6 +9,7 @@ use std::sync::{
 pub struct DisplayCheck {
     ready: Arc<AtomicBool>,
     paints: u8,
+    pub geometry: bool,
     pub backend: &'static str,
 }
 impl DisplayCheck {
@@ -17,7 +17,29 @@ impl DisplayCheck {
         self.ready.load(Ordering::Relaxed)
     }
 
-    pub fn update(&mut self, ctx: &egui::Context) {
+    pub fn update(
+        &mut self,
+        ctx: &egui::Context,
+        editor: Option<&crate::Draft>,
+        error: Option<&str>,
+    ) {
+        if self.geometry && self.paints == 0 {
+            let result = if let Some(e) = error {
+                Err(e.to_owned())
+            } else if let Some(result) = editor.and_then(crate::Draft::geometry_frame) {
+                result
+            } else {
+                return;
+            };
+            match result {
+                Ok(summary) => println!("{summary}"),
+                Err(message) => {
+                    eprintln!("Cannot load template geometry. {message}");
+                    ctx.send_viewport_cmd(ViewportCommand::Close);
+                    return;
+                }
+            }
+        }
         self.paints = self.paints.saturating_add(1);
         if self.paints == 1 {
             // Request one visible frame after the window has been laid out.

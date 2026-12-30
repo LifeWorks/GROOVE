@@ -120,5 +120,29 @@ case "$STAGE" in
         cp -r source/rust/tests/fixtures/sites/replay example
         display bash source/rust/pbs/modeling_x11.sh "$STAGE"
         ;;
+    display)
+        cargo fmt --all --check
+        cargo clippy --locked --offline --bin groove -- -D warnings
+        cargo test --locked --offline --test command_ux
+        cargo build --locked --offline --bin groove
+        (cd rust/studio
+         cargo fmt --all --check
+         cargo build --locked --offline --bin groove-studio
+         cargo clippy --locked --offline --bin groove-studio --no-deps -- -D warnings)
+        cd "$run"
+        cp "$CARGO_TARGET_DIR/debug/"{groove,groove-studio} bin/
+        cp -r source/rust/tests/fixtures/sites/replay example
+        display bin/groove studio --check-display | grep -F 'GROOVE Studio display ready'
+        for file in model.inp A.mol; do
+            display bin/groove studio --geometry "example/$file" --check-display | tee "$file.log"
+            grep -F 'GROOVE Studio display ready' "$file.log"
+            grep -F 'Geometry | Site c • 1 templates • 2 sites' "$file.log"
+        done
+        if bin/groove-studio --check-display example/model.inp; then exit 1; fi
+        mv example/A.mol hidden.mol
+        if display bin/groove studio --geometry example/model.inp --check-display > missing.log 2>&1; then exit 1; fi
+        grep -F 'Cannot load template geometry' missing.log
+        echo "PASS welcome, native geometry frame and incomplete input diagnosis"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac
