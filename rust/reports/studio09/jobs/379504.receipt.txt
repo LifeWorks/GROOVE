@@ -1,0 +1,12 @@
+Job Id: 379504.bcm11
+    Job_Name = s09interfaces
+    resources_used.ncpus = 3
+    resources_used.walltime = 00:00:06
+    job_state = F
+    queue = capybara
+    exec_host = n051/0*3
+    stime = Wed Dec 30 11:02:16 2026
+    obittime = Wed Dec 30 11:02:26 2026
+    comment = Job run at Wed Dec 30 at 11:02 on (n051:ncpus=3:mem=5242880kb) an
+    run_count = 1
+    Exit_status = 127

@@ -12,3 +12,5 @@ job	revision	queue	host	stage	walltime	exit
 379489.bcm11	74d1d4604b7c0a1c60e03e6920992e1c6192294b	capybara	n051	launch	00:01:18	0
 379502.bcm11	8cc6d048d5fa255bdd7b11c2c36e369085cebb67	capybara	n051	display	00:01:19	0
 379503.bcm11	5c4ef5bcb7df804c3b2fcc8c4fcfeaa20391d44c	capybara	n048	python	00:01:11	0
+379504.bcm11	9edafdc52a6abd47425e8b95762f03f686ebb17a	capybara	n051	interfaces	00:00:06	127
+379505.bcm11	9982799824e316eb12e4fdbd00f28d0bb32d75ce	capybara	n051	interfaces	00:00:06	0
