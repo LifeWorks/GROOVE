@@ -74,6 +74,35 @@ fn compare_recorded_trajectories() {
     )
     .unwrap();
     assert_eq!(p.items[p.initial].step, 3);
+    let copied = root.join("frames alone");
+    std::fs::create_dir(&copied).unwrap();
+    let loose = copied.join("3.pdb");
+    std::fs::copy(root.join("split/1/finish/DATA/PDB/3.pdb"), &loose).unwrap();
+    let only = Study::open(
+        &Request {
+            path: loose.clone(),
+            ..Default::default()
+        },
+        RUNNING,
+    )
+    .unwrap();
+    assert_eq!(only.items.len(), 1);
+    assert_eq!(only.items[0].us, None);
+    assert_eq!(
+        only.read(0, RUNNING).unwrap().frame,
+        p.read(p.initial, RUNNING).unwrap().frame
+    );
+    let external = Study::open(
+        &Request {
+            path: loose,
+            model: Some(root.join("direct/1/model.inp")),
+            ..Default::default()
+        },
+        RUNNING,
+    )
+    .unwrap();
+    assert_eq!(external.items[0].us, Some(3.0 * 0.3));
+    println!("PASS standalone numbered PDB, iteration-only and explicit input clock");
     let xyz = open("states/1", Format::Xyz, false);
     let last = xyz.read(xyz.items.len() - 1, RUNNING).unwrap();
     assert_eq!(last.details.warning, "");

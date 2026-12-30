@@ -1,0 +1,7 @@
+expect PDB | Step 3 | Ready
+move 1200 746
+shot screens/standalone
+key f7
+expect Exported
+bytes loose/coordinates.csv
+close

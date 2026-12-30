@@ -1,0 +1,3 @@
+expect 3D | Check input
+shot screens/old-file
+close

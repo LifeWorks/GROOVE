@@ -148,14 +148,16 @@ case "$STAGE" in
         sha256sum bin/*
         display bash source/rust/pbs/trajectory_x11.sh inspect
         ;;
-    desktop|window)
+    desktop|window|loose)
         export TRAJECTORY_TEST_DATA="$run/recorded frames β"
         cp -a "${DATA_JOB:?}/recorded frames β" "$TRAJECTORY_TEST_DATA"
         cd rust/studio
         cargo test --offline --locked --bin groove-studio trajectory:: -- --include-ignored --nocapture
         cargo build --offline --locked --bin groove-studio --example x11_drive
         cp "$CARGO_TARGET_DIR"/debug/{groove-studio,examples/x11_drive} "$run/bin/"
-        if [[ "$STAGE" = window ]]; then
+        if [[ "$STAGE" = loose ]]; then
+            (cd "$run" && display bash source/rust/pbs/trajectory_x11.sh loose)
+        elif [[ "$STAGE" = window ]]; then
             (cd "$run" && display bash source/rust/pbs/trajectory_x11.sh inspect)
         else
             (cd "$run" && display bash source/rust/pbs/trajectory_x11.sh)

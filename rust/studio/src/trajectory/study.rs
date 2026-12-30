@@ -99,7 +99,12 @@ fn segment_roots(origin: &Path, chain: bool) -> Result<Vec<Record>> {
     }
     Ok(vec![r])
 }
-fn locate(p: &Path) -> Result<(PathBuf, Option<Format>, Option<u64>)> {
+struct Location {
+    root: PathBuf,
+    selected: Option<(Format, PathBuf)>,
+    step: Option<u64>,
+}
+fn locate(p: &Path) -> Result<Location> {
     let p = p.canonicalize().map_err(|e| {
         format!(
             "Choose an existing run directory or recorded file. {} ({e})",
@@ -127,14 +132,21 @@ fn locate(p: &Path) -> Result<(PathBuf, Option<Format>, Option<u64>)> {
         }
         dir = p.parent().ok_or("Missing output folder")?;
     }
-    if dir.ends_with("PDB") {
+    // Remember an explicit directory even for a snapshot copied out
+    // of the normal DATA/PDB tree. Only auto-discover unselected parts.
+    let folder = dir.to_owned();
+    if dir.ends_with("PDB") && format != Some(Format::Xyz) {
         dir = dir.parent().ok_or("Missing PDB parent")?;
         format = Some(Format::Pdb);
     }
     if dir.ends_with("DATA") {
         dir = dir.parent().ok_or("Missing run folder")?
     }
-    Ok((dir.to_owned(), format, step))
+    Ok(Location {
+        root: dir.to_owned(),
+        selected: format.map(|f| (f, folder)),
+        step,
+    })
 }
 
 fn input(record: &Record, override_path: Option<&Path>) -> Result<Option<PathBuf>> {
@@ -222,7 +234,12 @@ impl Study {
     }
     pub fn open(request: &Request, stop: &AtomicBool) -> Result<Self> {
         check(stop)?;
-        let (root, preferred, wanted) = locate(&request.path)?;
+        let Location {
+            root,
+            selected,
+            step: wanted,
+        } = locate(&request.path)?;
+        let preferred = selected.as_ref().map(|s| s.0);
         let records = segment_roots(&root, request.history)?;
         if records.len() > 1 && request.model.is_some() {
             return Err(
@@ -239,7 +256,16 @@ impl Study {
         for r in records {
             check(stop)?;
             let dir = &r.run.path;
-            let data = if dir.join("DATA").is_dir() {
+            let picked = selected
+                .as_ref()
+                .filter(|(format, _)| dir == &root && source == Some(*format));
+            let data = if let Some((format, path)) = picked {
+                if *format == Format::Pdb && path.ends_with("PDB") {
+                    path.parent().ok_or("Missing PDB parent")?.to_owned()
+                } else {
+                    path.clone()
+                }
+            } else if dir.join("DATA").is_dir() {
                 dir.join("DATA")
             } else {
                 dir.clone()
@@ -254,7 +280,10 @@ impl Study {
             let (format, path) = if source == Some(Format::Xyz) {
                 (Format::Xyz, data.clone())
             } else {
-                let pdb = pdb_folder(dir, &data)?;
+                let pdb = match picked {
+                    Some((Format::Pdb, folder)) => folder.clone(),
+                    _ => pdb_folder(dir, &data)?,
+                };
                 let available = source.is_none()
                     && pdb.is_dir()
                     && fs::read_dir(&pdb).map_err(io)?.flatten().any(|f| {

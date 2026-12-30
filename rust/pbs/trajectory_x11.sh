@@ -4,10 +4,10 @@ set -euo pipefail
 : "${PBS_JOBID:?}" "${DISPLAY:?}"
 mkdir -p screens home/desktop empty
 tools="$PWD/bin"
-app="${NATIVE_APP:-$tools/groove-studio}"
 view() {
     local events=$1
     shift
+    local app="${NATIVE_APP:-$tools/groove-studio}"
     env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
         LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 PATH="$PWD/empty" HOME="$PWD/home/desktop" \
         LANG=C.UTF-8 "$app" "$@" >"desktop-$events.log" 2>&1 &
@@ -17,7 +17,14 @@ view() {
     wait "$pid"
     trap - EXIT
 }
-if [[ ${1:-open} == inspect ]]; then
+if [[ ${1:-open} == loose ]]; then
+    input="recorded frames β/frames alone/3.pdb"
+    if [[ -n ${BEFORE_APP:-} ]]; then NATIVE_APP="$BEFORE_APP" view previous --trajectory "$input"; fi
+    view loose --trajectory "$input" --out "$PWD/loose"
+    grep -F '"time_us": null' loose/view.json
+    grep -F '"step": 3,' loose/view.json
+    echo 'PASS open standalone PDB, show iteration and export without a guessed time'
+elif [[ ${1:-open} == inspect ]]; then
     view states --trajectory "recorded frames β/states/1" --xyz --out "$PWD/states"
     view large --trajectory "${LARGE_JOB:?}/saved/1" --xyz --out "$PWD/large"
     view inspect --trajectory "recorded frames β/split/1/finish" --out "$PWD/selected"
