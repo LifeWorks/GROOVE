@@ -83,7 +83,7 @@ and [NERDSS tracking procedure](../rust/UPSTREAM.md).
 
 | Release | Evidence |
 |---|---|
-| [0.8.0](../rust/releases/v0.8.0.md) | [Native 3D workflow](studio-trajectory.md) · [Acceptance plan](../rust/NATIVE_3D_PLAN.md) |
+| [0.8.0](../rust/releases/v0.8.0.md) | [Native 3D workflow](studio-trajectory.md) · [Acceptance report](../rust/NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) |
 | [0.7.0](../rust/releases/v0.7.0.md) | [Native desktop acceptance](../rust/NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Package records](../rust/reports/studio07/handoff/) · [Measurements](../rust/NATIVE_STUDIO_PERFORMANCE_REPORT.md) |
 | [0.6.0](../rust/releases/v0.6.0.md) | [Studio independence](../rust/STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Release checks](../rust/reports/release-060/) |
 | [0.5.0](../rust/releases/v0.5.0.md) | [Integrated workflows](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Release checks](../rust/reports/io05/delivery/README.md) · [Benchmarks](../rust/IONERDSS_PERFORMANCE_REPORT.md) |

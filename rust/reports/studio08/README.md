@@ -1,6 +1,6 @@
 # GROOVE Studio 0.8.0 evidence
 
-[Six acceptance tasks](../../NATIVE_3D_PLAN.md) · [PBS receipt index](jobs/index.tsv) · [Guide figures](guide/) · [Trajectory tutorial](../../../docs/studio-trajectory.md)
+[Final acceptance](../../NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) · [Six acceptance tasks](../../NATIVE_3D_PLAN.md) · [PBS receipt index](jobs/index.tsv) · [Guide figures](guide/) · [Trajectory tutorial](../../../docs/studio-trajectory.md)
 
 Start from [0.7.0](https://github.com/LifeWorks/GROOVE/tree/v0.7.0) at `511b6373`. The [earlier scientific comparisons](../studio07/delivery/) remain the baseline. Each job has its own folder `target/pbs/<id>.bcm11/` in the Studio 0.8 worktree and a corresponding scheduler record. The versioned logs omit repeated path prefixes. [The PBS driver](../../pbs/trajectory.pbs) takes a committed revision. [The X11 script](../../pbs/trajectory_x11.sh) drives an external window through the X server.
 
@@ -34,6 +34,14 @@ Start from [0.7.0](https://github.com/LifeWorks/GROOVE/tree/v0.7.0) at `511b6373
 | [379274](jobs/379274.log.txt) | Reproduced #719 with both solvers. All 12 installed cases and the [desktop comparisons](jobs/379274.crosscheck.log.txt) passed. |
 | [379276](jobs/379276.log.txt) | Issue ledger through #719 |
 | [379279](jobs/379279.log.txt) | Original [workflow criteria](delivery/contracts.tsv), [test names](delivery/serial-checks.tsv) and [image files](delivery/captures.tsv) reconciled with the archived outputs |
+
+## Candidate files
+
+[PBS 379282](jobs/379282.log.txt) checked all 11 files in
+`target/pbs/379282.bcm11/packages/`. The [inventory](delivery/inventory.tsv)
+records individual revisions and producers. The [checksum file](delivery/SHA256SUMS)
+is a copy from the final directory. The [platform results](platforms/)
+distinguish real installations from window probes and unavailable runners.
 
 ## Issue resolution
 

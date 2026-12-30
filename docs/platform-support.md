@@ -18,12 +18,15 @@ The prefix is `groove_nerdss-0.8.0-cp310-abi3-`.
 | Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | No desktop or MPI archive |
 | Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | No Windows installer |
 | macOS Intel | `macosx_10_12_x86_64` | No application bundle |
-| macOS Apple Silicon | Require an actual arm64 wheel with a documented successful installation. | No application bundle |
+| macOS Apple Silicon | No wheel. GitHub did not assign an Apple Silicon runner on either attempt. | No application bundle |
 
-The [0.7.0 platform evidence](../rust/NATIVE_STUDIO_PLATFORM_MATRIX.md)
-is historical. Use the version-specific package inventory for actual
-wheel availability. A launch check on a hosted runner does not qualify
-a full desktop workflow.
+The [0.8.0 inventory](../rust/reports/studio08/delivery/inventory.tsv)
+and [individual installation records](../rust/reports/studio08/platforms/)
+cover CPython 3.10.4, 3.11.13, 3.12.8, 3.13.0 and 3.14.6 on Linux x86-64.
+The Linux ARM64, macOS Intel and Windows x86-64 base wheels passed on
+CPython 3.12 and 3.15. Linux ARM64 and macOS Intel also displayed a first
+OpenGL frame. The Windows runner could not provide the required OpenGL
+context. Only Linux x86-64 completed the installed desktop workflow.
 
 Use a conventional CPython build with the GIL enabled, `venv` and pip.
 The stable ABI floor of 3.10 allows reuse across several interpreters.

@@ -131,7 +131,7 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
 
 ## Evidence and maintenance
 
-For 0.8.0 see the [trajectory scope](rust/NATIVE_3D_PLAN.md), [recorded results](rust/reports/studio08/)
+For 0.8.0 see the [acceptance report](rust/NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md), [recorded results](rust/reports/studio08/)
 and [interactive example](docs/studio-trajectory.md#follow-a-binding-event).
 
 For 0.7.0 see [the acceptance report](rust/NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md),

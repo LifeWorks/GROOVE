@@ -64,7 +64,7 @@ data there. Copying the link from step 1 would imply an unsupported identity.
   the colors at projected points and along the link, and the scale length.
 - [Seven state matches](screens/phosphorylated.png) at step 10 agree with the
   [source series](inputs/state-counts.dat). The independent chart selector
-  is set to `A(ser~U)` with five observations at 1 µs. The scene shows
+  is set to `A(ser~U)` with five molecules at 1 µs. The scene shows
   the other seven molecules, `A(ser~P)`. The [CSV](states/coordinates.csv)
   contains 14 rows. See [metadata](states/view.json), [PNG](states/frame.png)
   and a [frame without recorded states](screens/states-absent.png).

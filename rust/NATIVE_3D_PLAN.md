@@ -2,6 +2,8 @@
 
 Work on `feature/native-3d` from [v0.7.0](https://github.com/LifeWorks/GROOVE/tree/v0.7.0) at `511b6373018237c0b86c6719b783ec3fb728fb9e`. Deliver an optional Linux x86-64 native desktop candidate. Preserve the existing launch selectors and simulation, files, restart, Python, Qt, Tk and MPI behavior.
 
+The [accepted candidate](NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) covers V1–V6. [Installed example](reports/studio08/delivery/) · [Platform limits](reports/studio08/platforms/) · [Inventory](reports/studio08/delivery/inventory.tsv)
+
 ## Frozen user tasks
 
 | ID | Work | Required evidence |
