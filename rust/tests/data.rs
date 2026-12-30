@@ -5,6 +5,8 @@ mod ensemble;
 mod history;
 #[path = "data/ionerdss.rs"]
 mod ionerdss;
+#[path = "data/trajectory.rs"]
+mod trajectory;
 use common::Temp;
 use std::{
     fs,

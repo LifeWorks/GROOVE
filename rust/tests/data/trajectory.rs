@@ -1,20 +1,20 @@
 //! Keep the generated PDB dialect consistent with the display API.
-mod common;
+use super::Temp;
 use nerdss_rs::{analysis::saved_atoms, Model};
 use std::fs;
 
 #[test]
 fn adjacent_pdb_coordinates_survive_the_native_writer() {
-    let tmp = common::Temp::new();
+    let tmp = Temp::new();
     let model = tmp.0.join("large.inp");
     fs::write(
         &model,
-        include_str!("fixtures/flat_free/free.inp").replace("[50,50,20]", "[50,200000,20]"),
+        include_str!("../fixtures/flat_free/free.inp").replace("[50,50,20]", "[50,200000,20]"),
     )
     .unwrap();
     fs::write(
         tmp.0.join("A.mol"),
-        include_str!("fixtures/flat_free/A.mol"),
+        include_str!("../fixtures/flat_free/A.mol"),
     )
     .unwrap();
     let layout = Model::load(model).unwrap();
@@ -37,7 +37,7 @@ fn adjacent_pdb_coordinates_survive_the_native_writer() {
 }
 #[test]
 fn compact_atoms_still_reject_missing_or_nonfinite_fields() {
-    let tmp = common::Temp::new();
+    let tmp = Temp::new();
     let p = tmp.0.join("compact.pdb");
     fs::write(&p, "ATOM 1 COM A 1 -0.5 22.3 3.0\n").unwrap();
     assert_eq!(saved_atoms(&p).unwrap()[0].2, [-0.5, 22.3, 3.]);
