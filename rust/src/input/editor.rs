@@ -12,10 +12,10 @@ use std::{
 mod changes;
 mod draft;
 mod project;
-pub use project::{Geometry, ModelProject, SiteGeometry};
 pub use changes::{Edit, Scope};
 pub(crate) use draft::warning;
 pub use draft::{check_draft, replace_value, save_draft, Check};
+pub use project::{Geometry, ModelProject, SiteGeometry};
 
 #[derive(Debug)]
 pub struct Field {
