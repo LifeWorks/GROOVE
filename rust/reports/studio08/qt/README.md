@@ -26,3 +26,21 @@ archive. The [readback](../../../pbs/io05_accept.pbs) checks that the sole
 Git difference is `rust/python/tests/pygui.py` and compares the packaged
 test with the correcting Git object. Staging verifies the SHA-256 of
 the installed archive and records its own source revision.
+
+## Installed result
+
+[PBS 379274](../jobs/379274.log.txt) reproduced the old and new CLI
+rejections, then ran the [corrected package](python-source.tsv). All
+[12 installed cases](cases.tsv) completed with zero exit status.
+
+| Installation | Automatic seeds as recorded | Result |
+|---|---|---|
+| [Standalone desktop](../jobs/379274.studio.log.txt) · [window](desktop-player.png) | 4231948743 and 564151429 | Fixed failure preserved. Twelve files matched. |
+| [Full Qt](../jobs/379274.desktop-qt.log.txt) · [window](full-player.png) | 505171783 and 3987359730 | Fixed failure preserved. Twelve files matched. |
+
+In the [cross-check](../jobs/379274.crosscheck.log.txt) the original
+fixed seed produced the same checkpoint, final PDB and three time series
+in the installed Qt workflow, CLI and native continuation. The Rust
+analysis results also matched the ten Python comparisons. The two
+profiles used the same installed driver. All original logs remain
+in their numbered PBS directories.

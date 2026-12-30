@@ -31,6 +31,7 @@ Start from [0.7.0](https://github.com/LifeWorks/GROOVE/tree/v0.7.0) at `511b6373
 | [379270](jobs/379270.log.txt) | Verified the original eight local builder digests |
 | [379272](jobs/379272.log.txt) | Deterministic studies with serial, Rayon, Open MPI 4 and Open MPI 5 hybrid programs |
 | [379273](jobs/379273.log.txt) | Python source archive with the #719 test correction. Its auxiliary wheel remains in the build directory. |
+| [379274](jobs/379274.log.txt) | Reproduced #719 with both solvers. All 12 installed cases and the [desktop comparisons](jobs/379274.crosscheck.log.txt) passed. |
 
 ## Retained failures
 

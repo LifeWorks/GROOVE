@@ -1,0 +1,204 @@
+379274.bcm11 on gpu015 revision 82a8ae85d59492c76e10b37d047ba4780408b8bd
+Validation tools 2edd7ed847a7a6ed02cea87ec9d35d8187208dac
+groove-82a8ae85d594-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-82a8ae85d594-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-82a8ae85d594-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-82a8ae85d594.tar.gz: OK
+groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-82a8ae85d594.tar.gz: OK
+groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz: OK
+groove-studio-source-0.8.0-82a8ae85d594.tar.gz: OK
+Source revision 82a8ae85d59492c76e10b37d047ba4780408b8bd
+MPI runtime none
+PASS v0.8.0 release targets and installation prefixes
+PASS 35 guides, 21 example and support files and 416 local links (83 section links)
+groove 0.8.0
+groove 0.8.0 (x86_64-linux) <checkout>/target/pbs/379274.bcm11/serial/bin/groove
+Built in: serial simulation, batch, model, analysis, SVG
+Optional ffmpeg: not found
+Optional groove-hybrid: not found
+Optional groove-hybrid-native: not found
+Optional groove-mpi: not found
+Optional groove-mpi-native: not found
+Optional groove-rayon: not found
+Optional groove-studio: not found
+Optional groove-study: <checkout>/target/pbs/379274.bcm11/serial/bin/groove-study
+Optional mpiexec: not found
+Optional mpirun: not found
+Optional nerdss-data: <checkout>/target/pbs/379274.bcm11/serial/bin/nerdss-data
+Optional ovito: not found
+Optional pymol: not found
+Optional python3: not found
+Optional qstat: not found
+Optional qsub: not found
+Python MDAnalysis: not found
+Python Pillow: not found
+Python PyOpenGL: not found
+Python PyQt6: not found
+Python groove-nerdss: not found
+Python imageio-ffmpeg: not found
+Python interpreter: not found
+Python ionerdss: not found
+Python ipykernel: not found
+Python matplotlib: not found
+Python nbclient: not found
+Python nbformat: not found
+Python numpy: not found
+Python ovito: not found
+Python pandas: not found
+Python pymol-open-source: not found
+Python pyqtgraph: not found
+Python requested: <checkout>/target/pbs/379274.bcm11/full/bin/python
+Python scipy: not found
+Python seaborn: not found
+Python simulariumio: not found
+Python tkinter: not found
+Python version: not found
+MPI launcher: unavailable
+Display variable: not set
+  For optional Studio commands, set GROOVE_PYTHON to a CPython 3.10+ interpreter.
+  For MPI, load the runtime matching the installed GROOVE MPI package.
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/379274.bcm11/full-run
+Source revision 9a1c17c726b7d7aeab192ebf62292dd839124ef9
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output previous
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output resumed
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  full-run/restart.rsdat
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  resumed/restart.rsdat
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  table.csv
+PASS serial isolation, old reader, published restart and combined counts
+groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-2e5bdaeee839.tar.gz: OK
+groove: overlapping free sites in supplied coordinates
+groove: overlapping free sites in supplied coordinates
+PASS #719 seed 4032960822 rejected by the released and candidate solvers
+2e5bdaeee8398a691696cd754db54b2b15bbf08f
+groove-python-2e5bdaeee839.tar.gz	379273.bcm11	2e5bdaeee8398a691696cd754db54b2b15bbf08f	f0103005fb0be0d10e61db0ff6280820a6385de6a31a624a2944febab49ba9d5
+PASS bash model, validation, CLI, SVG, split restart and all analysis exports
+PASS fish model, validation, CLI, SVG, split restart and all analysis exports
+PASS Python model, typed tables, seed identity, ensemble and native continuation
+PASS base and standalone notebook installs, Bash and Fish Python launch examples
+PASS visualization examples with five frames, both sources and both exchange formats
+PASS guide examples from independent archives
+PASS literal package selection, quick start, restart and joined count guide
+PASS base workspace, edits, replica seeds, two split checkpoints and combined counts
+PASS notebook same runs, summary, CSV and available plotting
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+PASS read-only doctor base 3.12.8 0.8.0 None
+PASS read-only doctor full 3.12.8 0.8.0 None
+PASS exact times, composition series and copies for scripts and two real kernels
+PASS installed static migration in Bash and Fish, then known scripts and notebooks
+PASS isolated 0.7.0 to 0.8.0 upgrade, data, model and migration
+PASS read-only doctor desktop 3.12.8 0.8.0 None
+PASS standalone model preview, checked separate edit and unchanged original
+PASS Qt run, explicit stream, exact direct table, restart and frame
+PASS standalone summed selection, CSV and PNG
+PASS interactive copy-number selection, exact times, CSV and dimer trace
+PASS #672 real late-species selector, empty frame, plot and saved CSV
+PASS #669 Qt play, pause, resume, close, saved iterations and positions
+PASS #719 preserved the supplied-center rejection and failed Qt receipt
+PASS independent Qt seeds [4231948743, 564151429] and exact CLI replay of six files per seed
+PASS standalone stop button, run receipt, close while running and provider absence
+PASS application event loop and clean shutdown
+PASS desktop without the provider in the installed distribution
+PASS pdb 5 saved iterations and 15 exact centers
+PASS xyz 5 saved iterations and 15 exact centers
+PASS #680 saved time raster shows 1.2 us with the bundled movie font
+PASS CLI GIF, MP4, PNG only, depth, label units, stride, output frames and two workers {'width': 360, 'height': 240, 'r_frame_rate': '5/1', 'nb_read_frames': '3'}
+PASS movie without the provider in the installed distribution
+PASS named radii and COM mean [('A', [('c', 0.4374648), ('q', 0.4374648), ('COM', 0.4374648)])]
+PASS json complete reference document including five frame payloads 3e19a1432d8f7d3e72ffe52d3dc8b0583d1ad61df69d5ffdcb2fba5a912a706a
+PASS binary complete reference document including five frame payloads 0dd812feac3333059cd2eb9e82b71fec1598de5e84b2300d5b4f7bebdb71b054
+PASS ignored non-frame file, source preservation and provider-free interpreter
+PASS simularium without the provider in the installed distribution
+PASS both command routes into the standalone native archive
+model.inp 714 b44982c37b19a8adca6c7c5f94ca9c134ee6002480b4e6b51f4bb6c249133e3b 3 matches
+coords.txt 165 ca465107e714ef056aead3c7d57021569c38a434feae7ab9a221262802ebd6c1 3 matches
+A.mol 203 e55c36fff831ad4cc3939a280be9c973869a08fb0b7b0a1597d618fc6108f673 3 matches
+restart.rsdat 8239 18edf64dbd9307c0118700441e0ce02b24c283fae1561564a6de093c6da34261 5 matches
+4.pdb 796 dfa5693e5ed607ae5b8ea6eb18bdc1c5527c72df668f4c918fe8b7686a358628 5 matches
+copy_numbers_time.dat 91 0b1fefcb1eb66cc2f39a0ae9caf8d6b7513c370c1e947c3f3a5c50cb707498e5 5 matches
+observables_time.dat 53 648de3d3b13df9da9447909d3d13edcb7062d600b2bcc3fb6f23e8358c3a7cba 5 matches
+histogram_complexes_time.dat 141 40cff65e532b7618163eb64db170c310f7009055d58b0898323e6a8e51b698ec 5 matches
+PASS seed 123, Qt and direct 0.7/0.8 solvers, native resume and three joined histories
+PASS all native timestamps and counts, interval, sum, observables and both Qt chart CSVs
+PASS public Python DataFrame with all seven independent-run estimates
+PASS installed PyO3 ensemble time, column, n, mean, sample SD, SEM (3e-07, 'A(c)', 2, 2.5, 0.7071067811865476, 0.5)
+PASS Python bindings match all ten native exports including histogram, matrix and lifetimes
+No broken requirements found.
+pyapi	0
+PASS in-process reader, exception types, lazy imports and optional version guard
+PASS all 16 frozen names, two GROOVE implementations, 14 identities and subpackage exports
+one/DATA/transition_matrix_time.dat: OK
+two/DATA/transition_matrix_time.dat: OK
+one/DATA/histogram_complexes_time.dat: OK
+two/DATA/histogram_complexes_time.dat: OK
+one/DATA/copy_numbers_time.dat: OK
+two/DATA/copy_numbers_time.dat: OK
+pyanalysis	0
+PASS traversal, relative IDs, typed exceptions, list selection and missing files
+PASS exact columns, sparse histogram and series one (5, 2)
+PASS exact columns, sparse histogram and series two (11, 2)
+PASS 5 single and 6 type-specific frames, cumulative windows, lifetimes, statistics, undefined entries, zero counts, temperature cache
+PASS cached queries after moving files and explicit reload
+PASS statistical estimates, JSON, no silent loss of observations
+PASS actual axes, style, bar heights, line and heatmap data, saved image and four legacy routes
+PASS #674 empty, integer, fractional and exponent timestamp dtypes
+PASS separate signed and unsigned columns with exact largest count
+pymodel	0
+PASS #657 preserved upstream exception and verified compact and spaced vectors {'Name': 'A', 'checkOverlap': 'true', 'countTransition': 'true', 'transitionMatrixSize': '20', 'D': [0.01, 0.01, 0.01], 'Dr': [0.0, 0.0, 0.0]}
+PASS common upstream dictionaries, bracketed vector forms, source positions and text views
+PASS #655 round trip, repeated sphere edits, parameter and scoped edits, templates and failed writes
+pyobjects	0
+PASS registry helper identities, units, string and both graph enumerations
+PASS #663 typed cube JSON and references, 1 template, 4 sites, 10 rules, 2 export files
+PASS #664 exact reload and original failure, analytical center in nm [0.46666665077209474, 0.3333333253860474, 0.2]
+PASS #665 standard local path and configuration, empty-site export retained and diagnosed
+PASS validation output paths, rigid RMSD and perturbed RMSD 1.849446290442556e-15 0.3121122997804064
+pybatch	0
+PASS package manifest, isolated install, file, prefix, PATH and legacy resolution
+PASS #654 distinct default streams, direct checkpoints, explicit replay and preflight
+PASS two continuations without original input 98caf37f9a835c189714e854837f4d95e1c2e76d744cd24a4d149d9aa6da1d27
+PASS #658 paired historical state a1689e23e14390374cc6627b0bf116e99ee7b2ca5df66aec251dd96d444b1ea4
+PASS failure propagation for two replicas and retained records
+pystop	0
+PASS one active and one queued cancellation with retained seeds and receipts
+pynumerical	0
+PASS parser order, both symbolic directions, graph type and documented enumeration guard
+PASS exact reference and CSV, analytic maximum 3.7158110712254278e-06 invariant maximum 2.220446049250313e-16 PNG (2549, 1651)
+PASS #661 exact states, times, legacy, both update flags, interval 1 recorded 10
+PASS #661 exact states, times, legacy, both update flags, interval 2 recorded 6
+PASS #662 absorbing state reached before the horizon, no fictitious final event [0.0, 0.7525543292200059, 2.32894847362909]
+PASS #660 zero repeats, seeded independent traces, progress on/off and exact interpolation
+pymedia	0
+PASS #668 missing codec exits before rendering
+PASS PDB GIF, XYZ MP4, actual stride, rate, dimensions and frame content {'width': 360, 'height': 240, 'r_frame_rate': '5/1', 'nb_read_frames': '3'}
+PASS JSON and binary readback, exact 5 times, 45 points, identities, centered positions and source preservation
+desktop-tk	0
+PASS packaged Tk editor, default vector, generated files, validation and no-display diagnostic
+desktop-qt	0
+PASS Qt run, explicit stream, exact direct table, restart and frame
+PASS interactive copy-number selection, exact times, CSV and dimer trace
+PASS #672 real late-species selector, empty frame, plot and saved CSV
+PASS #669 Qt play, pause, resume, close, saved iterations and positions
+PASS #719 preserved the supplied-center rejection and failed Qt receipt
+PASS independent Qt seeds [505171783, 3987359730] and exact CLI replay of six files per seed
+PASS application event loop and clean shutdown
+ovito	0
+PASS OVITO 5 (800, 600)
+pymol	0
+PASS #666 PyMOL five images and exact microsecond overlay records [{'file': 'frame0001.png', 'iteration': '0', 'time_us': '0'}, {'file': 'frame0002.png', 'iteration': '1', 'time_us': '0.3'}, {'file': 'frame0003.png', 'iteration': '2', 'time_us': '0.6'}, {'file': 'frame0004.png', 'iteration': '3', 'time_us': '0.9'}, {'file': 'frame0005.png', 'iteration': '4', 'time_us': '1.2'}]
+groove-82a8ae85d594-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-82a8ae85d594-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-82a8ae85d594-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-82a8ae85d594.tar.gz: OK
+groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-82a8ae85d594.tar.gz: OK
+groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz: OK
+groove-studio-source-0.8.0-82a8ae85d594.tar.gz: OK
+PASS installed CLI, upgrade, Python, user examples, desktop and viewer regression
+exit=0
