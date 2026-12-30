@@ -1,0 +1,28 @@
+379515.bcm11 on n051 revision b136f98101c19ed3403a6a9ea43e1189ff668c57 stage typing
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+6e109e545709020247222470ba47330650ac179b857738fcff70ae12ea046c37  <checkout>/target/pbs/379503.bcm11/wheels/groove_nerdss-0.9.0-cp310-abi3-linux_x86_64.whl
+Processing <checkout>/target/pbs/379503.bcm11/wheels/groove_nerdss-0.9.0-cp310-abi3-linux_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.9.0
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/379515.bcm11/before.py", line 70, in <module>
+    check(sys.argv[1])
+  File "<checkout>/target/pbs/379515.bcm11/before.py", line 32, in check
+    installed_files()
+  File "<checkout>/target/pbs/379515.bcm11/before.py", line 22, in installed_files
+    assert public == set(groove.__all__) - {"__version__"}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+    assert public == set(groove.__all__) - {"__version__"}
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated bare
+PASS original class omission reproduced and exact installed stub names verified
+exit=0

@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/379515.bcm11/before.py", line 70, in <module>
+    check(sys.argv[1])
+  File "<checkout>/target/pbs/379515.bcm11/before.py", line 32, in check
+    installed_files()
+  File "<checkout>/target/pbs/379515.bcm11/before.py", line 22, in installed_files
+    assert public == set(groove.__all__) - {"__version__"}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
