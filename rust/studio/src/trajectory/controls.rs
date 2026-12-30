@@ -329,5 +329,30 @@ impl Session {
 
 impl Camera {
     /// Reuse one physical camera and pointer convention in both 3D workspaces.
-    pub(crate) fn gestures(&mut self, ui: &Ui, r: &egui::Response) {}
+    pub(crate) fn gestures(&mut self, ui: &Ui, r: &egui::Response) {
+        let cursor = r.hover_pos();
+        let rect = r.rect;
+        let min = rect.width().min(rect.height()).max(1.);
+        if r.dragged() {
+            let movement = r.drag_delta();
+            if r.dragged_by(egui::PointerButton::Secondary) || ui.input(|i| i.modifiers.shift) {
+                self.pan[0] += (movement.x / min) as f64;
+                self.pan[1] += (movement.y / min) as f64;
+            } else {
+                self.az -= movement.x as f64 * 0.009;
+                self.el = (self.el + movement.y as f64 * 0.009)
+                    .clamp(-std::f64::consts::FRAC_PI_2, std::f64::consts::FRAC_PI_2);
+            }
+        }
+        if let Some(pos) = cursor {
+            let scroll = ui.input(|i| i.smooth_scroll_delta.y);
+            if scroll != 0. {
+                let delta = (pos - rect.center()) / min;
+                self.zoom(
+                    (0.0035 * scroll as f64).exp(),
+                    [delta.x as f64, delta.y as f64],
+                );
+            }
+        }
+    }
 }

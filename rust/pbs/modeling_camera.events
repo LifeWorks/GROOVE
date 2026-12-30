@@ -1,0 +1,12 @@
+expect PDB | Step 0 | Ready
+move 1197 752
+wait 150
+shot screens/history
+drag 615 319 128 64
+pan 560 343 64 21
+scroll 609 333 3
+move 1197 752
+wait 700
+expect PDB | Step 0 | Ready
+shot screens/history-moved
+key esc
