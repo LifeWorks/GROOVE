@@ -1,0 +1,21 @@
+379242.bcm11 on gpu015 revision 392f4e986ec2f09f54ae408290dff4e93056feb7 stage wgpu
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379242.bcm11/source/rust)
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/379242.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.48s
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+Studio adapter AdapterInfo { name: "NVIDIA H200 NVL", vendor: 4318, device: 9019, device_type: DiscreteGpu, device_pci_bus_id: "0000:82:00.0", driver: "NVIDIA", driver_info: "620.70.10", backend: Vulkan, subgroup_min_size: 32, subgroup_max_size: 32, transient_saves_memory: Some(false), limit_bucket: None }
+GROOVE Studio display ready • 1250 × 810 • wgpu
+exit=0

@@ -90,6 +90,28 @@ case "$STAGE" in
         cargo test --offline --locked --bin groove-studio trajectory:: -- --include-ignored --nocapture
         identify "$TRAJECTORY_TEST_DATA/snapshot/frame.png"
         ;;
+    large_data)
+        # Keep the original D model, seed and output interval. The released
+        # solver produces a bounded desktop input, not a new benchmark.
+        old=${STUDIO_070_PACKAGES:-"$repo/../studio07/target/pbs/378876.bcm11/packages"}
+        deck=${TRAJECTORY_D:-"$repo/../performance/target/pbs/377230.bcm11/models/D-32768-480"}
+        base=groove-9a1c17c726b7-x86_64-unknown-linux-gnu
+        (cd "$old" && grep -F "  $base.tar.gz" SHA256SUMS | sha256sum --strict -c -)
+        cd "$run"
+        tar -xzf "$old/$base.tar.gz"
+        (cd "$base" && sha256sum --check --strict --quiet SHA256SUMS)
+        test "$("$base/bin/groove" --version)" = 'groove 0.7.0'
+        mkdir model
+        cp "$deck"/{model.inp,A.mol,R.mol} model/
+        sha256sum model/*
+        (cd model && "$run/$base/bin/groove" batch start model.inp --seed 123 --until 60 --out "$run/saved") > batch.json
+        t=saved/1/DATA/trajectory.xyz
+        wc -lc "$t"
+        grep '^iteration' "$t" | tee steps.txt
+        test "$(wc -l < steps.txt)" = 7
+        sha256sum "$t"
+        echo "PASS v0.7.0 trajectory for 32768 particles over 7 observations"
+        ;;
     resolve)
         # Capture a proposed feature resolution separately. Candidate
         # builds continue to require the checked-in lockfile.
