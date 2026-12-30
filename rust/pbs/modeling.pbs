@@ -211,5 +211,22 @@ PY
         cargo clippy --offline --locked --test command_ux -- -D warnings
         echo "PASS installed launcher and compatibility selectors"
         ;;
+    typing)
+        git -C "$repo" archive "$rev" LICENSE gui.py | tar xf -
+        built=5c4ef5bcb7df804c3b2fcc8c4fcfeaa20391d44c
+        git -C "$repo" diff --exit-code "$built" "$rev" -- rust/src rust/python/src rust/python/python
+        git -C "$repo" show "$built":rust/python/tests/pyextras.py > "$run/before.py"
+        export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"$LD_LIBRARY_PATH"
+        cd "$run"
+        /usr/local/python/3.12.8/bin/python3 -m venv base
+        wheel=("$repo"/target/pbs/379503.bcm11/wheels/*.whl)
+        sha256sum "${wheel[@]}"
+        base/bin/python -IB -m pip install --no-index --no-compile "${wheel[@]}"
+        if base/bin/python -IB before.py bare > original.log 2>&1; then exit 1; fi
+        cat original.log
+        grep -F "assert public == set(groove.__all__)" original.log
+        base/bin/python -IB source/rust/python/tests/pyextras.py bare
+        echo "PASS original class omission reproduced and exact installed stub names verified"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac

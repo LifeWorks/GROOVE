@@ -18,8 +18,10 @@ def installed_files():
     root = ast.parse(names["groove/__init__.pyi"].read_text())
     public = {a.asname for node in root.body if isinstance(node, ast.ImportFrom)
               for a in node.names if a.asname}
-    public.update(node.name for node in root.body if isinstance(node, ast.FunctionDef))
-    assert public == set(groove.__all__) - {"__version__"}
+    public.update(node.name for node in root.body if isinstance(node, (ast.FunctionDef, ast.ClassDef)))
+    expected = set(groove.__all__) - {"__version__"}
+    assert public == expected, (sorted(expected - public), sorted(public - expected))
+    assert isinstance(groove.ModelProject, type)
     licenses = [path for name, path in names.items() if ".dist-info/licenses/" in name]
     assert (Path("source") / "LICENSE").read_bytes() in [p.read_bytes() for p in licenses]
     assert names["groove/_tk.py"].read_bytes() == (Path("source") / "gui.py").read_bytes()
