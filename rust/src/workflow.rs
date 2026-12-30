@@ -30,6 +30,7 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
   groove migrate inspect PROJECT       Review scripts and notebooks without running them
   groove gui [RUN]                    Open GROOVE Studio (alias: groove studio)
   groove studio --native [PROJECT]    Model, run and analyze without Python
+  groove studio --native --trajectory RUN   Inspect recorded 3D frames
   groove studio --qt [RUN]            Select the optional Qt workbench
   groove movie RUN --out RESULT.gif   Render a trajectory with the Python extra
   groove convert simularium RUN --out RESULT.simularium
@@ -145,7 +146,7 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
                 return Err("Choose one Studio interface per invocation.".into());
             }
             if matches!(options, [flag] if flag=="-h" || flag=="--help") {
-                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT|MODEL.inp] [--out NEW_FOLDER]\ngroove studio --qt [RUN|MODEL.inp]\nRequires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.");
+                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT|MODEL.inp] [--out NEW_FOLDER]\ngroove studio --native --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]\ngroove studio --qt [RUN|MODEL.inp]\nRequires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.");
                 return Ok(());
             }
             if qt {

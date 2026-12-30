@@ -8,6 +8,10 @@ view() {
     local events=$1
     shift
     local app="${NATIVE_APP:-$tools/groove-studio}"
+    if [[ "$events" == open && -n ${TRAJECTORY_LAUNCHER:-} ]]; then
+        app="$TRAJECTORY_LAUNCHER"
+        set -- studio --native "$@"
+    fi
     env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" \
         LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3 PATH="$PWD/empty" HOME="$PWD/home/desktop" \
         LANG=C.UTF-8 "$app" "$@" >"desktop-$events.log" 2>&1 &

@@ -61,11 +61,11 @@ with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
         shutil.copy2(root / "target/release" / target, tool)
         state["programs"][name] = dict(sha256=hashlib.sha256(tool.read_bytes()).hexdigest(),
                                        bytes=tool.stat().st_size)
-        run(name, [tool, "--version"], install, name + " 0.7.0")
+        run(name, [tool, "--version"], install, name + " 0.8.0")
     cli = staged / ("groove.exe" if sys.platform == "win32" else "groove")
     shutil.copytree(TREE / "rust/tests/fixtures/sites/replay", install / "examples/replay")
     run("model", [cli, "check", "examples/replay/model.inp"], install)
-    run("handoff", [cli, "studio", "--native", "--version"], install, "groove-studio 0.7.0")
+    run("handoff", [cli, "studio", "--native", "--version"], install, "groove-studio 0.8.0")
     env = []
     if sys.platform.startswith("linux") and shutil.which("xvfb-run"):
         env = ["xvfb-run", "-a", "-s", "-screen 0 1440x920x24 +extension GLX"]

@@ -18,6 +18,10 @@ shot screens/species
 click 966 600
 wait 220
 shot screens/color
+click 1177 568
 key esc
+move 1200 740
+wait 280
 expect XYZ | Step 30 | Ready
+shot screens/new-color
 close

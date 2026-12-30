@@ -459,6 +459,12 @@ fn workflow_help_preserves_the_requested_entrypoint() {
     assert!(p
         .ok(&["analyze", "counts", "-h"])
         .starts_with("groove analyze counts "));
+    assert!(help.contains("studio --native --trajectory RUN"));
+    for alias in ["studio", "gui"] {
+        assert!(p
+            .ok(&[alias, "--help"])
+            .contains("--trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment]"));
+    }
     assert!(p.ok(&["convert", "--help"]).contains("convert simularium"));
     assert!(p.ok(&["inspect", "--help"]).contains("FILE.mol"));
     assert!(p.ok(&["doctor"]).contains("Built in: serial"));

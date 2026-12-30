@@ -14,6 +14,17 @@ key end
 expect PDB | Step 4 | Ready
 key home
 expect PDB | Step 0 | Ready
+drag 748 551 -12 0
+click 675 551
+move 1170 748
+shot screens/rate
+key space
+expect Playing
+key space
+expect Ready
+click 675 551
+key home
+expect PDB | Step 0 | Ready
 key space
 expect Playing
 expect PDB | Step 4 | Ready

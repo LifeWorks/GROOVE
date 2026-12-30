@@ -164,6 +164,20 @@ case "$STAGE" in
         fi
         cargo clippy --locked --offline --all-targets --no-deps -- -D warnings
         ;;
+    route)
+        cargo test --locked --offline --test workflow workflow_help_preserves_the_requested_entrypoint
+        cargo build --offline --locked --bin groove
+        cd rust/studio
+        cargo build --offline --locked --bin groove-studio --example x11_drive
+        cd "$run"
+        cp -a "${DATA_JOB:?}/recorded frames β" .
+        cp "$CARGO_TARGET_DIR"/debug/{groove,groove-studio,examples/x11_drive} bin/
+        test "$(bin/groove studio --native --version)" = 'groove-studio 0.8.0'
+        bin/groove gui --native --help | grep -- '--trajectory PATH'
+        export TRAJECTORY_LAUNCHER="$run/bin/groove"
+        display bash source/rust/pbs/trajectory_x11.sh
+        echo 'PASS 0.8.0 launcher and interactive replay'
+        ;;
     studio)
         cd rust/studio
         cargo test --locked --offline --bin groove-studio

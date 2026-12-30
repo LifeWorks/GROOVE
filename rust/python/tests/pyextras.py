@@ -11,7 +11,7 @@ import groove
 
 def installed_files():
     dist = distribution("groove-nerdss")
-    assert dist.version == groove.__version__ == "0.7.0"
+    assert dist.version == groove.__version__ == "0.8.0"
     assert dist.metadata["Requires-Python"] == ">=3.10"
     names = {str(path): dist.locate_file(path) for path in dist.files}
     assert names["groove/py.typed"].is_file()
