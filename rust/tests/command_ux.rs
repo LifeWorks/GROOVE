@@ -61,7 +61,8 @@ fn help_covers_restart_and_the_reader_can_show_one_command() {
 }
 
 #[test]
-fn studio_keeps_the_gui_default_and_allows_explicit_interface_selection() {
+fn studio_keeps_the_default_and_allows_explicit_interface_selection() {
+    // The legacy "gui" command keeps its default. "studio" prefers a sibling native viewer.
     for name in ["studio", "gui"] {
         let help = query(GROOVE, &[name, "--help"]);
         assert!(help.contains("groove studio prefers the installed native desktop"));
@@ -131,6 +132,10 @@ fn installed_studio_prefers_native_and_retains_python_routes() {
         assert_eq!(
             echo(&[name, "input", "--seed", "22"]),
             "-m groove gui input --seed 22"
+        );
+        assert_eq!(
+            echo(&[name, "input", "--coordinates", "centers.txt"]),
+            "-m groove gui input --coordinates centers.txt"
         );
         assert!(!run(&[name, "--native", "--qt"]).status.success());
     }

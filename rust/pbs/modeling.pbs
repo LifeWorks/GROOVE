@@ -204,5 +204,12 @@ PY
         diff -qr restored ../install/restored-python
         echo "PASS offline guide packaging, target-specific notices, Bash, Fish and Python model handoff"
         ;;
+    selection)
+        export CARGO_TARGET_DIR="$repo/target/verify09/core"
+        cargo fmt --all --check
+        cargo test --offline --locked --test command_ux
+        cargo clippy --offline --locked --test command_ux -- -D warnings
+        echo "PASS installed launcher and compatibility selectors"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac
