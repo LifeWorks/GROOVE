@@ -135,3 +135,24 @@ fn cancel_index_and_reject_changed_file_at_seek() {
     d.write("trajectory.xyz", &XYZ.replace("139", "140"));
     assert!(c.read(2, || false).is_err());
 }
+
+#[test]
+fn checkpoint_uses_the_saved_step_ids_and_template_state_names() {
+    let d = Folder::new();
+    let m = Model::load("tests/fixtures/flat_free/states.inp").unwrap();
+    let mut s = crate::Simulation::new(&m, 123).unwrap();
+    s.step().unwrap();
+    let path = d.0.join("restart.rsdat");
+    d.write("restart.rsdat", &s.snapshot());
+    let before = fs::read(&path).unwrap();
+    let data = Checkpoint::read(&m, &path).unwrap();
+    assert_eq!(data.step, s.iteration());
+    assert_eq!(data.seconds, s.time_seconds());
+    assert_eq!(data.particles.len(), 12);
+    for (p, (id, state)) in data.particles.iter().zip(s.particle_states()) {
+        assert_eq!(p.id, id.0);
+        assert_eq!(p.states, [("ser".into(), ["U", "P"][state[0]].into())]);
+    }
+    assert!(data.links.is_empty());
+    assert_eq!(before, fs::read(path).unwrap());
+}

@@ -68,6 +68,11 @@ case "$STAGE" in
         cargo test --offline --locked --test data pdb
         echo "PASS isolated baseline and current PDB reader"
         ;;
+    annotations)
+        export CARGO_TARGET_DIR="$repo/target/verify08/core"
+        cargo test --offline --locked --lib analysis::motion::tests::checkpoint_
+        cargo clippy --offline --locked --lib --no-deps -- -D warnings
+        ;;
     frames)
         export CARGO_TARGET_DIR="$repo/target/verify08/core"
         cargo test --locked --offline --lib analysis::motion

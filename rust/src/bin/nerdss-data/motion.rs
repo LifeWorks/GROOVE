@@ -10,7 +10,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+mod annotations;
 mod pdb;
+pub use annotations::{Checkpoint, Endpoint, Particle};
 
 pub type Point = [f64; 3];
 
