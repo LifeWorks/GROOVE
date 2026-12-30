@@ -1,0 +1,63 @@
+{
+  "revision": "82a8ae85d59492c76e10b37d047ba4780408b8bd",
+  "run": "52693609714",
+  "label": "ubuntu-24.04-arm",
+  "platform": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "machine": "aarch64",
+  "checks": {
+    "cli": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-cli.log"
+    },
+    "studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-studio.log"
+    },
+    "groove": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove.log"
+    },
+    "nerdss-data": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-nerdss-data.log"
+    },
+    "groove-studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove-studio.log"
+    },
+    "model": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-model.log"
+    },
+    "handoff": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-handoff.log"
+    },
+    "display": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-display.log"
+    }
+  },
+  "programs": {
+    "groove": {
+      "sha256": "8a5b2d2979a18967ed3e4d139b9c19ab8977a9737adcd431e00dd0465395d830",
+      "bytes": 5319440
+    },
+    "nerdss-data": {
+      "sha256": "3c45b957b768956b3cdbbfb3751f48fe54f4d0170610af9d1f0f9ffa0187119d",
+      "bytes": 1923544
+    },
+    "groove-studio": {
+      "sha256": "3afce85fa5450ea2fe664b837748528cc69aeb75e01d4f23b6621ef68fc67e23",
+      "bytes": 10306944
+    }
+  }
+}

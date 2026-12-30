@@ -1,0 +1,23 @@
+379280.bcm11 on gpu015 revision f668ce0a1a30857c6573814b16c062f283d94290 stage issue_review
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+Class   total   completed   not planned   open
+A         385         385             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          63           1            57      5
+E         248         243             0      5
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+719 records, 698 closures (641 completed, 57 not planned), 21 open, 0 open delivery gates
+Checked 2910 distinct source and evidence paths at their pinned revisions on f668ce0a1a30857c6573814b16c062f283d94290
+PASS workstation issue_review
+exit=0

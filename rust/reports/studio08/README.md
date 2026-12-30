@@ -35,6 +35,13 @@ Start from [0.7.0](https://github.com/LifeWorks/GROOVE/tree/v0.7.0) at `511b6373
 | [379276](jobs/379276.log.txt) | Issue ledger through #719 |
 | [379279](jobs/379279.log.txt) | Original [workflow criteria](delivery/contracts.tsv), [test names](delivery/serial-checks.tsv) and [image files](delivery/captures.tsv) reconciled with the archived outputs |
 
+## Issue resolution
+
+[PBS 379280](jobs/379280.log.txt) checked 719 records and 2,910 distinct
+source and evidence paths. The [14 branch issues](issues.tsv) each have
+one verified resolution. The 21 remaining open issues include no delivery
+blockers for the desktop candidate.
+
 ## Retained failures
 
 [379278](jobs/379278.log.txt) treated a Cargo suite summary as an individual test. [The corrected reader](../../pbs/trajectory_evidence.pbs) checks each suite total against its named entries. The raw log of 379266 was used in both attempts.

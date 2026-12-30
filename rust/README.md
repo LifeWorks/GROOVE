@@ -2,6 +2,12 @@
 
 ## Integrated workflows in 0.8.0
 
+Open **Results → 3D** in the native desktop for
+[trajectory playback](../docs/studio-trajectory.md). The [recorded
+example](reports/studio08/delivery/) shows how recorded sites, complex
+membership and measured counts can convey different information
+at a given simulation step.
+
 Version 0.8.0 keeps the existing solver flags, files, reader
 and runners. Use [the unified commands](../docs/cli-reference.md) for
 [models](../docs/modeling.md), [independent runs](../docs/reproducibility.md),

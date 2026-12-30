@@ -18,6 +18,17 @@ coordinates, projected points, plot selections and exported pixels.
 Use the retained logs for unchanged code. A fresh target is required for
 different source trees when comparing a reader fix.
 
+[PBS 379279](reports/studio08/jobs/379279.log.txt) compared named
+test results from 379266 with 378845 and compared the installed PNGs
+from 379261 byte for byte. [The reader](pbs/trajectory_evidence.pbs)
+requires those original directories and the matching Git objects.
+For a checkout without the raw PBS directories, use the saved
+[test names](reports/studio08/delivery/serial-checks.tsv),
+[workflow criteria](reports/studio08/delivery/contracts.tsv) and
+[image digests](reports/studio08/delivery/captures.tsv).
+The [failed automatic Linux runs](reports/studio08/scheduling/) and
+[Qt control](reports/studio08/qt/) are retained with their corrections.
+
 ## GROOVE 0.7.0 desktop
 
 [Release verification](reports/release-070/) records the final archive and
