@@ -2,6 +2,22 @@
 
 [Candidate source](https://github.com/LifeWorks/GROOVE/commit/1a198898c21f0072fab608300b949dd09aff6cab) · [Desktop log](../jobs/379516.log.txt) · [Playback script](../../../../rust/pbs/modeling_x11.sh) · [User instructions](../../../../docs/studio-model-projects.md)
 
+## What was checked
+
+[PBS 379542](../jobs/379542.log.txt) reconciled these records against
+the original files, the v0.8.0 acceptance table and the immutable build.
+
+- [26 original screenshots and SHA256 values](captures.tsv).
+- [Version-to-version test comparison](serial-checks.tsv). In 32 suites,
+  all 1,123 previously passing tests still passed, the same 63 remained
+  ignored and six new tests passed. The ignored tests do not count as passes.
+- [44 original contracts](contracts.tsv) with their original criteria,
+  weights, source revisions and job IDs. Current results supplement 41.
+  X07, P06 and P07 carry their earlier evidence for the unchanged scheduler
+  lifecycle, past performance measurements and upstream reference tracking.
+- [12 installed integration cases](cases.tsv) and
+  [the native, Qt, Python and CLI comparison](crosscheck.log.txt).
+
 ## Move one model and run it
 
 PBS 379516 unpacked the desktop archive outside the checkout under

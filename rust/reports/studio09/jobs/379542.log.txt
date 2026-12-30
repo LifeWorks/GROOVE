@@ -1,0 +1,19 @@
+379542.bcm11 on n051 revision e1b31cfaa15e41d749392afd53ba4f9ecc9766a5 stage evidence
+PASS checked all 32 suite totals against individual tests
+Serial results Counter({'ok': 1123, 'ignored': 63}) Counter({'ok': 1129, 'ignored': 63})
+Changed or missing {}
+New tests
+('tests/command_ux.rs', 'installed_studio_prefers_native_and_retains_python_routes')
+('tests/model_project.rs', 'command_round_trip')
+('tests/model_project.rs', 'keep_optimized_profile')
+('tests/model_project.rs', 'local_geometry_and_immutable_edits')
+('tests/model_project.rs', 'mapped_templates_preserve_text_and_are_independent_of_original_files')
+('tests/model_project.rs', 'no_implicit_sources_or_extras')
+PASS 44 required workflows, 173 points, 41 supplemental checks, 3 historical only
+Changed named paths [('M02', 'src/input/editor.rs src/workflow/model.rs'), ('M03', 'src/input/editor.rs'), ('M04', 'python/python/groove/model/records.py'), ('M05', 'python/python/groove/model/__init__.py'), ('M06', 'python/src/model.rs'), ('V07', 'studio/src/main.rs'), ('P01', 'src/workflow.rs tests/command_ux.rs'), ('P02', 'python/src/lib.rs python/python/groove/__init__.py'), ('P04', 'pbs/io05_python_package.pbs pbs/io05_accept.pbs'), ('P05', 'pbs/io05_collect.pbs pbs/io05_accept.pbs'), ('P08', 'tools/package_guides.py pbs/io05_accept.pbs')]
+PASS byte-identical installed desktop captures 26
+PASS exact draft, untouched sources, 23 outputs and 0.8.0 restart against both continuous controls
+PASS seven exact times, site counts and conservation
+PASS installed CLI and wheel identity, only nItr differs from the installed desktop draft
+PASS same installed Linux wheel on ['3.10.4', '3.11.13', '3.12.8', '3.13.0', '3.14.6']
+exit=0
