@@ -18,7 +18,7 @@ import tempfile
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[3]
-VERSION = "0.8.0"
+VERSION = "0.9.0"
 
 
 def validate_environment(wheel, expected):
