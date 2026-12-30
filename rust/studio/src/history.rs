@@ -31,7 +31,7 @@ fn identical(a: &Path, b: &Path) -> Result<bool> {
     }
 }
 
-fn lineage(mut r: Record) -> Result<Vec<Record>> {
+pub(crate) fn lineage(mut r: Record) -> Result<Vec<Record>> {
     if r.receipt["stream"] != "native_checkpoint" {
         return Err("Choose a native continuation to join its preceding segments.".into());
     }

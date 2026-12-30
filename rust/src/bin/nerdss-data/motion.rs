@@ -157,7 +157,7 @@ impl Catalog {
     pub fn format(&self) -> Format {
         self.format
     }
-    pub fn steps(&self) -> impl ExactSizeIterator<Item = u64> + '_ {
+    pub fn steps(&self) -> impl ExactSizeIterator<Item = u64> + DoubleEndedIterator + '_ {
         self.entries.iter().map(|e| e.step)
     }
     pub fn path(&self, index: usize) -> Result<PathBuf> {

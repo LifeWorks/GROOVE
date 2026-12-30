@@ -79,6 +79,13 @@ case "$STAGE" in
         cargo test --locked --offline --test data xyz
         cargo clippy --locked --offline --lib --no-deps -- -D warnings
         ;;
+    tracks)
+        cargo build --offline --locked --bin groove
+        export TRAJECTORY_TEST_DATA="$run/recorded frames β"
+        bash rust/pbs/trajectory_fixture.sh "$CARGO_TARGET_DIR/debug/groove" "$PWD/rust/tests/fixtures" "$TRAJECTORY_TEST_DATA"
+        cd rust/studio
+        cargo test --offline --locked --bin groove-studio trajectory:: -- --include-ignored --nocapture
+        ;;
     studio)
         cd rust/studio
         cargo test --locked --offline --bin groove-studio

@@ -13,6 +13,8 @@ mod shell;
 mod table;
 mod task;
 mod theme;
+#[cfg(test)]
+mod trajectory;
 mod view;
 use editor::{Draft, EditAction};
 use eframe::egui::{self, Button, Key, RichText, ScrollArea, TextEdit, Ui, vec2};
