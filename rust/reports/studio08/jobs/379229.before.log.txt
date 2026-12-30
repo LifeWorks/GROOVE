@@ -1,0 +1,46 @@
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379229.bcm11/v07/rust)
+warning: associated items `case`, `input`, `replace`, and `cmd` are never used
+  --> rust/tests/common/mod.rs:20:12
+   |
+ 9 | impl Temp {
+   | --------- associated items in this implementation
+...
+20 |     pub fn case(name: &str) -> Self {
+   |            ^^^^
+...
+73 |     pub fn input(&self) -> PathBuf {
+   |            ^^^^^
+...
+76 |     pub fn replace(&self, file: &str, old: &str, new: &str) {
+   |            ^^^^^^^
+...
+82 |     pub fn cmd(&self) -> Command {
+   |            ^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `groove` (test "trajectory") generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.42s
+     Running tests/trajectory.rs (<checkout>/target/pbs/379229.bcm11/original/debug/build/groove/921d1c9d31ce72f5/out/trajectory-921d1c9d31ce72f5)
+
+running 1 test
+TITLE  PDB TIMESTEP 7
+CRYST150       200000   20       90     90     90      P 1
+ATOM      1 COM    A     1        25.0100000.0    10.0   1.0                 A
+ATOM      2 ser    A     1        25.0100000.0    10.0   1.0                 A
+END
+
+
+thread 'adjacent_pdb_coordinates_survive_the_native_writer' (1271483) panicked at rust/tests/trajectory.rs:27:36:
+called `Result::unwrap()` on an `Err` value: "<checkout>/target/pbs/379229.bcm11/tmp/nerdss-test-1271482-0/7.pdb:3: invalid float literal"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test adjacent_pdb_coordinates_survive_the_native_writer ... FAILED
+
+failures:
+
+failures:
+    adjacent_pdb_coordinates_survive_the_native_writer
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test trajectory`

@@ -1,0 +1,156 @@
+379227.bcm11 on n051 revision 68daeb05be3f450250c32bd601f72bc77cc1f3dc stage glow
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379227.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.80s
+   Compiling proc-macro2 v1.0.112
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling smallvec v1.16.7
+   Compiling autocfg v1.5.2
+   Compiling log v0.4.35
+   Compiling arrayvec v0.7.9
+   Compiling khronos_api v3.1.0
+   Compiling foldhash v0.2.0
+   Compiling cfg_aliases v0.2.2
+   Compiling xml-rs v0.8.29
+   Compiling stable_deref_trait v1.2.1
+   Compiling thiserror v2.0.24
+   Compiling rustix v1.1.7
+   Compiling version_check v0.9.5
+   Compiling parking_lot_core v0.9.12
+   Compiling linebender_resource_handle v0.1.1
+   Compiling pkg-config v0.3.34
+   Compiling polycool v0.4.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling zerocopy v0.8.66
+   Compiling libloading v0.8.9
+   Compiling scopeguard v1.2.0
+   Compiling fearless_simd v1.4.0
+   Compiling unicode-general-category v1.1.0
+   Compiling hashbrown v0.17.2
+   Compiling lock_api v0.4.14
+   Compiling ahash v0.8.17
+   Compiling rustix v0.38.44
+   Compiling num-traits v0.2.19
+   Compiling kurbo v0.13.2
+   Compiling simd-adler32 v0.3.10
+   Compiling thiserror v1.0.69
+   Compiling profiling v1.0.18
+   Compiling epaint_default_fonts v0.38.1
+   Compiling self_cell v1.3.0
+   Compiling crc32fast v1.5.6
+   Compiling uuid v1.30.0
+   Compiling gl_generator v0.14.0
+   Compiling x11-dl v2.21.0
+   Compiling linux-raw-sys v0.4.15
+   Compiling either v1.19.0
+   Compiling unicode-segmentation v1.14.0
+   Compiling nohash-hasher v0.2.0
+   Compiling adler2 v2.0.1
+   Compiling unicode-properties v0.1.5
+   Compiling accesskit v0.25.2
+   Compiling itertools v0.15.0
+   Compiling dlib v0.5.3
+   Compiling winit v0.30.13
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling x11rb-protocol v0.13.2
+   Compiling pin-project-lite v0.2.19
+   Compiling raw-window-handle v0.6.2
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling glutin_egl_sys v0.7.1
+   Compiling glutin_glx_sys v0.6.1
+   Compiling slab v0.4.12
+   Compiling tracing-core v0.1.37
+   Compiling euclid v0.22.14
+   Compiling xkeysym v0.2.1
+   Compiling miniz_oxide v0.9.1
+   Compiling tracing v0.1.45
+   Compiling parking_lot v0.12.5
+   Compiling glutin v0.32.3
+   Compiling cursor-icon v1.2.0
+   Compiling guillotiere v0.7.0
+   Compiling percent-encoding v2.3.2
+   Compiling xkbcommon-dl v0.4.2
+   Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
+   Compiling flate2 v1.1.11
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling glutin-winit v0.5.0
+   Compiling pxfm v0.2.4
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.230
+   Compiling getrandom v0.4.4
+   Compiling serde_json v1.0.157
+   Compiling arrayref v0.3.9
+   Compiling ttf-parser v0.25.1
+   Compiling glow v0.17.0
+   Compiling byteorder-lite v0.1.0
+   Compiling litrs v1.1.0
+   Compiling web-time v1.1.0
+   Compiling strict-num v0.1.1
+   Compiling png v0.18.1
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling static_assertions v1.1.0
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379227.bcm11/source/rust)
+   Compiling document-features v0.2.12
+   Compiling thiserror-impl v1.0.69
+   Compiling moxcms v0.8.2
+   Compiling synstructure v0.14.0
+   Compiling owned_ttf_parser v0.25.3
+   Compiling ab_glyph v0.2.33
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror-impl v2.0.24
+   Compiling fearless_simd_macros v0.1.0
+   Compiling polling v3.12.0
+   Compiling gethostname v1.1.0
+   Compiling calloop v0.13.0
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling bytemuck v1.25.2
+   Compiling color v0.3.3
+   Compiling font-types v0.12.7
+   Compiling emath v0.38.1
+   Compiling tiny-skia-path v0.11.4
+   Compiling read-fonts v0.46.0
+   Compiling ecolor v0.38.1
+   Compiling peniko v0.6.1
+   Compiling tiny-skia v0.11.4
+   Compiling image v0.25.10
+   Compiling vello_common v0.4.0
+   Compiling vello_cpu v0.4.0
+   Compiling x11rb v0.13.2
+   Compiling skrifa v0.49.0
+   Compiling harfrust v0.15.0
+   Compiling epaint v0.38.1
+   Compiling egui v0.38.1
+   Compiling egui-winit v0.38.1
+   Compiling egui_glow v0.38.1
+   Compiling egui_plot v0.39.0
+   Compiling eframe v0.38.1
+   Compiling groove-studio v0.7.0 (<checkout>/target/pbs/379227.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.13s
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+exit=0
