@@ -7,3 +7,4 @@ job	revision	queue	host	stage	walltime	exit
 379231.bcm11	38801e404b030e819d9ff905e11e37f21a76a1f9	zeke	gpu015	annotations	00:00:19	0
 379232.bcm11	3f51aa393ec717f1bb592ecbd6d07d2334ddbc23	zeke	gpu015	tracks	00:00:49	0
 379234.bcm11	f7273035182e3b49da69c0bb875ff7e985b49906	zeke	gpu015	scene	00:00:19	0
+379239.bcm11	479c1a926da5c25c17fb5c6eb3fbbe54e61b209f	zeke	gpu015	desktop	00:00:17	101

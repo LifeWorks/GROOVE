@@ -1,0 +1,14 @@
+379239.bcm11 on gpu015 revision 479c1a926da5c25c17fb5c6eb3fbbe54e61b209f stage desktop
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+error: cannot update the lock file <checkout>/target/pbs/379239.bcm11/source/rust/studio/Cargo.lock because --locked was passed to prevent this
+help: to generate the lock file without accessing the network, remove the --locked flag and use --offline instead.
+stopped at line 97
+exit=101

@@ -90,6 +90,17 @@ case "$STAGE" in
         cargo test --offline --locked --bin groove-studio trajectory:: -- --include-ignored --nocapture
         identify "$TRAJECTORY_TEST_DATA/snapshot/frame.png"
         ;;
+    resolve)
+        # Capture a proposed feature resolution separately. Candidate
+        # builds continue to require the checked-in lockfile.
+        cd rust/studio
+        cp Cargo.lock "$run/old.lock"
+        cargo tree --offline --features wgpu > "$run/feature-tree.txt"
+        cp Cargo.lock "$run/resolved.lock"
+        diff -u "$run/old.lock" Cargo.lock > "$run/changes.diff" || test "$?" = 1
+        head -60 "$run/changes.diff"
+        cargo check --offline --locked --bin groove-studio
+        ;;
     desktop)
         export TRAJECTORY_TEST_DATA="$run/recorded frames β"
         cp -a "${DATA_JOB:?}/recorded frames β" "$TRAJECTORY_TEST_DATA"
