@@ -1,5 +1,6 @@
 //! Streaming readers for the simulator's analysis tables.
 mod coordinates;
+pub mod motion;
 mod saved;
 pub use saved::{saved_atoms, CenterFrame, SavedAtom, SavedXyz};
 mod discovery;

@@ -75,35 +75,54 @@ impl SavedXyz {
         };
         let (count, step, _) = coordinates::header(input, &first, &mut self.last)?;
         let mut centers = Vec::new();
-        let mut left = count;
-        while left > 0 {
-            let line = input
-                .next()?
-                .ok_or_else(|| input.error("incomplete XYZ frame"))?;
-            let (label, position) = coordinates::point(input, &line)?;
-            let sites = *self.sites.get(label).ok_or_else(|| {
-                input.error(&format!(
-                    "no .mol site count for {label} at iteration {step}"
-                ))
-            })?;
-            if sites >= left {
-                return Err(input
-                    .error(&format!("incomplete {label} particle at iteration {step}"))
-                    .into());
+        xyz_particles(input, &self.sites, step, count, |label, position, site| {
+            if site.is_none() {
+                centers.push((label.to_owned(), position));
             }
-            for _ in 0..sites {
-                let row = input
-                    .next()?
-                    .ok_or_else(|| input.error("missing XYZ site"))?;
-                if coordinates::point(input, &row)?.0 != label {
-                    return Err(input
-                        .error(&format!("expected a site of {label} at iteration {step}"))
-                        .into());
-                }
-            }
-            centers.push((label.to_owned(), position));
-            left -= sites + 1;
-        }
+            Ok(())
+        })?;
         Ok(Some((step, centers)))
     }
+}
+
+/// Both the Python center stream and the seekable viewer use the same
+/// grouping rule. A None site denotes a center, followed by its sites.
+pub(super) fn xyz_particles(
+    input: &mut Input,
+    layout: &BTreeMap<String, usize>,
+    step: u64,
+    mut left: usize,
+    mut visit: impl FnMut(&str, [f64; 3], Option<usize>) -> Result<()>,
+) -> Result<()> {
+    while left > 0 {
+        let line = input
+            .next()?
+            .ok_or_else(|| input.error("incomplete XYZ frame"))?;
+        let (label, position) = coordinates::point(input, &line)?;
+        let sites = *layout.get(label).ok_or_else(|| {
+            input.error(&format!(
+                "no .mol site count for {label} at iteration {step}"
+            ))
+        })?;
+        if sites >= left {
+            return Err(input
+                .error(&format!("incomplete {label} particle at iteration {step}"))
+                .into());
+        }
+        visit(label, position, None)?;
+        for site in 0..sites {
+            let row = input
+                .next()?
+                .ok_or_else(|| input.error("missing XYZ site"))?;
+            let (kind, position) = coordinates::point(input, &row)?;
+            if kind != label {
+                return Err(input
+                    .error(&format!("expected a site of {label} at iteration {step}"))
+                    .into());
+            }
+            visit(label, position, Some(site))?;
+        }
+        left -= sites + 1;
+    }
+    Ok(())
 }

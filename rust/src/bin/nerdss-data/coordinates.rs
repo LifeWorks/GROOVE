@@ -64,20 +64,31 @@ pub(super) fn header(
     header: &str,
     last: &mut Option<u64>,
 ) -> Result<(usize, u64, String)> {
-    let n = header
-        .trim()
-        .parse::<usize>()
-        .map_err(|_| input.error("invalid XYZ length"))?;
+    let n = xyz_length(header).map_err(|e| input.error(e))?;
     let iteration = input.next()?.ok_or("truncated XYZ frame")?;
-    let step = iteration
+    let step = xyz_iteration(&iteration, last).map_err(|e| input.error(e))?;
+    Ok((n, step, iteration))
+}
+
+pub(super) fn xyz_length(line: &str) -> std::result::Result<usize, &'static str> {
+    line.trim()
+        .parse::<usize>()
+        .map_err(|_| "invalid XYZ length")
+}
+
+pub(super) fn xyz_iteration(
+    line: &str,
+    last: &mut Option<u64>,
+) -> std::result::Result<u64, &'static str> {
+    let step = line
         .strip_prefix("iteration: ")
         .and_then(|v| v.parse::<u64>().ok())
-        .ok_or_else(|| input.error("missing XYZ iteration"))?;
+        .ok_or("missing XYZ iteration")?;
     if last.is_some_and(|i| step <= i) {
-        return Err(input.error("out of order XYZ iteration").into());
+        return Err("out of order XYZ iteration");
     }
     *last = Some(step);
-    Ok((n, step, iteration))
+    Ok(step)
 }
 
 pub(super) fn point<'a>(input: &Input, line: &'a str) -> Result<(&'a str, [f64; 3])> {
