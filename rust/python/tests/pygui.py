@@ -230,16 +230,43 @@ def qt_case(standalone=False):
             "Step 1   •   0.3 µs", "Step 3   •   0.9 µs", "Step 10   •   3 µs"]
         gaps.close()
         print("PASS #669 Qt play, pause, resume, close, saved iterations and positions")
+        # Fixed centers do not prescribe the randomly sampled site orientations.
+        # Keep the observed rejection alongside the successful seed 123 control.
+        assert Path(window.coords.text()) == coords
+        window.seed.setText("4032960822")
+        window.commandLinkButtonRunSimulation.click()
+        wait(lambda: window.process is None)
+        rejected = window.last_result
+        assert rejected["seed"] == 4032960822 and rejected["status"] == "failed", rejected
+        failed = Path(rejected["directory"])
+        assert rejected["exit"] == 1 and "-c" in rejected["command"]
+        assert json.loads((failed / "run.json").read_text()) == rejected
+        assert "overlapping free sites in supplied coordinates" in (failed / rejected["log"]).read_text()
+        print("PASS #719 preserved the supplied-center rejection and failed Qt receipt")
+
+        # Follow the native desktop test. Let the solver place fresh streams,
+        # then replay each recorded seed independently with the same deck.
         window.seed.clear()
+        window.coords.clear()
         seeds = []
-        for _ in range(2):
+        for i in range(2):
             window.commandLinkButtonRunSimulation.click()
             wait(lambda: window.process is None)
-            assert window.last_result["status"] == "completed" and window.last_result["seed"] > 0
-            assert Path(window.last_result["directory"]).parent.parent == source.resolve()
-            seeds.append(window.last_result["seed"])
+            actual = window.last_result
+            assert actual["status"] == "completed" and actual["seed"] > 0, actual
+            run = Path(actual["directory"])
+            assert run.parent.parent == source.resolve()
+            assert json.loads((run / "run.json").read_text()) == actual
+            assert "-c" not in actual["command"] and actual["effective_seed"] == actual["seed"]
+            seeds.append(actual["seed"])
+            replay = Path(f"direct-auto-{i}")
+            subprocess.run([exe, "run", model, "-s", str(actual["seed"]), "--out", replay],
+                           check=True)
+            for filename in ("restart.rsdat", "copy_numbers_time.dat", "transition_matrix_time.dat",
+                             "histogram_complexes_time.dat", "observables_time.dat", "PDB/4.pdb"):
+                assert (run / "DATA" / filename).read_bytes() == (replay / filename).read_bytes(), filename
         assert len(set(seeds)) == 2
-        print("PASS independent Qt seeds", seeds)
+        print("PASS independent Qt seeds", seeds, "and exact CLI replay of six files per seed")
         assert Path.cwd() == directory
         if standalone:
             window.tabWidget.setCurrentWidget(window.Simulation)
