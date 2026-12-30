@@ -29,7 +29,7 @@ mkdir walkthrough
     grep -q 'sha256sum --check --strict' first.sh
     grep -q '^cmp .*counts.csv' first.sh
     bash -eu -o pipefail first.sh
-    cmp "$HOME/Apps/GROOVE/v0.7.0/bin/groove" "$GROOVE_TEST_EXECUTABLE"
+    cmp "$HOME/Apps/GROOVE/v0.8.0/bin/groove" "$GROOVE_TEST_EXECUTABLE"
 )
 echo "PASS literal package selection, quick start, restart and joined count guide"
 export GROOVE_PYTHON=$base
@@ -84,11 +84,11 @@ for profile in desktop movie simularium; do
 done
 
 mkdir native
-tar -xzf "$dist/groove-studio-0.7.0-${rev:0:12}-linux-x86_64.tar.gz" -C native --strip-components=1
+tar -xzf "$dist/groove-studio-0.8.0-${rev:0:12}-linux-x86_64.tar.gz" -C native --strip-components=1
 (cd native && sha256sum -c --strict --quiet SHA256SUMS)
 grep -Fx "Source revision $rev" native/BUILD.txt
 for alias in gui studio; do
     PATH="$PWD/native/bin:$PATH" GROOVE_PYTHON="$PWD/absent" groove "$alias" --native --version |
-        grep -Fx 'groove-studio 0.7.0'
+        grep -Fx 'groove-studio 0.8.0'
 done
 echo "PASS both command routes into the standalone native archive"

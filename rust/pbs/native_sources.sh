@@ -20,5 +20,21 @@ git --git-dir="$repo" diff --exit-code "$v6" "$rev" -- rust/IONERDSS_FEATURE_MAT
 # Record the exact object IDs of the reviewed difference. No exceptions in
 # the candidate check, including files exposing the new typed APIs.
 git --git-dir="$repo" diff --no-abbrev --raw "$v6" "$reviewed" -- rust/src rust/python/src
-git --git-dir="$repo" diff --exit-code "$reviewed" "$rev" -- rust/src rust/python/src
-echo "PASS frozen 0.5 to 0.6 controls, 0.7 reviewed adapters and unchanged solver and parallel sources"
+v7=511b6373018237c0b86c6719b783ec3fb728fb9e
+motion=3f51aa393ec717f1bb592ecbd6d07d2334ddbc23
+help=a4f55bbd73971954c22e1ba0cb054b3ec02b9e58
+git --git-dir="$repo" merge-base --is-ancestor "$v7" "$motion"
+git --git-dir="$repo" merge-base --is-ancestor "$motion" "$help"
+git --git-dir="$repo" merge-base --is-ancestor "$help" "$rev"
+git --git-dir="$repo" diff --exit-code "$reviewed" "$v7" -- rust/src rust/python/src
+# v0.8.0 reads files using the data adapters. Keep the path inventory narrow.
+git --git-dir="$repo" diff --no-abbrev --raw "$v7" "$motion" -- rust/src rust/python/src
+git --git-dir="$repo" diff --exit-code "$v7" "$motion" -- rust/src rust/python/src \
+    ':!rust/src/bin/nerdss-data/coordinates.rs' ':!rust/src/bin/nerdss-data/mod.rs' \
+    ':!rust/src/bin/nerdss-data/saved.rs' ':!rust/src/bin/nerdss-data/motion.rs' \
+    ':!rust/src/bin/nerdss-data/motion/annotations.rs' ':!rust/src/bin/nerdss-data/motion/pdb.rs' \
+    ':!rust/src/bin/nerdss-data/motion/tests.rs'
+git --git-dir="$repo" diff --exit-code "$motion" "$help" -- rust/src rust/python/src ':!rust/src/workflow.rs'
+git --git-dir="$repo" diff "$motion" "$help" -- rust/src/workflow.rs
+git --git-dir="$repo" diff --exit-code "$help" "$rev" -- rust/src rust/python/src
+echo "PASS frozen 0.5–0.7 controls, reviewed file readers and CLI help, unchanged solver and parallel sources"

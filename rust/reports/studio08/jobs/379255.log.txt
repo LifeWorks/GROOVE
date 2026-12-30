@@ -1,0 +1,60 @@
+379255.bcm11 on gpu015 revision a4f55bbd73971954c22e1ba0cb054b3ec02b9e58 stage route
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379255.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.42s
+     Running tests/workflow.rs (<checkout>/target/verify08/dev/debug/build/groove/b4bdd7765cb85135/out/workflow-b4bdd7765cb85135)
+
+running 1 test
+test workflow_help_preserves_the_requested_entrypoint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.07s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.00s
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379255.bcm11/source/rust)
+   Compiling groove-studio v0.8.0 (<checkout>/target/pbs/379255.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.80s
+groove-studio --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]
+Mapped at 141.427 ms GROOVE Studio | 3D | Opening
+0.142  expect PDB | Step 0 | Ready
+0.262  move 1200 780
+0.413  shot screens/first
+0.763  key right
+0.879  expect PDB | Step 1 | Ready
+0.879  shot screens/join
+1.227  key alt+e
+1.343  shot screens/save
+1.691  key f7
+1.807  expect Exported
+2.244  bytes export/view.json
+2.244  shot screens/done
+2.597  key end
+2.714  expect PDB | Step 4 | Ready
+2.714  key home
+2.830  expect PDB | Step 0 | Ready
+2.830  drag 748 551 -12 0
+3.271  click 675 551
+3.470  move 1170 748
+3.620  shot screens/rate
+3.971  key space
+4.087  expect Playing
+4.087  key space
+4.204  expect Ready
+4.204  click 675 551
+4.403  key home
+4.519  expect PDB | Step 0 | Ready
+4.519  key space
+4.636  expect Playing
+4.636  expect PDB | Step 4 | Ready
+5.808  close
+export/frame.png PNG 2400x1310 2400x1310+0+0 8-bit sRGB 61097B 0.000u 0:00.000
+PASS native 3D interaction, real X11 window and figure output
+PASS 0.8.0 launcher and interactive replay
+exit=0

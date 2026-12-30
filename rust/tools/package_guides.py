@@ -15,13 +15,14 @@ DESKTOP_PAGES = ("docs/studio.md", "docs/studio-tutorial.md", "docs/studio-proje
                  "docs/studio-model-editor.md", "docs/studio-simulation.md",
                  "docs/studio-restart.md", "docs/studio-installation.md",
                  "docs/studio-analysis.md", "docs/studio-results.md", "docs/studio-plotting.md",
-                 "docs/studio-export.md", "docs/studio-keyboard-shortcuts.md")
+                 "docs/studio-export.md", "docs/studio-keyboard-shortcuts.md",
+                 "docs/studio-trajectory.md")
 WORKFLOW_PAGES = DESKTOP_PAGES + (
     "docs/analysis.md", "docs/cli-reference.md", "docs/cli-migration.md", "docs/modeling.md",
     "docs/reproducibility.md", "docs/visualization.md", "docs/python-api.md",
     "docs/python-installation.md", "docs/migrating-from-ionerdss.md",
     "rust/PYTHON_BINDINGS.md", "rust/IONERDSS.md", "rust/DEPENDENCY_STRATEGY.md",
-    "rust/releases/v0.7.0.md", "docs/platform-support.md", "docs/migration-tool.md",
+    "rust/releases/v0.8.0.md", "docs/platform-support.md", "docs/migration-tool.md",
     "docs/troubleshooting.md", "docs/migration-examples/README.md",
 )
 WORKFLOW_FILES = (
@@ -55,7 +56,7 @@ def prepare(root, rev, desktop=False):
     tracked = set(tree)
     remote = "https://github.com/LifeWorks/GROOVE"
     if desktop:
-        pages = DESKTOP_PAGES + ("rust/releases/v0.7.0.md",)
+        pages = DESKTOP_PAGES + ("rust/releases/v0.8.0.md",)
         # Include the exact referenced evidence locally, without adding images
         # or a dependency on an interpreter to the lightweight solver archive.
         def extract(files):
@@ -65,8 +66,10 @@ def prepare(root, rev, desktop=False):
         media = set()
         for filename in pages:
             for link in LINK.findall((root / filename).read_text(encoding="utf-8")):
-                if link.startswith("../rust/reports/studio07/"):
-                    media.add(link[3:])
+                if link.startswith(("../rust/reports/studio07/", "../rust/reports/studio08/")):
+                    path = unquote(urlsplit(link).path[3:])
+                    if path.endswith((".png", ".csv", ".svg", ".json")):
+                        media.add(path)
         extract(media)
     elif "rust/python/install.py" in tracked:
         # Keep the original package layout. All package builders call this helper.
@@ -142,7 +145,7 @@ def check_versions(root, pages, desktop=False):
 
 def check(root, desktop=False):
     if desktop:
-        pages = DESKTOP_PAGES + ("rust/releases/v0.7.0.md",)
+        pages = DESKTOP_PAGES + ("rust/releases/v0.8.0.md",)
         resources = ("examples/replay/model.inp", "examples/replay/A.mol", "examples/replay/coords.txt")
     else:
         pages, resources = pages_and_files(root)

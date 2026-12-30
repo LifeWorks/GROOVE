@@ -1,5 +1,5 @@
 #!/bin/bash
-#PBS -N s07workbench
+#PBS -N s08workbench
 #PBS -l select=1:ncpus=22:mem=32gb
 #PBS -l walltime=00:25:00
 #PBS -j oe
@@ -16,7 +16,7 @@ trap 'echo "exit=$?"' EXIT
 trap 'echo "stopped at line $LINENO"' ERR
 export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$PATH"
 export CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup"
-export CARGO_BUILD_JOBS=20 CARGO_TARGET_DIR="$repo/target/verify07/dev" CARGO_NET_OFFLINE=true
+export CARGO_BUILD_JOBS=20 CARGO_TARGET_DIR="$repo/target/verify08/dev" CARGO_NET_OFFLINE=true
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 LIBGL_ALWAYS_SOFTWARE=1
 export XDG_RUNTIME_DIR="$run/tmp/runtime" HOME="$run/home"
 mkdir -m 700 "$XDG_RUNTIME_DIR"
@@ -32,7 +32,7 @@ git archive "$rev" sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_revers
 cd "$run/source"
 case "$STAGE" in
     core)
-        export CARGO_TARGET_DIR="$repo/target/verify07/core"
+        export CARGO_TARGET_DIR="$repo/target/verify08/core"
         cargo test --locked --offline --test workflow
         cargo clippy --offline --locked --lib --no-deps -- -D warnings
         export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
@@ -91,7 +91,7 @@ PY
         cargo test --locked --offline --bin groove-studio
         ;;
     display)
-        export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
+        export CARGO_TARGET_DIR="$repo/target/verify08/optimized"
         cargo build --release --locked --offline --bin groove
         cd rust/studio
         cargo build --release --locked --offline --bin groove-studio
@@ -120,7 +120,7 @@ PY
         export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
         export STUDIO_PREVIOUS="$repo/../studio06/target/pbs/378663.bcm11/packages"
         bash source/rust/pbs/studio_upgrade_wheel.sh "$run/source" \
-            "${SOURCE_RUN:?}"/build/wheels/groove_nerdss-0.7.0-cp310-abi3-manylinux_2_34_x86_64.whl \
+            "${SOURCE_RUN:?}"/build/wheels/groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl \
             /usr/local/python/3.12.8/bin/python3
         ;;
     source_review)
@@ -152,7 +152,7 @@ PY
     redraw)
         git -C "$repo" archive "$rev" rust/reports/io05/performance/observations.tar.gz \
             rust/reports/studio07/performance/desktop.png | tar xf -
-        export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
+        export CARGO_TARGET_DIR="$repo/target/verify08/optimized"
         cargo build --release --locked --offline --bin nerdss-data
         cd rust/studio
         cargo build --release --locked --offline --bin groove-studio --example x11_drive
@@ -206,10 +206,11 @@ PY
         cd "$run"
         mkdir -p install/examples
         cp -R source/rust/tests/fixtures/sites/replay install/examples/
-        printf 'GROOVE Studio 0.7.0\nSource revision %s\n' "$rev" > install/BUILD.txt
+        printf 'GROOVE Studio 0.8.0\nSource revision %s\n' "$rev" > install/BUILD.txt
         cd "$repo"
         python3 -IB "$run/source/rust/tools/package_guides.py" --prepare "$rev" --desktop "$run/install"
         cd "$run"
+        test -s install/rust/reports/studio08/guide/inspector.png
         test -s install/rust/reports/studio07/screenshots/joined-chart.png
         test -s install/rust/reports/studio07/journey/joined/counts.png
         python3 -IB source/rust/tools/package_guides.py --desktop install
@@ -239,7 +240,7 @@ PY
         git -C "$repo" diff --exit-code "$binary_rev" "$rev" -- rust/studio/src rust/src
         cd "$run"
         unset LD_LIBRARY_PATH
-        binary="groove-studio-0.7.0-${binary_rev:0:12}-linux-x86_64"
+        binary="groove-studio-0.8.0-${binary_rev:0:12}-linux-x86_64"
         ln -s "$SOURCE_RUN/artifacts" artifacts
         (cd artifacts && sha256sum --strict --check SHA256SUMS)
         bash source/rust/pbs/native_install.sh "$binary" "$SOURCE_RUN/target/release/examples"
@@ -249,7 +250,7 @@ PY
         binary_rev=$(awk 'NR==1 {print $5}' "${SOURCE_RUN:?}/job.log")
         git -C "$repo" diff --exit-code "$binary_rev" "$rev" -- rust/studio rust/src
         cd "$run"
-        binary="groove-studio-0.7.0-${rev:0:12}-linux-x86_64"
+        binary="groove-studio-0.8.0-${rev:0:12}-linux-x86_64"
         mkdir -p "$binary/bin" "$binary/examples" artifacts
         cp "$SOURCE_RUN/bin/"{groove,groove-studio,nerdss-data} "$binary/bin/"
         cp -R source/rust/tests/fixtures/sites/replay "$binary/examples/"
@@ -259,7 +260,7 @@ PY
         bash source/rust/pbs/native_install.sh "$binary" "$SOURCE_RUN/bin"
         ;;
     upgrade)
-        export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
+        export CARGO_TARGET_DIR="$repo/target/verify08/optimized"
         cargo build --release --locked --offline --bin groove --bin nerdss-data
         cd rust/studio
         cargo build --release --locked --offline --bin groove-studio --example x11_drive
@@ -268,7 +269,7 @@ PY
         bash source/rust/pbs/native_upgrade.sh
         ;;
     journey)
-        export CARGO_TARGET_DIR="$repo/target/verify07/optimized"
+        export CARGO_TARGET_DIR="$repo/target/verify08/optimized"
         cargo build --release --locked --offline --bin groove --bin nerdss-data
         cd rust/studio
         cargo build --release --locked --offline --bin groove-studio --examples
@@ -276,7 +277,7 @@ PY
         cp "$CARGO_TARGET_DIR"/release/{groove,groove-studio,nerdss-data,examples/x11_drive,examples/map_time,examples/x11_smoke} "$run/bin/"
         cd "$run"
         for b in groove groove-studio nerdss-data; do
-            test "$(bin/$b --version)" = "$b 0.7.0"
+            test "$(bin/$b --version)" = "$b 0.8.0"
             ldd "bin/$b" > "$b.dependencies.txt"
         done
         sha256sum bin/* > programs.sha256

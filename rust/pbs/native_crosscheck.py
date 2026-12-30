@@ -26,7 +26,7 @@ def equal(*files):
 
 def main(install, qt, public):
     # The Qt scenario saves a fixed run, two fresh streams and a stopped process.
-    assert groove.__version__ == "0.7.0"
+    assert groove.__version__ == "0.8.0"
     desk = qt / "Qt input"
     fixed = []
     for receipt in desk.glob("groove-run-*/1/run.json"):
@@ -39,12 +39,12 @@ def main(install, qt, public):
     for name in ("model.inp", "coords.txt", "A.mol"):
         equal(desk / name, old / "deck" / name, replay / name)
     assert groove.check_model(desk / "model.inp") == 4
-    trials = [launched, qt / "direct", old / "direct-060", old / "direct-070"]
+    trials = [launched, qt / "direct", old / "direct-070", old / "direct-080"]
     for name in ("restart.rsdat", "PDB/4.pdb"):
         equal(*(root / name for root in trials + [replay / "part-001/DATA"]))
     for name in ("copy_numbers_time.dat", "observables_time.dat", "histogram_complexes_time.dat"):
         equal(*(root / name for root in trials + [replay / "joined-001/DATA"]))
-    print("PASS seed 123, Qt and direct 0.6/0.7 solvers, native resume and three joined histories")
+    print("PASS seed 123, Qt and direct 0.7/0.8 solvers, native resume and three joined histories")
 
     group = install / "interaction/Experiment β/runs-002"
     data = group / "1/DATA"
