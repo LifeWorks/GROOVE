@@ -11,6 +11,8 @@ All six [planned items](MODELING_INDEPENDENCE_PLAN.md) are accounted for (100/10
 
 Linux x86-64 has interactive desktop acceptance. The four base wheels cover that system, Linux ARM64, Windows x86-64 and Intel macOS. [Actions 52800430286](https://github.com/LifeWorks/GROOVE/actions/runs/52800430286/attempts/2) finished with three successful hosted jobs, one skipped alternative and [no Apple Silicon runner](reports/studio09/platforms/job-163474161123-annotations.json). The aggregate run is marked failed. Neither an Apple Silicon build nor an Apple desktop ZIP is offered. The one allowed recovery attempt is exhausted. Preserve this disposition.
 
+[PBS 379818](reports/studio09/jobs/379818.log.txt) checked the report at [`5b8e5fcf`](https://github.com/LifeWorks/GROOVE/commit/5b8e5fcf5397966be8bb34d4d5b508d564d7f041). All 274 local references resolved. Both inventories matched the original handoff. The product source remained at `1a198898`.
+
 Stop at review. Do not create a tag, merge, publish, change package registries or open a new cycle without explicit instruction.
 <!-- end modeling09 -->
 

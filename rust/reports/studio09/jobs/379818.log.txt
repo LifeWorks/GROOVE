@@ -1,0 +1,6 @@
+379818.bcm11 on gpu015 revision 5b8e5fcf5397966be8bb34d4d5b508d564d7f041 stage records
+PASS report files and local links 274
+PASS six planned gates, component paths, original failed wheel host and replacement
+PASS original handoff records and successful source jobs packages 11
+PASS original handoff records and successful source jobs previews 2
+exit=0

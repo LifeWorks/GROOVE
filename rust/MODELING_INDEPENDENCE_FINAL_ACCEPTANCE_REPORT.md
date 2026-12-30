@@ -145,6 +145,8 @@ empty executable search path. It used the host graphics libraries.
 The operating system itself still had development tools. This verifies
 runtime isolation within that host.
 
+[PBS 379818](reports/studio09/jobs/379818.log.txt) checked the report at [`5b8e5fcf`](https://github.com/LifeWorks/GROOVE/commit/5b8e5fcf5397966be8bb34d4d5b508d564d7f041). All 274 local references resolved. Both inventories matched the original handoff. The product source remained at `1a198898`.
+
 ## Issues and follow-up
 
 The [issue audit](ISSUE_RESOLUTION_AUDIT.md) links each fix and its
