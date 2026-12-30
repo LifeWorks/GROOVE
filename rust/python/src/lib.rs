@@ -4,6 +4,7 @@ mod display;
 mod events;
 mod frames;
 mod model;
+mod project;
 use nerdss_rs::analysis::{self, Composition, Histogram, Matrix};
 use pyo3::{exceptions::PyValueError, prelude::*};
 use std::path::PathBuf;
@@ -168,6 +169,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     frames::register(m)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_class::<Sparse>()?;
+    m.add_class::<project::Project>()?;
     m.add_function(wrap_pyfunction!(analyze, m)?)?;
     m.add_function(wrap_pyfunction!(discover, m)?)?;
     m.add_function(wrap_pyfunction!(ensemble, m)?)?;

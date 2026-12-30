@@ -2,10 +2,12 @@
 from importlib import import_module
 from . import compat
 from .compat import PUBLIC as _EXTERNAL
-from ._native import __version__, analyze, check_model, discover
+from ._native import ModelProject, __version__, analyze, check_model, discover
 
 _API = {
     **dict.fromkeys(_EXTERNAL, ".compat"),
+    "System": ".model",
+    "SystemRecords": ".model.system",
     "Simulation": ".nerdss_simulation",
     "load_system": ".model.records",
     "system_from_dict": ".model.records",
@@ -18,7 +20,7 @@ _API = {
     "ensemble": ".analysis",
 }
 
-__all__ = ["__version__", "analyze", "check_model", "discover", *_API]
+__all__ = ["ModelProject", "__version__", "analyze", "check_model", "discover", *_API]
 
 
 def __getattr__(name: str):

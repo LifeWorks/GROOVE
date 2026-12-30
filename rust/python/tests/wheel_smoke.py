@@ -73,6 +73,13 @@ def validate_environment(wheel, expected):
         table = data / "copy_numbers_time.dat"
         counts = list(csv.DictReader(groove.analyze(["counts", str(table)]).splitlines()))
         assert [int(c["A(c)"]) for c in counts] == [3, 2, 3, 2, 3]
+        snapshot = groove.ModelProject(project / "model.inp")
+        snapshot.save(project / "copy.json")
+        restored = groove.ModelProject.open(project / "copy.json").edit("nItr", "6")
+        assert groove.check_model(restored.export(project / "restored model")) == 5
+        assert restored.geometry[0]["sites"][1]["name"] == "q"
+        assert groove.System is groove.SystemRecords
+        assert groove.System("empty").get_summary()["molecule_instances_count"] == 0
         ws = groove.Simulation(project)
         ws.parmfile = "model.inp"
         assert groove.check_model(project / ws.parmfile) == 4

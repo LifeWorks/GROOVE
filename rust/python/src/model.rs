@@ -4,7 +4,7 @@ use pyo3::{exceptions::PyFileNotFoundError, prelude::*};
 use std::path::{Path, PathBuf};
 
 type Field = (usize, String, Option<String>, String, String);
-type FileView = (Vec<String>, Vec<Field>);
+pub(super) type FileView = (Vec<String>, Vec<Field>);
 
 fn check(path: &Path) -> PyResult<()> {
     if !path.is_file() {
@@ -20,13 +20,17 @@ fn check(path: &Path) -> PyResult<()> {
 fn inventory(path: PathBuf) -> PyResult<FileView> {
     check(&path)?;
     let view = Inventory::read(&path).map_err(error)?;
-    Ok((
+    Ok(file_view(view))
+}
+
+pub(super) fn file_view(view: Inventory) -> FileView {
+    (
         view.reactions,
         view.fields
             .into_iter()
             .map(|f| (f.line, f.section, f.reaction, f.name, f.value))
             .collect(),
-    ))
+    )
 }
 
 #[pyfunction(signature=(path, *, optimized=false))]

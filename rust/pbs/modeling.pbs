@@ -65,5 +65,38 @@ case "$STAGE" in
         (cd "$run/before"; find . -type f -print0 | sort -z | xargs -0 sha256sum) | tee "$run/output.sha256"
         echo "PASS exact model files, parser, editor, CLI and all fixed-seed outputs"
         ;;
+    python)
+        export CARGO_TARGET_DIR="$repo/target/verify09/python"
+        git -C "$repo" archive "$rev" LICENSE gui.py docs/examples/analysis.ipynb rust/reports/io05/audit/exports.tsv | tar xf -
+        cargo build --locked --offline --bin groove
+        cli="$CARGO_TARGET_DIR/debug/groove"
+        model=rust/tests/fixtures/sites/replay
+        "$cli" model pack "$model/model.inp" --coordinates "$model/coords.txt" --out "$run/cli.json"
+        prior="$repo/../ionerdss05/target/pbs"
+        export CARGO_HOME="$run/home" OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+        export PYO3_PYTHON=/usr/local/python/3.12.8/bin/python3
+        export LD_LIBRARY_PATH=/usr/local/python/3.12.8/lib:"$LD_LIBRARY_PATH"
+        export MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl"
+        printf '[source.crates-io]\nreplace-with="vendored-sources"\n[source.vendored-sources]\ndirectory="%s"\n' "$prior/378346.bcm11/vendor" > "$CARGO_HOME/config.toml"
+        cd rust/python
+        cargo fmt --all --check
+        cargo clippy --locked --offline -- -D warnings
+        "$prior/378346.bcm11/build/bin/maturin" build --locked --offline -i "$PYO3_PYTHON" --compatibility linux -o "$run/wheels"
+        cd "$run"
+        "$PYO3_PYTHON" -m venv venv
+        py="$run/venv/bin/python"
+        "$py" -IB -m pip install --no-index --no-compile wheels/*.whl
+        "$py" -IB source/rust/python/tests/wheel_smoke.py wheels/*.whl linux-x86_64 --installed
+        mkdir reference
+        cp "$prior/378383.bcm11/"{cube,local}.json reference/
+        sha256sum reference/*
+        "$py" -IB source/rust/python/tests/model_project.py base
+        site=$("$py" -c 'import sysconfig;print(sysconfig.get_path("purelib"))')
+        printf '%s\n' "$prior/378345.bcm11/python/lib/python3.12/site-packages" > "$site/provider.pth"
+        "$py" -IB source/rust/python/tests/model_project.py compat
+        "$py" -IB source/rust/python/tests/pyapi.py
+        "$py" -IB source/rust/python/tests/pyobjects.py
+        echo "PASS installed base and pinned compatibility provider"
+        ;;
     *) echo "Unknown modeling stage $STAGE"; exit 2 ;;
 esac
