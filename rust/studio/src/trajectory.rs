@@ -37,10 +37,17 @@ pub struct Viewer {
     request: Request,
     loading: Option<Task<Opened>>,
     session: Option<Session>,
-    writing: Option<Task<String>>,
+    writing: Option<Task<Saved>>,
     pub folder: String,
     pub error: String,
-    saved: String,
+    saved: Option<Saved>,
+}
+
+struct Saved {
+    draw: Draw,
+    rows: Rows,
+    pixels: usize,
+    message: String,
 }
 
 #[derive(Clone, PartialEq)]
@@ -131,10 +138,15 @@ impl Viewer {
             } else {
                 String::new()
             };
-            let exported = if self.saved.is_empty() {
-                ""
-            } else {
+            let exported = if s.ready()
+                && self.saved.as_ref().is_some_and(|v| {
+                    s.scope == v.rows
+                        && s.pixels == v.pixels
+                        && s.screen.as_ref().is_some_and(|p| p.request == v.draw)
+                }) {
                 " | Exported"
+            } else {
+                ""
             };
             return format!(
                 "3D | {} | Step {} | {state}{extra}{exported}",
@@ -151,7 +163,7 @@ impl Viewer {
         self.request = req.clone();
         self.session = None;
         self.error.clear();
-        self.saved.clear();
+        self.saved = None;
         self.loading = Some(Task::start(ctx, "Indexing saved trajectory", move |stop| {
             let study = Study::open(&req, stop)?;
             let first = study.read(study.initial, stop)?;
@@ -166,14 +178,18 @@ impl Viewer {
     pub fn poll(&mut self, ctx: &Context, visible: bool) -> Option<Result<String>> {
         if let Some(result) = self.writing.as_ref().and_then(Task::poll) {
             self.writing = None;
-            match &result {
-                Ok(msg) => {
-                    self.saved = msg.clone();
+            return Some(match result {
+                Ok(saved) => {
+                    let msg = saved.message.clone();
+                    self.saved = Some(saved);
                     self.folder = display(&crate::figure::next_folder(Path::new(&self.folder)));
+                    Ok(msg)
                 }
-                Err(e) => self.error = e.clone(),
-            }
-            return Some(result);
+                Err(e) => {
+                    self.error = e.clone();
+                    Err(e)
+                }
+            });
         }
         if let Some(result) = self.loading.as_ref().and_then(Task::poll) {
             self.loading = None;
@@ -223,12 +239,17 @@ impl Viewer {
         let [w, h] = s.screen.as_ref().unwrap().image.size;
         let package = Export::new(s.scope, s.pixels, w as f32 / h as f32, &s.study.items[s.at]);
         let obs = s.obs.clone();
-        let opt = s.scene.clone();
+        let draw = s.screen.as_ref().unwrap().request.clone();
         let folder = PathBuf::from(&self.folder);
         self.error.clear();
-        self.saved.clear();
         self.writing = Some(Task::start(ctx, "Exporting frame", move |stop| {
-            package.write(&folder, &obs, &opt, stop)
+            let message = package.write(&folder, &obs, &draw.scene, stop)?;
+            Ok(Saved {
+                draw,
+                rows: package.rows,
+                pixels: package.width,
+                message,
+            })
         }));
     }
 }

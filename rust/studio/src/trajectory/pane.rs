@@ -257,8 +257,9 @@ impl Viewer {
                                     ui.spinner();
                                     ui.label("Writing image and data…");
                                 }
-                                if !self.saved.is_empty() {
-                                    ui.colored_label(accent(ui), &self.saved);
+                                if let Some(saved) = &self.saved {
+                                    ui.strong("Last export");
+                                    ui.colored_label(accent(ui), &saved.message);
                                 }
                             }
                         });

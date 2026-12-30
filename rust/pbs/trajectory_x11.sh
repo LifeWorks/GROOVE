@@ -21,6 +21,7 @@ if [[ ${1:-open} == inspect ]]; then
     view states --trajectory "recorded frames β/states/1" --xyz --out "$PWD/states"
     view large --trajectory "${LARGE_JOB:?}/saved/1" --xyz --out "$PWD/large"
     view inspect --trajectory "recorded frames β/split/1/finish" --out "$PWD/selected"
+    grep -Fx 'TITLE GROOVE Studio | 3D | PDB | Step 3 | Ready' inspect.log
     identify {selected,large}/frame.png
 else
     view open --trajectory "recorded frames β/split/1/finish" --out "$PWD/export"
