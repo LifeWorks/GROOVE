@@ -1,0 +1,45 @@
+379258.bcm11 on gpu015 revision 593a4bd2945773ff181f95f7a0141dd927d711b3 stage guides
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+PASS v0.8.0 release targets and installation prefixes
+PASS 35 guides, 21 example and support files and 350 local links (45 section links)
+PASS v0.8.0 release targets and installation prefixes
+PASS 14 guides, 3 example and support files and 96 local links (2 section links)
+PASS v0.8.0 release targets and installation prefixes
+PASS 14 guides, 3 example and support files and 96 local links (2 section links)
+PASS v0.8.0 release targets and installation prefixes
+PASS 35 guides, 21 example and support files and 350 local links (45 section links)
+    ../../bin/groove batch start model.inp -c coords.txt --seed 123 --until 1 --out ../../../replay-3d
+bin/groove studio --native --trajectory ../replay-3d/1/finish
+Mapped at 191.814 ms GROOVE Studio | 3D | Opening
+0.192  expect PDB | Step 0 | Ready
+0.313  key right
+0.429  expect PDB | Step 1 | Ready
+0.429  click 549 277
+0.628  expect Ready | Row 2
+0.628  move 1150 750
+0.778  shot ../bash-launch
+1.148  key end
+1.265  expect PDB | Step 4 | Ready
+1.265  close
+Mapped at 100.889 ms GROOVE Studio | 3D | Opening
+0.101  expect PDB | Step 0 | Ready
+0.207  key right
+0.323  expect PDB | Step 1 | Ready
+0.323  click 549 277
+0.522  expect Ready | Row 2
+0.522  move 1150 750
+0.673  shot ../fish-launch
+1.038  key end
+1.155  expect PDB | Step 4 | Ready
+1.155  close
+PASS literal trajectory tutorial, original native restart and Bash and Fish window commands
+PASS workstation guides
+exit=0

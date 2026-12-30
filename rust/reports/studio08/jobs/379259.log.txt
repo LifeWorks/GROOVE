@@ -1,0 +1,73 @@
+379259.bcm11 on gpu015 revision 931341caed8943c91ca60cf0702cd9322c88d35e stage clock
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.8.0 (<checkout>/target/pbs/379259.bcm11/source/rust)
+   Compiling groove-studio v0.8.0 (<checkout>/target/pbs/379259.bcm11/source/rust/studio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.91s
+     Running unittests src/main.rs (<checkout>/target/verify08/dev/debug/build/groove-studio/3db70222e03001f1/out/groove_studio-3db70222e03001f1)
+
+running 5 tests
+test trajectory::raster::tests::camera_rotation_preserves_norm_and_zoom_preserves_cursor_location ... ok
+test trajectory::raster::tests::picking_uses_visible_surfaces_independent_of_order ... ok
+test trajectory::raster::tests::outer_sphere_and_internal_compartment_use_model_radii ... ok
+Pdb step 4, Some(1.2) µs, 3 members, 0 bonds, COMPLEXES + checkpoint
+Pdb step 3, Some(0.8999999999999999) µs, 3 members, 0 bonds, PDB groups · no site pairs
+Pdb step 0, Some(0.0) µs, 3 members, 0 bonds, PDB groups · no site pairs
+Pdb step 2, Some(0.6) µs, 3 members, 0 bonds, COMPLEXES snapshot
+Pdb step 1, Some(0.3) µs, 3 members, 1 bonds, COMPLEXES + checkpoint
+Xyz step 4, Some(1.2) µs, 3 members, 0 bonds, COMPLEXES + checkpoint
+Xyz step 3, Some(0.8999999999999999) µs, 3 members, 0 bonds, No binding record
+Xyz step 0, Some(0.0) µs, 3 members, 0 bonds, No binding record
+Xyz step 2, Some(0.6) µs, 3 members, 0 bonds, COMPLEXES snapshot
+Xyz step 1, Some(0.3) µs, 3 members, 1 bonds, COMPLEXES + checkpoint
+PASS standalone numbered PDB, iteration-only and explicit input clock
+PASS both trajectory formats, restart boundary, explicit links and checkpoint states
+test trajectory::tests::compare_recorded_trajectories ... ok
+PASS rendered complex, selected 2 members and 4 sites, retained existing folder
+test trajectory::tests::filter_pick_and_export ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.69s
+
+   Compiling groove-studio v0.8.0 (<checkout>/target/pbs/379259.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.46s
+Time (s),A(c),A(q),A(c!1).A(q!1)
+3e-07,2,2,1
+6e-07,3,3,0
+Mapped at 131.232 ms GROOVE Studio | 3D | Opening
+0.131  expect PDB | Step 0 | Ready
+0.252  key right
+0.368  expect PDB | Step 1 | Ready
+0.368  key right
+0.485  expect PDB | Step 2 | Ready
+0.485  move 1150 750
+0.635  shot screens/clock
+0.998  key f7
+1.114  expect Exported
+1.718  close
+  "time_us": 0.3,
+Mapped at 90.836 ms GROOVE Studio | 3D | Opening
+0.091  expect PDB | Step 0 | Ready
+0.197  key right
+0.313  expect PDB | Step 1 | Ready
+0.313  key right
+0.429  expect PDB | Step 2 | Ready
+0.430  move 1150 750
+0.580  shot screens/clock
+0.934  key f7
+1.051  expect Exported
+1.639  close
+  "step": 2,
+  "time_us": null,
+PASS missing parent clock remains unknown on screen and in both exports
+PASS native 3D interaction, real X11 window and figure output
+    Checking groove v0.8.0 (<checkout>/target/pbs/379259.bcm11/source/rust)
+    Checking groove-studio v0.8.0 (<checkout>/target/pbs/379259.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.50s
+exit=0
