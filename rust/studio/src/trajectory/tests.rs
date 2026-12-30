@@ -96,3 +96,47 @@ fn compare_recorded_trajectories() {
         "PASS both trajectory formats, restart boundary, explicit links and checkpoint states"
     );
 }
+
+#[test]
+#[ignore = "uses the actual solver output in the PBS trajectory fixture"]
+fn filter_pick_and_export() {
+    use super::{
+        export::{Export, Rows},
+        raster::render,
+        scene::{Filter, Scene},
+    };
+    let p = PathBuf::from(std::env::var_os("TRAJECTORY_TEST_DATA").unwrap());
+    let study = Study::open(
+        &Request {
+            path: p.join("split/1/finish"),
+            source: Some(Format::Xyz),
+            history: true,
+            model: None,
+        },
+        RUNNING,
+    )
+    .unwrap();
+    let obs = study.read(1, RUNNING).unwrap();
+    let mut opt = Scene::default();
+    opt.camera.fit(&obs.frame);
+    opt.include(&obs.frame);
+    let selected = obs.details.links[0].a[0];
+    opt.selected = Some(selected);
+    opt.filter = Filter::Cluster;
+    let image = render(&obs, &opt, [700, 440], RUNNING).unwrap();
+    assert_eq!(image.count, 2);
+    assert_eq!(image.links, 1);
+    assert!(image.owners.contains(&(selected as u32)));
+    let path = p.join("snapshot");
+    let package = Export::new(Rows::Group, 2400, 1.6, &study.items[1]);
+    package.write(&path, &obs, &opt, RUNNING).unwrap();
+    assert!(package.write(&path, &obs, &opt, RUNNING).is_err());
+    assert_eq!(
+        std::fs::read_to_string(path.join("coordinates.csv"))
+            .unwrap()
+            .lines()
+            .count(),
+        7
+    );
+    println!("PASS rendered complex, selected 2 members and 4 sites, retained existing folder");
+}

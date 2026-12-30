@@ -86,6 +86,13 @@ case "$STAGE" in
         cd rust/studio
         cargo test --offline --locked --bin groove-studio trajectory:: -- --include-ignored --nocapture
         ;;
+    scene)
+        export TRAJECTORY_TEST_DATA="$run/recorded frames β"
+        cp -a "${DATA_JOB:?}/recorded frames β" "$TRAJECTORY_TEST_DATA"
+        cd rust/studio
+        cargo test --offline --locked --bin groove-studio trajectory:: -- --include-ignored --nocapture
+        identify "$TRAJECTORY_TEST_DATA/snapshot/frame.png"
+        ;;
     studio)
         cd rust/studio
         cargo test --locked --offline --bin groove-studio

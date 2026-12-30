@@ -216,6 +216,19 @@ impl Canvas {
             }
         }
     }
+    /// Place an opaque RGB-alpha scene between the title and scale legend.
+    pub fn rows(&mut self, top: u32, width: u32, rgba: &[u8]) -> Result<()> {
+        let pix = self.pixels.as_mut().ok_or("A PNG canvas is required.")?;
+        if pix.width() != width || !rgba.len().is_multiple_of(width as usize * 4) {
+            return Err("Scene and canvas widths differ.".into());
+        }
+        let start = top as usize * width as usize * 4;
+        pix.data_mut()
+            .get_mut(start..start + rgba.len())
+            .ok_or("Scene does not fit the export canvas.")?
+            .copy_from_slice(rgba);
+        Ok(())
+    }
     pub fn save(self, base: &Path) -> Result<()> {
         if let Some(pix) = self.pixels {
             let file = File::create_new(base.with_extension("png")).map_err(io)?;

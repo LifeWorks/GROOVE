@@ -1,0 +1,22 @@
+379231.bcm11 on gpu015 revision 38801e404b030e819d9ff905e11e37f21a76a1f9 stage annotations
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.7.0 (<checkout>/target/pbs/379231.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.99s
+     Running unittests src/lib.rs (<checkout>/target/verify08/core/debug/build/groove/afc813b690d0439f/out/nerdss_rs-afc813b690d0439f)
+
+running 1 test
+test analysis::motion::tests::checkpoint_uses_the_saved_step_ids_and_template_state_names ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 251 filtered out; finished in 0.00s
+
+    Checking groove v0.7.0 (<checkout>/target/pbs/379231.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.94s
+exit=0
