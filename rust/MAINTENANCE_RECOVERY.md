@@ -1,38 +1,39 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- native08 -->
-## GROOVE v0.8.0 · Native 3D candidate complete
+## GROOVE v0.8.0 · GitHub release
 
-The six [planned tasks](NATIVE_3D_PLAN.md) have passed for the [delivered platform set](reports/studio08/platforms/). [Final report](NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) · [Installed walkthrough](reports/studio08/delivery/) · [Files](reports/studio08/delivery/inventory.tsv) · [SHA256SUMS](reports/studio08/delivery/SHA256SUMS)
+The maintainer approved the fast-forward of `main` from `v0.7.0` to `feature/native-3d` and the [v0.8.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0). The annotated tag identifies the release commit. The [acceptance record](NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) covers the six planned tasks. [PBS 379440](reports/release-080/) verified the release files, offline installation and the [3D example](../docs/studio-trajectory.md).
 
-`feature/native-3d` started from `v0.7.0` at `511b6373018237c0b86c6719b783ec3fb728fb9e`. The [acceptance commit](https://github.com/LifeWorks/GROOVE/commit/af0929d6b746f7a8c8100959affc042efbf09cec) is `af0929d6b746f7a8c8100959affc042efbf09cec`. The binaries and four wheels use `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The Python source and installer use `2e5bdaeee8398a691696cd754db54b2b15bbf08f` with only the [Qt test correction](reports/studio08/qt/). The [candidate job](reports/studio08/jobs/379282.log.txt) verified 11 files, including the Linux x86-64 desktop.
+The [seven archives and four wheels](reports/studio08/delivery/inventory.tsv) are unchanged from [PBS 379282](reports/studio08/jobs/379282.log.txt). Program build `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The Python source and installer include [one test correction](reports/studio08/qt/) at `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. The [download manifest](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS) matches the [accepted file](reports/studio08/delivery/SHA256SUMS).
 
-**Stop here pending authorization.** No merge, release tag, publication, default GUI change, solver changes or further development are authorized. The existing Qt, Tk, Python and parallel interfaces remain. No pending job or required code fix.
+Linux x86-64 users can launch `bin/groove-studio` or `groove studio --native`. Qt remains the default for `groove studio` and `groove gui`. Tk, Python, the solver, MPI defaults and optional ioNERDSS integration are preserved. No PyPI upload or next-version work is part of this release.
 
 - [379261](reports/studio08/delivery/) exercised the installed product, compared original and resumed runs and checked all 65,536 coordinate rows at step 30 of a 32,768-molecule run.
 - [379266](reports/studio08/jobs/379266.log.txt) completed the single general regression. [379274](reports/studio08/jobs/379274.log.txt) completed the installed comparisons after #719. [379279](reports/studio08/jobs/379279.log.txt) matched every previous named test and 34 images. All [44 inherited workflows](reports/studio08/delivery/contracts.tsv) retain their evidence.
 - [379280](reports/studio08/jobs/379280.log.txt) reconciled the 14 [branch issues](reports/studio08/issues.tsv), all closed. The 21 open issues do not block delivery. The [45 PBS records](reports/studio08/jobs/index.tsv) include six [retained diagnostic failures](reports/studio08/#retained-failures). No solver benchmark or optimization round.
 - [Actions 52693609714](https://github.com/LifeWorks/GROOVE/actions/runs/52693609714) finished. Three hosted wheel jobs passed. Both Apple Silicon attempts failed to acquire a runner. No more retries. The Windows first-frame probe lacked an OpenGL 2.0 context. Only Linux x86-64 has a desktop package. See also the [prior CI trigger correction](reports/studio08/scheduling/).
 
-### Read the delivered snapshot
+### Locate the release and verify the handoff
+
+The release worktree is `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio08`. The main checkout is `/data/fengs/workspace/BioJazz/GROOVE-main`. The release guide is pinned at `cf34629d4675f5f6077db79c1a144c2be2d03afc`. The acceptance record is `af0929d6b746f7a8c8100959affc042efbf09cec`. Use the tag to identify the final release commit even after later work on `main`.
 
 ```bash
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio08
 git status -sb
-git log -1 --format='%H %s'
-git show -s --format='%H %s' af0929d6b746f7a8c8100959affc042efbf09cec
-git diff --exit-code 82a8ae85d59492c76e10b37d047ba4780408b8bd HEAD -- rust/src rust/studio rust/python/src rust/python/python rust/mpi rust/rsmpi rust/hybrid rust/rayon
+git rev-parse 'v0.8.0^{commit}'
+git ls-remote origin refs/heads/main refs/heads/feature/native-3d 'refs/tags/v0.8.0^{}'
+gh release view v0.8.0 --repo LifeWorks/GROOVE --json url,isDraft,isPrerelease,publishedAt,assets
+git diff --exit-code 82a8ae85d59492c76e10b37d047ba4780408b8bd v0.8.0 -- rust/src rust/studio rust/python/src rust/python/python rust/mpi rust/rsmpi rust/hybrid rust/rayon
 cat rust/reports/studio08/delivery/inventory.tsv
-cat rust/reports/studio08/jobs/379282.log.txt
+cat rust/reports/release-080/receipts.txt
 cat target/verify08/jobs.tsv
 qstat -u fengs
 ```
 
-All files are in `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio08/target/pbs/379282.bcm11/packages/`. The manifest digest is `52bd31f6fc74ea4dae1f10a32061ac2e9b93e1e4c4e89ab3688f7f6264478b13`. On a workstation or allocated PBS node inside that folder use `sha256sum --check --strict SHA256SUMS`. The inventory also lives one directory above. Keep this private directory intact. Never substitute the auxiliary wheel from 379273 or the initial Python source from 379270.
+The original files remain in `target/pbs/379282.bcm11/packages/`. The [release verifier](reports/release-080/verify.pbs) uses the published manifest and the approved inventory. Publication receipts are kept separately from the original 45 candidate jobs. Look in `target/verify08/release-080/` for the GitHub API snapshots and the downloaded `public/` set. Use the `public` line of `target/verify08/jobs.tsv` to locate its PBS result. A missing receipt alone does not imply that a tag or release is missing. Check the remote state before taking any action. Do not replace published files.
 
-Raw inputs and results use `target/pbs/<job-id>.bcm11/` and `target/pbs-logs/`. The [image map](reports/studio08/delivery/captures.tsv) resolves to job 379261. The original large XYZ is `target/pbs/379243.bcm11/saved/1/DATA/trajectory.xyz`. The hosted receipts, original archives and scheduling snapshots remain in `target/verify08/`. The first attempt produced the three hosted wheels. The second request was limited to Apple Silicon. The collecting job used validation drivers `2edd7ed847a7a6ed02cea87ec9d35d8187208dac`, program revision `82a8ae85d59492c76e10b37d047ba4780408b8bd` and jobs 379270, 379274, 379266 and 379272.
-
-The Linux desktop needs X11, XKB, XCB and OpenGL. The isolated tests used Mesa, Xvfb and XTest. Follow [the packaged tutorial](../docs/studio-trajectory.md) on a graphical workstation. Any future Kodiak build or validation subject to new authorization must use PBS, the existing six-queue live selection and separate job output folders. Keep all other worktrees and historical runs intact.
+The [image ledger](reports/studio08/delivery/captures.tsv) points to the installed run in `target/pbs/379261.bcm11/`. The large input is `target/pbs/379243.bcm11/saved/1/DATA/trajectory.xyz`. Preserve original job folders under `target/pbs/`, scheduler logs under `target/pbs-logs/`, platform records under `target/verify08/` and all other worktrees. Linux graphics require X11, XKB, XCB and OpenGL. Tests used Xvfb, Mesa and XTest. Kodiak builds, simulations and graphical verification use PBS and live availability across the six approved queues.
 <!-- end native08 -->
 
 ## GROOVE v0.7.0 · GitHub release

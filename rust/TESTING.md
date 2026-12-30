@@ -2,6 +2,8 @@
 
 ## Native 3D in 0.8.0
 
+[PBS 379440](reports/release-080/) verified the final release links, archive digests, fresh offline installation, Bash and Fish trajectory replay, reference snapshots and serial continuation. [The release driver](reports/release-080/verify.pbs) also provides a public download check.
+
 Use the [six recorded tasks](NATIVE_3D_PLAN.md) and [PBS register](reports/studio08/).
 The [trajectory driver](pbs/trajectory.pbs) runs focused development stages.
 The `tracks` fixture compares an unbroken run with a native continuation.

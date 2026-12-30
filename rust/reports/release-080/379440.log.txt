@@ -1,0 +1,108 @@
+379440.bcm11 on gpu015 revision cf34629d4675f5f6077db79c1a144c2be2d03afc build 82a8ae85d59492c76e10b37d047ba4780408b8bd
+PASS v0.8.0 release targets and installation prefixes
+PASS 35 guides, 21 example and support files and 349 local links (62 section links)
+groove-82a8ae85d594-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-82a8ae85d594-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-82a8ae85d594-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-parallel-82a8ae85d594.tar.gz: OK
+groove-python-2e5bdaeee839.tar.gz: OK
+groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz: OK
+groove-studio-source-0.8.0-82a8ae85d594.tar.gz: OK
+groove_nerdss-0.8.0-cp310-abi3-macosx_10_12_x86_64.whl: OK
+groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove_nerdss-0.8.0-cp310-abi3-manylinux_2_39_aarch64.whl: OK
+groove_nerdss-0.8.0-cp310-abi3-win_amd64.whl: OK
+PASS eleven files, inventory, two identified source revisions, seven versioned pages and twelve download links
+groove-82a8ae85d594-x86_64-unknown-linux-gnu.tar.gz: OK
+groove 0.8.0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/379440.bcm11/tmp/groove.TDIMZ4Th/full
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-07,1,1,0
+2e-07,1,1,0
+3e-07,1,1,0
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Example output in <checkout>/target/pbs/379440.bcm11/tmp/groove.TDIMZ4Th/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/379440.bcm11/tmp/groove.TDIMZ4Th/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/379440.bcm11/tmp/groove.TDIMZ4Th/second
+Source revision 82a8ae85d59492c76e10b37d047ba4780408b8bd
+PASS v0.8.0 release targets and installation prefixes
+PASS 35 guides, 21 example and support files and 416 local links (83 section links)
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  <checkout>/target/pbs/379440.bcm11/tmp/groove.TDIMZ4Th/counts.csv
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  <checkout>/target/pbs/379440.bcm11/tmp/groove.TDIMZ4Th/full/restart.rsdat
+PASS first run, step 3 to 10 restart and eleven observations
+/usr/bin/xvfb-run
+/usr/bin/Xvfb
+<home>/.linuxbrew/bin/fish
+groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz: OK
+groove-studio 0.8.0
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+Source revision 82a8ae85d59492c76e10b37d047ba4780408b8bd
+PASS v0.8.0 release targets and installation prefixes
+PASS 14 guides, 3 example and support files and 96 local links (2 section links)
+groove-studio 0.8.0
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+    ../../bin/groove batch start model.inp -c coords.txt --seed 123 --until 1 --out ../../../replay-3d
+bin/groove studio --native --trajectory ../replay-3d/1/finish
+Mapped at 40.293 ms GROOVE Studio
+0.040  expect PDB | Step 0 | Ready
+0.101  key right
+0.217  expect PDB | Step 1 | Ready
+0.217  click 549 277
+0.416  expect Ready | Row 2
+0.416  move 1150 750
+0.566  shot ../bash-launch
+0.927  key end
+1.043  expect PDB | Step 4 | Ready
+1.043  close
+Mapped at 50.387 ms GROOVE Studio | 3D | Opening
+0.050  expect PDB | Step 0 | Ready
+0.098  key right
+0.215  expect PDB | Step 1 | Ready
+0.215  click 549 277
+0.413  expect Ready | Row 2
+0.413  move 1150 750
+0.563  shot ../fish-launch
+1.492  key end
+1.608  expect PDB | Step 4 | Ready
+1.608  close
+PASS literal trajectory tutorial, original native restart and Bash and Fish window commands
+PASS both tutorial time series and two PDB snapshots match the accepted replay
+PASS installed Studio, example, Bash and Fish OpenGL checks
+2e5bdaeee8398a691696cd754db54b2b15bbf08f
+Processing <checkout>/target/pbs/379440.bcm11/packages/groove_nerdss-0.8.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.8.0
+No broken requirements found.
+0.8.0 <checkout>/target/pbs/379440.bcm11/base-env/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/379440.bcm11/python/../base-env/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+0.8.0
+PASS offline installer, fresh environment and Python import
+exit=0

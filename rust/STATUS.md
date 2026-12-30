@@ -1,13 +1,13 @@
 # 断点恢复记录
 
 <!-- native08 -->
-## GROOVE v0.8.0 · Native 3D candidate complete
+## GROOVE v0.8.0 · GitHub release
 
-The six [planned tasks](NATIVE_3D_PLAN.md) have passed for the [delivered platform set](reports/studio08/platforms/). [Final report](NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) · [Installed walkthrough](reports/studio08/delivery/) · [Files](reports/studio08/delivery/inventory.tsv) · [SHA256SUMS](reports/studio08/delivery/SHA256SUMS)
+The maintainer approved the fast-forward of `main` from `v0.7.0` to `feature/native-3d` and the [v0.8.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0). The annotated tag identifies the release commit. The [acceptance record](NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) covers the six planned tasks. [PBS 379440](reports/release-080/) verified the release files, offline installation and the [3D example](../docs/studio-trajectory.md).
 
-`feature/native-3d` started from `v0.7.0` at `511b6373018237c0b86c6719b783ec3fb728fb9e`. The [acceptance commit](https://github.com/LifeWorks/GROOVE/commit/af0929d6b746f7a8c8100959affc042efbf09cec) is `af0929d6b746f7a8c8100959affc042efbf09cec`. The binaries and four wheels use `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The Python source and installer use `2e5bdaeee8398a691696cd754db54b2b15bbf08f` with only the [Qt test correction](reports/studio08/qt/). The [candidate job](reports/studio08/jobs/379282.log.txt) verified 11 files, including the Linux x86-64 desktop.
+The [seven archives and four wheels](reports/studio08/delivery/inventory.tsv) are unchanged from [PBS 379282](reports/studio08/jobs/379282.log.txt). Program build `82a8ae85d59492c76e10b37d047ba4780408b8bd`. The Python source and installer include [one test correction](reports/studio08/qt/) at `2e5bdaeee8398a691696cd754db54b2b15bbf08f`. The [download manifest](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS) matches the [accepted file](reports/studio08/delivery/SHA256SUMS).
 
-**Stop here pending authorization.** No merge, release tag, publication, default GUI change, solver changes or further development are authorized. The existing Qt, Tk, Python and parallel interfaces remain. No pending job or required code fix.
+Linux x86-64 users can launch `bin/groove-studio` or `groove studio --native`. Qt remains the default for `groove studio` and `groove gui`. Tk, Python, the solver, MPI defaults and optional ioNERDSS integration are preserved. No PyPI upload or next-version work is part of this release.
 
 - [379261](reports/studio08/delivery/) exercised the installed product, compared original and resumed runs and checked all 65,536 coordinate rows at step 30 of a 32,768-molecule run.
 - [379266](reports/studio08/jobs/379266.log.txt) completed the single general regression. [379274](reports/studio08/jobs/379274.log.txt) completed the installed comparisons after #719. [379279](reports/studio08/jobs/379279.log.txt) matched every previous named test and 34 images. All [44 inherited workflows](reports/studio08/delivery/contracts.tsv) retain their evidence.
