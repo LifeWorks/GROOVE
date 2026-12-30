@@ -139,6 +139,11 @@ presentation only. Studio does not interpolate positions or counts.
 
 ![A state selection with seven matching molecules](../rust/reports/studio08/guide/phosphorylated.png)
 
+The state filter and the copy-number field are independent. In this
+example, seven molecules have `ser~P` at 1 µs. The plot still shows
+`A(ser~U)`, which has five. Select `A(ser~P)` in the plot to compare
+the filtered scene against the corresponding recorded count.
+
 ## Save a figure and coordinates
 
 Press **Alt+E** in 3D. Choose 1400, 2400 or 3200 pixels wide. Select

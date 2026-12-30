@@ -63,7 +63,9 @@ data there. Copying the link from step 1 would imply an unsupported identity.
   projected centers after rotation and pan, the six exported positions,
   the colors at projected points and along the link, and the scale length.
 - [Seven state matches](screens/phosphorylated.png) at step 10 agree with the
-  [source series](inputs/state-counts.dat). The [CSV](states/coordinates.csv)
+  [source series](inputs/state-counts.dat). The independent chart selector
+  is set to `A(ser~U)` with five observations at 1 µs. The scene shows
+  the other seven molecules, `A(ser~P)`. The [CSV](states/coordinates.csv)
   contains 14 rows. See [metadata](states/view.json), [PNG](states/frame.png)
   and a [frame without recorded states](screens/states-absent.png).
 - [PBS 379243](../jobs/379243.log.txt) generated seven XYZ frames with the
@@ -77,6 +79,25 @@ data there. Copying the link from step 1 would imply an unsupported identity.
   [JSON](clock-after/view.json) and [CSV](clock-after/coordinates.csv).
 - The tutorial commands also opened the new viewer from
   [Bash](screens/bash-launch.png) and [Fish](screens/fish-launch.png).
+
+## Provenance
+
+[PBS 379279](../jobs/379279.log.txt) used stored records, with no new simulation.
+The [capture list](captures.tsv) maps each of the 29 screenshots and five
+frame exports to a byte-identical image in the original job folder.
+The [test list](serial-checks.tsv) pairs the 31 suites from PBS 379266
+by target and name with PBS 378845. All 1,115 passing and 63 ignored
+entries retain their status. The eight additions exercise trajectory reading.
+
+The [workflow register](contracts.tsv) retains the 44 original criteria,
+weights, revisions and jobs from the [0.7.0 ledger](../../studio07/delivery/contracts.tsv).
+`changed_listed_files` reports the exact paths from the
+[dependency matrix](../../../STUDIO_DEPENDENCY_MATRIX.tsv) affected between
+0.7.0 and the program build. The cited checks supplement each earlier
+proof. A match in that column alone is insufficient to determine coverage.
+The columns `evidence` and `basis` give one representative transcript
+entry per workflow where available. X07, P06 and P07 use only previous
+evidence for the PBS lifecycle, historical timings and upstream tracking.
 
 Raw files remain in `target/pbs/379261.bcm11/installed/trajectory/`.
 Absolute paths in the exported JSON describe the temporary installation

@@ -1,0 +1,17 @@
+379279.bcm11 on gpu015 revision 42d9bb044b7fe229b57a11f137ffb91ca8f44af6 stage evidence_check
+PASS checked all 31 suite totals against individual tests
+Serial results Counter({'ok': 1115, 'ignored': 63}) Counter({'ok': 1123, 'ignored': 63})
+Changed or missing {}
+New tests
+('src/lib.rs', 'analysis::motion::tests::cancel_index_and_reject_changed_file_at_seek')
+('src/lib.rs', 'analysis::motion::tests::checkpoint_uses_the_saved_step_ids_and_template_state_names')
+('src/lib.rs', 'analysis::motion::tests::seek_sparse_xyz_out_of_order_matches_shared_center_reader')
+('src/lib.rs', 'analysis::motion::tests::sparse_pdb_is_centered_and_retains_the_saved_group')
+('src/lib.rs', 'analysis::motion::tests::xyz_requires_complete_unambiguous_templates_and_valid_steps')
+('tests/data.rs', 'trajectory::adjacent_pdb_coordinates_survive_the_native_writer')
+('tests/data.rs', 'trajectory::cell_header_preserves_adjacent_native_dimensions')
+('tests/data.rs', 'trajectory::compact_atoms_still_reject_missing_or_nonfinite_fields')
+PASS 44 required workflows, 173 points, 41 supplemental checks, 3 historical only
+Changed named paths [('V02', 'tests/workflow.rs'), ('V03', 'src/bin/nerdss-data/coordinates.rs'), ('V04', 'src/bin/nerdss-data/saved.rs'), ('V07', 'studio/src/main.rs'), ('P01', 'src/workflow.rs'), ('P04', 'pbs/io05_python_package.pbs pbs/io05_accept.pbs'), ('P05', 'pbs/io05_collect.pbs pbs/io05_accept.pbs'), ('P08', 'tools/package_guides.py pbs/io05_accept.pbs')]
+PASS byte-identical to 379261 34 PNG files, including 29 desktop captures
+exit=0
