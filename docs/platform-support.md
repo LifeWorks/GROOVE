@@ -1,15 +1,15 @@
 # Choose a supported build
 
-[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [Candidate information](../rust/releases/v0.8.0.md)
+[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [Release notes](../rust/releases/v0.8.0.md)
 
 **For an independent desktop, use Linux x86-64 with X11 and OpenGL.**
 For unattended computation use a serial or MPI archive. A Python wheel
 is a separate product. A verified wheel does not guarantee a working
 graphical session or provide a simulator executable.
 
-Choose a file listed in the matching [0.8.0 candidate](../rust/releases/v0.8.0.md)
-`SHA256SUMS`. Match the wheel architecture **of the interpreter**.
-A target below is available only if the set includes the actual file.
+Choose your file from [GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0)
+and check it against [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS).
+Match the wheel architecture **of the interpreter**.
 The prefix is `groove_nerdss-0.8.0-cp310-abi3-`.
 
 | Machine | Compatible wheel tag to look for | Native package scope |

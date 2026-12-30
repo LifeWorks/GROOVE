@@ -19,11 +19,13 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 
 ## Choose a package
 
-Use one archive and its `SHA256SUMS` from the same 0.8.0 candidate folder.
-[Published releases](https://github.com/LifeWorks/GROOVE/releases) have their own versioned guides.
+Download one archive from [GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0)
+and keep [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS) beside it.
 For a first simulation on Linux x86-64, choose the serial archive.
 The short revision identifies a build. Obtain the full filename from
-the manifest. Never mix files from different builds.
+the manifest. The [inventory](../rust/reports/studio08/delivery/inventory.tsv)
+identifies each file. The Python source archive includes a Qt test update
+and has a different revision from the wheels.
 
 | Linux x86-64 package | Contents and prerequisites |
 |---|---|

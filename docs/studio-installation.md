@@ -17,8 +17,8 @@ in the [scheduler](kodiak.md).
 
 ## Choose and unpack
 
-1. Take `groove-studio-0.8.0-<build>-linux-x86_64.tar.gz` and
-   `SHA256SUMS` from the same [0.8.0 candidate set](../rust/releases/v0.8.0.md).
+1. Download the [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz)
+   and [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS) from [GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0).
    The archive includes the solver and [3D trajectory viewer](studio-trajectory.md). Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,

@@ -1,5 +1,7 @@
 # GROOVE documentation
 
+[GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0) · [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS)
+
 ## GROOVE Studio
 
 Studio is the name for the modeling, analysis and visualization tools

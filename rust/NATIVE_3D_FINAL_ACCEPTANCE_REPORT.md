@@ -1,10 +1,12 @@
 # GROOVE 0.8.0 · Native 3D acceptance
 
-**Ready for a release decision on Linux x86-64.** All six [frozen tasks](NATIVE_3D_PLAN.md) passed. On the installed native desktop a user can run the supplied example, continue it, find a recorded contact, inspect both participating sites and export the observation without installing Python, Qt, MPI or ioNERDSS. This is a private candidate. The default desktop remains Qt through `groove studio` and `groove gui`. Select `--native` for this viewer.
+**[GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0)** · [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS)
 
-[Installation](../docs/studio-installation.md) · [Illustrated tutorial](../docs/studio-trajectory.md) · [Captures and data](reports/studio08/delivery/) · [Asset inventory](reports/studio08/delivery/inventory.tsv) · [SHA256SUMS](reports/studio08/delivery/SHA256SUMS) · [PBS records](reports/studio08/jobs/index.tsv) · [Hosted platforms](reports/studio08/platforms/)
+All six [frozen tasks](NATIVE_3D_PLAN.md) passed. On the installed native desktop a user can run the supplied example, continue it, find a recorded contact, inspect both participating sites and export the observation without installing Python, Qt, MPI or ioNERDSS. The default desktop remains Qt through `groove studio` and `groove gui`. Select `--native` for this viewer.
 
-## Try the candidate
+[Installation](../docs/studio-installation.md) · [Illustrated tutorial](../docs/studio-trajectory.md) · [Captures and data](reports/studio08/delivery/) · [Asset inventory](reports/studio08/delivery/inventory.tsv) · [Archived checksums](reports/studio08/delivery/SHA256SUMS) · [PBS records](reports/studio08/jobs/index.tsv) · [Hosted platforms](reports/studio08/platforms/)
+
+## Try the release
 
 Extract `groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz` (11,314,490 bytes) into a new directory with X11 and OpenGL available. Open `bin/groove-studio`. Choose **Open example model**, then follow the [five-frame replay](../docs/studio-trajectory.md#follow-a-binding-event). For existing output, select its run in **Results → 3D**. From the extracted desktop directory the same operation in Bash or Fish is
 
@@ -12,7 +14,7 @@ Extract `groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz` (11,314,490 bytes
 bin/groove studio --native --trajectory ../replay-3d/1/finish
 ```
 
-This path assumes the [tutorial layout](../docs/studio-trajectory.md). Use a graphical workstation or an allocated compute session. The [installed example](reports/studio08/delivery/) also documents editing a copy, checking it, running it and continuing a 0.7.0 project. The release candidate has no public download yet.
+This path assumes the [tutorial layout](../docs/studio-trajectory.md). Use a graphical workstation or an allocated compute session. The [installed example](reports/studio08/delivery/) also documents editing a copy, checking it, running it and continuing a 0.7.0 project.
 
 ## What the user can see
 
@@ -63,7 +65,7 @@ All [14 branch issues](reports/studio08/issues.tsv) were verified and closed. [P
 
 Before #714, the inherited GitHub workflow also triggered 19 automatic Linux runs. One baseline passed, 17 failed from the test import fixed under #715, and one was cancelled. The [scheduling log](reports/studio08/scheduling/) explains the correction. These runs did not qualify the candidate.
 
-## Candidate identity
+## Release identity
 
 | Item | Revision or evidence |
 |---|---|
@@ -71,7 +73,7 @@ Before #714, the inherited GitHub workflow also triggered 19 automatic Linux run
 | All executables, all wheels and offline Rust sources | [82a8ae85d59492c76e10b37d047ba4780408b8bd](https://github.com/LifeWorks/GROOVE/commit/82a8ae85d59492c76e10b37d047ba4780408b8bd) |
 | Python source and installer | [2e5bdaeee8398a691696cd754db54b2b15bbf08f](https://github.com/LifeWorks/GROOVE/commit/2e5bdaeee8398a691696cd754db54b2b15bbf08f) · only `rust/python/tests/pygui.py` differs |
 | Installed verification and collection tools | [2edd7ed847a7a6ed02cea87ec9d35d8187208dac](https://github.com/LifeWorks/GROOVE/commit/2edd7ed847a7a6ed02cea87ec9d35d8187208dac) |
-| Private package directory | `target/pbs/379282.bcm11/packages/` in the [0.8 worktree](MAINTENANCE_RECOVERY.md) |
+| Original package directory | `target/pbs/379282.bcm11/packages/` in the [0.8 worktree](MAINTENANCE_RECOVERY.md) |
 | SHA-256 of the [checksum file](reports/studio08/delivery/SHA256SUMS) | `52bd31f6fc74ea4dae1f10a32061ac2e9b93e1e4c4e89ab3688f7f6264478b13` |
 
-The [inventory](reports/studio08/delivery/inventory.tsv) covers 11 files totaling 149,718,547 bytes. It assigns each file its own producer, byte count, digest and source revision. The verifier checked the original eight local products, substituted only the independently installed Python source from 379273, and admitted each additional wheel only after the platform-specific installation evidence matched. The auxiliary wheel from 379273 is excluded. Raw files remain under `target/pbs/<job-id>.bcm11/` and `target/verify08/`. The development branch carries the reports separately from the frozen program. Merge, tagging and publication require a separate decision.
+The [inventory](reports/studio08/delivery/inventory.tsv) covers 11 files totaling 149,718,547 bytes. It assigns each file its own producer, byte count, digest and source revision. The verifier checked the original eight local products, substituted only the independently installed Python source from 379273, and admitted each additional wheel only after the platform-specific installation evidence matched. The auxiliary wheel from 379273 is excluded. Raw files remain under `target/pbs/<job-id>.bcm11/` and `target/verify08/`. The [release tag](https://github.com/LifeWorks/GROOVE/tree/v0.8.0) includes the validated program, release documentation and verification records. Its asset files match the original acceptance manifest.

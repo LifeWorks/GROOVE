@@ -4,8 +4,8 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**[GROOVE 0.8.0 candidate notes](rust/releases/v0.8.0.md)** ·
-[Published releases](https://github.com/LifeWorks/GROOVE/releases) ·
+**[GROOVE v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0)** · [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/groove-studio-0.8.0-82a8ae85d594-linux-x86_64.tar.gz) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.8.0/SHA256SUMS) ·
+[Release notes](rust/releases/v0.8.0.md) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
@@ -49,7 +49,7 @@ specialized workflows that still need ioNERDSS 2.2.5.
 
 ## Build and run
 
-For Linux x86-64, [verify and unpack a release](docs/getting-started.md#choose-a-package)
+For the Linux x86-64 terminal example, [verify and unpack the serial or MPI archive](docs/getting-started.md#choose-a-package)
 to skip compilation. From the extracted directory, set `bin="$PWD/bin"` and
 `model="$PWD/example"`, then run the second block below.
 
