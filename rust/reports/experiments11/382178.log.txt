@@ -1,0 +1,6 @@
+382178.bcm11 on n051 revision 05b4a04dd532f0d881b92db1b76358562b2b9324 stage lost
+lost status study
+during status study
+Prior attempt while unrelated replay is active: running
+stop stop study
+exit=0

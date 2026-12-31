@@ -1,0 +1,12 @@
+382179.bcm11 on n051 revision d34bb78070c2cac3e693e8b20df54df56eb2147d stage ownership
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382179.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.63s
+lost status study
+during status study
+Prior attempt while unrelated replay is active: interrupted
+stop stop study
+no-review retry study --task c001-r002
+reviewed retry study --task c001-r002 --confirm-stopped
+recovered compare study
+Reviewed replacement kept the old attempt and the original ensemble statistics.
+exit=0
