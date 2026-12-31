@@ -5,6 +5,7 @@ mod chart;
 pub use crate::fields::csv as csv_field;
 pub use chart::csv as csv_fields;
 mod doctor;
+mod experiment;
 mod model;
 use crate::{analysis, cli, Result};
 use std::{
@@ -20,6 +21,7 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
   groove model pack FILE --out FILE.json    Save a portable model
   groove model unpack FILE.json --out DIR   Restore into a new directory
   groove model edit FILE --help       Edit an existing model
+  groove experiment --help             Plan and compare independent conditions
   groove batch start FILE --out ROOT  Run independent local replicas
   groove batch status ROOT            Inspect previous attempts
   groove study --help                 Manage packaged studies with groove-study
@@ -224,6 +226,7 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
         "plot" => return chart::run(tail),
         "doctor" => return doctor::run(tail),
         "study" => return study(tail),
+        "experiment" => return experiment::run(tail),
         "batch" => return batch::run(tail),
         "model" => return model::run(tail),
         "inspect"

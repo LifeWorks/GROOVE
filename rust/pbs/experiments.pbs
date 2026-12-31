@@ -45,5 +45,21 @@ case "$STAGE" in
         done
         echo 'All three scoped fields and inputs checked. No simulation launched.'
         ;;
+    design|execute|analysis|workflow)
+        cargo test --offline --locked --test experiments -- --nocapture
+        cli="$CARGO_TARGET_DIR/debug/groove"
+        cp docs/examples/experiment.json "$run"
+        cd "$run"
+        "$cli" model example --out example
+        "$cli" experiment create experiment.json --out plan.json > frozen.json
+        "$cli" experiment preview plan.json --out study --check-source experiment.json > preview.json
+        test ! -e study
+        "$cli" experiment inspect plan.json > readback.json
+        cmp plan.json readback.json
+        printf '\n# Changed source after freezing\n' >> example/model.inp
+        if "$cli" experiment inspect plan.json --check-source experiment.json; then exit 1; fi
+        "$cli" experiment inspect plan.json | cmp plan.json -
+        echo "Plan checked without launching a simulation"
+        ;;
     *) echo "Unknown stage $STAGE" >&2; exit 2 ;;
 esac

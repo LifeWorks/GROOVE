@@ -49,7 +49,7 @@ impl Scope {
 }
 
 impl Inventory {
-    fn matching(&self, scope: &Scope, name: &str) -> Result<&Field> {
+    pub(crate) fn matching(&self, scope: &Scope, name: &str) -> Result<&Field> {
         let mut fields = self
             .fields
             .iter()

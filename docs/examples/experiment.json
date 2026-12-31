@@ -1,0 +1,16 @@
+{
+  "format": "groove-design/1",
+  "input": "example/model.inp",
+  "coordinates": "example/coords.txt",
+  "column": "A(c)",
+  "baseline": "baseline",
+  "scan": {
+    "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+    "field": "offRatekb",
+    "values": [500000000, 1000000000, 1500000000],
+    "names": ["low", "baseline", "high"]
+  },
+  "replicas": 3,
+  "seed": 123,
+  "jobs": 2
+}

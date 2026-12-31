@@ -120,7 +120,7 @@ impl Batch {
 
 // Keep this mapping in step with Rng::new. Never transform the seed passed
 // to the solver. The mapping is only used for validation and reporting.
-fn effective(seed: u32) -> u32 {
+pub(crate) fn effective(seed: u32) -> u32 {
     if seed == 0 {
         4357
     } else {

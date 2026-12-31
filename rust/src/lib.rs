@@ -22,6 +22,7 @@ mod coordinates;
 mod describe;
 pub mod distributed;
 mod events;
+pub mod experiment;
 mod export;
 mod fields;
 mod gsl;
