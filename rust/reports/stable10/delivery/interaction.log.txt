@@ -1,0 +1,339 @@
+Mapped at 80.621 ms GROOVE Studio | Welcome
+0.081  expect Welcome
+0.081  move 1180 748
+0.231  shot screens/welcome
+0.571  key ctrl+o
+0.688  wait 220
+0.908  key ctrl+a
+1.024  type example/model.inp
+1.238  shot screens/open-model
+1.574  key enter
+1.690  expect model.inp
+1.690  shot screens/editor
+2.034  key alt+1
+2.151  shot screens/project
+2.507  key alt+2
+2.624  key ctrl+e
+2.740  key ctrl+a
+2.857  type 0
+2.973  key enter
+3.089  key f4
+3.206  wait 220
+3.426  shot screens/invalid
+3.792  key alt+d
+3.909  shot screens/dark
+4.277  key alt+d
+4.393  key ctrl+z
+4.510  key ctrl+e
+4.626  key ctrl+a
+4.743  type 7
+4.859  key enter
+4.975  key ctrl+z
+5.092  key ctrl+y
+5.209  key f4
+5.325  expect Checked
+5.325  shot screens/check
+5.672  key ctrl+s
+5.788  wait 230
+6.018  shot screens/save
+6.361  key enter
+6.477  file example/model-edited.inp
+6.477  expect model-edited.inp
+6.477  key f4
+6.594  expect Checked
+6.594  shot screens/checked-copy
+6.962  move 1215 745
+7.113  key alt+3
+7.229  key alt+c
+7.346  key ctrl+a
+7.463  type example/coords.txt
+7.683  key alt+u
+7.800  key ctrl+a
+7.916  type 2
+8.033  key alt+s
+8.149  key ctrl+a
+8.266  type 123
+8.394  key f8
+8.511  expect Ready to start
+8.511  shot screens/preview
+8.883  key f9
+8.999  key f9
+9.115  file example/runs-001/1/DATA/restart.rsdat
+9.115  contains example/runs-001/1/run.json "completed"
+9.115  expect A(c)
+9.115  shot screens/first-result
+9.483  key alt+5
+9.600  expect Analysis | Ready
+9.600  shot screens/first-chart
+9.963  key f7
+10.080  file example/export-001/provenance.json
+10.080  wait 200
+10.280  key alt+3
+10.396  expect Completed
+10.396  shot screens/completed
+10.763  key alt+e
+10.879  file example/run-records.csv
+10.880  key alt+k
+10.996  key f8
+11.113  expect Ready to start
+11.113  shot screens/restart
+11.483  key f9
+11.599  contains example/runs-001/1/part-001/run.json "completed"
+11.599  expect A(c)
+11.599  shot screens/continued
+11.967  key alt+m
+12.083  file example/runs-001/1/joined-001/DATA/copy_numbers_time.dat
+12.083  expect joined-001
+12.083  shot screens/joined
+12.453  key alt+a
+12.569  key alt+a
+12.686  expect Copy numbers | A(c!1).A(q!1)
+12.686  key alt+5
+12.802  expect Analysis | Ready
+12.802  shot screens/joined-chart
+13.174  key alt+6
+13.291  shot screens/joined-export
+13.663  key f7
+13.780  file example/export-002/provenance.json
+13.780  wait 230
+14.010  shot screens/joined-files
+14.386  key alt+3
+14.502  key alt+n
+14.619  key alt+2
+14.735  key alt+3
+14.851  key alt+i
+14.968  key ctrl+a
+15.085  type example/model-edited.inp
+15.342  key alt+c
+15.458  key ctrl+a
+15.575  type example/coords.txt
+15.795  key alt+r
+15.911  key ctrl+a
+16.028  type 2
+16.144  key alt+j
+16.261  key ctrl+a
+16.377  type 2
+16.494  key alt+b
+16.610  key f8
+16.727  expect Ready to start
+16.727  shot screens/by-index
+17.102  key alt+l
+17.218  key ctrl+a
+17.335  type 0,4357
+17.482  key f8
+17.598  wait 230
+17.829  shot screens/duplicate
+18.198  absent example/runs-002
+18.198  key alt+l
+18.314  key ctrl+a
+18.431  type 123,124
+18.587  key f8
+18.703  expect Ready to start
+18.703  shot screens/replicas
+19.078  key f9
+19.194  contains example/runs-002/2/run.json "completed"
+19.194  expect A(c)
+19.194  key alt+3
+19.310  expect Completed
+19.311  key alt+e
+19.427  file example/run-records-1.csv
+19.427  key alt+y
+19.544  key f8
+19.660  expect Ready to start
+19.660  key f9
+19.777  contains example/runs-003/1/run.json "completed"
+19.777  expect A(c)
+19.777  key alt+3
+19.893  key alt+n
+20.010  key alt+r
+20.126  key ctrl+a
+20.243  type 2
+20.359  key alt+c
+20.476  key ctrl+a
+20.592  key back
+20.708  key alt+a
+20.825  key f8
+20.941  expect Ready to start
+20.941  shot screens/automatic
+21.297  key f9
+21.414  contains example/runs-004/2/run.json "completed"
+21.414  expect A(c)
+21.414  key alt+3
+21.530  key alt+n
+21.646  key alt+c
+21.763  key ctrl+a
+21.879  type example/A.mol
+22.069  key f8
+22.185  wait 250
+22.435  shot screens/conflict
+22.806  absent example/runs-005
+22.807  key alt+r
+22.923  key ctrl+a
+23.039  type 1
+23.156  key alt+c
+23.272  key ctrl+a
+23.389  type invalid.txt
+23.566  key f8
+23.683  expect Ready to start
+23.683  key f9
+23.799  contains example/runs-005/1/run.json "failed"
+23.799  expect Failed
+23.799  shot screens/failed
+24.149  key ctrl+o
+24.265  wait 160
+24.425  key ctrl+a
+24.542  type long/uni_reverse.inp
+24.774  key enter
+24.890  expect uni_reverse.inp
+24.890  key alt+3
+25.006  key f8
+25.122  expect Ready to start
+25.122  key f9
+25.239  contains long/runs-001/1/run.json "running"
+25.239  contains long/runs-001/1/DATA/copy_numbers_time.dat 0.01,
+26.278  wait 480
+26.758  shot screens/running
+27.103  close
+27.213  shot screens/close-running
+27.562  key esc
+27.679  key f10
+27.795  contains long/runs-001/1/run.json "cancelled"
+27.795  expect Cancelled
+27.795  shot screens/cancelled
+28.138  key alt+n
+28.254  key alt+u
+28.371  key ctrl+a
+28.487  type 2
+28.604  key f8
+28.720  expect Ready to start
+28.720  key f9
+28.837  contains long/runs-002/1/run.json "completed"
+28.837  key alt+3
+28.953  expect Completed
+28.953  move 1180 751
+29.104  key ctrl+o
+29.220  wait 250
+29.470  key ctrl+a
+29.587  type example/runs-002
+29.795  key enter
+29.911  expect Ready | 1 | Copy numbers | A(c)
+29.911  key alt+4
+30.027  shot screens/results
+30.395  key alt+q
+30.511  shot screens/run-journal
+30.880  key alt+q
+30.996  key alt+v
+31.113  wait 100
+31.213  shot screens/compare
+31.560  key alt+j
+31.676  expect Ensemble | Mean A(c)
+31.676  shot screens/statistics
+32.043  key alt+5
+32.159  shot screens/ensemble
+32.524  key alt+b
+32.640  wait 160
+32.800  shot screens/sem
+33.165  key alt+6
+33.281  shot screens/export
+33.648  key f7
+33.764  file example/runs-002/export-001/provenance.json
+33.764  wait 180
+33.944  shot screens/exported
+34.315  key alt+4
+34.431  key alt+c
+34.547  expect Copy numbers | A(c)
+34.547  key alt+a
+34.664  expect Copy numbers | A(q)
+34.664  key alt+x
+34.780  expect Sum | A(c) + A(q)
+34.780  key f7
+34.896  file example/runs-002/export-002/provenance.json
+34.896  wait 190
+35.086  key alt+o
+35.202  expect Observables | bound
+35.203  key f7
+35.319  file example/runs-002/export-003/provenance.json
+35.319  wait 190
+35.509  key alt+h
+35.626  expect Composition | A=1
+35.626  key alt+a
+35.742  expect Composition | A=2
+35.742  shot screens/composition
+36.107  key f7
+36.223  file example/runs-002/export-004/provenance.json
+36.223  wait 190
+36.414  key alt+s
+36.530  expect Complex sizes
+36.530  key f7
+36.646  file example/runs-002/export-005/provenance.json
+36.646  wait 190
+36.837  key alt+f
+36.953  key alt+r
+37.070  key ctrl+a
+37.186  type 2
+37.303  key alt+b
+37.419  expect Size distribution | Complexes
+37.419  key alt+5
+37.535  shot screens/distribution
+37.898  key f7
+38.014  file example/runs-002/export-006/provenance.json
+38.014  wait 190
+38.204  key alt+4
+38.321  key alt+i
+38.437  key ctrl+a
+38.553  type A
+38.670  key alt+t
+38.786  expect Transition matrix | From size 1
+38.786  shot screens/transition
+39.136  key alt+6
+39.253  key alt+c
+39.370  key alt+a
+39.486  key f7
+39.603  file example/runs-002/export-007/provenance.json
+39.603  wait 190
+39.793  key alt+4
+39.910  key alt+l
+40.026  expect Lifetimes | Lifetime (s)
+40.026  shot screens/lifetimes
+40.372  key f7
+40.488  file example/runs-002/export-008/provenance.json
+40.488  wait 190
+40.679  key alt+c
+40.795  expect Copy numbers | A(c)
+40.795  key alt+a
+40.912  key alt+a
+41.028  expect Copy numbers | A(c!1).A(q!1)
+41.028  key alt+5
+41.145  key alt+f
+41.261  shot screens/multicurve
+41.627  key alt+l
+41.744  key ctrl+a
+41.860  type 3e-7
+41.995  key alt+u
+42.112  key ctrl+a
+42.229  type 1.2e-6
+42.376  key alt+w
+42.492  wait 160
+42.652  shot screens/interval
+43.017  key alt+g
+43.135  wait 160
+43.295  shot screens/log-error
+43.654  key alt+g
+43.771  key alt+6
+43.887  key alt+i
+44.004  key f7
+44.120  file example/runs-002/export-009/provenance.json
+44.120  wait 190
+44.310  key alt+r
+44.427  key f7
+44.543  file example/runs-002/export-010/provenance.json
+44.543  wait 190
+44.734  key alt+4
+44.850  key alt+p
+44.967  wait 200
+45.167  key ctrl+a
+45.283  type example/runs-002/export-001/ensemble.csv
+45.637  key enter
+45.753  expect Data table | Mean A(c)
+45.753  shot screens/reopen
+46.117  key esc

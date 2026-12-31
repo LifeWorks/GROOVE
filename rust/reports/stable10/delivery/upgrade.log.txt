@@ -1,0 +1,31 @@
+Mapped at 81.117 ms GROOVE Studio
+0.081  expect Welcome
+0.081  move 1130 730
+0.232  wait 180
+0.412  key ctrl+o
+0.528  wait 200
+0.728  key ctrl+a
+0.845  type previous
+1.004  key enter
+1.120  expect Ready | 1 | Copy numbers | A(c)
+1.120  key alt+4
+1.236  key alt+q
+1.353  shot screens/previous-run
+1.698  key alt+q
+1.815  key alt+k
+1.931  wait 180
+2.111  key alt+u
+2.228  key ctrl+a
+2.344  type 4
+2.461  key f8
+2.577  expect Ready to start
+2.577  shot screens/previous-restart
+2.941  key f9
+3.058  contains previous/1/part-001/run.json "completed"
+3.058  expect A(c)
+3.058  shot screens/previous-continued
+3.399  key alt+m
+3.515  file previous/1/joined-001/DATA/copy_numbers_time.dat
+3.515  expect joined-001
+3.515  shot screens/previous-joined
+3.857  key esc

@@ -1,0 +1,40 @@
+Mapped at 81.581 ms GROOVE Studio
+0.082  expect Welcome
+0.082  move 1180 748
+0.232  wait 220
+0.452  shot screens/welcome
+0.792  key ctrl+i
+0.908  expect Create example
+0.909  shot screens/new-project
+1.250  key alt+l
+1.366  key ctrl+a
+1.482  type existing
+1.641  key enter
+1.758  expect Check destination or input
+1.758  shot screens/existing
+2.097  key alt+l
+2.214  key ctrl+a
+2.330  type workspace
+2.495  key enter
+2.611  expect model.inp
+2.611  key f4
+2.728  expect Checked
+2.728  shot screens/checked
+3.071  key alt+3
+3.187  key alt+s
+3.304  key ctrl+a
+3.421  type 123
+3.549  key f8
+3.666  expect Ready to start
+3.666  shot screens/preview
+4.013  key f9
+4.129  contains workspace/runs-001/1/run.json "completed"
+4.129  expect A(c)
+4.129  key alt+5
+4.245  expect Analysis | Ready
+4.245  shot screens/analysis
+4.585  key f7
+4.702  file workspace/export-001/provenance.json
+4.702  wait 250
+4.952  shot screens/export
+5.315  key esc

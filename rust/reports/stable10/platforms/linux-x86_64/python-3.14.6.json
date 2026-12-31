@@ -1,0 +1,11 @@
+{
+  "host": "linux-x86_64",
+  "interpreter": "3.14.6",
+  "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34",
+  "passed": true,
+  "sha256": "82bf31fb38228477a51b5609f992f138f6704b50647477d56690c49f3faf2496",
+  "tags": [
+    "cp310-abi3-manylinux_2_34_x86_64"
+  ],
+  "wheel": "groove_nerdss-1.0.0-cp310-abi3-manylinux_2_34_x86_64.whl"
+}

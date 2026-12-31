@@ -1,0 +1,13 @@
+381950.bcm11 on gpu015 revision 980abec4816ef28fa962f98596f23e6df570038f
+PASS #732 exact first-project test identity tests/workflow.rs built_in_example_is_the_original_portable_project_in_a_fresh_directory
+PASS 32 suite totals, prior test identities and new example {'ok': 1130, 'ignored': 63}
+PASS unchanged 44 required contracts, 173 points, 41 supplemental installed checks, 3 retained
+Affected listed sources [('M02', 'src/workflow/model.rs'), ('V02', 'tests/workflow.rs'), ('P01', 'src/workflow.rs'), ('P04', 'pbs/io05_python_package.pbs pbs/io05_accept.pbs'), ('P05', 'pbs/io05_collect.pbs pbs/io05_accept.pbs'), ('P08', 'tools/package_guides.py pbs/io05_accept.pbs')]
+PASS same Linux wheel installed offline on ['3.10.4', '3.11.13', '3.12.8', '3.13.0', '3.14.6']
+PASS previous full, new full and upgrade, immutable parent and 40001 conserved samples
+PASS 33 installed desktop captures including the seven first-project states
+PASS 23 files from restored model and three independent upgrade checkpoints
+PASS 12 installation cases, CLI and wheel records, original files and exact single parameter edit
+PASS five timestamps and site counts in both guides, GUI, CLI and export, 20 file identities
+PASS installed release evidence 1820bcf9a368aedaa2b65562fa4afd32ddc14c53
+exit=0

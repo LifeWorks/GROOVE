@@ -1,0 +1,21 @@
+Mapped at 50.415 ms GROOVE Studio | Reading model | example
+0.050  expect model.inp
+0.081  move 1195 752
+0.231  key ctrl+e
+0.347  key ctrl+a
+0.464  type 7
+0.580  key enter
+0.697  key f4
+0.813  expect Checked
+0.813  shot screens/checked-draft
+1.179  key alt+j
+1.295  expect Save snapshot
+1.295  key alt+c
+1.411  key ctrl+a
+1.527  type example/coords.txt
+1.748  shot screens/save-snapshot
+2.094  key enter
+2.210  bytes example/model.groove.json
+2.210  expect Checked
+2.211  key ctrl+z
+2.327  key esc
