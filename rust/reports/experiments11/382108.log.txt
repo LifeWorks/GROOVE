@@ -1,0 +1,15 @@
+382108.bcm11 on gpu015 revision 4389181589f0683e1bfbbec5cf1245ae55101fdd stage design
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382108.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.70s
+     Running tests/experiments.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/verify11/dev/debug/build/groove/50f018045537a389/out/experiments-50f018045537a389)
+
+running 2 tests
+test explicit_edits_are_scoped_and_checked_together ... ok
+test immutable_inputs_and_independent_seeds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+groove: source or design differs from this snapshot. Freeze a new plan or use the saved snapshot explicitly
+Plan checked without launching a simulation
+exit=0
