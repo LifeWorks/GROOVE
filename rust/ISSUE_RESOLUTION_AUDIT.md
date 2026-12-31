@@ -8,6 +8,10 @@
 [Issue #736](https://github.com/LifeWorks/GROOVE/issues/736#issuecomment-8245913973) · Experiment status marks a lost attempt as running while an unrelated task holds the writer lock. Match requests to the live execution ID. Verified at d34bb780 on feature/scientific-experiments. [PBS 382178](reports/experiments11/382178.log.txt) · [PBS 382179](reports/experiments11/382179.log.txt). Closed before merge or release.
 
 [Issue #739](https://github.com/LifeWorks/GROOVE/issues/739#issuecomment-8246187707) · Experiment reader PBS source export omits Python wheel symlink targets. Include and verify LICENSE and gui.py before invoking maturin. Verified at 448ca822 on feature/scientific-experiments. [PBS 382188](reports/experiments11/382188.log.txt) · [PBS 382192](reports/experiments11/382192.log.txt). Closed before merge or release.
+
+[Issue #737](https://github.com/LifeWorks/GROOVE/issues/737#issuecomment-8246265068) · Studio experiment preview wraps task seeds and renders an unreadable parameter separator. Use aligned task and seed columns with simple separators and scrolling for long previews. Verified at 0b67e972 on feature/scientific-experiments. [PBS 382186](reports/experiments11/382186.log.txt) · [PBS 382193](reports/experiments11/382193.log.txt). Closed before merge or release.
+
+[Issue #738](https://github.com/LifeWorks/GROOVE/issues/738#issuecomment-8246266881) · Saving the plan during an active Studio experiment can replace the solver coordinator. Gate experiment edits and save actions while the coordinator is active. Retain control until the terminal receipt arrives. Verified at e0e05d5a on feature/scientific-experiments. [PBS 382191](reports/experiments11/382191.log.txt) · [PBS 382193](reports/experiments11/382193.log.txt). Closed before merge or release.
 <!-- end experiments11 -->
 
 <!-- stable10 -->

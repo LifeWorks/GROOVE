@@ -45,6 +45,16 @@ case "$STAGE" in
         done
         echo 'All three scoped fields and inputs checked. No simulation launched.'
         ;;
+    before|journal)
+        if [[ $STAGE == journal ]]; then
+            cargo build --offline --locked --bin groove
+            cli="$CARGO_TARGET_DIR/debug/groove"
+        else
+            cli="$repo/target/pbs/382193.bcm11/bin/groove"
+        fi
+        cd "$run"
+        python3 -B source/rust/pbs/experiments_journal.py "$cli" "$repo/target/pbs/382175.bcm11/study" "$STAGE"
+        ;;
     lost|ownership)
         if [[ $STAGE == ownership ]]; then
             cargo build --offline --locked --bin groove
