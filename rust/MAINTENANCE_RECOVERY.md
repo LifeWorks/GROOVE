@@ -11,6 +11,8 @@ The private candidate was prepared on `feature/stable-platform` from the tagged 
 
 Linux x86-64 is the full desktop target. [Actions 52889875456](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2) retained three hosted builds. Apple Silicon received no runner on either attempt and the run concluded with a failure. Keep that platform unqualified. Windows and Linux ARM64 remain unsigned previews. [Windows recovery](reports/stable10/windows/) verified the original ZIP and provenance. [382003](reports/stable10/jobs/382003.log.txt) and [382004](reports/stable10/jobs/382004.log.txt) verified 11 primary files and two previews. Preserve both groups separately. No merge, new tag, registry upload or release is authorized.
 
+[PBS 382005](reports/stable10/jobs/382005.log.txt) checked the [report revision](https://github.com/LifeWorks/GROOVE/commit/876f63c33a129db163616751dc782487a6f375fe) on Kodiak. It resolved 326 local references, verified the production delta and installed screenshots and matched both manifests to all 13 files. Use `git rev-parse HEAD` on the synchronized feature branch for the enclosing evidence commit.
+
 The active Kodiak worktree is `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10`. Review `git log -1` for the current evidence head. The program commit above identifies every binary. `13edf6f4552ebe19c450c87abd335aacf8da19ae` is the input to the independent archive check. Later commits record the acceptance report and receipts. All product builds and validation jobs have ended. Stay on the development branch until the maintainer decides whether to merge and release.
 
 ```bash
