@@ -344,9 +344,32 @@ impl Studio {
                         self.prompt = Some(Prompt::Help);
                     }
                 });
-                ui.add_space(27.);
+                ui.add_space(22.);
                 ui.separator();
                 ui.add_space(12.);
+                kicker(ui, "First simulation");
+                ui.add_space(6.);
+                ui.horizontal_wrapped(|ui| {
+                    let ready = self.pending.is_none() && self.transfer.is_none();
+                    let copy = ui
+                        .add_enabled(ready, primary("Create example copy…"))
+                        .on_hover_text("Ctrl+I   ·   Choose a new folder for a five-frame run");
+                    if ready && (copy.clicked() || shortcut(ui, Key::I)) {
+                        match snapshot::Dialog::example() {
+                            Ok(dialog) => self.transfer = Some(dialog),
+                            Err(error) => self.fail(error),
+                        }
+                    }
+                    ui.label("Try a small model in your own folder, with coordinates included.");
+                });
+                ui.add_space(4.);
+                faint(
+                    ui,
+                    "Check input  F4     →     Simulation  Alt+3     →     Preview  F8     →     Run  F9",
+                );
+                ui.add_space(15.);
+                ui.separator();
+                ui.add_space(10.);
                 for (name, details) in [
                     (
                         "Model inputs",
@@ -515,7 +538,7 @@ impl Studio {
                 Prompt::Metadata=>{heading(ui,"Save project settings?","Write .groove-studio.json with the current model and profile. An existing settings file will be backed up. Files outside the project cannot be linked.");"Save settings"}
                 Prompt::Help=>{
                     heading(ui,"Keyboard shortcuts","GROOVE Studio   /   Native desktop");
-                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Alt+1 through Alt+7","Project, Model, Simulation, Results, Analysis, Export, 3D"),("3D   /   Space, Left, Right","Play or pause, previous, next"),("3D   /   Alt+O   Alt+E","Open trajectory, export frame"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S  /  Alt+J","Save a checked copy  /  portable snapshot"),("Alt+G  /  Alt+E","Template geometry  /  open template or site"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
+                    for (key,action) in [("Ctrl+O  /  Ctrl+N","Open project or model  /  new directory"),("Ctrl+I","Create a working example on the welcome page"),("Alt+1 through Alt+7","Project, Model, Simulation, Results, Analysis, Export, 3D"),("3D   /   Space, Left, Right","Play or pause, previous, next"),("3D   /   Alt+O   Alt+E","Open trajectory, export frame"),("F8 / F9 / F10","Preview, start or stop"),("Alt+K  /  Alt+Y","Continue a run or replay its initial seed"),("Alt+M","Join saved segments in Results"),("Ctrl+E","Edit the first visible field"),("Ctrl+S  /  Alt+J","Save a checked copy  /  portable snapshot"),("Alt+G  /  Alt+E","Template geometry  /  open template or site"),("Ctrl+Z  /  Ctrl+Y","Undo  /  redo"),("Alt+T  /  Alt+P","Source  /  parameters"),("F4  /  F5","Check input  /  refresh"),("F6  /  F7","Next column  /  export"),("F1  /  Esc","Help  /  cancel or close")]{
                         ui.horizontal(|ui|{ui.allocate_ui(vec2(150.,22.),|ui|{ui.monospace(key);});ui.label(action);});
                     }
                     "Done"

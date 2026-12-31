@@ -95,5 +95,15 @@ PY
         nerdss-data counts DATA/copy_numbers_time.dat | tee counts.csv
         echo "PASS fresh serial example, installed receipt and optional components"
         ;;
+    welcome)
+        cargo fmt --manifest-path rust/studio/Cargo.toml --all -- --check
+        cargo build --locked --offline --bin groove --bin nerdss-data
+        cargo build --manifest-path rust/studio/Cargo.toml --locked --offline --bin groove-studio --example x11_drive
+        cargo clippy --manifest-path rust/studio/Cargo.toml --locked --offline --bin groove-studio --no-deps -- -D warnings
+        for b in groove groove-studio nerdss-data; do cp "$CARGO_TARGET_DIR/debug/$b" "$run/bin/"; done
+        cp "$CARGO_TARGET_DIR/debug/examples/x11_drive" "$run/bin/"
+        cd "$run"
+        display bash source/rust/pbs/native_first.sh
+        ;;
     *) echo "Unknown stable-platform stage $STAGE"; exit 2 ;;
 esac

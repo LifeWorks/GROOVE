@@ -1,0 +1,39 @@
+expect Welcome
+move 1180 748
+wait 220
+shot screens/welcome
+key ctrl+i
+expect Create example
+shot screens/new-project
+key alt+l
+key ctrl+a
+type existing
+key enter
+expect Check destination or input
+shot screens/existing
+key alt+l
+key ctrl+a
+type workspace
+key enter
+expect model.inp
+key f4
+expect Checked
+shot screens/checked
+key alt+3
+key alt+s
+key ctrl+a
+type 123
+key f8
+expect Ready to start
+shot screens/preview
+key f9
+contains workspace/runs-001/1/run.json "completed"
+expect A(c)
+key alt+5
+expect Analysis | Ready
+shot screens/analysis
+key f7
+file workspace/export-001/provenance.json
+wait 250
+shot screens/export
+key esc

@@ -13,8 +13,14 @@ use std::{
 };
 
 enum Direction {
-    Save { input: String, optimized: bool },
-    Restore(Arc<ModelProject>),
+    Save {
+        input: String,
+        optimized: bool,
+    },
+    Restore {
+        model: Arc<ModelProject>,
+        example: bool,
+    },
 }
 pub struct Dialog {
     source: PathBuf,
@@ -53,10 +59,29 @@ impl Dialog {
             destination: display(&target),
             source,
             centers: String::new(),
-            direction: Direction::Restore(Arc::new(project)),
+            direction: Direction::Restore {
+                model: Arc::new(project),
+                example: false,
+            },
             writing: None,
             error: String::new(),
         }
+    }
+    pub fn example() -> Result<Self, String> {
+        let model = nerdss_rs::workflow::example_project()?;
+        let home = std::env::home_dir().ok_or("Choose a home directory for the example.")?;
+        let target = crate::project::default_output(&home, "groove-example");
+        Ok(Self {
+            source: home.join(model.input()),
+            destination: display(&target),
+            centers: String::new(),
+            direction: Direction::Restore {
+                model: Arc::new(model),
+                example: true,
+            },
+            writing: None,
+            error: String::new(),
+        })
     }
     pub fn label(&self) -> &str {
         if let Some(job) = &self.writing {
@@ -65,6 +90,8 @@ impl Dialog {
             "Snapshot | Check destination or input"
         } else if matches!(self.direction, Direction::Save { .. }) {
             "Save snapshot"
+        } else if matches!(self.direction, Direction::Restore { example: true, .. }) {
+            "Create example"
         } else {
             "Restore snapshot"
         }
@@ -88,7 +115,7 @@ impl Dialog {
                     Ok(Finished::Saved(path))
                 })
             }
-            Direction::Restore(project) => {
+            Direction::Restore { model: project, .. } => {
                 let project = project.clone();
                 Task::start(ctx, "Restoring model", move |stop| {
                     if project
@@ -118,7 +145,9 @@ impl Dialog {
         let modal=egui::Modal::new(egui::Id::unique("model-transfer")).show(ctx,|ui|{
             ui.set_width((ctx.content_rect().width()-70.).min(575.));
             let save=matches!(self.direction,Direction::Save{..});
-            heading(ui,if save{"Save model snapshot"}else{"Restore model snapshot"},&filename(&self.source));
+            let sample=matches!(self.direction,Direction::Restore{example:true,..});
+            let title=if sample{"Create a working copy"}else if save{"Save model snapshot"}else{"Restore model snapshot"};
+            heading(ui,title,&filename(&self.source));
             ui.add_enabled_ui(self.writing.is_none(),|ui|{
                 match &self.direction{
                     Direction::Save{optimized,..}=>{
@@ -130,7 +159,7 @@ impl Dialog {
                             action=Some(cmd)
                         }
                     }
-                    Direction::Restore(model)=>{
+                    Direction::Restore{model,..}=>{
                         ui.horizontal_wrapped(|ui|{
                             ui.strong(model.input());
                             ui.label(if model.optimized(){"NERDSS 1.4"}else{"Original profile"});
@@ -148,7 +177,11 @@ impl Dialog {
                                 }
                             });
                         });
-                        faint(ui,"Restore the original text files and remember the model, profile and coordinates in local Studio settings. This starts a new project.");
+                        if sample{
+                            faint(ui,"Includes starting coordinates. Choose a new folder you can write to. After opening, press F4 to check the model.");
+                        }else{
+                            faint(ui,"Restore the original text files and remember the model, profile and coordinates in local Studio settings. This starts a new project.");
+                        }
                     }
                 }
                 ui.add_space(9.);
@@ -166,7 +199,7 @@ impl Dialog {
                 if !self.error.is_empty(){ui.colored_label(warn(ui),&self.error);}
                 ui.add_space(8.);
                 ui.horizontal(|ui|{
-                    if ui.add(primary(if save{"Save snapshot"}else{"Restore and open"})).clicked()
+                    if ui.add(primary(if sample{"Create and open"}else if save{"Save snapshot"}else{"Restore and open"})).clicked()
                         ||ui.is_enabled() && ui.input(|i| i.key_pressed(Key::Enter)){
                         action=Some(Choice::Submit);
                     }
