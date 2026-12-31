@@ -118,6 +118,10 @@ PY
         bash rust/pbs/native_sources.sh "$(git -C "$repo" rev-parse --absolute-git-dir)" "$rev" > "$run/sources.txt"
         grep '^PASS' "$run/sources.txt"
         python3 -IB rust/tools/stable_contract.py "$repo/../studio09/target/pbs/379536.bcm11/serial/bin/groove" "${binary[@]}"
+        if [[ $STAGE == installed ]]; then
+            export PATH="$NEW_PREFIX/bin:$PATH"
+            python3 -IB rust/tools/stable_guides.py "$NEW_PREFIX/src" "$run"
+        fi
         ;;
     guides)
         cargo build --locked --offline --bin groove --bin nerdss-data
@@ -151,6 +155,50 @@ PY
         python3 -IB rust/tools/studio_first.py example "$run/bin/groove" "$run/host check β"
         cd "$run/host check β"
         display python3 -IB "$run/source/rust/tools/studio_first.py" "$run/bin/groove-studio" "$run/bin/x11_drive"
+        ;;
+    administration)
+        bash rust/pbs/check_output.sh
+        python3 -IB - "$repo/target/verify10/states-candidate.json" "$run" <<'PY'
+import csv, json, re, runpy, sys
+from collections import Counter
+from pathlib import Path
+
+state = json.loads(Path(sys.argv[1]).read_bytes())
+observed = {row['number']:row for row in state}
+with open('rust/ISSUE_RESOLUTION_AUDIT.tsv', encoding='utf-8') as stream:
+    entries=list(csv.DictReader(stream,delimiter='\t'))
+history={int(r["number"]):r for r in entries}
+assert len(entries)==len(history)==len(state)==len(observed)
+assert history.keys()==observed.keys()
+assert not [k for k,r in history.items() if r['current_status']!=observed[k]['state']]
+opened=sorted(n for n,r in history.items() if r['current_status']=='OPEN')
+assert all(history[n]['blocks_delivery']=='no' for n in opened)
+with open(Path(sys.argv[2])/'open.tsv','w') as stream:
+    print('number','class','blocks_delivery','updated','url',sep='\t',file=stream)
+    for n in opened:
+        print(n,history[n]['classification'],history[n]['blocks_delivery'],observed[n]['updatedAt'],
+              history[n]['url'],sep='\t',file=stream)
+print('PASS',len(history),'GitHub states,',len(opened),'open with no delivery blocks',
+      Counter(history[n]['classification'] for n in opened))
+
+wrapper=runpy.run_path('rust/tools/stable_release.py')
+submit=runpy.run_path('rust/tools/native_submit.py')
+assert set(submit['QUEUES'])==set("zeke maggard rose craven capybara kevlishvili".split())
+assert submit['WORKTREES']['feature/stable-platform']=='10'
+stages=wrapper['STAGES']
+for name,(script,extra) in stages.items():
+    data=Path('rust/pbs',script+'.pbs').read_text()
+    assert script in submit['SCRIPTS'] and '#PBS -l select=1:ncpus=' in data
+    assert all(re.fullmatch('[A-Z_0-9]+=[^,\n]+',x) for x in extra)
+assert stages['ompi4'][1][-1]=='GROOVE_OPENMPI=4' and stages['ompi5'][1][-1]=='GROOVE_OPENMPI=5'
+for name in ('collect','study','accept','installed','continuity','handoff'):
+    try:
+        wrapper['options'](name,'0'*40,{},None,None)
+    except SystemExit:
+        continue
+    raise AssertionError(name+' accepted missing receipts')
+print('PASS',len(stages),'candidate stages, six queues, missing prerequisites refused')
+PY
         ;;
     *) echo "Unknown stable-platform stage $STAGE"; exit 2 ;;
 esac

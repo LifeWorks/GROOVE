@@ -1,0 +1,62 @@
+381705.bcm11 on gpu015 revision e02a0a99ae9ecbaa1a60e211df9cdcaa8888b85a stage platform
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v1.0.0 (<checkout>/target/pbs/381705.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.41s
+   Compiling groove v1.0.0 (<checkout>/target/pbs/381705.bcm11/source/rust)
+   Compiling groove-studio v1.0.0 (<checkout>/target/pbs/381705.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.47s
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output reference
+PASS exact times, both site counts and complexes
+{"input": "model.inp", "coordinates": "coords.txt", "optimized": false, "files": ["A.mol", "coords.txt", "model.inp"], "molecules": [{"name": "A", "copies": 3, "sites": 2}], "reactions": 1, "last_iteration": 4, "step_us": 0.3}
+Mapped at 181.851 ms GROOVE Studio
+0.182  expect Welcome
+0.182  move 1180 748
+0.332  wait 220
+0.553  shot screens/welcome
+0.917  key ctrl+i
+1.033  expect Create example
+1.033  shot screens/new-project
+1.375  key alt+l
+1.492  key ctrl+a
+1.608  type existing
+1.767  key enter
+1.883  expect Check destination or input
+1.883  shot screens/existing
+2.225  key alt+l
+2.341  key ctrl+a
+2.458  type workspace
+2.623  key enter
+2.739  expect model.inp
+2.739  key f4
+2.855  expect Checked
+2.855  shot screens/checked
+3.203  key alt+3
+3.320  key alt+s
+3.436  key ctrl+a
+3.553  type 123
+3.682  key f8
+3.798  expect Ready to start
+3.798  shot screens/preview
+4.150  key f9
+4.266  contains workspace/runs-001/1/run.json "completed"
+4.266  expect A(c)
+4.266  key alt+5
+4.382  expect Analysis | Ready
+4.383  shot screens/analysis
+4.726  key f7
+4.842  file workspace/export-001/provenance.json
+5.189  wait 250
+5.439  shot screens/export
+5.782  key esc
+PASS five exact A(c) values and times, source, seed, CSV seconds, SVG microseconds and PNG dimensions
+PASS first project using installed windows and 20 CLI-matched files
+exit=0
