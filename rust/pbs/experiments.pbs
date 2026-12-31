@@ -58,6 +58,30 @@ case "$STAGE" in
         cp "$repo/target/pbs/382175.bcm11/review/comparison.json" original.json
         python3 -B source/rust/pbs/experiments_owner.py "$run/groove" "$state"
         ;;
+    display|desktop|gestures)
+        command -v xvfb-run import
+        test -d "$X11_LIB"
+        export CARGO_TARGET_DIR="$repo/target/verify11/studio"
+        mkdir -p "$run/bin"
+        if [[ $STAGE != gestures ]]; then
+            cargo build --offline --locked --bin groove --bin nerdss-data
+            cd rust/studio
+            cargo build --offline --locked --example x11_drive
+            cp "$CARGO_TARGET_DIR"/debug/{groove,nerdss-data,examples/x11_drive} "$run/bin/"
+            if [[ $STAGE == display ]]; then
+                xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash -c 'xdpyinfo | grep -E "GLX|XTEST|dimensions"'
+                exit 0
+            fi
+            cargo build --offline --locked --bin groove-studio
+            cp "$CARGO_TARGET_DIR/debug/groove-studio" "$run/bin/"
+            cargo test --offline --locked --bin groove-studio experiments::
+            cargo clippy --offline --locked --bin groove-studio --no-deps -- -D warnings
+        else
+            cp "${STUDIO_SOURCE:?}"/bin/{groove,groove-studio,nerdss-data,x11_drive} "$run/bin/"
+        fi
+        cd "$run"
+        bash source/rust/pbs/experiments_ui.sh
+        ;;
     formulas)
         cargo test --offline --locked --lib experiment:: -- --nocapture
         cargo clippy --offline --locked --lib --bins -- -D warnings
