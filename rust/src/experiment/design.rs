@@ -99,6 +99,17 @@ fn allocate(design: &J, n: usize, saved: Option<&J>) -> Result<(&'static str, Ve
 
 type Edits = BTreeMap<String, Vec<Edit>>;
 
+fn parameter_unit(file: &str, f: &crate::editor::Field) -> Result<Option<&'static str>> {
+    let unit=match(f.section.as_str(),f.name.to_ascii_lowercase().as_str()){
+        ("reactions","offratekb"|"offratemacro")=>Some("s^-1"),
+        ("reactions","sigma")=>Some("nm"),
+        ("reactions","loopcoopfactor")=>Some("1"),
+        ("reactions","onrate3dka"|"onrate3dmacro")|("template","mass")=>None,
+        _=>return Err(format!("unsupported study field {file}:{} {}. Choose an existing scalar reaction rate, sigma, loopCoopFactor or template mass",f.line,f.name)),
+    };
+    Ok(unit)
+}
+
 fn change(model: &ModelProject, target: &J, value: &J) -> Result<(Change, Edit)> {
     let fields = target.fields()?;
     let file = fields
@@ -115,13 +126,7 @@ fn change(model: &ModelProject, target: &J, value: &J) -> Result<(Change, Edit)>
     };
     let inventory = model.inventory(file)?;
     let f = inventory.matching(&scope, name)?;
-    let unit=match(f.section.as_str(),f.name.to_ascii_lowercase().as_str()){
-        ("reactions","offratekb"|"offratemacro")=>Some("s^-1"),
-        ("reactions","sigma")=>Some("nm"),
-        ("reactions","loopcoopfactor")=>Some("1"),
-        ("reactions","onrate3dka"|"onrate3dmacro")|("template","mass")=>None,
-        _=>return Err(format!("unsupported study field {file}:{} {name}. Choose an existing scalar reaction rate, sigma, loopCoopFactor or template mass",f.line)),
-    };
+    let unit = parameter_unit(file, f)?;
     let before = finite(&f.value)?;
     let next = value.real()?;
     if next < 0. || (f.name.eq_ignore_ascii_case("sigma") && next == 0.) {
@@ -180,7 +185,11 @@ fn conditions(model: &ModelProject, design: &J) -> Result<Vec<Condition>> {
                 ));
             }
             let key = (c.file.clone(), c.line);
-            if signature.insert(key, finite(&c.value)?.to_bits()).is_some() {
+            let x = finite(&c.value)?;
+            if signature
+                .insert(key, if x == 0. { 0 } else { x.to_bits() })
+                .is_some()
+            {
                 return Err(format!("{name}: conflicting edits for {}", c.field));
             }
             edits.entry(c.file.clone()).or_default().push(e);
@@ -251,6 +260,68 @@ fn conditions(model: &ModelProject, design: &J) -> Result<Vec<Condition>> {
 }
 
 impl Plan {
+    /// Existing numeric parameters available to a form editor. The scope and
+    /// model validation rules are identical to those of a hand-written design.
+    pub fn scan_fields(model: &ModelProject) -> Result<Vec<Change>> {
+        let mut candidates = vec![];
+        for file in model
+            .files()
+            .keys()
+            .filter(|s| Some(s.as_str()) != model.coordinates())
+        {
+            let inventory = model.inventory(file)?;
+            for f in &inventory.fields {
+                let Ok(unit) = parameter_unit(file, f) else {
+                    continue;
+                };
+                let scope = f.reaction.as_ref().map_or_else(
+                    || Scope::Section(f.section.clone()),
+                    |eq| Scope::Reaction(eq.clone()),
+                );
+                if inventory.matching(&scope, &f.name).is_err() || finite(&f.value).is_err() {
+                    continue;
+                }
+                candidates.push(Change {
+                    file: file.clone(),
+                    line: f.line,
+                    field: f.name.clone(),
+                    section: f.section.clone(),
+                    reaction: f.reaction.clone(),
+                    before: f.value.clone(),
+                    value: f.value.clone(),
+                    unit,
+                });
+            }
+        }
+        candidates.sort_by_key(|c| {
+            (
+                c.unit.is_none(),
+                c.unit == Some("1"),
+                c.file != model.input(),
+            )
+        });
+        Ok(candidates)
+    }
+
+    /// Freeze a reviewed model with the same experiment settings as a design,
+    /// without reopening the live files. Use the snapshot for every condition.
+    pub fn from_model(model: ModelProject, settings: &str) -> Result<Self> {
+        Self::build(model, parse(settings)?, None)
+    }
+
+    /// Open the exact CLI plan, a study folder, or a design for review in Studio.
+    pub fn review(file: &Path) -> Result<Self> {
+        if file.is_dir() {
+            return Self::open(file);
+        }
+        let text = read(file)?;
+        if parse(&text)?.get("format")?.string()? == DESIGN {
+            Self::from_design(&text, file.parent().unwrap_or(Path::new(".")))
+        } else {
+            Self::load(&text)
+        }
+    }
+
     /// Resolve files relative to the design once. A frozen plan has no external model inputs.
     pub fn from_design(text: &str, base: &Path) -> Result<Self> {
         Self::prepare(text, base, None)
@@ -301,6 +372,18 @@ impl Plan {
             ],
         )?;
         let column = label(design.get("column")?.string()?)?;
+        if model
+            .count_columns()
+            .iter()
+            .filter(|v| *v == &column)
+            .count()
+            != 1
+        {
+            return Err(format!(
+                "missing or ambiguous count column {column:?}. Choose a unique heading from {}",
+                model.count_columns().join(", ")
+            ));
+        }
         let replicas = design.get("replicas")?.count()?;
         let jobs = f.get("jobs").map(J::count).transpose()?.unwrap_or(1);
         let until = match f.get("until") {
@@ -314,6 +397,12 @@ impl Plan {
             ));
         }
         let mut groups = conditions(&model, &design)?;
+        if groups
+            .iter()
+            .any(|g| g.model.count_columns() != model.count_columns())
+        {
+            return Err("parameter edits must preserve the copy number header".into());
+        }
         let baseline = groups
             .iter()
             .position(|g| g.changes.is_empty())

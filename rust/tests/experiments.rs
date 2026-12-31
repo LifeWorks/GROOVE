@@ -62,3 +62,23 @@ fn explicit_edits_are_scoped_and_checked_together() {
         assert!(freeze(&invalid).is_err(), "{invalid}")
     }
 }
+
+#[test]
+fn studio_scan_uses_the_cli_snapshot_and_solver_columns() {
+    let p = freeze(&format!(r#"{SCAN},"seed":123,"jobs":2"#)).unwrap();
+    let base = p.conditions()[p.baseline()].model.clone();
+    assert_eq!(base.count_columns(), ["A(c)", "A(q)", "A(c!1).A(q!1)"]);
+    let fields = Plan::scan_fields(&base).unwrap();
+    let k = fields.iter().find(|v| v.field == "offRatekb").unwrap();
+    assert_eq!(k.before, "1000000000.0");
+    assert_eq!(k.unit, Some("s^-1"));
+    assert_eq!(k.reaction.as_deref(), Some("A(c) + A(q) <-> A(c!1).A(q!1)"));
+    let text = format!(r#"{{"column":"A(c)","replicas":3,{SCAN},"seed":123,"jobs":2}}"#);
+    assert_eq!(
+        Plan::from_model(base.clone(), &text).unwrap().json(),
+        p.json()
+    );
+    assert!(Plan::from_model(base, &text.replace("A(c)", "X"))
+        .unwrap_err()
+        .contains("column"));
+}

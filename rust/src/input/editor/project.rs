@@ -66,6 +66,7 @@ pub struct ModelProject {
     last: u64,
     step_us: f64,
     reactions: usize,
+    count_columns: Vec<String>,
 }
 
 fn filename(path: &Path) -> Result<String> {
@@ -215,7 +216,19 @@ impl ModelProject {
         if let Some(name) = &coordinates {
             validate_centers(&model, Path::new(name), &files[name])?;
         }
+        // Keep the solver's actual output schema with the validated snapshot.
+        // This derived field does not alter the portable model format.
+        let mut header = Vec::new();
+        model.header(&mut header).map_err(|e| e.to_string())?;
+        let count_columns = std::str::from_utf8(&header)
+            .map_err(|e| e.to_string())?
+            .trim_end_matches('\n')
+            .split(',')
+            .skip(1)
+            .map(String::from)
+            .collect();
         Ok(Self {
+            count_columns,
             input,
             coordinates,
             optimized,
@@ -254,6 +267,10 @@ impl ModelProject {
     }
     pub fn step_us(&self) -> f64 {
         self.step_us
+    }
+    /// Labels from the same header writer used for copy_numbers_time.dat.
+    pub fn count_columns(&self) -> &[String] {
+        &self.count_columns
     }
     pub fn reaction_count(&self) -> usize {
         self.reactions
