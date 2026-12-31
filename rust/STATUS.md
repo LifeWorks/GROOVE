@@ -1,13 +1,15 @@
 # 断点恢复记录
 
 <!-- stable10 -->
-## GROOVE 1.0.0 · Frozen program and verified installations
+## GROOVE 1.0.0 · Private release candidate
 
 [Release plan](STABLE_RELEASE_PLAN.md) · [Job ledger](reports/stable10/jobs/index.tsv)
 
-Five of the six [planned items](STABLE_RELEASE_PLAN.md) have their required evidence on build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53`. [381950](reports/stable10/jobs/381950.log.txt) checked 44 contracts and 173 inherited points, all 1,130 passing test identities and 63 historical ignores, a 20-million-iteration control and [33 captures](reports/stable10/delivery/). [381998](reports/stable10/jobs/381998.log.txt) confirmed 732 issue states and the 21 inherited open records, with no delivery blocker. #726–733 are closed. Keep [original failures](reports/stable10/regression/), [Windows input and provenance receipts](reports/stable10/windows/) and the unchanged program archives.
+[Acceptance report](STABLE_RELEASE_ACCEPTANCE.md) · [Installed example](reports/stable10/delivery/) · [Platform limits](reports/stable10/platforms/) · [Six results](reports/stable10/tasks.tsv)
 
-The [first hosted attempt](reports/stable10/platforms/attempt-1.json) assigned Windows x86-64, ARM Linux and Intel macOS. Linux ARM64 and the [same Windows ZIP](reports/stable10/windows/windows.tsv) passed the first-project interaction. Both are previews. The only unassigned job was [Apple Silicon](reports/stable10/platforms/job-163739025467-annotations.json). Its single recovery request is in [attempt 2](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2). Preserve the final disposition and complete S6 handoff. Do not rerun any successful host or scientific regression.
+The private candidate was prepared on `feature/stable-platform` from the tagged `v0.9.0` baseline. Immutable build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53`. Six scoped gates total 100/100 engineering points. [381950](reports/stable10/jobs/381950.log.txt) reconciled the 44 inherited workflows, 173 historical points, 1,130 passing tests and 63 original ignores. [381813](reports/stable10/jobs/381813.log.txt) matched the 20-million-iteration continuous and upgraded controls, including all 40,001 samples. The [single regression](reports/stable10/regression/) continued after two tooling failures. #726–733 are closed. [381998](reports/stable10/jobs/381998.log.txt) matched 732 GitHub records with no open delivery blocker. No performance study was added.
+
+Linux x86-64 is the full desktop target. [Actions 52889875456](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2) retained three hosted builds. Apple Silicon received no runner on either attempt and the run concluded with a failure. Keep that platform unqualified. Windows and Linux ARM64 remain unsigned previews. [Windows recovery](reports/stable10/windows/) verified the original ZIP and provenance. [382003](reports/stable10/jobs/382003.log.txt) and [382004](reports/stable10/jobs/382004.log.txt) verified 11 primary files and two previews. Preserve both groups separately. No merge, new tag, registry upload or release is authorized.
 <!-- end stable10 -->
 
 <!-- modeling09 -->

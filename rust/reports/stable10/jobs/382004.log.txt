@@ -1,0 +1,23 @@
+382004.bcm11 on gpu015 revision 13edf6f4552ebe19c450c87abd335aacf8da19ae
+UNASSIGNED macos-15 1 163739025467
+UNASSIGNED macos-15 2 163747555534
+PASS hosted ZIP, original build and final job, installed counts darwin-x86_64 163739025480 163747556742
+PASS hosted ZIP, original build and final job, installed counts linux-arm64 163739025030 163747598743
+PASS hosted ZIP, original build and final job, installed counts windows-x86_64 163739025422 163747557581
+groove-1820bcf9a368-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-1820bcf9a368-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-1820bcf9a368-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-parallel-1820bcf9a368.tar.gz: OK
+groove-python-1820bcf9a368.tar.gz: OK
+groove-studio-1.0.0-1820bcf9a368-linux-x86_64.tar.gz: OK
+groove-studio-source-1.0.0-1820bcf9a368.tar.gz: OK
+groove_nerdss-1.0.0-cp310-abi3-macosx_10_12_x86_64.whl: OK
+groove_nerdss-1.0.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove_nerdss-1.0.0-cp310-abi3-manylinux_2_39_aarch64.whl: OK
+groove_nerdss-1.0.0-cp310-abi3-win_amd64.whl: OK
+PASS private packages 11 files, 153039281 bytes, manifest 330142f2991d53572970f32fb25de0c748c02248f10d987c6e44074687e27a0c
+groove-studio-preview-1.0.0-1820bcf9a368-linux-arm64.zip: OK
+groove-studio-preview-1.0.0-1820bcf9a368-windows-x86_64.zip: OK
+PASS private previews 2 files, 26781516 bytes, manifest 76837b4d5cca4068822246e622bb342b88cb177409370059ec04a40a90f22a80
+PASS verified local handoff target/verify10/release-100
+exit=0

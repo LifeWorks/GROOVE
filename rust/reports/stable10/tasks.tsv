@@ -1,0 +1,7 @@
+id	points	status	result	evidence
+S1	20	accepted	Inherited workflow contracts, named serial tests and cross-version continuity	delivery/contracts.tsv delivery/serial-checks.tsv delivery/continuity.tsv jobs/381813.log.txt jobs/381818.log.txt jobs/381950.log.txt
+S2	15	accepted	Public interface, compatibility and error handling	interfaces/README.md interfaces/interfaces.json jobs/381623.log.txt jobs/381864.log.txt
+S3	15	accepted	Writable example, diagnostics, verified guide, installed interactive export	delivery/README.md delivery/first/actions.log.txt delivery/first/counts.csv delivery/first/provenance.json jobs/381764.log.txt
+S4	20	accepted	Linux workstation and bounded additional platform qualification	platforms/README.md delivery/platform-jobs.tsv jobs/381768.log.txt jobs/381815.log.txt windows/README.md
+S5	10	accepted	Issue dispositions, compatibility, maintenance and citation	open.tsv issue-states.tsv jobs/381686.log.txt jobs/381998.log.txt
+S6	20	accepted	Immutable binaries, verified files and separate unsigned previews	delivery/inventory.tsv delivery/SHA256SUMS delivery/previews.tsv delivery/preview-SHA256SUMS jobs/382003.log.txt jobs/382004.log.txt

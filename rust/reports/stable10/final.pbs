@@ -1,0 +1,118 @@
+#!/bin/bash
+#PBS -N s10record
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:07:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+export PATH="/usr/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[a-f0-9]{40}$ ]]
+echo "$PBS_JOBID on $(hostname) revision $rev"
+git merge-base --is-ancestor 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 "$rev"
+folder=rust/reports/stable10
+git show "$rev:$folder/final.pbs" | cmp - "$folder/final.pbs"
+git diff --check 73507500166696e304679645d0d423659c08984e "$rev"
+python3 -IBu - "$rev" <<'PY'
+from collections import Counter
+import csv
+import hashlib
+import io
+import json
+from pathlib import Path, PurePosixPath
+import posixpath
+import re
+import subprocess
+import sys
+from urllib.parse import unquote
+
+revision = sys.argv[1]
+build = "1820bcf9a368aedaa2b65562fa4afd32ddc14c53"
+folder = "rust/reports/stable10/"
+def git(*args):
+    return subprocess.check_output(["git", *args])
+def content(path):
+    return git("show", revision + ":" + path)
+def table(name):
+    return list(csv.DictReader(io.StringIO(content(folder + name).decode()), delimiter="\t"))
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+# The post-freeze delta can contain validation and evidence only.
+changes = set(git("diff","--name-only",build,revision).decode().splitlines())
+permitted = set("""rust/STATUS.md rust/PLAN.md rust/MAINTENANCE_RECOVERY.md
+rust/ISSUE_RESOLUTION_AUDIT.md rust/ISSUE_RESOLUTION_AUDIT.tsv
+rust/STABLE_RELEASE_ACCEPTANCE.md rust/STABLE_RELEASE_PLAN.md
+rust/releases/v1.0.0.md rust/RELEASE_MAINTENANCE.md
+rust/reports/maintenance/branches.tsv rust/reports/maintenance/remote.tsv
+rust/pbs/native_first.py rust/tests/command_ux.rs .github/workflows/studio-wheels.yml
+rust/tools/desktop_platform.py rust/tools/windows_first.ps1 rust/tools/windows_input.py
+rust/tools/studio_first.py""".split())
+excess = {p for p in changes if p not in permitted and not p.startswith(folder)}
+assert not excess, excess
+print("PASS production code, locks and installation guides identical to",build)
+
+sources = {"rust/STABLE_RELEASE_ACCEPTANCE.md","rust/STABLE_RELEASE_PLAN.md",
+           "rust/RELEASE_MAINTENANCE.md","rust/releases/v1.0.0.md"}
+sources.update(p for p in git("ls-tree","--name-only","-r",revision,"--",folder).decode().splitlines()
+               if p.endswith(".md"))
+index = set(git("ls-tree","-r","-t","--name-only",revision).decode().splitlines())
+count = 0
+for relative in sorted(sources | {"rust/PLAN.md","rust/STATUS.md","rust/MAINTENANCE_RECOVERY.md",
+                                   "rust/ISSUE_RESOLUTION_AUDIT.md"}):
+    data = content(relative).decode()
+    if relative not in sources:
+        data = data.split("<!-- stable10 -->")[1].split("<!-- end stable10 -->")[0]
+    for link in re.findall(r"\]\(([^)\s]+)\)",data):
+        if link.startswith(("http://","https://","mailto:","#")):
+            continue
+        link = unquote(link.partition("#")[0])
+        path = posixpath.normpath(str(PurePosixPath(relative).parent / link))
+        assert path in index, (relative,link,path)
+        count += 1
+print("PASS",count,"local report and recovery references")
+jobs = table("jobs/index.tsv")
+assert len(jobs)==len({j["job"] for j in jobs})
+assert {j["job"].split(".")[0]:int(j["exit"]) for j in jobs if j["exit"]!="0"} == {
+    "381774":101, "381811":1, "381942":1}
+for j in jobs:
+    base = folder + "jobs/" + j["job"].split(".")[0]
+    assert "Exit_status = "+j["exit"] in content(base+".receipt.txt").decode()
+    assert content(base+".log.txt").decode().rstrip().endswith("exit="+j["exit"]),base
+judgments=table("tasks.tsv")
+assert [r["id"] for r in judgments] == ["S1","S2","S3","S4","S5","S6"]
+assert [int(r["points"]) for r in judgments] == [20,15,15,20,10,20]
+for item in judgments:
+    assert item["status"]=="accepted" and all(folder+f in index for f in item["evidence"].split())
+records=table("delivery/contracts.tsv")
+assert len(records)==44 and sum(int(r["original_weight"]) for r in records)==173
+assert all(r["candidate_revision"]==build for r in records)
+checks = Counter(r["accepted"] for r in table("delivery/serial-checks.tsv"))
+assert checks=={"ok":1130,"ignored":63}
+print("PASS six scoped gates, original exits, 44 workflows and serial totals")
+captures = table("delivery/captures.tsv")
+assert len(captures)==33
+for row in captures:
+    assert sha(content(folder+"delivery/"+row["file"]))==row["sha256"]
+print("PASS all recorded images match the installed Linux run")
+area=Path("target/verify10/release-100")
+for name in ("inventory.tsv","previews.tsv","platform-jobs.tsv","BUILD.txt"):
+    assert (area/name).read_bytes()==content(folder+"delivery/"+name)
+for group, manifest, record in [("packages","SHA256SUMS","inventory.tsv"),
+                                ("previews","preview-SHA256SUMS","previews.tsv")]:
+    expected=content(folder+"delivery/"+manifest)
+    assert expected==(area/group/manifest).read_bytes()
+    assert all(row["revision"]==build for row in table("delivery/"+record))
+    assert len(expected.splitlines())==len(table("delivery/"+record))
+    subprocess.run(["sha256sum","--strict","--check",manifest], cwd=area/group,check=True)
+    print("PASS",manifest,sha(expected))
+print("PASS verified report",revision,"and private handoff",build)
+PY

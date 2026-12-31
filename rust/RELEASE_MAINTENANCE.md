@@ -3,6 +3,8 @@
 [Release plan](STABLE_RELEASE_PLAN.md) · [Public interfaces](../docs/compatibility-policy.md) ·
 [First project](../docs/first-project.md) · [Validation receipts](reports/stable10/jobs/index.tsv)
 
+[Qualification report](STABLE_RELEASE_ACCEPTANCE.md) · [Packages](reports/stable10/delivery/inventory.tsv) · [Previews](reports/stable10/delivery/previews.tsv)
+
 ## Scope and compatibility
 
 Treat the command, JSON, model, output, checkpoint and Python contracts
@@ -25,8 +27,7 @@ does not add a second simulation engine or a new default backend.
 The [issue ledger](ISSUE_RESOLUTION_AUDIT.tsv) retains individual reasons,
 references and remaining work. The [open snapshot](reports/stable10/open.tsv)
 and [PBS 381733](reports/stable10/jobs/381733.log.txt) cover the preflight
-after #726. Each new issue gets a separate record. Reconcile the final
-snapshot before handing off a release.
+after #726. Each new issue gets a separate record. [PBS 381998](reports/stable10/jobs/381998.log.txt) reconciled the [final 732 states](reports/stable10/issue-states.tsv).
 
 - Keep #246, #247, #403, #452 and #641 visible for specific launch,
   timeout, partial diagnostic and site configuration evidence. A clean
@@ -104,6 +105,8 @@ CLI result, rendered frame and input-driven export are separate checks.
 Keep unsigned previews in a different manifest. Keep the Mac desktop
 inside the runner pending the [notice review](tools/studio_notices/README.md).
 Use the original product SHA, the run, job and attempt on every receipt.
+
+For 1.0.0, preserve the [three-way Windows check](reports/stable10/windows/) alongside the original program receipt. The [hosted overview](reports/stable10/platforms/) explains the two attempts and the separate job numbers. The [archive verifier](reports/stable10/archive.py) compares the original upload bytes, the job inputs and the private copies. Keep all original job folders. See [the handoff record](MAINTENANCE_RECOVERY.md) for the local paths.
 
 ## Citation and distribution decision
 

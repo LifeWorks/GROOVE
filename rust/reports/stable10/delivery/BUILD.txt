@@ -1,0 +1,8 @@
+GROOVE 1.0.0 candidate
+Product 1820bcf9a368aedaa2b65562fa4afd32ddc14c53
+PBS collection 381812.bcm11
+PBS handoff 382003.bcm11
+Actions 52889875456
+Independent archive check 382004.bcm11
+Primary files in packages. Unsigned Windows and ARM Linux previews in previews.
+Keep the two checksum files separate. See rust/STABLE_RELEASE_ACCEPTANCE.md.

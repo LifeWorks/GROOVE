@@ -4,6 +4,8 @@
 
 Develop on `feature/stable-platform` from `73507500166696e304679645d0d423659c08984e`. The deliverable is a private, installable candidate. The maintainer decides whether to merge, tag, publish, or register anything.
 
+The [candidate decision](STABLE_RELEASE_ACCEPTANCE.md) and [six results](reports/stable10/tasks.tsv) use these original gates. The documented absence of an Apple Silicon host leaves that platform unqualified.
+
 ## Frozen work and exit conditions
 
 | ID | Points | Deliverable | Evidence required |
