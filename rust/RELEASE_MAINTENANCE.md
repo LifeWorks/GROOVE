@@ -117,7 +117,9 @@ can present this file from the default branch. Validate it against the
 [PBS 381686](reports/stable10/jobs/381686.log.txt) records the schema
 digest, matching project version, third-party locks and packaged guides.
 
-Retain project downloads as the distribution route for this candidate.
+Use [GitHub Releases](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0) for the 1.0.0 distribution.
+The [release verification record](reports/release-100/) includes both
+manifest digests and the procedure for checking public downloads.
 [Zenodo archiving](https://docs.github.com/en/repositories/archiving-a-github-repository/referencing-and-citing-content)
 can provide persistent release identifiers after the owner approves the
 account link, archive contents and credit. Check an actual deposited

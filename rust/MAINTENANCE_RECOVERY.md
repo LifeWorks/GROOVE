@@ -1,26 +1,29 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- stable10 -->
-## GROOVE 1.0.0 · Private release candidate
+## GROOVE 1.0.0 · Stable Integrated Scientific Simulation Platform
 
 [Release plan](STABLE_RELEASE_PLAN.md) · [Job ledger](reports/stable10/jobs/index.tsv)
 
+The maintainer approved the fast-forward of `main` from `v0.9.0` through `feature/stable-platform`, the annotated `v1.0.0` tag and the [GitHub release](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0). [PBS 382045](reports/release-100/) verified the [release instructions](https://github.com/LifeWorks/GROOVE/commit/61627bc4b625f7e94664e3529f1fb02973629fc4), 15 named assets, serial restart, installed desktop, first project in Bash and Fish and the offline Python installation. The [release notes](releases/v1.0.0.md) link to the two manifests. No registry distribution is part of this release.
+
 [Acceptance report](STABLE_RELEASE_ACCEPTANCE.md) · [Installed example](reports/stable10/delivery/) · [Platform limits](reports/stable10/platforms/) · [Six results](reports/stable10/tasks.tsv)
 
-The private candidate was prepared on `feature/stable-platform` from the tagged `v0.9.0` baseline. Immutable build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53`. Six scoped gates total 100/100 engineering points. [381950](reports/stable10/jobs/381950.log.txt) reconciled the 44 inherited workflows, 173 historical points, 1,130 passing tests and 63 original ignores. [381813](reports/stable10/jobs/381813.log.txt) matched the 20-million-iteration continuous and upgraded controls, including all 40,001 samples. The [single regression](reports/stable10/regression/) continued after two tooling failures. #726–733 are closed. [381998](reports/stable10/jobs/381998.log.txt) matched 732 GitHub records with no open delivery blocker. No performance study was added.
+The [qualified revision](https://github.com/LifeWorks/GROOVE/commit/e1dc77c73f99bf0f37f55824c86ce49d2b993fa3) preserves program build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53`. Six scoped gates total 100/100 engineering points. [381950](reports/stable10/jobs/381950.log.txt) reconciled the 44 inherited workflows, 173 historical points, 1,130 passing tests and 63 original ignores. [381813](reports/stable10/jobs/381813.log.txt) matched the 20-million-iteration continuous and upgraded controls, including all 40,001 samples. The [single regression](reports/stable10/regression/) continued after two tooling failures. #726–733 are closed. [381998](reports/stable10/jobs/381998.log.txt) matched 732 GitHub records with no open delivery blocker. No performance study was added.
 
-Linux x86-64 is the full desktop target. [Actions 52889875456](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2) retained three hosted builds. Apple Silicon received no runner on either attempt and the run concluded with a failure. Keep that platform unqualified. Windows and Linux ARM64 remain unsigned previews. [Windows recovery](reports/stable10/windows/) verified the original ZIP and provenance. [382003](reports/stable10/jobs/382003.log.txt) and [382004](reports/stable10/jobs/382004.log.txt) verified 11 primary files and two previews. Preserve both groups separately. No merge, new tag, registry upload or release is authorized.
+Linux x86-64 is the full desktop target. [Actions 52889875456](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2) retained three hosted builds. Apple Silicon received no runner on either attempt and the run concluded with a failure. Keep that platform unqualified. Windows and Linux ARM64 remain unsigned previews. [Windows recovery](reports/stable10/windows/) verified the original ZIP and provenance. [382003](reports/stable10/jobs/382003.log.txt) and [382004](reports/stable10/jobs/382004.log.txt) verified 11 primary files and two previews. Preserve both groups separately.
 
-[PBS 382005](reports/stable10/jobs/382005.log.txt) checked the [report revision](https://github.com/LifeWorks/GROOVE/commit/876f63c33a129db163616751dc782487a6f375fe) on Kodiak. It resolved 326 local references, verified the production delta and installed screenshots and matched both manifests to all 13 files. Use `git rev-parse HEAD` on the synchronized feature branch for the enclosing evidence commit.
-
-The active Kodiak worktree is `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10`. Review `git log -1` for the current evidence head. The program commit above identifies every binary. `13edf6f4552ebe19c450c87abd335aacf8da19ae` is the input to the independent archive check. Later commits record the acceptance report and receipts. All product builds and validation jobs have ended. Stay on the development branch until the maintainer decides whether to merge and release.
+[PBS 382005](reports/stable10/jobs/382005.log.txt) checked [the qualification report](https://github.com/LifeWorks/GROOVE/commit/876f63c33a129db163616751dc782487a6f375fe), 326 local references, installed captures and both manifests. The product build identifies the distributed binaries. The annotated tag identifies the complete repository including release records. The main worktree is `/data/fengs/workspace/BioJazz/GROOVE-main`. The release worktree and handoff remain in place.
 
 ```bash
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10
 git status -sb
-git rev-parse HEAD
+git rev-parse HEAD 'v1.0.0^{commit}'
 git log -3 --oneline
-git ls-remote origin refs/heads/main refs/heads/feature/stable-platform refs/tags/v1.0.0
+git ls-remote origin refs/heads/main refs/heads/feature/stable-platform refs/tags/v1.0.0 'refs/tags/v1.0.0^{}'
+gh release view v1.0.0 -R LifeWorks/GROOVE --json url,isDraft,isPrerelease,publishedAt,targetCommitish
+cat rust/reports/release-100/index.tsv
+grep -E 'release|public' target/verify10/jobs.tsv |tail -4
 cat rust/reports/stable10/tasks.tsv
 cat rust/reports/stable10/jobs/index.tsv
 cat target/verify10/release-100/BUILD.txt
@@ -29,11 +32,11 @@ gh run view 52889875456 -R LifeWorks/GROOVE --json headSha,status,attempt,conclu
 qstat -u fengs
 ```
 
-The handoff directory is `target/verify10/release-100`. Use [inventory.tsv](reports/stable10/delivery/inventory.tsv) with [packages/SHA256SUMS](reports/stable10/delivery/SHA256SUMS), and [previews.tsv](reports/stable10/delivery/previews.tsv) with [previews/preview-SHA256SUMS](reports/stable10/delivery/preview-SHA256SUMS). [BUILD.txt](reports/stable10/delivery/BUILD.txt) and [physical jobs](reports/stable10/delivery/platform-jobs.tsv) identify their sources. PBS 382003 retains the independent original package collection. Do not recreate the program packages or repeat a successful run.
+The public readback uses `target/verify10/release-100/public/` with separate receipts in `target/verify10/release-100/receipts/`. Check `target/verify10/jobs.tsv` for the `public` job ID and `target/pbs/<id>.bcm11/job.log` for its result. The handoff directory is `target/verify10/release-100`. Use [inventory.tsv](reports/stable10/delivery/inventory.tsv) with [packages/SHA256SUMS](reports/stable10/delivery/SHA256SUMS), and [previews.tsv](reports/stable10/delivery/previews.tsv) with [previews/preview-SHA256SUMS](reports/stable10/delivery/preview-SHA256SUMS). [BUILD.txt](reports/stable10/delivery/BUILD.txt) and [physical jobs](reports/stable10/delivery/platform-jobs.tsv) identify their sources. PBS 382003 retains the independent original package collection. Do not recreate the program packages or repeat a successful run.
 
 Use `target/pbs/<id>.bcm11/job.log`, `scheduler.txt`, `target/pbs-logs/` and `target/verify10/jobs.tsv` for original records. `target/verify10/hosted/*.zip` holds the exact uploaded artifacts. Attempt logs and JSON receipts are under `target/verify10/52889875456-*`. The Windows verification folders are `target/verify10/verify-win-52892243349-1` and `target/verify10/verify-win-52892693038-1`. The [desktop captures](reports/stable10/delivery/captures.tsv) and [original failures](reports/stable10/regression/) are preserved. The Windows-only readback is complete. The Apple Silicon retry allowance is exhausted.
 
-The [runbook](RELEASE_MAINTENANCE.md) covers the seven crates, locked dependencies, Rust 1.100.0, offline Python 3.12 environment, X11, OpenGL, MPI runtime selection and evidence collection. Keep the neighboring `studio09` public readback and PBS 379536 install, `studio08` trajectory and `ionerdss05` environment intact. Kodiak build and verification commands run under PBS only. No jobs need resuming.
+The [runbook](RELEASE_MAINTENANCE.md) covers the seven crates, locked dependencies, Rust 1.100.0, offline Python 3.12 environment, X11, OpenGL, MPI runtime selection and evidence collection. Keep the neighboring `studio09` public readback and PBS 379536 install, `studio08` trajectory and `ionerdss05` environment intact. Kodiak build and verification commands run under PBS only. The qualification and installed release checks are complete. Avoid resubmitting them.
 <!-- end stable10 -->
 
 <!-- modeling09 -->

@@ -2,7 +2,7 @@
 
 [Starting release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0) · [Inherited evidence](MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md) · [Original contracts](reports/studio09/delivery/contracts.tsv)
 
-Develop on `feature/stable-platform` from `73507500166696e304679645d0d423659c08984e`. The deliverable is a private, installable candidate. The maintainer decides whether to merge, tag, publish, or register anything.
+The work on `feature/stable-platform` started from `73507500166696e304679645d0d423659c08984e`. After [candidate qualification](https://github.com/LifeWorks/GROOVE/commit/e1dc77c73f99bf0f37f55824c86ce49d2b993fa3) the maintainer approved integration, the annotated tag and the [GitHub release](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0). [Release verification](reports/release-100/) preserves the original program build. Registry publication remains outside this plan.
 
 The [candidate decision](STABLE_RELEASE_ACCEPTANCE.md) and [six results](reports/stable10/tasks.tsv) use these original gates. The documented absence of an Apple Silicon host leaves that platform unqualified.
 

@@ -2,7 +2,7 @@
 
 [First experiment](reports/stable10/delivery/) · [Platforms](reports/stable10/platforms/) · [Install](../docs/getting-started.md) · [Compatibility](../docs/compatibility-policy.md) · [Release notes](releases/v1.0.0.md)
 
-**The 1.0.0 candidate on `feature/stable-platform` is ready for the maintainer's release review.** Use the [main inventory](reports/stable10/delivery/inventory.tsv) for supported packages. Keep the [two unsigned previews](reports/stable10/delivery/previews.tsv) separate. Full desktop qualification covers Linux x86-64. Apple Silicon is unqualified. Neither hosted attempt obtained a machine. The aggregate [workflow](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2) therefore remains marked failed.
+**The maintainer approved [GROOVE 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0) after the [candidate review](https://github.com/LifeWorks/GROOVE/commit/e1dc77c73f99bf0f37f55824c86ce49d2b993fa3).** [PBS 382045](reports/release-100/) verified the final installation instructions and unchanged files. Use the [main inventory](reports/stable10/delivery/inventory.tsv) for supported packages. Keep the [two unsigned previews](reports/stable10/delivery/previews.tsv) separate. Full desktop qualification covers Linux x86-64. Apple Silicon is unqualified. Neither hosted attempt obtained a machine. The aggregate [workflow](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2) therefore remains marked failed.
 
 | Revision | Purpose |
 |---|---|
@@ -11,7 +11,7 @@
 | [`1820bcf9a368aedaa2b65562fa4afd32ddc14c53`](https://github.com/LifeWorks/GROOVE/commit/1820bcf9a368aedaa2b65562fa4afd32ddc14c53) | Every candidate program, source archive, wheel and preview |
 | [`13edf6f4552ebe19c450c87abd335aacf8da19ae`](https://github.com/LifeWorks/GROOVE/commit/13edf6f4552ebe19c450c87abd335aacf8da19ae) | Independent package verification and reporting inputs |
 
-The program version is 1.0.0. This report records the private candidate, prior to a maintainer decision on integration, tagging or publication. No registry or external archive was activated. The [six acceptance records](reports/stable10/tasks.tsv) account for **100 of 100 planned engineering points**. These points describe the [bounded release work](STABLE_RELEASE_PLAN.md). The separate historical workflow scores and platform limitations follow.
+The program version is 1.0.0. This report preserves the original qualification results from `feature/stable-platform`. No registry or external archive was activated. The [six acceptance records](reports/stable10/tasks.tsv) account for **100 of 100 planned engineering points**. These points describe the [bounded release work](STABLE_RELEASE_PLAN.md). The separate historical workflow scores and platform limitations follow.
 
 ## What changed for a user
 
@@ -74,4 +74,4 @@ The [build receipt](reports/stable10/delivery/BUILD.txt) identifies the immutabl
 
 The [handoff log](reports/stable10/jobs/382003.log.txt) reports the original Windows display-only result. The [later, independent Windows session](reports/stable10/windows/52892693038/result.json) exercised exactly the same ZIP, including the input workflow and export. [382004](reports/stable10/jobs/382004.log.txt) verified the match before staging the preview. This supplementary evidence does not change the original job status.
 
-For a local review, see the [recovery record](MAINTENANCE_RECOVERY.md) for storage paths and verification commands. A future release needs explicit approval. Use the exact qualified bytes and keep the two manifests separate.
+For a local review, see the [recovery record](MAINTENANCE_RECOVERY.md) for storage paths and verification commands. The [release record](reports/release-100/) matches the qualified files to their two separate manifests.
