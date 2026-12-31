@@ -1,11 +1,11 @@
 # Rust migration plan
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Freeze for Linux package qualification
+## GROOVE 1.1 · Package verification after the single combined regression
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-All six experiment features have targeted evidence for the nine fixed identities. Client proofs include PBS 382192, 382193, 382201 and 382205. PBS 382206 passed the two offline guide checks, CFF and dependency checks. All reported #735–742 fixes are pushed and closed. Application sources are pinned at 492d3523. The product revision is the commit adding experiments_installed.sh. Resolve it with git log -1 --format=%H -- rust/pbs/experiments_installed.sh. One combined regression is scheduled at this freeze. No new hosted runs, Apple Silicon is separate. See reports/experiments11/README.md and EXPERIMENTS_PLAN.md for verification and exact resumption. Next assemble eight private Linux files with their manifest, check the published 1.0.0 upgrade, installed desktop and PBS run and complete the report.
+Six features and the nine reviewed trajectories have independent controls. [PBS 382208](reports/experiments11/382208.log.txt) passed the one combined check at 2c41dd50205d7f66e973a9295e2f90760b69b0f3. Issues #735–742 are resolved. PBS 382207 passed X11 experiments and upgrades but caught the stale installation command in #743. PBS 382231 passed the new selector check. Only docs/studio-installation.md and rust/tools/package_guides.py changed for the corrected build ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37. Requalify the affected archives only. PBS 382232–382237 cover Studio, Serial, MPI 4/5, parallel source and Python. After successful builds run the installed example, collect, study, compatibility and installed cross-read stages in [the plan](EXPERIMENTS_PLAN.md#candidate-qualification-sequence). Save the receipts and resolve #743 only if the installed terminal guide passes. No hosted runs or other platform changes. Programs and historical evidence remain frozen. Preserve all old and new target/pbs directories.
 <!-- end experiments11 -->
 
 <!-- stable10 -->

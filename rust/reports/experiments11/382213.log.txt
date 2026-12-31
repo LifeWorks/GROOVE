@@ -1,0 +1,52 @@
+382213.bcm11 on n098 revision 2c41dd50205d7f66e973a9295e2f90760b69b0f3
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+Python 3.12.8
+PASS v1.1.0 release targets and installation prefixes
+PASS 41 guides, 41 example and support files and 507 local links (77 section links)
+Verified 91 cached wheels for local use only
+PASS v1.1.0 release targets and installation prefixes
+PASS 41 guides, 41 example and support files and 507 local links (77 section links)
+Looking in links: /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382213.bcm11/wheelhouse
+Processing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382213.bcm11/wheelhouse/maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382213.bcm11/build/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382213.bcm11/unpack/groove-python-2c41dd50205d/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382213.bcm11/unpack/groove-python-2c41dd50205d/rust/python)
+    Finished `release` profile [optimized] target(s) in 27.79s
+📦 Built wheel for abi3 Python ≥ 3.10 to /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382213.bcm11/build/wheels/groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
+0ea3ce414b9af3e9420f882f9b22466dbc21355a6baf0683f64e7b8968c4be2d  groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
+PASS metadata, GPL text, public type names, editor and optional imports
+PASS isolated bare
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382213.bcm11/source/rust/python/tests/pynotebook.py:43: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  assert len(set(image.getdata())) > 50
+1.1.0 one
+Five observations conserve three constituents
+Matrix shape (20, 20)
+Expected selection error "no such simulation 'missing'"
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+0ea3ce414b9af3e9420f882f9b22466dbc21355a6baf0683f64e7b8968c4be2d  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382213.bcm11/build/wheels/groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
+{"host": "linux-x86_64", "interpreter": "3.10.4", "os": "Linux-5.14.0-687.39.1.el9_8.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "0ea3ce414b9af3e9420f882f9b22466dbc21355a6baf0683f64e7b8968c4be2d", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+Unavailable host interpreter /usr/bin/python3.11
+{"host": "linux-x86_64", "interpreter": "3.12.8", "os": "Linux-5.14.0-687.39.1.el9_8.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "0ea3ce414b9af3e9420f882f9b22466dbc21355a6baf0683f64e7b8968c4be2d", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+{"host": "linux-x86_64", "interpreter": "3.13.0", "os": "Linux-5.14.0-687.39.1.el9_8.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "0ea3ce414b9af3e9420f882f9b22466dbc21355a6baf0683f64e7b8968c4be2d", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+{"host": "linux-x86_64", "interpreter": "3.14.6", "os": "Linux-5.14.0-687.39.1.el9_8.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "0ea3ce414b9af3e9420f882f9b22466dbc21355a6baf0683f64e7b8968c4be2d", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl"}
+Stopped at line 106
+exit=1

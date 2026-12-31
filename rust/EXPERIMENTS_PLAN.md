@@ -33,18 +33,20 @@ The [source guard](pbs/native_sources.sh) preserves the historical comparisons a
 
 ## Candidate qualification sequence
 
-Use the product revision recorded by the builder. The material checked in PBS 382206 includes 41 CLI guides and 20 desktop guides. The test and packaging scripts can be invoked as follows in the experiments11 worktree. Consult `target/verify11/jobs.tsv` and `qstat -u "$USER"` first. Skip all existing or completed jobs. These steps describe one combined qualification. They are not a periodic queue.
+Use the product revision recorded by the builder. PBS 382206 initially checked 41 CLI guides and 20 desktop guides. Use the test and packaging scripts below in the experiments11 worktree. Consult `target/verify11/jobs.tsv` and `qstat -u "$USER"` first. Skip all existing or completed jobs. These steps describe one combined qualification. They are not a periodic queue.
 
 ```bash
-export STUDIO_REVISION=$(git log -1 --format=%H -- rust/pbs/experiments_installed.sh)
-submit() { python3 -IB rust/tools/native_submit.py "$@"; }
-submit release_check regression
-submit studio_native desktop BUILD_ARCHIVE=1 LARGE_JOB="$PWD/../studio08/target/pbs/379243.bcm11"
-submit package serial INCLUDE_MPI=0
-submit package ompi4 INCLUDE_MPI=1 GROOVE_OPENMPI=4
-submit package ompi5 INCLUDE_MPI=1 GROOVE_OPENMPI=5
-submit thread_package parallel GROOVE_OPENMPI=5
-submit io05_python_package wheel
+export STUDIO_REVISION=ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37
+export SKIP_HOSTS=n050
+groove_submit_qualification() { python3 -IB rust/tools/native_submit.py "$@"; }
+STUDIO_REVISION=2c41dd50205d7f66e973a9295e2f90760b69b0f3 groove_submit_qualification release_check regression
+groove_submit_qualification stable guides
+groove_submit_qualification studio_native desktop BUILD_ARCHIVE=1 LARGE_JOB="$PWD/../studio08/target/pbs/379243.bcm11"
+groove_submit_qualification package serial INCLUDE_MPI=0
+groove_submit_qualification package ompi4 INCLUDE_MPI=1 GROOVE_OPENMPI=4
+groove_submit_qualification package ompi5 INCLUDE_MPI=1 GROOVE_OPENMPI=5
+groove_submit_qualification thread_package parallel GROOVE_OPENMPI=5
+REQUIRE_HOSTS=n051 groove_submit_qualification io05_python_package wheelhost
 ```
 
 For the dependent steps assign the full PBS IDs including `.bcm11` from successful jobs at exactly the selected revision. Check the per-job exit status before using any artifact. The PBS example consumes the portable plan created by the tested Fish route in PBS 382205.
@@ -52,12 +54,18 @@ For the dependent steps assign the full PBS IDs including `.bcm11` from successf
 ```bash
 short=${STUDIO_REVISION:0:12}
 prefix="$PWD/target/pbs/$serial/unpack/groove-$short-x86_64-unknown-linux-gnu"
-submit experiment_example template GROOVE_PREFIX="$prefix" PLAN="$PWD/target/pbs/382205.bcm11/alternate/plan.json"
-submit io05_collect collect SERIAL_JOB="$serial" OMPI4_JOB="$ompi4" OMPI5_JOB="$ompi5" PARALLEL_JOB="$parallel" WHEEL_JOB="$wheel" NATIVE_JOB="$desktop"
+groove_submit_qualification experiment_example template GROOVE_PREFIX="$prefix" PLAN="$PWD/target/pbs/382205.bcm11/alternate/plan.json"
+groove_submit_qualification io05_collect collect SERIAL_JOB="$serial" OMPI4_JOB="$ompi4" OMPI5_JOB="$ompi5" PARALLEL_JOB="$parallel" WHEEL_JOB="$wheel" NATIVE_JOB="$desktop"
 area="$PWD/target/pbs/$collect"
-submit study_check study ARCHIVES="$area/packages" BUILD_REVISION="$STUDIO_REVISION" RAYON_PREFIX="$area/rayon"
-submit io05_accept compatibility COLLECTION_JOB="$collect"
-submit experiments installed COLLECTION_JOB="$collect" EXAMPLE_JOB="$template"
+groove_submit_qualification study_check study ARCHIVES="$area/packages" BUILD_REVISION="$STUDIO_REVISION" RAYON_PREFIX="$area/rayon"
+groove_submit_qualification io05_accept compatibility COLLECTION_JOB="$collect"
+groove_submit_qualification experiments installed COLLECTION_JOB="$collect" EXAMPLE_JOB="$template"
 ```
 
 Keep the original failed evidence for any focused rerun. Use `qstat -xf JOB` to archive the scheduler record. Compare the Git tree at the product SHA with the report tip before any future integration. Do not publish.
+
+## Packaging correction after the freeze
+
+The solver, shared library, Studio and Python code passed the single combined check at [2c41dd50](https://github.com/LifeWorks/GROOVE/commit/2c41dd50205d7f66e973a9295e2f90760b69b0f3) in [PBS 382208](reports/experiments11/382208.log.txt). [PBS 382207](reports/experiments11/382207.log.txt) then exposed a stale archive selector during the literal installation tutorial. [The correction](https://github.com/LifeWorks/GROOVE/compare/2c41dd50205d7f66e973a9295e2f90760b69b0f3...ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37) changes only the installation page and the guide checker. All archive families embed this page, so rebuild them together from ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 after [382231](reports/experiments11/382231.log.txt). Keep the corresponding wheel and source together. Do not repeat the full regression or use any archive from the first attempt.
+
+The five-interpreter wheel gate needs a host with `/usr/bin/python3.11`, confirmed at n051. Exclude n050 after the scheduler holds. All submissions still check six queues and current host resources. For a different cluster use its own available interpreter paths. Retain all unmerged evidence for review.

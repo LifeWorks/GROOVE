@@ -1,0 +1,129 @@
+Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/62227beec56baae8/out/nerdss_rs-62227beec56baae8)
+test archive::tests::reference_archives ... ignored, requires the pinned NERDSS 1.4 conversions and a PBS work directory
+test assembly::localization_tests::implicit_capture_ensemble ... ignored, PBS only, 2048 seeds
+test assembly::localization_tests::mixed_contact_ensemble ... ignored, PBS only, 2048 seeds
+test assembly::localization_tests::rotating_dimer_planar_displacement_and_spin ... ignored, PBS only, 4096 seeds
+test assembly::tests::ring_ensemble ... ignored, PBS only, 4096 seeds
+test binding::tests::contact_ensemble ... ignored, PBS only, 8192 seeds per model
+test binding::tests::coupled_release_ensemble ... ignored, PBS only, independent coupled release statistics
+test binding::tests::mixed_ensemble ... ignored, PBS only, 8192 seeds
+test binding::tests::planar_ensemble ... ignored, PBS only, 8192 seeds
+test plane::tests::upstream_planar_kernel_samples ... ignored, Pinned 1.4 independent tables on PBS
+test reservoir::tests::high_rate_anchor_flux_against_refined_quadrature ... ignored, PBS planar quadrature
+test reservoir::tests::upstream_planar_lipid_samples ... ignored, Pinned 1.4 implicit lipid integral references on PBS
+test rigid::ensemble::rigid_translation_msd ... ignored, multi-seed rigid diffusion test for PBS
+test site_rules::lipids::tests::upstream_lipid_matrix ... ignored, uses the original embedded NERDSS model staged by upstream_cases.pbs
+test result: ok. 240 passed; 0 failed; 14 ignored; 0 measured; 0 filtered out; finished in 9.91s
+Running unittests src/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/69069a5d813ab6f1/out/groove-69069a5d813ab6f1)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running unittests src/bin/nerdss-data/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/5d2ea57ef19b9d4b/out/nerdss_data-5d2ea57ef19b9d4b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/assembly.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/1428a81aa042cdcb/out/assembly-1428a81aa042cdcb)
+test unmodified_populations_resume ... ignored, original populations on PBS
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.06s
+Running tests/binding.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/2d13ca4ee8d54a59/out/binding-2d13ca4ee8d54a59)
+test original_population_restart ... ignored, PBS only, full 2000-point population
+test paired_cpp_ensemble ... ignored, PBS only, 24 paired 500-step serial reference runs
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.13s
+Running tests/bond_events.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/88adc86fe4fa59e5/out/bond_events-88adc86fe4fa59e5)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+Running tests/bonded.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/9a72805ed1ef7209/out/bonded-9a72805ed1ef7209)
+test decode_all_serial_bonded_snapshots ... ignored, serial JSON fixture comparison needs Python 3.8+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+Running tests/command_ux.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/40bbd910a823ac92/out/command_ux-40bbd910a823ac92)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+Running tests/complexes.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/c296bda7ce98a6cb/out/complexes-c296bda7ce98a6cb)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+Running tests/coupled.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/994adf2cb4313ae3/out/coupled-994adf2cb4313ae3)
+test add::original_population ... ignored, population on PBS
+test add::sphere_add_populations ... ignored, population on PBS
+test assembly::hex_population ... ignored, population on PBS
+test assembly::homo_population ... ignored, population on PBS
+test binders::serial_population_placement ... ignored, PBS
+test branches::clathrin_populations ... ignored, population on PBS
+test branches::cooperative_three_site_population ... ignored, population on PBS
+test branches::default_cooperation_populations ... ignored, population on PBS
+test branches::original_clathrin_continuations ... ignored, population on PBS
+test cluster::collinear_populations ... ignored, PBS only, 251 particles with 500 transition bins
+test compartment::serial_compartment_population ... ignored, full serial population and checkpoint comparison on PBS
+test cross::explicit_directory_reproduces_the_colocated_control ... ignored, PBS only, compare two ten-step 292-particle runs
+test cross::five_type_population ... ignored, PBS only, 292 particles with 500 transition bins
+test free_sphere::spherical_population_ensemble ... ignored, spherical placement and turnover statistics on PBS
+test implicit::implicit_population ... ignored, population on PBS
+test implicit::original_implicit_continuation ... ignored, population on PBS
+test implicit::original_sphere_continuation ... ignored, population on PBS
+test implicit::spherical_population ... ignored, population on PBS
+test localization::explicit_population ... ignored, population on PBS
+test localization::implicit_population ... ignored, population on PBS
+test localization::original_explicit_continuation ... ignored, population on PBS
+test localization::original_implicit_continuation ... ignored, population on PBS
+test mixed_body::serial_population ... ignored, 664-particle serial trace on PBS
+test multi_anchor::captures_and_last_release ... ignored, planar quadrature on PBS
+test multi_anchor::corrupted_occupancy_even_with_valid_checksum ... ignored, planar quadrature on PBS
+test multi_anchor::second_third_and_partial_release ... ignored, planar quadrature on PBS
+test multi_anchor::serial_anchor_triple_and_partial_release ... ignored, PBS planar quadrature
+test plane::certain_contact_across_a_planar_restart ... ignored, original planar population, seed 1, on PBS
+test plane::mixed_population ... ignored, full population on PBS
+test plane::planar_population ... ignored, full population on PBS
+test rotate_sphere::capture_release_and_transport ... ignored, 200 rotating bodies with full restart checks on PBS
+test slab::thin_box_populations ... ignored, PBS only, full populations and 500-bin transition tables
+test sphere_assembly::long_rigid_reflection_and_restart ... ignored, long rigid reflections on PBS
+test sphere_pair::contact_statistics_at_wall ... ignored, 8192 spherical contact and release trials on PBS
+test sphere_rod::additional_spherical_replay ... ignored, additional spherical seeds on PBS
+test sphere_rod::long_spherical_replay ... ignored, multi-seed 1000-step probes on PBS
+test sphere_rod::population ... ignored, population regression runs under PBS
+test state_pair::original_grouped_population ... ignored, original 117-particle serial trace on PBS
+test state_plane::original_population ... ignored, 6410 particle serial comparison on PBS
+test trimers::trimer_reference_populations ... ignored, population on PBS
+test trimers::unmodified_trimers_resume_with_complete_search ... ignored, population on PBS
+test result: ok. 356 passed; 0 failed; 41 ignored; 0 measured; 0 filtered out; finished in 8.71s
+Running tests/data.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/3a295592357c0877/out/data-3a295592357c0877)
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+Running tests/experiments.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/8a704c06fc193953/out/experiments-8a704c06fc193953)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Running tests/fiber.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/da9502af1506074a/out/fiber-da9502af1506074a)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.96s
+Running tests/gsl.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/68a09111ee5ee88f/out/gsl-68a09111ee5ee88f)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+Running tests/gui_pairs.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/4418e3a2aaf5ca68/out/gui_pairs-4418e3a2aaf5ca68)
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.91s
+Running tests/inventory.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/c698275ed826a706/out/inventory-c698275ed826a706)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+Running tests/model_project.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/bf84646dde42a0d0/out/model_project-bf84646dde42a0d0)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+Running tests/neighbors.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/19b25376b9362510/out/neighbors-19b25376b9362510)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Running tests/pair.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/bd78ec96ec81d452/out/pair-bd78ec96ec81d452)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/population.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/3b45fd18a67f68ee/out/population-3b45fd18a67f68ee)
+test full_population_cpp_trace ... ignored, PBS only, all 2000 positions and RNG cursor at every step
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.11s
+Running tests/rate_restart.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/0350c42b2c72f5cb/out/rate_restart-0350c42b2c72f5cb)
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+Running tests/rigid_rates.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/6652e935b248b6ca/out/rigid_rates-6652e935b248b6ca)
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+Running tests/schedule.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/e73adb2033cf000f/out/schedule-e73adb2033cf000f)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+Running tests/serial.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/cd7afced0f175122/out/serial-cd7afced0f175122)
+test ensemble ... ignored, submit rust/pbs/validation.pbs for multi-seed statistics
+test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.51s
+Running tests/site_switch.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/12ca3b120e3496d5/out/site_switch-12ca3b120e3496d5)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+Running tests/space.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/5a72d917d92fb2b7/out/space-5a72d917d92fb2b7)
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+Running tests/standalone.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/acd0242890ca3172/out/standalone-acd0242890ca3172)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+Running tests/surface.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/cecfa76a9d4fde62/out/surface-cecfa76a9d4fde62)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Running tests/surface_add.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/2a9e1e0e0f2ac23c/out/surface_add-2a9e1e0e0f2ac23c)
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+Running tests/system.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/d6de16f3409b67a5/out/system-d6de16f3409b67a5)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+Running tests/turnover.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/e98389be0dd754ae/out/turnover-e98389be0dd754ae)
+test longer_clock_samples ... ignored, PBS only, four 2000-step references with native restart
+test population_ensemble ... ignored, PBS only, ensemble for parent-dependent growth and removal
+test result: ok. 30 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.24s
+Running tests/workflow.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382208.bcm11/target/debug/build/groove/968fa93027588a10/out/workflow-968fa93027588a10)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+Doc-tests nerdss_rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s

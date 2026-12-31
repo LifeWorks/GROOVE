@@ -1,0 +1,39 @@
+382231.bcm11 on n100 revision ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 stage guides
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382231.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.18s
+0b8d22140da702d766df318dcff3a91af2f39521298dcf36d76315fd99cc169b  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/../stable10/target/verify10/cff-1.2.0.json
+531ccc4848250d7a35655f048ccc3fa279a2aca96082d8542ea4a05a4e83e797  CITATION.cff
+PASS seven release crates and eight lockfiles, identical third-party dependencies
+PASS CFF 1.2.0 metadata and matching version, license and repository
+PASS v1.1.0 desktop manifest selector
+PASS v1.1.0 release targets and installation prefixes
+PASS 41 guides, 41 example and support files and 491 local links (82 section links)
+PASS v1.1.0 desktop manifest selector
+PASS v1.1.0 release targets and installation prefixes
+PASS 20 guides, 20 example and support files and 167 local links (9 section links)
+groove 1.1.0
+{"version":"1.1.0","platform":"x86_64-linux","executable":"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/verify11/dev/debug/groove","serial":true,"package_revision":null,"studio_route":"qt-fallback","programs":{"ffmpeg":"/usr/bin/ffmpeg","groove-hybrid":null,"groove-hybrid-native":null,"groove-mpi":null,"groove-mpi-native":null,"groove-rayon":null,"groove-studio":null,"groove-study":null,"mpiexec":"/cm/shared/apps/openpbs/current/bin/mpiexec","mpirun":null,"nerdss-data":"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/verify11/dev/debug/nerdss-data","ovito":null,"pymol":null,"python3":"/usr/bin/python3","qstat":"/cm/shared/apps/openpbs/current/bin/qstat","qsub":"/cm/shared/apps/openpbs/current/bin/qsub"},"python":{"MDAnalysis":null,"Pillow":"10.0.1","PyOpenGL":null,"PyQt6":null,"groove-nerdss":null,"imageio-ffmpeg":null,"interpreter":"/usr/bin/python3","ionerdss":null,"ipykernel":null,"matplotlib":null,"nbclient":null,"nbformat":null,"numpy":"1.23.5","ovito":null,"pandas":null,"pymol-open-source":null,"pyqtgraph":null,"requested":"python3","scipy":null,"seaborn":null,"simulariumio":null,"tkinter":"available","version":"3.9.25"},"mpi_launcher_version":null,"display_variable":null,"advice":["For the Python interface, install the matching groove-nerdss wheel in the selected interpreter.","For MPI, load the runtime matching the installed GROOVE MPI package.","For a desktop, install the native Studio package or the optional Qt profile. Serial commands are ready."]}
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output DATA
+groove 1.1.0
+{"version":"1.1.0","platform":"x86_64-linux","executable":"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/verify11/dev/debug/groove","serial":true,"package_revision":null,"studio_route":"qt-fallback","programs":{"ffmpeg":"/usr/bin/ffmpeg","groove-hybrid":null,"groove-hybrid-native":null,"groove-mpi":null,"groove-mpi-native":null,"groove-rayon":null,"groove-studio":null,"groove-study":null,"mpiexec":"/cm/shared/apps/openpbs/current/bin/mpiexec","mpirun":null,"nerdss-data":"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/verify11/dev/debug/nerdss-data","ovito":null,"pymol":null,"python3":"/usr/bin/python3","qstat":"/cm/shared/apps/openpbs/current/bin/qstat","qsub":"/cm/shared/apps/openpbs/current/bin/qsub"},"python":{"MDAnalysis":null,"Pillow":"10.0.1","PyOpenGL":null,"PyQt6":null,"groove-nerdss":null,"imageio-ffmpeg":null,"interpreter":"/usr/bin/python3","ionerdss":null,"ipykernel":null,"matplotlib":null,"nbclient":null,"nbformat":null,"numpy":"1.23.5","ovito":null,"pandas":null,"pymol-open-source":null,"pyqtgraph":null,"requested":"python3","scipy":null,"seaborn":null,"simulariumio":null,"tkinter":"available","version":"3.9.25"},"mpi_launcher_version":null,"display_variable":null,"advice":["For the Python interface, install the matching groove-nerdss wheel in the selected interpreter.","For MPI, load the runtime matching the installed GROOVE MPI package.","For a desktop, install the native Studio package or the optional Qt profile. Serial commands are ready."]}
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output DATA
+PASS bash first-project guide, exact inputs, five timestamps and counts, SVG
+PASS fish first-project guide, exact inputs, five timestamps and counts, SVG
+exit=0

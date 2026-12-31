@@ -1,0 +1,40 @@
+== 382211.bcm11.launch ==
+Job Id: 382211.bcm11
+    Job_Name = s11ompi5
+    job_state = R
+    queue = capybara
+    ctime = Thu Dec 31 00:34:21 2026
+    exec_host = n050/1*4
+    Hold_Types = n
+    qtime = Thu Dec 31 00:34:21 2026
+    stime = Thu Dec 31 00:35:02 2026
+    substate = 41
+    comment = Job run at Thu Dec 31 at 00:35 on (n050:ncpus=4:mem=8388608kb)
+    run_count = 8
+    Exit_status = -3
+== held.txt ==
+Job Id: 382211.bcm11
+    Job_Name = s11ompi5
+    job_state = H
+    queue = capybara
+    ctime = Thu Dec 31 00:34:21 2026
+    Hold_Types = s
+    qtime = Thu Dec 31 00:34:21 2026
+    stime = Thu Dec 31 00:36:13 2026
+    substate = 20
+    comment = job held, too many failed attempts to run
+    run_count = 21
+    Exit_status = -3
+== scheduler.txt ==
+Job Id: 382211.bcm11
+    Job_Name = s11ompi5
+    job_state = F
+    queue = capybara
+    ctime = Thu Dec 31 00:34:21 2026
+    Hold_Types = s
+    qtime = Thu Dec 31 00:34:21 2026
+    stime = Thu Dec 31 00:36:13 2026
+    substate = 91
+    comment = job held, too many failed attempts to run and terminated
+    run_count = 21
+    Exit_status = -3

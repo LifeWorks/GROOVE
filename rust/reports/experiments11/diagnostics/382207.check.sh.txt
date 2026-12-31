@@ -1,0 +1,11 @@
+set -euo pipefail
+archive=$(awk '$2 ~ /^groove-studio-1[.]0[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
+test -f "$archive"
+awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum --check --strict
+mkdir desktop
+tar -xzf "$archive" --strip-components=1 -C desktop
+cd desktop
+sha256sum --check --strict --quiet SHA256SUMS
+bin/groove-studio --version
+bin/groove check examples/replay/model.inp
+bin/groove studio --native --check-display

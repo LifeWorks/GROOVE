@@ -1,0 +1,39 @@
+== 382209.bcm11.launch ==
+Job Id: 382209.bcm11
+    Job_Name = s11serial
+    job_state = R
+    queue = capybara
+    ctime = Thu Dec 31 00:34:14 2026
+    exec_host = n050/0*4
+    Hold_Types = n
+    qtime = Thu Dec 31 00:34:14 2026
+    substate = 41
+    comment = Job was sent for execution at Thu Dec 31 at 00:34 on (n050:ncpus=
+    run_count = 9
+    Exit_status = -3
+== held.txt ==
+Job Id: 382209.bcm11
+    Job_Name = s11serial
+    job_state = H
+    queue = capybara
+    ctime = Thu Dec 31 00:34:14 2026
+    Hold_Types = s
+    qtime = Thu Dec 31 00:34:14 2026
+    stime = Thu Dec 31 00:36:08 2026
+    substate = 20
+    comment = job held, too many failed attempts to run
+    run_count = 21
+    Exit_status = -3
+== scheduler.txt ==
+Job Id: 382209.bcm11
+    Job_Name = s11serial
+    job_state = F
+    queue = capybara
+    ctime = Thu Dec 31 00:34:14 2026
+    Hold_Types = s
+    qtime = Thu Dec 31 00:34:14 2026
+    stime = Thu Dec 31 00:36:08 2026
+    substate = 91
+    comment = job held, too many failed attempts to run and terminated
+    run_count = 21
+    Exit_status = -3

@@ -1,0 +1,4 @@
+382222.bcm11 on n098 with 2 serial workers
+groove 1.1.0
+Open /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382222.bcm11/study for recovery or /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382222.bcm11/review for the exported comparison.
+exit=0
