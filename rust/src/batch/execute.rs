@@ -148,8 +148,9 @@ impl Plan {
                 thread::sleep(Duration::from_millis(40));
             }
         };
+        let result = launch();
         event.name = "failed";
-        match launch() {
+        match result {
             Ok(None) => {
                 event.name = "cancelled";
                 event.error = Some("cancelled by user".to_owned());

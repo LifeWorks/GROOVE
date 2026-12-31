@@ -6,7 +6,7 @@ use super::{
     identity, integer, message, object, parse, string, Plan, Result, Task, J,
 };
 use crate::{
-    batch::{self, Batch, Resume, Seeds},
+    batch::{Batch, Resume, Seeds},
     read,
 };
 use std::{
