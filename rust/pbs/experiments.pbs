@@ -25,7 +25,7 @@ export LD_LIBRARY_PATH="$X11_LIB:${LD_LIBRARY_PATH:-}"
 rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
 test "$rev" = "$REVISION"
 echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
-git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,studio,tests,examples,python,pbs,tools} docs/examples | tar xf - -C "$run/source"
+git archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/{Cargo.toml,src,studio,tests,examples,python,pbs,tools} docs/examples | tar xf - -C "$run/source"
 cd "$run/source"
 find rust/src rust/tests rust/studio rust/python/src -name '*.rs' -type f -exec touch {} +
 bash rust/pbs/check_output.sh
@@ -83,6 +83,8 @@ case "$STAGE" in
         bash source/rust/pbs/experiments_ui.sh
         ;;
     readers)
+        cmp LICENSE rust/python/LICENSE
+        cmp gui.py rust/python/python/groove/_tk.py
         export PYTHON=/usr/local/python/3.12.8/bin/python3
         export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
         export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
