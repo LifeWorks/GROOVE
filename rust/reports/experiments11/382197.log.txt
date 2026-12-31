@@ -1,0 +1,10 @@
+382197.bcm11 on n100 revision 99296b766a76c503b8dd86df403c37aa5c95be8c stage before
+reference compare /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382175.bcm11/study
+relocated compare study
+unassigned compare study
+Confirmed unassigned task was invisible to final comparison.
+valid status label
+inconsistent status label
+Confirmed partial request for step 2 reported complete at target 4.
+unchanged compare /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382175.bcm11/study
+exit=0

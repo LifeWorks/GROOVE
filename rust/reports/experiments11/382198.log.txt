@@ -1,0 +1,14 @@
+382198.bcm11 on n100 revision b33a5b0c7c44b7cf4d327c2570c4c2d1857eb027 stage journal
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382198.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.16s
+reference compare /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382175.bcm11/study
+relocated compare study
+unassigned compare study
+prevent-resume resume study
+Blocked comparison and scheduling with unassigned task.
+valid status label
+inconsistent status label
+block-contrast compare label --partial
+Inconsistent terminal state rejected before reporting or summarizing.
+unchanged compare /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382175.bcm11/study
+exit=0
