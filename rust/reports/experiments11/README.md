@@ -23,3 +23,5 @@ All runs here used the bundled replay example and one nine-task mapping. A repea
 ## Review the data
 
 PBS 382175 produced the [portable plan](controls/plan.json), [observations](controls/observations.csv), [group statistics](controls/summary.csv), [slopes](controls/sensitivity.csv), [analysis record](controls/comparison.json) and [vector figure](controls/comparison.svg). These are individual evidence files. Use the tutorial to generate the full export with its execution ledger. See [the plan](../../EXPERIMENTS_PLAN.md) for scientific scope. Original logs, failed runs and complete task trees remain on Kodiak under `target/pbs/<number>.bcm11/` in the experiments11 worktree. Scheduler output lives in `target/pbs-logs/` and selection snapshots in `target/verify11/`.
+
+[382206](382206.log.txt) verified both prepared guide sets, versioned installation prefixes, local section targets and the original example in Bash and Fish. See the [pinned qualification steps](../../EXPERIMENTS_PLAN.md#candidate-qualification-sequence) for the installed checks.

@@ -30,3 +30,34 @@ The [receipts](reports/experiments11/) record shared controls through PBS 382193
 ## Preflight checkpoint
 
 The [source guard](pbs/native_sources.sh) preserves the historical comparisons and bounds application changes through 492d3523. PBS 382197–382198 cover journal reconciliation. PBS 382201 and 382205 add the exact v1.0.0 interface control, new directory replay, package metadata and [tutorial](../docs/experiments-tutorial.md) scripts. Candidate products use the reviewed program with the installation guides, packaging and test drivers at the build revision. Keep final reporting separate.
+
+## Candidate qualification sequence
+
+Use the product revision recorded by the builder. The material checked in PBS 382206 includes 41 CLI guides and 20 desktop guides. The test and packaging scripts can be invoked as follows in the experiments11 worktree. Consult `target/verify11/jobs.tsv` and `qstat -u "$USER"` first. Skip all existing or completed jobs. These steps describe one combined qualification. They are not a periodic queue.
+
+```bash
+export STUDIO_REVISION=$(git log -1 --format=%H -- rust/pbs/experiments_installed.sh)
+submit() { python3 -IB rust/tools/native_submit.py "$@"; }
+submit release_check regression
+submit studio_native desktop BUILD_ARCHIVE=1 LARGE_JOB="$PWD/../studio08/target/pbs/379243.bcm11"
+submit package serial INCLUDE_MPI=0
+submit package ompi4 INCLUDE_MPI=1 GROOVE_OPENMPI=4
+submit package ompi5 INCLUDE_MPI=1 GROOVE_OPENMPI=5
+submit thread_package parallel GROOVE_OPENMPI=5
+submit io05_python_package wheel
+```
+
+For the dependent steps assign the full PBS IDs including `.bcm11` from successful jobs at exactly the selected revision. Check the per-job exit status before using any artifact. The PBS example consumes the portable plan created by the tested Fish route in PBS 382205.
+
+```bash
+short=${STUDIO_REVISION:0:12}
+prefix="$PWD/target/pbs/$serial/unpack/groove-$short-x86_64-unknown-linux-gnu"
+submit experiment_example template GROOVE_PREFIX="$prefix" PLAN="$PWD/target/pbs/382205.bcm11/alternate/plan.json"
+submit io05_collect collect SERIAL_JOB="$serial" OMPI4_JOB="$ompi4" OMPI5_JOB="$ompi5" PARALLEL_JOB="$parallel" WHEEL_JOB="$wheel" NATIVE_JOB="$desktop"
+area="$PWD/target/pbs/$collect"
+submit study_check study ARCHIVES="$area/packages" BUILD_REVISION="$STUDIO_REVISION" RAYON_PREFIX="$area/rayon"
+submit io05_accept compatibility COLLECTION_JOB="$collect"
+submit experiments installed COLLECTION_JOB="$collect" EXAMPLE_JOB="$template"
+```
+
+Keep the original failed evidence for any focused rerun. Use `qstat -xf JOB` to archive the scheduler record. Compare the Git tree at the product SHA with the report tip before any future integration. Do not publish.

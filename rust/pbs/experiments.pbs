@@ -45,6 +45,10 @@ case "$STAGE" in
         done
         echo 'All three scoped fields and inputs checked. No simulation launched.'
         ;;
+    installed)
+        cd "$run"
+        bash source/rust/pbs/experiments_installed.sh
+        ;;
     tutorials)
         bash rust/pbs/native_sources.sh "$(git -C "$repo" rev-parse --absolute-git-dir)" "$rev" > "$run/source-check.txt"
         grep '^PASS' "$run/source-check.txt"

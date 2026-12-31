@@ -1,11 +1,11 @@
 # Rust migration plan
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Tutorials and compatibility controls
+## GROOVE 1.1 · Freeze for Linux package qualification
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-PBS 382103–382205 covered the frozen design, directed contrasts, slope, all nine direct controls, XTest, Notebook, interruption review and Bash and Fish examples. PBS 382201 matched v1.0.0 and replayed the saved plan. PBS 382205 checked the reviewed Rust and Python sources at 492d3523. Issues #735–742 closed on the development branch. See reports/experiments11/screens, interaction and controls. Next verify both offline guide sets and qualify the Linux packages, installed Studio and PBS template. No hosted builds or combined regression yet. Keep the 3 × 3 example and the original 44 contracts fixed.
+All six experiment features have targeted evidence for the nine fixed identities. Client proofs include PBS 382192, 382193, 382201 and 382205. PBS 382206 passed the two offline guide checks, CFF and dependency checks. All reported #735–742 fixes are pushed and closed. Application sources are pinned at 492d3523. The product revision is the commit adding experiments_installed.sh. Resolve it with git log -1 --format=%H -- rust/pbs/experiments_installed.sh. One combined regression is scheduled at this freeze. No new hosted runs, Apple Silicon is separate. See reports/experiments11/README.md and EXPERIMENTS_PLAN.md for verification and exact resumption. Next assemble eight private Linux files with their manifest, check the published 1.0.0 upgrade, installed desktop and PBS run and complete the report.
 <!-- end experiments11 -->
 
 <!-- stable10 -->
