@@ -23,7 +23,7 @@ QUEUES = "zeke maggard rose craven capybara kevlishvili".split()
 WORKTREES = {"feature/native-studio": "07", "feature/stable-platform": "10",
              "feature/scientific-experiments": "11"}
 SCRIPTS = (
-    "experiments", "native_workbench", "studio_native", "package", "thread_package", "io05_python_package",
+    "experiment_example", "experiments", "native_workbench", "studio_native", "package", "thread_package", "io05_python_package",
     "stable", "stable_long", "release_check", "io05_collect", "io05_accept", "study_check", "studio_candidates",
 )
 
@@ -104,7 +104,8 @@ def main():
     log = Path("target/verify" + cycle)
     revision = call("git", "rev-parse", "--verify",
                     os.environ.get("STUDIO_REVISION", "HEAD") + "^{commit}").strip()
-    script = f"rust/pbs/{args.driver}.pbs"
+    script = ("docs/examples/experiment.pbs" if args.driver == "experiment_example"
+              else f"rust/pbs/{args.driver}.pbs")
     source = Path(script).read_text()
     if source != call("git", "show", f"{revision}:{script}"):
         raise SystemExit("The selected driver differs from the requested revision")

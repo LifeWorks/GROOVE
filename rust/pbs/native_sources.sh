@@ -67,6 +67,45 @@ git --git-dir="$repo" diff --no-abbrev --raw "$v9" "$welcome" -- rust/src rust/s
 git --git-dir="$repo" diff --exit-code "$v9" "$welcome" -- rust/src rust/studio/src rust/python \
     ':!rust/src/workflow.rs' ':!rust/src/workflow/doctor.rs' ':!rust/src/workflow/model.rs' \
     ':!rust/src/workflow/example.json' ':!rust/studio/src/shell.rs' ':!rust/studio/src/snapshot.rs'
-git --git-dir="$repo" diff --exit-code "$welcome" "$rev" -- rust/src rust/studio/src rust/python/src rust/python/python
+v10=8543a7b24c219a1021c281feb07985037ee980db
+experiments=492d35239cabbe6f029cbf000ce3e93a59beaac6
+git --git-dir="$repo" diff --exit-code "$welcome" "$v10" -- rust/src rust/studio/src rust/python/src rust/python/python
 echo "PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only"
 echo "PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources"
+
+# Preserve every older gate. Pin the exact 1.1 adapters, inspect the touched
+# paths below and reject any subsequently unreviewed source change.
+git --git-dir="$repo" merge-base --is-ancestor "$v10" "$experiments"
+git --git-dir="$repo" merge-base --is-ancestor "$experiments" "$rev"
+scope=(rust/src rust/studio/src rust/python/src rust/python/python)
+git --git-dir="$repo" diff --no-abbrev --raw "$v10" "$experiments" -- "${scope[@]}"
+git --git-dir="$repo" diff --exit-code "$v10" "$experiments" -- "${scope[@]}" \
+    ':!rust/python/python/groove/__init__.py' \
+    ':!rust/python/python/groove/__init__.pyi' \
+    ':!rust/python/python/groove/experiments.py' \
+    ':!rust/python/src/lib.rs' \
+    ':!rust/src/batch.rs' \
+    ':!rust/src/batch/execute.rs' \
+    ':!rust/src/experiment.rs' \
+    ':!rust/src/experiment/compare.rs' \
+    ':!rust/src/experiment/design.rs' \
+    ':!rust/src/experiment/execute.rs' \
+    ':!rust/src/experiment/export.rs' \
+    ':!rust/src/experiment/history.rs' \
+    ':!rust/src/input/editor/changes.rs' \
+    ':!rust/src/input/editor/project.rs' \
+    ':!rust/src/lib.rs' \
+    ':!rust/src/workflow.rs' \
+    ':!rust/src/workflow/chart.rs' \
+    ':!rust/src/workflow/doctor.rs' \
+    ':!rust/src/workflow/experiment.rs' \
+    ':!rust/studio/src/experiments.rs' \
+    ':!rust/studio/src/experiments/compare.rs' \
+    ':!rust/studio/src/experiments/design.rs' \
+    ':!rust/studio/src/experiments/monitor.rs' \
+    ':!rust/studio/src/main.rs' \
+    ':!rust/studio/src/project.rs' \
+    ':!rust/studio/src/run_ui.rs' \
+    ':!rust/studio/src/shell.rs'
+git --git-dir="$repo" diff --exit-code "$experiments" "$rev" -- "${scope[@]}"
+echo "PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators"

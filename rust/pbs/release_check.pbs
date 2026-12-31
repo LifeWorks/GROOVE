@@ -46,6 +46,8 @@ rustc --edition=2021 --test rust/mpi/build.rs -o "$run/select-mpi"
 bash -n docs/examples/kodiak.pbs
 bash -n docs/examples/study.pbs
 bash -n docs/examples/batch.pbs
+bash -n docs/examples/experiment.pbs
+bash -n docs/examples/experiment.sh
 sha256sum Cargo.lock >"$run/lock.sha256"
 cargo fmt --all --check
 cargo clippy --locked --offline --all-targets -- -D warnings

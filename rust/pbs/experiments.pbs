@@ -45,6 +45,27 @@ case "$STAGE" in
         done
         echo 'All three scoped fields and inputs checked. No simulation launched.'
         ;;
+    tutorials)
+        bash rust/pbs/native_sources.sh "$(git -C "$repo" rev-parse --absolute-git-dir)" "$rev" > "$run/source-check.txt"
+        grep '^PASS' "$run/source-check.txt"
+        cargo build --locked --offline --bin groove --bin nerdss-data
+        export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+        fishbin="${FISH_EXE:-${CARGO_HOME%/.cargo}/.linuxbrew/bin/fish}"
+        "$fishbin" --version
+        cd "$run"
+        examples="$run/source/docs/examples"
+        bash -n "$examples/experiment.pbs"
+        bash "$examples/experiment.sh" prepare "example project β" > prepare.log
+        bash "$examples/experiment.sh" run "example project β" > run.log
+        "$fishbin" --no-config "$examples/experiment.fish" report "example project β/study" > report.log
+        bash "$examples/experiment.sh" prepare alternate > alternate.log
+        "$fishbin" --no-config "$examples/experiment.fish" run alternate > fish.log
+        for f in plan.json observations.csv summary.csv sensitivity.csv comparison.svg; do
+            cmp "example project β/review/$f" "alternate/review/$f"
+            cmp "alternate/review/$f" "$repo/target/pbs/382175.bcm11/review/$f"
+        done
+        echo "PASS Bash and Fish run examples, report queries, exact nine-task tables and SVG"
+        ;;
     contract)
         git -C "$repo" archive "$rev" CITATION.cff rust/reports/studio09/delivery/python.json | tar xf -
         /usr/bin/python3 -IB -c 'import yaml,json; print(json.dumps(yaml.safe_load(open("CITATION.cff"))))' >"$run/cff.json"

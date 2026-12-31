@@ -1,0 +1,37 @@
+#!/bin/bash
+#PBS -N groove-exp
+#PBS -l select=1:ncpus=2:mem=3gb
+#PBS -l walltime=00:10:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Provide an absolute installed prefix and the reviewed plan file.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p target/pbs
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+cli="${GROOVE_PREFIX:?set GROOVE_PREFIX}/bin/groove"
+plan=${PLAN:?set PLAN to the reviewed plan.json}
+[[ "$cli" == /* && "$plan" == /* && -f "$plan" && -x "$cli" ]]
+export OMP_NUM_THREADS=1 RAYON_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+jobs=${JOBS:-2}
+allocated=${PBS_NCPUS:-${NCPUS:-2}}
+[[ $allocated =~ ^[1-9][0-9]*$ && $jobs =~ ^[12]$ ]] && (( jobs <= allocated )) || {
+    echo "Choose 1 or 2 jobs within this allocation" >&2
+    exit 2
+}
+echo "$PBS_JOBID on $(hostname) with $jobs serial workers"
+"$cli" --version
+"$cli" doctor --json > "$run/environment.json"
+cp "$plan" "$run/plan.json"
+cd "$run"
+"$cli" experiment preview plan.json --out study > preview.json
+"$cli" experiment run plan.json --out study --jobs "$jobs" > run.json
+"$cli" experiment status study > status.json
+"$cli" experiment export study --out review > report.json
+cmp report.json review/comparison.json
+echo "Open $run/study for recovery or $run/review for the exported comparison."

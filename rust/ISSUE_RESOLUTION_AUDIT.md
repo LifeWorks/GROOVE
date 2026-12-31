@@ -16,6 +16,8 @@
 [Issue #740](https://github.com/LifeWorks/GROOVE/issues/740#issuecomment-8246330876) · Experiment comparison ignores unassigned task trees alongside the frozen replicas. Reconcile every task directory with the frozen set before scheduling or reporting. Identify the offending entry and preserve its contents. Verified at b33a5b0c on feature/scientific-experiments. [PBS 382197](reports/experiments11/382197.log.txt) · [PBS 382198](reports/experiments11/382198.log.txt). Closed before merge or release.
 
 [Issue #741](https://github.com/LifeWorks/GROOVE/issues/741#issuecomment-8246332475) · Experiment status trusts a terminal label that conflicts with the attempted endpoint. Validate successful outcomes against the absolute endpoint, exit status and count record. Check other terminal labels against their failure or cancellation evidence. Verified at b33a5b0c on feature/scientific-experiments. [PBS 382197](reports/experiments11/382197.log.txt) · [PBS 382198](reports/experiments11/382198.log.txt). Closed before merge or release.
+
+[Issue #742](https://github.com/LifeWorks/GROOVE/issues/742#issuecomment-8246374509) · Experiment PID tracking changes the recorded fields for ordinary CLI batch jobs. Write the additional field only when a supervised child exists. Preserve the 1.0.0 batch field set and the recorded PID for experiment recovery. Verified at 492d3523 on feature/scientific-experiments. [PBS 382201](reports/experiments11/382201.log.txt). Closed before merge or release.
 <!-- end experiments11 -->
 
 <!-- stable10 -->
