@@ -64,6 +64,10 @@ case "$STAGE" in
         if "$cli" experiment inspect plan.json --check-source experiment.json; then exit 1; fi
         "$cli" experiment inspect plan.json | cmp plan.json -
         echo "Plan checked without launching a simulation"
+        if [[ $STAGE == analysis ]]; then
+            cp -a "$repo/target/pbs/382137.bcm11/study" "$run/study"
+            python3 -B "$run/source/rust/pbs/experiments_verify.py" "$cli" --controls
+        fi
         if [[ $STAGE == execute || $STAGE == workflow ]]; then
             python3 -IB "$run/source/rust/pbs/experiments_check.py" "$cli"
         fi
