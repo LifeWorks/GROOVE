@@ -1,11 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Nine-task execution and recovery
+## GROOVE 1.1 · Frozen scientific controls
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-PBS 382137 at 349f4bb9 passed all nine streams including two selective retries, writer exclusion, repeat resume and a native split with the same final checkpoint as its replay. Retain 382136 (build failure #735) and 382108 (plan). Next build E4–E6 and verify interrupted attempt handling, cross-group grids, controls and exports. No active job and no combined regression consumed. #734 is independently managed.
+PBS 382171 and 382175 at ead77f79 and 6f315146 passed fixed and actual comparisons. The nine direct controls exactly match count tables, final positions and native checkpoints, including split/continuous execution. All group statistics matched nerdss-data ensemble. Both sequential and concurrent settings reproduce the plan. Evidence is in target/pbs/382175.bcm11/review and checks, with 382137 the execution source. #735 is closed. Check interrupted records during a separate live attempt before closing E2. Next develop Studio, the Notebook reader, guides, locked builds and one final regression (0 used). No hosted runs, screenshots or release candidates yet.
 
 Use feature/scientific-experiments in the worktree below. The branch tip includes documentation and is resolved by git. For the initial work the parent repository was GROOVE-main, baseline v1.0.0 at 8543a7b2. Preserve all old worktrees. Rust 1.100.0, existing offline Cargo caches, installed 382045 binary, 378390 X11 libraries and the existing offline Python environments are available. Select the six eligible queues using rust/tools/native_submit.py. Only submit stages still missing at the selected revision. All builds, simulations, GUI checks and packaging run under PBS. No new hosted platform run. Apple Silicon belongs to the laptop. No merge, tag or publication.
 

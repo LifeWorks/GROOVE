@@ -1,0 +1,14 @@
+382171.bcm11 on n051 revision ead77f79079e48bdf96249a56eb94612dafefab6 stage formulas
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382171.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.82s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/verify11/dev/debug/build/groove/6d9208b3876f9a85/out/nerdss_rs-6d9208b3876f9a85)
+
+running 2 tests
+test experiment::compare::tests::fixed_table_keeps_rows_and_independent_sample_sizes ... ok
+test experiment::compare::tests::ordered_and_reversed_slope_and_reasons_for_no_slope ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 252 filtered out; finished in 0.01s
+
+    Checking groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382171.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.79s
+exit=0
