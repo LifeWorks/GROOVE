@@ -145,6 +145,16 @@ def check_versions(root, pages, desktop=False):
         if not page.is_file():
             continue  # The inventory check below reports missing files.
         body = page.read_text(encoding="utf-8")
+        if name == "docs/studio-installation.md":
+            # Check the expression in the Bash block as well as the prose.
+            # No shell commands from the guide are evaluated during packaging.
+            selectors = re.findall(r"\$2 ~ /([^/\n]+)/", body)
+            suffix = f"{version}-0123456789ab"
+            archive = f"groove-studio-{suffix}-linux-x86_64.tar.gz"
+            if (len(selectors) != 1 or not re.fullmatch(selectors[0], archive)
+                    or re.search(selectors[0], f"groove-studio-source-{suffix}.tar.gz")):
+                raise SystemExit(f"Expected the desktop archive selector in {name} to select {archive}")
+            print(f"PASS {tag} desktop manifest selector")
         for pattern, desired in targets:
             for found in re.findall(pattern, body, flags=re.I):
                 if found != desired:

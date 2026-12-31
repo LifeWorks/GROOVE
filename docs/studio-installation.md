@@ -42,7 +42,7 @@ your shell settings alone.
 
 ```bash
 set -euo pipefail
-archive=$(awk '$2 ~ /^groove-studio-1[.]0[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
+archive=$(awk '$2 ~ /^groove-studio-1[.]1[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
 test -f "$archive"
 awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum --check --strict
 mkdir desktop
