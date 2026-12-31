@@ -1,0 +1,46 @@
+382137.bcm11 on n100 revision 349f4bb93ded1c09d4e15c8cc8d6ae69590ca62b stage execute
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382137.bcm11/source/rust)
+warning: method `chain` is never used
+   --> rust/src/experiment/history.rs:109:19
+    |
+ 89 | impl Task {
+    | --------- method in this implementation
+...
+109 |     pub(super) fn chain(&self) -> Result<Vec<&Attempt>> {
+    |                   ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `groove` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.55s
+     Running tests/experiments.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/verify11/dev/debug/build/groove/50f018045537a389/out/experiments-50f018045537a389)
+
+running 2 tests
+test explicit_edits_are_scoped_and_checked_together ... ok
+test immutable_inputs_and_independent_seeds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+groove: source or design differs from this snapshot. Freeze a new plan or use the saved snapshot explicitly
+Plan checked without launching a simulation
+over-budget run plan.json --out study --jobs 3
+partial run plan.json --out study --task c001-r001 --until 2
+used run plan.json --out study
+invalid-continuation continue study --task c001-r001 --until 2
+failed resume study --task c002-r002 --executable ./absent
+after-failure status study
+watch status study
+duplicate-writer resume study
+stop stop study
+after-stop status study
+resume resume study --jobs 2
+resume-again resume study
+continue continue study --task c001-r001 --until 4
+retry-second retry study --task c002-r002
+retry-third retry study --task c003-r003
+retry-completed retry study --task c002-r002
+replay replay study --task c001-r001
+resume-final resume study
+Nine independent streams. Six pending tasks resumed. Failure, stop, selective retry, native continuation, replay, repeated resume and single writer passed.
+exit=0

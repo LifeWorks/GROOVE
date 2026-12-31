@@ -1,11 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Frozen plan and preview
+## GROOVE 1.1 · Nine-task execution and recovery
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-A0 and E1 accepted. PBS 382108 at 43891815 passed scoped edits, frozen seeds, immutable readback, drift detection, read-only preview and validation failures. E3 and C1 are partial. E2 execution and retry are next. No active job, no integrated regression. Account for #734 independently.
+PBS 382137 at 349f4bb9 passed all nine streams including two selective retries, writer exclusion, repeat resume and a native split with the same final checkpoint as its replay. Retain 382136 (build failure #735) and 382108 (plan). Next build E4–E6 and verify interrupted attempt handling, cross-group grids, controls and exports. No active job and no combined regression consumed. #734 is independently managed.
 
 Use feature/scientific-experiments in the worktree below. The branch tip includes documentation and is resolved by git. For the initial work the parent repository was GROOVE-main, baseline v1.0.0 at 8543a7b2. Preserve all old worktrees. Rust 1.100.0, existing offline Cargo caches, installed 382045 binary, 378390 X11 libraries and the existing offline Python environments are available. Select the six eligible queues using rust/tools/native_submit.py. Only submit stages still missing at the selected revision. All builds, simulations, GUI checks and packaging run under PBS. No new hosted platform run. Apple Silicon belongs to the laptop. No merge, tag or publication.
 
