@@ -1,0 +1,30 @@
+381864.bcm11 on gpu015 revision 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 stage installed
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS 0.9 to 1.0 CLI and JSON, error exits, rejected duplicate streams, exact CSV and 20 run files
+groove 1.0.0
+{"version":"1.0.0","platform":"x86_64-linux","executable":"<checkout>/target/pbs/381815.bcm11/serial/bin/groove","serial":true,"package_revision":"1820bcf9a368aedaa2b65562fa4afd32ddc14c53","studio_route":"qt-fallback","programs":{"ffmpeg":"/usr/bin/ffmpeg","groove-hybrid":null,"groove-hybrid-native":null,"groove-mpi":null,"groove-mpi-native":null,"groove-rayon":null,"groove-studio":null,"groove-study":"<checkout>/target/pbs/381815.bcm11/serial/bin/groove-study","mpiexec":"/cm/shared/apps/openpbs/current/bin/mpiexec","mpirun":null,"nerdss-data":"<checkout>/target/pbs/381815.bcm11/serial/bin/nerdss-data","ovito":null,"pymol":null,"python3":"/usr/bin/python3","qstat":"/cm/shared/apps/openpbs/current/bin/qstat","qsub":"/cm/shared/apps/openpbs/current/bin/qsub"},"python":{"MDAnalysis":null,"Pillow":"10.0.1","PyOpenGL":null,"PyQt6":null,"groove-nerdss":null,"imageio-ffmpeg":null,"interpreter":"/usr/bin/python3","ionerdss":null,"ipykernel":null,"matplotlib":null,"nbclient":null,"nbformat":null,"numpy":"1.23.5","ovito":null,"pandas":null,"pymol-open-source":null,"pyqtgraph":null,"requested":"python3","scipy":null,"seaborn":null,"simulariumio":null,"tkinter":"available","version":"3.9.25"},"mpi_launcher_version":null,"display_variable":null,"advice":["For the Python interface, install the matching groove-nerdss wheel in the selected interpreter.","For MPI, load the runtime matching the installed GROOVE MPI package.","For a desktop, install the native Studio package or the optional Qt profile. Serial commands are ready."]}
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output DATA
+groove 1.0.0
+{"version":"1.0.0","platform":"x86_64-linux","executable":"<checkout>/target/pbs/381815.bcm11/serial/bin/groove","serial":true,"package_revision":"1820bcf9a368aedaa2b65562fa4afd32ddc14c53","studio_route":"qt-fallback","programs":{"ffmpeg":"/usr/bin/ffmpeg","groove-hybrid":null,"groove-hybrid-native":null,"groove-mpi":null,"groove-mpi-native":null,"groove-rayon":null,"groove-studio":null,"groove-study":"<checkout>/target/pbs/381815.bcm11/serial/bin/groove-study","mpiexec":"/cm/shared/apps/openpbs/current/bin/mpiexec","mpirun":null,"nerdss-data":"<checkout>/target/pbs/381815.bcm11/serial/bin/nerdss-data","ovito":null,"pymol":null,"python3":"/usr/bin/python3","qstat":"/cm/shared/apps/openpbs/current/bin/qstat","qsub":"/cm/shared/apps/openpbs/current/bin/qsub"},"python":{"MDAnalysis":null,"Pillow":"10.0.1","PyOpenGL":null,"PyQt6":null,"groove-nerdss":null,"imageio-ffmpeg":null,"interpreter":"/usr/bin/python3","ionerdss":null,"ipykernel":null,"matplotlib":null,"nbclient":null,"nbformat":null,"numpy":"1.23.5","ovito":null,"pandas":null,"pymol-open-source":null,"pyqtgraph":null,"requested":"python3","scipy":null,"seaborn":null,"simulariumio":null,"tkinter":"available","version":"3.9.25"},"mpi_launcher_version":null,"display_variable":null,"advice":["For the Python interface, install the matching groove-nerdss wheel in the selected interpreter.","For MPI, load the runtime matching the installed GROOVE MPI package.","For a desktop, install the native Studio package or the optional Qt profile. Serial commands are ready."]}
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output DATA
+PASS bash first-project guide, exact inputs, five timestamps and counts, SVG
+PASS fish first-project guide, exact inputs, five timestamps and counts, SVG
+exit=0

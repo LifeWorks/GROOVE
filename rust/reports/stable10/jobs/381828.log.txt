@@ -1,0 +1,98 @@
+381828.bcm11 on gpu015 product 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 verification d039d609469a5d37ef1e39eb45b68ba44ade596d
+Testing 1820bcf9a368aedaa2b65562fa4afd32ddc14c53
+exit=101
+called `Result::unwrap()` on an `Err` value: Os { code: 26, kind: ExecutableFileBusy, message: "Text file busy" }
+test installed_studio_prefers_native_and_retains_python_routes ... FAILED
+51773e7c1862e313ecbaa1bf8e526e82ca95f4fbf5611930b104fa4f60f7f278  <checkout>/target/pbs/381828.bcm11/initial.log
+diff --git a/rust/tests/command_ux.rs b/rust/tests/command_ux.rs
+index b3559135..982c94cc 100644
+--- a/rust/tests/command_ux.rs
++++ b/rust/tests/command_ux.rs
+@@ -86,10 +86,15 @@ fn studio_keeps_the_default_and_allows_explicit_interface_selection() {
+ #[test]
+ fn installed_studio_prefers_native_and_retains_python_routes() {
+     use std::fs;
+-    let prefix = std::env::temp_dir().join(format!("groove desktop β {}", std::process::id()));
++    let prefix = std::path::Path::new(GROOVE)
++        .parent()
++        .unwrap()
++        .join(format!("groove desktop β {}", std::process::id()));
+     fs::create_dir(&prefix).unwrap();
+     let cli = prefix.join("groove");
+-    fs::copy(GROOVE, &cli).unwrap();
++    // Keep the same file system and give the built binary a private sibling
++    // directory without opening it for writing just before exec (#728).
++    fs::hard_link(GROOVE, &cli).unwrap();
+     // Observe dispatch and arguments independently from the installed-window test.
+     let run = |args: &[&str]| {
+         Command::new(&cli)
+381811.bcm11 on n098 product 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 verification f7ad38a0123d0343c652a085f466232dfcde3a02
+PASS #728 installed routing, private executable and legacy fallbacks
+exit=1
+PASS seven earlier suites retained, exactly one failed dispatch test and unchanged route assertions
+PASS #729 independently matched all integration suite names and computed the difference 23
+   Compiling groove v1.0.0 (<checkout>/target/pbs/381811.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.57s
+     Running tests/command_ux.rs (<checkout>/target/pbs/381811.bcm11/target/debug/build/groove/a0486e809757566f/out/command_ux-a0486e809757566f)
+
+running 5 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test studio_keeps_the_default_and_allows_explicit_interface_selection ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+test installed_studio_prefers_native_and_retains_python_routes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.92s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 356 passed; 0 failed; 41 ignored; 0 measured; 0 filtered out; finished in 6.72s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.78s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.50s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.45s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.70s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 30 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.22s
+<checkout>/target/pbs/381828.bcm11/unstarted.log:test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+<checkout>/target/pbs/381828.bcm11/doc.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+PASS 23 unstarted integration suites and doctests, both original logs unchanged
+ Documenting groove v1.0.0 (<checkout>/target/pbs/381828.bcm11/source/rust)
+    Checking groove v1.0.0 (<checkout>/target/pbs/381828.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.27s
+   Generated <checkout>/target/pbs/381828.bcm11/target/doc/nerdss_rs/index.html and 2 other files
+  Installing groove v1.0.0 (<checkout>/target/pbs/381828.bcm11/source/rust)
+   Compiling groove v1.0.0 (<checkout>/target/pbs/381828.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 18.58s
+  Installing <checkout>/target/pbs/381828.bcm11/install/bin/groove
+  Installing <checkout>/target/pbs/381828.bcm11/install/bin/nerdss-data
+  Installing <checkout>/target/pbs/381828.bcm11/install/bin/nerdss-rs
+   Installed package `groove v1.0.0 (<checkout>/target/pbs/381828.bcm11/source/rust)` (executables `groove`, `nerdss-data`, `nerdss-rs`)
+warning: be sure to add `<checkout>/target/pbs/381828.bcm11/install/bin` to your PATH to be able to run the installed binaries
+Cargo.lock: OK
+6a96b797bf5d9ad3d1f867722442adfba9dd44ca65c46e422fe1727c2d3eca0b  <checkout>/target/pbs/381828.bcm11/install/bin/groove
+b054e854ef1f6c577d9a471d3f9d3ff978fd53c06c8e2d6761bfcb391db128f3  <checkout>/target/pbs/381828.bcm11/install/bin/nerdss-rs
+32c0bb7187a92d2d74cf1bdf929bf9890fe49dea1486b007c1bf9e5c60d29fde  <checkout>/target/pbs/381828.bcm11/install/bin/nerdss-data
+native input valid, last iteration 19999999
+iteration 39, 108 particles, output <checkout>/target/pbs/381828.bcm11/continuous
+iteration 17, 108 particles, output <checkout>/target/pbs/381828.bcm11/first
+iteration 39, 108 particles, output <checkout>/target/pbs/381828.bcm11/second
+Time (s),A(ser~U),A(ser~P)
+1.7e-06,108,0
+3.9e-06,108,0
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  <checkout>/target/pbs/381828.bcm11/continuous/restart.rsdat
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  <checkout>/target/pbs/381828.bcm11/second/restart.rsdat
+Clean checkout, installed simulation, split restart and analysis passed
+exit=0

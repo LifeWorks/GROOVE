@@ -1,0 +1,177 @@
+Testing 1820bcf9a368aedaa2b65562fa4afd32ddc14c53
+n098
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+278 reference files, 2 bridge headers and P0–P11 on 9gc and 9ta accounted for
+Checked 140 historical paths
+Verified 44/44 mandatory contracts, 173/173 weighted points (100.0%). 0 mandatory contracts remain, worth 0 points.
+:100644 100644 1c5e4b831d539215708e0b2f138fc3f1cdf218eb 55dabd70b6f96b994f94e1b30e75f91198f87a28 M	rust/python/src/batch.rs
+:100644 100644 6e6ac6623aa3da26990b1fb3d992a57d7d4b84e5 7ec2d22317999fa594ce3c3d50ae45074e27885c M	rust/src/batch.rs
+:000000 100644 0000000000000000000000000000000000000000 1b61e4d2265f3d5c8ae8f29db2d8ab1a6f53aa10 A	rust/src/batch/preview.rs
+:100644 100644 af5667568d0a7958b1977cfc0731a58811a8fd82 f6abba6ec1045b8ab35f65df1edfd276fcd4e22a M	rust/src/bin/nerdss-data/discovery.rs
+:100644 100644 ee297cddd4812cc660c1b9f002d5e2611ad7d2f7 d530e493c72b246446be3e23c1bb403a30880b0c M	rust/src/bin/nerdss-data/join.rs
+:100644 100644 c89d4ceda8e0511b6e951ffc01efacc936e939b8 923fe9be34578b1a7e417514b97ed151c6a64f34 M	rust/src/bin/nerdss-data/mod.rs
+:100644 100644 555c7663b686c5b2197328151b1f991b522f653c cba66543b32d60d60e63c4f7441ed92412da1067 M	rust/src/bin/nerdss-data/tables.rs
+:100644 100644 713a70ae142eafd8bace1b4d387ced37e486c607 728361b6d585da8892751c6395b9853647d2f589 M	rust/src/bin/nerdss-data/tables/history.rs
+:100644 100644 883666c5f61ca42dbe5d3a8aac84afe99695728f ff86e63261a3214ab2a27d946d036135ec421922 M	rust/src/bin/nerdss-data/transitions.rs
+:100644 100644 fd279c7b5634c9e23ab76145704db350a3505d0b b8bf918be8a9c8248125596413f3e5f65527c91e M	rust/src/cli.rs
+:100644 100644 2b713e605f105c0dd912070e5263632ecd8d4410 496354d29292ef4e837b712ed30a58b9255cba09 M	rust/src/describe.rs
+:100644 100644 0285e92af26346b9a39756c563b8a3372a5b51d9 53b81fa617ea663f3aabd317ea8a03f25ba9b567 M	rust/src/fields.rs
+:100644 100644 5b9f3f744330d36fbc0f7a4bab67c61c14072b44 090f417b2bb7272a11fe5c53c833cbaeda3ec8b6 M	rust/src/input.rs
+:100644 100644 478ae5c30cf733fce9a6c994ad59825eb724a8ab 20d45606873dfb88f62e66cc1778e41881d5b004 M	rust/src/input/editor.rs
+:100644 100644 ec49eb2034942f6c95201fe377c4d517269b166e a2db29e4def3cd34315746cfc2185c52047d2464 M	rust/src/input/editor/changes.rs
+:000000 100644 0000000000000000000000000000000000000000 86d8aca7b88123b5cf336c7ba6cda3beeb2392c5 A	rust/src/input/editor/draft.rs
+:100644 100644 248f0db6f7d1491d2048af583d414a4010d317e7 f569733c7acc6c139fea02a3cc1cc7caab4c9756 M	rust/src/input/mol_files.rs
+:100644 100644 cfe82afa247341900fe772e6b7a634fb2b947342 b0c7ead4ff7e074415ba2e56a4d477beaf98b305 M	rust/src/workflow.rs
+:100644 100644 28d65ba58bdf07fbbcb2a4f76e70ea27c74b9aa3 fb96be9859d74c727b092e95a76f7b0af1e1efb1 M	rust/src/workflow/chart.rs
+:100644 100644 95b2520445d6d82128cdcd7fdc4da5f79e998cda ce8cc258f91226266c951ed920da2c0704ad27fe M	rust/src/bin/nerdss-data/coordinates.rs
+:100644 100644 923fe9be34578b1a7e417514b97ed151c6a64f34 8d125601f8f9002d37500f128e9784b9144f9f38 M	rust/src/bin/nerdss-data/mod.rs
+:000000 100644 0000000000000000000000000000000000000000 df16255209576512dff12c83d3eda06e68550bbb A	rust/src/bin/nerdss-data/motion.rs
+:000000 100644 0000000000000000000000000000000000000000 e00e90123137956cc797f8b52a64de855e574fc9 A	rust/src/bin/nerdss-data/motion/annotations.rs
+:000000 100644 0000000000000000000000000000000000000000 a725b0b98d8b036a8e958105d84c7ec7a46036c6 A	rust/src/bin/nerdss-data/motion/pdb.rs
+:000000 100644 0000000000000000000000000000000000000000 0d7c191fb47b48b0aadb7332a2ff5d97d6246fa9 A	rust/src/bin/nerdss-data/motion/tests.rs
+:100644 100644 338b1670ccdb6f75ccccb6bc20f1b8422061431c 0931995592fb3562b9c74b978d7145c8bf0a2382 M	rust/src/bin/nerdss-data/saved.rs
+diff --git a/rust/src/workflow.rs b/rust/src/workflow.rs
+index b0c7ead4..ff5413f3 100644
+--- a/rust/src/workflow.rs
++++ b/rust/src/workflow.rs
+@@ -30,6 +30,7 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
+   groove migrate inspect PROJECT       Review scripts and notebooks without running them
+   groove gui [RUN]                    Open GROOVE Studio (alias: groove studio)
+   groove studio --native [PROJECT]    Model, run and analyze without Python
++  groove studio --native --trajectory RUN   Inspect recorded 3D frames
+   groove studio --qt [RUN]            Select the optional Qt workbench
+   groove movie RUN --out RESULT.gif   Render a trajectory with the Python extra
+   groove convert simularium RUN --out RESULT.simularium
+@@ -145,7 +146,7 @@ pub fn run(mut args: Vec<String>) -> Result<()> {
+                 return Err("Choose one Studio interface per invocation.".into());
+             }
+             if matches!(options, [flag] if flag=="-h" || flag=="--help") {
+-                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT|MODEL.inp] [--out NEW_FOLDER]\ngroove studio --qt [RUN|MODEL.inp]\nRequires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.");
++                println!("groove gui [RUN|MODEL.inp] [--seed N] [--coordinates FILE]\ngroove gui --tk --out NEW_DIR\ngroove studio --native [PROJECT|MODEL.inp] [--out NEW_FOLDER]\ngroove studio --native --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]\ngroove studio --qt [RUN|MODEL.inp]\nRequires a display. The default uses the optional Python Qt workbench. Use --native to open the standalone Rust desktop.");
+                 return Ok(());
+             }
+             if qt {
+:100644 100644 a725b0b98d8b036a8e958105d84c7ec7a46036c6 4512ab930849e973106227ef101cbb657da8b794 M	rust/src/bin/nerdss-data/motion/pdb.rs
+:100644 100644 fe0b7d7f478b9e8352346141bc351a96193f2e5a 413bcae8c1d04a9ee4e3a25f4c12e4edd12fa4c6 M	rust/python/src/lib.rs
+:100644 100644 6c8d0cbc2d49ebaa925da87a83f31c10393d61af 98c7cfde18c74871fa87d6685eb9f23601c9786d M	rust/python/src/model.rs
+:000000 100644 0000000000000000000000000000000000000000 297bda10edf82ed8e2aa95daf6f8e92a086c5474 A	rust/python/src/project.rs
+:100644 100644 09be89a981c84e24893c3da2bd7a7bf890b8b3c1 6d6bb611b991b6370a755bfa65ccefb8ef7da8f5 M	rust/src/archive.rs
+:100644 100644 eb40a0bbba927d6fe0412d2650b09ec5af2c055c 8e32cf2063bda3cc5a4a764a0e523edce90df463 M	rust/src/archive/json.rs
+:100644 100644 b80f68fc2fd80b81e8ce194ba8a66e58219d440c 0436f75a670aab96b6975eb5859f54bbd65d7699 M	rust/src/coordinates.rs
+:100644 100644 20d45606873dfb88f62e66cc1778e41881d5b004 0a47927401ccefc01cc6555ed865334d5bebcc78 M	rust/src/input/editor.rs
+:000000 100644 0000000000000000000000000000000000000000 c02016a96f8680cb4ca8146bf24c7286e4a6783e A	rust/src/input/editor/project.rs
+:100644 100644 4974855ed538fa55420920148c5fedd53337f034 57f87b38556c3b041acc242db894f87defb91bcd M	rust/src/lib.rs
+:100644 100644 ff5413f38a2f391af4ee0fc99d4f56849131c4c0 ca33a431b583a9e480bebfac347e53a92dcb5ee3 M	rust/src/workflow.rs
+:100644 100644 12d5e62649f28d01f630fb48c5ff45d9c5a16b71 c35f1b300dbc1c4ef20196a8d1ff4855280535ab M	rust/src/workflow/doctor.rs
+:100644 100644 57b46fb2eebbfbb9cb3c1f72d0b6f9f23b54dea6 3a6c2dbe27f090159759e53d82bce9115fbb7933 M	rust/src/workflow/model.rs
+diff --git a/rust/src/archive.rs b/rust/src/archive.rs
+index 09be89a9..6d6bb611 100644
+--- a/rust/src/archive.rs
++++ b/rust/src/archive.rs
+@@ -9,7 +9,7 @@ pub(crate) use save::named;
+ mod wire;
+
+ use crate::Result;
+-use json::J;
++pub(crate) use json::J;
+ use wire::Wire;
+
+ fn decode(text: &str, internal: bool) -> Result<J> {
+diff --git a/rust/src/archive/json.rs b/rust/src/archive/json.rs
+index eb40a0bb..8e32cf20 100644
+--- a/rust/src/archive/json.rs
++++ b/rust/src/archive/json.rs
+@@ -7,7 +7,7 @@ use std::{
+ };
+
+ #[derive(Debug, Clone, PartialEq, Default)]
+-pub(super) enum J {
++pub(crate) enum J {
+     #[default]
+     Null,
+     Bool(bool),
+diff --git a/rust/src/coordinates.rs b/rust/src/coordinates.rs
+index b80f68fc..0436f75a 100644
+--- a/rust/src/coordinates.rs
++++ b/rust/src/coordinates.rs
+@@ -10,6 +10,11 @@ use std::{
+
+ mod centers;
+
++/// Parse the supplied centers using the solver's file rules without placing particles.
++pub(crate) fn validate_centers(model: &Model, path: &Path, text: &str) -> Result<()> {
++    centers::parse(model, path, text).map(|_| ())
++}
++
+ impl<'a> Simulation<'a> {
+     /// Set centers in order within each type. All other centers and all
+     /// valid orientations keep the values generated by the seeded initializer.
+diff --git a/rust/src/input/editor.rs b/rust/src/input/editor.rs
+index 20d45606..0a479274 100644
+--- a/rust/src/input/editor.rs
++++ b/rust/src/input/editor.rs
+@@ -11,9 +11,11 @@ use std::{
+
+ mod changes;
+ mod draft;
++mod project;
+ pub use changes::{Edit, Scope};
+ pub(crate) use draft::warning;
+ pub use draft::{check_draft, replace_value, save_draft, Check};
++pub use project::{Geometry, ModelProject, SiteGeometry};
+
+ #[derive(Debug)]
+ pub struct Field {
+@@ -137,7 +139,7 @@ impl Inventory {
+     }
+ }
+
+-fn validate_mol(text: &str) -> Result<()> {
++fn validate_mol(text: &str) -> Result<Template> {
+     let inventory = Inventory::parse(text, true)?;
+     let name = inventory
+         .fields
+@@ -152,8 +154,7 @@ fn validate_mol(text: &str) -> Result<()> {
+         true,
+         Default::default(),
+         None,
+-    )?;
+-    Ok(())
++    )
+ }
+
+ /// Verify the edited deck in place, resolving files relative to its destination.
+diff --git a/rust/src/lib.rs b/rust/src/lib.rs
+index 4974855e..57f87b38 100644
+--- a/rust/src/lib.rs
++++ b/rust/src/lib.rs
+@@ -52,7 +52,7 @@ pub mod workers;
+ pub mod workflow;
+ pub use angles::AssociationAngles;
+ pub use complex::{ComplexId, Endpoint, ParticleId};
+-pub use input::{editor, Document, Model};
++pub use input::{editor, editor::ModelProject, Document, Model};
+ pub use output::XyzLayout;
+ pub use pair::{Encounter, PairKernel1D, PairKernel3D, SurfaceKernel3D};
+ pub use simulation::Simulation;
+:100644 100644 ca33a431b583a9e480bebfac347e53a92dcb5ee3 16bba5bc4652441aefde36cc9c17bd85a1360a52 M	rust/src/workflow.rs
+:100644 100644 c35f1b300dbc1c4ef20196a8d1ff4855280535ab a0da61b96a3dea62149fb68c03e4237c1fb0f108 M	rust/src/workflow/doctor.rs
+:000000 100644 0000000000000000000000000000000000000000 482f0ad088bdb2ec76fe2d7b788b1b560493e0ca A	rust/src/workflow/example.json
+:100644 100644 3a6c2dbe27f090159759e53d82bce9115fbb7933 4f5f9c1bf0ed0282c495358d631d63f91481d625 M	rust/src/workflow/model.rs
+:100644 100644 cda3c2917a330df7e6000b976b8275ab446f8dbe d0e960a0544d3246fd247b1b0b6e2c64cc97d883 M	rust/studio/src/shell.rs
+:100644 100644 ade33538e835726d3625d457d60e1f32178156a9 44cb6a79e2c60a0277b3213f64710990bca2da68 M	rust/studio/src/snapshot.rs
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+C++ source 0b2fe8e9f0bf6c094efadc820ae33c0540df8092 (EXEs/nerdss.cpp)
+Open MPI selection checks passed
+
+running 2 tests
+test tests::other_abis_and_ambiguous_versions ... ok
+test tests::supported_wrappers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking groove v1.0.0 (<checkout>/target/pbs/381774.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.53s
+exit=101

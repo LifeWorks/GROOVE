@@ -1,0 +1,12 @@
+Job Id: 381772.bcm11
+    Job_Name = s10parallel
+    resources_used.ncpus = 4
+    resources_used.walltime = 00:02:00
+    job_state = F
+    queue = capybara
+    exec_host = n051/1*4
+    stime = Wed Dec 30 20:55:35 2026
+    obittime = Wed Dec 30 20:57:40 2026
+    comment = Job run at Wed Dec 30 at 20:55 on (n051:ncpus=4:mem=8388608kb) an
+    run_count = 1
+    Exit_status = 0

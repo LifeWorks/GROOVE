@@ -1,0 +1,12 @@
+   Compiling groove v1.0.0 (<checkout>/target/pbs/381811.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.57s
+     Running tests/command_ux.rs (<checkout>/target/pbs/381811.bcm11/target/debug/build/groove/a0486e809757566f/out/command_ux-a0486e809757566f)
+
+running 5 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test studio_keeps_the_default_and_allows_explicit_interface_selection ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+test installed_studio_prefers_native_and_retains_python_routes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s

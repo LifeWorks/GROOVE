@@ -1,0 +1,47 @@
+381811.bcm11 on n098 product 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 verification f7ad38a0123d0343c652a085f466232dfcde3a02
+Testing 1820bcf9a368aedaa2b65562fa4afd32ddc14c53
+exit=101
+called `Result::unwrap()` on an `Err` value: Os { code: 26, kind: ExecutableFileBusy, message: "Text file busy" }
+test installed_studio_prefers_native_and_retains_python_routes ... FAILED
+51773e7c1862e313ecbaa1bf8e526e82ca95f4fbf5611930b104fa4f60f7f278  <checkout>/target/pbs/381811.bcm11/initial.log
+diff --git a/rust/tests/command_ux.rs b/rust/tests/command_ux.rs
+index b3559135..982c94cc 100644
+--- a/rust/tests/command_ux.rs
++++ b/rust/tests/command_ux.rs
+@@ -86,10 +86,15 @@ fn studio_keeps_the_default_and_allows_explicit_interface_selection() {
+ #[test]
+ fn installed_studio_prefers_native_and_retains_python_routes() {
+     use std::fs;
+-    let prefix = std::env::temp_dir().join(format!("groove desktop β {}", std::process::id()));
++    let prefix = std::path::Path::new(GROOVE)
++        .parent()
++        .unwrap()
++        .join(format!("groove desktop β {}", std::process::id()));
+     fs::create_dir(&prefix).unwrap();
+     let cli = prefix.join("groove");
+-    fs::copy(GROOVE, &cli).unwrap();
++    // Keep the same file system and give the built binary a private sibling
++    // directory without opening it for writing just before exec (#728).
++    fs::hard_link(GROOVE, &cli).unwrap();
+     // Observe dispatch and arguments independently from the installed-window test.
+     let run = |args: &[&str]| {
+         Command::new(&cli)
+PASS seven earlier suites retained, exactly one failed dispatch test and unchanged route assertions
+    Checking groove v1.0.0 (<checkout>/target/pbs/381811.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.53s
+   Compiling groove v1.0.0 (<checkout>/target/pbs/381811.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.57s
+     Running tests/command_ux.rs (<checkout>/target/pbs/381811.bcm11/target/debug/build/groove/a0486e809757566f/out/command_ux-a0486e809757566f)
+
+running 5 tests
+test existing_directory_and_missing_parent_give_different_actions ... ok
+test studio_keeps_the_default_and_allows_explicit_interface_selection ... ok
+test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+test help_covers_restart_and_the_reader_can_show_one_command ... ok
+test installed_studio_prefers_native_and_retains_python_routes ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+test installed_studio_prefers_native_and_retains_python_routes ... ok
+PASS #728 installed routing, private executable and legacy fallbacks
+exit=1
