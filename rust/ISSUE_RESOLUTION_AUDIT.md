@@ -18,6 +18,8 @@
 [Issue #741](https://github.com/LifeWorks/GROOVE/issues/741#issuecomment-8246332475) · Experiment status trusts a terminal label that conflicts with the attempted endpoint. Validate successful outcomes against the absolute endpoint, exit status and count record. Check other terminal labels against their failure or cancellation evidence. Verified at b33a5b0c on feature/scientific-experiments. [PBS 382197](reports/experiments11/382197.log.txt) · [PBS 382198](reports/experiments11/382198.log.txt). Closed before merge or release.
 
 [Issue #742](https://github.com/LifeWorks/GROOVE/issues/742#issuecomment-8246374509) · Experiment PID tracking changes the recorded fields for ordinary CLI batch jobs. Write the additional field only when a supervised child exists. Preserve the 1.0.0 batch field set and the recorded PID for experiment recovery. Verified at 492d3523 on feature/scientific-experiments. [PBS 382201](reports/experiments11/382201.log.txt). Closed before merge or release.
+
+[Issue #743](https://github.com/LifeWorks/GROOVE/issues/743#issuecomment-8246847492) · The Studio installation guide selects a 1.0.0 archive from the 1.1.0 candidate manifest. Corrected the desktop archive selector and added a preflight check against the declared version and the distinct source archive name. Verified at ee2ac44c on feature/scientific-experiments. [PBS 382207](reports/experiments11/382207.log.txt) · [PBS 382231](reports/experiments11/382231.log.txt) · [PBS 382232](reports/experiments11/382232.log.txt) · [PBS 382247](reports/experiments11/382247.log.txt). Closed before merge or release.
 <!-- end experiments11 -->
 
 <!-- stable10 -->

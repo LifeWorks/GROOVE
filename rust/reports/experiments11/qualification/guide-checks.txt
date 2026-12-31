@@ -1,0 +1,5 @@
+PASS bash model, validation, CLI, SVG, split restart and all analysis exports
+PASS fish model, validation, CLI, SVG, split restart and all analysis exports
+PASS Python model, typed tables, seed identity, ensemble and native continuation
+PASS base and standalone notebook installs, Bash and Fish Python launch examples
+PASS visualization examples with five frames, both sources and both exchange formats

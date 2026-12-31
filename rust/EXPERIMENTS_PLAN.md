@@ -25,7 +25,7 @@ Work through E1–E6 and C1 (shared library and CLI), C2/C3 (desktop and Python)
 
 ## Integration checkpoint
 
-The [receipts](reports/experiments11/) record shared controls through PBS 382193. The experiment API retains all nine streams across CLI, Studio and Notebook. Explicit cancellation and repeated resume use the existing history, including unsuccessful attempts. Next verify installation in new directories, run the documented examples on those packages and close Q3 and D1–D3 at a frozen source revision. The worktree remains independent of other platform builds.
+The [receipts](reports/experiments11/) record shared controls through PBS 382193. The experiment API retains all nine streams across CLI, Studio and Notebook. Explicit cancellation and repeated resume use the existing history, including unsuccessful attempts. The qualification ledger below covers installation in new directories and the documented examples. The worktree remains independent of other platform builds.
 
 ## Preflight checkpoint
 
@@ -66,6 +66,22 @@ Keep the original failed evidence for any focused rerun. Use `qstat -xf JOB` to 
 
 ## Packaging correction after the freeze
 
-The solver, shared library, Studio and Python code passed the single combined check at [2c41dd50](https://github.com/LifeWorks/GROOVE/commit/2c41dd50205d7f66e973a9295e2f90760b69b0f3) in [PBS 382208](reports/experiments11/382208.log.txt). [PBS 382207](reports/experiments11/382207.log.txt) then exposed a stale archive selector during the literal installation tutorial. [The correction](https://github.com/LifeWorks/GROOVE/compare/2c41dd50205d7f66e973a9295e2f90760b69b0f3...ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37) changes only the installation page and the guide checker. All archive families embed this page, so rebuild them together from ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 after [382231](reports/experiments11/382231.log.txt). Keep the corresponding wheel and source together. Do not repeat the full regression or use any archive from the first attempt.
+The combined check covered the solver, library and source boundary for all clients at [2c41dd50](https://github.com/LifeWorks/GROOVE/commit/2c41dd50205d7f66e973a9295e2f90760b69b0f3) in [PBS 382208](reports/experiments11/382208.log.txt). [PBS 382207](reports/experiments11/382207.log.txt) then exposed a stale archive selector during the literal installation tutorial. [The correction](https://github.com/LifeWorks/GROOVE/compare/2c41dd50205d7f66e973a9295e2f90760b69b0f3...ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37) changes only the installation page and the guide checker. All archive families embed this page, so rebuild them together from ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 after [382231](reports/experiments11/382231.log.txt). Keep the corresponding wheel and source together. Do not repeat the full regression or use any archive from the first attempt.
 
 The five-interpreter wheel gate needs a host with `/usr/bin/python3.11`, confirmed at n051. Exclude n050 after the scheduler holds. All submissions still check six queues and current host resources. For a different cluster use its own available interpreter paths. Retain all unmerged evidence for review.
+
+## Qualification ledger
+
+All scheduled work is terminal. [Product inventory](reports/experiments11/artifacts.tsv) · [Job register](reports/experiments11/jobs.tsv) · [Client readback](reports/experiments11/qualification/) · [Issue review](reports/experiments11/qualification/issue-evidence.tsv)
+
+| Step | PBS job | Decision |
+|---|---|---|
+| Program source, default tests and restart | 382208 | One integrated pass. The later change affects only the guide and its check. |
+| Corrected package guidance | 382231 | CLI and desktop sets passed the selector and local link checks. |
+| Desktop, Serial, Open MPI 4 and 5, parallel and Python | 382232–382237 | All six builders passed, eight files. Use this set only. |
+| Installed example | 382242 | Two cores. Frozen plan from 382205. |
+| Local collection | 382247 | All eight builder checksums matched. |
+| Existing study and client compatibility | 382251, 382252 | Four execution modes, upgrade, 12 independent cases and prior contracts accounted for. |
+| Installed experiment | 382253 | Cross-entry review, notebook and 19 exact identities including a portable replay. |
+
+For recovery read the [decision](EXPERIMENTS_ACCEPTANCE.md), then the [handover](MAINTENANCE_RECOVERY.md). Keep all candidate archives local pending approval. No platform or scheduler work remains for this scope.

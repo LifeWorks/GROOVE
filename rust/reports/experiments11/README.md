@@ -48,3 +48,9 @@ PBS 382175 produced the [portable plan](controls/plan.json), [observations](cont
 | All eight candidate files and their manifest | [382247](382247.log.txt) |
 | Installed study, including six driver tests and four execution modes | [382251](382251.log.txt) |
 | Reopen the experiment in the installed CLI, Python and Jupyter | [382253](382253.log.txt) |
+
+[382252](382252.log.txt) completed the compatibility pass, including [all 12 named cases](qualification/cases.tsv), [independent client comparison](qualification/crosscheck.log.txt), [guide commands](qualification/guide-checks.txt) and [profile checks](qualification/studio-checks.txt). See the [44 retained contracts](compatibility.tsv). The supporting job column combines source checks with selected integration evidence. The older acceptance fields and original evidence are carried forward. P06 has no new timing run.
+
+The register covers **43 submissions**. Of these, 37 exited zero, including diagnostic reproductions with explicit assertions of the original problem. The other six are 382136, 382188, 382207, 382209, 382211 and 382213. All are retained above with a corrected or replacement result. Two never entered the script. The [issue register](qualification/issue-evidence.tsv) links the nine fixes to their verification records. No hosted platform job was submitted.
+
+The installed packages have one build revision, `ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37`. [382247](382247.log.txt) checked every builder digest and the assembled eight-line manifest. [382252](382252.log.txt) and [382253](382253.log.txt) verified the files on readback. The manifest digest is `aef08edc4a8c5e311bf4eedef802a6973b33179e0331aa6538d038f1c098adeb`. Keep the private wheelhouse off the public distribution list.

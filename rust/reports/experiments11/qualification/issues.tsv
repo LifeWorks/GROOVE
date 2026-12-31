@@ -1,0 +1,9 @@
+743	CLOSED	The Studio installation guide selects a 1.0.0 archive from the 1.1.0 candidate manifest
+742	CLOSED	Experiment PID tracking changes the recorded fields for ordinary CLI batch jobs
+741	CLOSED	Experiment status trusts a terminal label that conflicts with the attempted endpoint
+740	CLOSED	Experiment comparison ignores unassigned task trees alongside the frozen replicas
+739	CLOSED	Experiment reader PBS source export omits Python wheel symlink targets
+738	CLOSED	Saving the plan during an active Studio experiment can replace the solver coordinator
+737	CLOSED	Studio experiment preview wraps task seeds and renders an unreadable parameter separator
+736	CLOSED	Experiment status marks a lost attempt as running while an unrelated task holds the writer lock
+735	CLOSED	Experiment child PID recording prevents the batch launcher from compiling

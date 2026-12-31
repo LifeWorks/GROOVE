@@ -1,11 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Verify the installed candidate
+## GROOVE 1.1 · Package and client gates passed
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-The single regression at 2c41dd50205d7f66e973a9295e2f90760b69b0f3 passed. [Build ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37](EXPERIMENTS_PLAN.md#packaging-correction-after-the-freeze) corrects the installation guide and checker only. [PBS 382232](reports/experiments11/382232.log.txt) now passes the terminal tutorial for #743. All eight files are in target/pbs/382247.bcm11/packages. 382242 and 382253 verified the [installed nine-task workflow](reports/experiments11/qualification/) and four notebook cells. 382251 passed the study integration. Inspect 382252 for the v1.0.0 Python upgrade, desktop compatibility and guide checks, then finish the matrix and evidence review. Issues #735–742 closed. Keep the frozen product and program unchanged. No hosted runs. No merge, release or tag.
+[The installed study](reports/experiments11/qualification/) passed at ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37. The single regression was PBS 382208. [Package list](reports/experiments11/artifacts.tsv) · [Checksums](reports/experiments11/SHA256SUMS) · [43 scheduler records](reports/experiments11/jobs.tsv). All 43 are terminal. PBS 382232–382237 built eight files. PBS 382242 ran the two-core template. PBS 382247, 382251–382253 passed collection, study, upgrade, compatibility and cross-entry checks. Issues #735–743 are closed. No hosted runs. Keep all programs frozen pending the acceptance report and final remote check. Do not restart these jobs.
 
 Use feature/scientific-experiments in the worktree below. The branch tip includes documentation and is resolved by git. For the initial work the parent repository was GROOVE-main, baseline v1.0.0 at 8543a7b2. Preserve all old worktrees. Rust 1.100.0, existing offline Cargo caches, installed 382045 binary, 378390 X11 libraries and the existing offline Python environments are available. Select the six eligible queues using rust/tools/native_submit.py. Only submit stages still missing at the selected revision. All builds, simulations, GUI checks and packaging run under PBS. No new hosted platform run. Apple Silicon belongs to the laptop. No merge, tag or publication.
 
