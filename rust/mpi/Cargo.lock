@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "groove"
-version = "0.9.0"
+version = "1.0.0"
 
 [[package]]
 name = "groove-mpi-native"
-version = "0.9.0"
+version = "1.0.0"
 dependencies = [
  "groove",
 ]

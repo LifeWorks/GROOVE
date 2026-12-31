@@ -105,5 +105,19 @@ PY
         cd "$run"
         display bash source/rust/pbs/native_first.sh
         ;;
+    interface|installed)
+        if [[ $STAGE == interface ]]; then
+            cargo build --locked --offline --bin groove --bin nerdss-data
+            cargo test --locked --offline --test workflow --test model_project
+            cp "$CARGO_TARGET_DIR/debug/groove" "$run/bin/"
+            binary=("$run/bin/groove" "$run")
+        else
+            binary=("${NEW_PREFIX:?}/bin/groove" "$run" "$rev")
+        fi
+        test -x "${binary[0]}"
+        bash rust/pbs/native_sources.sh "$(git -C "$repo" rev-parse --absolute-git-dir)" "$rev" > "$run/sources.txt"
+        grep '^PASS' "$run/sources.txt"
+        python3 -IB rust/tools/stable_contract.py "$repo/../studio09/target/pbs/379536.bcm11/serial/bin/groove" "${binary[@]}"
+        ;;
     *) echo "Unknown stable-platform stage $STAGE"; exit 2 ;;
 esac

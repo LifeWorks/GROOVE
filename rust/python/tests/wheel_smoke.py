@@ -18,11 +18,22 @@ import tempfile
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[3]
-VERSION = "0.9.0"
+VERSION = "1.0.0"
 
 
 def validate_environment(wheel, expected):
     import groove
+    names = {
+        "__version__", "ModelProject", "SystemRecords", "System", "check_model", "discover",
+        "analyze", "Analyzer", "Simulation", "DataLoader", "Trajectory", "load_system",
+        "SimulationData", "SimulationMetadata", "LegacyPlotInterface", "system_from_dict",
+        "ensemble", "platonic_solid_generator", "build_system_from_plat", "convert_simularium",
+        "ODEPipelineConfig", "run_ode_pipeline", "build_system_from_pdb",
+        "prepare_structure_validation_for_system", "compare_structure_to_design",
+        "StructureValidationConfig", "StructureValidationArtifacts", "StructureAlignmentResult",
+        "visualize_trajectory_ovito", "render_trajectory_movie",
+    }
+    assert names <= set(dir(groove)) and names <= set(groove.__all__)
     assert groove.__version__ == VERSION == metadata.version("groove-nerdss")
     assert Path(groove.__file__).resolve().is_relative_to(Path(sys.prefix).resolve())
     assert find_spec("ionerdss") is None and "ionerdss" not in sys.modules

@@ -24,7 +24,7 @@ WORKFLOW_PAGES = DESKTOP_PAGES + (
     "docs/reproducibility.md", "docs/visualization.md", "docs/python-api.md",
     "docs/python-installation.md", "docs/migrating-from-ionerdss.md",
     "rust/PYTHON_BINDINGS.md", "rust/IONERDSS.md", "rust/DEPENDENCY_STRATEGY.md",
-    "rust/releases/v0.9.0.md", "docs/platform-support.md", "docs/migration-tool.md",
+    "rust/releases/v1.0.0.md", "docs/platform-support.md", "docs/migration-tool.md",
     "docs/troubleshooting.md", "docs/migration-examples/README.md",
 )
 WORKFLOW_FILES = (
@@ -58,7 +58,7 @@ def prepare(root, rev, desktop=False):
     tracked = set(tree)
     remote = "https://github.com/LifeWorks/GROOVE"
     if desktop:
-        pages = DESKTOP_PAGES + ("rust/releases/v0.9.0.md",)
+        pages = DESKTOP_PAGES + ("rust/releases/v1.0.0.md",)
         # Include the exact referenced evidence locally, without adding images
         # or a dependency on an interpreter to the lightweight solver archive.
         def extract(files):
@@ -148,7 +148,7 @@ def check_versions(root, pages, desktop=False):
 
 def check(root, desktop=False):
     if desktop:
-        pages = DESKTOP_PAGES + ("rust/releases/v0.9.0.md",)
+        pages = DESKTOP_PAGES + ("rust/releases/v1.0.0.md",)
         resources = ("examples/replay/model.inp", "examples/replay/A.mol", "examples/replay/coords.txt")
     else:
         pages, resources = pages_and_files(root)

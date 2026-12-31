@@ -170,7 +170,7 @@ PY
         archive="$repo/../studio08/target/pbs/379261.bcm11/unpack/groove-studio-source-0.8.0-82a8ae85d594"
         mkdir -p "$run/install/"{bin,examples}
         cp -r rust/tests/fixtures/sites/replay "$run/install/examples"
-        printf 'GROOVE Studio 0.9.0\nSource revision %s\n' "$rev" > "$run/install/BUILD.txt"
+        printf 'GROOVE Studio 1.0.0\nSource revision %s\n' "$rev" > "$run/install/BUILD.txt"
         (cd "$repo"
          "$py" -IB "$run/source/rust/tools/package_guides.py" --desktop --prepare "$rev" "$run/install"
          "$py" -IB "$run/source/rust/tools/package_guides.py" --prepare "$rev" "$run/source")

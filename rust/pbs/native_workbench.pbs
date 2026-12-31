@@ -118,9 +118,9 @@ PY
         git -C "$repo" archive "$rev" gui.py docs/examples/analysis.ipynb docs/migration-examples | tar xf -
         cd "$run"
         export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
-        export STUDIO_PREVIOUS="$repo/../studio08/target/pbs/379282.bcm11/packages"
+        export STUDIO_PREVIOUS="$repo/../studio09/target/verify09/release-090/public"
         bash source/rust/pbs/studio_upgrade_wheel.sh "$run/source" \
-            "${SOURCE_RUN:?}"/build/wheels/groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl \
+            "${SOURCE_RUN:?}"/build/wheels/groove_nerdss-1.0.0-cp310-abi3-manylinux_2_34_x86_64.whl \
             /usr/local/python/3.12.8/bin/python3
         ;;
     source_review)
@@ -206,7 +206,7 @@ PY
         cd "$run"
         mkdir -p install/examples
         cp -R source/rust/tests/fixtures/sites/replay install/examples/
-        printf 'GROOVE Studio 0.9.0\nSource revision %s\n' "$rev" > install/BUILD.txt
+        printf 'GROOVE Studio 1.0.0\nSource revision %s\n' "$rev" > install/BUILD.txt
         cd "$repo"
         python3 -IB "$run/source/rust/tools/package_guides.py" --prepare "$rev" --desktop "$run/install"
         cd "$run"
@@ -250,7 +250,7 @@ PY
         git -C "$repo" diff --exit-code "$binary_rev" "$rev" -- rust/studio/src rust/src
         cd "$run"
         unset LD_LIBRARY_PATH
-        binary="groove-studio-0.9.0-${binary_rev:0:12}-linux-x86_64"
+        binary="groove-studio-1.0.0-${binary_rev:0:12}-linux-x86_64"
         ln -s "$SOURCE_RUN/artifacts" artifacts
         (cd artifacts && sha256sum --strict --check SHA256SUMS)
         bash source/rust/pbs/native_install.sh "$binary" "$SOURCE_RUN/target/release/examples"
@@ -260,7 +260,7 @@ PY
         binary_rev=$(awk 'NR==1 {print $5}' "${SOURCE_RUN:?}/job.log")
         git -C "$repo" diff --exit-code "$binary_rev" "$rev" -- rust/studio rust/src
         cd "$run"
-        binary="groove-studio-0.9.0-${rev:0:12}-linux-x86_64"
+        binary="groove-studio-1.0.0-${rev:0:12}-linux-x86_64"
         mkdir -p "$binary/bin" "$binary/examples" artifacts
         cp "$SOURCE_RUN/bin/"{groove,groove-studio,nerdss-data} "$binary/bin/"
         cp -R source/rust/tests/fixtures/sites/replay "$binary/examples/"
@@ -287,7 +287,7 @@ PY
         cp "$CARGO_TARGET_DIR"/release/{groove,groove-studio,nerdss-data,examples/x11_drive,examples/map_time,examples/x11_smoke} "$run/bin/"
         cd "$run"
         for b in groove groove-studio nerdss-data; do
-            test "$(bin/$b --version)" = "$b 0.9.0"
+            test "$(bin/$b --version)" = "$b 1.0.0"
             ldd "bin/$b" > "$b.dependencies.txt"
         done
         sha256sum bin/* > programs.sha256

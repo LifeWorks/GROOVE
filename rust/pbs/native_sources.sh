@@ -58,5 +58,15 @@ git --git-dir="$repo" diff --exit-code "$v8" "$modeling" -- rust/src rust/python
     ':!rust/python/src/lib.rs' ':!rust/python/src/model.rs' ':!rust/python/src/project.rs'
 git --git-dir="$repo" diff "$v8" "$modeling" -- rust/src/archive.rs rust/src/archive/json.rs \
     rust/src/coordinates.rs rust/src/input/editor.rs rust/src/lib.rs
-git --git-dir="$repo" diff --exit-code "$modeling" "$rev" -- rust/src rust/python/src
+v9=73507500166696e304679645d0d423659c08984e
+welcome=bd06395fad0af3ebab420c1a2b52bdbbf8352d8f
+git --git-dir="$repo" merge-base --is-ancestor "$v9" "$welcome"
+git --git-dir="$repo" merge-base --is-ancestor "$welcome" "$rev"
+git --git-dir="$repo" diff --exit-code "$modeling" "$v9" -- rust/src rust/python/src
+git --git-dir="$repo" diff --no-abbrev --raw "$v9" "$welcome" -- rust/src rust/studio/src rust/python/src
+git --git-dir="$repo" diff --exit-code "$v9" "$welcome" -- rust/src rust/studio/src rust/python \
+    ':!rust/src/workflow.rs' ':!rust/src/workflow/doctor.rs' ':!rust/src/workflow/model.rs' \
+    ':!rust/src/workflow/example.json' ':!rust/studio/src/shell.rs' ':!rust/studio/src/snapshot.rs'
+git --git-dir="$repo" diff --exit-code "$welcome" "$rev" -- rust/src rust/studio/src rust/python/src rust/python/python
+echo "PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only"
 echo "PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources"

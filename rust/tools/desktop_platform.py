@@ -80,10 +80,10 @@ def package(root, features):
     target = next(line.split()[1] for line in (OUT / "rustc.log").read_text().splitlines()
                   if line.startswith("host: "))
     (source / "BUILD.txt").write_text(
-        f"GROOVE Studio 0.9.0\nSource revision {rev}\n{target}\nActions {BUILD['run']}\n{requirements}\n",
+        f"GROOVE Studio 1.0.0\nSource revision {rev}\n{target}\nActions {BUILD['run']}\n{requirements}\n",
         encoding="utf-8")
     (source / "README.txt").write_text(
-        "GROOVE Studio 0.9.0\n\nEvaluation build. This desktop preview is unsigned.\n"
+        "GROOVE Studio 1.0.0\n\nEvaluation build. This desktop preview is unsigned.\n"
         "Extract the folder, open groove-studio in bin, then choose Open example model.\n"
         "Open Model > Geometry to inspect template sites. See docs/studio-model-projects.md.\n"
         "Keep your input files outside the installation. Linux x86-64 install commands in the\n"
@@ -105,7 +105,7 @@ def package(root, features):
     manifest = source / "SHA256SUMS"
     manifest.write_bytes("".join(f"{digest(f)}  {f.relative_to(source).as_posix()}\n"
                                  for f in files).encode("utf-8"))
-    archive = root / f"groove-studio-preview-0.9.0-{rev[:12]}-{host}.zip"
+    archive = root / f"groove-studio-preview-1.0.0-{rev[:12]}-{host}.zip"
     with ZipFile(archive, "x", compression=ZIP_DEFLATED) as payload:
         for f in [*files, manifest]:
             payload.write(f, Path("GROOVE") / f.relative_to(source))
@@ -133,11 +133,11 @@ with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
     install, archive = package(Path(parent), features)
     ext = ".exe" if sys.platform == "win32" else ""
     for name in state["programs"]:
-        run(name, [install / "bin" / (name + ext), "--version"], install, name + " 0.9.0")
+        run(name, [install / "bin" / (name + ext), "--version"], install, name + " 1.0.0")
     cli = install / "bin" / ("groove" + ext)
     run("model", [cli, "check", "examples/replay/model.inp"], install)
-    run("handoff", [cli, "studio", "--native", "--version"], install, "groove-studio 0.9.0")
-    run("preferred", [cli, "studio", "--version"], install, "groove-studio 0.9.0")
+    run("handoff", [cli, "studio", "--native", "--version"], install, "groove-studio 1.0.0")
+    run("preferred", [cli, "studio", "--version"], install, "groove-studio 1.0.0")
     pack = Path(parent) / "portable model β.json"
     saved = Path(parent) / "restored β"
     run("pack", [cli, "model", "pack", "examples/replay/model.inp", "--coordinates",

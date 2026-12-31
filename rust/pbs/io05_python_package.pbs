@@ -100,7 +100,7 @@ fi
 "$PYTHON" -IB source/rust/python/install.py "$wheel" "$run/full" \
     --profile full --wheelhouse "$run/wheelhouse" > full.log 2>&1 || { tail -20 full.log; exit 1; }
 full/bin/python -IB source/rust/python/tests/pynotebook.py
-expected="$run/build/wheels/groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl"
+expected="$run/build/wheels/groove_nerdss-1.0.0-cp310-abi3-manylinux_2_34_x86_64.whl"
 test "$wheel" = "$expected"
 (cd source && bash rust/pbs/studio_wheel.sh "$wheel" "$run")
 test "$(wc -l < installed-interpreters.tsv)" = 6

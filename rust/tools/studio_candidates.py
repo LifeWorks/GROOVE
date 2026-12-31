@@ -78,7 +78,7 @@ def hosted(root, run, revision, previews):
         if archive["retained"]:
             require(host in {"linux-arm64", "windows-x86_64"}, f"Unexpected preview on {host}")
             preview = folder / archive["name"]
-            require(preview.name == f"groove-studio-preview-0.9.0-{revision[:12]}-{host}.zip"
+            require(preview.name == f"groove-studio-preview-1.0.0-{revision[:12]}-{host}.zip"
                     and preview.stat().st_size == archive["bytes"]
                     and digest(preview) == archive["sha256"]
                     and native["checks"]["display"]["passed"]
@@ -88,7 +88,7 @@ def hosted(root, run, revision, previews):
         wheel, = folder.glob("*.whl")
         sha = digest(wheel)
         require((folder / "SHA256SUMS").read_text().strip() == f"{sha}  {wheel.name}"
-                and wheel.name.startswith("groove_nerdss-0.9.0-cp310-abi3-"), wheel.name)
+                and wheel.name.startswith("groove_nerdss-1.0.0-cp310-abi3-"), wheel.name)
         tests = [load(p) for p in sorted(folder.glob("python-*.json"))]
         require(len(tests) == 2 and {r["interpreter"].rsplit(".", 1)[0] for r in tests}
                 == {"3.12", "3.15"}, f"Missing interpreter on {host}")
