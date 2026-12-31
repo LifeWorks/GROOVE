@@ -365,7 +365,7 @@ impl Studio {
                 ui.add_space(4.);
                 faint(
                     ui,
-                    "Check input  F4     →     Simulation  Alt+3     →     Preview  F8     →     Run  F9",
+                    "Check input  F4     ·     Simulation  Alt+3     ·     Preview  F8     ·     Run  F9",
                 );
                 ui.add_space(15.);
                 ui.separator();

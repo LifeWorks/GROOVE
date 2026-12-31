@@ -23,5 +23,5 @@ done
 bin/groove run cli/model.inp -c cli/coords.txt -s 123 --out reference
 diff -qr workspace/runs-001/1/DATA reference
 grep -F '"seed":123' workspace/runs-001/1/run.json
-ls workspace/export-001
+python3 -IB source/rust/pbs/native_first.py
 echo 'PASS real welcome actions, existing folder, three source files, CLI parity and export'

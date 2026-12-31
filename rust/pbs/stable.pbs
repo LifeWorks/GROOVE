@@ -95,7 +95,7 @@ PY
         nerdss-data counts DATA/copy_numbers_time.dat | tee counts.csv
         echo "PASS fresh serial example, installed receipt and optional components"
         ;;
-    welcome)
+    welcome|hint)
         cargo fmt --manifest-path rust/studio/Cargo.toml --all -- --check
         cargo build --locked --offline --bin groove --bin nerdss-data
         cargo build --manifest-path rust/studio/Cargo.toml --locked --offline --bin groove-studio --example x11_drive
