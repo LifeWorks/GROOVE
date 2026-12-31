@@ -1,0 +1,31 @@
+382188.bcm11 on n100 revision 6423a806726b393b6c2ddda6c27f9b0f283aadf6 stage readers
+Looking in links: /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10/target/pbs/381768.bcm11/wheelhouse
+Processing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10/target/pbs/381768.bcm11/wheelhouse/maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382188.bcm11/build/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382188.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382188.bcm11/source/rust/python)
+    Finished `release` profile [optimized] target(s) in 26.34s
+💥 maturin failed
+  Caused by: Failed to add the files to the wheel
+  Caused by: Failed to add the python module to the package
+  Caused by: No such file or directory (os error 2)
+failure at line 94
+exit=1

@@ -1,11 +1,11 @@
 # Rust migration plan
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Execution history verified
+## GROOVE 1.1 · Notebook and desktop integration
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-PBS 382178 reproduced #736. PBS 382179 confirmed the correction d34bb780 and identical summaries after reviewed replacement. #735 is closed. The nine identities at PBS 382137 and 382175 matched direct CLI, exact count, final position and native checkpoint controls, and ensemble results on every row. PBS 382171 passed fixed arithmetic. Saved controls are in target/pbs/382175.bcm11/review and checks. Next connect the Studio workspace to the validated model, execution and report APIs. The Notebook, installation, guides and one final regression (0 used) remain. No hosted runs, screenshots or release candidates yet.
+PBS 382192 verified the 448ca822 reader archive fix for #739 after 382188. The base wheel and four-cell isolated notebook match the nine identities and all comparison rows of 382175. See target/pbs/382192.bcm11/executed-experiments.ipynb. PBS 382186 exercised the X11 workspace. 382191 reproduced a save/stop conflict. Check 382193 at e0e05d5a for #737 and #738. Keep screens and interactions in each job. #735 and #736 closed. Prior scientific controls are in 382137, 382171, 382175, 382179. Next finish the user guides and candidate qualification. No hosted runs. One final regression available (0 used).
 <!-- end experiments11 -->
 
 <!-- stable10 -->

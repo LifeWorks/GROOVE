@@ -1,0 +1,46 @@
+382192.bcm11 on n100 revision 448ca822432f26991937feb7f7114419846efd64 stage readers
+Looking in links: /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10/target/pbs/381768.bcm11/wheelhouse
+Processing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10/target/pbs/381768.bcm11/wheelhouse/maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382192.bcm11/build/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.192
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382192.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382192.bcm11/source/rust/python)
+    Finished `release` profile [optimized] target(s) in 24.64s
+📦 Built wheel for abi3 Python ≥ 3.10 to /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382192.bcm11/build/wheels/groove_nerdss-1.0.0-cp310-abi3-manylinux_2_34_x86_64.whl
+afbfed4a18d5329d40dd54ca4baeba2f08de4ed832b9fea0414c8d890b01a872  groove_nerdss-1.0.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Processing ./build/wheels/groove_nerdss-1.0.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-1.0.0
+No broken requirements found.
+1.0.0 /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382192.bcm11/base/lib/python3.12/site-packages/groove/__init__.py
+Use /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382192.bcm11/base/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+FileNotFoundError [Errno 2] No such file or directory: 'unknown'
+ValueError /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382192.bcm11/review/status.json: expected groove-experiment/1
+ValueError Open the experiment or export directory to read results.
+ValueError The comparison format or plan ID does not match this experiment.
+ValueError incomplete study: c001-r002 interrupted. Use status or compare --partial for descriptive results
+PASS frozen plan, live and saved status, comparison, summary, exceptions and optional imports
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+4143365cf4542701 A(c) [123, 124, 125, 126, 127, 128, 129, 130, 131]
+[('c001-r001', 'completed'), ('c001-r002', 'completed'), ('c001-r003', 'completed'), ('c002-r001', 'completed'), ('c002-r002', 'completed'), ('c002-r003', 'completed'), ('c003-r001', 'completed'), ('c003-r002', 'completed'), ('c003-r003', 'completed')]
+ Local central differences are exploratory. Random variation and finite spacing limit interpretation. SEM is not a confidence interval.
+copies / (s^-1) [(1, 0.0), (2, 3.333333333333335e-10), (3, 0.0), (4, 3.333333333333335e-10), (5, 0.0)]
+ PASS isolated kernel, four cells, grouped HTML and 15 SVG observations.
+exit=0

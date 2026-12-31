@@ -1,0 +1,33 @@
+382191.bcm11 on n051 revision 3780bb9df8f35470fa65851b3ea56476a5b909eb stage gestures
+/usr/bin/xvfb-run
+/usr/bin/import
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Mapped at 317.959 ms GROOVE Studio
+0.319  expect Welcome
+0.334  move 1200 756
+0.484  key alt+8
+0.601  key alt+p
+0.718  type plan.json
+0.886  key alt+o
+1.003  expect Experiments | Preview
+1.505  key alt+u
+1.621  key ctrl+a
+1.738  type recovery
+1.898  key alt+p
+2.015  key ctrl+a
+2.132  type save-during.json
+2.343  key alt+x
+2.460  key ctrl+a
+2.577  type ./hold
+2.724  key f9
+2.841  contains recovery/tasks/c001-r001/attempt-1/1/run.json "running"
+2.841  contains recovery/tasks/c001-r002/attempt-1/2/run.json "running"
+2.841  wait 750
+3.591  key ctrl+s
+3.708  wait 400
+4.108  shot screens/active
+4.506  file save-during.json
+4.506  contains recovery/tasks/c001-r001/attempt-1/result.json "cancelled"
+4.506  key esc
+Confirmed #738. Save interrupted an active run before any stop request.
+exit=0
