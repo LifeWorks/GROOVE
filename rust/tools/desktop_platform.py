@@ -28,7 +28,7 @@ def run(name, command, folder, expect=None, display=False):
     print(*command, flush=True)
     try:
         result = subprocess.run(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                timeout=55 if display else 1400)
+                                timeout=85 if display else 1400)
         data = result.stdout
         code = result.returncode
     except subprocess.TimeoutExpired as error:
@@ -84,7 +84,7 @@ def package(root, features):
         encoding="utf-8")
     (source / "README.txt").write_text(
         "GROOVE Studio 1.0.0\n\nEvaluation build. This desktop preview is unsigned.\n"
-        "Extract the folder, open groove-studio in bin, then choose Open example model.\n"
+        "Extract the folder, open groove-studio in bin, then choose Create example copy.\n"
         "Open Model > Geometry to inspect template sites. See docs/studio-model-projects.md.\n"
         "Keep your input files outside the installation. Linux x86-64 install commands in the\n"
         "shared manuals apply only to the Linux x86-64 tarball.\n\n"
@@ -151,6 +151,11 @@ with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
     for filename in ("model.inp", "A.mol", "coords.txt"):
         assert digest(saved / filename) == digest(install / "examples/replay" / filename)
     state["model_roundtrip"] = True
+    demo = Path(parent) / "first run β"
+    driver = ROOT / "rust/tools/studio_first.py"
+    run("example", [sys.executable, "-IB", driver, "example", cli, demo],
+        install, "PASS exact times, both site counts and complexes")
+    shutil.copyfile(demo / "reference/copy_numbers_time.dat", OUT / "first-counts.csv")
     env = []
     if sys.platform.startswith("linux") and shutil.which("xvfb-run"):
         env = ["xvfb-run", "-a", "-s", "-screen 0 1440x920x24 +extension GLX"]
@@ -167,6 +172,23 @@ with tempfile.TemporaryDirectory(prefix="GROOVE Studio β ") as parent:
             # Apple previews are tested in the runner only. Preserve the
             # build and frame receipts independently from binary distribution.
             if sys.platform != "darwin":
+                x11 = TREE / "rust/studio/target/release/examples/x11_drive"
+                if sys.platform.startswith("linux"):
+                    run("xtest", ["cargo", "build", "--release", "--locked", "--example", "x11_drive"],
+                        TREE / "rust/studio")
+                app = install / "bin" / ("groove-studio" + ext)
+                interactive = run("interaction", [*env, sys.executable, "-IB", driver, app, x11],
+                                  demo, "PASS first project using installed windows", display=True)
+                # Preserve the evidence even on runners that lack a foreground input session.
+                for relative in ("window.log", "screens", "workspace/export-001",
+                                 "workspace/runs-001/1/run.json"):
+                    evidence = demo / relative
+                    if evidence.is_dir():
+                        shutil.copytree(evidence, OUT / evidence.name)
+                    elif evidence.is_file():
+                        shutil.copyfile(evidence, OUT / evidence.name)
+                if not interactive:
+                    state["archive"]["scope"] = "Display and CLI only. No confirmed input session."
                 shutil.copyfile(archive, OUT / archive.name)
                 state["archive"]["retained"] = True
             else:

@@ -96,7 +96,7 @@ def check(host):
 
 if __name__ == "__main__":
     action, runner = sys.argv[1:]
-    machine = {"macos-26": "darwin-arm64", "macos-26-intel": "darwin-x86_64",
+    machine = {"macos-15": "darwin-arm64", "macos-26-intel": "darwin-x86_64",
                "windows-2025": "windows-x86_64", "ubuntu-24.04-arm": "linux-arm64"}[runner]
     if action == "build":
         build(machine)

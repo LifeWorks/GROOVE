@@ -27,7 +27,7 @@ assert points == rows(run / "DATA/copy_numbers_time.dat") == rows(Path("referenc
 assert len(points) == info["rows"] == 5
 assert info["analysis"] == "Copy numbers" and info["csv_columns"] == ["A(c)"]
 assert info["data_axis"] == "Time (s)" and info["horizontal"] == "Time (µs)"
-assert info["horizontal_scale"] == 1e6 and info["source"] == "runs-001/1"
+assert info["horizontal_scale"] == 1e6 and Path(info["source"]) == Path("runs-001/1")
 assert Path(info["inputs"][0]).resolve() == (run / "DATA/copy_numbers_time.dat").resolve()
 svg = ET.parse(export / "counts.svg").getroot()
 assert info["title"] in "".join(svg.itertext()) and info["horizontal"] in "".join(svg.itertext())

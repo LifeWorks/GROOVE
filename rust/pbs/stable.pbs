@@ -143,5 +143,14 @@ PY
         cmp CITATION.cff "$run/desktop/CITATION.cff"
         python3 -IB rust/tools/stable_guides.py "$run/desktop" "$run"
         ;;
+    platform)
+        cargo build --locked --offline --bin groove --bin nerdss-data
+        cargo build --manifest-path rust/studio/Cargo.toml --locked --offline --bin groove-studio --example x11_drive
+        for b in groove groove-studio nerdss-data; do cp "$CARGO_TARGET_DIR/debug/$b" "$run/bin/"; done
+        cp "$CARGO_TARGET_DIR/debug/examples/x11_drive" "$run/bin/"
+        python3 -IB rust/tools/studio_first.py example "$run/bin/groove" "$run/host check β"
+        cd "$run/host check β"
+        display python3 -IB "$run/source/rust/tools/studio_first.py" "$run/bin/groove-studio" "$run/bin/x11_drive"
+        ;;
     *) echo "Unknown stable-platform stage $STAGE"; exit 2 ;;
 esac

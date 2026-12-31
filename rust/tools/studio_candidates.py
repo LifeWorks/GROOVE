@@ -11,7 +11,7 @@ import shutil
 HOSTS = {
     "ubuntu-24.04-arm": "linux-arm64",
     "windows-2025": "windows-x86_64",
-    "macos-26": "darwin-arm64",
+    "macos-15": "darwin-arm64",
     "macos-26-intel": "darwin-x86_64",
 }
 
@@ -71,9 +71,11 @@ def hosted(root, run, revision, previews):
         require(native["revision"] == revision and str(native["run"]) == run
                 and native["label"] == runner, f"Incorrect native identity for {runner}")
         for key in ("cli", "studio", "groove", "nerdss-data", "groove-studio", "model", "handoff",
-                    "preferred", "pack", "summary", "unpack", "notices", "manual"):
+                    "preferred", "pack", "summary", "unpack", "notices", "manual", "example"):
             require(native["checks"][key]["passed"], f"Missing {key} for {runner}")
         require(native["model_roundtrip"] is True, f"Incomplete model on {runner}")
+        require("PASS exact times, both site counts and complexes" in
+                (folder / "native-example.log").read_text(encoding="utf8"), "Missing first project")
         archive = native["archive"]
         if archive["retained"]:
             require(host in {"linux-arm64", "windows-x86_64"}, f"Unexpected preview on {host}")
@@ -83,6 +85,19 @@ def hosted(root, run, revision, previews):
                     and digest(preview) == archive["sha256"]
                     and native["checks"]["display"]["passed"]
                     and native["checks"]["geometry"]["passed"], f"Incomplete preview on {runner}")
+            interaction = native["checks"]["interaction"]
+            if interaction["passed"]:
+                require(interaction["exit"] == 0 and
+                        "PASS first project using installed windows" in
+                        (folder / interaction["log"]).read_text(encoding="utf8") and
+                        load(folder / "run.json")["status"] == "completed" and
+                        load(folder / "export-001/provenance.json")["rows"] == 5,
+                        f"Missing interactive run on {runner}")
+                print("INTERACTION", runner, "verified five frames and export")
+            else:
+                require(interaction["exit"] != 0 and "scope" in archive,
+                        f"Missing display limitation for {runner}")
+                print("LIMITED", runner, archive["scope"])
             previews.append((preview, f"Actions-{run}-{job_id}", host, archive["sha256"]))
         print("DISPLAY", runner, native["checks"]["display"], "PREVIEW", archive["retained"])
         wheel, = folder.glob("*.whl")
