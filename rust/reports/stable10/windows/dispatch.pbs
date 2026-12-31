@@ -1,0 +1,73 @@
+#!/bin/bash
+#PBS -N s10record
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:07:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+export PATH="/usr/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[a-f0-9]{40}$ ]]
+echo "$PBS_JOBID on $(hostname) revision $rev"
+git merge-base --is-ancestor 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 "$rev"
+git show "$rev:rust/reports/stable10/windows/dispatch.pbs" | cmp - rust/reports/stable10/windows/dispatch.pbs
+python3 -IB - "$rev" <<'PY'
+import ast
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+import yaml
+import zipfile
+
+def source(commit, file):
+    return subprocess.check_output(["git", "show", commit + ":" + file])
+
+ref = sys.argv[1]
+path = ".github/workflows/studio-wheels.yml"
+bad = "dc46ffda38f60c5806d2a58e5bc4143d1ef90264"
+before = source(bad, path)
+try:
+    yaml.load(before, Loader=yaml.BaseLoader)
+except yaml.YAMLError as error:
+    assert error.problem_mark.line + 1 == 70, error
+    print("PASS #731 reproduced the original YAML error", error)
+else:
+    raise AssertionError("Expected invalid plain scalar")
+config = yaml.load(source(ref, path), Loader=yaml.BaseLoader)
+jobs = config["jobs"]
+manual = config["on"]["workflow_dispatch"]["inputs"]
+option = "windows_preview_readback"
+assert manual[option]["default"] == "false"
+assert "!inputs." + option in jobs["wheel"]["if"]
+one = jobs["windows-first"]
+assert one["runs-on"] == "windows-2025" and "inputs." + option in one["if"]
+assert "!inputs.arm_display_revision" in one["if"] and one["permissions"] == {"contents":"read","actions":"read"}
+commands = [row["run"] for row in one["steps"] if "run" in row]
+assert len(commands) == 2 and "gh run download 52889875456" in commands[0]
+assert "rust/reports/stable10/windows/readback.py" in commands[1]
+install, = [s["run"] for s in jobs["wheel"]["steps"] if "pywinauto" in s.get("run", "")]
+assert install.strip() == commands[1].splitlines()[0]
+assert "cargo " not in "\n".join(commands)
+print("PASS #731 manual Windows validation, original run and matching controller instructions")
+for path in ("rust/tools/studio_first.py", "rust/tools/desktop_platform.py", "rust/tools/windows_input.py",
+             "rust/tools/studio_candidates.py", "rust/reports/stable10/windows/readback.py"):
+    ast.parse(source(ref, path), filename=path)
+readback = source(ref, "rust/reports/stable10/windows/readback.py")
+preview, = Path("target/verify10/platform-final-52889875456/studio-windows-2025-1").glob("*.zip")
+assert hashlib.sha256(preview.read_bytes()).hexdigest().encode() in readback
+with zipfile.ZipFile(preview) as data:
+    files = data.read("GROOVE/SHA256SUMS").decode().splitlines()
+    for line in files:
+        digest, name = line.split("  ", 1)
+        assert hashlib.sha256(data.read("GROOVE/"+name)).hexdigest() == digest
+print("PASS original Windows ZIP and all", len(files), "internal checksums, controller syntax")
+PY

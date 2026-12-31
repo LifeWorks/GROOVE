@@ -67,7 +67,8 @@ jobs:
           python-version: "3.12"
       - name: Install the Windows-only interaction controller
         if: matrix.runner == 'windows-2025'
-        run: python -m pip install --only-binary=:all: pywinauto==0.6.9 pillow
+        run: |
+          python -m pip install --only-binary=:all: pywinauto==0.6.9 pillow
       - name: Exercise the extracted programs, example and installed windows
         run: python -IB rust/tools/desktop_platform.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
