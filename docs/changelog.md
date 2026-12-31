@@ -1,5 +1,9 @@
 \page changelog Change Log
-\brief Pretty self-explanatory
+\brief Historical notes for the earlier C++ implementation.
+
+For current GROOVE changes, see the [release history](README.md) and
+[compatibility policy](compatibility-policy.md). The list below is a
+historical record. Use the release documentation for current support.
 
 \section todo ToDo
 

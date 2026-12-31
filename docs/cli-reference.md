@@ -6,6 +6,11 @@ the executable location and nearby tools. Finding a launcher on PATH does
 not prove its MPI version. Use `groove study doctor` in an installed package
 to verify the package manifest and its matching runtime.
 
+Use `groove model example --out DIR` with a **new** directory to
+create a [writable example](first-project.md). The command prints the
+same JSON summary as `groove model unpack`. See the [1.x policy](compatibility-policy.md)
+for scripting, error handling and upgrades.
+
 ## A short reproducible run
 
 Use a fresh copy of the [replay input](../rust/tests/fixtures/sites/replay/)

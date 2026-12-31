@@ -1,0 +1,18 @@
+381606.bcm11 on gpu015 revision 1493f4717edb5a08b7b5f92997d10c39eb2b0ff4 stage control
+groove-1a198898c21f-x86_64-unknown-linux-gnu.tar.gz: OK
+Source revision 1a198898c21f0072fab608300b949dd09aff6cab
+7fd1df4c30e59a19308cbfa816790ea423025a4007d5f266264fdad37e32277f  inputs/uni_reverse.inp
+626f54098602bb7071e25d0da25b6c69fdb6aa60ce5d7edaaa299c7cdb3bc11d  inputs/A.mol
+==> ./full.log <==
+iteration 19999999, 108 particles, output full
+
+==> ./prefix.log <==
+iteration 10000000, 108 particles, output prefix
+columns ['Time (s)', 'A(ser~U)', 'A(ser~P)']
+PASS conserved counts, monotonic samples 40001 ['0', '108', '0'] ['2', '45', '63']
+e50a36a65dfbd905a7ff74fd3093b3d474b59ff394b5bf6f6c79d69ee76b82bf  full/restart.rsdat
+9555d191027aeff01bb4ea2086ff0e0ebb711c921c4eab17b805b1bf125b795e  full/copy_numbers_time.dat
+b5fa01bc0f0030b798402177b090c07efb4e24731c365f9cd1cfc4093f61561e  prefix/restart.rsdat
+d4fb00a248ca930b769c1dba3a05187e3e538e77956301509ec6cc2b0027403d  prefix/copy_numbers_time.dat
+PASS full reference and 10000000 checkpoint
+exit=0

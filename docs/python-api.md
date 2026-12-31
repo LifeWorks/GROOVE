@@ -1,5 +1,7 @@
 # Python guide and API
 
+[Supported interfaces and upgrade guidance](compatibility-policy.md) · [How to cite a run](citing.md)
+
 [GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)
 
 [Install](python-installation.md) · [Migrate a script](migrating-from-ionerdss.md)

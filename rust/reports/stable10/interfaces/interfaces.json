@@ -1,0 +1,204 @@
+{
+  "summary": {
+    "input": "model.inp",
+    "coordinates": "coords.txt",
+    "optimized": false,
+    "files": [
+      "A.mol",
+      "coords.txt",
+      "model.inp"
+    ],
+    "molecules": [
+      {
+        "name": "A",
+        "copies": 3,
+        "sites": 2
+      }
+    ],
+    "reactions": 1,
+    "last_iteration": 4,
+    "step_us": 0.3
+  },
+  "inventory": {
+    "kind": "inp",
+    "reactions": [
+      "A(c) + A(q) <-> A(c!1).A(q!1)"
+    ],
+    "fields": [
+      {
+        "line": 2,
+        "section": "parameters",
+        "reaction": null,
+        "name": "nItr",
+        "value": "5"
+      },
+      {
+        "line": 3,
+        "section": "parameters",
+        "reaction": null,
+        "name": "timestep",
+        "value": "0.3"
+      },
+      {
+        "line": 4,
+        "section": "parameters",
+        "reaction": null,
+        "name": "timeWrite",
+        "value": "1"
+      },
+      {
+        "line": 5,
+        "section": "parameters",
+        "reaction": null,
+        "name": "trajWrite",
+        "value": "1"
+      },
+      {
+        "line": 6,
+        "section": "parameters",
+        "reaction": null,
+        "name": "restartWrite",
+        "value": "1"
+      },
+      {
+        "line": 7,
+        "section": "parameters",
+        "reaction": null,
+        "name": "overlapSepLimit",
+        "value": "2.3"
+      },
+      {
+        "line": 8,
+        "section": "parameters",
+        "reaction": null,
+        "name": "scaleMaxDisplace",
+        "value": "30.0"
+      },
+      {
+        "line": 9,
+        "section": "parameters",
+        "reaction": null,
+        "name": "pdbWrite",
+        "value": "1"
+      },
+      {
+        "line": 10,
+        "section": "parameters",
+        "reaction": null,
+        "name": "transitionWrite",
+        "value": "1"
+      },
+      {
+        "line": 11,
+        "section": "parameters",
+        "reaction": null,
+        "name": "assocDissocWrite",
+        "value": "true"
+      },
+      {
+        "line": 12,
+        "section": "parameters",
+        "reaction": null,
+        "name": "bondedComplexWrite",
+        "value": "2"
+      },
+      {
+        "line": 15,
+        "section": "boundaries",
+        "reaction": null,
+        "name": "WaterBox",
+        "value": "[60, 60, 60]"
+      },
+      {
+        "line": 18,
+        "section": "molecules",
+        "reaction": null,
+        "name": "A",
+        "value": "3"
+      },
+      {
+        "line": 22,
+        "section": "reactions",
+        "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+        "name": "onRate3Dka",
+        "value": "10000000.0"
+      },
+      {
+        "line": 23,
+        "section": "reactions",
+        "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+        "name": "offRatekb",
+        "value": "1000000000.0"
+      },
+      {
+        "line": 24,
+        "section": "reactions",
+        "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+        "name": "sigma",
+        "value": "0.729108"
+      },
+      {
+        "line": 25,
+        "section": "reactions",
+        "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+        "name": "norm1",
+        "value": "[-0.051846,-0.002660,0.998652]"
+      },
+      {
+        "line": 26,
+        "section": "reactions",
+        "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+        "name": "norm2",
+        "value": "[-0.051846,-0.002660,0.998652]"
+      },
+      {
+        "line": 27,
+        "section": "reactions",
+        "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+        "name": "assocAngles",
+        "value": "[2.664786,2.493340,0.333380,-0.238772,-0.089999]"
+      },
+      {
+        "line": 28,
+        "section": "reactions",
+        "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+        "name": "loopCoopFactor",
+        "value": "1"
+      },
+      {
+        "line": 29,
+        "section": "reactions",
+        "reaction": "A(c) + A(q) <-> A(c!1).A(q!1)",
+        "name": "observeLabel",
+        "value": "bound"
+      }
+    ]
+  },
+  "batch_fields": [
+    "checkpoint",
+    "command",
+    "directory",
+    "effective_seed",
+    "elapsed_s",
+    "environment_keys",
+    "error",
+    "exit",
+    "groove_version",
+    "index",
+    "initial_seed",
+    "job_id",
+    "limit",
+    "log",
+    "profile",
+    "seed",
+    "started_unix",
+    "status",
+    "stream"
+  ],
+  "header": [
+    "Time (s)",
+    "A(c)",
+    "A(q)",
+    "A(c!1).A(q!1)"
+  ]
+}

@@ -13,7 +13,8 @@ from urllib.parse import unquote, urlsplit
 PAGES = ("README.md", "docs/README.md", "docs/getting-started.md",
          "docs/kodiak.md", "docs/studies.md")
 TEMPLATES = ("docs/examples/kodiak.pbs", "docs/examples/study.pbs")
-DESKTOP_PAGES = ("docs/studio.md", "docs/studio-tutorial.md", "docs/studio-projects.md",
+DESKTOP_PAGES = ("docs/first-project.md", "docs/compatibility-policy.md", "docs/citing.md",
+                 "docs/studio.md", "docs/studio-tutorial.md", "docs/studio-projects.md",
                  "docs/studio-model-editor.md", "docs/studio-simulation.md",
                  "docs/studio-restart.md", "docs/studio-installation.md",
                  "docs/studio-analysis.md", "docs/studio-results.md", "docs/studio-plotting.md",
@@ -28,6 +29,8 @@ WORKFLOW_PAGES = DESKTOP_PAGES + (
     "docs/troubleshooting.md", "docs/migration-examples/README.md",
 )
 WORKFLOW_FILES = (
+    "CITATION.cff", "rust/reports/stable10/first-run/new-project.png",
+    "rust/reports/stable10/first-run/analysis.png", "rust/reports/stable10/first-run/counts.csv",
     "docs/examples/workflow.sh", "docs/examples/batch.pbs", "docs/examples/replay.py",
     "docs/examples/analysis.ipynb", "rust/python/install.py", "rust/python/build-wheel.sh",
     "rust/tests/fixtures/sites/replay/model.inp", "rust/tests/fixtures/sites/replay/A.mol",
@@ -65,11 +68,11 @@ def prepare(root, rev, desktop=False):
             payload = subprocess.check_output(["git", "archive", "--format=zip", rev, *sorted(files)])
             with ZipFile(BytesIO(payload)) as archive:
                 archive.extractall(root)
-        extract(pages)
+        extract((*pages, "CITATION.cff"))
         media = set()
         for filename in pages:
             for link in LINK.findall((root / filename).read_text(encoding="utf-8")):
-                if link.startswith(("../rust/reports/studio07/", "../rust/reports/studio08/", "../rust/reports/studio09/")):
+                if link.startswith(("../rust/reports/studio07/", "../rust/reports/studio08/", "../rust/reports/studio09/", "../rust/reports/stable10/")):
                     path = unquote(urlsplit(link).path[3:])
                     if path.endswith((".png", ".csv", ".svg", ".json")):
                         media.add(path)
@@ -149,7 +152,7 @@ def check_versions(root, pages, desktop=False):
 def check(root, desktop=False):
     if desktop:
         pages = DESKTOP_PAGES + ("rust/releases/v1.0.0.md",)
-        resources = ("examples/replay/model.inp", "examples/replay/A.mol", "examples/replay/coords.txt")
+        resources = ("CITATION.cff", "examples/replay/model.inp", "examples/replay/A.mol", "examples/replay/coords.txt")
     else:
         pages, resources = pages_and_files(root)
     check_versions(root, pages, desktop)

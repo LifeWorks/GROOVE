@@ -1,5 +1,7 @@
 # Reproduce a study
 
+[Save a complete project and verify an upgrade](compatibility-policy.md#back-up-and-restore-a-study)
+
 [Batch example](examples/batch.pbs) · [Python](python-api.md#launch-a-simulation)
 · [MPI and PBS](kodiak.md) · [Study driver](studies.md)
 

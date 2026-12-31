@@ -1,0 +1,50 @@
+381623.bcm11 on n051 revision 100ca175b5e82df1218acd9817e179f385f7455c stage interface
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v1.0.0 (<checkout>/target/pbs/381623.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.30s
+   Compiling groove v1.0.0 (<checkout>/target/pbs/381623.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.18s
+     Running tests/model_project.rs (<checkout>/target/verify10/dev/debug/build/groove/cca262ac565fa44b/out/model_project-cca262ac565fa44b)
+
+running 5 tests
+test keep_optimized_profile ... ok
+test no_implicit_sources_or_extras ... ok
+test local_geometry_and_immutable_edits ... ok
+test mapped_templates_preserve_text_and_are_independent_of_original_files ... ok
+test command_round_trip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/workflow.rs (<checkout>/target/verify10/dev/debug/build/groove/48fafa7a05127e76/out/workflow-48fafa7a05127e76)
+
+running 15 tests
+test interactive_drafts_are_lossless_checked_and_recoverable ... ok
+test failed_validation_creates_no_replicas ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test built_in_example_is_the_original_portable_project_in_a_fresh_directory ... ok
+test retain_logs_and_return_failure_after_all_replicas_finish ... ok
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test svg_series_preserve_gaps_quotes_and_original_values ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+test svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test typed_preflight_matches_both_fresh_and_continued_runs ... ok
+test legacy_continuation_stages_the_gsl_companion_and_marks_its_absence ... ok
+test multiple_continuations_use_the_saved_input_and_uninterrupted_rng ... ok
+test replicas_match_direct_seeds_in_request_order ... ok
+test workflow_help_preserves_the_requested_entrypoint ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS 0.9 to 1.0 CLI and JSON, error exits, rejected duplicate streams, exact CSV and 20 run files
+exit=0

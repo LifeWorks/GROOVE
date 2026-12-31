@@ -8,6 +8,7 @@ between controls. F1 opens the in-app reminder.
 
 | Area | Shortcut | Action |
 |---|---|---|
+| Welcome | Ctrl+I, Alt+L, Enter | [Create an example copy](first-project.md), focus its destination, confirm |
 | Everywhere | Ctrl+O, Ctrl+N | Open a file or project, create a directory |
 | Everywhere | Alt+1 through Alt+7 | Project, Model, Simulation, Results, Analysis, Export, 3D |
 | Everywhere | Alt+D | Toggle the light and dark palettes |

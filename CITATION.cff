@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite GROOVE and record the exact version, build revision and scientific methods used."
+type: software
+title: GROOVE
+authors:
+  - name: GROOVE contributors
+repository-code: "https://github.com/LifeWorks/GROOVE"
+url: "https://github.com/LifeWorks/GROOVE"
+version: "1.0.0"
+license: GPL-3.0-only

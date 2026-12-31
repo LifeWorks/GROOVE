@@ -1,6 +1,6 @@
 # GROOVE Studio
 
-[0.9.0 notes](../rust/releases/v0.9.0.md) · [Install the native desktop](studio-installation.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
+[1.0.0 notes](../rust/releases/v1.0.0.md) · [Install the native desktop](studio-installation.md) · [First project](first-project.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
 
 ## Choose a window
 

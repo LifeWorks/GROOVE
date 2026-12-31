@@ -7,8 +7,8 @@ The [native desktop](studio-installation.md), solver and `groove analyze` work o
 the optional wheel for `import groove` and Python data containers.
 The distribution is called `groove-nerdss`. Choose a
 [verified wheel](platform-support.md) and the `groove-python-*.tar.gz`
-source and installer from [GROOVE v0.9.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0).
-Verify both against [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/SHA256SUMS). The [package guide](getting-started.md#choose-a-package)
+source and installer from the same [1.0.0 distribution](../rust/releases/v1.0.0.md).
+Verify both against its `SHA256SUMS`. The [package guide](getting-started.md#choose-a-package)
 explains how to identify the build. The [Studio](README.md#groove-studio) tools use the same `groove` import.
 There is no GROOVE package upload to PyPI.
 
@@ -76,7 +76,7 @@ a regular 64-bit CPython installation. Keep only your selected wheel in
 the adjacent `packages` folder. Choose a fresh installation path.
 
 ```powershell
-$wheel = Get-Item ..\packages\groove_nerdss-0.9.0-*-win_amd64.whl
+$wheel = Get-Item ..\packages\groove_nerdss-1.0.0-*-win_amd64.whl
 python rust/python/install.py $wheel.FullName ..\win-env
 & ..\win-env\Scripts\python.exe -IB -c "import groove; print(groove.__version__)"
 & ..\win-env\Scripts\python.exe -IB -m groove migrate inspect docs/migration-examples --json

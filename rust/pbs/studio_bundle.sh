@@ -29,7 +29,7 @@ grep -Fx "host: x86_64-unknown-linux-gnu" toolchain.txt
 } >"$binary/BUILD.txt"
 cp "$binary/BUILD.txt" "$src/"
 (cd "$PBS_O_WORKDIR" && python3 -IB "$run/source/rust/tools/package_guides.py" --desktop --prepare "$rev" "$run/$binary")
-cp -R "$binary"/{docs,examples} "$src/"
+cp -R "$binary"/{docs,examples,CITATION.cff} "$src/"
 cp -R "$binary"/rust/{reports,releases} "$src/rust/"
 (
     cd "$src"

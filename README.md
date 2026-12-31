@@ -4,8 +4,8 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**[GROOVE v0.9.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0)** · [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/SHA256SUMS) ·
-[Release notes](rust/releases/v0.9.0.md) ·
+**[GROOVE 1.0.0](rust/releases/v1.0.0.md)** · [First project](docs/first-project.md) ·
+[Published releases](https://github.com/LifeWorks/GROOVE/releases) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
@@ -13,6 +13,8 @@ The serial Rust programs work without Python or MPI.
 [Desktop installation](docs/studio-installation.md)
 
 ## GROOVE Studio
+
+Start with **Create example copy…** in Studio or `groove model example --out workspace` at a terminal. Both give you the same [writable example](docs/first-project.md) with its initial coordinates.
 
 [GROOVE Studio](docs/README.md#groove-studio) brings model editing,
 analysis and visualization together in GROOVE. Use `groove model` to
@@ -136,6 +138,8 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
   select the direct adapter. See the [command map](rust/MPI_COMPATIBILITY.md#command-names).
 
 ## Evidence and maintenance
+
+[Compatibility and upgrades](docs/compatibility-policy.md) · [How to cite GROOVE](docs/citing.md) · [1.0 validation](rust/reports/stable10/jobs/index.tsv)
 
 For 0.9.0 see [the acceptance report](rust/MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md),
 [the model workflow](docs/studio-model-projects.md),

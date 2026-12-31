@@ -1,11 +1,11 @@
 # GROOVE documentation
 
-**[GROOVE v0.9.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0)** · [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/SHA256SUMS) · [Release notes](../rust/releases/v0.9.0.md)
+**[GROOVE 1.0.0](../rust/releases/v1.0.0.md)** · [Make a first project](first-project.md) · [Compatibility and backups](compatibility-policy.md) · [Citation](citing.md)
 
 ## GROOVE Studio
 
 Studio is the name for the modeling, analysis and visualization tools
-included in [GROOVE 0.9.0](../rust/releases/v0.9.0.md). Use the
+included in [GROOVE 1.0.0](../rust/releases/v1.0.0.md). Use the
 [Linux desktop walkthrough](studio-tutorial.md) for point-and-click work
 or [the first simulation](getting-started.md) for terminal use.
 
@@ -41,7 +41,7 @@ to identify any optional upstream dependencies.
 | Check 0.6.0 | [Studio workflows](../rust/STUDIO_INDEPENDENCE_REPORT.md) · [Platform checks](../rust/PYTHON_WHEEL_VALIDATION.md) |
 | Check 0.5.0 | [0.5.0 notes](../rust/releases/v0.5.0.md) · [Acceptance](../rust/IONERDSS_FINAL_ACCEPTANCE_REPORT.md) · [Matrix](../rust/IONERDSS_FEATURE_MATRIX.tsv) · [Analysis comparison](../rust/IONERDSS_PERFORMANCE_REPORT.md) |
 
-[Project home](../README.md) · [Package selection](getting-started.md#choose-a-package) · [0.9.0 notes](../rust/releases/v0.9.0.md)
+[Project home](../README.md) · [Package selection](getting-started.md#choose-a-package) · [1.0.0 notes](../rust/releases/v1.0.0.md)
 
 New to GROOVE? [Run the two-molecule example](getting-started.md) and
 verify that a checkpoint reproduces the uninterrupted result. On Kodiak,
@@ -87,6 +87,7 @@ and [NERDSS tracking procedure](../rust/UPSTREAM.md).
 
 | Release | Evidence |
 |---|---|
+| [1.0.0](../rust/releases/v1.0.0.md) | [First project](first-project.md) · [Validation jobs](../rust/reports/stable10/jobs/index.tsv) |
 | [0.9.0](../rust/releases/v0.9.0.md) | [Model projects](studio-model-projects.md) · [Validation jobs](../rust/reports/studio09/jobs/index.tsv) |
 | [0.8.0](../rust/releases/v0.8.0.md) | [Native 3D workflow](studio-trajectory.md) · [Acceptance report](../rust/NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) |
 | [0.7.0](../rust/releases/v0.7.0.md) | [Native desktop acceptance](../rust/NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Package records](../rust/reports/studio07/handoff/) · [Measurements](../rust/NATIVE_STUDIO_PERFORMANCE_REPORT.md) |

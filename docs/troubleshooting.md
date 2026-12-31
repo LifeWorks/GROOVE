@@ -2,9 +2,14 @@
 
 [Quick start](getting-started.md) · [Platform choices](platform-support.md) · [Studio](studio.md) · [Restart](reproducibility.md)
 
+**First project already exists.** Choose a different, unused folder.
+Keep the original folder if you need its experiment records.
+See [the example and expected counts](first-project.md).
+
 Start with `groove --version` and `groove doctor` where the program
 will actually run. Use `groove doctor --json` for a machine-readable
-inventory. It reads executable paths, versions and package metadata.
+inventory. `package_revision` is the recorded source commit in a packaged
+installation or `null` when no matching build record is available. It reads executable paths, versions and package metadata.
 It leaves the environment alone. A missing optional viewer or MPI
 launcher does not prevent a serial simulation.
 

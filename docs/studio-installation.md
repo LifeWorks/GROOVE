@@ -1,6 +1,6 @@
 # Install the native GROOVE Studio desktop
 
-[Walk through a simulation](studio-tutorial.md) · [Choose a window](studio.md) · [Other platforms](platform-support.md)
+[Create your first project](first-project.md) · [Walk through a simulation](studio-tutorial.md) · [Choose a window](studio.md) · [Other platforms](platform-support.md)
 
 Use the **Linux x86-64 native desktop** archive for editing, running
 serial experiments and analyzing results. It includes `groove-studio`,
@@ -17,8 +17,8 @@ in the [scheduler](kodiak.md).
 
 ## Choose and unpack
 
-1. Download the [Linux x86-64 desktop archive](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz) and
-   [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/SHA256SUMS) from [GROOVE v0.9.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0).
+1. Choose the `groove-studio-1.0.0-<build>-linux-x86_64.tar.gz` archive
+   and `SHA256SUMS` from the same [distribution](../rust/releases/v1.0.0.md).
    The archive includes the solver and [3D trajectory viewer](studio-trajectory.md). Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,
@@ -40,7 +40,7 @@ your shell settings alone.
 
 ```bash
 set -euo pipefail
-archive=$(awk '$2 ~ /^groove-studio-0[.]9[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
+archive=$(awk '$2 ~ /^groove-studio-1[.]0[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
 test -f "$archive"
 awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum --check --strict
 mkdir desktop
@@ -76,7 +76,7 @@ Keep the entire numbered run directory and its input snapshots together
 for a [native restart](studio-restart.md). No conversion is necessary.
 
 The extracted programs work offline. The separate
-`groove-studio-source-0.9.0-<build>.tar.gz` contains the locked Rust
+`groove-studio-source-1.0.0-<build>.tar.gz` contains the locked Rust
 sources, vendored dependencies and build instructions for developers.
 The desktop archive's `BUILD.txt`, `LICENSE` and `licenses/index.tsv`
 identify the build and the dependencies. No installation step writes

@@ -1,11 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- stable10 -->
-## GROOVE 1.0.0 · First-run integration
+## GROOVE 1.0.0 · Public interfaces and first project
 
 [Release plan](STABLE_RELEASE_PLAN.md) · [Job ledger](reports/stable10/jobs/index.tsv)
 
-[PBS 381541](reports/stable10/jobs/381541.log.txt) verified the old public CLI, 44 inherited workflows, 173 historical points and the opening 21 issues. [381551](reports/stable10/jobs/381551.log.txt) covered the shared example and diagnostics. [381584](reports/stable10/first-run/) qualified the writable copy, original directory protection and numerical exports after #726. S3 is implemented, with final package readback pending. The remaining gates cover interfaces, the longer upgrade run, deployment, maintenance and candidate acceptance. No combined regression, hosted attempt or performance campaign yet.
+[PBS 381541](reports/stable10/jobs/381541.log.txt) verified the old public CLI, 44 inherited workflows, 173 historical points and the opening 21 issues. [381551](reports/stable10/jobs/381551.log.txt) covered the shared example and diagnostics. [381584](reports/stable10/first-run/) qualified the writable copy, original directory protection and numerical exports after #726. [381606](reports/stable10/jobs/381606.log.txt) saved the 20 million step 0.9.0 reference and its midpoint. [381623](reports/stable10/jobs/381623.log.txt) compared the 0.9.0 and 1.0.0 [command contract](reports/stable10/interfaces/) and all 20 output files before packaging. Source checks preserve the solver and MPI paths. #726 is closed on the branch. The first-project, upgrade and citation guides now need the package preflight. Next qualify hosted systems, freeze one build, check the installed upgrade and finish S1–S6. No combined regression or hosted attempt yet.
 
 Work in `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10` on `feature/stable-platform`, starting from `v0.9.0`. Preserve the adjacent studio09 public readback, PBS 379536 serial installation, studio08 trajectory fixture and ionerdss05 runtime. See the ledger for per-job code commits. The latest branch head includes subsequent evidence.
 
