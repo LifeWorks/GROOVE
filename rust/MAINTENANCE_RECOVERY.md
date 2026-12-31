@@ -1,7 +1,9 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- modeling09 -->
-## 0.9.0 · Private candidate ready for review
+## GROOVE v0.9.0 · Modeling Independence
+
+The maintainer approved the fast-forward of `main` from `v0.8.0` through `feature/modeling-independence` and the [GitHub release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0). Resolve the annotated tag `v0.9.0` for the release commit. [PBS 381450](reports/release-090/) checked [the published instructions](https://github.com/LifeWorks/GROOVE/commit/ace5e14fc4a7eb328b3cb237b0e2f11d05a56c05), both inventories and the installed CLI, desktop and Python workflow. The [release notes](releases/v0.9.0.md) link to the two separate checksum files.
 
 [Acceptance report](MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md) · [Six work items](reports/studio09/tasks.tsv) · [Real application walkthrough](reports/studio09/delivery/) · [Platform evidence](reports/studio09/platforms/) · [Job ledger](reports/studio09/jobs/index.tsv).
 
@@ -13,15 +15,18 @@ Linux x86-64 has interactive desktop acceptance. The four base wheels cover that
 
 [PBS 379818](reports/studio09/jobs/379818.log.txt) checked the report at [`5b8e5fcf`](https://github.com/LifeWorks/GROOVE/commit/5b8e5fcf5397966be8bb34d4d5b508d564d7f041). All 274 local references resolved. Both inventories matched the original handoff. The product source remained at `1a198898`.
 
-Stop at review. Do not create a tag, merge, publish, change package registries or open a new cycle without explicit instruction.
+The eleven primary files and two desktop previews retain their tested bytes. No package registry upload or new development cycle is part of this release.
 
-Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. No merge, tag or publication. Historical release sections follow the current work. This checkout uses the sibling studio08 evidence for the 0.8.0 upgrade. Preserve its `target/pbs/379282.bcm11/packages` and `379271.bcm11/serial` plus the older io05 reference directories. Local frozen artifacts are in `target/pbs/379816.bcm11/packages` and `target/pbs/379816.bcm11/previews`. Each directory has a distinct SHA256SUMS. The deterministic readbacks are complete. The primary set comes from PBS 379535 (379516–379518, 379520, 379522 and 379528) and individual hosted jobs 163474160975, 163474161029 and 163474161051. PBS 379519 missed the host Python 3.11 binary. Use 379528 for the accepted wheel and offline dependency cache. `target/verify09` holds the original scheduler snapshots, both attempts, the Actions log archive and `platform-final-52800430286`. The hosted Apple ARM job 163474161123 never ran. No resubmission is needed. [Issues #721–#725](ISSUE_RESOLUTION_AUDIT.md) were closed with English evidence. PBS 379523 recorded zero open delivery gates. No change to the simulation or MPI defaults, no performance comparisons or optimization rounds. Qt, Tk and the optional 2.2.5 provider remain available.
+Branch `feature/modeling-independence`, checkout `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09`. The main checkout is `/data/fengs/workspace/BioJazz/GROOVE-main`. Historical release sections follow the current work. This checkout uses the sibling studio08 evidence for the 0.8.0 upgrade. Preserve its `target/pbs/379282.bcm11/packages` and `379271.bcm11/serial` plus the older io05 reference directories. Local frozen artifacts are in `target/pbs/379816.bcm11/packages` and `target/pbs/379816.bcm11/previews`. Each directory has a distinct SHA256SUMS. The deterministic readbacks are complete. The primary set comes from PBS 379535 (379516–379518, 379520, 379522 and 379528) and individual hosted jobs 163474160975, 163474161029 and 163474161051. PBS 379519 missed the host Python 3.11 binary. Use 379528 for the accepted wheel and offline dependency cache. `target/verify09` holds the original scheduler snapshots, both attempts, the Actions log archive and `platform-final-52800430286`. The hosted Apple ARM job 163474161123 never ran. No resubmission is needed. [Issues #721–#725](ISSUE_RESOLUTION_AUDIT.md) were closed with English evidence. PBS 379523 recorded zero open delivery gates. No change to the simulation or MPI defaults, no performance comparisons or optimization rounds. Qt, Tk and the optional 2.2.5 provider remain available.
 
-Use the following read-only commands to recover the latest branch and physical candidate locations. The delivery run took place in the independent worktree. If accepting a release later, use the original frozen product and recorded handoff manifest. Do not rebuild the original set from the later documentation commits.
+The complete upload directory is `target/pbs/381450.bcm11/ship`. Preserve the download receipts and public copies under `target/verify09/release-090`. The `public` row in `target/verify09/jobs.tsv` identifies the public verification job. Use the following read-only commands for the release and original evidence. The delivery run took place in the independent worktree. For verification, use the frozen product and the two recorded manifests. Do not rebuild the original set from the later documentation commits.
 
 ```bash
 cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/studio09
-git rev-parse HEAD
+git rev-parse HEAD 'v0.9.0^{commit}'
+git ls-remote origin refs/heads/main 'refs/tags/v0.9.0^{}'
+gh release view v0.9.0 --repo LifeWorks/GROOVE --json tagName,url,publishedAt,assets
+cat target/pbs/381450.bcm11/job.log
 git log -1 --format='%H %s' -- rust/reports/studio09/delivery/inventory.tsv
 git diff --exit-code 1a198898c21f0072fab608300b949dd09aff6cab HEAD -- rust/src rust/studio rust/python rust/mpi rust/hybrid rust/rsmpi rust/rayon
 cat rust/reports/studio09/{tasks.tsv,jobs/index.tsv}

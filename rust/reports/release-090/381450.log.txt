@@ -1,0 +1,152 @@
+381450.bcm11 on gpu015 revision ace5e14fc4a7eb328b3cb237b0e2f11d05a56c05 build 1a198898c21f0072fab608300b949dd09aff6cab
+PASS v0.9.0 release targets and installation prefixes
+PASS 36 guides, 21 example and support files and 388 local links (69 section links)
+groove-1a198898c21f-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-1a198898c21f-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-1a198898c21f-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-parallel-1a198898c21f.tar.gz: OK
+groove-python-1a198898c21f.tar.gz: OK
+groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz: OK
+groove-studio-source-0.9.0-1a198898c21f.tar.gz: OK
+groove_nerdss-0.9.0-cp310-abi3-macosx_10_12_x86_64.whl: OK
+groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove_nerdss-0.9.0-cp310-abi3-manylinux_2_39_aarch64.whl: OK
+groove_nerdss-0.9.0-cp310-abi3-win_amd64.whl: OK
+groove-studio-preview-0.9.0-1a198898c21f-linux-arm64.zip: OK
+groove-studio-preview-0.9.0-1a198898c21f-windows-x86_64.zip: OK
+808ccf860b4c746883287c963701408ff725e35f346652139bfae691daaba138  SHA256SUMS
+b3c2448709db95de6573dbcfd7c6ac321260f9f2f3b14f37226b9e80c2d4adc9  preview-SHA256SUMS
+PASS eleven primary files, two previews, two manifests, one build, seven guides and fifteen download links
+groove-1a198898c21f-x86_64-unknown-linux-gnu.tar.gz: OK
+groove 0.9.0
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+native input valid, last iteration 10
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/381450.bcm11/tmp/groove.ouGG7eME/full
+Time (s),A(a),R(r),A(a!1).R(r!1)
+0,1,1,0
+1e-07,1,1,0
+2e-07,1,1,0
+3e-07,1,1,0
+4e-07,1,1,0
+5e-07,1,1,0
+6e-07,1,1,0
+7e-07,1,1,0
+8e-07,1,1,0
+9e-07,1,1,0
+1e-06,1,1,0
+Example output in <checkout>/target/pbs/381450.bcm11/tmp/groove.ouGG7eME/full
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 3, 2 particles, output <checkout>/target/pbs/381450.bcm11/tmp/groove.ouGG7eME/first
+Experimental point pairs. Multi-particle ordering and overlap retries may differ from C++.
+iteration 10, 2 particles, output <checkout>/target/pbs/381450.bcm11/tmp/groove.ouGG7eME/second
+Source revision 1a198898c21f0072fab608300b949dd09aff6cab
+PASS v0.9.0 release targets and installation prefixes
+PASS 36 guides, 21 example and support files and 457 local links (90 section links)
+3e5468372f3bee176ae899aba67cb3c01a206e4b93f7d504878a58033b9cdb59  <checkout>/target/pbs/381450.bcm11/tmp/groove.ouGG7eME/counts.csv
+1d36be8b4fad0b09dbd43aaf9f3417e41abbe1c09690d22e7bfd071987234ea4  <checkout>/target/pbs/381450.bcm11/tmp/groove.ouGG7eME/full/restart.rsdat
+PASS first run, step 3 to 10 restart and eleven observations
+/usr/bin/xvfb-run
+/usr/bin/Xvfb
+<home>/.linuxbrew/bin/fish
+groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz: OK
+groove-studio 0.9.0
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+Source revision 1a198898c21f0072fab608300b949dd09aff6cab
+PASS v0.9.0 release targets and installation prefixes
+PASS 15 guides, 3 example and support files and 118 local links (5 section links)
+groove-studio 0.9.0
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+"studio_route":"native"
+PASS automatic installed native route and display check
+Mapped at 40.564 ms GROOVE Studio
+0.041  expect model.inp
+0.071  move 1195 752
+0.221  key ctrl+e
+0.337  key ctrl+a
+0.454  type 7
+0.570  key enter
+0.686  key f4
+0.802  expect Checked
+0.803  shot screens/checked-draft
+1.172  key alt+j
+1.288  expect Save snapshot
+1.288  key alt+c
+1.404  key ctrl+a
+1.520  type example/coords.txt
+1.740  shot screens/save-snapshot
+2.109  key enter
+2.232  bytes example/model.groove.json
+2.232  expect Checked
+2.232  key ctrl+z
+2.348  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output reference-run
+Mapped at 52.368 ms GROOVE Studio | Restore snapshot
+0.052  expect Restore snapshot
+0.052  move 1195 752
+0.203  shot screens/restore-snapshot
+0.546  key enter
+0.667  expect model.inp
+0.667  key f4
+0.786  expect Checked
+0.786  key alt+g
+0.904  expect Geometry | Site c
+0.904  shot screens/restored-geometry
+1.272  key alt+3
+1.390  key alt+s
+1.506  key ctrl+a
+1.622  type 123
+1.751  key f8
+1.867  expect Ready to start
+1.867  shot screens/snapshot-run
+2.240  key f9
+2.357  expect A(c)
+2.357  wait 180
+2.537  shot screens/snapshot-result
+2.902  key alt+7
+3.018  expect PDB | Step 0 | Ready
+3.018  key right
+3.135  expect PDB | Step 1 | Ready
+3.135  shot screens/snapshot-frame
+3.504  key esc
+"coordinates":"coords.txt",
+{"index":1,"status":"completed","directory":"<checkout>/target/pbs/381450.bcm11/native/workflow/new machine β/model-restored/runs-001/1","command":["<checkout>/target/pbs/381450.bcm11/native/desktop/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"started_unix":1798683165,"elapsed_s":0.04134708,"exit":0,"error":null,"log":"output.log","groove_version":"0.9.0"}
+{"index":1,"status":"completed","directory":"<checkout>/target/pbs/381450.bcm11/native/workflow/new machine β/model-restored/runs-001/1","command":["<checkout>/target/pbs/381450.bcm11/native/desktop/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"started_unix":1798683165,"elapsed_s":0.04134708,"exit":0,"error":null,"log":"output.log","groove_version":"0.9.0"}
+PASS extracted a changed draft in a new Unicode path, checked the original and all 23 outputs
+PASS installed snapshot, restored run and recorded outputs match PBS 379516
+PASS installed Studio, example, Bash and Fish OpenGL checks
+1a198898c21f0072fab608300b949dd09aff6cab
+Processing <checkout>/target/pbs/381450.bcm11/packages/groove_nerdss-0.9.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-0.9.0
+No broken requirements found.
+0.9.0 <checkout>/target/pbs/381450.bcm11/base-env/lib/python3.12/site-packages/groove/__init__.py
+Use <checkout>/target/pbs/381450.bcm11/python/../base-env/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+0.9.0
+PASS offline installer, fresh environment and Python import
+restored-python/model.inp
+PASS documented ModelProject example and exact saved model
+exit=0

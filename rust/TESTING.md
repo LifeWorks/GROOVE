@@ -1,9 +1,11 @@
-Warning: truncated output (original token count: 134090)
-Total output lines: 8789
-
 # Verification guide
 
 ## Portable models in 0.9.0
+
+[PBS 381450](reports/release-090/) checked the release downloads, command examples,
+native desktop model transfer, restart and offline Python installation.
+Use the [release driver](reports/release-090/verify.pbs) in `public` mode for
+the two manifests and their thirteen downloads.
 
 [Plan](MODELING_INDEPENDENCE_PLAN.md) · [PBS receipts](reports/studio09/jobs/index.tsv)
 · [User workflow](../docs/studio-model-projects.md)

@@ -1,7 +1,9 @@
 # 断点恢复记录
 
 <!-- modeling09 -->
-## 0.9.0 · Private candidate ready for review
+## GROOVE v0.9.0 · Modeling Independence
+
+The maintainer approved the fast-forward of `main` from `v0.8.0` through `feature/modeling-independence` and the [GitHub release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0). Resolve the annotated tag `v0.9.0` for the release commit. [PBS 381450](reports/release-090/) checked [the published instructions](https://github.com/LifeWorks/GROOVE/commit/ace5e14fc4a7eb328b3cb237b0e2f11d05a56c05), both inventories and the installed CLI, desktop and Python workflow. The [release notes](releases/v0.9.0.md) link to the two separate checksum files.
 
 [Acceptance report](MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md) · [Six work items](reports/studio09/tasks.tsv) · [Real application walkthrough](reports/studio09/delivery/) · [Platform evidence](reports/studio09/platforms/) · [Job ledger](reports/studio09/jobs/index.tsv).
 
@@ -13,7 +15,7 @@ Linux x86-64 has interactive desktop acceptance. The four base wheels cover that
 
 [PBS 379818](reports/studio09/jobs/379818.log.txt) checked the report at [`5b8e5fcf`](https://github.com/LifeWorks/GROOVE/commit/5b8e5fcf5397966be8bb34d4d5b508d564d7f041). All 274 local references resolved. Both inventories matched the original handoff. The product source remained at `1a198898`.
 
-Stop at review. Do not create a tag, merge, publish, change package registries or open a new cycle without explicit instruction.
+The eleven primary files and two desktop previews retain their tested bytes. No package registry upload or new development cycle is part of this release.
 <!-- end modeling09 -->
 
 <!-- native08 -->
