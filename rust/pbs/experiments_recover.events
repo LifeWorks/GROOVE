@@ -1,0 +1,13 @@
+expect Welcome
+move 1200 756
+key alt+8
+key alt+p
+type recovery
+key alt+o
+expect Experiments | Tasks
+shot screens/retry
+key alt+r
+expect Experiments | Tasks
+file recovery/tasks/c003-r003/attempt-1/result.json
+shot screens/resumed
+key esc

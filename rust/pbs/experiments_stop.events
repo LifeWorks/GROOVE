@@ -1,0 +1,32 @@
+expect Welcome
+move 1200 756
+key alt+8
+key alt+p
+type plan.json
+key alt+o
+expect Experiments | Preview
+key alt+u
+key ctrl+a
+type recovery
+key alt+p
+key ctrl+a
+type save-during.json
+key alt+x
+key ctrl+a
+type ./hold
+key f9
+contains recovery/tasks/c001-r001/attempt-1/1/run.json "running"
+contains recovery/tasks/c001-r002/attempt-1/2/run.json "running"
+wait 750
+key ctrl+s
+wait 400
+shot screens/active
+absent save-during.json
+absent recovery/tasks/c001-r001/attempt-1/result.json
+expect Running experiment
+key f10
+contains recovery/tasks/c001-r001/attempt-1/result.json "cancelled"
+contains recovery/tasks/c001-r002/attempt-1/result.json "cancelled"
+expect Experiments | Attention
+shot screens/cancelled
+key esc
