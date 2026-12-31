@@ -200,5 +200,38 @@ for name in ('collect','study','accept','installed','continuity','handoff'):
 print('PASS',len(stages),'candidate stages, six queues, missing prerequisites refused')
 PY
         ;;
+    pair)
+        # Exercise the actual writer and read both controls, including the joined tables.
+        old_check=7ddfcaa24015d6437770aad352025d39f66e1f16
+        git -C "$repo" show "$old_check:rust/pbs/native_crosscheck.py" >"$run/before.py"
+        cargo build --locked --offline --bin groove --bin nerdss-data
+        cargo build --manifest-path rust/studio/Cargo.toml --locked --offline --bin groove-studio --example x11_drive
+        cp "$CARGO_TARGET_DIR"/debug/{groove,groove-studio,nerdss-data,examples/x11_drive} "$run/bin/"
+        export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
+        export PYO3_PYTHON=/usr/local/python/3.12.8/bin/python3 OPENBLAS_NUM_THREADS=1
+        prior="$repo/../studio09/target/pbs"
+        python="$prior/379536.bcm11/full/bin/python"
+        qt="$prior/379536.bcm11/independent/case-desktop"
+        (cd rust/python
+         mkdir -p .cargo
+         printf '%s\n' '[source.crates-io]' 'replace-with = "vendored-sources"' \
+             '[source.vendored-sources]' "directory = \"$repo/../ionerdss05/target/pbs/378346.bcm11/vendor\"" \
+             > .cargo/config.toml
+         cargo build --offline --locked
+         cp "$CARGO_TARGET_DIR/debug/lib_native.so" python/groove/_native.so)
+        export PYTHONPATH="$PWD/rust/python/python"
+        mkdir "$run/upgrade"
+        ln -s "$prior/379516.bcm11/installed/interaction" "$run/interaction"
+        cd "$run/upgrade"
+        ln -s ../bin .
+        ln -s ../source .
+        bash source/rust/pbs/native_upgrade.sh
+        if "$python" -Bsu "$run/before.py" "$run" "$qt" --public >"$run/before.log" 2>&1; then
+            echo 'Unexpected success with old comparison' >&2
+            exit 1
+        fi
+        grep 'FileNotFoundError: .*direct-080/restart.rsdat' "$run/before.log"
+        "$python" -Bsu source/rust/pbs/native_crosscheck.py "$run" "$qt" --public | tee "$run/after.log"
+        ;;
     *) echo "Unknown stable-platform stage $STAGE"; exit 2 ;;
 esac

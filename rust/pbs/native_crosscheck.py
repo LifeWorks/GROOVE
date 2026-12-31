@@ -39,12 +39,17 @@ def main(install, qt, public):
     for name in ("model.inp", "coords.txt", "A.mol"):
         equal(desk / name, old / "deck" / name, replay / name)
     assert groove.check_model(desk / "model.inp") == 4
-    trials = [launched, qt / "direct", old / "direct-080", old / "direct-090"]
+    # Read the two writer versions from the actual parent and resumed records.
+    previous, current = (json.loads((part / "run.json").read_bytes())["groove_version"]
+                         for part in (replay, replay / "part-001"))
+    assert previous == "0.9.0" and current == groove.__version__
+    controls = [old / ("direct-" + version.replace(".", "")) for version in (previous, current)]
+    trials = [launched, qt / "direct", *controls]
     for name in ("restart.rsdat", "PDB/4.pdb"):
         equal(*(root / name for root in trials + [replay / "part-001/DATA"]))
     for name in ("copy_numbers_time.dat", "observables_time.dat", "histogram_complexes_time.dat"):
         equal(*(root / name for root in trials + [replay / "joined-001/DATA"]))
-    print("PASS seed 123, Qt and direct 0.8/0.9 solvers, native resume and three joined histories")
+    print(f"PASS seed 123, Qt and direct {previous}/{current} solvers, native resume and three joined histories")
 
     group = install / "interaction/Experiment β/runs-002"
     data = group / "1/DATA"

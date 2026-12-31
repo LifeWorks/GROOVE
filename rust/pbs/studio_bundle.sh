@@ -52,7 +52,7 @@ Cargo and a linker. Use these commands from the extracted root.
     compiled/release/groove-studio --version
 
 The three programs share compiled/release. Open groove-studio there.
-Use Browse to select examples/replay/model.inp. The desktop needs X11,
+Choose Create example copy to work in a new folder. The desktop needs X11,
 XKB, XCB and OpenGL. docs/studio-tutorial.md covers the local workflow.
 Read docs/studio-trajectory.md to inspect saved frames and export a figure.
 Use docs/studio-model-projects.md to save, transfer and restore a model.
@@ -63,7 +63,8 @@ cat >"$binary/README.md" <<'GUIDE'
 # GROOVE Studio 1.0.0 for Linux x86-64
 
 Open bin/groove-studio in a graphical session with X11 and OpenGL.
-Select Open example model or Browse to open a project. Follow
+Choose **Create example copy…** for a [first run](docs/first-project.md)
+in a writable folder or **Browse** to open your own project. Follow
 [the illustrated tutorial](docs/studio-tutorial.md) and
 [installation instructions](docs/studio-installation.md).
 Read [the desktop guide](docs/studio.md) for all seven workspaces.
