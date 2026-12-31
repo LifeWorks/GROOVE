@@ -17,8 +17,8 @@ in the [scheduler](kodiak.md).
 
 ## Choose and unpack
 
-1. Choose the `groove-studio-1.0.0-<build>-linux-x86_64.tar.gz` archive
-   and `SHA256SUMS` from the same [distribution](../rust/releases/v1.0.0.md).
+1. Download the `groove-studio-1.0.0-<build>-linux-x86_64.tar.gz`
+   and [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) from [GROOVE 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0).
    The archive includes the solver and [3D trajectory viewer](studio-trajectory.md). Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,
@@ -26,8 +26,8 @@ in the [scheduler](kodiak.md).
    `.tar.gz` is the top folder inside it.
 3. Open `bin/groove-studio` as an application. If the file manager asks,
    choose Run. On a volume that disallows execution, extract instead in
-   an application directory you own. Click **Open example model** or
-   [choose a project](studio-projects.md). Use a writable project
+   an application directory you own. Choose **Create example copy…** or
+   [open a project](studio-projects.md). Use a writable project
    directory for work, separate from an installation you might replace.
 
 ![The installed workbench](../rust/reports/studio07/standalone/installed-welcome.png)

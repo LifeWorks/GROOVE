@@ -5,10 +5,11 @@ identifies the version in this distribution. A suitable software reference
 for this source version is
 
 > GROOVE contributors. GROOVE (version 1.0.0) [Computer software].
-> https://github.com/LifeWorks/GROOVE
+> [GROOVE v1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0)
 
-For a candidate, include the full source commit and describe it as an
-unreleased build. For a published version link its exact release.
+The 1.0.0 downloads use [build 1820bcf9a368](https://github.com/LifeWorks/GROOVE/commit/1820bcf9a368aedaa2b65562fa4afd32ddc14c53).
+For other releases link the version you used. Identify any unreleased
+build by its full source commit.
 Do not infer a publication date or DOI from the version number.
 Credit the original methods, upstream software and data used in the
 study separately. See the [upstream record](../rust/UPSTREAM.md).

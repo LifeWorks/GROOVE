@@ -2,6 +2,8 @@
 
 **[GROOVE 1.0.0](../rust/releases/v1.0.0.md)** · [Make a first project](first-project.md) · [Compatibility and backups](compatibility-policy.md) · [Citation](citing.md)
 
+[Download 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) · [preview-SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/preview-SHA256SUMS)
+
 ## GROOVE Studio
 
 Studio is the name for the modeling, analysis and visualization tools
@@ -87,7 +89,7 @@ and [NERDSS tracking procedure](../rust/UPSTREAM.md).
 
 | Release | Evidence |
 |---|---|
-| [1.0.0](../rust/releases/v1.0.0.md) | [First project](first-project.md) · [Validation jobs](../rust/reports/stable10/jobs/index.tsv) |
+| [1.0.0](../rust/releases/v1.0.0.md) | [First project](first-project.md) · [Acceptance report](../rust/STABLE_RELEASE_ACCEPTANCE.md) · [Release checks](../rust/reports/release-100/) |
 | [0.9.0](../rust/releases/v0.9.0.md) | [Model projects](studio-model-projects.md) · [Validation jobs](../rust/reports/studio09/jobs/index.tsv) |
 | [0.8.0](../rust/releases/v0.8.0.md) | [Native 3D workflow](studio-trajectory.md) · [Acceptance report](../rust/NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) |
 | [0.7.0](../rust/releases/v0.7.0.md) | [Native desktop acceptance](../rust/NATIVE_STUDIO_FINAL_ACCEPTANCE_REPORT.md) · [Package records](../rust/reports/studio07/handoff/) · [Measurements](../rust/NATIVE_STUDIO_PERFORMANCE_REPORT.md) |

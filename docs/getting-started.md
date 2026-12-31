@@ -19,9 +19,9 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 
 ## Choose a package
 
-Choose the archive and `SHA256SUMS` from the same 1.0.0 distribution.
-Keep them in a fresh folder. For a public build, select its version on
-[GitHub Releases](https://github.com/LifeWorks/GROOVE/releases).
+Choose the serial, Open MPI 4 or Open MPI 5 archive
+and [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) from [GROOVE 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0).
+Save the archive and manifest in a fresh folder.
 Once installed, try [a writable example](first-project.md).
 For a first simulation on Linux x86-64, choose the serial archive.
 The short revision identifies a build. Obtain the full filename from

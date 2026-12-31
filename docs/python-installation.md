@@ -6,9 +6,9 @@
 The [native desktop](studio-installation.md), solver and `groove analyze` work on their own. Install
 the optional wheel for `import groove` and Python data containers.
 The distribution is called `groove-nerdss`. Choose a
-[verified wheel](platform-support.md) and the `groove-python-*.tar.gz`
-source and installer from the same [1.0.0 distribution](../rust/releases/v1.0.0.md).
-Verify both against its `SHA256SUMS`. The [package guide](getting-started.md#choose-a-package)
+[verified wheel](platform-support.md) and the `groove-python-*.tar.gz` source and installer
+from [GROOVE 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0).
+Verify both against [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS). The [package guide](getting-started.md#choose-a-package)
 explains how to identify the build. The [Studio](README.md#groove-studio) tools use the same `groove` import.
 There is no GROOVE package upload to PyPI.
 

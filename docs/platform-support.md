@@ -7,8 +7,8 @@ For unattended computation use a serial or MPI archive. A Python wheel
 is a separate product. A verified wheel does not guarantee a working
 graphical session or provide a simulator executable.
 
-Choose files present in your 1.0.0 distribution. Use `SHA256SUMS` for
-the main files and `preview-SHA256SUMS` for unsigned previews.
+Download [GROOVE 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0). Use [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) for
+the main files and [preview-SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/preview-SHA256SUMS) for unsigned previews.
 Match the architecture **of the interpreter**. Wheel names start with
 `groove_nerdss-1.0.0-cp310-abi3-`. Only a file listed in your manifest
 is available for that build.
@@ -19,7 +19,7 @@ is available for that build.
 | Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | Unsigned X11 preview |
 | Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | Unsigned wgpu preview |
 | macOS Intel | `macosx_10_12_x86_64` | Wheel only. Desktop for host checks only. |
-| macOS Apple Silicon | Check the manifest for a native `arm64` wheel | No Mac desktop distribution |
+| macOS Apple Silicon | No 1.0.0 wheel. Neither request received a runner. | No Mac desktop distribution |
 
 The full interactive desktop target is Linux x86-64. Hosted systems
 separately check a wheel, an extracted CLI, a welcome frame and a model
@@ -28,7 +28,10 @@ A ZIP labeled `preview` is an unsigned evaluation build. It includes
 `BUILD.txt` and its own checksums. Keep preview programs in their own
 folder. Read `BUILD.txt` to identify the source revision and use the
 [release notes](../rust/releases/v1.0.0.md) for package selection.
-[Previous platform records](../rust/reports/studio09/platforms/) apply only to 0.9.0.
+The [1.0.0 platform record](../rust/reports/stable10/platforms/) lists
+tested Python versions and the [Windows interaction check](../rust/reports/stable10/windows/).
+The Windows and Linux ARM64 previews ran the first project through
+export. Both matched the 20 CLI files.
 
 Use a conventional CPython build with the GIL enabled, `venv` and pip.
 The stable ABI floor of 3.10 allows reuse across several interpreters.

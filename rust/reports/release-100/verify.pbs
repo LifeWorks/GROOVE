@@ -1,0 +1,182 @@
+#!/bin/bash
+#PBS -N groove-100
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:07:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Check the exact release instructions and installed files without rebuilding.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{source,home,tmp,python,packages,guide,native}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+rev=${REVISION:?full guide commit}
+dist=${ARCHIVES:?absolute directory containing the release assets}
+build=1820bcf9a368aedaa2b65562fa4afd32ddc14c53
+qualified=e1dc77c73f99bf0f37f55824c86ce49d2b993fa3
+[[ $rev =~ ^[0-9a-f]{40}$ && $dist = /* ]]
+export PATH="/usr/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 TMPDIR="$run/tmp"
+echo "$PBS_JOBID on $(hostname) revision $rev build $build"
+git merge-base --is-ancestor "$qualified" "$rev"
+git merge-base --is-ancestor "$build" "$qualified"
+git diff --exit-code "$build" "$rev" -- Cargo.toml Cargo.lock gui.py rust/{Cargo.toml,src,python,studio} \
+    rust/{mpi,rsmpi,hybrid,rayon}/{Cargo.toml,Cargo.lock,src} docs/examples rust/tools/{groove-study,package_guides.py}
+git diff --exit-code "$qualified" "$rev" -- .github rust/{tools,pbs,tests} rust/reports/stable10 CITATION.cff
+git show "$rev:rust/reports/release-100/verify.pbs" | cmp - rust/reports/release-100/verify.pbs
+git diff --check "$qualified" "$rev"
+git archive "$rev" README.md docs rust/{Cargo.toml,README.md,COMPATIBILITY.md} \
+    rust/releases/v1.0.0.md rust/reports/release-100/github.md rust/reports/studio07/delivery/table.csv \
+    rust/reports/stable10/delivery/{SHA256SUMS,inventory.tsv,preview-SHA256SUMS,previews.tsv,first.tsv,first/counts.csv,first/copy_numbers_time.csv,python.json} \
+    rust/pbs/native_first.{sh,events,py} rust/src/workflow/example.json rust/reports/stable10/first-run/counts.csv rust/tests/fixtures/sites/replay \
+    rust/tools/{groove-study,package_guides.py,stable_guides.py} | tar -xf - -C "$run/source"
+git ls-tree -r -t --name-only "$rev" > "$run/tracked.txt"
+git archive "$rev" README.md docs/{README,getting-started,kodiak,studies}.md \
+    docs/examples/{kodiak,study}.pbs rust/{Cargo.toml,README.md,COMPATIBILITY.md} \
+    rust/tools/groove-study | tar xf - -C "$run/guide"
+python3 -B "$run/source/rust/tools/package_guides.py" --prepare "$rev" "$run/guide"
+case ${STAGE:?} in
+    release)
+        mkdir "$run/ship"
+        cp "$dist"/packages/* "$dist"/previews/* "$run/ship/"
+        dist="$run/ship"
+        ;;
+    public) test "$(git rev-parse 'v1.0.0^{commit}')" = "$rev" ;;
+    *) echo 'Expected release or public' >&2; exit 2 ;;
+esac
+cd "$run/source"
+cmp rust/reports/stable10/delivery/SHA256SUMS "$dist/SHA256SUMS"
+cmp rust/reports/stable10/delivery/preview-SHA256SUMS "$dist/preview-SHA256SUMS"
+(
+    cd "$dist"
+    sha256sum -c --strict SHA256SUMS
+    sha256sum -c --strict preview-SHA256SUMS
+    sha256sum SHA256SUMS preview-SHA256SUMS | tee "$run/manifests.sha256"
+)
+python3 -IB - "$run" "$dist" "$build" <<'PY'
+import csv, re, sys
+from pathlib import Path
+run, dist = map(Path, sys.argv[1:3])
+root = Path("rust/reports/stable10/delivery")
+records = list(csv.DictReader((root / "inventory.tsv").read_text().splitlines(), delimiter="\t"))
+expected = {line.split()[1]: line.split()[0] for line in (dist / "SHA256SUMS").read_text().splitlines()}
+assert len(expected) == len(records) == 11
+assert {r["file"]: r["sha256"] for r in records} == expected
+other = list(csv.DictReader((root / "previews.tsv").read_text().splitlines(), delimiter="\t"))
+previews = {line.split()[1]: line.split()[0] for line in (dist / "preview-SHA256SUMS").read_text().splitlines()}
+assert len(previews) == len(other) == 2
+assert {r["file"]: r["sha256"] for r in other} == previews
+assert not set(previews).intersection(expected)
+records += other
+expected.update(previews)
+assets = set(expected) | {"SHA256SUMS", "preview-SHA256SUMS"}
+assert {p.name for p in dist.iterdir()} == assets
+assert {r["revision"] for r in records} == {sys.argv[3]}
+assert all((dist / r["file"]).stat().st_size == int(r["bytes"]) for r in records)
+base = "https://github.com/LifeWorks/GROOVE/releases/"
+for name in ("README.md", "rust/README.md", "docs/README.md", "docs/getting-started.md", "docs/platform-support.md",
+             "docs/python-installation.md", "docs/studio-installation.md", "rust/releases/v1.0.0.md"):
+    text = Path(name).read_text()
+    assert base + "tag/v1.0.0)" in text, name
+    assert base + "download/v1.0.0/SHA256SUMS)" in text, name
+    for download in re.findall(r"/releases/download/([^\s)]+)", text):
+        assert download in {"v1.0.0/" + asset for asset in assets}, (name, download)
+notes = Path("rust/reports/release-100/github.md").read_text()
+linked = re.findall(r"\]\(https://github\.com/LifeWorks/GROOVE/releases/download/v1\.0\.0/([^\s)]+)\)", notes)
+assert sorted(linked) == sorted(assets), linked
+assert all(v == "v1.0.0" for v in re.findall(r"/releases/download/([^/]+)/", notes))
+assert sys.argv[3] in notes
+tracked = set((run / "tracked.txt").read_text().splitlines())
+pages = re.findall(r"LifeWorks/GROOVE/(?:(?:blob|tree)/)?v1\.0\.0/([^\s)#]+)", notes)
+assert len(pages) >= 10
+for link in pages:
+    assert link in tracked, link
+print("PASS eleven primary files, two previews, two manifests, one build, eight guides and fifteen download links")
+def steps(file):
+    return re.findall(r"^`{3}bash\n(.*?)^`{3}$", Path(file).read_text(), re.M | re.S)
+walk = steps("docs/getting-started.md")
+assert len(walk) == 4 and steps("README.md") == walk[1:3]
+(run / "example.sh").write_text("\n".join([walk[0], walk[2], walk[3]]))
+(run / "wheel.sh").write_text(steps("docs/python-installation.md")[0])
+script, = re.findall(r"^`{3}python\n(.*?)^`{3}$", Path("docs/studio-model-projects.md").read_text(), re.M | re.S)
+(run / "model.py").write_text(script)
+desktop = "docs/studio-installation.md"
+(run / "native/check.sh").write_text(steps(desktop)[0])
+fish, = re.findall(r"^`{3}fish\n(.*?)^`{3}$", Path(desktop).read_text(), re.M | re.S)
+(run / "native/check.fish").write_text(fish)
+PY
+if [[ ${STAGE:?} == public ]]; then
+    echo "PASS all fifteen public downloads match the two approved inventories and manifests"
+    exit 0
+fi
+export HOME="$run/home" TMPDIR="$run/tmp" PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1
+(
+    cd "$dist"
+    source "$run/example.sh"
+    test "$("$bin/groove" --version)" = 'groove 1.0.0'
+    grep -Fx "Source revision $build" "$prefix/BUILD.txt"
+    python3 -B "$run/source/rust/tools/package_guides.py" "$prefix/src"
+    cmp "$work/counts.csv" "$run/source/rust/reports/studio07/delivery/table.csv"
+    sha256sum "$work/counts.csv" "$work/full/restart.rsdat"
+    export PATH="$bin:$PATH"
+    mkdir "$run/first"
+    python3 -IB "$run/source/rust/tools/stable_guides.py" "$run/source" "$run/first" > "$run/guide.log"
+    grep '^PASS' "$run/guide.log"
+)
+echo 'PASS first run, step 3 to 10 restart and eleven observations'
+(
+    cd "$run/native"
+    export PATH="/usr/bin:$PATH" LIBGL_ALWAYS_SOFTWARE=1 XDG_RUNTIME_DIR="$run/tmp/runtime"
+    mkdir -m 700 "$XDG_RUNTIME_DIR"
+    unset LD_LIBRARY_PATH
+    for cmd in xvfb-run Xvfb fish; do command -v "$cmd"; done
+    ln -s "$dist/SHA256SUMS" "$dist"/groove-studio-1.0.0-*-linux-x86_64.tar.gz .
+    timeout 40s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash check.sh | tee bash-display.txt
+    grep -F 'GROOVE Studio display ready' bash-display.txt
+    cd desktop
+    grep -Fx "Source revision $build" BUILD.txt
+    test "$(bin/groove-studio --version)" = "groove-studio 1.0.0"
+    python3 -IB "$run/source/rust/tools/package_guides.py" --desktop .
+    timeout 40s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' fish --no-config ../check.fish | tee ../fish-display.txt
+    grep -F 'GROOVE Studio display ready' ../fish-display.txt
+    mkdir -p ../workflow/bin
+    (
+        cd ../workflow
+        ln -s "$run/source" source
+        for b in groove groove-studio nerdss-data; do
+            ln -s "$run/native/desktop/bin/$b" "bin/$b"
+        done
+        ln -s "$repo/target/pbs/381764.bcm11/target/release/examples/x11_drive" bin/x11_drive
+        timeout 90s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
+            bash source/rust/pbs/native_first.sh
+        proof=source/rust/reports/stable10/delivery
+        cmp "$proof/first/counts.csv" workspace/export-001/counts.csv
+        cmp "$proof/first/copy_numbers_time.csv" reference/copy_numbers_time.dat
+        diff -qr "$run/first/bash/DATA" reference
+        diff -qr "$run/first/fish/DATA" reference
+        awk -F '\t' 'NR>1 {print $2 "  " $1}' "$proof/first.tsv" > "$run/expected.sha256"
+        test "$(wc -l < "$run/expected.sha256")" = 20
+        (cd reference && sha256sum -c --strict --quiet "$run/expected.sha256")
+        echo 'PASS Studio, serial Bash and Fish and all 20 original output digests from PBS 381764'
+    )
+    sha256sum --check --strict --quiet SHA256SUMS
+)
+echo 'PASS installed Studio, first project, Bash and Fish OpenGL checks'
+export PATH="/usr/local/python/3.12.8/bin:$PATH" LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:${LD_LIBRARY_PATH:-}"
+cd "$run/python"
+tar -xzf "$dist/groove-python-${build:0:12}.tar.gz" --strip-components=1
+sha256sum -c --quiet --strict SHA256SUMS
+grep -Fx "$build" REVISION
+git -C "$repo" show "$build:rust/python/tests/pygui.py" | cmp - rust/python/tests/pygui.py
+cp "$dist"/groove_nerdss-1.0.0-*-manylinux_2_34_x86_64.whl "$run/packages/"
+source "$run/wheel.sh"
+"$run/base-env/bin/python" -IB -c 'import groove; assert groove.__version__ == "1.0.0"'
+echo 'PASS offline installer, fresh environment and Python import'
+cp -R "$run/native/desktop/examples" .
+"$run/base-env/bin/python" -IB "$run/model.py"
+cmp "$run/source/rust/reports/stable10/delivery/python.json" python.json
+echo 'PASS documented ModelProject example and exact saved model'

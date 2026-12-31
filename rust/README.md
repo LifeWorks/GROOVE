@@ -2,6 +2,8 @@
 
 ## Integrated workflows in 1.0.0
 
+[Download 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) · [Acceptance report](STABLE_RELEASE_ACCEPTANCE.md) · [Release checks](reports/release-100/)
+
 [First project](../docs/first-project.md) · [Stable interfaces](../docs/compatibility-policy.md) · [Run citation](../docs/citing.md)
 
 Use [portable models](../docs/studio-model-projects.md) to edit the same input

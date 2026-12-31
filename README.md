@@ -5,7 +5,7 @@ analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
 **[GROOVE 1.0.0](rust/releases/v1.0.0.md)** · [First project](docs/first-project.md) ·
-[Published releases](https://github.com/LifeWorks/GROOVE/releases) ·
+[Download 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
@@ -25,7 +25,7 @@ ship with the serial package.
 
 The **[native desktop](docs/studio.md)** lets you check a model, run
 replicas, continue a checkpoint, compare results and export CSV, SVG
-and PNG. Extract one Linux x86-64 folder and open `bin/groove-studio`.
+and PNG. Extract the [Linux x86-64 desktop](docs/studio-installation.md) into a new folder and open `bin/groove-studio`.
 No Python, Qt, MPI or development tools are needed. A graphical desktop
 with X11 and OpenGL is required.
 
@@ -140,6 +140,11 @@ Use [studies](docs/studies.md) to coordinate PBS segments and runner changes.
 ## Evidence and maintenance
 
 [Compatibility and upgrades](docs/compatibility-policy.md) · [How to cite GROOVE](docs/citing.md) · [1.0 validation](rust/reports/stable10/jobs/index.tsv)
+
+For 1.0.0 see the [acceptance report](rust/STABLE_RELEASE_ACCEPTANCE.md),
+[recorded experiment](rust/reports/stable10/delivery/),
+[platform tests](rust/reports/stable10/platforms/) and
+[release verification](rust/reports/release-100/).
 
 For 0.9.0 see [the acceptance report](rust/MODELING_INDEPENDENCE_FINAL_ACCEPTANCE_REPORT.md),
 [the model workflow](docs/studio-model-projects.md),
