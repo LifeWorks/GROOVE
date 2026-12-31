@@ -1,5 +1,13 @@
 # Rust migration plan
 
+<!-- experiments11 -->
+## GROOVE 1.1 · Audit and frozen design
+
+[Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
+
+PBS 382103 at 92eaab72 validated the three input variants with the released CLI. A0 is accepted. E1 and E3 are next, with all delivery gates still open. The new Mac issue #734 is tracked independently. No 1.1 regression consumed. No active PBS job. No sweep beyond the nine frozen identities.
+<!-- end experiments11 -->
+
 <!-- stable10 -->
 ## GROOVE 1.0.0 · Stable Integrated Scientific Simulation Platform
 

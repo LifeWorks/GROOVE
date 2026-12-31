@@ -1,5 +1,26 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+<!-- experiments11 -->
+## GROOVE 1.1 · Audit and frozen design
+
+[Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
+
+PBS 382103 at 92eaab72 validated the three input variants with the released CLI. A0 is accepted. E1 and E3 are next, with all delivery gates still open. The new Mac issue #734 is tracked independently. No 1.1 regression consumed. No active PBS job. No sweep beyond the nine frozen identities.
+
+Use feature/scientific-experiments in the worktree below. The branch tip includes documentation and is resolved by git. For the initial work the parent repository was GROOVE-main, baseline v1.0.0 at 8543a7b2. Preserve all old worktrees. Rust 1.100.0, existing offline Cargo caches, installed 382045 binary, 378390 X11 libraries and the existing offline Python environments are available. Select the six eligible queues using rust/tools/native_submit.py. Only submit stages still missing at the selected revision. All builds, simulations, GUI checks and packaging run under PBS. No new hosted platform run. Apple Silicon belongs to the laptop. No merge, tag or publication.
+
+    cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11
+    git status -sb
+    git log -1 --format='%H %s'
+    git ls-remote origin refs/heads/main refs/heads/feature/scientific-experiments
+    cat rust/EXPERIMENTS_MATRIX.tsv target/verify11/jobs.tsv
+    qstat -u "$USER"
+    for log in target/pbs/*.bcm11/job.log; do echo "$log"; tail -3 "$log"; done
+    gh issue list -R LifeWorks/GROOVE --state open
+
+Read target/pbs/<job-id>/job.log and scheduler.txt, target/pbs-logs/ and target/verify11/sched-* before retrying. Use python3 -IB rust/tools/native_submit.py experiments STAGE for a missing targeted stage. Retain raw results, including failures, outside Git.
+<!-- end experiments11 -->
+
 <!-- stable10 -->
 ## GROOVE 1.0.0 · Stable Integrated Scientific Simulation Platform
 

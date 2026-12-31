@@ -1,0 +1,17 @@
+id	operation	existing_source	gap	risk	input_and_acceptance	status	commit	evidence
+A0	Freeze scope	1.0 source and receipts	Check rate and parser	wrong units	replay low/base/high pass scoped edit, check, pack	accepted	92eaab72	reports/experiments11/382103.log.txt
+E1	Freeze editable conditions	input/editor/project.rs	versioned recipe and independent variants	unintended edits	three rates, portable snapshot, reject ambiguity, drift and invalid plans	open	-	-
+E2	Manage executions	batch/snapshot.rs and execute.rs	ownership, segments and attempts	duplicate work	interruption review, selective resume and retry, replay and native continuation	open	-	-
+E3	Assign independent streams	batch.rs	plan-wide order and budget	repeated stream	nine seeds unchanged with jobs 1 or 2, reject 0/4357 and overflow	open	-	-
+E4	Compare count series	analysis::ensemble, join_segments	eligible sets and baseline	misaligned samples	integer rows, equal printed grid, n, SD, SEM, signed and percent deltas, zero reference	open	-	-
+E5	Inspect local slope	tables/ensemble.rs	guarded three-point difference	unsupported inferences	fixed arithmetic, reject uneven or insufficient designs	open	-	-
+E6	Export and reproduce	fields.rs, workflow/chart.rs	grouped observations and provenance	untraceable summaries	CSV, JSON, labeled vector chart, readback, new destination, relocation	open	-	-
+C1	Script an experiment	workflow.rs	CLI and JSON	legacy breakage	create through export in Bash and Fish, useful errors and documented exits	open	-	-
+C2	Run native workspace	studio/src/run.rs and table.rs	cross-condition controller	blocked UI	installed X11 interaction, screenshots, run, stop or resume, compare, export	open	-	-
+C3	Read in Notebook	python/python/groove	portable notebook reader	second estimator	installed wheel, actual notebook, identical records, error behavior	open	-	-
+Q1	Check scientific identity	tests/fixtures/sites/replay	same nine identities	changed output	direct and concurrent checks, CLI ensemble and manual references	open	-	-
+Q2	Check recovery	batch::Resume	end-to-end selection	biased resampling	controlled failure, duplicate resume, continuation, replay, group sizes preserved	open	-	-
+Q3	Confirm compatibility	reports/stable10	one combined regression	legacy loss	44 contracts reviewed, affected CLI, Python, desktop, MPI and restart checks	open	-	-
+D1	Follow user guides	docs/first-project.md	English tutorial and PBS	incorrect paths	installed Bash, Fish, PBS, Studio and Python examples	open	-	-
+D2	Install offline	rust/pbs	fresh 1.1 packages	mismatched versions	serial, desktop, OMPI4/5, two offline sources, Python source, wheel, hashes, upgrade	open	-	-
+D3	Decide readiness	RELEASE_MAINTENANCE.md	candidate review	unresolved gaps	verify branch, related issues, candidate and evidence report	open	-	-
