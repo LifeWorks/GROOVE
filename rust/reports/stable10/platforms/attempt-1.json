@@ -1,0 +1,404 @@
+{
+  "attempt": 1,
+  "conclusion": "failure",
+  "createdAt": "2026-12-31T02:55:08Z",
+  "databaseId": 52889875456,
+  "event": "workflow_dispatch",
+  "headBranch": "feature/stable-platform",
+  "headSha": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+  "jobs": [
+    {
+      "completedAt": "2026-12-31T02:59:52Z",
+      "conclusion": "success",
+      "databaseId": 163739025030,
+      "name": "wheel (ubuntu-24.04-arm)",
+      "startedAt": "2026-12-31T02:55:14Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-31T02:55:16Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-31T02:55:15Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:55:30Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "startedAt": "2026-12-31T02:55:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:55:30Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 3,
+          "startedAt": "2026-12-31T02:55:30Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:55:36Z",
+          "conclusion": "success",
+          "name": "Run rustup toolchain install 1.100.0 --profile minimal",
+          "number": 4,
+          "startedAt": "2026-12-31T02:55:30Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:56:28Z",
+          "conclusion": "success",
+          "name": "Build from the event SHA and install offline in a new prefix",
+          "number": 5,
+          "startedAt": "2026-12-31T02:55:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:56:28Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 6,
+          "startedAt": "2026-12-31T02:56:28Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:56:31Z",
+          "conclusion": "success",
+          "name": "Reinstall the same wheel on current CPython",
+          "number": 7,
+          "startedAt": "2026-12-31T02:56:28Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:56:36Z",
+          "conclusion": "success",
+          "name": "Stage the XKB X11 runtime for the Linux display",
+          "number": 8,
+          "startedAt": "2026-12-31T02:56:31Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:59:47Z",
+          "conclusion": "success",
+          "name": "Exercise the extracted programs, example and installed windows",
+          "number": 9,
+          "startedAt": "2026-12-31T02:56:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:59:49Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "number": 10,
+          "startedAt": "2026-12-31T02:59:47Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:59:49Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 18,
+          "startedAt": "2026-12-31T02:59:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:59:49Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 19,
+          "startedAt": "2026-12-31T02:59:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:59:49Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 20,
+          "startedAt": "2026-12-31T02:59:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:59:49Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-31T02:59:49Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739025030"
+    },
+    {
+      "completedAt": "2026-12-31T03:06:09Z",
+      "conclusion": "success",
+      "databaseId": 163739025422,
+      "name": "wheel (windows-2025)",
+      "startedAt": "2026-12-31T02:55:12Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-31T02:55:14Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-31T02:55:13Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:55:40Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "startedAt": "2026-12-31T02:55:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:55:40Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 3,
+          "startedAt": "2026-12-31T02:55:40Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:55:50Z",
+          "conclusion": "success",
+          "name": "Run rustup toolchain install 1.100.0 --profile minimal",
+          "number": 4,
+          "startedAt": "2026-12-31T02:55:40Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:57:52Z",
+          "conclusion": "success",
+          "name": "Build from the event SHA and install offline in a new prefix",
+          "number": 5,
+          "startedAt": "2026-12-31T02:55:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:57:52Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 6,
+          "startedAt": "2026-12-31T02:57:52Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:58:00Z",
+          "conclusion": "success",
+          "name": "Reinstall the same wheel on current CPython",
+          "number": 7,
+          "startedAt": "2026-12-31T02:57:52Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:58:00Z",
+          "conclusion": "skipped",
+          "name": "Stage the XKB X11 runtime for the Linux display",
+          "number": 8,
+          "startedAt": "2026-12-31T02:58:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:06:03Z",
+          "conclusion": "success",
+          "name": "Exercise the extracted programs, example and installed windows",
+          "number": 9,
+          "startedAt": "2026-12-31T02:58:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:06:05Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "number": 10,
+          "startedAt": "2026-12-31T03:06:03Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:06:05Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 18,
+          "startedAt": "2026-12-31T03:06:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:06:06Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 19,
+          "startedAt": "2026-12-31T03:06:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:06:08Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 20,
+          "startedAt": "2026-12-31T03:06:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:06:08Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-31T03:06:08Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739025422"
+    },
+    {
+      "completedAt": "2026-12-31T03:10:10Z",
+      "conclusion": "cancelled",
+      "databaseId": 163739025467,
+      "name": "wheel (macos-15)",
+      "startedAt": "2026-12-31T02:55:10Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739025467"
+    },
+    {
+      "completedAt": "2026-12-31T03:07:13Z",
+      "conclusion": "success",
+      "databaseId": 163739025480,
+      "name": "wheel (macos-26-intel)",
+      "startedAt": "2026-12-31T02:55:13Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-31T02:55:14Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-31T02:55:13Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:56:01Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 2,
+          "startedAt": "2026-12-31T02:55:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:56:01Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 3,
+          "startedAt": "2026-12-31T02:56:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:56:13Z",
+          "conclusion": "success",
+          "name": "Run rustup toolchain install 1.100.0 --profile minimal",
+          "number": 4,
+          "startedAt": "2026-12-31T02:56:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:59:53Z",
+          "conclusion": "success",
+          "name": "Build from the event SHA and install offline in a new prefix",
+          "number": 5,
+          "startedAt": "2026-12-31T02:56:13Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T02:59:54Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 6,
+          "startedAt": "2026-12-31T02:59:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:00:05Z",
+          "conclusion": "success",
+          "name": "Reinstall the same wheel on current CPython",
+          "number": 7,
+          "startedAt": "2026-12-31T02:59:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:00:05Z",
+          "conclusion": "skipped",
+          "name": "Stage the XKB X11 runtime for the Linux display",
+          "number": 8,
+          "startedAt": "2026-12-31T03:00:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:07:07Z",
+          "conclusion": "success",
+          "name": "Exercise the extracted programs, example and installed windows",
+          "number": 9,
+          "startedAt": "2026-12-31T03:00:05Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:07:09Z",
+          "conclusion": "success",
+          "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+          "number": 10,
+          "startedAt": "2026-12-31T03:07:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:07:09Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 18,
+          "startedAt": "2026-12-31T03:07:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:07:09Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+          "number": 19,
+          "startedAt": "2026-12-31T03:07:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:07:10Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "number": 20,
+          "startedAt": "2026-12-31T03:07:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-31T03:07:11Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-31T03:07:10Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739025480"
+    },
+    {
+      "completedAt": "2026-12-31T02:55:10Z",
+      "conclusion": "skipped",
+      "databaseId": 163739027211,
+      "name": "arm-display",
+      "startedAt": "2026-12-31T02:55:10Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739027211"
+    }
+  ],
+  "status": "completed",
+  "updatedAt": "2026-12-31T03:10:11Z",
+  "url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456",
+  "workflowName": "Studio native wheels"
+}

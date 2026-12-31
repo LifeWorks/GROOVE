@@ -1,13 +1,13 @@
 # 断点恢复记录
 
 <!-- stable10 -->
-## GROOVE 1.0.0 · Installed qualification
+## GROOVE 1.0.0 · Frozen program and verified installations
 
 [Release plan](STABLE_RELEASE_PLAN.md) · [Job ledger](reports/stable10/jobs/index.tsv)
 
-Build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53` and all eight primary Kodiak products are frozen. [381764](reports/stable10/jobs/381764.log.txt) exercised the installed desktop. [381813](reports/stable10/jobs/381813.log.txt) matched the full 0.9.0 control, the new run and upgrade at all 40,001 observations. [381815](reports/stable10/jobs/381815.log.txt), [381818](reports/stable10/jobs/381818.log.txt) and [381864](reports/stable10/jobs/381864.log.txt) passed installed integration, parallel studies and public commands. Preserve [381774, 381811 and 381828](reports/stable10/regression/) as one combined regression. #726–729 are closed. Product code and dependencies remain frozen.
+Five of the six [planned items](STABLE_RELEASE_PLAN.md) have their required evidence on build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53`. [381950](reports/stable10/jobs/381950.log.txt) checked 44 contracts and 173 inherited points, all 1,130 passing test identities and 63 historical ignores, a 20-million-iteration control and [33 captures](reports/stable10/delivery/). [381998](reports/stable10/jobs/381998.log.txt) confirmed 732 issue states and the 21 inherited open records, with no delivery blocker. #726–733 are closed. Keep [original failures](reports/stable10/regression/), [Windows input and provenance receipts](reports/stable10/windows/) and the unchanged program archives.
 
-[Actions 52889875456](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456) passed base wheel installation on ARM Linux, Windows x86-64 and Intel macOS. ARM Linux completed the interactive export. The [Windows input validation issue](https://github.com/LifeWorks/GROOVE/issues/730) needs one focused check on the same preview. Mac ARM has no result yet. Remaining work covers traceability, platform disposition and the private handoff.
+The [first hosted attempt](reports/stable10/platforms/attempt-1.json) assigned Windows x86-64, ARM Linux and Intel macOS. Linux ARM64 and the [same Windows ZIP](reports/stable10/windows/windows.tsv) passed the first-project interaction. Both are previews. The only unassigned job was [Apple Silicon](reports/stable10/platforms/job-163739025467-annotations.json). Its single recovery request is in [attempt 2](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2). Preserve the final disposition and complete S6 handoff. Do not rerun any successful host or scientific regression.
 <!-- end stable10 -->
 
 <!-- modeling09 -->

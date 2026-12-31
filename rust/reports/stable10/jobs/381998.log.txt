@@ -1,0 +1,15 @@
+381998.bcm11 on gpu015 revision 4cc8bd5bd61763cd442fbb35faa947e718bbe18e
+Class   total   completed   not planned   open
+A         388         388             0      0
+B           0           0             0      0
+C           0           0             0      0
+D          63           1            57      5
+E         258         253             0      5
+F          13          12             0      1
+G           0           0             0      0
+H          10           0             0     10
+732 records, 711 closures (654 completed, 57 not planned), 21 open, 0 open delivery gates
+Checked 2957 distinct source and evidence paths at their pinned revisions on 4cc8bd5bd61763cd442fbb35faa947e718bbe18e
+PASS standard workflow and matching Windows test setup, no expiring one-off action
+PASS 732 matching states, eight verified branch closure comments, same 21 inherited open records
+exit=0

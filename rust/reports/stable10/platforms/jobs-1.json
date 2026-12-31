@@ -1,0 +1,87 @@
+[
+  {
+    "name": "wheel (ubuntu-24.04-arm)",
+    "id": 163739025030,
+    "run_attempt": 1,
+    "run_id": 52889875456,
+    "head_sha": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+    "created_at": "2026-12-31T02:55:10Z",
+    "started_at": "2026-12-31T02:55:14Z",
+    "completed_at": "2026-12-31T02:59:52Z",
+    "runner_id": 1000001766,
+    "labels": [
+      "ubuntu-24.04-arm"
+    ],
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739025030"
+  },
+  {
+    "name": "wheel (windows-2025)",
+    "id": 163739025422,
+    "run_attempt": 1,
+    "run_id": 52889875456,
+    "head_sha": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+    "created_at": "2026-12-31T02:55:10Z",
+    "started_at": "2026-12-31T02:55:12Z",
+    "completed_at": "2026-12-31T03:06:09Z",
+    "runner_id": 1000001767,
+    "labels": [
+      "windows-2025"
+    ],
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739025422"
+  },
+  {
+    "name": "wheel (macos-15)",
+    "id": 163739025467,
+    "run_attempt": 1,
+    "run_id": 52889875456,
+    "head_sha": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+    "created_at": "2026-12-31T02:55:10Z",
+    "started_at": "2026-12-31T02:55:10Z",
+    "completed_at": "2026-12-31T03:10:10Z",
+    "runner_id": 0,
+    "labels": [
+      "macos-15"
+    ],
+    "status": "completed",
+    "conclusion": "cancelled",
+    "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739025467"
+  },
+  {
+    "name": "wheel (macos-26-intel)",
+    "id": 163739025480,
+    "run_attempt": 1,
+    "run_id": 52889875456,
+    "head_sha": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+    "created_at": "2026-12-31T02:55:10Z",
+    "started_at": "2026-12-31T02:55:13Z",
+    "completed_at": "2026-12-31T03:07:13Z",
+    "runner_id": 1000001768,
+    "labels": [
+      "macos-26-intel"
+    ],
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739025480"
+  },
+  {
+    "name": "arm-display",
+    "id": 163739027211,
+    "run_attempt": 1,
+    "run_id": 52889875456,
+    "head_sha": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+    "created_at": "2026-12-31T02:55:10Z",
+    "started_at": "2026-12-31T02:55:10Z",
+    "completed_at": "2026-12-31T02:55:10Z",
+    "runner_id": null,
+    "labels": [
+      "ubuntu-24.04-arm"
+    ],
+    "status": "completed",
+    "conclusion": "skipped",
+    "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163739027211"
+  }
+]

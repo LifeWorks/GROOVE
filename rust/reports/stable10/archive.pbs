@@ -1,0 +1,24 @@
+#!/bin/bash
+#PBS -N s10record
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:07:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+export PATH="/usr/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[a-f0-9]{40}$ ]]
+echo "$PBS_JOBID on $(hostname) revision $rev"
+git merge-base --is-ancestor 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 "$rev"
+git show "$rev:rust/reports/stable10/archive.pbs" | cmp - rust/reports/stable10/archive.pbs
+git diff --exit-code "$rev" -- rust/reports/stable10
+git show "$rev:rust/reports/stable10/archive.py" > "$run/verify.py"
+python3 -IBu "$run/verify.py" "$run" "${HANDOFF_JOB:?}"

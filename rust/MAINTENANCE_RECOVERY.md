@@ -1,13 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- stable10 -->
-## GROOVE 1.0.0 · Installed qualification
+## GROOVE 1.0.0 · Frozen program and verified installations
 
 [Release plan](STABLE_RELEASE_PLAN.md) · [Job ledger](reports/stable10/jobs/index.tsv)
 
-Build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53` and all eight primary Kodiak products are frozen. [381764](reports/stable10/jobs/381764.log.txt) exercised the installed desktop. [381813](reports/stable10/jobs/381813.log.txt) matched the full 0.9.0 control, the new run and upgrade at all 40,001 observations. [381815](reports/stable10/jobs/381815.log.txt), [381818](reports/stable10/jobs/381818.log.txt) and [381864](reports/stable10/jobs/381864.log.txt) passed installed integration, parallel studies and public commands. Preserve [381774, 381811 and 381828](reports/stable10/regression/) as one combined regression. #726–729 are closed. Product code and dependencies remain frozen.
+Five of the six [planned items](STABLE_RELEASE_PLAN.md) have their required evidence on build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53`. [381950](reports/stable10/jobs/381950.log.txt) checked 44 contracts and 173 inherited points, all 1,130 passing test identities and 63 historical ignores, a 20-million-iteration control and [33 captures](reports/stable10/delivery/). [381998](reports/stable10/jobs/381998.log.txt) confirmed 732 issue states and the 21 inherited open records, with no delivery blocker. #726–733 are closed. Keep [original failures](reports/stable10/regression/), [Windows input and provenance receipts](reports/stable10/windows/) and the unchanged program archives.
 
-[Actions 52889875456](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456) passed base wheel installation on ARM Linux, Windows x86-64 and Intel macOS. ARM Linux completed the interactive export. The [Windows input validation issue](https://github.com/LifeWorks/GROOVE/issues/730) needs one focused check on the same preview. Mac ARM has no result yet. Remaining work covers traceability, platform disposition and the private handoff.
+The [first hosted attempt](reports/stable10/platforms/attempt-1.json) assigned Windows x86-64, ARM Linux and Intel macOS. Linux ARM64 and the [same Windows ZIP](reports/stable10/windows/windows.tsv) passed the first-project interaction. Both are previews. The only unassigned job was [Apple Silicon](reports/stable10/platforms/job-163739025467-annotations.json). Its single recovery request is in [attempt 2](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/attempts/2). Preserve the final disposition and complete S6 handoff. Do not rerun any successful host or scientific regression.
 
 Work in `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10` on `feature/stable-platform`, starting from `v0.9.0`. Preserve the adjacent studio09 public readback, PBS 379536 serial installation, studio08 trajectory fixture and ionerdss05 runtime. See the ledger for per-job code commits. The latest branch head includes subsequent evidence.
 
@@ -25,6 +25,8 @@ gh run list -R LifeWorks/GROOVE --branch feature/stable-platform --limit 5
 Use the local `target/verify10/submit.py` scheduler collector or [the existing PBS instructions](../docs/kodiak.md). Check all six queues and the free nodes before each job. Builds, validation and GUI interactions stay on compute nodes. See `target/pbs/<job>.bcm11/job.log` and `scheduler.txt`. Use locked Cargo and a separate job display. Do not merge, create a tag or upload to a registry.
 
 The preflight requires the CFF 1.2.0 schema in `target/verify10/cff-1.2.0.json`, PyYAML in system Python, the prior offline 3.12 environment, a local Rust 1.100.0 toolchain with locked dependencies, Xvfb and the selected MPI runtime. Use `381606.bcm11` as the previous control and `target/verify10/jobs.tsv` as the recovery ledger. Do not repeat the frozen regression or create a tag during qualification. Use the [maintenance runbook](RELEASE_MAINTENANCE.md).
+
+Use `gh run view 52889875456 -R LifeWorks/GROOVE --json headSha,attempt,status,conclusion,jobs`. Do not submit another hosted request. Save completed attempt 2, its jobs, any provider annotations and artifacts as described in the runbook. The archived uploads live in `target/verify10/hosted/<artifact-id>.zip`. The Windows correction used Actions 52892243349 and 52892693038. Original hosted readbacks remain in `target/verify10/verify-win-<run>-1`. The final collection uses `python3 -IB rust/tools/stable_release.py handoff --revision 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 --actions 52889875456 --submit` after all receipts are ready. Verify a fresh archive with the [archive driver](reports/stable10/archive.pbs) in PBS only. Stop after reporting the unmerged, unpublished candidate.
 <!-- end stable10 -->
 
 <!-- modeling09 -->
