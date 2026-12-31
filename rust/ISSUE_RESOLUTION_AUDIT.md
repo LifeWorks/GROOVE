@@ -6,8 +6,16 @@
 [PBS 381541](reports/stable10/jobs/381541.log.txt) matched all 21 open GitHub records to the release ledger. Five were confirmed upstream reports, five were validation issues, ten lacked definitive evidence and one was deferred work. No inherited item was closed in this review.
 
 [#726](https://github.com/LifeWorks/GROOVE/issues/726#issuecomment-8241919169) covered three missing characters on the new welcome page. [PBS 381567 and 381584](reports/stable10/first-run/) retain both images and the successful numerical readback. The fix is on `feature/stable-platform`.
+
 [#727](https://github.com/LifeWorks/GROOVE/issues/727#issuecomment-8242332877) fixed the stale comparison paths. [PBS 381747](reports/stable10/jobs/381747.log.txt) reproduced the original failure, then checked the five matching results and ten native exports. At freeze the 726 GitHub states matched this ledger. The [21 open records](reports/stable10/open.tsv) remain unchanged.
+
 [#728](https://github.com/LifeWorks/GROOVE/issues/728#issuecomment-8242602502) corrected the private installation used by the CLI routing test. [#729](https://github.com/LifeWorks/GROOVE/issues/729#issuecomment-8242604226) corrected the suite count used to resume qualification. The [recovery record](reports/stable10/regression/) preserves PBS 381774, 381811 and 381828. Both fixes are verified on `feature/stable-platform` and await integration. After closure the 728 states agreed with GitHub, with 707 closed and the same 21 inherited records open.
+
+The [Windows readback](reports/stable10/windows/) qualified the original unsigned preview. [#730](https://github.com/LifeWorks/GROOVE/issues/730#issuecomment-8242924589) added an independent input control. [#731](https://github.com/LifeWorks/GROOVE/issues/731#issuecomment-8242926155) corrected the workflow parser failure. [#733](https://github.com/LifeWorks/GROOVE/issues/733#issuecomment-8242927806) verified that two Windows path spellings identify the same run file and excluded a byte-identical copy. PBS 381926 and 381988 preserved both failures and successful checks.
+
+[#732](https://github.com/LifeWorks/GROOVE/issues/732#issuecomment-8242841247) corrected the integration target in the [test inventory](reports/stable10/delivery/serial-checks.tsv). PBS 381950 matched the original test identities and all 44 workflow records after 381942 stopped on the wrong test path.
+
+All eight items from #726 through #733 have closure comments on the development branch. The [final state snapshot](reports/stable10/issue-states.tsv) covers 732 issues, 711 closed and 21 open. One correction affects the product welcome text. The seven validation corrections leave the installed programs unchanged.
 <!-- end stable10 -->
 
 <!-- modeling09 -->

@@ -1,0 +1,84 @@
+#!/bin/bash
+#PBS -N s10record
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:07:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+export PATH="/usr/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 TMPDIR="$run/tmp"
+rev=${REVISION:?}
+[[ "$rev" =~ ^[a-f0-9]{40}$ ]]
+echo "$PBS_JOBID on $(hostname) revision $rev"
+git merge-base --is-ancestor 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 "$rev"
+git show "$rev:rust/reports/stable10/review.pbs" | cmp - rust/reports/stable10/review.pbs
+git diff --exit-code "$rev" -- rust/ISSUE_RESOLUTION_AUDIT.tsv rust/reports/maintenance \
+    rust/tools/issue_resolution.py rust/reports/stable10/issue-states.tsv .github/workflows
+python3 -IB rust/tools/issue_resolution.py --git "$rev"
+python3 -IBu - "$rev" <<'PY'
+from collections import Counter
+import csv
+import json
+from pathlib import Path
+import subprocess
+import sys
+import yaml
+
+ref = sys.argv[1]
+build = "1820bcf9a368aedaa2b65562fa4afd32ddc14c53"
+readback = "2173e21f1513d7917d79b632239cea43be4f5a6d"
+conf = ".github/workflows/studio-wheels.yml"
+def workflow(commit):
+    raw = subprocess.check_output(["git", "show", commit + ":" + conf])
+    return yaml.load(raw, Loader=yaml.BaseLoader)
+
+current = workflow(ref)
+steps = current["jobs"]["wheel"]["steps"]
+original = workflow(build)
+old = original["jobs"]["wheel"]["steps"]
+index = next(i for i, entry in enumerate(old) if entry.get("name","").startswith("Exercise"))
+assert steps[:index] == old[:index] and steps[index+2:] == old[index:]
+control = workflow(readback)
+assert control["jobs"]["wheel"]["steps"] == steps
+assert all(step["if"] == "matrix.runner == 'windows-2025'" for step in steps[index:index+2])
+assert steps[index]["with"]["python-version"] == "3.12"
+assert steps[index+1]["run"].strip() == control["jobs"]["windows-first"]["steps"][3]["run"].splitlines()[0]
+current["jobs"]["wheel"]["steps"] = old
+assert current == original
+print("PASS standard workflow and matching Windows test setup, no expiring one-off action")
+
+def tsv(name):
+    with open("rust/" + name, encoding="utf-8") as stream:
+        return {int(r["number"]): r for r in csv.DictReader(stream, delimiter="\t", quoting=csv.QUOTE_NONE)}
+
+cache = Path("target/verify10")
+states = tsv("reports/stable10/issue-states.tsv")
+table = tsv("ISSUE_RESOLUTION_AUDIT.tsv")
+active = tsv("reports/stable10/open.tsv")
+observed = json.loads((cache/"states-release.json").read_bytes())
+assert len(states) == len(table) == len(observed) == 732
+for item in observed:
+    n = int(item["number"])
+    assert item["state"] == table[n]["current_status"] == states[n]["state"]
+    assert item["updatedAt"] == states[n]["updatedAt"]
+assert active.keys() == {n for n,r in states.items() if r["state"]=="OPEN"}
+assert all(table[n]["blocks_delivery"] == "no" and
+           active[n]["class"] == table[n]["classification"] for n in active)
+assert Counter(r["class"] for r in active.values()) == {"D":5,"H":10,"E":5,"F":1}
+for n in range(726,734):
+    issue = json.loads((cache/f"{n}-closed.json").read_bytes())
+    assert issue["stateReason"] == "COMPLETED" and issue["state"] == "CLOSED"
+    assert issue["updatedAt"] == table[n]["checked_at"] == states[n]["updatedAt"]
+    note, = [r for r in issue["comments"] if r["url"] == table[n]["resolution_url"]]
+    assert table[n]["fix_commit"] in note["body"] and "feature/stable-platform" in note["body"]
+    assert "production release" in note["body"] and table[n]["evidence_revision"] in note["body"]
+    assert table[n]["classification"] == ("A" if n==726 else "E")
+print("PASS 732 matching states, eight verified branch closure comments, same 21 inherited open records")
+PY
