@@ -24,3 +24,4 @@ job	revision	queue	host	stage	walltime	exit
 381818.bcm11	1820bcf9a368aedaa2b65562fa4afd32ddc14c53	capybara	n051	study	00:00:12	0
 381828.bcm11	1820bcf9a368aedaa2b65562fa4afd32ddc14c53	zeke	gpu015	regression	00:01:12	0
 381864.bcm11	1820bcf9a368aedaa2b65562fa4afd32ddc14c53	zeke	gpu015	installed	00:00:04	0
+381926.bcm11	8e4c1893f99ecaf6f5e2131959a9d19f952d62cc	zeke	gpu015	dispatch	00:00:01	0

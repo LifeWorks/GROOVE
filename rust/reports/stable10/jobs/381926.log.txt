@@ -1,0 +1,8 @@
+381926.bcm11 on gpu015 revision 8e4c1893f99ecaf6f5e2131959a9d19f952d62cc
+PASS #731 reproduced the original YAML error mapping values are not allowed here
+  in "<byte string>", line 70, column 54:
+     ... m pip install --only-binary=:all: pywinauto==0.6.9 pillow
+                                         ^
+PASS #731 manual Windows validation, original run and matching controller instructions
+PASS original Windows ZIP and all 369 internal checksums, controller syntax
+exit=0
