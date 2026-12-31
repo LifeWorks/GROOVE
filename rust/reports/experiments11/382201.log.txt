@@ -1,0 +1,11 @@
+382201.bcm11 on n100 revision 492d35239cabbe6f029cbf000ce3e93a59beaac6 stage contract
+PASS seven release crates and eight lockfiles, identical third-party dependencies
+PASS CFF 1.2.0 metadata and matching version, license and repository
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382201.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.47s
+    Checking groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382201.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.81s
+PASS 1.0 to 1.1 CLI and JSON, error exits, rejected duplicate streams, exact CSV and 20 run files
+PASS reproduced #742 using the original build and preserved ordinary batch fields exactly
+PASS fresh-directory replay of the exported plan, exact direct trajectory and supervised child PID
+exit=0

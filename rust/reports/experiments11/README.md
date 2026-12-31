@@ -16,6 +16,8 @@ All runs here used the bundled replay example and one nine-task mapping. A repea
 
 [382197](382197.log.txt) reproduced the unassigned task tree and mismatched terminal label. [382198](382198.log.txt) rejected both while preserving the complete comparison after relocating the nine originals. The fixtures are scratch copies.
 
+[382201](382201.log.txt) verified locked dependencies and citation, reproduced #742, checked the CLI contract against the released v1.0.0 program and replayed the portable export into a new directory.
+
 ## Review the data
 
 PBS 382175 produced the [portable plan](controls/plan.json), [observations](controls/observations.csv), [group statistics](controls/summary.csv), [slopes](controls/sensitivity.csv), [analysis record](controls/comparison.json) and [vector figure](controls/comparison.svg). These are individual evidence files. Use the tutorial to generate the full export with its execution ledger. See [the plan](../../EXPERIMENTS_PLAN.md) for scientific scope. Original logs, failed runs and complete task trees remain on Kodiak under `target/pbs/<number>.bcm11/` in the experiments11 worktree. Scheduler output lives in `target/pbs-logs/` and selection snapshots in `target/verify11/`.
