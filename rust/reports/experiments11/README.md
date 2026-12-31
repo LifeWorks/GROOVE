@@ -33,3 +33,18 @@ PBS 382175 produced the [portable plan](controls/plan.json), [observations](cont
 - [382213](382213.log.txt) could use four interpreters on n098. System Python 3.11 was absent so the five-interpreter requirement correctly failed. [382223](382223.log.txt) passed all five on n051.
 - [382207](382207.log.txt) completed Studio, experiment and upgrade sessions but failed in the [original terminal block](diagnostics/382207.check.sh.txt). [#743](https://github.com/LifeWorks/GROOVE/issues/743) tracks a 1.0.0 pattern in the 1.1.0 guide. [382222](382222.log.txt) passed the standalone example. The installed desktop and PBS runs agreed on the plan and analysis. PBS 382175 has a different, intentional source list in its comparison JSON because it joined a continuation. The observations, summary, slopes and figure matched exactly.
 - [382231](382231.log.txt) validated the corrected selector in both guide sets, 491 and 167 local links, and the literal first-project examples. Use only the subsequent package set. See the [source comparison](https://github.com/LifeWorks/GROOVE/compare/2c41dd50205d7f66e973a9295e2f90760b69b0f3...ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37).
+
+## Corrected candidate
+
+[Review the installed workflow](qualification/README.md) · [All PBS outcomes](jobs.tsv) · [Package files](artifacts.tsv) · [SHA256SUMS](SHA256SUMS)
+
+| Package or operation | PBS record |
+|---|---|
+| Desktop, offline source, X11, upgrade and literal installation tutorial | [382232](382232.log.txt) |
+| Serial, Open MPI 4 and Open MPI 5 | [382233](382233.log.txt), [382234](382234.log.txt), [382235](382235.log.txt) |
+| Offline parallel source | [382236](382236.log.txt) |
+| Python source, locked build, one Linux wheel, five CPython installations | [382237](382237.log.txt) |
+| Two-worker PBS example on the frozen plan | [382242](382242.log.txt) |
+| All eight candidate files and their manifest | [382247](382247.log.txt) |
+| Installed study, including six driver tests and four execution modes | [382251](382251.log.txt) |
+| Reopen the experiment in the installed CLI, Python and Jupyter | [382253](382253.log.txt) |

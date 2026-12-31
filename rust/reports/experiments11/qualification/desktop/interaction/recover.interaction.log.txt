@@ -1,0 +1,14 @@
+Mapped at 70.869 ms GROOVE Studio
+0.074  expect Welcome
+0.074  move 1200 756
+0.224  key alt+8
+0.341  key alt+p
+0.457  type recovery
+0.617  key alt+o
+0.733  expect Experiments | Tasks
+0.733  shot screens/retry
+1.101  key alt+r
+1.218  expect Experiments | Tasks
+1.308  file recovery/tasks/c003-r003/attempt-1/result.json
+1.308  shot screens/resumed
+1.679  key esc

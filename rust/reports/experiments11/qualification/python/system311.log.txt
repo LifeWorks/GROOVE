@@ -1,0 +1,7 @@
+Processing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382237.bcm11/build/wheels/groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-1.1.0
+No broken requirements found.
+1.1.0 /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382237.bcm11/tmp/tmpc8s5qqev/fresh prefix/lib64/python3.11/site-packages/groove/__init__.py
+Use '/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382237.bcm11/tmp/tmpc8s5qqev/fresh prefix/bin/python' for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+{"host": "linux-x86_64", "interpreter": "3.11.13", "os": "Linux-5.14.0-741.38.1.el9_9.x86_64-x86_64-with-glibc2.34", "passed": true, "sha256": "25aad807f69e6a647b098c4b222f047a66fe142ef782b83e1b679c830ef4b090", "tags": ["cp310-abi3-manylinux_2_34_x86_64"], "wheel": "groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl"}

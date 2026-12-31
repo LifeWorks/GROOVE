@@ -1,11 +1,11 @@
 # 断点恢复记录
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Package verification after the single combined regression
+## GROOVE 1.1 · Verify the installed candidate
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-Six features and the nine reviewed trajectories have independent controls. [PBS 382208](reports/experiments11/382208.log.txt) passed the one combined check at 2c41dd50205d7f66e973a9295e2f90760b69b0f3. Issues #735–742 are resolved. PBS 382207 passed X11 experiments and upgrades but caught the stale installation command in #743. PBS 382231 passed the new selector check. Only docs/studio-installation.md and rust/tools/package_guides.py changed for the corrected build ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37. Requalify the affected archives only. PBS 382232–382237 cover Studio, Serial, MPI 4/5, parallel source and Python. After successful builds run the installed example, collect, study, compatibility and installed cross-read stages in [the plan](EXPERIMENTS_PLAN.md#candidate-qualification-sequence). Save the receipts and resolve #743 only if the installed terminal guide passes. No hosted runs or other platform changes. Programs and historical evidence remain frozen. Preserve all old and new target/pbs directories.
+The single regression at 2c41dd50205d7f66e973a9295e2f90760b69b0f3 passed. [Build ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37](EXPERIMENTS_PLAN.md#packaging-correction-after-the-freeze) corrects the installation guide and checker only. [PBS 382232](reports/experiments11/382232.log.txt) now passes the terminal tutorial for #743. All eight files are in target/pbs/382247.bcm11/packages. 382242 and 382253 verified the [installed nine-task workflow](reports/experiments11/qualification/) and four notebook cells. 382251 passed the study integration. Inspect 382252 for the v1.0.0 Python upgrade, desktop compatibility and guide checks, then finish the matrix and evidence review. Issues #735–742 closed. Keep the frozen product and program unchanged. No hosted runs. No merge, release or tag.
 <!-- end experiments11 -->
 
 <!-- stable10 -->

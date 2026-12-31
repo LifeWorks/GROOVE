@@ -1,0 +1,1 @@
+groove: c002-r002: ./absent: expected an executable file (study/tasks/c002-r002/attempt-1)

@@ -1,0 +1,13 @@
+GROOVE Studio 1.1.0
+Source revision ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37
+PBS job 382232.bcm11
+Linux x86-64 • X11, XKB, XCB and OpenGL • local serial solver
+Open bin/groove-studio in a graphical session. Guide in docs/studio.md.
+Matching offline source archive groove-studio-source-1.1.0-ee2ac44c38bd.tar.gz
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5

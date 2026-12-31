@@ -1,0 +1,3 @@
+bin/groove-studio --version
+bin/groove check examples/replay/model.inp
+bin/groove studio --native --check-display

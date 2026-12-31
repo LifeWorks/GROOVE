@@ -1,0 +1,17 @@
+Mapped at 70.839 ms GROOVE Studio
+0.074  expect Welcome
+0.074  move 1200 756
+0.224  key alt+8
+0.340  key alt+p
+0.457  type plan.json
+0.623  key alt+o
+0.739  expect Experiments | Preview
+0.739  key alt+u
+0.856  key ctrl+a
+0.973  type study
+1.114  shot screens/preview
+1.482  key f9
+1.598  expect Experiments | Tasks
+1.735  file study/tasks/c003-r003/attempt-1/result.json
+1.735  shot screens/tasks
+2.104  key esc

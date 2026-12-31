@@ -1,0 +1,29 @@
+382253.bcm11 on n048 revision ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 stage installed
+groove-ee2ac44c38bd-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-ee2ac44c38bd-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-ee2ac44c38bd-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-ee2ac44c38bd.tar.gz: OK
+groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-ee2ac44c38bd.tar.gz: OK
+groove-studio-1.1.0-ee2ac44c38bd-linux-x86_64.tar.gz: OK
+groove-studio-source-1.1.0-ee2ac44c38bd.tar.gz: OK
+Verifying ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 from 382247.bcm11, Studio 382232.bcm11, Python 382237.bcm11, PBS 382242.bcm11
+Source revision ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+FileNotFoundError [Errno 2] No such file or directory: 'unknown'
+ValueError /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382253.bcm11/review/status.json: expected groove-experiment/1
+ValueError Open the experiment or export directory to read results.
+ValueError The comparison format or plan ID does not match this experiment.
+ValueError incomplete study: c001-r002 interrupted. Use status or compare --partial for descriptive results
+PASS frozen plan, live and saved status, comparison, summary, exceptions and optional imports
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+4143365cf4542701 A(c) [123, 124, 125, 126, 127, 128, 129, 130, 131]
+[('c001-r001', 'completed'), ('c001-r002', 'completed'), ('c001-r003', 'completed'), ('c002-r001', 'completed'), ('c002-r002', 'completed'), ('c002-r003', 'completed'), ('c003-r001', 'completed'), ('c003-r002', 'completed'), ('c003-r003', 'completed')]
+ Local central differences are exploratory. Random variation and finite spacing limit interpretation. SEM is not a confidence interval.
+copies / (s^-1) [(1, 0.0), (2, 3.333333333333335e-10), (3, 0.0), (4, 3.333333333333335e-10), (5, 0.0)]
+ PASS isolated kernel, four cells, grouped HTML and 15 SVG observations.
+PASS Studio 382232.bcm11 9 trajectories, exact inputs, counts, coordinates and checkpoints
+PASS PBS 382242.bcm11 9 trajectories, exact inputs, counts, coordinates and checkpoints
+PASS Replay 382253.bcm11 1 trajectories, exact inputs, counts, coordinates and checkpoints
+PASS installed experiment package readback
+exit=0

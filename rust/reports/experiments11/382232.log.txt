@@ -1,0 +1,1387 @@
+382232.bcm11 on n100 revision ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+host: x86_64-unknown-linux-gnu
+PASS v1.1.0 desktop manifest selector
+PASS v1.1.0 release targets and installation prefixes
+PASS 20 guides, 20 example and support files and 167 local links (9 section links)
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/unpack/groove-studio-source-1.1.0-ee2ac44c38bd/rust)
+    Finished `release` profile [optimized] target(s) in 21.78s
+   Compiling proc-macro2 v1.0.112
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling cfg-if v1.0.5
+   Compiling bitflags v2.13.2
+   Compiling libc v0.2.192
+   Compiling once_cell v1.21.4
+   Compiling smallvec v1.16.7
+   Compiling autocfg v1.5.2
+   Compiling log v0.4.35
+   Compiling khronos_api v3.1.0
+   Compiling arrayvec v0.7.9
+   Compiling foldhash v0.2.0
+   Compiling cfg_aliases v0.2.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling xml-rs v0.8.29
+   Compiling rustix v1.1.7
+   Compiling thiserror v2.0.24
+   Compiling linux-raw-sys v0.12.1
+   Compiling linebender_resource_handle v0.1.1
+   Compiling pkg-config v0.3.34
+   Compiling parking_lot_core v0.9.12
+   Compiling version_check v0.9.5
+   Compiling polycool v0.4.0
+   Compiling zerocopy v0.8.66
+   Compiling libloading v0.8.9
+   Compiling unicode-general-category v1.1.0
+   Compiling fearless_simd v1.4.0
+   Compiling scopeguard v1.2.0
+   Compiling hashbrown v0.17.2
+   Compiling num-traits v0.2.19
+   Compiling thiserror v1.0.69
+   Compiling simd-adler32 v0.3.10
+   Compiling lock_api v0.4.14
+   Compiling rustix v0.38.44
+   Compiling ahash v0.8.17
+   Compiling kurbo v0.13.2
+   Compiling adler2 v2.0.1
+   Compiling gl_generator v0.14.0
+   Compiling x11-dl v2.21.0
+   Compiling unicode-segmentation v1.14.0
+   Compiling linux-raw-sys v0.4.15
+   Compiling uuid v1.30.0
+   Compiling epaint_default_fonts v0.38.1
+   Compiling nohash-hasher v0.2.0
+   Compiling crc32fast v1.5.6
+   Compiling profiling v1.0.18
+   Compiling unicode-properties v0.1.5
+   Compiling either v1.19.0
+   Compiling self_cell v1.3.0
+   Compiling glutin_egl_sys v0.7.1
+   Compiling glutin_glx_sys v0.6.1
+   Compiling accesskit v0.25.2
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling itertools v0.15.0
+   Compiling dlib v0.5.3
+   Compiling winit v0.30.13
+   Compiling slab v0.4.12
+   Compiling euclid v0.22.14
+   Compiling xkeysym v0.2.1
+   Compiling x11rb-protocol v0.13.2
+   Compiling tracing-core v0.1.37
+   Compiling parking_lot v0.12.5
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling pin-project-lite v0.2.19
+   Compiling raw-window-handle v0.6.2
+   Compiling xkbcommon-dl v0.4.2
+   Compiling guillotiere v0.7.0
+   Compiling tracing v0.1.45
+   Compiling miniz_oxide v0.9.1
+   Compiling glutin v0.32.3
+   Compiling percent-encoding v2.3.2
+   Compiling dpi v0.1.2
+   Compiling smol_str v0.2.2
+   Compiling cursor-icon v1.2.0
+   Compiling miniz_oxide v0.8.9
+   Compiling flate2 v1.1.11
+   Compiling fdeflate v0.3.7
+   Compiling glutin-winit v0.5.0
+   Compiling serde_core v1.0.230
+   Compiling pxfm v0.2.4
+   Compiling zmij v1.0.23
+   Compiling strict-num v0.1.1
+   Compiling glow v0.17.0
+   Compiling byteorder-lite v0.1.0
+   Compiling serde_json v1.0.157
+   Compiling ttf-parser v0.25.1
+   Compiling png v0.18.1
+   Compiling thiserror-impl v1.0.69
+   Compiling arrayref v0.3.9
+   Compiling litrs v1.1.0
+   Compiling getrandom v0.4.4
+   Compiling web-time v1.1.0
+   Compiling synstructure v0.14.0
+   Compiling document-features v0.2.12
+   Compiling memchr v2.8.4
+   Compiling moxcms v0.8.2
+   Compiling gethostname v1.1.0
+   Compiling polling v3.12.0
+   Compiling static_assertions v1.1.0
+   Compiling itoa v1.0.19
+   Compiling calloop v0.13.0
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/unpack/groove-studio-source-1.1.0-ee2ac44c38bd/rust)
+   Compiling bytemuck_derive v1.12.1
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror-impl v2.0.24
+   Compiling fearless_simd_macros v0.1.0
+   Compiling owned_ttf_parser v0.25.3
+   Compiling ab_glyph v0.2.33
+   Compiling bytemuck v1.25.2
+   Compiling zerofrom v0.1.8
+   Compiling color v0.3.3
+   Compiling yoke v0.8.4
+   Compiling font-types v0.12.7
+   Compiling emath v0.38.1
+   Compiling tiny-skia-path v0.11.4
+   Compiling image v0.25.10
+   Compiling read-fonts v0.46.0
+   Compiling peniko v0.6.1
+   Compiling ecolor v0.38.1
+   Compiling tiny-skia v0.11.4
+   Compiling vello_common v0.4.0
+   Compiling vello_cpu v0.4.0
+   Compiling x11rb v0.13.2
+   Compiling harfrust v0.15.0
+   Compiling skrifa v0.49.0
+   Compiling epaint v0.38.1
+   Compiling egui v0.38.1
+   Compiling egui_glow v0.38.1
+   Compiling egui-winit v0.38.1
+   Compiling egui_plot v0.39.0
+   Compiling eframe v0.38.1
+   Compiling groove-studio v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/unpack/groove-studio-source-1.1.0-ee2ac44c38bd/rust/studio)
+    Finished `release` profile [optimized] target(s) in 32.04s
+   Compiling x11rb-protocol v0.13.2
+   Compiling x11rb v0.13.2
+   Compiling winit v0.30.13
+   Compiling egui-winit v0.38.1
+   Compiling glutin-winit v0.5.0
+   Compiling eframe v0.38.1
+   Compiling groove-studio v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/unpack/groove-studio-source-1.1.0-ee2ac44c38bd/rust/studio)
+    Finished `release` profile [optimized] target(s) in 15.31s
+    Checking cfg-if v1.0.5
+    Checking bitflags v2.13.2
+    Checking once_cell v1.21.4
+    Checking smallvec v1.16.7
+    Checking log v0.4.35
+    Checking arrayvec v0.7.9
+    Checking foldhash v0.2.0
+    Checking stable_deref_trait v1.2.1
+    Checking linux-raw-sys v0.12.1
+    Checking libc v0.2.192
+    Checking linebender_resource_handle v0.1.1
+    Checking num-traits v0.2.19
+    Checking scopeguard v1.2.0
+    Checking fearless_simd v1.4.0
+    Checking bytemuck v1.25.2
+    Checking thiserror v2.0.24
+    Checking zerofrom v0.1.8
+    Checking zerocopy v0.8.66
+    Checking libloading v0.8.9
+    Checking simd-adler32 v0.3.10
+    Checking lock_api v0.4.14
+    Checking unicode-general-category v1.1.0
+    Checking hashbrown v0.17.2
+    Checking yoke v0.8.4
+    Checking epaint_default_fonts v0.38.1
+    Checking adler2 v2.0.1
+    Checking unicode-segmentation v1.14.0
+    Checking profiling v1.0.18
+    Checking unicode-properties v0.1.5
+    Checking polycool v0.4.0
+    Checking self_cell v1.3.0
+    Checking nohash-hasher v0.2.0
+    Checking either v1.19.0
+    Checking linux-raw-sys v0.4.15
+    Checking color v0.3.3
+    Checking font-types v0.12.7
+    Checking emath v0.38.1
+    Checking uuid v1.30.0
+    Checking dlib v0.5.3
+    Checking thiserror v1.0.69
+    Checking xkeysym v0.2.1
+    Checking kurbo v0.13.2
+    Checking itertools v0.15.0
+    Checking raw-window-handle v0.6.2
+    Checking slab v0.4.12
+    Checking pin-project-lite v0.2.19
+    Checking tracing-core v0.1.37
+    Checking rustix v0.38.44
+    Checking accesskit v0.25.2
+    Checking euclid v0.22.14
+    Checking as-raw-xcb-connection v1.0.1
+    Checking read-fonts v0.46.0
+    Checking x11rb-protocol v0.13.2
+    Checking crc32fast v1.5.6
+    Checking miniz_oxide v0.9.1
+    Checking ecolor v0.38.1
+    Checking percent-encoding v2.3.2
+    Checking cursor-icon v1.2.0
+    Checking smol_str v0.2.2
+    Checking dpi v0.1.2
+    Checking xkbcommon-dl v0.4.2
+    Checking glutin_egl_sys v0.7.1
+    Checking tracing v0.1.45
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking pxfm v0.2.4
+    Checking parking_lot_core v0.9.12
+    Checking x11-dl v2.21.0
+    Checking web-time v1.1.0
+    Checking guillotiere v0.7.0
+    Checking arrayref v0.3.9
+    Checking strict-num v0.1.1
+    Checking rustix v1.1.7
+    Checking flate2 v1.1.11
+    Checking glow v0.17.0
+    Checking ttf-parser v0.25.1
+    Checking parking_lot v0.12.5
+    Checking byteorder-lite v0.1.0
+    Checking tiny-skia-path v0.11.4
+    Checking zmij v1.0.23
+    Checking serde_core v1.0.230
+    Checking itoa v1.0.19
+    Checking static_assertions v1.1.0
+    Checking peniko v0.6.1
+    Checking png v0.18.1
+    Checking ab_glyph_rasterizer v0.1.10
+    Checking memchr v2.8.4
+    Checking getrandom v0.4.4
+    Checking groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/unpack/groove-studio-source-1.1.0-ee2ac44c38bd/rust)
+    Checking tiny-skia v0.11.4
+    Checking moxcms v0.8.2
+    Checking owned_ttf_parser v0.25.3
+    Checking serde_json v1.0.157
+    Checking glutin_glx_sys v0.6.1
+    Checking ahash v0.8.17
+    Checking ab_glyph v0.2.33
+    Checking glutin v0.32.3
+    Checking gethostname v1.1.0
+    Checking polling v3.12.0
+    Checking calloop v0.13.0
+    Checking image v0.25.10
+    Checking vello_common v0.4.0
+    Checking vello_cpu v0.4.0
+    Checking x11rb v0.13.2
+    Checking skrifa v0.49.0
+    Checking harfrust v0.15.0
+    Checking winit v0.30.13
+    Checking glutin-winit v0.5.0
+    Checking epaint v0.38.1
+    Checking egui v0.38.1
+    Checking egui-winit v0.38.1
+    Checking egui_glow v0.38.1
+    Checking egui_plot v0.39.0
+    Checking eframe v0.38.1
+    Checking groove-studio v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/unpack/groove-studio-source-1.1.0-ee2ac44c38bd/rust/studio)
+    Finished `release` profile [optimized] target(s) in 12.47s
+   Compiling groove-studio v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/unpack/groove-studio-source-1.1.0-ee2ac44c38bd/rust/studio)
+    Finished `release` profile [optimized] target(s) in 2.72s
+     Running unittests src/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/target/release/build/groove-studio/bd71c1fdda1ea091/out/groove_studio-bd71c1fdda1ea091)
+
+running 13 tests
+test trajectory::tests::compare_recorded_trajectories ... ignored, uses the actual solver output in the PBS trajectory fixture
+test trajectory::raster::tests::camera_rotation_preserves_norm_and_zoom_preserves_cursor_location ... ok
+test trajectory::tests::filter_pick_and_export ... ignored, uses the actual solver output in the PBS trajectory fixture
+test trajectory::raster::tests::picking_uses_visible_surfaces_independent_of_order ... ok
+test theme::tests::use_modifiers_from_the_matching_press_only ... ok
+test experiments::design::tests::change_list_and_seeds_round_trip ... ok
+test table::tests::all_count_columns_are_exact_and_cancellable ... ok
+test table::tests::exact_export_and_gaps ... ok
+test trajectory::raster::tests::outer_sphere_and_internal_compartment_use_model_radii ... ok
+test table::tests::empty_and_late_frames ... ok
+test table::tests::keep_file_order_for_repeated_times ... ok
+test figure::tests::display_selection_is_independent_of_full_resolution_data ... ok
+test figure::tests::vector_projection_and_raster_match_selection ... ok
+
+test result: ok. 11 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+PASS 160 dependency records including bundled font notices
+PASS v1.1.0 desktop manifest selector
+PASS v1.1.0 release targets and installation prefixes
+PASS 20 guides, 20 example and support files and 167 local links (9 section links)
+15f64ed13d62fc86b3be916c4efcf142e29717ec2cae6c8c21faae138bde5c17  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/unpack/groove-studio-1.1.0-ee2ac44c38bd-linux-x86_64/bin/groove-studio
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x0000155554825000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000155554748000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155554400000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+groove-studio 1.1.0
+groove-studio [PROJECT|MODEL.inp|MODEL.groove.json] [--out NEW_FOLDER]
+groove-studio --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]
+groove-studio --geometry MODEL.inp|TEMPLATE.mol [--check-display]
+groove-studio --check-display
+Alt+8 opens Experiments. Read a model or open a plan, design JSON or run directory.
+Alt+7 opens 3D in a project. Choose a run, a numbered PDB file or trajectory.xyz.
+Follow saved restarts by default. Use --segment for the selected run alone.
+Space plays or pauses. Left and right step. Alt+E opens frame export.
+--renderer glow uses OpenGL. --renderer wgpu requires the optional wgpu build.
+Open an existing input, project or run in the native GROOVE Studio desktop.
+Alt+J saves an input and templates. Open a model JSON to review and restore it.
+Alt+G inspects local template geometry. Alt+E opens the template or edits the selected site.
+Ctrl+O opens a project. Ctrl+S saves an edited copy. F4 checks a model.
+F5 refreshes. F6 selects another count series. F7 exports. F1 lists shortcuts.
+--check-display verifies a welcome frame or the requested --geometry view, then closes.
+A display is required. Use groove inspect on a headless system.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(q)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c!1).A(q!1)
+Displayed GROOVE Studio | Analysis | Ready | one | Copy numbers | A(c)
+PASS exact CSV and SVG title for the third field
+view.png PNG 1250x810 1250x810+0+0 8-bit sRGB 95302B 0.000u 0:00.000
+81dd0352c75ac3cf7fb984f6f0e2de9486fd48318802bb4d0ec9e95a85201a42  groove-studio-1.1.0-ee2ac44c38bd-linux-x86_64.tar.gz
+bdec36e4b8e2989c364ad19c34760fbd7c9e7fb207415a981d663c075b3677cf  groove-studio-source-1.1.0-ee2ac44c38bd.tar.gz
+Extracted /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382232.bcm11/artifacts/groove-studio-1.1.0-ee2ac44c38bd-linux-x86_64.tar.gz to /tmp/studio-382232.bcm11.X4cgjdOY/GROOVE Studio β
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x00001555554d7000)
+	libm.so.6 => /lib64/libm.so.6 (0x00001555553fa000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155554a00000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x00001555554d7000)
+	libm.so.6 => /lib64/libm.so.6 (0x0000155554723000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155554400000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+	linux-vdso.so.1 (0x0000155555519000)
+	libgcc_s.so.1 => /lib64/libgcc_s.so.1 (0x000015555532c000)
+	libm.so.6 => /lib64/libm.so.6 (0x000015555524f000)
+	libc.so.6 => /lib64/libc.so.6 (0x0000155555000000)
+	/lib64/ld-linux-x86-64.so.2 (0x000015555551b000)
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+GROOVE Studio requires X11 and OpenGL. Set DISPLAY on a graphical host or use groove inspect and groove plot without a display.
+groove-studio 1.1.0
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+/lib64/libGLdispatch.so.0
+/lib64/libGL.so.1
+/lib64/libGLX_mesa.so.0
+/lib64/libGLX.so.0
+/lib64/libX11.so.6
+/lib64/libX11-xcb.so.1
+Mapped at 111.455 ms GROOVE Studio
+0.112  expect Welcome
+0.127  move 1180 748
+0.277  wait 220
+0.497  shot screens/welcome
+0.860  key ctrl+i
+0.977  expect Create example
+0.977  shot screens/new-project
+1.339  key alt+l
+1.456  key ctrl+a
+1.572  type existing
+1.732  key enter
+1.848  expect Check destination or input
+1.848  shot screens/existing
+2.210  key alt+l
+2.326  key ctrl+a
+2.443  type workspace
+2.609  key enter
+2.725  expect model.inp
+2.725  key f4
+2.841  expect Checked
+2.841  shot screens/checked
+3.210  key alt+3
+3.327  key alt+s
+3.444  key ctrl+a
+3.560  type 123
+3.689  key f8
+3.805  expect Ready to start
+3.805  shot screens/preview
+4.178  key f9
+4.297  contains workspace/runs-001/1/run.json "completed"
+4.297  expect A(c)
+4.297  key alt+5
+4.414  expect Analysis | Ready
+4.414  shot screens/analysis
+4.777  key f7
+4.894  file workspace/export-001/provenance.json
+4.894  wait 250
+5.144  shot screens/export
+5.508  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output reference
+{"index":1,"status":"completed","directory":"/tmp/studio-382232.bcm11.X4cgjdOY/first/workspace/runs-001/1","command":["/tmp/studio-382232.bcm11.X4cgjdOY/GROOVE Studio β/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"child_pid":2178019,"started_unix":1798699442,"elapsed_s":0.040769117,"exit":0,"error":null,"log":"output.log","groove_version":"1.1.0"}
+PASS source file identity and distinct same-name CLI copy, resolved spelling equal True
+PASS five exact A(c) values and times, source, seed, CSV seconds, SVG microseconds and PNG dimensions
+PASS real welcome actions, existing folder, three source files, CLI parity and export
+Mapped at 112.806 ms GROOVE Studio
+0.113  expect Welcome
+0.113  move 1180 748
+0.263  shot screens/installed-welcome
+0.626  click 410 321
+0.825  expect model.inp
+0.825  shot screens/installed-editor
+1.194  key f4
+1.311  expect Checked
+1.311  shot screens/installed-check
+1.679  key esc
+Mapped at 113.491 ms GROOVE Studio
+0.114  expect Welcome
+0.114  move 1180 748
+0.264  shot screens/welcome
+0.625  key ctrl+o
+0.742  wait 220
+0.962  key ctrl+a
+1.078  type example/model.inp
+1.293  shot screens/open-model
+1.650  key enter
+1.766  expect model.inp
+1.766  shot screens/editor
+2.134  key alt+1
+2.250  shot screens/project
+2.610  key alt+2
+2.727  key ctrl+e
+2.843  key ctrl+a
+2.960  type 0
+3.076  key enter
+3.193  key f4
+3.309  wait 220
+3.529  shot screens/invalid
+3.900  key alt+d
+4.017  shot screens/dark
+4.392  key alt+d
+4.509  key ctrl+z
+4.625  key ctrl+e
+4.742  key ctrl+a
+4.859  type 7
+4.975  key enter
+5.091  key ctrl+z
+5.208  key ctrl+y
+5.324  key f4
+5.441  expect Checked
+5.441  shot screens/check
+5.813  key ctrl+s
+5.930  wait 230
+6.160  shot screens/save
+6.527  key enter
+6.643  file example/model-edited.inp
+6.643  expect model-edited.inp
+6.643  key f4
+6.760  expect Checked
+6.760  shot screens/checked-copy
+7.131  move 1215 745
+7.282  key alt+3
+7.398  key alt+c
+7.514  key ctrl+a
+7.631  type example/coords.txt
+7.851  key alt+u
+7.968  key ctrl+a
+8.084  type 2
+8.201  key alt+s
+8.317  key ctrl+a
+8.434  type 123
+8.563  key f8
+8.679  expect Ready to start
+8.679  shot screens/preview
+9.058  key f9
+9.175  key f9
+9.291  file example/runs-001/1/DATA/restart.rsdat
+9.291  contains example/runs-001/1/run.json "completed"
+9.291  expect A(c)
+9.291  shot screens/first-result
+9.662  key alt+5
+9.779  expect Analysis | Ready
+9.779  shot screens/first-chart
+10.147  key f7
+10.263  file example/export-001/provenance.json
+10.263  wait 200
+10.464  key alt+3
+10.580  expect Completed
+10.580  shot screens/completed
+10.951  key alt+e
+11.068  file example/run-records.csv
+11.068  key alt+k
+11.184  key f8
+11.301  expect Ready to start
+11.301  shot screens/restart
+11.678  key f9
+11.794  contains example/runs-001/1/part-001/run.json "completed"
+11.794  expect A(c)
+11.795  shot screens/continued
+12.166  key alt+m
+12.283  file example/runs-001/1/joined-001/DATA/copy_numbers_time.dat
+12.283  expect joined-001
+12.283  shot screens/joined
+12.659  key alt+a
+12.775  key alt+a
+12.892  expect Copy numbers | A(c!1).A(q!1)
+12.892  key alt+5
+13.009  expect Analysis | Ready
+13.009  shot screens/joined-chart
+13.384  key alt+6
+13.501  shot screens/joined-export
+13.878  key f7
+13.996  file example/export-002/provenance.json
+13.996  wait 230
+14.226  shot screens/joined-files
+14.606  key alt+3
+14.723  key alt+n
+14.839  key alt+2
+14.956  key alt+3
+15.072  key alt+i
+15.189  key ctrl+a
+15.306  type example/model-edited.inp
+15.563  key alt+c
+15.680  key ctrl+a
+15.796  type example/coords.txt
+16.017  key alt+r
+16.134  key ctrl+a
+16.250  type 2
+16.367  key alt+j
+16.483  key ctrl+a
+16.600  type 2
+16.716  key alt+b
+16.833  key f8
+16.950  expect Ready to start
+16.950  shot screens/by-index
+17.332  key alt+l
+17.448  key ctrl+a
+17.565  type 0,4357
+17.712  key f8
+17.829  wait 230
+18.059  shot screens/duplicate
+18.434  absent example/runs-002
+18.434  key alt+l
+18.551  key ctrl+a
+18.667  type 123,124
+18.820  key f8
+18.937  expect Ready to start
+18.937  shot screens/replicas
+19.319  key f9
+19.436  contains example/runs-002/2/run.json "completed"
+19.436  expect A(c)
+19.436  key alt+3
+19.552  expect Completed
+19.552  key alt+e
+19.669  file example/run-records-1.csv
+19.669  key alt+y
+19.786  key f8
+19.902  expect Ready to start
+19.902  key f9
+20.019  contains example/runs-003/1/run.json "completed"
+20.019  expect A(c)
+20.019  key alt+3
+20.135  key alt+n
+20.252  key alt+r
+20.369  key ctrl+a
+20.486  type 2
+20.602  key alt+c
+20.719  key ctrl+a
+20.836  key back
+20.953  key alt+a
+21.070  key f8
+21.186  expect Ready to start
+21.186  shot screens/automatic
+21.570  key f9
+21.686  contains example/runs-004/2/run.json "completed"
+21.686  expect A(c)
+21.686  key alt+3
+21.803  key alt+n
+21.920  key alt+c
+22.036  key ctrl+a
+22.154  type example/A.mol
+22.344  key f8
+22.460  wait 250
+22.711  shot screens/conflict
+23.087  absent example/runs-005
+23.087  key alt+r
+23.204  key ctrl+a
+23.320  type 1
+23.437  key alt+c
+23.553  key ctrl+a
+23.670  type invalid.txt
+23.848  key f8
+23.964  expect Ready to start
+23.964  key f9
+24.081  contains example/runs-005/1/run.json "failed"
+24.081  expect Failed
+24.081  shot screens/failed
+24.456  key ctrl+o
+24.573  wait 160
+24.733  key ctrl+a
+24.849  type long/uni_reverse.inp
+25.082  key enter
+25.199  expect uni_reverse.inp
+25.199  key alt+3
+25.315  key f8
+25.432  expect Ready to start
+25.432  key f9
+25.548  contains long/runs-001/1/run.json "running"
+25.548  contains long/runs-001/1/DATA/copy_numbers_time.dat 0.01,
+26.874  wait 480
+27.354  shot screens/running
+27.719  close
+27.829  shot screens/close-running
+28.195  key esc
+28.312  key f10
+28.428  contains long/runs-001/1/run.json "cancelled"
+28.428  expect Cancelled
+28.428  shot screens/cancelled
+28.796  key alt+n
+28.913  key alt+u
+29.029  key ctrl+a
+29.146  type 2
+29.263  key f8
+29.379  expect Ready to start
+29.379  key f9
+29.496  contains long/runs-002/1/run.json "completed"
+29.496  key alt+3
+29.612  expect Completed
+29.613  move 1180 751
+29.763  key ctrl+o
+29.880  wait 250
+30.130  key ctrl+a
+30.247  type example/runs-002
+30.455  key enter
+30.571  expect Ready | 1 | Copy numbers | A(c)
+30.571  key alt+4
+30.688  shot screens/results
+31.059  key alt+q
+31.176  shot screens/run-journal
+31.551  key alt+q
+31.667  key alt+v
+31.784  wait 100
+31.884  shot screens/compare
+32.256  key alt+j
+32.373  expect Ensemble | Mean A(c)
+32.373  shot screens/statistics
+32.744  key alt+5
+32.861  shot screens/ensemble
+33.231  key alt+b
+33.348  wait 160
+33.509  shot screens/sem
+33.877  key alt+6
+33.994  shot screens/export
+34.366  key f7
+34.483  file example/runs-002/export-001/provenance.json
+34.483  wait 180
+34.663  shot screens/exported
+35.039  key alt+4
+35.155  key alt+c
+35.272  expect Copy numbers | A(c)
+35.272  key alt+a
+35.388  expect Copy numbers | A(q)
+35.388  key alt+x
+35.505  expect Sum | A(c) + A(q)
+35.505  key f7
+35.621  file example/runs-002/export-002/provenance.json
+35.622  wait 190
+35.812  key alt+o
+35.930  expect Observables | bound
+35.930  key f7
+36.046  file example/runs-002/export-003/provenance.json
+36.046  wait 190
+36.237  key alt+h
+36.353  expect Composition | A=1
+36.353  key alt+a
+36.470  expect Composition | A=2
+36.470  shot screens/composition
+36.837  key f7
+36.953  file example/runs-002/export-004/provenance.json
+36.953  wait 190
+37.144  key alt+s
+37.260  expect Complex sizes
+37.261  key f7
+37.377  file example/runs-002/export-005/provenance.json
+37.377  wait 190
+37.567  key alt+f
+37.684  key alt+r
+37.801  key ctrl+a
+37.917  type 2
+38.034  key alt+b
+38.150  expect Size distribution | Complexes
+38.150  key alt+5
+38.267  shot screens/distribution
+38.633  key f7
+38.750  file example/runs-002/export-006/provenance.json
+38.750  wait 190
+38.940  key alt+4
+39.057  key alt+i
+39.173  key ctrl+a
+39.290  type A
+39.407  key alt+t
+39.523  expect Transition matrix | From size 1
+39.523  shot screens/transition
+39.901  key alt+6
+40.017  key alt+c
+40.134  key alt+a
+40.251  key f7
+40.367  file example/runs-002/export-007/provenance.json
+40.367  wait 190
+40.557  key alt+4
+40.674  key alt+l
+40.790  expect Lifetimes | Lifetime (s)
+40.791  shot screens/lifetimes
+41.162  key f7
+41.278  file example/runs-002/export-008/provenance.json
+41.278  wait 190
+41.469  key alt+c
+41.586  expect Copy numbers | A(c)
+41.586  key alt+a
+41.703  key alt+a
+41.819  expect Copy numbers | A(c!1).A(q!1)
+41.819  key alt+5
+41.936  key alt+f
+42.053  shot screens/multicurve
+42.421  key alt+l
+42.538  key ctrl+a
+42.654  type 3e-7
+42.789  key alt+u
+42.906  key ctrl+a
+43.022  type 1.2e-6
+43.169  key alt+w
+43.286  wait 160
+43.446  shot screens/interval
+43.815  key alt+g
+43.932  wait 160
+44.092  shot screens/log-error
+44.455  key alt+g
+44.571  key alt+6
+44.688  key alt+i
+44.804  key f7
+44.921  file example/runs-002/export-009/provenance.json
+44.921  wait 190
+45.111  key alt+r
+45.228  key f7
+45.344  file example/runs-002/export-010/provenance.json
+45.344  wait 190
+45.534  key alt+4
+45.651  key alt+p
+45.767  wait 200
+45.968  key ctrl+a
+46.084  type example/runs-002/export-001/ensemble.csv
+46.439  key enter
+46.556  expect Data table | Mean A(c)
+46.556  shot screens/reopen
+46.928  key esc
+PASS original and checked copy
+screens/automatic.png PNG 1250x810 1250x810+0+0 8-bit sRGB 200399B 0.000u 0:00.000
+screens/by-index.png PNG 1250x810 1250x810+0+0 8-bit sRGB 187377B 0.000u 0:00.000
+screens/cancelled.png PNG 1250x810 1250x810+0+0 8-bit sRGB 116440B 0.000u 0:00.000
+screens/checked-copy.png PNG 1250x810 1250x810+0+0 8-bit sRGB 126410B 0.000u 0:00.000
+screens/check.png PNG 1250x810 1250x810+0+0 8-bit sRGB 125988B 0.000u 0:00.000
+screens/close-running.png PNG 1250x810 1250x810+0+0 8-bit sRGB 113172B 0.000u 0:00.000
+screens/compare.png PNG 1250x810 1250x810+0+0 8-bit sRGB 135130B 0.000u 0:00.000
+screens/completed.png PNG 1250x810 1250x810+0+0 8-bit sRGB 136864B 0.000u 0:00.000
+screens/composition.png PNG 1250x810 1250x810+0+0 8-bit sRGB 123590B 0.000u 0:00.000
+screens/conflict.png PNG 1250x810 1250x810+0+0 8-bit sRGB 163866B 0.000u 0:00.000
+screens/continued.png PNG 1250x810 1250x810+0+0 8-bit sRGB 140594B 0.000u 0:00.000
+screens/dark.png PNG 1250x810 1250x810+0+0 8-bit sRGB 119213B 0.000u 0:00.000
+screens/distribution.png PNG 1250x810 1250x810+0+0 8-bit sRGB 101494B 0.000u 0:00.000
+screens/duplicate.png PNG 1250x810 1250x810+0+0 8-bit sRGB 151197B 0.000u 0:00.000
+screens/editor.png PNG 1250x810 1250x810+0+0 8-bit sRGB 104520B 0.000u 0:00.000
+screens/ensemble.png PNG 1250x810 1250x810+0+0 8-bit sRGB 114632B 0.000u 0:00.000
+screens/exported.png PNG 1250x810 1250x810+0+0 8-bit sRGB 159405B 0.000u 0:00.000
+screens/export.png PNG 1250x810 1250x810+0+0 8-bit sRGB 131143B 0.000u 0:00.000
+screens/failed.png PNG 1250x810 1250x810+0+0 8-bit sRGB 152935B 0.000u 0:00.000
+screens/first-chart.png PNG 1250x810 1250x810+0+0 8-bit sRGB 105284B 0.000u 0:00.000
+screens/first-result.png PNG 1250x810 1250x810+0+0 8-bit sRGB 127677B 0.000u 0:00.000
+screens/interval.png PNG 1250x810 1250x810+0+0 8-bit sRGB 120307B 0.000u 0:00.000
+screens/invalid.png PNG 1250x810 1250x810+0+0 8-bit sRGB 118178B 0.000u 0:00.000
+screens/joined-chart.png PNG 1250x810 1250x810+0+0 8-bit sRGB 139411B 0.000u 0:00.000
+screens/joined-export.png PNG 1250x810 1250x810+0+0 8-bit sRGB 160211B 0.000u 0:00.000
+screens/joined-files.png PNG 1250x810 1250x810+0+0 8-bit sRGB 169987B 0.000u 0:00.000
+screens/joined.png PNG 1250x810 1250x810+0+0 8-bit sRGB 148814B 0.000u 0:00.000
+screens/lifetimes.png PNG 1250x810 1250x810+0+0 8-bit sRGB 139348B 0.000u 0:00.000
+screens/log-error.png PNG 1250x810 1250x810+0+0 8-bit sRGB 92268B 0.000u 0:00.000
+screens/multicurve.png PNG 1250x810 1250x810+0+0 8-bit sRGB 119861B 0.000u 0:00.000
+screens/open-model.png PNG 1250x810 1250x810+0+0 8-bit sRGB 68235B 0.000u 0:00.000
+screens/preview.png PNG 1250x810 1250x810+0+0 8-bit sRGB 166379B 0.000u 0:00.000
+screens/project.png PNG 1250x810 1250x810+0+0 8-bit sRGB 75245B 0.000u 0:00.000
+screens/reopen.png PNG 1250x810 1250x810+0+0 8-bit sRGB 141218B 0.000u 0:00.000
+screens/replicas.png PNG 1250x810 1250x810+0+0 8-bit sRGB 183653B 0.000u 0:00.000
+screens/restart.png PNG 1250x810 1250x810+0+0 8-bit sRGB 159602B 0.000u 0:00.000
+screens/results.png PNG 1250x810 1250x810+0+0 8-bit sRGB 123939B 0.000u 0:00.000
+screens/run-journal.png PNG 1250x810 1250x810+0+0 8-bit sRGB 146370B 0.000u 0:00.000
+screens/running.png PNG 1250x810 1250x810+0+0 8-bit sRGB 103392B 0.000u 0:00.000
+screens/save.png PNG 1250x810 1250x810+0+0 8-bit sRGB 104133B 0.000u 0:00.000
+screens/sem.png PNG 1250x810 1250x810+0+0 8-bit sRGB 114092B 0.000u 0:00.000
+screens/statistics.png PNG 1250x810 1250x810+0+0 8-bit sRGB 128998B 0.000u 0:00.000
+screens/transition.png PNG 1250x810 1250x810+0+0 8-bit sRGB 148730B 0.000u 0:00.000
+screens/welcome.png PNG 1250x810 1250x810+0+0 8-bit sRGB 99316B 0.000u 0:00.000
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output /tmp/studio-382232.bcm11.X4cgjdOY/interaction/direct-auto-1
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output /tmp/studio-382232.bcm11.X4cgjdOY/interaction/direct-auto-2
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output /tmp/studio-382232.bcm11.X4cgjdOY/interaction/direct-123
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output /tmp/studio-382232.bcm11.X4cgjdOY/interaction/direct-124
+PASS two recorded automatic seeds and exact CLI replay 494960203 1964003918
+PASS one start per request, retained failure, user stop and successful subsequent run
+PASS exported seeds and argument vectors
+PASS identical GUI/CLI tables and native checkpoint 123
+PASS identical GUI/CLI tables and native checkpoint 124
+PASS segment and figure export-001 3 ['Time (s)', 'A(c)']
+PASS segment and figure export-002 7 ['Time (s)', 'A(c)', 'A(q)', 'A(c!1).A(q!1)']
+PASS GUI merge with two receipts, counts, observables and histogram
+PASS replica 1 replay and two-segment continuation at absolute 2 then 6
+Checked 1 ensemble 7 rows Time (s) Mean A(c) Sample SD SEM
+Checked 2 sum 7 rows Time (s) A(c) + A(q)
+Checked 3 observables 7 rows Time (s) bound
+Checked 4 composition 7 rows Time (s) A=1 A=2
+Checked 5 sizes 7 rows Time (s) Largest Mass-weighted mean
+Checked 6 distribution 2 rows Size (subunits) Complexes
+Checked 7 transitions 20 rows Destination size From size 1 From size 2 From size 3
+Checked 8 lifetimes 9 rows Cluster size Lifetime (s)
+Checked 9 counts 4 rows Time (s) A(c) A(q) A(c!1).A(q!1)
+Checked 10 counts 7 rows Time (s) A(c) A(q) A(c!1).A(q!1)
+PASS exact selected and full tables, signed reader, column sum, ensemble, complex and transition analyses
+PASS independent data, coordinate, band, SVG and PNG pixel comparisons
+groove-1820bcf9a368-x86_64-unknown-linux-gnu.tar.gz: OK
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output /tmp/studio-382232.bcm11.X4cgjdOY/upgrade/direct-100
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output /tmp/studio-382232.bcm11.X4cgjdOY/upgrade/direct-110
+groove: overlapping free sites in supplied coordinates
+groove: overlapping free sites in supplied coordinates
+PASS rejected orientation at seed 1802606142 with both the release and the candidate
+Mapped at 113.617 ms GROOVE Studio
+0.114  expect Welcome
+0.114  move 1130 730
+0.264  wait 180
+0.445  key ctrl+o
+0.561  wait 200
+0.761  key ctrl+a
+0.878  type previous
+1.038  key enter
+1.154  expect Ready | 1 | Copy numbers | A(c)
+1.154  key alt+4
+1.270  key alt+q
+1.386  shot screens/previous-run
+1.755  key alt+q
+1.872  key alt+k
+1.988  wait 180
+2.169  key alt+u
+2.285  key ctrl+a
+2.402  type 4
+2.518  key f8
+2.635  expect Ready to start
+2.635  shot screens/previous-restart
+3.002  key f9
+3.119  contains previous/1/part-001/run.json "completed"
+3.119  expect A(c)
+3.119  shot screens/previous-continued
+3.483  key alt+m
+3.599  file previous/1/joined-001/DATA/copy_numbers_time.dat
+3.599  expect joined-001
+3.599  shot screens/previous-joined
+3.964  key esc
+previous/1/run.json: OK
+previous/1/DATA/restart.rsdat: OK
+18edf64dbd9307c0118700441e0ce02b24c283fae1561564a6de093c6da34261  previous/1/part-001/DATA/restart.rsdat
+18edf64dbd9307c0118700441e0ce02b24c283fae1561564a6de093c6da34261  direct-100/restart.rsdat
+18edf64dbd9307c0118700441e0ce02b24c283fae1561564a6de093c6da34261  direct-110/restart.rsdat
+PASS 1.0.0 installed solver to 1.1.0 GUI, archived restart and 3 joined tables
+PASS fixed-seed continuous and resumed solver checkpoints
+Mapped at 111.397 ms GROOVE Studio
+0.111  expect PDB | Step 0 | Ready
+0.172  move 1200 780
+0.322  shot screens/first
+0.691  key right
+0.807  expect PDB | Step 1 | Ready
+0.808  shot screens/join
+1.177  key alt+e
+1.294  shot screens/save
+1.664  key f7
+1.780  expect Exported
+1.780  bytes export/view.json
+1.780  shot screens/done
+2.152  key end
+2.268  expect PDB | Step 4 | Ready
+2.269  key home
+2.385  expect PDB | Step 0 | Ready
+2.385  drag 748 551 -12 0
+2.827  click 675 551
+3.026  move 1170 748
+3.176  shot screens/rate
+3.547  key space
+3.664  expect Playing
+3.664  key space
+3.780  expect Ready
+3.780  click 675 551
+3.979  key home
+4.096  expect PDB | Step 0 | Ready
+4.096  key space
+4.212  expect Playing
+4.213  expect PDB | Step 4 | Ready
+5.371  close
+export/frame.png PNG 2400x1310 2400x1310+0+0 8-bit sRGB 61097B 0.000u 0:00.000
+PASS native 3D interaction, real X11 window and figure output
+Mapped at 71.639 ms GROOVE Studio | Reading table | Analysis | Select a table
+0.072  expect Ready | 1 | Copy numbers | A(c)
+0.117  key alt+4
+0.233  move 1200 740
+0.384  shot screens/results
+0.748  key alt+7
+0.864  expect PDB | Step 0 | Ready
+0.864  key right
+0.980  expect PDB | Step 1 | Ready
+0.980  click 1197 489
+1.179  click 952 593
+1.377  click 950 225
+1.576  drag 532 366 65 25
+2.018  pan 510 358 -34 22
+2.460  scroll 462 335 4
+2.658  move 1200 734
+2.809  wait 420
+3.229  expect PDB | Step 1 | Ready
+3.229  shot screens/project
+3.600  key f7
+3.716  expect Exported
+3.716  key right
+3.833  expect PDB | Step 2 | Ready
+3.833  shot screens/unbound
+4.202  key alt+4
+4.319  expect A(c)
+4.319  close
+Mapped at 70.780 ms GROOVE Studio
+0.071  expect XYZ | Step 0 | Ready
+0.101  key end
+0.217  expect XYZ | Step 10 | Ready
+0.217  move 1205 720
+0.368  shot screens/states
+0.739  click 1200 487
+0.938  shot screens/state-filter
+1.309  click 953 666
+1.508  wait 240
+1.748  expect XYZ | Step 10 | Ready
+1.748  move 1154 750
+1.899  shot screens/phosphorylated
+2.270  key f7
+2.386  expect Exported
+2.386  bytes states/view.json
+2.386  key home
+2.502  expect XYZ | Step 0 | Ready
+2.502  shot screens/states-absent
+2.874  close
+Mapped at 70.810 ms GROOVE Studio | 3D | Opening
+0.071  expect XYZ | Step 0 | Ready
+0.162  key end
+0.278  expect XYZ | Step 60 | Ready
+0.323  move 1200 748
+0.474  shot screens/large
+0.847  click 469 639
+1.046  expect XYZ | Step 30 | Ready
+1.046  key f7
+1.162  expect Exported
+1.268  bytes large/view.json
+1.268  shot screens/large-seek
+1.641  click 1203 601
+1.840  drag 978 634 52 0
+2.282  move 1200 746
+2.432  wait 500
+2.933  expect XYZ | Step 30 | Ready
+2.933  shot screens/species
+3.306  click 966 600
+3.505  wait 220
+3.725  shot screens/color
+4.105  click 1177 568
+4.303  key esc
+4.419  move 1200 740
+4.570  wait 280
+4.850  expect XYZ | Step 30 | Ready
+4.850  shot screens/new-color
+5.223  close
+Mapped at 70.824 ms GROOVE Studio
+0.071  expect PDB | Step 0 | Ready
+0.101  key right
+0.217  expect PDB | Step 1 | Ready
+0.218  click 549 277
+0.417  expect Ready | Row 2
+0.417  move 1202 757
+0.567  shot screens/partner
+0.934  click 962 579
+1.133  expect Ready | Row 1
+1.133  click 948 437
+1.331  wait 240
+1.572  expect Ready | Row 1
+1.572  move 1202 757
+1.722  shot screens/inspector
+2.091  key alt+e
+2.208  click 1110 333
+2.407  shot screens/group
+2.777  key f7
+2.893  expect Exported
+2.893  bytes selected/view.json
+2.893  click 676 639
+3.092  expect PDB | Step 3 | Ready
+3.092  title
+TITLE GROOVE Studio | 3D | PDB | Step 3 | Ready
+3.092  shot screens/counts
+3.467  click 286 91
+3.666  expect XYZ | Step 0 | Ready
+3.666  key right
+3.783  expect XYZ | Step 1 | Ready
+3.783  drag 614 330 140 82
+4.225  scroll 462 335 4
+4.423  move 1198 742
+4.574  wait 430
+5.004  expect XYZ | Step 1 | Ready
+5.004  shot screens/camera
+5.373  click 1197 489
+5.572  shot screens/filters
+5.939  key esc
+6.056  expect XYZ | Step 1 | Ready
+6.056  move 1150 718
+6.207  shot screens/dismissed
+6.577  click 326 90
+6.776  expect XYZ | Step 1 | Ready
+6.776  shot screens/part
+7.147  resize 850 600
+7.257  wait 540
+7.798  shot screens/compact
+8.144  close
+TITLE GROOVE Studio | 3D | PDB | Step 3 | Ready
+selected/frame.png PNG 2400x1310 2400x1310+0+0 8-bit sRGB 81452B 0.000u 0:00.000
+large/frame.png PNG 2400x1310 2400x1310+0+0 8-bit sRGB 274832B 0.000u 0:00.000
+recorded frames β/direct/1/frame-001 step 1 time_us 0.3 molecules 2 points 6 image dfcd18c43edb4a487b1a5ba1b22e7bb46e250171a1b01e31ad0d633d9620f92f
+PASS Results to 3D, orbit, pan, group-only filter and projected centers without guessed edges
+selected step 1 time_us 0.3 molecules 2 points 6 image 162e6f12fe1c7da5ece5873bbe9488c48a066ba2a7e57ad3d9ada3175467c240
+Projected row 2 549.44 277.4 then followed partner to row 1
+PASS all PDB points in selected group, source bond, symbols, scale and selected site pixels
+states step 10 time_us 1.0 molecules 7 points 14 image 9764b100f3141905a06cc5cc4a99eef1e2d9b5234cef0f75ac777111ce78b90c
+PASS saved state filter matches the independent count series
+large step 30 time_us 3.0 molecules 32768 points 65536 image a2288e938b01cd8baacc8be5f338b4bf5044466e116e62435afce89cf174e87a
+PASS step 30 matches all 65536 unrounded center and site entries from v0.7.0
+PASS independent desktop readback
+PASS native 3D interaction, real X11 window and figure output
+Mapped at 70.763 ms GROOVE Studio
+0.071  expect PDB | Step 3 | Ready
+0.101  move 1200 746
+0.251  shot screens/standalone
+0.621  key f7
+0.738  expect Exported
+0.738  bytes loose/coordinates.csv
+0.738  close
+  "time_us": null,
+  "step": 3,
+PASS open standalone PDB, show iteration and export without a guessed time
+PASS native 3D interaction, real X11 window and figure output
+Time (s),A(c),A(q),A(c!1).A(q!1)
+3e-07,2,2,1
+6e-07,3,3,0
+Mapped at 71.686 ms GROOVE Studio | 3D | Opening
+0.072  expect PDB | Step 0 | Ready
+0.117  key right
+0.233  expect PDB | Step 1 | Ready
+0.234  key right
+0.350  expect PDB | Step 2 | Ready
+0.350  move 1150 750
+0.501  shot screens/clock
+0.869  key f7
+0.986  expect Exported
+0.986  close
+  "step": 2,
+  "time_us": null,
+PASS missing parent clock remains unknown on screen and in both exports
+PASS native 3D interaction, real X11 window and figure output
+  "groove_version": "1.1.0",
+PASS installed native 3D launcher, trajectory controls, standalone PDB and data readback
+Mapped at 111.489 ms GROOVE Studio
+0.112  expect model.inp
+0.142  key alt+g
+0.258  expect Geometry | Site c
+0.259  move 1197 755
+0.409  shot screens/template
+0.778  drag 570 367 134 65
+1.220  scroll 617 335 2
+1.419  move 1197 755
+1.570  wait 380
+1.950  shot screens/rotated
+2.319  key alt+f
+2.435  key alt+e
+2.552  expect A.mol
+2.552  key alt+g
+2.668  expect Geometry | Site c
+2.668  key alt+e
+2.785  wait 180
+2.965  key ctrl+a
+3.082  type -1.55 0.42 0.8
+3.278  key enter
+3.395  key alt+g
+3.512  expect Geometry | Site c
+3.512  shot screens/draft-geometry
+3.878  key f4
+3.994  expect Geometry
+3.994  wait 300
+4.295  key ctrl+s
+4.411  wait 250
+4.661  key enter
+4.778  file example/A-edited.mol
+4.778  expect A-edited.mol
+4.778  key alt+g
+4.894  expect Geometry | Site c
+4.894  resize 935 660
+5.005  shot screens/small-template
+5.356  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output history/DATA
+Mapped at 70.807 ms GROOVE Studio
+0.071  expect PDB | Step 0 | Ready
+0.116  move 1197 752
+0.267  wait 150
+0.417  shot screens/history
+0.786  drag 615 319 128 64
+1.228  pan 560 343 64 21
+1.670  scroll 609 333 3
+1.869  move 1197 752
+2.019  wait 700
+2.720  expect PDB | Step 0 | Ready
+2.720  shot screens/history-moved
+3.089  key esc
+template:rotated changed view pixels 1913.62 (0.0094267)
+history:history-moved changed view pixels 1364.91 (0.0067237)
+PASS template geometry, camera, exact offset edit and standalone save
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+"studio_route":"native"
+PASS automatic installed native route and display check
+Mapped at 70.787 ms GROOVE Studio
+0.071  expect model.inp
+0.101  move 1195 752
+0.251  key ctrl+e
+0.368  key ctrl+a
+0.485  type 7
+0.601  key enter
+0.718  key f4
+0.834  expect Checked
+0.834  shot screens/checked-draft
+1.203  key alt+j
+1.319  expect Save snapshot
+1.319  key alt+c
+1.435  key ctrl+a
+1.552  type example/coords.txt
+1.773  shot screens/save-snapshot
+2.145  key enter
+2.262  bytes example/model.groove.json
+2.262  expect Checked
+2.262  key ctrl+z
+2.378  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 6, 3 particles, output reference-run
+Mapped at 70.818 ms GROOVE Studio
+0.071  expect Restore snapshot
+0.086  move 1195 752
+0.236  shot screens/restore-snapshot
+0.599  key enter
+0.716  expect model.inp
+0.716  key f4
+0.833  expect Checked
+0.833  key alt+g
+0.949  expect Geometry | Site c
+0.950  shot screens/restored-geometry
+1.320  key alt+3
+1.437  key alt+s
+1.553  key ctrl+a
+1.670  type 123
+1.799  key f8
+1.915  expect Ready to start
+1.915  shot screens/snapshot-run
+2.290  key f9
+2.406  expect A(c)
+2.406  wait 180
+2.586  shot screens/snapshot-result
+2.952  key alt+7
+3.068  expect PDB | Step 0 | Ready
+3.069  key right
+3.185  expect PDB | Step 1 | Ready
+3.186  shot screens/snapshot-frame
+3.556  key esc
+"coordinates":"coords.txt",
+{"index":1,"status":"completed","directory":"/tmp/studio-382232.bcm11.X4cgjdOY/launch/new machine β/model-restored/runs-001/1","command":["/tmp/studio-382232.bcm11.X4cgjdOY/GROOVE Studio β/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"child_pid":2179589,"started_unix":1798699567,"elapsed_s":0.040533987,"exit":0,"error":null,"log":"output.log","groove_version":"1.1.0"}
+{"index":1,"status":"completed","directory":"/tmp/studio-382232.bcm11.X4cgjdOY/launch/new machine β/model-restored/runs-001/1","command":["/tmp/studio-382232.bcm11.X4cgjdOY/GROOVE Studio β/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"child_pid":2179589,"started_unix":1798699567,"elapsed_s":0.040533987,"exit":0,"error":null,"log":"output.log","groove_version":"1.1.0"}
+PASS extracted a changed draft in a new Unicode path, checked the original and all 23 outputs
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Mapped at 111.558 ms GROOVE Studio
+0.112  expect Welcome
+0.127  move 1200 756
+0.277  key alt+8
+0.394  key alt+p
+0.510  type plan.json
+0.677  key alt+o
+0.794  expect Experiments | Preview
+0.794  key alt+u
+0.911  key ctrl+a
+1.027  type recovery
+1.187  key alt+p
+1.303  key ctrl+a
+1.420  type save-during.json
+1.629  key alt+x
+1.746  key ctrl+a
+1.862  type ./hold
+2.009  key f9
+2.126  contains recovery/tasks/c001-r001/attempt-1/1/run.json "running"
+2.126  contains recovery/tasks/c001-r002/attempt-1/2/run.json "running"
+2.126  wait 750
+2.876  key ctrl+s
+2.992  wait 400
+3.393  shot screens/active
+3.755  absent save-during.json
+3.755  absent recovery/tasks/c001-r001/attempt-1/result.json
+3.755  expect Running experiment
+3.755  key f10
+3.871  contains recovery/tasks/c001-r001/attempt-1/result.json "cancelled"
+3.871  contains recovery/tasks/c001-r002/attempt-1/result.json "cancelled"
+3.871  expect Experiments | Attention
+3.871  shot screens/cancelled
+4.248  key esc
+Mapped at 70.869 ms GROOVE Studio
+0.074  expect Welcome
+0.074  move 1200 756
+0.224  key alt+8
+0.341  key alt+p
+0.457  type recovery
+0.617  key alt+o
+0.733  expect Experiments | Tasks
+0.733  shot screens/retry
+1.101  key alt+r
+1.218  expect Experiments | Tasks
+1.308  file recovery/tasks/c003-r003/attempt-1/result.json
+1.308  shot screens/resumed
+1.679  key esc
+Mapped at 73.173 ms GROOVE Studio | Reading model | example
+0.073  expect model.inp
+0.104  move 1200 756
+0.254  shot screens/model
+0.620  key alt+8
+0.737  expect Experiments | Design
+0.737  key alt+c
+0.854  key ctrl+a
+0.971  type example/coords.txt
+1.191  key alt+l
+1.308  expect Experiments | Fields
+1.308  key alt+v
+1.425  key ctrl+a
+1.542  type 500000000,1000000000,1500000000
+1.843  key alt+n
+1.960  type low,baseline,high
+2.175  key alt+j
+2.291  key ctrl+a
+2.408  type 2
+2.524  key alt+s
+2.641  type 123
+2.770  shot screens/design
+3.136  key f8
+3.253  expect Experiments | Preview
+3.253  shot screens/scan
+3.622  key ctrl+s
+3.738  file example/plan.json
+3.739  absent example/experiment-001
+3.739  wait 150
+3.889  key esc
+Mapped at 70.839 ms GROOVE Studio
+0.074  expect Welcome
+0.074  move 1200 756
+0.224  key alt+8
+0.340  key alt+p
+0.457  type plan.json
+0.623  key alt+o
+0.739  expect Experiments | Preview
+0.739  key alt+u
+0.856  key ctrl+a
+0.973  type study
+1.114  shot screens/preview
+1.482  key f9
+1.598  expect Experiments | Tasks
+1.735  file study/tasks/c003-r003/attempt-1/result.json
+1.735  shot screens/tasks
+2.104  key esc
+Mapped at 70.857 ms GROOVE Studio
+0.071  expect Welcome
+0.086  move 1200 756
+0.237  key alt+8
+0.354  key alt+p
+0.471  type study
+0.612  key alt+o
+0.728  expect Experiments | Tasks
+0.728  key f5
+0.844  wait 240
+1.085  shot screens/reopen
+1.453  key alt+k
+1.569  expect Experiments | Comparison
+1.569  key alt+m
+1.686  shot screens/comparison
+2.061  key alt+t
+2.178  shot screens/toggle
+2.552  key alt+t
+2.669  key alt+u
+2.786  key ctrl+a
+2.902  type review
+3.050  key f7
+3.166  file review/comparison.json
+3.166  expect Experiments | Exported
+3.166  shot screens/export
+3.539  key esc
+Save shortcut did not cancel active jobs. Stop recorded two cancellations. Reopen and resume started seven pending tasks.
+Studio field choices and CLI agree. Reopened plan, observations and summaries match. Installed desktop PATH is empty.
+PASS installed Studio experiments, offline tutorial and all fixed controls
+PASS external desktop installation, shipped example, cleared environment, X11 and 1.0.0 upgrade
+awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum --check --strict
+sha256sum --check --strict --quiet SHA256SUMS
+bin/groove studio --native --check-display
+groove-studio-1.1.0-ee2ac44c38bd-linux-x86_64.tar.gz: OK
+groove-studio 1.1.0
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+bin/groove model pack examples/replay/model.inp --coordinates examples/replay/coords.txt --out portable.json
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":6,"step_us":0.3}
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":6,"step_us":0.3}
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 6
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+Geometry | Site c • 1 templates • 2 sites
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+    nItr = 7
+PASS installed project guide, template display and portable edit
+groove-studio 1.1.0
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1661:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1662:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1663:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1664:1: unrecognized keysym "dead_hamza" on left-hand side
+xkbcommon: ERROR: /usr/share/X11/locale/en_US.UTF-8/Compose:1665:1: unrecognized keysym "dead_hamza" on left-hand side
+GROOVE Studio display ready • 1250 × 810 • OpenGL
+    ../../bin/groove batch start model.inp -c coords.txt --seed 123 --until 1 --out ../../../replay-3d
+bin/groove studio --native --trajectory ../replay-3d/1/finish
+Mapped at 80.828 ms GROOVE Studio | 3D | Opening
+0.081  expect PDB | Step 0 | Ready
+0.142  key right
+0.259  expect PDB | Step 1 | Ready
+0.259  click 549 277
+0.458  expect Ready | Row 2
+0.460  move 1150 750
+0.611  shot ../bash-launch
+0.979  key end
+1.095  expect PDB | Step 4 | Ready
+1.416  close
+Mapped at 70.775 ms GROOVE Studio | 3D | Opening
+0.071  expect PDB | Step 0 | Ready
+0.116  key right
+0.233  expect PDB | Step 1 | Ready
+0.233  click 549 277
+0.432  expect Ready | Row 2
+0.432  move 1150 750
+0.582  shot ../fish-launch
+0.954  key end
+1.071  expect PDB | Step 4 | Ready
+1.071  close
+PASS literal trajectory tutorial, original native restart and Bash and Fish window commands
+PASS literal Bash and Fish guides
+PASS native desktop and offline source archives
+exit=0
