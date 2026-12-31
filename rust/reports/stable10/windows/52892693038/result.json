@@ -1,0 +1,14 @@
+{
+  "product": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+  "original_run": "52889875456",
+  "preview": "groove-studio-preview-1.0.0-1820bcf9a368-windows-x86_64.zip",
+  "sha256": "baa7d10df9e43c404c987414714603c62da10fbff2e4010194236dc0d34462bc",
+  "controller": "2173e21f1513d7917d79b632239cea43be4f5a6d",
+  "run": "52892693038",
+  "image": "20261213.340.1",
+  "calibration": true,
+  "interaction": true,
+  "cli_counts": "0b1fefcb1eb66cc2f39a0ae9caf8d6b7513c370c1e947c3f3a5c50cb707498e5",
+  "exit": 0,
+  "same_file": true
+}

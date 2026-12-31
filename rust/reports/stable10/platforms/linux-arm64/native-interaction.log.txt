@@ -1,0 +1,36 @@
+Mapped at 71.628 ms GROOVE Studio
+0.074  expect Welcome
+0.074  move 1180 748
+0.224  wait 220
+0.444  key ctrl+i
+0.561  expect Create example
+0.563  key alt+l
+0.683  key ctrl+a
+0.805  type existing
+0.984  key enter
+1.102  expect Check destination or input
+1.102  key alt+l
+1.224  key ctrl+a
+1.342  type workspace
+1.519  key enter
+1.635  expect model.inp
+1.635  key f4
+1.754  expect Checked
+1.754  key alt+3
+1.873  key alt+s
+1.994  key ctrl+a
+2.115  type 123
+2.246  key f8
+2.364  expect Ready to start
+2.364  key f9
+2.482  contains workspace/runs-001/1/run.json "completed"
+2.482  expect A(c)
+2.482  key alt+5
+2.603  expect Analysis | Ready
+2.603  key f7
+2.721  file workspace/export-001/provenance.json
+2.721  wait 250
+2.971  key esc
+PASS five exact A(c) values and times, source, seed, CSV seconds, SVG microseconds and PNG dimensions
+No ImageMagick capture tool, keeping actions and exported figures
+PASS first project using installed windows and 20 CLI-matched files

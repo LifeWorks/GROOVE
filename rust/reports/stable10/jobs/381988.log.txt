@@ -1,0 +1,9 @@
+381988.bcm11 on gpu015 revision ed9210fe022a544b7a190d09bc26d67f0fbb1910
+PASS #731 original parsing failure with no jobs
+PASS verified original upload studio-windows-2025-1 18299316578 33 files
+PASS verified original upload windows-first-1 18300545139 18 files
+PASS #730 independent Windows input, original timeout preserved
+PASS verified original upload windows-first-1 18298684936 18 files
+PASS #733 original spelling failure and successful file identity check on the same Windows preview
+PASS 20 CLI file identities on Windows, Linux and Windows output tables match, export units and size
+exit=0

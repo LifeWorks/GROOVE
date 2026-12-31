@@ -1,0 +1,11 @@
+{
+  "host": "windows-x86_64",
+  "interpreter": "3.12.10",
+  "os": "Windows-2025Server-10.0.26100-SP0",
+  "passed": true,
+  "sha256": "391b12f28a15da750b2b2fd21b4026f4fd7d38192e78e8f7812f5444261147d3",
+  "tags": [
+    "cp310-abi3-win_amd64"
+  ],
+  "wheel": "groove_nerdss-1.0.0-cp310-abi3-win_amd64.whl"
+}

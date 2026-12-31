@@ -1,0 +1,118 @@
+{
+  "revision": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+  "run": "52889875456",
+  "label": "windows-2025",
+  "platform": "Windows-2025Server-10.0.26100-SP0",
+  "machine": "AMD64",
+  "checks": {
+    "cli": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-cli.log"
+    },
+    "studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-studio.log"
+    },
+    "notices": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-notices.log"
+    },
+    "manual": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-manual.log"
+    },
+    "groove": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove.log"
+    },
+    "nerdss-data": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-nerdss-data.log"
+    },
+    "groove-studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove-studio.log"
+    },
+    "model": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-model.log"
+    },
+    "handoff": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-handoff.log"
+    },
+    "preferred": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-preferred.log"
+    },
+    "pack": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-pack.log"
+    },
+    "summary": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-summary.log"
+    },
+    "unpack": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-unpack.log"
+    },
+    "example": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-example.log"
+    },
+    "display": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-display.log"
+    },
+    "geometry": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-geometry.log"
+    },
+    "interaction": {
+      "exit": 1,
+      "passed": false,
+      "log": "native-interaction.log"
+    }
+  },
+  "programs": {
+    "groove": {
+      "sha256": "8ae75fa56a8b6bcb7eca6c9bbc8b5cf334186bc60e7a2363f76cf2714744914a",
+      "bytes": 5483520
+    },
+    "nerdss-data": {
+      "sha256": "249d198fced52aa7eb662a60ac5c06dd6365d04c078c91d30638a9e1fdf5a129",
+      "bytes": 1551360
+    },
+    "groove-studio": {
+      "sha256": "05ea930da9cce9f1e8cb7d31abd938b24f7767f38ad3460698335ec7665d161a",
+      "bytes": 19248128
+    }
+  },
+  "target": "x86_64-pc-windows-msvc",
+  "archive": {
+    "name": "groove-studio-preview-1.0.0-1820bcf9a368-windows-x86_64.zip",
+    "sha256": "baa7d10df9e43c404c987414714603c62da10fbff2e4010194236dc0d34462bc",
+    "bytes": 14951523,
+    "files": 369,
+    "retained": true,
+    "scope": "Display and CLI only. No confirmed input session."
+  },
+  "model_roundtrip": true
+}

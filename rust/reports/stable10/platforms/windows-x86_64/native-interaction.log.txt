@@ -1,0 +1,29 @@
+expect Welcome  GROOVE Studio | Welcome
+move 1180 748  GROOVE Studio | Welcome
+wait 220  GROOVE Studio | Welcome
+shot screens/welcome  GROOVE Studio | Welcome
+Window screens/welcome  GROOVE Studio | Welcome
+key ctrl+i  GROOVE Studio | Welcome
+expect Create example  GROOVE Studio | Welcome
+Timeout on expect Create example  GROOVE Studio | Welcome
+At D:\a\GROOVE\GROOVE\rust\tools\windows_first.ps1:69 char:57
++ ...  -ge $deadline) { throw "Timeout on $line  $($app.MainWindowTitle)" }
++                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Timeout on expe...tudio | Welcome:String) [], RuntimeException
+    + FullyQualifiedErrorId : Timeout on expect Create example  GROOVE Studio | Welcome
+
+Traceback (most recent call last):
+  File "D:\a\GROOVE\GROOVE\rust\tools\studio_first.py", line 90, in <module>
+    desktop(*map(Path, sys.argv[1:]))
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\GROOVE\GROOVE\rust\tools\studio_first.py", line 57, in desktop
+    subprocess.run(["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive",
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "-STA", "-File", TOOLS / "windows_first.ps1",
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    str(app_process.pid), events], check=True, timeout=54)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.15.3\x64\Lib\subprocess.py", line 722, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command ['powershell.exe', '-NoLogo', '-NoProfile', '-NonInteractive', '-STA', '-File', WindowsPath('D:/a/GROOVE/GROOVE/rust/tools/windows_first.ps1'), '8832', WindowsPath('D:/a/GROOVE/GROOVE/rust/pbs/native_first.events')] returned non-zero exit status 1.

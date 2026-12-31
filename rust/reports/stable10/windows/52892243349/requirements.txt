@@ -1,0 +1,13 @@
+argcomplete==3.9.1
+click==8.5.1
+colorama==0.4.6
+comtypes==1.5.1
+filelock==4.5.3
+packaging==26.4
+pillow==13.0.0
+pipx==1.21.3
+platformdirs==4.14.10
+pywin32==312
+pywinauto==0.6.9
+six==1.17.0
+userpath==1.9.2

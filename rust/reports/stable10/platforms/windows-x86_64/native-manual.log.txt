@@ -1,0 +1,2 @@
+PASS v1.0.0 release targets and installation prefixes
+PASS 18 guides, 4 example and support files and 133 local links (7 section links)

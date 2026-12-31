@@ -1,0 +1,29 @@
+{
+  "index": 1,
+  "status": "completed",
+  "directory": "\\\\?\\C:\\Users\\runneradmin\\AppData\\Local\\Temp\\Studio readback β 7zdtwsga\\first run β\\workspace\\runs-001\\1",
+  "command": [
+    "\\\\?\\C:\\Users\\runneradmin\\AppData\\Local\\Temp\\Studio readback β 7zdtwsga\\GROOVE\\bin\\groove.exe",
+    "-f",
+    "model.inp",
+    "-s",
+    "123",
+    "-c",
+    "coords.txt"
+  ],
+  "stream": "seed",
+  "seed": 123,
+  "effective_seed": 123,
+  "initial_seed": 123,
+  "checkpoint": null,
+  "profile": "original",
+  "job_id": null,
+  "limit": 1,
+  "environment_keys": [],
+  "started_unix": 1798686918,
+  "elapsed_s": 0.0459641,
+  "exit": 0,
+  "error": null,
+  "log": "output.log",
+  "groove_version": "1.0.0"
+}

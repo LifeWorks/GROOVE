@@ -1,0 +1,17 @@
+[
+  {
+    "created_at": "2026-12-31T03:15:25Z",
+    "digest": "sha256:f59addfa61ad213aecc3c4f99ebe1a79f8b53d9f9a82334c60e96da2bffb7b31",
+    "expired": false,
+    "id": 18300545139,
+    "name": "windows-first-1",
+    "size_in_bytes": 738895,
+    "workflow_run": {
+      "head_branch": "feature/stable-platform",
+      "head_repository_id": 1124956876,
+      "head_sha": "8e4c1893f99ecaf6f5e2131959a9d19f952d62cc",
+      "id": 52892243349,
+      "repository_id": 1124956876
+    }
+  }
+]

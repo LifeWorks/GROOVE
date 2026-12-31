@@ -1,0 +1,122 @@
+{
+  "revision": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+  "run": "52889875456",
+  "label": "ubuntu-24.04-arm",
+  "platform": "Linux-7.0.0-1020-azure-aarch64-with-glibc2.39",
+  "machine": "aarch64",
+  "checks": {
+    "cli": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-cli.log"
+    },
+    "studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-studio.log"
+    },
+    "notices": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-notices.log"
+    },
+    "manual": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-manual.log"
+    },
+    "groove": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove.log"
+    },
+    "nerdss-data": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-nerdss-data.log"
+    },
+    "groove-studio": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-groove-studio.log"
+    },
+    "model": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-model.log"
+    },
+    "handoff": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-handoff.log"
+    },
+    "preferred": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-preferred.log"
+    },
+    "pack": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-pack.log"
+    },
+    "summary": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-summary.log"
+    },
+    "unpack": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-unpack.log"
+    },
+    "example": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-example.log"
+    },
+    "display": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-display.log"
+    },
+    "geometry": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-geometry.log"
+    },
+    "xtest": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-xtest.log"
+    },
+    "interaction": {
+      "exit": 0,
+      "passed": true,
+      "log": "native-interaction.log"
+    }
+  },
+  "programs": {
+    "groove": {
+      "sha256": "9ab5ade8acde986be34bc5cf30abd197951bf023390f20f3e14a58c9ed068ad7",
+      "bytes": 5461904
+    },
+    "nerdss-data": {
+      "sha256": "93d630d2c9f358bfee73763c1c542cba94e9f7f9bed69509ecb7efde6dfbfa94",
+      "bytes": 1923520
+    },
+    "groove-studio": {
+      "sha256": "d3b53d0ed69be8f5be2587327cdc8a31ae5bdcfeb70b8d7d8a329b39c10a4f51",
+      "bytes": 10503552
+    }
+  },
+  "target": "aarch64-unknown-linux-gnu",
+  "archive": {
+    "name": "groove-studio-preview-1.0.0-1820bcf9a368-linux-arm64.zip",
+    "sha256": "a8fa739164f9ae5f1844ad94409551471d9f853951e06a715aa0b8f0fa3fa305",
+    "bytes": 11829993,
+    "files": 355,
+    "retained": true
+  },
+  "model_roundtrip": true
+}

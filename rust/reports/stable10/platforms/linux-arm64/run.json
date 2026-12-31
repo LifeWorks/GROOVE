@@ -1,0 +1,29 @@
+{
+  "index": 1,
+  "status": "completed",
+  "directory": "/tmp/GROOVE Studio β kh3t0hdj/first run β/workspace/runs-001/1",
+  "command": [
+    "/tmp/GROOVE Studio β kh3t0hdj/fresh installation/GROOVE/bin/groove",
+    "-f",
+    "model.inp",
+    "-s",
+    "123",
+    "-c",
+    "coords.txt"
+  ],
+  "stream": "seed",
+  "seed": 123,
+  "effective_seed": 123,
+  "initial_seed": 123,
+  "checkpoint": null,
+  "profile": "original",
+  "job_id": null,
+  "limit": 1,
+  "environment_keys": [],
+  "started_unix": 1798685986,
+  "elapsed_s": 0.042365083,
+  "exit": 0,
+  "error": null,
+  "log": "output.log",
+  "groove_version": "1.0.0"
+}

@@ -1,0 +1,60 @@
+PASS independent control received Ctrl+I
+expect Welcome
+move 1180 748  GROOVE Studio | Welcome
+wait 220  GROOVE Studio | Welcome
+shot screens/welcome  GROOVE Studio | Welcome
+Window screens/welcome  GROOVE Studio | Welcome
+key ctrl+i  GROOVE Studio | Welcome
+expect Create example  GROOVE Studio | Welcome
+shot screens/new-project  GROOVE Studio | Create example
+Window screens/new-project  GROOVE Studio | Create example
+key alt+l  GROOVE Studio | Create example
+key ctrl+a  GROOVE Studio | Create example
+type existing  GROOVE Studio | Create example
+key enter  GROOVE Studio | Create example
+expect Check destination or input  GROOVE Studio | Create example
+shot screens/existing  GROOVE Studio | Snapshot | Check destination or input
+Window screens/existing  GROOVE Studio | Snapshot | Check destination or input
+key alt+l  GROOVE Studio | Snapshot | Check destination or input
+key ctrl+a  GROOVE Studio | Snapshot | Check destination or input
+type workspace  GROOVE Studio | Snapshot | Check destination or input
+key enter  GROOVE Studio | Snapshot | Check destination or input
+expect model.inp  GROOVE Studio | Snapshot | Check destination or input
+key f4  GROOVE Studio | model.inp
+expect Checked  GROOVE Studio | model.inp
+shot screens/checked  GROOVE Studio | model.inp • Checked
+Window screens/checked  GROOVE Studio | model.inp • Checked
+key alt+3  GROOVE Studio | model.inp • Checked
+key alt+s  GROOVE Studio | model.inp • Checked
+key ctrl+a  GROOVE Studio | Simulation |
+type 123  GROOVE Studio | Simulation |
+key f8  GROOVE Studio | Simulation |
+expect Ready to start  GROOVE Studio | Simulation |
+shot screens/preview  GROOVE Studio | Simulation | Ready to start
+Window screens/preview  GROOVE Studio | Simulation | Ready to start
+key f9  GROOVE Studio | Simulation | Ready to start
+contains workspace/runs-001/1/run.json "completed"  GROOVE Studio | Simulation | Ready to start
+expect A(c)  GROOVE Studio | Reading table | Results | Select a table
+key alt+5  GROOVE Studio | Results | Loading | runs-001\1 | Copy numbers | A(c)
+expect Analysis | Ready  GROOVE Studio | Results | Ready | runs-001\1 | Copy numbers | A(c)
+shot screens/analysis  GROOVE Studio | Analysis | Ready | runs-001\1 | Copy numbers | A(c)
+Window screens/analysis  GROOVE Studio | Analysis | Ready | runs-001\1 | Copy numbers | A(c)
+key f7  GROOVE Studio | Analysis | Ready | runs-001\1 | Copy numbers | A(c)
+file workspace/export-001/provenance.json  GROOVE Studio | Analysis | Ready | runs-001\1 | Copy numbers | A(c)
+wait 250  GROOVE Studio | Analysis | Ready | runs-001\1 | Copy numbers | A(c)
+shot screens/export  GROOVE Studio | Analysis | Ready | runs-001\1 | Copy numbers | A(c)
+Window screens/export  GROOVE Studio | Analysis | Ready | runs-001\1 | Copy numbers | A(c)
+key esc  GROOVE Studio | Analysis | Ready | runs-001\1 | Copy numbers | A(c)
+Traceback (most recent call last):
+  File "D:\a\GROOVE\GROOVE\rust\pbs\native_first.py", line 31, in <module>
+    assert Path(info["inputs"][0]).resolve() == (run / "DATA/copy_numbers_time.dat").resolve()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+Traceback (most recent call last):
+  File "D:\a\GROOVE\GROOVE\rust\tools\studio_first.py", line 93, in <module>
+    desktop(*map(Path, sys.argv[1:]))
+  File "D:\a\GROOVE\GROOVE\rust\tools\studio_first.py", line 84, in desktop
+    subprocess.run([sys.executable, "-IB", COMMON / "native_first.py"], check=True)
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\python.exe', '-IB', WindowsPath('D:/a/GROOVE/GROOVE/rust/pbs/native_first.py')]' returned non-zero exit status 1.
