@@ -8,6 +8,11 @@ on:
       - rust/python/wheel-stage.txt
   workflow_dispatch:
     inputs:
+      windows_preview_readback:
+        description: Recheck the frozen 1.0.0 Windows preview for issue 730 only
+        type: boolean
+        required: false
+        default: false
       arm_display_revision:
         description: Optional full candidate SHA for an ARM64 window-only readback
         type: string
@@ -17,7 +22,7 @@ permissions:
   contents: read
 jobs:
   wheel:
-    if: github.event.repository.private == false && !inputs.arm_display_revision
+    if: github.event.repository.private == false && !inputs.arm_display_revision && !inputs.windows_preview_readback
     strategy:
       fail-fast: false
       matrix:
@@ -55,6 +60,14 @@ jobs:
       - name: Stage the XKB X11 runtime for the Linux display
         if: matrix.runner == 'ubuntu-24.04-arm'
         run: bash rust/tools/studio_x11_runtime.sh
+      - name: Use the same test controller after both Windows wheel installations
+        if: matrix.runner == 'windows-2025'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Install the Windows-only interaction controller
+        if: matrix.runner == 'windows-2025'
+        run: python -m pip install --only-binary=:all: pywinauto==0.6.9 pillow
       - name: Exercise the extracted programs, example and installed windows
         run: python -IB rust/tools/desktop_platform.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -113,3 +126,35 @@ jobs:
           name: arm-display-${{ github.run_attempt }}
           path: platform-evidence/
           retention-days: 7
+  windows-first:
+    if: github.event.repository.private == false && inputs.windows_preview_readback && !inputs.arm_display_revision
+    runs-on: windows-2025
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Retrieve the original Windows test artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 52889875456 --repo LifeWorks/GROOVE --name studio-windows-2025-1 --dir original
+      - name: Verify the preview and reproduce the first project without a rebuild
+        run: |
+          python -m pip install --only-binary=:all: pywinauto==0.6.9 pillow
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -IB rust/reports/stable10/windows/readback.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: windows-first-${{ github.run_attempt }}
+          path: windows-evidence/
+          retention-days: 7
+          if-no-files-found: warn

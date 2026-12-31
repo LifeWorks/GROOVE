@@ -28,7 +28,7 @@ def run(name, command, folder, expect=None, display=False):
     print(*command, flush=True)
     try:
         result = subprocess.run(command, cwd=folder, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                timeout=85 if display else 1400)
+                                timeout=130 if name == "interaction" else (85 if display else 1400))
         data = result.stdout
         code = result.returncode
     except subprocess.TimeoutExpired as error:

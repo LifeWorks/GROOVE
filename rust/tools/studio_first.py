@@ -48,6 +48,9 @@ def desktop(app, driver):
     (Path("existing")).mkdir()
     Path("existing/model.inp").write_bytes(b"Keep this file\n")
     Path("screens").mkdir()
+    if windows:
+        subprocess.run([sys.executable, "-IB", TOOLS / "windows_input.py", "calibrate"],
+                       check=True, timeout=22)
     with open("window.log", "wb") as log:
         app_process = subprocess.Popen([app], stdout=log, stderr=subprocess.STDOUT,
                                        creationflags=subprocess.CREATE_NO_WINDOW if windows else 0)
@@ -56,7 +59,7 @@ def desktop(app, driver):
             if windows:
                 subprocess.run(["powershell.exe", "-NoLogo", "-NoProfile", "-NonInteractive",
                                 "-STA", "-File", TOOLS / "windows_first.ps1",
-                                str(app_process.pid), events], check=True, timeout=54)
+                                str(app_process.pid), events, sys.executable], check=True, timeout=80)
             else:
                 actions = events.read_bytes().splitlines(keepends=True)
                 if not shutil.which("import"):

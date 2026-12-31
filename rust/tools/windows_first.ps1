@@ -1,12 +1,12 @@
 # Drive only the Studio instance started by desktop_platform.py on its own hosted machine.
-param([int]$StudioProcess, [string]$EventsFile)
+param([int]$StudioProcess, [string]$EventsFile, [string]$Python)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_OS -ne 'Windows') {
     throw 'Requires an isolated GitHub Windows runner'
 }
 $app = Get-Process -Id $StudioProcess
 if ($app.ProcessName -ne 'groove-studio') { throw 'Expected the installed GROOVE Studio' }
-Add-Type -AssemblyName System.Windows.Forms
+$controller = Join-Path $PSScriptRoot 'windows_input.py'
 $keys = @{
     'ctrl+i' = '^i'
     'alt+l' = '%l'
@@ -21,15 +21,13 @@ $keys = @{
     'f7' = '{F7}'
     'esc' = '{ESC}'
 }
-$shell = New-Object -ComObject WScript.Shell
 function Send-StudioInput([string]$text) {
     $app.Refresh()
     if ($app.HasExited -or -not $app.MainWindowTitle.StartsWith('GROOVE Studio')) {
         throw 'The Studio window is unavailable'
     }
-    if (-not $shell.AppActivate($StudioProcess)) { throw 'Could not focus the Studio window' }
-    Start-Sleep -Milliseconds 100
-    [System.Windows.Forms.SendKeys]::SendWait($text)
+    & $Python -IB $controller $StudioProcess send $text
+    if ($LASTEXITCODE) { throw "Input failed at $text" }
     Start-Sleep -Milliseconds 230
 }
 foreach ($line in Get-Content -LiteralPath $EventsFile) {
@@ -47,7 +45,8 @@ foreach ($line in Get-Content -LiteralPath $EventsFile) {
         'wait' { Start-Sleep -Milliseconds ([int]$item) }
         'move' { } # Only used for X11 screenshot positioning.
         'shot' {
-            # Window titles are available even on hosts without display capture.
+            & $Python -IB $controller $StudioProcess shot $item
+            if ($LASTEXITCODE) { throw "Window capture failed at $item" }
             $app.Refresh()
             Write-Output "Window $item  $($app.MainWindowTitle)"
         }

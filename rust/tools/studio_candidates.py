@@ -38,11 +38,11 @@ def hosted(root, run, revision, previews):
     require(status["url"] == f"https://github.com/LifeWorks/GROOVE/actions/runs/{run}"
             and status["headSha"] == revision and status["status"] == "completed", "Wrong run")
     expected = {f"wheel ({name})" for name in HOSTS}
-    # A full wheel dispatch also records the mutually exclusive, skipped
-    # ARM display-only job. Reject any unexpected job or attempted extra test.
+    # Standalone readbacks are mutually exclusive with a full platform build.
     extra = [j for j in status["jobs"] if j["name"] not in expected]
-    require(not extra or (len(extra) == 1 and extra[0]["name"] == "arm-display"
-                          and extra[0]["conclusion"] == "skipped" and not extra[0]["steps"]),
+    names = {j["name"] for j in extra}
+    require(names <= {"arm-display", "windows-first"} and len(names) == len(extra)
+            and all(j["conclusion"] == "skipped" and not j["steps"] for j in extra),
             "Unexpected hosted jobs")
     require(sorted(j["name"] for j in status["jobs"] if j["name"] in expected) == sorted(expected),
             "Incomplete runner inventory")
