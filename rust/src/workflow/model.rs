@@ -5,7 +5,8 @@ use crate::{
 };
 use std::{fmt::Write, path::Path};
 
-const HELP: &str = "groove model show [--json] FILE
+const HELP: &str = "groove model example --out NEW_DIR
+groove model show [--json] FILE
 groove model edit FILE [--section NAME | --reaction EQUATION] --set NAME=VALUE ...
                         [--states SITE=U,P] [--nerdss-1.4] (--out FILE | --in-place)
 groove model check FILE [CHECK OPTIONS]
@@ -64,6 +65,11 @@ pub(super) fn run(args: &[String]) -> Result<()> {
     }
     let (mode, opts) = args.split_first().unwrap();
     match (mode.as_str(), opts) {
+        ("example", [flag, dir]) if flag == "--out" => {
+            let model = super::example_project()?;
+            model.export(Path::new(dir))?;
+            summary(&model);
+        }
         ("show", [file]) => print!("{}", read(Path::new(file))?),
         ("show", [flag, file]) if flag == "--json" => println!("{}", inventory(Path::new(file))?),
         ("pack", [file, rest @ ..]) => pack(Path::new(file), rest)?,

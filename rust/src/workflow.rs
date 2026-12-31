@@ -15,6 +15,7 @@ use std::{
 
 const HELP: &str = "GROOVE modeling, simulation and analysis
   groove doctor [--json]              Show the installation and optional tools
+  groove model example --out DIR      Create a writable first project
   groove model show [--json] FILE     Inspect .inp and .mol files
   groove model pack FILE --out FILE.json    Save a portable model
   groove model unpack FILE.json --out DIR   Restore into a new directory
@@ -42,6 +43,12 @@ const HELP: &str = "GROOVE modeling, simulation and analysis
 Use groove model --help or groove analyze --help for options.
 The original simulation flags are still available.
 ";
+
+/// Return the same three-file project in all installations, including CLI-only builds.
+/// Keep this asset byte-for-byte aligned with the published replay example.
+pub fn example_project() -> Result<crate::ModelProject> {
+    crate::ModelProject::from_json(include_str!("workflow/example.json"))
+}
 
 fn program(name: &str) -> Option<PathBuf> {
     let nearby = env::current_exe()

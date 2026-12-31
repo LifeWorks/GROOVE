@@ -5,7 +5,7 @@ use std::{collections::BTreeMap, env, path::Path, process::Command};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const HELP: &str = "groove doctor [--json]
-List installed commands, interpreter, Python distributions, display and MPI launcher.
+List the package revision, installed commands, interpreter, Python distributions, display and MPI launcher.
 Set GROOVE_PYTHON to the interpreter that owns the wheel.
 Only reads metadata and version strings. Use groove study doctor for package checks.";
 
@@ -106,11 +106,11 @@ fn hints(python: &Inventory, tools: &Inventory, mpi_identified: bool) -> Vec<&'s
     let mut advice = Vec::new();
     if python["version"].is_none() {
         advice.push(
-            "For optional Studio commands, set GROOVE_PYTHON to a CPython 3.10+ interpreter.",
+            "For optional Python commands, set GROOVE_PYTHON to a CPython 3.10+ interpreter.",
         );
     } else if python["groove-nerdss"].is_none() {
         advice.push(
-            "For Studio, install the matching groove-nerdss wheel in the selected interpreter.",
+            "For the Python interface, install the matching groove-nerdss wheel in the selected interpreter.",
         );
     } else {
         if python["groove-nerdss"].as_deref() != Some(VERSION) {
@@ -173,6 +173,20 @@ fn object(record: &Inventory) -> String {
     format!("{{{entries}}}")
 }
 
+/// A distribution may include a build receipt next to its bin directory.
+/// A manually copied binary has no such requirement.
+fn package_revision(executable: &Path) -> Option<String> {
+    let bin = executable.parent()?;
+    if bin.file_name()? != "bin" {
+        return None;
+    }
+    let record = std::fs::read_to_string(bin.parent()?.join("BUILD.txt")).ok()?;
+    let source = record
+        .lines()
+        .find_map(|line| line.strip_prefix("Source revision "))?;
+    (source.len() == 40 && source.bytes().all(|b| b.is_ascii_hexdigit())).then(|| source.into())
+}
+
 pub(super) fn run(args: &[String]) -> Result<()> {
     if matches!(args,[s] if s=="-h"||s=="--help") {
         println!("{HELP}");
@@ -183,6 +197,7 @@ pub(super) fn run(args: &[String]) -> Result<()> {
         return Err(HELP.into());
     }
     let here = env::current_exe().map_err(|e| e.to_string())?;
+    let revision = package_revision(&here);
     let platform = format!("{}-{}", env::consts::ARCH, env::consts::OS);
     let tools: Inventory = [
         "nerdss-data",
@@ -210,7 +225,7 @@ pub(super) fn run(args: &[String]) -> Result<()> {
         .or(tools["mpirun"].as_ref())
         .and_then(|path| launcher_version(path));
     let python = python();
-    let tips = hints(&python, &tools, mpi.is_some());
+    let mut tips = hints(&python, &tools, mpi.is_some());
     let display = ["DISPLAY", "WAYLAND_DISPLAY"]
         .into_iter()
         .find(|key| env::var_os(key).is_some_and(|v| !v.is_empty()));
@@ -219,16 +234,27 @@ pub(super) fn run(args: &[String]) -> Result<()> {
     } else {
         "qt-fallback"
     };
+    if let Some(path) = &tools["groove-studio"] {
+        if Path::new(path).parent() != here.parent() {
+            tips.push("Studio was found on PATH. Check that groove studio --version matches groove --version.");
+        }
+        if cfg!(target_os = "linux") && env::var_os("DISPLAY").is_none_or(|v| v.is_empty()) {
+            tips.push("Native Studio needs X11 and OpenGL. Use a graphical login or run groove check and groove run here.");
+        }
+    } else if python["groove-nerdss"].is_none() || python["PyQt6"].is_none() {
+        tips.push("For a desktop, install the native Studio package or the optional Qt profile. Serial commands are ready.");
+    }
     if machine {
         let advice = tips.iter().map(|t| json(t)).collect::<Vec<_>>().join(",");
         println!(
             concat!(
                 r#"{{"version":{},"platform":{},"executable":{},"serial":true,"#,
-                r#""studio_route":{},"programs":{},"python":{},"mpi_launcher_version":{},"display_variable":{},"advice":[{}]}}"#
+                r#""package_revision":{},"studio_route":{},"programs":{},"python":{},"mpi_launcher_version":{},"display_variable":{},"advice":[{}]}}"#
             ),
             json(VERSION),
             json(&platform),
             json(&here.to_string_lossy()),
+            value(&revision),
             json(studio),
             object(&tools),
             object(&python),
@@ -238,7 +264,11 @@ pub(super) fn run(args: &[String]) -> Result<()> {
         );
     } else {
         println!("groove {VERSION} ({platform}) {}", here.display());
+        if let Some(revision) = revision {
+            println!("Package source: {revision}");
+        }
         println!("Built in: serial simulation, batch, model, analysis, SVG");
+        println!("First run: groove model example --out my-example");
         println!("Studio route: {studio} (groove gui keeps Qt)");
         for (label, record) in [("Optional", tools), ("Python", python)] {
             for (key, value) in record {

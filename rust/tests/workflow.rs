@@ -54,6 +54,44 @@ impl Drop for Project {
 }
 
 #[test]
+fn built_in_example_is_the_original_portable_project_in_a_fresh_directory() {
+    let p = Project::new("sites/replay", "model.inp");
+    let name = "first project β";
+    let args = ["model", "example", "--out", name];
+    let summary = p.ok(&args);
+    let root = Path::new("tests/fixtures/sites/replay");
+    let expected = nerdss_rs::ModelProject::capture(
+        &root.join("model.inp"),
+        Some(&root.join("coords.txt")),
+        false,
+    )
+    .unwrap();
+    let example = nerdss_rs::workflow::example_project().unwrap();
+    assert_eq!(example.to_json(), expected.to_json());
+    for (file, contents) in example.files() {
+        assert_eq!(&p.text(&format!("{name}/{file}")), contents);
+    }
+    let json = p.ok(&[
+        "model",
+        "pack",
+        "first project β/model.inp",
+        "--coordinates",
+        "first project β/coords.txt",
+        "--out",
+        "saved.json",
+    ]);
+    assert_eq!(summary, json);
+    assert_eq!(summary, p.ok(&["model", "summary", "saved.json"]));
+    let original = p.0.join(name).join("model.inp");
+    fs::write(&original, "my edited copy").unwrap();
+    let error = p.run(&args);
+    assert_eq!(error.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&error.stderr).contains("choose a new directory"));
+    assert_eq!(fs::read_to_string(original).unwrap(), "my edited copy");
+    assert!(!p.run(&["model", "example"]).status.success());
+}
+
+#[test]
 fn forward_and_reverse_boundary_changes_match_the_accepted_control() {
     let p = Project::new("sites/replay", "model.inp");
     let original = p.text("parms.inp");

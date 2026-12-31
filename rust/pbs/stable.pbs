@@ -71,5 +71,29 @@ PY
         cargo build --locked --offline --bin groove --bin nerdss-data
         cargo build --manifest-path rust/studio/Cargo.toml --locked --offline --bin groove-studio --example x11_drive
         ;;
+    first)
+        cargo fmt --all -- --check
+        cargo test --locked --offline --test workflow --test model_project
+        cargo clippy --locked --offline --bin groove -- -D warnings
+        export PATH="$CARGO_TARGET_DIR/debug:$PATH"
+        mkdir "$run/try" "$run/package" "$run/package/bin"
+        cp "$CARGO_TARGET_DIR/debug/groove" "$run/package/bin/"
+        printf 'Source revision %s\n' "$rev" > "$run/package/BUILD.txt"
+        cd "$run/try"
+        bin="$run/package/bin/groove"
+        env -i HOME="$HOME" PATH="$run/try" "$bin" doctor --json > doctor.json
+        python3 -IB - "$rev" <<'PY'
+import json,sys
+d=json.load(open("doctor.json"))
+assert d["serial"] and d["python"]["version"] is None and d["package_revision"]==sys.argv[1]
+assert any("Serial commands are ready" in a for a in d["advice"])
+PY
+        "$bin" model example --out "Fresh model β" | tee summary.json
+        cmp summary.json "$repo/target/pbs/${BASELINE_JOB:?}/model-summary.json"
+        "$bin" check "Fresh model β/model.inp"
+        "$bin" run "Fresh model β/model.inp" -c "Fresh model β/coords.txt" -s 123 --out DATA
+        nerdss-data counts DATA/copy_numbers_time.dat | tee counts.csv
+        echo "PASS fresh serial example, installed receipt and optional components"
+        ;;
     *) echo "Unknown stable-platform stage $STAGE"; exit 2 ;;
 esac
