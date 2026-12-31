@@ -7,6 +7,7 @@
 
 [#726](https://github.com/LifeWorks/GROOVE/issues/726#issuecomment-8241919169) covered three missing characters on the new welcome page. [PBS 381567 and 381584](reports/stable10/first-run/) retain both images and the successful numerical readback. The fix is on `feature/stable-platform`.
 [#727](https://github.com/LifeWorks/GROOVE/issues/727#issuecomment-8242332877) fixed the stale comparison paths. [PBS 381747](reports/stable10/jobs/381747.log.txt) reproduced the original failure, then checked the five matching results and ten native exports. At freeze the 726 GitHub states matched this ledger. The [21 open records](reports/stable10/open.tsv) remain unchanged.
+[#728](https://github.com/LifeWorks/GROOVE/issues/728#issuecomment-8242602502) corrected the private installation used by the CLI routing test. [#729](https://github.com/LifeWorks/GROOVE/issues/729#issuecomment-8242604226) corrected the suite count used to resume qualification. The [recovery record](reports/stable10/regression/) preserves PBS 381774, 381811 and 381828. Both fixes are verified on `feature/stable-platform` and await integration. After closure the 728 states agreed with GitHub, with 707 closed and the same 21 inherited records open.
 <!-- end stable10 -->
 
 <!-- modeling09 -->

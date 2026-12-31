@@ -1,13 +1,13 @@
 # Rust migration plan
 
 <!-- stable10 -->
-## GROOVE 1.0.0 · Candidate freeze
+## GROOVE 1.0.0 · Installed qualification
 
 [Release plan](STABLE_RELEASE_PLAN.md) · [Job ledger](reports/stable10/jobs/index.tsv)
 
-[PBS 381606](reports/stable10/jobs/381606.log.txt) saved the 0.9.0 control and its checkpoint. [381623](reports/stable10/interfaces/) verified the public commands. [381584](reports/stable10/first-run/), [381686](reports/stable10/jobs/381686.log.txt) and [381705](reports/stable10/jobs/381705.log.txt) qualified the first use flow, offline guides, metadata and isolated interaction driver. [381733](reports/stable10/jobs/381733.log.txt) checked the preflight ledger and submission stages. [381747](reports/stable10/jobs/381747.log.txt) reproduced #727 and passed the corrected upgrade comparison. #726 and #727 are closed. 726 GitHub issue states agree with the ledger. The 21 older open items remain open. S2, S3 and S5 have their development evidence. S1, S4 and S6 require the final build jobs, installed products and handoff. No performance campaign.
+Build `1820bcf9a368aedaa2b65562fa4afd32ddc14c53` and all eight primary Kodiak products are frozen. [381764](reports/stable10/jobs/381764.log.txt) exercised the installed desktop. [381813](reports/stable10/jobs/381813.log.txt) matched the full 0.9.0 control, the new run and upgrade at all 40,001 observations. [381815](reports/stable10/jobs/381815.log.txt), [381818](reports/stable10/jobs/381818.log.txt) and [381864](reports/stable10/jobs/381864.log.txt) passed installed integration, parallel studies and public commands. Preserve [381774, 381811 and 381828](reports/stable10/regression/) as one combined regression. #726–729 are closed. Product code and dependencies remain frozen.
 
-The freeze is the commit titled **Freeze GROOVE 1.0.0 for installed qualification**. Use the exact SHA from the job ledger. Run the [release stages](RELEASE_MAINTENANCE.md) from this commit. Only one combined regression is planned. Hosted runs are limited to standard public runners for the four non-Kodiak targets.
+[Actions 52889875456](https://github.com/LifeWorks/GROOVE/actions/runs/52889875456) passed base wheel installation on ARM Linux, Windows x86-64 and Intel macOS. ARM Linux completed the interactive export. The [Windows input validation issue](https://github.com/LifeWorks/GROOVE/issues/730) needs one focused check on the same preview. Mac ARM has no result yet. Remaining work covers traceability, platform disposition and the private handoff.
 <!-- end stable10 -->
 
 <!-- modeling09 -->
