@@ -1,0 +1,19 @@
+# Parameter studies · evidence index
+
+All runs here used the bundled replay example and one nine-task mapping. A repeated control or a second interface never contributes a new independent sample. The [frozen matrix](../../EXPERIMENTS_MATRIX.tsv) separates staged checks from package qualification. The first development builds still reported 1.0.0. The full Git revision on each log identifies the actual sources.
+
+## Targeted evidence
+
+| PBS | Evidence |
+|---|---|
+| [382103](382103.log.txt), [382108](382108.log.txt), [382181](382181.log.txt) | Released CLI pilot, editable snapshots, frozen seeds and preview checks |
+| [382136](382136.log.txt), [382137](382137.log.txt) | First build failure and corrected execution, controlled failure, cancellation, repeated recovery, native continuation and replay |
+| [382171](382171.log.txt), [382175](382175.log.txt) | Fixed arithmetic and direct solver, ensemble, sequential, concurrent and readback controls |
+| [382178](382178.log.txt), [382179](382179.log.txt) | Reproduced interrupted-owner attribution, then checked verified replacement |
+| [382182](382182.log.txt), [382186](382186.log.txt) | Display and initial XTest run. [Original display diagnostics](diagnostics/) |
+| [382191](382191.log.txt), [382193](382193.log.txt) | Lost coordinator reproduction and five X11 sessions after the corrections. [Events](interaction/) and [screens](screens/) |
+| [382188](382188.log.txt), [382192](382192.log.txt) | Missing source links, then fresh Python environments, live and exported data and [executed notebook](controls/executed-experiments.ipynb) |
+
+## Review the data
+
+PBS 382175 produced the [portable plan](controls/plan.json), [observations](controls/observations.csv), [group statistics](controls/summary.csv), [slopes](controls/sensitivity.csv), [analysis record](controls/comparison.json) and [vector figure](controls/comparison.svg). These are individual evidence files. Use the tutorial to generate the full export with its execution ledger. See [the plan](../../EXPERIMENTS_PLAN.md) for scientific scope. Original logs, failed runs and complete task trees remain on Kodiak under `target/pbs/<number>.bcm11/` in the experiments11 worktree. Scheduler output lives in `target/pbs-logs/` and selection snapshots in `target/verify11/`.

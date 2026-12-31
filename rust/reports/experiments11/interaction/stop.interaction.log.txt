@@ -1,0 +1,33 @@
+Mapped at 315.967 ms GROOVE Studio
+0.316  expect Welcome
+0.332  move 1200 756
+0.482  key alt+8
+0.599  key alt+p
+0.715  type plan.json
+0.882  key alt+o
+0.999  expect Experiments | Preview
+1.014  key alt+u
+1.131  key ctrl+a
+1.248  type recovery
+1.408  key alt+p
+1.525  key ctrl+a
+1.642  type save-during.json
+1.852  key alt+x
+1.969  key ctrl+a
+2.086  type ./hold
+2.234  key f9
+2.350  contains recovery/tasks/c001-r001/attempt-1/1/run.json "running"
+2.350  contains recovery/tasks/c001-r002/attempt-1/2/run.json "running"
+2.351  wait 750
+3.101  key ctrl+s
+3.217  wait 400
+3.617  shot screens/active
+4.015  absent save-during.json
+4.015  absent recovery/tasks/c001-r001/attempt-1/result.json
+4.015  expect Running experiment
+4.015  key f10
+4.132  contains recovery/tasks/c001-r001/attempt-1/result.json "cancelled"
+4.132  contains recovery/tasks/c001-r002/attempt-1/result.json "cancelled"
+4.132  expect Experiments | Attention
+4.193  shot screens/cancelled
+4.605  key esc

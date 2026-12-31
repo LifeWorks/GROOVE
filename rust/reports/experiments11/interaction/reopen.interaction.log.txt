@@ -1,0 +1,26 @@
+Mapped at 224.970 ms GROOVE Studio
+0.225  expect Welcome
+0.240  move 1200 756
+0.391  key alt+8
+0.507  key alt+p
+0.624  type study
+0.765  key alt+o
+0.881  expect Experiments | Tasks
+0.881  key f5
+0.998  wait 240
+1.238  shot screens/reopen
+1.641  key alt+k
+1.758  expect Experiments | Comparison
+1.758  key alt+m
+1.874  shot screens/comparison
+2.288  key alt+t
+2.404  shot screens/toggle
+2.821  key alt+t
+2.937  key alt+u
+3.054  key ctrl+a
+3.170  type review
+3.318  key f7
+3.435  file review/comparison.json
+3.435  expect Experiments | Exported
+3.435  shot screens/export
+3.843  key esc

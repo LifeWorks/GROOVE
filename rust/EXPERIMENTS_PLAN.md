@@ -22,3 +22,7 @@ Use additional executions of those same identities only for requested independen
 ## Order and delivery
 
 Work through E1–E6 and C1 (shared library and CLI), C2/C3 (desktop and Python), Q1–Q3 (controls and independent checks), D1–D3 (English guides, regression, package validation and report). Each matrix row needs a revision, evidence and a decision. A passing subset does not close a whole row. Preserve failed runs in target/pbs and publish bounded receipts in rust/reports/experiments11. The stopping point is a pushed development branch and verified private candidate, pending maintainer authorization.
+
+## Integration checkpoint
+
+The [receipts](reports/experiments11/) record shared controls through PBS 382193. The experiment API retains all nine streams across CLI, Studio and Notebook. Explicit cancellation and repeated resume use the existing history, including unsuccessful attempts. Next verify installation in new directories, run the documented examples on those packages and close Q3 and D1–D3 at a frozen source revision. The worktree remains independent of other platform builds.

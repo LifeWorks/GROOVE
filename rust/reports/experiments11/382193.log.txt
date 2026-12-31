@@ -1,0 +1,146 @@
+382193.bcm11 on n051 revision e0e05d5a6d83eab83a417ee1f91895396309923d stage desktop
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382193.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.32s
+   Compiling groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382193.bcm11/source/rust)
+   Compiling groove-studio v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382193.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.35s
+   Compiling groove-studio v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382193.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.58s
+   Compiling groove-studio v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382193.bcm11/source/rust/studio)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.01s
+     Running unittests src/main.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/verify11/studio/debug/build/groove-studio/adba809d7874966d/out/groove_studio-adba809d7874966d)
+
+running 1 test
+test experiments::design::tests::change_list_and_seeds_round_trip ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.01s
+
+    Checking groove v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382193.bcm11/source/rust)
+    Checking groove-studio v1.0.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382193.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.65s
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Mapped at 315.967 ms GROOVE Studio
+0.316  expect Welcome
+0.332  move 1200 756
+0.482  key alt+8
+0.599  key alt+p
+0.715  type plan.json
+0.882  key alt+o
+0.999  expect Experiments | Preview
+1.014  key alt+u
+1.131  key ctrl+a
+1.248  type recovery
+1.408  key alt+p
+1.525  key ctrl+a
+1.642  type save-during.json
+1.852  key alt+x
+1.969  key ctrl+a
+2.086  type ./hold
+2.234  key f9
+2.350  contains recovery/tasks/c001-r001/attempt-1/1/run.json "running"
+2.350  contains recovery/tasks/c001-r002/attempt-1/2/run.json "running"
+2.351  wait 750
+3.101  key ctrl+s
+3.217  wait 400
+3.617  shot screens/active
+4.015  absent save-during.json
+4.015  absent recovery/tasks/c001-r001/attempt-1/result.json
+4.015  expect Running experiment
+4.015  key f10
+4.132  contains recovery/tasks/c001-r001/attempt-1/result.json "cancelled"
+4.132  contains recovery/tasks/c001-r002/attempt-1/result.json "cancelled"
+4.132  expect Experiments | Attention
+4.193  shot screens/cancelled
+4.605  key esc
+Mapped at 224.922 ms GROOVE Studio
+0.225  expect Welcome
+0.241  move 1200 756
+0.391  key alt+8
+0.508  key alt+p
+0.624  type recovery
+0.785  key alt+o
+0.902  expect Experiments | Tasks
+0.902  shot screens/retry
+1.305  key alt+r
+1.422  expect Experiments | Tasks
+1.589  file recovery/tasks/c003-r003/attempt-1/result.json
+1.589  shot screens/resumed
+1.994  key esc
+Mapped at 214.898 ms GROOVE Studio
+0.215  expect model.inp
+0.367  move 1200 756
+0.517  shot screens/model
+0.921  key alt+8
+1.037  expect Experiments | Design
+1.037  key alt+c
+1.154  key ctrl+a
+1.270  type example/coords.txt
+1.491  key alt+l
+1.608  expect Experiments | Fields
+1.608  key alt+v
+1.724  key ctrl+a
+1.841  type 500000000,1000000000,1500000000
+2.146  key alt+n
+2.263  type low,baseline,high
+2.480  key alt+j
+2.597  key ctrl+a
+2.714  type 2
+2.830  key alt+s
+2.947  type 123
+3.076  shot screens/design
+3.476  key f8
+3.592  expect Experiments | Preview
+3.592  shot screens/scan
+4.000  key ctrl+s
+4.116  file example/plan.json
+4.116  absent example/experiment-001
+4.116  wait 150
+4.266  key esc
+Mapped at 225.745 ms GROOVE Studio
+0.226  expect Welcome
+0.241  move 1200 756
+0.392  key alt+8
+0.509  key alt+p
+0.625  type plan.json
+0.792  key alt+o
+0.909  expect Experiments | Preview
+0.924  key alt+u
+1.042  key ctrl+a
+1.158  type study
+1.300  shot screens/preview
+1.701  key f9
+1.818  expect Experiments | Tasks
+2.061  file study/tasks/c003-r003/attempt-1/result.json
+2.061  shot screens/tasks
+2.710  key esc
+Mapped at 224.970 ms GROOVE Studio
+0.225  expect Welcome
+0.240  move 1200 756
+0.391  key alt+8
+0.507  key alt+p
+0.624  type study
+0.765  key alt+o
+0.881  expect Experiments | Tasks
+0.881  key f5
+0.998  wait 240
+1.238  shot screens/reopen
+1.641  key alt+k
+1.758  expect Experiments | Comparison
+1.758  key alt+m
+1.874  shot screens/comparison
+2.288  key alt+t
+2.404  shot screens/toggle
+2.821  key alt+t
+2.937  key alt+u
+3.054  key ctrl+a
+3.170  type review
+3.318  key f7
+3.435  file review/comparison.json
+3.435  expect Experiments | Exported
+3.435  shot screens/export
+3.843  key esc
+Save shortcut did not cancel active jobs. Stop recorded two cancellations. Reopen and resume started seven pending tasks.
+Studio field choices and CLI agree. Reopened plan, observations and summaries match. Installed desktop PATH is empty.
+exit=0

@@ -1,0 +1,30 @@
+Mapped at 214.898 ms GROOVE Studio
+0.215  expect model.inp
+0.367  move 1200 756
+0.517  shot screens/model
+0.921  key alt+8
+1.037  expect Experiments | Design
+1.037  key alt+c
+1.154  key ctrl+a
+1.270  type example/coords.txt
+1.491  key alt+l
+1.608  expect Experiments | Fields
+1.608  key alt+v
+1.724  key ctrl+a
+1.841  type 500000000,1000000000,1500000000
+2.146  key alt+n
+2.263  type low,baseline,high
+2.480  key alt+j
+2.597  key ctrl+a
+2.714  type 2
+2.830  key alt+s
+2.947  type 123
+3.076  shot screens/design
+3.476  key f8
+3.592  expect Experiments | Preview
+3.592  shot screens/scan
+4.000  key ctrl+s
+4.116  file example/plan.json
+4.116  absent example/experiment-001
+4.116  wait 150
+4.266  key esc

@@ -1,11 +1,11 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Notebook and desktop integration
+## GROOVE 1.1 · Studio and Notebook evidence
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-PBS 382192 verified the 448ca822 reader archive fix for #739 after 382188. The base wheel and four-cell isolated notebook match the nine identities and all comparison rows of 382175. See target/pbs/382192.bcm11/executed-experiments.ipynb. PBS 382186 exercised the X11 workspace. 382191 reproduced a save/stop conflict. Check 382193 at e0e05d5a for #737 and #738. Keep screens and interactions in each job. #735 and #736 closed. Prior scientific controls are in 382137, 382171, 382175, 382179. Next finish the user guides and candidate qualification. No hosted runs. One final regression available (0 used).
+Scope and queue rules remain frozen. PBS 382103–382181 verified the selected example, arithmetic, CLI execution and recovery. PBS 382193 (e0e05d5a) verified real XTest sessions, cancellation and seven pending tasks after reopening. PBS 382192 (448ca822) verified Python and the executed notebook. See reports/experiments11/screens and controls. Issues #735–739 have targeted corrections. No active jobs, hosted builds or integrated regression yet. Next qualify the English examples, check candidate metadata and prepare the Linux x86-64 builds and one combined regression. Use the matrix for open checks and the Issue audit for receipts.
 
 Use feature/scientific-experiments in the worktree below. The branch tip includes documentation and is resolved by git. For the initial work the parent repository was GROOVE-main, baseline v1.0.0 at 8543a7b2. Preserve all old worktrees. Rust 1.100.0, existing offline Cargo caches, installed 382045 binary, 378390 X11 libraries and the existing offline Python environments are available. Select the six eligible queues using rust/tools/native_submit.py. Only submit stages still missing at the selected revision. All builds, simulations, GUI checks and packaging run under PBS. No new hosted platform run. Apple Silicon belongs to the laptop. No merge, tag or publication.
 

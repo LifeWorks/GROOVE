@@ -6,6 +6,8 @@
 [Issue #735](https://github.com/LifeWorks/GROOVE/issues/735#issuecomment-8245686403) tracked the child receipt build failure at 41615152. [PBS 382136](reports/experiments11/382136.log.txt) retained the diagnostic. [PBS 382137](reports/experiments11/382137.log.txt) verified 349f4bb9 including writer exclusion, live child PID, cancellation and recovery. The fix is on feature/scientific-experiments, pending integration and release. The laptop handles [#734](https://github.com/LifeWorks/GROOVE/issues/734) independently. Keep the 1.0 dispositions.
 
 [Issue #736](https://github.com/LifeWorks/GROOVE/issues/736#issuecomment-8245913973) · Experiment status marks a lost attempt as running while an unrelated task holds the writer lock. Match requests to the live execution ID. Verified at d34bb780 on feature/scientific-experiments. [PBS 382178](reports/experiments11/382178.log.txt) · [PBS 382179](reports/experiments11/382179.log.txt). Closed before merge or release.
+
+[Issue #739](https://github.com/LifeWorks/GROOVE/issues/739#issuecomment-8246187707) · Experiment reader PBS source export omits Python wheel symlink targets. Include and verify LICENSE and gui.py before invoking maturin. Verified at 448ca822 on feature/scientific-experiments. [PBS 382188](reports/experiments11/382188.log.txt) · [PBS 382192](reports/experiments11/382192.log.txt). Closed before merge or release.
 <!-- end experiments11 -->
 
 <!-- stable10 -->
