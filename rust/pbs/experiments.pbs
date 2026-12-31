@@ -82,6 +82,23 @@ case "$STAGE" in
         cd "$run"
         bash source/rust/pbs/experiments_ui.sh
         ;;
+    readers)
+        export PYTHON=/usr/local/python/3.12.8/bin/python3
+        export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
+        export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+        wheels="$repo/../stable10/target/pbs/381768.bcm11/wheelhouse"
+        vendor="$repo/../ionerdss05/target/pbs/378346.bcm11/vendor"
+        mkdir .cargo
+        printf '%s\n' '[source.crates-io]' 'replace-with = "vendored-sources"' \
+            '[source.vendored-sources]' "directory = \"$vendor\"" >.cargo/config.toml
+        bash rust/python/build-wheel.sh "$wheels" "$run/build"
+        cd "$run"
+        cp -a "$repo"/target/pbs/382175.bcm11/{study,plan.json,review,interrupted} .
+        "$PYTHON" -IB source/rust/python/install.py build/wheels/*.whl base
+        base/bin/python -IB source/rust/python/tests/pyexperiments.py
+        "$PYTHON" -IB source/rust/python/install.py build/wheels/*.whl notebook-env --profile notebook --wheelhouse "$wheels" > install.log 2>&1 || { tail -20 install.log; exit 1; }
+        notebook-env/bin/python -IB source/rust/python/tests/experiment_notebook.py source/docs/examples/experiments.ipynb
+        ;;
     formulas)
         cargo test --offline --locked --lib experiment:: -- --nocapture
         cargo clippy --offline --locked --lib --bins -- -D warnings

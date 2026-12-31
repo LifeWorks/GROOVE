@@ -13,6 +13,7 @@ from .model.records import load_system as load_system, system_from_dict as syste
 from .nerdss_simulation import Simulation as Simulation
 from .media import convert_simularium as convert_simularium
 from .media import render_trajectory_movie as render_trajectory_movie
+from .experiments import Experiment as Experiment
 from .trajectory import Trajectory as Trajectory
 
 # With the optional provider the actual System class retains its identity.

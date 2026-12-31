@@ -6,6 +6,7 @@ from ._native import ModelProject, __version__, analyze, check_model, discover
 
 _API = {
     **dict.fromkeys(_EXTERNAL, ".compat"),
+    "Experiment": ".experiments",
     "System": ".model",
     "SystemRecords": ".model.system",
     "Simulation": ".nerdss_simulation",

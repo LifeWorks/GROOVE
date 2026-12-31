@@ -13,6 +13,24 @@ fn error(e: impl std::fmt::Display) -> PyErr {
     PyValueError::new_err(e.to_string())
 }
 
+/// Return one versioned Rust document without launching any processes.
+#[pyfunction]
+fn read_experiment(py: Python<'_>, path: PathBuf, kind: String, partial: bool) -> PyResult<String> {
+    use nerdss_rs::experiment::{Plan, Selection};
+    py.detach(move || {
+        let plan = Plan::open(&path).map_err(error)?;
+        match kind.as_str() {
+            "plan" => Ok(plan.json()),
+            "status" => plan.status_json(&path).map_err(error),
+            "comparison" => plan
+                .compare(&path, &Selection::All, partial)
+                .map(|r| r.json())
+                .map_err(error),
+            _ => Err(error("Expected plan, status or comparison.")),
+        }
+    })
+}
+
 /// Run a historical reader in process and return its text output.
 #[pyfunction]
 fn analyze(py: Python<'_>, args: Vec<String>) -> PyResult<String> {
@@ -170,6 +188,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     m.add_class::<Sparse>()?;
     m.add_class::<project::Project>()?;
+    m.add_function(wrap_pyfunction!(read_experiment, m)?)?;
     m.add_function(wrap_pyfunction!(analyze, m)?)?;
     m.add_function(wrap_pyfunction!(discover, m)?)?;
     m.add_function(wrap_pyfunction!(ensemble, m)?)?;
