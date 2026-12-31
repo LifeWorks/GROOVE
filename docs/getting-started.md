@@ -19,8 +19,8 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 
 ## Choose a package
 
-Use one archive and its `SHA256SUMS` from the same 0.9.0 candidate folder.
-[Published releases](https://github.com/LifeWorks/GROOVE/releases) have their own versioned guides.
+Download one archive from [GROOVE v0.9.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0) and save its
+[SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/SHA256SUMS) alongside it. Use the matching manifest for every installation.
 For a first simulation on Linux x86-64, choose the serial archive.
 The short revision identifies a build. Obtain the full filename from
 the manifest. Never mix files from different builds.

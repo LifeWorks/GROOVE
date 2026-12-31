@@ -1,6 +1,6 @@
 # GROOVE documentation
 
-[GROOVE 0.9.0 candidate](../rust/releases/v0.9.0.md) · [Published releases](https://github.com/LifeWorks/GROOVE/releases)
+**[GROOVE v0.9.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0)** · [Linux x86-64 desktop](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/groove-studio-0.9.0-1a198898c21f-linux-x86_64.tar.gz) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/SHA256SUMS) · [Release notes](../rust/releases/v0.9.0.md)
 
 ## GROOVE Studio
 

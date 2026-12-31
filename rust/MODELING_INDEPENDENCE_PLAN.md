@@ -1,6 +1,6 @@
 # GROOVE 0.9.0 · Modeling independence
 
-Start at [v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0), commit `6a927e2eec0b1a08c2e725195227f0c2acaeeaee`. Develop on `feature/modeling-independence`. This work ends with an independently installed private candidate. Merging, tagging, publication and a new development cycle require a separate decision.
+Start at [v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0), commit `6a927e2eec0b1a08c2e725195227f0c2acaeeaee`. Development on `feature/modeling-independence` ended with an independently installed candidate. The maintainer authorized [v0.9.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0) after review. See the [release checks](reports/release-090/).
 
 ## What a user should be able to do
 

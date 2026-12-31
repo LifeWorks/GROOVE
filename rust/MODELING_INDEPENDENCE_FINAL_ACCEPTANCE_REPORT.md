@@ -1,14 +1,12 @@
 # GROOVE 0.9.0 · Modeling Independence
 
-[Scope](MODELING_INDEPENDENCE_PLAN.md) · [Installation](../docs/studio-installation.md) · [Example with 26 captures](reports/studio09/delivery/) · [PBS ledger](reports/studio09/jobs/index.tsv) · [Platform evidence](reports/studio09/platforms/) · [Candidate notes](releases/v0.9.0.md)
+[Scope](MODELING_INDEPENDENCE_PLAN.md) · [Installation](../docs/studio-installation.md) · [Example with 26 captures](reports/studio09/delivery/) · [PBS ledger](reports/studio09/jobs/index.tsv) · [Platform evidence](reports/studio09/platforms/) · [Release notes](releases/v0.9.0.md)
 
-The immutable program source is [`1a198898c21f0072fab608300b949dd09aff6cab`](https://github.com/LifeWorks/GROOVE/commit/1a198898c21f0072fab608300b949dd09aff6cab) on `feature/modeling-independence`. The base is [v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0). Later records and verification scripts are separate from the binaries. There is no 0.9.0 release tag or package registry upload.
+The immutable program source is [`1a198898c21f0072fab608300b949dd09aff6cab`](https://github.com/LifeWorks/GROOVE/commit/1a198898c21f0072fab608300b949dd09aff6cab) on `feature/modeling-independence`. The base is [v0.8.0](https://github.com/LifeWorks/GROOVE/releases/tag/v0.8.0). Later records and verification scripts are separate from the binaries. See the [GitHub release](https://github.com/LifeWorks/GROOVE/releases/tag/v0.9.0) and [publication checks](reports/release-090/). No package registry upload was made.
 
-**Decision.** The Linux x86-64 candidate is ready for maintainer review.
-Keep the native editor as the preferred installed route for `groove studio`,
-retain the Qt entry point for `groove gui`, and distribute only the files
-qualified for each platform. No change to Python distribution names or the
-default MPI backend is proposed.
+**Decision.** Linux x86-64 qualifies for the full native desktop release.
+`groove studio` prefers the installed native editor and `groove gui` retains
+the Qt entry point. The Python distribution name and MPI default are unchanged.
 
 The [six work items](reports/studio09/tasks.tsv) account for 100 of 100
 planned engineering points under the [original scope](MODELING_INDEPENDENCE_PLAN.md).
@@ -27,7 +25,7 @@ retry. Qualification for a complete desktop release remains limited to Linux x86
 | M5 · Deployment | 11 | [Platform matrix, hosts and limitations](reports/studio09/platforms/) |
 | M6 · Delivery | 15 | [Contracts](reports/studio09/delivery/contracts.tsv), [test identities](reports/studio09/delivery/serial-checks.tsv), [file readback](reports/studio09/jobs/379816.log.txt) |
 
-## Candidate files and platform limits
+## Release files and platform limits
 
 [Complete inventory](reports/studio09/delivery/inventory.tsv) · [SHA256SUMS](reports/studio09/delivery/SHA256SUMS) · [Separate unsigned previews](reports/studio09/delivery/previews.tsv) · [Preview checksums](reports/studio09/delivery/preview-SHA256SUMS)
 
@@ -43,12 +41,12 @@ host pending a separate [redistribution review](tools/studio_notices/README.md).
 had three successful jobs and no assigned Apple Silicon machine.
 [Platform receipts](reports/studio09/platforms/) distinguish the manually
 stopped first queue from the provider cancellation on attempt two. The
-scope excludes a third attempt and untested builds. The private handoff
+scope excludes a third attempt and untested builds. The verified handoff
 in `target/pbs/379816.bcm11` used the frozen product with the
 [separate evidence and packaging script](https://github.com/LifeWorks/GROOVE/commit/6d21bca0ceb14db41f8eb983abb8d39ca5bba2cb).
 The `packages/` folder holds the primary set. The `previews/` folder has its
-own manifest. Keeping the checksums separate prevents including evaluation
-desktops in a release by accident.
+own manifest. On GitHub the two manifests are [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/SHA256SUMS) for the primary set
+and [preview-SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v0.9.0/preview-SHA256SUMS) for the two evaluation desktops.
 
 ## How to use the change
 
