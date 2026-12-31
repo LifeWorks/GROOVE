@@ -1,5 +1,28 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+<!-- stable10 -->
+## GROOVE 1.0.0 · First-run integration
+
+[Release plan](STABLE_RELEASE_PLAN.md) · [Job ledger](reports/stable10/jobs/index.tsv)
+
+[PBS 381541](reports/stable10/jobs/381541.log.txt) verified the old public CLI, 44 inherited workflows, 173 historical points and the opening 21 issues. [381551](reports/stable10/jobs/381551.log.txt) covered the shared example and diagnostics. [381584](reports/stable10/first-run/) qualified the writable copy, original directory protection and numerical exports after #726. S3 is implemented, with final package readback pending. The remaining gates cover interfaces, the longer upgrade run, deployment, maintenance and candidate acceptance. No combined regression, hosted attempt or performance campaign yet.
+
+Work in `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10` on `feature/stable-platform`, starting from `v0.9.0`. Preserve the adjacent studio09 public readback, PBS 379536 serial installation, studio08 trajectory fixture and ionerdss05 runtime. See the ledger for per-job code commits. The latest branch head includes subsequent evidence.
+
+```bash
+cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10
+git status -sb
+git log -3 --oneline
+git diff --stat v0.9.0...HEAD
+cat target/verify10/jobs.tsv
+cat rust/reports/stable10/jobs/index.tsv
+qstat -u fengs
+gh run list -R LifeWorks/GROOVE --branch feature/stable-platform --limit 5
+```
+
+Use the local `target/verify10/submit.py` scheduler collector or [the existing PBS instructions](../docs/kodiak.md). Check all six queues and the free nodes before each job. Builds, validation and GUI interactions stay on compute nodes. See `target/pbs/<job>.bcm11/job.log` and `scheduler.txt`. Use locked Cargo and a separate job display. Do not merge, create a tag or upload to a registry.
+<!-- end stable10 -->
+
 <!-- modeling09 -->
 ## GROOVE v0.9.0 · Modeling Independence
 

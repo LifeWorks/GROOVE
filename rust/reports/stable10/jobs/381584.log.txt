@@ -1,0 +1,64 @@
+381584.bcm11 on gpu015 revision bd06395fad0af3ebab420c1a2b52bdbbf8352d8f stage hint
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.9.0 (<checkout>/target/pbs/381584.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.58s
+   Compiling groove v0.9.0 (<checkout>/target/pbs/381584.bcm11/source/rust)
+   Compiling groove-studio v0.9.0 (<checkout>/target/pbs/381584.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.54s
+    Checking groove v0.9.0 (<checkout>/target/pbs/381584.bcm11/source/rust)
+    Checking groove-studio v0.9.0 (<checkout>/target/pbs/381584.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.54s
+Mapped at 201.983 ms GROOVE Studio | Welcome
+0.202  expect Welcome
+0.202  move 1180 748
+0.353  wait 220
+0.573  shot screens/welcome
+0.937  key ctrl+i
+1.053  expect Create example
+1.053  shot screens/new-project
+1.395  key alt+l
+1.512  key ctrl+a
+1.628  type existing
+1.787  key enter
+1.903  expect Check destination or input
+1.903  shot screens/existing
+2.245  key alt+l
+2.362  key ctrl+a
+2.478  type workspace
+2.643  key enter
+2.760  expect model.inp
+2.760  key f4
+2.876  expect Checked
+2.876  shot screens/checked
+3.243  key alt+3
+3.359  key alt+s
+3.476  key ctrl+a
+3.592  type 123
+3.721  key f8
+3.837  expect Ready to start
+3.837  shot screens/preview
+4.187  key f9
+4.304  contains workspace/runs-001/1/run.json "completed"
+4.304  expect A(c)
+4.334  key alt+5
+4.451  expect Analysis | Ready
+4.451  shot screens/analysis
+4.794  key f7
+4.910  file workspace/export-001/provenance.json
+5.271  wait 250
+5.522  shot screens/export
+5.865  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output reference
+{"index":1,"status":"completed","directory":"<checkout>/target/pbs/381584.bcm11/workspace/runs-001/1","command":["<checkout>/target/pbs/381584.bcm11/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"started_unix":1798684285,"elapsed_s":0.082298497,"exit":0,"error":null,"log":"output.log","groove_version":"0.9.0"}
+PASS five exact A(c) values and times, source, seed, CSV seconds, SVG microseconds and PNG dimensions
+PASS real welcome actions, existing folder, three source files, CLI parity and export
+exit=0

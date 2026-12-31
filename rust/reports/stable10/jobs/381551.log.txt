@@ -1,0 +1,59 @@
+381551.bcm11 on gpu015 revision e527ee6019a003ebea72e5ce0b66c6502533a6d3 stage first
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.9.0 (<checkout>/target/pbs/381551.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 11.20s
+     Running tests/model_project.rs (<checkout>/target/verify10/dev/debug/build/groove/d3f1672e11e3aa92/out/model_project-d3f1672e11e3aa92)
+
+running 5 tests
+test keep_optimized_profile ... ok
+test no_implicit_sources_or_extras ... ok
+test local_geometry_and_immutable_edits ... ok
+test mapped_templates_preserve_text_and_are_independent_of_original_files ... ok
+test command_round_trip ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/workflow.rs (<checkout>/target/verify10/dev/debug/build/groove/f856461a9fe6eb5e/out/workflow-f856461a9fe6eb5e)
+
+running 15 tests
+test failed_validation_creates_no_replicas ... ok
+test interactive_drafts_are_lossless_checked_and_recoverable ... ok
+test forward_and_reverse_boundary_changes_match_the_accepted_control ... ok
+test built_in_example_is_the_original_portable_project_in_a_fresh_directory ... ok
+test scoped_changes_preserve_comments_crlf_and_unselected_reactions ... ok
+test retain_logs_and_return_failure_after_all_replicas_finish ... ok
+test reject_invalid_changes_and_never_overwrite_a_destination ... ok
+test svg_series_preserve_gaps_quotes_and_original_values ... ok
+test svg_rejects_ambiguous_headers_bad_values_and_invalid_ranges ... ok
+test template_editor_extends_states_and_rejects_unknown_sites ... ok
+test typed_preflight_matches_both_fresh_and_continued_runs ... ok
+test multiple_continuations_use_the_saved_input_and_uninterrupted_rng ... ok
+test legacy_continuation_stages_the_gsl_companion_and_marks_its_absence ... ok
+test replicas_match_direct_seeds_in_request_order ... ok
+test workflow_help_preserves_the_requested_entrypoint ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+    Checking groove v0.9.0 (<checkout>/target/pbs/381551.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.07s
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output DATA
+Time (s),A(c),A(q),A(c!1).A(q!1)
+0,3,3,0
+3e-07,2,2,1
+6e-07,3,3,0
+9e-07,2,2,1
+1.2e-06,3,3,0
+PASS fresh serial example, installed receipt and optional components
+exit=0

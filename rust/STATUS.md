@@ -1,5 +1,13 @@
 # 断点恢复记录
 
+<!-- stable10 -->
+## GROOVE 1.0.0 · First-run integration
+
+[Release plan](STABLE_RELEASE_PLAN.md) · [Job ledger](reports/stable10/jobs/index.tsv)
+
+[PBS 381541](reports/stable10/jobs/381541.log.txt) verified the old public CLI, 44 inherited workflows, 173 historical points and the opening 21 issues. [381551](reports/stable10/jobs/381551.log.txt) covered the shared example and diagnostics. [381584](reports/stable10/first-run/) qualified the writable copy, original directory protection and numerical exports after #726. S3 is implemented, with final package readback pending. The remaining gates cover interfaces, the longer upgrade run, deployment, maintenance and candidate acceptance. No combined regression, hosted attempt or performance campaign yet.
+<!-- end stable10 -->
+
 <!-- modeling09 -->
 ## GROOVE v0.9.0 · Modeling Independence
 

@@ -1,0 +1,180 @@
+381567.bcm11 on gpu015 revision 2a01609cfe4e4a3acca4979a27c277a93e800a1a stage welcome
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v0.9.0 (<checkout>/target/pbs/381567.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.43s
+   Compiling groove v0.9.0 (<checkout>/target/pbs/381567.bcm11/source/rust)
+   Compiling groove-studio v0.9.0 (<checkout>/target/pbs/381567.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.88s
+    Checking cfg-if v1.0.5
+    Checking bitflags v2.13.2
+    Checking once_cell v1.21.4
+    Checking smallvec v1.16.7
+    Checking libc v0.2.192
+    Checking log v0.4.35
+    Checking bytemuck v1.25.2
+    Checking num-traits v0.2.19
+    Checking arrayvec v0.7.9
+    Checking foldhash v0.2.0
+    Checking zerofrom v0.1.8
+    Checking stable_deref_trait v1.2.1
+    Checking linebender_resource_handle v0.1.1
+    Checking linux-raw-sys v0.12.1
+    Checking polycool v0.4.0
+    Checking color v0.3.3
+    Checking yoke v0.8.4
+    Checking font-types v0.12.7
+    Checking thiserror v2.0.24
+    Checking libloading v0.8.9
+    Checking kurbo v0.13.2
+    Checking scopeguard v1.2.0
+    Checking fearless_simd v1.4.0
+    Checking lock_api v0.4.14
+    Checking read-fonts v0.46.0
+    Checking euclid v0.22.14
+    Checking zerocopy v0.8.66
+    Checking hashbrown v0.17.2
+    Checking parking_lot_core v0.9.12
+    Checking guillotiere v0.7.0
+    Checking emath v0.38.1
+    Checking simd-adler32 v0.3.10
+    Checking peniko v0.6.1
+    Checking parking_lot v0.12.5
+    Checking x11-dl v2.21.0
+    Checking unicode-general-category v1.1.0
+    Checking rustix v1.1.7
+    Checking unicode-segmentation v1.14.0
+    Checking ecolor v0.38.1
+    Checking profiling v1.0.18
+    Checking unicode-properties v0.1.5
+    Checking self_cell v1.3.0
+    Checking linux-raw-sys v0.4.15
+    Checking epaint_default_fonts v0.38.1
+    Checking either v1.19.0
+    Checking nohash-hasher v0.2.0
+    Checking adler2 v2.0.1
+    Checking uuid v1.30.0
+    Checking itertools v0.15.0
+    Checking rustix v0.38.44
+    Checking accesskit v0.25.2
+    Checking thiserror v1.0.69
+    Checking dlib v0.5.3
+    Checking as-raw-xcb-connection v1.0.1
+    Checking pin-project-lite v0.2.19
+    Checking raw-window-handle v0.6.2
+    Checking slab v0.4.12
+    Checking tracing-core v0.1.37
+    Checking xkeysym v0.2.1
+    Checking x11rb-protocol v0.13.2
+    Checking tracing v0.1.45
+    Checking crc32fast v1.5.6
+    Checking miniz_oxide v0.9.1
+    Checking xkbcommon-dl v0.4.2
+    Checking cursor-icon v1.2.0
+    Checking percent-encoding v2.3.2
+    Checking ahash v0.8.17
+    Checking smol_str v0.2.2
+    Checking dpi v0.1.2
+    Checking flate2 v1.1.11
+    Checking glutin_egl_sys v0.7.1
+    Checking glutin_glx_sys v0.6.1
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking pxfm v0.2.4
+    Checking polling v3.12.0
+    Checking gethostname v1.1.0
+    Checking glutin v0.32.3
+    Checking png v0.18.1
+    Checking arrayref v0.3.9
+    Checking ttf-parser v0.25.1
+    Checking calloop v0.13.0
+    Checking glow v0.17.0
+    Checking byteorder-lite v0.1.0
+    Checking strict-num v0.1.1
+    Checking web-time v1.1.0
+    Checking tiny-skia-path v0.11.4
+    Checking zmij v1.0.23
+    Checking moxcms v0.8.2
+    Checking serde_core v1.0.230
+    Checking memchr v2.8.4
+    Checking static_assertions v1.1.0
+    Checking ab_glyph_rasterizer v0.1.10
+    Checking itoa v1.0.19
+    Checking owned_ttf_parser v0.25.3
+    Checking tiny-skia v0.11.4
+    Checking getrandom v0.4.4
+    Checking ab_glyph v0.2.33
+    Checking groove v0.9.0 (<checkout>/target/pbs/381567.bcm11/source/rust)
+    Checking vello_common v0.4.0
+    Checking serde_json v1.0.157
+    Checking vello_cpu v0.4.0
+    Checking image v0.25.10
+    Checking skrifa v0.49.0
+    Checking harfrust v0.15.0
+    Checking x11rb v0.13.2
+    Checking winit v0.30.13
+    Checking epaint v0.38.1
+    Checking egui v0.38.1
+    Checking glutin-winit v0.5.0
+    Checking egui_glow v0.38.1
+    Checking egui-winit v0.38.1
+    Checking egui_plot v0.39.0
+    Checking eframe v0.38.1
+    Checking groove-studio v0.9.0 (<checkout>/target/pbs/381567.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.58s
+Mapped at 191.790 ms GROOVE Studio | Welcome
+0.192  expect Welcome
+0.192  move 1180 748
+0.342  wait 220
+0.563  shot screens/welcome
+0.931  key ctrl+i
+1.047  expect Create example
+1.047  shot screens/new-project
+1.389  key alt+l
+1.506  key ctrl+a
+1.622  type existing
+1.781  key enter
+1.897  expect Check destination or input
+1.897  shot screens/existing
+2.260  key alt+l
+2.376  key ctrl+a
+2.492  type workspace
+2.658  key enter
+2.774  expect model.inp
+2.774  key f4
+2.890  expect Checked
+2.890  shot screens/checked
+3.258  key alt+3
+3.374  key alt+s
+3.490  key ctrl+a
+3.607  type 123
+3.735  key f8
+3.852  expect Ready to start
+3.852  shot screens/preview
+4.225  key f9
+4.341  contains workspace/runs-001/1/run.json "completed"
+4.342  expect A(c)
+4.342  key alt+5
+4.458  expect Analysis | Ready
+4.458  shot screens/analysis
+4.821  key f7
+4.937  file workspace/export-001/provenance.json
+5.314  wait 250
+5.564  shot screens/export
+5.907  key esc
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output reference
+{"index":1,"status":"completed","directory":"<checkout>/target/pbs/381567.bcm11/workspace/runs-001/1","command":["<checkout>/target/pbs/381567.bcm11/bin/groove","-f","model.inp","-s","123","-c","coords.txt"],"stream":"seed","seed":123,"effective_seed":123,"initial_seed":123,"checkpoint":null,"profile":"original","job_id":null,"limit":1,"environment_keys":[],"started_unix":1798684167,"elapsed_s":0.041817058,"exit":0,"error":null,"log":"output.log","groove_version":"0.9.0"}
+counts.csv
+counts.png
+counts.svg
+provenance.json
+PASS real welcome actions, existing folder, three source files, CLI parity and export
+exit=0
