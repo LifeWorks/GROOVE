@@ -8,3 +8,4 @@ job	revision	queue	host	stage	walltime	exit
 381686.bcm11	97623cdd4560228561f2e385ed405353f0c38618	zeke	gpu015	guides	00:00:16	0
 381705.bcm11	e02a0a99ae9ecbaa1a60e211df9cdcaa8888b85a	zeke	gpu015	platform	00:00:40	0
 381733.bcm11	7ddfcaa24015d6437770aad352025d39f66e1f16	zeke	gpu015	administration	00:00:05	0
+381747.bcm11	8b9f88522966bcf9ed2008cd301cede9feaa2e70	zeke	gpu015	pair	00:00:52	0

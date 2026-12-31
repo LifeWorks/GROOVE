@@ -1,0 +1,12 @@
+Job Id: 381747.bcm11
+    Job_Name = s10pair
+    resources_used.ncpus = 12
+    resources_used.walltime = 00:00:52
+    job_state = F
+    queue = zeke
+    exec_host = gpu015/0*12
+    stime = Wed Dec 30 20:52:40 2026
+    obittime = Wed Dec 30 20:53:36 2026
+    comment = Job run at Wed Dec 30 at 20:52 on (gpu015:ncpus=12:mem=23068672kb
+    run_count = 1
+    Exit_status = 0
