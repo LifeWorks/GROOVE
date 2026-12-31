@@ -1,5 +1,7 @@
 # Maintaining the GROOVE 1.x line
 
+For the [1.1 candidate](releases/v1.1.0.md), keep the product SHA separate from reporting commits and use the [qualification record](EXPERIMENTS_ACCEPTANCE.md). Only the eight locally qualified Linux products belong to this manifest. Publication requires a separate decision. Do not reuse prior platform files.
+
 [Release plan](STABLE_RELEASE_PLAN.md) · [Public interfaces](../docs/compatibility-policy.md) ·
 [First project](../docs/first-project.md) · [Validation receipts](reports/stable10/jobs/index.tsv)
 

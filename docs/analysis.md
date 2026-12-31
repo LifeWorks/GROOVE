@@ -1,5 +1,7 @@
 # Analyze a run
 
+Use [grouped comparisons](experiments.md#statistical-contract) to join the segments of each trajectory before computing condition means. The [tutorial](experiments-tutorial.md) includes the raw counts and a hand calculation.
+
 [GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)
 
 [Command reference](cli-reference.md) · [Python API](python-api.md) ·

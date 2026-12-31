@@ -11,6 +11,14 @@ create a [writable example](first-project.md). The command prints the
 same JSON summary as `groove model unpack`. See the [1.x policy](compatibility-policy.md)
 for scripting, error handling and upgrades.
 
+## Experiment commands
+
+Follow the [worked example](experiments-tutorial.md) for Bash, Fish and PBS. Use
+`create`, `inspect` and `preview` before `run`. Check `status` before `stop`,
+`resume`, `retry`, `continue` or `replay`. Use `compare` to read results and
+`export` to write a new review folder. All successful experiment actions emit
+JSON. The [command table](experiments.md#execution-and-recovery) lists required arguments.
+
 ## A short reproducible run
 
 Use a fresh copy of the [replay input](../rust/tests/fixtures/sites/replay/)
@@ -41,6 +49,7 @@ compares results from Bash and Fish.
 | What is in my model? | `groove model show --json model.inp` | Ordered fields with source lines, section, reaction and value |
 | How can I change one field? | `groove model edit model.inp --set nItr=7 --out longer.inp` | Validated sibling file |
 | Is this deck usable? | `groove check longer.inp` | Validation result and solver warnings |
+| How do I compare conditions? | `groove experiment --help` | [Frozen plans, selective recovery and group statistics](experiments.md) |
 | Where did a run stop? | `groove batch status replicas` | JSON array of recorded attempts |
 | Can I continue? | `groove restart model.inp -r first/restart.rsdat --out second` | New segment using the saved generator state |
 | Which runs have DATA? | `groove inspect --json replicas` | JSON with index, id, relative path and path |

@@ -4,8 +4,8 @@ Record the actual software you used. The [citation file](../CITATION.cff)
 identifies the version in this distribution. A suitable software reference
 for this source version is
 
-> GROOVE contributors. GROOVE (version 1.0.0) [Computer software].
-> [GROOVE v1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0)
+> GROOVE contributors. GROOVE (version 1.1.0 candidate) [Computer software].
+> [Candidate documentation](../rust/releases/v1.1.0.md)
 
 The 1.0.0 downloads use [build 1820bcf9a368](https://github.com/LifeWorks/GROOVE/commit/1820bcf9a368aedaa2b65562fa4afd32ddc14c53).
 For other releases link the version you used. Identify any unreleased

@@ -1,5 +1,7 @@
 # GROOVE 1.x compatibility and upgrades
 
+The 1.1 extension adds [versioned experiments](experiments.md) with a new CLI namespace, native workspace and read-only Python interface. Keep the frozen plan alongside its task tree. Existing model projects and solver output retain their formats. Supervised runs may add a child process ID to their receipt.
+
 [Command reference](cli-reference.md) · [Python](python-api.md) ·
 [Run records](reproducibility.md) · [How to cite](citing.md)
 

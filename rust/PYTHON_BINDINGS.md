@@ -1,5 +1,7 @@
 # Python bindings in GROOVE 0.9.0
 
+The [read-only experiment API](../docs/python-api.md#read-experiment-records) exposes the Rust plan, status and live comparison. The same reader accepts exported JSON for offline use. The [Notebook](../docs/examples/experiments.ipynb) shows group rows and the saved SVG.
+
 [Install locally](../docs/python-installation.md) · [Public API](../docs/python-api.md) ·
 [Migration](../docs/migrating-from-ionerdss.md) · [Build decisions](DEPENDENCY_STRATEGY.md)
 

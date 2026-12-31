@@ -1,5 +1,7 @@
 # Run GROOVE on Kodiak with PBS
 
+For a frozen multi-condition plan use the [experiment job](examples/experiment.pbs) and [submission steps](experiments-tutorial.md#3-execute-once). It uses one manager, at most two concurrent serial children and one CPU per child. Set the installed prefix, absolute plan path and queue explicitly. Inspect current queue and node availability before submitting. Use a new allocation for recovery. Keep the original experiment directory.
+
 [Documentation](README.md) · [Download and verify](getting-started.md) · [Example PBS file](examples/kodiak.pbs) · [Scaling guide](../rust/MPI_TUNING_GUIDE.md)
 
 The [native desktop](studio-installation.md) starts local processes. On Kodiak,
@@ -52,7 +54,7 @@ script reads its MPI major version, selects the matching Kodiak runtime
 and checks the linked libraries. Start from a clean shell.
 
 ```bash
-prefix="$HOME/Apps/GROOVE/v1.0.0-ompi5"
+prefix="$HOME/Apps/GROOVE/v1.1.0-ompi5"
 script="$PWD/docs/examples/kodiak.pbs"
 study="$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"
@@ -70,7 +72,7 @@ scheduler runs the Bash script in either case. No Fish startup changes
 are required.
 
 ```fish
-set prefix "$HOME/Apps/GROOVE/v1.0.0-ompi5"
+set prefix "$HOME/Apps/GROOVE/v1.1.0-ompi5"
 set script "$PWD/docs/examples/kodiak.pbs"
 set study "$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"

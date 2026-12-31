@@ -15,10 +15,12 @@ Use a machine with a display for the desktop. For a server or cluster,
 choose the [serial or parallel tools](getting-started.md) and run jobs
 in the [scheduler](kodiak.md).
 
+After installation use the [Experiments walkthrough](experiments-tutorial.md) for parameter studies.
+
 ## Choose and unpack
 
-1. Download the `groove-studio-1.0.0-<build>-linux-x86_64.tar.gz`
-   and [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) from [GROOVE 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0).
+1. Locate the `groove-studio-1.1.0-<build>-linux-x86_64.tar.gz`
+   and `SHA256SUMS` from the matching [1.1.0 candidate bundle](../rust/releases/v1.1.0.md).
    The archive includes the solver and [3D trajectory viewer](studio-trajectory.md). Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,
@@ -76,7 +78,7 @@ Keep the entire numbered run directory and its input snapshots together
 for a [native restart](studio-restart.md). No conversion is necessary.
 
 The extracted programs work offline. The separate
-`groove-studio-source-1.0.0-<build>.tar.gz` contains the locked Rust
+`groove-studio-source-1.1.0-<build>.tar.gz` contains the locked Rust
 sources, vendored dependencies and build instructions for developers.
 The desktop archive's `BUILD.txt`, `LICENSE` and `licenses/index.tsv`
 identify the build and the dependencies. No installation step writes

@@ -26,3 +26,7 @@ Work through E1–E6 and C1 (shared library and CLI), C2/C3 (desktop and Python)
 ## Integration checkpoint
 
 The [receipts](reports/experiments11/) record shared controls through PBS 382193. The experiment API retains all nine streams across CLI, Studio and Notebook. Explicit cancellation and repeated resume use the existing history, including unsuccessful attempts. Next verify installation in new directories, run the documented examples on those packages and close Q3 and D1–D3 at a frozen source revision. The worktree remains independent of other platform builds.
+
+## Preflight checkpoint
+
+The [source guard](pbs/native_sources.sh) preserves the historical comparisons and bounds application changes through 492d3523. PBS 382197–382198 cover journal reconciliation. PBS 382201 and 382205 add the exact v1.0.0 interface control, new directory replay, package metadata and [tutorial](../docs/experiments-tutorial.md) scripts. Candidate products use the reviewed program with the installation guides, packaging and test drivers at the build revision. Keep final reporting separate.

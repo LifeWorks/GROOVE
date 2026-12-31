@@ -1,5 +1,11 @@
 # Python guide and API
 
+## Read experiment records
+
+`groove.Experiment(path)` opens a frozen plan, study or [export](experiments.md#review-bundle). The `plan` property is a detached dictionary. A plan file alone has no status or results. From a study or export use `status()`, `compare()` and `summary()`. The last returns rows for a data frame. `compare(partial=True)` and `summary(partial=True)` can describe an unfinished study. Check the complete flag, exclusions and row numbers in the comparison. Missing files and inconsistent IDs raise exceptions. No reading operation starts a solver.
+
+The [Notebook](examples/experiments.ipynb) reads the [tutorial](experiments-tutorial.md) export. The base wheel suffices for the dictionaries. Add the notebook profile for the interactive example.
+
 [Supported interfaces and upgrade guidance](compatibility-policy.md) · [How to cite a run](citing.md)
 
 [GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)

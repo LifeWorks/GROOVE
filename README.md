@@ -4,13 +4,21 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**[GROOVE 1.0.0](rust/releases/v1.0.0.md)** · [First project](docs/first-project.md) ·
-[Download 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0) · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) ·
+**[GROOVE 1.1.0 candidate](rust/releases/v1.1.0.md)** · [First project](docs/first-project.md) ·
+[Published versions](https://github.com/LifeWorks/GROOVE/releases) · [Candidate status](rust/EXPERIMENTS_ACCEPTANCE.md) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
 [Documentation](docs/README.md) ·
 [Desktop installation](docs/studio-installation.md)
+
+## Compare parameter choices
+
+[Run a nine-task example](docs/experiments-tutorial.md) in native Studio
+or with `groove experiment`. Freeze a model, choose a baseline and give each
+replica its own seed. Inspect intermediate counts, compare group means and
+open the exported tables with `groove.Experiment` in Python. See the
+[design and recovery guide](docs/experiments.md) for interrupted studies.
 
 ## GROOVE Studio
 

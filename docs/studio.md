@@ -1,6 +1,6 @@
 # GROOVE Studio
 
-[1.0.0 notes](../rust/releases/v1.0.0.md) · [Install the native desktop](studio-installation.md) · [First project](first-project.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
+[1.1.0 notes](../rust/releases/v1.1.0.md) · [Install the native desktop](studio-installation.md) · [First project](first-project.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
 
 ## Choose a window
 
@@ -24,6 +24,10 @@ keep using the Python workbench.
 | Original input generator | `groove gui --tk --out new-inputs` | Wheel, NumPy and a Python installation with Tk |
 | No display | `groove inspect`, `groove analyze` and `groove plot` | [Serial package](getting-started.md) |
 
+## Parameter studies
+
+Open **Experiments** with **Alt+8** to read a model or load a CLI plan. The form supports single-field scans. Open a [named multi-edit design](experiments.md#supported-parameters) as JSON to run it without re-entering fields. Check the seeds on Preview, then use Tasks to stop, resume, inspect and retry. Comparison reads saved data. The [illustrated guide](experiments-tutorial.md) shows the controls and a real example.
+
 ## Explore with Rust
 
 Open [a project](studio-projects.md), an individual `.inp` or `.mol`
@@ -38,6 +42,7 @@ file, or a folder containing saved runs. Follow the tabs in the top row.
 | Analysis | [Inspect curves](studio-plotting.md), uncertainty bands and size distributions. |
 | Export | [Write numerical data and figures](studio-export.md) in CSV, SVG or PNG. |
 | 3D | [Seek saved frames](studio-trajectory.md), inspect complexes and export coordinates, an image and view settings. |
+| Experiments | [Freeze and run a parameter scan](experiments-tutorial.md), recover replicas and review contrasts. |
 
 ![Recorded complex in GROOVE Studio](../rust/reports/studio08/guide/inspector.png)
 

@@ -1,5 +1,7 @@
 # Rust compatibility and release evidence
 
+The [1.1 parameter studies](../docs/experiments.md) keep the existing solver, RNG, adapters and statistics. [PBS 382201](reports/experiments11/382201.log.txt) compared ordinary batch fields, error exits, exported CSV and 20 run files with the 1.0.0 distribution.
+
 ## Supported surfaces for 1.0
 
 See the [1.x policy and upgrade procedure](../docs/compatibility-policy.md)

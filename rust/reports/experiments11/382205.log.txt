@@ -1,0 +1,11 @@
+382205.bcm11 on n100 revision 4cb063113c2124dbe270865af0ec854c8c1ac986 stage tutorials
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/experiments11/target/pbs/382205.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15.69s
+fish, version 4.9.3
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+PASS Bash and Fish run examples, report queries, exact nine-task tables and SVG
+exit=0

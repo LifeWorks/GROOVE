@@ -1,5 +1,7 @@
 # Verification guide
 
+The [experiment matrix](EXPERIMENTS_MATRIX.tsv) lists the fixed nine-stream fixture, recovery checks and installed-client gates. See the [evidence index](reports/experiments11/) for diagnostics and retained failures. Run the PBS drivers on the selected branch only.
+
 ## Stable 1.0 qualification
 
 Use the [six gates](STABLE_RELEASE_PLAN.md), [candidate runbook](RELEASE_MAINTENANCE.md)

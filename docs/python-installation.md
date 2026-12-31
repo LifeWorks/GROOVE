@@ -7,8 +7,8 @@ The [native desktop](studio-installation.md), solver and `groove analyze` work o
 the optional wheel for `import groove` and Python data containers.
 The distribution is called `groove-nerdss`. Choose a
 [verified wheel](platform-support.md) and the `groove-python-*.tar.gz` source and installer
-from [GROOVE 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0).
-Verify both against [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS). The [package guide](getting-started.md#choose-a-package)
+from [the same candidate directory](../rust/releases/v1.1.0.md).
+Verify both against `SHA256SUMS`. The [package guide](getting-started.md#choose-a-package)
 explains how to identify the build. The [Studio](README.md#groove-studio) tools use the same `groove` import.
 There is no GROOVE package upload to PyPI.
 
@@ -16,7 +16,7 @@ There is no GROOVE package upload to PyPI.
 
 | Profile | What it adds |
 |---|---|
-| `base` | Rust readers, [portable models and System records](studio-model-projects.md), input editing and a launcher. No third-party Python requirements. |
+| `base` | [Experiment records](experiments.md#review-bundle), Rust readers, [portable models and System records](studio-model-projects.md), input editing and a launcher. No third-party Python requirements. |
 | `analysis` | NumPy, pandas and SciPy for typed data frames, sparse tables and statistics. |
 | `plots` | Analysis plus Matplotlib and Seaborn. Supports file output with no display. |
 | `notebook` | Plots, ipykernel, nbclient and nbformat. Use an existing Jupyter front end. |
@@ -71,12 +71,12 @@ different versions of the reference package in the same environment.
 
 ## Windows PowerShell
 
-From the checkout or extracted source, use the Windows x86-64 wheel with
+This example applies only to earlier distributions with a Windows wheel. The 1.1.0 candidate targets Linux x86-64. From the matching earlier checkout or extracted source, use the Windows x86-64 wheel with
 a regular 64-bit CPython installation. Keep only your selected wheel in
 the adjacent `packages` folder. Choose a fresh installation path.
 
 ```powershell
-$wheel = Get-Item ..\packages\groove_nerdss-1.0.0-*-win_amd64.whl
+$wheel = Get-Item ..\packages\groove_nerdss-*-win_amd64.whl
 python rust/python/install.py $wheel.FullName ..\win-env
 & ..\win-env\Scripts\python.exe -IB -c "import groove; print(groove.__version__)"
 & ..\win-env\Scripts\python.exe -IB -m groove migrate inspect docs/migration-examples --json

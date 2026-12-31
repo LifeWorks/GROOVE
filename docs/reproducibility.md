@@ -1,5 +1,7 @@
 # Reproduce a study
 
+For [multiple conditions](experiments.md), retain the frozen plan and complete task tree, including failed attempts. A [review export](experiments.md#review-bundle) is sufficient to inspect the selected results or replay one task from the start. Keep the original run to continue a checkpoint.
+
 [Save a complete project and verify an upgrade](compatibility-policy.md#back-up-and-restore-a-study)
 
 [Batch example](examples/batch.pbs) · [Python](python-api.md#launch-a-simulation)

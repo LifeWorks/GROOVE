@@ -10,7 +10,11 @@ between controls. F1 opens the in-app reminder.
 |---|---|---|
 | Welcome | Ctrl+I, Alt+L, Enter | [Create an example copy](first-project.md), focus its destination, confirm |
 | Everywhere | Ctrl+O, Ctrl+N | Open a file or project, create a directory |
-| Everywhere | Alt+1 through Alt+7 | Project, Model, Simulation, Results, Analysis, Export, 3D |
+| Everywhere | Alt+1 through Alt+8 | Project, Model, Simulation, Results, Analysis, Export, 3D, [Experiments](experiments-tutorial.md) |
+| Experiment design | Alt+P, Alt+O, Alt+L, F8 | Focus a plan or folder, open it, read a saved model, preview a scan |
+| Experiment preview | Ctrl+S, F9 | Save the plan or run it in a new folder |
+| Experiment tasks | F10, F5, Alt+R, Alt+K | Stop, refresh, resume pending tasks, compare groups |
+| Experiment comparison | Alt+T, F7 | Toggle the last curve, export a full comparison |
 | Everywhere | Alt+D | Toggle the light and dark palettes |
 | Everywhere | F5 | Refresh project contents |
 | Everywhere | Esc | Cancel a dialog, edit or active read, otherwise request close |

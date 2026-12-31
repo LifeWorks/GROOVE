@@ -1,5 +1,7 @@
 # Models and input files
 
+Use a saved input or model JSON as the baseline of a [parameter study](experiments.md#supported-parameters). Every variant derives from the same unmodified snapshot.
+
 [GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)
 
 A simulation starts with an input file and the corresponding molecule

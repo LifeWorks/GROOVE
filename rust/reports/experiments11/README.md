@@ -18,6 +18,8 @@ All runs here used the bundled replay example and one nine-task mapping. A repea
 
 [382201](382201.log.txt) verified locked dependencies and citation, reproduced #742, checked the CLI contract against the released v1.0.0 program and replayed the portable export into a new directory.
 
+[382205](382205.log.txt) ran the Bash and Fish tutorials and the scientific source review. The frozen plans and all three tables and the SVG matched PBS 382175.
+
 ## Review the data
 
 PBS 382175 produced the [portable plan](controls/plan.json), [observations](controls/observations.csv), [group statistics](controls/summary.csv), [slopes](controls/sensitivity.csv), [analysis record](controls/comparison.json) and [vector figure](controls/comparison.svg). These are individual evidence files. Use the tutorial to generate the full export with its execution ledger. See [the plan](../../EXPERIMENTS_PLAN.md) for scientific scope. Original logs, failed runs and complete task trees remain on Kodiak under `target/pbs/<number>.bcm11/` in the experiments11 worktree. Scheduler output lives in `target/pbs-logs/` and selection snapshots in `target/verify11/`.

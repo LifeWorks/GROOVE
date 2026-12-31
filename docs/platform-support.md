@@ -1,46 +1,20 @@
 # Choose a supported build
 
-[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [Release notes](../rust/releases/v1.0.0.md)
+[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [1.1 candidate](../rust/releases/v1.1.0.md)
 
-**For an independent desktop, use Linux x86-64 with X11 and OpenGL.**
-For unattended computation use a serial or MPI archive. A Python wheel
-is a separate product. A verified wheel does not guarantee a working
-graphical session or provide a simulator executable.
+**Linux x86-64 is the 1.1.0 distribution target.** Use the eight products listed in the matching candidate manifest. The [public catalog](https://github.com/LifeWorks/GROOVE/releases) describes previously published versions. The platform status of one build does not transfer to another.
 
-Download [GROOVE 1.0.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.0.0). Use [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/SHA256SUMS) for
-the main files and [preview-SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.0.0/preview-SHA256SUMS) for unsigned previews.
-Match the architecture **of the interpreter**. Wheel names start with
-`groove_nerdss-1.0.0-cp310-abi3-`. Only a file listed in your manifest
-is available for that build.
+| Product | Required environment |
+|---|---|
+| Serial | Linux x86-64. The solver and experiment runner work without Python, MPI or a display. |
+| Native Studio | Linux x86-64 with X11, XKB, XCB and OpenGL. Includes the serial solver. |
+| Parallel executables | Linux x86-64 and the corresponding Open MPI 4.1.8 or 5.0.8 runtime. `groove experiment` uses local serial children in both packages. |
+| Offline parallel and desktop source | Matching system libraries, linker, Rust and Cargo. Retain the bundled vendor and configuration directories. |
+| Python | `groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl`, glibc 2.34 or newer. The qualification environment uses regular CPython 3.12. The ABI tag sets a 3.10 floor and does not certify every interpreter. |
+| Python source and installer | A Python environment with `venv` and pip. The wheel supplies `import groove`. Add separate wheels for optional scientific tools. |
 
-| Machine | Wheel tag to look for | Native scope |
-|---|---|---|
-| Linux x86-64 | `manylinux_2_34_x86_64` on glibc 2.34 or later | [Desktop and solver](studio-installation.md), serial, Open MPI 4 or 5 |
-| Linux ARM64 | `manylinux_2_39_aarch64` on glibc 2.39 or later | Unsigned X11 preview |
-| Windows x86-64 | `win_amd64` on 64-bit CPython. See [PowerShell](python-installation.md#windows-powershell). | Unsigned wgpu preview |
-| macOS Intel | `macosx_10_12_x86_64` | Wheel only. Desktop for host checks only. |
-| macOS Apple Silicon | No 1.0.0 wheel. Neither request received a runner. | No Mac desktop distribution |
+Use the native desktop for graphical operation or move a [saved export](experiments.md#review-bundle) to a Python environment. The wheel alone does not supply a simulator. PyPy, free-threaded CPython and musl Linux are outside the qualification environment.
 
-The full interactive desktop target is Linux x86-64. Hosted systems
-separately check a wheel, an extracted CLI, a welcome frame and a model
-view. A successful display probe alone does not qualify a workstation.
-A ZIP labeled `preview` is an unsigned evaluation build. It includes
-`BUILD.txt` and its own checksums. Keep preview programs in their own
-folder. Read `BUILD.txt` to identify the source revision and use the
-[release notes](../rust/releases/v1.0.0.md) for package selection.
-The [1.0.0 platform record](../rust/reports/stable10/platforms/) lists
-tested Python versions and the [Windows interaction check](../rust/reports/stable10/windows/).
-The Windows and Linux ARM64 previews ran the first project through
-export. Both matched the 20 CLI files.
+## Earlier platforms
 
-Use a conventional CPython build with the GIL enabled, `venv` and pip.
-The stable ABI floor of 3.10 allows reuse across several interpreters.
-Only the tested versions in the platform record are qualified. PyPy,
-free-threaded CPython, musl Linux, Rosetta and Windows on ARM are outside
-this distribution. Keep original filenames.
-
-For a new notebook or full installation prefer **Linux x86-64 with
-CPython 3.12** and a matching local wheelhouse. Scientific components
-have their own interpreter constraints. A base wheel reads saved results
-and edits inputs. Starting a simulation needs a separate executable.
-You can do analysis locally on files copied from [Kodiak](kodiak.md).
+The [1.0.0 platform record](../rust/reports/stable10/platforms/) and [Windows interaction check](../rust/reports/stable10/windows/) describe the **previous** version. Its Linux ARM64 and Windows x86-64 desktop previews were unsigned. Its Intel macOS, Windows and ARM64 Linux wheels remain separate historical products. There are no corresponding 1.1.0 packages in this candidate. Apple Silicon validation is independent. No results are claimed for that platform here.
