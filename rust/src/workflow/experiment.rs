@@ -1,6 +1,6 @@
 //! Thin command adapter. Plans are self-contained after creation.
 use crate::{
-    experiment::{Action, Execution, Plan},
+    experiment::{Action, Execution, Plan, Selection},
     read, Result,
 };
 use std::{collections::BTreeMap, path::Path};
@@ -16,6 +16,12 @@ groove experiment resume DIR [--jobs N] [--task ID]
 groove experiment retry DIR --task ID [--confirm-stopped]
 groove experiment continue DIR --task ID --until STEP
 groove experiment replay DIR --task ID
+groove experiment compare DIR [--partial] [--last | --row N | --time SECONDS]
+groove experiment export DIR --out NEW_DIR [--last | --row N | --time SECONDS]
+
+Use the exact printed time or a one-based row. Partial output is descriptive.
+Export includes raw and group CSVs, sensitivity, a common-scale SVG, JSON
+analysis, the frozen model plan and the complete status history.
 
 Resume selects pending tasks only. Retry retains a failed or cancelled attempt.
 Continue reads a successful partial checkpoint and advances to an absolute step.
@@ -33,7 +39,7 @@ impl<'a> Options<'a> {
         let mut options = BTreeMap::new();
         let mut it = args.iter();
         while let Some(flag) = it.next() {
-            let value = if flag == "--confirm-stopped" {
+            let value = if matches!(flag.as_str(), "--confirm-stopped" | "--partial" | "--last") {
                 "yes"
             } else {
                 it.next()
@@ -93,6 +99,30 @@ pub(super) fn run(args: &[String]) -> Result<()> {
             } else {
                 plan.json()
             }
+        }
+        "compare" | "export" => {
+            let plan = Plan::open(path)?;
+            let dest = if action == "export" {
+                Some(Path::new(opt.required("--out")?))
+            } else {
+                None
+            };
+            let partial = dest.is_none() && opt.take("--partial").is_some();
+            let selection = if opt.take("--last").is_some() {
+                Selection::Last
+            } else if let Some(n) = opt.take("--row") {
+                Selection::Row(n.parse().map_err(|_| "expected --row N")?)
+            } else if let Some(t) = opt.take("--time") {
+                Selection::Time(t.into())
+            } else {
+                Selection::All
+            };
+            opt.end()?;
+            let report = plan.compare(path, &selection, partial)?;
+            if let Some(dest) = dest {
+                report.export(dest)?
+            }
+            report.json()
         }
         "status" | "stop" => {
             opt.end()?;

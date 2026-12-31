@@ -45,6 +45,10 @@ case "$STAGE" in
         done
         echo 'All three scoped fields and inputs checked. No simulation launched.'
         ;;
+    formulas)
+        cargo test --offline --locked --lib experiment:: -- --nocapture
+        cargo clippy --offline --locked --lib --bins -- -D warnings
+        ;;
     design|execute|analysis|workflow)
         cargo test --offline --locked --test experiments -- --nocapture
         cli="$CARGO_TARGET_DIR/debug/groove"

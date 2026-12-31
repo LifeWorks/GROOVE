@@ -15,7 +15,7 @@ Empty fields and NaN interrupt a curve. Axis limits clip the drawing.
 Example
   groove plot counts.csv --y A --title 'Copy numbers' --out counts.svg";
 
-fn escape(s: &str) -> String {
+pub(crate) fn escape(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
@@ -196,7 +196,7 @@ fn render(file: impl BufRead, opts: &Options) -> Result<String> {
     svg(&points, opts, &names[x])
 }
 
-fn tick(x: f64) -> String {
+pub(crate) fn tick(x: f64) -> String {
     if x == 0. {
         return "0".into();
     }

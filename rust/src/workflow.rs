@@ -4,6 +4,7 @@ mod batch;
 mod chart;
 pub use crate::fields::csv as csv_field;
 pub use chart::csv as csv_fields;
+pub(crate) use chart::{escape, tick};
 mod doctor;
 pub(crate) use doctor::package_revision;
 mod experiment;

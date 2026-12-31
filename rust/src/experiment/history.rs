@@ -324,3 +324,10 @@ impl Plan {
         .to_string())
     }
 }
+
+pub(super) fn reader(root: &Path, plan: &Plan) -> Result<File> {
+    let file = control(root, plan, false)?;
+    file.try_lock_shared()
+        .map_err(|e| format!("wait for the current experiment writer to finish ({e})"))?;
+    Ok(file)
+}

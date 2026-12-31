@@ -1,7 +1,10 @@
 //! Frozen, independent parameter studies. An experiment owns selection and
 //! provenance. Editing, simulation and sample moments stay in their original modules.
+mod compare;
 mod design;
+pub use compare::{Group, Observation, Point, Report, Selection};
 mod execute;
+mod export;
 mod history;
 use crate::{archive::J, Result};
 pub use design::{Change, Condition, Plan};
