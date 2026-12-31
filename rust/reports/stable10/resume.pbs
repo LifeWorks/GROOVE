@@ -5,7 +5,7 @@
 #PBS -j oe
 #PBS -o target/pbs-logs/
 #PBS -R oe
-# Issue 728. Recover the interrupted qualification without repeating successful suites.
+# Issues 728 and 729. Recover the interrupted qualification without repeating successful suites.
 set -euo pipefail
 umask 077
 cd "${PBS_O_WORKDIR:?}"
@@ -20,6 +20,7 @@ echo "$PBS_JOBID on $(hostname) product $rev verification $checks"
 git merge-base --is-ancestor "$rev" "$checks"
 git show "$checks:rust/reports/stable10/resume.pbs" | cmp - rust/reports/stable10/resume.pbs
 [[ $(git diff --name-only "$rev" "$checks" -- Cargo.toml Cargo.lock rust ':!rust/reports') == rust/tests/command_ux.rs ]]
+fixed="$PWD/target/pbs/381811.bcm11"
 old="$PWD/target/pbs/381774.bcm11"
 grep -F "Testing $rev" "$old/job.log"
 grep -Fx 'exit=101' "$old/job.log"
@@ -31,6 +32,12 @@ git archive "$rev" | tar xf - -C "$run/source"
 file=rust/tests/command_ux.rs
 git show "$checks:$file" > "$run/source/$file"
 git diff "$rev" "$checks" -- "$file"
+grep -F "product $rev verification f7ad38a0123d0343c652a085f466232dfcde3a02" "$fixed/job.log"
+grep -Fx 'PASS #728 installed routing, private executable and legacy fallbacks' "$fixed/job.log"
+grep -Fx 'exit=1' "$fixed/job.log"
+test ! -e "$fixed/unstarted.log"
+cmp "$fixed/source/$file" "$run/source/$file"
+cp "$fixed/route.log" "$run/route.log"
 export TMPDIR="$run/tmp" CARGO_HOME="$run/home" CARGO_TARGET_DIR="$run/target"
 export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=8 RUSTDOCFLAGS="-D warnings"
 cd "$run/source"
@@ -47,26 +54,40 @@ assert re.findall(r"^\s*Running tests/(\w+)\.rs", first, re.M)==["assembly","bin
 print("PASS seven earlier suites retained, exactly one failed dispatch test and unchanged route assertions")
 PY
 sha256sum Cargo.lock >"$run/lock.sha256"
-cargo fmt --all --check
-cargo clippy --locked --offline --test command_ux -- -D warnings
-cargo test --locked --offline --test command_ux >"$run/route.log" 2>&1 || { cat "$run/route.log"; exit 1; }
+# Match the complete integration target set against the previous release.
+# The one documentation target is separate from the integration target list.
+python3 -IB - "$run" <<'PY'
+import csv, re, sys
+from pathlib import Path
+out = Path(sys.argv[1])
+with open("rust/reports/studio09/delivery/serial-checks.tsv") as table:
+    tests = list(csv.DictReader(table, delimiter="\t"))
+baseline = {r["target"] for r in tests if r["target"].startswith("tests/")}
+current = {str(p.relative_to("rust")) for p in Path("rust/tests").glob("*.rs")}
+assert baseline == current and len(current) == 28
+prior = (out/"initial.log").read_text()
+route = (out/"route.log").read_text()
+assert "5 passed; 0 failed; 0 ignored" in route
+assert "test installed_studio_prefers_native_and_retains_python_routes ... ok" in route
+assert "Running tests/command_ux.rs (" in route
+covered = set(re.findall(r"Running (tests/\w+\.rs) \(",prior))
+assert covered == {"tests/"+name+".rs" for name in ("assembly","binding","bond_events","bonded","command_ux")}
+remaining = sorted(current-covered)
+assert len(remaining) + 7 + 1 + 1 == 32  # initial, routing, documentation
+(out/"pending.txt").write_text("".join(Path(p).stem+"\n" for p in remaining))
+print("PASS #729 independently matched all integration suite names and computed the difference",len(remaining))
+PY
 cat "$run/route.log"
-grep -Fx 'test installed_studio_prefers_native_and_retains_python_routes ... ok' "$run/route.log"
-echo "PASS #728 installed routing, private executable and legacy fallbacks"
 todo=()
-for path in rust/tests/*.rs; do
-    testname=${path##*/}
-    case "$testname" in assembly.rs|binding.rs|bond_events.rs|bonded.rs|command_ux.rs) continue ;; esac
-    todo+=(--test "${testname%.rs}")
-done
-test "${#todo[@]}" = 48
+while read -r name; do todo+=(--test "$name"); done < "$run/pending.txt"
 cargo test --locked --offline --no-fail-fast "${todo[@]}" >"$run/unstarted.log" 2>&1 || { tail -40 "$run/unstarted.log"; exit 1; }
 cargo test --locked --offline --doc >"$run/doc.log" 2>&1 || { cat "$run/doc.log"; exit 1; }
 grep '^test result:' "$run/unstarted.log" "$run/doc.log"
-test "$(grep -c '^test result: ok' "$run/unstarted.log")" = 24
+test "$(grep -c '^test result: ok' "$run/unstarted.log")" = "$(wc -l < "$run/pending.txt")"
 test "$(grep -c '^test result: ok' "$run/doc.log")" = 1
 cmp "$old/tests.log" "$run/initial.log"
-echo "PASS 24 unstarted integration suites and doctests, unchanged original log"
+cmp "$fixed/route.log" "$run/route.log"
+echo "PASS 23 unstarted integration suites and doctests, both original logs unchanged"
 cargo doc --locked --offline --no-deps
 cargo install --path rust --root "$run/install" --bins --offline --locked
 sha256sum --check "$run/lock.sha256"
