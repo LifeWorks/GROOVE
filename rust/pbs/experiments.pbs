@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N s11exp
+#PBS -l select=1:ncpus=8:mem=14gb
+#PBS -l walltime=00:15:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,home,source}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "failure at line $LINENO"' ERR
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$PATH"
+export CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup"
+export CARGO_BUILD_JOBS=8 CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$repo/target/verify11/dev"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+export XDG_RUNTIME_DIR="$run/tmp/runtime" HOME="$run/home"
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+export X11_LIB="${X11_LIB:-$repo/../ionerdss05/target/pbs/378390.bcm11/x11/lib}"
+export LD_LIBRARY_PATH="$X11_LIB:${LD_LIBRARY_PATH:-}"
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+test "$rev" = "$REVISION"
+echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
+git archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,studio,tests,examples,python,pbs,tools} docs/examples | tar xf - -C "$run/source"
+cd "$run/source"
+find rust/src rust/tests rust/studio rust/python/src -name '*.rs' -type f -exec touch {} +
+bash rust/pbs/check_output.sh
+case "$STAGE" in
+    pilot)
+        cli="$repo/../stable10/target/pbs/382045.bcm11/native/desktop/bin/groove"
+        "$cli" --version
+        "$cli" model example --out "$run/example"
+        cd "$run/example"
+        cmp model.inp "$run/source/rust/tests/fixtures/sites/replay/model.inp"
+        "$cli" model show --json model.inp > fields.json
+        for rate in 500000000 1000000000 1500000000; do
+            "$cli" model edit model.inp --reaction 'A(c) + A(q) <-> A(c!1).A(q!1)' \
+                --set "offRatekb=$rate" --out "$rate.inp"
+            "$cli" check "$rate.inp"
+            "$cli" model pack "$rate.inp" --coordinates coords.txt --out "$rate.json"
+        done
+        echo 'All three scoped fields and inputs checked. No simulation launched.'
+        ;;
+    *) echo "Unknown stage $STAGE" >&2; exit 2 ;;
+esac

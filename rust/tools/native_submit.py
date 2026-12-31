@@ -20,9 +20,10 @@ import subprocess
 import time
 
 QUEUES = "zeke maggard rose craven capybara kevlishvili".split()
-WORKTREES = {"feature/native-studio": "07", "feature/stable-platform": "10"}
+WORKTREES = {"feature/native-studio": "07", "feature/stable-platform": "10",
+             "feature/scientific-experiments": "11"}
 SCRIPTS = (
-    "native_workbench", "studio_native", "package", "thread_package", "io05_python_package",
+    "experiments", "native_workbench", "studio_native", "package", "thread_package", "io05_python_package",
     "stable", "stable_long", "release_check", "io05_collect", "io05_accept", "study_check", "studio_candidates",
 )
 

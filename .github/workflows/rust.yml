@@ -2,7 +2,7 @@ name: Rust serial checks
 on:
   push:
     # Kodiak runs the Linux checks for the Studio candidate under PBS.
-    branches-ignore: [feature/studio-independence, feature/native-studio, feature/native-3d, feature/modeling-independence, feature/stable-platform]
+    branches-ignore: [feature/studio-independence, feature/native-studio, feature/native-3d, feature/modeling-independence, feature/stable-platform, feature/scientific-experiments]
     tags: ["**"]
   pull_request:
 permissions:
