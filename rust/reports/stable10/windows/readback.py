@@ -67,7 +67,9 @@ def check(source):
             save()
             result.check_returncode()
             assert receipt["calibration"] and "PASS first project using installed windows and 20 CLI-matched files" in text
+            assert "PASS source file identity and distinct same-name CLI copy" in text
             assert "PASS five exact A(c) values and times" in text
+            receipt["same_file"] = True
             receipt["interaction"] = True
             save()
         finally:
