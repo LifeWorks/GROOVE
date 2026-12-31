@@ -270,6 +270,7 @@ impl Project {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Target {
+    Experiment(crate::experiments::Location),
     Project,
     New,
     Copy,
@@ -288,6 +289,7 @@ pub enum Target {
 impl Target {
     fn label(self) -> &'static str {
         match self {
+            Self::Experiment(_) => "Choose an experiment file or directory",
             Self::Project => "Open a project, model or snapshot JSON",
             Self::SnapshotOut => "Choose a new destination for the model",
             Self::SnapshotCenters => "Include initial coordinates",

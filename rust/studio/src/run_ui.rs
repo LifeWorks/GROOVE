@@ -274,6 +274,10 @@ impl Studio {
             self.runner.prepare(ui.ctx());
         }
         if start {
+            if self.experiments.running() {
+                self.fail("Finish or stop the experiment before starting another local batch.");
+                return;
+            }
             match self.runner.start(ui.ctx()) {
                 Ok(()) => self.note("Started the local batch"),
                 Err(e) => self.fail(e),

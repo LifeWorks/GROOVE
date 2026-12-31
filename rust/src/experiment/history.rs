@@ -77,6 +77,17 @@ pub struct Attempt {
     outcome: J,
 }
 
+impl Attempt {
+    /// Include host, PID, scheduler and terminal receipt for interruption review.
+    pub fn details(&self) -> String {
+        object([
+            ("request", self.request.clone()),
+            ("result", self.outcome.clone()),
+        ])
+        .to_string()
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Task {
     pub id: String,

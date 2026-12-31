@@ -1,0 +1,16 @@
+expect Welcome
+move 1200 756
+key alt+8
+key alt+p
+type plan.json
+key alt+o
+expect Experiments | Preview
+key alt+u
+key ctrl+a
+type study
+shot screens/preview
+key f9
+expect Experiments | Tasks
+file study/tasks/c003-r003/attempt-1/result.json
+shot screens/tasks
+key esc

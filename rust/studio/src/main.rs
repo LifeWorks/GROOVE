@@ -2,6 +2,7 @@
 mod canvas;
 mod display_check;
 mod editor;
+mod experiments;
 mod figure;
 mod geometry;
 mod history;
@@ -29,6 +30,7 @@ const HELP: &str = "groove-studio [PROJECT|MODEL.inp|MODEL.groove.json] [--out N
 groove-studio --trajectory PATH [--model FILE.inp] [--pdb | --xyz] [--segment] [--out NEW_FOLDER]
 groove-studio --geometry MODEL.inp|TEMPLATE.mol [--check-display]
 groove-studio --check-display
+Alt+8 opens Experiments. Read a model or open a plan, design JSON or run directory.
 Alt+7 opens 3D in a project. Choose a run, a numbered PDB file or trajectory.xyz.
 Follow saved restarts by default. Use --segment for the selected run alone.
 Space plays or pauses. Left and right step. Alt+E opens frame export.
@@ -203,6 +205,7 @@ enum Page {
     Analysis,
     Export,
     Trajectory,
+    Experiments,
 }
 const TABS: &[(Page, &str, Key)] = &[
     (Page::Project, "Project", Key::Num1),
@@ -212,6 +215,7 @@ const TABS: &[(Page, &str, Key)] = &[
     (Page::Analysis, "Analysis", Key::Num5),
     (Page::Export, "Export", Key::Num6),
     (Page::Trajectory, "3D", Key::Num7),
+    (Page::Experiments, "Experiments", Key::Num8),
 ];
 enum Intent {
     Open(PathBuf),
@@ -253,6 +257,7 @@ struct Studio {
     closing: bool,
     close_after_run: bool,
     runner: run::Manager,
+    experiments: experiments::Workspace,
     error: bool,
     message: String,
     log: Vec<String>,
@@ -301,6 +306,16 @@ impl Studio {
         }
         if self.joining.is_some() {
             self.fail("Finish joining the saved segments before changing projects or closing.");
+            return;
+        }
+        if self.experiments.busy() {
+            if self.experiments.running() && matches!(action, Intent::Close) {
+                self.prompt = Some(Prompt::StopClose);
+            } else {
+                self.fail(
+                    "Wait for the current experiment action before changing projects or closing.",
+                );
+            }
             return;
         }
         if self.runner.running() {
@@ -364,6 +379,7 @@ impl Studio {
     }
     fn picked(&mut self, ctx: &egui::Context, kind: Target, p: PathBuf) {
         match kind {
+            Target::Experiment(field) => self.experiments.picked(field, &p),
             Target::Project => self.request(ctx, Intent::Open(p)),
             Target::SnapshotOut => {
                 if let Some(dialog) = &mut self.transfer {
@@ -433,6 +449,7 @@ impl Studio {
                 ));
                 self.path = display(&p.root);
                 self.runner = run::Manager::default();
+                self.experiments = experiments::Workspace::default();
                 self.explore = Default::default();
                 self.viewer = Default::default();
                 if !self.custom_out {
@@ -541,6 +558,7 @@ impl Studio {
             }
         }
         self.run_to_status(ctx);
+        self.experiment_updates(ctx);
         self.explorer_poll(ctx);
         if let Some(result) = self.viewer.poll(
             ctx,
@@ -553,6 +571,7 @@ impl Studio {
         }
         let label = match self.page {
             Page::Trajectory => self.viewer.label(),
+            Page::Experiments => self.experiments.label(),
             Page::Project => self
                 .project
                 .as_ref()

@@ -1,0 +1,29 @@
+expect model.inp
+move 1200 756
+shot screens/model
+key alt+8
+expect Experiments | Design
+key alt+c
+key ctrl+a
+type example/coords.txt
+key alt+l
+expect Experiments | Fields
+key alt+v
+key ctrl+a
+type 500000000,1000000000,1500000000
+key alt+n
+type low,baseline,high
+key alt+j
+key ctrl+a
+type 2
+key alt+s
+type 123
+shot screens/design
+key f8
+expect Experiments | Preview
+shot screens/scan
+key ctrl+s
+file example/plan.json
+absent example/experiment-001
+wait 150
+key esc

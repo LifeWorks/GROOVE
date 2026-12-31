@@ -1,0 +1,25 @@
+expect Welcome
+move 1200 756
+key alt+8
+key alt+p
+type study
+key alt+o
+expect Experiments | Tasks
+key f5
+wait 240
+shot screens/reopen
+key alt+k
+expect Experiments | Comparison
+key alt+m
+shot screens/comparison
+key alt+t
+shot screens/toggle
+key alt+t
+key alt+u
+key ctrl+a
+type review
+key f7
+file review/comparison.json
+expect Experiments | Exported
+shot screens/export
+key esc
