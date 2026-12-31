@@ -1,0 +1,31 @@
+382003.bcm11 on gpu015 revision 1820bcf9a368aedaa2b65562fa4afd32ddc14c53
+Verified 381812.bcm11
+Verified 381815.bcm11
+Verified 381828.bcm11
+Verified 381818.bcm11
+Validation tools 1820bcf9a368aedaa2b65562fa4afd32ddc14c53
+INTERACTION ubuntu-24.04-arm verified five frames and export
+DISPLAY ubuntu-24.04-arm {'exit': 0, 'passed': True, 'log': 'native-display.log'} PREVIEW True
+LIMITED windows-2025 Display and CLI only. No confirmed input session.
+DISPLAY windows-2025 {'exit': 0, 'passed': True, 'log': 'native-display.log'} PREVIEW True
+UNAVAILABLE darwin-arm64, run 52889875456, job 163747555534, no assignment
+DISPLAY macos-26-intel {'exit': 0, 'passed': True, 'log': 'native-display.log'} PREVIEW False
+PASS 11 artifacts with per-platform readback records from 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 in packages
+PASS 2 artifacts with per-platform readback records from 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 in previews
+groove-1820bcf9a368-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-1820bcf9a368-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-1820bcf9a368-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-parallel-1820bcf9a368.tar.gz: OK
+groove-python-1820bcf9a368.tar.gz: OK
+groove-studio-1.0.0-1820bcf9a368-linux-x86_64.tar.gz: OK
+groove-studio-source-1.0.0-1820bcf9a368.tar.gz: OK
+groove_nerdss-1.0.0-cp310-abi3-macosx_10_12_x86_64.whl: OK
+groove_nerdss-1.0.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove_nerdss-1.0.0-cp310-abi3-manylinux_2_39_aarch64.whl: OK
+groove_nerdss-1.0.0-cp310-abi3-win_amd64.whl: OK
+330142f2991d53572970f32fb25de0c748c02248f10d987c6e44074687e27a0c  SHA256SUMS
+groove-studio-preview-1.0.0-1820bcf9a368-linux-arm64.zip: OK
+groove-studio-preview-1.0.0-1820bcf9a368-windows-x86_64.zip: OK
+76837b4d5cca4068822246e622bb342b88cb177409370059ec04a40a90f22a80  SHA256SUMS
+PASS verified private candidates only
+exit=0

@@ -29,3 +29,4 @@ job	revision	queue	host	stage	walltime	exit
 381950.bcm11	980abec4816ef28fa962f98596f23e6df570038f	zeke	gpu015	evidence	00:00:01	0
 381988.bcm11	ed9210fe022a544b7a190d09bc26d67f0fbb1910	zeke	gpu015	winreview	00:00:01	0
 381998.bcm11	4cc8bd5bd61763cd442fbb35faa947e718bbe18e	zeke	gpu015	review	00:00:02	0
+382003.bcm11	1820bcf9a368aedaa2b65562fa4afd32ddc14c53	zeke	gpu015	handoff	00:00:01	0

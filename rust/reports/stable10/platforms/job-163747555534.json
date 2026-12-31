@@ -1,0 +1,27 @@
+{
+  "id": 163747555534,
+  "run_id": 52889875456,
+  "workflow_name": "Studio native wheels",
+  "head_branch": "feature/stable-platform",
+  "run_url": "https://api.github.com/repos/LifeWorks/GROOVE/actions/runs/52889875456",
+  "run_attempt": 2,
+  "node_id": "CR_kwDOQw16zM8AAAAmIB1ozg",
+  "head_sha": "1820bcf9a368aedaa2b65562fa4afd32ddc14c53",
+  "url": "https://api.github.com/repos/LifeWorks/GROOVE/actions/jobs/163747555534",
+  "html_url": "https://github.com/LifeWorks/GROOVE/actions/runs/52889875456/job/163747555534",
+  "status": "completed",
+  "conclusion": "cancelled",
+  "created_at": "2026-12-31T03:15:38Z",
+  "started_at": "2026-12-31T03:15:38Z",
+  "completed_at": "2026-12-31T03:30:39Z",
+  "name": "wheel (macos-15)",
+  "steps": [],
+  "check_run_url": "https://api.github.com/repos/LifeWorks/GROOVE/check-runs/163747555534",
+  "labels": [
+    "macos-15"
+  ],
+  "runner_id": 0,
+  "runner_name": "",
+  "runner_group_id": 0,
+  "runner_group_name": ""
+}
