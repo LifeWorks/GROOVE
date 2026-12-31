@@ -45,6 +45,39 @@ case "$STAGE" in
         done
         echo 'All three scoped fields and inputs checked. No simulation launched.'
         ;;
+    contract)
+        git -C "$repo" archive "$rev" CITATION.cff rust/reports/studio09/delivery/python.json | tar xf -
+        /usr/bin/python3 -IB -c 'import yaml,json; print(json.dumps(yaml.safe_load(open("CITATION.cff"))))' >"$run/cff.json"
+        schema="$repo/../stable10/target/verify10/cff-1.2.0.json"
+        LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH" \
+            "$repo/../studio09/target/pbs/379536.bcm11/full/bin/python" -IB rust/tools/stable_metadata.py \
+            "$repo" "$rev" "$run/cff.json" "$schema"
+        cargo build --locked --offline --bin groove --bin nerdss-data
+        cargo clippy --locked --offline --all-targets -- -D warnings
+        cli="$CARGO_TARGET_DIR/debug/groove"
+        reference="$repo/../stable10/target/pbs/382045.bcm11/native/desktop/bin/groove"
+        python3 -IB rust/tools/stable_contract.py "$reference" "$cli" "$run"
+        cd "$run"
+        "$repo/target/pbs/382193.bcm11/bin/groove" batch start "previous/new project β/model.inp" \
+            -c "previous/new project β/coords.txt" --seed 123 --out uncorrected > old.json
+        python3 -IB - <<'PYTHON'
+import json
+from pathlib import Path
+def load(name):
+    return json.loads(Path(name).read_bytes())
+keys = set(load("previous/study/1/run.json"))
+assert set(load("old.json")[0]) == keys | {"child_pid"}
+assert set(load("candidate/study/1/run.json")) == keys
+print("PASS reproduced #742 using the original build and preserved ordinary batch fields exactly")
+PYTHON
+        "$cli" experiment run "$repo/target/pbs/382175.bcm11/review/plan.json" --task c001-r001 --out replay > reexecution.json
+        test -s replay/tasks/c001-r001/attempt-1/1/run.json
+        grep -Eq '"child_pid":[1-9][0-9]*' replay/tasks/c001-r001/attempt-1/1/run.json
+        for file in restart.rsdat final_coords.xyz copy_numbers_time.dat; do
+            cmp "replay/tasks/c001-r001/attempt-1/1/DATA/$file" "$repo/target/pbs/382175.bcm11/control-123/$file"
+        done
+        echo "PASS fresh-directory replay of the exported plan, exact direct trajectory and supervised child PID"
+        ;;
     before|journal)
         if [[ $STAGE == journal ]]; then
             cargo build --offline --locked --bin groove

@@ -12,6 +12,10 @@
 [Issue #737](https://github.com/LifeWorks/GROOVE/issues/737#issuecomment-8246265068) · Studio experiment preview wraps task seeds and renders an unreadable parameter separator. Use aligned task and seed columns with simple separators and scrolling for long previews. Verified at 0b67e972 on feature/scientific-experiments. [PBS 382186](reports/experiments11/382186.log.txt) · [PBS 382193](reports/experiments11/382193.log.txt). Closed before merge or release.
 
 [Issue #738](https://github.com/LifeWorks/GROOVE/issues/738#issuecomment-8246266881) · Saving the plan during an active Studio experiment can replace the solver coordinator. Gate experiment edits and save actions while the coordinator is active. Retain control until the terminal receipt arrives. Verified at e0e05d5a on feature/scientific-experiments. [PBS 382191](reports/experiments11/382191.log.txt) · [PBS 382193](reports/experiments11/382193.log.txt). Closed before merge or release.
+
+[Issue #740](https://github.com/LifeWorks/GROOVE/issues/740#issuecomment-8246330876) · Experiment comparison ignores unassigned task trees alongside the frozen replicas. Reconcile every task directory with the frozen set before scheduling or reporting. Identify the offending entry and preserve its contents. Verified at b33a5b0c on feature/scientific-experiments. [PBS 382197](reports/experiments11/382197.log.txt) · [PBS 382198](reports/experiments11/382198.log.txt). Closed before merge or release.
+
+[Issue #741](https://github.com/LifeWorks/GROOVE/issues/741#issuecomment-8246332475) · Experiment status trusts a terminal label that conflicts with the attempted endpoint. Validate successful outcomes against the absolute endpoint, exit status and count record. Check other terminal labels against their failure or cancellation evidence. Verified at b33a5b0c on feature/scientific-experiments. [PBS 382197](reports/experiments11/382197.log.txt) · [PBS 382198](reports/experiments11/382198.log.txt). Closed before merge or release.
 <!-- end experiments11 -->
 
 <!-- stable10 -->

@@ -117,7 +117,7 @@ PY
         test -x "${binary[0]}"
         bash rust/pbs/native_sources.sh "$(git -C "$repo" rev-parse --absolute-git-dir)" "$rev" > "$run/sources.txt"
         grep '^PASS' "$run/sources.txt"
-        python3 -IB rust/tools/stable_contract.py "$repo/../studio09/target/pbs/379536.bcm11/serial/bin/groove" "${binary[@]}"
+        python3 -IB rust/tools/stable_contract.py "$repo/../stable10/target/pbs/382045.bcm11/native/desktop/bin/groove" "${binary[@]}"
         if [[ $STAGE == installed ]]; then
             export PATH="$NEW_PREFIX/bin:$PATH"
             python3 -IB rust/tools/stable_guides.py "$NEW_PREFIX/src" "$run"
@@ -128,7 +128,7 @@ PY
         export PATH="$CARGO_TARGET_DIR/debug:$PATH"
         git -C "$repo" archive "$rev" CITATION.cff | tar xf -
         /usr/bin/python3 -IB -c 'import yaml,json; print(json.dumps(yaml.safe_load(open("CITATION.cff"))))' > "$run/cff.json"
-        schema=${CFF_SCHEMA:-"$repo/target/verify10/cff-1.2.0.json"}
+        schema=${CFF_SCHEMA:-"$repo/../stable10/target/verify10/cff-1.2.0.json"}
         sha256sum "$schema" CITATION.cff
         LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH" \
             "${VALIDATOR:-$repo/../studio09/target/pbs/379536.bcm11/full/bin/python}" -IB rust/tools/stable_metadata.py \
@@ -139,7 +139,7 @@ PY
             rust/tools/groove-study | tar xf - -C "$run/guide"
         mkdir -p "$run/desktop/examples"
         cp -R rust/tests/fixtures/sites/replay "$run/desktop/examples/"
-        echo 'GROOVE Studio 1.0.0' >"$run/desktop/BUILD.txt"
+        echo 'GROOVE Studio 1.1.0' >"$run/desktop/BUILD.txt"
         (cd "$repo"
          python3 -IB "$run/source/rust/tools/package_guides.py" --prepare "$rev" "$run/guide"
          python3 -IB "$run/source/rust/tools/package_guides.py" --desktop --prepare "$rev" "$run/desktop")

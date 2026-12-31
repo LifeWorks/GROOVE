@@ -103,14 +103,14 @@ def exercise(command, directory, version, old):
 def main():
     assert os.getenv("PBS_JOBID") and __debug__
     old, new, output = (Path(p).resolve() for p in sys.argv[1:4])
-    left, counts, original = exercise(old, output / "previous", "0.9.0", True)
-    right, current, candidate = exercise(new, output / "candidate", "1.0.0", False)
+    left, counts, original = exercise(old, output / "previous", "1.0.0", True)
+    right, current, candidate = exercise(new, output / "candidate", "1.1.0", False)
     assert left == right and counts == current
     names = {p.relative_to(original) for p in original.rglob("*") if p.is_file()}
     assert names == {p.relative_to(candidate) for p in candidate.rglob("*") if p.is_file()}
     for name in sorted(names):
         assert (original / name).read_bytes() == (candidate / name).read_bytes(), name
-    print("PASS 0.9 to 1.0 CLI and JSON, error exits, rejected duplicate streams, exact CSV and",len(names),"run files")
+    print("PASS 1.0 to 1.1 CLI and JSON, error exits, rejected duplicate streams, exact CSV and",len(names),"run files")
 
 
 if __name__ == "__main__":
