@@ -1,5 +1,14 @@
 # Verification guide
 
+## Stable 1.0 qualification
+
+Use the [six gates](STABLE_RELEASE_PLAN.md), [candidate runbook](RELEASE_MAINTENANCE.md)
+and [job ledger](reports/stable10/jobs/index.tsv). The [interface comparison](reports/stable10/interfaces/)
+and [new project](reports/stable10/first-run/) complement the existing
+workflow tests. Preserve the [0.9 control](reports/stable10/jobs/381606.log.txt)
+for the full-run and checkpoint comparison. Keep the first preflight
+failure and the verified correction for [#727](reports/stable10/jobs/381747.log.txt).
+
 ## Portable models in 0.9.0
 
 [PBS 381450](reports/release-090/) checked the release downloads, command examples,

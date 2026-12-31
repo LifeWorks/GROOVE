@@ -1,5 +1,14 @@
 # Rust compatibility and release evidence
 
+## Supported surfaces for 1.0
+
+See the [1.x policy and upgrade procedure](../docs/compatibility-policy.md)
+and the [checked public fields](reports/stable10/interfaces/interfaces.json).
+`groove model example --out DIR` uses the existing snapshot reader and
+writes into a new folder. `package_revision` adds the optional build
+identity to the installation inventory. The solver and parallel execution
+semantics retain their existing scope and limitations.
+
 ## Model projects in 0.9.0
 
 The [snapshot format](../docs/studio-model-projects.md) is additive.

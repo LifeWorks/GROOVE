@@ -6,6 +6,7 @@
 [PBS 381541](reports/stable10/jobs/381541.log.txt) matched all 21 open GitHub records to the release ledger. Five were confirmed upstream reports, five were validation issues, ten lacked definitive evidence and one was deferred work. No inherited item was closed in this review.
 
 [#726](https://github.com/LifeWorks/GROOVE/issues/726#issuecomment-8241919169) covered three missing characters on the new welcome page. [PBS 381567 and 381584](reports/stable10/first-run/) retain both images and the successful numerical readback. The fix is on `feature/stable-platform`.
+[#727](https://github.com/LifeWorks/GROOVE/issues/727#issuecomment-8242332877) fixed the stale comparison paths. [PBS 381747](reports/stable10/jobs/381747.log.txt) reproduced the original failure, then checked the five matching results and ten native exports. At freeze the 726 GitHub states matched this ledger. The [21 open records](reports/stable10/open.tsv) remain unchanged.
 <!-- end stable10 -->
 
 <!-- modeling09 -->
