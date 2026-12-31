@@ -16,19 +16,19 @@ cd "$install"
 sha256sum --check --strict --quiet SHA256SUMS
 echo "Extracted $tarball to $install"
 for b in groove groove-studio nerdss-data; do
-    test "$(bin/$b --version)" = "$b 1.0.0"
+    test "$(bin/$b --version)" = "$b 1.1.0"
     bin/$b --help > "$scratch/$b.help.txt"
     env -u LD_LIBRARY_PATH /usr/bin/ldd "bin/$b" | tee "$scratch/$b.ldd"
     if grep -iE 'not found|libpython|libmpi|libQt' "$scratch/$b.ldd"; then exit 1; fi
 done
 bin/groove check examples/replay/model.inp > "$scratch/check.txt"
-test "$(bin/groove studio --native --version)" = "groove-studio 1.0.0"
-test "$(bin/groove gui --native --version)" = "groove-studio 1.0.0"
+test "$(bin/groove studio --native --version)" = "groove-studio 1.1.0"
+test "$(bin/groove gui --native --version)" = "groove-studio 1.1.0"
 if env -i PATH="$scratch/empty" HOME="$scratch/home" bin/groove-studio --check-display \
     > "$scratch/no-display.txt" 2>&1; then exit 1; fi
 grep 'requires X11 and OpenGL' "$scratch/no-display.txt"
 if command -v fish > /dev/null; then
-    fish --no-config -c 'bin/groove studio --native --version' | grep "groove-studio 1.0.0"
+    fish --no-config -c 'bin/groove studio --native --version' | grep "groove-studio 1.1.0"
 fi
 export NATIVE_APP="$install/bin/groove-studio" scratch
 timeout 30s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' bash -eu -c '
@@ -72,7 +72,7 @@ for scenario in first example interaction upgrade trajectory geometry launch; do
             timeout 120s xvfb-run -a -s '-screen 0 1440x920x24 +extension GLX' \
                 bash source/rust/pbs/trajectory_x11.sh "$mode"
         done
-        grep -F '"groove_version": "1.0.0"' export/view.json
+        grep -F '"groove_version": "1.1.0"' export/view.json
         echo "PASS installed native 3D launcher, trajectory controls, standalone PDB and data readback"
     elif [[ "$scenario" == upgrade ]]; then
         bash source/rust/pbs/native_upgrade.sh
@@ -80,9 +80,21 @@ for scenario in first example interaction upgrade trajectory geometry launch; do
         bash source/rust/pbs/native_interactions.sh "$scenario"
     fi
 done
+mkdir "$scratch/experiments"
+(
+    cd "$scratch/experiments"
+    export SUITE="$run/source/rust/pbs" STUDIO_BIN="$install/bin" X11_DRIVER="$tools/x11_drive"
+    export DESIGN_FILE="$install/docs/examples/experiment.json"
+    bash "$SUITE/experiments_ui.sh"
+    cmp review/summary.csv "$install/rust/reports/experiments11/controls/summary.csv"
+    cmp review/observations.csv "$install/rust/reports/experiments11/controls/observations.csv"
+    cmp review/sensitivity.csv "$install/rust/reports/experiments11/controls/sensitivity.csv"
+    cmp review/comparison.svg "$install/rust/reports/experiments11/controls/comparison.svg"
+    echo "PASS installed Studio experiments, offline tutorial and all fixed controls"
+)
 cd "$install"
 sha256sum --check --strict --quiet SHA256SUMS
-echo "PASS external desktop installation, shipped example, cleared environment, X11 and 0.9.0 upgrade"
+echo "PASS external desktop installation, shipped example, cleared environment, X11 and 1.0.0 upgrade"
 cd "$run"
 if [[ -f "$install/docs/studio-installation.md" ]]; then
     mkdir terminal

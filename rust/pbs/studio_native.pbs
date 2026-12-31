@@ -27,7 +27,7 @@ echo "$PBS_JOBID on $(hostname) revision $rev"
 git archive "$rev" Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/studio \
     rust/tests/fixtures/io05/one rust/pbs/studio_native.sh | tar xf - -C "$run/source"
 if [[ ${BUILD_ARCHIVE:-0} == 1 ]]; then
-    git archive "$rev" LICENSE rust/tools/{studio_notices.py,studio_notices,package_guides.py} rust/pbs/{studio_bundle.sh,studio_native.pbs,native_*,trajectory*,modeling_*.events,modeling_x11.sh} \
+    git archive "$rev" LICENSE rust/tools/{studio_notices.py,studio_notices,package_guides.py} rust/pbs/{studio_bundle.sh,studio_native.pbs,native_*,trajectory*,experiments_ui.sh,experiments_*.events,modeling_*.events,modeling_x11.sh} \
         rust/tests/fixtures/{sites/replay,flat_free} sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_reverse.inp,A.mol} |
         tar xf - -C "$run/source"
     cd "$run"

@@ -8,7 +8,7 @@ export programs="${STUDIO_BIN:-$work/bin}"
 export driver="${X11_DRIVER:-$work/bin/x11_drive}"
 mkdir -p screens empty private
 "$programs/groove" model example --out example
-cp "$suite/../../docs/examples/experiment.json" experiment.json
+cp "${DESIGN_FILE:-$suite/../../docs/examples/experiment.json}" experiment.json
 "$programs/groove" experiment create experiment.json --out plan.json >preview.json
 export app="$programs/groove-studio"
 printf '%s\n' '#!/bin/bash' 'exec /usr/bin/sleep 45' >hold

@@ -17,7 +17,7 @@ trap 'echo "exit=$?"' EXIT
 trap 'echo "stopped at line $LINENO"' ERR
 export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$PATH"
 export CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup"
-export CARGO_BUILD_JOBS=${PBS_NCPUS:-8} CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$repo/target/verify10/dev"
+export CARGO_BUILD_JOBS=${PBS_NCPUS:-8} CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$repo/target/verify11/dev"
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=3
 export XDG_RUNTIME_DIR="$run/tmp/runtime" HOME="$run/home"
 mkdir -m 700 "$XDG_RUNTIME_DIR"

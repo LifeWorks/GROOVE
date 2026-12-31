@@ -26,7 +26,7 @@ def equal(*files):
 
 def main(install, qt, public):
     # The Qt scenario saves a fixed run, two fresh streams and a stopped process.
-    assert groove.__version__ == "1.0.0"
+    assert groove.__version__ == "1.1.0"
     desk = qt / "Qt input"
     fixed = []
     for receipt in desk.glob("groove-run-*/1/run.json"):
@@ -42,7 +42,7 @@ def main(install, qt, public):
     # Read the two writer versions from the actual parent and resumed records.
     previous, current = (json.loads((part / "run.json").read_bytes())["groove_version"]
                          for part in (replay, replay / "part-001"))
-    assert previous == "0.9.0" and current == groove.__version__
+    assert previous == "1.0.0" and current == groove.__version__
     controls = [old / ("direct-" + version.replace(".", "")) for version in (previous, current)]
     trials = [launched, qt / "direct", *controls]
     for name in ("restart.rsdat", "PDB/4.pdb"):

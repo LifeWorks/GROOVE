@@ -5,7 +5,7 @@ run=$PWD
 rev=$1
 [[ $rev =~ ^[0-9a-f]{40}$ && $run == */target/pbs/"$PBS_JOBID" ]]
 version=$(awk -F'"' '/^version = /{print $2; exit}' source/rust/studio/Cargo.toml)
-[[ "$version" == 1.0.0 ]]
+[[ "$version" == 1.1.0 ]]
 release="$version-${rev:0:12}"
 binary="groove-studio-$release-linux-x86_64"
 src="groove-studio-source-$release"
@@ -38,7 +38,7 @@ cp -R "$binary"/rust/{reports,releases} "$src/rust/"
     test -s .cargo/config.toml
 )
 cat >"$src/README.md" <<'GUIDE'
-# GROOVE Studio 1.0.0 offline source
+# GROOVE Studio 1.1.0 offline source
 
 The adjacent BUILD.txt identifies this build. Keep the hidden .cargo
 directory, the vendor tree and both lockfiles in place. Check the
@@ -55,19 +55,21 @@ The three programs share compiled/release. Open groove-studio there.
 Choose Create example copy to work in a new folder. The desktop needs X11,
 XKB, XCB and OpenGL. docs/studio-tutorial.md covers the local workflow.
 Read docs/studio-trajectory.md to inspect saved frames and export a figure.
+See docs/experiments-tutorial.md to compare independent replicas.
 Use docs/studio-model-projects.md to save, transfer and restore a model.
 Qualification uses Rust 1.100.0. Python is only used to prepare packages
 and for optional tests. See LICENSE and the notices in vendor.
 GUIDE
 cat >"$binary/README.md" <<'GUIDE'
-# GROOVE Studio 1.0.0 for Linux x86-64
+# GROOVE Studio 1.1.0 for Linux x86-64
 
 Open bin/groove-studio in a graphical session with X11 and OpenGL.
 Choose **Create example copy…** for a [first run](docs/first-project.md)
 in a writable folder or **Browse** to open your own project. Follow
 [the illustrated tutorial](docs/studio-tutorial.md) and
 [installation instructions](docs/studio-installation.md).
-Read [the desktop guide](docs/studio.md) for all seven workspaces.
+Read [the desktop guide](docs/studio.md) for all eight workspaces.
+Follow the [parameter study](docs/experiments-tutorial.md) to compare conditions.
 Open a saved run in Results, then choose 3D. The [trajectory guide](docs/studio-trajectory.md)
 explains playback, inspection and figure export.
 Work in a separate project folder to keep your data across upgrades.

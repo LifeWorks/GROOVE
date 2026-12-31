@@ -227,7 +227,8 @@ Read src/docs/README.md for the local guides. From this package root set
     prefix="$PWD"
     driver="$prefix/bin/groove-study"
 Follow src/docs/studies.md to start a new study, resume and join count
-tables. Both PBS templates are under src/docs/examples/. References to
+tables. Run parameter studies using src/docs/experiments-tutorial.md.
+PBS templates are under src/docs/examples/. References to
 omitted reports and full sample collections open the exact revision on
 GitHub and require network access. The native programs work without Python.
 TXT

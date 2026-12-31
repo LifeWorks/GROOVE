@@ -13,7 +13,16 @@ from urllib.parse import unquote, urlsplit
 PAGES = ("README.md", "docs/README.md", "docs/getting-started.md",
          "docs/kodiak.md", "docs/studies.md")
 TEMPLATES = ("docs/examples/kodiak.pbs", "docs/examples/study.pbs")
-DESKTOP_PAGES = ("docs/first-project.md", "docs/compatibility-policy.md", "docs/citing.md",
+EXPERIMENT_FILES = (
+    "docs/examples/experiment.json", "docs/examples/experiment.pbs",
+    "docs/examples/experiment.sh", "docs/examples/experiment.fish", "docs/examples/experiments.ipynb",
+    *(f"rust/reports/experiments11/screens/{name}.png" for name in
+      ("model", "design", "preview", "reopen", "cancelled", "comparison", "export")),
+    *(f"rust/reports/experiments11/controls/{name}" for name in
+      ("observations.csv", "summary.csv", "sensitivity.csv", "comparison.svg")),
+)
+DESKTOP_PAGES = ("docs/experiments.md", "docs/experiments-tutorial.md",
+                 "docs/first-project.md", "docs/compatibility-policy.md", "docs/citing.md",
                  "docs/studio.md", "docs/studio-tutorial.md", "docs/studio-projects.md",
                  "docs/studio-model-editor.md", "docs/studio-simulation.md",
                  "docs/studio-restart.md", "docs/studio-installation.md",
@@ -25,10 +34,10 @@ WORKFLOW_PAGES = DESKTOP_PAGES + (
     "docs/reproducibility.md", "docs/visualization.md", "docs/python-api.md",
     "docs/python-installation.md", "docs/migrating-from-ionerdss.md",
     "rust/PYTHON_BINDINGS.md", "rust/IONERDSS.md", "rust/DEPENDENCY_STRATEGY.md",
-    "rust/releases/v1.0.0.md", "docs/platform-support.md", "docs/migration-tool.md",
+    "rust/releases/v1.1.0.md", "docs/platform-support.md", "docs/migration-tool.md",
     "docs/troubleshooting.md", "docs/migration-examples/README.md",
 )
-WORKFLOW_FILES = (
+WORKFLOW_FILES = EXPERIMENT_FILES + (
     "CITATION.cff", "rust/reports/stable10/first-run/new-project.png",
     "rust/reports/stable10/first-run/analysis.png", "rust/reports/stable10/first-run/counts.csv",
     "docs/examples/workflow.sh", "docs/examples/batch.pbs", "docs/examples/replay.py",
@@ -61,14 +70,14 @@ def prepare(root, rev, desktop=False):
     tracked = set(tree)
     remote = "https://github.com/LifeWorks/GROOVE"
     if desktop:
-        pages = DESKTOP_PAGES + ("rust/releases/v1.0.0.md",)
+        pages = DESKTOP_PAGES + ("rust/releases/v1.1.0.md",)
         # Include the exact referenced evidence locally, without adding images
         # or a dependency on an interpreter to the lightweight solver archive.
         def extract(files):
             payload = subprocess.check_output(["git", "archive", "--format=zip", rev, *sorted(files)])
             with ZipFile(BytesIO(payload)) as archive:
                 archive.extractall(root)
-        extract((*pages, "CITATION.cff"))
+        extract((*pages, "CITATION.cff", *EXPERIMENT_FILES))
         media = set()
         for filename in pages:
             for link in LINK.findall((root / filename).read_text(encoding="utf-8")):
@@ -151,8 +160,8 @@ def check_versions(root, pages, desktop=False):
 
 def check(root, desktop=False):
     if desktop:
-        pages = DESKTOP_PAGES + ("rust/releases/v1.0.0.md",)
-        resources = ("CITATION.cff", "examples/replay/model.inp", "examples/replay/A.mol", "examples/replay/coords.txt")
+        pages = DESKTOP_PAGES + ("rust/releases/v1.1.0.md",)
+        resources = EXPERIMENT_FILES + ("CITATION.cff", "examples/replay/model.inp", "examples/replay/A.mol", "examples/replay/coords.txt")
     else:
         pages, resources = pages_and_files(root)
     check_versions(root, pages, desktop)
