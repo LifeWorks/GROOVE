@@ -203,6 +203,10 @@ impl Workspace {
         self.work = None;
         self.watch = None;
         self.last_read = None;
+        if self.running && event.is_err() && self.root.is_none() {
+            self.page = Screen::Preview;
+            self.tasks.clear();
+        }
         self.running = false;
         self.stopping = false;
         let msg = match event {
@@ -321,7 +325,10 @@ impl Workspace {
         });
         ui.separator();
         if self.running {
-            self.strip(ui);
+            faint(
+                ui,
+                "Running in the background. Stop with F10 or use the bottom status bar.",
+            );
         } else if let Some(work) = &self.work {
             ui.horizontal(|ui| {
                 ui.spinner();
@@ -339,12 +346,15 @@ impl Workspace {
             .id_salt(("study", page as u8))
             .auto_shrink([false, false])
             .show(ui, |ui| {
-                ui.add_enabled_ui(idle || self.running, |ui| match page {
-                    Screen::Design => self.design(ui, &ctx),
-                    Screen::Preview => self.preview(ui, &ctx, allow_start),
-                    Screen::Tasks => self.tasks_page(ui, &ctx, allow_start && idle),
-                    Screen::Comparison => self.comparison(ui, &ctx),
-                });
+                ui.add_enabled_ui(
+                    idle || (self.running && page == Screen::Tasks),
+                    |ui| match page {
+                        Screen::Design => self.design(ui, &ctx),
+                        Screen::Preview => self.preview(ui, &ctx, allow_start),
+                        Screen::Tasks => self.tasks_page(ui, &ctx, allow_start && idle),
+                        Screen::Comparison => self.comparison(ui, &ctx),
+                    },
+                );
             });
     }
 }
@@ -371,7 +381,8 @@ impl Studio {
                 "A local batch is running. Wait before launching an experiment.",
             );
         }
-        self.experiments.show(ui, !self.runner.running());
+        self.experiments
+            .show(ui, !self.runner.running() && self.pending.is_none());
         if let Some(target) = self.experiments.browsing.take() {
             let value = self.experiments.paths.field(target).clone();
             let path = if value.is_empty() {

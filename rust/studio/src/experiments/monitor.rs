@@ -52,6 +52,9 @@ impl Workspace {
             };
             opts.until = Some(n);
         }
+        // A live experiment owns the worker until its terminal event. Leave
+        // Preview before the next key press so Save cannot replace the worker.
+        self.page = Screen::Tasks;
         self.running = true;
         self.log.clear();
         self.report = None;
@@ -160,9 +163,10 @@ impl Workspace {
     }
 
     pub(super) fn tasks_page(&mut self, ui: &mut Ui, ctx: &Context, allow_start: bool) {
-        let Some(root) = self.root.clone() else {
-            return;
-        };
+        let root = self
+            .root
+            .clone()
+            .unwrap_or_else(|| PathBuf::from(&self.paths.folder));
         let plan = self.plan.clone().unwrap();
         ui.horizontal_wrapped(|ui| {
             ui.strong(self.progress());
@@ -180,6 +184,7 @@ impl Workspace {
             }
             let pending = self.tasks.iter().any(|t| t.status() == "pending");
             if allow_start
+                && !self.busy()
                 && pending
                 && (ui.add(primary("Resume pending   Alt+R")).clicked() || hot(ui, Key::R))
             {
