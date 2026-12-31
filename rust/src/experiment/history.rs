@@ -193,7 +193,7 @@ impl Task {
         ])
     }
 
-    fn load(&mut self, root: &Path, plan: &Plan, active: bool) -> Result<()> {
+    fn load(&mut self, root: &Path, plan: &Plan, active: Option<&str>) -> Result<()> {
         let parent = root.join("tasks").join(&self.id);
         if !parent.try_exists().map_err(message)? {
             return Ok(());
@@ -267,7 +267,19 @@ impl Task {
             } else {
                 (
                     J::Null,
-                    if active { "running" } else { "interrupted" }.into(),
+                    if active.is_some()
+                        && request
+                            .fields()?
+                            .get("execution")
+                            .map(J::string)
+                            .transpose()?
+                            == active
+                    {
+                        "running"
+                    } else {
+                        "interrupted"
+                    }
+                    .into(),
                     None,
                 )
             };
@@ -289,6 +301,13 @@ impl Task {
 }
 impl Plan {
     pub(super) fn tasks(&self, root: &Path, active: bool) -> Result<Vec<Task>> {
+        // The lease only identifies an active manager. Missing receipts from
+        // previous runs do not belong to it, even during a reviewed retry.
+        let owner = if active {
+            fs::read_to_string(root.join("active.txt")).ok()
+        } else {
+            None
+        };
         let mut tasks = vec![];
         for (group, g) in self.groups.iter().enumerate() {
             for (i, &seed) in g.seeds.iter().enumerate() {
@@ -299,7 +318,7 @@ impl Plan {
                     seed,
                     history: vec![],
                 };
-                task.load(root, self, active)
+                task.load(root, self, owner.as_deref().map(str::trim))
                     .map_err(|e| format!("{}: {e}", task.id))?;
                 tasks.push(task);
             }

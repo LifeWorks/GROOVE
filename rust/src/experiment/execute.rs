@@ -252,6 +252,7 @@ struct Runner<'a> {
     options: &'a Execution,
     jobs: usize,
     cancel: &'a AtomicBool,
+    execution: &'a str,
 }
 impl Runner<'_> {
     fn perform(&self, work: &Work) -> Result<()> {
@@ -267,6 +268,7 @@ impl Runner<'_> {
         fs::create_dir(&pending).map_err(message)?;
         let request = object([
             ("plan", string(self.plan.id())),
+            ("execution", string(self.execution)),
             ("task", string(&task.id)),
             ("seed", J::Int(task.seed.into())),
             ("action", string(options.action.name())),
@@ -370,10 +372,10 @@ impl Plan {
             return Err("no active experiment to stop".into());
         }
         let token = read(&root.join("active.txt"))?;
-        let id = token
-            .trim()
-            .parse::<u128>()
-            .map_err(|_| "cannot identify active execution")?;
+        let id = token.trim();
+        if id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit() || b == b'-') {
+            return Err("cannot identify active execution".into());
+        }
         create(&root.join(format!("stop-{id}")), "stop")
     }
 
@@ -404,10 +406,17 @@ impl Plan {
         if items.is_empty() {
             return Ok(());
         }
-        let serial = now();
+        let serial = format!(
+            "{}-{}",
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map_err(|e| e.to_string())?
+                .as_nanos(),
+            std::process::id()
+        );
         let marker = root.join("active.txt");
         let temporary = root.join(format!(".active-{serial}"));
-        create(&temporary, &serial.to_string())?;
+        create(&temporary, &serial)?;
         fs::rename(temporary, &marker).map_err(message)?;
         let signal = root.join(format!("stop-{serial}"));
         let next = AtomicUsize::new(0);
@@ -419,6 +428,7 @@ impl Plan {
             options,
             jobs,
             cancel: &cancel,
+            execution: &serial,
         };
         thread::scope(|scope| {
             // Poll the cooperative CLI request while workers also observe the GUI flag.
