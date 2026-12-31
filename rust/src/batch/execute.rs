@@ -54,7 +54,7 @@ impl Plan {
                 "{{\"index\":{},\"status\":{},\"directory\":{},\"command\":[{}],",
                 "\"stream\":{},\"seed\":{},\"effective_seed\":{},\"initial_seed\":{},\"checkpoint\":{},",
                 "\"profile\":{},\"job_id\":{},\"limit\":{},\"environment_keys\":[{}],",
-                "\"child_pid\":{},\"started_unix\":{},\"elapsed_s\":{},\"exit\":{},\"error\":{},",
+                "{}\"started_unix\":{},\"elapsed_s\":{},\"exit\":{},\"error\":{},",
                 "\"log\":\"output.log\",\"groove_version\":{}}}"
             ),
             self.index,
@@ -76,7 +76,9 @@ impl Plan {
                 .unwrap_or_else(|| "null".into()),
             batch.jobs,
             env_keys,
-            number(event.child_pid),
+            // Keep the ordinary batch receipt unchanged. Only supervised
+            // children have a PID that the recovery workflow can review.
+            event.child_pid.map(|pid| format!("\"child_pid\":{pid},")).unwrap_or_default(),
             number(event.started),
             number(event.elapsed),
             number(event.code),
