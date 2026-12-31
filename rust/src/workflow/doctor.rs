@@ -175,7 +175,7 @@ fn object(record: &Inventory) -> String {
 
 /// A distribution may include a build receipt next to its bin directory.
 /// A manually copied binary has no such requirement.
-fn package_revision(executable: &Path) -> Option<String> {
+pub(crate) fn package_revision(executable: &Path) -> Option<String> {
     let bin = executable.parent()?;
     if bin.file_name()? != "bin" {
         return None;

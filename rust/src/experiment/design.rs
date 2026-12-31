@@ -53,7 +53,7 @@ pub struct Plan {
     pub(super) until: u64,
     pub(super) column: String,
     pub(super) id: String,
-    document: J,
+    pub(super) document: J,
 }
 
 fn as_seed(x: &J) -> Result<u32> {

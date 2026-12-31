@@ -1,8 +1,12 @@
 //! Frozen, independent parameter studies. An experiment owns selection and
 //! provenance. Editing, simulation and sample moments stay in their original modules.
 mod design;
+mod execute;
+mod history;
 use crate::{archive::J, Result};
 pub use design::{Change, Condition, Plan};
+pub use execute::{Action, Execution};
+pub use history::{Attempt, Task};
 use std::{fs, io::Write, path::Path};
 
 fn object<const N: usize>(entries: [(&str, J); N]) -> J {

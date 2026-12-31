@@ -28,6 +28,7 @@ struct Event {
     started: Option<u64>,
     elapsed: Option<f64>,
     code: Option<i32>,
+    child_pid: Option<u32>,
     error: Option<String>,
 }
 
@@ -53,7 +54,7 @@ impl Plan {
                 "{{\"index\":{},\"status\":{},\"directory\":{},\"command\":[{}],",
                 "\"stream\":{},\"seed\":{},\"effective_seed\":{},\"initial_seed\":{},\"checkpoint\":{},",
                 "\"profile\":{},\"job_id\":{},\"limit\":{},\"environment_keys\":[{}],",
-                "\"started_unix\":{},\"elapsed_s\":{},\"exit\":{},\"error\":{},",
+                "\"child_pid\":{},\"started_unix\":{},\"elapsed_s\":{},\"exit\":{},\"error\":{},",
                 "\"log\":\"output.log\",\"groove_version\":{}}}"
             ),
             self.index,
@@ -75,6 +76,7 @@ impl Plan {
                 .unwrap_or_else(|| "null".into()),
             batch.jobs,
             env_keys,
+            number(event.child_pid),
             number(event.started),
             number(event.elapsed),
             number(event.code),
@@ -106,7 +108,7 @@ impl Plan {
         };
         self.save(batch, exe, &event)?;
         let log_path = self.dir.join("output.log");
-        let launch = || {
+        let mut launch = || {
             let log = fs::File::create(&log_path)?;
             let mut command = Command::new(exe);
             command
@@ -123,6 +125,12 @@ impl Plan {
                 return Ok(None);
             }
             let mut child = command.spawn()?;
+            event.child_pid = Some(child.id());
+            if let Err(e) = self.save(batch, exe, &event) {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(std::io::Error::other(e));
+            }
             loop {
                 if let Some(status) = child.try_wait()? {
                     return Ok(Some(status));

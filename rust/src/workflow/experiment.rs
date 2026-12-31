@@ -1,10 +1,27 @@
 //! Thin command adapter. Plans are self-contained after creation.
-use crate::{experiment::Plan, read, Result};
+use crate::{
+    experiment::{Action, Execution, Plan},
+    read, Result,
+};
 use std::{collections::BTreeMap, path::Path};
 
 const HELP: &str = "groove experiment create DESIGN.json --out PLAN.json
 groove experiment inspect PLAN_OR_DIR [--check-source DESIGN.json]
 groove experiment preview PLAN.json [--out NEW_DIR] [--check-source DESIGN.json]
+
+groove experiment run PLAN --out NEW_DIR [--jobs N] [--task ID] [--until STEP]
+groove experiment status DIR
+groove experiment stop DIR
+groove experiment resume DIR [--jobs N] [--task ID]
+groove experiment retry DIR --task ID [--confirm-stopped]
+groove experiment continue DIR --task ID --until STEP
+groove experiment replay DIR --task ID
+
+Resume selects pending tasks only. Retry retains a failed or cancelled attempt.
+Continue reads a successful partial checkpoint and advances to an absolute step.
+Replay retains a separate result outside the sample. Execution accepts
+--executable PATH to a matching serial GROOVE program. Use PBS on Kodiak.
+After a lost manager inspect job, solver and log before confirming a retry.
 
 Create freezes the input, edits and streams. Inspect and preview only read.
 Every command returns JSON. Source files are used only at creation or when
@@ -16,11 +33,14 @@ impl<'a> Options<'a> {
         let mut options = BTreeMap::new();
         let mut it = args.iter();
         while let Some(flag) = it.next() {
-            let value = it
-                .next()
-                .filter(|v| !v.is_empty() && !v.starts_with("--"))
-                .ok_or_else(|| format!("expected a value after {flag}"))?;
-            if !flag.starts_with("--") || options.insert(flag.as_str(), value.as_str()).is_some() {
+            let value = if flag == "--confirm-stopped" {
+                "yes"
+            } else {
+                it.next()
+                    .filter(|v| !v.is_empty() && !v.starts_with("--"))
+                    .ok_or_else(|| format!("expected a value after {flag}"))?
+            };
+            if !flag.starts_with("--") || options.insert(flag.as_str(), value).is_some() {
                 return Err(format!("unknown or repeated argument {flag}"));
             }
         }
@@ -73,6 +93,50 @@ pub(super) fn run(args: &[String]) -> Result<()> {
             } else {
                 plan.json()
             }
+        }
+        "status" | "stop" => {
+            opt.end()?;
+            let p = Plan::open(path)?;
+            if action == "stop" {
+                p.stop(path)?;
+            }
+            p.status_json(path)?
+        }
+        "run" | "resume" | "retry" | "replay" | "continue" => {
+            let mode = match action.as_str() {
+                "run" => Action::Run,
+                "resume" => Action::Resume,
+                "retry" => Action::Retry,
+                "replay" => Action::Replay,
+                _ => Action::Continue,
+            };
+            let p = Plan::open(path)?;
+            if let Some(source) = opt.take("--check-source") {
+                p.verify_design(Path::new(source))?
+            }
+            let dest = if mode == Action::Run {
+                Path::new(opt.required("--out")?)
+            } else {
+                path
+            };
+            let exe = match opt.take("--executable") {
+                Some(file) => file.into(),
+                None => std::env::current_exe().map_err(|e| e.to_string())?,
+            };
+            let mut settings = Execution::new(mode, exe);
+            settings.task = opt.take("--task").map(String::from);
+            settings.reviewed = opt.take("--confirm-stopped").is_some();
+            settings.jobs = opt
+                .take("--jobs")
+                .map(|s| s.parse().map_err(|_| "expected integer jobs"))
+                .transpose()?;
+            settings.until = opt
+                .take("--until")
+                .map(|s| s.parse().map_err(|_| "expected integer step"))
+                .transpose()?;
+            opt.end()?;
+            p.execute(dest, &settings, &std::sync::atomic::AtomicBool::new(false))?;
+            p.status_json(dest)?
         }
         _ => return Err(format!("unknown experiment command {action}\n{HELP}")),
     };

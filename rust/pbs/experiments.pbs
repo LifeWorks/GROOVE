@@ -60,6 +60,9 @@ case "$STAGE" in
         if "$cli" experiment inspect plan.json --check-source experiment.json; then exit 1; fi
         "$cli" experiment inspect plan.json | cmp plan.json -
         echo "Plan checked without launching a simulation"
+        if [[ $STAGE == execute || $STAGE == workflow ]]; then
+            python3 -IB "$run/source/rust/pbs/experiments_check.py" "$cli"
+        fi
         ;;
     *) echo "Unknown stage $STAGE" >&2; exit 2 ;;
 esac

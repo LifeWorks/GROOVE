@@ -5,6 +5,7 @@ mod chart;
 pub use crate::fields::csv as csv_field;
 pub use chart::csv as csv_fields;
 mod doctor;
+pub(crate) use doctor::package_revision;
 mod experiment;
 mod model;
 use crate::{analysis, cli, Result};
