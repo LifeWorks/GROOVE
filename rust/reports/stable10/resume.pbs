@@ -1,0 +1,87 @@
+#!/bin/bash
+#PBS -N s10resume
+#PBS -l select=1:ncpus=8:mem=12gb
+#PBS -l walltime=00:30:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Issue 728. Recover the interrupted qualification without repeating successful suites.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{tmp,source,home}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+rev=${REVISION:?}
+checks=${CHECKS_REVISION:?}
+[[ $rev == 1820bcf9a368aedaa2b65562fa4afd32ddc14c53 && $checks =~ ^[a-f0-9]{40}$ ]]
+echo "$PBS_JOBID on $(hostname) product $rev verification $checks"
+git merge-base --is-ancestor "$rev" "$checks"
+git show "$checks:rust/reports/stable10/resume.pbs" | cmp - rust/reports/stable10/resume.pbs
+[[ $(git diff --name-only "$rev" "$checks" -- Cargo.toml Cargo.lock rust ':!rust/reports') == rust/tests/command_ux.rs ]]
+old="$PWD/target/pbs/381774.bcm11"
+grep -F "Testing $rev" "$old/job.log"
+grep -Fx 'exit=101' "$old/job.log"
+grep -F 'ExecutableFileBusy' "$old/tests.log"
+grep -F 'test installed_studio_prefers_native_and_retains_python_routes ... FAILED' "$old/tests.log"
+cp "$old/tests.log" "$run/initial.log"
+sha256sum "$run/initial.log"
+git archive "$rev" | tar xf - -C "$run/source"
+file=rust/tests/command_ux.rs
+git show "$checks:$file" > "$run/source/$file"
+git diff "$rev" "$checks" -- "$file"
+export TMPDIR="$run/tmp" CARGO_HOME="$run/home" CARGO_TARGET_DIR="$run/target"
+export PATH="$HOME/.cargo/bin:$PATH" LC_ALL=C CARGO_NET_OFFLINE=true CARGO_BUILD_JOBS=8 RUSTDOCFLAGS="-D warnings"
+cd "$run/source"
+# Only the preparation of the private launcher path changed. Preserve every prior assertion.
+python3 -IB - "$old/source/$file" "$file" "$run/initial.log" <<'PY'
+from pathlib import Path
+import re,sys
+old, new, first = [Path(p).read_text(encoding="utf8") for p in sys.argv[1:]]
+assert new.split("    // Observe dispatch",1)[1] == old.split("    // Observe dispatch",1)[1]
+assert new.split("    let prefix",1)[0] == old.split("    let prefix",1)[0]
+assert first.count("test result: ok.")==7 and first.count("test result: FAILED.")==1
+assert re.findall(r"^test (\S+) \.\.\. FAILED$", first, re.M)==["installed_studio_prefers_native_and_retains_python_routes"]
+assert re.findall(r"^\s*Running tests/(\w+)\.rs", first, re.M)==["assembly","binding","bond_events","bonded","command_ux"]
+print("PASS seven earlier suites retained, exactly one failed dispatch test and unchanged route assertions")
+PY
+sha256sum Cargo.lock >"$run/lock.sha256"
+cargo fmt --all --check
+cargo clippy --locked --offline --test command_ux -- -D warnings
+cargo test --locked --offline --test command_ux >"$run/route.log" 2>&1 || { cat "$run/route.log"; exit 1; }
+cat "$run/route.log"
+grep -Fx 'test installed_studio_prefers_native_and_retains_python_routes ... ok' "$run/route.log"
+echo "PASS #728 installed routing, private executable and legacy fallbacks"
+todo=()
+for path in rust/tests/*.rs; do
+    testname=${path##*/}
+    case "$testname" in assembly.rs|binding.rs|bond_events.rs|bonded.rs|command_ux.rs) continue ;; esac
+    todo+=(--test "${testname%.rs}")
+done
+test "${#todo[@]}" = 48
+cargo test --locked --offline --no-fail-fast "${todo[@]}" >"$run/unstarted.log" 2>&1 || { tail -40 "$run/unstarted.log"; exit 1; }
+cargo test --locked --offline --doc >"$run/doc.log" 2>&1 || { cat "$run/doc.log"; exit 1; }
+grep '^test result:' "$run/unstarted.log" "$run/doc.log"
+test "$(grep -c '^test result: ok' "$run/unstarted.log")" = 24
+test "$(grep -c '^test result: ok' "$run/doc.log")" = 1
+cmp "$old/tests.log" "$run/initial.log"
+echo "PASS 24 unstarted integration suites and doctests, unchanged original log"
+cargo doc --locked --offline --no-deps
+cargo install --path rust --root "$run/install" --bins --offline --locked
+sha256sum --check "$run/lock.sha256"
+bin="$run/install/bin"
+sha256sum "$bin"/{groove,nerdss-rs,nerdss-data}
+model=sample_inputs/VALIDATE_SUITE/unimolecular_reverse/uni_reverse.inp
+"$bin/groove" -f "$model" --check
+"$bin/groove" -f "$model" -s 123 --until 39 --out "$run/continuous"
+"$bin/nerdss-rs" -f "$model" -s 123 --until 17 --out "$run/first"
+"$bin/groove" -f "$model" -r "$run/first/restart.rsdat" --until 39 --out "$run/second"
+cmp "$run/continuous/restart.rsdat" "$run/second/restart.rsdat"
+"$bin/nerdss-data" counts "$run/second/copy_numbers_time.dat"
+"$bin/nerdss-data" join counts "$run"/{first,second}/copy_numbers_time.dat >"$run/counts.csv"
+test -s "$run/counts.csv"
+sha256sum "$run"/{continuous,second}/restart.rsdat
+echo 'Clean checkout, installed simulation, split restart and analysis passed'
+trap - EXIT
+echo exit=0

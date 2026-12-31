@@ -86,10 +86,15 @@ fn studio_keeps_the_default_and_allows_explicit_interface_selection() {
 #[test]
 fn installed_studio_prefers_native_and_retains_python_routes() {
     use std::fs;
-    let prefix = std::env::temp_dir().join(format!("groove desktop β {}", std::process::id()));
+    let prefix = std::path::Path::new(GROOVE)
+        .parent()
+        .unwrap()
+        .join(format!("groove desktop β {}", std::process::id()));
     fs::create_dir(&prefix).unwrap();
     let cli = prefix.join("groove");
-    fs::copy(GROOVE, &cli).unwrap();
+    // Keep the same file system and give the built binary a private sibling
+    // directory without opening it for writing just before exec (#728).
+    fs::hard_link(GROOVE, &cli).unwrap();
     // Observe dispatch and arguments independently from the installed-window test.
     let run = |args: &[&str]| {
         Command::new(&cli)
