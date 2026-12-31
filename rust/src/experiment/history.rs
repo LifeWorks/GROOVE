@@ -3,6 +3,7 @@
 use super::{create, integer, message, object, parse, string, Plan, Result, J};
 use crate::read;
 use std::{
+    collections::BTreeSet,
     fs::{self, File},
     io::Read,
     path::{Path, PathBuf},
@@ -164,6 +165,16 @@ impl Task {
             || receipt.get("status")?.string()? != "completed"
             || receipt.get("initial_seed")?.int()? != i128::from(self.seed)
             || receipt.get("index")?.count()? != self.replica
+            || receipt.get("effective_seed")?.int()?
+                != i128::from(crate::batch::effective(self.seed))
+            || receipt.get("stream")?.string()?
+                != if a.parent.is_some() {
+                    "native_checkpoint"
+                } else {
+                    "seed"
+                }
+            || receipt.get("profile")?.string()?
+                != if model.optimized() { "1.4" } else { "original" }
         {
             return Err(format!("{}: inconsistent batch receipt", self.id));
         }
@@ -274,6 +285,24 @@ impl Task {
                     J::Null => None,
                     x => Some(x.string()?.to_owned()),
                 };
+                let valid = match state.as_str() {
+                    "completed" | "partial" => {
+                        error.is_none()
+                            && (state == "completed") == (until == plan.until)
+                            && doc.get("counts_id")? != &J::Null
+                            && doc.get("receipt")?.get("status")?.string()? == "completed"
+                            && doc.get("receipt")?.get("exit")?.int()? == 0
+                    }
+                    "failed" => error.is_some(),
+                    "cancelled" => {
+                        error.is_some()
+                            && doc.get("receipt")?.get("status")?.string()? == "cancelled"
+                    }
+                    _ => false,
+                };
+                if !valid {
+                    return Err(format!("attempt {number} has inconsistent terminal state {state} at step {until} of {}. Review request.json, result.json and run.json", plan.until));
+                }
                 (doc, state, error)
             } else {
                 (
@@ -332,6 +361,23 @@ impl Plan {
                 task.load(root, self, owner.as_deref().map(str::trim))
                     .map_err(|e| format!("{}: {e}", task.id))?;
                 tasks.push(task);
+            }
+        }
+        // A moved attempt must not turn into a pending slot, nor may a
+        // copied tree silently disappear from an otherwise complete study.
+        let dir = root.join("tasks");
+        if dir.try_exists().map_err(message)? {
+            let ids: BTreeSet<_> = tasks.iter().map(|t| t.id.as_str()).collect();
+            for entry in fs::read_dir(&dir).map_err(message)? {
+                let entry = entry.map_err(message)?;
+                let kind = entry.file_type().map_err(message)?;
+                let name = entry.file_name();
+                if kind.is_file() && name.to_string_lossy().starts_with('.') {
+                    continue;
+                }
+                if !kind.is_dir() || !name.to_str().is_some_and(|id| ids.contains(id)) {
+                    return Err(format!("unassigned task entry {}. Check the plan and restore the original task layout before continuing", entry.path().display()));
+                }
             }
         }
         Ok(tasks)
