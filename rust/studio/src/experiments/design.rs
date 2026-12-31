@@ -375,7 +375,7 @@ impl Workspace {
                 .show(ui, |ui| {
                     egui::Grid::new("study-map")
                         .striped(true)
-                        .spacing(vec2(26., 11.))
+                        .spacing(vec2(28., 16.))
                         .min_col_width(95.)
                         .show(ui, |ui| {
                             for s in ["Condition", "Changes from baseline", "Task  /  seed"] {
@@ -390,40 +390,57 @@ impl Workspace {
                                         ink(ui)
                                     },
                                 ));
-                                ui.vertical(|ui| {
-                                    if i == plan.baseline() {
-                                        ui.strong("Baseline   ·   original input");
-                                    }
-                                    for c in &g.changes {
-                                        ui.label(format!(
-                                            "{}   {} → {} {}",
-                                            c.field,
-                                            c.before,
-                                            c.value,
-                                            c.unit.unwrap_or("(unit unknown)")
-                                        ))
-                                        .on_hover_text(
+                                let edits = if i == plan.baseline() {
+                                    "Baseline   ·   original input".to_string()
+                                } else {
+                                    g.changes
+                                        .iter()
+                                        .map(|c| {
                                             format!(
-                                                "{}:{}   {}",
-                                                c.file,
-                                                c.line,
-                                                c.reaction.as_ref().unwrap_or(&c.section)
-                                            ),
-                                        );
+                                                "{}   {} to {} {}",
+                                                c.field,
+                                                c.before,
+                                                c.value,
+                                                c.unit.unwrap_or("(unit unknown)")
+                                            )
+                                        })
+                                        .collect::<Vec<_>>()
+                                        .join("\n")
+                                };
+                                let scope = g
+                                    .changes
+                                    .iter()
+                                    .map(|c| {
+                                        format!(
+                                            "{}:{}    {}",
+                                            c.file,
+                                            c.line,
+                                            c.reaction.as_ref().unwrap_or(&c.section)
+                                        )
+                                    })
+                                    .collect::<Vec<_>>()
+                                    .join("\n");
+                                let response = ui.add(egui::Label::new(edits).extend());
+                                if !scope.is_empty() {
+                                    response.on_hover_text(scope);
+                                }
+                                let mut pairs = String::new();
+                                let mut paths = vec![];
+                                for (j, seed) in g.seeds.iter().enumerate() {
+                                    if j > 0 {
+                                        pairs.push_str(if j.is_multiple_of(3) {
+                                            "\n"
+                                        } else {
+                                            "     "
+                                        });
                                     }
-                                });
-                                ui.vertical(|ui| {
-                                    for (j, seed) in g.seeds.iter().enumerate() {
-                                        let id = Plan::task_id(i, j);
-                                        let effective =
-                                            if *seed == 0 { "  (effective 4357)" } else { "" };
-                                        ui.monospace(format!("{id}   {seed}{effective}"))
-                                            .on_hover_text(format!(
-                                                "tasks/{id}/attempt-1/{}",
-                                                j + 1
-                                            ));
-                                    }
-                                });
+                                    let id = Plan::task_id(i, j);
+                                    let actual = if *seed == 0 { " (effective 4357)" } else { "" };
+                                    pairs.push_str(&format!("{id} / {seed}{actual}"));
+                                    paths.push(format!("tasks/{id}/attempt-1/{}", j + 1));
+                                }
+                                ui.add(egui::Label::new(RichText::new(pairs).monospace()).extend())
+                                    .on_hover_text(paths.join("\n"));
                                 ui.end_row();
                             }
                         });

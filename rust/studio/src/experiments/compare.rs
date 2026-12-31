@@ -41,13 +41,21 @@ impl Workspace {
             }
         });
         if hot(ui, Key::T) && n > 1 {
-            self.visible[0] = !self.visible[0]
+            self.visible[n - 1] = !self.visible[n - 1]
         }
         let step = rows.div_ceil(4000);
+        let last = report.times[rows - 1]
+            .parse::<f64>()
+            .expect("validated seconds");
+        let (scale, axis) = if last > 0. && last < 0.001 {
+            (1e6, "Time (µs)")
+        } else {
+            (1., "Time (s)")
+        };
         let mut plot = Plot::new(("experiment-means", &report.plan_id))
             .width(ui.available_width())
             .height((ui.ctx().content_rect().height() * 0.31).clamp(156., 330.))
-            .x_axis_label("Time (s)")
+            .x_axis_label(axis)
             .y_axis_label("Copies")
             .y_axis_min_width(48.);
         if std::mem::take(&mut self.reset) {
@@ -55,7 +63,12 @@ impl Workspace {
         }
         let night = ui.visuals().dark_mode;
         plot.show(ui, |p| {
-            for (i, g) in report.groups.iter().enumerate() {
+            // Paint the dashed reference last so coincident curves remain visible.
+            for i in (0..n)
+                .filter(|i| *i != report.baseline)
+                .chain([report.baseline])
+            {
+                let g = &report.groups[i];
                 if !self.visible[i] || g.points.is_empty() {
                     continue;
                 }
@@ -65,7 +78,7 @@ impl Workspace {
                     .chain((!(rows - 1).is_multiple_of(step)).then_some(rows - 1))
                     .map(|r| {
                         [
-                            report.times[r].parse::<f64>().expect("validated seconds"),
+                            report.times[r].parse::<f64>().expect("validated seconds") * scale,
                             g.points[r].mean,
                         ]
                     })
