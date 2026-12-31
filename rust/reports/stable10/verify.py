@@ -115,8 +115,13 @@ def test_identities(folder):
                 original_cases[key] = case[2]
     assert target is None and summaries == 32
     assert all(actual.get(k) == value for k,value in prior.items())
-    extra = ("tests/model_project.rs", "built_in_example_is_the_original_portable_project_in_a_fresh_directory")
-    assert actual.keys() - prior.keys() == {extra} and actual[extra] == "ok"
+    case = "built_in_example_is_the_original_portable_project_in_a_fresh_directory"
+    found = git("grep", "-l", "-F", f"fn {case}()", BUILD, "--", "rust/tests/*.rs").decode().splitlines()
+    assert found == [BUILD + ":rust/tests/workflow.rs"], found
+    extra = (found[0].split(":rust/", 1)[1], case)
+    additions = actual.keys() - prior.keys()
+    assert additions == {extra} and actual[extra] == "ok", sorted(additions)
+    print("PASS #732 exact first-project test identity", *extra)
     assert original_cases.keys() <= actual.keys()
     assert all(actual[k] == v or v == "FAILED" and actual[k] == "ok"
                for k,v in original_cases.items())

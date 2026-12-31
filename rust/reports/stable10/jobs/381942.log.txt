@@ -1,0 +1,11 @@
+381942.bcm11 on gpu015 revision 7d2ccf4ab3ca841dba1bb17707989c23e01ab844
+Traceback (most recent call last):
+  File "<checkout>/target/pbs/381942.bcm11/verify.py", line 377, in <module>
+    main()
+  File "<checkout>/target/pbs/381942.bcm11/verify.py", line 366, in main
+    test_identities(roots["regression"])
+  File "<checkout>/target/pbs/381942.bcm11/verify.py", line 119, in test_identities
+    assert actual.keys() - prior.keys() == {extra} and actual[extra] == "ok"
+AssertionError
+Stopped at line 24
+exit=1
