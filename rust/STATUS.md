@@ -1,11 +1,13 @@
 # 断点恢复记录
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Package and client gates passed
+## GROOVE 1.1 · Ready for maintainer review
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-[The installed study](reports/experiments11/qualification/) passed at ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37. The single regression was PBS 382208. [Package list](reports/experiments11/artifacts.tsv) · [Checksums](reports/experiments11/SHA256SUMS) · [43 scheduler records](reports/experiments11/jobs.tsv). All 43 are terminal. PBS 382232–382237 built eight files. PBS 382242 ran the two-core template. PBS 382247, 382251–382253 passed collection, study, upgrade, compatibility and cross-entry checks. Issues #735–743 are closed. No hosted runs. Keep all programs frozen pending the acceptance report and final remote check. Do not restart these jobs.
+**Stop at the unpublished candidate.** [Final report](EXPERIMENTS_ACCEPTANCE.md) · [Installed workflow](reports/experiments11/qualification/) · [44 retained contracts](reports/experiments11/compatibility.tsv) · [43 terminal jobs](reports/experiments11/jobs.tsv) · [Eight files](reports/experiments11/artifacts.tsv) · [SHA256SUMS](reports/experiments11/SHA256SUMS)
+
+The 16 decisions comprise one audit, E1–E6, C1–C3, Q1–Q3 and D1–D3. The only integrated regression ran in PBS 382208 on 2c41dd50205d7f66e973a9295e2f90760b69b0f3. Build ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 corrected only the guide and preflight after #743. PBS 382231–382237, 382242, 382247 and 382251–382253 qualified the corrected set. Evidence commit 4961ac9c8377aa5c669618a122e82094a41a62d6 precedes this final reporting commit. Resolve the reporting SHA with git log -1 --format=%H -- rust/EXPERIMENTS_ACCEPTANCE.md. No further development, validation or scheduler action is pending. No performance round or new platform build. No GitHub Actions runs on this branch. Issues #735–743 were resolved before merge or release. The separate laptop work stays independent. Await explicit publication and merge authorization.
 <!-- end experiments11 -->
 
 <!-- stable10 -->

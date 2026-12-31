@@ -9,7 +9,7 @@ The release tag v1.0.0 resolves to 8543a7b24c219a1021c281feb07985037ee980db. The
 1. [Editor](src/input/editor/changes.rs) resolves fields by unique, section or equation scope. [ModelProject](src/input/editor/project.rs) captures the deck, referenced templates and coordinates, validates edits against an in-process snapshot and exports a fresh tree. Its format represents one model. Add a study recipe with an immutable baseline, explicit named edits or one numeric scan, a selected count field and a frozen seed map. Reuse the built-in JSON reader and preserve the original project format and untouched input spelling.
 2. [Batch::streams](src/batch.rs) resolves seeds by index, first or explicit list, rejects aliases within a selection and delegates launches to [snapshot](src/batch/snapshot.rs) and [execute](src/batch/execute.rs). Preview does no staging. Native restart takes the stream from the checkpoint. A stopped child leaves a terminal receipt. Add a plan-wide stream check, exclusive execution, condition and attempt history, interrupted-owner review and separate recovery, retry, continuation and replay actions. [groove-study](tools/groove-study) is a distinct installed single-study workflow with MPI selection. Preserve it.
 3. [Discovery](src/bin/nerdss-data/discovery.rs) locates results without proving independence. [join_segments](src/bin/nerdss-data/join.rs) removes only a verified shared endpoint. [Count readers](src/bin/nerdss-data/tables/history.rs) retain integers. [ensemble](src/bin/nerdss-data/tables/ensemble.rs) checks identical headers, printed times and distinct input files and computes sample moments for at least two independent runs. Add provenance selection, cross-group validation, singleton reporting, signed contrasts, conditional central differences and exports. Do not group by floating point timestamps.
-4. [CLI dispatch](src/workflow.rs) already offers editing, batch, study, restart and analysis. Extend with `experiment create/inspect/preview/run/status/resume/retry/replay/continue/compare/export`. New optional flags remain additive. Local Serial is the required experiment executor. PBS runs inside an allocation. Preserve solver and parallel entry points.
+4. [CLI dispatch](src/workflow.rs) already offers editing, batch, study, restart and analysis. Extend with `experiment create/inspect/preview/run/status/stop/resume/retry/replay/continue/compare/export`. New optional flags remain additive. Local Serial is the required experiment executor. PBS runs inside an allocation. Preserve solver and parallel entry points.
 5. [Studio](studio/src/) opens projects via project and editor. run and run_ui use preview, background tasks and run_with_stop. Results calls Sheet::compare and figure for a single ensemble. Add one native Experiments workspace with plan exchange, background control, group curves and export. [Python](python/src/) exposes ModelProject and Batch. Add a small reader of the same saved plan, status and result tables with a notebook check. Keep calculations in Rust.
 6. The [selector](tools/native_submit.py) checks all six queues and free resources before qsub. The 1.0 release scripts contain version-specific inventories, prior controls and hosted platform gates. Reuse the product builders with 1.1-specific qualification records. Keep candidate and public downloads separate. Full support targets Linux x86-64. No Mac job, registry, tag, release or merge.
 
@@ -33,7 +33,7 @@ The [source guard](pbs/native_sources.sh) preserves the historical comparisons a
 
 ## Candidate qualification sequence
 
-Use the product revision recorded by the builder. PBS 382206 initially checked 41 CLI guides and 20 desktop guides. Use the test and packaging scripts below in the experiments11 worktree. Consult `target/verify11/jobs.tsv` and `qstat -u "$USER"` first. Skip all existing or completed jobs. These steps describe one combined qualification. They are not a periodic queue.
+**Historical invocation record. All steps are complete.** The commands identify the exact product and test revisions. PBS 382206 initially checked 41 CLI guides and 20 desktop guides. The worktree for all commands is experiments11. Consult `target/verify11/jobs.tsv` and `qstat -u "$USER"` first. Skip all existing or completed jobs. These steps describe one combined qualification. They are not a periodic queue.
 
 ```bash
 export STUDIO_REVISION=ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37
@@ -62,7 +62,7 @@ groove_submit_qualification io05_accept compatibility COLLECTION_JOB="$collect"
 groove_submit_qualification experiments installed COLLECTION_JOB="$collect" EXAMPLE_JOB="$template"
 ```
 
-Keep the original failed evidence for any focused rerun. Use `qstat -xf JOB` to archive the scheduler record. Compare the Git tree at the product SHA with the report tip before any future integration. Do not publish.
+Keep the original failed evidence. Use `qstat -xf JOB` to archive the scheduler record. Compare the Git tree at the product SHA with the report tip before any future integration. Do not publish.
 
 ## Packaging correction after the freeze
 

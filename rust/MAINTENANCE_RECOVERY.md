@@ -1,11 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- experiments11 -->
-## GROOVE 1.1 · Package and client gates passed
+## GROOVE 1.1 · Ready for maintainer review
 
 [Scope](EXPERIMENTS_PLAN.md) · [Matrix](EXPERIMENTS_MATRIX.tsv) · [Working records](reports/experiments11/)
 
-[The installed study](reports/experiments11/qualification/) passed at ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37. The single regression was PBS 382208. [Package list](reports/experiments11/artifacts.tsv) · [Checksums](reports/experiments11/SHA256SUMS) · [43 scheduler records](reports/experiments11/jobs.tsv). All 43 are terminal. PBS 382232–382237 built eight files. PBS 382242 ran the two-core template. PBS 382247, 382251–382253 passed collection, study, upgrade, compatibility and cross-entry checks. Issues #735–743 are closed. No hosted runs. Keep all programs frozen pending the acceptance report and final remote check. Do not restart these jobs.
+**Stop at the unpublished candidate.** [Final report](EXPERIMENTS_ACCEPTANCE.md) · [Installed workflow](reports/experiments11/qualification/) · [44 retained contracts](reports/experiments11/compatibility.tsv) · [43 terminal jobs](reports/experiments11/jobs.tsv) · [Eight files](reports/experiments11/artifacts.tsv) · [SHA256SUMS](reports/experiments11/SHA256SUMS)
+
+The 16 decisions comprise one audit, E1–E6, C1–C3, Q1–Q3 and D1–D3. The only integrated regression ran in PBS 382208 on 2c41dd50205d7f66e973a9295e2f90760b69b0f3. Build ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 corrected only the guide and preflight after #743. PBS 382231–382237, 382242, 382247 and 382251–382253 qualified the corrected set. Evidence commit 4961ac9c8377aa5c669618a122e82094a41a62d6 precedes this final reporting commit. Resolve the reporting SHA with git log -1 --format=%H -- rust/EXPERIMENTS_ACCEPTANCE.md. No further development, validation or scheduler action is pending. No performance round or new platform build. No GitHub Actions runs on this branch. Issues #735–743 were resolved before merge or release. The separate laptop work stays independent. Await explicit publication and merge authorization.
 
 Use feature/scientific-experiments in the worktree below. The branch tip includes documentation and is resolved by git. For the initial work the parent repository was GROOVE-main, baseline v1.0.0 at 8543a7b2. Preserve all old worktrees. Rust 1.100.0, existing offline Cargo caches, installed 382045 binary, 378390 X11 libraries and the existing offline Python environments are available. Select the six eligible queues using rust/tools/native_submit.py. Only submit stages still missing at the selected revision. All builds, simulations, GUI checks and packaging run under PBS. No new hosted platform run. Apple Silicon belongs to the laptop. No merge, tag or publication.
 
@@ -18,7 +20,23 @@ Use feature/scientific-experiments in the worktree below. The branch tip include
     for log in target/pbs/*.bcm11/job.log; do echo "$log"; tail -3 "$log"; done
     gh issue list -R LifeWorks/GROOVE --state open
 
-Read target/pbs/<job-id>/job.log and scheduler.txt, target/pbs-logs/ and target/verify11/sched-* before retrying. Use python3 -IB rust/tools/native_submit.py experiments STAGE for a missing targeted stage. Retain raw results, including failures, outside Git.
+All verification steps already have terminal results. Do not rerun them on recovery. The following commands are read-only. Start in the worktree above.
+
+    git branch --show-current
+    git log -1 --format='%H %s' -- rust/EXPERIMENTS_ACCEPTANCE.md
+    git diff --name-only ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37 HEAD
+    git diff --stat v1.0.0 origin/main
+    git ls-remote origin refs/heads/main refs/heads/feature/scientific-experiments 'refs/tags/v1.0.0*' 'refs/tags/v1.1.0*'
+    cat rust/EXPERIMENTS_ACCEPTANCE.md
+    cat rust/reports/experiments11/jobs.tsv
+    cat target/pbs/382247.bcm11/revision.txt
+    cmp rust/reports/experiments11/SHA256SUMS target/pbs/382247.bcm11/packages/SHA256SUMS
+    ls -lh target/verify11/candidate-110/packages/
+    cat target/pbs/382252.bcm11/cases.tsv target/pbs/382253.bcm11/identities.tsv
+
+[The verified candidate](reports/experiments11/artifacts.tsv) is at target/pbs/382247.bcm11/packages. The candidate-110 convenience link points to this collection. Keep the private wheel cache at target/pbs/382237.bcm11/wheelhouse out of any publication. Keep all reports separate from the product revision. Preserve target/pbs-logs, target/verify11/sched-* and target/pbs/<number>.bcm11 with job.log, scheduler.txt and the raw data. Two pre-launch holds have scheduler records only. [The evidence index](reports/experiments11/README.md) lists every diagnostic and replacement. The installed workflow lives at target/pbs/382232.bcm11/installed/experiments with [screenshots](reports/experiments11/qualification/desktop/screens/) and [X11 events](reports/experiments11/qualification/desktop/interaction/). The standalone [PBS export](reports/experiments11/qualification/review/) comes from 382242. Review [the notebook](reports/experiments11/qualification/executed-experiments.ipynb) and [direct controls](reports/experiments11/controls/) without rerunning a solver.
+
+Frozen plan 4143365cf4542701 covers three off-rates, three independent seeds per rate, a maximum of two local children and the five saved rows of A(c). There is no scheduler service or second study. The original 44 scientific contracts remain in force. Linux x86-64 is the only newly packaged target. The last remote check found v1.0.0 main at 8543a7b24c219a1021c281feb07985037ee980db and no open PR. The live remote references take precedence over a cached origin/main. If main changes, review the intervening changes and their actual effects before any authorized integration. Leave #734 and the laptop work alone. No changes of default GUI, backend, registry, tag or release are authorized. Older sections below are historical.
 <!-- end experiments11 -->
 
 <!-- stable10 -->
