@@ -1,0 +1,94 @@
+#!/bin/bash
+#PBS -N stable-long
+#PBS -l select=1:ncpus=2:mem=6gb
+#PBS -l walltime=02:00:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# One fixed historical input, its complete run and the scheduled midpoint.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+repo=$PWD
+run="$repo/target/pbs/${PBS_JOBID:?}"
+mkdir -p "$run"/{unpack,inputs,home,tmp}
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "stopped at line $LINENO"' ERR
+export HOME="$run/home" TMPDIR="$run/tmp" PYTHONDONTWRITEBYTECODE=1
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+[[ $rev == "$REVISION" ]]
+base=73507500166696e304679645d0d423659c08984e
+echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
+model=sample_inputs/VALIDATE_SUITE/unimolecular_reverse
+git diff --exit-code "$base" "$rev" -- "$model/uni_reverse.inp" "$model/A.mol"
+git archive "$rev" "$model/uni_reverse.inp" "$model/A.mol" | tar xf - --strip-components=3 -C "$run/inputs"
+case "$STAGE" in
+    control)
+        dist=${OLD_PACKAGES:-"$repo/../studio09/target/verify09/release-090/public"}
+        build=1a198898c21f0072fab608300b949dd09aff6cab
+        version=0.9.0
+        cmp "$dist/SHA256SUMS" rust/reports/studio09/delivery/SHA256SUMS
+        ;;
+    continuity)
+        [[ ${OLD_JOB:?} =~ ^[0-9]+\.bcm11$ ]]
+        control="$repo/target/pbs/$OLD_JOB"
+        grep -Fxq exit=0 "$control/job.log"
+        grep -Fxq 'PASS full reference and 10000000 checkpoint' "$control/job.log"
+        diff -qr "$control/inputs" "$run/inputs"
+        dist=${SERIAL_PACKAGES:?}
+        build="$rev"
+        version=1.0.0
+        ;;
+    *) exit 2 ;;
+esac
+file="groove-${build:0:12}-x86_64-unknown-linux-gnu.tar.gz"
+(cd "$dist" && grep -F "  $file" SHA256SUMS | sha256sum --check --strict -)
+tar -xzf "$dist/$file" -C "$run/unpack" --strip-components=1
+cd "$run"
+grep -Fx "Source revision $build" unpack/BUILD.txt
+cli="$run/unpack/bin/groove"
+test "$("$cli" --version)" = "groove $version"
+sha256sum inputs/{uni_reverse.inp,A.mol}
+# Run exactly the supplied 20,000,000 iterations without changing the output schedule.
+"$cli" run inputs/uni_reverse.inp -s 123 --out full > full.log 2>&1 &
+full=$!
+if [[ $STAGE == control ]]; then
+    "$cli" run inputs/uni_reverse.inp -s 123 --until 10000000 --out prefix > prefix.log 2>&1 &
+else
+    cp "$control/prefix/restart.rsdat" original.rsdat
+    "$cli" restart inputs/uni_reverse.inp -r original.rsdat --out resumed > resumed.log 2>&1 &
+fi
+segment=$!
+status=0
+wait "$full" || status=1
+wait "$segment" || status=1
+tail -n 3 ./{full,prefix,resumed}.log 2>/dev/null || true
+test "$status" = 0
+python3 -IB - <<'PY'
+import csv
+from pathlib import Path
+with Path("full/copy_numbers_time.dat").open() as f:
+    table = csv.reader(f)
+    print("columns",next(table))
+    rows=list(table)
+assert len(rows)>=40000
+assert all(int(a)+int(b)==108 for _,a,b in rows)
+assert all(float(b[0])>float(a[0]) for a,b in zip(rows,rows[1:]))
+assert len({a for _,a,_ in rows})>1
+print("PASS conserved counts, monotonic samples",len(rows),rows[0],rows[-1])
+PY
+sha256sum full/{restart.rsdat,copy_numbers_time.dat}
+if [[ $STAGE == control ]]; then
+    sha256sum prefix/{restart.rsdat,copy_numbers_time.dat}
+    echo 'PASS full reference and 10000000 checkpoint'
+    exit 0
+fi
+cmp original.rsdat "$control/prefix/restart.rsdat"
+cmp full/restart.rsdat resumed/restart.rsdat
+cmp full/restart.rsdat "$control/full/restart.rsdat"
+cmp full/copy_numbers_time.dat "$control/full/copy_numbers_time.dat"
+"$cli" export join counts "$control/prefix/copy_numbers_time.dat" resumed/copy_numbers_time.dat > joined.csv
+cmp joined.csv full/copy_numbers_time.dat
+sha256sum resumed/restart.rsdat joined.csv "$control/full/restart.rsdat"
+echo 'PASS prior release, candidate and cross-version continuation, matching checkpoint and count series'

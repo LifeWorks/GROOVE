@@ -1,5 +1,13 @@
 # GitHub issue resolution audit
 
+<!-- stable10 -->
+## GROOVE 1.0 · release preparation
+
+[PBS 381541](reports/stable10/jobs/381541.log.txt) matched all 21 open GitHub records to the release ledger. Five were confirmed upstream reports, five were validation issues, ten lacked definitive evidence and one was deferred work. No inherited item was closed in this review.
+
+[#726](https://github.com/LifeWorks/GROOVE/issues/726#issuecomment-8241919169) covered three missing characters on the new welcome page. [PBS 381567 and 381584](reports/stable10/first-run/) retain both images and the successful numerical readback. The fix is on `feature/stable-platform`.
+<!-- end stable10 -->
+
 <!-- modeling09 -->
 ## Modeling independence · GROOVE 0.9.0
 
