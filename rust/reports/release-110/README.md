@@ -8,6 +8,10 @@ The [manifest](../experiments11/SHA256SUMS) has SHA256 `aef08edc4a8c5e311bf4eede
 
 The [original qualification](../experiments11/qualification/) covers the three rates, nine seeds, 180 output files, native continuation, desktop interaction and notebook. [PBS 382253](../experiments11/382253.log.txt) checked the installed clients. The qualified source and downloads exclude the independent Mac integration, its local installers and all experimental math work. [Issue #744](https://github.com/LifeWorks/GROOVE/issues/744) remains open.
 
+## Installed release check
+
+[PBS 383646](383646.log.txt) ran [the release procedure](verify.pbs) at [`897fc033f75d`](https://github.com/LifeWorks/GROOVE/commit/897fc033f75d4538262695cae2d75268812fa803) on [n100](383646.scheduler.json). It checked the original reviewed sources, all eight file sizes and digests, the nine download links and the citation. The unpacked Serial and Studio archives passed their internal manifests and offline guides (562 and 167 links respectively). The CLI prepared the original nine-seed plan byte for byte without creating a study. A fresh offline CPython 3.12.8 environment installed the distributed wheel and read the saved comparison and all 15 summary rows. The job completed with exit 0. The release commit only adds these receipts and maintenance notes.
+
 ## Read back a complete download
 
 Use an empty directory and the original file names. Compare `SHA256SUMS` with the [copy at the tag](https://github.com/LifeWorks/GROOVE/blob/v1.1.0/rust/reports/experiments11/SHA256SUMS) before verifying the files. From that directory on Linux run

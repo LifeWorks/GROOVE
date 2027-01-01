@@ -1,5 +1,11 @@
 # 断点恢复记录
 
+## GROOVE 1.1.0 · Linux x86-64 release
+
+[Downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0) · [Notes](releases/v1.1.0.md) · [Eight artifacts](reports/experiments11/artifacts.tsv) · [PBS 383646](reports/release-110/)
+
+The release uses the original `ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37` products qualified at `15a8e81b057f944b90cfdd9cdd6815388b1ab0b9`. The release check verified each file, the unpacked tools, the frozen plan and offline Python reader. The independent Apple Silicon integration remains a restricted Preview with no Mac files in this release. [#744](https://github.com/LifeWorks/GROOVE/issues/744) remains open. The default mathematics and checkpoint format are unchanged. Earlier candidate notes below describe the state before the release decision.
+
 <!-- experiments11 -->
 ## GROOVE 1.1 · Ready for maintainer review
 

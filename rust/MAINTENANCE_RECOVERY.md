@@ -1,5 +1,13 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+## GROOVE 1.1.0 · Linux x86-64 release
+
+[Downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0) · [Notes](releases/v1.1.0.md) · [Eight artifacts](reports/experiments11/artifacts.tsv) · [PBS 383646](reports/release-110/)
+
+The release uses the original `ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37` products qualified at `15a8e81b057f944b90cfdd9cdd6815388b1ab0b9`. The release check verified each file, the unpacked tools, the frozen plan and offline Python reader. The independent Apple Silicon integration remains a restricted Preview with no Mac files in this release. [#744](https://github.com/LifeWorks/GROOVE/issues/744) remains open. The default mathematics and checkpoint format are unchanged. Earlier candidate notes below describe the state before the release decision.
+
+Release checkout on Kodiak is `target/worktrees/release110` under the preserved GROOVE tree. Keep the sibling `experiments11` candidate and `experiments11-apple` integration separate. The original products are in `../experiments11/target/pbs/382247.bcm11/packages`. The expanded release check is in `target/pbs/383646.bcm11`. With the tag and nine downloaded assets, use the [readback instructions](reports/release-110/). Resolve the exact release with `git rev-parse 'v1.1.0^{commit}'`. Do not rerun the candidate jobs to recover a release.
+
 <!-- experiments11 -->
 ## GROOVE 1.1 · Ready for maintainer review
 

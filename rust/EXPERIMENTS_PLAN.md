@@ -1,5 +1,7 @@
 # GROOVE 1.1 · parameter studies and scientific experiment management
 
+The [Linux release record](reports/release-110/) follows this original candidate plan. It uses the same eight archives and adds a release readback, with no second integrated regression.
+
 [Acceptance matrix](EXPERIMENTS_MATRIX.tsv) · [Resume work](MAINTENANCE_RECOVERY.md) · [1.0 contracts](../docs/compatibility-policy.md)
 
 The release tag v1.0.0 resolves to 8543a7b24c219a1021c281feb07985037ee980db. The [published binaries](reports/release-100/) were built at 1820bcf9a368aedaa2b65562fa4afd32ddc14c53. At intake the remote main matched the tag, with 22 open issues and no open PR. The laptop owns #734 (Linux-only examples in Mac tests). Review its eventual diff before integration. Keep that work, SO3LR and external studies independent.
