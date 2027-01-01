@@ -20,7 +20,7 @@ After installation use the [Experiments walkthrough](experiments-tutorial.md) fo
 ## Choose and unpack
 
 1. Locate the `groove-studio-1.1.0-<build>-linux-x86_64.tar.gz`
-   and `SHA256SUMS` from the matching [1.1.0 candidate bundle](../rust/releases/v1.1.0.md).
+   and `SHA256SUMS` from the matching [1.1.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0).
    The archive includes the solver and [3D trajectory viewer](studio-trajectory.md). Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,

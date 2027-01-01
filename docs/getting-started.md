@@ -20,7 +20,7 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 ## Choose a package
 
 Choose the serial, Open MPI 4 or Open MPI 5 archive
-and `SHA256SUMS` from the matching [1.1.0 candidate bundle](../rust/releases/v1.1.0.md).
+and `SHA256SUMS` from the matching [1.1.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0).
 Save the archive and manifest in a fresh folder.
 Once installed, try [a writable example](first-project.md).
 For a first simulation on Linux x86-64, choose the serial archive.

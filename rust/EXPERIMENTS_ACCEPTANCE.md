@@ -1,6 +1,8 @@
-# GROOVE 1.1.0 candidate acceptance
+# GROOVE 1.1.0 Linux qualification
 
-**Ready for maintainer authorization to merge and release the Linux x86-64 candidate.** All 16 decisions in the [acceptance matrix](EXPERIMENTS_MATRIX.tsv) have evidence. The scope is one audit, six experiment capabilities, three clients, three verification tasks and three delivery checks. No merge, tag, registry upload or release has been made.
+> This record preserves the decision at [candidate review](https://github.com/LifeWorks/GROOVE/commit/15a8e81b057f944b90cfdd9cdd6815388b1ab0b9). See the [distribution record](reports/release-110/) for the subsequent release and [platform limits](../docs/platform-support.md).
+
+**The Linux x86-64 candidate passed qualification.** All 16 decisions in the [acceptance matrix](EXPERIMENTS_MATRIX.tsv) have evidence. The scope is one audit, six experiment capabilities, three clients, three verification tasks and three delivery checks. At sign-off the candidate had no tag or release.
 
 [Illustrated tutorial](../docs/experiments-tutorial.md) · [Reference](../docs/experiments.md) · [Installed example](reports/experiments11/qualification/) · [PBS register](reports/experiments11/jobs.tsv) · [Candidate digests](reports/experiments11/SHA256SUMS) · [Release notes](releases/v1.1.0.md)
 
@@ -108,4 +110,4 @@ The design supports named conditions and a list of scalar values, one count colu
 
 [43 PBS submissions](reports/experiments11/jobs.tsv) are terminal. The [diagnostic ledger](reports/experiments11/README.md) explains all six nonzero outcomes and the intentional reproductions. [Issues #735–743](reports/experiments11/qualification/issue-evidence.tsv) were resolved with pushed fixes and direct evidence. The 22 other open issues were reviewed for impact. [#641](https://github.com/LifeWorks/GROOVE/issues/641) remains a host-specific MPI constraint. [#734](https://github.com/LifeWorks/GROOVE/issues/734) belongs to the separate laptop work. No GitHub Actions run was requested or recorded on this branch. No new non-Linux artifact is offered.
 
-At the review check, main still matched v1.0.0, with no open pull request. Check for intervening changes before integration. If there is a later platform fix, reconcile its actual source diff and verify only the affected behavior before release. The Linux candidate has **no unresolved delivery blocker**. Wait for explicit maintainer authorization.
+At review, main still matched v1.0.0 and there was no open pull request. The later Apple integration stays separate. Only the eight original Linux deliverables belong to the 1.1.0 manifest.

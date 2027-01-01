@@ -4,13 +4,15 @@ GROOVE models reaction–diffusion systems, runs spatial simulations and
 analyzes saved trajectories. It reads NERDSS `.inp` and `.mol` files.
 The serial Rust programs work without Python or MPI.
 
-**[GROOVE 1.1.0 candidate](rust/releases/v1.1.0.md)** · [First project](docs/first-project.md) ·
-[Published versions](https://github.com/LifeWorks/GROOVE/releases) · [Candidate status](rust/EXPERIMENTS_ACCEPTANCE.md) ·
+**[GROOVE 1.1.0](rust/releases/v1.1.0.md)** · [First project](docs/first-project.md) ·
+[Download for Linux x86-64](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0) · [Qualification](rust/EXPERIMENTS_ACCEPTANCE.md) ·
 [Install and run](docs/getting-started.md) ·
 [Platform support](docs/platform-support.md) ·
 [Kodiak PBS example](docs/kodiak.md) ·
 [Documentation](docs/README.md) ·
 [Desktop installation](docs/studio-installation.md)
+
+**Linux x86-64 is the scientific reference for 1.1.0.** Apple Silicon remains a limited Preview with [known numerical differences](docs/platform-support.md#apple-silicon-preview). This release has no Mac downloads.
 
 ## Compare parameter choices
 

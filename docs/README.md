@@ -1,8 +1,8 @@
 # GROOVE documentation
 
-**[GROOVE 1.1.0 candidate](../rust/releases/v1.1.0.md)** · [Make a first project](first-project.md) · [Compatibility and backups](compatibility-policy.md) · [Citation](citing.md)
+**[GROOVE 1.1.0](../rust/releases/v1.1.0.md)** · [Make a first project](first-project.md) · [Compatibility and backups](compatibility-policy.md) · [Citation](citing.md)
 
-[Experiment tutorial](experiments-tutorial.md) · [Reference](experiments.md) · [Candidate qualification](../rust/EXPERIMENTS_ACCEPTANCE.md)
+[Experiment tutorial](experiments-tutorial.md) · [Reference](experiments.md) · [Linux qualification](../rust/EXPERIMENTS_ACCEPTANCE.md)
 
 ## GROOVE Studio
 
@@ -89,7 +89,7 @@ and [NERDSS tracking procedure](../rust/UPSTREAM.md).
 
 | Release | Evidence |
 |---|---|
-| [1.1.0 candidate](../rust/releases/v1.1.0.md) | [Parameter studies](experiments.md) · [Acceptance](../rust/EXPERIMENTS_ACCEPTANCE.md) |
+| [1.1.0 downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0) | [Parameter studies](experiments.md) · [Acceptance](../rust/EXPERIMENTS_ACCEPTANCE.md) |
 | [1.0.0](../rust/releases/v1.0.0.md) | [First project](first-project.md) · [Acceptance report](../rust/STABLE_RELEASE_ACCEPTANCE.md) · [Release checks](../rust/reports/release-100/) |
 | [0.9.0](../rust/releases/v0.9.0.md) | [Model projects](studio-model-projects.md) · [Validation jobs](../rust/reports/studio09/jobs/index.tsv) |
 | [0.8.0](../rust/releases/v0.8.0.md) | [Native 3D workflow](studio-trajectory.md) · [Acceptance report](../rust/NATIVE_3D_FINAL_ACCEPTANCE_REPORT.md) |

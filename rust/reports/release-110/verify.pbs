@@ -1,0 +1,80 @@
+#!/bin/bash
+#PBS -N g11-release
+#PBS -l select=1:ncpus=2:mem=4gb
+#PBS -l walltime=00:06:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+root=$PWD
+run="$root/target/pbs/${PBS_JOBID:?}"
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'rc=$?; echo "exit=$rc"; echo "$rc" >"$run/job.exit"' EXIT
+trap 'echo "Stopped at line $LINENO"' ERR
+rev=${REVISION:?}
+dist=${ARCHIVES:?}
+qualified=15a8e81b057f944b90cfdd9cdd6815388b1ab0b9
+build=ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37
+[[ $rev =~ ^[0-9a-f]{40}$ && $dist = /* ]]
+echo "$PBS_JOBID on $(hostname -s) source $rev build $build"
+test "$(git rev-parse HEAD)" = "$rev"
+git merge-base --is-ancestor "$build" "$qualified"
+git merge-base --is-ancestor "$qualified" "$rev"
+git diff --exit-code "$build" "$rev" -- . ':!*.md' ':!rust/reports' ':!rust/ISSUE_RESOLUTION_AUDIT.tsv' ':!rust/EXPERIMENTS_MATRIX.tsv'
+git diff --exit-code "$qualified" "$rev" -- . ':!*.md' ':!rust/reports/release-110'
+git diff --exit-code "$build" "$rev" -- Cargo.toml Cargo.lock rust/{src,studio,python,rsmpi,mpi,hybrid,rayon,tests,pbs,tools} docs/examples
+git diff --exit-code "$rev" -- rust/pbs/native_sources.sh rust/reports/release-110
+bash rust/pbs/native_sources.sh "$(git rev-parse --absolute-git-dir)" "$rev" >"$run/source.log"
+grep '^PASS' "$run/source.log"
+mkdir "$run"/{home,tmp,serial,desktop,python,packages}
+export PATH="/usr/bin:$PATH" PYTHONDONTWRITEBYTECODE=1 HOME="$run/home" TMPDIR="$run/tmp"
+export PIP_NO_INDEX=1 PYTHONNOUSERSITE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+/usr/bin/python3.11 -IB rust/reports/release-110/verify.py "$dist"
+echo 'PASS pinned product sources and reviewed PBS boundary'
+[[ ${STAGE:?} == public || $STAGE == release ]]
+if [[ $STAGE == public ]]; then
+    test "$(git rev-parse 'v1.1.0^{commit}')" = "$rev"
+    echo 'PASS published downloads compared with release and installed identities'
+    exit 0
+fi
+cd "$run"
+tar -xzf "$dist/groove-${build:0:12}-x86_64-unknown-linux-gnu.tar.gz" --strip-components=1 -C serial
+tar -xzf "$dist/groove-studio-1.1.0-${build:0:12}-linux-x86_64.tar.gz" --strip-components=1 -C desktop
+tar -xzf "$dist/groove-python-${build:0:12}.tar.gz" --strip-components=1 -C python
+for dir in serial desktop python; do
+    (cd "$dir"; sha256sum --check --strict --quiet SHA256SUMS)
+done
+for dir in serial desktop; do
+    grep -Fx "Source revision $build" "$dir/BUILD.txt"
+    test "$("$dir/bin/groove" --version)" = 'groove 1.1.0'
+done
+test "$(desktop/bin/groove-studio --version)" = 'groove-studio 1.1.0'
+grep -Fx "$build" python/REVISION
+/usr/bin/python3.11 -IB "$root/rust/tools/package_guides.py" serial/src
+/usr/bin/python3.11 -IB "$root/rust/tools/package_guides.py" --desktop desktop
+export PATH="$run/serial/bin:$PATH"
+bash serial/src/docs/examples/experiment.sh prepare demo > prepare.log
+test ! -e demo/study
+cmp demo/plan.json "$root/rust/reports/experiments11/qualification/review/plan.json"
+echo 'PASS offline installer archives, original guides and frozen plan without running any task'
+export PATH="/usr/local/python/3.12.8/bin:$PATH"
+export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:${LD_LIBRARY_PATH:-}"
+cp "$dist"/groove_nerdss-1.1.0-*-manylinux_2_34_x86_64.whl packages/
+cd python
+python3 -IB rust/python/install.py ../packages/groove_nerdss-*.whl ../base-env >"$run/installer.log" 2>&1
+cd "$run"
+base-env/bin/python -IB - "$root/rust/reports/experiments11/qualification/review" <<'PY'
+from pathlib import Path
+import sys, groove, json
+assert groove.__version__ == "1.1.0"
+p = Path(sys.argv[1])
+ex = groove.Experiment(p)
+assert ex.plan == json.loads(Path("demo/plan.json").read_bytes())
+assert ex.plan["seeds"] == list(range(123, 132))
+assert ex.compare() == json.loads((p/"comparison.json").read_bytes())
+assert len(ex.summary()) == 15
+print("PASS offline wheel", groove.__version__, sys.version.split()[0], "nine seeds and 15 summary rows")
+PY

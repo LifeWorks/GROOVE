@@ -2,7 +2,7 @@
 
 ## Integrated workflows in 1.1.0
 
-[Candidate report](EXPERIMENTS_ACCEPTANCE.md) · [Design and recovery](../docs/experiments.md) · [Nine-task tutorial](../docs/experiments-tutorial.md)
+[Linux qualification](EXPERIMENTS_ACCEPTANCE.md) · [Design and recovery](../docs/experiments.md) · [Nine-task tutorial](../docs/experiments-tutorial.md)
 
 [First project](../docs/first-project.md) · [Stable interfaces](../docs/compatibility-policy.md) · [Run citation](../docs/citing.md)
 

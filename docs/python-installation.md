@@ -7,7 +7,7 @@ The [native desktop](studio-installation.md), solver and `groove analyze` work o
 the optional wheel for `import groove` and Python data containers.
 The distribution is called `groove-nerdss`. Choose a
 [verified wheel](platform-support.md) and the `groove-python-*.tar.gz` source and installer
-from [the same candidate directory](../rust/releases/v1.1.0.md).
+from [the 1.1.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0).
 Verify both against `SHA256SUMS`. The [package guide](getting-started.md#choose-a-package)
 explains how to identify the build. The [Studio](README.md#groove-studio) tools use the same `groove` import.
 There is no GROOVE package upload to PyPI.
@@ -35,8 +35,7 @@ Use CPython 3.12 on a compatible x86-64 Linux system to reuse the tested
 offline dependency set. The wheel uses the CPython 3.10 stable ABI.
 The Kodiak wheel uses `manylinux_2_34_x86_64`.
 Choose the file matching your [platform and interpreter](platform-support.md).
-Independent package tests cover the base extension on the other verified
-hosts. Optional profiles and external viewers have separate requirements. The Python installer requires `venv` with pip.
+The same Linux wheel passed base tests on regular CPython 3.10 through 3.14. Optional profiles and external viewers have separate requirements. The Python installer requires `venv` with pip.
 No MPI library, Rust compiler or build frontend is needed to install a
 prebuilt wheel.
 
@@ -71,7 +70,7 @@ different versions of the reference package in the same environment.
 
 ## Windows PowerShell
 
-This example applies only to earlier distributions with a Windows wheel. The 1.1.0 candidate targets Linux x86-64. From the matching earlier checkout or extracted source, use the Windows x86-64 wheel with
+This example applies only to earlier distributions with a Windows wheel. The 1.1.0 distribution targets Linux x86-64. From the matching earlier checkout or extracted source, use the Windows x86-64 wheel with
 a regular 64-bit CPython installation. Keep only your selected wheel in
 the adjacent `packages` folder. Choose a fresh installation path.
 
