@@ -317,6 +317,8 @@ impl Runner<'_> {
             {
                 return Err("batch plan diverges from the frozen task".into());
             }
+            #[cfg(test)]
+            super::trajectory::calls::LAUNCHES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             let outcome = b
                 .run_with_stop(Some(self.cancel))?
                 .pop()

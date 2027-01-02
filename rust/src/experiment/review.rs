@@ -10,11 +10,7 @@ impl Plan {
 
     /// The one prespecified metric stays planned even if requested last or omitted.
     pub fn role(&self, name: &str) -> &'static str {
-        if name == self.column() {
-            "planned"
-        } else {
-            "post_hoc"
-        }
+        role(self.column(), name)
     }
 
     /// Validate an explicit selection against this plan, preserving request order.
@@ -54,6 +50,14 @@ impl Plan {
             ),
         ])
         .to_string())
+    }
+}
+
+pub(super) fn role(primary: &str, name: &str) -> &'static str {
+    if name == primary {
+        "planned"
+    } else {
+        "post_hoc"
     }
 }
 

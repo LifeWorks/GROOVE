@@ -174,8 +174,8 @@ impl Report {
         fs::create_dir(dest)
             .map_err(|e| format!("{}: choose a fresh export folder ({e})", dest.display()))?;
         for (file, text) in [
-            ("plan.json", self.plan.as_str()),
-            ("status.json", self.status.as_str()),
+            ("plan.json", self.plan.as_ref()),
+            ("status.json", self.status.as_ref()),
             ("comparison.svg", &svg),
         ] {
             create(&dest.join(file), text)?;

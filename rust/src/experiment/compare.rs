@@ -1,13 +1,19 @@
 //! Compare independent *trajectories*. Join segments before calling the
 //! existing estimator, and never use a retry or replay as an extra sample.
-use super::{history, message, Plan, Result, Task};
-use crate::analysis::{self, SegmentKind};
+use super::{
+    message,
+    trajectory::{running, Snapshot},
+    Plan, Result, Trace,
+};
+use crate::analysis;
 use std::{
-    collections::HashSet,
-    fs::{self, File},
+    fs::File,
     io::{BufRead, BufReader},
     path::{Path, PathBuf},
-    sync::atomic::{AtomicUsize, Ordering},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
 };
 
 #[derive(Clone, Debug, Default)]
@@ -35,7 +41,7 @@ impl Point {
         self.percent = (base != 0.).then(|| 100. * d / base);
     }
 }
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct Observation {
     pub id: String,
     pub seed: u32,
@@ -64,38 +70,47 @@ pub struct Report {
     pub slope_unit: Option<String>,
     pub slope_reason: Option<String>,
     pub complete: bool,
-    pub(super) plan: String,
-    pub(super) status: String,
+    pub(super) plan: Arc<str>,
+    pub(super) status: Arc<str>,
 }
 
-struct Scratch(Vec<PathBuf>);
-impl Scratch {
-    fn join(&mut self, paths: &[String]) -> Result<String> {
-        static NEXT: AtomicUsize = AtomicUsize::new(0);
-        if let [file] = paths {
-            return Ok(file.clone());
-        }
-        let name = std::env::temp_dir().join(format!(
-            "groove-segments-{}-{}-{}.csv",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default()
-                .as_nanos(),
-            NEXT.fetch_add(1, Ordering::Relaxed)
-        ));
-        let mut output = File::create_new(&name).map_err(message)?;
-        self.0.push(name.clone());
-        analysis::join_segments(SegmentKind::Counts, paths, &mut output)
-            .map_err(|e| e.to_string())?;
-        Ok(name.display().to_string())
-    }
+/// One accepted review. All reports use the same ordered tasks, rows and provenance.
+#[derive(Debug)]
+pub struct Review {
+    pub primary: String,
+    pub selection: Selection,
+    pub reports: Vec<Report>,
+    pub traces: Vec<Trace>,
+    pub(super) root: PathBuf,
 }
-impl Drop for Scratch {
-    fn drop(&mut self) {
-        for file in &self.0 {
-            let _ = fs::remove_file(file);
+
+impl Review {
+    pub fn role(&self, name: &str) -> &'static str {
+        super::review::role(&self.primary, name)
+    }
+
+    pub fn check_destination(&self, dest: &Path) -> Result<()> {
+        let parent = dest
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        if parent
+            .canonicalize()
+            .map_err(|e| format!("choose an existing parent directory ({e})"))?
+            .starts_with(&self.root)
+        {
+            return Err("choose a fresh export folder outside the original study".into());
         }
+        if dest.try_exists().map_err(message)? {
+            return Err(format!(
+                "{} already exists. Choose a fresh export folder",
+                dest.display()
+            ));
+        }
+        Ok(())
+    }
+    pub fn trace(&self, task: &str) -> Option<&Trace> {
+        self.traces.iter().find(|trace| trace.task == task)
     }
 }
 
@@ -107,19 +122,16 @@ struct Grid {
 }
 
 impl Grid {
-    fn read(&mut self, path: &str, field: &str, selection: &Selection) -> Result<Vec<u64>> {
-        let table = analysis::copy_numbers(path).map_err(|e| e.to_string())?;
-        let matches: Vec<_> = table
-            .fields
-            .iter()
-            .enumerate()
-            .filter(|(_, f)| *f == field)
-            .collect();
-        let [(index, _)] = matches.as_slice() else {
-            return Err(format!("missing or ambiguous count column {field:?}"));
-        };
-        // Keep the original timestamp strings. Float conversion would equate
-        // two different grids and would lose repeated row identities.
+    fn read_all(
+        &mut self,
+        path: &str,
+        names: &[String],
+        stop: &AtomicBool,
+    ) -> Result<Vec<Vec<u64>>> {
+        let mut table = analysis::copy_numbers_until(path, || stop.load(Ordering::Relaxed))
+            .map_err(|e| e.to_string())?;
+        // Keep printed seconds, including repeated tokens. Parsing into a float
+        // alone would make two distinct sampling grids indistinguishable.
         let mut lines = BufReader::new(File::open(path).map_err(message)?).lines();
         let header = lines
             .next()
@@ -127,11 +139,11 @@ impl Grid {
             .map_err(message)?;
         let times = lines
             .map(|line| {
-                line.map_err(message).and_then(|s| {
-                    s.split_once(',')
-                        .map(|(t, _)| t.to_owned())
-                        .ok_or("missing count fields".into())
-                })
+                running(stop)?;
+                line.map_err(message)?
+                    .split_once(',')
+                    .map(|(t, _)| t.to_owned())
+                    .ok_or_else(|| "missing count fields".to_owned())
             })
             .collect::<Result<Vec<_>>>()?;
         if times.is_empty() || times.len() != table.times.len() {
@@ -142,194 +154,146 @@ impl Grid {
                 return Err("identical count headers, units and printed time grids required, including row order".into());
             }
         } else {
-            self.rows = match selection {
-                Selection::All => (0..times.len()).collect(),
-                Selection::Last => vec![times.len() - 1],
-                Selection::Row(n) if (1..=times.len()).contains(n) => vec![*n - 1],
-                Selection::Row(_) => return Err("choose a saved row numbered from 1".into()),
-                Selection::Time(t) => {
-                    let mut rows = times.iter().enumerate().filter(|(_, v)| *v == t);
-                    let (i, _) = rows
-                        .next()
-                        .ok_or("choose an exact printed time in seconds or --row N")?;
-                    if rows.next().is_some() {
-                        return Err(
-                            "repeated printed time. Select one occurrence with --row N".into()
-                        );
-                    }
-                    vec![i]
-                }
-            };
             self.times = times;
             self.header = Some(header);
         }
-        Ok(self
-            .rows
+        names
             .iter()
-            .map(|&i| table.columns[*index][i])
-            .collect())
+            .map(|name| {
+                let mut matches = table.fields.iter().enumerate().filter(|(_, f)| *f == name);
+                match (matches.next(), matches.next()) {
+                    (Some((index, _)), None) => Ok(std::mem::take(&mut table.columns[index])),
+                    _ => Err(format!("missing or ambiguous count column {name:?}")),
+                }
+            })
+            .collect()
     }
+
+    fn select(&mut self, selection: &Selection) -> Result<()> {
+        let times = &self.times;
+        self.rows = match selection {
+            Selection::All => (0..times.len()).collect(),
+            Selection::Last if times.is_empty() => {
+                return Err("no completed samples for the last row".into())
+            }
+            Selection::Last => vec![times.len() - 1],
+            Selection::Row(n) if (1..=times.len()).contains(n) => vec![*n - 1],
+            Selection::Row(_) => {
+                return Err(format!(
+                    "choose a saved row numbered from 1 to {}",
+                    times.len()
+                ))
+            }
+            Selection::Time(t) => {
+                let mut rows = times.iter().enumerate().filter(|(_, v)| *v == t);
+                let (i, _) = rows
+                    .next()
+                    .ok_or("choose an exact printed time in seconds or --row N")?;
+                if rows.next().is_some() {
+                    return Err("repeated printed time. Select one occurrence with --row N".into());
+                }
+                vec![i]
+            }
+        };
+        Ok(())
+    }
+
     fn estimates(
         &self,
         paths: &[String],
-        column: &str,
-        samples: &[Observation],
-    ) -> Result<Vec<Point>> {
-        match samples {
-            [] => Ok(vec![]),
-            [one] => Ok(one
-                .counts
+        fields: &[String],
+        samples: &[Vec<Observation>],
+        stop: &AtomicBool,
+    ) -> Result<Vec<Vec<Point>>> {
+        if paths.len() < 2 {
+            return Ok(samples
                 .iter()
-                .map(|&v| Point {
-                    mean: v as f64,
-                    sd: None,
-                    sem: None,
-                    difference: None,
-                    percent: None,
-                })
-                .collect()),
-            _ => {
-                let mut points = Vec::new();
-                let mut row = 0;
-                analysis::ensemble(paths, &[column], |stamp, _, v| {
-                    if self.times.get(row).map(String::as_str) != Some(stamp)
-                        || v.n != samples.len()
-                    {
-                        return Err("ensemble input changed while reading".into());
-                    }
-                    if self.rows.get(points.len()) == Some(&row) {
-                        points.push(Point {
-                            mean: v.mean,
-                            sd: Some(v.sample_sd),
-                            sem: Some(v.sem),
+                .map(|column| {
+                    column
+                        .first()
+                        .into_iter()
+                        .flat_map(|one| one.counts.iter())
+                        .map(|&v| Point {
+                            mean: v as f64,
+                            sd: None,
+                            sem: None,
                             difference: None,
                             percent: None,
                         })
-                    }
-                    row += 1;
-                    Ok(())
+                        .collect()
                 })
-                .map_err(|e| e.to_string())?;
-                if points.len() != self.rows.len() || row != self.times.len() {
-                    return Err("incomplete ensemble".into());
-                }
-                Ok(points)
+                .collect());
+        }
+        let names = fields.iter().map(String::as_str).collect::<Vec<_>>();
+        let mut points = vec![Vec::new(); names.len()];
+        let (mut row, mut col) = (0, 0);
+        #[cfg(test)]
+        super::trajectory::calls::ENSEMBLES.with(|n| n.set(n.get() + 1));
+        analysis::ensemble(paths, &names, |stamp, field, v| {
+            running(stop)?;
+            if names.get(col) != Some(&field)
+                || self.times.get(row).map(String::as_str) != Some(stamp)
+                || v.n != paths.len()
+            {
+                return Err("ensemble input changed while reading".into());
             }
-        }
-    }
-}
-
-fn trajectory(
-    root: &Path,
-    plan: &Plan,
-    t: &Task,
-    used: &mut HashSet<String>,
-    scratch: &mut Scratch,
-) -> Result<(String, Vec<PathBuf>)> {
-    let mut sources = vec![];
-    let mut paths = vec![];
-    for a in t.chain()? {
-        let file = t.verify(root, plan, a, false)?;
-        #[cfg(unix)]
-        let key = {
-            use std::os::unix::fs::MetadataExt;
-            let m = file.metadata().map_err(message)?;
-            format!("{}:{}", m.dev(), m.ino())
-        };
-        #[cfg(not(unix))]
-        let key = file.canonicalize().map_err(message)?.display().to_string();
-        if !used.insert(key) {
-            return Err("repeated count file across tasks or segments".into());
-        }
-        paths.push(file.to_str().ok_or("expected UTF-8 path")?.to_owned());
-        sources.push(a.directory.join(history::COUNTS));
-    }
-    Ok((scratch.join(&paths)?, sources))
-}
-
-fn summarize(
-    root: &Path,
-    plan: &Plan,
-    tasks: &[Task],
-    selection: &Selection,
-) -> Result<(Vec<Group>, Grid)> {
-    let mut grid = Grid::default();
-    let mut used = HashSet::new();
-    let mut groups = vec![];
-    for (i, c) in plan.groups.iter().enumerate() {
-        let mut scratch = Scratch(vec![]);
-        let mut paths = vec![];
-        let mut observations = vec![];
-        let mut excluded = vec![];
-        for task in tasks.iter().filter(|t| t.group == i) {
-            if task.status() != "completed" {
-                excluded.push((task.id.clone(), task.status().to_string()));
-                continue;
+            if self.rows.get(points[col].len()) == Some(&row) {
+                points[col].push(Point {
+                    mean: v.mean,
+                    sd: Some(v.sample_sd),
+                    sem: Some(v.sem),
+                    difference: None,
+                    percent: None,
+                });
             }
-            let (path, sources) = trajectory(root, plan, task, &mut used, &mut scratch)
-                .map_err(|e| format!("{}: {e}", task.id))?;
-            let counts = grid
-                .read(&path, &plan.column, selection)
-                .map_err(|e| format!("{}: {e}", task.id))?;
-            observations.push(Observation {
-                id: task.id.clone(),
-                seed: task.seed,
-                counts,
-                sources,
-            });
-            paths.push(path);
-        }
-        let points = grid.estimates(&paths, &plan.column, &observations)?;
-        let changes = if i == plan.baseline {
-            plan.groups
-                .iter()
-                .flat_map(|g| g.changes.iter())
-                .map(|p| (&p.file, p.line, p))
-                .map(|(f, l, p)| ((f, l), p))
-                .collect::<std::collections::BTreeMap<_, _>>()
-                .into_values()
-                .collect::<Vec<_>>()
-        } else {
-            c.changes.iter().collect()
-        };
-        let parameters = changes
-            .into_iter()
-            .map(|p| {
-                format!(
-                    "{}={} {}",
-                    p.field,
-                    if i == plan.baseline {
-                        &p.before
-                    } else {
-                        &p.value
-                    },
-                    p.unit.unwrap_or("(unit unspecified)")
-                )
-            })
-            .collect::<Vec<_>>()
-            .join(", ");
-        groups.push(Group {
-            name: c.name.clone(),
-            parameters,
-            planned: c.seeds.len(),
-            completed: observations.len(),
-            observations,
-            excluded,
-            points,
-        });
-    }
-    if let Some(header) = &grid.header {
-        if !header
-            .split(',')
-            .skip(1)
-            .eq(plan.headings().iter().map(String::as_str))
+            col += 1;
+            if col == names.len() {
+                col = 0;
+                row += 1;
+            }
+            Ok(())
+        })
+        .map_err(|e| e.to_string())?;
+        if col != 0
+            || row != self.times.len()
+            || points.iter().any(|series| series.len() != self.rows.len())
         {
-            return Err(
-                "count header differs from the frozen model. Check the original study".into(),
-            );
+            return Err("incomplete ensemble".into());
         }
+        Ok(points)
     }
-    Ok((groups, grid))
+}
+
+fn parameters(plan: &Plan, i: usize) -> String {
+    let c = &plan.groups[i];
+    let changes = if i == plan.baseline {
+        plan.groups
+            .iter()
+            .flat_map(|g| g.changes.iter())
+            .map(|p| (&p.file, p.line, p))
+            .map(|(f, l, p)| ((f, l), p))
+            .collect::<std::collections::BTreeMap<_, _>>()
+            .into_values()
+            .collect::<Vec<_>>()
+    } else {
+        c.changes.iter().collect()
+    };
+    changes
+        .into_iter()
+        .map(|p| {
+            format!(
+                "{}={} {}",
+                p.field,
+                if i == plan.baseline {
+                    &p.before
+                } else {
+                    &p.value
+                },
+                p.unit.unwrap_or("(unit unspecified)")
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn sensitivity(plan: &Plan, groups: &[Group]) -> Result<(String, Vec<f64>)> {
@@ -400,59 +364,164 @@ impl Plan {
     /// Descriptive summaries of unfinished work require explicit opt-in.
     /// Never export a partial result as a final contrast.
     pub fn compare(&self, root: &Path, selection: &Selection, partial: bool) -> Result<Report> {
-        let _guard = history::reader(root, self)?;
-        if Self::open(root)?.document != self.document {
-            return Err("plan changed since review".into());
+        let mut review = self.collect_review(
+            root,
+            std::slice::from_ref(&self.column),
+            selection,
+            partial,
+            &AtomicBool::new(false),
+        )?;
+        Ok(review.reports.remove(0))
+    }
+
+    /// Compare one or more literal count headings on one shared set of trajectories.
+    pub fn review_columns(
+        &self,
+        root: &Path,
+        names: &[String],
+        selection: &Selection,
+        partial: bool,
+    ) -> Result<Review> {
+        self.review_until(root, names, selection, partial, &AtomicBool::new(false))
+    }
+    pub fn review_until(
+        &self,
+        root: &Path,
+        names: &[String],
+        selection: &Selection,
+        partial: bool,
+        stop: &AtomicBool,
+    ) -> Result<Review> {
+        self.check_columns(names)?;
+        self.collect_review(root, names, selection, partial, stop)
+    }
+
+    fn collect_review(
+        &self,
+        root: &Path,
+        names: &[String],
+        selection: &Selection,
+        partial: bool,
+        stop: &AtomicBool,
+    ) -> Result<Review> {
+        let snapshot = Snapshot::open(self, root, partial, stop)?;
+        let complete = snapshot.complete;
+        let mut grid = Grid::default();
+        let mut data = Vec::new();
+        // Validate every full trajectory before applying any selector, even --last.
+        for source in snapshot.groups.iter().flatten() {
+            let values = grid
+                .read_all(&source.path, names, stop)
+                .map_err(|e| format!("{}: {e}", source.trace.task))?;
+            if source.trace.segments.last().map(|s| s.last) != Some(grid.times.len()) {
+                return Err(format!("{}: joined row count changed", source.trace.task));
+            }
+            data.push(values);
         }
-        let tasks = self.tasks(root, false)?;
-        let complete = tasks.iter().all(|t| t.status() == "completed");
-        if !complete && !partial {
-            let reasons = tasks
+        grid.select(selection)?;
+        let mut data = data.into_iter();
+        let mut columns: Vec<Vec<Group>> = names.iter().map(|_| Vec::new()).collect();
+        for (i, inputs) in snapshot.groups.iter().enumerate() {
+            running(stop)?;
+            let c = &self.groups[i];
+            let excluded = snapshot
+                .tasks
                 .iter()
-                .filter(|t| t.status() != "completed")
-                .map(|t| format!("{} {}", t.id, t.status()))
+                .filter(|t| t.group == i && t.status() != "completed")
+                .map(|t| (t.id.clone(), t.status().to_owned()))
                 .collect::<Vec<_>>();
-            return Err(format!(
-                "incomplete study: {}. Use status or compare --partial for descriptive results",
-                reasons.join(", ")
-            ));
-        }
-        let (mut groups, grid) = summarize(root, self, &tasks, selection)?;
-        let mut slopes = vec![];
-        let mut slope_unit = None;
-        let mut slope_reason = None;
-        if complete {
-            let baseline = groups[self.baseline].points.clone();
-            for group in &mut groups {
-                for (point, b) in group.points.iter_mut().zip(&baseline) {
-                    point.contrast(b.mean)
+            let mut observations: Vec<Vec<Observation>> =
+                names.iter().map(|_| Vec::new()).collect();
+            let mut paths = Vec::new();
+            for input in inputs {
+                let trace = &input.trace;
+                let series = data.next().ok_or("missing trajectory")?;
+                for (samples, counts) in observations.iter_mut().zip(series) {
+                    let counts = if matches!(selection, Selection::All) {
+                        counts
+                    } else {
+                        grid.rows.iter().map(|&j| counts[j]).collect()
+                    };
+                    samples.push(Observation {
+                        id: trace.task.clone(),
+                        seed: trace.seed,
+                        counts,
+                        sources: trace.segments.iter().map(|s| s.file.clone()).collect(),
+                    });
                 }
+                paths.push(input.path.clone());
             }
-            match sensitivity(self, &groups) {
-                Ok((unit, values)) => {
-                    slope_unit = Some(unit);
-                    slopes = values
-                }
-                Err(reason) => slope_reason = Some(reason),
+            let points = grid.estimates(&paths, names, &observations, stop)?;
+            let parameters = parameters(self, i);
+            for ((column, observations), points) in columns.iter_mut().zip(observations).zip(points)
+            {
+                column.push(Group {
+                    name: c.name.clone(),
+                    parameters: parameters.clone(),
+                    planned: c.seeds.len(),
+                    completed: observations.len(),
+                    observations,
+                    excluded: excluded.clone(),
+                    points,
+                });
             }
-        } else {
-            slope_reason = Some("incomplete study. Contrasts withheld".into())
         }
-        let times = grid.rows.iter().map(|&i| grid.times[i].clone()).collect();
-        let rows = grid.rows.into_iter().map(|i| i + 1).collect();
-        Ok(Report {
-            plan_id: self.id.clone(),
-            column: self.column.clone(),
-            baseline: self.baseline,
-            groups,
-            times,
-            rows,
-            slopes,
-            slope_unit,
-            slope_reason,
-            complete,
-            plan: self.json(),
-            status: self.status_json(root)?,
+        let times = grid
+            .rows
+            .iter()
+            .map(|&i| grid.times[i].clone())
+            .collect::<Vec<_>>();
+        let rows = grid.rows.into_iter().map(|i| i + 1).collect::<Vec<_>>();
+        let plan: Arc<str> = self.json().into();
+        let status: Arc<str> = self.status_of(&snapshot.tasks, false).into();
+        let mut reports = vec![];
+        for (column, mut groups) in names.iter().zip(columns) {
+            running(stop)?;
+            let (slopes, slope_unit, slope_reason) = if complete {
+                let baseline = groups[self.baseline].points.clone();
+                for group in &mut groups {
+                    for (point, b) in group.points.iter_mut().zip(&baseline) {
+                        point.contrast(b.mean)
+                    }
+                }
+                match sensitivity(self, &groups) {
+                    Ok((unit, values)) => (values, Some(unit), None),
+                    Err(reason) => (vec![], None, Some(reason)),
+                }
+            } else {
+                (
+                    vec![],
+                    None,
+                    Some("incomplete study. Contrasts withheld".into()),
+                )
+            };
+            reports.push(Report {
+                plan_id: self.id.clone(),
+                column: column.clone(),
+                baseline: self.baseline,
+                groups,
+                times: times.clone(),
+                rows: rows.clone(),
+                slopes,
+                slope_unit,
+                slope_reason,
+                complete,
+                plan: plan.clone(),
+                status: status.clone(),
+            });
+        }
+        let traces = snapshot
+            .groups
+            .into_iter()
+            .flatten()
+            .map(|s| s.trace)
+            .collect();
+        Ok(Review {
+            primary: self.column.clone(),
+            reports,
+            selection: selection.clone(),
+            traces,
+            root: snapshot.root,
         })
     }
 }
@@ -460,6 +529,83 @@ impl Plan {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
+
+    // Exercise the original single-column controls through the shared grid.
+    impl Grid {
+        fn read(&mut self, path: &str, field: &str, selection: &Selection) -> Result<Vec<u64>> {
+            let series = self.read_all(path, &[field.to_owned()], &AtomicBool::new(false))?;
+            self.select(selection)?;
+            Ok(self.rows.iter().map(|&i| series[0][i]).collect())
+        }
+        fn single(
+            &self,
+            paths: &[String],
+            field: &str,
+            samples: &[Observation],
+        ) -> Result<Vec<Point>> {
+            let inputs = vec![samples.to_vec()];
+            Ok(self
+                .estimates(paths, &[field.to_owned()], &inputs, &AtomicBool::new(false))?
+                .remove(0))
+        }
+    }
+
+    #[test]
+    fn literal_columns_stay_aligned_across_repeated_times() {
+        let root = std::env::temp_dir().join(format!("groove-distinct-{}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        let path = |name: &str| root.join(name).display().to_string();
+        let a = path("one");
+        let b = path("two");
+        let first = "Time (s),x(a),x(b)\n0,1,12\n0,3,14\n1,5,16\n";
+        fs::write(&a, first).unwrap();
+        fs::write(&b, "Time (s),x(a),x(b)\n0,3,14\n0,5,16\n1,7,18\n").unwrap();
+        let mut grid = Grid::default();
+        let fields = ["x(b)".to_owned(), "x(a)".to_owned()];
+        let stop = AtomicBool::new(false);
+        assert_eq!(
+            grid.read_all(&a, &fields, &stop).unwrap(),
+            [vec![12, 14, 16], vec![1, 3, 5]]
+        );
+        grid.read_all(&b, &fields, &stop).unwrap();
+        assert!(grid.select(&Selection::Time("0".into())).is_err());
+        grid.select(&Selection::Row(2)).unwrap();
+        let estimates = grid
+            .estimates(
+                &[a.clone(), b.clone()],
+                &fields,
+                &[vec![sample(1), sample(2)], vec![sample(1), sample(2)]],
+                &stop,
+            )
+            .unwrap();
+        assert_eq!((estimates[0][0].mean, estimates[1][0].mean), (15., 4.));
+        grid.select(&Selection::Last).unwrap();
+        assert_eq!(grid.rows, [2]);
+        for bad in [
+            first.replace("0,3", "0.0,3"),
+            first.replace("0,3", "2,3"),
+            first.replace("0,3,14\n", ""),
+            first.replace("Time (s)", "Time (ms)"),
+            first.replace("x(b)", "x(a)"),
+            first.replace("x(b)", "other"),
+        ] {
+            fs::write(&b, bad).unwrap();
+            assert!(grid.read_all(&b, &fields, &stop).is_err());
+        }
+        // Preserve a repeated non-boundary frame after removing only the shared endpoint.
+        let mut scratch = super::super::trajectory::Scratch::default();
+        fs::write(&b, "Time (s),x(a),x(b)\n1,5,16\n1,5,16\n2,7,18\n").unwrap();
+        let paths = [a, b.clone()];
+        let joined = scratch.join(&root, &paths).unwrap();
+        assert_eq!(
+            fs::read_to_string(joined).unwrap(),
+            format!("{first}1,5,16\n2,7,18\n")
+        );
+        fs::write(&b, "Time (s),x(a),x(b)\n1,5,17\n").unwrap();
+        assert!(scratch.join(&root, &paths).is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
 
     fn sample(n: u64) -> Observation {
         Observation {
@@ -498,13 +644,13 @@ mod tests {
             [2]
         );
         assert!(grid.read(&paths[0], "missing", &Selection::All).is_err());
-        assert!(grid.estimates(&[], "A(c)", &[]).unwrap().is_empty());
-        let single = grid.estimates(&paths[..1], "A(c)", &samples[..1]).unwrap();
+        assert!(grid.single(&[], "A(c)", &[]).unwrap().is_empty());
+        let single = grid.single(&paths[..1], "A(c)", &samples[..1]).unwrap();
         assert_eq!(
             (single[0].mean, single[0].sd, single[0].sem),
             (1., None, None)
         );
-        let mut pts = grid.estimates(&paths, "A(c)", &samples).unwrap();
+        let mut pts = grid.single(&paths, "A(c)", &samples).unwrap();
         assert_eq!(
             (pts[0].mean, pts[1].mean, pts[0].sd, pts[0].sem),
             (2., 3., Some(1.), Some(1. / 3_f64.sqrt()))
@@ -568,6 +714,10 @@ mod tests {
         groups[1].observations.truncate(1);
         assert!(sensitivity(&p, &groups).unwrap_err().contains("two"));
         groups[1].observations.push(sample(2));
+        let extra = p.groups[0].changes[0].clone();
+        p.groups[0].changes.push(extra);
+        assert!(sensitivity(&p, &groups).unwrap_err().contains("one scalar"));
+        p.groups[0].changes.pop();
         p.groups[0].changes[0].unit = None;
         assert!(sensitivity(&p, &groups).unwrap_err().contains("unit"));
         p.groups.pop();

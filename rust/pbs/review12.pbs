@@ -46,7 +46,7 @@ runcheck() {
     return "$rc"
 }
 case "$STAGE" in
-    columns)
+    columns|shared)
         git -C "$repo" archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples} | tar xf - -C source
         cd source
         find rust/src rust/tests -name '*.rs' -type f -exec touch {} +
@@ -54,6 +54,22 @@ case "$STAGE" in
         sha256sum Cargo.lock
         runcheck cargo test --locked --offline --lib experiment::
         runcheck cargo test --locked --offline --test experiments
+        if [[ $STAGE == shared ]]; then
+            cp -a "$history/382175.bcm11/study" "$run/recovery"
+            cp -a "$history/382242.bcm11/study" "$run/study"
+            export GROOVE_REVIEW_CONTROLS="$run"
+            runcheck cargo test --offline --locked --lib experiment::controls::shared_review_receipts -- --ignored --exact --nocapture
+            runcheck cargo clippy --offline --locked --lib --tests -- -D warnings
+            cd "$run"
+            diff -qr recovery "$history/382175.bcm11/study"
+            diff -qr study "$history/382242.bcm11/study"
+            runcheck /usr/bin/python3.11 -IB "$suite/review12_numbers.py" study recovery
+            runcheck "$CARGO_TARGET_DIR/debug/groove" experiment export study --out implicit >implicit.json
+            cmp implicit.json "$ref/compare-readback.json"
+            diff -qr implicit "$seven"
+            echo "PASS inventory and all legacy bytes unchanged"
+            exit 0
+        fi
         cli="$CARGO_TARGET_DIR/debug/groove"
         cp "$cli" "$run/groove"
         cd "$run"

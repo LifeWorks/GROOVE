@@ -119,6 +119,8 @@ impl Task {
         }
     }
     pub(super) fn chain(&self) -> Result<Vec<&Attempt>> {
+        #[cfg(test)]
+        super::trajectory::calls::CHAINS.with(|n| n.set(n.get() + 1));
         let mut chain = vec![];
         let mut last = self.selected().ok_or("no attempt")?;
         loop {
@@ -388,7 +390,10 @@ impl Plan {
     pub fn status_json(&self, root: &Path) -> Result<String> {
         let active = busy(root, self)?;
         let tasks = self.tasks(root, active)?;
-        Ok(object([
+        Ok(self.status_of(&tasks, active))
+    }
+    pub(super) fn status_of(&self, tasks: &[Task], active: bool) -> String {
+        object([
             ("format", string("groove-status/1")),
             ("id", string(&self.id)),
             ("active", J::Bool(active)),
@@ -397,7 +402,7 @@ impl Plan {
                 J::Array(tasks.iter().map(|t| t.json(self)).collect()),
             ),
         ])
-        .to_string())
+        .to_string()
     }
 }
 

@@ -1,17 +1,21 @@
 //! Frozen, independent parameter studies. An experiment owns selection and
 //! provenance. Editing, simulation and sample moments stay in their original modules.
 mod compare;
+#[cfg(test)]
+mod controls;
 mod design;
-pub use compare::{Group, Observation, Point, Report, Selection};
+pub use compare::{Group, Observation, Point, Report, Review, Selection};
 mod execute;
 mod export;
 mod history;
 mod review;
+mod trajectory;
 use crate::{archive::J, Result};
 pub use design::{Change, Condition, Plan};
 pub use execute::{Action, Execution};
 pub use history::{Attempt, Task};
 use std::{fs, io::Write, path::Path};
+pub use trajectory::{Segment, Trace};
 
 fn object<const N: usize>(entries: [(&str, J); N]) -> J {
     J::Object(
