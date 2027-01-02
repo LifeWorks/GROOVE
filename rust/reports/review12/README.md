@@ -17,7 +17,7 @@ Consult `target/verify12/jobs.tsv`, `target/verify12/sched-*/` and `qstat -u fen
 <!-- progress -->
 ## GROOVE 1.2 · 12/100 verified
 
-Shared review and estimates passed 384478 on original and segmented copies. For three columns the two cases had 9 and 13 attempts, 9 chains each, 0 and 1 joins, 3 ensemble calls and zero launches. Both sets matched 135 integers, 45 moments and 15 slopes. Hold R2 and R3 points until partial and rejection cases in the R4 CLI tests. #753 is open.
+384478 verified both original and resumed comparisons. Nine chains for three columns, 0 or 1 joins, 3 ensemble calls, 0 launches. Both controls matched 135 raw counts, 45 moments and 15 slopes. PBS 384491 confirmed #753 at all five samples. Keep R2, R3 and R4 open pending CLI controls.
 
 Remaining gates — R2, R3, R4, R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 <!-- end progress -->

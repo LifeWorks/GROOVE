@@ -1,0 +1,15 @@
+384491.bcm11 on n051 revision aafce0f9d3a2b1f91bcd8b123fd12bafd43cf2ff stage sites in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 838d60da953f332fcfdaadce73a677988263214d
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+7352901e31586d5ccc45ba283adff0a212fd68e2b64b1e1bfaef15f0690b9183  /data/fengs/Apps/GROOVE/v1.1.0/bin/groove
+groove 1.1.0
+time_s free_c_sites free_q_sites cq_bonds A_monomers AA_dimers cumulative_associations
+0 3 3 0 3 0 0
+3e-07 2 2 1 1 1 1
+6e-07 3 3 0 3 0 1
+9e-07 2 2 1 1 1 2
+1.2e-06 3 3 0 3 0 2
+PASS #753 guide, raw samples, composition, site and molecule balances and cumulative events
+exit=0
