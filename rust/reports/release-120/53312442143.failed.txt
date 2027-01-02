@@ -1,0 +1,22 @@
+2027-01-02T14:46:14.2341272Z test existing_directory_and_missing_parent_give_different_actions ... ok
+2027-01-02T14:46:14.2576233Z test studio_keeps_the_default_and_allows_explicit_interface_selection ... ok
+2027-01-02T14:46:14.2596109Z test installed_studio_prefers_native_and_retains_python_routes ... FAILED
+2027-01-02T14:46:14.2637288Z test help_covers_restart_and_the_reader_can_show_one_command ... ok
+2027-01-02T14:46:14.2643533Z test version_uses_the_canonical_name_and_preserves_legacy_verbosity ... ok
+2027-01-02T14:46:14.2643891Z
+2027-01-02T14:46:14.2643984Z failures:
+2027-01-02T14:46:14.2644106Z
+2027-01-02T14:46:14.2644650Z ---- installed_studio_prefers_native_and_retains_python_routes stdout ----
+2027-01-02T14:46:14.2645140Z
+2027-01-02T14:46:14.2646026Z thread 'installed_studio_prefers_native_and_retains_python_routes' (5223) panicked at rust/tests/command_ux.rs:110:9:
+2027-01-02T14:46:14.2648159Z Output { status: ExitStatus(unix_wait_status(256)), stdout: "", stderr: "Security violation: Requested utility `groove-studio` does not match executable name:\n  /usr/lib/cargo/bin/coreutils/echo\ngroove: groove-studio returned exit status: 1\n" }
+2027-01-02T14:46:14.2650061Z note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2027-01-02T14:46:14.2650664Z
+2027-01-02T14:46:14.2650672Z
+2027-01-02T14:46:14.2650812Z failures:
+2027-01-02T14:46:14.2651226Z     installed_studio_prefers_native_and_retains_python_routes
+2027-01-02T14:46:14.2651509Z
+2027-01-02T14:46:14.2651774Z test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+2027-01-02T14:46:14.2652150Z
+2027-01-02T14:46:14.2652630Z error: test failed, to rerun pass `--test command_ux`
+2027-01-02T14:46:14.2690091Z ##[error]Process completed with exit code 101.

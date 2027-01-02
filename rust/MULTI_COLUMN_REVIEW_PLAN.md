@@ -4,7 +4,7 @@
 
 [Public downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v1.2.0) · [Read-only review](../docs/experiment-review.md) · [Release notes](releases/v1.2.0.md) · [Distribution record](reports/release-120/)
 
-The release integrates [the accepted branch](https://github.com/LifeWorks/GROOVE/commit/056060bc397df3fa588d53473718ec58238e0bad) and distributes all eight original products from `4109a8ec2c2420a5204c9c2671dd09a466578719`. [PBS 384544](reports/review12/384544.log.txt) assembled the files and [384545](reports/review12/384545.log.txt) verified the installed distribution. Apple Silicon remains Preview with [#744](https://github.com/LifeWorks/GROOVE/issues/744) open. The candidate notes below record the earlier state before release authorization.
+The release integrates [the accepted branch](https://github.com/LifeWorks/GROOVE/commit/056060bc397df3fa588d53473718ec58238e0bad) and distributes all eight original products from `4109a8ec2c2420a5204c9c2671dd09a466578719`. [PBS 384544](reports/review12/384544.log.txt) assembled the files and [384545](reports/review12/384545.log.txt) verified the installed distribution. Apple Silicon remains Preview with [#744](https://github.com/LifeWorks/GROOVE/issues/744) open. The [#756 test fixture correction](reports/release-120/#hosted-release-check) passed on the original failing platform. The candidate notes below record the earlier state before release authorization.
 
 <!-- progress -->
 ## Candidate history · 100/100 verified

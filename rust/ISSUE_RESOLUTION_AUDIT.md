@@ -2,6 +2,8 @@
 
 ## GROOVE 1.2
 
+[Issue #756](https://github.com/LifeWorks/GROOVE/issues/756#issuecomment-8309526121) · The hosted Ubuntu runner rejected the test double's invocation name. A [dedicated argument recorder](https://github.com/LifeWorks/GROOVE/commit/a7f538b652394af21053835cdbde7027d4813fe3) preserves all original route assertions. The [failure and verified correction](reports/release-120/) include the original workflow and the post-fix dispatch results. Closed on main before tagging. The release products remain unchanged.
+
 [Issue #755](https://github.com/LifeWorks/GROOVE/issues/755#issuecomment-8300901690) · The implicit primary writer could create a new directory inside its source study. Both writers now retain the source root for destination validation, without changing the stored report format. See Verified [at 833b38d9](https://github.com/LifeWorks/GROOVE/commit/833b38d91ad1e2b6cc1e88043d544b2d21029eeb) on `feature/multi-column-review`. [PBS 384530](reports/review12/384530.log.txt). Closed before integration and release.
 
 [Issue #754](https://github.com/LifeWorks/GROOVE/issues/754#issuecomment-8300470239) · The Studio callback needed the row from the current tab while transferring the accepted comparison to background export. Resolve the optional row before constructing the export callback. Verified [at 9e23ffdf](https://github.com/LifeWorks/GROOVE/commit/9e23ffdfbbbe5344abf3c2629da61f5595b5fb9f) on `feature/multi-column-review`. [PBS 384504](reports/review12/384504.log.txt) · [PBS 384507](reports/review12/384507.log.txt) · [PBS 384511](reports/review12/384511.log.txt). Closed before integration and release.

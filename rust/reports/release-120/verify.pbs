@@ -18,18 +18,30 @@ rev=${REVISION:?}
 dist=${ARCHIVES:?}
 qualified=056060bc397df3fa588d53473718ec58238e0bad
 build=4109a8ec2c2420a5204c9c2671dd09a466578719
+guides=d87e6425a806403cf4850c58b0f6fd9cd156f1c1
+fixture=a7f538b652394af21053835cdbde7027d4813fe3
+pin=05618404dc56fa47b864488d36432b1fd2fbaf0e
 [[ $rev =~ ^[0-9a-f]{40}$ && $dist = /* ]]
 echo "$PBS_JOBID on $(hostname -s) source $rev build $build"
 test "$(git rev-parse HEAD)" = "$rev"
 git merge-base --is-ancestor "$build" "$qualified"
-git merge-base --is-ancestor "$qualified" "$rev"
-git diff --exit-code "$build" "$rev" -- . ':!*.md' ':!rust/reports' ':!rust/ISSUE_RESOLUTION_AUDIT.tsv' ':!rust/MULTI_COLUMN_REVIEW_MATRIX.tsv'
-git diff --exit-code "$qualified" "$rev" -- . ':!*.md' ':!rust/reports/release-120'
-git diff --exit-code "$build" "$rev" -- Cargo.toml Cargo.lock rust/{src,studio,python,rsmpi,mpi,hybrid,rayon,tests,pbs,tools} docs/examples
+git merge-base --is-ancestor "$qualified" "$guides"
+test "$(git rev-parse "$fixture^")" = "$guides"
+test "$(git rev-parse "$pin^")" = "$fixture"
+git merge-base --is-ancestor "$pin" "$rev"
+git diff --exit-code "$build" "$guides" -- . ':!*.md' ':!rust/reports' ':!rust/ISSUE_RESOLUTION_AUDIT.tsv' ':!rust/MULTI_COLUMN_REVIEW_MATRIX.tsv'
+git diff --exit-code "$qualified" "$guides" -- . ':!*.md' ':!rust/reports/release-120'
+# Bound #756 to the fixed test, its stand-in and the two review records.
+git diff --exit-code "$guides" "$fixture" -- . ':!rust/tests/command_ux.rs' ':!rust/tests/fixtures/studio-argv.sh'
+git diff --exit-code "$fixture" "$pin" -- . ':!rust/pbs/native_sources.sh' ':!rust/pbs/review12.dispatch'
+git diff --exit-code "$pin" "$rev" -- . ':!*.md' ':!rust/reports/release-120' ':!rust/ISSUE_RESOLUTION_AUDIT.tsv'
+git diff --exit-code "$pin" "$rev" -- rust/tests rust/pbs
+git diff --exit-code "$build" "$rev" -- Cargo.toml Cargo.lock rust/{src,studio,python,rsmpi,mpi,hybrid,rayon,tools} docs/examples .github
 git diff --exit-code "$rev" --
-# The reviewed feature ref pins the actual program and its acceptance.
-# The two diffs above also constrain every subsequent release change.
-bash rust/pbs/native_sources.sh "$(git rev-parse --absolute-git-dir)" "$build" >"$run/source.log"
+repo=$(git rev-parse --absolute-git-dir)
+bash rust/pbs/native_sources.sh "$repo" "$build" >"$run/source.log"
+bash rust/pbs/native_sources.sh "$repo" "$pin" >"$run/fixture.log"
+cmp "$run/source.log" "$run/fixture.log"
 git diff --name-status "$build" "$qualified" >"$run/qualification.tsv"
 tail -n +2 rust/reports/review12/delivery.tsv | cmp - "$run/qualification.tsv"
 git diff --name-status "$qualified" "$rev" >"$run/distribution.tsv"
