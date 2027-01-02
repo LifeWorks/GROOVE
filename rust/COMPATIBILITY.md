@@ -1,5 +1,7 @@
 # Rust compatibility and release evidence
 
+[Version 1.2 reads existing experiment counts](../docs/experiment-review.md). The default comparison and seven-file bundle retain the 1.1 contract. Explicit column requests use a separate review index. Source tables, seeds, model plans, executables, checkpoints and parallel defaults keep their existing roles. See the [qualification record](MULTI_COLUMN_REVIEW_ACCEPTANCE.md).
+
 The [1.1 parameter studies](../docs/experiments.md) keep the existing solver, RNG, adapters and statistics. [PBS 382201](reports/experiments11/382201.log.txt) compared ordinary batch fields, error exits, exported CSV and 20 run files with the 1.0.0 distribution.
 
 ## Supported surfaces for 1.0

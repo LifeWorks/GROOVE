@@ -1,5 +1,7 @@
 # Analyze a run
 
+For [several counts from a frozen experiment](experiment-review.md), start at the study root. Each independent replica contributes once per saved row and column. Multiple headings or resumed segments do not increase n.
+
 Use [grouped comparisons](experiments.md#statistical-contract) to join the segments of each trajectory before computing condition means. The [tutorial](experiments-tutorial.md) includes the raw counts and a hand calculation.
 
 [GROOVE Studio](README.md#groove-studio) · [Installation](getting-started.md)

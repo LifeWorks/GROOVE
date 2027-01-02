@@ -1,5 +1,7 @@
 # GROOVE 1.x compatibility and upgrades
 
+The 1.2 [multi-column reader](experiment-review.md) accepts completed 1.1 studies and keeps the default seven-file export. Install a 1.2 reader for `groove-experiment-review/1`. Use an implicit primary export to share with 1.1. Checkpoints and task formats are unchanged.
+
 The 1.1 extension adds [versioned experiments](experiments.md) with a new CLI namespace, native workspace and read-only Python interface. Keep the frozen plan alongside its task tree. Existing model projects and solver output retain their formats. Supervised runs may add a child process ID to their receipt.
 
 [Command reference](cli-reference.md) · [Python](python-api.md) ·

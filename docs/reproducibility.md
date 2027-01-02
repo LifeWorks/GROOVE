@@ -1,5 +1,7 @@
 # Reproduce a study
 
+When [reviewing saved columns](experiment-review.md), archive the study and the complete export separately. Record the original plan ID, planned and post hoc names, time selector and reader build. Use `sources.csv` to trace a retained row through its parent chain. A shared restart endpoint contributes once.
+
 For [multiple conditions](experiments.md), retain the frozen plan and complete task tree, including failed attempts. A [review export](experiments.md#review-bundle) is sufficient to inspect the selected results or replay one task from the start. Keep the original run to continue a checkpoint.
 
 [Save a complete project and verify an upgrade](compatibility-policy.md#back-up-and-restore-a-study)

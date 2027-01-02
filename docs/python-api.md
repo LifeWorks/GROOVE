@@ -2,7 +2,25 @@
 
 ## Read experiment records
 
-`groove.Experiment(path)` opens a frozen plan, study or [export](experiments.md#review-bundle). The `plan` property is a detached dictionary. A plan file alone has no status or results. From a study or export use `status()`, `compare()` and `summary()`. The last returns rows for a data frame. `compare(partial=True)` and `summary(partial=True)` can describe an unfinished study. Check the complete flag, exclusions and row numbers in the comparison. Missing files and inconsistent IDs raise exceptions. No reading operation starts a solver.
+For [several saved counts](experiment-review.md#read-a-copy-elsewhere), use
+`ex = groove.Experiment(path)` and the following read-only methods.
+
+| Call | Result |
+|---|---|
+| `ex.columns()` | Ordered names, roles, primary and source. `verified_tasks` counts live tables checked. A plan or archive opens zero original tables. |
+| `ex.review(columns=None, *, row=None, time=None, last=False, partial=False)` | Dictionary with ordered per-column observations, groups and slopes. Omit the list for the planned column on a live study or all stored columns offline. Pass a list or tuple of distinct literal names. |
+| `ex.review_summary(view)` | A list of records keyed by column, role, group and sample, suitable for a DataFrame. Unavailable statistics remain `None`. |
+
+Choose one positive one-based row, an exact printed time string or `last=True`,
+or omit all three. `partial=True` permits descriptive live results. Request
+a stored row explicitly for a legacy single-row export. A legacy report has
+no new segment trace. A report omitting the primary supports `review()`
+for the saved columns. `compare()` still asks for the primary and raises
+`ValueError` if it was omitted. Use a list instead of a bare column string
+to avoid `TypeError`. Invalid names, unavailable rows and inconsistent
+bundles raise `ValueError`. [Run the multi-column Notebook](examples/experiment-review.ipynb).
+
+`groove.Experiment(path)` opens a frozen plan, study or [export](experiments.md#review-bundle). The `plan` property is a detached dictionary. A plan file alone has no status or results. From a study or an export containing the primary use `status()`, `compare()` and `summary()`. The last returns rows for a data frame. `compare(partial=True)` and `summary(partial=True)` can describe an unfinished study. Check the complete flag, exclusions and row numbers in the comparison. Missing files and inconsistent IDs raise exceptions. No reading operation starts a solver.
 
 The [Notebook](examples/experiments.ipynb) reads the [tutorial](experiments-tutorial.md) export. The base wheel suffices for the dictionaries. Add the notebook profile for the interactive example.
 

@@ -4,8 +4,12 @@ Record the actual software you used. The [citation file](../CITATION.cff)
 identifies the version in this distribution. A suitable software reference
 for this source version is
 
-> GROOVE contributors. GROOVE (version 1.1.0) [Computer software].
-> [GROOVE v1.1.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0)
+> GROOVE contributors. GROOVE (1.2.0 candidate) [Computer software].
+> [GROOVE repository](https://github.com/LifeWorks/GROOVE)
+
+Include the full build revision. If a 1.2 reader analyzed 1.1 simulations,
+record both revisions, the plan ID, chosen columns and rows, and which
+column was specified before the experiment.
 
 The 1.1.0 downloads use [build ee2ac44c38bd](https://github.com/LifeWorks/GROOVE/commit/ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37).
 The 1.0.0 downloads use [build 1820bcf9a368](https://github.com/LifeWorks/GROOVE/commit/1820bcf9a368aedaa2b65562fa4afd32ddc14c53).

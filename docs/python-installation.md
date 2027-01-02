@@ -1,5 +1,7 @@
 # Install Python support offline
 
+**Candidate instructions.** Use a single, unpublished 1.2.0 set and its `SHA256SUMS`. Keep an existing installation in its own directory.
+
 [Python API](python-api.md) · [Command line](cli-reference.md) ·
 [Migration](migrating-from-ionerdss.md) · [Dependency decisions](../rust/DEPENDENCY_STRATEGY.md)
 
@@ -7,7 +9,7 @@ The [native desktop](studio-installation.md), solver and `groove analyze` work o
 the optional wheel for `import groove` and Python data containers.
 The distribution is called `groove-nerdss`. Choose a
 [verified wheel](platform-support.md) and the `groove-python-*.tar.gz` source and installer
-from [the 1.1.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0).
+from [1.2.0 candidate set](../rust/releases/v1.2.0.md).
 Verify both against `SHA256SUMS`. The [package guide](getting-started.md#choose-a-package)
 explains how to identify the build. The [Studio](README.md#groove-studio) tools use the same `groove` import.
 There is no GROOVE package upload to PyPI.
@@ -70,7 +72,7 @@ different versions of the reference package in the same environment.
 
 ## Windows PowerShell
 
-This example applies only to earlier distributions with a Windows wheel. The 1.1.0 distribution targets Linux x86-64. From the matching earlier checkout or extracted source, use the Windows x86-64 wheel with
+This example applies only to earlier distributions with a Windows wheel. The 1.2.0 distribution targets Linux x86-64. From the matching earlier checkout or extracted source, use the Windows x86-64 wheel with
 a regular 64-bit CPython installation. Keep only your selected wheel in
 the adjacent `packages` folder. Choose a fresh installation path.
 

@@ -1,5 +1,7 @@
 # Install the native GROOVE Studio desktop
 
+**Candidate instructions.** Use a single, unpublished 1.2.0 set and its `SHA256SUMS`. Keep an existing installation in its own directory.
+
 [Create your first project](first-project.md) · [Walk through a simulation](studio-tutorial.md) · [Choose a window](studio.md) · [Other platforms](platform-support.md)
 
 Use the **Linux x86-64 native desktop** archive for editing, running
@@ -19,8 +21,8 @@ After installation use the [Experiments walkthrough](experiments-tutorial.md) fo
 
 ## Choose and unpack
 
-1. Locate the `groove-studio-1.1.0-<build>-linux-x86_64.tar.gz`
-   and `SHA256SUMS` from the matching [1.1.0 release](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0).
+1. Locate the `groove-studio-1.2.0-<build>-linux-x86_64.tar.gz`
+   and `SHA256SUMS` from the matching [1.2.0 candidate set](../rust/releases/v1.2.0.md).
    The archive includes the solver and [3D trajectory viewer](studio-trajectory.md). Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,
@@ -42,7 +44,7 @@ your shell settings alone.
 
 ```bash
 set -euo pipefail
-archive=$(awk '$2 ~ /^groove-studio-1[.]1[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
+archive=$(awk '$2 ~ /^groove-studio-1[.]2[.]0-[0-9a-f]+-linux-x86_64[.]tar[.]gz$/ {print $2}' SHA256SUMS)
 test -f "$archive"
 awk -v file="$archive" '$2 == file' SHA256SUMS | sha256sum --check --strict
 mkdir desktop
@@ -78,7 +80,7 @@ Keep the entire numbered run directory and its input snapshots together
 for a [native restart](studio-restart.md). No conversion is necessary.
 
 The extracted programs work offline. The separate
-`groove-studio-source-1.1.0-<build>.tar.gz` contains the locked Rust
+`groove-studio-source-1.2.0-<build>.tar.gz` contains the locked Rust
 sources, vendored dependencies and build instructions for developers.
 The desktop archive's `BUILD.txt`, `LICENSE` and `licenses/index.tsv`
 identify the build and the dependencies. No installation step writes

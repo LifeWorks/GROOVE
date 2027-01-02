@@ -1,5 +1,12 @@
 # Verification guide
 
+[Review qualification](MULTI_COLUMN_REVIEW_ACCEPTANCE.md) uses the
+[fixed matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) and [recorded inputs](reports/review12/).
+Run `review12.pbs` with the reviewed revision and a private copy of the
+completed study. The `cli` stage also uses the saved continuation control.
+Use the guide, installed reader and native archive checks for new deliveries.
+The nine-task execution example is unnecessary for reviewing historical outputs.
+
 The [experiment matrix](EXPERIMENTS_MATRIX.tsv) lists the fixed nine-stream fixture, recovery checks and installed-client gates. See the [evidence index](reports/experiments11/) for diagnostics and retained failures. Run the PBS drivers on the selected branch only.
 
 ## Stable 1.0 qualification

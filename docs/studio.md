@@ -1,6 +1,8 @@
 # GROOVE Studio
 
-[1.1.0 notes](../rust/releases/v1.1.0.md) · [Install the native desktop](studio-installation.md) · [First project](first-project.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
+[Open a saved study](experiment-review.md#open-the-study-in-studio) to view several counts without a new simulation.
+
+[1.2.0 notes](../rust/releases/v1.2.0.md) · [Install the native desktop](studio-installation.md) · [First project](first-project.md) · [Illustrated tutorial](studio-tutorial.md) · [Platforms](platform-support.md) · [Troubleshooting](troubleshooting.md)
 
 ## Choose a window
 

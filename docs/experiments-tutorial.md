@@ -1,10 +1,12 @@
 # Compare three conditions from one model
 
+**Already have `study/`?** [Open it in 1.2 and compare three columns](experiment-review.md). Skip the run and replay commands on this page if you only need to inspect saved results.
+
 **Question.** How does the saved count of `A(c)` vary across three values of `offRatekb` in the bundled example? You will inspect nine tasks before running them and send a colleague the table, figure and inputs needed to check the result.
 
 [Experiment reference](experiments.md) · [Bash](examples/experiment.sh) · [Fish](examples/experiment.fish) · [PBS](examples/experiment.pbs) · [Notebook](examples/experiments.ipynb)
 
-Use GROOVE 1.1.0. Choose the [Linux desktop](studio-installation.md) or the [serial archive](getting-started.md). Both include the serial executable and example. The desktop has a `docs` folder. The serial archive keeps the same guides under `src/docs`. Use a new writable location outside the installation. On Kodiak submit computations through PBS.
+Use GROOVE 1.1.0 or the 1.2.0 candidate. Choose the [Linux desktop](studio-installation.md) or the [serial archive](getting-started.md). Both include the serial executable and example. The desktop has a `docs` folder. The serial archive keeps the same guides under `src/docs`. Use a new writable location outside the installation. On Kodiak submit computations through PBS.
 
 ## 1. Prepare the example
 

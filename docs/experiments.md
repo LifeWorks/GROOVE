@@ -78,6 +78,7 @@ Run `groove experiment --help` for the full syntax. Below, `PLAN` denotes a froz
 | `retry DIR --task ID` | Create a new attempt for a failed or cancelled task, retaining the original seed and target. A failed continuation uses its original parent checkpoint. |
 | `continue DIR --task ID --until STEP` | Advance a successful partial attempt to a later absolute step within the plan. Validate the source checkpoint and inherit its saved stream. |
 | `replay DIR --task ID` | Start a completed replica again from the snapshot. Record its output separately. It never replaces the independent observation. |
+| `columns PLAN_OR_DIR` | List exact model headings in file order, the primary column and how many completed task tables were verified. |
 | `compare DIR` | Rebuild the grouped analysis from saved files. `--partial` explicitly requests descriptive results for completed tasks when others are missing. |
 | `export DIR --out NEW_DIR` | Save a complete review bundle. Existing destinations are refused. |
 
@@ -107,7 +108,27 @@ GROOVE verifies source files and receipts, joins consecutive segments within a r
 - The signed difference is the condition mean minus the baseline mean. Percent change is 100 times that difference divided by the baseline mean. A zero baseline leaves percent undefined. Undefined numbers are null in JSON and blank in CSV.
 - A local slope requires exactly three groups, the same single scalar with a known unit, low and high on either side of the original value at equal spacing h, and at least two independent trajectories per group. The slope is (high mean − low mean) / (2h) in copies per parameter unit. The spacing test accounts for floating-point representation using four machine epsilons times the largest absolute parameter. Unresolved steps are rejected. Ineligible comparisons give a reason. Replicate noise and finite spacing limit interpretation. A slope establishes neither causation nor significance.
 
+## Review several columns
+
+Repeat `--column NAME` on `compare` or `export` in the desired order.
+The plan retains its original `column`. All other names are `post_hoc`.
+The reader validates the same trajectories, segment boundaries and original
+grid once for the selection, then applies the above estimator to each column.
+A single explicit name also uses the new layout. See the
+[worked review](experiment-review.md) and [offline example](examples/experiment-review.ipynb).
+
+The new `groove-experiment-review/1` index maps the exact name and role to
+a numbered folder per column. Each contains the three CSV tables and SVG
+described below and a `groove-experiment-column/1` JSON document.
+The root holds one plan, status and `sources.csv` for the shared parent
+chains. `index.json` is written last. Its analysis fields identify the
+reader separately from the original solver recorded in `sources.csv`.
+A locally compiled reader may lack a build revision. The membership
+checks detect accidental changes. Copy all files without editing them.
+
 ## Review bundle
+
+Without an explicit column request, the following seven files retain the 1.1 format.
 
 | File | How to use it |
 |---|---|

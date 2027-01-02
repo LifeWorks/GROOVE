@@ -1,5 +1,13 @@
 # Run GROOVE on Kodiak with PBS
 
+For an existing [experiment](experiment-review.md), use [review.pbs](examples/review.pbs).
+Submit from a fresh directory containing `target/pbs-logs/`, after selecting
+an available queue. In Bash, with `prefix` set to the absolute candidate
+installation, `study` to the completed experiment and `guides` to the
+installed documentation, use `qsub -q "$queue" -v GROOVE_PREFIX="$prefix",STUDY="$study" "$guides/examples/review.pbs"`.
+Keep commas out of PBS variable paths. Look for `review-multi/index.json`
+under `target/pbs/<job-id>`. The review requires no MPI launcher.
+
 For a frozen multi-condition plan use the [experiment job](examples/experiment.pbs) and [submission steps](experiments-tutorial.md#3-execute-once). It uses one manager, at most two concurrent serial children and one CPU per child. Set the installed prefix, absolute plan path and queue explicitly. Inspect current queue and node availability before submitting. Use a new allocation for recovery. Keep the original experiment directory.
 
 [Documentation](README.md) · [Download and verify](getting-started.md) · [Example PBS file](examples/kodiak.pbs) · [Scaling guide](../rust/MPI_TUNING_GUIDE.md)
@@ -54,7 +62,7 @@ script reads its MPI major version, selects the matching Kodiak runtime
 and checks the linked libraries. Start from a clean shell.
 
 ```bash
-prefix="$HOME/Apps/GROOVE/v1.1.0-ompi5"
+prefix="$HOME/Apps/GROOVE/v1.2.0-ompi5"
 script="$PWD/docs/examples/kodiak.pbs"
 study="$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"
@@ -72,7 +80,7 @@ scheduler runs the Bash script in either case. No Fish startup changes
 are required.
 
 ```fish
-set prefix "$HOME/Apps/GROOVE/v1.1.0-ompi5"
+set prefix "$HOME/Apps/GROOVE/v1.2.0-ompi5"
 set script "$PWD/docs/examples/kodiak.pbs"
 set study "$HOME/groove-runs/first-pair"
 mkdir -p "$study/target/pbs-logs"

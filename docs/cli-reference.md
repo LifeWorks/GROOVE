@@ -13,6 +13,13 @@ for scripting, error handling and upgrades.
 
 ## Experiment commands
 
+For an existing `study`, first use `groove experiment columns study`.
+Use `groove experiment compare study --column 'A(c)' --column 'A(q)' --row 2`
+for an ordered selection. Use `export` with the same flags and `--out NEW_DIR`
+for a [portable result](experiment-review.md). Omit all `--column` options
+to preserve the planned single-column format. `--last`, `--row` and
+`--time` are mutually exclusive. All saved rows are included by default.
+
 Follow the [worked example](experiments-tutorial.md) for Bash, Fish and PBS. Use
 `create`, `inspect` and `preview` before `run`. Check `status` before `stop`,
 `resume`, `retry`, `continue` or `replay`. Use `compare` to read results and

@@ -1,5 +1,7 @@
 # Save data and figures
 
+For **Experiments → Compare**, [select columns and export from that page](experiment-review.md#open-the-study-in-studio). Review **All saved rows** versus **Only row** separately from the cursor. The table workspace below has different controls.
+
 [Chart controls](studio-plotting.md) · [Tutorial](studio-tutorial.md)
 
 Open **Export** with a table loaded. Check the source path, analysis

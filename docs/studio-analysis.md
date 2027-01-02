@@ -1,5 +1,7 @@
 # Analyze a time series or ensemble
 
+For a completed parameter study, open **Experiments → Compare**. [Review the saved columns](experiment-review.md#open-the-study-in-studio) and verify the replica behind a point. The procedure below covers individual runs and batches.
+
 [Tables](studio-results.md) · [Charts](studio-plotting.md) · [Numerical CLI and Python](analysis.md)
 
 ## Compare independent experiments

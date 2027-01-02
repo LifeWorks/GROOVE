@@ -14,7 +14,9 @@ between controls. F1 opens the in-app reminder.
 | Experiment design | Alt+P, Alt+O, Alt+L, F8 | Focus a plan or folder, open it, read a saved model, preview a scan |
 | Experiment preview | Ctrl+S, F9 | Save the plan or run it in a new folder |
 | Experiment tasks | F10, F5, Alt+R, Alt+K | Stop, refresh, resume pending tasks, compare groups |
-| Experiment comparison | Alt+T, F7 | Toggle the last curve, export a full comparison |
+| Experiment comparison | Alt+A, Alt+J, Alt+P | Select all columns, cycle the active column, restore the primary |
+| Experiment comparison | Alt+M, Alt+G, Alt+I, Alt+T | Previous row, last row, source details, toggle the last curve |
+| Experiment comparison | Alt+X, Alt+W, Alt+U, F7 | Cancel reading, switch row scope, edit destination, export the reviewed selection |
 | Everywhere | Alt+D | Toggle the light and dark palettes |
 | Everywhere | F5 | Refresh project contents |
 | Everywhere | Esc | Cancel a dialog, edit or active read, otherwise request close |
