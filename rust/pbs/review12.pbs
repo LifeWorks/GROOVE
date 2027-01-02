@@ -102,6 +102,45 @@ for name, verified in [("plan", 0), ("study", 9)]:
 PYTHON
         diff -qr study "$history/382242.bcm11/study"
         ;;
+    studio)
+        command -v xvfb-run import
+        test -d "$X11_LIB"
+        git -C "$repo" archive "$rev" Cargo.toml Cargo.lock LICENSE rust/{Cargo.toml,src,tests,examples,studio} | tar xf - -C source
+        mkdir -p "$run"/{bin,driver}
+        cp -a "$history/382175.bcm11/study" "$run/recovery"
+        cp -a "$history/382242.bcm11/study" "$run/study"
+        export GROOVE_REVIEW_CONTROLS="$run" GROOVE_REVIEW_REVISION=$rev
+        cd source
+        find rust/src rust/tests rust/studio -name '*.rs' -type f -exec touch {} +
+        runcheck cargo test --offline --locked --lib experiment::controls::shared_review_receipts -- --ignored --exact --nocapture
+        runcheck cargo build --offline --locked --bin groove --bin nerdss-data
+        runcheck cargo clippy --offline --locked --lib --tests -- -D warnings
+        install -m755 "$CARGO_TARGET_DIR"/debug/{groove,nerdss-data} "$run/bin/"
+        cd rust/studio
+        rustc -vV
+        sha256sum Cargo.lock
+        export CARGO_PROFILE_DEV_DEBUG=0 CARGO_TARGET_DIR="$repo/target/verify12/studio"
+        runcheck cargo fmt --all -- --check
+        runcheck cargo build --offline --locked --example x11_drive --bin groove-studio
+        install -m755 "$CARGO_TARGET_DIR"/debug/examples/x11_drive "$run/driver/"
+        install -m755 "$CARGO_TARGET_DIR"/debug/groove-studio "$run/bin/"
+        runcheck cargo test --offline --locked --bin groove-studio experiments::
+        runcheck cargo clippy --offline --locked --bin groove-studio --no-deps -- -D warnings
+        cd "$run"
+        sha256sum bin/* driver/*
+        diff -qr recovery "$history/382175.bcm11/study"
+        diff -qr study "$history/382242.bcm11/study"
+        runcheck xvfb-run -a -s '-screen 0 1600x1080x24 +extension GLX' bash -c 'xdpyinfo | grep -E "GLX|XTEST|dimensions"'
+        ;;
+    interaction)
+        candidate="${STUDIO_BIN:?}"
+        driver="${X11_DRIVER:?}"
+        sha256sum "$candidate"/{groove,groove-studio,nerdss-data} "$driver"
+        export STUDIO_BIN="$candidate" X11_DRIVER="$driver"
+        cp -a "$history/382242.bcm11/study" study
+        runcheck bash "$suite/review12_studio.sh"
+        diff -qr study "$history/382242.bcm11/study"
+        ;;
     sites)
         git -C "$repo" archive "$rev" docs/analysis.md docs/python-api.md | tar xf - -C source
         cp -a "$history/382242.bcm11/study/tasks/c001-r001/attempt-1/1/DATA" DATA

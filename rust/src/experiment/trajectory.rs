@@ -10,7 +10,7 @@ use std::{
     sync::atomic::{AtomicBool, AtomicUsize, Ordering},
 };
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Segment {
     pub attempt: usize,
     pub parent: Option<usize>,
@@ -23,7 +23,7 @@ pub struct Segment {
     pub job: Option<String>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Trace {
     pub condition: String,
     pub task: String,

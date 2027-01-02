@@ -100,6 +100,14 @@ fn shared_review_receipts() {
             .review_until(&root, &names, &Selection::All, true, &stopped)
             .unwrap_err()
             .contains("cancelled"));
+        let projected = review.saved_row(2).unwrap();
+        assert_eq!(
+            projected.json(),
+            plan.review_columns(&root, &names, &Selection::Row(2), false)
+                .unwrap()
+                .json()
+        );
+        assert!(projected.saved_row(1).is_err());
         let bundle = work.join(format!("portable {case} β"));
         review.export(&bundle).unwrap();
         let moved = work.join(format!("moved {case} β"));

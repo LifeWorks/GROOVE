@@ -109,6 +109,62 @@ impl Review {
         }
         Ok(())
     }
+    /// Project one saved row from this accepted snapshot. Keep the original row
+    /// numbering and source intervals. Do not re-open the study or refit values.
+    pub fn saved_row(&self, row: usize) -> Result<Self> {
+        let i = self
+            .reports
+            .first()
+            .and_then(|r| r.rows.iter().position(|&x| x == row))
+            .ok_or("Choose a saved row in this review")?;
+        let reports = self
+            .reports
+            .iter()
+            .map(|r| Report {
+                plan_id: r.plan_id.clone(),
+                column: r.column.clone(),
+                baseline: r.baseline,
+                groups: r
+                    .groups
+                    .iter()
+                    .map(|g| Group {
+                        name: g.name.clone(),
+                        parameters: g.parameters.clone(),
+                        planned: g.planned,
+                        completed: g.completed,
+                        excluded: g.excluded.clone(),
+                        observations: g
+                            .observations
+                            .iter()
+                            .map(|o| Observation {
+                                id: o.id.clone(),
+                                seed: o.seed,
+                                counts: vec![o.counts[i]],
+                                sources: o.sources.clone(),
+                            })
+                            .collect(),
+                        points: g.points.get(i).cloned().into_iter().collect(),
+                    })
+                    .collect(),
+                times: vec![r.times[i].clone()],
+                rows: vec![row],
+                slopes: r.slopes.get(i).copied().into_iter().collect(),
+                slope_unit: r.slope_unit.clone(),
+                slope_reason: r.slope_reason.clone(),
+                complete: r.complete,
+                plan: Arc::clone(&r.plan),
+                status: Arc::clone(&r.status),
+            })
+            .collect();
+        Ok(Self {
+            primary: self.primary.clone(),
+            selection: Selection::Row(row),
+            reports,
+            traces: self.traces.clone(),
+            root: self.root.clone(),
+        })
+    }
+
     pub fn trace(&self, task: &str) -> Option<&Trace> {
         self.traces.iter().find(|trace| trace.task == task)
     }

@@ -1,12 +1,13 @@
 //! Native parameter studies. File reads, plan checks, solver coordination and
 //! full-resolution exports run on workers. Only presentation lives here.
+mod columns;
 mod compare;
 mod design;
 mod monitor;
 
 use super::*;
 use egui::Context;
-use nerdss_rs::experiment::{Action, Execution, Plan, Report, Selection, Task as Replica};
+use nerdss_rs::experiment::{Action, Execution, Plan, Review, Selection, Task as Replica};
 use std::{
     sync::Arc,
     time::{Duration, Instant},
@@ -65,7 +66,7 @@ enum Event {
     Status(Vec<Replica>),
     Log(String),
     Saved(String),
-    Compared(Arc<Report>),
+    Compared(Arc<Review>),
     Exported(String),
 }
 
@@ -89,7 +90,8 @@ pub struct Workspace {
     log: String,
     outcome: String,
     error: String,
-    report: Option<Arc<Report>>,
+    review: Option<Arc<Review>>,
+    columns: columns::Choices,
     row: usize,
     visible: Vec<bool>,
     partial: bool,
@@ -142,6 +144,7 @@ impl Workspace {
         self.work = Some(task);
     }
     fn open(&mut self, ctx: &Context) {
+        self.reset_study();
         let file = PathBuf::from(&self.paths.source);
         self.start(Task::start(ctx, "Reading experiment", move |_| {
             let plan = Arc::new(Plan::review(&file)?);
@@ -157,7 +160,8 @@ impl Workspace {
         self.tasks.clear();
         self.root = None;
         self.plan = None;
-        self.report = None;
+        self.review = None;
+        self.columns = columns::Choices::default();
         self.partial = false;
         self.selected = 0;
         self.reviewed = false;
@@ -171,7 +175,8 @@ impl Workspace {
         self.paths.folder = display(&root);
         self.root = Some(root);
         self.tasks = tasks;
-        self.report = None;
+        self.review = None;
+        self.columns = columns::Choices::default();
         self.log.clear();
         self.reviewed = false;
     }
@@ -201,6 +206,7 @@ impl Workspace {
         self.monitor(ctx);
         let event = self.work.as_ref()?.poll()?;
         self.work = None;
+        self.columns.loading = false;
         self.watch = None;
         self.last_read = None;
         if self.running && event.is_err() && self.root.is_none() {
@@ -255,10 +261,16 @@ impl Workspace {
                 self.log = text;
                 "Read the latest lines of the selected attempt.".into()
             }
-            Ok(Event::Compared(report)) => {
-                self.row = report.rows.len().saturating_sub(1);
+            Ok(Event::Compared(review)) => {
+                let report = &review.reports[0];
+                self.row = self
+                    .columns
+                    .cursor
+                    .take()
+                    .unwrap_or(usize::MAX)
+                    .min(report.rows.len().saturating_sub(1));
                 self.visible = vec![true; report.groups.len()];
-                self.report = Some(report);
+                self.review = Some(review);
                 self.page = Screen::Comparison;
                 self.reset = true;
                 "Independent replicas grouped by condition. Select a saved row to read contrasts."
@@ -305,15 +317,26 @@ impl Workspace {
                 (Screen::Design, "Design", true),
                 (Screen::Preview, "Preview", self.plan.is_some()),
                 (Screen::Tasks, "Tasks", self.root.is_some()),
-                (Screen::Comparison, "Comparison", self.report.is_some()),
+                (
+                    Screen::Comparison,
+                    "Comparison",
+                    self.review.is_some() || self.page == Screen::Comparison,
+                ),
             ] {
                 if ui
                     .add_enabled(
-                        available && !self.busy(),
+                        available && (!self.busy() || self.columns.loading),
                         Button::selectable(self.page == page, title),
                     )
                     .clicked()
+                    || (page == Screen::Design
+                        && self.page == Screen::Comparison
+                        && (!self.busy() || self.columns.loading)
+                        && hot(ui, Key::Y))
                 {
+                    if page != self.page {
+                        self.cancel_review();
+                    }
                     self.page = page;
                     self.error.clear();
                     self.outcome.clear();
@@ -330,9 +353,13 @@ impl Workspace {
                 "Running in the background. Stop with F10 or use the bottom status bar.",
             );
         } else if let Some(work) = &self.work {
+            let label = work.label;
             ui.horizontal(|ui| {
                 ui.spinner();
-                ui.label(work.label);
+                ui.label(label);
+                if self.columns.loading && (ui.button("Cancel read").clicked() || hot(ui, Key::X)) {
+                    self.cancel_review();
+                }
             });
         }
         if !self.error.is_empty() {
@@ -347,7 +374,7 @@ impl Workspace {
             .auto_shrink([false, false])
             .show(ui, |ui| {
                 ui.add_enabled_ui(
-                    idle || (self.running && page == Screen::Tasks),
+                    idle || self.columns.loading || (self.running && page == Screen::Tasks),
                     |ui| match page {
                         Screen::Design => self.design(ui, &ctx),
                         Screen::Preview => self.preview(ui, &ctx, allow_start),

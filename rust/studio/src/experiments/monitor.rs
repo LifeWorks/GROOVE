@@ -57,7 +57,7 @@ impl Workspace {
         self.page = Screen::Tasks;
         self.running = true;
         self.log.clear();
-        self.report = None;
+        self.review = None;
         self.start(Task::start(ctx, "Running experiment", move |stop| {
             if action == Action::Run {
                 plan.preview(Some(&path))?;
@@ -178,6 +178,7 @@ impl Workspace {
             {
                 let p = plan.clone();
                 let dir = root.clone();
+                self.review = None;
                 self.start(Task::start(ctx, "Refreshing records", move |_| {
                     p.status(&dir).map(Event::Status)
                 }));
@@ -200,16 +201,9 @@ impl Workspace {
                     .clicked()
                     || ((complete || self.partial) && hot(ui, Key::K))
                 {
-                    let partial = self.partial;
-                    let p = plan.clone();
-                    let dir = root.clone();
-                    self.start(Task::start(ctx, "Comparing groups", move |_| {
-                        Ok(Event::Compared(Arc::new(p.compare(
-                            &dir,
-                            &Selection::All,
-                            partial,
-                        )?)))
-                    }));
+                    self.columns.cursor = None;
+                    self.columns.one_row = false;
+                    self.load_review(ctx);
                 }
             }
         });
