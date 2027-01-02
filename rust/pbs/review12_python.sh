@@ -31,6 +31,13 @@ checked "$CLI" experiment export study "${cols[@]}" --out review-multi > all.jso
 checked "$CLI" experiment export study "${cols[@]}" --row 2 --out one-row > row.json
 checked "$CLI" experiment compare study "${cols[@]}" --last > last.json
 checked "$CLI" experiment export study --column 'A(c!1).A(q!1)' --out only-post > bond.json
+checked base/bin/python -IBc 'import groove, sys, importlib.metadata as m
+print("Reader", sys.executable, groove.__file__, m.version("groove-nerdss"))
+assert groove.__version__ == m.version("groove-nerdss") == "1.2.0"
+assert groove.__file__.startswith(sys.prefix + "/")'
+mkdir offline
+cp -a review-multi offline/
+checked /usr/bin/python3.11 -IB "$suite/review12_guide.py" python "$root/source/docs" "$root/base/bin/python" "$root" "$root/offline"
 checked base/bin/python -IB "$bindings/tests/review.py"
 diff -qr retained-live-controls "$history/382242.bcm11/study"
 diff -qr review "$seven"

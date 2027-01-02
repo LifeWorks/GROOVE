@@ -141,8 +141,48 @@ PYTHON
         runcheck bash "$suite/review12_studio.sh"
         diff -qr study "$history/382242.bcm11/study"
         ;;
+    installed)
+        # Use the actual serial candidate and the original release installation side by side.
+        [[ ${COLLECTION_JOB:?} =~ ^[0-9]+\.bcm11$ ]]
+        collection="$repo/target/pbs/$COLLECTION_JOB"
+        grep -Fxq "$rev" "$collection/revision.txt"
+        dist="$collection/packages"
+        file="groove-${rev:0:12}-x86_64-unknown-linux-gnu.tar.gz"
+        (cd "$dist" && grep -F "  $file" SHA256SUMS | sha256sum -c --strict -)
+        mkdir serial empty guide
+        tar -xzf "$dist/$file" --strip-components=1 -C serial
+        (cd serial && sha256sum -c --quiet --strict SHA256SUMS)
+        grep -Fx "Source revision $rev" serial/BUILD.txt
+        grep -Fx "MPI runtime none" serial/BUILD.txt
+        export PATH="$run/serial/bin:$PATH"
+        test "$(command -v groove)" = "$run/serial/bin/groove"
+        cli="$run/serial/bin/groove"
+        command -v groove
+        sha256sum "$cli" "$installed/bin/groove"
+        runcheck "$cli" --version
+        runcheck "$cli" doctor --json > doctor.json
+        runcheck "$installed/bin/groove" --version
+        cp -a "$history/382242.bcm11/study" study
+        cp -a "$history/382175.bcm11/study" recovery
+        runcheck "$installed/bin/groove" experiment compare study > original.json
+        cmp original.json "$ref/compare-readback.json"
+        cols=(--column 'A(c)' --column 'A(q)' --column 'A(c!1).A(q!1)')
+        runcheck env -i HOME="$run/home" PATH="$run/empty" PBS_JOBID="$PBS_JOBID" \
+            "$cli" experiment export study "${cols[@]}" --out isolated > isolated.json
+        runcheck /usr/bin/python3.11 -IB "$suite/review12_cli.py" "$cli" --controls
+        diff -qr isolated full
+        cmp isolated.json commands/full.stdout
+        diff -qr study "$history/382242.bcm11/study"
+        diff -qr recovery "$history/382175.bcm11/study"
+        cd guide
+        runcheck /usr/bin/python3.11 -IB "$suite/review12_guide.py" terminal "$run/serial/src/docs" "$rev"
+        diff -qr bash/review-multi "$run/full"
+        cd "$run"
+        (cd serial && sha256sum -c --quiet --strict SHA256SUMS)
+        echo "PASS installed CLI, archived primary, recovered control, isolated export and package instructions"
+        ;;
     readers|wheelcheck)
-        git -C "$repo" archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/{Cargo.toml,src,python,tests,examples} docs/examples | tar xf - -C source
+        git -C "$repo" archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/{Cargo.toml,src,python,tests,examples} docs/{examples,experiment-review.md} | tar xf - -C source
         cd source
         cmp LICENSE rust/python/LICENSE
         cmp gui.py rust/python/python/groove/_tk.py
