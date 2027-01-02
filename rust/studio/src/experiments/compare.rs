@@ -267,10 +267,10 @@ impl Workspace {
                 "Choose a fresh comparison directory",
                 Key::U,
             );
+            let row = self.columns.one_row.then_some(report.rows[r]);
             ui.horizontal_wrapped(|ui| {
                 if ui.add(primary("Export   F7")).clicked() || pressed(ui, Key::F7) {
                     let path = PathBuf::from(&self.paths.export);
-                    let row = self.columns.one_row.then_some(report.rows[r]);
                     let explicit = self.columns.explicit();
                     self.start(Task::start(ctx, "Exporting comparison", move |_| {
                         let subset = row.map(|n| review.saved_row(n)).transpose()?;
