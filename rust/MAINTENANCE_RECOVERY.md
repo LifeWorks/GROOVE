@@ -1,5 +1,27 @@
 # Kodiak 维护前保存与维护后恢复指南
 
+<!-- progress -->
+## GROOVE 1.2 · 5/100 verified
+
+Scope frozen. PBS 384464 verified four 180-file input sets and exact implicit outputs. Next implement R1–R4 on the existing Rust path. Documentation issue #753 is open.
+
+Remaining gates — R1, R2, R3, R4, R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
+
+[Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
+
+Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). Progress snapshot after `c4b0c2ae2f6477dc5f8fddd629b9a4a2861556a6`, last confirmed remote before this entry `branch not pushed yet`. Resolve the current evidence commit and remote directly below. Read the matrix before any submission.
+
+    cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+    git status -sb
+    git log -1 --format='%H %s'
+    git ls-remote origin refs/heads/feature/multi-column-review refs/heads/main
+    cat rust/reports/review12/jobs.tsv
+    cat target/verify12/jobs.tsv
+    qstat -u fengs
+
+Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. The next gate is named above.
+<!-- end progress -->
+
 ## GROOVE 1.1.0 · Linux x86-64 release
 
 [Downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0) · [Notes](releases/v1.1.0.md) · [Eight artifacts](reports/experiments11/artifacts.tsv) · [PBS 383646](reports/release-110/)

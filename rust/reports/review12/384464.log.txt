@@ -1,0 +1,45 @@
+384464.bcm11 on n100 revision c4b0c2ae2f6477dc5f8fddd629b9a4a2861556a6 stage baseline in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+c001-r001 low 123 5e847cf0b08c5f72 4 x 20 DATA OK
+c001-r002 low 124 8bf77c6a873065e8 4 x 20 DATA OK
+c001-r003 low 125 4fd28071e4f8b12c 4 x 20 DATA OK
+c002-r001 baseline 126 a88a2e602c92f2fe 4 x 20 DATA OK
+c002-r002 baseline 127 dd7f34199a22286f 4 x 20 DATA OK
+c002-r003 baseline 128 830574cf285a07c0 4 x 20 DATA OK
+c003-r001 high 129 8171c6441541e9a0 4 x 20 DATA OK
+c003-r002 high 130 765eb72b5f8172d8 4 x 20 DATA OK
+c003-r003 high 131 625a9db2e925748d 4 x 20 DATA OK
+PASS 41 items, five pinned inputs and 180 DATA per copy across 382242, 382232, 382175 and retained study
+Source revision ee2ac44c38bd94f4c19bf83bc75a3dfd37b4ee37
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+MPI runtime Open MPI 5 (tested with 5.0.8)
+MPI backend rsmpi (default), native (explicit fallback)
+mpicc: Open MPI 5.0.8 (Language: C)
+mpiexec (Open MPI) 5.0.8
+
+Report bugs to https://www.open-mpi.org/community/help/
+
+/data/fengs/Apps/GROOVE/v1.1.0/bin/groove
+/data/fengs/Apps/GROOVE/v1.1.0/bin/groove-python
+7352901e31586d5ccc45ba283adff0a212fd68e2b64b1e1bfaef15f0690b9183  /data/fengs/Apps/GROOVE/v1.1.0/bin/groove
+groove 1.1.0
+3.12.8 (main, Aug  4 2026, 11:51:22) [GCC 11.5.0 20240719 (Red Hat 11.5.0-14)] /data/fengs/Apps/GROOVE/v1.1.0/python/lib/python3.12/site-packages/groove/__init__.py
+a64298447c9d9c9e4d70f91ddf7721767f8e6a40109c09cef8447622479dcaa3  legacy/comparison.json
+dbb0f6d0b068a1b0e5f4fcfe0119dbffc11075c430c7e8acd3130f8d472736d1  legacy/comparison.svg
+9f6ff3beae87ad28d637224cbdf6b11911f1dbaa0a021b8a82cf831188fd0ddf  legacy/observations.csv
+5c78276d8ac3dbadbcfe3e124f52f7e47b2084d263b351bdb06c90bbb2f5d210  legacy/plan.json
+2c1b60b7692f4b5f603fdbbf1860e95572ce5cf289646d225ab8ce28a8ac3731  legacy/sensitivity.csv
+c9b3fd28c400ddc6c6490a282aebb563c5263fd7fe40b622bd583f7152e3a2a0  legacy/status.json
+7d6c9b947490e3e760dc248863952133d5f0b79bb65e869186da1ec545d9b241  legacy/summary.csv
+a64298447c9d9c9e4d70f91ddf7721767f8e6a40109c09cef8447622479dcaa3  legacy.json
+PASS v1.1.0 compare, export, seed 123 histogram and unchanged private copy
+exit=0

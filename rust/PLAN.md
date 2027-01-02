@@ -1,5 +1,15 @@
 # Rust migration plan
 
+<!-- progress -->
+## GROOVE 1.2 · 5/100 verified
+
+Scope frozen. PBS 384464 verified four 180-file input sets and exact implicit outputs. Next implement R1–R4 on the existing Rust path. Documentation issue #753 is open.
+
+Remaining gates — R1, R2, R3, R4, R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
+
+[Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
+<!-- end progress -->
+
 ## GROOVE 1.1.0 · Linux x86-64 release
 
 [Downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v1.1.0) · [Notes](releases/v1.1.0.md) · [Eight artifacts](reports/experiments11/artifacts.tsv) · [PBS 383646](reports/release-110/)

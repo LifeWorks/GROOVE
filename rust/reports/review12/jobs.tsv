@@ -1,0 +1,2 @@
+job	revision	queue	host	stage	driver	options	snapshot	walltime	exit	note
+384464.bcm11	c4b0c2ae2f6477dc5f8fddd629b9a4a2861556a6	maggard	n100	baseline	rust/pbs/review12.pbs	-	target/verify12/sched-1798867924747325543	00:00:18	0	Tag, local installation and independent baseline readback
