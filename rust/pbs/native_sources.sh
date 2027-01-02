@@ -108,7 +108,7 @@ git --git-dir="$repo" diff --exit-code "$v10" "$experiments" -- "${scope[@]}" \
     ':!rust/studio/src/run_ui.rs' \
     ':!rust/studio/src/shell.rs'
 v11=8fa6594fa7b396734d25d8dcae1d98d5477642b5
-review12=6150b890111379c77762501ce218d1ae37ab4db6
+review12=73fdade6bf35a85107a0f3cdc073d578d08b1b9c
 if git --git-dir="$repo" merge-base --is-ancestor "$v11" "$rev" &&
    ! git --git-dir="$repo" diff --quiet "$v11" "$rev" -- "${scope[@]}"; then
     # Only a reviewed descendant on the dedicated branch. Keep all previous
