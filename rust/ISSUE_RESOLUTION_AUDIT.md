@@ -1,5 +1,9 @@
 # GitHub issue resolution audit
 
+## GROOVE 1.2
+
+[Issue #753](https://github.com/LifeWorks/GROOVE/issues/753#issuecomment-8300253385) · The text conflated unoccupied sites with isolated molecules. Separate the two balances for this example and show the underlying histogram query. Verified [at 838d60da](https://github.com/LifeWorks/GROOVE/commit/838d60da953f332fcfdaadce73a677988263214d) on `feature/multi-column-review`. [PBS 384464](reports/review12/384464.log.txt) · [PBS 384491](reports/review12/384491.log.txt). Closed before integration and release.
+
 <!-- experiments11 -->
 ## GROOVE 1.1
 
