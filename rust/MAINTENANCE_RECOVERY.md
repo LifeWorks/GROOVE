@@ -3,13 +3,13 @@
 <!-- progress -->
 ## GROOVE 1.2 · 53/100 verified
 
-R1–R4 passed (384470, 384478, 384488). Both saved studies were unchanged. New Bash, Fish and PBS examples and documentation checks remain in D1. #753 fixed by 838d60da and closed after 384491. No unresolved new defect.
+R5 development build passed after #754. PBS 384504 exited 101. The correction 9e23ffdf passed 384507 and 384511. See the XTest log, source trace and CSV/SVG checks. Credit R5 after the final archive is exercised. Python and notebook checks are next. #753 closed.
 
 Remaining gates — R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 
-Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). Progress snapshot after `a80a644d274f30b003a2d6cb94502a69e351d3d6`, last confirmed remote before this entry `7957a103294c65aa64f60377b2c78fa998062a7b`. Resolve the current evidence commit and remote directly below. Read the matrix before any submission.
+Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). Progress snapshot after `28b40a87859f58a89db76828e1a81911f059c6c6`, last confirmed remote before this entry `00921fcc15add89d792994b84787a759248b78bd`. Resolve the current evidence commit and remote directly below. Read the matrix before any submission.
 
     cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
     git status -sb
@@ -19,7 +19,7 @@ Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1
     cat target/verify12/jobs.tsv
     qstat -u fengs
 
-Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. Next use the shared Review in Studio and Python. Exercise new shell examples in D1 and from installed packages. Preserve the previous version and all PBS logs.
+Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. Raw UI evidence at `target/pbs/384511.bcm11/Review β/`, external X11 driver from 384507. Finish the base wheel and notebook checks. Use the same interaction sequence in the installed candidate. No new simulations.
 <!-- end progress -->
 
 ## GROOVE 1.1.0 · Linux x86-64 release

@@ -1,0 +1,81 @@
+384504.bcm11 on n051 revision bcef484245fdb0425e7599f8ec83b6bde0526ecd stage studio in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 1dba82d2753fc856bac00b25d4b5e38f824a3e9e
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384504.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.40s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/62227beec56baae8/out/nerdss_rs-62227beec56baae8)
+[108 lines retained with the full job]
+   Compiling miniz_oxide v0.9.1
+   Compiling calloop v0.13.0
+   Compiling glutin v0.32.3
+   Compiling cursor-icon v1.2.0
+   Compiling percent-encoding v2.3.2
+   Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
+   Compiling flate2 v1.1.11
+   Compiling vello_common v0.4.0
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling glutin-winit v0.5.0
+   Compiling pxfm v0.2.4
+   Compiling zmij v1.0.23
+   Compiling serde_core v1.0.230
+   Compiling png v0.18.1
+   Compiling glow v0.17.0
+   Compiling byteorder-lite v0.1.0
+   Compiling vello_cpu v0.4.0
+   Compiling ttf-parser v0.25.1
+   Compiling web-time v1.1.0
+   Compiling litrs v1.1.0
+   Compiling strict-num v0.1.1
+   Compiling getrandom v0.4.4
+   Compiling moxcms v0.8.2
+   Compiling serde_json v1.0.157
+   Compiling arrayref v0.3.9
+   Compiling tiny-skia-path v0.11.4
+   Compiling document-features v0.2.12
+   Compiling memchr v2.8.4
+   Compiling static_assertions v1.1.0
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling owned_ttf_parser v0.25.3
+   Compiling itoa v1.0.19
+   Compiling ab_glyph v0.2.33
+   Compiling tiny-skia v0.11.4
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384504.bcm11/source/rust)
+   Compiling image v0.25.10
+   Compiling x11rb v0.13.2
+   Compiling harfrust v0.15.0
+   Compiling skrifa v0.49.0
+   Compiling epaint v0.38.1
+   Compiling egui v0.38.1
+   Compiling egui_glow v0.38.1
+   Compiling egui-winit v0.38.1
+   Compiling egui_plot v0.39.0
+   Compiling eframe v0.38.1
+   Compiling groove-studio v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384504.bcm11/source/rust/studio)
+error[E0505]: cannot move out of `review` because it is borrowed
+   --> src/experiments/compare.rs:270:35
+    |
+ 11 |         let Some(review) = self.columns_bar(ui, ctx) else {
+    |                  ------ binding `review` declared here
+...
+ 14 |         let report = &review.reports[self.columns.current];
+    |                       ------ borrow of `review` occurs here
+...
+270 |             ui.horizontal_wrapped(|ui| {
+    |                                   ^^^^ move out of `review` occurs here
+...
+273 |                     let row = self.columns.one_row.then_some(report.rows[r]);
+    |                                                              ----------- borrow later captured here by closure
+...
+276 |                         let subset = row.map(|n| review.saved_row(n)).transpose()?;
+    |                                                  ------ move occurs due to use in closure
+
+For more information about this error, try `rustc --explain E0505`.
+error: could not compile `groove-studio` (bin "groove-studio") due to 1 previous error
+failure at line 124
+exit=101

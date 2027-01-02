@@ -17,7 +17,7 @@ Consult `target/verify12/jobs.tsv`, `target/verify12/sched-*/` and `qstat -u fen
 <!-- progress -->
 ## GROOVE 1.2 · 53/100 verified
 
-R1–R4 passed (384470, 384478, 384488). Both saved studies were unchanged. New Bash, Fish and PBS examples and documentation checks remain in D1. #753 fixed by 838d60da and closed after 384491. No unresolved new defect.
+R5 development build passed after #754. PBS 384504 exited 101. The correction 9e23ffdf passed 384507 and 384511. See the XTest log, source trace and CSV/SVG checks. Credit R5 after the final archive is exercised. Python and notebook checks are next. #753 closed.
 
 Remaining gates — R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 <!-- end progress -->

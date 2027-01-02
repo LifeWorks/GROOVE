@@ -1,0 +1,81 @@
+384507.bcm11 on n051 revision 28b40a87859f58a89db76828e1a81911f059c6c6 stage studio in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 9e23ffdfbbbe5344abf3c2629da61f5595b5fb9f
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384507.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.72s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/62227beec56baae8/out/nerdss_rs-62227beec56baae8)
+[87 lines retained with the full job]
+    Checking as-raw-xcb-connection v1.0.1
+    Checking pin-project-lite v0.2.19
+    Checking raw-window-handle v0.6.2
+    Checking slab v0.4.12
+    Checking tracing-core v0.1.37
+    Checking xkeysym v0.2.1
+    Checking tracing v0.1.45
+    Checking ahash v0.8.17
+    Checking crc32fast v1.5.6
+    Checking miniz_oxide v0.9.1
+    Checking smol_str v0.2.2
+    Checking xkbcommon-dl v0.4.2
+    Checking dpi v0.1.2
+    Checking gethostname v1.1.0
+    Checking polling v3.12.0
+    Checking cursor-icon v1.2.0
+    Checking percent-encoding v2.3.2
+    Checking glutin_egl_sys v0.7.1
+    Checking flate2 v1.1.11
+    Checking glutin_glx_sys v0.6.1
+    Checking miniz_oxide v0.8.9
+    Checking fdeflate v0.3.7
+    Checking pxfm v0.2.4
+    Checking glutin v0.32.3
+    Checking web-time v1.1.0
+    Checking calloop v0.13.0
+    Checking arrayref v0.3.9
+    Checking png v0.18.1
+    Checking glow v0.17.0
+    Checking byteorder-lite v0.1.0
+    Checking ttf-parser v0.25.1
+    Checking strict-num v0.1.1
+    Checking tiny-skia-path v0.11.4
+    Checking zmij v1.0.23
+    Checking serde_core v1.0.230
+    Checking moxcms v0.8.2
+    Checking itoa v1.0.19
+    Checking memchr v2.8.4
+    Checking static_assertions v1.1.0
+    Checking ab_glyph_rasterizer v0.1.10
+    Checking tiny-skia v0.11.4
+    Checking getrandom v0.4.4
+    Checking groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384507.bcm11/source/rust)
+    Checking owned_ttf_parser v0.25.3
+    Checking ab_glyph v0.2.33
+    Checking vello_common v0.4.0
+    Checking serde_json v1.0.157
+    Checking vello_cpu v0.4.0
+    Checking image v0.25.10
+    Checking harfrust v0.15.0
+    Checking skrifa v0.49.0
+    Checking x11rb v0.13.2
+    Checking winit v0.30.13
+    Checking epaint v0.38.1
+    Checking egui v0.38.1
+    Checking glutin-winit v0.5.0
+    Checking egui-winit v0.38.1
+    Checking egui_glow v0.38.1
+    Checking egui_plot v0.39.0
+    Checking eframe v0.38.1
+    Checking groove-studio v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384507.bcm11/source/rust/studio)
+    Finished `dev` profile [unoptimized] target(s) in 13.14s
+d9b18b35fb8e9f5c543a0effe93ff58e4bc0d95f57e21907b41b660c4f97394f  bin/groove
+9d75d7fd6cdd30f06709bc58ea1ffeae0e47652719fa600efb6c87974986d77a  bin/groove-studio
+e6f63df70b519a3c89102b7b5cee520416494de11e37d9499396888309c54b2f  bin/nerdss-data
+cc31e63a5270c85e2996000218842413687a11a06e7f25d0d1a38b0dc3ef0743  driver/x11_drive
+    GLX
+    XTEST
+  dimensions:    1600x1080 pixels (406x274 millimeters)
+exit=0

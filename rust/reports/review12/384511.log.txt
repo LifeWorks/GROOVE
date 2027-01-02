@@ -1,0 +1,112 @@
+384511.bcm11 on n051 revision 28b40a87859f58a89db76828e1a81911f059c6c6 stage interaction in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 9e23ffdfbbbe5344abf3c2629da61f5595b5fb9f
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+d9b18b35fb8e9f5c543a0effe93ff58e4bc0d95f57e21907b41b660c4f97394f  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384507.bcm11/bin/groove
+9d75d7fd6cdd30f06709bc58ea1ffeae0e47652719fa600efb6c87974986d77a  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384507.bcm11/bin/groove-studio
+e6f63df70b519a3c89102b7b5cee520416494de11e37d9499396888309c54b2f  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384507.bcm11/bin/nerdss-data
+cc31e63a5270c85e2996000218842413687a11a06e7f25d0d1a38b0dc3ef0743  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384507.bcm11/driver/x11_drive
+groove-studio 1.1.0
+    GLX
+    XTEST
+  dimensions:    1600x1080 pixels (406x274 millimeters)
+Application PID 2582868
+Mapped at 277.024 ms GROOVE Studio
+0.278  expect Welcome
+0.293  resize 1470 1000
+0.403  move 1390 930
+0.554  key alt+8
+0.670  key alt+p
+0.787  type study
+0.929  key alt+o
+1.046  expect Experiments | Tasks
+1.046  key alt+k
+1.163  expect Experiments | Comparison
+1.163  key alt+a
+1.280  expect Experiments | Comparison
+1.280  key alt+m
+1.396  key alt+m
+1.513  key alt+m
+1.629  shot screens/site
+2.081  key alt+j
+2.198  shot screens/other-site
+2.648  key alt+j
+2.764  key alt+i
+2.881  shot screens/bond-sources
+3.337  key alt+i
+3.454  key alt+w
+3.570  key alt+u
+3.687  key ctrl+a
+3.804  type selected
+3.965  key f7
+4.081  file selected/index.json
+4.082  expect Experiments | Exported
+4.082  key alt+g
+4.198  key alt+w
+4.315  shot screens/last
+4.761  key alt+u
+4.877  key ctrl+a
+4.994  type full
+5.129  key f7
+5.246  file full/index.json
+5.246  expect Experiments | Exported
+5.246  shot screens/all-rows
+5.693  pace 40
+5.693  key alt+p
+5.739  key alt+a
+5.786  key alt+p
+5.832  pace 130
+5.832  wait 320
+6.152  expect Experiments | Comparison
+6.153  key alt+u
+6.289  key ctrl+a
+6.426  type stale
+6.587  key alt+y
+6.723  expect Experiments | Design
+6.723  key alt+p
+6.860  key ctrl+a
+6.996  type damaged
+7.169  key alt+o
+7.306  expect Experiments | Tasks
+7.306  key alt+k
+7.443  expect Experiments | Attention
+7.443  key f7
+7.579  absent stale
+7.579  shot screens/failed
+8.028  key alt+y
+8.165  expect Experiments | Design
+8.165  key alt+p
+8.301  key ctrl+a
+8.438  type study
+8.599  key alt+o
+8.736  expect Experiments | Tasks
+8.736  key alt+k
+8.872  expect Experiments | Comparison
+8.872  key alt+u
+9.009  key ctrl+a
+9.145  type primary
+9.319  key f7
+9.455  file primary/comparison.json
+9.455  expect Experiments | Exported
+9.455  shot screens/reopened
+9.923  key esc
+XTest exit 0
+Studio exit 0
+groove 1.1.0
+PASS full / 19 files / 45 retained rows / 0 extra boundary records
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+PASS selected / 19 files / 9 retained rows / 0 extra boundary records
+Selected saved sample ['3e-07']
+A(c) planned {'counts': [2], 'seed': 123, 'sources': ['tasks/c001-r001/attempt-1/1/DATA/copy_numbers_time.dat'], 'task': 'c001-r001'} [{'difference': -0.3333333333333335, 'mean': 2.6666666666666665, 'percent': -11.111111111111116, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}] {'note': 'Local central differences are exploratory. Random variation and finite spacing limit interpretation. SEM is not a confidence interval.', 'unavailable': None, 'unit': 'copies / (s^-1)',
+A(q) post_hoc {'counts': [2], 'seed': 123, 'sources': ['tasks/c001-r001/attempt-1/1/DATA/copy_numbers_time.dat'], 'task': 'c001-r001'} [{'difference': -0.3333333333333335, 'mean': 2.6666666666666665, 'percent': -11.111111111111116, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}] {'note': 'Local central differences are exploratory. Random variation and finite spacing limit interpretation. SEM is not a confidence interval.', 'unavailable': None, 'unit': 'copies / (s^-1)'
+A(c!1).A(q!1) post_hoc {'counts': [1], 'seed': 123, 'sources': ['tasks/c001-r001/attempt-1/1/DATA/copy_numbers_time.dat'], 'task': 'c001-r001'} [{'difference': 0.33333333333333337, 'mean': 0.33333333333333337, 'percent': None, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}] {'note': 'Local central differences are exploratory. Random variation and finite spacing limit interpretation. SEM is not a confidence interval.', 'unavailable': None, 'unit': 'copies / (s^-1)', 'va
+PASS Studio and CLI agree on both exports, legacy after reopen, no stale output, original study unchanged
+64bd8822a5b68a7721442ab335d5c97e74c8b726834659a431e39160e04589ea  screens/all-rows.png
+8478faf9a9243a59ecebc9ec60f349049f85dbad061a94a5aa4ab5bd2e146c3b  screens/bond-sources.png
+1deae74a7c2053d3c39c92d16f8abb47fde37c7d7a24bba2d97b3e5acd8b97d4  screens/failed.png
+fcf6db3d3f053ae3507b40f91d044de8cc00f3df5af244940228f3edab201923  screens/last.png
+51abe13528352d24b89664488241e6c1ed246025b54e6b6515f9fd837099ce94  screens/other-site.png
+81eca2640e77c7ffa576f79400b82590ba0f4f7069e016b325dd87d4dac9b372  screens/reopened.png
+033368788cb2d0c3dadc79daa19882dd458c7b2414637adddcda4698eefbd572  screens/site.png
+exit=0
