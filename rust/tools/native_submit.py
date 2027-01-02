@@ -21,8 +21,9 @@ import time
 
 QUEUES = "zeke maggard rose craven capybara kevlishvili".split()
 WORKTREES = {"feature/native-studio": "07", "feature/stable-platform": "10",
-             "feature/scientific-experiments": "11"}
+             "feature/scientific-experiments": "11", "feature/multi-column-review": "12"}
 SCRIPTS = (
+    "review12",
     "experiment_example", "experiments", "native_workbench", "studio_native", "package", "thread_package", "io05_python_package",
     "stable", "stable_long", "release_check", "io05_collect", "io05_accept", "study_check", "studio_candidates",
 )
@@ -67,6 +68,20 @@ def select(snapshot, cores, ram, mpi, cycle):
     jobs = call("qstat", "-xu", getpass.getuser())
     (snapshot / "recent").write_text("\n".join(line for line in jobs.splitlines() if "s" + cycle in line))
     omit = exclusions(mpi)
+    if cycle == "12":
+        # Retain only our recent job identities and launch outcomes.
+        ids = [s.split()[0] for s in jobs.splitlines()
+               if ".bcm11" in s and re.search(r"\b(?:s12|s11|k110-|groove-)", s)][-16:]
+        recent = {}
+        if ids:
+            history = json.loads(call("qstat", "-xf", "-F", "json", *ids))["Jobs"]
+            for job, r in history.items():
+                recent[job] = [r.get(k) for k in ("Job_Name", "exec_host", "job_state", "Exit_status")]
+                if r.get("Exit_status") == -3 and r.get("exec_host"):
+                    omit.add(r["exec_host"].split("/")[0])
+        (snapshot / "starts.json").write_text(json.dumps(recent, indent=2))
+        print("Previous launches", list(recent.items())[-5:])
+        omit.update(("n050", "n098"))
     allowed = set(os.environ.get("REQUIRE_HOSTS", "").split())
     (snapshot / "omitted").write_text("\n".join(sorted(omit)) + "\n")
     choices = []
@@ -101,9 +116,14 @@ def main():
     cycle = WORKTREES.get(call("git", "branch", "--show-current").strip())
     if not cycle:
         raise SystemExit("Run in the matching Studio or stable qualification worktree")
+    if args.driver == "review12" and cycle != "12":
+        raise SystemExit("Use the feature/multi-column-review worktree")
     log = Path("target/verify" + cycle)
     revision = call("git", "rev-parse", "--verify",
                     os.environ.get("STUDIO_REVISION", "HEAD") + "^{commit}").strip()
+    if cycle == "12":
+        call("git", "merge-base", "--is-ancestor", "8fa6594fa7b396734d25d8dcae1d98d5477642b5", revision)
+        call("git", "merge-base", "--is-ancestor", revision, "HEAD")
     script = ("docs/examples/experiment.pbs" if args.driver == "experiment_example"
               else f"rust/pbs/{args.driver}.pbs")
     source = Path(script).read_text()

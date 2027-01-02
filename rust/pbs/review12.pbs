@@ -1,0 +1,78 @@
+#!/bin/bash
+#PBS -N s12review
+#PBS -l select=1:ncpus=8:mem=14gb
+#PBS -l walltime=00:25:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+export repo=$PWD run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p target/pbs
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+trap 'echo "failure at line $LINENO"' ERR
+mkdir -p "$run"/{tmp,home,source}
+export TMPDIR="$run/tmp" PATH="$HOME/.cargo/bin:/usr/bin:$PATH"
+export CARGO_HOME="$HOME/.cargo" RUSTUP_HOME="$HOME/.rustup"
+export CARGO_BUILD_JOBS=8 CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$repo/target/verify12/dev"
+export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2
+export XDG_RUNTIME_DIR="$run/tmp/runtime" HOME="$run/home"
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+export X11_LIB="${X11_LIB:-$repo/../ionerdss05/target/pbs/378390.bcm11/x11/lib}"
+export LD_LIBRARY_PATH="$X11_LIB:${LD_LIBRARY_PATH:-}"
+rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+test "$rev" = "$REVISION"
+export rev
+echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?} in $repo"
+export history="$repo/../experiments11/target/pbs" installed=/data/fengs/Apps/GROOVE/v1.1.0
+export original="$repo/../../experiments-v1.1.0.mfTtAbek"
+export baseline=8fa6594fa7b396734d25d8dcae1d98d5477642b5
+git merge-base --is-ancestor "$baseline" "$rev"
+git archive "$rev" rust/pbs rust/reports/review12/reference | tar xf - -C "$run/source"
+git archive "$baseline" rust/reports/experiments11/qualification/review | tar xf - -C "$run/source"
+export suite="$run/source/rust/pbs" ref="$run/source/rust/reports/review12/reference"
+export seven="$run/source/rust/reports/experiments11/qualification/review"
+bash "$suite/native_sources.sh" "$(git rev-parse --absolute-git-dir)" "$rev" > "$run/source-check.txt"
+grep '^PASS' "$run/source-check.txt"
+bash "$suite/check_output.sh"
+cd "$run"
+runcheck() {
+    local rc=0
+    "$@" || rc=$?
+    { printf '%s\t' "$rc"; printf '%q ' "$@"; echo; } >> "$run/commands.tsv"
+    return "$rc"
+}
+case "$STAGE" in
+    baseline)
+        (cd "$original" && sha256sum --check --strict SHA256SUMS) >original.log
+        diff -qr "$history/382242.bcm11/review" "$seven"
+        diff -qr "$original/review" "$seven"
+        runcheck /usr/bin/python3.11 -IB "$suite/review12_inputs.py"
+        cp -a "$history/382242.bcm11/study" study
+        (cd study && find . -type f -print0 | sort -z | xargs -0 sha256sum) >before.sha256
+        cat "$installed/BUILD.txt"
+        source "$installed/env.sh"
+        command -v groove groove-python
+        test "$(realpath "$(command -v groove)")" = "$installed/bin/groove"
+        sha256sum "$installed/bin/groove"
+        runcheck groove --version
+        runcheck groove doctor --json > doctor.json
+        runcheck groove-python -IB -c 'import groove, sys, importlib.metadata as m;print(sys.version, groove.__file__);assert m.version("groove-nerdss")=="1.1.0"'
+        runcheck groove experiment compare study > legacy.json
+        runcheck groove experiment export study --out legacy > legacy-export.json
+        cmp legacy.json "$ref/compare-readback.json"
+        cmp legacy.json legacy-export.json
+        diff -qr "$seven" legacy
+        runcheck groove analyze histogram --composition 'mono:A=1' --composition 'dimer:A=2' \
+            study/tasks/c001-r001/attempt-1/1/DATA/histogram_complexes_time.dat > seed123.csv
+        cmp seed123.csv "$original/records/c001-r001-histogram.csv"
+        (cd study && find . -type f -print0 | sort -z | xargs -0 sha256sum) >after.sha256
+        cmp before.sha256 after.sha256
+        sha256sum legacy/* legacy.json
+        echo "PASS v1.1.0 compare, export, seed 123 histogram and unchanged private copy"
+        ;;
+    *) echo "Unknown review stage $STAGE" >&2; exit 2 ;;
+esac
