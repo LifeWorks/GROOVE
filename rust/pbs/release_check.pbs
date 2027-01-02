@@ -51,8 +51,12 @@ bash -n docs/examples/experiment.sh
 sha256sum Cargo.lock >"$run/lock.sha256"
 cargo fmt --all --check
 cargo clippy --locked --offline --all-targets -- -D warnings
+# Keep the explicit anchor diagnostics and study checks from rust.yml.
+cargo test --locked --offline --lib long_anchor_replays -- --nocapture >"$run/anchor.log" 2>&1
+grep '^test result:' "$run/anchor.log"
 cargo test --locked --offline >"$run/tests.log" 2>&1
 grep '^test result:' "$run/tests.log"
+GROOVE_TEST_BIN="$CARGO_TARGET_DIR/debug" python3 -B rust/tools/test_groove_study.py -v
 cargo doc --locked --offline --no-deps
 cargo install --path rust --root "$run/install" --bins --offline --locked
 sha256sum --check "$run/lock.sha256"
