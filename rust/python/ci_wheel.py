@@ -78,7 +78,7 @@ def windows_guide():
     run("powershell", ["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive",
                        "-Command", "\n".join(lines)], TREE)
     output = (OUT / "powershell.log").read_text(encoding="utf-8").splitlines()
-    assert "1.1.0" in output and output[-1] == "PASS PowerShell guide"
+    assert "1.2.0" in output and output[-1] == "PASS PowerShell guide"
     report = json.loads(output[-2])
     assert not report["written"] and report["changed"] == 3 and len(report["files"]) == 3
 

@@ -7,8 +7,8 @@ import tomllib
 
 import jsonschema
 
-BASE = "8543a7b24c219a1021c281feb07985037ee980db"
-VERSION = "1.1.0"
+BASE = "8fa6594fa7b396734d25d8dcae1d98d5477642b5"
+VERSION = "1.2.0"
 
 
 def toml(repo, rev, path):
@@ -33,7 +33,7 @@ def main(repo, head, cff, schema):
         original = toml(repo, BASE, path)
         for pkg in original["package"]:
             if pkg["name"] in names:
-                assert "source" not in pkg and pkg["version"] == "1.0.0"
+                assert "source" not in pkg and pkg["version"] == "1.1.0"
                 seen.add(pkg["name"])
                 pkg["version"] = VERSION
         assert toml(repo, head, path) == original, path

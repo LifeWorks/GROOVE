@@ -21,7 +21,7 @@ text = subprocess.check_output([cli, "doctor"], env=env, text=True)
 assert sorted(where.rglob("*")) == before
 assert report["serial"] and report["platform"] == "x86_64-linux"
 assert Path(report["executable"]).resolve() == cli.resolve()
-assert report["display_variable"] is None and report["version"] == "1.1.0"
+assert report["display_variable"] is None and report["version"] == "1.2.0"
 assert "Built in: serial" in text
 py = report["python"]
 assert py["requested"] == env["GROOVE_PYTHON"]
@@ -32,7 +32,7 @@ if case == "absent":
 else:
     assert Path(py["interpreter"]).resolve() == Path(sys.executable).resolve()
     assert py["version"] == ".".join(map(str, sys.version_info[:3]))
-    assert py["groove-nerdss"] == "1.1.0"
+    assert py["groove-nerdss"] == "1.2.0"
     if case == "base":
         assert py["ionerdss"] is None and py["numpy"] is None and "analysis profile" in text
     if case == "desktop":

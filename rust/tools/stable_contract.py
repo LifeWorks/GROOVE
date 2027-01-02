@@ -103,8 +103,8 @@ def exercise(command, directory, version, old):
 def main():
     assert os.getenv("PBS_JOBID") and __debug__
     old, new, output = (Path(p).resolve() for p in sys.argv[1:4])
-    left, counts, original = exercise(old, output / "previous", "1.0.0", True)
-    right, current, candidate = exercise(new, output / "candidate", "1.1.0", False)
+    left, counts, original = exercise(old, output / "previous", "1.1.0", True)
+    right, current, candidate = exercise(new, output / "candidate", "1.2.0", False)
     assert left == right and counts == current
     names = {p.relative_to(original) for p in original.rglob("*") if p.is_file()}
     assert names == {p.relative_to(candidate) for p in candidate.rglob("*") if p.is_file()}
