@@ -95,12 +95,15 @@ fn installed_studio_prefers_native_and_retains_python_routes() {
     // Keep the same file system and give the built binary a private sibling
     // directory without opening it for writing just before exec (#728).
     fs::hard_link(GROOVE, &cli).unwrap();
-    // Observe dispatch and arguments independently from the installed-window test.
+    // A system utility can reject the sibling's name when invoked via a symlink
+    // (#756). Use the same checked-in argument recorder for both routes.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let recorder = root.join("tests/fixtures/studio-argv.sh");
     let run = |args: &[&str]| {
         Command::new(&cli)
             .args(args)
             .env("PATH", "")
-            .env("GROOVE_PYTHON", "/bin/echo")
+            .env("GROOVE_PYTHON", &recorder)
             .current_dir(&prefix)
             .output()
             .unwrap()
@@ -117,7 +120,7 @@ fn installed_studio_prefers_native_and_retains_python_routes() {
     assert!(echo(&["doctor", "--json"]).contains(r#""studio_route":"qt-fallback""#));
     assert!(!run(&["studio", "--native"]).status.success());
     assert!(!run(&["studio", "file.groove.json"]).status.success());
-    std::os::unix::fs::symlink("/bin/echo", prefix.join("groove-studio")).unwrap();
+    std::os::unix::fs::symlink(&recorder, prefix.join("groove-studio")).unwrap();
     assert!(echo(&["doctor", "--json"]).contains(r#""studio_route":"native""#));
     assert_eq!(echo(&["studio", "model.groove.json"]), "model.groove.json");
     assert_eq!(
