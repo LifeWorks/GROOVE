@@ -46,6 +46,37 @@ runcheck() {
     return "$rc"
 }
 case "$STAGE" in
+    columns)
+        git -C "$repo" archive "$rev" Cargo.toml Cargo.lock rust/{Cargo.toml,src,tests,examples} | tar xf - -C source
+        cd source
+        find rust/src rust/tests -name '*.rs' -type f -exec touch {} +
+        rustc -vV
+        sha256sum Cargo.lock
+        runcheck cargo test --locked --offline --lib experiment::
+        runcheck cargo test --locked --offline --test experiments
+        cli="$CARGO_TARGET_DIR/debug/groove"
+        cp "$cli" "$run/groove"
+        cd "$run"
+        sha256sum groove
+        runcheck ./groove --version
+        cp -a "$history/382242.bcm11/study" study
+        runcheck ./groove experiment columns study/plan.json >plan.json
+        runcheck ./groove experiment columns study >study.json
+        runcheck ./groove experiment compare study >default.json
+        cmp default.json "$ref/compare-readback.json"
+        runcheck /usr/bin/python3.11 -IB - <<'PYTHON'
+import json
+from pathlib import Path
+for name, verified in [("plan", 0), ("study", 9)]:
+    doc=json.loads(Path(name+".json").read_bytes())
+    assert doc["id"]=="4143365cf4542701" and doc["primary"]=="A(c)"
+    assert doc["verified_tasks"]==verified and doc["complete"]==bool(verified)
+    assert doc["source"]==name and [(c["column"],c["role"]) for c in doc["columns"]] == [
+        ("A(c)", "planned"), ("A(q)", "post_hoc"), ("A(c!1).A(q!1)", "post_hoc")]
+    print(name, doc)
+PYTHON
+        diff -qr study "$history/382242.bcm11/study"
+        ;;
     baseline)
         (cd "$original" && sha256sum --check --strict SHA256SUMS) >original.log
         diff -qr "$history/382242.bcm11/review" "$seven"

@@ -318,6 +318,17 @@ fn summarize(
             points,
         });
     }
+    if let Some(header) = &grid.header {
+        if !header
+            .split(',')
+            .skip(1)
+            .eq(plan.headings().iter().map(String::as_str))
+        {
+            return Err(
+                "count header differs from the frozen model. Check the original study".into(),
+            );
+        }
+    }
     Ok((groups, grid))
 }
 

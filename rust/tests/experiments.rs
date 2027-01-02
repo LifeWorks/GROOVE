@@ -68,6 +68,12 @@ fn studio_scan_uses_the_cli_snapshot_and_solver_columns() {
     let p = freeze(&format!(r#"{SCAN},"seed":123,"jobs":2"#)).unwrap();
     let base = p.conditions()[p.baseline()].model.clone();
     assert_eq!(base.count_columns(), ["A(c)", "A(q)", "A(c!1).A(q!1)"]);
+    assert_eq!(p.headings(), base.count_columns());
+    assert_eq!(p.role("A(q)"), "post_hoc");
+    assert_eq!(p.role(p.column()), "planned");
+    let before = p.json();
+    p.check_columns(&["A(q)".into(), "A(c)".into()]).unwrap();
+    assert_eq!(p.json(), before);
     let fields = Plan::scan_fields(&base).unwrap();
     let k = fields.iter().find(|v| v.field == "offRatekb").unwrap();
     assert_eq!(k.before, "1000000000.0");

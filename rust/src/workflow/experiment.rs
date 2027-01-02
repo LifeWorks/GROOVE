@@ -16,6 +16,7 @@ groove experiment resume DIR [--jobs N] [--task ID]
 groove experiment retry DIR --task ID [--confirm-stopped]
 groove experiment continue DIR --task ID --until STEP
 groove experiment replay DIR --task ID
+groove experiment columns PLAN_OR_DIR
 groove experiment compare DIR [--partial] [--last | --row N | --time SECONDS]
 groove experiment export DIR --out NEW_DIR [--last | --row N | --time SECONDS]
 
@@ -99,6 +100,10 @@ pub(super) fn run(args: &[String]) -> Result<()> {
             } else {
                 plan.json()
             }
+        }
+        "columns" => {
+            opt.end()?;
+            Plan::open(path)?.columns_json(path)?
         }
         "compare" | "export" => {
             let plan = Plan::open(path)?;

@@ -6,6 +6,7 @@ pub use compare::{Group, Observation, Point, Report, Selection};
 mod execute;
 mod export;
 mod history;
+mod review;
 use crate::{archive::J, Result};
 pub use design::{Change, Condition, Plan};
 pub use execute::{Action, Execution};
