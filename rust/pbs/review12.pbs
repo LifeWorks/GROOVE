@@ -73,6 +73,18 @@ case "$STAGE" in
                 cp "$CARGO_TARGET_DIR/debug/groove" "$run/groove"
                 sha256sum groove
                 runcheck ./groove --version
+                if [[ -n ${PRE_NESTED_JOB:-} ]]; then
+                    # #755. Reproduce only on a separate disposable control with the original guide binary.
+                    [[ $PRE_NESTED_JOB == 384522.bcm11 ]]
+                    old="$repo/target/pbs/$PRE_NESTED_JOB"
+                    grep -Fxq "exit=0" "$old/job.log"
+                    grep -Fq 'revision 330ae038f8ec3601433bcdfe956ad312411386f8 stage guides' "$old/job.log"
+                    sha256sum "$old/bin/groove"
+                    cp -a study legacy-control
+                    runcheck "$old/bin/groove" experiment export legacy-control --out legacy-control/nested > before-755.json
+                    diff -qr legacy-control/nested "$seven"
+                    echo "Confirmed #755. Previous CLI exit 0 created seven files in the disposable input."
+                fi
                 runcheck /usr/bin/python3.11 -IB "$suite/review12_cli.py" ./groove --controls
                 diff -qr study "$history/382242.bcm11/study"
                 diff -qr recovery "$history/382175.bcm11/study"

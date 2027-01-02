@@ -278,7 +278,6 @@ impl Workspace {
                         if explicit {
                             view.export(&path)?;
                         } else {
-                            view.check_destination(&path)?;
                             view.reports[0].export(&path)?;
                         }
                         Ok(Event::Exported(display(&path)))

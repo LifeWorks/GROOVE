@@ -72,6 +72,8 @@ pub struct Report {
     pub complete: bool,
     pub(super) plan: Arc<str>,
     pub(super) status: Arc<str>,
+    // Local destination check only. Keep host paths out of the portable record.
+    pub(super) root: Arc<Path>,
 }
 
 /// One accepted review. All reports use the same ordered tasks, rows and provenance.
@@ -81,7 +83,28 @@ pub struct Review {
     pub selection: Selection,
     pub reports: Vec<Report>,
     pub traces: Vec<Trace>,
-    pub(super) root: PathBuf,
+    root: Arc<Path>,
+}
+
+pub(super) fn check_destination(root: &Path, dest: &Path) -> Result<()> {
+    let parent = dest
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    if parent
+        .canonicalize()
+        .map_err(|e| format!("choose an existing parent directory ({e})"))?
+        .starts_with(root)
+    {
+        return Err("choose a fresh export folder outside the original study".into());
+    }
+    if dest.try_exists().map_err(message)? {
+        return Err(format!(
+            "{} already exists. Choose a fresh export folder",
+            dest.display()
+        ));
+    }
+    Ok(())
 }
 
 impl Review {
@@ -90,24 +113,7 @@ impl Review {
     }
 
     pub fn check_destination(&self, dest: &Path) -> Result<()> {
-        let parent = dest
-            .parent()
-            .filter(|p| !p.as_os_str().is_empty())
-            .unwrap_or(Path::new("."));
-        if parent
-            .canonicalize()
-            .map_err(|e| format!("choose an existing parent directory ({e})"))?
-            .starts_with(&self.root)
-        {
-            return Err("choose a fresh export folder outside the original study".into());
-        }
-        if dest.try_exists().map_err(message)? {
-            return Err(format!(
-                "{} already exists. Choose a fresh export folder",
-                dest.display()
-            ));
-        }
-        Ok(())
+        check_destination(&self.root, dest)
     }
     /// Project one saved row from this accepted snapshot. Keep the original row
     /// numbering and source intervals. Do not re-open the study or refit values.
@@ -154,6 +160,7 @@ impl Review {
                 complete: r.complete,
                 plan: Arc::clone(&r.plan),
                 status: Arc::clone(&r.status),
+                root: Arc::clone(&r.root),
             })
             .collect();
         Ok(Self {
@@ -530,6 +537,7 @@ impl Plan {
         let rows = grid.rows.into_iter().map(|i| i + 1).collect::<Vec<_>>();
         let plan: Arc<str> = self.json().into();
         let status: Arc<str> = self.status_of(&snapshot.tasks, false).into();
+        let root: Arc<Path> = snapshot.root.into();
         let mut reports = vec![];
         for (column, mut groups) in names.iter().zip(columns) {
             running(stop)?;
@@ -564,6 +572,7 @@ impl Plan {
                 complete,
                 plan: plan.clone(),
                 status: status.clone(),
+                root: root.clone(),
             });
         }
         let traces = snapshot
@@ -577,7 +586,7 @@ impl Plan {
             reports,
             selection: selection.clone(),
             traces,
-            root: snapshot.root,
+            root,
         })
     }
 }

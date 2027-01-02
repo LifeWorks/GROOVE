@@ -80,7 +80,7 @@ Run `groove experiment --help` for the full syntax. Below, `PLAN` denotes a froz
 | `replay DIR --task ID` | Start a completed replica again from the snapshot. Record its output separately. It never replaces the independent observation. |
 | `columns PLAN_OR_DIR` | List exact model headings in file order, the primary column and how many completed task tables were verified. |
 | `compare DIR` | Rebuild the grouped analysis from saved files. `--partial` explicitly requests descriptive results for completed tasks when others are missing. |
-| `export DIR --out NEW_DIR` | Save a complete review bundle. Existing destinations are refused. |
+| `export DIR --out NEW_DIR` | Save a complete review bundle. Use a new folder outside the study, including for a primary-only export. |
 
 Use `--jobs N` to reduce the frozen concurrency. A single manager holds the writer lock. Use a filesystem supporting file locks. The CLI normally uses its own serial executable. `--executable PATH` selects a matching serial program. Use one allocation, one manager and one CPU per child. On [Kodiak](kodiak.md), run computations through PBS.
 

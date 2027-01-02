@@ -174,6 +174,7 @@ impl Report {
         if !self.complete {
             return Err("finish all planned replicas before exporting a final comparison".into());
         }
+        super::compare::check_destination(&self.root, dest)?;
         let svg = self.svg()?;
         fs::create_dir(dest)
             .map_err(|e| format!("{}: choose a fresh export folder ({e})", dest.display()))?;

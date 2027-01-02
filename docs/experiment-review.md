@@ -59,7 +59,7 @@ column marks it `post_hoc` and leaves the original plan intact.
    the saved path before moving the folder.
 6. **Restore primary** (Alt+P on the comparison page) returns to the
    original seven-file export. Reopening the study also starts with its
-   planned column. **Cancel** (Alt+X) discards a pending read. If loading
+   planned column. **Cancel read** (Alt+X) discards a pending read. If loading
    fails, resolve the reported file problem and reload the saved counts.
 
 ![Full export after inspecting the final row](../rust/reports/review12/screens/all-rows.png)
@@ -87,7 +87,7 @@ post hoc columns still reports the planned name. Leave out `--column` to
 keep the original single-column JSON and seven-file export. Even **one**
 explicit column opts into the new layout.
 
-- No row option includes every saved sample. Choose at most one of
+- Omitting the row selector includes every saved sample. Choose at most one of
   `--row 2` (data rows start at 1), `--time 3e-07` (exact printed seconds)
   or `--last`. Use a row number for repeated labels. GROOVE checks the
   entire sampling grid even when you ask for one row.

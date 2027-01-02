@@ -156,6 +156,8 @@ def controls(cli):
     test("not-compare","status","study",*ALL,fails="only available")
     test("collision","export","study","--out","full",*ALL,fails="already exists")
     test("inside","export","study","--out","study/new",*ALL,fails="outside")
+    test("implicit-inside","export","study","--out","study/nested",fails="outside")
+    assert not Path("study/nested").exists()
     test("legacy-source","compare","legacy",*ALL,fails="full study")
     test("absent","compare","absent-study",*ALL,fails="absent-study")
     complete=test("explicit-primary","compare","study",*ONE)
