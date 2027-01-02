@@ -23,15 +23,30 @@ Use a compute allocation on Kodiak.
 groove batch start model.inp -c coords.txt --out replicas --indices 1,2 --seeds 123,124 --jobs 2 > started.json
 groove inspect --json replicas > runs.json
 groove analyze counts --column 'A(c)' replicas/1/DATA/copy_numbers_time.dat > counts.csv
+groove analyze histogram --composition 'mono:A=1' --composition 'dimer:A=2' replicas/1/DATA/histogram_complexes_time.dat > composition.csv
 groove analyze sizes replicas/1/DATA/histogram_complexes_time.dat > sizes.csv
 groove analyze transitions --type A replicas/1/DATA/transition_matrix_time.dat > transitions.csv
 groove analyze lifetimes --type A replicas/1/DATA/transition_matrix_time.dat > lifetimes.csv
 groove analyze ensemble --column 'A(c)' replicas/1/DATA/copy_numbers_time.dat replicas/2/DATA/copy_numbers_time.dat > ensemble.csv
 ```
 
-For seed 123 the five counts of `A(c)` are 3, 2, 3, 2 and 3. Exact
-two-A complex counts are 0, 1, 0, 1 and 0. A free count plus twice the
-pair count gives three at each saved time. The interval here is 0.3 µs.
+For seed 123 the five samples are 0.3 µs apart. A molecule can still have
+a free c site while its q site participates in a bond.
+
+| Quantity | Saved values in order |
+|---|---|
+| Free c sites `A(c)` | 3, 2, 3, 2, 3 |
+| Free q sites `A(q)` | 3, 2, 3, 2, 3 |
+| Current c–q bonds `A(c!1).A(q!1)` | 0, 1, 0, 1, 0 |
+| Isolated A monomers from the histogram | 3, 1, 3, 1, 3 |
+| A dimers from the histogram | 0, 1, 0, 1, 0 |
+
+Two checks apply to this particular run. The molecule balance is
+**monomers + 2 × dimers = 3**. The c-site balance is
+**free c sites + current c–q bonds = 3**. At the last sample there are
+no dimers left, although `nAssocSuccess` in `bound_pair_time.dat` records
+two cumulative associations. Derive the balances separately for other models.
+
 In a direct run, the data files are immediately under the path given
 to `--out`. A batch places them under each index in `DATA` and keeps
 its input and run record one directory above them.

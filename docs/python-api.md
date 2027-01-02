@@ -59,7 +59,7 @@ summary = study.ensemble(["1", "2"], columns=["A(c)"])
 summary.to_csv("estimates.csv", index=False)
 ```
 
-The five consecutive estimates of the free count have means 3, 2.5, 3,
+The five consecutive estimates of the free c-site count `A(c)` have means 3, 2.5, 3,
 2.5 and 3. At the second observation the sample deviation is √0.5 and the
 standard error is 0.5. This small example verifies arithmetic. Two runs
 alone do not establish convergence.

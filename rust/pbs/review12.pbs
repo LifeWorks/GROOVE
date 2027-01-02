@@ -102,6 +102,17 @@ for name, verified in [("plan", 0), ("study", 9)]:
 PYTHON
         diff -qr study "$history/382242.bcm11/study"
         ;;
+    sites)
+        git -C "$repo" archive "$rev" docs/analysis.md docs/python-api.md | tar xf - -C source
+        cp -a "$history/382242.bcm11/study/tasks/c001-r001/attempt-1/1/DATA" DATA
+        sha256sum "$installed/bin/groove"
+        runcheck "$installed/bin/groove" --version
+        runcheck "$installed/bin/groove" analyze counts --column 'A(c)' DATA/copy_numbers_time.dat > counts.csv
+        runcheck "$installed/bin/groove" analyze histogram --composition 'mono:A=1' --composition 'dimer:A=2' \
+            DATA/histogram_complexes_time.dat > composition.csv
+        cmp composition.csv "$original/records/c001-r001-histogram.csv"
+        runcheck /usr/bin/python3.11 -IB "$suite/review12_sites.py" source/docs/analysis.md
+        ;;
     baseline)
         (cd "$original" && sha256sum --check --strict SHA256SUMS) >original.log
         diff -qr "$history/382242.bcm11/review" "$seven"
