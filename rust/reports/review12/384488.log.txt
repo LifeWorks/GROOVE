@@ -1,0 +1,86 @@
+384488.bcm11 on n100 revision 0336c6f85cbcafb53fdfcbc760417f0561537537 stage cli in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 73fdade6bf35a85107a0f3cdc073d578d08b1b9c
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+588dc8aae68e0644a9d093c81c73cf574f1a3cd19faa6aee6227be2cbc9f386c  Cargo.lock
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384488.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 17.01s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/62227beec56baae8/out/nerdss_rs-62227beec56baae8)
+
+running 5 tests
+test experiment::controls::shared_review_receipts ... ignored, requires private copies of the frozen PBS controls
+test experiment::review::tests::headings_are_literal_unique_and_case_sensitive ... ok
+test experiment::compare::tests::ordered_and_reversed_slope_and_reasons_for_no_slope ... ok
+test experiment::compare::tests::fixed_table_keeps_rows_and_independent_sample_sizes ... ok
+test experiment::compare::tests::literal_columns_stay_aligned_across_repeated_times ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 252 filtered out; finished in 0.01s
+
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384488.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.14s
+     Running tests/experiments.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/8a704c06fc193953/out/experiments-8a704c06fc193953)
+
+running 3 tests
+test studio_scan_uses_the_cli_snapshot_and_solver_columns ... ok
+test explicit_edits_are_scoped_and_checked_together ... ok
+test immutable_inputs_and_independent_seeds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/62227beec56baae8/out/nerdss_rs-62227beec56baae8)
+
+running 1 test
+study attempts=9 (chains, joins, ensembles, launches) = (9, 0, 3, 0)
+recovery attempts=13 (chains, joins, ensembles, launches) = (9, 1, 3, 0)
+test experiment::controls::shared_review_receipts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 256 filtered out; finished in 0.24s
+
+    Checking groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384488.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.97s
+study
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+recovery
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+PASS inventory and all legacy bytes unchanged
+8dc5362f12a5607d5d526c8a51af6dc1d980c4fec1a225d0a0825eca964cd870  groove
+groove 1.1.0
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+PASS full / 19 files / 45 retained rows / 0 extra boundary records
+PASS selected / 19 files / 9 retained rows / 0 extra boundary records
+Expected rejection duplicate groove: repeated count column "A(c)". Select each heading once
+Expected rejection blank groove: expected a value after --column
+Expected rejection time-field groove: expected an exact count column, got "Time (s)". Choose from A(c), A(q), A(c!1).A(q!1)
+Expected rejection unknown groove: expected an exact count column, got "a(c)". Choose from A(c), A(q), A(c!1).A(q!1)
+Expected rejection partial-export groove: unexpected option --partial
+Expected rejection row-time groove: unexpected option --row
+Expected rejection twice groove: unknown or repeated argument --last
+Expected rejection outside groove: choose a saved row numbered from 1 to 5
+Expected rejection nonexact groove: choose an exact printed time in seconds or --row N
+Expected rejection unrecognized groove: unexpected option --metric
+Expected rejection not-compare groove: --column is only available for experiment compare and export
+Expected rejection collision groove: full already exists. Choose a fresh export folder
+Expected rejection inside groove: choose a fresh export folder outside the original study
+Expected rejection legacy-source groove: Open the full study directory with its original count tables to compare or export. Use groove.Experiment to read saved reports.
+Expected rejection absent groove: absent-study: No such file or directory (os error 2)
+Expected rejection incomplete groove: incomplete study: c001-r002 pending, c001-r003 pending, c002-r003 pending, c003-r001 pending, c003-r002 pending, c003-r003 pending. Use s
+Expected rejection incomplete-export groove: incomplete study: c001-r002 pending, c001-r003 pending, c002-r003 pending, c003-r001 pending, c003-r002 pending, c003-r003 pending. Use s
+Expected rejection linked groove: c001-r003: repeated count file across tasks or segments
+Expected rejection missing groove: c001-r001: /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384488.bcm11/missing/tasks/c001-r001/attempt-1/1/DAT
+Expected rejection bad-data groove: c001-r001: c001-r001: count data changed since completion
+Expected rejection bad-receipt groove: c001-r001: c001-r001: inconsistent batch receipt
+Expected rejection no-parent groove: c001-r001: c001-r001: missing attempt record before 2
+PASS continued / 19 files / 45 retained rows / 1 extra boundary records
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+PASS B1–B7 CLI controls, interruption/relocation checks in shared_review_receipts
+PASS implicit seven files and stdout, all and single rows, task tree unchanged 346
+exit=0

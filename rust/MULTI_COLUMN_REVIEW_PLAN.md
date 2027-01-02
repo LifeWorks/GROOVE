@@ -1,11 +1,11 @@
 # GROOVE 1.2 · Review saved experiment columns
 
 <!-- progress -->
-## GROOVE 1.2 · 12/100 verified
+## GROOVE 1.2 · 53/100 verified
 
-384478 verified both original and resumed comparisons. Nine chains for three columns, 0 or 1 joins, 3 ensemble calls, 0 launches. Both controls matched 135 raw counts, 45 moments and 15 slopes. PBS 384491 confirmed #753 at all five samples. Keep R2, R3 and R4 open pending CLI controls.
+R1–R4 passed (384470, 384478, 384488). Both saved studies were unchanged. New Bash, Fish and PBS examples and documentation checks remain in D1. #753 fixed by 838d60da and closed after 384491. No unresolved new defect.
 
-Remaining gates — R2, R3, R4, R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
+Remaining gates — R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 <!-- end progress -->
