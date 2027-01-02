@@ -1,0 +1,12 @@
+local_revision	verified_remote_revision	branch	subject
+68611685a282a7ebcedbc52b2681d827dbc334c1	68611685a282a7ebcedbc52b2681d827dbc334c1	feature/multi-column-review	Cover the explicit anchor and study commands in the single Kodiak qualification
+d4c0fb17a3bba2f8760d537c3ab1d458baa3656e	d4c0fb17a3bba2f8760d537c3ab1d458baa3656e	feature/multi-column-review	Record the frozen and observed catalog checks on the released example
+ae0e2620c3921bed56a92238ae7966da37cffb4e	ae0e2620c3921bed56a92238ae7966da37cffb4e	feature/multi-column-review	Preserve direct and continuation controls before the CLI boundary suite
+7957a103294c65aa64f60377b2c78fa998062a7b	7957a103294c65aa64f60377b2c78fa998062a7b	feature/multi-column-review	Record the five-row verification for #753 and CLI qualification status
+00921fcc15add89d792994b84787a759248b78bd	00921fcc15add89d792994b84787a759248b78bd	feature/multi-column-review	Record verified R2–R4 comparisons, exclusions and legacy byte checks
+b83d02fa04bb31e876cf1d763dc58d02363659f6	b83d02fa04bb31e876cf1d763dc58d02363659f6	feature/multi-column-review	Archive the #754 failure, fixed build and real XTest confirmation of both exports
+623c6d6414f153785d21cb2879b7d8bc7a4cbe97	623c6d6414f153785d21cb2879b7d8bc7a4cbe97	feature/multi-column-review	Record relocated Python reads, independent notebook execution and R6 qualification
+70d41d31905007bdc1030f3c5f3039ca66c8e183	70d41d31905007bdc1030f3c5f3039ca66c8e183	feature/multi-column-review	Freeze 1.2 guide and export checks including the write boundary regression (#755)
+be761dc91e24bbd7200102087d2daa1e97dc38e8	be761dc91e24bbd7200102087d2daa1e97dc38e8	feature/multi-column-review	Record the single regression round and the six builders for the frozen candidate
+54a7fa6a815087c2145a9a53c7c69b224a8e6129	54a7fa6a815087c2145a9a53c7c69b224a8e6129	feature/multi-column-review	Archive installed desktop interaction, regression, CLI and portable notebook results for 4109a8ec
+9fc2cf927441054a11a36242d38c38c23ddfb427	9fc2cf927441054a11a36242d38c38c23ddfb427	feature/multi-column-review	Qualify all eight Linux artifacts and map the 44 retained workflows to actual checks

@@ -1,0 +1,14 @@
+Source revision 4109a8ec2c2420a5204c9c2671dd09a466578719
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+MPI runtime Open MPI 5 (tested with 5.0.8)
+MPI backend rsmpi (default), native (explicit fallback)
+mpicc: Open MPI 5.0.8 (Language: C)
+mpiexec (Open MPI) 5.0.8
+Report bugs to https://www.open-mpi.org/community/help/

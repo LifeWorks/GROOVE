@@ -1,25 +1,26 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- progress -->
-## GROOVE 1.2 · 98/100 verified
+## GROOVE 1.2 · 100/100 verified
 
-Every program and package gate passed. The only failed development job was 384504, resolved by 9e23ffdf. Remote review verified #753, #754 and #755 closed, #744 open and no Actions. The final sign-off record is pending.
+[Candidate accepted on Linux x86-64](MULTI_COLUMN_REVIEW_ACCEPTANCE.md). All 24 PBS receipts are final. The 14 jobs on the frozen product passed. The one development failure (384504) was corrected in 9e23ffdf. Issues #753, #754 and #755 are closed. Apple Silicon stays Preview with #744 open. Stop here pending explicit maintainer authorization.
 
-Remaining gates — D3. Combined regression 1/1 complete. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
+Remaining gates — none. Combined regression 1/1 complete. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 
-Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). Progress snapshot after `54a7fa6a815087c2145a9a53c7c69b224a8e6129`, last confirmed remote before this entry `54a7fa6a815087c2145a9a53c7c69b224a8e6129`. Resolve the current evidence commit and remote directly below. Read the matrix before any submission.
+Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). The preceding evidence commit `9fc2cf927441054a11a36242d38c38c23ddfb427` was verified on the remote. Resolve the current evidence commit and remote directly below. Read the latest acceptance entry first. Older release instructions below are historical.
 
     cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
     git status -sb
     git log -1 --format='%H %s'
+    git log -1 --format='%H %s' -- rust/MULTI_COLUMN_REVIEW_ACCEPTANCE.md
     git ls-remote origin refs/heads/feature/multi-column-review refs/heads/main
     cat rust/reports/review12/jobs.tsv
     cat target/verify12/jobs.tsv
     qstat -u fengs
 
-Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. No outstanding PBS jobs. Candidate directory target/pbs/384544.bcm11/packages. Remaining work is to verify the evidence index and remote and submit the Chinese decision report. Do not repeat completed checks.
+Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. No outstanding jobs or further qualification. The eight Linux files and SHA256SUMS remain at `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384544.bcm11/packages/`. Read `rust/MULTI_COLUMN_REVIEW_ACCEPTANCE.md` and the files `README.md`, `artifacts.tsv` and `delivery.tsv` in `rust/reports/review12/`. The 1.1.0 reference study is at `../experiments11/target/pbs/382242.bcm11/study`. Reference tables and digests are in `rust/reports/review12/reference/`. Installed screenshots, executed notebooks, outputs and regression logs are in `rust/reports/review12/qualification/`. R1–R6, B1–B9 and the 44 previous contracts are frozen. One combined round used, no performance or additional model campaign. Do not rerun, publish or replace the existing installation. Wait for the maintainer.
 <!-- end progress -->
 
 ## GROOVE 1.1.0 · Linux x86-64 release

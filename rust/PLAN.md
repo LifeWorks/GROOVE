@@ -1,11 +1,11 @@
 # Rust migration plan
 
 <!-- progress -->
-## GROOVE 1.2 · 98/100 verified
+## GROOVE 1.2 · 100/100 verified
 
-Every program and package gate passed. The only failed development job was 384504, resolved by 9e23ffdf. Remote review verified #753, #754 and #755 closed, #744 open and no Actions. The final sign-off record is pending.
+[Candidate accepted on Linux x86-64](MULTI_COLUMN_REVIEW_ACCEPTANCE.md). All 24 PBS receipts are final. The 14 jobs on the frozen product passed. The one development failure (384504) was corrected in 9e23ffdf. Issues #753, #754 and #755 are closed. Apple Silicon stays Preview with #744 open. Stop here pending explicit maintainer authorization.
 
-Remaining gates — D3. Combined regression 1/1 complete. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
+Remaining gates — none. Combined regression 1/1 complete. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 <!-- end progress -->
