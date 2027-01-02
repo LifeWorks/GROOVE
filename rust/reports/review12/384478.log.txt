@@ -1,0 +1,55 @@
+384478.bcm11 on n100 revision b2f91b826f5436d6e7249ce4f484946ffb19a392 stage shared in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 6150b890111379c77762501ce218d1ae37ab4db6
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+588dc8aae68e0644a9d093c81c73cf574f1a3cd19faa6aee6227be2cbc9f386c  Cargo.lock
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384478.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.99s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/62227beec56baae8/out/nerdss_rs-62227beec56baae8)
+
+running 5 tests
+test experiment::controls::shared_review_receipts ... ignored, requires private copies of the frozen PBS controls
+test experiment::review::tests::headings_are_literal_unique_and_case_sensitive ... ok
+test experiment::compare::tests::ordered_and_reversed_slope_and_reasons_for_no_slope ... ok
+test experiment::compare::tests::fixed_table_keeps_rows_and_independent_sample_sizes ... ok
+test experiment::compare::tests::literal_columns_stay_aligned_across_repeated_times ... ok
+
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 252 filtered out; finished in 0.01s
+
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384478.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 15.95s
+     Running tests/experiments.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/8a704c06fc193953/out/experiments-8a704c06fc193953)
+
+running 3 tests
+test studio_scan_uses_the_cli_snapshot_and_solver_columns ... ok
+test explicit_edits_are_scoped_and_checked_together ... ok
+test immutable_inputs_and_independent_seeds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/62227beec56baae8/out/nerdss_rs-62227beec56baae8)
+
+running 1 test
+study attempts=9 (chains, joins, ensembles, launches) = (9, 0, 3, 0)
+recovery attempts=13 (chains, joins, ensembles, launches) = (9, 1, 3, 0)
+test experiment::controls::shared_review_receipts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 256 filtered out; finished in 0.08s
+
+    Checking groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384478.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.01s
+study
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+recovery
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+PASS inventory and all legacy bytes unchanged
+exit=0

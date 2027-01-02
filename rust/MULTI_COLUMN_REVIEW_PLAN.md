@@ -3,7 +3,7 @@
 <!-- progress -->
 ## GROOVE 1.2 · 12/100 verified
 
-R1 verified on PBS 384470. The development build still identifies as 1.1.0. R2 and R3 will share the task snapshot and existing estimator. #753 is open.
+Shared review and estimates passed 384478 on original and segmented copies. For three columns the two cases had 9 and 13 attempts, 9 chains each, 0 and 1 joins, 3 ensemble calls and zero launches. Both sets matched 135 integers, 45 moments and 15 slopes. Hold R2 and R3 points until partial and rejection cases in the R4 CLI tests. #753 is open.
 
 Remaining gates — R2, R3, R4, R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 

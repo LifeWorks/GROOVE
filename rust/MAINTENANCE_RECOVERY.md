@@ -3,13 +3,13 @@
 <!-- progress -->
 ## GROOVE 1.2 · 12/100 verified
 
-R1 verified on PBS 384470. The development build still identifies as 1.1.0. R2 and R3 will share the task snapshot and existing estimator. #753 is open.
+Shared review and estimates passed 384478 on original and segmented copies. For three columns the two cases had 9 and 13 attempts, 9 chains each, 0 and 1 joins, 3 ensemble calls and zero launches. Both sets matched 135 integers, 45 moments and 15 slopes. Hold R2 and R3 points until partial and rejection cases in the R4 CLI tests. #753 is open.
 
 Remaining gates — R2, R3, R4, R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 
-Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). Progress snapshot after `3983d53e6499c659088562941bec63c8af0a2dde`, last confirmed remote before this entry `68611685a282a7ebcedbc52b2681d827dbc334c1`. Resolve the current evidence commit and remote directly below. Read the matrix before any submission.
+Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). Progress snapshot after `b2f91b826f5436d6e7249ce4f484946ffb19a392`, last confirmed remote before this entry `d4c0fb17a3bba2f8760d537c3ab1d458baa3656e`. Resolve the current evidence commit and remote directly below. Read the matrix before any submission.
 
     cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
     git status -sb
@@ -19,7 +19,7 @@ Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1
     cat target/verify12/jobs.tsv
     qstat -u fengs
 
-Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. Use the real segmented/replayed and retried study from 382175 in a private directory. Do not launch a new study.
+Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. Next add explicit comparison/export and B1–B8 checks. Use the retained 382175 continuation for parent, replay and retry tests.
 <!-- end progress -->
 
 ## GROOVE 1.1.0 · Linux x86-64 release

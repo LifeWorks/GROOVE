@@ -1,0 +1,33 @@
+{
+  "384478.bcm11": {
+    "Job_Name": "s12shared",
+    "resources_used": {
+      "cpupercent": 0,
+      "cput": "00:01:24",
+      "diag_messages": "'{}'",
+      "mem": "1414568kb",
+      "ncpus": 8,
+      "vmem": "2992884kb",
+      "walltime": "00:00:51"
+    },
+    "job_state": "F",
+    "queue": "maggard",
+    "exec_host": "n100/0*8",
+    "Output_Path": "kodiak:/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs-logs/",
+    "qtime": "Fri Jan  1 23:43:56 2027",
+    "Resource_List": {
+      "mem": "14gb",
+      "ncpus": 8,
+      "nodect": 1,
+      "place": "free",
+      "select": "1:ncpus=8:mem=14gb:host=n100",
+      "walltime": "00:25:00"
+    },
+    "stime": "Fri Jan  1 23:43:57 2027",
+    "obittime": "Fri Jan  1 23:44:53 2027",
+    "comment": "Job run at Fri Jan 01 at 23:43 on (n100:ncpus=8:mem=14680064kb) and finished",
+    "etime": "Fri Jan  1 23:43:56 2027",
+    "run_count": 1,
+    "Exit_status": 0
+  }
+}
