@@ -1,0 +1,48 @@
+384546.bcm11 on n051 revision 4109a8ec2c2420a5204c9c2671dd09a466578719 stage installed in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 833b38d91ad1e2b6cc1e88043d544b2d21029eeb
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu.tar.gz: OK
+Source revision 4109a8ec2c2420a5204c9c2671dd09a466578719
+MPI runtime none
+/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove
+fe41b9087c60cbb6821629db91527ce9097c29bd3d8cc19b87598c07150e7392  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove
+7352901e31586d5ccc45ba283adff0a212fd68e2b64b1e1bfaef15f0690b9183  /data/fengs/Apps/GROOVE/v1.1.0/bin/groove
+groove 1.2.0
+groove 1.1.0
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+PASS full / 19 files / 45 retained rows / 0 extra boundary records
+PASS selected / 19 files / 9 retained rows / 0 extra boundary records
+Expected rejection duplicate groove: repeated count column "A(c)". Select each heading once
+Expected rejection blank groove: expected a value after --column
+Expected rejection time-field groove: expected an exact count column, got "Time (s)". Choose from A(c), A(q), A(c!1).A(q!1)
+Expected rejection unknown groove: expected an exact count column, got "a(c)". Choose from A(c), A(q), A(c!1).A(q!1)
+Expected rejection partial-export groove: unexpected option --partial
+Expected rejection row-time groove: unexpected option --row
+Expected rejection twice groove: unknown or repeated argument --last
+Expected rejection outside groove: choose a saved row numbered from 1 to 5
+Expected rejection nonexact groove: choose an exact printed time in seconds or --row N
+Expected rejection unrecognized groove: unexpected option --metric
+Expected rejection not-compare groove: --column is only available for experiment compare and export
+Expected rejection collision groove: full already exists. Choose a fresh export folder
+Expected rejection inside groove: choose a fresh export folder outside the original study
+Expected rejection implicit-inside groove: choose a fresh export folder outside the original study
+Expected rejection legacy-source groove: Open the full study directory with its original count tables to compare or export. Use groove.Experiment to read saved reports.
+Expected rejection absent groove: absent-study: No such file or directory (os error 2)
+Expected rejection incomplete groove: incomplete study: c001-r002 pending, c001-r003 pending, c002-r003 pending, c003-r001 pending, c003-r002 pending, c003-r003 pending. Use s
+Expected rejection incomplete-export groove: incomplete study: c001-r002 pending, c001-r003 pending, c002-r003 pending, c003-r001 pending, c003-r002 pending, c003-r003 pending. Use s
+Expected rejection linked groove: c001-r003: repeated count file across tasks or segments
+Expected rejection missing groove: c001-r001: /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/missing/tasks/c001-r001/attempt-1/1/DAT
+Expected rejection bad-data groove: c001-r001: c001-r001: count data changed since completion
+Expected rejection bad-receipt groove: c001-r001: c001-r001: inconsistent batch receipt
+Expected rejection no-parent groove: c001-r001: c001-r001: missing attempt record before 2
+PASS continued / 19 files / 45 retained rows / 1 extra boundary records
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+PASS B1–B7 CLI controls, interruption/relocation checks in shared_review_receipts
+PASS implicit seven files and stdout, all and single rows, task tree unchanged 346
+Installed guide /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/src/docs executable /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove shell bash
+Installed guide /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/src/docs executable /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove shell fish
+PASS literal review commands, shortcuts, metadata, no changes and identical shell results
+PASS installed CLI, archived primary, recovered control, isolated export and package instructions
+exit=0

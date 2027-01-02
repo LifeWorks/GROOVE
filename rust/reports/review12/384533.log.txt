@@ -1,0 +1,100 @@
+Testing 4109a8ec2c2420a5204c9c2671dd09a466578719
+n048
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo 1.100.0 (3acc79c0c 2026-11-05)
+278 reference files, 2 bridge headers and P0–P11 on 9gc and 9ta accounted for
+Checked 140 historical paths
+Verified 44/44 mandatory contracts, 173/173 weighted points (100.0%). 0 mandatory contracts remain, worth 0 points.
+:100644 100644 1c5e4b831d539215708e0b2f138fc3f1cdf218eb 55dabd70b6f96b994f94e1b30e75f91198f87a28 M	rust/python/src/batch.rs
+:100644 100644 6e6ac6623aa3da26990b1fb3d992a57d7d4b84e5 7ec2d22317999fa594ce3c3d50ae45074e27885c M	rust/src/batch.rs
+:000000 100644 0000000000000000000000000000000000000000 1b61e4d2265f3d5c8ae8f29db2d8ab1a6f53aa10 A	rust/src/batch/preview.rs
+:100644 100644 af5667568d0a7958b1977cfc0731a58811a8fd82 f6abba6ec1045b8ab35f65df1edfd276fcd4e22a M	rust/src/bin/nerdss-data/discovery.rs
+:100644 100644 ee297cddd4812cc660c1b9f002d5e2611ad7d2f7 d530e493c72b246446be3e23c1bb403a30880b0c M	rust/src/bin/nerdss-data/join.rs
+:100644 100644 c89d4ceda8e0511b6e951ffc01efacc936e939b8 923fe9be34578b1a7e417514b97ed151c6a64f34 M	rust/src/bin/nerdss-data/mod.rs
+:100644 100644 555c7663b686c5b2197328151b1f991b522f653c cba66543b32d60d60e63c4f7441ed92412da1067 M	rust/src/bin/nerdss-data/tables.rs
+:100644 100644 713a70ae142eafd8bace1b4d387ced37e486c607 728361b6d585da8892751c6395b9853647d2f589 M	rust/src/bin/nerdss-data/tables/history.rs
+:100644 100644 883666c5f61ca42dbe5d3a8aac84afe99695728f ff86e63261a3214ab2a27d946d036135ec421922 M	rust/src/bin/nerdss-data/transitions.rs
+:100644 100644 fd279c7b5634c9e23ab76145704db350a3505d0b b8bf918be8a9c8248125596413f3e5f65527c91e M	rust/src/cli.rs
+:100644 100644 2b713e605f105c0dd912070e5263632ecd8d4410 496354d29292ef4e837b712ed30a58b9255cba09 M	rust/src/describe.rs
+[Selected results in order. Full 293 lines in target/pbs/384533.bcm11/job.log]
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 833b38d91ad1e2b6cc1e88043d544b2d21029eeb
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+test tests::other_abis_and_ambiguous_versions ... ok
+test tests::supported_wrappers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.27s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 256 filtered out; finished in 3.90s
+test result: ok. 242 passed; 0 failed; 15 ignored; 0 measured; 0 filtered out; finished in 9.99s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 21 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 10 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test result: ok. 356 passed; 0 failed; 41 ignored; 0 measured; 0 filtered out; finished in 13.40s
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.06s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.20s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.17s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.27s
+[End of selection. Last 48 lines follow]
+test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 3.85s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 30 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.07s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+test_continue_uses_snapshot_and_matches_continuous_run (__main__.Study) ... ok
+test_failed_continuation_leaves_last_success_available (__main__.Study) ... ok
+test_installer_checks_manifest_before_extraction (__main__.Study) ... ok
+test_invalid_setup_does_not_create_a_study (__main__.Study) ... ok
+test_profile_and_two_writers (__main__.Study) ... ok
+test_rejects_changed_inputs_checkpoint_program_and_counts (__main__.Study) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.747s
+
+OK
+ Documenting groove v1.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/source/rust)
+    Checking groove v1.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.66s
+   Generated /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/target/doc/nerdss_rs/index.html and 2 other files
+  Installing groove v1.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/source/rust)
+   Compiling groove v1.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/source/rust)
+    Finished `release` profile [optimized] target(s) in 30.08s
+  Installing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/install/bin/groove
+  Installing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/install/bin/nerdss-data
+  Installing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/install/bin/nerdss-rs
+   Installed package `groove v1.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/source/rust)` (executables `groove`, `nerdss-data`, `nerdss-rs`)
+warning: be sure to add `/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/install/bin` to your PATH to be able to run the installed binaries
+Cargo.lock: OK
+fe41b9087c60cbb6821629db91527ce9097c29bd3d8cc19b87598c07150e7392  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/install/bin/groove
+50ea3b774d844a7896d4bf1e3fbcabae637b3ad431b43aa746370d4ae7786e97  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/install/bin/nerdss-rs
+67dd486b84c5f87d1c36cbae771ab1f844bf2e8eedb017e2b8c86e17bba2d7ad  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/install/bin/nerdss-data
+native input valid, last iteration 19999999
+iteration 39, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/continuous
+iteration 17, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/first
+iteration 39, 108 particles, output /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/second
+Time (s),A(ser~U),A(ser~P)
+1.7e-06,108,0
+3.9e-06,108,0
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/continuous/restart.rsdat
+6943542aaaa744b825a25993679860c812fc8f85e52ce903866c07c04c760648  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/second/restart.rsdat
+Clean checkout, installed simulation, split restart and analysis passed
+exit=0

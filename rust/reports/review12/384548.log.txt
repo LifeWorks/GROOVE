@@ -1,0 +1,91 @@
+384548.bcm11 on n051 revision 4109a8ec2c2420a5204c9c2671dd09a466578719 stage wheelcheck in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at 833b38d91ad1e2b6cc1e88043d544b2d21029eeb
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+Python 3.12.8
+6b7626e1959b2d03e6add80703ec7fe2151cd64d8d191641c6f6521efdee4e35  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384544.bcm11/packages/groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl
+fe41b9087c60cbb6821629db91527ce9097c29bd3d8cc19b87598c07150e7392  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove
+groove 1.2.0
+Processing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384544.bcm11/packages/groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-1.2.0
+No broken requirements found.
+1.2.0 /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384548.bcm11/base/lib/python3.12/site-packages/groove/__init__.py
+Use /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384548.bcm11/base/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+FileNotFoundError [Errno 2] No such file or directory: 'unknown'
+ValueError /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384548.bcm11/review/status.json: expected groove-experiment/1
+ValueError Open the experiment or export directory to read results.
+ValueError The comparison format or plan ID does not match this experiment.
+ValueError incomplete study: c001-r002 interrupted. Use status or compare --partial for descriptive results
+PASS frozen plan, live and saved status, comparison, summary, exceptions and optional imports
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+4143365cf4542701 A(c) [123, 124, 125, 126, 127, 128, 129, 130, 131]
+[('c001-r001', 'completed'), ('c001-r002', 'completed'), ('c001-r003', 'completed'), ('c002-r001', 'completed'), ('c002-r002', 'completed'), ('c002-r003', 'completed'), ('c003-r001', 'completed'), ('c003-r002', 'completed'), ('c003-r003', 'completed')]
+ Local central differences are exploratory. Random variation and finite spacing limit interpretation. SEM is not a confidence interval.
+copies / (s^-1) [(1, 0.0), (2, 3.333333333333335e-10), (3, 0.0), (4, 3.333333333333335e-10), (5, 0.0)]
+ PASS isolated kernel, four cells, grouped HTML and 15 SVG observations.
+Reader /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384548.bcm11/base/bin/python /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384548.bcm11/base/lib/python3.12/site-packages/groove/__init__.py 1.2.0
+
+post_hoc {'counts': [1], 'seed': 123, 'sources': ['tasks/c001-r001/attempt-1/1/DATA/copy_numbers_time.dat'], 'task': 'c001-r001'}
+PASS literal Python study comparison and relocated report
+Installed /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384548.bcm11/base/bin/python /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384548.bcm11/base/lib/python3.12/site-packages/groove/__init__.py 1.2.0
+Expected ValueError A plan has no data. Open the full study or an export.
+Expected ValueError Choose at least one nonempty count column.
+Expected ValueError Choose at least one nonempty count column.
+Expected ValueError Repeated count column. Choose each column once.
+Expected ValueError Choose only one of row, time or last.
+Expected ValueError Use exact printed seconds as a string.
+Expected ValueError Choose a positive one-based saved row.
+Expected ValueError choose an exact printed time in seconds or --row N
+Expected TypeError Pass a list or tuple of literal column names.
+Expected TypeError last and partial must be booleans.
+PASS full, row, exact time, final, order, roles, 45 CSV rows, missing values
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+Expected ValueError expected an exact count column, got "A(C)". Choose from A(c), A(q), A(c!1).A(q!1)
+Expected ValueError 'A(q)' was not exported. Open the full study to choose other columns.
+Expected ValueError incomplete study: c001-r002 interrupted. Use status or compare --partial for descriptive results
+Expected ValueError Choose at least one nonempty count column.
+Expected ValueError Choose at least one nonempty count column.
+Expected ValueError Repeated count column. Choose each column once.
+Expected ValueError Choose only one of row, time or last.
+Expected ValueError Use exact printed seconds as a string.
+Expected ValueError Choose a positive one-based saved row.
+Expected ValueError Choose an exact, unique saved time in seconds or specify row.
+Expected TypeError Pass a list or tuple of literal column names.
+Expected TypeError last and partial must be booleans.
+PASS full, row, exact time, final, order, roles, 45 CSV rows, missing values
+Expected ValueError Row 1 was not exported. Open the full study for other rows.
+Expected ValueError Row 5 was not exported. Open the full study for other rows.
+Expected ValueError This export omits the planned column. Open the full study.
+Expected ValueError 'A(c)' was not exported. Open the full study to choose other columns.
+Expected ValueError incomplete review. Open a complete export with index.json (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs
+Expected ValueError incomplete review. Open a complete export with index.json (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs
+Expected ValueError missing or changed review member sources.csv. Restore the complete export
+Expected ValueError missing or changed review member sources.csv. Restore the complete export
+Expected ValueError unknown experiment review format
+Expected ValueError unknown experiment review format
+Expected ValueError incomplete review or wrong plan identity
+Expected ValueError incomplete review or wrong plan identity
+Expected ValueError review index changed. Restore the original export
+Expected ValueError review index changed. Restore the original export
+Expected ValueError review index changed. Restore the original export
+Expected ValueError review index changed. Restore the original export
+Expected ValueError missing or changed review member columns/0001/comparison.json. Restore the complete export
+Expected ValueError missing or changed review member columns/0001/comparison.json. Restore the complete export
+PASS moved bundle, legacy, plan, interrupted, source unavailable, B8 rejections, no optional imports
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384548.bcm11/notebook-env/bin/python Plan 4143365cf4542701 primary A(c)
+[{'column': 'A(c)', 'role': 'planned'}, {'column': 'A(q)', 'role': 'post_hoc'}, {'column': 'A(c!1).A(q!1)', 'role': 'post_hoc'}]
+Offline export only
+ c001-r001 seed 123 row 2 3e-07 s
+tasks/c001-r001/attempt-1/1/DATA/copy_numbers_time.dat source row 2
+A(c) [2, 3, 3] {'difference': -0.3333333333333335, 'mean': 2.6666666666666665, 'percent': -11.111111111111116, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}
+A(q) [2, 3, 3] {'difference': -0.3333333333333335, 'mean': 2.6666666666666665, 'percent': -11.111111111111116, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}
+A(c!1).A(q!1) [1, 0, 0] {'difference': 0.33333333333333337, 'mean': 0.33333333333333337, 'percent': None, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}
+Zero baseline. Percentage change is undefined.
+ PASS independent offline kernel, three columns, 45 estimates and 15 SVG points.
+995a254280bcec2bd730e64b3c5650a948c0e3db4d8a6ae6d753b71851e4b9d0  executed-review.ipynb
+f92d3bbaf2607b7efc12ac305e64c3b856164f5053c96b1c477167b12136f3bf  ../executed-experiments.ipynb
+PASS both notebooks with isolated offline environments
+exit=0

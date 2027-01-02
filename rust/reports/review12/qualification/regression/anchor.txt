@@ -1,0 +1,24 @@
+   Compiling groove v1.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 20.84s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384533.bcm11/target/debug/build/groove/cb11515931edbdfd/out/nerdss_rs-cb11515931edbdfd)
+
+running 1 test
+anchor 37792 exact
+anchor 49258 exact
+anchor 39269 exact
+anchor 70465 exact
+anchor 51289 exact
+anchor 65640 exact
+anchor 75000 exact
+anchor 43391 exact
+anchor 44650 exact
+anchor 67266 exact
+anchor 67267 exact
+anchor 52558 exact
+anchor 69817 exact
+anchor 70743 exact
+anchor 71153 exact
+anchor 72929 exact
+test assembly::cluster::tests::long_anchor_replays ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 256 filtered out; finished in 3.90s

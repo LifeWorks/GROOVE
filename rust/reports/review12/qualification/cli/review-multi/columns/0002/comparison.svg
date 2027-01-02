@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 960" width="1040" height="960" role="img">
+<title>A(q) · independent trajectories</title>
+<desc>Shared scales. Each panel shows the arithmetic mean in copies and standard error where defined. Error bars are not confidence intervals.</desc>
+<rect width="1040" height="960" fill="white"/>
+<g fill="#193246" font-family="DejaVu Sans, sans-serif" font-size="14">
+<text x="32" y="36" font-size="23" font-weight="bold">A(q) · copy numbers</text>
+<text x="32" y="65">Mean and ±1 SEM where n ≥ 2 · independent trajectories · common axes · no interpolation of missing rows</text>
+<g transform="translate(0 84)">
+<path stroke="#006e80" stroke-width="4" d="M32 16H64"/>
+<text x="78" y="21" font-size="17" font-weight="bold">low · n = 3</text>
+<text x="78" y="44">offRatekb=500000000 s^-1</text>
+<text transform="translate(21 142) rotate(-90)" text-anchor="middle">Copies</text>
+<text x="540" y="260" text-anchor="middle">Time (s)</text>
+<path d="M100 216H980" stroke="#ced9dc"/><text x="90" y="221" text-anchor="end">0</text>
+<text x="100" y="238" text-anchor="middle">0</text>
+<path d="M100 179H980" stroke="#ced9dc"/><text x="90" y="184" text-anchor="end">0.75</text>
+<text x="320" y="238" text-anchor="middle">3.000e-7</text>
+<path d="M100 142H980" stroke="#ced9dc"/><text x="90" y="147" text-anchor="end">1.5</text>
+<text x="540" y="238" text-anchor="middle">6.000e-7</text>
+<path d="M100 105H980" stroke="#ced9dc"/><text x="90" y="110" text-anchor="end">2.25</text>
+<text x="760" y="238" text-anchor="middle">9.000e-7</text>
+<path d="M100 68H980" stroke="#ced9dc"/><text x="90" y="73" text-anchor="end">3</text>
+<text x="980" y="238" text-anchor="middle">1.200e-6</text>
+<path stroke="#006e80" data-sem="0" d="M100 68V68"/>
+<circle fill="#006e80" r="3" cx="100" cy="68" data-row="1" data-x="0" data-y="3"/>
+<path stroke="#006e80" data-sem="0.33333333333333337" d="M320 100.8888888888889V68"/>
+<circle fill="#006e80" r="3" cx="320" cy="84.44444444444446" data-row="2" data-x="3e-07" data-y="2.6666666666666665"/>
+<path stroke="#006e80" data-sem="0" d="M540 68V68"/>
+<circle fill="#006e80" r="3" cx="540" cy="68" data-row="3" data-x="6e-07" data-y="3"/>
+<path stroke="#006e80" data-sem="0.33333333333333337" d="M760 100.8888888888889V68"/>
+<circle fill="#006e80" r="3" cx="760" cy="84.44444444444446" data-row="4" data-x="9e-07" data-y="2.6666666666666665"/>
+<path stroke="#006e80" data-sem="0" d="M980 68V68"/>
+<circle fill="#006e80" r="3" cx="980" cy="68" data-row="5" data-x="1.2e-06" data-y="3"/>
+<path d="M100.00000 68.00000L320.00000 84.44444L540.00000 68.00000L760.00000 84.44444L980.00000 68.00000" stroke-width="2" stroke="#006e80" fill="none"/></g>
+<g transform="translate(0 364)">
+<path stroke="#c14424" stroke-width="4" d="M32 16H64"/>
+<text x="78" y="21" font-size="17" font-weight="bold">baseline · baseline · n = 3</text>
+<text x="78" y="44">offRatekb=1000000000.0 s^-1</text>
+<text transform="translate(21 142) rotate(-90)" text-anchor="middle">Copies</text>
+<text x="540" y="260" text-anchor="middle">Time (s)</text>
+<path d="M100 216H980" stroke="#ced9dc"/><text x="90" y="221" text-anchor="end">0</text>
+<text x="100" y="238" text-anchor="middle">0</text>
+<path d="M100 179H980" stroke="#ced9dc"/><text x="90" y="184" text-anchor="end">0.75</text>
+<text x="320" y="238" text-anchor="middle">3.000e-7</text>
+<path d="M100 142H980" stroke="#ced9dc"/><text x="90" y="147" text-anchor="end">1.5</text>
+<text x="540" y="238" text-anchor="middle">6.000e-7</text>
+<path d="M100 105H980" stroke="#ced9dc"/><text x="90" y="110" text-anchor="end">2.25</text>
+<text x="760" y="238" text-anchor="middle">9.000e-7</text>
+<path d="M100 68H980" stroke="#ced9dc"/><text x="90" y="73" text-anchor="end">3</text>
+<text x="980" y="238" text-anchor="middle">1.200e-6</text>
+<path stroke="#c14424" data-sem="0" d="M100 68V68"/>
+<circle fill="#c14424" r="3" cx="100" cy="68" data-row="1" data-x="0" data-y="3"/>
+<path stroke="#c14424" data-sem="0" d="M320 68V68"/>
+<circle fill="#c14424" r="3" cx="320" cy="68" data-row="2" data-x="3e-07" data-y="3"/>
+<path stroke="#c14424" data-sem="0" d="M540 68V68"/>
+<circle fill="#c14424" r="3" cx="540" cy="68" data-row="3" data-x="6e-07" data-y="3"/>
+<path stroke="#c14424" data-sem="0" d="M760 68V68"/>
+<circle fill="#c14424" r="3" cx="760" cy="68" data-row="4" data-x="9e-07" data-y="3"/>
+<path stroke="#c14424" data-sem="0" d="M980 68V68"/>
+<circle fill="#c14424" r="3" cx="980" cy="68" data-row="5" data-x="1.2e-06" data-y="3"/>
+<path d="M100.00000 68.00000L320.00000 68.00000L540.00000 68.00000L760.00000 68.00000L980.00000 68.00000" stroke-width="2" stroke="#c14424" fill="none"/></g>
+<g transform="translate(0 644)">
+<path stroke="#665bb4" stroke-width="4" d="M32 16H64"/>
+<text x="78" y="21" font-size="17" font-weight="bold">high · n = 3</text>
+<text x="78" y="44">offRatekb=1500000000 s^-1</text>
+<text transform="translate(21 142) rotate(-90)" text-anchor="middle">Copies</text>
+<text x="540" y="260" text-anchor="middle">Time (s)</text>
+<path d="M100 216H980" stroke="#ced9dc"/><text x="90" y="221" text-anchor="end">0</text>
+<text x="100" y="238" text-anchor="middle">0</text>
+<path d="M100 179H980" stroke="#ced9dc"/><text x="90" y="184" text-anchor="end">0.75</text>
+<text x="320" y="238" text-anchor="middle">3.000e-7</text>
+<path d="M100 142H980" stroke="#ced9dc"/><text x="90" y="147" text-anchor="end">1.5</text>
+<text x="540" y="238" text-anchor="middle">6.000e-7</text>
+<path d="M100 105H980" stroke="#ced9dc"/><text x="90" y="110" text-anchor="end">2.25</text>
+<text x="760" y="238" text-anchor="middle">9.000e-7</text>
+<path d="M100 68H980" stroke="#ced9dc"/><text x="90" y="73" text-anchor="end">3</text>
+<text x="980" y="238" text-anchor="middle">1.200e-6</text>
+<path stroke="#665bb4" data-sem="0" d="M100 68V68"/>
+<circle fill="#665bb4" r="3" cx="100" cy="68" data-row="1" data-x="0" data-y="3"/>
+<path stroke="#665bb4" data-sem="0" d="M320 68V68"/>
+<circle fill="#665bb4" r="3" cx="320" cy="68" data-row="2" data-x="3e-07" data-y="3"/>
+<path stroke="#665bb4" data-sem="0" d="M540 68V68"/>
+<circle fill="#665bb4" r="3" cx="540" cy="68" data-row="3" data-x="6e-07" data-y="3"/>
+<path stroke="#665bb4" data-sem="0" d="M760 68V68"/>
+<circle fill="#665bb4" r="3" cx="760" cy="68" data-row="4" data-x="9e-07" data-y="3"/>
+<path stroke="#665bb4" data-sem="0" d="M980 68V68"/>
+<circle fill="#665bb4" r="3" cx="980" cy="68" data-row="5" data-x="1.2e-06" data-y="3"/>
+<path d="M100.00000 68.00000L320.00000 68.00000L540.00000 68.00000L760.00000 68.00000L980.00000 68.00000" stroke-width="2" stroke="#665bb4" fill="none"/></g>
+</g></svg>

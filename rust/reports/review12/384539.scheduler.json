@@ -1,0 +1,33 @@
+{
+  "384539.bcm11": {
+    "Job_Name": "s12wheelhost",
+    "resources_used": {
+      "cpupercent": 73,
+      "cput": "00:03:18",
+      "diag_messages": "'{}'",
+      "mem": "1403680kb",
+      "ncpus": 6,
+      "vmem": "2681896kb",
+      "walltime": "00:04:21"
+    },
+    "job_state": "F",
+    "queue": "capybara",
+    "exec_host": "n051/2*6",
+    "Output_Path": "kodiak:/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs-logs/",
+    "qtime": "Sat Jan  2 00:33:59 2027",
+    "Resource_List": {
+      "mem": "12gb",
+      "ncpus": 6,
+      "nodect": 1,
+      "place": "free",
+      "select": "1:ncpus=6:mem=12gb:host=n051",
+      "walltime": "00:25:00"
+    },
+    "stime": "Sat Jan  2 00:34:01 2027",
+    "obittime": "Sat Jan  2 00:38:27 2027",
+    "comment": "Job run at Sat Jan 02 at 00:34 on (n051:ncpus=6:mem=12582912kb) and finished",
+    "etime": "Sat Jan  2 00:33:59 2027",
+    "run_count": 1,
+    "Exit_status": 0
+  }
+}

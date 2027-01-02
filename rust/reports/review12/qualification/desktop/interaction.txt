@@ -1,0 +1,79 @@
+Mapped at 121.415 ms GROOVE Studio
+0.122  expect Welcome
+0.137  resize 1470 1000
+0.247  move 1390 930
+0.398  key alt+8
+0.514  key alt+p
+0.631  type study
+0.772  key alt+o
+0.889  expect Experiments | Tasks
+0.889  key alt+k
+1.005  expect Experiments | Comparison
+1.005  key alt+a
+1.122  expect Experiments | Comparison
+1.122  key alt+m
+1.238  key alt+m
+1.355  key alt+m
+1.471  shot screens/site
+1.917  key alt+j
+2.034  shot screens/other-site
+2.481  key alt+j
+2.597  key alt+i
+2.714  shot screens/bond-sources
+3.168  key alt+i
+3.285  key alt+w
+3.401  key alt+u
+3.518  key ctrl+a
+3.634  type selected
+3.795  key f7
+3.911  file selected/index.json
+3.912  expect Experiments | Exported
+3.912  key alt+g
+4.028  key alt+w
+4.145  shot screens/last
+4.589  key alt+u
+4.705  key ctrl+a
+4.822  type full
+4.957  key f7
+5.073  file full/index.json
+5.074  expect Experiments | Exported
+5.074  shot screens/all-rows
+5.518  pace 40
+5.518  key alt+p
+5.564  key alt+a
+5.611  key alt+p
+5.657  pace 130
+5.658  wait 320
+5.978  expect Experiments | Comparison
+5.978  key alt+u
+6.114  key ctrl+a
+6.251  type stale
+6.412  key alt+y
+6.549  expect Experiments | Design
+6.549  key alt+p
+6.685  key ctrl+a
+6.822  type damaged
+6.996  key alt+o
+7.133  expect Experiments | Tasks
+7.133  key alt+k
+7.269  expect Experiments | Attention
+7.269  key f7
+7.406  absent stale
+7.406  shot screens/failed
+7.851  key alt+y
+7.988  expect Experiments | Design
+7.988  key alt+p
+8.125  key ctrl+a
+8.261  type study
+8.422  key alt+o
+8.559  expect Experiments | Tasks
+8.559  key alt+k
+8.696  expect Experiments | Comparison
+8.696  key alt+u
+8.832  key ctrl+a
+8.968  type primary
+9.142  key f7
+9.279  file primary/comparison.json
+9.279  expect Experiments | Exported
+9.279  shot screens/reopened
+9.747  key esc

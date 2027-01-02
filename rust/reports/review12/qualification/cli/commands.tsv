@@ -1,0 +1,7 @@
+0	/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove --version
+0	/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove doctor --json
+0	/data/fengs/Apps/GROOVE/v1.1.0/bin/groove --version
+0	/data/fengs/Apps/GROOVE/v1.1.0/bin/groove experiment compare study
+0	env -i HOME=/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/home PATH=/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/empty PBS_JOBID=384546.bcm11 /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove experiment export study --column A\(c\) --column A\(q\) --column A\(c\!1\).A\(q\!1\) --out isolated
+0	/usr/bin/python3.11 -IB /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/source/rust/pbs/review12_cli.py /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove --controls
+0	/usr/bin/python3.11 -IB /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/source/rust/pbs/review12_guide.py terminal /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/src/docs 4109a8ec2c2420a5204c9c2671dd09a466578719

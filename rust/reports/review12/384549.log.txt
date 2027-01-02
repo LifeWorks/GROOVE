@@ -1,0 +1,6 @@
+PBS 384549.bcm11 on n048 using /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove
+groove 1.2.0
+fe41b9087c60cbb6821629db91527ce9097c29bd3d8cc19b87598c07150e7392  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/serial/bin/groove
+5c78276d8ac3dbadbcfe3e124f52f7e47b2084d263b351bdb06c90bbb2f5d210  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/study/plan.json
+Open /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384549.bcm11/review-multi/index.json
+exit=0

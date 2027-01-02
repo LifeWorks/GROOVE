@@ -1,0 +1,29 @@
+384544.bcm11 on n051 revision 4109a8ec2c2420a5204c9c2671dd09a466578719
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-4109a8ec2c24.tar.gz: OK
+groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-4109a8ec2c24.tar.gz: OK
+groove-studio-1.2.0-4109a8ec2c24-linux-x86_64.tar.gz: OK
+groove-studio-source-1.2.0-4109a8ec2c24.tar.gz: OK
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu.tar.gz: OK
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu-ompi4.tar.gz: OK
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu-ompi5.tar.gz: OK
+groove-parallel-4109a8ec2c24.tar.gz: OK
+groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl: OK
+groove-python-4109a8ec2c24.tar.gz: OK
+groove-studio-1.2.0-4109a8ec2c24-linux-x86_64.tar.gz: OK
+groove-studio-source-1.2.0-4109a8ec2c24.tar.gz: OK
+9082fe18716a2c079c93efc88af17a8aaeab875383a25ebbd02fceac04b5c7c0  SHA256SUMS
+file	job	bytes	revision
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu.tar.gz	384537.bcm11	10464969	4109a8ec2c2420a5204c9c2671dd09a466578719
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu-ompi4.tar.gz	384534.bcm11	26626334	4109a8ec2c2420a5204c9c2671dd09a466578719
+groove-4109a8ec2c24-x86_64-unknown-linux-gnu-ompi5.tar.gz	384535.bcm11	26627991	4109a8ec2c2420a5204c9c2671dd09a466578719
+groove-parallel-4109a8ec2c24.tar.gz	384536.bcm11	8212550	4109a8ec2c2420a5204c9c2671dd09a466578719
+groove-python-4109a8ec2c24.tar.gz	384539.bcm11	6305879	4109a8ec2c2420a5204c9c2671dd09a466578719
+groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl	384539.bcm11	1587855	4109a8ec2c2420a5204c9c2671dd09a466578719
+groove-studio-1.2.0-4109a8ec2c24-linux-x86_64.tar.gz	384532.bcm11	14490432	4109a8ec2c2420a5204c9c2671dd09a466578719
+groove-studio-source-1.2.0-4109a8ec2c24.tar.gz	384532.bcm11	69330532	4109a8ec2c2420a5204c9c2671dd09a466578719
+PASS local candidates only. The CPython dependency cache remains in the private wheel job.
+exit=0

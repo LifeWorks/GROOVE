@@ -1,0 +1,4 @@
+condition,parameters,baseline,row,time_s,column,planned,completed,n,mean,sd,sem,difference,percent
+low,offRatekb=500000000 s^-1,baseline,2,3e-07,A(c),3,3,3,2.6666666666666665,0.5773502691896258,0.33333333333333337,-0.3333333333333335,-11.111111111111116
+baseline,offRatekb=1000000000.0 s^-1,baseline,2,3e-07,A(c),3,3,3,3,0,0,0,0
+high,offRatekb=1500000000 s^-1,baseline,2,3e-07,A(c),3,3,3,3,0,0,0,0

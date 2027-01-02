@@ -1,0 +1,10 @@
+condition,task,seed,row,time_s,column,count
+low,c001-r001,123,2,3e-07,A(c!1).A(q!1),1
+low,c001-r002,124,2,3e-07,A(c!1).A(q!1),0
+low,c001-r003,125,2,3e-07,A(c!1).A(q!1),0
+baseline,c002-r001,126,2,3e-07,A(c!1).A(q!1),0
+baseline,c002-r002,127,2,3e-07,A(c!1).A(q!1),0
+baseline,c002-r003,128,2,3e-07,A(c!1).A(q!1),0
+high,c003-r001,129,2,3e-07,A(c!1).A(q!1),0
+high,c003-r002,130,2,3e-07,A(c!1).A(q!1),0
+high,c003-r003,131,2,3e-07,A(c!1).A(q!1),0

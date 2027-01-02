@@ -1,0 +1,23 @@
+absent	groove: absent-study: No such file or directory (os error 2)
+bad-data	groove: c001-r001: c001-r001: count data changed since completion
+bad-receipt	groove: c001-r001: c001-r001: inconsistent batch receipt
+blank	groove: expected a value after --column
+collision	groove: full already exists. Choose a fresh export folder
+duplicate	groove: repeated count column "A(c)". Select each heading once
+implicit-inside	groove: choose a fresh export folder outside the original study
+incomplete-export	groove: incomplete study: c001-r002 pending, c001-r003 pending, c002-r003 pending, c003-r001 pending, c003-r002 pending, c003-r003 pending. Use status or compare --partial for descriptive results
+incomplete	groove: incomplete study: c001-r002 pending, c001-r003 pending, c002-r003 pending, c003-r001 pending, c003-r002 pending, c003-r003 pending. Use status or compare --partial for descriptive results
+inside	groove: choose a fresh export folder outside the original study
+legacy-source	groove: Open the full study directory with its original count tables to compare or export. Use groove.Experiment to read saved reports.
+linked	groove: c001-r003: repeated count file across tasks or segments
+missing	groove: c001-r001: /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384546.bcm11/missing/tasks/c001-r001/attempt-1/1/DATA/copy_numbers_time.dat: No such file or directory (os error 2)
+no-parent	groove: c001-r001: c001-r001: missing attempt record before 2
+nonexact	groove: choose an exact printed time in seconds or --row N
+not-compare	groove: --column is only available for experiment compare and export
+outside	groove: choose a saved row numbered from 1 to 5
+partial-export	groove: unexpected option --partial
+row-time	groove: unexpected option --row
+time-field	groove: expected an exact count column, got "Time (s)". Choose from A(c), A(q), A(c!1).A(q!1)
+twice	groove: unknown or repeated argument --last
+unknown	groove: expected an exact count column, got "a(c)". Choose from A(c), A(q), A(c!1).A(q!1)
+unrecognized	groove: unexpected option --metric

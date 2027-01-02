@@ -15,9 +15,9 @@ The original experiment is `../experiments11/target/pbs/382242.bcm11/study`. Tre
 Consult `target/verify12/jobs.tsv`, `target/verify12/sched-*/` and `qstat -u fengs` before any action. Every job has a private `target/pbs/<full-job-id>/`, `job.log`, original exit information and working files. Scheduler output goes to `target/pbs-logs/`. Use the stage in [jobs.tsv](jobs.tsv) only if genuinely missing. From a clean checkout of the indicated revision the driver syntax is `python3 -IB rust/tools/native_submit.py review12 STAGE`. Select among six queues afresh. Check recent launches, graphics and MPI constraints. Never resubmit an active job. On a new host startup failure keep the receipt and allow one alternate dispatch. Archive small evidence here. No hosted CI or changes to other worktrees.
 
 <!-- progress -->
-## GROOVE 1.2 · 68/100 verified
+## GROOVE 1.2 · 80/100 verified
 
-Candidate 4109a8ec. #753, #754 and #755 are closed with evidence on this branch. The combined verification is in progress. See the live job list before proceeding.
+Eight files assembled at PBS 384544. Serial, native, installed study, review template, five interpreters and both experiment notebooks passed. Retain Q1 and D2 until the full compatibility and inventory checks finish.
 
-Remaining gates — R5, Q1, D2, D3. Combined regression 1/1 in progress. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
+Remaining gates — Q1, D2, D3. Combined regression 1/1 in progress. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
 <!-- end progress -->

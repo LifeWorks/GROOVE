@@ -1,11 +1,11 @@
 # 断点恢复记录
 
 <!-- progress -->
-## GROOVE 1.2 · 68/100 verified
+## GROOVE 1.2 · 80/100 verified
 
-Candidate 4109a8ec. #753, #754 and #755 are closed with evidence on this branch. The combined verification is in progress. See the live job list before proceeding.
+Eight files assembled at PBS 384544. Serial, native, installed study, review template, five interpreters and both experiment notebooks passed. Retain Q1 and D2 until the full compatibility and inventory checks finish.
 
-Remaining gates — R5, Q1, D2, D3. Combined regression 1/1 in progress. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
+Remaining gates — Q1, D2, D3. Combined regression 1/1 in progress. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 <!-- end progress -->
