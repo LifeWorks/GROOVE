@@ -1,0 +1,40 @@
+384470.bcm11 on n100 revision 3983d53e6499c659088562941bec63c8af0a2dde stage columns in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at f49e93cc731da98d089fa433f9c73a1018bfddcc
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+588dc8aae68e0644a9d093c81c73cf574f1a3cd19faa6aee6227be2cbc9f386c  Cargo.lock
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384470.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.72s
+     Running unittests src/lib.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/62227beec56baae8/out/nerdss_rs-62227beec56baae8)
+
+running 3 tests
+test experiment::review::tests::headings_are_literal_unique_and_case_sensitive ... ok
+test experiment::compare::tests::ordered_and_reversed_slope_and_reasons_for_no_slope ... ok
+test experiment::compare::tests::fixed_table_keeps_rows_and_independent_sample_sizes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 252 filtered out; finished in 0.01s
+
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384470.bcm11/source/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.24s
+     Running tests/experiments.rs (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/build/groove/8a704c06fc193953/out/experiments-8a704c06fc193953)
+
+running 3 tests
+test studio_scan_uses_the_cli_snapshot_and_solver_columns ... ok
+test explicit_edits_are_scoped_and_checked_together ... ok
+test immutable_inputs_and_independent_seeds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+7d04677de754ad79fca0193de667920aa3b39e05710f53acafdad6a4812c7d3a  groove
+groove 1.1.0
+plan {'columns': [{'column': 'A(c)', 'role': 'planned'}, {'column': 'A(q)', 'role': 'post_hoc'}, {'column': 'A(c!1).A(q!1)', 'role': 'post_hoc'}], 'complete': False, 'format': 'groove-experiment-columns/1', 'id': '4143365cf4542701', 'primary': 'A(c)', 'source': 'plan', 'table': 'DATA/copy_numbers_time.dat', 'verified_tasks': 0}
+study {'columns': [{'column': 'A(c)', 'role': 'planned'}, {'column': 'A(q)', 'role': 'post_hoc'}, {'column': 'A(c!1).A(q!1)', 'role': 'post_hoc'}], 'complete': True, 'format': 'groove-experiment-columns/1', 'id': '4143365cf4542701', 'primary': 'A(c)', 'source': 'study', 'table': 'DATA/copy_numbers_time.dat', 'verified_tasks': 9}
+exit=0

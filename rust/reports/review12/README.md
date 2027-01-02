@@ -15,9 +15,9 @@ The original experiment is `../experiments11/target/pbs/382242.bcm11/study`. Tre
 Consult `target/verify12/jobs.tsv`, `target/verify12/sched-*/` and `qstat -u fengs` before any action. Every job has a private `target/pbs/<full-job-id>/`, `job.log`, original exit information and working files. Scheduler output goes to `target/pbs-logs/`. Use the stage in [jobs.tsv](jobs.tsv) only if genuinely missing. From a clean checkout of the indicated revision the driver syntax is `python3 -IB rust/tools/native_submit.py review12 STAGE`. Select among six queues afresh. Check recent launches, graphics and MPI constraints. Never resubmit an active job. On a new host startup failure keep the receipt and allow one alternate dispatch. Archive small evidence here. No hosted CI or changes to other worktrees.
 
 <!-- progress -->
-## GROOVE 1.2 · 5/100 verified
+## GROOVE 1.2 · 12/100 verified
 
-Scope frozen. PBS 384464 verified four 180-file input sets and exact implicit outputs. Next implement R1–R4 on the existing Rust path. Documentation issue #753 is open.
+R1 verified on PBS 384470. The development build still identifies as 1.1.0. R2 and R3 will share the task snapshot and existing estimator. #753 is open.
 
-Remaining gates — R1, R2, R3, R4, R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
+Remaining gates — R2, R3, R4, R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 <!-- end progress -->
