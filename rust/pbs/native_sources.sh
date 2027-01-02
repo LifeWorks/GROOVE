@@ -117,11 +117,21 @@ if git --git-dir="$repo" merge-base --is-ancestor "$v11" "$rev" &&
     git --git-dir="$repo" merge-base --is-ancestor "$v11" "$review12"
     git --git-dir="$repo" merge-base --is-ancestor "$review12" "$rev"
     git --git-dir="$repo" merge-base --is-ancestor "$rev" refs/heads/feature/multi-column-review
-    # Qualify the reviewed launchers, tests, lockfiles and example scripts alongside the code.
-    # Only the pin and its separately compared blob list live in the next commit.
+    # Keep the original product and test pins. The Ubuntu dispatch fix (#756)
+    # is a separate, exact two-file test delta after release qualification.
+    tests=$review12
+    dispatch=a7f538b652394af21053835cdbde7027d4813fe3
+    if git --git-dir="$repo" merge-base --is-ancestor "$dispatch" "$rev"; then
+        git --git-dir="$repo" diff --no-abbrev --raw --no-renames "$review12" "$dispatch" -- rust/tests |
+            cmp - <(git --git-dir="$repo" show "$rev:rust/pbs/review12.dispatch")
+        tests=$dispatch
+    fi
+    git --git-dir="$repo" diff --exit-code "$tests" "$rev" -- rust/tests
+    # Qualify launchers, lockfiles and example scripts alongside the code.
     git --git-dir="$repo" diff --exit-code "$review12" "$rev" -- "${scope[@]}" \
-        ':(glob)**/Cargo.toml' ':(glob)**/Cargo.lock' rust/tests rust/python rust/tools \
-        rust/studio/examples docs/examples rust/pbs ':!rust/pbs/native_sources.sh' ':!rust/pbs/review12.sources'
+        ':(glob)**/Cargo.toml' ':(glob)**/Cargo.lock' rust/python rust/tools \
+        rust/studio/examples docs/examples rust/pbs ':!rust/pbs/native_sources.sh' ':!rust/pbs/review12.sources' \
+        ':!rust/pbs/review12.dispatch'
     git --git-dir="$repo" diff --no-abbrev --raw --no-renames "$v11" "$review12" -- "${scope[@]}" |
         cmp - <(git --git-dir="$repo" show "$rev:rust/pbs/review12.sources")
     git --git-dir="$repo" diff --no-abbrev --raw --no-renames "$v11" "$review12" -- "${scope[@]}"
