@@ -17,7 +17,7 @@ Consult `target/verify12/jobs.tsv`, `target/verify12/sched-*/` and `qstat -u fen
 <!-- progress -->
 ## GROOVE 1.2 · 68/100 verified
 
-Guides and targeted #755 regression passed. Record the resolution after push. Use this one candidate for the combined regression, installed XTest and all eight artifacts.
+Candidate 4109a8ec. #753, #754 and #755 are closed with evidence on this branch. The combined verification is in progress. See the live job list before proceeding.
 
-Remaining gates — R5, Q1, D2, D3. Combined regression 0/1. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
+Remaining gates — R5, Q1, D2, D3. Combined regression 1/1 in progress. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
 <!-- end progress -->
