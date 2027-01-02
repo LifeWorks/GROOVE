@@ -1,6 +1,8 @@
 # Install GROOVE and verify a restart
 
-**Candidate instructions.** Use a single, unpublished 1.2.0 set and its `SHA256SUMS`. Keep an existing installation in its own directory.
+**[Download GROOVE 1.2.0 for Linux x86-64](https://github.com/LifeWorks/GROOVE/releases/tag/v1.2.0)** · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.2.0/SHA256SUMS)
+
+Use files from the same release. Install in a fresh directory to keep your previous version available.
 
 For a point-and-click workflow use the separate [Linux native desktop](studio-installation.md)
 and [illustrated tutorial](studio-tutorial.md). For a terminal or PBS, use
@@ -22,7 +24,7 @@ keep that shell open and skip to [Resume and compare](#resume-and-compare).
 ## Choose a package
 
 Choose the serial, Open MPI 4 or Open MPI 5 archive
-and `SHA256SUMS` from the matching [1.2.0 candidate set](../rust/releases/v1.2.0.md).
+and `SHA256SUMS` from the matching [1.2.0 distribution](../rust/releases/v1.2.0.md).
 Save the archive and manifest in a fresh folder.
 Once installed, try [a writable example](first-project.md).
 For a first simulation on Linux x86-64, choose the serial archive.

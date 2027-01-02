@@ -1,6 +1,8 @@
 # Install Python support offline
 
-**Candidate instructions.** Use a single, unpublished 1.2.0 set and its `SHA256SUMS`. Keep an existing installation in its own directory.
+**[Download GROOVE 1.2.0 for Linux x86-64](https://github.com/LifeWorks/GROOVE/releases/tag/v1.2.0)** · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.2.0/SHA256SUMS)
+
+Use files from the same release. Install in a fresh directory to keep your previous version available.
 
 [Python API](python-api.md) · [Command line](cli-reference.md) ·
 [Migration](migrating-from-ionerdss.md) · [Dependency decisions](../rust/DEPENDENCY_STRATEGY.md)
@@ -9,7 +11,7 @@ The [native desktop](studio-installation.md), solver and `groove analyze` work o
 the optional wheel for `import groove` and Python data containers.
 The distribution is called `groove-nerdss`. Choose a
 [verified wheel](platform-support.md) and the `groove-python-*.tar.gz` source and installer
-from [1.2.0 candidate set](../rust/releases/v1.2.0.md).
+from the [1.2.0 distribution](../rust/releases/v1.2.0.md).
 Verify both against `SHA256SUMS`. The [package guide](getting-started.md#choose-a-package)
 explains how to identify the build. The [Studio](README.md#groove-studio) tools use the same `groove` import.
 There is no GROOVE package upload to PyPI.

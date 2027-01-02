@@ -1,6 +1,6 @@
 # GROOVE documentation
 
-**[GROOVE 1.2.0 candidate](../rust/releases/v1.2.0.md)** · [Make a first project](first-project.md) · [Compatibility and backups](compatibility-policy.md) · [Citation](citing.md)
+**[Download GROOVE 1.2.0](https://github.com/LifeWorks/GROOVE/releases/tag/v1.2.0)** · [Make a first project](first-project.md) · [Compatibility and backups](compatibility-policy.md) · [Citation](citing.md)
 
 [Experiment tutorial](experiments-tutorial.md) · [Reference](experiments.md) · [Review saved columns](experiment-review.md) · [Notebook](examples/experiment-review.ipynb)
 
@@ -89,7 +89,7 @@ and [NERDSS tracking procedure](../rust/UPSTREAM.md).
 
 | Release | Evidence |
 |---|---|
-| [1.2.0 candidate](../rust/releases/v1.2.0.md) | [Read-only review](experiment-review.md) · [Qualification](../rust/MULTI_COLUMN_REVIEW_ACCEPTANCE.md) |
+| [1.2.0](../rust/releases/v1.2.0.md) | [Distribution record](../rust/reports/release-120/) · [Read-only review](experiment-review.md) · [Qualification](../rust/MULTI_COLUMN_REVIEW_ACCEPTANCE.md) |
 | [1.1.0](../rust/releases/v1.1.0.md) | [Parameter studies](experiments.md) · [Acceptance](../rust/EXPERIMENTS_ACCEPTANCE.md) |
 | [1.0.0](../rust/releases/v1.0.0.md) | [First project](first-project.md) · [Acceptance report](../rust/STABLE_RELEASE_ACCEPTANCE.md) · [Release checks](../rust/reports/release-100/) |
 | [0.9.0](../rust/releases/v0.9.0.md) | [Model projects](studio-model-projects.md) · [Validation jobs](../rust/reports/studio09/jobs/index.tsv) |

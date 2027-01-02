@@ -2,7 +2,7 @@
 
 For an existing [experiment](experiment-review.md), use [review.pbs](examples/review.pbs).
 Submit from a fresh directory containing `target/pbs-logs/`, after selecting
-an available queue. In Bash, with `prefix` set to the absolute candidate
+an available queue. In Bash, with `prefix` set to the absolute path of the
 installation, `study` to the completed experiment and `guides` to the
 installed documentation, use `qsub -q "$queue" -v GROOVE_PREFIX="$prefix",STUDY="$study" "$guides/examples/review.pbs"`.
 Keep commas out of PBS variable paths. Look for `review-multi/index.json`

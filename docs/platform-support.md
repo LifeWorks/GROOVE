@@ -1,8 +1,8 @@
 # Choose a supported build
 
-[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [1.2 candidate notes](../rust/releases/v1.2.0.md)
+[Desktop installation](studio-installation.md) · [Command line](getting-started.md) · [Python](python-installation.md) · [1.2.0 release notes](../rust/releases/v1.2.0.md)
 
-**Linux x86-64 is the 1.2.0 distribution target.** Use the eight [candidate files](../rust/releases/v1.2.0.md) and accompanying `SHA256SUMS`. They have not been published. The [public catalog](https://github.com/LifeWorks/GROOVE/releases) describes previously published versions. The platform status of one build does not transfer to another.
+**Linux x86-64 is the 1.2.0 distribution target.** Choose from [eight downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v1.2.0) and verify each file against [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.2.0/SHA256SUMS). The platform status of one build does not transfer to another.
 
 | Product | Required environment |
 |---|---|
@@ -10,7 +10,7 @@
 | Native Studio | Linux x86-64 with X11, XKB, XCB and OpenGL. Includes the serial solver. |
 | Parallel executables | Linux x86-64 and the corresponding Open MPI 4.1.8 or 5.0.8 runtime. `groove experiment` uses local serial children in both packages. |
 | Offline parallel and desktop source | Matching system libraries, linker, Rust and Cargo. Retain the bundled vendor and configuration directories. |
-| Python | `groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl`, glibc 2.34 or newer. The qualification environment uses regular CPython 3.12. The ABI tag sets a 3.10 floor and does not certify every interpreter. |
+| Python | `groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl`, glibc 2.34 or newer. The [same wheel](../rust/reports/review12/384539.log.txt) passed base installation checks on standard CPython 3.10–3.14. The notebook check used 3.12. |
 | Python source and installer | A Python environment with `venv` and pip. The wheel supplies `import groove`. Add separate wheels for optional scientific tools. |
 
 Use the native desktop for graphical operation or move a [saved export](experiments.md#review-bundle) to a Python environment. The wheel alone does not supply a simulator. PyPy, free-threaded CPython and musl Linux are outside the qualification environment.

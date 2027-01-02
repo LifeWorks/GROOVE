@@ -2,7 +2,7 @@
 
 ## Integrated workflows in 1.2.0
 
-[Review saved columns](../docs/experiment-review.md) · [Linux qualification](MULTI_COLUMN_REVIEW_ACCEPTANCE.md) · [Design and recovery](../docs/experiments.md) · [Nine-task tutorial](../docs/experiments-tutorial.md)
+[Downloads](https://github.com/LifeWorks/GROOVE/releases/tag/v1.2.0) · [Review saved columns](../docs/experiment-review.md) · [Linux qualification](MULTI_COLUMN_REVIEW_ACCEPTANCE.md) · [Design and recovery](../docs/experiments.md) · [Nine-task tutorial](../docs/experiments-tutorial.md)
 
 [First project](../docs/first-project.md) · [Stable interfaces](../docs/compatibility-policy.md) · [Run citation](../docs/citing.md)
 

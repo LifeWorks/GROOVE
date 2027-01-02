@@ -1,5 +1,7 @@
 # Maintaining the GROOVE 1.x line
 
+For [1.2.0](releases/v1.2.0.md), retain the [qualified Linux artifacts](reports/review12/artifacts.tsv) from `4109a8ec2c2420a5204c9c2671dd09a466578719`. The [distribution record](reports/release-120/) links the release checks and the public manifest. Use the original 1.1.0 task receipts for the producer and the 1.2.0 revision for the analysis. Keep both with a published review.
+
 For [1.1.0](releases/v1.1.0.md), keep the product SHA separate from reporting commits and use the [qualification record](EXPERIMENTS_ACCEPTANCE.md). Only the eight locally qualified Linux products belong to this manifest. See the [release record](reports/release-110/) for the pinned source, Linux distribution and readback instructions. Do not reuse prior platform files.
 
 [Release plan](STABLE_RELEASE_PLAN.md) · [Public interfaces](../docs/compatibility-policy.md) ·

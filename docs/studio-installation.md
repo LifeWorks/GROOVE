@@ -1,6 +1,8 @@
 # Install the native GROOVE Studio desktop
 
-**Candidate instructions.** Use a single, unpublished 1.2.0 set and its `SHA256SUMS`. Keep an existing installation in its own directory.
+**[Download GROOVE 1.2.0 for Linux x86-64](https://github.com/LifeWorks/GROOVE/releases/tag/v1.2.0)** · [SHA256SUMS](https://github.com/LifeWorks/GROOVE/releases/download/v1.2.0/SHA256SUMS)
+
+Use files from the same release. Install in a fresh directory to keep your previous version available.
 
 [Create your first project](first-project.md) · [Walk through a simulation](studio-tutorial.md) · [Choose a window](studio.md) · [Other platforms](platform-support.md)
 
@@ -22,7 +24,7 @@ After installation use the [Experiments walkthrough](experiments-tutorial.md) fo
 ## Choose and unpack
 
 1. Locate the `groove-studio-1.2.0-<build>-linux-x86_64.tar.gz`
-   and `SHA256SUMS` from the matching [1.2.0 candidate set](../rust/releases/v1.2.0.md).
+   and `SHA256SUMS` from the matching [1.2.0 distribution](../rust/releases/v1.2.0.md).
    The archive includes the solver and [3D trajectory viewer](studio-trajectory.md). Keep both files together.
 2. Check the archive's SHA-256 against the matching line. In a file
    manager, extract into a **new** folder. Keep `bin`, `examples`,
