@@ -1,0 +1,79 @@
+expect Welcome
+resize 1470 1000
+move 1390 930
+key alt+8
+key alt+p
+type study
+key alt+o
+expect Experiments | Tasks
+key alt+k
+expect Experiments | Comparison
+key alt+a
+expect Experiments | Comparison
+key alt+m
+key alt+m
+key alt+m
+shot screens/site
+key alt+j
+shot screens/other-site
+key alt+j
+key alt+i
+shot screens/bond-sources
+key alt+i
+key alt+w
+key alt+u
+key ctrl+a
+type selected
+key f7
+file selected/index.json
+expect Experiments | Exported
+key alt+g
+key alt+w
+shot screens/last
+key alt+u
+key ctrl+a
+type full
+key f7
+file full/index.json
+expect Experiments | Exported
+shot screens/all-rows
+# Replace the selection rapidly. Return to the planned metric.
+pace 40
+key alt+p
+key alt+a
+key alt+p
+pace 130
+wait 320
+expect Experiments | Comparison
+key alt+u
+key ctrl+a
+type stale
+key alt+y
+expect Experiments | Design
+key alt+p
+key ctrl+a
+type damaged
+key alt+o
+expect Experiments | Tasks
+key alt+k
+expect Experiments | Attention
+key f7
+absent stale
+shot screens/failed
+key alt+y
+expect Experiments | Design
+key alt+p
+key ctrl+a
+type study
+key alt+o
+expect Experiments | Tasks
+key alt+k
+expect Experiments | Comparison
+key alt+u
+key ctrl+a
+type primary
+key f7
+file primary/comparison.json
+expect Experiments | Exported
+shot screens/reopened
+key esc
