@@ -1,0 +1,20 @@
+384530.bcm11 cli n051 exit=0 cee3afb867a6ef6049e43fddd919e6f8cde3cc4d879a65dad5e0db6f38dfcaa4
+384532.bcm11 desktop n051 exit=0 b546a3d9b44827a4bd525b8c24e470d5c62bb34788ea7f33b1e64d95369c1dd3
+384533.bcm11 regression n048 exit=0 bb2481d4eeead114a945b29dbde44afadc9f2c3baf57aeaf98a7086bc3c283af
+384534.bcm11 ompi4 n048 exit=0 55ff0f7a66336c3d35f68ff629f135ec097a06365f9e9e185bd5b8e2826a1bd9
+384535.bcm11 ompi5 n048 exit=0 1754fa0b1286584487b474e856db0c1b9e465eb210d44b7fabd8c725c7c564cc
+384536.bcm11 parallel n051 exit=0 25400d8a1fd867db9cd139f9466a583cddf5c56dd50b55c2303eea28f64d015a
+384537.bcm11 serial n048 exit=0 97443c0b842e1db9ca6063516090047d2b415b4f4559fcf17a695e7c0514b346
+384539.bcm11 wheelhost n051 exit=0 f4e924b6a0b79c3052b2a56283052de0509250c96a8c474b0aa71b50336a55d0
+384544.bcm11 collect n051 exit=0 935fd377057463d970fc57d858b12cef925c6c3fda599f17b09c23c885da25c2
+384545.bcm11 compatibility n051 exit=0 065ac04041d6b4a8167b7621498c3232bd1e24681d9981462c1d4909abbff382
+384546.bcm11 installed n051 exit=0 833f7955300a0d077456c70b3d7d54760d46a86f4692f77ba2c71105561907b4
+384547.bcm11 study n048 exit=0 038e4ec5fd2a289ee736445376f793c806d9ebc685c0c63210d9204ceb6d4155
+384548.bcm11 wheelcheck n051 exit=0 af5008dc94dc6a3310fdeadbc18269434f89e23c24330eae7eb57ceab3945fcf
+384549.bcm11 template n048 exit=0 81dea9f4882152769aa042d3a69dfe85f714d72be24854ec50ebbb8757aeb73e
+PASS original logs, job exit receipts and pinned drivers for 24 jobs, including retained #754 failure
+PASS 14/14 on the frozen revision 4109a8ec2c2420a5204c9c2671dd09a466578719
+PASS eight products linked to builders, collection and both installed-suite digest checks
+PASS existing regression totals [1137, 0, 64]
+PASS regression/compatibility-cases.tsv 12 exits zero
+PASS toolchain/installed-interpreters.tsv 5 exits zero
