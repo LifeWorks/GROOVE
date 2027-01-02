@@ -2,6 +2,8 @@
 
 ## GROOVE 1.2
 
+[Issue #755](https://github.com/LifeWorks/GROOVE/issues/755#issuecomment-8300901690) · The implicit primary writer could create a new directory inside its source study. Both writers now retain the source root for destination validation, without changing the stored report format. See Verified [at 833b38d9](https://github.com/LifeWorks/GROOVE/commit/833b38d91ad1e2b6cc1e88043d544b2d21029eeb) on `feature/multi-column-review`. [PBS 384530](reports/review12/384530.log.txt). Closed before integration and release.
+
 [Issue #754](https://github.com/LifeWorks/GROOVE/issues/754#issuecomment-8300470239) · The Studio callback needed the row from the current tab while transferring the accepted comparison to background export. Resolve the optional row before constructing the export callback. Verified [at 9e23ffdf](https://github.com/LifeWorks/GROOVE/commit/9e23ffdfbbbe5344abf3c2629da61f5595b5fb9f) on `feature/multi-column-review`. [PBS 384504](reports/review12/384504.log.txt) · [PBS 384507](reports/review12/384507.log.txt) · [PBS 384511](reports/review12/384511.log.txt). Closed before integration and release.
 
 [Issue #753](https://github.com/LifeWorks/GROOVE/issues/753#issuecomment-8300253385) · The text conflated unoccupied sites with isolated molecules. Separate the two balances for this example and show the underlying histogram query. Verified [at 838d60da](https://github.com/LifeWorks/GROOVE/commit/838d60da953f332fcfdaadce73a677988263214d) on `feature/multi-column-review`. [PBS 384464](reports/review12/384464.log.txt) · [PBS 384491](reports/review12/384491.log.txt). Closed before integration and release.
