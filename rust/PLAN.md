@@ -1,11 +1,11 @@
 # Rust migration plan
 
 <!-- progress -->
-## GROOVE 1.2 · 80/100 verified
+## GROOVE 1.2 · 98/100 verified
 
-Eight files assembled at PBS 384544. Serial, native, installed study, review template, five interpreters and both experiment notebooks passed. Retain Q1 and D2 until the full compatibility and inventory checks finish.
+Every program and package gate passed. The only failed development job was 384504, resolved by 9e23ffdf. Remote review verified #753, #754 and #755 closed, #744 open and no Actions. The final sign-off record is pending.
 
-Remaining gates — Q1, D2, D3. Combined regression 1/1 in progress. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
+Remaining gates — D3. Combined regression 1/1 complete. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 <!-- end progress -->

@@ -1,15 +1,15 @@
 # Kodiak 维护前保存与维护后恢复指南
 
 <!-- progress -->
-## GROOVE 1.2 · 80/100 verified
+## GROOVE 1.2 · 98/100 verified
 
-Eight files assembled at PBS 384544. Serial, native, installed study, review template, five interpreters and both experiment notebooks passed. Retain Q1 and D2 until the full compatibility and inventory checks finish.
+Every program and package gate passed. The only failed development job was 384504, resolved by 9e23ffdf. Remote review verified #753, #754 and #755 closed, #744 open and no Actions. The final sign-off record is pending.
 
-Remaining gates — Q1, D2, D3. Combined regression 1/1 in progress. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
+Remaining gates — D3. Combined regression 1/1 complete. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 
-Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). Progress snapshot after `be761dc91e24bbd7200102087d2daa1e97dc38e8`, last confirmed remote before this entry `be761dc91e24bbd7200102087d2daa1e97dc38e8`. Resolve the current evidence commit and remote directly below. Read the matrix before any submission.
+Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1.0 (8fa6594f). Progress snapshot after `54a7fa6a815087c2145a9a53c7c69b224a8e6129`, last confirmed remote before this entry `54a7fa6a815087c2145a9a53c7c69b224a8e6129`. Resolve the current evidence commit and remote directly below. Read the matrix before any submission.
 
     cd /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
     git status -sb
@@ -19,7 +19,7 @@ Use `feature/multi-column-review` from the GROOVE-main repository, based on v1.1
     cat target/verify12/jobs.tsv
     qstat -u fengs
 
-Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. The published control and isolated candidate prefixes appear in 384546. The remaining compatibility driver is 384545. Do not repeat completed work. Finalize the 44 contract records, inventory, acceptance report and branch checks after reading its receipt.
+Rust 1.100.0, existing locked offline crates, Linux X11/Xvfb (378390), CPython 3.12.8 and the 381768 offline wheelhouse. Old package and Mac worktrees stay read-only. See `target/pbs/<id>.bcm11/job.log` and the selected input paths in the evidence index. Only use private study copies. No new study. No engine, sampler, MPI defaults or #744 work. No outstanding PBS jobs. Candidate directory target/pbs/384544.bcm11/packages. Remaining work is to verify the evidence index and remote and submit the Chinese decision report. Do not repeat completed checks.
 <!-- end progress -->
 
 ## GROOVE 1.1.0 · Linux x86-64 release

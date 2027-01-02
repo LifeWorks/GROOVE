@@ -1,0 +1,41 @@
+PASS literal package selection, quick start, restart and joined count guide
+PASS base workspace, edits, replica seeds, two split checkpoints and combined counts
+PASS notebook same runs, summary, CSV and available plotting
+PASS isolated kernel, 5 cells, two tables, 900x300 PNG, missing-run exception
+PASS read-only doctor base 3.12.8 1.2.0 None
+PASS read-only doctor full 3.12.8 1.2.0 None
+PASS CLI and wheel emit the same project, validated edits, geometry, export and invalid inputs
+PASS original records, identity, summary, links, coordinates and units cube
+PASS original records, identity, summary, links, coordinates and units local
+PASS reciprocal references, missing links, empty system, duplicate IDs and invalid vectors base
+PASS CLI and wheel emit the same project, validated edits, geometry, export and invalid inputs
+PASS original records, identity, summary, links, coordinates and units cube
+PASS original records, identity, summary, links, coordinates and units local
+PASS reciprocal references, missing links, empty system, duplicate IDs and invalid vectors compat
+PASS literal base wheel model guide and CLI JSON identity
+PASS exact times, composition series and copies for scripts and two real kernels
+PASS installed static migration in Bash and Fish, then known scripts and notebooks
+PASS isolated 1.1.0 to 1.2.0 upgrade, data, model and migration
+PASS read-only doctor desktop 3.12.8 1.2.0 None
+PASS standalone model preview, checked separate edit and unchanged original
+PASS Qt run, explicit stream, exact direct table, restart and frame
+PASS standalone summed selection, CSV and PNG
+PASS interactive copy-number selection, exact times, CSV and dimer trace
+PASS #672 real late-species selector, empty frame, plot and saved CSV
+PASS #669 Qt play, pause, resume, close, saved iterations and positions
+PASS #719 preserved the supplied-center rejection and failed Qt receipt
+PASS independent Qt seeds [1785018514, 3998758519] and exact CLI replay of six files per seed
+PASS standalone stop button, run receipt, close while running and provider absence
+PASS application event loop and clean shutdown
+PASS desktop without the provider in the installed distribution
+PASS pdb 5 saved iterations and 15 exact centers
+PASS xyz 5 saved iterations and 15 exact centers
+PASS #680 saved time raster shows 1.2 us with the bundled movie font
+PASS CLI GIF, MP4, PNG only, depth, label units, stride, output frames and two workers {'width': 360, 'height': 240, 'r_frame_rate': '5/1', 'nb_read_frames': '3'}
+PASS movie without the provider in the installed distribution
+PASS named radii and COM mean [('A', [('c', 0.4374648), ('q', 0.4374648), ('COM', 0.4374648)])]
+PASS json complete reference document including five frame payloads a689f439e756c5a435353e879fa9fd90d5586670869dec4bc19d34aadbdcf6bc
+PASS binary complete reference document including five frame payloads 7efb3306e2b32ac6bd677eeda6269e770df24408e8036c2741e3cabd7df89c15
+PASS ignored non-frame file, source preservation and provider-free interpreter
+PASS simularium without the provider in the installed distribution
+PASS both command routes into the standalone native archive
