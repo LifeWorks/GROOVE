@@ -1,0 +1,33 @@
+{
+  "384513.bcm11": {
+    "Job_Name": "s12readers",
+    "resources_used": {
+      "cpupercent": 154,
+      "cput": "00:03:21",
+      "diag_messages": "'{}'",
+      "mem": "1481428kb",
+      "ncpus": 8,
+      "vmem": "3065264kb",
+      "walltime": "00:02:02"
+    },
+    "job_state": "F",
+    "queue": "capybara",
+    "exec_host": "n051/0*8",
+    "Output_Path": "kodiak:/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs-logs/",
+    "qtime": "Sat Jan  2 00:08:00 2027",
+    "Resource_List": {
+      "mem": "14gb",
+      "ncpus": 8,
+      "nodect": 1,
+      "place": "free",
+      "select": "1:ncpus=8:mem=14gb:host=n051",
+      "walltime": "00:25:00"
+    },
+    "stime": "Sat Jan  2 00:08:02 2027",
+    "obittime": "Sat Jan  2 00:10:09 2027",
+    "comment": "Job run at Sat Jan 02 at 00:08 on (n051:ncpus=8:mem=14680064kb) and finished",
+    "etime": "Sat Jan  2 00:08:00 2027",
+    "run_count": 1,
+    "Exit_status": 0
+  }
+}

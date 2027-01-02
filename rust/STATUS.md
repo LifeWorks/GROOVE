@@ -1,11 +1,11 @@
 # 断点恢复记录
 
 <!-- progress -->
-## GROOVE 1.2 · 53/100 verified
+## GROOVE 1.2 · 63/100 verified
 
-R5 development build passed after #754. PBS 384504 exited 101. The correction 9e23ffdf passed 384507 and 384511. See the XTest log, source trace and CSV/SVG checks. Credit R5 after the final archive is exercised. Python and notebook checks are next. #753 closed.
+R6 passed on the development wheel. PBS 384513 includes both executed notebooks, 45 estimates and the exported bond curve. R5 development X11 passed on 384511. Credit R5 with the installed archive. #753 and #754 closed after targeted verification. Proceed to package guide verification.
 
-Remaining gates — R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
+Remaining gates — R5, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 <!-- end progress -->

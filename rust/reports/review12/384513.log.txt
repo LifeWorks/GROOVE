@@ -1,0 +1,124 @@
+384513.bcm11 on n051 revision 6a6ff99aba7c030d384c33ad731f81acd1d18222 stage readers in /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at df3e1e504ceb474d1b8ed4c42c84f3e503bd6513
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 19.09s
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+588dc8aae68e0644a9d093c81c73cf574f1a3cd19faa6aee6227be2cbc9f386c  Cargo.lock
+322a3b54fedd1d51a3bbbb6b11c49063f9052b43128e8ce3fc6e1a98eb538fed  rust/python/Cargo.lock
+Looking in links: /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10/target/pbs/381768.bcm11/wheelhouse
+Processing /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/stable10/target/pbs/381768.bcm11/wheelhouse/maturin-1.17.3-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.musllinux_1_1_x86_64.whl
+Installing collected packages: maturin
+Successfully installed maturin-1.17.3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.12 at /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/build/tools/bin/python
+🔗 Found pyo3 bindings with abi3-py3.10 support
+📡 Using build options features from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.113
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling libc v0.2.192
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling groove v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/source/rust)
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.12
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling groove-python v1.1.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/source/rust/python)
+    Finished `release` profile [optimized] target(s) in 32.71s
+📦 Built wheel for abi3 Python ≥ 3.10 to /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/build/wheels/groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
+cafeca64e7f1d7a6cee7d6f7e5f14e3263582aa335bcda96f6bb4096a0496dfa  groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Python 3.12.8
+cafeca64e7f1d7a6cee7d6f7e5f14e3263582aa335bcda96f6bb4096a0496dfa  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/build/wheels/groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
+c08d5052a3322c803f01e6ab74bbd23b45da20182b1cf22854660f0111cf0e0c  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/groove
+groove 1.1.0
+Processing ./build/wheels/groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl
+Installing collected packages: groove-nerdss
+Successfully installed groove-nerdss-1.1.0
+No broken requirements found.
+1.1.0 /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/base/lib/python3.12/site-packages/groove/__init__.py
+Use /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/base/bin/python for Python and set GROOVE_PYTHON to this interpreter for the CLI.
+FileNotFoundError [Errno 2] No such file or directory: 'unknown'
+ValueError /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/review/status.json: expected groove-experiment/1
+ValueError Open the experiment or export directory to read results.
+ValueError The comparison format or plan ID does not match this experiment.
+ValueError incomplete study: c001-r002 interrupted. Use status or compare --partial for descriptive results
+PASS frozen plan, live and saved status, comparison, summary, exceptions and optional imports
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+4143365cf4542701 A(c) [123, 124, 125, 126, 127, 128, 129, 130, 131]
+[('c001-r001', 'completed'), ('c001-r002', 'completed'), ('c001-r003', 'completed'), ('c002-r001', 'completed'), ('c002-r002', 'completed'), ('c002-r003', 'completed'), ('c003-r001', 'completed'), ('c003-r002', 'completed'), ('c003-r003', 'completed')]
+ Local central differences are exploratory. Random variation and finite spacing limit interpretation. SEM is not a confidence interval.
+copies / (s^-1) [(1, 0.0), (2, 3.333333333333335e-10), (3, 0.0), (4, 3.333333333333335e-10), (5, 0.0)]
+ PASS isolated kernel, four cells, grouped HTML and 15 SVG observations.
+Installed /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/base/bin/python /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/base/lib/python3.12/site-packages/groove/__init__.py 1.1.0
+Expected ValueError A plan has no data. Open the full study or an export.
+Expected ValueError Choose at least one nonempty count column.
+Expected ValueError Choose at least one nonempty count column.
+Expected ValueError Repeated count column. Choose each column once.
+Expected ValueError Choose only one of row, time or last.
+Expected ValueError Use exact printed seconds as a string.
+Expected ValueError Choose a positive one-based saved row.
+Expected ValueError choose an exact printed time in seconds or --row N
+Expected TypeError Pass a list or tuple of literal column names.
+Expected TypeError last and partial must be booleans.
+PASS full, row, exact time, final, order, roles, 45 CSV rows, missing values
+PASS 135/135 integers vs both raw sources, 45/45 moments bit-exact, 15/15 slopes, nulls and independent formulas
+Expected ValueError expected an exact count column, got "A(C)". Choose from A(c), A(q), A(c!1).A(q!1)
+Expected ValueError 'A(q)' was not exported. Open the full study to choose other columns.
+Expected ValueError incomplete study: c001-r002 interrupted. Use status or compare --partial for descriptive results
+Expected ValueError Choose at least one nonempty count column.
+Expected ValueError Choose at least one nonempty count column.
+Expected ValueError Repeated count column. Choose each column once.
+Expected ValueError Choose only one of row, time or last.
+Expected ValueError Use exact printed seconds as a string.
+Expected ValueError Choose a positive one-based saved row.
+Expected ValueError Choose an exact, unique saved time in seconds or specify row.
+Expected TypeError Pass a list or tuple of literal column names.
+Expected TypeError last and partial must be booleans.
+PASS full, row, exact time, final, order, roles, 45 CSV rows, missing values
+Expected ValueError Row 1 was not exported. Open the full study for other rows.
+Expected ValueError Row 5 was not exported. Open the full study for other rows.
+Expected ValueError This export omits the planned column. Open the full study.
+Expected ValueError 'A(c)' was not exported. Open the full study to choose other columns.
+Expected ValueError incomplete review. Open a complete export with index.json (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs
+Expected ValueError incomplete review. Open a complete export with index.json (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs
+Expected ValueError missing or changed review member sources.csv. Restore the complete export
+Expected ValueError missing or changed review member sources.csv. Restore the complete export
+Expected ValueError unknown experiment review format
+Expected ValueError unknown experiment review format
+Expected ValueError incomplete review or wrong plan identity
+Expected ValueError incomplete review or wrong plan identity
+Expected ValueError review index changed. Restore the original export
+Expected ValueError review index changed. Restore the original export
+Expected ValueError review index changed. Restore the original export
+Expected ValueError review index changed. Restore the original export
+Expected ValueError missing or changed review member columns/0001/comparison.json. Restore the complete export
+Expected ValueError missing or changed review member columns/0001/comparison.json. Restore the complete export
+PASS moved bundle, legacy, plan, interrupted, source unavailable, B8 rejections, no optional imports
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384513.bcm11/notebook-env/bin/python Plan 4143365cf4542701 primary A(c)
+[{'column': 'A(c)', 'role': 'planned'}, {'column': 'A(q)', 'role': 'post_hoc'}, {'column': 'A(c!1).A(q!1)', 'role': 'post_hoc'}]
+Offline export only
+ c001-r001 seed 123 row 2 3e-07 s
+tasks/c001-r001/attempt-1/1/DATA/copy_numbers_time.dat source row 2
+A(c) [2, 3, 3] {'difference': -0.3333333333333335, 'mean': 2.6666666666666665, 'percent': -11.111111111111116, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}
+A(q) [2, 3, 3] {'difference': -0.3333333333333335, 'mean': 2.6666666666666665, 'percent': -11.111111111111116, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}
+A(c!1).A(q!1) [1, 0, 0] {'difference': 0.33333333333333337, 'mean': 0.33333333333333337, 'percent': None, 'sd': 0.5773502691896258, 'sem': 0.33333333333333337}
+Zero baseline. Percentage change is undefined.
+ PASS independent offline kernel, three columns, 45 estimates and 15 SVG points.
+385a47464d8730e5719353abded5b6f5f598073616449067272970710679077c  executed-review.ipynb
+778848ef8f657c160f34d0f9929adf0c07fff7037745d08a1d02541d336561ac  ../executed-experiments.ipynb
+PASS both notebooks with isolated offline environments
+exit=0

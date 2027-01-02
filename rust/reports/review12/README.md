@@ -15,9 +15,9 @@ The original experiment is `../experiments11/target/pbs/382242.bcm11/study`. Tre
 Consult `target/verify12/jobs.tsv`, `target/verify12/sched-*/` and `qstat -u fengs` before any action. Every job has a private `target/pbs/<full-job-id>/`, `job.log`, original exit information and working files. Scheduler output goes to `target/pbs-logs/`. Use the stage in [jobs.tsv](jobs.tsv) only if genuinely missing. From a clean checkout of the indicated revision the driver syntax is `python3 -IB rust/tools/native_submit.py review12 STAGE`. Select among six queues afresh. Check recent launches, graphics and MPI constraints. Never resubmit an active job. On a new host startup failure keep the receipt and allow one alternate dispatch. Archive small evidence here. No hosted CI or changes to other worktrees.
 
 <!-- progress -->
-## GROOVE 1.2 · 53/100 verified
+## GROOVE 1.2 · 63/100 verified
 
-R5 development build passed after #754. PBS 384504 exited 101. The correction 9e23ffdf passed 384507 and 384511. See the XTest log, source trace and CSV/SVG checks. Credit R5 after the final archive is exercised. Python and notebook checks are next. #753 closed.
+R6 passed on the development wheel. PBS 384513 includes both executed notebooks, 45 estimates and the exported bond curve. R5 development X11 passed on 384511. Credit R5 with the installed archive. #753 and #754 closed after targeted verification. Proceed to package guide verification.
 
-Remaining gates — R5, R6, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
+Remaining gates — R5, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
 <!-- end progress -->
