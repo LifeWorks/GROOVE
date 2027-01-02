@@ -1,5 +1,6 @@
 //! Frozen, independent parameter studies. An experiment owns selection and
 //! provenance. Editing, simulation and sample moments stay in their original modules.
+mod bundle;
 mod compare;
 #[cfg(test)]
 mod controls;

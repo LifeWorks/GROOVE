@@ -100,6 +100,24 @@ fn shared_review_receipts() {
             .review_until(&root, &names, &Selection::All, true, &stopped)
             .unwrap_err()
             .contains("cancelled"));
+        let bundle = work.join(format!("portable {case} β"));
+        review.export(&bundle).unwrap();
+        let moved = work.join(format!("moved {case} β"));
+        fs::rename(&bundle, &moved).unwrap();
+        assert_eq!(plan.read_review(&moved).unwrap(), review.json());
+        if case == "study" {
+            // Simulate a rendering error after creating the shared files.
+            let mut broken = review;
+            broken.reports[1].column.push('\u{ffff}');
+            let dst = work.join("interrupted-export");
+            assert!(broken
+                .export(&dst)
+                .unwrap_err()
+                .contains("incomplete export"));
+            assert!(dst.join("columns/0001/comparison.json").is_file());
+            assert!(!dst.join("index.json").exists());
+            assert!(plan.read_review(&dst).unwrap_err().contains("incomplete"));
+        }
         assert_eq!(calls::LAUNCHES.load(Ordering::Relaxed), 0);
     }
 }

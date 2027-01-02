@@ -16,6 +16,10 @@ const CAUTION:&str="Local central differences are exploratory. Random variation 
 
 impl Report {
     pub fn json(&self) -> String {
+        self.record().to_string()
+    }
+
+    pub(super) fn record(&self) -> J {
         let groups = self
             .groups
             .iter()
@@ -91,7 +95,7 @@ impl Report {
             ("groups",J::Array(groups)),("method",string("Independent replicas. Sample SD, SEM = SD / sqrt(n), difference = mean - baseline, percent = 100 * difference / baseline. Undefined estimates are null.")),
             ("local_slope",object([("values",J::Array(self.slopes.iter().map(|&v|J::Real(v)).collect())),
                 ("unit",self.slope_unit.as_ref().map_or(J::Null,string)),("unavailable",self.slope_reason.as_ref().map_or(J::Null,string)),("note",string(CAUTION))]))
-        ]).to_string()
+        ])
     }
 
     fn observations_csv(&self) -> String {
@@ -173,20 +177,20 @@ impl Report {
         let svg = self.svg()?;
         fs::create_dir(dest)
             .map_err(|e| format!("{}: choose a fresh export folder ({e})", dest.display()))?;
-        for (file, text) in [
-            ("plan.json", self.plan.as_ref()),
-            ("status.json", self.status.as_ref()),
-            ("comparison.svg", &svg),
-        ] {
-            create(&dest.join(file), text)?;
-        }
+        create(&dest.join("plan.json"), &self.plan)?;
+        create(&dest.join("status.json"), &self.status)?;
+        self.write_column(dest, &svg, &self.json())
+    }
+
+    pub(super) fn write_column(&self, dest: &Path, svg: &str, record: &str) -> Result<()> {
+        create(&dest.join("comparison.svg"), svg)?;
         create(&dest.join("observations.csv"), &self.observations_csv())?;
         create(&dest.join("summary.csv"), &self.summary_csv())?;
         create(&dest.join("sensitivity.csv"), &self.slope_csv())?;
-        create(&dest.join("comparison.json"), &self.json())
+        create(&dest.join("comparison.json"), record)
     }
 
-    fn svg(&self) -> Result<String> {
+    pub(super) fn svg(&self) -> Result<String> {
         let times = self
             .times
             .iter()

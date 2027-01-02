@@ -17,9 +17,13 @@ groove experiment retry DIR --task ID [--confirm-stopped]
 groove experiment continue DIR --task ID --until STEP
 groove experiment replay DIR --task ID
 groove experiment columns PLAN_OR_DIR
-groove experiment compare DIR [--partial] [--last | --row N | --time SECONDS]
-groove experiment export DIR --out NEW_DIR [--last | --row N | --time SECONDS]
+groove experiment compare DIR [--column NAME ...] [--partial] [--last | --row N | --time SECONDS]
+groove experiment export DIR --out NEW_DIR [--column NAME ...] [--last | --row N | --time SECONDS]
 
+Read saved counts without starting a solver. Use columns to list literal headings.
+Repeat --column in the desired order, e.g. --column 'A(q)' --column 'A(c)'.
+Explicit choices produce groove-experiment-review/1, including a single column.
+Without --column the planned comparison and seven original files are unchanged.
 Use the exact printed time or a one-based row. Partial output is descriptive.
 Export includes raw and group CSVs, sensitivity, a common-scale SVG, JSON
 analysis, the frozen model plan and the complete status history.
@@ -34,10 +38,11 @@ Create freezes the input, edits and streams. Inspect and preview only read.
 Every command returns JSON. Source files are used only at creation or when
 you explicitly check the design. Use new paths for plans and results.";
 
-struct Options<'a>(BTreeMap<&'a str, &'a str>);
+struct Options<'a>(BTreeMap<&'a str, &'a str>, Vec<String>);
 impl<'a> Options<'a> {
     fn parse(args: &'a [String]) -> Result<Self> {
         let mut options = BTreeMap::new();
+        let mut columns = Vec::new();
         let mut it = args.iter();
         while let Some(flag) = it.next() {
             let value = if matches!(flag.as_str(), "--confirm-stopped" | "--partial" | "--last") {
@@ -47,11 +52,13 @@ impl<'a> Options<'a> {
                     .filter(|v| !v.is_empty() && !v.starts_with("--"))
                     .ok_or_else(|| format!("expected a value after {flag}"))?
             };
-            if !flag.starts_with("--") || options.insert(flag.as_str(), value).is_some() {
+            if flag == "--column" {
+                columns.push(value.to_owned());
+            } else if !flag.starts_with("--") || options.insert(flag.as_str(), value).is_some() {
                 return Err(format!("unknown or repeated argument {flag}"));
             }
         }
-        Ok(Self(options))
+        Ok(Self(options, columns))
     }
     fn take(&mut self, name: &str) -> Option<&'a str> {
         self.0.remove(name)
@@ -60,6 +67,9 @@ impl<'a> Options<'a> {
         self.take(name).ok_or_else(|| format!("missing {name}"))
     }
     fn end(self) -> Result<()> {
+        if !self.1.is_empty() {
+            return Err("--column is only available for experiment compare and export".into());
+        }
         if let Some(flag) = self.0.keys().next() {
             return Err(format!("unexpected option {flag}"));
         }
@@ -122,12 +132,24 @@ pub(super) fn run(args: &[String]) -> Result<()> {
             } else {
                 Selection::All
             };
+            let names = std::mem::take(&mut opt.1);
             opt.end()?;
-            let report = plan.compare(path, &selection, partial)?;
-            if let Some(dest) = dest {
-                report.export(dest)?
+            if !path.join("experiment.id").is_file() {
+                return Err("Open the full study directory with its original count tables to compare or export. Use groove.Experiment to read saved reports.".into());
             }
-            report.json()
+            if names.is_empty() {
+                let report = plan.compare(path, &selection, partial)?;
+                if let Some(dest) = dest {
+                    report.export(dest)?
+                }
+                report.json()
+            } else {
+                let review = plan.review_columns(path, &names, &selection, partial)?;
+                if let Some(dest) = dest {
+                    review.export(dest)?;
+                }
+                review.json()
+            }
         }
         "status" | "stop" => {
             opt.end()?;
