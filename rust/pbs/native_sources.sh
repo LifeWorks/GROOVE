@@ -107,5 +107,22 @@ git --git-dir="$repo" diff --exit-code "$v10" "$experiments" -- "${scope[@]}" \
     ':!rust/studio/src/project.rs' \
     ':!rust/studio/src/run_ui.rs' \
     ':!rust/studio/src/shell.rs'
-git --git-dir="$repo" diff --exit-code "$experiments" "$rev" -- "${scope[@]}"
+v11=8fa6594fa7b396734d25d8dcae1d98d5477642b5
+review12=f49e93cc731da98d089fa433f9c73a1018bfddcc
+if git --git-dir="$repo" merge-base --is-ancestor "$v11" "$rev" &&
+   ! git --git-dir="$repo" diff --quiet "$v11" "$rev" -- "${scope[@]}"; then
+    # Only a reviewed descendant on the dedicated branch. Keep all previous
+    # gates through the published tag and compare exact paths and blob IDs.
+    git --git-dir="$repo" diff --exit-code "$experiments" "$v11" -- "${scope[@]}"
+    git --git-dir="$repo" merge-base --is-ancestor "$v11" "$review12"
+    git --git-dir="$repo" merge-base --is-ancestor "$review12" "$rev"
+    git --git-dir="$repo" merge-base --is-ancestor "$rev" refs/heads/feature/multi-column-review
+    git --git-dir="$repo" diff --exit-code "$review12" "$rev" -- "${scope[@]}" rust/pbs/review12.pbs rust/pbs/review12_inputs.py
+    git --git-dir="$repo" diff --no-abbrev --raw --no-renames "$v11" "$review12" -- "${scope[@]}" |
+        cmp - <(git --git-dir="$repo" show "$rev:rust/pbs/review12.sources")
+    git --git-dir="$repo" diff --no-abbrev --raw --no-renames "$v11" "$review12" -- "${scope[@]}"
+    echo "PASS v1.1.0 to review12 pinned adapter sources at $review12"
+else
+    git --git-dir="$repo" diff --exit-code "$experiments" "$rev" -- "${scope[@]}"
+fi
 echo "PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators"
