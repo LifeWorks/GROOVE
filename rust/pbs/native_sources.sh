@@ -108,7 +108,7 @@ git --git-dir="$repo" diff --exit-code "$v10" "$experiments" -- "${scope[@]}" \
     ':!rust/studio/src/run_ui.rs' \
     ':!rust/studio/src/shell.rs'
 v11=8fa6594fa7b396734d25d8dcae1d98d5477642b5
-review12=f2a9bb393de536c14480e96515db79dbece0376a
+review12=833b38d91ad1e2b6cc1e88043d544b2d21029eeb
 if git --git-dir="$repo" merge-base --is-ancestor "$v11" "$rev" &&
    ! git --git-dir="$repo" diff --quiet "$v11" "$rev" -- "${scope[@]}"; then
     # Only a reviewed descendant on the dedicated branch. Keep all previous
@@ -117,7 +117,11 @@ if git --git-dir="$repo" merge-base --is-ancestor "$v11" "$rev" &&
     git --git-dir="$repo" merge-base --is-ancestor "$v11" "$review12"
     git --git-dir="$repo" merge-base --is-ancestor "$review12" "$rev"
     git --git-dir="$repo" merge-base --is-ancestor "$rev" refs/heads/feature/multi-column-review
-    git --git-dir="$repo" diff --exit-code "$review12" "$rev" -- "${scope[@]}" rust/pbs/review12.pbs rust/pbs/review12_inputs.py
+    # Qualify the reviewed launchers, tests, lockfiles and example scripts alongside the code.
+    # Only the pin and its separately compared blob list live in the next commit.
+    git --git-dir="$repo" diff --exit-code "$review12" "$rev" -- "${scope[@]}" \
+        ':(glob)**/Cargo.toml' ':(glob)**/Cargo.lock' rust/tests rust/python rust/tools \
+        rust/studio/examples docs/examples rust/pbs ':!rust/pbs/native_sources.sh' ':!rust/pbs/review12.sources'
     git --git-dir="$repo" diff --no-abbrev --raw --no-renames "$v11" "$review12" -- "${scope[@]}" |
         cmp - <(git --git-dir="$repo" show "$rev:rust/pbs/review12.sources")
     git --git-dir="$repo" diff --no-abbrev --raw --no-renames "$v11" "$review12" -- "${scope[@]}"
