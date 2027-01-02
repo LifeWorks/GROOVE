@@ -141,6 +141,36 @@ PYTHON
         runcheck bash "$suite/review12_studio.sh"
         diff -qr study "$history/382242.bcm11/study"
         ;;
+    readers|wheelcheck)
+        git -C "$repo" archive "$rev" Cargo.toml Cargo.lock LICENSE gui.py rust/{Cargo.toml,src,python,tests,examples} docs/examples | tar xf - -C source
+        cd source
+        cmp LICENSE rust/python/LICENSE
+        cmp gui.py rust/python/python/groove/_tk.py
+        export PYTHON=/usr/local/python/3.12.8/bin/python3
+        export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:$LD_LIBRARY_PATH"
+        export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+        export wheels="$repo/../stable10/target/pbs/381768.bcm11/wheelhouse"
+        if [[ $STAGE == readers ]]; then
+            export GROOVE_REVIEW_REVISION=$rev
+            find rust/src rust/python/src -name '*.rs' -type f -exec touch {} +
+            runcheck cargo build --offline --locked --bin groove
+            install -m755 "$CARGO_TARGET_DIR/debug/groove" "$run/groove"
+            export CLI="$run/groove"
+            vendor="$repo/../ionerdss05/target/pbs/378346.bcm11/vendor"
+            mkdir .cargo
+            printf '%s\n' '[source.crates-io]' 'replace-with = "vendored-sources"' \
+                '[source.vendored-sources]' "directory = \"$vendor\"" >.cargo/config.toml
+            rustc -vV
+            sha256sum Cargo.lock rust/python/Cargo.lock
+            runcheck cargo fmt --manifest-path rust/python/Cargo.toml -- --check
+            runcheck bash rust/python/build-wheel.sh "$wheels" "$run/build"
+            found=("$run"/build/wheels/*.whl)
+            [[ ${#found[@]} == 1 ]]
+            export WHEEL="${found[0]}"
+        fi
+        cd "$run"
+        runcheck bash "$suite/review12_python.sh"
+        ;;
     sites)
         git -C "$repo" archive "$rev" docs/analysis.md docs/python-api.md | tar xf - -C source
         cp -a "$history/382242.bcm11/study/tasks/c001-r001/attempt-1/1/DATA" DATA

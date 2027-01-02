@@ -22,12 +22,43 @@ fn read_experiment(py: Python<'_>, path: PathBuf, kind: String, partial: bool) -
         match kind.as_str() {
             "plan" => Ok(plan.json()),
             "status" => plan.status_json(&path).map_err(error),
+            "columns" => plan.columns_json(&path).map_err(error),
+            "bundle" => plan.read_review(&path).map_err(error),
             "comparison" => plan
                 .compare(&path, &Selection::All, partial)
                 .map(|r| r.json())
                 .map_err(error),
-            _ => Err(error("Expected plan, status or comparison.")),
+            _ => Err(error(
+                "Expected plan, status, columns, comparison or bundle.",
+            )),
         }
+    })
+}
+
+/// Use the same reader lease, trajectory joins and multi-field moments as the CLI.
+#[pyfunction(signature = (path, columns, partial, row=None, time=None, last=false))]
+fn review_experiment(
+    py: Python<'_>,
+    path: PathBuf,
+    columns: Vec<String>,
+    partial: bool,
+    row: Option<usize>,
+    time: Option<String>,
+    last: bool,
+) -> PyResult<String> {
+    use nerdss_rs::experiment::{Plan, Selection};
+    let selection = match (row, time, last) {
+        (None, None, false) => Selection::All,
+        (Some(n), None, false) => Selection::Row(n),
+        (None, Some(t), false) => Selection::Time(t),
+        (None, None, true) => Selection::Last,
+        _ => return Err(error("Choose only one of row, time or last.")),
+    };
+    py.detach(move || {
+        let plan = Plan::open(&path).map_err(error)?;
+        plan.review_columns(&path, &columns, &selection, partial)
+            .map(|view| view.json())
+            .map_err(error)
     })
 }
 
@@ -189,6 +220,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<Sparse>()?;
     m.add_class::<project::Project>()?;
     m.add_function(wrap_pyfunction!(read_experiment, m)?)?;
+    m.add_function(wrap_pyfunction!(review_experiment, m)?)?;
     m.add_function(wrap_pyfunction!(analyze, m)?)?;
     m.add_function(wrap_pyfunction!(discover, m)?)?;
     m.add_function(wrap_pyfunction!(ensemble, m)?)?;
