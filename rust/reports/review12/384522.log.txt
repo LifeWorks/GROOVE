@@ -1,0 +1,49 @@
+PASS 0.9.0 to 1.0.0 reviewed first-run and inventory changes only
+PASS frozen 0.5–0.8 controls, reviewed model, CLI and Python adapters, unchanged solver and parallel sources
+PASS v1.1.0 to review12 pinned adapter sources at f2a9bb393de536c14480e96515db79dbece0376a
+PASS v1.0.0 to v1.1.0 reviewed experiment interfaces, unchanged physics, RNG, checkpoints and estimators
+384522.bcm11 on n100 revision 330ae038f8ec3601433bcdfe956ad312411386f8 stage guides
+rustc 1.100.0 (0ef1bc386 2026-11-09)
+binary: rustc
+commit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a
+commit-date: 2026-11-09
+host: x86_64-unknown-linux-gnu
+release: 1.100.0
+LLVM version: 23.1.5
+/usr/bin/xvfb-run
+/usr/bin/import
+   Compiling groove v1.2.0 (/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384522.bcm11/source/rust)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.34s
+0b8d22140da702d766df318dcff3a91af2f39521298dcf36d76315fd99cc169b  /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/../stable10/target/verify10/cff-1.2.0.json
+5ff4c60f63d7c7718274a3e5114181669336ca805a2be3056b84cad22b25603c  CITATION.cff
+PASS seven release crates and eight lockfiles, identical third-party dependencies
+PASS CFF 1.2.0 metadata and matching version, license and repository
+PASS v1.2.0 desktop manifest selector
+PASS v1.2.0 release targets and installation prefixes
+PASS 42 guides, 50 example and support files and 530 local links (97 section links)
+PASS v1.2.0 desktop manifest selector
+PASS v1.2.0 release targets and installation prefixes
+PASS 21 guides, 29 example and support files and 188 local links (20 section links)
+groove 1.2.0
+{"version":"1.2.0","platform":"x86_64-linux","executable":"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384522.bcm11/target/debug/groove","serial":true,"package_revision":null,"studio_route":"qt-fallback","programs":{"ffmpeg":"/usr/bin/ffmpeg","groove-hybrid":null,"groove-hybrid-native":null,"groove-mpi":null,"groove-mpi-native":null,"groove-rayon":null,"groove-studio":null,"groove-study":null,"mpiexec":"/cm/shared/apps/openpbs/current/bin/mpiexec
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output DATA
+groove 1.2.0
+{"version":"1.2.0","platform":"x86_64-linux","executable":"/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384522.bcm11/target/debug/groove","serial":true,"package_revision":null,"studio_route":"qt-fallback","programs":{"ffmpeg":"/usr/bin/ffmpeg","groove-hybrid":null,"groove-hybrid-native":null,"groove-mpi":null,"groove-mpi-native":null,"groove-rayon":null,"groove-studio":null,"groove-study":null,"mpiexec":"/cm/shared/apps/openpbs/current/bin/mpiexec
+{"input":"model.inp","coordinates":"coords.txt","optimized":false,"files":["A.mol","coords.txt","model.inp"],"molecules":[{"name":"A","copies":3,"sites":2}],"reactions":1,"last_iteration":4,"step_us":0.3}
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+native input valid, last iteration 4
+Experimental rigid assembly. Encounter ordering, rejection and loop dynamics may differ from C++.
+iteration 4, 3 particles, output DATA
+PASS bash first-project guide, exact inputs, five timestamps and counts, SVG
+PASS fish first-project guide, exact inputs, five timestamps and counts, SVG
+Installed guide /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384522.bcm11/guide/docs executable /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384522.bcm11/bin/groove shell bash
+Installed guide /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384522.bcm11/guide/docs executable /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384522.bcm11/bin/groove shell fish
+PASS literal review commands, shortcuts, metadata, no changes and identical shell results
+
+post_hoc {'counts': [1], 'seed': 123, 'sources': ['tasks/c001-r001/attempt-1/1/DATA/copy_numbers_time.dat'], 'task': 'c001-r001'}
+PASS literal Python study comparison and relocated report
+exit=0

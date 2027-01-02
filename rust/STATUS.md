@@ -1,11 +1,11 @@
 # 断点恢复记录
 
 <!-- progress -->
-## GROOVE 1.2 · 63/100 verified
+## GROOVE 1.2 · 68/100 verified
 
-R6 passed on the development wheel. PBS 384513 includes both executed notebooks, 45 estimates and the exported bond curve. R5 development X11 passed on 384511. Credit R5 with the installed archive. #753 and #754 closed after targeted verification. Proceed to package guide verification.
+Guides and targeted #755 regression passed. Record the resolution after push. Use this one candidate for the combined regression, installed XTest and all eight artifacts.
 
-Remaining gates — R5, Q1, D1, D2, D3. Combined regression 0/1. No frozen candidate. No Actions, release, tag or merge.
+Remaining gates — R5, Q1, D2, D3. Combined regression 0/1. Frozen build `4109a8ec2c2420a5204c9c2671dd09a466578719`. No Actions, release, tag or merge.
 
 [Scope](MULTI_COLUMN_REVIEW_PLAN.md) · [Matrix](MULTI_COLUMN_REVIEW_MATRIX.tsv) · [Evidence and inputs](reports/review12/) · [Jobs](reports/review12/jobs.tsv)
 <!-- end progress -->

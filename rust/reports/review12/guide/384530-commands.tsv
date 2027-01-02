@@ -1,0 +1,9 @@
+0	cargo test --locked --offline --lib experiment::
+0	cargo test --locked --offline --test experiments
+0	cargo test --offline --locked --lib experiment::controls::shared_review_receipts -- --ignored --exact --nocapture
+0	cargo clippy --offline --locked --lib --tests -- -D warnings
+0	/usr/bin/python3.11 -IB /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384530.bcm11/source/rust/pbs/review12_numbers.py study recovery
+0	/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/verify12/dev/debug/groove experiment export study --out implicit
+0	./groove --version
+0	/data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384522.bcm11/bin/groove experiment export legacy-control --out legacy-control/nested
+0	/usr/bin/python3.11 -IB /data/fengs/workspace/BioJazz/GROOVE/target/worktrees/review12/target/pbs/384530.bcm11/source/rust/pbs/review12_cli.py ./groove --controls

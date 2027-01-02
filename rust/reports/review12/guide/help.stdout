@@ -1,0 +1,32 @@
+groove experiment create DESIGN.json --out PLAN.json
+groove experiment inspect PLAN_OR_DIR [--check-source DESIGN.json]
+groove experiment preview PLAN.json [--out NEW_DIR] [--check-source DESIGN.json]
+
+groove experiment run PLAN --out NEW_DIR [--jobs N] [--task ID] [--until STEP]
+groove experiment status DIR
+groove experiment stop DIR
+groove experiment resume DIR [--jobs N] [--task ID]
+groove experiment retry DIR --task ID [--confirm-stopped]
+groove experiment continue DIR --task ID --until STEP
+groove experiment replay DIR --task ID
+groove experiment columns PLAN_OR_DIR
+groove experiment compare DIR [--column NAME ...] [--partial] [--last | --row N | --time SECONDS]
+groove experiment export DIR --out NEW_DIR [--column NAME ...] [--last | --row N | --time SECONDS]
+
+Read saved counts without starting a solver. Use columns to list literal headings.
+Repeat --column in the desired order, e.g. --column 'A(q)' --column 'A(c)'.
+Explicit choices produce groove-experiment-review/1, including a single column.
+Without --column the planned comparison and seven original files are unchanged.
+Use the exact printed time or a one-based row. Partial output is descriptive.
+Export includes raw and group CSVs, sensitivity, a common-scale SVG, JSON
+analysis, the frozen model plan and the complete status history.
+
+Resume selects pending tasks only. Retry retains a failed or cancelled attempt.
+Continue reads a successful partial checkpoint and advances to an absolute step.
+Replay retains a separate result outside the sample. Execution accepts
+--executable PATH to a matching serial GROOVE program. Use PBS on Kodiak.
+After a lost manager inspect job, solver and log before confirming a retry.
+
+Create freezes the input, edits and streams. Inspect and preview only read.
+Every command returns JSON. Source files are used only at creation or when
+you explicitly check the design. Use new paths for plans and results.
