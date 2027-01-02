@@ -22,6 +22,10 @@ export LD_LIBRARY_PATH="/usr/local/python/3.12.8/lib:${LD_LIBRARY_PATH:-}"
 export PYTHON="${PYTHON:-/usr/local/python/3.12.8/bin/python3}" CARGO_BUILD_JOBS=6 CARGO_NET_OFFLINE=true
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg MPLCONFIGDIR="$run/tmp/mpl"
 rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+export GROOVE_REVIEW_REVISION="$rev"
+git show "$rev:rust/pbs/native_sources.sh" > "$run/verify-sources.sh"
+bash "$run/verify-sources.sh" "$(git rev-parse --absolute-git-dir)" "$rev" > "$run/source-check.txt"
+grep '^PASS' "$run/source-check.txt"
 [[ $rev == "$REVISION" ]]
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")
@@ -100,7 +104,7 @@ fi
 "$PYTHON" -IB source/rust/python/install.py "$wheel" "$run/full" \
     --profile full --wheelhouse "$run/wheelhouse" > full.log 2>&1 || { tail -20 full.log; exit 1; }
 full/bin/python -IB source/rust/python/tests/pynotebook.py
-expected="$run/build/wheels/groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl"
+expected="$run/build/wheels/groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl"
 test "$wheel" = "$expected"
 (cd source && bash rust/pbs/studio_wheel.sh "$wheel" "$run")
 test "$(wc -l < installed-interpreters.tsv)" = 6

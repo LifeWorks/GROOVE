@@ -16,6 +16,10 @@ export TMPDIR="$run/tmp" CARGO_TARGET_DIR="$run/cargo" CARGO_NET_OFFLINE=true LC
 export PATH="$HOME/.cargo/bin:$PATH"
 ulimit -c 0
 rev=${REVISION:-$(git rev-parse HEAD)}
+export GROOVE_REVIEW_REVISION="$rev"
+git show "$rev:rust/pbs/native_sources.sh" > "$run/verify-sources.sh"
+bash "$run/verify-sources.sh" "$(git rev-parse --absolute-git-dir)" "$rev" > "$run/source-check.txt"
+grep '^PASS' "$run/source-check.txt"
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 stamp=$(git show -s --format=%ct "$rev")
 name="groove-parallel-${rev:0:12}"

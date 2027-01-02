@@ -14,6 +14,10 @@ PAGES = ("README.md", "docs/README.md", "docs/getting-started.md",
          "docs/kodiak.md", "docs/studies.md")
 TEMPLATES = ("docs/examples/kodiak.pbs", "docs/examples/study.pbs")
 EXPERIMENT_FILES = (
+    "docs/examples/review.sh", "docs/examples/review.fish", "docs/examples/review.pbs",
+    "docs/examples/experiment-review.ipynb",
+    *(f"rust/reports/review12/screens/{name}.png" for name in
+      ("site", "bond-sources", "all-rows", "reopened", "failed")),
     "docs/examples/experiment.json", "docs/examples/experiment.pbs",
     "docs/examples/experiment.sh", "docs/examples/experiment.fish", "docs/examples/experiments.ipynb",
     *(f"rust/reports/experiments11/screens/{name}.png" for name in
@@ -21,7 +25,7 @@ EXPERIMENT_FILES = (
     *(f"rust/reports/experiments11/controls/{name}" for name in
       ("observations.csv", "summary.csv", "sensitivity.csv", "comparison.svg")),
 )
-DESKTOP_PAGES = ("docs/experiments.md", "docs/experiments-tutorial.md",
+DESKTOP_PAGES = ("docs/experiment-review.md", "docs/experiments.md", "docs/experiments-tutorial.md",
                  "docs/first-project.md", "docs/compatibility-policy.md", "docs/citing.md",
                  "docs/studio.md", "docs/studio-tutorial.md", "docs/studio-projects.md",
                  "docs/studio-model-editor.md", "docs/studio-simulation.md",
@@ -34,7 +38,7 @@ WORKFLOW_PAGES = DESKTOP_PAGES + (
     "docs/reproducibility.md", "docs/visualization.md", "docs/python-api.md",
     "docs/python-installation.md", "docs/migrating-from-ionerdss.md",
     "rust/PYTHON_BINDINGS.md", "rust/IONERDSS.md", "rust/DEPENDENCY_STRATEGY.md",
-    "rust/releases/v1.1.0.md", "docs/platform-support.md", "docs/migration-tool.md",
+    "rust/releases/v1.2.0.md", "docs/platform-support.md", "docs/migration-tool.md",
     "docs/troubleshooting.md", "docs/migration-examples/README.md",
 )
 WORKFLOW_FILES = EXPERIMENT_FILES + (
@@ -70,7 +74,7 @@ def prepare(root, rev, desktop=False):
     tracked = set(tree)
     remote = "https://github.com/LifeWorks/GROOVE"
     if desktop:
-        pages = DESKTOP_PAGES + ("rust/releases/v1.1.0.md",)
+        pages = DESKTOP_PAGES + ("rust/releases/v1.2.0.md",)
         # Include the exact referenced evidence locally, without adding images
         # or a dependency on an interpreter to the lightweight solver archive.
         def extract(files):
@@ -170,7 +174,7 @@ def check_versions(root, pages, desktop=False):
 
 def check(root, desktop=False):
     if desktop:
-        pages = DESKTOP_PAGES + ("rust/releases/v1.1.0.md",)
+        pages = DESKTOP_PAGES + ("rust/releases/v1.2.0.md",)
         resources = EXPERIMENT_FILES + ("CITATION.cff", "examples/replay/model.inp", "examples/replay/A.mol", "examples/replay/coords.txt")
     else:
         pages, resources = pages_and_files(root)

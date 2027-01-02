@@ -24,6 +24,10 @@ mkdir -m 700 "$XDG_RUNTIME_DIR"
 export X11_LIB="${X11_LIB:-$repo/../ionerdss05/target/pbs/378390.bcm11/x11/lib}"
 export LD_LIBRARY_PATH="$X11_LIB:${LD_LIBRARY_PATH:-}"
 rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+export GROOVE_REVIEW_REVISION="$rev"
+git show "$rev:rust/pbs/native_sources.sh" > "$run/verify-sources.sh"
+bash "$run/verify-sources.sh" "$(git rev-parse --absolute-git-dir)" "$rev" > "$run/source-check.txt"
+grep '^PASS' "$run/source-check.txt"
 test "$rev" = "$REVISION"
 echo "$PBS_JOBID on $(hostname) revision $rev stage ${STAGE:?}"
 rustc -vV
@@ -117,7 +121,7 @@ PY
         test -x "${binary[0]}"
         bash rust/pbs/native_sources.sh "$(git -C "$repo" rev-parse --absolute-git-dir)" "$rev" > "$run/sources.txt"
         grep '^PASS' "$run/sources.txt"
-        python3 -IB rust/tools/stable_contract.py "$repo/../stable10/target/pbs/382045.bcm11/native/desktop/bin/groove" "${binary[@]}"
+        python3 -IB rust/tools/stable_contract.py "$repo/../experiments11/target/pbs/382252.bcm11/serial/bin/groove" "${binary[@]}"
         if [[ $STAGE == installed ]]; then
             export PATH="$NEW_PREFIX/bin:$PATH"
             python3 -IB rust/tools/stable_guides.py "$NEW_PREFIX/src" "$run"
@@ -139,7 +143,7 @@ PY
             rust/tools/groove-study | tar xf - -C "$run/guide"
         mkdir -p "$run/desktop/examples"
         cp -R rust/tests/fixtures/sites/replay "$run/desktop/examples/"
-        echo 'GROOVE Studio 1.1.0' >"$run/desktop/BUILD.txt"
+        echo 'GROOVE Studio 1.2.0' >"$run/desktop/BUILD.txt"
         (cd "$repo"
          python3 -IB "$run/source/rust/tools/package_guides.py" --prepare "$rev" "$run/guide"
          python3 -IB "$run/source/rust/tools/package_guides.py" --desktop --prepare "$rev" "$run/desktop")

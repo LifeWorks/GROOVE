@@ -17,6 +17,7 @@ export PATH="$HOME/.cargo/bin:$PATH" TMPDIR="$run/tmp" LC_ALL=C
 export CARGO_HOME="$run/home" CARGO_NET_OFFLINE=true CARGO_TARGET_DIR="$run/target"
 export CARGO_BUILD_JOBS=8 RUSTDOCFLAGS="-D warnings"
 rev=${REVISION:?}
+export GROOVE_REVIEW_REVISION="$rev"
 [[ $rev =~ ^[0-9a-f]{40}$ ]]
 echo "Testing $rev"
 hostname
@@ -48,6 +49,8 @@ bash -n docs/examples/study.pbs
 bash -n docs/examples/batch.pbs
 bash -n docs/examples/experiment.pbs
 bash -n docs/examples/experiment.sh
+bash -n docs/examples/review.sh
+bash -n docs/examples/review.pbs
 sha256sum Cargo.lock >"$run/lock.sha256"
 cargo fmt --all --check
 cargo clippy --locked --offline --all-targets -- -D warnings

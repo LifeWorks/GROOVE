@@ -49,13 +49,13 @@ parallel=$repo/target/pbs/$PARALLEL_JOB
 install -m 755 "$parallel"/cargo/release/{groove,groove-rayon,nerdss-data} "$run/rayon/bin/"
 wheel=$repo/target/pbs/$WHEEL_JOB
 (cd "$wheel/artifacts" && sha256sum -c --strict SHA256SUMS)
-for file in "groove-python-${rev:0:12}.tar.gz" groove_nerdss-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl; do
+for file in "groove-python-${rev:0:12}.tar.gz" groove_nerdss-1.2.0-cp310-abi3-manylinux_2_34_x86_64.whl; do
     collect "$WHEEL_JOB" "$file" "$wheel/artifacts"
 done
 cat "$wheel/artifacts/SHA256SUMS" >> "$dist/SHA256SUMS"
 native="$repo/target/pbs/$NATIVE_JOB/artifacts"
 (cd "$native" && sha256sum -c --strict SHA256SUMS)
-for file in "groove-studio-1.1.0-${rev:0:12}-linux-x86_64.tar.gz" "groove-studio-source-1.1.0-${rev:0:12}.tar.gz"; do
+for file in "groove-studio-1.2.0-${rev:0:12}-linux-x86_64.tar.gz" "groove-studio-source-1.2.0-${rev:0:12}.tar.gz"; do
     collect "$NATIVE_JOB" "$file" "$native"
 done
 cat "$native/SHA256SUMS" >> "$dist/SHA256SUMS"

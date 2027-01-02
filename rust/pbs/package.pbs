@@ -22,6 +22,10 @@ if [[ -n "${REVISION:-}" && ! $REVISION =~ ^[0-9a-f]{40}$ ]]; then
     exit 2
 fi
 rev=$(git rev-parse --verify "${REVISION:-HEAD}^{commit}")
+export GROOVE_REVIEW_REVISION="$rev"
+git show "$rev:rust/pbs/native_sources.sh" > "$run/verify-sources.sh"
+bash "$run/verify-sources.sh" "$(git rev-parse --absolute-git-dir)" "$rev" > "$run/source-check.txt"
+grep '^PASS' "$run/source-check.txt"
 git show "$rev:rust/pbs/package.pbs" > "$run/package.pbs"
 export SOURCE_DATE_EPOCH
 SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$rev")

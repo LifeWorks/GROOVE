@@ -22,6 +22,10 @@ export XDG_RUNTIME_DIR="$run/tmp/runtime" HOME="$run/home"
 mkdir -m 700 "$XDG_RUNTIME_DIR"
 unset LD_LIBRARY_PATH
 rev=$(git rev-parse --verify "${REVISION:?}^{commit}")
+export GROOVE_REVIEW_REVISION="$rev"
+git show "$rev:rust/pbs/native_sources.sh" > "$run/verify-sources.sh"
+bash "$run/verify-sources.sh" "$(git rev-parse --absolute-git-dir)" "$rev" > "$run/source-check.txt"
+grep '^PASS' "$run/source-check.txt"
 test "$rev" = "$REVISION"
 echo "$PBS_JOBID on $(hostname) revision $rev"
 git archive "$rev" Cargo.toml Cargo.lock rust/Cargo.toml rust/src rust/studio \
@@ -30,6 +34,12 @@ if [[ ${BUILD_ARCHIVE:-0} == 1 ]]; then
     git archive "$rev" LICENSE rust/tools/{studio_notices.py,studio_notices,package_guides.py} rust/pbs/{studio_bundle.sh,studio_native.pbs,native_*,trajectory*,experiments_ui.sh,experiments_*.events,modeling_*.events,modeling_x11.sh} \
         rust/tests/fixtures/{sites/replay,flat_free} sample_inputs/VALIDATE_SUITE/unimolecular_reverse/{uni_reverse.inp,A.mol} |
         tar xf - -C "$run/source"
+    # Private validation inputs and XTest driver stay out of distribution archives.
+    mkdir "$run/audit"
+    git archive "$rev" rust/pbs/{review12.events,review12_studio.sh,review12_cli.py,review12_numbers.py} \
+        rust/reports/review12/reference | tar xf - -C "$run/audit"
+    git archive 8fa6594fa7b396734d25d8dcae1d98d5477642b5 rust/reports/experiments11/qualification/review |
+        tar xf - -C "$run/audit"
     cd "$run"
     bash source/rust/pbs/studio_bundle.sh "$rev"
     exit 0
