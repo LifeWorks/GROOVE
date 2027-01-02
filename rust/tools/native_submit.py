@@ -23,7 +23,7 @@ QUEUES = "zeke maggard rose craven capybara kevlishvili".split()
 WORKTREES = {"feature/native-studio": "07", "feature/stable-platform": "10",
              "feature/scientific-experiments": "11", "feature/multi-column-review": "12"}
 SCRIPTS = (
-    "review12",
+    "review12", "review_example",
     "experiment_example", "experiments", "native_workbench", "studio_native", "package", "thread_package", "io05_python_package",
     "stable", "stable_long", "release_check", "io05_collect", "io05_accept", "study_check", "studio_candidates",
 )
@@ -116,7 +116,7 @@ def main():
     cycle = WORKTREES.get(call("git", "branch", "--show-current").strip())
     if not cycle:
         raise SystemExit("Run in the matching Studio or stable qualification worktree")
-    if args.driver == "review12" and cycle != "12":
+    if args.driver in ("review12", "review_example") and cycle != "12":
         raise SystemExit("Use the feature/multi-column-review worktree")
     log = Path("target/verify" + cycle)
     revision = call("git", "rev-parse", "--verify",
@@ -124,7 +124,8 @@ def main():
     if cycle == "12":
         call("git", "merge-base", "--is-ancestor", "8fa6594fa7b396734d25d8dcae1d98d5477642b5", revision)
         call("git", "merge-base", "--is-ancestor", revision, "HEAD")
-    script = ("docs/examples/experiment.pbs" if args.driver == "experiment_example"
+    script = ("docs/examples/review.pbs" if args.driver == "review_example"
+              else "docs/examples/experiment.pbs" if args.driver == "experiment_example"
               else f"rust/pbs/{args.driver}.pbs")
     source = Path(script).read_text()
     if source != call("git", "show", f"{revision}:{script}"):

@@ -1,0 +1,30 @@
+#!/bin/bash
+#PBS -N groove-review
+#PBS -l select=1:ncpus=1:mem=2gb
+#PBS -l walltime=00:05:00
+#PBS -j oe
+#PBS -o target/pbs-logs/
+#PBS -R oe
+# Submit from outside the study with absolute GROOVE_PREFIX and STUDY paths.
+set -euo pipefail
+umask 077
+cd "${PBS_O_WORKDIR:?}"
+run="$PWD/target/pbs/${PBS_JOBID:?}"
+mkdir -p target/pbs
+mkdir "$run"
+exec >"$run/job.log" 2>&1
+trap 'echo "exit=$?"' EXIT
+cli="${GROOVE_PREFIX:?set GROOVE_PREFIX}/bin/groove"
+study=${STUDY:?set STUDY to the completed tutorial experiment}
+[[ "$cli" == /* && "$study" == /* && -f "$study/experiment.id" && -x "$cli" ]]
+cd "$run"
+printf 'PBS %s on %s using %s\n' "$PBS_JOBID" "$(hostname)" "$cli"
+"$cli" --version
+sha256sum "$cli" "$study/plan.json"
+columns=(--column 'A(c)' --column 'A(q)' --column 'A(c!1).A(q!1)')
+"$cli" experiment columns "$study" > columns.json
+"$cli" experiment compare "$study" "${columns[@]}" --row 2 > row2.json
+"$cli" experiment compare "$study" "${columns[@]}" --last > last.json
+"$cli" experiment export "$study" "${columns[@]}" --out review-multi > review.json
+test -s review-multi/index.json
+echo "Open $run/review-multi/index.json"
